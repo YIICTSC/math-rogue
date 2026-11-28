@@ -1,0 +1,29 @@
+.rpg-map-container > .rpg-code-lab-entry {
+  position: absolute;
+  z-index: 3;
+  top: 46px;
+  right: 62px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #95c8b4;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 760;
+  background: #163a42ec;
+  color: #e6ffdf;
+  touch-action: manipulation;
+}
+.rpg-map-container > .rpg-code-lab-entry:focus-visible { outline: 2px solid #ffe0a7; outline-offset: 2px; }
+.rpg-code-lab-game {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 12px;
+  border: 1px solid #e1be75;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #18363ee8;
+  color: #f9e0a8;
+  font: 700 13px system-ui,sans-serif;
+  pointer-events: none;
+}

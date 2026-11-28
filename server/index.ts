@@ -14,12 +14,13 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { addPlayer, applyAction, advanceWorld, createWorld, removePlayer, setSpectator, validProfile, type World } from '../src/rpg/engine';
 import { normalizeRpgAdventureSetup } from '../src/rpg/setup';
 import { WorldDeltaWriter } from '../src/rpg/worldDelta';
+import { codeLabReport, suspendCodeLabPlayer, type CodeLabReport } from '../src/rpg/codeLab/authority';
 import {miniUpgrade,closeMiniRooms} from './miniRooms';
 import {golfUpgrade,closeGolfRooms} from './golfRooms';
 import {sessionResult} from '../src/services/sessionResults';
 import {endSession} from './sessionEnd';
 
-type Member = { socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true };
+type Member = { socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport };
 type Reservation = {id:string; spectator?:boolean; expiresAt:number};
 type Room = {machineryProtocol?:1; world: World; host: string; members: Map<string, Member>; revision: number; emptyAt: number; reservations:Map<string,Reservation>; residentCache?:Map<string,CreatedResident>; heroCache?: Map<string,World["players"][string]["hero"]>; deltas?:WorldDeltaWriter };
 const REJOIN_MS = 120_000;
@@ -130,7 +131,7 @@ sockets.on('connection',(socket,request)=>{
     }
     if(d.type==='spectator' && room.host===m.id)setSpectator(room.world,m.id,d.enabled);
     if(d.type==='action' && d.action){
-      if(!room.machineryProtocol&&(['voxel-device','voxel-fluid','voxel-research','voxel-blueprint','voxel-tools','voxel-potion','voxel-admin','voxel-transport','voxel-cave','voxel-climb','voxel-sign','voxel-pack-animal','voxel-bottle-honey','voxel-summon','voxel-dimension','city-works-link','city-works-unlink'].includes(d.action.type)||
+      if(!room.machineryProtocol&&(['code-lab','voxel-device','voxel-fluid','voxel-research','voxel-blueprint','voxel-tools','voxel-potion','voxel-admin','voxel-transport','voxel-cave','voxel-climb','voxel-sign','voxel-pack-animal','voxel-bottle-honey','voxel-summon','voxel-dimension','city-works-link','city-works-unlink'].includes(d.action.type)||
         d.action.type==='voxel-place'&&(isMachinePart(d.action.block)||Object.hasOwn(ARCHITECTURAL_MATERIALS,d.action.block)||Object.hasOwn(DETAIL_BLOCKS,d.action.block)||['warehouse_chest','lift_platform','bubbling_stone','magma_block','anvil','whetstone','imprint_table','brew_table'].includes(d.action.block))))return;
       try{applyAction(room.world,m.id,d.action);}catch{fail(m,'操作を処理できませんでした。');}}
     if(d.type==='dungeon-event' && d.event && typeof d.event.type==='string'){
@@ -146,6 +147,7 @@ sockets.on('connection',(socket,request)=>{
     if(!room)return;
     room.members.delete(m.id);
     const player=room.world.players[m.id];
+    suspendCodeLabPlayer(room.world,m.id,Date.now());
     if(m.admitted && m.resumeToken && player && !room.world.ended){
       room.reservations.set(m.resumeToken,{id:m.id,spectator:player.spectator,expiresAt:Date.now()+REJOIN_MS});
       player.spectator=true;
@@ -164,6 +166,14 @@ const tick=setInterval(()=>{
     if(room.emptyAt && now-room.emptyAt>(room.machineryProtocol?REJOIN_MS:60_000)){rooms.delete(code);continue;}
     if(!room.members.size)continue;
     advanceWorld(room.world);
+    for(const member of room.members.values()){
+      if(!member.admitted||member.socket.bufferedAmount>131072)continue;
+      const report=codeLabReport(room.world,member.id);
+      if(member.labReport!==report){
+        send(member,report?{type:'code-lab-report',report}:{type:'code-lab-report'});
+        member.labReport=report;
+      }
+    }
     if(room.revision===room.world.revision&&[...room.members.values()].every(m=>!m.admitted||m.stateRevision===room.world.revision))continue;
     const {tiles,...rest}=room.world;
     const changed:Record<string,World['players'][string]['hero']|null>={};

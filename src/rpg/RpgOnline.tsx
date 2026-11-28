@@ -1,4 +1,7 @@
 import CreatureJournal from './lifestyle/CreatureJournal';
+import {createPortal} from 'react-dom';
+import {type CodeLabReport} from './codeLab/authority';
+import {codeLabKey} from './codeLab/program';
 import { useMachineNotes } from './useMachineNotes';
 import MenuSelection from './MenuSelection';
 import { multiTouchAction } from '../utils/multiTouchAction';
@@ -65,6 +68,8 @@ import HostSpectator, { useSpectatorTarget } from '../mini-games/shared/HostSpec
 import { findWalkingRoute } from "./walking";
 import ActivitiesPanel from "./ActivitiesPanel";
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -114,7 +119,9 @@ import { buildRpgInviteUrl, getRpgRoomCodeFromUrl } from "./invite";
 import type { RpgAdventureSetup } from "./setup";
 import "./rpg.css";
 import "./landscapeViewport.css";
+import "./codeLab/entry.css";
 
+const CodeLabEditor=lazy(()=>import('./codeLab/CodeLab'));
 
 const BONUS_RANKING_LABELS: Record<
   BonusRankingKind,
@@ -162,7 +169,7 @@ export default function RpgOnline({
   sceneError,
   adventureSetup,
   autoJoinInvite = false,
-  initialIntent = 'solo',resumeSave,onTitle,
+  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,
   onRoom,
   onSnapshot,
   onEnergyRequest,
@@ -181,6 +188,7 @@ export default function RpgOnline({
   adventureSetup?: RpgAdventureSetup;
   autoJoinInvite?: boolean;
   initialIntent?:RpgStartIntent;resumeSave?:RpgWorldSave|null;onTitle?:()=>void;
+  codeLabAssignment?:string;
   onRoom: (room: RpgRoom) => void;
   onSnapshot: (snapshot: RpgSnapshot) => void;
   onEnergyRequest?:()=>void;
@@ -230,14 +238,37 @@ export default function RpgOnline({
     [busy, setBusy] = useState(false),
     [overview, setOverview] = useState(false);
   const room = useRef<RpgRoom | null>(null);
+  const soloStarted=useRef(false);
+  const [labOpen,setLabOpen]=useState(false);
+  const openedAssignment=useRef<string>(undefined);
+  const [labReport,setLabReport]=useState<CodeLabReport>();
+  const labStatusRef=useRef<CodeLabReport['status']>(undefined);
+  labStatusRef.current=labReport?.status;
+  const labEntry=useRef<HTMLButtonElement>(null);
   const world=sharedWorld?realmView(sharedWorld,sharedWorld.players[room.current?.selfId??'']?.realm?.id):null;
   const latest = useRef({ world, active });
   const destination = useRef<{ x: number; y: number } | null>(null);
   const walkingRoute = useRef<Array<{x:number;y:number}>>([]);
+  const labRoom=room.current;
+  useEffect(()=>labRoom?.watchCodeLab(setLabReport),[labRoom]);
+  const openLab=()=>{
+    destination.current=null;
+    walkingRoute.current=[];
+    if(document.pointerLockElement)document.exitPointerLock();
+    setLabOpen(true);
+  };
+  const closeLab=()=>{
+    setLabOpen(false);
+    requestAnimationFrame(()=>labEntry.current?.focus());
+  };
+  useEffect(()=>{
+    if(!codeLabAssignment||openedAssignment.current===codeLabAssignment||!active||!world?.started||world.ended)return;
+    openedAssignment.current=codeLabAssignment;openLab();
+  },[codeLabAssignment,active,world?.started,world?.ended]);
   useEffect(()=>{if(settingsOpen||cityOpen||farmOpen){destination.current=null;walkingRoute.current=[];}},[settingsOpen,cityOpen,farmOpen]);
   const fishing=useFishingCollection(world?.players[room.current?.selfId||'']?.life?.fishRecords,world?.players[room.current?.selfId||'']?.life?.lastCatch,world?.players[room.current?.selfId||'']?`${world.seed}:${room.current?.selfId}`:undefined);
   useFishingAudio(world?.players[room.current?.selfId||'']?.life,world?.players[room.current?.selfId||'']?.message||'',active&&!interactionBlocked&&!world?.ended,fishing.result);
-  latest.current = { world, active: active && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
+  latest.current = { world, active: active && !labOpen && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
   useEffect(()=>{if(world?.players[room.current?.selfId||'']?.life?.indoors){destination.current=null;walkingRoute.current=[];setLifeOpen(false);}},[world?.players[room.current?.selfId||'']?.life?.indoors]);
   const selfId = room.current?.selfId || "",
     me = world?.players[selfId];
@@ -285,7 +316,11 @@ export default function RpgOnline({
           .filter((s) => distance(s, me) <= 2 && cavernSiteReachable(world,me,s) && (!s.dimension||realmBattleReach(world,me,s)))
           .sort((a, b) => distance(a, me) - distance(b, me))[0]
       : undefined;
-  useEffect(() => () => room.current?.close(), []);
+  useEffect(() => () => {
+    room.current?.close();
+    room.current=null;
+    soloStarted.current=false;
+  }, []);
   useEffect(() => {
     const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -348,13 +383,12 @@ export default function RpgOnline({
       setBusy(false);
     }
   };
-  const soloStarted=useRef(false);
   useEffect(()=>{if(intent!=='practice'||resumeSave||!active||!preparationComplete||soloStarted.current)return;soloStarted.current=true;void start('practice');},[intent,!!resumeSave,active,preparationComplete]);
   useEffect(()=>{if(!resumeSave||resumed.current)return;resumed.current=true;const r=new RpgRoom(w=>{setWorld(w);onSnapshot({world:w,selfId:r.selfId});},setError);room.current=r;onRoom(r);try{const savedHero=resumeSave.player.customHero||resumeSave.world.players[resumeSave.selfId].hero||null;setHero(savedHero);setMemory(resumeSave.world.players[resumeSave.selfId].memory||loadMemory());r.resume(restoreWorldSave(resumeSave),resumeSave.selfId);setSaveStatus('保存したワールドを再開しました。');}catch{r.close();setError('保存データを読み込めませんでした。');}return()=>{r.close();resumed.current=false;};},[resumeSave]);
-  const persist=async(quiet=false)=>{const r=room.current,w=r?.world;if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code||saveInProgress.current)return false;if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');return false;}saveInProgress.current=true;setSaving(true);try{await writeWorldSave(w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current));setSaveStatus('ワールドを保存しました。');return true;}catch{setSaveStatus('保存できませんでした。端末の空き容量を確認してください。');return false;}finally{saveInProgress.current=false;setSaving(false);}};
+  const persist=async(quiet=false)=>{const r=room.current,w=r?.world;if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code||saveInProgress.current||codeLabAssignment)return false;if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');return false;}saveInProgress.current=true;setSaving(true);try{await writeWorldSave(w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current));setSaveStatus('ワールドを保存しました。');return true;}catch{setSaveStatus('保存できませんでした。端末の空き容量を確認してください。');return false;}finally{saveInProgress.current=false;setSaving(false);}};
   const persistLatest=useRef(persist);persistLatest.current=persist;
-  useEffect(()=>{if(!world?.started||!selfId||room.current?.code)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started]);
-  useEffect(()=>{if(!world?.ended||room.current?.code)return;const timer=setTimeout(()=>void persistLatest.current(true),1000);return()=>clearTimeout(timer);},[world?.ended, player.deck.length]);
+  useEffect(()=>{if(!world?.started||!selfId||room.current?.code||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
+  useEffect(()=>{if(!world?.ended||room.current?.code||codeLabAssignment)return;const timer=setTimeout(()=>void persistLatest.current(true),1000);return()=>clearTimeout(timer);},[world?.ended,player.deck.length,codeLabAssignment]);
   const saveToTitle=async()=>{if(await persist()) {room.current?.close();onTitle?.();}};
   const copyInviteUrl = useCallback(async () => {
     if (!inviteUrl) return;
@@ -424,6 +458,12 @@ export default function RpgOnline({
         (e.target as HTMLElement).closest("input,textarea,select,[role=dialog]")
       )
         return;
+      if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
+        latest.current.world?.gameMode==='COOP'&&!latest.current.world?.players[room.current?.selfId??'']?.spectator){
+        e.preventDefault();openLab();return;
+      }
+      if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
+        ['armed','running','waiting'].includes(labStatusRef.current??''))room.current?.send({type:'code-lab',command:'key',value:e.code});
       const dirs: Record<string, number[]> = {
         ArrowUp: [0, -1],
         w: [0, -1],
@@ -541,6 +581,17 @@ export default function RpgOnline({
     <TranslatedUiTree mode={languageMode}>
 
       {settingsOpen&&<RpgSettings languageMode={languageMode} onClose={()=>setSettingsOpen(false)}/>}
+      {labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator&&createPortal(
+        <Suspense fallback={<div className="rpg-solo-loading" role="status" onClick={closeLab}>Code Lab…</div>}>
+          <CodeLabEditor languageMode={languageMode} selfId={selfId} world={sharedWorld} host={!!room.current?.host}
+            report={labReport} send={action=>room.current?.send(action)} onClose={closeLab} initialAssignment={codeLabAssignment}
+            renderWorld={(root,game)=>{
+              const view=realmView(root,root.players[selfId]?.realm?.id);
+              return <WorldCanvas key={view.dimensionId??'surface'} world={view} selfId={selfId} languageMode={languageMode}
+                visualTheme={previewTheme} facing={facing} onFacing={setFacing} onTile={()=>{}} labGame={game}
+                presentation="codeLab" inputBlocked/>;
+            }}/>
+        </Suspense>,document.body)}
       {farmOpen&&world&&<FarmPanel world={world} selfId={selfId} send={a=>room.current?.send(a)} languageMode={languageMode} onTrack={(x,y)=>{if(!me)return;const route=findWalkingRoute(world,me.x,me.y,x,y);walkingRoute.current=route;destination.current=route.at(-1)||null;setFarmOpen(false);}} onClose={()=>setFarmOpen(false)}/>}
       {cityOpen&&world?.city&&<CityPanel world={world} selfId={selfId} send={a=>room.current?.send(a)} languageMode={languageMode} onClose={()=>setCityOpen(false)}/>}
       {heroOpen&&<HeroBuilder languageMode={languageMode} initial={hero||loadHeroDraft()} onSave={updateHero} onClose={()=>setHeroOpen(false)}/>}
@@ -555,7 +606,7 @@ export default function RpgOnline({
           <span>
             {world?.creative?L('素材 ∞','Materials ∞','そざい ∞'):world?`${Object.keys(world.players).length} / 40`:""}
           </span>
-          {!compact&&world?.started&&!roomCode&&onTitle&&<button className="rpg-subtle" disabled={saving} onClick={()=>void saveToTitle()}>
+          {!compact&&world?.started&&!roomCode&&!codeLabAssignment&&onTitle&&<button className="rpg-subtle" disabled={saving} onClick={()=>void saveToTitle()}>
             保存してRPGタイトルへ
           </button>}
           <button className="rpg-subtle" onClick={close}>
@@ -688,9 +739,10 @@ export default function RpgOnline({
                     </>}
                     {me.creativeFlight&&<span>Y {Math.round(me.position3D?.y??0)}</span>}
                   </div>}
-                  {active && (
+                  {active && !labOpen && (
                     <WorldCanvas key={viewedWorld?.dimensionId??'surface'} inputBlocked={!latest.current.active||hasActivityDialog} onEnergyRequest={requestEnergy} onVoxelAction={spectating?undefined:action=>{if(latest.current.active&&!interactionBlocked)room.current?.send(action);}} paused={!!residentTarget||!!storySiteId||!!roamingNpcSiteId} facing={facing} onFacing={turn}
                       world={viewedWorld??world}
+                      labGame={spectating?undefined:labReport?.game}
                       selfId={spectating ? spectators.target || selfId : selfId}
                       overview={overview}
                       languageMode={languageMode}
@@ -708,6 +760,13 @@ export default function RpgOnline({
                       }}
                     />
                   )}
+                  {!spectating&&world.gameMode==='COOP'&&!world.ended&&!me.life?.indoors&&
+                    <button ref={labEntry} type="button" className="rpg-code-lab-entry"
+                      aria-keyshortcuts="Shift+L" title="Shift+L" onClick={openLab}>Code Lab</button>}
+                  {!labOpen&&labReport?.game&&!spectating&&<div className="rpg-code-lab-game" role="status">
+                    ★ {labReport.game.score} · {labReport.game.outcome==='won'?L('クリア','Complete','できた！'):
+                      labReport.game.outcome==='lost'?L('終了','Finished','おしまい'):Math.max(0,Math.ceil((labReport.game.endsAt-Date.now())/1000))+' s'}
+                  </div>}
                   {!spectating && active && !world.ended && !heroOpen && me.life?.indoors && <HomeRoom onEncounter={openResident} musicActive={active&&!interactionBlocked&&!me.nativeScene} onBuilder={()=>setHeroOpen(true)} onMemory={updateMemory} world={world} selfId={selfId} languageMode={languageMode} send={a=>{destination.current=null;room.current?.send(a);}}/>}
                   {!spectating && (lifeOpen||!compact&&!!me.life?.work) && !(compact&&me.life?.work) && !me.life?.indoors && <LifePanel mapView={prefs.mapView} musicActive={active&&!interactionBlocked&&!me.nativeScene} initialTab={lifeInitialTab} world={world} selfId={selfId} target={lifeTarget} languageMode={languageMode} onEnergyRequest={requestEnergy} send={a=>{destination.current=null;room.current?.send(a);}} onCity={()=>{setLifeOpen(false);setCityOpen(true);}} onClose={()=>{setLifeOpen(false);setLifeInitialTab(undefined);}} onTrack={(x,y)=>{const route=findWalkingRoute(world,me.x,me.y,x,y);walkingRoute.current=route;destination.current=route.at(-1)||null;setLifeOpen(false);}}/>}
                   <button className="rpg-settings-map-button" aria-label={trans("RPG設定",languageMode)} onClick={()=>setSettingsOpen(true)}>⚙</button>
@@ -848,7 +907,7 @@ export default function RpgOnline({
                 </>}
                 {compact&&spectating&&<section data-rpg-panel="player" className="rpg-player-panel"><h2>{watched?.name||'ホスト観戦'}</h2><p>HP {hudHp} / {hudMaxHp}</p><p>コイン {watched?.gold||0} · 戦闘勝利 {watched?.completedBattles||0}</p></section>}
                 {compact&&spectating&&<section data-rpg-panel="team" className="rpg-player-panel"><button onClick={()=>openDetail('social')}>主人公と交流</button><h2>参加者とチーム</h2>{members.map(p=><p key={p.id}>{p.name} · HP {p.hp}/{p.maxHp}</p>)}</section>}
-                {compact&&<section data-rpg-panel="menu" className="rpg-player-panel rpg-room-details"><h2>木漏れ日のフロンティア</h2><p>{world.gameMode==='BATTLE_ROYALE'?'バトルロイヤル':'協力'} · 戦闘勝利 {watched?.completedBattles||0}</p><p>{biomeAt(watched?.x??me.x,watched?.y??me.y).name}</p><h3>採取エネルギー</h3><p>{energyOf(watched?.life)} / {GATHER_ENERGY_MAX}</p>{!spectating&&<><p>採取1回で1消費、1問正解で2回復。時間では回復しません。</p><button className="rpg-outline" disabled={!onEnergyRequest} onClick={requestEnergy}>問題を解いて回復</button></>}<h3>メッセージ</h3><p>{watched?.message}</p><h3>操作</h3><p>マップをタップして移動。矢印ボタンは押し続けて移動できます。</p><p>施設の近くで「調べる」、素材の近くで「採取」を使いましょう。</p>{spectating&&<><p>8秒ごとにランダム切替</p><button className="rpg-outline" onClick={spectators.next}>次のプレイヤー</button></>}{roomCode?<><p>ROOM <strong className="rpg-room-code">{roomCode}</strong></p><button className="rpg-invite-button" onClick={copyInviteUrl}>{inviteCopied?'コピーしました':'招待URLをコピー'}</button></>:<p>ひとり用 · 通信なし</p>}{!roomCode&&<div className="rpg-save-controls"><h3>ワールドの保存</h3><p role="status">{saveStatus||'探索中は30秒ごとに自動保存します。'}</p><button className="rpg-outline" disabled={saving} onClick={()=>void persist()}>ワールドを保存する</button>{onTitle&&<button className="rpg-outline" disabled={saving} onClick={()=>void saveToTitle()}>保存してRPGタイトルへ</button>}</div>}<button className="rpg-outline" onClick={close}>学習ローグへ</button></section>}
+                {compact&&<section data-rpg-panel="menu" className="rpg-player-panel rpg-room-details"><h2>木漏れ日のフロンティア</h2><p>{world.gameMode==='BATTLE_ROYALE'?'バトルロイヤル':'協力'} · 戦闘勝利 {watched?.completedBattles||0}</p><p>{biomeAt(watched?.x??me.x,watched?.y??me.y).name}</p><h3>採取エネルギー</h3><p>{energyOf(watched?.life)} / {GATHER_ENERGY_MAX}</p>{!spectating&&<><p>採取1回で1消費、1問正解で2回復。時間では回復しません。</p><button className="rpg-outline" disabled={!onEnergyRequest} onClick={requestEnergy}>問題を解いて回復</button></>}<h3>メッセージ</h3><p>{watched?.message}</p><h3>操作</h3><p>マップをタップして移動。矢印ボタンは押し続けて移動できます。</p><p>施設の近くで「調べる」、素材の近くで「採取」を使いましょう。</p>{spectating&&<><p>8秒ごとにランダム切替</p><button className="rpg-outline" onClick={spectators.next}>次のプレイヤー</button></>}{roomCode?<><p>ROOM <strong className="rpg-room-code">{roomCode}</strong></p><button className="rpg-invite-button" onClick={copyInviteUrl}>{inviteCopied?'コピーしました':'招待URLをコピー'}</button></>:<p>ひとり用 · 通信なし</p>}{!roomCode&&!codeLabAssignment&&<div className="rpg-save-controls"><h3>ワールドの保存</h3><p role="status">{saveStatus||'探索中は30秒ごとに自動保存します。'}</p><button className="rpg-outline" disabled={saving} onClick={()=>void persist()}>ワールドを保存する</button>{onTitle&&<button className="rpg-outline" disabled={saving} onClick={()=>void saveToTitle()}>保存してRPGタイトルへ</button>}</div>}<button className="rpg-outline" onClick={close}>学習ローグへ</button></section>}
                 </div>
               </aside>
             </div>

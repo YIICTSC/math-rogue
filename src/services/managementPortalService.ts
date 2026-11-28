@@ -185,6 +185,12 @@ export const isManagedAssignmentActive = (assignment: ManagedAssignment) => {
   return !Number.isFinite(dueTime) || dueTime >= Date.now();
 };
 
+const isCodeLabUnit = (id: string) => /^code-lab:lab-\d{3}$/.test(id);
+const assignmentUnitIds = (assignment: ManagedAssignment) => assignment.units?.length
+  ? assignment.units.map(unit => unit.unitId) : [assignment.unitId];
+export const managedCodeLabUnits = (assignment: ManagedAssignment) => assignmentUnitIds(assignment).filter(isCodeLabUnit);
+export const isManagedCodeLabAssignment = (assignment: ManagedAssignment) => assignmentUnitIds(assignment).every(isCodeLabUnit);
+
 export const sortManagedAssignments = (items: ManagedAssignment[]) => [...items].sort((a, b) => {
   const priority = (assignment: ManagedAssignment) =>
     !isManagedAssignmentComplete(assignment) && isManagedAssignmentActive(assignment)
@@ -201,6 +207,7 @@ export const sortManagedAssignments = (items: ManagedAssignment[]) => [...items]
 export const getNextRequiredManagedAssignment = (items: ManagedAssignment[]) =>
   sortManagedAssignments(items).find((assignment) =>
     assignment.enforcementLevel !== 'launch_lock'
+    && !isManagedCodeLabAssignment(assignment)
     && (assignment.enforcementLevel === 'required' || assignment.requirementType === 'required')
     && isManagedAssignmentActive(assignment)
     && !isManagedAssignmentComplete(assignment),
@@ -209,6 +216,7 @@ export const getNextRequiredManagedAssignment = (items: ManagedAssignment[]) =>
 export const getNextLaunchLockedManagedAssignment = (items: ManagedAssignment[]) =>
   sortManagedAssignments(items).find((assignment) =>
     assignment.enforcementLevel === 'launch_lock'
+    && !isManagedCodeLabAssignment(assignment)
     && isManagedAssignmentActive(assignment)
     && !isManagedAssignmentComplete(assignment),
   ) || null;
@@ -443,6 +451,20 @@ export const managementPortalService = {
     };
     saveQueue([...getQueue(), event]);
     void this.flushProgress();
+  },
+
+  queueCodeLabCompletion(assignmentId:string,unitId:string,elapsedMs:number) {
+    if(!isCodeLabUnit(unitId)||!this.getProfile()||!childSafetyService.canUseLearningAggregation())return false;
+    const assignment=this.getCachedAssignments().find(row=>row.id===assignmentId&&managedCodeLabUnits(row).includes(unitId));
+    if(!assignment||!isManagedAssignmentActive(assignment))return false;
+    const eventId=`code-lab:${assignment.id}:${assignment.version}:${unitId}`;
+    const queue=getQueue();
+    if(!queue.some(row=>row.eventId===eventId))saveQueue([...queue,{
+      eventId,assignmentId,assignmentVersion:assignment.version,problemKey:unitId,unitId,correct:true,isRetry:false,
+      elapsedMs:Number.isFinite(elapsedMs)?Math.max(0,Math.round(elapsedMs)):0,occurredAt:new Date().toISOString(),platform:getPlatform(),schemaVersion:1,
+    }]);
+    void this.flushProgress();
+    return true;
   },
 
   queueLearningActivity(result: AssignmentAnswerResult, assignment?: AssignmentPayload | null) {

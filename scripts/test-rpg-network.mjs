@@ -12,7 +12,7 @@ const server = await createServer({
     "import.meta.env.VITE_RPG_PEER_PATH": '"/rpg"',
     "import.meta.env.VITE_RPG_PEER_SECURE": '"false"',
   },
-  server: { host: "127.0.0.1", port: 5197, strictPort: true },
+  server: { host: "127.0.0.1", port: 5197, strictPort: true, watch:{ignored:["**/public/**"]} },
   plugins: [
     {
       name: "network-fixture",
@@ -28,7 +28,7 @@ const server = await createServer({
   ],
 });
 await server.listen();
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath:process.env.RPG_QA_BROWSER });
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -324,12 +324,27 @@ try {
     const [host,guest]=window.migration.rooms;
     return guest.connections.get('host')?.open&&host.world.players[id]?.realm?.id==='geode';
   },migration.traveler);
+  await page.evaluate(()=>{
+    const [host,traveler,watcher]=window.migration.rooms;
+    window.labReports={};
+    for(const [label,room] of [['host',host],['traveler',traveler],['watcher',watcher]])
+      room.watchCodeLab(report=>window.labReports[label]=report);
+    const command=(id,name,args=[])=>({kind:'do',id,expr:{kind:'op',name,args:args.map(value=>({kind:'value',value}))}});
+    watcher.send({type:'code-lab',command:'run',program:{version:1,functions:[],handlers:[{event:'run',body:[
+      command('summon','summon'),command('wait','wait',[30]),command('message','message',['The abandoned program ran again.']),
+    ]}]}});
+  });
+  await page.waitForFunction(id=>window.labReports?.watcher?.status==='waiting'&&
+    window.migration.rooms[0].world.players[id].codeLabAgent,migration.watcher);
+  assert(await page.evaluate(()=>!window.labReports.host&&!window.labReports.traveler));
   await page.evaluate(()=>window.migration.rooms[0].close(false));
   await page.waitForFunction(({former,traveler})=>{
     const peers=window.migration.rooms.slice(1);
     return peers.filter(room=>room.host).length===1&&peers.every(room=>room.world?.hostId!==former&&
       room.world?.players[traveler]?.realm?.id==='geode'&&room.world.realms.geode.voxels.edits['32,2,51']==='wood');
   },migration,{timeout:45_000});
+  await page.waitForFunction(id=>window.migration.rooms.slice(1).every(room=>room.world.players[id]?.codeLabAgent?.pose==='sleep')&&
+    !window.labReports.watcher,migration.watcher);
   await page.evaluate(()=>window.migration.rooms[1].send({type:'native-learning',correctAnswers:1}));
   await page.waitForFunction(id=>window.migration.rooms[2].world.players[id]?.correctAnswers===1,migration.traveler);
   await page.evaluate(async()=>{
@@ -340,7 +355,7 @@ try {
   await page.waitForFunction(()=>window.migration.rooms[3].world?.realms?.geode?.voxels.edits['32,2,51']==='wood');
   await page.evaluate(()=>window.migration.rooms.forEach(room=>room.close(false)));
   assert.deepEqual(errors, []);
-  console.log('PASS real WebRTC guest reconnect, host migration, namespace deltas, and joining by the original invitation after migration.');
+  console.log('PASS real WebRTC guest reconnect, host migration, namespace deltas, Code Lab restart protection, and joining by the original invitation.');
 } finally {
   await browser.close();
   await server.close();

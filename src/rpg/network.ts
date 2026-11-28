@@ -1,4 +1,5 @@
 import {DedicatedConnection} from '../services/dedicatedConnection';
+import { codeLabReport, restoreCodeLab, restoreControllerPrograms, saveControllerPrograms, suspendCodeLabPlayer, type CodeLabReport } from './codeLab/authority';
 import {createHostRoomCode,roomAddress,type OnlineTransport} from '../services/onlineTransport';
 import {changedResidentAssets,stripResidentAssets,type ResidentAssets} from './town/residentTransport';
 import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState} from './worldDelta';
@@ -48,6 +49,23 @@ import {SessionEnd, sendFinalResult} from '../services/sessionResultDisplay';
 export class RpgRoom {
   private sessionEnd = new SessionEnd('rpg', () => this.close(false));
   transport:OnlineTransport='host';
+  private labReport?: CodeLabReport;
+  private labListener?: (report:CodeLabReport|undefined)=>void;
+  watchCodeLab(listener:(report:CodeLabReport|undefined)=>void) {
+    this.labListener=listener;
+    listener(this.labReport);
+    return ()=>{if(this.labListener===listener)this.labListener=undefined;};
+  }
+  private publishCodeLab(report:CodeLabReport|undefined) {
+    if(this.labReport===report)return;
+    this.labReport=report;
+    this.labListener?.(report);
+  }
+  private receiveCodeLab(packet:{type?:string;report?:CodeLabReport}) {
+    if(packet.type!=='code-lab-report')return false;
+    this.publishCodeLab(packet.report);
+    return true;
+  }
   onDungeonEvent: ((event: P2PEvent, from: string) => void) | null = null;
   private receiveDungeon(raw: unknown): boolean {
     const packet = raw as { type?: string; event?: P2PEvent; from?: string };
@@ -106,9 +124,9 @@ export class RpgRoom {
       if(d.type==='lobby'){const setup=normalizeRpgAdventureSetup(d.setup);if(!setup)throw new Error('冒険設定を受け取れませんでした。');onSetup?.(setup);this.status('');return true;}
       if(d.type==='init'&&d.world){
         this.resumeToken=typeof d.resumeToken==='string'?d.resumeToken:undefined;
-        this.world=unpackWorld(d.world);this.emit();this.status('');return true;
+        this.world=unpackWorld(d.world);this.publishCodeLab(undefined);this.emit();this.status('');return true;
       }
-      if(this.receiveResidentAssets(d)||this.receiveHeroAssets(d))return false;
+      if(this.receiveResidentAssets(d)||this.receiveHeroAssets(d)||this.receiveCodeLab(d))return false;
       this.receiveSharedWorld(d,()=>this.serverSend({type:'state-resync'}));return false;
     },()=>{
       if(this.closed)return;
@@ -164,6 +182,7 @@ export class RpgRoom {
     this.timer = setInterval(() => {
       if (!this.world) return;
       advanceWorld(this.world);
+      this.publishCodeLab(codeLabReport(this.world,this.selfId));
       if (this.world.revision !== this.lastRevision) {this.lastRevision=this.world.revision;this.emit();}
     }, 250);
     this.emit();
@@ -171,7 +190,14 @@ export class RpgRoom {
   resume(world:World,selfId:string) {
     if(!world.players[selfId]||world.ended)throw new Error('保存データを読み込めませんでした。');
     this.host=true;this.selfId=selfId;this.world=structuredClone(world);
-    this.timer=setInterval(()=>{if(!this.world)return;advanceWorld(this.world);if(this.world.revision!==this.lastRevision){this.lastRevision=this.world.revision;this.emit();}},250);
+    restoreCodeLab(this.world);
+    restoreControllerPrograms(this.world,selfId,saveControllerPrograms(world,selfId));
+    this.timer=setInterval(()=>{
+      if(!this.world)return;
+      advanceWorld(this.world);
+      this.publishCodeLab(codeLabReport(this.world,this.selfId));
+      if(this.world.revision!==this.lastRevision){this.lastRevision=this.world.revision;this.emit();}
+    },250);
     this.emit();
   }
   private emit() {
@@ -404,9 +430,11 @@ export class RpgRoom {
         if (this.world&&admitted&&!left&&!this.closed) {
           const player=this.world.players[conn.peer];
           if(player&&this.world.started&&!this.world.ended){
+            const now=Date.now();
+            suspendCodeLabPlayer(this.world,conn.peer,now);
             const resume=structuredClone(player);
             delete resume.duelId;delete resume.dungeonId;resume.team=null;
-            this.peerReservations.set(conn.peer,{player:resume,expires:Date.now()+PEER_REJOIN_MS});
+            this.peerReservations.set(conn.peer,{player:resume,expires:now+PEER_REJOIN_MS});
           }
           removePlayer(this.world, conn.peer);
           this.emit();
@@ -417,10 +445,21 @@ export class RpgRoom {
     });
     const residentCache=new Map<string,CreatedResident>();
     const heroCache=new Map<string,World['players'][string]['hero']>();
+    const labSent=new WeakMap<DataConnection,CodeLabReport>();
     this.timer = setInterval(() => {
       if (!this.world) return;
       for(const [id,entry] of this.peerReservations)if(entry.expires<Date.now())this.peerReservations.delete(id);
       advanceWorld(this.world);
+      this.publishCodeLab(codeLabReport(this.world,this.selfId));
+      for(const conn of this.connections.values()){
+        if(!conn.open||!this.world.players[conn.peer]||conn.dataChannel.bufferedAmount>131072)continue;
+        const report=codeLabReport(this.world,conn.peer);
+        if(labSent.get(conn)!==report){
+          conn.send(report?{type:'code-lab-report',report}:{type:'code-lab-report'});
+          if(report)labSent.set(conn,report);
+          else labSent.delete(conn);
+        }
+      }
       const revision=this.world.revision;
       if(revision===this.lastRevision&&[...this.connections.values()].every(conn=>!conn.open||!this.world?.players[conn.peer]||sent.get(conn.peer)===revision))return;
       this.lastRevision = this.world.revision;
@@ -516,6 +555,7 @@ export class RpgRoom {
             finish(new Error('冒険の状態を復元できませんでした。'));conn.close();return;
           }
           this.world=unpackWorld(data.world);
+          this.publishCodeLab(undefined);
           active=true;
           this.emit();
           if(resume)this.status('');
@@ -523,7 +563,7 @@ export class RpgRoom {
           return;
         }
         if(!active)return;
-        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data))return;
+        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data))return;
         this.receiveSharedWorld(data,()=>conn.send({type:'state-resync'}));
       });
       conn.on('close',lost);
@@ -552,6 +592,8 @@ export class RpgRoom {
             snapshot.hostId=this.selfId;
             snapshot.revision++;
             this.world=snapshot;
+            restoreCodeLab(snapshot);
+            this.publishCodeLab(undefined);
             previous?.destroy();
             this.listenAsPeerHost(replacement);
             this.status('');
@@ -593,6 +635,7 @@ export class RpgRoom {
     if (this.host && this.world) {
       const revision=this.world.revision;
       applyAction(this.world, this.selfId, action);
+      this.publishCodeLab(codeLabReport(this.world,this.selfId));
       if(this.world.revision!==revision)this.emit();
     } else this.connections.get("host")?.send({ type: "action", action });
   }

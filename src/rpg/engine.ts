@@ -1,4 +1,6 @@
 import { advanceFluids, fluidAt } from './placedFluids';
+import { advanceCodeLab, applyCodeLabAction, captureLabPlayerAction, observeLabPlayerAction, suspendCodeLabPlayer, type LabAction, type LabClassRules } from './codeLab/authority';
+import type { CodeLabAgent } from './codeLab/worldApi';
 import { advanceWildlife } from './lifestyle/wildlife';
 import { potionSeconds } from './explorationEquipment';
 import type { SandboxState } from './sandboxAccess';
@@ -163,9 +165,12 @@ export interface Adventurer {
   arcadePending?: {token:string;siteId:string;game:"FLIP"|"ROULETTE"|"SLOT";choice:number;roll:number};
   npcEventsSeen?: string[];
   npcEventResults?: Record<string, { choiceId: string; outcome: 'normal' | 'win' | 'lose' | 'fallback' }>;
+  codeLabAgent?: CodeLabAgent;
+  codeLabFacing?: number;
 }
 export interface World {
   creative?:true;
+  codeLabClass?: LabClassRules;
   realms?:Partial<Record<RealmId,RealmState>>;
   dimensionId?:RealmId;
   hostId?:string;
@@ -212,7 +217,7 @@ export interface World {
   bonusRankingKind: BonusRankingKind;
   revision: number;
 }
-export type Action = RoomAction | VoxelAction | FarmAction | CityAction | TownAction | SocialAction | LifeAction | StoryAction | DuelAction | ActivityAction
+export type Action = RoomAction | VoxelAction | FarmAction | CityAction | TownAction | SocialAction | LifeAction | StoryAction | DuelAction | ActivityAction | LabAction
   | { type: "move"; dx: number; dy: number }
   | { type: "team"; target: string | null }
   | { type: "native-enter"; siteId: string }
@@ -718,6 +723,7 @@ export function addPlayer(w: World, id: string, name: string) {
   return true;
 }
 export function removePlayer(w: World, id: string) {
+  suspendCodeLabPlayer(w,id,Date.now(),true);
   if (!w.players[id]) return;
   leaveDuels(w,id);
   leaveActivities(w,id);
@@ -757,8 +763,11 @@ export function applyAction(
   )
     return false;
   advanceWorld(w, now);
+  if(action.type==='code-lab')return applyCodeLabAction(w,p,action,now);
+  const observed=captureLabPlayerAction(w,p,action);
   const changed=applyWorldAction(w,p,action,now);
   if(changed&&w.creative&&!['move','voxel-move','voxel-jump','voxel-dive','voxel-snap'].includes(action.type))fillCreativeStock(p);
+  if(changed&&observed)observeLabPlayerAction(w,p,action,observed);
   return changed;
 }
 
@@ -1036,6 +1045,7 @@ export function advanceWorld(w: World, now = Date.now()) {
     advanceWildlife(view,now);
     commitRealm(w,id,view);
   }
+  advanceCodeLab(w,now);
   if (
     w.ended &&
     w.rewardAt !== null &&

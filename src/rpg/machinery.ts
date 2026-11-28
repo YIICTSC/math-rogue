@@ -18,6 +18,7 @@ import { REALMS, realmId, type RealmId } from './realmTerrain';
 export type MachineCell = { x: number; y: number; z: number };
 export type MachineMode = 'compare' | 'subtract';
 export type NoteInstrument = 'bell' | 'wood' | 'reed';
+export type ControllerRegistration = { id: string; name: string };
 export const NOTE_REPEATS = [0,1,2,3,4,6,8,12,16] as const;
 export type MachineCommand =
   | (MachineCell & { type: 'voxel-device'; command: 'use' | 'rotate' | 'piston-axis' | 'cart-ride' | 'cart-drive' | 'cart-stop' | 'cart-remove' | 'station-signal' | 'waygate-travel' })
@@ -66,6 +67,10 @@ interface Device {
   workTick?: number;
   waygate?: string;
   realm?:RealmId;
+  labInputs?: number[];
+  labOutputs?: number[];
+  labPulseEnds?: number[];
+  labRegistration?: ControllerRegistration;
 }
 type CartTimetable = { stops: string[]; dwellSeconds: number };
 interface Cart {
@@ -131,7 +136,7 @@ const needsTick = new Set<MachinePart>([
   'wooden_button', 'crystal_inverter', 'crystal_repeater', 'crystal_comparator', 'crystal_observer',
   'signal_gate', 'fence_gate', 'trapdoor', 'iron_door', 'steel_shutter', 'drawbridge', 'piston', 'sticky_piston', 'crystal_beacon', 'detector_rail',
   'hopper', 'dropper', 'dispenser', 'item_pipe', 'conveyor', 'item_sorter', 'item_collector',
-  ...Object.keys(PROCESSOR) as ProcessorPart[], 'farm_sensor', 'farm_machine',
+  ...Object.keys(PROCESSOR) as ProcessorPart[], 'farm_sensor', 'farm_machine', 'crystal_controller',
 ]);
 
 function workFor(w: World, state: MachineryState) {
@@ -351,13 +356,24 @@ const directed: ReadonlySet<MachinePart> = new Set(['crystal_inverter','crystal_
   'farm_sensor','presence_sensor','vibration_sensor','item_sensor']);
 const outputs: ReadonlySet<MachinePart> = new Set([
   'crystal_wire', 'crystal_source', 'crystal_lever', 'crystal_button', 'wooden_button',
-  'pressure_plate', 'weight_plate', 'daylight_sensor', 'water_sensor', 'detector_rail', 'tripwire_hook', ...directed,
+  'pressure_plate', 'weight_plate', 'daylight_sensor', 'water_sensor', 'detector_rail', 'tripwire_hook', 'crystal_controller', ...directed,
 ]);
+
+const controllerOutputs = [0, 1, 3] as const;
+function controllerPorts(cell: MachineCell, rotation: number) {
+  return controllerOutputs.map(turn => offset(cell,horizontal[(rotation + turn) & 3]));
+}
 
 function receive(w: World, state: MachineryState, source: MachineCell, target: MachineCell, isStep = false) {
   const id = keyOf(source), kind = kindAt(w, id);
   if (!isMachinePart(kind) || !outputs.has(kind)) return 0;
   if (isStep && kind !== 'crystal_wire') return 0;
+  if (kind==='crystal_controller') {
+    const device=state.devices[id];
+    if (device?.enabled===false) return 0;
+    const port=controllerPorts(source,rotationAt(w,id)).findIndex(cell=>keyOf(cell)===keyOf(target));
+    return device?.labOutputs?.[port]??0;
+  }
   if (directed.has(kind) && keyOf(offset(source, horizontal[rotationAt(w, id)])) !== keyOf(target)) return 0;
   if (kind==='tripwire_hook' && keyOf(offset(source,horizontal[(rotationAt(w,id)+2)&3]))!==keyOf(target)) return 0;
   return Math.max(0, (state.devices[id]?.signal ?? 0) - (kind === 'crystal_wire' && kindAt(w, keyOf(target)) === 'crystal_wire' ? 1 : 0));
@@ -632,6 +648,23 @@ function updateDevice(w: World, state: MachineryState, work: CircuitWork, key: s
   let signal: number;
   let changed = false;
   switch (kind) {
+    case 'crystal_controller': {
+      const inputs=[receiveRear(),receive(w,state,offset(cell,sides[4]),cell),receive(w,state,offset(cell,sides[5]),cell)];
+      if(inputs.some((value,i)=>value!==(device.labInputs?.[i]??0))) {
+        device.labInputs=inputs;
+        changed=true;
+      }
+      for (let port=0;port<3;port++) {
+        const end=device.labPulseEnds?.[port];
+        if (!end||state.tick<end)continue;
+        device.labPulseEnds![port]=0;
+        device.labOutputs![port]=0;
+        markNearby(work,state,cell);
+        changed=true;
+      }
+      signal=device.enabled===false?0:Math.max(0,...(device.labOutputs??[]));
+      break;
+    }
     case 'crystal_source': signal = 15; break;
     case 'crystal_lever': signal = device.enabled ? 15 : 0; break;
     case 'crystal_button':
@@ -756,6 +789,45 @@ export function inspectMachine(w: World, x: number, y: number, z: number) {
   const trailer=entry&&state ? trailerFor(state,entry[0]) : undefined;
   const locomotive=cart?.coupledTo ? state?.carts[cart.coupledTo] : undefined;
   return { device, cart, cartId:entry?.[0], trailer, locomotive, rotation:rotationAt(w,key), owner:w.voxels?.placedBy?.[key] };
+}
+
+export function ownedController(w:World, cell:MachineCell, owner:string) {
+  const key=keyOf(cell);
+  if(!allowedCell(w,cell)||kindAt(w,key)!=='crystal_controller'||w.voxels?.placedBy?.[key]!==owner||
+    !sandboxAllows(w,owner,cell,'device'))return undefined;
+  return stateOf(w)?.devices[key];
+}
+
+function validRegistration(value:unknown):value is ControllerRegistration {
+  const registration=value as ControllerRegistration|undefined;
+  return !!registration&&typeof registration.id==='string'&&/^[a-f0-9-]{36}$/.test(registration.id)&&
+    typeof registration.name==='string'&&!!registration.name.trim()&&registration.name.length<=72;
+}
+
+/** Code Lab writes owned physical terminals. The circuit solver handles all neighboring devices. */
+export function setControllerOutput(w:World,p:Adventurer,cell:MachineCell,port:number,level:number,ticks=0) {
+  const state=stateOf(w), key=keyOf(cell), device=state?.devices[key];
+  if(!state||!device||!allowedCell(w,cell)||kindAt(w,key)!=='crystal_controller'||device.enabled===false||
+    !sameOwner(w,key,p.id)||!sandboxAllows(w,p.id,cell,'device')||!whole(port,0,2)||!whole(level,0,15)||!whole(ticks,0,120))return false;
+  (device.labOutputs??=[0,0,0])[port]=level;
+  (device.labPulseEnds??=[0,0,0])[port]=ticks?state.tick+ticks:0;
+  markNearby(workFor(w,state),state,cell);
+  w.revision++;
+  return true;
+}
+
+export function clearControllerOutputs(w:World, owner?:string, keys?: Iterable<string>) {
+  const state=stateOf(w);
+  if(!state)return;
+  for(const key of keys??Object.keys(state.devices)){
+    const device=state.devices[key];
+    if(!device?.labOutputs||owner&&!sameOwner(w,key,owner))continue;
+    delete device.labOutputs;
+    delete device.labPulseEnds;
+    device.signal=0;
+    markNearby(workFor(w,state),state,fromKey(key));
+    w.revision++;
+  }
 }
 
 export function circuitConnections(w:World,cell:MachineCell) {
@@ -977,13 +1049,13 @@ export function advanceMachinery(w: World, now: number) {
   if (changed) w.revision++;
 }
 
-export function applyMachineCommand(w: World, p: Adventurer, command: MachineCommand, now: number) {
+export function applyMachineCommand(w: World, p: Adventurer, command: MachineCommand, now: number, workOrigin?:MachineCell) {
   if (typeof command.command !== 'string' || !allowedCell(w, command) || now - (p.voxelDeviceAt || 0) < 180) return false;
   const state = stateOf(w);
   if (!state) return false;
   const key = keyOf(command), cell = fromKey(key), kind = kindAt(w, key), device = state.devices[key];
-  const x = p.position3D?.x ?? p.x + .5, z = p.position3D?.z ?? p.y + .5;
-  const distance = Math.hypot(x - cell.x - .5, z - cell.z - .5, playerHeight(w, p) - cell.y);
+  const x = workOrigin?.x??p.position3D?.x??p.x+.5, z = workOrigin?.z??p.position3D?.z??p.y+.5;
+  const distance = Math.hypot(x - cell.x - .5, z - cell.z - .5, (workOrigin?.y??playerHeight(w,p)) - cell.y);
   if (distance > CART_REACH) return false;
   const owner = sameOwner(w, key, p.id);
   const cartEntry = Object.entries(state.carts).find(([, cart]) => cart.cell === key);
@@ -1168,6 +1240,10 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
     case 'use':
       if (!device) return false;
       if (kind === 'crystal_lever' || manuallyOpenedGate(kind)) device.enabled = !device.enabled;
+      else if (kind === 'crystal_controller' && owner) {
+        device.enabled = device.enabled===false;
+        clearControllerOutputs(w,p.id,[key]);
+      }
       else if (kind === 'crystal_button' || kind === 'wooden_button') device.until = state.tick + (kind === 'wooden_button' ? 8 : 4);
       else if (kind === 'crystal_beacon' && owner) {
         if (device.enabled) device.enabled = false;
@@ -1252,6 +1328,10 @@ export function restoreMachinery(w: World) {
     const candidate = saved?.devices?.[key];
     const state = candidate && typeof candidate === 'object' ? candidate : { signal: 0 };
     const device: Device = { signal: whole(state.signal, 0, 15) ? state.signal : 0 };
+    if (block==='crystal_controller') {
+      device.signal=0;
+      if(validRegistration(state.labRegistration))device.labRegistration={id:state.labRegistration.id,name:state.labRegistration.name};
+    }
     for (const flag of ['enabled', 'opened', 'blocked', 'requested'] as const) {
       if (typeof state[flag] === 'boolean') device[flag] = state[flag];
     }

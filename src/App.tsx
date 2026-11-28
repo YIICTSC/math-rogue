@@ -1699,6 +1699,7 @@ const App: React.FC = () => {
     const rpgCustomHeroRef=useRef<import("./rpg/customHero").CustomHero|null>(null);
     const rpgEditingProblemsRef=useRef(false);
     const [rpgStartIntent,setRpgStartIntent]=useState<RpgStartIntent>('solo');
+    const [rpgCodeLabAssignment,setRpgCodeLabAssignment]=useState<string>();
     const [rpgResumeSave,setRpgResumeSave]=useState<RpgWorldSave|null>(null);
     const [rpgSceneError, setRpgSceneError] = useState('');
     const rpgSnapshotRef = useRef<RpgSnapshot | null>(null);
@@ -7107,7 +7108,7 @@ const App: React.FC = () => {
         }));
     };
 
-    const launchNewAdventure = (themeOverride: VisualThemeId = visualTheme, rpgOnline = false, inviteByCode = false, entry: RpgStartIntent = 'solo') => {
+    const launchNewAdventure = (themeOverride: VisualThemeId = visualTheme, rpgOnline = false, inviteByCode = false, entry: RpgStartIntent = 'solo', codeLabAssignment?:string) => {
         setRpgResumeSave(null);
         setPendingRpgTitle(false);
         if(rpgOnline){setRpgPreparationComplete(false);rpgStarterRelicRef.current=null;rpgCustomHeroRef.current=null;rpgEditingProblemsRef.current=false;}
@@ -7129,6 +7130,7 @@ const App: React.FC = () => {
             return;
         }
         if (rpgOnline && !stateRef.current.rpgOnline) rpgMainStateRef.current = structuredClone(stateRef.current);
+        setRpgCodeLabAssignment(codeLabAssignment);
         unlockGameAudio();
         const assignmentModePool = activeAssignment?.gameMode === 'FREE' ? getAssignmentModePool(activeAssignment) : undefined;
         const assignmentHasCustomProblems = activeAssignment?.gameMode === 'FREE' && activeAssignment.customProblems.length > 0;
@@ -7202,6 +7204,7 @@ const App: React.FC = () => {
     };
 
     const resumeRpgAdventure = (save: RpgWorldSave) => {
+        setRpgCodeLabAssignment(undefined);
         const setup: RpgAdventureSetup|undefined = shouldSkipAssignmentModeSelection && assignmentProblemSource?.gameMode==='FREE'
             ? {
                 visualTheme: save.world.setup?.visualTheme || visualTheme,
@@ -21946,6 +21949,7 @@ const App: React.FC = () => {
                                 }}
                                 autoJoinInvite={rpgInviteParticipantRef.current && Boolean(rpgInviteCode)}
                                 initialIntent={rpgStartIntent}
+                                codeLabAssignment={rpgCodeLabAssignment}
                                 resumeSave={rpgResumeSave}
                                 onTitle={()=>{returnToTitle();setRpgResumeSave(null);setRpgTitleOpen(true);}}
                                 onEnergyRequest={()=>{const snapshot=rpgSnapshotRef.current,me=snapshot?.world.players[snapshot.selfId];if(!me||snapshot?.world.ended||me.spectator||me.life?.work||me.nativeScene||me.duelId||me.dungeonId||me.arcadePending)return;setRpgEnergyLearning(true);setGameState(prev=>({...prev,eventLearningPending:undefined,screen:getChallengeScreenForMode(localAssignmentProblemConfig?.mode||prev.mode)}));audioService.playBGM('math');}}
@@ -23023,6 +23027,11 @@ const App: React.FC = () => {
                     open={showAssignmentInbox && !showAgePrivacySetup && !showStudentGradeSurvey}
                     onClose={() => setShowAssignmentInbox(false)}
                     onSelect={openManagedAssignment}
+                    onOpenCodeLab={canRunRpgOnline ? id => {
+                        setShowAssignmentInbox(false);
+                        setRpgStartIntent('creative');
+                        launchNewAdventure(visualTheme, true, false, 'creative', id);
+                    } : undefined}
                     onProfileChange={setManagementProfile}
                     languageMode={languageMode}
                 />

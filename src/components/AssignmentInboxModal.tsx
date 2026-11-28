@@ -6,7 +6,9 @@ import {
   ManagementRelationship,
   getNextLaunchLockedManagedAssignment,
   getNextRequiredManagedAssignment,
+  isManagedAssignmentActive,
   isManagedAssignmentComplete,
+  isManagedCodeLabAssignment,
   managementPortalService,
   sortManagedAssignments,
 } from '../services/managementPortalService';
@@ -17,6 +19,7 @@ type Props = {
   open: boolean;
   onClose: () => void;
   onSelect: (assignment: AssignmentPayload) => void;
+  onOpenCodeLab?: (assignmentId: string) => void;
   onProfileChange: (profile: ManagementProfile | null) => void;
   languageMode: LanguageMode;
 };
@@ -36,7 +39,7 @@ const isDueSoon = (dueAt?: string | null) => {
   return remaining > 0 && remaining <= 3 * 86400000;
 };
 
-export default function AssignmentInboxModal({ open, onClose, onSelect, onProfileChange, languageMode }: Props) {
+export default function AssignmentInboxModal({ open, onClose, onSelect, onOpenCodeLab, onProfileChange, languageMode }: Props) {
   const [profile, setProfile] = useState<ManagementProfile | null>(() => managementPortalService.getProfile());
   const [assignments, setAssignments] = useState<ManagedAssignment[]>(() => managementPortalService.getCachedAssignments());
   const [relationships, setRelationships] = useState<ManagementRelationship[]>([]);
@@ -150,6 +153,10 @@ export default function AssignmentInboxModal({ open, onClose, onSelect, onProfil
   };
 
   const openAssignment = async (assignment: ManagedAssignment) => {
+    if (isManagedCodeLabAssignment(assignment)) {
+      if (isManagedAssignmentActive(assignment)) onOpenCodeLab?.(assignment.id);
+      return;
+    }
     setOpeningId(assignment.id);
     setError('');
     try {
@@ -237,30 +244,32 @@ export default function AssignmentInboxModal({ open, onClose, onSelect, onProfil
                 const progress = Math.min(100, Math.round(Number(assignment.correctCount || 0) / target * 100));
                 const completed = isManagedAssignmentComplete(assignment) || progress >= 100;
                 const blockedByRequired = Boolean(nextRequiredAssignment && nextRequiredAssignment.id !== assignment.id);
+                const codeLab = isManagedCodeLabAssignment(assignment);
+                const codeLabLabel = languageMode === 'ENGLISH' ? 'Open Code Lab' : languageMode === 'HIRAGANA' ? 'Code Labを ひらく' : 'Code Labを開く';
                 return (
                   <article key={assignment.id} className={`rounded-2xl border p-4 sm:p-5 ${completed ? 'border-emerald-800 bg-emerald-950/20' : 'border-slate-700 bg-slate-900'}`}>
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-black">
                           <span className="rounded-full bg-cyan-950 px-2 py-1 text-cyan-200">{t(assignment.subject)}</span>
-                          <span className={`rounded-full px-2 py-1 ${assignment.enforcementLevel === 'launch_lock' ? 'bg-fuchsia-900 text-fuchsia-100 ring-2 ring-fuchsia-400/50' : assignment.enforcementLevel === 'required' || assignment.requirementType === 'required' ? 'bg-rose-950 text-rose-200' : 'bg-slate-800 text-slate-300'}`}>{t(assignment.enforcementLevel === 'launch_lock' ? '最優先課題（起動時開始）' : assignment.enforcementLevel === 'required' || assignment.requirementType === 'required' ? '必須課題' : '任意課題')}</span>
-                          <span className="rounded-full bg-indigo-950 px-2 py-1 text-indigo-200">{t(assignment.playMode === 'problem_only' ? '問題チャレンジのみ' : 'フリー')}</span>
+                          {!codeLab && <span className={`rounded-full px-2 py-1 ${assignment.enforcementLevel === 'launch_lock' ? 'bg-fuchsia-900 text-fuchsia-100 ring-2 ring-fuchsia-400/50' : assignment.enforcementLevel === 'required' || assignment.requirementType === 'required' ? 'bg-rose-950 text-rose-200' : 'bg-slate-800 text-slate-300'}`}>{t(assignment.enforcementLevel === 'launch_lock' ? '最優先課題（起動時開始）' : assignment.enforcementLevel === 'required' || assignment.requirementType === 'required' ? '必須課題' : '任意課題')}</span>}
+                          <span className="rounded-full bg-indigo-950 px-2 py-1 text-indigo-200">{codeLab ? 'Code Lab' : t(assignment.playMode === 'problem_only' ? '問題チャレンジのみ' : 'フリー')}</span>
                           <span className={completed ? 'text-emerald-300' : 'text-amber-300'}>{statusLabel(completed ? 'completed' : assignment.status)}</span>
                         </div>
                         <h3 className="truncate text-lg font-black" data-allow-japanese>{t(assignment.title)}</h3>
                         {assignment.sourceGroupName && <p className="mt-1 text-xs font-black text-cyan-300" data-allow-japanese>{t('配信元')}: {assignment.sourceGroupName}</p>}
-                        <p className="mt-1 text-sm text-slate-400" data-allow-japanese>{unitCount > 1 ? `${languageMode === 'ENGLISH' ? `${unitCount} units` : `${unitCount}単元`}・` : ''}{t(assignment.unitLabel)}・{t('目標')} {formatQuestionCount(target)}{assignment.dueAt ? `・${t('期限')} ${new Date(assignment.dueAt).toLocaleString(languageMode === 'ENGLISH' ? 'en-US' : 'ja-JP')}` : `・${t('期限なし')}`}</p>
+                        <p className="mt-1 text-sm text-slate-400" data-allow-japanese>{unitCount > 1 ? `${languageMode === 'ENGLISH' ? `${unitCount} units` : `${unitCount}単元`}・` : ''}{t(assignment.unitLabel)}{!codeLab && `・${t('目標')} ${formatQuestionCount(target)}`}{assignment.dueAt ? `・${t('期限')} ${new Date(assignment.dueAt).toLocaleString(languageMode === 'ENGLISH' ? 'en-US' : 'ja-JP')}` : `・${t('期限なし')}`}</p>
                         {assignment.description && <p className="mt-2 text-xs leading-5 text-slate-300" data-allow-japanese>{t(assignment.description)}</p>}
                         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400" style={{ width: `${progress}%` }} /></div>
-                        <small className="mt-1 block text-slate-500">{formatProgress(assignment.correctCount, target, assignment.retryCorrectCount)}</small>
+                        <small className="mt-1 block text-slate-500">{codeLab ? `${assignment.correctCount}/${target}` : formatProgress(assignment.correctCount, target, assignment.retryCorrectCount)}</small>
                       </div>
                       <button
                         type="button"
-                        disabled={completed || blockedByRequired || Boolean(openingId)}
+                        disabled={completed || blockedByRequired || Boolean(openingId) || codeLab && (!onOpenCodeLab || !isManagedAssignmentActive(assignment))}
                         onClick={() => void openAssignment(assignment)}
                         className="shrink-0 rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400"
                       >
-                        {t(completed ? '達成済み' : blockedByRequired ? '先に必須課題' : openingId === assignment.id ? '読込中…' : assignment.status === 'in_progress' ? 'つづきから' : '課題を開く')}
+                        {codeLab && !completed && !blockedByRequired ? codeLabLabel : t(completed ? '達成済み' : blockedByRequired ? '先に必須課題' : openingId === assignment.id ? '読込中…' : assignment.status === 'in_progress' ? 'つづきから' : '課題を開く')}
                       </button>
                     </div>
                   </article>

@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-Ol0Sap6xGHY6flKBLna4iYhXDC7J1bTSWp9Rt/KAlBw=
+
 importers:
 
   .:
@@ -44,6 +46,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^5.1.1
         version: 5.2.0(supports-color@7.2.0)(vite@7.3.6(@types/node@22.20.1)(jiti@1.21.7))
+      blockly:
+        specifier: 13.5.0
+        version: 13.5.0
       katex:
         specifier: ^0.16.47
         version: 0.16.47
@@ -1310,6 +1315,15 @@ packages:
   binary-extensions@2.3.0:
     resolution: {integrity: sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==}
     engines: {node: '>=8'}
+
+  blockly@13.5.0:
+    resolution: {integrity: sha512-naWZHTzwnFHI8XZBLRGwTHODb71KDH+U79dCPaohKsEYnWUgFL3Cq6AaZzDAMHtAj5NdtTuUnKJ982saalVfhQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      jsdom: '>=27.4.0 <31.0.0'
+    peerDependenciesMeta:
+      jsdom:
+        optional: true
 
   bluebird@3.7.2:
     resolution: {integrity: sha512-XpNj6GDQzdfW+r2Wnn7xiSAd7TM3jzkxGXBGTtWKuSXv1xUV+azxAm8jdWZN06QTQk+2N2XB9jRDkvbmQmcRtg==}
@@ -4152,6 +4166,8 @@ snapshots:
   big-integer@1.6.52: {}
 
   binary-extensions@2.3.0: {}
+
+  blockly@13.5.0: {}
 
   bluebird@3.7.2: {}
 

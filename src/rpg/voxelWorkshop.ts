@@ -42,7 +42,7 @@ export function workshopStatus(w:World,p:Adventurer,r:WorkshopRecipe,amount=1){
  if(energyOf(p.life)+1e-8<.1*amount)return 'energy';
  return 'ready';
 }
-export function applyWorkshop(w:World,p:Adventurer,a:WorkshopAction,now:number){
+export function applyWorkshop(w:World,p:Adventurer,a:WorkshopAction,now:number,workOrigin?:{x:number;y:number;z:number}){
  if(farmBusy(w,p)||p.life?.indoors||now-(p.life?.workshopAt||0)<200)return false;
  const lp=lifePlayer(p),tell=(message:string)=>{p.message=message;w.revision++;return true;};
  if(a.type==='voxel-bottle-honey'){
@@ -103,7 +103,8 @@ export function applyWorkshop(w:World,p:Adventurer,a:WorkshopAction,now:number){
  if(a.type==='voxel-storage'){
   if(![a.x,a.y,a.z,a.amount].every(Number.isInteger)||a.amount<1||a.amount>64||!Object.hasOwn(ALL_MATERIAL_NAMES,a.item)||!['deposit','withdraw'].includes(a.direction))return false;
   const block=blockAt(w,a.x,a.y,a.z);
-  if(!machineStorage(block)||!sandboxAllows(w,p.id,a,'storage')||(block!=='chest'&&w.voxels?.placedBy?.[voxelKey(a.x,a.y,a.z)]!==p.id)||Math.hypot(a.x+.5-(p.position3D?.x??p.x+.5),a.z+.5-(p.position3D?.z??p.y+.5),a.y-playerHeight(w,p))>3.5)return false;
+  const pos=workOrigin??p.position3D??{x:p.x+.5,y:playerHeight(w,p),z:p.y+.5};
+  if(!machineStorage(block)||!sandboxAllows(w,p.id,a,'storage')||(block!=='chest'&&w.voxels?.placedBy?.[voxelKey(a.x,a.y,a.z)]!==p.id)||Math.hypot(a.x+.5-pos.x,a.z+.5-pos.z,a.y-pos.y)>3.5)return false;
   const containers=w.voxels!.containers??={},container=containers[voxelKey(a.x,a.y,a.z)]??={items:{}},to=a.direction==='deposit'?container.items:lp.bag,from=a.direction==='deposit'?lp.bag:container.items;
   if((from[a.item]||0)<a.amount)return false;
   if(a.direction==='deposit'&&!canStore(to,a.item,a.amount,block))return tell('チェストがいっぱいです。');

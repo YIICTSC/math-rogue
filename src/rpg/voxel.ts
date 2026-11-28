@@ -12,7 +12,7 @@ import { applyCavern, cavernBlock, cavernStructure, cavernWater, type CavernActi
 import { applyBuildingAction, buildingSupport, isClimbingBlock, openDecoration, recordBuildingEdit, terrainJumpFactor, terrainMoveFactor,
  type BuildingAction, type BuildingDetails } from './buildingPhysics';
 import { isGatePart, isMachinePart, isThinMachinePart, isRail } from './machineryParts';
-import { activeBeaconAt, applyMachineCommand, canAddMachinePart, cartWorkbench, hasPistonHead, machineStorage, poweredGateOpen, recordMachineEdit, ridingCart, type MachineCommand, type MachineryState } from './machinery';
+import { activeBeaconAt, applyMachineCommand, canAddMachinePart, cartWorkbench, hasPistonHead, machineStorage, poweredGateOpen, recordMachineEdit, ridingCart, type MachineCell, type MachineCommand, type MachineryState } from './machinery';
 import {traceAdventureSprings,type SpringWater} from './adventureHydrology';
 import {adventureElevation,adventureRoadGrades} from './adventureTerrain';
 import {BUILDING_GOALS,buildingMeetsGoal,surveyBuildings,distributeBuildingGoalRewards} from './buildingGoals';
@@ -234,7 +234,7 @@ function undoSandboxPlacement(w:World,p:Adventurer,number:number) {
  recordSandboxEvent(w,p,{kind:'undo',tile:event.tile,block});
  return true;
 }
-export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number){
+export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOrigin?:MachineCell){
  if(a.type==='voxel-creative-flight')return false;
  if(a.type==='voxel-dimension')return false;
  if(a.type==='voxel-pack-animal')return !farmBusy(w,p)&&applyPackAction(w,p,a,now,!!p.gliding||!!boardedBoat(w,p.id));
@@ -254,7 +254,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number){
   return changed;
  }
  if(a.type==='voxel-device'){
-  const changed=!farmBusy(w,p)&&applyMachineCommand(w,p,a,now);
+  const changed=!farmBusy(w,p)&&applyMachineCommand(w,p,a,now,workOrigin);
   if(changed)recordSandboxEvent(w,p,{kind:'device',tile:{x:a.x,y:a.y,z:a.z}});
   return changed;
  }
@@ -265,7 +265,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number){
  }
  if(a.type==='voxel-craft'||a.type==='voxel-storage'||a.type==='voxel-compost'||a.type==='voxel-seeds'||a.type==='voxel-tools'||a.type==='voxel-potion'||a.type==='voxel-bottle-honey'||a.type==='voxel-summon'){
   const revision=w.voxels?.revision;
-  const changed=applyWorkshop(w,p,a,now);
+  const changed=applyWorkshop(w,p,a,now,workOrigin);
   if(changed&&a.type==='voxel-storage'&&w.voxels?.revision!==revision)recordSandboxEvent(w,p,{kind:'storage',tile:{x:a.x,y:a.y,z:a.z}});
   return changed;
  }
@@ -348,7 +348,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number){
   return true;
  }
  let {x,y,z}=a;if(![x,y,z].every(Number.isInteger))return false;if(a.type==='voxel-break'&&blockAt(w,x,y,z)==='door-top')y--;if(![x,y,z].every(Number.isInteger)||y<=MIN_DEPTH||y>MAX_HEIGHT||protectedVoxel(w,x,z)||cavernStructure(w,x,y,z)||now-(p.voxelAt||0)<220)return false;
- const pos=p.position3D??{x:p.x+.5,z:p.y+.5};if(Math.hypot(x+.5-pos.x,y+.5-(playerHeight(w,p)+EYE_HEIGHT),z+.5-pos.z)>4.5)return false;
+ const pos=workOrigin??p.position3D??{x:p.x+.5,y:playerHeight(w,p),z:p.y+.5};if(Math.hypot(x+.5-pos.x,y+.5-(pos.y+EYE_HEIGHT),z+.5-pos.z)>4.5)return false;
  if(!sandboxAllows(w,p.id,{x,y,z},a.type==='voxel-break'?'break':'build'))return false;
  const lp=lifePlayer(p),existing=blockAt(w,x,y,z),state=upgrade(w);
  const cost=a.type==='voxel-break'&&existing?miningCost(existing,p,w):voxelPlaceCost(w,p);

@@ -5,6 +5,8 @@ import { packAnimals, ridingAnimal } from './packAnimals';
 import { isMachinePart } from './machineryParts';
 import { visibleWildlife, WILDLIFE } from './lifestyle/wildlife';
 import { drawCreature } from './lifestyle/creatureArt';
+import { drawGakuroids, drawLabGameMarkers } from './codeLab/agentSprite';
+import type { LabGame } from './codeLab/worldApi';
 import { collarColor } from './farm/animalLook';
 import { walkingPet } from './farm/companions';
 import { animalPose } from './lifestyle/animalMotion';
@@ -261,6 +263,7 @@ export default function WorldCanvas({
   onPlayer,
   overview = false,
   machineLayer,
+  labGame,
   languageMode = "JAPANESE",
   visualTheme = world.setup?.visualTheme || "elementary",
 }: {
@@ -270,12 +273,14 @@ export default function WorldCanvas({
   onPlayer?: (id: string) => void;
   overview?: boolean;
   machineLayer?: MachineLayer;
+  labGame?: LabGame;
   languageMode?: LanguageMode;
   visualTheme?: VisualThemeId;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
     camera = useRef({ x: 0, y: 0, scale: 1 }),
-    latest = useRef(world), layerRef = useRef(machineLayer);
+    latest = useRef(world), layerRef = useRef(machineLayer), gameRef=useRef(labGame);
+  gameRef.current=labGame;
   latest.current = world;
   layerRef.current = machineLayer;
   useEffect(() => {
@@ -435,6 +440,8 @@ export default function WorldCanvas({
         }
       }
       drawFarms(c,w,time,!prefs.reducedMotion,{minX,maxX,minY,maxY});
+      if(!overview)drawGakuroids(c,w,T,{minX,maxX,minY,maxY},layerRef.current?.height??playerHeight(w,p),prefs.reducedMotion,time);
+      if(!overview)drawLabGameMarkers(c,gameRef.current,T,layerRef.current?.height??playerHeight(w,p));
       if (!overview) {
         const viewer=mapPosition(p);
         const feet=playerHeight(w,p);

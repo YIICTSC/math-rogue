@@ -17,6 +17,7 @@ export const MACHINE_PARTS = {
   crystal_repeater: ['リピーター', 'Repeater', 'リピーター', '#cb9a78', 'circuit'],
   crystal_comparator: ['コンパレーター', 'Comparator', 'コンパレーター', '#ba7598', 'circuit'],
   crystal_observer: ['オブザーバー', 'Observer', 'オブザーバー', '#7992a2', 'sensor'],
+  crystal_controller: ['魔晶コントローラー', 'Crystal controller', 'ましょうコントローラー', '#4d9f9c', 'circuit'],
   crystal_lamp: ['魔晶ランプ', 'Crystal lamp', 'ましょうランプ', '#f3be60', 'lamp'],
   copper_lamp: ['銅ランプ', 'Copper lamp', 'どうランプ', '#d89668', 'lamp'],
   signal_gate: ['自動ゲート', 'Powered gate', 'じどうゲート', '#ac996f', 'gate'],

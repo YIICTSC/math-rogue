@@ -1,0 +1,52 @@
+import { assetUrl } from '../../utils/assetPaths';
+import type { World } from '../engine';
+import { AGENT_POSES, type CodeLabAgent, type LabGame } from './worldApi';
+export const gakuroidPortrait = () => assetUrl('sprites/rpg/gakuroid/portrait.webp');
+let strip: HTMLImageElement | undefined;
+export function agentPose(agent:CodeLabAgent,quiet:boolean,now=Date.now()) {
+  return quiet?'idle':['sleep','error'].includes(agent.pose)||now-agent.changedAt<1200?agent.pose:'idle';
+}
+export function drawGakuroids(ctx:CanvasRenderingContext2D,world:World,tile:number,
+  bounds:{minX:number;maxX:number;minY:number;maxY:number},height:number|undefined,reduced:boolean,time:number) {
+  for(const player of Object.values(world.players)){
+    const agent=player.codeLabAgent;
+    if(!agent||player.spectator||agent.realm!==world.dimensionId)continue;
+    const {x,y,z}=agent.cell;
+    if(x<bounds.minX||x>=bounds.maxX||z<bounds.minY||z>=bounds.maxY||height!==undefined&&Math.abs(y-height)>1.5)continue;
+    if(!strip){strip=new Image();strip.src=assetUrl('sprites/rpg/gakuroid/motion.webp');}
+    if(!strip.complete||!strip.naturalWidth)continue;
+    const size=tile*1.9, px=(x+.5)*tile, py=(z+.52)*tile;
+    const frame=Math.max(0,AGENT_POSES.indexOf(agentPose(agent,reduced)))*2+(reduced?0:Math.floor(time/180)%2);
+    ctx.save();
+    ctx.fillStyle='#101d24aa';
+    ctx.beginPath();
+    ctx.ellipse(px,py+.075*size,.23*size,.085*size,0,0,Math.PI*2);
+    ctx.fill();
+    if(agent.color!=='jade')ctx.filter=agent.color==='amber'?'hue-rotate(306deg) saturate(1.25)':'hue-rotate(59deg) saturate(1.23)';
+    ctx.drawImage(strip,frame*64,agent.facing*64,64,64,px-size*.5,py-size*.86,size,size);
+    ctx.restore();
+  }
+}
+
+export function labGameMarkers(game:LabGame|undefined){
+  if(!game||game.outcome)return [];
+  const points=game.targets.filter(target=>!target.collected).map(target=>({...target.cell,goal:false}));
+  if(game.goal)points.push({...game.goal,goal:true});
+  return points;
+}
+
+export function drawLabGameMarkers(ctx:CanvasRenderingContext2D,game:LabGame|undefined,tile:number,height:number) {
+  for(const marker of labGameMarkers(game)){
+    if(Math.abs(marker.y-height)>1.5)continue;
+    const x=(marker.x+.5)*tile,z=(marker.z+.5)*tile;
+    ctx.save();
+    ctx.translate(x,z);
+    ctx.strokeStyle=marker.goal?'#a3f7eb':'#ffe0a0';
+    ctx.fillStyle=marker.goal?'#1b564c':'#9b5b22';
+    ctx.lineWidth=1.5;
+    ctx.rotate(Math.PI/4);
+    ctx.fillRect(-tile*.21,-tile*.21,tile*.42,tile*.42);
+    ctx.strokeRect(-tile*.21,-tile*.21,tile*.42,tile*.42);
+    ctx.restore();
+  }
+}

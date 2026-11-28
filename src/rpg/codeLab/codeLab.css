@@ -1,0 +1,192 @@
+.code-lab {
+  --lab-ink: #f6e9d1;
+  --lab-muted: #acc3c2;
+  --lab-accent: #96e3c9;
+  --lab-brass: #e6b876;
+  --lab-panel: #142c35;
+  --lab-edge: #375660;
+  color: var(--lab-ink);
+  background: radial-gradient(ellipse at 65% -30%, #2e5757, transparent 58%), #0b1d28;
+  font: 500 14px/1.45 system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0,1fr) auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+  isolation: isolate;
+}
+.code-lab button, .code-lab select, .code-lab input, .code-lab textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.code-lab button, .code-lab select {
+  background: #213b45;
+  border: 1px solid var(--lab-edge);
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.code-lab button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.code-lab button:hover:not(:disabled) { background: #32525a; }
+.code-lab button[aria-pressed=true] { background: #284c46; border-color: var(--lab-accent); color: #eafff2; }
+.code-lab button:disabled { opacity: .42; cursor: default; }
+.code-lab button:focus-visible, .code-lab input:focus-visible, .code-lab select:focus-visible, .code-lab textarea:focus-visible {
+  outline: 2px solid var(--lab-brass);
+  outline-offset: 1px;
+}
+.code-lab input, .code-lab textarea {
+  background: #0d202a;
+  border: 1px solid var(--lab-edge);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.code-lab-header, .code-lab-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px clamp(9px,1.4vw,22px);
+  border-bottom: 1px solid var(--lab-edge);
+}
+.code-lab-header { min-height: 62px; grid-row: 1; }
+.code-lab-brand { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+.code-lab-brand img { width: 51px; height: 51px; object-fit: contain; }
+.code-lab h1, .code-lab h2 { font-weight: 760; margin: 0; letter-spacing: .025em; }
+.code-lab h1 { font-size: clamp(20px,2.5vw,28px); color: var(--lab-brass); line-height: 1.12; }
+.code-lab-brand input { max-width: min(44vw,310px); border-color: transparent; background: transparent; padding: 1px 4px; }
+.code-lab-brand input:hover { border-color: var(--lab-edge); }
+.code-lab nav, .code-lab-segment { display: flex; gap: 5px; }
+.code-lab-bar { grid-row: 2; flex-wrap: wrap; background: #102530; }
+.code-lab button.code-lab-run { color: #082f2d; font-weight: 800; background: var(--lab-accent); border-color: #a8f3d7; min-width: 88px; }
+.code-lab button.code-lab-run:hover { background: #bcffe2; }
+.code-lab-runtime-state { margin-inline-start: auto; font-weight: 720; color: var(--lab-muted); white-space: nowrap; }
+.code-lab-runtime-state.state-running, .code-lab-runtime-state.state-done { color: var(--lab-accent); }
+.code-lab-runtime-state.state-error { color: #ffb49b; }
+.code-lab-main { grid-row: 5; display: grid; grid-template-columns: minmax(136px, 15%) minmax(0,1fr) minmax(240px,34%); min-height: 0; }
+.code-lab-screen-world.code-lab-full .code-lab-main, .code-lab-full .code-lab-main { grid-template-columns: minmax(140px,15%) minmax(0,1fr); }
+.code-lab-full .code-lab-preview { display: none; }
+.code-lab-palette, .code-lab-preview { min-width: 0; min-height: 0; background: var(--lab-panel); }
+.code-lab-palette { display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: hidden; }
+.code-lab-search { display: flex; align-items: center; gap: 5px; color: var(--lab-muted); }
+.code-lab-search input { width: 100%; min-height: 34px; }
+.code-lab-categories { display: grid; flex: 1; gap: 4px; align-content: start; min-height: 0; overflow-y: auto; }
+.code-lab-categories button {
+  border-inline-start: 4px solid var(--category-color);
+  justify-content: flex-start;
+  text-align: start;
+  padding-inline: 8px;
+}
+.code-lab-picker { display: grid; gap: 5px; }
+.code-lab-picker > select:first-child { display: none; }
+.code-lab-edit { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #e6e3d5; }
+.code-lab-edit-bar, .code-lab-edit-tools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 37px;
+  background: #162d37;
+  padding: 5px 7px;
+}
+.code-lab-edit-bar button:last-child, .code-lab-edit-tools button:last-child { margin-inline-start: auto; }
+.code-lab-workspace { flex: 1 1 auto; min-height: 0; position: relative; }
+.code-lab-workspace[hidden] { display: none; }
+.code-lab-workspace .blocklyMainBackground { fill: #e9e7db; }
+.code-lab-workspace .blocklyFlyoutBackground { fill: #d1d8cb; }
+.code-lab-workspace .blocklyText { font: 600 15px system-ui,sans-serif; }
+.code-lab-source { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; overflow: auto; background: #112029; color: #dcf5ed; }
+.code-lab-source p { display: flex; align-items: center; gap: 7px; margin: 0; padding: 10px 13px; color: var(--lab-muted); }
+.code-lab-source textarea { flex: 1; min-height: 0; padding: 10px 15px 18px; margin: 0 8px; tab-size: 2; font: 13px/1.5 ui-monospace,monospace; resize: none; white-space: pre; }
+.code-lab-text-actions { display: flex; gap: 6px; padding: 6px 8px; }
+.code-lab-assignment { display: grid; gap: 6px; }
+.code-lab-assignment pre { overflow: auto; max-height: 250px; }
+.code-lab-preview { display: flex; flex-direction: column; border-inline-start: 1px solid var(--lab-edge); }
+.code-lab-preview-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 6px 7px; }
+.code-lab-preview-canvas { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #1a3834; }
+.code-lab-preview-canvas .rpg-map, .code-lab-preview-canvas .rpg-machine-view, .code-lab-preview-canvas .rpg-3d {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-height: 100%;
+}
+.code-lab-preview-canvas canvas { display: block; }
+.code-lab-preview-canvas .rpg-compass { pointer-events: none; }
+.code-lab-agent-status { display: flex; align-items: center; padding: 3px 8px; gap: 7px; min-height: 43px; }
+.code-lab-agent-status > div { display: grid; min-width: 0; flex: 1; }
+.code-lab-agent-status img { width: 36px; height: 36px; }
+.code-lab-agent-status span { font-size: 12px; color: var(--lab-muted); }
+.code-lab-debug { grid-row: 6; background: #0e222c; border-top: 1px solid var(--lab-edge); min-width: 0; }
+.code-lab-debug-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; padding: 5px 9px; }
+.code-lab-debug-head > b { color: #ffb49b; min-width: 0; overflow-wrap: anywhere; }
+.code-lab-debug-head > span { color: var(--lab-muted); font-size: 12px; }
+.code-lab-debug form { margin-inline-start: auto; display: flex; gap: 4px; }
+.code-lab-debug form label { display: flex; align-items: center; gap: 4px; color: var(--lab-brass); }
+.code-lab-debug form input { width: 90px; font: 13px ui-monospace,monospace; }
+.code-lab-debug-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr .75fr; min-height: 64px; max-height: 128px; overflow: auto; }
+.code-lab-debug-grid > div { min-width: 0; border-inline-end: 1px solid var(--lab-edge); padding: 3px 9px 8px; overflow-wrap: anywhere; }
+.code-lab-debug-grid b { display: block; color: var(--lab-muted); font-size: 12px; }
+.code-lab-mono { font: 12px/1.6 ui-monospace,monospace; }
+.code-lab-lesson { grid-row: 4; display: flex; gap: 9px; flex-wrap: wrap; padding: 7px 12px; background: #254949; color: #fbf1d9; }
+.code-lab-lesson b { color: #ffdda0; }
+.code-lab-lesson strong { color: #baffcc; }
+.code-lab-lesson p { margin: 3px 0 0; }
+.code-lab-sheet-backdrop { position: absolute; inset: 0; z-index: 4; background: #07121bbb; display: grid; place-items: center; padding: 14px; }
+.code-lab-sheet { display: grid; gap: 9px; width: min(640px,100%); max-height: 100%; overflow-y: auto; padding: 14px; color: var(--lab-ink);
+  background: #19333b; border: 1px solid #73968b; border-radius: 12px; box-shadow: 0 16px 42px #040c10cc; }
+.code-lab-sheet header { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+.code-lab-sheet h2 { color: var(--lab-brass); font-size: 20px; }
+.code-lab-sheet label { display: grid; gap: 3px; color: var(--lab-muted); }
+.code-lab-sheet .code-lab-check { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-height: 30px; }
+.code-lab-sheet-actions, .code-lab-file { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.code-lab-file { justify-content: space-between; border-bottom: 1px solid var(--lab-edge); padding-bottom: 5px; }
+.code-lab-lesson-list { padding: 0; margin: 0; display: grid; gap: 5px; list-style: none; }
+.code-lab-lesson-list button { width: 100%; justify-content: flex-start; align-items: start; text-align: start; }
+.code-lab-lesson-list small { color: var(--lab-muted); }
+.code-lab-lesson-list strong { min-width: 34%; }
+.code-lab-mobile-tabs { display: none; }
+.code-lab-game-state { position: absolute; inset: 7px 7px auto; padding: 6px; border-radius: 7px; background: #0c252adf; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.rpg-code-lab-entry { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.blocklyWidgetDiv, .blocklyDropDownDiv, .blocklyTooltipDiv { z-index: 1950!important; }
+
+@media (max-width: 740px) and (orientation: portrait) {
+  .code-lab { font-size: 13px; }
+  .code-lab-header { flex-wrap: wrap; gap: 4px; min-height: 0; }
+  .code-lab-header > nav { width: 100%; overflow-x: auto; }
+  .code-lab-header > nav > button { flex: 1 0 auto; }
+  .code-lab-brand img { width: 37px; height: 37px; }
+  .code-lab-bar { gap: 4px; padding-block: 4px; }
+  .code-lab-bar button { padding-inline: 6px; }
+  .code-lab button, .code-lab select { min-height: 36px; }
+  .code-lab-mobile-tabs { display: flex; grid-row: 3; padding: 4px 7px; gap: 5px; border-bottom: 1px solid var(--lab-edge); }
+  .code-lab-mobile-tabs button { flex: 1; }
+  .code-lab-main, .code-lab-full .code-lab-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); }
+  .code-lab-palette { overflow: visible; padding: 5px 7px; gap: 4px; }
+  .code-lab-categories { display: none; }
+  .code-lab-picker { grid-template-columns: minmax(80px,.75fr) minmax(75px,1fr) auto auto; gap: 4px; }
+  .code-lab-picker > select:first-child { display: block; }
+  .code-lab-picker button { padding-inline: 4px; }
+  .code-lab-screen-edit .code-lab-preview, .code-lab-screen-world :is(.code-lab-edit,.code-lab-palette) { display: none; }
+  .code-lab-screen-world .code-lab-main { grid-template-rows: minmax(0,1fr); }
+  .code-lab-screen-world .code-lab-preview { display: flex; }
+  .code-lab-debug-grid { grid-template-columns: 1fr 1fr; max-height: 88px; min-height: 46px; }
+  .code-lab-lesson { padding-block: 4px; max-height: 72px; overflow: auto; gap: 4px; }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .code-lab { font-size: 12px; }
+  .code-lab-header { min-height: 42px; gap: 4px; padding-block: 3px; }
+  .code-lab-brand img { width: 32px; height: 32px; }
+  .code-lab-bar { padding-block: 3px; }
+  .code-lab button, .code-lab select { min-height: 30px; }
+  .code-lab-main { grid-template-columns: minmax(110px,17%) minmax(0,1fr) minmax(160px,30%); }
+  .code-lab-debug-grid { max-height: 52px; min-height: 35px; }
+  .code-lab-agent-status { min-height: 33px; }
+  .code-lab-agent-status img { width: 28px; height: 28px; }
+}

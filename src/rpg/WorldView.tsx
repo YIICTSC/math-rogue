@@ -31,6 +31,7 @@ export default function WorldView(
     onVoxelAction?: (a:import("./voxel").VoxelAction)=>void;
     paused?: boolean;
     inputBlocked?: boolean;
+    presentation?: 'codeLab';
     facing: number;
     onFacing: (n: number) => void;
   },

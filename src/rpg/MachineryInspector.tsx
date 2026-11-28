@@ -147,6 +147,17 @@ export default function MachineryInspector({ world, selfId, position, languageMo
     }}><input name="inscription" maxLength={48} defaultValue={inscription ?? ''} aria-label={L('看板の文字','Sign text','かんばんのもじ')}/>
       <button type="submit">{L('書き込む','Inscribe','かきこむ')}</button></form> : <p>{inscription}</p>)}
     {device && block && <div className="rpg-device-actions">
+      {block==='crystal_controller'&&<>
+        {device.labRegistration&&<span>{L('登録作品','Installed project','とうろくした さくひん')} · {device.labRegistration.name}</span>}
+        <dl>
+          <dt>{L('入力（背面・上・下）','Inputs (rear, top, bottom)','にゅうりょく（うしろ・うえ・した）')}</dt>
+          <dd>{(device.labInputs??[0,0,0]).join(' · ')}</dd>
+          <dt>{L('出力（前・右・左）','Outputs (front, right, left)','しゅつりょく（まえ・みぎ・ひだり）')}</dt>
+          <dd>{(device.labOutputs??[0,0,0]).join(' · ')}</dd>
+        </dl>
+        {owned&&<button onClick={()=>dispatch({command:'use'})}>{device.enabled===false?
+          L('起動','Activate','きどう'):L('切る','Switch off','きる')}</button>}
+      </>}
       {(['crystal_lever', 'crystal_button', 'wooden_button', 'crystal_beacon'].includes(block)||manuallyOpenedGate(block)) &&
         <button onClick={() => dispatch({ command: 'use' })} disabled={block === 'crystal_beacon' && !owned}>{device.enabled ? L('切る', 'Switch off', 'きる') : L('起動', 'Activate', 'きどう')}</button>}
       {block==='waygate' && <>

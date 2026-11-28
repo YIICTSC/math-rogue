@@ -1,5 +1,8 @@
 import { sandboxAllows } from './sandboxAccess';
 import { CreatureModels } from './lifestyle/creatureModels';
+import { GakuroidModels } from './codeLab/agentModel';
+import { labGameMarkers } from './codeLab/agentSprite';
+import type { LabGame } from './codeLab/worldApi';
 import { MachineryEffects } from './machineryRendering';
 import MachineryInspector, { sandboxItemName, sandboxText } from './MachineryInspector';
 import { inspectMachine, machineCarts, machineStorage, poweredGateOpen, type MachineCell } from './machinery';
@@ -63,8 +66,9 @@ export interface SceneProps {
   onVoxelAction?:(a:VoxelAction)=>void;
   onEnergyRequest?:()=>void;
   hiddenActors?: string[];
+  labGame?: LabGame;
   inputBlocked?: boolean;
-  presentation?: "conversation";
+  presentation?: "conversation" | "codeLab";
   world: World;
   selfId: string;
   onTile: (x: number, y: number) => void;
@@ -160,6 +164,11 @@ export default function WorldScene3D(props: SceneProps) {
     const planned=new THREE.InstancedMesh(voxelGeometry,plannedMaterial,48);
     planned.count=0;planned.frustumCulled=false;planned.renderOrder=8;scene.add(planned);
     const planMatrix=new THREE.Matrix4(),planColor=new THREE.Color();
+    const targetShape=new THREE.OctahedronGeometry(.23);
+    const targetMaterial=new THREE.MeshBasicMaterial({color:'#fff7ce'});
+    const labTargets=new THREE.InstancedMesh(targetShape,targetMaterial,25);
+    labTargets.count=0;labTargets.frustumCulled=false;scene.add(labTargets);
+    let displayedGame:LabGame|undefined;
     let shownBlueprint:BlueprintPreview|null=null,previewRevision=-1;
     const terrain = new THREE.Group(),
       actors = new THREE.Group();
@@ -169,6 +178,7 @@ export default function WorldScene3D(props: SceneProps) {
     const machineryEffects=new MachineryEffects(scene,construction.cart);
     const transportModels=new TransportModels(scene, count=>{renderer.domElement.dataset.rpgTransportModels=String(count);});
     const creatures=new CreatureModels(scene,profile.low);
+    const gakuroids=new GakuroidModels(scene,profile.low);
     const landscape=new LandscapeScene(scene,profile.low?'low':'high',construction,b=>voxelMaterials[renderBlocks.indexOf(b)]);
     const animatedWater=adventureWater();
     const geometries: THREE.BufferGeometry[] = [],
@@ -1044,6 +1054,16 @@ export default function WorldScene3D(props: SceneProps) {
         if(planned.instanceColor)planned.instanceColor.needsUpdate=true;
       }
       const dt = Math.min(0.1, (time - last) / 1000 || 0.016);
+      if(displayedGame!==latest.current.labGame){
+        displayedGame=latest.current.labGame;
+        labTargets.count=0;
+        for(const point of labGameMarkers(displayedGame)){
+          labTargets.setMatrixAt(labTargets.count,planMatrix.makeTranslation(point.x+.5,point.y+.56,point.z+.5));
+          labTargets.setColorAt(labTargets.count++,planColor.set(point.goal?'#a2ffe2':'#ffc554'));
+        }
+        labTargets.instanceMatrix.needsUpdate=true;
+        if(labTargets.instanceColor)labTargets.instanceColor.needsUpdate=true;
+      }
       if (a) {
         const focusPoint=new THREE.Vector3(a.position3D?.x??a.x,a.position3D?.y??0,a.position3D?.z??a.y);
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
@@ -1051,6 +1071,8 @@ export default function WorldScene3D(props: SceneProps) {
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
         creatures.update(w,focusPoint,time/1000,dt,options.current.reducedMotion);
         renderer.domElement.dataset.creatureModels=String(creatures.count);
+        gakuroids.update(w,focusPoint,dt,options.current.reducedMotion);
+        renderer.domElement.dataset.gakuroids=String(gakuroids.count);
         if (
           w !== lastWorld ||
           w.revision !== lastRevision ||
@@ -1139,6 +1161,13 @@ export default function WorldScene3D(props: SceneProps) {
         const swept=camera.position.clone().sub(focus),length=swept.length();
         if(length>.001){swept.divideScalar(length);camera.position.copy(focus).addScaledVector(swept,cameraBoom(w,focus,swept,length,buildingColliders));}
         camera.lookAt(camera.position.clone().add(direction));
+        const robot=latest.current.presentation==='codeLab'&&a.codeLabAgent?.realm===w.dimensionId?a.codeLabAgent:undefined;
+        if(robot){
+          const subject=new THREE.Vector3(robot.cell.x+.5,robot.cell.y+.63,robot.cell.z+.5);
+          const orbit=new THREE.Vector3(.62,.47,.80).normalize();
+          camera.position.copy(subject).addScaledVector(orbit,cameraBoom(w,subject,orbit,3.6,buildingColliders));
+          camera.lookAt(subject);
+        }
         const speed=previousActor.distanceTo(focus)/Math.max(dt,.001);
         avatar.root.position.set(focus.x,playerHeight(w,a),focus.z);
         if(speed>30||previousActor.lengthSq()===0)avatar.root.rotation.y=Math.atan2(direction.x,direction.z);
@@ -1263,6 +1292,8 @@ export default function WorldScene3D(props: SceneProps) {
       machineryEffects.dispose();
       transportModels.dispose();
       creatures.dispose();
+      gakuroids.dispose();
+      labTargets.dispose();targetMaterial.dispose();targetShape.dispose();
       lockTarget.current = null;
       document.removeEventListener('pointerlockchange', lockChanged);
       document.removeEventListener('mousemove', lockedLook);

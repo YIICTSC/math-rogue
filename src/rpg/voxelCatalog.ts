@@ -106,6 +106,7 @@ export const WORKSHOP_RECIPES:WorkshopRecipe[]=[
  r('bubbling_stone',1,{stone:2,crystal_powder:3,quartz:1}),r('magma_block',1,{basalt:2,coal:1,obsidian:1},'furnace'),
  r('farm_sensor',1,{crystal_observer:1,hay:2,copper_ingot:1}),
  r('farm_machine',1,{hopper:1,piston:1,iron_ingot:2,crystal_powder:2}),
+ r('crystal_controller',1,{crystal_comparator:1,copper_ingot:2,quartz:1}),
  r('hopper',1,{chest:1,iron_ingot:4}),r('dropper',1,{cobble:5,crystal_powder:1}),
  r('dispenser',1,{dropper:1,copper_ingot:2,crystal_powder:1}),
  r('item_pipe',6,{copper_ingot:2,glass:2}),r('conveyor',4,{steel:1,iron_ingot:2,thread:2}),
