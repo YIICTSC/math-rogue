@@ -16,7 +16,7 @@ export function sessionResult(game: 'kart', world: Race): SessionResult | null;
 export function sessionResult(game: 'vr', world: OnlineWorld): SessionResult | null;
 export function sessionResult(game: 'rpg', world: World): SessionResult | null;
 export function sessionResult(game: ResultGame, world: any): SessionResult | null {
-  if (!world || (game === 'rpg' ? !world.started : world.phase === 'lobby')) return null;
+  if (!world || (game === 'rpg' ? !world.started || world.codeLabClassroom : world.phase === 'lobby')) return null;
   const players = (Array.isArray(world.players) ? world.players : Object.values(world.players)) as any[];
   const entries = players.filter(p => !p.spectator).map(p => {
     if(game==='tennis'||game==='dodgeball'||game==='basketball'){const teams=world.teams.filter((t:any)=>t.members.includes(p.id)),bracket=world.bracket||world.matches,wins=bracket.filter((m:any)=>!m.warmup&&m.phase==='finished'&&teams.some((t:any)=>t.id===m.winner)).length,champion=teams.some((t:any)=>t.id===world.champion);return {p,scores:[-Number(champion),-wins],values:[String(wins),String(p.correct),champion?'CHAMPION':p.connected?'—':'OUT']};}

@@ -2,6 +2,8 @@ import CreatureJournal from './lifestyle/CreatureJournal';
 import {createPortal} from 'react-dom';
 import {canReceiveLabSubmissions,type CodeLabReport} from './codeLab/authority';
 import {codeLabKey} from './codeLab/program';
+import CourseHud from './codeLab/CourseHud';
+import {courseGame} from './codeLab/sharedCourse';
 import { useMachineNotes } from './useMachineNotes';
 import MenuSelection from './MenuSelection';
 import { multiTouchAction } from '../utils/multiTouchAction';
@@ -289,6 +291,9 @@ export default function RpgOnline({
   const spectators = useSpectatorTarget(spectating, candidates.map(p => p.id));
   const watched = spectating ? sharedWorld?.players[spectators.target || ''] : me;
   const viewedWorld=spectating&&sharedWorld&&watched?realmView(sharedWorld,watched.realm?.id):world;
+  const course=sharedWorld?.codeLabCourse;
+  const coursePreview=useMemo(()=>courseGame(course,selfId,dimension),[course,sharedWorld?.revision,selfId,dimension]);
+  const personalGame=course?.owner===selfId?undefined:labReport?.game;
   const rankedMembers = members.filter(p => !p.spectator);
   const remainingSeconds = world&&world.timeLimitMinutes>0
     ? Math.max(0, Math.ceil((world.deadlineAt - clockNow) / 1000))
@@ -573,7 +578,8 @@ export default function RpgOnline({
   });
   const musicScene:RpgMusicScene = !world||!world.started?'setup':world.ended?(world.endReason==='clear'?'clear':'ended'):homeRoom?'home':'map';
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
-  const worldTitle=world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode);
+  const worldTitle=world?.codeLabClassroom?L('Code Lab 授業ワールド','Code Lab Classroom','Code Lab じゅぎょうワールド'):
+    world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode);
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
   if(intent==='practice'&&!world)return <div className="rpg-solo-loading" role="status">{trans(error||'保存データを確認中…',languageMode)}{error&&<button onClick={()=>{soloStarted.current=false;void start('practice');}}>{trans('もう一度試す',languageMode)}</button>}</div>;
@@ -669,17 +675,22 @@ export default function RpgOnline({
               )}
               {room.current?.host ? (
                 <div className="rpg-waiting-start-area">
+                  {!world.started&&world.gameMode==='COOP'&&<button type="button" aria-pressed={!!world.codeLabClassroom}
+                    onClick={()=>room.current?.send({type:'code-lab',command:'classroom-mode',enabled:!world.codeLabClassroom})}>
+                    {L('Code Labの授業ワールド','Code Lab classroom world','Code Labの じゅぎょうワールド')}
+                  </button>}
                   <button
                     className="rpg-primary rpg-start-adventure"
                     disabled={busy || !preparationComplete}
                     onClick={() => room.current?.send({ type: "rpg-start" })}
                   >
-                    ゲーム開始
+                    {world.codeLabClassroom?L('授業を開始','Start class','じゅぎょうを はじめる'):L('ゲーム開始','Start game','ゲームかいし')}
                   </button>
                   <p>{!preparationComplete ? "主人公・レリック・ご褒美カードを選んで準備を整えよう。" : "ひとりで開始して、後から仲間を招待できます。"}</p>
                 </div>
               ) : (
-                <p className="rpg-waiting-host-message">ホストの開始を待っています。</p>
+                <p className="rpg-waiting-host-message">{world.codeLabClassroom?L('教員が授業を開始するまでお待ちください。',
+                  'Waiting for the teacher to start class.','せんせいが じゅぎょうを はじめるまで まとう。'):'ホストの開始を待っています。'}</p>
               )}
             </section>
             <details className="rpg-waiting-mini-game">
@@ -745,7 +756,7 @@ export default function RpgOnline({
                   {active && !labOpen && (
                     <WorldCanvas key={viewedWorld?.dimensionId??'surface'} inputBlocked={!latest.current.active||hasActivityDialog} onEnergyRequest={requestEnergy} onVoxelAction={spectating?undefined:action=>{if(latest.current.active&&!interactionBlocked)room.current?.send(action);}} paused={!!residentTarget||!!storySiteId||!!roamingNpcSiteId} facing={facing} onFacing={turn}
                       world={viewedWorld??world}
-                      labGame={spectating?undefined:labReport?.game}
+                      labGame={spectating?undefined:coursePreview??personalGame}
                       selfId={spectating ? spectators.target || selfId : selfId}
                       overview={overview}
                       languageMode={languageMode}
@@ -766,9 +777,11 @@ export default function RpgOnline({
                   {!spectating&&world.gameMode==='COOP'&&!world.ended&&!me.life?.indoors&&
                     <button ref={labEntry} type="button" className="rpg-code-lab-entry"
                       aria-keyshortcuts="Shift+L" title="Shift+L" onClick={openLab}>Code Lab</button>}
-                  {!labOpen&&labReport?.game&&!spectating&&<div className="rpg-code-lab-game" role="status">
-                    ★ {labReport.game.score} · {labReport.game.outcome==='won'?L('クリア','Complete','できた！'):
-                      labReport.game.outcome==='lost'?L('終了','Finished','おしまい'):Math.max(0,Math.ceil((labReport.game.endsAt-Date.now())/1000))+' s'}
+                  {!labOpen&&course&&sharedWorld&&!spectating&&!me.life?.indoors&&
+                    <CourseHud world={sharedWorld} course={course} player={me} now={clockNow} t={L} send={action=>room.current?.send(action)}/>}
+                  {!labOpen&&!coursePreview&&personalGame&&!spectating&&<div className="rpg-code-lab-game" role="status">
+                    ★ {personalGame.score} · {personalGame.outcome==='won'?L('クリア','Complete','できた！'):
+                      personalGame.outcome==='lost'?L('終了','Finished','おしまい'):Math.max(0,Math.ceil((personalGame.endsAt-Date.now())/1000))+' s'}
                   </div>}
                   {!spectating && active && !world.ended && !heroOpen && me.life?.indoors && <HomeRoom onEncounter={openResident} musicActive={active&&!interactionBlocked&&!me.nativeScene} onBuilder={()=>setHeroOpen(true)} onMemory={updateMemory} world={world} selfId={selfId} languageMode={languageMode} send={a=>{destination.current=null;room.current?.send(a);}}/>}
                   {!spectating && (lifeOpen||!compact&&!!me.life?.work) && !(compact&&me.life?.work) && !me.life?.indoors && <LifePanel mapView={prefs.mapView} musicActive={active&&!interactionBlocked&&!me.nativeScene} initialTab={lifeInitialTab} world={world} selfId={selfId} target={lifeTarget} languageMode={languageMode} onEnergyRequest={requestEnergy} send={a=>{destination.current=null;room.current?.send(a);}} onCity={()=>{setLifeOpen(false);setCityOpen(true);}} onClose={()=>{setLifeOpen(false);setLifeInitialTab(undefined);}} onTrack={(x,y)=>{const route=findWalkingRoute(world,me.x,me.y,x,y);walkingRoute.current=route;destination.current=route.at(-1)||null;setLifeOpen(false);}}/>}

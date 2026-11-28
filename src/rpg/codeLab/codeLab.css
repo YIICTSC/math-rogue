@@ -154,6 +154,7 @@
 .code-lab-grade dd { margin: 0; overflow-wrap: anywhere; }
 .code-lab-sheet-actions, .code-lab-file { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .code-lab-file { justify-content: space-between; border-bottom: 1px solid var(--lab-edge); padding-bottom: 5px; }
+.code-lab-submission-world { position: relative; height: clamp(170px, 39dvh, 320px); margin-top: 8px; overflow: hidden; border-radius: 8px; }
 .code-lab-lesson-list { padding: 0; margin: 0; display: grid; gap: 5px; list-style: none; }
 .code-lab-lesson-list button { width: 100%; justify-content: flex-start; align-items: start; text-align: start; }
 .code-lab-lesson-list small { color: var(--lab-muted); }

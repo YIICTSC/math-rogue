@@ -166,7 +166,7 @@ export default function WorldScene3D(props: SceneProps) {
     const planMatrix=new THREE.Matrix4(),planColor=new THREE.Color();
     const targetShape=new THREE.OctahedronGeometry(.23);
     const targetMaterial=new THREE.MeshBasicMaterial({color:'#fff7ce'});
-    const labTargets=new THREE.InstancedMesh(targetShape,targetMaterial,25);
+    const labTargets=new THREE.InstancedMesh(targetShape,targetMaterial,33);
     labTargets.count=0;labTargets.frustumCulled=false;scene.add(labTargets);
     let displayedGame:LabGame|undefined;
     let shownBlueprint:BlueprintPreview|null=null,previewRevision=-1;
@@ -1059,7 +1059,7 @@ export default function WorldScene3D(props: SceneProps) {
         labTargets.count=0;
         for(const point of labGameMarkers(displayedGame)){
           labTargets.setMatrixAt(labTargets.count,planMatrix.makeTranslation(point.x+.5,point.y+.56,point.z+.5));
-          labTargets.setColorAt(labTargets.count++,planColor.set(point.goal?'#a2ffe2':'#ffc554'));
+          labTargets.setColorAt(labTargets.count++,planColor.set(point.kind==='goal'?'#a2ffe2':point.kind==='npc'?'#d2a6ff':'#ffc554'));
         }
         labTargets.instanceMatrix.needsUpdate=true;
         if(labTargets.instanceColor)labTargets.instanceColor.needsUpdate=true;

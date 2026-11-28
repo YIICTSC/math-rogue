@@ -503,24 +503,36 @@ export const machineStorage = (block: TerrainBlock | null): block is LogisticsPa
 
 type Storage = { items: Bag; block: string; filter?: VoxelItem };
 
-function containerAt(w: World, pos: MachineCell, owner: string): Storage | null {
-  const voxels = w.voxels!;
+function containerAt(w: World, pos: MachineCell, owner: string, create=true): Storage | null {
+  const voxels = w.voxels;
   const key = keyOf(pos), block = at(w, pos);
-  if (!allowedCell(w,pos) || !sandboxAllows(w,owner,pos,'storage') || !sameOwner(w,key,owner) || !machineStorage(block)) return null;
-  const containers = voxels.containers ??= {};
-  return { items: (containers[key] ??= { items: {} }).items, block,
+  if (!voxels || !allowedCell(w,pos) || !sandboxAllows(w,owner,pos,'storage') || !sameOwner(w,key,owner) || !machineStorage(block)) return null;
+  const container=create?((voxels.containers??={})[key]??={items:{}}):voxels.containers?.[key];
+  return { items:container?.items??{}, block,
     filter: block==='item_collector' ? stateOf(w)?.devices[key]?.filter : undefined };
 }
 
 const acceptsItem = (to: Storage, item: VoxelItem, count = 1) =>
   (!to.filter || to.filter===item) && canStore(to.items,item,count,to.block);
 
-function moveItem(from: Bag, to: Storage, filter?: VoxelItem, received?: Set<Bag>) {
+function moveItem(from: Bag, to: Storage, filter?: VoxelItem, received?: Set<Bag>, count=1) {
   const item = filter || (Object.keys(from).sort() as VoxelItem[]).find(key => (from[key] || 0) > 0);
-  if (!item || !from[item] || from === to.items || !acceptsItem(to,item)) return false;
-  if (--from[item]! === 0) delete from[item];
-  to.items[item] = (to.items[item] || 0) + 1;
+  if (!item || !((from[item]??0)>=count) || from === to.items || !acceptsItem(to,item,count)) return false;
+  from[item]=from[item]!-count;
+  if (from[item]===0) delete from[item];
+  to.items[item] = (to.items[item] || 0) + count;
   if (isTransportLane(to.block)) received?.add(to.items);
+  return true;
+}
+
+export function transferMachineStock(w:World,owner:string,from:MachineCell,to:MachineCell,item:VoxelItem,amount:number) {
+  if(!Object.hasOwn(ALL_MATERIAL_NAMES,item)||!Number.isSafeInteger(amount)||amount<1||amount>64||
+    Math.abs(from.x-to.x)+Math.abs(from.y-to.y)+Math.abs(from.z-to.z)!==1)return false;
+  const source=containerAt(w,from,owner,false), target=containerAt(w,to,owner,false);
+  if(!source||!target||(source.items[item]??0)<amount||!acceptsItem(target,item,amount))return false;
+  if(!moveItem(source.items,containerAt(w,to,owner)!,item,undefined,amount))return false;
+  w.voxels!.revision++;
+  w.revision++;
   return true;
 }
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -113,11 +113,35 @@ try{
   await button('登録作品を実行').click();
   await lab.getByText(/出力 6 · 0 · 0/).waitFor();
   await page.screenshot({path:join(output,'code-lab-controller.png')});
+  const [controllerExport]=await Promise.all([page.waitForEvent('download'),button('登録作品を書き出す').click()]);
+  const installed=JSON.parse(await readFile(await controllerExport.path(),'utf8'));
+  assert.match(JSON.stringify(installed.workspace),/lab_op_portOut/);
   await button('閉じる').click();
   await button('停止').click();
   await button('制御器').click();
   await lab.getByText(/出力 0 · 0 · 0/).waitFor();
   await button('閉じる').click();
+  await lab.getByRole('textbox',{name:'作品名'}).fill('放課後コース');
+  await source.fill('lab.gameStart(60);\nlab.checkpoint(lab.relative(0, 0, 0), "地図の印");');
+  await button('実行').click();
+  await lab.locator('.code-lab-runtime-state').filter({hasText:'完了'}).waitFor();
+  await button('共同ゲーム').click();
+  await button('ルームで公開').click();
+  await lab.getByText(/放課後コース · ゲーム画面から参加/).waitFor();
+  await button('閉じる').click();
+  await button('ゲームへ').click();
+  const course=page.locator('.rpg-code-lab-course');
+  await course.locator('summary').filter({hasText:'募集中'}).click();
+  await course.getByRole('button',{name:'参加',exact:true}).click();
+  await course.getByRole('button',{name:'全員で開始',exact:true}).click();
+  await course.locator('summary').filter({hasText:'結果'}).waitFor();
+  await course.locator('ol').getByText(/★ 1/).waitFor();
+  const courseBox=await course.boundingBox();
+  const transportBox=await page.locator('.rpg-transport-dock').boundingBox();
+  if(transportBox)assert(courseBox.x+courseBox.width<=transportBox.x,'course controls stay clear of the transport button');
+  await page.screenshot({path:join(output,'code-lab-room-course.png')});
+  await course.getByRole('button',{name:'公開を終了',exact:true}).click();
+  await page.getByRole('button',{name:'Code Lab',exact:true}).click();
   await button('授業設定').click();
   await lab.getByText('命令・素材・班の作業区画',{exact:true}).click();
   await lab.getByText('班の参加者',{exact:true}).click();
@@ -143,7 +167,7 @@ try{
   await button('放課後の灯り').click();
   await lab.getByText(/強度 6 の信号を送ろう/).waitFor();
   await button('JavaScript').click();
-  await source.fill('lab.portOut(lab.pos(31, 0, 27), 0, 6);\nlab.wait(2);');
+  await source.fill('lab.placeAt(lab.pos(29, 0, 28), "plank");\nlab.portOut(lab.pos(31, 0, 27), 0, 6);\nlab.wait(2);');
   await button('実行').click();
   await lab.locator('.code-lab-lesson strong').filter({hasText:'クリア'}).waitFor();
   await button('作品').click();
@@ -155,11 +179,23 @@ try{
   await button('提出を確認').click();
   await lab.getByText('判定時の実行ステップ',{exact:true}).waitFor();
   await lab.locator('.code-lab-assignment pre').filter({hasText:/portOut/}).waitFor();
+  await lab.getByText('提出した建築を表示',{exact:true}).click();
+  await lab.locator('.code-lab-submission-world canvas').waitFor();
+  await lab.locator('.code-lab-submission-world').scrollIntoViewIfNeeded();
+  await page.screenshot({path:join(output,'code-lab-submitted-world.png')});
+  const [classFile]=await Promise.all([page.waitForEvent('download'),button('授業記録を書き出す').click()]);
+  const classBytes=await readFile(await classFile.path());
+  assert.equal(JSON.parse(classBytes.toString()).submissions[0].artifact.blocks[0][3],'plank');
   await lab.getByText('命令・素材・班の作業区画',{exact:true}).click();
   await lab.getByText(/X 24–32 · Z 24–32/).waitFor();
   await button('みんなの実習を初期配置へ').click();
   await lab.getByText('実習を初期配置に戻しました',{exact:true}).waitFor();
   console.log('PASS owned controller, classroom authoring, work areas, submission and review, and reset');
+  await button('閉じる').click();
+  await button('作品').click();
+  const [portfolioFile]=await Promise.all([page.waitForEvent('download'),button('全作品と達成記録を書き出す').click()]);
+  const portfolioBytes=await readFile(await portfolioFile.path());
+  assert(JSON.parse(portfolioBytes.toString()).passed.includes('lab-001'));
   await button('閉じる').click();
   await button('ゲームへ').click();
   await page.getByRole('button',{name:'詳細',exact:true}).click();
@@ -254,6 +290,17 @@ try{
     await editor.getByRole('complementary',{name:locale.library}).getByPlaceholder(locale.search).waitFor();
     await editor.getByRole('button',{name:locale.policy,exact:true}).click();
     await editor.getByText(locale.groups,{exact:true}).waitFor();
+    if(locale.mode==='ENGLISH'){
+      await editor.getByTestId('code-lab-class-archive-file').setInputFiles({name:'class.json',mimeType:'application/json',buffer:classBytes});
+      await editor.getByRole('heading',{name:'放課後の灯り',exact:true}).waitFor();
+      await editor.getByText('View submitted construction',{exact:true}).click();
+      await editor.locator('.code-lab-submission-world canvas').waitFor();
+      await editor.getByRole('button',{name:'Close',exact:true}).click();
+      await editor.getByRole('button',{name:'Projects',exact:true}).click();
+      await editor.getByTestId('code-lab-portfolio-file').setInputFiles({name:'portfolio.json',mimeType:'application/json',buffer:portfolioBytes});
+      await editor.getByRole('button',{name:'放課後コース',exact:true}).waitFor();
+      assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue-code-lab-lessons-v1')).includes('lab-001')));
+    }
   }
   assert.deepEqual(errors,[]);
   console.log('PASS English and hiragana editor and classroom labels');

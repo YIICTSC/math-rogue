@@ -7,12 +7,15 @@ import { sandboxHost } from '../sandboxAccess';
 import { calendar } from '../town/model';
 import { LAB_LESSONS, lessonPassed } from './lessons';
 import { classroomLesson, readLabPractice, type LabRoomAssignment } from './coursework';
+import { captureClassroomLayout, classroomLayoutFits, readClassroomLayout, resetLabClassroom, restoreClassroomMetadata, type ClassroomLayout } from './classroom';
+import type { LabClassArchive } from './classArchive';
 import { createLabLessonWorld } from './simulation';
 import { VOXEL_CATALOG } from '../voxelCatalog';
 import { blockAt } from '../voxel';
 import { LAB_EVENTS, LAB_OPS } from './catalog';
 import { LAB_LIMITS, LabError, cellKey, codeLabKey, gridCell, labDistance, labError, labPosition, readLabProgram, readLabVariables, sameCell, type LabPosition, type LabProgram, type LabValue } from './program';
 import { LabRuntime, type LabReport, type LabTrigger } from './runtime';
+import { advanceLabCourse, applyLabCourse, removeCoursePlayer, type LabCourseAction } from './sharedCourse';
 import { LabWorld, canUseCodeLab, checkedAgent, inLabWorld, labPlayerPosition, type CodeLabAgent, type LabGame } from './worldApi';
 
 export type LabArea = {left:number;right:number;front:number;back:number};
@@ -33,14 +36,22 @@ export type LabAction = { type: 'code-lab' } & (
   | ({ command:'controller-install';cell:LabPosition;name:string } & ProgramInput)
   | ({ command:'controller-start';cell:LabPosition;id:string;recovery?:SavedController } & RunControls)
   | { command:'controller-delete';cell:LabPosition;id:string }
+  | { command:'controller-export';cell:LabPosition;id:string;request:string;recovery?:SavedController }
   | { command:'pause'|'resume'|'step'|'stop'; target?:string }
   | { command:'speed'; value:number }
   | { command:'key'|'chat'; value:string }
   | { command:'style'; color:CodeLabAgent['color']; tool:boolean }
   | { command:'room-rules'; rules:unknown }
   | { command:'reset-practice'; assignment:string }
+  | { command:'classroom-mode'; enabled:boolean }
+  | { command:'classroom-capture'; name:string }
+  | { command:'classroom-layout'; layout:unknown }
+  | { command:'classroom-reset'; revision:number }
   | { command:'submit'; assignment:string; program:unknown; reflection:string }
   | { command:'review'; target:string }
+  | { command:'class-export';request:string }
+  | { command:'export-done';request:string }
+  | LabCourseAction
 );
 export interface LabGrade {
   id: string;
@@ -56,10 +67,13 @@ export interface CodeLabReport extends LabReport {
   materials: [string,number][];
   blueprints: Blueprint[];
   classProgress?: LabGrade[];
-  review?: {id:string;program:LabProgram; reflection:string};
+  review?: Pick<LabSubmission,'id'|'program'|'reflection'|'name'|'artifact'>;
+  file?: LabExport;
 }
-export type LabSubmission = LabGrade&{assignment:string;program:LabProgram;reflection:string};
-type Grading = {id:string; vm:LabRuntime; world:World; now:number; turn:number};
+export type LabSubmission = LabGrade&{assignment:string;program:LabProgram;reflection:string;name?:string;artifact?:ClassroomLayout};
+type LabExport = {request:string;kind:'class';archive:LabClassArchive} |
+  {request:string;kind:'controller';name:string;controller:SavedController};
+type Grading = {id:string; vm:LabRuntime; api:LabWorld; world:World; now:number; turn:number};
 export type SavedController = {
   id:string; cell:LabPosition; realm?:RealmId; program:LabProgram; breaks:string[]; blueprints:Blueprint[]; variables:[string,LabValue][];
 };
@@ -87,6 +101,7 @@ interface Room {
   classReports: Map<string,{serial:number; host:boolean; report:CodeLabReport; base?:CodeLabReport}>;
   classRevision: number;
   reviewing: Map<string,string>;
+  exports: Map<string,LabExport>;
   grading?: Grading;
 }
 const rooms=new WeakMap<World,Room>();
@@ -94,7 +109,7 @@ function room(world:World) {
   let state=rooms.get(world);
   if(!state){
     state={programs:new Map(),controllers:new Map(),commands:new Map(),input:new Map(),errors:new Map(),generation:0,tick:0,cursor:0,
-      submissions:new Map(),classReports:new Map(),classRevision:0,reviewing:new Map()};
+      submissions:new Map(),classReports:new Map(),classRevision:0,reviewing:new Map(),exports:new Map()};
     rooms.set(world,state);
   }
   return state;
@@ -167,17 +182,20 @@ export function codeLabSubmissionCopies(world:World,id:string) {
   return world.codeLabClass?.substitute===id?rooms.get(world)?.submissions.values():undefined;
 }
 
-export function readLabSubmissionCopy(world:World,input:unknown):LabSubmission|undefined {
+export function readLabSubmissionCopy(world:Pick<World,'codeLabClass'>,input:unknown):LabSubmission|undefined {
   const item=input as LabSubmission|undefined;
   const task=world.codeLabClass?.assignment;
   if(!item||!task||item.assignment!==task.id||!validStudentId(item.id)||task.recipients&&!task.recipients.includes(item.id)||
     typeof item.reflection!=='string'||item.reflection.length>280||!['queued','replaying','passed','retry'].includes(item.state)||
     ![item.attempts,item.steps,item.activeMs].every(n=>Number.isSafeInteger(n)&&n>=0)||
     !Array.isArray(item.used)||item.used.length>operationIds.size||!item.used.every(op=>operationIds.has(op)))return undefined;
-  const allowed=world.codeLabClass?.operations;
+  const allowed=world.codeLabClass?.operations, artifact=item.artifact==null?undefined:readClassroomLayout(item.artifact);
+  if(item.artifact!=null&&(!artifact||artifact.blocks.length>LAB_LIMITS.buildCells*2))return undefined;
+  if(item.name!=null&&(typeof item.name!=='string'||item.name.length>32))return undefined;
   try{
     return {id:item.id,assignment:task.id,program:readLabProgram(item.program,allowed?new Set(allowed):undefined),
-      reflection:item.reflection,state:item.state,attempts:item.attempts,steps:item.steps,activeMs:item.activeMs,used:item.used.slice()};
+      reflection:item.reflection,state:item.state,attempts:item.attempts,steps:item.steps,activeMs:item.activeMs,used:item.used.slice(),
+      ...(artifact?{artifact}:{}),...(item.name?{name:item.name}:{})};
   }catch{return undefined;}
 }
 
@@ -205,11 +223,12 @@ export function readLabClassRules(value:unknown):LabClassRules|null {
     !rules.operations.every(op=>operationIds.has(op))))return null;
   if(rules.materials!=null&&(!Array.isArray(rules.materials)||rules.materials.length>128||
     !rules.materials.every(op=>typeof op==='string'&&Object.hasOwn(VOXEL_CATALOG,op))))return null;
-  const areas: Record<string,LabArea>=Object.create(null);
+  const areas: Record<string,LabArea>={};
   if(rules.areas!=null){
     if(!rules.areas||typeof rules.areas!=='object'||Array.isArray(rules.areas)||Object.keys(rules.areas).length>40)return null;
     for(const [id,area] of Object.entries(rules.areas)){
-      if(!id||id.length>100||!area||![area.left,area.right,area.front,area.back].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=10_000)||
+      if(!validStudentId(id)||Object.hasOwn(Object.prototype,id)||!area||
+        ![area.left,area.right,area.front,area.back].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=10_000)||
         area.left>area.right||area.front>area.back)return null;
       if(Object.values(areas).some(other=>area.left<=other.right&&area.right>=other.left&&area.front<=other.back&&area.back>=other.front&&
         (area.left!==other.left||area.right!==other.right||area.front!==other.front||area.back!==other.back)))return null;
@@ -248,7 +267,8 @@ function executionReport(world:World,id:string):CodeLabReport|undefined {
   const session=state?.programs.get(id);
   if(!session)return undefined;
   const base=session.vm.report(),{game}=session.api;
-  const signature=[base.serial,base.steps,game?.outcome,game?.score,session.api.placements.size,session.api.blueprints.size].join('|');
+  const signature=[base.serial,base.steps,game?.outcome,game?.score,game?.targets.filter(row=>row.collected).length,
+    session.api.placements.size,session.api.blueprints.size].join('|');
   if(signature!==session.signature){
     session.signature=signature;
     session.report={...base,generation:session.generation,game:game?structuredClone(game):undefined,
@@ -258,11 +278,14 @@ function executionReport(world:World,id:string):CodeLabReport|undefined {
 }
 export function codeLabReport(world:World,id:string):CodeLabReport|undefined {
   const base=executionReport(world,id),state=rooms.get(world);
-  if(!state||!world.codeLabClass?.assignment)return base;
-  const host=canTeachCodeLab(world,id), own=state.submissions.get(id);
-  if(!host&&!own)return base;
+  if(!state)return base;
+  const host=canTeachCodeLab(world,id), assignment=world.codeLabClass?.assignment;
+  const own=assignment?state.submissions.get(id):undefined;
+  const pending=state.exports.get(id);
+  const file=pending&&(pending.kind==='class'?host:registrationValid(world,id,pending.controller))?pending:undefined;
+  if((!assignment||!host&&!own)&&!file)return base;
   const cached=state.classReports.get(id);
-  if(cached&&cached.base===base&&cached.serial===state.classRevision&&cached.host===host)return cached.report;
+  if(cached&&cached.base===base&&cached.serial===state.classRevision&&cached.host===host&&cached.report.file===file)return cached.report;
   const grade=(sub:LabSubmission):LabGrade=>({
     id:sub.id,state:sub.state,steps:sub.steps,activeMs:sub.activeMs,attempts:sub.attempts,used:sub.used,
   });
@@ -270,8 +293,9 @@ export function codeLabReport(world:World,id:string):CodeLabReport|undefined {
   const review=host&&selection?state.submissions.get(selection):undefined;
   const report:CodeLabReport={...(base??{generation:0,serial:0,status:'idle',logs:[],variables:[],stack:[],
     events:[],steps:0,activeMs:0,materials:[],blueprints:[]}),
-    classProgress:host?[...state.submissions.values()].map(grade):own?[grade(own)]:[],
-    review:review?{id:review.id,program:review.program,reflection:review.reflection}:undefined};
+    classProgress:assignment?host?[...state.submissions.values()].map(grade):own?[grade(own)]:[]:undefined,
+    review:review?{id:review.id,program:review.program,reflection:review.reflection,name:review.name,artifact:review.artifact}:undefined,
+    file};
   state.classReports.set(id,{base,host,serial:state.classRevision,report});
   return report;
 }
@@ -282,8 +306,10 @@ function stop(session:Session,now:number) {
   session.api.finish('sleep',now);
 }
 export function suspendCodeLabPlayer(world:World,id:string,now:number,remove=false) {
+  removeCoursePlayer(world,id);
   const state=rooms.get(world),session=state?.programs.get(id);
   if(session&&session.vm.status!=='stopped')stop(session,now);
+  if(state?.exports.delete(id))state.classRevision++;
   if(remove&&state){
     state.programs.delete(id);state.commands.delete(id);state.input.delete(id);state.errors.delete(id);
     state.classReports.delete(id);
@@ -292,6 +318,8 @@ export function suspendCodeLabPlayer(world:World,id:string,now:number,remove=fal
 }
 export function restoreCodeLab(world:World) {
   rooms.delete(world);
+  delete world.codeLabCourse;
+  restoreClassroomMetadata(world);
   if(world.codeLabClass){
     const rules=readLabClassRules(world.codeLabClass);
     if(rules)world.codeLabClass=rules;
@@ -323,8 +351,22 @@ const commands=(value:unknown) => {
   })};
 };
 export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now:number) {
-  if(world.gameMode!=='COOP'||!world.started||world.ended||p.spectator||typeof action.command!=='string')return false;
+  if(world.gameMode!=='COOP'||world.ended||p.spectator||typeof action.command!=='string')return false;
+  if(action.command==='classroom-mode'){
+    if(world.started||!sandboxHost(world,p.id)||typeof action.enabled!=='boolean')return false;
+    if(action.enabled)world.codeLabClassroom??={revision:0};
+    else delete world.codeLabClassroom;
+    world.revision++;
+    return true;
+  }
+  if(!world.started)return false;
   const state=room(world), session=state.programs.get(p.id);
+  if(action.command==='export-done'){
+    const pending=state.exports.get(p.id);
+    if(!pending||action.request!==pending.request)return false;
+    state.exports.delete(p.id);state.classRevision++;
+    return true;
+  }
   if(action.command==='stop'){
     if(action.target&&action.target!==p.id&&!sandboxHost(world,p.id)&&!canTeachCodeLab(world,p.id))return false;
     const target=action.target??p.id, active=state.programs.get(target);
@@ -349,7 +391,7 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
   }
   const burst=state.commands.get(p.id);
   if(burst&&now-burst.at<450){
-    if(burst.count>=2)return false;
+    if(burst.count>=(action.command.startsWith('course-')?6:2))return false;
     burst.count++;
   }else state.commands.set(p.id,{at:now,count:1});
   if(action.command==='room-rules'){
@@ -368,6 +410,7 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     const assignmentChanged=JSON.stringify(previous?.assignment)!==JSON.stringify(rules.assignment);
     if(assignmentChanged){
       state.submissions.clear();state.classReports.clear();state.grading=undefined;state.reviewing.clear();state.classRevision++;
+      for(const [id,file] of state.exports)if(file.kind==='class')state.exports.delete(id);
     }
     const restrictions=(value?:LabClassRules)=>JSON.stringify([value?.areas,value?.operations,value?.materials]);
     if(assignmentChanged||restrictions(previous)!==restrictions(rules)){
@@ -384,6 +427,34 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     world.revision++;
     return true;
   }
+  if(action.command==='classroom-capture'||action.command==='classroom-layout'||action.command==='classroom-reset'){
+    const classroom=world.codeLabClassroom;
+    if(!classroom||!canTeachCodeLab(world,p.id))return false;
+    if(action.command==='classroom-reset'){
+      if(classroom.revision!==action.revision)return false;
+      for(const active of state.programs.values())stop(active,now);
+      state.programs.clear();
+      state.controllers.clear();
+      state.errors.clear();
+      resetLabClassroom(world,p.id,now);
+    }else{
+      const layout=action.command==='classroom-capture'&&typeof action.name==='string'?captureClassroomLayout(world,action.name):
+        action.command==='classroom-layout'?readClassroomLayout(action.layout):null;
+      if(!layout||!classroomLayoutFits(world,layout)){
+        reportError(state,p,new LabError('blueprint',''));
+        return false;
+      }
+      world.codeLabClassroom={revision:classroom.revision+1,layout};
+      world.revision++;
+      state.errors.delete(p.id);
+    }
+    return true;
+  }
+  if(action.command==='course-publish'||action.command==='course-join'||action.command==='course-leave'||
+    action.command==='course-start'||action.command==='course-close'||action.command==='course-talk'){
+    if(action.command==='course-publish'&&session?.api.realm!==p.realm?.id)return false;
+    return applyLabCourse(world,p,action,now,session?.api.game);
+  }
   if(action.command==='submit'){
     const task=world.codeLabClass?.assignment, previous=state.submissions.get(p.id);
     if(!task||task.id!==action.assignment||now<task.opensAt||now>=task.closesAt||
@@ -394,7 +465,7 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
       const operations=world.codeLabClass?.operations;
       const program=readLabProgram(action.program,operations?new Set(operations):undefined);
       state.errors.delete(p.id);
-      state.submissions.set(p.id,{id:p.id,assignment:task.id,program,reflection:action.reflection,state:'queued',
+      state.submissions.set(p.id,{id:p.id,name:p.name.slice(0,32),assignment:task.id,program,reflection:action.reflection,state:'queued',
         steps:0,activeMs:0,attempts:(previous?.attempts??0)+1,used:[]});
       state.classRevision++;
       return true;
@@ -403,6 +474,24 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
   if(action.command==='review'){
     if(!canTeachCodeLab(world,p.id)||typeof action.target!=='string'||!state.submissions.has(action.target))return false;
     state.reviewing.set(p.id,action.target);state.classRevision++;return true;
+  }
+  if(action.command==='class-export'||action.command==='controller-export'){
+    if(typeof action.request!=='string'||!/^[-a-f0-9]{36}$/.test(action.request))return false;
+    if(action.command==='class-export'){
+      const assignment=world.codeLabClass?.assignment;
+      if(!assignment||!canTeachCodeLab(world,p.id))return false;
+      state.exports.set(p.id,{request:action.request,kind:'class',archive:{version:1,kind:'code-lab-class',
+        savedAt:now,assignment,submissions:[...state.submissions.values()]}});
+    }else try{
+      const registration=accessibleController(world,p,action.cell).labRegistration;
+      if(!registration||registration.id!==action.id)labError('registration');
+      const key=registrationKey(p.realm?.id,action.cell);
+      const controller=state.controllers.get(p.id)?.get(key)??readControllerCopy(world,p.id,action.recovery);
+      if(!controller||controller.id!==registration.id)labError('registration');
+      state.exports.set(p.id,{request:action.request,kind:'controller',name:registration.name,controller});
+    }catch(error){reportError(state,p,error);return false;}
+    state.errors.delete(p.id);state.classRevision++;
+    return true;
   }
   if(action.command==='speed'){
     if(!session||![1,2,4].includes(action.value))return false;
@@ -502,7 +591,7 @@ function advanceGrading(root:World,state:Room,now:number) {
     const api=new LabWorld(world,world.players[item.id],undefined,{materials:materials?new Set(materials):undefined});
     const vm=new LabRuntime(item.program,api.call,[],()=>.5);
     vm.start(now);
-    state.grading={id:item.id,world,vm,now,turn:0};
+    state.grading={id:item.id,world,api,vm,now,turn:0};
     state.submissions.set(item.id,{...item,state:'replaying'});state.classRevision++;
   }
   const grade=state.grading, item=state.submissions.get(grade.id)!;
@@ -512,8 +601,14 @@ function advanceGrading(root:World,state:Room,now:number) {
   const spent=grade.vm.advance(grade.now);
   const report=grade.vm.report();
   if(['error','done','armed','stopped'].includes(report.status)||++grade.turn>=360){
+    const edits=grade.world.voxels?.edits;
+    const keys=new Set([...grade.api.placements.keys(),...grade.api.breaks]);
+    const artifact=readClassroomLayout({version:1,name:'Code Lab',blocks:[...keys].flatMap(key=>{
+      if(!edits||!Object.hasOwn(edits,key))return [];
+      return [[...key.split(',').map(Number),edits[key],grade.world.voxels?.rotations?.[key]??0]];
+    })});
     state.submissions.set(item.id,{...item,state:lessonPassed(lesson,grade.world,item.id,report)?'passed':'retry',
-      activeMs:report.activeMs,steps:report.steps,used:report.used??[]});
+      activeMs:report.activeMs,steps:report.steps,used:report.used??[],...(artifact?.blocks.length?{artifact}:{})});
     state.grading=undefined;state.classRevision++;
   }
   return spent;
@@ -559,6 +654,7 @@ export function advanceCodeLab(world:World,now:number) {
   if(!state||now-state.tick<LAB_LIMITS.tickMs)return;
   state.tick=now;
   if(world.ended){for(const session of state.programs.values())if(session.vm.status!=='stopped')stop(session,now);return;}
+  advanceLabCourse(world,now,(id,key,cell)=>state.programs.get(id)?.vm.trigger({event:'goal',key,cell}));
   if(world.codeLabClass?.paused)return;
   const actors=[...state.programs], length=actors.length;
   let budget:number=LAB_LIMITS.worldSteps-advanceGrading(world,state,now);

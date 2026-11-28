@@ -30,8 +30,9 @@ export function drawGakuroids(ctx:CanvasRenderingContext2D,world:World,tile:numb
 
 export function labGameMarkers(game:LabGame|undefined){
   if(!game||game.outcome)return [];
-  const points=game.targets.filter(target=>!target.collected).map(target=>({...target.cell,goal:false}));
-  if(game.goal)points.push({...game.goal,goal:true});
+  const points=game.targets.filter(target=>!target.collected).map(target=>({...target.cell,kind:'target'}));
+  if(game.goal)points.push({...game.goal,kind:'goal'});
+  for(const npc of game.npcs??[])points.push({...npc.cell,kind:'npc'});
   return points;
 }
 
@@ -41,12 +42,16 @@ export function drawLabGameMarkers(ctx:CanvasRenderingContext2D,game:LabGame|und
     const x=(marker.x+.5)*tile,z=(marker.z+.5)*tile;
     ctx.save();
     ctx.translate(x,z);
-    ctx.strokeStyle=marker.goal?'#a3f7eb':'#ffe0a0';
-    ctx.fillStyle=marker.goal?'#1b564c':'#9b5b22';
+    ctx.strokeStyle=marker.kind==='goal'?'#a3f7eb':marker.kind==='npc'?'#e1c5ff':'#ffe0a0';
+    ctx.fillStyle=marker.kind==='goal'?'#1b564c':marker.kind==='npc'?'#6e4593':'#9b5b22';
     ctx.lineWidth=1.5;
     ctx.rotate(Math.PI/4);
     ctx.fillRect(-tile*.21,-tile*.21,tile*.42,tile*.42);
     ctx.strokeRect(-tile*.21,-tile*.21,tile*.42,tile*.42);
+    if(marker.kind==='npc'){
+      ctx.rotate(-Math.PI/4);ctx.fillStyle='#fff6ff';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font=`700 ${Math.max(9,tile*.3)}px system-ui`;ctx.fillText('…',0,-tile*.035);
+    }
     ctx.restore();
   }
 }

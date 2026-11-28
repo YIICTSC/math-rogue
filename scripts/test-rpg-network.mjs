@@ -336,6 +336,7 @@ try {
     }
     const now=Date.now();
     host.send({type:'code-lab',command:'room-rules',rules:{paused:false,substitute:traveler.selfId,
+      areas:{[watcher.selfId]:{left:20,right:25,front:17,back:23}},
       assignment:{id:'peer-class',lesson:'lab-001',title:'First step',description:'Reach the marker.',opensAt:now,closesAt:now+60_000}}});
   });
   await page.waitForFunction(()=>window.migration.rooms.slice(1).every(room=>room.world.codeLabClass?.assignment?.id==='peer-class'));
@@ -364,10 +365,33 @@ try {
     window.migration.rooms[0].world.players[id].codeLabAgent&&
     window.migration.rooms[3].world.voxels.machinery.devices['23,0,18'].signal===11,migration.watcher);
   assert(await page.evaluate(()=>!window.labReports.observer&&window.labReports.traveler?.status==='idle'));
+  await page.evaluate(()=>{
+    const [host]=window.migration.rooms;
+    const op=(name,...args)=>({kind:'do',id:name,expr:{kind:'op',name,args:args.map(value=>({kind:'value',value}))}});
+    host.send({type:'code-lab',command:'run',program:{version:1,functions:[],handlers:[{event:'run',body:[
+      op('gameStart',45),op('checkpoint',{x:23,y:0,z:20},'Peer checkpoint'),
+    ]}]}});
+  });
+  await page.waitForFunction(()=>window.labReports.host?.game?.targets.length===1);
+  await page.evaluate(()=>window.migration.rooms[0].send({type:'code-lab',command:'course-publish',title:'Peer course',mode:'coop'}));
+  await page.waitForFunction(()=>window.migration.rooms[2].world.codeLabCourse?.phase==='lobby').catch(async error=>{
+    const published=await page.evaluate(()=>!!window.migration.rooms[0].world.codeLabCourse);
+    throw new Error(`Peer course did not reach the guest (published: ${published}). ${errors.join(' ')}`,{cause:error});
+  });
+  await page.evaluate(()=>{
+    const watcher=window.migration.rooms[2];
+    watcher.send({type:'code-lab',command:'course-join',course:watcher.world.codeLabCourse.id});
+  });
+  await page.waitForFunction(id=>!!window.migration.rooms[0].world.codeLabCourse?.players[id],migration.watcher);
+  await page.evaluate(()=>{
+    const [host]=window.migration.rooms;
+    host.send({type:'code-lab',command:'course-start',course:host.world.codeLabCourse.id});
+  });
+  await page.waitForFunction(()=>window.migration.rooms[3].world.codeLabCourse?.phase==='running');
   await page.evaluate(()=>window.migration.rooms[0].close(false));
   await page.waitForFunction(({former,traveler})=>{
     const peers=window.migration.rooms.slice(1);
-    return peers.filter(room=>room.host).length===1&&peers.every(room=>room.world?.hostId!==former&&
+    return peers.filter(room=>room.host).length===1&&peers.every(room=>room.world?.hostId!==former&&!room.world?.codeLabCourse&&
       room.world?.players[traveler]?.realm?.id==='geode'&&room.world.realms.geode.voxels.edits['32,2,51']==='wood');
   },migration,{timeout:45_000}).catch(async error=>{
     const states=await page.evaluate(()=>window.migration.rooms.slice(1).map(room=>({host:room.host,

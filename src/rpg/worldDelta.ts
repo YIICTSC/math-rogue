@@ -2,6 +2,7 @@ import type { Adventurer, World } from './engine';
 import type { Bag, LifePlayer } from './life';
 import { realmId, type RealmId } from './realmTerrain';
 import type { RealmState } from './realms';
+import type { ClassroomLayout } from './codeLab/classroom';
 
 export type SharedWorldState=Omit<World,'tiles'>;
 type WirePlayer=Omit<Adventurer,'life'>&{life?:Omit<LifePlayer,'bag'>};
@@ -19,7 +20,7 @@ type Layout=Omit<Voxels,'edits'|'placedBy'|'rotations'|'containers'|'machinery'|
 type Bucket='edits'|'owners'|'rotation'|'containers'|'devices'|'heads'|'carts'|'sources'|'flows'|'bags'|'gravity'|'signs';
 type Changes={set?:Record<string,unknown>;remove?:string[]};
 type Piece={layout?:Layout|null;changes:Partial<Record<Bucket,Changes>>};
-export type DeltaPacket=Piece&{type:'state-delta';base:number;state:WireState;realmEdits?:Partial<Record<RealmId,Piece>>};
+export type DeltaPacket=Piece&{type:'state-delta';base:number;state:WireState;realmEdits?:Partial<Record<RealmId,Piece>>;classroomLayout?:ClassroomLayout|null};
 
 function voxelLayout(voxels:Voxels|undefined):Layout|null {
   if(!voxels)return null;
@@ -69,12 +70,16 @@ export class WorldDeltaWriter {
   private base=-1;
   private surface=new PieceWriter();
   private dimensions=new Map<RealmId,PieceWriter>();
+  private classroomLayout?:ClassroomLayout;
 
   capture(snapshot:SharedWorldState):DeltaPacket|null {
     if(snapshot.revision===this.base)return null;
     const base=this.base;
     this.base=snapshot.revision;
-    const {voxels,players,realms,...light}=snapshot;
+    const {voxels,players,realms,codeLabClassroom,...light}=snapshot;
+    const layout=codeLabClassroom?.layout;
+    const classroomLayout=layout===this.classroomLayout?undefined:layout??null;
+    this.classroomLayout=layout;
     const bags=playerBags(players), surface=this.surface.capture(voxels,bags);
     const realmEdits:NonNullable<DeltaPacket['realmEdits']>={};
     const wireRealms:WireRealms={};
@@ -89,13 +94,15 @@ export class WorldDeltaWriter {
     }
     for(const id of this.dimensions.keys())if(!wireRealms[id])this.dimensions.delete(id);
     if(base<0)return null;
-    const wire:WireState={...light,...(realms?{realms:wireRealms}:{}),players:Object.fromEntries(Object.entries(players).map(([id,player])=>{
+    const wire:WireState={...light,...(realms?{realms:wireRealms}:{}),
+      ...(codeLabClassroom?{codeLabClassroom:{revision:codeLabClassroom.revision}}:{}),players:Object.fromEntries(Object.entries(players).map(([id,player])=>{
       const {life,...rest}=player;
       if(!life)return [id,rest];
       const {bag,...status}=life;
       return [id,{...rest,life:status}];
     }))};
-    return {type:'state-delta',base,state:wire,...surface,...(Object.keys(realmEdits).length?{realmEdits}:{})};
+    return {type:'state-delta',base,state:wire,...surface,...(Object.keys(realmEdits).length?{realmEdits}:{}),
+      ...(classroomLayout!==undefined?{classroomLayout}:{})};
   }
 }
 
@@ -139,7 +146,8 @@ export function applyWorldDelta(world:World,packet:DeltaPacket):SharedWorldState
   const players=Object.fromEntries(Object.entries(packet.state.players).map(([id,player])=>[
     id,player.life?{...player,life:{...player.life,bag:bags[id]??{}}}:player,
   ])) as World['players'];
-  const {realms:wireRealms,...state}=packet.state;
+  const {realms:wireRealms,codeLabClassroom,...state}=packet.state;
+  const classroomLayout=packet.classroomLayout===undefined?world.codeLabClassroom?.layout:packet.classroomLayout;
   const realms:World['realms']={};
   for(const [id,realm] of Object.entries(wireRealms??{})){
     if(!realmId(id)||!realm)continue;
@@ -148,5 +156,6 @@ export function applyWorldDelta(world:World,packet:DeltaPacket):SharedWorldState
     if(!voxels)return null;
     realms[id]={...realm,voxels};
   }
-  return {...state,...(voxels?{voxels}:{}),...(wireRealms?{realms}:{}),players};
+  return {...state,...(voxels?{voxels}:{}),...(wireRealms?{realms}:{}),
+    ...(codeLabClassroom?{codeLabClassroom:{...codeLabClassroom,...(classroomLayout?{layout:classroomLayout}:{})}}:{}),players};
 }

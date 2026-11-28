@@ -27,3 +27,23 @@
   font: 700 13px system-ui,sans-serif;
   pointer-events: none;
 }
+.rpg-code-lab-course {
+  position: absolute;
+  z-index: 5;
+  top: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(320px, calc(100% - 180px));
+  background: #142d38f5;
+  color: #f9e0a8;
+  border: 1px solid #e1be75;
+  border-radius: 8px;
+  font: 650 13px system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+.rpg-code-lab-course > summary { cursor: pointer; padding: 7px 9px; }
+.rpg-code-lab-course > section { padding: 0 9px 9px; }
+.rpg-code-lab-course section > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.rpg-code-lab-course button { min-height: 34px; }
+.rpg-code-lab-course-results { max-height: min(180px, 33dvh); overflow: auto; margin: 4px 0; padding-left: 23px; }

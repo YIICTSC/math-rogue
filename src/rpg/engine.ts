@@ -1,5 +1,7 @@
 import { advanceFluids, fluidAt } from './placedFluids';
 import { advanceCodeLab, applyCodeLabAction, captureLabPlayerAction, observeLabPlayerAction, suspendCodeLabPlayer, type LabAction, type LabClassRules } from './codeLab/authority';
+import { prepareClassroomPlayer, resetLabClassroom, type LabClassroom } from './codeLab/classroom';
+import type { SharedLabCourse } from './codeLab/sharedCourse';
 import type { CodeLabAgent } from './codeLab/worldApi';
 import { advanceWildlife } from './lifestyle/wildlife';
 import { potionSeconds } from './explorationEquipment';
@@ -171,6 +173,8 @@ export interface Adventurer {
 export interface World {
   creative?:true;
   codeLabClass?: LabClassRules;
+  codeLabClassroom?: LabClassroom;
+  codeLabCourse?: SharedLabCourse;
   realms?:Partial<Record<RealmId,RealmState>>;
   dimensionId?:RealmId;
   hostId?:string;
@@ -718,6 +722,7 @@ export function addPlayer(w: World, id: string, name: string) {
     message: "町で準備を整え、道に沿って探索しよう。",
     lastMove: 0,
   };
+  if(w.started&&w.codeLabClassroom)prepareClassroomPlayer(w,w.players[id],Date.now());
   log(w, `${w.players[id].name}が冒険に参加。`);
   w.revision++;
   return true;
@@ -772,6 +777,8 @@ export function applyAction(
 }
 
 function applyWorldAction(w:World,p:Adventurer,action:Action,now:number) {
+  if(w.codeLabClassroom&&w.started&&action.type!=='move'&&action.type!=='native-profile'&&
+    action.type!=='hero-set'&&action.type!=='life-craft'&&!action.type.startsWith('voxel-')&&!action.type.startsWith('farm-'))return false;
   if(w.creative&&action.type!=='native-profile'&&
     (action.type.startsWith('native-')||action.type.startsWith('duel-')||action.type.startsWith('dungeon-')||
        action.type.startsWith('arcade-')||action.type==='life-game'||action.type==='ending-progress'||
@@ -817,7 +824,8 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
     if (w.started || (w.hostId??Object.keys(w.players)[0]) !== id) return false;
     w.started = true;
     w.deadlineAt = w.timeLimitMinutes ? now + w.timeLimitMinutes * 60 * 1000 : 0;
-    log(w, "参加者が集合し、冒険が始まりました！");
+    if(w.codeLabClassroom)resetLabClassroom(w,id,now);
+    log(w,w.codeLabClassroom?'授業ワールドを開きました。':"参加者が集合し、冒険が始まりました！");
     w.revision++;
     return true;
   }
@@ -999,7 +1007,7 @@ function endWorld(w: World, reason: RpgEndReason, now = Date.now()) {
 
 const beaconRespite=new WeakMap<Adventurer,number>();
 function advanceBeaconCare(w:World) {
-  if(!w.started||w.ended||w.gameMode!=='COOP'||w.timeLimitMinutes>0||!w.voxels?.machinery)return;
+  if(!w.started||w.ended||w.codeLabClassroom||w.gameMode!=='COOP'||w.timeLimitMinutes>0||!w.voxels?.machinery)return;
   for(const p of Object.values(w.players)){
     const tier=!p.spectator&&!p.nativeScene&&p.profile&&p.hp<p.maxHp&&!activityBusy(w,p)&&!traveling(w,p)?activeBeaconAt(w,p):0;
     if(tier<2){beaconRespite.delete(p);continue;}

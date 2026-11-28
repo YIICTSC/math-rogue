@@ -4,9 +4,10 @@ import { createServer } from 'vite';
 
 const loader=await createServer({publicDir:false,optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,ws:false,watch:{ignored:['**/public/**']}},appType:'custom',logLevel:'error'});
 try {
-  const [{LabRuntime}, P, A, E, S, C, V, L, T, M, W, Q, Access]=await Promise.all([
+  const [{LabRuntime}, P, A, E, S, C, V, L, T, M, W, Q, Access, Classroom, Record, Projects, Delta, Course]=await Promise.all([
     'codeLab/runtime','codeLab/program','codeLab/authority','engine','codeLab/simulation','codeLab/lessons',
     'voxel','life','codeLab/textCode','machinery','worldSave','codeLab/coursework','sandboxAccess',
+    'codeLab/classroom','codeLab/classArchive','codeLab/projects','worldDelta','codeLab/sharedCourse',
   ].map(path=>loader.ssrLoadModule(`/src/rpg/${path}.ts`)));
   let now=1795854000000, sequence=0;
   const val=P.literal;
@@ -64,6 +65,26 @@ try {
     assert.throws(()=>T.readLabText('v_value = eval("1+1")',language),/L1/);
     assert.throws(()=>T.readLabText('lab.__proto__.constructor("hello")',language),/L1/);
     assert.equal(T.readLabText('v_value = 3 * (2 + 1)',language).handlers[0].body[0].expr.name,'mul');
+    const lesson={version:1,functions:[{name:'twice',parameters:['n'],body:[
+      {id:'return',kind:'return',expr:P.query('mul',P.variable('n'),val(2))},
+    ]}],handlers:[
+      {event:'run',body:[set('total',val(0)),{id:'t-repeat',kind:'repeat',test:val(3),body:[
+        set('total',{kind:'function',name:'twice',args:[P.query('add',P.variable('total'),val(1))]}),
+      ]},{id:'t-if',kind:'if',test:P.query('more',P.variable('total'),val(10)),
+        body:[step('message','large')],otherwise:[step('message','small')]}]},
+      {event:'signalOn',cell:{x:1,y:-3,z:2},body:[step('message','light')]},
+      {event:'chat',key:'build',body:[step('message','chat')]},
+    ]};
+    const roundtrip=T.readLabText(T.labTextCode(lesson,language),language);
+    assert.equal(roundtrip.functions[0].name,'twice');
+    assert.deepEqual(roundtrip.handlers[1].cell,{x:1,y:-3,z:2});
+    assert.equal(roundtrip.handlers[2].key,'build');
+    const runner=new LabRuntime(roundtrip,(name,args,vm)=>{if(name==='message')vm.log(String(args[0]));return null;});
+    runner.start(now);
+    for(let i=0;i<20&&!['armed','error','done'].includes(runner.status);i++)runner.advance(now+=125);
+    assert.equal(runner.globals.get('total'),14);
+    assert.deepEqual(runner.report().logs,['large']);
+    assert.throws(()=>T.readLabText(language==='python'?'while True:\n    os.system("whoami")':'while (true) {\n  fetch("file");\n}',language),/L2/);
   }
   console.log('PASS interpreter, debugger, bounded loop, timers, restricted operations, and learning code');
 
@@ -97,6 +118,11 @@ try {
   for(const sample of examples){
     const result=play(fixture(sample.fixture),sample.program);
     if(result.error)sampleFailures.push(`${sample.name[1]} ${JSON.stringify(result.error)}`);
+    for(const language of ['javascript','python']){
+      const parsed=T.readLabText(T.labTextCode(sample.program,language),language);
+      const readback=play(fixture(sample.fixture),parsed);
+      if(readback.error)sampleFailures.push(`${sample.name[1]} (${language}) ${JSON.stringify(readback.error)}`);
+    }
   }
   assert.deepEqual(failed,[],'walk through every lesson with its working solution');
   assert.deepEqual(sampleFailures,[],'all examples execute on their fixture worlds');
@@ -251,6 +277,139 @@ try {
   assert.equal(coursework.codeLabClass.practiceRevision,1);
   assert.equal(A.codeLabReport(coursework,'lab').classProgress[0].state,'passed');
   console.log('PASS teacher-authored starting blueprint, simulated and authoritative circuit outcome, and practice reset');
+
+  const room=E.createWorld(41040,undefined,15,now);
+  room.started=false;
+  assert(E.addPlayer(room,'lab','Instructor'));
+  assert(E.addPlayer(room,'learner','Learner'));
+  const act=(world,id,command,fields={})=>E.applyAction(world,id,{type:'code-lab',command,...fields},now+=500);
+  assert(!act(room,'learner','classroom-mode',{enabled:true}));
+  assert(act(room,'lab','classroom-mode',{enabled:true}));
+  assert(E.applyAction(room,'lab',{type:'rpg-start'},now+=500));
+  assert.equal(room.timeLimitMinutes,0);
+  assert.equal(room.creative,true);
+  const stamp={x:31,y:1,z:27},wire=()=>{const {tiles,...state}=room;return state;};
+  assert(!V.protectedVoxel(room,stamp.x,stamp.z));
+  const delta=new Delta.WorldDeltaWriter();
+  let viewer=structuredClone(wire());
+  delta.capture(viewer);
+  const sync=()=>{
+    const packet=JSON.parse(JSON.stringify(delta.capture(wire())));
+    viewer=Delta.applyWorldDelta(viewer,packet);
+    assert(viewer);
+    return packet;
+  };
+  const template={version:1,name:'First class',blocks:[[stamp.x,stamp.y,stamp.z,'crystal_controller',2]]};
+  assert(Classroom.readClassroomLayout(template),'the template can include a rotated machine');
+  assert(!act(room,'learner','classroom-layout',{layout:template}));
+  assert(!act(room,'lab','classroom-layout',{layout:{...template,blocks:[...template.blocks,...template.blocks]}}));
+  assert(act(room,'lab','classroom-layout',{layout:template}),JSON.stringify({
+    error:A.codeLabReport(room,'lab')?.error,started:room.started,ended:room.ended,
+    protected:V.protectedVoxel(room,stamp.x,stamp.z),classroom:room.codeLabClassroom,
+  }));
+  assert.deepEqual(sync().classroomLayout,template);
+  assert(!act(room,'lab','classroom-reset',{revision:0}));
+  assert(!act(room,'learner','classroom-reset',{revision:room.codeLabClassroom.revision}));
+  assert(act(room,'lab','classroom-reset',{revision:room.codeLabClassroom.revision}));
+  assert.equal(sync().classroomLayout,undefined,'unchanged layout is omitted from terrain diffs');
+  const cell=P.cellKey(stamp);
+  assert.equal(viewer.voxels.edits[cell],'crystal_controller');
+  assert.equal(viewer.voxels.rotations[cell],2);
+  assert.equal(M.inspectMachine(room,stamp.x,stamp.y,stamp.z).device.labRegistration,undefined);
+  assert.deepEqual(Classroom.captureClassroomLayout(room,'First class'),template);
+  assert(E.addPlayer(room,'late','Late learner'));
+  assert(room.players.late.position3D&&room.players.late.life.bag.plank);
+  assert(!act(coursework,'lab','classroom-mode',{enabled:true}),'existing RPG world cannot be changed into a resettable classroom');
+  const artTask={...task,id:'articular',opensAt:now-1000,closesAt:now+90_000,practice:undefined};
+  assert(act(room,'lab','room-rules',{rules:{paused:false,assignment:artTask}}));
+  assert(act(room,'learner','submit',{assignment:artTask.id,
+    program:document(step('placeAt',target,'plank'),...lessons[0].solution.handlers[0].body),reflection:'I made a wooden sign.'}));
+  for(let i=0;i<24;i++)E.advanceWorld(room,now+=250);
+  assert.equal(A.codeLabReport(room,'learner').classProgress[0].state,'passed');
+  const request=crypto.randomUUID();
+  assert(!act(room,'learner','class-export',{request}));
+  assert(act(room,'lab','class-export',{request}));
+  const exported=A.codeLabReport(room,'lab').file;
+  assert.equal(exported.request,request);
+  assert.equal(A.codeLabReport(room,'learner').file,undefined);
+  assert(!JSON.stringify(room).includes('I made a wooden sign.'));
+  const archive=Record.readClassArchive(JSON.stringify(exported.archive));
+  const reviewedWorld=Record.submissionWorld(archive.assignment,archive.submissions[0],'reviewer');
+  assert.equal(V.blockAt(reviewedWorld,target.x,target.y,target.z),'plank');
+  assert(act(room,'lab','export-done',{request}));
+  assert.equal(A.codeLabReport(room,'lab').file,undefined);
+  assert(act(room,'lab','classroom-reset',{revision:room.codeLabClassroom.revision}));
+  assert.equal(A.codeLabReport(room,'learner').classProgress[0].state,'passed');
+  const firstProject=Projects.newLabProject('Steps',{});
+  const current={kind:'code-lab-portfolio',version:1,projects:[firstProject],passed:['lab-001']};
+  const sameId={...firstProject,name:'A revised project'};
+  const restoredPortfolio=Projects.mergeLabPortfolio(current,Projects.readLabPortfolio(JSON.stringify({
+    ...current,projects:[firstProject,sameId],passed:['lab-002'],
+  })));
+  assert.deepEqual(restoredPortfolio.passed,['lab-001','lab-002']);
+  assert.equal(restoredPortfolio.projects.length,2);
+  assert.notEqual(restoredPortfolio.projects[0].id,restoredPortfolio.projects[1].id);
+  console.log('PASS shared classroom world reset and terrain diffs, instructor-only archives, submitted construction and portfolio migration');
+
+  const courseWorld=fixture('flat');
+  courseWorld.sites=E.createWorld(41040,undefined,0,now).sites.filter(site=>site.kind==='town');
+  assert(E.addPlayer(courseWorld,'friend','Friend'));
+  courseWorld.sites=[];
+  const stand=(id,x,z)=>Object.assign(courseWorld.players[id],{x,y:z,position3D:{x:x+.5,y:0,z:z+.5,surface2D:true,layered2D:true}});
+  stand('friend',30,30);
+  assert.equal(play(courseWorld,document(step('gameStart',25),step('checkpoint',{x:29,y:0,z:30},'West'),
+    step('checkpoint',{x:31,y:0,z:30},'East'),step('gameNpc',{x:30,y:0,z:29},'Guide','Take both paths.'),
+    step('goal',{x:30,y:0,z:27}))).status,'done');
+  assert(act(courseWorld,'lab','course-publish',{title:'Cooperative course',mode:'coop'}));
+  const course=courseWorld.codeLabCourse, action={course:course.id};
+  const quick=(id,command)=>E.applyAction(courseWorld,id,{type:'code-lab',command,...action},now+=30);
+  assert(!quick('friend','course-start'));
+  assert(quick('lab','course-join'));
+  assert(quick('friend','course-join'));
+  assert(quick('lab','course-start'));
+  assert(act(courseWorld,'friend','course-talk',{...action,npc:0}));
+  stand('lab',29,30);stand('friend',31,30);
+  E.advanceWorld(courseWorld,now+=500);
+  assert.deepEqual(Course.courseHits(course,'lab').sort(),[0,1]);
+  assert.equal(Course.courseGame(course,'friend',undefined).targets.every(point=>point.collected),true);
+  assert.equal(course.players.friend.dialogue,0);
+  stand('friend',30,27);
+  E.advanceWorld(courseWorld,now+=500);
+  assert.equal(course.phase,'finished');
+  assert.equal(course.won,true);
+  assert.equal(courseWorld.players.friend.correctAnswers,0);
+  const restoredCourse=structuredClone(courseWorld);
+  A.restoreCodeLab(restoredCourse);
+  assert.equal(restoredCourse.codeLabCourse,undefined);
+  console.log('PASS opt-in shared course, team checkpoints, guide interaction, result, and safe restore');
+
+  const transferFixture=fixture('flat'), from={x:29,y:0,z:27}, to={x:30,y:0,z:27};
+  for(const cell of [from,to]){
+    transferFixture.voxels.edits[P.cellKey(cell)]='chest';
+    transferFixture.voxels.placedBy[P.cellKey(cell)]='lab';
+  }
+  transferFixture.voxels.containers[P.cellKey(from)]={items:{plank:10}};
+  transferFixture.voxels.containers[P.cellKey(to)]={items:{plank:60}};
+  const load=amount=>document(step('transferStock',from,to,'plank',amount));
+  assert.equal(play(transferFixture,load(5)).error?.code,'device');
+  assert.equal(transferFixture.voxels.containers[P.cellKey(from)].items.plank,10);
+  assert.equal(play(transferFixture,load(4)).status,'done');
+  assert.equal(transferFixture.voxels.containers[P.cellKey(to)].items.plank,64);
+  assert.equal(transferFixture.voxels.containers[P.cellKey(from)].items.plank,6);
+  transferFixture.voxels.placedBy[P.cellKey(to)]='guest';
+  assert.equal(play(transferFixture,load(1)).error?.code,'device');
+  const ranch=fixture('garden'), herd=ranch.farm.people.lab;
+  herd.animals.push({id:'cow-fixture',kind:'cow',name:'Belle',born:-2,feed:-1,brush:-1,clean:-1,bond:10,health:90,progress:0,ready:2});
+  const ranchResult=play(ranch,document(set('herd',op('myLivestock')),set('pending',op('produceReady','cow-fixture')),
+    step('ranchCare','cow-fixture','brush'),step('collect','cow-fixture')));
+  assert.equal(ranchResult.status,'done');
+  assert.deepEqual(ranchResult.variables.find(([key])=>key==='herd')[1],['cow-fixture']);
+  assert.equal(ranchResult.variables.find(([key])=>key==='pending')[1],2);
+  assert.equal(herd.animals[0].ready,0);
+  assert.equal(herd.products,2);
+  assert.equal(play(ranch,document(step('collect','cow-fixture'))).error?.code,'garden');
+  assert.equal(herd.products,2);
+  console.log('PASS atomic cargo, capacity and owner checks, livestock care and single collection');
 
   const shared=fixture('flat');
   shared.sites=E.createWorld(41040,undefined,0,now).sites.filter(site=>site.kind==='town');

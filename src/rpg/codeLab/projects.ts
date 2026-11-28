@@ -18,6 +18,14 @@ export interface LabProject {
   variables?: [string,LabValue][];
 }
 const key='learning-rogue-code-lab-v1', max=32, projectLimit=240_000;
+const lessonKey='learning-rogue-code-lab-lessons-v1';
+export const portfolioFileLimit=8_000_000;
+export interface LabPortfolio {
+  version:1;
+  kind:'code-lab-portfolio';
+  projects:LabProject[];
+  passed:string[];
+}
 const supported = new Set(['number','text','boolean','null','set','get','function','if','repeat','while','until','forever','range','each','return','break','continue']);
 function workspaceData(raw:unknown):WorkspaceData {
   let remaining=10_000;
@@ -94,4 +102,46 @@ export function saveLabProjects(values:LabProject[]) {
   if(values.length>max)labError('limit');
   for(const value of values)if(JSON.stringify(value).length>projectLimit)labError('size');
   localStorage.setItem(key,JSON.stringify(values));
+}
+
+function passedLessons(value:unknown) {
+  return Array.isArray(value)?[...new Set(value.filter((id):id is string=>typeof id==='string'&&
+    /^(?:lab-\d{3}|class:[\w-]{1,48})$/.test(id)))].slice(0,512):[];
+}
+
+export function readLabProgress() {
+  try{return passedLessons(JSON.parse(localStorage.getItem(lessonKey)??'[]'));}catch{return [];}
+}
+
+export function saveLabProgress(value:string[]) {
+  localStorage.setItem(lessonKey,JSON.stringify(passedLessons(value)));
+}
+
+export function readLabPortfolio(text:string):LabPortfolio {
+  if(text.length>portfolioFileLimit)labError('size');
+  const raw=JSON.parse(text) as Partial<LabPortfolio>|undefined;
+  if(!raw||raw.version!==1||raw.kind!=='code-lab-portfolio'||!Array.isArray(raw.projects)||raw.projects.length>max||
+    !Array.isArray(raw.passed)||raw.passed.length>512)labError('program');
+  const projects=raw.projects.map(value=>{
+    const project=readLabProject(value);
+    if(JSON.stringify(project).length>projectLimit)labError('size');
+    return project;
+  });
+  return {version:1,kind:'code-lab-portfolio',projects,passed:passedLessons(raw.passed)};
+}
+
+export function mergeLabPortfolio(current:LabPortfolio,incoming:LabPortfolio):LabPortfolio {
+  const projects=current.projects.slice();
+  const canonical=({id,updatedAt,...content}:LabProject)=>JSON.stringify(content);
+  const ids=new Set(projects.map(project=>project.id));
+  const contents=new Set(projects.map(canonical));
+  for(const project of incoming.projects){
+    const content=canonical(project);
+    if(contents.has(content))continue;
+    const entry=ids.has(project.id)?{...project,id:crypto.randomUUID()}:project;
+    projects.push(entry);
+    contents.add(content);ids.add(entry.id);
+  }
+  if(projects.length>max)labError('limit');
+  return {...current,projects,passed:passedLessons([...current.passed,...incoming.passed])};
 }

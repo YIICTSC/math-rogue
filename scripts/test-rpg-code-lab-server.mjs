@@ -102,6 +102,63 @@ try{
   assert.equal(reviewed.reflection,'I moved forward.');
   assert.equal(students[2].report.review,undefined);
   console.log('PASS dedicated server, 40 concurrent students, private telemetry, host moderation, reconnect without replay');
+
+  const write=(client,command,fields={})=>send(client,{type:'code-lab',command,...fields});
+  const request=crypto.randomUUID();
+  write(resumed,'class-export',{request});
+  write(staff,'class-export',{request});
+  const archive=await until(()=>staff.report?.file?.archive);
+  assert.equal(archive.submissions.find(row=>row.id===id)?.reflection,'I moved forward.');
+  assert.equal(resumed.report.file,undefined);
+  assert(!JSON.stringify(resumed.state).includes('I moved forward.'));
+  write(staff,'export-done',{request});
+  await until(()=>!staff.report?.file);
+  for(const client of [staff,resumed,...students])client.ws.terminate();
+
+  const teacher=await connect({create:true,name:'Class host',minutes:15,
+    setup:{visualTheme:'elementary',mode:'MULTIPLICATION',answerMode:'CHOICE',difficultyLevel:1}});
+  const pupil=await connect({code:teacher.code,name:'Course player'});
+  write(teacher,'classroom-mode',{enabled:true});
+  await until(()=>pupil.state.codeLabClassroom?.revision===0);
+  send(teacher,{type:'rpg-start'});
+  await until(()=>pupil.state.started&&pupil.state.creative);
+  assert.equal(pupil.state.timeLimitMinutes,0);
+  const {blockAt,protectedVoxel}=await loader.ssrLoadModule('/src/rpg/voxel.ts');
+  const point=[...Array(36)].map((_,i)=>i+24).find(x=>!protectedVoxel(pupil.state,x,40));
+  assert.notEqual(point,undefined);
+  const initial={version:1,name:'Room baseline',blocks:[[point,3,40,'plank',0]]};
+  write(teacher,'classroom-layout',{layout:initial});
+  await until(()=>pupil.state.codeLabClassroom.layout?.name===initial.name);
+  const version=pupil.state.codeLabClassroom.revision;
+  write(pupil,'classroom-reset',{revision:version});
+  await wait(220);
+  assert.equal(pupil.state.codeLabClassroom.revision,version);
+  write(teacher,'classroom-reset',{revision:version});
+  await until(()=>pupil.state.codeLabClassroom.revision>version);
+  assert.equal(blockAt(pupil.state,point,3,40),'plank');
+  await wait(500);
+
+  const {position3D:pos}=pupil.state.players[pupil.id];
+  const destination={x:Math.floor(pos.x),y:Math.floor(pos.y),z:Math.floor(pos.z)};
+  const guideArgs=[destination,'Guide','Welcome to the classroom course.'];
+  const op=(name,...values)=>({id:name,kind:'do',expr:{kind:'op',name,args:values.map(value=>({kind:'value',value}))}});
+  write(teacher,'run',{program:{version:1,functions:[],handlers:[{event:'run',body:[
+    op('gameStart',30),op('gameNpc',...guideArgs),op('checkpoint',destination,'First checkpoint'),
+  ]}]}});
+  await until(()=>teacher.report?.game?.targets.length===1);
+  write(teacher,'course-publish',{title:'Classroom course',mode:'race'});
+  const course=await until(()=>pupil.state.codeLabCourse?.id);
+  write(pupil,'course-join',{course});
+  await until(()=>teacher.state.codeLabCourse.players[pupil.id]);
+  write(teacher,'course-start',{course});
+  await until(()=>pupil.state.codeLabCourse.phase==='finished');
+  assert.equal(teacher.state.codeLabCourse.players[pupil.id].hits.length,1);
+  assert.equal(pupil.state.players[pupil.id].correctAnswers,0);
+  await wait(500);
+  write(teacher,'classroom-reset',{revision:teacher.state.codeLabClassroom.revision});
+  await until(()=>!pupil.state.codeLabCourse);
+  assert.equal(blockAt(pupil.state,point,3,40),'plank');
+  console.log('PASS WebSocket classroom reset, persistent terrain baseline, private archive, shared course and authority scoring');
 } finally {
   for(const socket of sockets)socket.terminate();
   node.kill();

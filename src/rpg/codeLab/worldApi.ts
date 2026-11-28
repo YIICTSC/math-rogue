@@ -4,13 +4,14 @@ import { biomeAt } from '../biomes';
 import { blueprintCost, captureBlueprint, normalizeBlueprint, transformBlueprint, type Blueprint } from '../blueprints';
 import { fillCreativeStock } from '../creative';
 import { energyOf } from '../energy';
-import { cropById } from '../farm/catalog';
+import { ranchPosition } from '../farm/animalLook';
+import { animalById, cropById } from '../farm/catalog';
 import { plotPosition } from '../farm/land';
 import { applyFarm, farmBusy, ownFarm, validFarmMachineJob, type FarmAction } from '../farm/model';
 import { lifePlayer } from '../life';
 import { visibleWildlife } from '../lifestyle/wildlife';
 import {
-  canStore, clearControllerOutputs, inspectMachine, machineCartSpeed, machineStorage, ridingCart, setControllerOutput,
+  canStore, clearControllerOutputs, inspectMachine, machineCartSpeed, machineStorage, ridingCart, setControllerOutput, transferMachineStock,
   type MachineCommand,
 } from '../machinery';
 import { canPauseAutomation } from '../machineryParts';
@@ -47,12 +48,16 @@ export interface CodeLabAgent {
   changedAt: number;
 }
 export type LabGameTarget = { cell: LabPosition; name: string; collected?: true };
+export type LabGameNpc = { cell:LabPosition; name:string; dialogue:string };
 export interface LabGame {
   endsAt: number;
   score: number;
   outcome: '' | 'won' | 'lost';
   targets: LabGameTarget[];
   goal?: LabPosition;
+  duration?: number;
+  requiredScore?:number;
+  npcs?:LabGameNpc[];
 }
 export interface LabWorldOptions {
   materials?: ReadonlySet<string>;
@@ -312,6 +317,18 @@ export class LabWorld {
     this.commit(world);this.setPose(deposit?'carry':'collect',vm.now);
     return null;
   }
+  private *transfer(from:LabPosition,to:LabPosition,item:string,amount:number,vm:LabRuntime):LabWork {
+    const p=this.owner, due=(p.life?.workshopAt??0)+200;
+    if(vm.now<due)yield {until:due};
+    const a=this.requireCell(from,true), b=this.requireCell(to,true), at=this.agent?.cell??this.position;
+    if([a,b].some(cell=>labDistance(cell,at)>3.6))labError('distance');
+    if(!materialItem(item))labError('materials',item);
+    const world=this.world;
+    if(!transferMachineStock(world,p.id,a,b,item,count(amount,1,64)))labError('device');
+    lifePlayer(p).workshopAt=vm.now;
+    this.commit(world);this.setPose('carry',vm.now);
+    return null;
+  }
   private ownPlot(cell:LabPosition) {
     const tile=this.requireCell(cell), farm=ownFarm(this.world,this.owner.id);
     if(!farm)return undefined;
@@ -392,7 +409,7 @@ export class LabWorld {
       vm.trigger({event:'goal',key:target.name,cell:target.cell});
       vm.note(16);
     }
-    if(game.goal&&sameCell(gridCell(game.goal),at)){
+    if(game.goal&&sameCell(gridCell(game.goal),at)&&game.score>=(game.requiredScore??0)){
       game.outcome='won';
       vm.trigger({event:'goal',key:'goal',cell:game.goal});
       this.setPose('cheer',now);
@@ -550,14 +567,23 @@ export class LabWorld {
       case 'stationSignal': return machine('station-signal');
       case 'inventory':
       case 'roomInChest':
+      case 'roomForItem':
+      case 'storedItems':
       case 'fuel': {
         const tile=cell(), kind=blockAt(world,tile.x,tile.y,tile.z);
         if(!kind||!machineStorage(kind)||!sandboxAllows(world,p.id,tile,'storage')||wasMachineOwnedByOther(world,tile,p.id))labError('protected');
         const items=world.voxels?.containers?.[cellKey(tile)]?.items??{};
         if(name==='roomInChest')return canStore(items,'cobble',1,kind);
+        if(name==='roomForItem'){
+          const item=text(1);
+          const filter=kind==='item_collector'?inspectMachine(world,tile.x,tile.y,tile.z).device?.filter:undefined;
+          return materialItem(item)&&(!filter||filter===item)&&canStore(items,item,count(n(2),1,64),kind);
+        }
+        if(name==='storedItems')return Object.keys(items).filter(item=>!!items[item as VoxelItem]).sort().slice(0,LAB_LIMITS.list);
         if(name==='fuel')return (items.coal??0)+(items.charcoal??0)+(items.wood??0);
         return materialItem(text(1))?items[text(1) as VoxelItem]??0:0;
       }
+      case 'transferStock': return this.transfer(pos(),pos(1),text(2),n(3),vm);
       case 'filter': return machine('filter',text(1));
       case 'recipe': return machine('recipe',text(1));
       case 'progress': return device()?.progress??0;
@@ -582,11 +608,35 @@ export class LabWorld {
       case 'fertilize': return workPlot('farm-fertilize');
       case 'harvest': return workPlot('farm-harvest');
       case 'animals': return this.nearbySpecies();
+      case 'myLivestock': return (ownFarm(world,p.id)?.animals??[]).map(animal=>animal.id).slice(0,LAB_LIMITS.list);
+      case 'myPets': return (ownFarm(world,p.id)?.pets??[]).map(animal=>animal.id).slice(0,LAB_LIMITS.list);
       case 'namedAnimal':
+      case 'companionType':
       case 'hunger': {
         const farm=ownFarm(world,p.id), animal=[...(farm?.pets??[]),...(farm?.animals??[])].find(a=>a.id===text());
         if(!animal)labError('garden');
-        return name==='namedAnimal'?animal.name:'hunger' in animal?animal.hunger<50:animal.feed!==calendar(world).day;
+        if(name==='namedAnimal')return animal.name;
+        if(name==='companionType')return animal.kind;
+        return 'hunger' in animal?animal.hunger<50:animal.feed!==calendar(world).day;
+      }
+      case 'produceReady':
+      case 'produceType':
+      case 'ranchDistance': {
+        const farm=ownFarm(world,p.id), index=farm?.animals.findIndex(animal=>animal.id===text())??-1;
+        if(!farm||index<0)labError('garden');
+        const animal=farm.animals[index];
+        if(name==='produceReady')return animal.ready;
+        if(name==='produceType')return animalById(animal.kind)?.product??'';
+        const at=ranchPosition(world,farm,animal,index);
+        if(!at)labError('garden');
+        const home={x:at.x,y:terrainHeight(world,Math.floor(at.x),Math.floor(at.z)),z:at.z};
+        this.requireCell(home);
+        return labDistance(this.agent?.cell??this.position,home);
+      }
+      case 'ranchCare': {
+        const care=text(1);
+        if(care!=='brush'&&care!=='clean'&&care!=='pat')labError('garden');
+        return this.farm({type:'farm-animal-care',id:text(),care},vm);
       }
       case 'feed': return ownFarm(world,p.id)?.pets.some(a=>a.id===text())
         ?this.farm({type:'farm-pet-care',id:text(),care:'feed'},vm):this.farm({type:'farm-animal-care',id:text(),care:'feed'},vm);
@@ -595,7 +645,10 @@ export class LabWorld {
       case 'trick': return this.farm({type:'farm-pet-trick',id:text(),trick:text(1)},vm);
       case 'collect': return this.farm({type:'farm-animal-care',id:text(),care:'collect'},vm);
       case 'habitat': return biomeAt(cell().x,cell().z).id;
-      case 'gameStart': this.game={endsAt:vm.now+count(n(),1,3600)*1000,score:0,outcome:'',targets:[]};return null;
+      case 'gameStart': {
+        const duration=count(n(),1,3600);
+        this.game={duration,endsAt:vm.now+duration*1000,score:0,outcome:'',targets:[]};return null;
+      }
       case 'gameEnd':
         if(!this.game)labError('notReady');
         this.game.outcome=args[0]===true?'won':'lost';return null;
@@ -608,6 +661,16 @@ export class LabWorld {
       case 'checkpoint':
         if(!this.game||this.game.targets.length>=24)labError('limit');
         this.game.targets.push({cell:cell(),name:text(1).slice(0,36)});return null;
+      case 'gameNpc': {
+        if(!this.game)labError('notReady');
+        const npcs=this.game.npcs??=[];
+        const at=cell();
+        if(npcs.length>=8||npcs.some(npc=>sameCell(npc.cell,at)))labError('limit');
+        npcs.push({cell:at,name:text(1).trim().slice(0,36),dialogue:text(2).trim()});return null;
+      }
+      case 'gameTargetScore':
+        if(!this.game)labError('notReady');
+        this.game.requiredScore=count(n(),0,24);return null;
       case 'goal':
         if(!this.game)labError('notReady');
         this.game.goal=cell();return null;

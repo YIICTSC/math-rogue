@@ -720,7 +720,7 @@ export class RpgRoom {
     if(this.serverConnection){this.serverSend({type:'action',action});return;}
     if(action.type==='code-lab'&&this.world){
       if(action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
-      if(action.command==='controller-start'){
+      if(action.command==='controller-start'||action.command==='controller-export'){
         const saved=this.labControllerCopies.get(action.id);
         if(saved&&saved.authority!==this.world.hostId)action={...action,recovery:saved.record};
       }

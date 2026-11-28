@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'rea
 import * as Blockly from 'blockly/core';
 import * as ja from 'blockly/msg/ja';
 import * as en from 'blockly/msg/en';
-import { ArrowLeft, Blocks, BookOpen, Bug, ChevronRight, CircuitBoard, Code, Download, FolderOpen, Maximize2, Minus, Pause, Play,
+import { ArrowLeft, Blocks, BookOpen, Bug, ChevronRight, CircuitBoard, Code, Download, Flag, FolderOpen, Maximize2, Minus, Pause, Play,
   Plus, Redo2, RotateCcw, Save, Search, SkipForward, Square, Undo2, Upload } from 'lucide-react';
 import type { World } from '../engine';
 import type { LanguageMode } from '../../types';
@@ -15,13 +15,16 @@ import { realmView } from '../realms';
 import { LAB_EVENTS, labText, type LabLanguage, type LabWords } from './catalog';
 import { canTeachCodeLab, readLabClassRules, type CodeLabReport, type LabAction, type LabClassRules } from './authority';
 import ClassPolicyFields, { type ClassBlockChoice } from './ClassPolicyFields';
+import ClassArchivePanel, { SubmissionLayout } from './ClassArchivePanel';
+import ClassroomLayoutPanel from './ClassroomLayoutPanel';
 import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import { editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
-import { importLabProject, newLabProject, readLabProjects, saveLabProjects, type LabProject } from './projects';
+import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
+  saveLabProgress, saveLabProjects, type LabPortfolio, type LabProject } from './projects';
 import { LabSimulation } from './simulation';
 import { labPlayerPosition, type LabGame } from './worldApi';
 import { labTextCode, readLabText, type CodeLanguage } from './textCode';
@@ -63,7 +66,6 @@ const states:Record<string,LabWords>={
   armed:label('イベント待ち','Listening','あいずを まって いる'),done:label('完了','Complete','できた'),
   error:label('確認が必要','Check instructions','みなおそう'),stopped:label('停止','Stopped','とまった'),
 };
-const classroomKey='learning-rogue-code-lab-lessons-v1';
 const simpleJapanese:Record<string,string>={
   ADD_COMMENT:'コメントを たす', ARIA_LABEL_COMMENT_COLLAPSE:'コメントを とじる', ARIA_LABEL_COMMENT_EXPAND:'コメントを ひらく',
   BLOCK_LABEL_COLLAPSED:'とじた ブロック', BLOCK_LABEL_DISABLED:'おやすみの ブロック', CLEAN_UP:'ブロックを ならべる',
@@ -91,7 +93,7 @@ interface Props {
 }
 
 function download(value:unknown,name:string) {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value)],{type:'application/json'}));
   const a=document.createElement('a');
   a.href=url;a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -111,7 +113,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [search,setSearch]=useState('');
   const [palette,setPalette]=useState('');
   const [flyoutVisible,setFlyoutVisible]=useState(false);
-  const [toolbar,setToolbar]=useState<'projects'|'lessons'|'samples'|'controllers'|'class'|null>(initialAssignment?'lessons':null);
+  const [toolbar,setToolbar]=useState<'projects'|'lessons'|'samples'|'controllers'|'class'|'course'|null>(initialAssignment?'lessons':null);
+  const [courseMode,setCourseMode]=useState<'race'|'coop'>('race');
   const [screen,setScreen]=useState<'edit'|'world'>('edit');
   const [tab,setTab]=useState<'blocks'|CodeLanguage>('blocks');
   const [full,setFull]=useState(false);
@@ -126,9 +129,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [status,setStatus]=useState('');
   const [speed,setSpeed]=useState(1);
   const [command,setCommand]=useState('');
-  const [passed,setPassed]=useState<string[]>(()=>{
-    try{const data=JSON.parse(localStorage.getItem(classroomKey)??'[]');return Array.isArray(data)?data.filter(id=>typeof id==='string'):[];}catch{return [];}
-  });
+  const [passed,setPassed]=useState(readLabProgress);
   const [debugOpen,setDebugOpen]=useState(()=>!window.matchMedia('(max-height: 535px), (max-width: 740px)').matches);
   const [classLesson,setClassLesson]=useState(world.codeLabClass?.assignment?.lesson??LAB_LESSONS[0].id);
   const [classTitle,setClassTitle]=useState(world.codeLabClass?.assignment?.title??'');
@@ -146,6 +147,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const workspace=useRef<Blockly.WorkspaceSvg>(undefined);
   const selectedBlock=useRef<string>(undefined);
   const files=useRef<HTMLInputElement>(null);
+  const portfolioFiles=useRef<HTMLInputElement>(null);
+  const pendingExport=useRef<string>(undefined);
   const sim=useRef<LabSimulation>(undefined);
   const audio=useRef<AudioContext>(undefined);
   const timer=useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -189,6 +192,26 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const labStatus=displayed?.status??'idle';
   const active=['running','waiting','armed','paused'].includes(labStatus);
   const showError=(cause:unknown)=>setError(cause instanceof LabError?{code:cause.code,detail:cause.detail}:{code:'program',detail:''});
+  const requestExport=(action:{command:'class-export'}|{command:'controller-export';cell:LabPosition;id:string})=>{
+    const request=crypto.randomUUID();
+    pendingExport.current=request;
+    setError(undefined);
+    send({type:'code-lab',...action,request});
+  };
+  useEffect(()=>{
+    const file=report?.file;
+    if(!file||file.request!==pendingExport.current)return;
+    pendingExport.current=undefined;
+    try {
+      if(file.kind==='class')download(file.archive,'code-lab-class.json');
+      else {
+        const {program,breaks,blueprints,variables}=file.controller;
+        const doc=newLabProject(file.name,programWorkspace(program));
+        download({...doc,breakpoints:breaks,blueprints,variables},'code-lab-controller.json');
+      }
+    }catch(error){showError(error);}
+    send({type:'code-lab',command:'export-done',request:file.request});
+  },[report?.file]);
   const store=(next:LabProject,show=false)=>{
     const saved={...next,updatedAt:Date.now()};
     try{
@@ -304,7 +327,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     if(passed.includes(lesson.id))return;
     const next=[...passed,lesson.id];
     setPassed(next);
-    try{localStorage.setItem(classroomKey,JSON.stringify(next));}catch{}
+    try{saveLabProgress(next);}catch{}
   },[lesson,preview,previewReport,selfId,passed]);
 
   const resetTrial=(useFixture=fixture,useLesson:LabLesson|null|undefined=lesson)=>{
@@ -382,6 +405,11 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     if(row){setMode('preview');resetTrial(row.fixture,row);}
     else {sim.current=undefined;setPreview(undefined);setPreviewReport(undefined);}
   };
+  const portfolio=():LabPortfolio=>{
+    const current=extract();
+    return {version:1,kind:'code-lab-portfolio',
+      projects:[current,...readLabProjects().filter(row=>row.id!==current.id)],passed:readLabProgress()};
+  };
   const breakpoint=()=>{
     const selected=selectedBlock.current?workspace.current?.getBlockById(selectedBlock.current):Blockly.common.getSelected();
     if(!(selected instanceof Blockly.BlockSvg)||selected.workspace!==workspace.current)return;
@@ -448,6 +476,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     {key:'lessons' as const,icon:<BookOpen size={16}/>,text:t('教材','Lessons','れんしゅう')},
     {key:'samples' as const,icon:<Blocks size={16}/>,text:t('見本','Examples','みほん')},
     {key:'controllers' as const,icon:<CircuitBoard size={16}/>,text:t('制御器','Controllers','せいぎょき')},
+    {key:'course' as const,icon:<Flag size={16}/>,text:t('共同ゲーム','Room game','みんなの ゲーム')},
     ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
   return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}`} role="dialog" aria-modal="true"
@@ -613,6 +642,25 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
               try{if(file.size>240_000)throw new LabError('size');openProject(importLabProject(await file.text()));}catch(err){showError(err);}
             }}/>
           </div>
+          <div className="code-lab-sheet-actions">
+            <button onClick={()=>{try{download(portfolio(),'code-lab-portfolio.json');}catch(error){showError(error);}}}>
+              <Download size={16}/>{t('全作品と達成記録を書き出す','Export all projects and progress','ぜんぶの さくひんと クリアきろくを かきだす')}
+            </button>
+            <button onClick={()=>portfolioFiles.current?.click()}>
+              <Upload size={16}/>{t('作品集を読み込む','Import project collection','さくひんしゅうを よみこむ')}
+            </button>
+            <input ref={portfolioFiles} type="file" accept=".json,application/json" hidden data-testid="code-lab-portfolio-file" onChange={async event=>{
+              const file=event.currentTarget.files?.[0];event.currentTarget.value='';
+              if(!file)return;
+              try {
+                if(file.size>portfolioFileLimit*3)throw new LabError('size');
+                const incoming=readLabPortfolio(await file.text());
+                const merged=mergeLabPortfolio(portfolio(),incoming);
+                saveLabProjects(merged.projects);saveLabProgress(merged.passed);
+                setProjects(merged.projects);setPassed(merged.passed);setError(undefined);
+              }catch(error){showError(error);}
+            }}/>
+          </div>
           <label>{t('説明','Description','せつめい')}<textarea value={project.description} maxLength={260}
             onChange={e=>updateProject({...extract(),description:e.target.value})}/></label>
           <div className="code-lab-sheet-actions">
@@ -623,12 +671,12 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
               {t('保存した変数の値を消す','Clear saved variable values','ほぞんした あたいを けす')}</button>}
           </div>
           {projects.map(doc=><div className="code-lab-file" key={doc.id}>
-            <button onClick={()=>openProject(doc)}><FolderOpen size={15}/>{doc.name}</button>
+            <button onClick={()=>openProject(doc)}><FolderOpen size={15}/><span data-allow-japanese translate="no">{doc.name}</span></button>
             {doc.id!==project.id&&<button onClick={()=>{try{const rest=readLabProjects().filter(row=>row.id!==doc.id);saveLabProjects(rest);setProjects(rest);}catch(e){showError(e);}}}>
               {t('削除','Delete','けす')}</button>}
           </div>)}
           {assignment&&openAssignment&&<section className="code-lab-assignment">
-            <h3>{assignment.title}</h3><p>{assignment.description}</p>
+            <h3 data-allow-japanese translate="no">{assignment.title}</h3><p data-allow-japanese translate="no">{assignment.description}</p>
             <label>{t('振り返り','Reflection','ふりかえり')}<textarea maxLength={280} value={reflection} onChange={e=>setReflection(e.target.value)}/></label>
             {!roomAcceptsSubmissions&&<p>{t('引き継ぎ担当者が受付を再開すると提出できます。',
               'You can submit when the assigned teacher takes over.', 'たんとうの せんせいが うけつけを はじめると だせるよ。')}</p>}
@@ -638,9 +686,11 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           </section>}
         </>}
         {toolbar==='lessons'&&<>
-          {assignment&&classroomLesson&&<button onClick={()=>selectLesson(classroomLesson,assignment.starter)}>{assignment.title}</button>}
+          {assignment&&classroomLesson&&<button onClick={()=>selectLesson(classroomLesson,assignment.starter)}>
+            <span data-allow-japanese translate="no">{assignment.title}</span>
+          </button>}
           {managedLessons.map(({task,lesson,unit})=><button key={`${task.id}:${unit}`} onClick={()=>{selectLesson(lesson);setManagedId(task.id);}}>
-            {task.title} · {l(lesson.name)}
+            <span data-allow-japanese translate="no">{task.title}</span> · {l(lesson.name)}
           </button>)}
           <div className="code-lab-sheet-actions">
             {Array.from({length:6},(_,i)=><button key={i} aria-pressed={level===i+1} onClick={()=>setLevel(i+1)}>{i+1}</button>)}
@@ -655,6 +705,24 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         {toolbar==='samples'&&<ul className="code-lab-lesson-list">
           {LAB_SAMPLES.map((sample,index)=><li key={sample.id}><button onClick={()=>loadSample(index)}><Blocks size={16}/>{l(sample.name)}</button></li>)}
         </ul>}
+        {toolbar==='course'&&<section className="code-lab-assignment">
+          <p>{t('ゲーム開始ブロックと目標物またはゴールを組み合わせ、ワールドで実行すると公開できます。',
+            'Run Game start and add targets or a goal in the live world to make a course.',
+            'ゲームを はじめる ブロックに、もくひょうか ゴールを つなごう。せかいで うごかすと こうかい できるよ。')}</p>
+          <label>{t('遊び方','Game mode','あそびかた')}
+            <select value={courseMode} onChange={event=>setCourseMode(event.target.value==='coop'?'coop':'race')}>
+              <option value="race">{t('対戦 · 各自でゴールを目指す','Race · everyone aims for the goal','たいせん · それぞれ ゴールを めざす')}</option>
+              <option value="coop">{t('協力 · 目標を全員で集める','Co-op · collect targets together','きょうりょく · みんなで もくひょうを あつめる')}</option>
+            </select>
+          </label>
+          <button disabled={!report?.game?.duration||!report.game.goal&&!report.game.targets.length||
+            !!world.codeLabClass?.paused||!!world.codeLabCourse&&world.codeLabCourse.phase!=='finished'||!project.name.trim()}
+            onClick={()=>send({type:'code-lab',command:'course-publish',mode:courseMode,title:project.name})}>
+            {t('ルームで公開','Publish to room','へやに こうかい')}
+          </button>
+          {world.codeLabCourse&&<p role="status"><span data-allow-japanese translate="no">{world.codeLabCourse.title}</span> · {t('ゲーム画面から参加できます。',
+            'Join from the world screen.', 'ゲームがめんから さんか できるよ。')}</p>}
+        </section>}
         {toolbar==='controllers'&&<>
           <p>{controllers.length?t('今の作品を魔晶コントローラーに登録できます。登録した作品はワールドで実行されます。',
             'Install the current project on a crystal controller. Installed projects run in the live world.',
@@ -664,7 +732,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           {controllers.map(({key,cell,device})=>{
             const project=device.labRegistration;
             return <section className="code-lab-assignment" key={key}>
-              <b>{key} · {project?.name??t('未登録','No installed project','とうろく なし')}</b>
+              <b>{key} · <span data-allow-japanese translate="no">{project?.name??t('未登録','No installed project','とうろく なし')}</span></b>
               <p>{t('入力','Inputs','にゅうりょく')} {(device.labInputs??[0,0,0]).join(' · ')}　{t('出力','Outputs','しゅつりょく')} {(device.labOutputs??[0,0,0]).join(' · ')}</p>
               <div className="code-lab-sheet-actions">
                 <button onClick={()=>registerController(cell)}>{project?t('登録を更新','Update installation','とうろくを こうしん'):
@@ -674,6 +742,9 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
                     setMode('live');setError(undefined);enableAudio();
                     send({type:'code-lab',command:'controller-start',cell,id:project.id,speed});
                   }}><Play size={15}/>{t('登録作品を実行','Run installed project','とうろくした さくひんを うごかす')}</button>
+                  <button onClick={()=>requestExport({command:'controller-export',cell,id:project.id})}>
+                    <Download size={15}/>{t('登録作品を書き出す','Export installed project','とうろくした さくひんを かきだす')}
+                  </button>
                   <button onClick={()=>{setMode('live');setError(undefined);send({type:'code-lab',command:'controller-delete',cell,id:project.id});}}>
                     {t('登録を解除','Remove installation','とうろくを はずす')}</button>
                 </>}
@@ -682,6 +753,9 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           })}
         </>}
         {toolbar==='class'&&<>
+          <ClassroomLayoutPanel world={world} send={send} t={t} download={download} onError={showError}/>
+          <ClassArchivePanel viewer={selfId} t={t} canExport={!!taskForRoom} request={()=>requestExport({command:'class-export'})}
+            renderWorld={renderWorld} gradeLabel={grade=>gradeNames[grade]} onError={showError}/>
           <button aria-pressed={!!world.codeLabClass?.paused} onClick={()=>updateClassRules({paused:!world.codeLabClass?.paused})}>
             {world.codeLabClass?.paused?t('全員の実行を再開','Resume all programs','みんなの うごきを つづける'):t('全員の実行を一時停止','Pause all programs','みんなの うごきを とめる')}
           </button>
@@ -689,7 +763,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
             {t('引き継ぎ担当者','Substitute teacher','ひきつぎの せんせい')}
             <select value={world.codeLabClass?.substitute??''} onChange={e=>updateClassRules({substitute:e.target.value||undefined})}>
               <option value="">{t('指定しない','None selected','えらばない')}</option>
-              {Object.values(world.players).filter(p=>p.id!==selfId&&!p.spectator).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+              {Object.values(world.players).filter(p=>p.id!==selfId&&!p.spectator).map(p=><option key={p.id} value={p.id} data-allow-japanese translate="no">{p.name}</option>)}
             </select>
             <small>{t('指名された人は提出作品と振り返りを確認できます。','The substitute can review submitted programs and reflections.',
               'えらばれた せんせいは、だされた さくひんと ふりかえりを みられるよ。')}</small>
@@ -723,14 +797,14 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           {taskForRoom&&<button onClick={()=>send({type:'code-lab',command:'reset-practice',assignment:taskForRoom.id})}>
             {t('みんなの実習を初期配置へ','Reset class practice worlds','みんなの れんしゅうを はじめの ばしょに もどす')}
           </button>}
-          {Object.values(world.players).map(p=><div key={p.id} className="code-lab-file"><span>{p.name}</span>
+          {Object.values(world.players).map(p=><div key={p.id} className="code-lab-file"><span data-allow-japanese translate="no">{p.name}</span>
             {gradeRows.has(p.id)&&<>
               <b>{gradeNames[gradeRows.get(p.id)!.state]}</b>
               <button onClick={()=>send({type:'code-lab',command:'review',target:p.id})}>{t('提出を確認','Review submission','だされた さくひんを みる')}</button>
             </>}
             <button onClick={()=>send({type:'code-lab',command:'stop',target:p.id})}>{t('停止','Stop','とめる')}</button></div>)}
           {report?.review&&<section className="code-lab-assignment">
-            <h3>{world.players[report.review.id]?.name??t('提出作品','Submission','だされた さくひん')}</h3>
+            <h3 data-allow-japanese translate="no">{report.review.name??world.players[report.review.id]?.name??t('提出作品','Submission','だされた さくひん')}</h3>
             {reviewGrade&&<dl className="code-lab-grade">
               <dt>{t('提出回数','Submissions','ていしゅつ かいすう')}</dt><dd>{reviewGrade.attempts}</dd>
               <dt>{t('判定時の実行ステップ','Replay steps','うごいた ステップ')}</dt><dd>{reviewGrade.steps}</dd>
@@ -743,8 +817,9 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
                 }).join(' · ')}</dd>
               </>}
             </dl>}
-            <div>{report.review.reflection}</div>
-            <pre>{labTextCode(report.review.program,'javascript')}</pre>
+            <div data-allow-japanese translate="no">{report.review.reflection}</div>
+            <pre data-allow-japanese translate="no">{labTextCode(report.review.program,'javascript')}</pre>
+            {taskForRoom&&<SubmissionLayout assignment={taskForRoom} record={report.review} viewer={selfId} renderWorld={renderWorld} t={t}/>}
           </section>}
         </>}
         {visibleError&&<p role="alert">{l(errors[visibleError.code]??errors.program)} {visibleError.detail}</p>}
