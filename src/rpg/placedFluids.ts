@@ -95,7 +95,7 @@ export function placedWater(w: World, x: number, z: number, feet?: number) {
 function drainCells(w:World) {
   const drains=new Map<string,string>();
   for (const [key,device] of Object.entries(w.voxels?.machinery?.devices ?? {})) {
-    if (w.voxels?.edits[key]!=='water_drain' || !device.signal) continue;
+    if (w.voxels?.edits[key]!=='water_drain' || device.enabled===false || !device.signal) continue;
     const owner=w.voxels.placedBy?.[key];
     if (!owner) continue;
     const p=decode(key),[dx,dz]=directions[(w.voxels.rotations?.[key] ?? 0)&3];
@@ -107,8 +107,9 @@ function drainCells(w:World) {
 
 function pumpSources(w: World, fluid: PlacedFluids) {
   const output: Array<[string, Source]> = [];
-  for (const key of Object.keys(w.voxels?.machinery?.devices ?? {}).sort()) {
-    if (w.voxels?.edits[key] !== 'water_pump') continue;
+  const devices=w.voxels?.machinery?.devices ?? {};
+  for (const key of Object.keys(devices).sort()) {
+    if (w.voxels?.edits[key] !== 'water_pump' || devices[key].enabled===false) continue;
     const { x,y,z } = decode(key);
     const owner = w.voxels?.placedBy?.[key], [dx,dz] = directions[(w.voxels?.rotations?.[key] ?? 0) & 3];
     if (!owner || !machineSignal(w,x,y,z)) continue;

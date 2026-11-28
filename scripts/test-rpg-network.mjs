@@ -12,7 +12,7 @@ const server = await createServer({
     "import.meta.env.VITE_RPG_PEER_PATH": '"/rpg"',
     "import.meta.env.VITE_RPG_PEER_SECURE": '"false"',
   },
-  server: { host: "127.0.0.1", port: 5197, strictPort: true, watch:{ignored:["**/public/**"]} },
+  server: { host: "127.0.0.1", port: 5197, strictPort: true, hmr:false, ws:false, watch:{ignored:["**/public/**"]} },
   plugins: [
     {
       name: "network-fixture",
@@ -20,7 +20,7 @@ const server = await createServer({
         s.middlewares.use("/__network", (req, res) => {
           res.setHeader("Content-Type", "text/html");
           res.end(
-            '<html><body><script type="module">import{RpgRoom}from"/src/rpg/network.ts";import{recordMachineEdit}from"/src/rpg/machinery.ts";window.RpgRoom=RpgRoom;window.recordMachineEdit=recordMachineEdit;</script></body></html>',
+            '<html><body><script type="module">import{RpgRoom}from"/src/rpg/network.ts";import{recordMachineEdit}from"/src/rpg/machinery.ts";import{LAB_LESSONS}from"/src/rpg/codeLab/lessons.ts";window.RpgRoom=RpgRoom;window.recordMachineEdit=recordMachineEdit;window.firstLabLesson=LAB_LESSONS[0].solution;</script></body></html>',
           );
         });
       },
@@ -286,27 +286,29 @@ try {
     "Invite setup normalization and delayed admission passed; 40 real WebRTC clients: native scene tokens, shared damage and replay protection, rewards/profile sync, capacity and disconnect passed.",
   );
   const migration=await page.evaluate(async()=>{
-    const rooms=Array.from({length:3},()=>new window.RpgRoom(()=>{},()=>{}));
-    const [host,explorer,watcher]=rooms;
+    const rooms=Array.from({length:4},()=>new window.RpgRoom(()=>{},()=>{}));
+    const [host,explorer,watcher,observer]=rooms;
     await host.create('First host',undefined,0);
     await explorer.join(host.code,'Realm explorer');
     await watcher.join(host.code,'Surface explorer');
+    await observer.join(host.code,'Observer');
     window.migration={rooms,code:host.code};
     host.send({type:'rpg-start'});
     const w=host.world;
     w.sites=w.sites.filter(site=>Math.abs(site.x-20)+Math.abs(site.y-20)>9);
-    w.voxels={revision:1,edits:{},placedBy:{},terrainVersion:2,legacyFlat:['20,20','20,19','20,21','21,21']};
-    for(const [key,block] of [['20,0,20','waygate'],['20,0,19','crystal_lever']]){
-      w.voxels.edits[key]=block;w.voxels.placedBy[key]=host.selfId;
+    w.voxels={revision:1,edits:{},placedBy:{},terrainVersion:2,legacyFlat:['20,20','20,19','20,21','21,21','23,21','23,20','23,19','23,18']};
+    for(const [key,block,owner] of [['20,0,20','waygate',host],['20,0,19','crystal_lever',host],
+      ['23,0,19','crystal_controller',watcher],['23,0,18','crystal_lamp',watcher]]){
+      w.voxels.edits[key]=block;w.voxels.placedBy[key]=owner.selfId;
       window.recordMachineEdit(w,...key.split(',').map(Number),null,block);
     }
-    for(const [member,x] of [[host,20],[explorer,21]]){
+    for(const [member,x] of [[host,20],[explorer,21],[watcher,23]]){
       const p=w.players[member.selfId];p.x=x;p.y=21;p.position3D={x:x+.5,y:0,z:21.5,surface2D:true,layered2D:true};
     }
     w.players[host.selfId].life.bag.crystal_powder=6;
     w.players[explorer.selfId].life.bag.wood=3;
     host.send({type:'voxel-device',command:'waygate-realm',value:'geode',x:20,y:0,z:20});
-    return {former:host.selfId,traveler:explorer.selfId,watcher:watcher.selfId};
+    return {former:host.selfId,traveler:explorer.selfId,watcher:watcher.selfId,observer:observer.selfId};
   });
   await page.waitForFunction(()=>window.migration.rooms[1].world.voxels?.machinery?.devices['20,0,20']?.realm==='geode');
   await page.waitForFunction(()=>{
@@ -325,26 +327,67 @@ try {
     return guest.connections.get('host')?.open&&host.world.players[id]?.realm?.id==='geode';
   },migration.traveler);
   await page.evaluate(()=>{
-    const [host,traveler,watcher]=window.migration.rooms;
+    const [host,traveler,watcher,observer]=window.migration.rooms;
     window.labReports={};
-    for(const [label,room] of [['host',host],['traveler',traveler],['watcher',watcher]])
+    window.labCopies={traveler:[],watcher:[],observer:[]};
+    for(const [label,room] of [['host',host],['traveler',traveler],['watcher',watcher],['observer',observer]]){
       room.watchCodeLab(report=>window.labReports[label]=report);
+      room.connections.get('host')?.on('data',packet=>{if(packet?.type==='code-lab-copy')window.labCopies[label].push(packet);});
+    }
+    const now=Date.now();
+    host.send({type:'code-lab',command:'room-rules',rules:{paused:false,substitute:traveler.selfId,
+      assignment:{id:'peer-class',lesson:'lab-001',title:'First step',description:'Reach the marker.',opensAt:now,closesAt:now+60_000}}});
+  });
+  await page.waitForFunction(()=>window.migration.rooms.slice(1).every(room=>room.world.codeLabClass?.assignment?.id==='peer-class'));
+  await page.evaluate(()=>{
+    const watcher=window.migration.rooms[2];
     const command=(id,name,args=[])=>({kind:'do',id,expr:{kind:'op',name,args:args.map(value=>({kind:'value',value}))}});
-    watcher.send({type:'code-lab',command:'run',program:{version:1,functions:[],handlers:[{event:'run',body:[
-      command('summon','summon'),command('wait','wait',[30]),command('message','message',['The abandoned program ran again.']),
+    const cell={x:23,y:0,z:19};
+    watcher.send({type:'code-lab',command:'controller-install',cell,name:'Test lantern',program:{version:1,functions:[],handlers:[{event:'run',body:[
+      command('summon','summon'),command('output','portOut',[cell,0,11]),command('wait','wait',[30]),
+      command('message','message',['The private controller completed.']),
     ]}]}});
+    watcher.send({type:'code-lab',command:'submit',assignment:'peer-class',program:window.firstLabLesson,reflection:'Private classroom reflection.'});
+  });
+  await page.waitForFunction(()=>window.labCopies.watcher.some(packet=>packet.controller)&&
+    window.labCopies.traveler.some(packet=>packet.submission?.state==='passed'));
+  assert(await page.evaluate(()=>window.labCopies.observer.length===0&&
+    window.labCopies.traveler.every(packet=>!packet.controller)&&window.labCopies.watcher.every(packet=>!packet.submission)&&
+    !JSON.stringify(window.migration.rooms[3].world).includes('Private classroom reflection.')));
+  await page.waitForTimeout(500);
+  await page.evaluate(()=>{
+    const watcher=window.migration.rooms[2], cell={x:23,y:0,z:19};
+    window.registeredId=watcher.world.voxels.machinery.devices['23,0,19'].labRegistration.id;
+    watcher.send({type:'code-lab',command:'controller-start',cell,id:window.registeredId});
   });
   await page.waitForFunction(id=>window.labReports?.watcher?.status==='waiting'&&
-    window.migration.rooms[0].world.players[id].codeLabAgent,migration.watcher);
-  assert(await page.evaluate(()=>!window.labReports.host&&!window.labReports.traveler));
+    window.migration.rooms[0].world.players[id].codeLabAgent&&
+    window.migration.rooms[3].world.voxels.machinery.devices['23,0,18'].signal===11,migration.watcher);
+  assert(await page.evaluate(()=>!window.labReports.observer&&window.labReports.traveler?.status==='idle'));
   await page.evaluate(()=>window.migration.rooms[0].close(false));
   await page.waitForFunction(({former,traveler})=>{
     const peers=window.migration.rooms.slice(1);
     return peers.filter(room=>room.host).length===1&&peers.every(room=>room.world?.hostId!==former&&
       room.world?.players[traveler]?.realm?.id==='geode'&&room.world.realms.geode.voxels.edits['32,2,51']==='wood');
-  },migration,{timeout:45_000});
-  await page.waitForFunction(id=>window.migration.rooms.slice(1).every(room=>room.world.players[id]?.codeLabAgent?.pose==='sleep')&&
-    !window.labReports.watcher,migration.watcher);
+  },migration,{timeout:45_000}).catch(async error=>{
+    const states=await page.evaluate(()=>window.migration.rooms.slice(1).map(room=>({host:room.host,
+      reconnected:room.connections.get('host')?.open,hasTeacher:!!room.world?.codeLabClass?.instructor,
+      hasGeode:!!room.world?.realms?.geode})));
+    throw new Error(`Peer recovery did not finish: ${JSON.stringify(states)}`,{cause:error});
+  });
+  await page.waitForFunction(id=>window.migration.rooms.slice(1).every(room=>room.world.players[id]?.codeLabAgent?.pose==='sleep'&&
+    (room.world.voxels.machinery.devices['23,0,19'].labOutputs?.[0]??0)===0&&
+    room.world.voxels.machinery.devices['23,0,18'].signal===0),migration.watcher);
+  assert(await page.evaluate(()=>window.migration.rooms[1].host));
+  await page.waitForFunction(id=>window.labReports.traveler?.classProgress?.some(row=>row.id===id&&row.state==='passed'),migration.watcher);
+  await page.evaluate(id=>window.migration.rooms[1].send({type:'code-lab',command:'review',target:id}),migration.watcher);
+  await page.waitForFunction(()=>window.labReports.traveler?.review?.reflection==='Private classroom reflection.');
+  assert(await page.evaluate(()=>!window.labReports.observer?.review));
+  await page.evaluate(()=>window.migration.rooms[2].send({type:'code-lab',command:'controller-start',cell:{x:23,y:0,z:19},id:window.registeredId}));
+  await page.waitForFunction(()=>window.labReports.watcher?.status==='waiting'&&
+    window.migration.rooms[3].world.voxels.machinery.devices['23,0,18'].signal===11);
+  await page.evaluate(()=>window.migration.rooms[2].send({type:'code-lab',command:'stop'}));
+  await page.waitForFunction(()=>window.migration.rooms[3].world.voxels.machinery.devices['23,0,18'].signal===0);
   await page.evaluate(()=>window.migration.rooms[1].send({type:'native-learning',correctAnswers:1}));
   await page.waitForFunction(id=>window.migration.rooms[2].world.players[id]?.correctAnswers===1,migration.traveler);
   await page.evaluate(async()=>{
@@ -352,10 +395,10 @@ try {
     await late.join(window.migration.code,'Late explorer');
     window.migration.rooms.push(late);
   });
-  await page.waitForFunction(()=>window.migration.rooms[3].world?.realms?.geode?.voxels.edits['32,2,51']==='wood');
+  await page.waitForFunction(()=>window.migration.rooms[4].world?.realms?.geode?.voxels.edits['32,2,51']==='wood');
   await page.evaluate(()=>window.migration.rooms.forEach(room=>room.close(false)));
   assert.deepEqual(errors, []);
-  console.log('PASS real WebRTC guest reconnect, host migration, namespace deltas, Code Lab restart protection, and joining by the original invitation.');
+  console.log('PASS real WebRTC reconnect, private Code Lab handoff, stopped outputs, explicit controller restart, teacher review, and original invitation.');
 } finally {
   await browser.close();
   await server.close();

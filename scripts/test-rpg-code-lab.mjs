@@ -4,9 +4,9 @@ import { createServer } from 'vite';
 
 const loader=await createServer({publicDir:false,optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,ws:false,watch:{ignored:['**/public/**']}},appType:'custom',logLevel:'error'});
 try {
-  const [{LabRuntime}, P, A, E, S, C, V, L, T, M, W]=await Promise.all([
+  const [{LabRuntime}, P, A, E, S, C, V, L, T, M, W, Q, Access]=await Promise.all([
     'codeLab/runtime','codeLab/program','codeLab/authority','engine','codeLab/simulation','codeLab/lessons',
-    'voxel','life','codeLab/textCode','machinery','worldSave',
+    'voxel','life','codeLab/textCode','machinery','worldSave','codeLab/coursework','sandboxAccess',
   ].map(path=>loader.ssrLoadModule(`/src/rpg/${path}.ts`)));
   let now=1795854000000, sequence=0;
   const val=P.literal;
@@ -102,6 +102,25 @@ try {
   assert.deepEqual(sampleFailures,[],'all examples execute on their fixture worlds');
   console.log(`PASS ${lessons.length} clearable objectives and ${examples.length} examples`);
 
+  const railway=fixture('rail'), departure={x:30,y:0,z:27}, station={x:34,y:0,z:27};
+  const cartId=M.inspectMachine(railway,30,0,27).cartId;
+  assert.equal(new Map(play(railway,document(set('arrival',op('waitStation',station,1)))).variables).get('arrival'),'');
+  const delivery=play(railway,document(step('cartStart',departure),set('moving',op('cartSpeed',cartId)),
+    set('arrival',op('waitStation',station,10)),set('stopped',op('cartSpeed',cartId))));
+  assert.equal(delivery.status,'done');
+  assert.deepEqual(Object.fromEntries(delivery.variables),{moving:2,arrival:cartId,stopped:0});
+  assert.equal(M.inspectMachine(railway,34,0,27).cartId,cartId);
+
+  const factory=fixture('store'), sorter={x:32,y:0,z:27}, freight={x:33,y:0,z:27};
+  const paused=play(factory,document(step('summon'),step('automation',sorter,false),step('filter',sorter,'cobble'),step('wait',2),
+    set('on',op('automationEnabled',sorter)),set('delivered',op('inventory',freight,'cobble'))));
+  assert.deepEqual(Object.fromEntries(paused.variables),{on:false,delivered:0});
+  const resumed=play(factory,document(step('automation',sorter,true),step('wait',2),
+    set('on',op('automationEnabled',sorter)),set('delivered',op('inventory',freight,'cobble'))));
+  assert.deepEqual(Object.fromEntries(resumed.variables),{on:true,delivered:2});
+  assert.equal(factory.voxels.containers[P.cellKey(sorter)].items.cobble,undefined);
+  console.log('PASS Code Lab waits for the physical station, reports cart speed and pauses logistics without duplicating inventory');
+
   const original=fixture('flat');
   delete original.creative;
   const owner=original.players.lab;
@@ -191,6 +210,47 @@ try {
   assert.equal(E.applyAction(fixtureWithZone,'lab',{type:'code-lab',command:'run',program:build},now+=500),false);
   assert.equal(A.codeLabReport(fixtureWithZone,'lab').error.code,'classroom');
   console.log('PASS simulation isolation, normal resource use, blueprint, owner and area checks, safe restore');
+
+  const groups=fixture('flat'), blue={left:27,right:30,front:26,back:30}, red={left:31,right:33,front:26,back:30};
+  assert(!A.readLabClassRules({paused:false,areas:{lab:blue,red:{...red,left:30}}}),'different groups may not overlap');
+  assert(E.applyAction(groups,'lab',{type:'code-lab',command:'room-rules',rules:{paused:false,
+    areas:{lab:blue,bluePeer:blue,red},materials:['plank']}},now+=500));
+  assert(Access.sandboxAllows(groups,'bluePeer',target,'build'),'a teammate can work in the group area');
+  assert(!Access.sandboxAllows(groups,'red',target,'break'),'another group cannot break in the area');
+  assert(!Access.sandboxAllows(groups,'visitor',target,'device'),'unassigned participants cannot operate group equipment');
+  const outside={x:31,y:0,z:28};
+  assert(!E.applyAction(groups,'lab',{type:'voxel-place',block:'plank',...outside},now+=500));
+  assert.equal(play(groups,document(step('placeAt',outside,'plank'))).error?.code,'protected');
+  assert.equal(play(groups,document(step('placeAt',target,'stone'))).error?.code,'classroom');
+  assert.equal(play(groups,document(step('placeAt',target,'plank'))).status,'done');
+  console.log('PASS classroom build boundaries and materials through manual and scripted world actions');
+
+  const coursework=fixture('flat'), lamp={x:31,y:0,z:26};
+  const layout={origin:lamp,pattern:{version:1,name:'Lamp lesson',cells:[
+    {x:0,y:0,z:0,block:'crystal_lamp',rotation:0},{x:0,y:0,z:1,block:'crystal_controller',rotation:0},
+  ]}};
+  const practice={fixture:'flat',layout,objective:{kind:'signal',cell:lamp,level:9}};
+  const task={id:'custom-lamp',lesson:'lab-001',title:'Studio light',description:'',opensAt:now,closesAt:now+120_000,practice};
+  assert(!Q.readLabPractice({...practice,layout:{...layout,origin:{x:30,y:0,z:30}}}),'space for the learner at spawn');
+  assert(!Q.readLabPractice({...practice,objective:{...practice.objective,level:16}}));
+  assert(E.applyAction(coursework,'lab',{type:'code-lab',command:'room-rules',rules:{paused:false,assignment:task}},now+=500));
+  const topic=Q.classroomLesson(coursework.codeLabClass.assignment);
+  assert.match(topic.goal[1],/signal 9/);
+  const classProgram=document(step('portOut',device,0,9),step('wait',1));
+  const trial=new S.LabSimulation(coursework,'lab',topic.fixture,topic.layout,coursework.codeLabClass);
+  const resultOfTrial=play(trial.world,classProgram);
+  assert(C.lessonPassed(topic,trial.world,'lab',resultOfTrial));
+  assert.equal(V.blockAt(coursework,31,0,26),null,'course resources remain isolated');
+  trial.reset();
+  assert.equal(M.inspectMachine(trial.world,31,0,26).device.signal,0);
+  assert.equal(V.blockAt(trial.world,31,0,26),'crystal_lamp');
+  assert(E.applyAction(coursework,'lab',{type:'code-lab',command:'submit',assignment:task.id,program:classProgram,reflection:'Set the source.'},now+=500));
+  for(let i=0;i<24;i++)E.advanceWorld(coursework,now+=250);
+  assert.equal(A.codeLabReport(coursework,'lab').classProgress[0].state,'passed');
+  assert(E.applyAction(coursework,'lab',{type:'code-lab',command:'reset-practice',assignment:task.id},now+=500));
+  assert.equal(coursework.codeLabClass.practiceRevision,1);
+  assert.equal(A.codeLabReport(coursework,'lab').classProgress[0].state,'passed');
+  console.log('PASS teacher-authored starting blueprint, simulated and authoritative circuit outcome, and practice reset');
 
   const shared=fixture('flat');
   shared.sites=E.createWorld(41040,undefined,0,now).sites.filter(site=>site.kind==='town');

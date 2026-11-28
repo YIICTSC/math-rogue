@@ -1,6 +1,6 @@
 import CreatureJournal from './lifestyle/CreatureJournal';
 import {createPortal} from 'react-dom';
-import {type CodeLabReport} from './codeLab/authority';
+import {canReceiveLabSubmissions,type CodeLabReport} from './codeLab/authority';
 import {codeLabKey} from './codeLab/program';
 import { useMachineNotes } from './useMachineNotes';
 import MenuSelection from './MenuSelection';
@@ -444,6 +444,7 @@ export default function RpgOnline({
   const usingTransport=!!world&&!!me&&traveling(world,me);
   useEffect(()=>{if(usingTransport){destination.current=null;walkingRoute.current=[];}},[usingTransport]);
   const [facing,setFacing]=useState(0);
+  const [labFacing,setLabFacing]=useState(0);
   const lastDirection=useRef({dx:0,dy:-1});
   const navigation=useRef({facing,threeD:false});navigation.current={facing,threeD:prefs.mapView==='3D'&&!overview};
   const turn=(n:number)=>setFacing(((n%4)+4)%4);
@@ -583,12 +584,14 @@ export default function RpgOnline({
       {settingsOpen&&<RpgSettings languageMode={languageMode} onClose={()=>setSettingsOpen(false)}/>}
       {labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator&&createPortal(
         <Suspense fallback={<div className="rpg-solo-loading" role="status" onClick={closeLab}>Code Lab…</div>}>
-          <CodeLabEditor languageMode={languageMode} selfId={selfId} world={sharedWorld} host={!!room.current?.host}
+          <CodeLabEditor languageMode={languageMode} selfId={selfId} world={sharedWorld}
+            peerRoom={!!room.current?.code&&room.current.transport==='host'}
+            roomAcceptsSubmissions={room.current?.transport==='server'||canReceiveLabSubmissions(sharedWorld)}
             report={labReport} send={action=>room.current?.send(action)} onClose={closeLab} initialAssignment={codeLabAssignment}
             renderWorld={(root,game)=>{
               const view=realmView(root,root.players[selfId]?.realm?.id);
               return <WorldCanvas key={view.dimensionId??'surface'} world={view} selfId={selfId} languageMode={languageMode}
-                visualTheme={previewTheme} facing={facing} onFacing={setFacing} onTile={()=>{}} labGame={game}
+                visualTheme={previewTheme} facing={labFacing} onFacing={setLabFacing} onTile={()=>{}} labGame={game}
                 presentation="codeLab" inputBlocked/>;
             }}/>
         </Suspense>,document.body)}

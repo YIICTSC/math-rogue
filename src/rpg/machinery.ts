@@ -3,7 +3,7 @@ import { lifePlayer, type Bag } from './life';
 import { farmMachineSignal, operateFarmMachine, validFarmMachineJob, type FarmMachineJob } from './farm/model';
 import { ranchPosition } from './farm/animalLook';
 import { exchangeFluidBucket, fluidAt } from './placedFluids';
-import { isFilteredPart, isLogisticsPart, isMachinePart, isProcessor, isRail, isTransportLane, manuallyOpenedGate, PROCESSOR, type LogisticsPart, type MachinePart, type ProcessorPart } from './machineryParts';
+import { canPauseAutomation, isFilteredPart, isLogisticsPart, isMachinePart, isProcessor, isRail, isTransportLane, manuallyOpenedGate, PROCESSOR, type LogisticsPart, type MachinePart, type ProcessorPart } from './machineryParts';
 import { ALL_MATERIAL_NAMES, CART_NAMES, WORKSHOP_RECIPES, type CartItem, type CatalogBlock, type VoxelItem } from './voxelCatalog';
 import { recordCityRailArrival } from './city/works';
 import { blockAt, bodyClear, floorAt, playerHeight, protectedVoxel, solid, terrainHeight, voxelKey, voxelWater,
@@ -31,6 +31,7 @@ export type MachineCommand =
   | (MachineCell & { type: 'voxel-device'; command: 'cart-couple'; value: string })
   | (MachineCell & { type: 'voxel-device'; command: 'cart-timetable'; value: CartTimetable | null })
   | (MachineCell & { type: 'voxel-device'; command: 'farm-job'; value: FarmMachineJob })
+  | (MachineCell & { type: 'voxel-device'; command: 'automation'; value: boolean })
   | { type: 'voxel-device'; x: number; y: number; z: number; command: 'delay' | 'note' | 'note-volume' | 'note-repeat' | 'sensor-range'; value: number }
   | { type: 'voxel-device'; x: number; y: number; z: number; command: 'mode'; value: MachineMode }
   | { type: 'voxel-device'; x: number; y: number; z: number; command: 'filter' | 'recipe' | 'instrument'; value: string };
@@ -81,6 +82,7 @@ interface Cart {
   rider?: string;
   moving: boolean;
   next: number;
+  travelTicks?: number;
   kind?: CartItem;
   cargo?: Bag;
   waiting?: boolean;
@@ -122,13 +124,12 @@ const stateOf = (w: World) => w.voxels?.machinery;
 const kindAt = (w: World, key: string) => w.voxels?.edits[key];
 
 interface CircuitWork {
-  state: MachineryState;
   dirty: Set<string>;
   active: Set<string>;
   receivedItems: Set<Bag>;
   last: number | undefined;
 }
-const workByWorld = new WeakMap<World, CircuitWork>();
+const circuitWork = new WeakMap<MachineryState, CircuitWork>();
 
 const needsTick = new Set<MachinePart>([
   'pressure_plate', 'weight_plate', 'daylight_sensor', 'water_sensor', 'crystal_button',
@@ -140,17 +141,16 @@ const needsTick = new Set<MachinePart>([
 ]);
 
 function workFor(w: World, state: MachineryState) {
-  let work = workByWorld.get(w);
-  if (!work || work.state!==state) {
+  let work = circuitWork.get(state);
+  if (!work) {
     const keys = Object.keys(state.devices).sort();
     work = {
-      state,
       dirty: new Set(keys),
       active: new Set(keys.filter(key => needsTick.has(kindAt(w, key) as MachinePart)||!!state.devices[key].notePeriod)),
       receivedItems: new Set(),
       last: undefined,
     };
-    workByWorld.set(w, work);
+    circuitWork.set(state, work);
   }
   return work;
 }
@@ -690,7 +690,7 @@ function updateDevice(w: World, state: MachineryState, work: CircuitWork, key: s
     case 'farm_machine': {
       const owner=w.voxels?.placedBy?.[key], target=offset(cell,horizontal[direction]);
       signal=rawInput();
-      if (owner && signal && state.tick%4===0 && Math.abs(target.y-terrainHeight(w,target.x,target.z))<=1) {
+      if (device.enabled!==false && owner && signal && state.tick%4===0 && Math.abs(target.y-terrainHeight(w,target.x,target.z))<=1) {
         changed=operateFarmMachine(w,owner,target.x,target.z,device.farmJob ?? 'harvest',target.y);
         if (changed) device.workTick=state.tick;
       }
@@ -758,8 +758,10 @@ function updateDevice(w: World, state: MachineryState, work: CircuitWork, key: s
     case 'auto_composter':
     case 'auto_brewer':
       signal = rawInput();
-      if (isProcessor(kind) && PROCESSOR[kind].pulse && signal && !device.signal) device.requested = true;
-      changed = updateLogistics(w, state, work, cell, kind, device, signal);
+      if (device.enabled!==false) {
+        if (isProcessor(kind) && PROCESSOR[kind].pulse && signal && !device.signal) device.requested = true;
+        changed = updateLogistics(w, state, work, cell, kind, device, signal);
+      }
       break;
     case 'note_block':
       signal = rawInput();
@@ -913,6 +915,12 @@ function setRiderPosition(w: World, rider: Adventurer, cell: MachineCell) {
   }
 }
 
+export function machineCartSpeed(w:World, cart:Cart) {
+  const head=cart.coupledTo?stateOf(w)?.carts[cart.coupledTo]:cart;
+  if (!head?.moving) return 0;
+  return 1000/(STEP_MS*(head.travelTicks??(head.kind==='minecart_engine'?1:2)));
+}
+
 function driveCarts(w: World, state: MachineryState) {
   let changed = false;
   for (const [id,cart] of Object.entries(state.carts)) {
@@ -988,7 +996,8 @@ function driveCarts(w: World, state: MachineryState) {
       if (passenger) { setRiderPosition(w,passenger,cell); passenger.moveCount++; }
     }
     cart.direction = next.direction;
-    cart.next = state.tick + (powered || cart.kind==='minecart_engine' ? 1 : next.y > cell.y ? 3 : 2);
+    cart.travelTicks = powered || cart.kind==='minecart_engine' ? 1 : next.y > cell.y ? 3 : 2;
+    cart.next = state.tick + cart.travelTicks;
     if (cart.cell===cart.destination) {
       cart.moving=false;
       cart.waiting=!!cart.timetable;
@@ -1237,6 +1246,10 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
       if (device.farmJob!==command.value) delete device.workTick;
       device.farmJob=command.value;
       break;
+    case 'automation':
+      if (!owner || !kind || !device || !canPauseAutomation(kind) || typeof command.value!=='boolean') return false;
+      device.enabled=command.value;
+      break;
     case 'use':
       if (!device) return false;
       if (kind === 'crystal_lever' || manuallyOpenedGate(kind)) device.enabled = !device.enabled;
@@ -1390,6 +1403,7 @@ export function restoreMachinery(w: World) {
       riders.add(cart.rider);
     }
     if (whole(cart.direction, 0, 3)) restored.direction = cart.direction;
+    if (whole(cart.travelTicks, 1, 3)) restored.travelTicks = cart.travelTicks;
     if (cart.previous && positionKey.test(cart.previous)) restored.previous = cart.previous;
     if (typeof cart.destination==='string' && positionKey.test(cart.destination) && voxels.edits[cart.destination]==='station_rail') {
       restored.destination=cart.destination;

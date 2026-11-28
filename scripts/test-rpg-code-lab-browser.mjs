@@ -26,6 +26,9 @@ try{
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学1年',schoolYear:'2026',dailyAssignmentLanguageMode:'JAPANESE'}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'}));
+    localStorage.setItem('rpg-construction-blueprints-v1',JSON.stringify([{version:1,name:'回路の初期配置',cells:[
+      {x:0,y:0,z:0,rotation:0,block:'crystal_lamp'},{x:0,y:0,z:1,rotation:0,block:'crystal_controller'},
+    ]}]));
   });
   page.setDefaultTimeout(40_000);
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
@@ -63,6 +66,15 @@ try{
   const scene=lab.locator('canvas[data-testid="rpg-world-3d"]');
   await scene.waitFor();
   await scene.and(lab.locator('canvas[data-gakuroids="1"]')).waitFor();
+  const originalFacing=await scene.getAttribute('data-facing');
+  const region=await scene.boundingBox();
+  const dragX=region.x+region.width*.4, dragY=region.y+region.height*.45;
+  await page.mouse.move(dragX,dragY);
+  await page.mouse.down();
+  await page.mouse.move(dragX+32,dragY+16,{steps:4});
+  await page.mouse.up();
+  await page.waitForFunction(before=>document.querySelector('[role="dialog"] [data-testid="rpg-world-3d"]')?.dataset.facing!==before,originalFacing);
+  assert.equal(await page.evaluate(()=>document.pointerLockElement),null,'preview camera never captures the pointer');
   await page.screenshot({path:join(output,'code-lab-desktop-3d.png')});
   await button('2D').click();
   await button('ワールド').click();
@@ -85,6 +97,7 @@ try{
   await page.setViewportSize({width:844,height:390});
   await page.screenshot({path:join(output,'code-lab-phone-landscape.png')});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('PASS Blockly block entry, 2D and 3D, camera orbit, and both touch layouts');
   await page.setViewportSize({width:1280,height:800});
   await button('ワールド').click();
   await button('JavaScript').click();
@@ -105,6 +118,49 @@ try{
   await button('制御器').click();
   await lab.getByText(/出力 0 · 0 · 0/).waitFor();
   await button('閉じる').click();
+  await button('授業設定').click();
+  await lab.getByText('命令・素材・班の作業区画',{exact:true}).click();
+  await lab.getByText('班の参加者',{exact:true}).click();
+  await lab.locator('.code-lab-class-policy details').filter({hasText:'班の参加者'}).getByRole('checkbox').first().check();
+  await button('選んだ班に割り当て').click();
+  await lab.getByText(/X 24–32 · Z 24–32/).waitFor();
+  await button('授業の制限を適用').click();
+  await lab.getByText('命令・素材・班の作業区画',{exact:true}).click();
+  await lab.getByLabel('課題名',{exact:true}).fill('放課後の灯り');
+  await lab.getByLabel('初期配置と達成条件を作る',{exact:true}).check();
+  const practice=lab.locator('.code-lab-practice');
+  await practice.getByLabel('初期配置の設計図').selectOption('回路の初期配置');
+  await lab.getByLabel('設計図の配置座標 X',{exact:true}).fill('31');
+  await lab.getByLabel('設計図の配置座標 Z',{exact:true}).fill('26');
+  await practice.getByLabel('達成条件').selectOption('signal');
+  await lab.getByLabel('目標座標 X',{exact:true}).fill('31');
+  await lab.getByLabel('目標座標 Z',{exact:true}).fill('26');
+  await lab.getByLabel('達成時の信号強度',{exact:true}).fill('6');
+  await page.screenshot({path:join(output,'code-lab-classroom.png')});
+  await button('部屋に課題を配信').click();
+  await button('閉じる').click();
+  await button('教材').click();
+  await button('放課後の灯り').click();
+  await lab.getByText(/強度 6 の信号を送ろう/).waitFor();
+  await button('JavaScript').click();
+  await source.fill('lab.portOut(lab.pos(31, 0, 27), 0, 6);\nlab.wait(2);');
+  await button('実行').click();
+  await lab.locator('.code-lab-lesson strong').filter({hasText:'クリア'}).waitFor();
+  await button('作品').click();
+  await lab.getByLabel('振り返り',{exact:true}).fill('魔晶コントローラーの出力を6にしました。');
+  await button('司会に作品を提出').click();
+  await lab.locator('.code-lab-assignment [role="status"]').filter({hasText:/^達成$/}).waitFor();
+  await button('閉じる').click();
+  await button('授業設定').click();
+  await button('提出を確認').click();
+  await lab.getByText('判定時の実行ステップ',{exact:true}).waitFor();
+  await lab.locator('.code-lab-assignment pre').filter({hasText:/portOut/}).waitFor();
+  await lab.getByText('命令・素材・班の作業区画',{exact:true}).click();
+  await lab.getByText(/X 24–32 · Z 24–32/).waitFor();
+  await button('みんなの実習を初期配置へ').click();
+  await lab.getByText('実習を初期配置に戻しました',{exact:true}).waitFor();
+  console.log('PASS owned controller, classroom authoring, work areas, submission and review, and reset');
+  await button('閉じる').click();
   await button('ゲームへ').click();
   await page.getByRole('button',{name:'詳細',exact:true}).click();
   await page.getByRole('button',{name:'保存してRPGタイトルへ',exact:true}).click();
@@ -122,15 +178,21 @@ try{
   const task={id:'qa-lab-first-step',title:'最初の校外実習',version:1,unitId:'code-lab:lab-001',unitLabel:'はじめの一歩',
     subject:'Code Lab',answerMode:'INPUT',gameMode:'RPG',targetCorrect:1,correctCount:0,answeredCount:0,retryCorrectCount:0,
     rewardEnabled:false,enforcementLevel:'launch_lock',status:'unopened'};
-  let submitted;
+  let submitted, completed=false;
   await page.route('**/code-lab-qa-api/**',route=>{
     const path=new URL(route.request().url()).pathname;
-    if(path.endsWith('/assignments'))return route.fulfill({json:{assignments:[task]}});
+    if(path.endsWith('/assignments'))return route.fulfill({json:{assignments:[completed?{...task,status:'completed',correctCount:1}:task]}});
     if(path.endsWith('/relationships'))return route.fulfill({json:{relationships:[]}});
     if(path.endsWith('/progress/batch')){
       submitted=route.request().postDataJSON();
       return route.fulfill({json:{accepted:1,duplicates:0}});
     }
+    if(path.endsWith(`/assignments/${task.id}/complete`)){
+      assert.equal(submitted?.events[0]?.unitId,task.unitId,'finish comes after activity is accepted');
+      completed=true;
+      return route.fulfill({json:{completed:true}});
+    }
+    if(path.endsWith('/rewards/pending'))return route.fulfill({json:{rewards:[]}});
     return route.fulfill({status:404,json:{error:'unexpected local test request'}});
   });
   await page.evaluate(()=>{
@@ -149,8 +211,10 @@ try{
   await button('実行').click();
   await Promise.all([
     page.waitForResponse(response=>response.url().includes('/code-lab-qa-api/api/v1/learner/progress/batch')),
+    page.waitForResponse(response=>response.url().endsWith(`/assignments/${task.id}/complete`)&&response.ok()),
     button('課題の達成を提出').click(),
   ]);
+  assert.equal(completed,true);
   assert.equal(submitted.events[0].assignmentId,task.id);
   assert.equal(submitted.events[0].unitId,task.unitId);
   assert.equal('program' in submitted.events[0],false);
@@ -160,7 +224,39 @@ try{
   assert.deepEqual(await creativeSave(),earlier,'the classroom did not overwrite the creative workshop');
   assert.deepEqual(errors,[]);
   assert(!outside.some(url=>/blockly|unpkg|jsdelivr/i.test(url)));
-  console.log('PASS RPG entrance, Blockly, 2D/3D, phone layout, local assets, installed controller, coursework inbox and isolated submission');
+  console.log('PASS local assets, coursework inbox, isolated simulation, and progress submission to the test API');
+
+  for(const locale of [
+    {mode:'ENGLISH',workshop:'Creative Workshop',run:'Run',library:'Block library',search:'Find a block',policy:'Class settings',groups:'Blocks, materials, and group areas'},
+    {mode:'HIRAGANA',workshop:'そうぞうこうぼう',run:'うごかす',library:'ブロック おきば',search:'ブロックを さがす',policy:'じゅぎょうの せってい',groups:'めいれい・そざい・はんの ばしょ'},
+  ]){
+    await page.close();
+    page=await browser.newPage({viewport:{width:1280,height:800}});
+    page.setDefaultTimeout(40_000);
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(mode=>{
+      localStorage.setItem('pixel_spire_language_mode_v1',mode);
+      localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学1年',schoolYear:'2026',dailyAssignmentLanguageMode:mode}));
+      localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+      localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'}));
+    },locale.mode);
+    await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
+    await page.getByRole('button',{name:'RPG',exact:true}).click();
+    const creative=page.getByRole('button',{name:locale.workshop,exact:true});
+    const skip=page.getByRole('button',{name:/^(Later|あとで)$/});
+    await creative.or(skip).first().waitFor();
+    if(await skip.isVisible())await skip.click();
+    await creative.click();
+    await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
+    await page.getByRole('button',{name:'Code Lab',exact:true}).click();
+    const editor=page.getByRole('dialog',{name:'Code Lab'});
+    await editor.getByRole('button',{name:locale.run,exact:true}).waitFor();
+    await editor.getByRole('complementary',{name:locale.library}).getByPlaceholder(locale.search).waitFor();
+    await editor.getByRole('button',{name:locale.policy,exact:true}).click();
+    await editor.getByText(locale.groups,{exact:true}).waitFor();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS English and hiragana editor and classroom labels');
 } catch (error) {
   if(page){
     await page.screenshot({path:join(output,'last-browser-state.png')}).catch(()=>{});

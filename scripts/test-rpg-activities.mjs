@@ -74,12 +74,21 @@ try {
   for(const id of ['0','1','2','3']){near(rw,id,'dungeon');send(rw,id,{type:'dungeon-join',siteId:rs.id});}
   const rd=rw.activities.dungeons[0];for(const id of rd.members)send(rw,id,{type:'dungeon-ready',dungeonId:rd.id});send(rw,'0',{type:'dungeon-start',dungeonId:rd.id});
   const routed=[];room.onDungeonEvent=(event,from)=>routed.push({to:'0',event,from});
-  for(const id of ['1','2','3','4'])room.connections.set(id,{send:event=>routed.push({to:id,...event}),close:()=>{}});
+  for(const id of ['1','2','3','4']){
+    const channel={send:event=>routed.push({to:id,...event}),close:()=>{}};
+    room.connections.set(id,channel);
+    room.admittedPeers.add(channel);
+  }
   const attack={type:'COOP_BATTLE_PLAY_CARD',cardId:'one'};
   assert.equal(room.relayDungeon('1',attack,'2'),true);assert.deepEqual(routed.map(r=>r.to),['0']);assert.equal(routed[0].from,'1');
   routed.length=0;assert.equal(room.relayDungeon('4',attack),false);
   assert.equal(room.relayDungeon('1',{type:'COOP_STATE_SYNC',state:{}}),false);
   room.sendDungeonEvent({type:'COOP_BATTLE_STATE',state:{}});assert.deepEqual(routed.map(r=>r.to),['1','2','3']);
+  const waitingChannel=room.connections.get('3');
+  room.admittedPeers.delete(waitingChannel);
+  routed.length=0;room.sendDungeonEvent({type:'COOP_BATTLE_STATE',state:{}});
+  assert.deepEqual(routed.map(r=>r.to),['1','2']);
+  room.admittedPeers.add(waitingChannel);
   // The dungeon leader may be a guest of the world owner.
   routed.length=0;rd.leader='1';
   assert(room.relayDungeon('1',{type:'COOP_PARTICIPANTS',participants:[],decisionOwnerIndex:0}));

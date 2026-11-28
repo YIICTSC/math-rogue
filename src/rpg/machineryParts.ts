@@ -98,3 +98,5 @@ export type ProcessorPart=keyof typeof PROCESSOR;
 export const isProcessor = (block:string):block is ProcessorPart=>Object.hasOwn(PROCESSOR,block);
 export type LogisticsPart = TransportLane | FilteredPart | ProcessorPart;
 export const isLogisticsPart = (block:string):block is LogisticsPart=>isTransportLane(block)||isFilteredPart(block)||isProcessor(block);
+export const canPauseAutomation = (block:string) => isLogisticsPart(block) ||
+  block==='water_pump' || block==='water_drain' || block==='farm_machine';

@@ -104,6 +104,7 @@ const ASSIGNMENTS_KEY = 'learning_rogue_management_assignments_v1';
 const PROGRESS_QUEUE_KEY = 'learning_rogue_management_progress_queue_v1';
 const ACTIVITY_QUEUE_KEY = 'learning_rogue_management_activity_queue_v1';
 const COMPLETION_QUEUE_KEY = 'learning_rogue_management_completion_queue_v1';
+const CODE_LAB_RECEIPTS_KEY = 'learning_rogue_management_code_lab_receipts_v1';
 const API_OVERRIDE_KEY = 'learning_rogue_management_api_v1';
 const DEFAULT_API_URL = 'https://learning-rogue-management.yishigeict.chatgpt.site';
 
@@ -304,6 +305,7 @@ const clearLocalLink = () => {
   window.localStorage.removeItem(PROGRESS_QUEUE_KEY);
   window.localStorage.removeItem(ACTIVITY_QUEUE_KEY);
   window.localStorage.removeItem(COMPLETION_QUEUE_KEY);
+  window.localStorage.removeItem(CODE_LAB_RECEIPTS_KEY);
 };
 
 export const managementPortalService = {
@@ -454,16 +456,26 @@ export const managementPortalService = {
   },
 
   queueCodeLabCompletion(assignmentId:string,unitId:string,elapsedMs:number) {
-    if(!isCodeLabUnit(unitId)||!this.getProfile()||!childSafetyService.canUseLearningAggregation())return false;
+    const profile=this.getProfile();
+    if(!isCodeLabUnit(unitId)||!profile||!childSafetyService.canUseLearningAggregation())return false;
     const assignment=this.getCachedAssignments().find(row=>row.id===assignmentId&&managedCodeLabUnits(row).includes(unitId));
     if(!assignment||!isManagedAssignmentActive(assignment))return false;
-    const eventId=`code-lab:${assignment.id}:${assignment.version}:${unitId}`;
+    if(assignment.status==='completed'||assignment.status==='submitted')return true;
+    const eventId=`code-lab:${profile.learnerId}:${assignment.id}:${assignment.version}:${unitId}`;
     const queue=getQueue();
     if(!queue.some(row=>row.eventId===eventId))saveQueue([...queue,{
       eventId,assignmentId,assignmentVersion:assignment.version,problemKey:unitId,unitId,correct:true,isRetry:false,
       elapsedMs:Number.isFinite(elapsedMs)?Math.max(0,Math.round(elapsedMs)):0,occurredAt:new Date().toISOString(),platform:getPlatform(),schemaVersion:1,
     }]);
-    void this.flushProgress();
+    const receipt=(unit:string)=>JSON.stringify([profile.learnerId,assignment.id,assignment.version,unit]);
+    const saved=readJson<unknown>(CODE_LAB_RECEIPTS_KEY,[]);
+    const units=new Set<string>(Array.isArray(saved)?saved.filter((key):key is string=>typeof key==='string'):[]);
+    units.add(receipt(unitId));
+    writeJson(CODE_LAB_RECEIPTS_KEY,[...units].slice(-3000));
+    const onePassPerUnit=assignment.units?.length?assignment.units.every(unit=>Number(unit.targetCorrect)===1):Number(assignment.targetCorrect)===1;
+    if(onePassPerUnit&&isManagedCodeLabAssignment(assignment)&&assignmentUnitIds(assignment).every(unit=>units.has(receipt(unit)))){
+      void this.completeAssignment(assignment.id).catch(()=>{});
+    }else void this.flushProgress();
     return true;
   },
 
@@ -498,7 +510,9 @@ export const managementPortalService = {
         method: 'POST',
         body: JSON.stringify({ events: batch }),
       }, profile.token);
-      const remaining = events.slice(batch.length);
+      const completeBatch=result.accepted+result.duplicates===batch.length;
+      const acknowledged=new Set(batch.filter(event=>completeBatch||!event.eventId.startsWith('code-lab:')).map(event=>event.eventId));
+      const remaining=getQueue().filter(event=>!acknowledged.has(event.eventId));
       saveQueue(remaining);
       return { accepted: result.accepted + result.duplicates, remaining: remaining.length };
     } catch {
@@ -531,6 +545,10 @@ export const managementPortalService = {
     const remaining: string[] = [];
     let completed = 0;
     for (const assignmentId of assignmentIds.slice(0, 20)) {
+      if(getQueue().some(event=>event.assignmentId===assignmentId&&event.eventId.startsWith('code-lab:'))){
+        remaining.push(assignmentId);
+        continue;
+      }
       try {
         await request(`/api/v1/learner/assignments/${encodeURIComponent(assignmentId)}/complete`, { method: 'POST', body: '{}' }, profile.token);
         await this.claimPendingRewards(assignmentId);

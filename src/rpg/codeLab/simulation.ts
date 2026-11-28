@@ -4,11 +4,14 @@ import { cropById } from '../farm/catalog';
 import { farmOf } from '../farm/model';
 import { recordMachineEdit } from '../machinery';
 import type { CatalogBlock } from '../voxelCatalog';
-import { codeLabReport, restoreCodeLab, type LabAction } from './authority';
+import { blueprintPoint } from '../blueprints';
+import { blockAt } from '../voxel';
+import { codeLabReport, restoreCodeLab, type LabAction, type LabClassRules } from './authority';
+import { CLASSROOM_MAX, CLASSROOM_MIN, type PracticeLayout } from './coursework';
 import type { LessonFixture } from './lessons';
 
 /** A small, consistent field station used by all of the local practice scenarios. */
-export function createLabLessonWorld(id:string, name:string, fixture:LessonFixture,now=Date.now()) {
+export function createLabLessonWorld(id:string, name:string, fixture:LessonFixture,now=Date.now(),layout?:PracticeLayout) {
   const world=createWorld(41040,undefined,0,now);
   addPlayer(world,id,name);
   world.hostId=id;
@@ -23,7 +26,7 @@ export function createLabLessonWorld(id:string, name:string, fixture:LessonFixtu
   p.position3D={x:30.5,y:0,z:30.5,surface2D:true,layered2D:true};
   openCreativeWorld(world,p);
   const voxels=world.voxels={edits:{},revision:0,terrainVersion:2,legacyFlat:[],placedBy:{},rotations:{},containers:{}};
-  for(let z=15;z<46;z++)for(let x=15;x<46;x++){
+  for(let z=CLASSROOM_MIN;z<=CLASSROOM_MAX;z++)for(let x=CLASSROOM_MIN;x<=CLASSROOM_MAX;x++){
     world.tiles[z*WIDTH+x]='grass';
     voxels.legacyFlat.push(`${x},${z}`);
     voxels.edits[`${x},0,${z}`]=null;
@@ -70,6 +73,13 @@ export function createLabLessonWorld(id:string, name:string, fixture:LessonFixtu
     if(fixture==='pets')farm.pets.push({id:'pet-lab',kind:'shiba',name:'Mugi',bond:38,hunger:25,
       trained:0,cares:{},walkBase:0,walkDay:-1,awayUntil:0,trips:0});
   }
+  for(const cell of layout?.pattern.cells??[]){
+    const {x,y,z,block,rotation}=blueprintPoint(layout!.origin,cell), key=`${x},${y},${z}`;
+    const before=blockAt(world,x,y,z);
+    delete voxels.containers[key];
+    voxels.edits[key]=block;voxels.placedBy[key]=id;voxels.rotations[key]=rotation;
+    recordMachineEdit(world,x,y,z,before,block);
+  }
   advanceWorld(world,now);
   return world;
 }
@@ -77,8 +87,10 @@ export function createLabLessonWorld(id:string, name:string, fixture:LessonFixtu
 export class LabSimulation {
   world: World;
   private baseline: World;
-  constructor(root:World,readonly selfId:string,fixture?:LessonFixture) {
-    this.baseline=fixture?createLabLessonWorld(selfId,root.players[selfId].name,fixture):structuredClone(root);
+  constructor(root:World,readonly selfId:string,fixture?:LessonFixture,layout?:PracticeLayout,
+    policy?:Pick<LabClassRules,'materials'|'operations'>) {
+    this.baseline=fixture?createLabLessonWorld(selfId,root.players[selfId].name,fixture,Date.now(),layout):structuredClone(root);
+    if(fixture&&policy)this.baseline.codeLabClass={paused:false,materials:policy.materials,operations:policy.operations};
     this.world=structuredClone(this.baseline);
     restoreCodeLab(this.world);
   }

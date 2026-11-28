@@ -958,8 +958,8 @@ export default function WorldScene3D(props: SceneProps) {
     let down: { id:number; x: number; y: number } | null = null;
     const canvas = renderer.domElement;
     const locked = () => document.pointerLockElement === canvas;
-    const lookBlocked = () => latest.current.inputBlocked || buildRef.current.panel ||
-      latest.current.presentation === 'conversation' || !!document.querySelector('[role=dialog]');
+    const lookBlocked = () => buildRef.current.panel || latest.current.presentation==='conversation' ||
+      latest.current.presentation!=='codeLab' && (latest.current.inputBlocked || !!document.querySelector('[role=dialog]'));
     const lookBy = (dx: number, dy: number) => {
       if (!dx && !dy) return;
       const delta = cameraDelta(dx, dy, options.current);
@@ -1335,7 +1335,16 @@ export default function WorldScene3D(props: SceneProps) {
   const ridden=machineCarts(props.world).find(cart=>cart.rider===props.selfId);
   const showDevice=ridden||deviceTarget;
   const L=(ja:string,en:string,hi:string)=>sandboxText(props.languageMode,ja,en,hi);
-  return <div className="rpg-world-3d" ref={host}>{props.presentation!=='conversation'&&<CameraControls languageMode={props.languageMode} building={building} disabled={editSlot||!!deviceTarget||props.inputBlocked} thirdPerson={thirdPerson} mouseLook={mouseLook} onMouseLook={pointerLockAvailable ? toggleMouseLook : undefined} onView={()=>setThirdPerson(v=>!v)} onReset={()=>setPitch(0)} onLook={(x,y,dt)=>{if(buildRef.current.panel||document.querySelector('[role=dialog]'))return;const delta=cameraDelta(x,y,options.current,dt);latest.current.onFacing(latest.current.facing+delta.yaw);setPitch(p=>Math.max(-1.45,Math.min(1.45,p+delta.pitch)));}}/>}{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&<div className="rpg-voxel-dock" onPointerDown={e=>e.stopPropagation()}>
+  const labPreview=props.presentation==='codeLab';
+  return <div className="rpg-world-3d" ref={host}>{props.presentation!=='conversation'&&<CameraControls
+    languageMode={props.languageMode} building={building} disabled={editSlot||!!deviceTarget||(!labPreview&&props.inputBlocked)}
+    thirdPerson={thirdPerson} mouseLook={mouseLook} onMouseLook={pointerLockAvailable&&!labPreview?toggleMouseLook:undefined}
+    onView={()=>setThirdPerson(v=>!v)} onReset={()=>setPitch(0)} onLook={(x,y,dt)=>{
+      if(buildRef.current.panel||(!labPreview&&document.querySelector('[role=dialog]')))return;
+      const delta=cameraDelta(x,y,options.current,dt);
+      latest.current.onFacing(latest.current.facing+delta.yaw);
+      setPitch(p=>Math.max(-1.45,Math.min(1.45,p+delta.pitch)));
+    }}/ >}{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&<div className="rpg-voxel-dock" onPointerDown={e=>e.stopPropagation()}>
 
     <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {me?playerHeight(props.world,me).toFixed(1):0}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...multiTouchAction(()=>setEditSlot(!editSlot))}>⚙</button></header>
     <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...multiTouchAction(()=>setSelectedSlot(i))}><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[b]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg><small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>

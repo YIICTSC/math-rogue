@@ -87,7 +87,7 @@ export const LAB_CATALOG = {
   },
   rail: {
     cartPosition: op(['トロッコの位置（ID）', 'Cart position (ID)', 'トロッコの ばしょ（ID）'], ['text'], 'position'),
-    cartSpeed: op(['トロッコの速さ（ID）', 'Cart speed (ID)', 'トロッコの はやさ（ID）'], ['text'], 'number'),
+    cartSpeed: op(['トロッコの速さ（ID・マス毎秒）', 'Cart speed in cells per second (ID)', 'トロッコの はやさ（ID・1びょうの マス）'], ['text'], 'number'),
     cartRider: op(['トロッコに乗客がいる？（ID）', 'Does the cart have a rider? (ID)', 'トロッコに だれか のっている？（ID）'], ['text'], 'boolean'),
     cartQuantity: op(['積み荷の数（ID・素材）', 'Cargo quantity (ID, item)', 'つみにの かず（ID・そざい）'], ['text','text'], 'number'),
     cartStart: op(['トロッコを発車（現在地）', 'Start cart at position', 'トロッコを はっしゃ（いまの ばしょ）'], ['position']),
@@ -96,6 +96,7 @@ export const LAB_CATALOG = {
     cartSchedule: op(['巡回（現在地・駅のリスト・停車秒）', 'Set timetable (cart, stations, dwell seconds)', 'じゅんかい（トロッコ・えきの リスト・ていしゃ びょう）'], ['position','list','number']),
     cartCargo: op(['貨物（現在地・素材・個数・積む？）', 'Cargo (cart, item, quantity, load?)', 'つみに（トロッコ・そざい・かず・つむ？）'], ['position','text','number','boolean']),
     station: op(['駅の状態を調べる', 'Read station state', 'えきの ようすを しらべる'], ['position'], 'text'),
+    waitStation: op(['到着した自分のトロッコID（駅・待ち時間の秒数）', 'Wait for my cart ID (station, seconds)', 'じぶんの トロッコID（えき・まつ びょう）'], ['position','number'], 'text'),
     stationSignal: op(['出発信号を切り替える', 'Toggle a departure signal', 'しゅっぱつの あいずを かえる'], ['position']),
   },
   factory: {
@@ -105,6 +106,8 @@ export const LAB_CATALOG = {
     recipe: op(['加工レシピ（座標・レシピ名）', 'Set recipe (position, recipe ID)', 'かこう レシピ（ざひょう・レシピ）'], ['position','text']),
     progress: op(['加工の進み具合', 'Processing progress', 'かこうの すすみぐあい'], ['position'], 'number'),
     fuel: op(['加工機にある燃料数', 'Processing fuel quantity', 'かこうきの ねんりょうの かず'], ['position'], 'number'),
+    automation: op(['装置の自動運転（座標・動かす？）', 'Set automation (position, enabled?)', 'そうちの じどううんてん（ざひょう・うごかす？）'], ['position','boolean']),
+    automationEnabled: op(['自動運転は有効？', 'Is automation enabled?', 'じどううんてんは できる？'], ['position'], 'boolean'),
     rotateDevice: op(['装置の向きを変える', 'Rotate a device', 'そうちの むきを かえる'], ['position']),
     farmJob: op(['農園作業機の仕事（座標・仕事）', 'Set farm machine job (position, job)', 'のうえんの きかいの しごと（ざひょう・しごと）'], ['position','text']),
   },

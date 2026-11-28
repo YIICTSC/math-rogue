@@ -5,10 +5,11 @@ import { cellKey, gridCell, literal, query, sameCell, variable, type LabExpr, ty
 import { labShape } from './shapes';
 import type { LabReport } from './runtime';
 import type { LabWords } from './catalog';
+import type { PracticeLayout } from './coursework';
 
 export type LessonField = 'building' | 'math' | 'science' | 'society' | 'music' | 'information';
 export type LessonFixture = 'flat' | 'stone' | 'circuit' | 'rail' | 'store' | 'garden' | 'pets' | 'trench';
-type Objective =
+export type LessonObjective =
   | {kind:'position';cell:LabPosition}
   | {kind:'blocks';cells:LabPosition[];material:string|null}
   | {kind:'variable';name:string;value:LabValue}
@@ -22,8 +23,9 @@ export interface LabLesson {
   name: LabWords;
   goal: LabWords;
   hint: LabWords;
-  objective: Objective;
+  objective: LessonObjective;
   fixture: LessonFixture;
+  layout?: PracticeLayout;
   required: string[];
   solution: LabProgram;
 }
@@ -59,7 +61,7 @@ function program(stmts:Draft[], functions:LabProgram['functions']=[], event:LabP
   return numberStatements({version:1,handlers:[{event,body:stmts as LabStatement[]}],functions});
 }
 export const LAB_LESSONS:LabLesson[]=[];
-function lesson(level:number,field:LessonField,name:LabWords,goal:LabWords,hint:LabWords,objective:Objective,
+function lesson(level:number,field:LessonField,name:LabWords,goal:LabWords,hint:LabWords,objective:LessonObjective,
   code:Draft[]|LabProgram,fixture:LessonFixture='flat',required:string[]=[]){
   LAB_LESSONS.push({id:'lab-'+String(LAB_LESSONS.length+1).padStart(3,'0'),level,field,name,goal,hint,objective,fixture,required,
     solution:Array.isArray(code)?program(code):code});
@@ -196,7 +198,7 @@ for(const [name,expr,value,notation] of maths){
   {kind:'variable',name:'result',value},[set('result',expr)],'flat',['set']);
 }
 
-const machineTasks:[LabWords,Draft[],Objective,LessonFixture][]=[
+const machineTasks:[LabWords,Draft[],LessonObjective,LessonFixture][]=[
   [words('信号を送る','Send a signal','あいずを おくる'),[s('portOut',cell(31,0,27),0,15),s('wait',1)],{kind:'signal',cell:cell(31,0,26),level:15},'circuit'],
   [words('右側の街灯','Right-side lamp','みぎの あかり'),[s('portOut',cell(31,0,27),1,9),s('wait',1)],{kind:'signal',cell:cell(32,0,27),level:9},'circuit'],
   [words('左側の表示板','Left-side indicator','ひだりの あいず'),[s('portOut',cell(31,0,27),2,5),s('wait',1)],{kind:'signal',cell:cell(30,0,27),level:5},'circuit'],
@@ -264,7 +266,7 @@ export function lessonPassed(lesson:LabLesson,world:World,id:string,report:LabRe
   if(result.kind==='log')return report.logs.includes(result.text);
   if(result.kind==='variable')return JSON.stringify(report.variables.find(([name])=>name===result.name)?.[1])===JSON.stringify(result.value);
   const {x,y,z}=result.cell,device=inspectMachine(world,x,y,z).device;
-  return result.kind==='signal'?(device?.signal??0)===result.level:device?.[result.field]===result.value;
+  return result.kind==='signal'?device?.signal===result.level:device?.[result.field]===result.value;
 }
 
 const sampleFor=(name:LabWords,code:Draft[]|LabProgram,fixture:LessonFixture='flat'):LabSample=>({

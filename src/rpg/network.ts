@@ -1,5 +1,7 @@
 import {DedicatedConnection} from '../services/dedicatedConnection';
-import { codeLabReport, restoreCodeLab, restoreControllerPrograms, saveControllerPrograms, suspendCodeLabPlayer, type CodeLabReport } from './codeLab/authority';
+import { canReceiveLabSubmissions, codeLabReport, codeLabSubmissionCopies, readControllerCopy, readLabSubmissionCopy,
+  restoreCodeLab, restoreControllerPrograms, restoreLabSubmissions, saveControllerPrograms, suspendCodeLabPlayer,
+  type CodeLabReport, type LabSubmission, type SavedController } from './codeLab/authority';
 import {createHostRoomCode,roomAddress,type OnlineTransport} from '../services/onlineTransport';
 import {changedResidentAssets,stripResidentAssets,type ResidentAssets} from './town/residentTransport';
 import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState} from './worldDelta';
@@ -25,8 +27,13 @@ import {
 } from "./setup";
 
 // Host worlds share equipment and signal state with participants on the same schema.
-const RPG_PROTOCOL_VERSION = 28;
+const RPG_PROTOCOL_VERSION = 29;
 const PEER_REJOIN_MS=120_000;
+const hex=(bytes:Uint8Array)=>Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+async function peerIdentity(secret:string) {
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret));
+  return 'rpg-'+hex(new Uint8Array(digest).subarray(0,24));
+}
 // Avoid BinaryPack's recursive encoding of 16,896 individual terrain cells.
 // Retain binary transport so PeerJS can still chunk large room snapshots.
 type WireWorld = Omit<World, "tiles"> & { tiles: World["tiles"] | string };
@@ -66,6 +73,32 @@ export class RpgRoom {
     this.publishCodeLab(packet.report);
     return true;
   }
+  private labControllerCopies=new Map<string,{record:SavedController;authority?:string}>();
+  private labSubmissionCopies=new Map<string,LabSubmission>();
+  private receiveLabCopy(packet:{type?:string;controller?:unknown;submission?:unknown}) {
+    if(packet.type!=='code-lab-copy')return false;
+    const world=this.world;
+    if(!world)return true;
+    if(packet.controller){
+      const record=readControllerCopy(world,this.selfId,packet.controller);
+      if(record){
+        for(const [id,old] of this.labControllerCopies)if(!readControllerCopy(world,this.selfId,old.record))this.labControllerCopies.delete(id);
+        if(this.labControllerCopies.has(record.id)||this.labControllerCopies.size<4)
+          this.labControllerCopies.set(record.id,{record,authority:world.hostId});
+      }
+    }
+    if(packet.submission&&world.codeLabClass?.substitute===this.selfId){
+      const record=readLabSubmissionCopy(world,packet.submission);
+      if(record&&(this.labSubmissionCopies.has(record.id)||this.labSubmissionCopies.size<40))
+        this.labSubmissionCopies.set(record.id,record);
+    }
+    return true;
+  }
+  private setPeerLabScope(previous:World|null,world:World) {
+    if(previous?.seed!==world.seed)this.labControllerCopies.clear();
+    if(world.codeLabClass?.substitute!==this.selfId||previous?.codeLabClass?.assignment?.id!==world.codeLabClass?.assignment?.id)
+      this.labSubmissionCopies.clear();
+  }
   onDungeonEvent: ((event: P2PEvent, from: string) => void) | null = null;
   private receiveDungeon(raw: unknown): boolean {
     const packet = raw as { type?: string; event?: P2PEvent; from?: string };
@@ -81,7 +114,10 @@ export class RpgRoom {
     const recipients = from === dungeon.leader ? dungeon.members.filter(id=>id!==from && (!target || target===id)) : [dungeon.leader];
     for (const id of recipients) {
       if (id === this.selfId) this.onDungeonEvent?.(event,from);
-      else this.connections.get(id)?.send({type:'dungeon-event',event,from});
+      else {
+        const conn=this.connections.get(id);
+        if(conn&&this.admittedPeers.has(conn))conn.send({type:'dungeon-event',event,from});
+      }
     }
     return true;
   }
@@ -95,6 +131,7 @@ export class RpgRoom {
   }
   peer: Peer | null = null;
   connections = new Map<string, DataConnection>();
+  private readonly admittedPeers = new WeakSet<DataConnection>();
   world: World | null = null;
   selfId = "local";
   code = "";
@@ -105,6 +142,7 @@ export class RpgRoom {
   private hostingCandidate:Peer|null=null;
   private reconnecting=false;
   private peerReservations=new Map<string,{player:World['players'][string];expires:number}>();
+  private peerSecret='';
   private serverSocket: WebSocket | null = null;
   private serverConnection:DedicatedConnection|null=null;
   private resumeToken?:string;
@@ -155,6 +193,7 @@ export class RpgRoom {
     if(state.revision<current.revision)return;
     this.restoreHeroAssets(state);
     this.world={...state,tiles:current.tiles};
+    this.setPeerLabScope(current,this.world);
     this.emit();
   }
   private commands = new Map<string, { time: number; count: number }>();
@@ -282,25 +321,35 @@ export class RpgRoom {
     };
     peer.on("connection", (conn) => {
       // Bound even unauthenticated/pending channels.
-      if (this.connections.size >= 39) {
+      const previous=this.connections.get(conn.peer);
+      if(previous?.open&&this.admittedPeers.has(previous)){
+        conn.on('open',()=>conn.close());
+        return;
+      }
+      if (!previous&&this.connections.size >= 39) {
         conn.on("open", () => {
           conn.send({ type: "error", message: "部屋は満員です（最大40人）。" });
           setTimeout(() => conn.close(), 300);
         });
         return;
       }
+      if(previous){
+        this.pendingInviteNames.delete(conn.peer);
+        previous.close();
+      }
       this.connections.set(conn.peer, conn);
-      let admitted=false, left=false;
+      let admitted=false, left=false, checkingIdentity=false;
       let handshake = setTimeout(() => {
         if (!admitted) conn.close();
       }, 10000);
       const admit=()=>{
         clearTimeout(handshake);
         admitted=true;
+        this.admittedPeers.add(conn);
         init(conn);
         this.emit();
       };
-      conn.on("data", (raw: unknown) => {
+      conn.on("data", async (raw: unknown) => {
         if (!raw || typeof raw !== "object" || !this.world || this.closed || left) return;
         const dungeonPacket = raw as {type?: string;event?: P2PEvent;target?: string};
         if (dungeonPacket.type === 'dungeon-event') {
@@ -314,14 +363,21 @@ export class RpgRoom {
           version?: number;
           admission?: string;
           profile?: unknown;
+          credential?:unknown;
           seed?:number;
         };
-        if ((data.type === "hello"||data.type==='resume') && data.version !== RPG_PROTOCOL_VERSION) {
-          conn.send({
-            type: "error",
-            message: "同じバージョンのRPGオンラインで参加してください。",
-          });
-          return;
+        if(data.type==='hello'||data.type==='resume'){
+          if(admitted||checkingIdentity)return;
+          if(data.version!==RPG_PROTOCOL_VERSION){
+            conn.send({type:'error',message:'同じバージョンのRPGオンラインで参加してください。'});
+            return;
+          }
+          checkingIdentity=true;
+          const matches=typeof data.credential==='string'&&/^[0-9a-f]{64}$/.test(data.credential)&&
+            await peerIdentity(data.credential).then(id=>id===conn.peer,()=>false);
+          checkingIdentity=false;
+          if(this.closed||left||!this.world||this.connections.get(conn.peer)!==conn||!conn.open)return;
+          if(!matches){conn.send({type:'error',message:'参加者の情報を確認できませんでした。'});conn.close();return;}
         }
         if(data.type==='resume'&&!admitted){
           const saved=this.peerReservations.get(conn.peer);
@@ -334,11 +390,13 @@ export class RpgRoom {
             this.world.revision++;
           }
           this.peerReservations.delete(conn.peer);
+          this.pendingInviteNames.delete(conn.peer);
           admit();
           return;
         }
         if(data.type==='leave'&&admitted){
           left=true;
+          this.admittedPeers.delete(conn);
           this.peerReservations.delete(conn.peer);
           removePlayer(this.world,conn.peer);
           this.emit();
@@ -417,12 +475,14 @@ export class RpgRoom {
           if (!rate || now - rate.time > 1000)
             this.commands.set(conn.peer, { time: now, count: 1 });
           else if (++rate.count > 24) return;
+          if(data.action.type==='code-lab'&&data.action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
           if (applyAction(this.world, conn.peer, data.action)) this.emit();
         }
       });
       const drop = () => {
         clearTimeout(handshake);
         if(this.connections.get(conn.peer)!==conn)return;
+        this.admittedPeers.delete(conn);
         this.pendingInviteNames.delete(conn.peer);
         this.connections.delete(conn.peer);
         sent.delete(conn.peer);
@@ -446,13 +506,25 @@ export class RpgRoom {
     const residentCache=new Map<string,CreatedResident>();
     const heroCache=new Map<string,World['players'][string]['hero']>();
     const labSent=new WeakMap<DataConnection,CodeLabReport>();
+    const labCopiesSent=new WeakMap<DataConnection,WeakSet<SavedController|LabSubmission>>();
+    const sendLabCopies=(world:World)=>{
+      for(const conn of this.connections.values()){
+        if(!this.admittedPeers.has(conn)||!conn.open||!world.players[conn.peer]||conn.dataChannel.bufferedAmount>131072||sent.get(conn.peer)!==world.revision)continue;
+        let sentCopies=labCopiesSent.get(conn);
+        if(!sentCopies){sentCopies=new WeakSet();labCopiesSent.set(conn,sentCopies);}
+        const controller=saveControllerPrograms(world,conn.peer).find(item=>!sentCopies.has(item));
+        const submission=Array.from(codeLabSubmissionCopies(world,conn.peer)??[]).find(item=>!sentCopies.has(item));
+        if(controller){conn.send({type:'code-lab-copy',controller});sentCopies.add(controller);}
+        if(submission){conn.send({type:'code-lab-copy',submission});sentCopies.add(submission);}
+      }
+    };
     this.timer = setInterval(() => {
       if (!this.world) return;
       for(const [id,entry] of this.peerReservations)if(entry.expires<Date.now())this.peerReservations.delete(id);
       advanceWorld(this.world);
       this.publishCodeLab(codeLabReport(this.world,this.selfId));
       for(const conn of this.connections.values()){
-        if(!conn.open||!this.world.players[conn.peer]||conn.dataChannel.bufferedAmount>131072)continue;
+        if(!this.admittedPeers.has(conn)||!conn.open||!this.world.players[conn.peer]||conn.dataChannel.bufferedAmount>131072)continue;
         const report=codeLabReport(this.world,conn.peer);
         if(labSent.get(conn)!==report){
           conn.send(report?{type:'code-lab-report',report}:{type:'code-lab-report'});
@@ -461,7 +533,11 @@ export class RpgRoom {
         }
       }
       const revision=this.world.revision;
-      if(revision===this.lastRevision&&[...this.connections.values()].every(conn=>!conn.open||!this.world?.players[conn.peer]||sent.get(conn.peer)===revision))return;
+      if(revision===this.lastRevision&&[...this.connections.values()].every(conn=>!this.admittedPeers.has(conn)||
+        !conn.open||!this.world?.players[conn.peer]||sent.get(conn.peer)===revision)){
+        sendLabCopies(this.world);
+        return;
+      }
       this.lastRevision = this.world.revision;
       this.emit();
       const { tiles, ...rest } = this.world;
@@ -472,13 +548,14 @@ export class RpgRoom {
       const state=stripResidentAssets({...rest,players:Object.fromEntries(Object.entries(rest.players).map(([id,p])=>{const {hero,...player}=p;return [id,player];}))});
       const delta=deltas.capture(state);
       for(const conn of this.connections.values()){
-        if(!conn.open||!this.world.players[conn.peer])continue;
+        if(!this.admittedPeers.has(conn)||!conn.open||!this.world.players[conn.peer])continue;
         if(residents.length)conn.send({type:'resident-assets',residents});
         if(Object.keys(heroes).length)conn.send({type:'heroes',heroes});
         if(conn.dataChannel.bufferedAmount>131072||sent.get(conn.peer)===revision)continue;
         conn.send(delta&&sent.get(conn.peer)===delta.base?delta:{type:'state',state});
         sent.set(conn.peer,revision);
       }
+      sendLabCopies(this.world);
     }, 250);
     this.emit();
   }
@@ -504,7 +581,8 @@ export class RpgRoom {
   }
 
   private async connectPeerGuest(name:string,onSetup?:(setup:RpgAdventureSetup)=>void,resume=false) {
-    const peer=resume?this.peer:await this.open();
+    if(!resume)this.peerSecret=hex(crypto.getRandomValues(new Uint8Array(32)));
+    const peer=resume?this.peer:await this.open(await peerIdentity(this.peerSecret));
     if(!peer||peer.destroyed||peer.disconnected||this.closed)throw new Error('接続サービスから切断されました。');
     if(!resume)this.selfId=peer.id;
     const target='learning-rogue-rpg-'+this.code;
@@ -532,8 +610,8 @@ export class RpgRoom {
         else if(!resume)this.status('ホストとの接続が途切れました。');
       };
       conn.on('open',()=>conn.send(resume
-        ? {type:'resume',version:RPG_PROTOCOL_VERSION,seed:this.world?.seed}
-        : {type:'hello',version:RPG_PROTOCOL_VERSION,name:name.slice(0,16),...(onSetup?{admission:'prepare'}:{})}));
+        ? {type:'resume',version:RPG_PROTOCOL_VERSION,seed:this.world?.seed,credential:this.peerSecret}
+        : {type:'hello',version:RPG_PROTOCOL_VERSION,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;
@@ -554,7 +632,9 @@ export class RpgRoom {
           if(!data.world?.nativeMode||!data.world.players[this.selfId]||resume&&data.world.seed!==this.world?.seed){
             finish(new Error('冒険の状態を復元できませんでした。'));conn.close();return;
           }
+          const current=this.world;
           this.world=unpackWorld(data.world);
+          this.setPeerLabScope(current,this.world);
           this.publishCodeLab(undefined);
           active=true;
           this.emit();
@@ -563,7 +643,7 @@ export class RpgRoom {
           return;
         }
         if(!active)return;
-        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data))return;
+        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data)||this.receiveLabCopy(data))return;
         this.receiveSharedWorld(data,()=>conn.send({type:'state-resync'}));
       });
       conn.on('close',lost);
@@ -576,12 +656,15 @@ export class RpgRoom {
     const snapshot=this.world, former=snapshot.hostId??'learning-rogue-rpg-'+this.code;
     const candidates=Object.values(snapshot.players).filter(player=>player.id!==former&&!player.spectator)
       .map(player=>player.id).sort();
+    const substitute=snapshot.codeLabClass?.substitute;
+    const priority=substitute&&candidates.includes(substitute)?substitute:undefined;
     const rank=candidates.indexOf(this.selfId), started=Date.now();
     this.reconnecting=true;
     this.status('接続を復旧しています。');
     try {
       while(!this.closed&&Date.now()-started<35_000){
-        if(rank>=0&&Date.now()-started>=1100+rank*180){
+        const earliest=priority===this.selfId?1100:1100+rank*180+(priority?3000:0);
+        if(rank>=0&&Date.now()-started>=earliest){
           // The signaling service grants the public room ID to just one live peer.
           const replacement=await this.open('learning-rogue-rpg-'+this.code,2400,true).catch(()=>null);
           if(replacement&&!this.closed){
@@ -593,6 +676,9 @@ export class RpgRoom {
             snapshot.revision++;
             this.world=snapshot;
             restoreCodeLab(snapshot);
+            restoreControllerPrograms(snapshot,this.selfId,[...this.labControllerCopies.values()].map(copy=>copy.record));
+            restoreLabSubmissions(snapshot,this.selfId,this.labSubmissionCopies.values());
+            this.labSubmissionCopies.clear();
             this.publishCodeLab(undefined);
             previous?.destroy();
             this.listenAsPeerHost(replacement);
@@ -632,6 +718,13 @@ export class RpgRoom {
   send(action: Action) {
     if (this.closed) return;
     if(this.serverConnection){this.serverSend({type:'action',action});return;}
+    if(action.type==='code-lab'&&this.world){
+      if(action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
+      if(action.command==='controller-start'){
+        const saved=this.labControllerCopies.get(action.id);
+        if(saved&&saved.authority!==this.world.hostId)action={...action,recovery:saved.record};
+      }
+    }
     if (this.host && this.world) {
       const revision=this.world.revision;
       applyAction(this.world, this.selfId, action);
@@ -641,7 +734,8 @@ export class RpgRoom {
   }
   close(results = true) {
     if (this.closed) return;
-    if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection, packet => sendFinalResult(this.connections.values(), packet, true))) return;
+    if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
+      packet => sendFinalResult([...this.connections.values()].filter(conn=>this.admittedPeers.has(conn)), packet, true))) return;
     this.closed = true;
     const host=this.connections.get('host');
     if(!this.host&&host?.open)host.send({type:'leave'});
@@ -656,5 +750,7 @@ export class RpgRoom {
     this.peer?.destroy();
     this.world = null;
     this.heroAssets.clear();this.residentAssets.clear();
+    this.labControllerCopies.clear();this.labSubmissionCopies.clear();
+    this.peerSecret='';
   }
 }

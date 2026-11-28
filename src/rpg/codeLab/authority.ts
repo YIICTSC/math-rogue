@@ -5,7 +5,8 @@ import { commitRealm, realmView } from '../realms';
 import { realmId, type RealmId } from '../realmTerrain';
 import { sandboxHost } from '../sandboxAccess';
 import { calendar } from '../town/model';
-import { LAB_LESSONS, lessonPassed, type LabLesson } from './lessons';
+import { LAB_LESSONS, lessonPassed } from './lessons';
+import { classroomLesson, readLabPractice, type LabRoomAssignment } from './coursework';
 import { createLabLessonWorld } from './simulation';
 import { VOXEL_CATALOG } from '../voxelCatalog';
 import { blockAt } from '../voxel';
@@ -14,29 +15,30 @@ import { LAB_LIMITS, LabError, cellKey, codeLabKey, gridCell, labDistance, labEr
 import { LabRuntime, type LabReport, type LabTrigger } from './runtime';
 import { LabWorld, canUseCodeLab, checkedAgent, inLabWorld, labPlayerPosition, type CodeLabAgent, type LabGame } from './worldApi';
 
-type Area = {left:number;right:number;front:number;back:number};
+export type LabArea = {left:number;right:number;front:number;back:number};
 export interface LabClassRules {
   paused: boolean;
+  instructor?: string;
+  substitute?: string;
+  practiceRevision?:number;
   operations?: string[];
   materials?: string[];
-  areas?: Record<string, Area>;
-  assignment?: {
-    id:string; lesson:string; title:string; description:string; hint?:string; opensAt:number; closesAt:number;
-    recipients?:string[]; starter?:LabProgram;
-  };
+  areas?: Record<string, LabArea>;
+  assignment?: LabRoomAssignment;
 }
 type ProgramInput = {program:unknown;breaks?:string[];blueprints?:Blueprint[];variables?:unknown};
 type RunControls = {step?:boolean;speed?:number};
 export type LabAction = { type: 'code-lab' } & (
   | ({ command:'run' } & ProgramInput & RunControls)
   | ({ command:'controller-install';cell:LabPosition;name:string } & ProgramInput)
-  | ({ command:'controller-start';cell:LabPosition;id:string } & RunControls)
+  | ({ command:'controller-start';cell:LabPosition;id:string;recovery?:SavedController } & RunControls)
   | { command:'controller-delete';cell:LabPosition;id:string }
   | { command:'pause'|'resume'|'step'|'stop'; target?:string }
   | { command:'speed'; value:number }
   | { command:'key'|'chat'; value:string }
   | { command:'style'; color:CodeLabAgent['color']; tool:boolean }
   | { command:'room-rules'; rules:unknown }
+  | { command:'reset-practice'; assignment:string }
   | { command:'submit'; assignment:string; program:unknown; reflection:string }
   | { command:'review'; target:string }
 );
@@ -56,7 +58,7 @@ export interface CodeLabReport extends LabReport {
   classProgress?: LabGrade[];
   review?: {id:string;program:LabProgram; reflection:string};
 }
-type Submission = LabGrade&{program:LabProgram;reflection:string;lesson:LabLesson};
+export type LabSubmission = LabGrade&{assignment:string;program:LabProgram;reflection:string};
 type Grading = {id:string; vm:LabRuntime; world:World; now:number; turn:number};
 export type SavedController = {
   id:string; cell:LabPosition; realm?:RealmId; program:LabProgram; breaks:string[]; blueprints:Blueprint[]; variables:[string,LabValue][];
@@ -81,10 +83,10 @@ interface Room {
   generation: number;
   tick: number;
   cursor: number;
-  submissions: Map<string,Submission>;
+  submissions: Map<string,LabSubmission>;
   classReports: Map<string,{serial:number; host:boolean; report:CodeLabReport; base?:CodeLabReport}>;
   classRevision: number;
-  reviewing?: string;
+  reviewing: Map<string,string>;
   grading?: Grading;
 }
 const rooms=new WeakMap<World,Room>();
@@ -92,12 +94,12 @@ function room(world:World) {
   let state=rooms.get(world);
   if(!state){
     state={programs:new Map(),controllers:new Map(),commands:new Map(),input:new Map(),errors:new Map(),generation:0,tick:0,cursor:0,
-      submissions:new Map(),classReports:new Map(),classRevision:0};
+      submissions:new Map(),classReports:new Map(),classRevision:0,reviewing:new Map()};
     rooms.set(world,state);
   }
   return state;
 }
-const operationIds=new Set([...Object.keys(LAB_OPS),...Object.keys(LAB_EVENTS),...['do','set','if','repeat','while','until','forever','range','each','return','continue','break']]);
+const operationIds=new Set([...Object.keys(LAB_OPS),...Object.keys(LAB_EVENTS),...['do','set','if','repeat','while','until','forever','range','each','function','return','continue','break']]);
 const registeredLimit=4;
 const registrationKey=(realm:RealmId|undefined,cell:LabPosition)=>`${realm??'surface'}:${cellKey(cell)}`;
 const normalizedCell=(value:unknown)=>labPosition(value)&&sameCell(gridCell(value),value);
@@ -121,20 +123,22 @@ export function saveControllerPrograms(world:World,id:string) {
   return [...rooms.get(world)?.controllers.get(id)?.values()??[]].filter(entry=>registrationValid(world,id,entry));
 }
 
+export function readControllerCopy(world:World,id:string,input:unknown):SavedController|undefined {
+  const entry=input as SavedController|undefined;
+  if(!entry||!normalizedCell(entry.cell)||typeof entry.id!=='string'||entry.realm!=null&&!realmId(entry.realm))return undefined;
+  const place={id:entry.id,cell:gridCell(entry.cell),...(entry.realm?{realm:entry.realm}:{})};
+  const saved={...entry,...place,realm:place.realm};
+  if(!registrationValid(world,id,saved))return undefined;
+  try{return {...readInput(entry),...place};}catch{return undefined;}
+}
+
 /** Compiled code is part of the owner's offline save, outside the replicated World. */
 export function restoreControllerPrograms(world:World,id:string,saved:unknown) {
   if(!world.players[id]||!Array.isArray(saved)||!saved.length)return;
   const registrations=new Map<string,SavedController>();
-  for(const entry of saved.slice(0,registeredLimit) as SavedController[]){
-    if(!entry||!normalizedCell(entry.cell)||typeof entry.id!=='string'||
-      entry.realm!==undefined&&!realmId(entry.realm)||!registrationValid(world,id,entry))continue;
-    try{
-      registrations.set(registrationKey(entry.realm,entry.cell),{
-        ...readInput(entry),id:entry.id,cell:gridCell(entry.cell),...(entry.realm?{realm:entry.realm}:{}),
-      });
-    }catch{
-      // An unsupported saved program can be replaced by re-registering a project in the editor.
-    }
+  for(const raw of saved.slice(0,registeredLimit)){
+    const entry=readControllerCopy(world,id,raw);
+    if(entry)registrations.set(registrationKey(entry.realm,entry.cell),entry);
   }
   if(registrations.size)room(world).controllers.set(id,registrations);
 }
@@ -147,19 +151,68 @@ function accessibleController(world:World,p:Adventurer,cell:LabPosition) {
   return ownedController(view,cell,p.id)??labError('protected');
 }
 
+const validStudentId=(id:unknown):id is string=>typeof id==='string'&&id.length>0&&id.length<=100;
+
+export function canTeachCodeLab(world:World,id:string) {
+  const rules=world.codeLabClass;
+  return rules?.instructor ? id===rules.instructor||id===rules.substitute : sandboxHost(world,id);
+}
+
+export function canReceiveLabSubmissions(world:World) {
+  return canTeachCodeLab(world,world.hostId??Object.keys(world.players)[0]);
+}
+
+/** Submission bodies are sent through a private connection to the nominated substitute. */
+export function codeLabSubmissionCopies(world:World,id:string) {
+  return world.codeLabClass?.substitute===id?rooms.get(world)?.submissions.values():undefined;
+}
+
+export function readLabSubmissionCopy(world:World,input:unknown):LabSubmission|undefined {
+  const item=input as LabSubmission|undefined;
+  const task=world.codeLabClass?.assignment;
+  if(!item||!task||item.assignment!==task.id||!validStudentId(item.id)||task.recipients&&!task.recipients.includes(item.id)||
+    typeof item.reflection!=='string'||item.reflection.length>280||!['queued','replaying','passed','retry'].includes(item.state)||
+    ![item.attempts,item.steps,item.activeMs].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !Array.isArray(item.used)||item.used.length>operationIds.size||!item.used.every(op=>operationIds.has(op)))return undefined;
+  const allowed=world.codeLabClass?.operations;
+  try{
+    return {id:item.id,assignment:task.id,program:readLabProgram(item.program,allowed?new Set(allowed):undefined),
+      reflection:item.reflection,state:item.state,attempts:item.attempts,steps:item.steps,activeMs:item.activeMs,used:item.used.slice()};
+  }catch{return undefined;}
+}
+
+export function restoreLabSubmissions(world:World,id:string,copies:Iterable<LabSubmission>) {
+  const rules=world.codeLabClass;
+  if(!rules?.instructor||rules.substitute!==id||!sandboxHost(world,id))return;
+  const state=room(world);
+  for(const copy of copies){
+    if(state.submissions.size>=40)break;
+    const item=readLabSubmissionCopy(world,copy);
+    if(item)state.submissions.set(item.id,item.state==='replaying'?{...item,state:'queued'}:item);
+  }
+  const {substitute,...classroom}=rules;
+  world.codeLabClass={...classroom,instructor:id};
+  state.classRevision++;
+  world.revision++;
+}
+
 export function readLabClassRules(value:unknown):LabClassRules|null {
   const rules=value as LabClassRules|undefined;
   if(!rules||typeof rules.paused!=='boolean')return null;
+  if(rules.instructor!=null&&!validStudentId(rules.instructor)||rules.substitute!=null&&!validStudentId(rules.substitute))return null;
+  if(rules.practiceRevision!=null&&(!Number.isSafeInteger(rules.practiceRevision)||rules.practiceRevision<0))return null;
   if(rules.operations!=null&&(!Array.isArray(rules.operations)||rules.operations.length>operationIds.size||
     !rules.operations.every(op=>operationIds.has(op))))return null;
   if(rules.materials!=null&&(!Array.isArray(rules.materials)||rules.materials.length>128||
     !rules.materials.every(op=>typeof op==='string'&&Object.hasOwn(VOXEL_CATALOG,op))))return null;
-  const areas: Record<string,Area>=Object.create(null);
+  const areas: Record<string,LabArea>=Object.create(null);
   if(rules.areas!=null){
     if(!rules.areas||typeof rules.areas!=='object'||Array.isArray(rules.areas)||Object.keys(rules.areas).length>40)return null;
     for(const [id,area] of Object.entries(rules.areas)){
       if(!id||id.length>100||!area||![area.left,area.right,area.front,area.back].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=10_000)||
         area.left>area.right||area.front>area.back)return null;
+      if(Object.values(areas).some(other=>area.left<=other.right&&area.right>=other.left&&area.front<=other.back&&area.back>=other.front&&
+        (area.left!==other.left||area.right!==other.right||area.front!==other.front||area.back!==other.back)))return null;
       areas[id]={left:area.left,right:area.right,front:area.front,back:area.back};
     }
   }
@@ -173,10 +226,14 @@ export function readLabClassRules(value:unknown):LabClassRules|null {
   let starter:LabProgram|undefined;
   try{if(task?.starter)starter=readLabProgram(task.starter,rules.operations?new Set(rules.operations):undefined);}
   catch{return null;}
+  const practice=task?.practice!=null?readLabPractice(task.practice):undefined;
+  if(practice===null)return null;
   const assignment=task?{id:task.id,lesson:task.lesson,title:task.title,description:task.description,
     opensAt:task.opensAt,closesAt:task.closesAt,...(task.hint?{hint:task.hint}:{}),
-    ...(task.recipients?{recipients:task.recipients.slice()}:{}),...(starter?{starter}:{})}:undefined;
-  return {paused:rules.paused,...(rules.operations?{operations:rules.operations.slice()}:{}),
+    ...(task.recipients?{recipients:task.recipients.slice()}:{}),...(starter?{starter}:{}),...(practice?{practice}:{})}:undefined;
+  return {paused:rules.paused,...(rules.instructor?{instructor:rules.instructor}:{}),...(rules.substitute?{substitute:rules.substitute}:{}),
+    ...(rules.operations?{operations:rules.operations.slice()}:{}),
+    ...(rules.practiceRevision?{practiceRevision:rules.practiceRevision}:{}),
     ...(rules.materials?{materials:rules.materials.slice()}:{}),...(rules.areas?{areas}:{}),...(assignment?{assignment}:{})};
 }
 function reportError(state:Room,p:Adventurer,cause:unknown) {
@@ -202,14 +259,15 @@ function executionReport(world:World,id:string):CodeLabReport|undefined {
 export function codeLabReport(world:World,id:string):CodeLabReport|undefined {
   const base=executionReport(world,id),state=rooms.get(world);
   if(!state||!world.codeLabClass?.assignment)return base;
-  const host=sandboxHost(world,id), own=state.submissions.get(id);
+  const host=canTeachCodeLab(world,id), own=state.submissions.get(id);
   if(!host&&!own)return base;
   const cached=state.classReports.get(id);
   if(cached&&cached.base===base&&cached.serial===state.classRevision&&cached.host===host)return cached.report;
-  const grade=(sub:Submission):LabGrade=>({
+  const grade=(sub:LabSubmission):LabGrade=>({
     id:sub.id,state:sub.state,steps:sub.steps,activeMs:sub.activeMs,attempts:sub.attempts,used:sub.used,
   });
-  const review=host&&state.reviewing?state.submissions.get(state.reviewing):undefined;
+  const selection=state.reviewing.get(id);
+  const review=host&&selection?state.submissions.get(selection):undefined;
   const report:CodeLabReport={...(base??{generation:0,serial:0,status:'idle',logs:[],variables:[],stack:[],
     events:[],steps:0,activeMs:0,materials:[],blueprints:[]}),
     classProgress:host?[...state.submissions.values()].map(grade):own?[grade(own)]:[],
@@ -229,6 +287,7 @@ export function suspendCodeLabPlayer(world:World,id:string,now:number,remove=fal
   if(remove&&state){
     state.programs.delete(id);state.commands.delete(id);state.input.delete(id);state.errors.delete(id);
     state.classReports.delete(id);
+    state.reviewing.delete(id);
   }
 }
 export function restoreCodeLab(world:World) {
@@ -267,7 +326,7 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
   if(world.gameMode!=='COOP'||!world.started||world.ended||p.spectator||typeof action.command!=='string')return false;
   const state=room(world), session=state.programs.get(p.id);
   if(action.command==='stop'){
-    if(action.target&&action.target!==p.id&&!sandboxHost(world,p.id))return false;
+    if(action.target&&action.target!==p.id&&!sandboxHost(world,p.id)&&!canTeachCodeLab(world,p.id))return false;
     const target=action.target??p.id, active=state.programs.get(target);
     if(!active)return false;
     state.errors.delete(target);
@@ -294,18 +353,34 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     burst.count++;
   }else state.commands.set(p.id,{at:now,count:1});
   if(action.command==='room-rules'){
-    if(!sandboxHost(world,p.id))return false;
+    if(!canTeachCodeLab(world,p.id))return false;
     const rules=readLabClassRules(action.rules);
     if(!rules)return false;
     const previous=world.codeLabClass;
+    rules.instructor=previous?.instructor??p.id;
+    if(previous?.assignment?.id===rules.assignment?.id&&previous?.practiceRevision)rules.practiceRevision=previous.practiceRevision;
+    else delete rules.practiceRevision;
+    const nominee=p.id===rules.instructor?rules.substitute:previous?.substitute;
+    if(nominee&&nominee!==rules.instructor&&
+      (nominee===previous?.substitute||Object.hasOwn(world.players,nominee)&&!world.players[nominee].spectator))rules.substitute=nominee;
+    else delete rules.substitute;
     world.codeLabClass=rules;
-    if(JSON.stringify(previous?.assignment)!==JSON.stringify(rules.assignment)){
-      state.submissions.clear();state.classReports.clear();state.grading=undefined;state.reviewing=undefined;state.classRevision++;
+    const assignmentChanged=JSON.stringify(previous?.assignment)!==JSON.stringify(rules.assignment);
+    if(assignmentChanged){
+      state.submissions.clear();state.classReports.clear();state.grading=undefined;state.reviewing.clear();state.classRevision++;
     }
-    if(JSON.stringify({...previous,paused:false})!==JSON.stringify({...rules,paused:false})){
+    const restrictions=(value?:LabClassRules)=>JSON.stringify([value?.areas,value?.operations,value?.materials]);
+    if(assignmentChanged||restrictions(previous)!==restrictions(rules)){
       for(const item of state.programs.values())stop(item,now);
     }
     for(const item of state.programs.values())item.vm.classPause(rules.paused,now);
+    world.revision++;
+    return true;
+  }
+  if(action.command==='reset-practice'){
+    const rules=world.codeLabClass;
+    if(!canTeachCodeLab(world,p.id)||!rules?.assignment||rules.assignment.id!==action.assignment)return false;
+    world.codeLabClass={...rules,practiceRevision:(rules.practiceRevision??0)+1};
     world.revision++;
     return true;
   }
@@ -318,17 +393,16 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     try{
       const operations=world.codeLabClass?.operations;
       const program=readLabProgram(action.program,operations?new Set(operations):undefined);
-      const lesson=LAB_LESSONS.find(row=>row.id===task.lesson)!;
       state.errors.delete(p.id);
-      state.submissions.set(p.id,{id:p.id,program,lesson,reflection:action.reflection,state:'queued',
+      state.submissions.set(p.id,{id:p.id,assignment:task.id,program,reflection:action.reflection,state:'queued',
         steps:0,activeMs:0,attempts:(previous?.attempts??0)+1,used:[]});
       state.classRevision++;
       return true;
     }catch(error){reportError(state,p,error);return false;}
   }
   if(action.command==='review'){
-    if(!sandboxHost(world,p.id)||typeof action.target!=='string'||!state.submissions.has(action.target))return false;
-    state.reviewing=action.target;state.classRevision++;return true;
+    if(!canTeachCodeLab(world,p.id)||typeof action.target!=='string'||!state.submissions.has(action.target))return false;
+    state.reviewing.set(p.id,action.target);state.classRevision++;return true;
   }
   if(action.command==='speed'){
     if(!session||![1,2,4].includes(action.value))return false;
@@ -378,15 +452,25 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     if(!canUseCodeLab(world,p))labError('busy');
     let source:ProgramInput;
     let controller:Session['controller'];
+    let recovered:SavedController[]|undefined;
     if(action.command==='controller-start'){
       const device=accessibleController(world,p,action.cell);
       if(device.enabled===false)labError('disabled');
-      const saved=state.controllers.get(p.id)?.get(registrationKey(p.realm?.id,action.cell));
-      if(!saved||saved.id!==action.id||saved.id!==device.labRegistration?.id)labError('registration');
+      const key=registrationKey(p.realm?.id,action.cell);
+      if(action.id!==device.labRegistration?.id)labError('registration');
+      const previous=state.controllers.get(p.id)?.get(key);
+      const saved=previous?.id===action.id?previous:readControllerCopy(world,p.id,action.recovery);
+      if(!saved||saved.id!==action.id||registrationKey(saved.realm,saved.cell)!==key)labError('registration');
       source=saved;
       controller={id:saved.id,cell:saved.cell};
+      if(saved!==previous){
+        const savedCopies=saveControllerPrograms(world,p.id).filter(copy=>copy.id!==saved.id);
+        if(savedCopies.length>=registeredLimit||!state.controllers.has(p.id)&&state.controllers.size>=40)labError('limit');
+        recovered=[...savedCopies,saved];
+      }
     }else source=action;
     const {program,variables,breaks,blueprints}=readInput(source,world.codeLabClass?.operations);
+    if(recovered)restoreControllerPrograms(world,p.id,recovered);
     if(session)stop(session,now);
     const rules=world.codeLabClass;
     const api=new LabWorld(world,p,p.realm?.id,{blueprints,materials:rules?.materials?new Set(rules.materials):undefined,
@@ -406,17 +490,20 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
 }
 
 function advanceGrading(root:World,state:Room,now:number) {
-  if(!root.codeLabClass?.assignment)return 0;
+  const assignment=root.codeLabClass?.assignment;
+  if(!assignment)return 0;
+  const lesson=classroomLesson(assignment);
+  if(!lesson)return 0;
   if(!state.grading){
     const item=[...state.submissions.values()].find(sub=>sub.state==='queued');
     if(!item)return 0;
-    const world=createLabLessonWorld(item.id,'Lab',item.lesson.fixture,now);
+    const world=createLabLessonWorld(item.id,'Lab',lesson.fixture,now,lesson.layout);
     const materials=root.codeLabClass.materials;
     const api=new LabWorld(world,world.players[item.id],undefined,{materials:materials?new Set(materials):undefined});
     const vm=new LabRuntime(item.program,api.call,[],()=>.5);
     vm.start(now);
     state.grading={id:item.id,world,vm,now,turn:0};
-    item.state='replaying';state.classRevision++;
+    state.submissions.set(item.id,{...item,state:'replaying'});state.classRevision++;
   }
   const grade=state.grading, item=state.submissions.get(grade.id)!;
   grade.now+=250;
@@ -425,8 +512,8 @@ function advanceGrading(root:World,state:Room,now:number) {
   const spent=grade.vm.advance(grade.now);
   const report=grade.vm.report();
   if(['error','done','armed','stopped'].includes(report.status)||++grade.turn>=360){
-    item.state=lessonPassed(item.lesson,grade.world,item.id,report)?'passed':'retry';
-    item.activeMs=report.activeMs;item.steps=report.steps;item.used=report.used??[];
+    state.submissions.set(item.id,{...item,state:lessonPassed(lesson,grade.world,item.id,report)?'passed':'retry',
+      activeMs:report.activeMs,steps:report.steps,used:report.used??[]});
     state.grading=undefined;state.classRevision++;
   }
   return spent;

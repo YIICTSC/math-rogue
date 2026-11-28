@@ -10,9 +10,10 @@ import { applyFarm, farmBusy, ownFarm, validFarmMachineJob, type FarmAction } fr
 import { lifePlayer } from '../life';
 import { visibleWildlife } from '../lifestyle/wildlife';
 import {
-  canStore, clearControllerOutputs, inspectMachine, machineStorage, ridingCart, setControllerOutput,
+  canStore, clearControllerOutputs, inspectMachine, machineCartSpeed, machineStorage, ridingCart, setControllerOutput,
   type MachineCommand,
 } from '../machinery';
+import { canPauseAutomation } from '../machineryParts';
 import { buildingSupport, isClimbingBlock } from '../buildingPhysics';
 import { inRealm, type RealmId } from '../realmTerrain';
 import { commitRealm, realmView } from '../realms';
@@ -347,9 +348,15 @@ export class LabWorld {
     return !!spec&&plot!.growth>=spec.days;
   }
   stationCart(cell:LabPosition) {
-    if(!this.readable(cell))return '';
+    if(!this.readable(cell)||blockAt(this.world,cell.x,cell.y,cell.z)!=='station_rail')return '';
     const {cart,cartId}=inspectMachine(this.world,cell.x,cell.y,cell.z);
     return cart?.owner===this.owner.id?cartId??'':'';
+  }
+  private *waitForCart(cell:LabPosition, seconds:number, vm:LabRuntime):LabWork {
+    if(blockAt(this.world,cell.x,cell.y,cell.z)!=='station_rail')labError('device');
+    const until=vm.now+count(seconds,1,60)*1000;
+    if(!this.stationCart(cell))yield {until,ready:()=>!!this.stationCart(cell)};
+    return this.stationCart(cell);
   }
   nearbySpecies() {
     const {x,y,z}=this.agent?.cell??this.position;
@@ -399,7 +406,7 @@ export class LabWorld {
     const text=(index=0)=>args[index] as string;
     const cell=(index=0)=>this.requireCell(pos(index));
     const device=()=>inspectMachine(world,cell().x,cell().y,cell().z).device;
-    const machine=(command: string, value?:number|string|null|{stops:string[];dwellSeconds:number})=>
+    const machine=(command: string, value?:number|string|boolean|null|{stops:string[];dwellSeconds:number})=>
       this.machine({type:'voxel-device',...cell(),command,value} as MachineCommand,vm);
     const workPlot=(action: 'farm-water'|'farm-fertilize'|'farm-harvest'|'farm-plant')=>{
       const tile=this.requireCell(pos(),true),plot=this.ownPlot(tile);
@@ -521,7 +528,7 @@ export class LabWorld {
         return this.pause(vm.now+Math.min(60,Math.max(1,n(1)))*1000,()=>this.signal(location)!==original);
       }
       case 'cartPosition': return parseCell(this.cart(text()).cell);
-      case 'cartSpeed': return this.cart(text()).moving?1:0;
+      case 'cartSpeed': return machineCartSpeed(world,this.cart(text()));
       case 'cartRider': return !!this.cart(text()).rider;
       case 'cartQuantity': return materialItem(text(1))?this.cart(text()).cargo?.[text(1) as VoxelItem]??0:0;
       case 'cartStart': return machine('cart-drive');
@@ -539,6 +546,7 @@ export class LabWorld {
           direction:args[3]===true?'load':'unload'},vm);
       }
       case 'station': return device()?.stationSignal?'hold':this.stationCart(cell())?'arrived':'open';
+      case 'waitStation': return this.waitForCart(cell(),n(1),vm);
       case 'stationSignal': return machine('station-signal');
       case 'inventory':
       case 'roomInChest':
@@ -553,6 +561,12 @@ export class LabWorld {
       case 'filter': return machine('filter',text(1));
       case 'recipe': return machine('recipe',text(1));
       case 'progress': return device()?.progress??0;
+      case 'automation': return machine('automation',args[1]===true);
+      case 'automationEnabled': {
+        const tile=cell(), kind=blockAt(world,tile.x,tile.y,tile.z);
+        if(!kind||!canPauseAutomation(kind)||wasMachineOwnedByOther(world,tile,p.id))labError('device');
+        return device()?.enabled!==false;
+      }
       case 'rotateDevice': return machine('rotate');
       case 'farmJob':
         if(!validFarmMachineJob(text(1)))labError('garden');

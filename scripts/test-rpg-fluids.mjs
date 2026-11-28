@@ -90,6 +90,13 @@ try {
   E.advanceWorld(snapshot,now+300);
   assert.equal(snapshot.voxels.fluids.sources['43,0,43']?.owner,a.id);
   assert.equal(F.fluidAt(snapshot,45,0,43)?.kind,'water','Derived water is rebuilt when loading.');
+  assert(send({type:'voxel-device',command:'automation',x:44,y:0,z:43,value:false},a));
+  update();
+  assert.notEqual(cell(45,0,43)?.source,'45,0,43','Paused automation removes the pumped flow while still powered.');
+  assert.equal(w.voxels.fluids.sources['43,0,43']?.owner,a.id);
+  assert(send({type:'voxel-device',command:'automation',x:44,y:0,z:43,value:true},a));
+  update();
+  assert.equal(cell(45,0,43)?.source,'45,0,43','Resuming restores the pumped flow.');
   assert(send({type:'voxel-device',command:'use',x:44,y:0,z:42},a));
   update();
   assert.notEqual(cell(45,0,43)?.source,'45,0,43','Switching off removes the generated water source.');

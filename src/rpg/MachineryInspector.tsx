@@ -6,7 +6,7 @@ import { beaconRadius, canAutomate, canStore, cargoCart, circuitConnections, con
 import { validFarmMachineJob } from './farm/model';
 import { CROPS, PRODUCTS } from './farm/catalog';
 import { copy } from './town/catalog';
-import { isFilteredPart, isMachinePart, isProcessor, isRail, manuallyOpenedGate, MACHINE_PARTS, PROCESSOR } from './machineryParts';
+import { canPauseAutomation, isFilteredPart, isMachinePart, isProcessor, isRail, manuallyOpenedGate, MACHINE_PARTS, PROCESSOR } from './machineryParts';
 import { ALL_MATERIAL_NAMES, CART_NAMES, WORKSHOP_RECIPES, type CartItem, type VoxelItem } from './voxelCatalog';
 import { blockAt, voxelKey } from './voxel';
 import { trans } from '../utils/textUtils';
@@ -181,6 +181,11 @@ export default function MachineryInspector({ world, selfId, position, languageMo
           {L('異世界へ渡る','Enter realm','いせかいへわたる')} · {realmName(device.realm,languageMode??'JAPANESE')}</button>}
       </>}
       {owned && <button onClick={() => dispatch({ command: 'rotate' })} aria-label={L('装置を回転', 'Rotate device', 'そうちをかいてん')}><RotateCw size={15} /></button>}
+      {owned && canPauseAutomation(block) && <button aria-pressed={device.enabled!==false}
+        onClick={()=>dispatch({command:'automation',value:device.enabled===false})}>
+        {device.enabled===false ? L('自動運転を再開','Resume automation','じどううんてんを はじめる') :
+          L('自動運転を停止','Pause automation','じどううんてんを とめる')}
+      </button>}
       {owned && (block==='piston' || block==='sticky_piston') && <button disabled={device.opened} onClick={()=>dispatch({command:'piston-axis'})}>
         {device.vertical ? L('↑ 上向き','↑ Upward','↑ うえむき') : L('→ 横向き','→ Horizontal','→ よこむき')}
       </button>}

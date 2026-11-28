@@ -69,7 +69,7 @@ export function readLabProject(input:unknown) {
     workspace:workspaceData(p.workspace),updatedAt:Number.isFinite(p.updatedAt)?p.updatedAt:Date.now(),
     breakpoints:Array.isArray(p.breakpoints)?p.breakpoints.slice(0,LAB_LIMITS.nodes).filter(k=>typeof k==='string'&&k.length<=64):[],
     blueprints:Array.isArray(p.blueprints)?p.blueprints.slice(0,12).flatMap(row=>normalizeBlueprint(row)??[]):[],
-    lesson:typeof p.lesson==='string'?p.lesson.slice(0,48):undefined,
+    lesson:typeof p.lesson==='string'?p.lesson.slice(0,64):undefined,
     thumbnail:'sprites/rpg/gakuroid/portrait.webp',
     source,
     variables:readLabVariables(p.variables),

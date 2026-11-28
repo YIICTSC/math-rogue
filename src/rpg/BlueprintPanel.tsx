@@ -16,7 +16,7 @@ const MAX_SAVED=16;
 const AXES=['x','y','z'] as const;
 const directions=['↑','→','↓','←'];
 
-function loadBlueprints(): Blueprint[] {
+export function loadBlueprints(): Blueprint[] {
   try {
     const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)??'[]');
     return Array.isArray(saved) ? saved.slice(0,MAX_SAVED).map(normalizeBlueprint).filter((item):item is Blueprint=>!!item) : [];

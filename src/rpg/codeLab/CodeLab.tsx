@@ -8,15 +8,19 @@ import type { World } from '../engine';
 import type { LanguageMode } from '../../types';
 import { isManagedAssignmentActive, isManagedAssignmentComplete, managedCodeLabUnits, managementPortalService } from '../../services/managementPortalService';
 import { assetUrl } from '../../utils/assetPaths';
+import { loadBlueprints } from '../BlueprintPanel';
 import { ownedController } from '../machinery';
 import { useRpgPreferences, updateRpgPreferences } from '../preferences';
 import { realmView } from '../realms';
 import { LAB_EVENTS, labText, type LabLanguage, type LabWords } from './catalog';
-import { type CodeLabReport, type LabAction } from './authority';
+import { canTeachCodeLab, readLabClassRules, type CodeLabReport, type LabAction, type LabClassRules } from './authority';
+import ClassPolicyFields, { type ClassBlockChoice } from './ClassPolicyFields';
+import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import { editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
+import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, newLabProject, readLabProjects, saveLabProjects, type LabProject } from './projects';
 import { LabSimulation } from './simulation';
 import { labPlayerPosition, type LabGame } from './worldApi';
@@ -77,7 +81,8 @@ interface Props {
   languageMode: LanguageMode;
   world: World;
   selfId: string;
-  host: boolean;
+  peerRoom: boolean;
+  roomAcceptsSubmissions: boolean;
   report?: CodeLabReport;
   initialAssignment?: string;
   send: (action:LabAction)=>void;
@@ -92,9 +97,14 @@ function download(value:unknown,name:string) {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export default function CodeLab({languageMode,world,selfId,host,report,send,renderWorld,onClose,initialAssignment}:Props) {
+export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsSubmissions,report,send,renderWorld,onClose,initialAssignment}:Props) {
   const language=labLanguage(languageMode), l=(words:LabWords)=>labText(words,language), t=(ja:string,en:string,kana:string)=>l(label(ja,en,kana));
   const prefs=useRpgPreferences();
+  const taskForRoom=world.codeLabClass?.assignment;
+  const teacher=canTeachCodeLab(world,selfId);
+  const assignment=taskForRoom&&(!taskForRoom.recipients||taskForRoom.recipients.includes(selfId))?taskForRoom:undefined;
+  const classroomLesson=assignment?resolveClassroomLesson(assignment):undefined;
+  const findLesson=(id:string|undefined)=>classroomLesson?.id===id?classroomLesson:LAB_LESSONS.find(row=>row.id===id);
   const [projects,setProjects]=useState<LabProject[]>(initialProjects);
   const [project,setProject]=useState(()=>projects[0]??newLabProject(t('はじめてのプログラム','My first program','はじめての プログラム'),programWorkspace(starter)));
   const [group,setGroup]=useState<EditorGroup>('events');
@@ -106,7 +116,7 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
   const [tab,setTab]=useState<'blocks'|CodeLanguage>('blocks');
   const [full,setFull]=useState(false);
   const [mode,setMode]=useState<'preview'|'live'>('preview');
-  const [lesson,setLesson]=useState<LabLesson|undefined>(()=>LAB_LESSONS.find(row=>row.id===project.lesson));
+  const [lesson,setLesson]=useState<LabLesson|undefined>(()=>findLesson(project.lesson));
   const [level,setLevel]=useState(1);
   const [fixture,setFixture]=useState<LessonFixture|undefined>(lesson?.fixture);
   const [preview,setPreview]=useState<World>();
@@ -120,7 +130,6 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     try{const data=JSON.parse(localStorage.getItem(classroomKey)??'[]');return Array.isArray(data)?data.filter(id=>typeof id==='string'):[];}catch{return [];}
   });
   const [debugOpen,setDebugOpen]=useState(()=>!window.matchMedia('(max-height: 535px), (max-width: 740px)').matches);
-  const [classRules,setClassRules]=useState(()=>JSON.stringify(world.codeLabClass??{paused:false},null,2));
   const [classLesson,setClassLesson]=useState(world.codeLabClass?.assignment?.lesson??LAB_LESSONS[0].id);
   const [classTitle,setClassTitle]=useState(world.codeLabClass?.assignment?.title??'');
   const [classBrief,setClassBrief]=useState('');
@@ -129,6 +138,8 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
   const [classStarter,setClassStarter]=useState(false);
   const [classStart,setClassStart]=useState('');
   const [classMinutes,setClassMinutes]=useState(45);
+  const [customClass,setCustomClass]=useState(false);
+  const [classPractice,setClassPractice]=useState(firstPractice);
   const [reflection,setReflection]=useState('');
   const [managedId,setManagedId]=useState('');
   const hostElement=useRef<HTMLDivElement>(null), focusRef=useRef<HTMLButtonElement>(null);
@@ -139,12 +150,11 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
   const audio=useRef<AudioContext>(undefined);
   const timer=useRef<ReturnType<typeof setTimeout>>(undefined);
   const saveRef=useRef<LabProject>(project);
+  const practiceRevision=world.codeLabClass?.practiceRevision??0;
+  const lastPracticeRevision=useRef({id:assignment?.id,revision:practiceRevision});
   const currentWorld=useRef(world);
   currentWorld.current=world;
   const live=mode==='live';
-  const taskForRoom=world.codeLabClass?.assignment;
-  const assignment=taskForRoom&&(!taskForRoom.recipients||taskForRoom.recipients.includes(selfId))?taskForRoom:undefined;
-  const classroomLesson=LAB_LESSONS.find(row=>row.id===assignment?.lesson);
   const openAssignment=!!assignment&&Date.now()>=assignment.opensAt&&Date.now()<assignment.closesAt;
   const grade=report?.classProgress?.find(row=>row.id===selfId);
   const displayed=live?report:previewReport;
@@ -159,12 +169,19 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
   const displayWorld=live?world:preview??world;
   const agent=displayWorld.players[selfId]?.codeLabAgent;
   const controllers=toolbar==='controllers'?nearbyControllers(world,selfId):[];
+  const practiceBlueprints=useMemo(()=>toolbar==='class'&&customClass?
+    [...new Map([...loadBlueprints(),...project.blueprints].map(pattern=>[pattern.name,pattern])).values()]:[],
+  [toolbar,customClass,project.blueprints]);
   const paletteEntries=useMemo(()=>{
     const locale:Record<string,string>={};
     for(const [key,value] of Object.entries(language==='en'?en:ja))if(typeof value==='string')locale[key]=value;
     Blockly.setLocale(language==='kana'?{...locale,...simpleJapanese}:locale);
     return registerLabBlocks(language);
   },[language]);
+  const classBlocks=useMemo<ClassBlockChoice[]>(()=>paletteEntries.flatMap(item=>{
+    const id=item.id.replace(/^lab_(?:(?:op|event)_)?/,'');
+    return /^(number|text|boolean|null|get|call\d+|invoke\d+)$/.test(id)?[]:[{id,group:item.group,title:item.title}];
+  }),[paletteEntries]);
   const entries=useMemo(()=>paletteEntries.filter(item=>{
     if(search.trim())return item.title.some(title=>title.toLowerCase().includes(search.trim().toLowerCase()))||item.id.toLowerCase().includes(search.trim().toLowerCase());
     return item.group===group;
@@ -290,13 +307,21 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     try{localStorage.setItem(classroomKey,JSON.stringify(next));}catch{}
   },[lesson,preview,previewReport,selfId,passed]);
 
-  const resetTrial=(useFixture=fixture)=>{
-    const test=new LabSimulation(currentWorld.current,selfId,useFixture);
+  const resetTrial=(useFixture=fixture,useLesson:LabLesson|null|undefined=lesson)=>{
+    const classroom=useLesson&&useLesson.id===classroomLesson?.id;
+    const test=new LabSimulation(currentWorld.current,selfId,useFixture,useLesson?.layout,classroom?currentWorld.current.codeLabClass:undefined);
     sim.current=test;
     setPreview(structuredClone(test.world));
     setPreviewReport(undefined);
     return test;
   };
+  useEffect(()=>{
+    const previous=lastPracticeRevision.current;
+    lastPracticeRevision.current={id:assignment?.id,revision:practiceRevision};
+    if(!classroomLesson||!lesson||classroomLesson.id!==lesson.id||previous.id!==assignment?.id||previous.revision===practiceRevision)return;
+    resetTrial(classroomLesson.fixture,classroomLesson);
+    setMode('preview');setStatus(t('実習を初期配置に戻しました','Practice world reset','れんしゅうの ばしょを もどしたよ'));
+  },[assignment?.id,practiceRevision,lesson?.id]);
   function dispatch(action:LabAction){
     if(live)send(action);
     else {
@@ -343,18 +368,18 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     const fresh=newLabProject(l(item.name),programWorkspace(initial));
     install({...fresh,lesson:item.id,description:l(item.goal)});
     setManagedId('');
-    setLesson(item);setFixture(item.fixture);setMode('preview');resetTrial(item.fixture);
+    setLesson(item);setFixture(item.fixture);setMode('preview');resetTrial(item.fixture,item);
   };
   const loadSample=(index:number)=>{
     const sample=LAB_SAMPLES[index];
     install(newLabProject(l(sample.name),programWorkspace(sample.program)));
-    setLesson(undefined);setFixture(sample.fixture);setMode('preview');resetTrial(sample.fixture);
+    setLesson(undefined);setFixture(sample.fixture);setMode('preview');resetTrial(sample.fixture,null);
   };
   const openProject=(doc:LabProject)=>{
     install(doc);
-    const row=LAB_LESSONS.find(lesson=>lesson.id===doc.lesson);
+    const row=findLesson(doc.lesson);
     setLesson(row);setFixture(row?.fixture);
-    if(row){setMode('preview');resetTrial(row.fixture);}
+    if(row){setMode('preview');resetTrial(row.fixture,row);}
     else {sim.current=undefined;setPreview(undefined);setPreviewReport(undefined);}
   };
   const breakpoint=()=>{
@@ -376,6 +401,17 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     updateProject({...doc,blueprints:[...merged.values()].slice(0,12)});
   };
   const operation=(command:'stop'|'pause'|'resume'|'step')=>dispatch({type:'code-lab',command});
+  const updateClassRules=(changes:Partial<LabClassRules>)=>{
+    const rules=readLabClassRules({paused:false,...world.codeLabClass,...changes});
+    if(!rules){
+      setError({code:'classroom',detail:t('班の区画の重なりと、初期プログラムで使う命令を確認してください。',
+        'Check for overlapping group areas and ensure the starting program uses allowed blocks.',
+        'はんの ばしょが かさなっていないか、はじめの めいれいが つかえるか みよう。')});
+      return;
+    }
+    setError(undefined);
+    send({type:'code-lab',command:'room-rules',rules});
+  };
   const publishAssignment=()=>{
     const opensAt=classStart?new Date(classStart).getTime():Date.now();
     if(!Number.isFinite(opensAt))return;
@@ -384,16 +420,17 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     try{
       const task={id:crypto.randomUUID(),lesson:classLesson,title:classTitle.trim()||l(lesson.name),description:classBrief,
         hint:classHint,recipients:classRecipients.length?classRecipients:undefined,
-        starter:classStarter&&workspace.current?workspaceProgram(workspace.current):undefined,
+        starter:classStarter?compile(extract()):undefined,
+        ...(customClass?{practice:draftPractice(classPractice,practiceBlueprints)}:{}),
         opensAt,closesAt:opensAt+classMinutes*60_000};
-      send({type:'code-lab',command:'room-rules',rules:{...(world.codeLabClass??{paused:false}),assignment:task}});
+      updateClassRules({assignment:task});
     }catch(e){showError(e);}
   };
   const submitAssignment=()=>{
     try {
-      if(!assignment||!workspace.current||!openAssignment)throw new LabError('classroom');
-      const program=workspaceProgram(workspace.current);
-      store(extract());
+      if(!assignment||!openAssignment||!roomAcceptsSubmissions)throw new LabError('classroom');
+      const doc=extract(), program=compile(doc);
+      store(doc);
       send({type:'code-lab',command:'submit',assignment:assignment.id,program,reflection});
     }catch(e){showError(e);}
   };
@@ -401,6 +438,8 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     queued:t('受付済み','Queued','うけつけたよ'),replaying:t('提出内容を実行中','Checking program','だした プログラムを うごかしているよ'),
     passed:t('達成','Passed','できた！'),retry:t('再挑戦','Try again','もういちど'),
   };
+  const gradeRows=new Map(report?.classProgress?.map(row=>[row.id,row]));
+  const reviewGrade=report?.review?gradeRows.get(report.review.id):undefined;
   const visibleError=error??displayed?.error;
   const generated=prepared&&tab!=='blocks'?labTextCode(prepared,tab):'';
   const code=tab==='blocks'?'':project.source?.[tab]??generated;
@@ -409,7 +448,7 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     {key:'lessons' as const,icon:<BookOpen size={16}/>,text:t('教材','Lessons','れんしゅう')},
     {key:'samples' as const,icon:<Blocks size={16}/>,text:t('見本','Examples','みほん')},
     {key:'controllers' as const,icon:<CircuitBoard size={16}/>,text:t('制御器','Controllers','せいぎょき')},
-    ...(host?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
+    ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
   return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}`} role="dialog" aria-modal="true"
     aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();onClose();}}}>
@@ -445,7 +484,7 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
     </div>
     {lesson&&<div className="code-lab-lesson">
       <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
-      <details><summary>{t('ヒント','Hint','ヒント')}</summary><p>{assignment?.lesson===lesson.id&&assignment.hint||l(lesson.hint)}</p></details>
+      <details><summary>{t('ヒント','Hint','ヒント')}</summary><p>{l(lesson.hint)}</p></details>
       {managed&&preview&&lessonPassed(lesson,preview,selfId,previewReport)&&<button onClick={()=>{
         const sent=managementPortalService.queueCodeLabCompletion(managed.task.id,managed.unit,previewReport?.activeMs??0);
         setStatus(sent?t('達成を送信キューに追加しました','Completion queued for sync','できたことを おくる じゅんびが できたよ'):
@@ -559,7 +598,7 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
           {!!displayed?.blueprints.length&&<button onClick={saveBlueprints}>{t('設計図を作品に保存','Save blueprints to project','せっけいずを さくひんに のこす')}</button>}</div>
       </div>}
     </footer>
-    {toolbar&&<div className="code-lab-sheet-backdrop" onClick={()=>setToolbar(null)}>
+    {toolbar&&(toolbar!=='class'||teacher)&&<div className="code-lab-sheet-backdrop" onClick={()=>setToolbar(null)}>
       <section className="code-lab-sheet" onClick={e=>e.stopPropagation()}>
         <header><h2>{featureButtons.find(item=>item.key===toolbar)?.text}</h2><button onClick={()=>setToolbar(null)}>{t('閉じる','Close','とじる')}</button></header>
         {toolbar==='projects'&&<>
@@ -591,7 +630,9 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
           {assignment&&openAssignment&&<section className="code-lab-assignment">
             <h3>{assignment.title}</h3><p>{assignment.description}</p>
             <label>{t('振り返り','Reflection','ふりかえり')}<textarea maxLength={280} value={reflection} onChange={e=>setReflection(e.target.value)}/></label>
-            <button onClick={submitAssignment} disabled={grade?.state==='queued'||grade?.state==='replaying'}>
+            {!roomAcceptsSubmissions&&<p>{t('引き継ぎ担当者が受付を再開すると提出できます。',
+              'You can submit when the assigned teacher takes over.', 'たんとうの せんせいが うけつけを はじめると だせるよ。')}</p>}
+            <button onClick={submitAssignment} disabled={!roomAcceptsSubmissions||grade?.state==='queued'||grade?.state==='replaying'}>
               {t('司会に作品を提出','Submit program to instructor','せんせいに さくひんを だす')}</button>
             {grade&&<strong role="status">{gradeNames[grade.state]}</strong>}
           </section>}
@@ -603,7 +644,7 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
           </button>)}
           <div className="code-lab-sheet-actions">
             {Array.from({length:6},(_,i)=><button key={i} aria-pressed={level===i+1} onClick={()=>setLevel(i+1)}>{i+1}</button>)}
-            <span>{passed.length} / {LAB_LESSONS.length}</span>
+            <span>{passed.filter(id=>id.startsWith('lab-')).length} / {LAB_LESSONS.length}</span>
           </div>
           <ul className="code-lab-lesson-list">
             {LAB_LESSONS.filter(item=>item.level===level).map(item=><li key={item.id}><button onClick={()=>selectLesson(item)}>
@@ -641,21 +682,34 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
           })}
         </>}
         {toolbar==='class'&&<>
-          <button aria-pressed={!!world.codeLabClass?.paused} onClick={()=>send({type:'code-lab',command:'room-rules',rules:{...world.codeLabClass,paused:!world.codeLabClass?.paused}})}>
+          <button aria-pressed={!!world.codeLabClass?.paused} onClick={()=>updateClassRules({paused:!world.codeLabClass?.paused})}>
             {world.codeLabClass?.paused?t('全員の実行を再開','Resume all programs','みんなの うごきを つづける'):t('全員の実行を一時停止','Pause all programs','みんなの うごきを とめる')}
           </button>
-          <label>{t('使用できる命令・素材・区域の設定','Allowed operations, materials, and areas','つかえる めいれい・そざい・ばしょ')}
-            <textarea value={classRules} onChange={e=>setClassRules(e.target.value)} rows={8}/></label>
-          <button onClick={()=>{try{send({type:'code-lab',command:'room-rules',rules:JSON.parse(classRules)});}catch(e){showError(e);}}}>{t('反映','Apply','つかう')}</button>
+          {peerRoom&&(!world.codeLabClass?.instructor||world.codeLabClass.instructor===selfId)&&<label>
+            {t('引き継ぎ担当者','Substitute teacher','ひきつぎの せんせい')}
+            <select value={world.codeLabClass?.substitute??''} onChange={e=>updateClassRules({substitute:e.target.value||undefined})}>
+              <option value="">{t('指定しない','None selected','えらばない')}</option>
+              {Object.values(world.players).filter(p=>p.id!==selfId&&!p.spectator).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <small>{t('指名された人は提出作品と振り返りを確認できます。','The substitute can review submitted programs and reflections.',
+              'えらばれた せんせいは、だされた さくひんと ふりかえりを みられるよ。')}</small>
+          </label>}
+          <ClassPolicyFields choices={classBlocks} rules={world.codeLabClass} players={world.players} language={language}
+            languageMode={languageMode} onApply={updateClassRules}/>
           <label>{t('配信する課題','Assignment','はいしんする かだい')}
             <select value={classLesson} onChange={e=>setClassLesson(e.target.value)}>
               {LAB_LESSONS.map(row=><option value={row.id} key={row.id}>{row.level} · {l(row.name)}</option>)}
             </select></label>
+          <label className="code-lab-check"><input type="checkbox" checked={customClass} onChange={e=>setCustomClass(e.target.checked)}/>
+            {t('初期配置と達成条件を作る','Create a starting layout and objective','さいしょの ばしょと クリアの じょうけんを つくる')}
+          </label>
+          {customClass&&<PracticeFields draft={classPractice} onChange={setClassPractice} blueprints={practiceBlueprints}
+            language={language} languageMode={languageMode}/>}
           <label>{t('課題名','Assignment title','かだいの なまえ')}<input value={classTitle} maxLength={72} onChange={e=>setClassTitle(e.target.value)}/></label>
           <label>{t('追加の説明','Instructions','ついかの せつめい')}<textarea value={classBrief} maxLength={280} onChange={e=>setClassBrief(e.target.value)}/></label>
           <label>{t('追加のヒント','Extra hint','ついかの ヒント')}<input value={classHint} maxLength={180} onChange={e=>setClassHint(e.target.value)}/></label>
           <label className="code-lab-check"><input type="checkbox" checked={classStarter} onChange={e=>setClassStarter(e.target.checked)}/>
-            {t('編集中のブロックを初期プログラムにする','Share these blocks as the starting program','いまの ブロックから はじめる')}</label>
+            {t('編集中の作品を初期プログラムにする','Share this project as the starting program','いまの さくひんから はじめる')}</label>
           <details><summary>{t('配信先（未選択は全員）','Recipients (empty means everyone)','だれに おくる？（えらばないと みんな）')}</summary>
             {Object.values(world.players).filter(player=>!player.spectator).map(player=><label className="code-lab-check" key={player.id}>
               <input type="checkbox" checked={classRecipients.includes(player.id)} onChange={e=>setClassRecipients(
@@ -666,14 +720,29 @@ export default function CodeLab({languageMode,world,selfId,host,report,send,rend
           <label>{t('受付時間（分）','Submission window (minutes)','うけつける じかん（ふん）')}<input type="number" min={1} max={1440} value={classMinutes}
             onChange={e=>setClassMinutes(Math.max(1,Math.min(1440,Number(e.target.value))))}/></label>
           <button onClick={publishAssignment}>{t('部屋に課題を配信','Publish to room','へやに かだいを おくる')}</button>
+          {taskForRoom&&<button onClick={()=>send({type:'code-lab',command:'reset-practice',assignment:taskForRoom.id})}>
+            {t('みんなの実習を初期配置へ','Reset class practice worlds','みんなの れんしゅうを はじめの ばしょに もどす')}
+          </button>}
           {Object.values(world.players).map(p=><div key={p.id} className="code-lab-file"><span>{p.name}</span>
-            {report?.classProgress?.some(row=>row.id===p.id)&&<>
-              <b>{gradeNames[report.classProgress.find(row=>row.id===p.id)!.state]}</b>
+            {gradeRows.has(p.id)&&<>
+              <b>{gradeNames[gradeRows.get(p.id)!.state]}</b>
               <button onClick={()=>send({type:'code-lab',command:'review',target:p.id})}>{t('提出を確認','Review submission','だされた さくひんを みる')}</button>
             </>}
             <button onClick={()=>send({type:'code-lab',command:'stop',target:p.id})}>{t('停止','Stop','とめる')}</button></div>)}
           {report?.review&&<section className="code-lab-assignment">
             <h3>{world.players[report.review.id]?.name??t('提出作品','Submission','だされた さくひん')}</h3>
+            {reviewGrade&&<dl className="code-lab-grade">
+              <dt>{t('提出回数','Submissions','ていしゅつ かいすう')}</dt><dd>{reviewGrade.attempts}</dd>
+              <dt>{t('判定時の実行ステップ','Replay steps','うごいた ステップ')}</dt><dd>{reviewGrade.steps}</dd>
+              <dt>{t('判定時の実行時間','Replay duration','うごいた じかん')}</dt><dd>{(reviewGrade.activeMs/1000).toFixed(1)} s</dd>
+              {!!reviewGrade.used.length&&<>
+                <dt>{t('実行された命令','Blocks run','うごいた めいれい')}</dt>
+                <dd>{reviewGrade.used.map(id=>{
+                  const block=classBlocks.find(item=>item.id===id);
+                  return block?l(block.title):id;
+                }).join(' · ')}</dd>
+              </>}
+            </dl>}
             <div>{report.review.reflection}</div>
             <pre>{labTextCode(report.review.program,'javascript')}</pre>
           </section>}

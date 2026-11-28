@@ -29,11 +29,17 @@ const MAX_ZONES=24, MAX_HISTORY=64;
 const newState=():SandboxState=>({options:{},zones:[],history:[],sequence:0});
 const optionsFor:Partial<Record<Operation,SandboxOption>>={break:'ownerEdits',device:'ownerControls',storage:'ownerChests',cart:'ownerCarts'};
 const isZoneAccess=(value:unknown):value is ZoneAccess=>value==='private'||value==='shared'||value==='protected';
-const contains=(zone:ZoneInput,x:number,z:number)=>x>=zone.left&&x<=zone.right&&z>=zone.front&&z<=zone.back;
+const contains=(zone:Pick<ZoneInput,'left'|'right'|'front'|'back'>,x:number,z:number)=>x>=zone.left&&x<=zone.right&&z>=zone.front&&z<=zone.back;
 const intersects=(a:ZoneInput,b:ZoneInput)=>a.left<=b.right&&a.right>=b.left&&a.front<=b.back&&a.back>=b.front;
 export const sandboxHost=(w:World,player:string)=>w.gameMode==='COOP'&&(w.hostId??Object.keys(w.players)[0])===player;
 
 export function sandboxAllows(w:World,actor:string,cell:Cell,operation:Operation,deviceOwner?:string) {
+  const classroom=w.codeLabClass, areas=classroom?.areas;
+  if (areas) {
+    const own=Object.hasOwn(areas,actor)?areas[actor]:undefined;
+    if (own ? !contains(own,cell.x,cell.z) :
+      actor!==classroom.instructor&&!sandboxHost(w,actor)&&Object.values(areas).some(area=>contains(area,cell.x,cell.z))) return false;
+  }
   const sandbox=w.sandbox;
   if (!sandbox) return true;
   const zone=sandbox.zones.find(region=>contains(region,cell.x,cell.z));
