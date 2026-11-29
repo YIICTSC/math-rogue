@@ -84,6 +84,7 @@ const relative = (direction:number,front:number,right:number,up:number) => ({
 export function labDirectionVector(direction:unknown,pitch:CodeLabAgent['lookPitch']=0):[number,number,number]{
  if(!(LAB_DIRECTIONS as readonly unknown[]).includes(direction))labError('type','direction');
  switch(direction as LabDirection){case 'forward':return pitch?[0,0,pitch]:[1,0,0];case 'back':return pitch?[0,0,-pitch]:[-1,0,0];case 'up':return [0,0,1];case 'down':return [0,0,-1];case 'left':return [0,-1,0];case 'right':return [0,1,0];}
+ return labError('type','direction');
 }
 const assetBlock = (id:unknown): id is CatalogBlock => typeof id==='string' && Object.hasOwn(VOXEL_CATALOG,id);
 const materialItem = (id:unknown): id is VoxelItem => typeof id==='string' && Object.hasOwn(ALL_MATERIAL_NAMES,id);

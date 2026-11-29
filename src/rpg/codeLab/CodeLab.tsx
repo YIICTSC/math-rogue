@@ -292,7 +292,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     Blockly.svgResize(view);
   },[entries,flyoutVisible,toolbar,tab,screen]);
   useEffect(()=>{if(toolbar||tab!=='blocks'||screen!=='edit')setFlyoutVisible(false);},[toolbar,tab,screen]);
-  useEffect(()=>{if(toolbar){if(!returnFocus.current)returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;sheetRef.current?.querySelector('header button')?.focus();}else if(returnFocus.current){if(returnFocus.current.isConnected)returnFocus.current.focus();returnFocus.current=null;}},[toolbar]);
+  useEffect(()=>{if(toolbar){if(!returnFocus.current)returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;sheetRef.current?.querySelector<HTMLButtonElement>('header button')?.focus();}else if(returnFocus.current){if(returnFocus.current.isConnected)returnFocus.current.focus();returnFocus.current=null;}},[toolbar]);
   useEffect(()=>{
     const query=window.matchMedia('(max-height: 535px), (max-width: 740px)');
     const resize=()=>{setDebugOpen(!query.matches);};
