@@ -62,6 +62,10 @@ try {
   await page.waitForTimeout(950);
   await touch("touchEnd", [second]);
   await page.getByRole("button",{name:"ITEM",exact:true}).dispatchEvent("click",{detail:0});
+  await page.waitForTimeout(900);
+  await page.getByRole("button",{name:"ITEM",exact:true}).evaluate(button=>{
+    button.dispatchEvent(new PointerEvent("click",{bubbles:true,pointerType:"mouse",detail:1}));
+  });
   await page.waitForTimeout(50);
   assert.equal(
     await page.evaluate(() => __touch.item),

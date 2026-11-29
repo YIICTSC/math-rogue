@@ -1336,7 +1336,10 @@ export default function WorldScene3D(props: SceneProps) {
   const showDevice=ridden||deviceTarget;
   const L=(ja:string,en:string,hi:string)=>sandboxText(props.languageMode,ja,en,hi);
   const labPreview=props.presentation==='codeLab';
-  return <div className="rpg-world-3d" ref={host}>{props.presentation!=='conversation'&&<CameraControls
+  const buildTap=(action:()=>void)=>multiTouchAction(action,'pan-y');
+  return <div className="rpg-world-3d" ref={host}>
+  <div className={building?'rpg-world-controls':undefined}>
+  {props.presentation!=='conversation'&&<CameraControls
     languageMode={props.languageMode} building={building} disabled={editSlot||!!deviceTarget||(!labPreview&&props.inputBlocked)}
     thirdPerson={thirdPerson} mouseLook={mouseLook} onMouseLook={pointerLockAvailable&&!labPreview?toggleMouseLook:undefined}
     onView={()=>setThirdPerson(v=>!v)} onReset={()=>setPitch(0)} onLook={(x,y,dt)=>{
@@ -1344,23 +1347,24 @@ export default function WorldScene3D(props: SceneProps) {
       const delta=cameraDelta(x,y,options.current,dt);
       latest.current.onFacing(latest.current.facing+delta.yaw);
       setPitch(p=>Math.max(-1.45,Math.min(1.45,p+delta.pitch)));
-    }}/ >}{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&<div className="rpg-voxel-dock" onPointerDown={e=>e.stopPropagation()}>
+    }}/ >}{building&&<div className="rpg-voxel-dock" onPointerDown={e=>e.stopPropagation()}>
 
-    <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {me?playerHeight(props.world,me).toFixed(1):0}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...multiTouchAction(()=>setEditSlot(!editSlot))}>⚙</button></header>
-    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...multiTouchAction(()=>setSelectedSlot(i))}><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[b]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg><small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>
-    <div className="rpg-workshop-actions"><button {...multiTouchAction(()=>setEditSlot(true))}>{text("建築工房")}</button><button {...multiTouchAction(()=>command('inspect'))}>{L('調べる','Inspect','しらべる')} <kbd>F</kbd></button><button aria-label={text("建材を回転")} {...multiTouchAction(()=>setRotation(r=>(r+1)%4))}>↻ {rotation*90}°</button></div>
-    <div className="rpg-voxel-actions"><button aria-label="Jump / Swim up" {...multiTouchAction(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button><button aria-label="Dive" {...multiTouchAction(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button><button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...multiTouchAction(()=>command('voxel-break'))}>⛏ {text('壊す')}</button><button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...multiTouchAction(()=>command('voxel-place'))}>＋ {text('置く')}</button></div>
+    <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {me?playerHeight(props.world,me).toFixed(1):0}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...buildTap(()=>setEditSlot(!editSlot))}>⚙</button></header>
+    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[b]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg><small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>
+    <div className="rpg-voxel-actions"><button aria-label="Jump / Swim up" {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button><button aria-label="Dive" {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button><button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button><button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button></div>
+    <div className="rpg-workshop-actions"><button {...buildTap(()=>setEditSlot(true))}>{text("建築工房")}</button><button {...buildTap(()=>command('inspect'))}>{L('調べる','Inspect','しらべる')} <kbd>F</kbd></button><button aria-label={text("建材を回転")} {...buildTap(()=>setRotation(r=>(r+1)%4))}>↻ {rotation*90}°</button></div>
     {me?.life && (me.life.bag.bucket || me.life.bag.water_bucket || me.life.bag.lava_bucket) ? <div className="rpg-workshop-actions">
-      {!!me.life.bag.bucket && <button {...multiTouchAction(()=>command('scoop'))}>{L('くむ','Fill bucket','くむ')}</button>}
-      {!!me.life.bag.water_bucket && <button {...multiTouchAction(()=>command('water'))}>{L('水を置く','Place water','みずをおく')}</button>}
-      {!!me.life.bag.lava_bucket && <button {...multiTouchAction(()=>command('lava'))}>{L('溶岩を置く','Place lava','ようがんをおく')}</button>}
+      {!!me.life.bag.bucket && <button {...buildTap(()=>command('scoop'))}>{L('くむ','Fill bucket','くむ')}</button>}
+      {!!me.life.bag.water_bucket && <button {...buildTap(()=>command('water'))}>{L('水を置く','Place water','みずをおく')}</button>}
+      {!!me.life.bag.lava_bucket && <button {...buildTap(()=>command('lava'))}>{L('溶岩を置く','Place lava','ようがんをおく')}</button>}
     </div> : null}
     {blueprint&&!props.inputBlocked&&<div className="rpg-workshop-actions rpg-blueprint-tools">
       <button onClick={()=>props.onVoxelAction?.({type:'voxel-blueprint',command:'place',...blueprint.origin,pattern:blueprint.pattern})}>{L('まとめて建築','Build blueprint','まとめてけんちく')}</button>
       <button onClick={()=>setBlueprint(null)}>{L('仮表示を閉じる','Close preview','かりひょうじをとじる')}</button>
     </div>}
     <small className="rpg-voxel-target">{target?(target.block==='bedrock'||target.block==='oasis-water'||target.block==='door-top'?text(target.block==='bedrock'?'岩盤':target.block==='oasis-water'?'地下の水':'ドア'):sandboxItemName(target.block,props.languageMode)):text('照準をブロックに合わせる')} · ⚡ {target?(Number.isFinite(target.cost)?target.cost.toFixed(2):'—'):(me?voxelPlaceCost(props.world,me):.1).toFixed(2)}</small>
-  </div>}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={setBlueprint} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
+  </div>}
+  </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={setBlueprint} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
       {!ridden&&<button onClick={()=>setDeviceTarget(null)} aria-label={L('閉じる','Close','とじる')}>×</button>}
       <MachineryInspector world={props.world} selfId={props.selfId} position={{x:showDevice.x,y:showDevice.y,z:showDevice.z}} languageMode={props.languageMode} send={action=>{
         props.onVoxelAction?.(action);
