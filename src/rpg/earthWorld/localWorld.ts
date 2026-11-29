@@ -30,9 +30,15 @@ export function makeLocalEarthSave(template:RpgWorldSave,terrain:EarthTerrain,no
  if(!validateWorldSave(template)||!template.world.creative||template.world.earthTerrain||template.world.ended||!validEarthTerrain(terrain))throw Error('A valid Creative Workshop save is required');
  const player=structuredClone(template.player),selfId=template.selfId,old=template.world.players[selfId];if(!old.profile)throw Error('Creative character profile missing');
  const world=createWorld(template.world.seed,template.world.setup,0,now,'COOP');if(!addPlayer(world,selfId,old.name))throw Error('Could not initialize player');
- const p=world.players[selfId];openCreativeWorld(world,p);world.earthTerrain=structuredClone(terrain);world.terrainStyle=undefined;world.terrainPeaks=[];world.caverns=[];world.compactMapVersion=1;world.voxels={edits:{},revision:0,terrainVersion:2};world.tiles=terrain.features.map(f=>f===1||f===2?'road':'grass');world.logs=['Earth World'];world.sites=[];
- let spawn:{x:number;z:number}|undefined;for(let radius=0;radius<40&&!spawn;radius++)for(let dz=-radius;dz<=radius&&!spawn;dz++)for(let dx=-radius;dx<=radius;dx++){const x=MAP_WIDTH/2+dx,z=MAP_HEIGHT/2+dz,i=z*MAP_WIDTH+x;if(Math.max(Math.abs(dx),Math.abs(dz))!==radius||x<3||z<3||x>=MAP_WIDTH-3||z>=MAP_HEIGHT-3||terrain.features[i]>=3)continue;if([i-1,i+1,i-MAP_WIDTH,i+MAP_WIDTH].some(n=>terrain.features[n]>=3||Math.abs(terrain.heights[n]-terrain.heights[i])>1))continue;spawn={x,z};break;}
- if(!spawn)throw Error('No safe spawn');const {x,z}=spawn;world.sites=[{id:'earth-spawn',kind:'town',name:'Earth World',x,y:z,hp:0,maxHp:0,cleared:false}];
+ const p=world.players[selfId];openCreativeWorld(world,p);const {x,z}=installLocalTerrain(world,terrain);
  p.x=x;p.y=z;p.position3D={x:x+.5,y:terrain.heights[z*MAP_WIDTH+x],z:z+.5,surface2D:true,layered2D:true};p.profile=structuredClone(old.profile);p.hp=old.hp;p.maxHp=old.maxHp;p.gold=old.gold;p.mutationRevision=player.rpgMutationRevision||0;p.hero=old.hero;p.message='Earth World';world.revision++;
  return {version:1,savedAt:now,selfId,world,player};
+}
+
+/** Fresh shared room uses terrain only: never uploads local builds, bags, player saves or history. */
+export function installLocalTerrain(world:World,terrain:EarthTerrain){if(!validEarthTerrain(terrain))throw Error('Invalid terrain');world.creative=true;world.activities.event.finished=true;world.earthTerrain=structuredClone(terrain);world.terrainStyle=undefined;world.terrainPeaks=[];world.caverns=[];world.compactMapVersion=1;world.voxels={edits:{},revision:0,terrainVersion:2};world.tiles=terrain.features.map(f=>f===1||f===2?'road':'grass');world.logs=['Earth World'];world.sites=[];
+ let spawn:{x:number;z:number}|undefined;for(let radius=0;radius<40&&!spawn;radius++)for(let dz=-radius;dz<=radius&&!spawn;dz++)for(let dx=-radius;dx<=radius;dx++){const x=MAP_WIDTH/2+dx,z=MAP_HEIGHT/2+dz,i=z*MAP_WIDTH+x;if(Math.max(Math.abs(dx),Math.abs(dz))!==radius||x<3||z<3||x>=MAP_WIDTH-3||z>=MAP_HEIGHT-3||terrain.features[i]>=3)continue;if([i-1,i+1,i-MAP_WIDTH,i+MAP_WIDTH].some(n=>terrain.features[n]>=3||Math.abs(terrain.heights[n]-terrain.heights[i])>1))continue;spawn={x,z};break;}
+ if(!spawn)throw Error('No safe spawn');const {x,z}=spawn;world.sites=[{id:'earth-spawn',kind:'town',name:'Earth World',x,y:z,hp:0,maxHp:0,cleared:false}];
+
+ return {x,z};
 }

@@ -310,6 +310,15 @@ export class RpgRoom {
     this.listenAsPeerHost(peer);
   }
 
+  /** Experimental fixed-area Earth room, peer host only. No Render change. */
+  async createEarth(name:string,terrain:NonNullable<World['earthTerrain']>,setup?:RpgAdventureSetup){
+    const {installLocalTerrain}=await import('./earthWorld/localWorld');
+    const world=createWorld(crypto.getRandomValues(new Uint32Array(1))[0],normalizeRpgAdventureSetup(setup)||undefined,0,Date.now(),'COOP');
+    installLocalTerrain(world,terrain);world.started=false;
+    this.transport='host';this.host=true;this.code=createHostRoomCode();const peer=await this.open('learning-rogue-rpg-'+this.code);this.selfId=peer.id;this.world=world;world.hostId=this.selfId;
+    if(!addPlayer(world,this.selfId,name))throw Error('Could not initialize Earth host');this.listenAsPeerHost(peer);
+  }
+
   private listenAsPeerHost(peer:Peer) {
     const sent=new Map<string,number>();
     const deltas=new WorldDeltaWriter();
@@ -361,6 +370,7 @@ export class RpgRoom {
           name?: string;
           action?: Action;
           version?: number;
+          earthWorld?:number;
           admission?: string;
           profile?: unknown;
           credential?:unknown;
@@ -368,7 +378,7 @@ export class RpgRoom {
         };
         if(data.type==='hello'||data.type==='resume'){
           if(admitted||checkingIdentity)return;
-          if(data.version!==RPG_PROTOCOL_VERSION){
+          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1){
             conn.send({type:'error',message:'同じバージョンのRPGオンラインで参加してください。'});
             return;
           }
@@ -610,8 +620,8 @@ export class RpgRoom {
         else if(!resume)this.status('ホストとの接続が途切れました。');
       };
       conn.on('open',()=>conn.send(resume
-        ? {type:'resume',version:RPG_PROTOCOL_VERSION,seed:this.world?.seed,credential:this.peerSecret}
-        : {type:'hello',version:RPG_PROTOCOL_VERSION,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
+        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,seed:this.world?.seed,credential:this.peerSecret}
+        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;

@@ -389,7 +389,7 @@ export default function RpgOnline({
     }
   };
   useEffect(()=>{if(intent!=='practice'||resumeSave||!active||!preparationComplete||soloStarted.current)return;soloStarted.current=true;void start('practice');},[intent,!!resumeSave,active,preparationComplete]);
-  useEffect(()=>{if(!resumeSave||resumed.current)return;resumed.current=true;const r=new RpgRoom(w=>{setWorld(w);onSnapshot({world:w,selfId:r.selfId});},setError);room.current=r;onRoom(r);try{const savedHero=resumeSave.player.customHero||resumeSave.world.players[resumeSave.selfId].hero||null;setHero(savedHero);setMemory(resumeSave.world.players[resumeSave.selfId].memory||loadMemory());r.resume(restoreWorldSave(resumeSave),resumeSave.selfId);setSaveStatus('保存したワールドを再開しました。');}catch{r.close();setError('保存データを読み込めませんでした。');}return()=>{r.close();resumed.current=false;};},[resumeSave]);
+  useEffect(()=>{if(!resumeSave||resumed.current)return;resumed.current=true;const r=new RpgRoom(w=>{setWorld(w);onSnapshot({world:w,selfId:r.selfId});},setError);room.current=r;onRoom(r);try{const savedHero=resumeSave.player.customHero||resumeSave.world.players[resumeSave.selfId].hero||null;setHero(savedHero);setMemory(resumeSave.world.players[resumeSave.selfId].memory||loadMemory());if(resumeSave.earthOnline){const terrain=resumeSave.world.earthTerrain;if(!terrain)throw Error('Missing Earth terrain');void r.createEarth(resumeSave.world.players[resumeSave.selfId].name,terrain,resumeSave.world.setup).catch(()=>{r.close();setError('地球ワールドの部屋を作成できませんでした。');});}else r.resume(restoreWorldSave(resumeSave),resumeSave.selfId);setSaveStatus('保存したワールドを再開しました。');}catch{r.close();setError('保存データを読み込めませんでした。');}return()=>{r.close();resumed.current=false;};},[resumeSave]);
   const persist=async(quiet=false)=>{const r=room.current,w=r?.world;if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code||saveInProgress.current||codeLabAssignment)return false;if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');return false;}saveInProgress.current=true;setSaving(true);try{await writeWorldSave(w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current));setSaveStatus('ワールドを保存しました。');return true;}catch{setSaveStatus('保存できませんでした。端末の空き容量を確認してください。');return false;}finally{saveInProgress.current=false;setSaving(false);}};
   const persistLatest=useRef(persist);persistLatest.current=persist;
   useEffect(()=>{if(!world?.started||!selfId||room.current?.code||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
@@ -583,6 +583,7 @@ export default function RpgOnline({
     world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode);
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
+  if(resumeSave?.earthOnline&&!world)return <div className="rpg-solo-loading" role="status">{L('地球ワールドの接続','Earth World connection','ちきゅうワールドのせつぞく')} {error&&trans(error,languageMode)}<button onClick={()=>{room.current?.close();(onTitle??onClose)();}}>{L('戻る','Back','もどる')}</button></div>;
   if(intent==='practice'&&!world)return <div className="rpg-solo-loading" role="status">{trans(error||'保存データを確認中…',languageMode)}{error&&<button onClick={()=>{soloStarted.current=false;void start('practice');}}>{trans('もう一度試す',languageMode)}</button>}</div>;
   if((autoJoinInvite||intent==='join')&&!world)return <InviteJoin title={trans("学習ローグRPG",languageMode)} name={name} onName={setName} code={code} onCode={autoJoinInvite?undefined:setCode} onJoin={()=>start("invite")} onClose={autoJoinInvite?close:()=>{room.current?.close();(onTitle??onClose)();}} busy={busy} error={trans(error,languageMode)} languageMode={languageMode}/>;
   return (
@@ -676,7 +677,7 @@ export default function RpgOnline({
               )}
               {room.current?.host ? (
                 <div className="rpg-waiting-start-area">
-                  {!world.started&&world.gameMode==='COOP'&&<button type="button" aria-pressed={!!world.codeLabClassroom}
+                  {!world.started&&!world.earthTerrain&&world.gameMode==='COOP'&&<button type="button" aria-pressed={!!world.codeLabClassroom}
                     onClick={()=>room.current?.send({type:'code-lab',command:'classroom-mode',enabled:!world.codeLabClassroom})}>
                     {L('Code Labの授業ワールド','Code Lab classroom world','Code Labの じゅぎょうワールド')}
                   </button>}

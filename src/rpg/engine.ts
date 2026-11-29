@@ -725,6 +725,7 @@ export function addPlayer(w: World, id: string, name: string) {
     message: "町で準備を整え、道に沿って探索しよう。",
     lastMove: 0,
   };
+  if(w.earthTerrain){const spawn=w.sites.find(s=>s.id==='earth-spawn');const p=w.players[id];if(spawn){p.x=spawn.x;p.y=spawn.y;p.position3D={x:spawn.x+.5,z:spawn.y+.5,y:w.earthTerrain.heights[spawn.y*WIDTH+spawn.x],surface2D:true,layered2D:true};}fillCreativeStock(p);}
   if(w.started&&w.codeLabClassroom)prepareClassroomPlayer(w,w.players[id],Date.now());
   log(w, `${w.players[id].name}が冒険に参加。`);
   w.revision++;
