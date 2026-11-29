@@ -10,6 +10,7 @@ import type { RpgStartIntent } from './creative';
 import { useRpgMusic } from './music';
 import { copy } from './town/catalog';
 import { readWorldSave, type RpgWorldSave } from './worldSave';
+import {pendingEarthTravel} from './earthWorld/regionTravel';
 
 const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
 
@@ -26,7 +27,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const [settings,setSettings]=useState(false);
   const [lab,setLab]=useState(false);
-  const [earth,setEarth]=useState(false);
+  const [earth,setEarth]=useState(()=>debugEnabled&&!!pendingEarthTravel());
   const [earthSave,setEarthSave]=useState<RpgWorldSave|null>(null);
   const [earthLoading,setEarthLoading]=useState(true);
   const [save,setSave]=useState<RpgWorldSave|null>(null);

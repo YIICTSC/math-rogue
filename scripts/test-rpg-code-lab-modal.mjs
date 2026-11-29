@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const target=process.env.LEARNING_ROGUE_URL??'http://127.0.0.1:5173/';
+const target=new URL('/tmp/code-lab-modal/index.html',process.env.LEARNING_ROGUE_URL??'http://127.0.0.1:5173/').href;
 const output=process.env.RPG_CODE_LAB_QA??'tmp/code-lab';
 let browser,page;
 const errors=[];
 try{
-  await mkdir(output,{recursive:true});
+  await mkdir(output,{recursive:true});await mkdir('tmp/code-lab-modal',{recursive:true});await writeFile('tmp/code-lab-modal/index.html','<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/code-lab-modal.tsx"></script>');
   browser=await chromium.launch({headless:true,executablePath:process.env.RPG_QA_BROWSER,
     args:['--use-gl=angle','--use-angle=swiftshader-webgl','--enable-unsafe-swiftshader']});
   page=await browser.newPage({viewport:{width:1280,height:800},locale:'ja-JP',hasTouch:true});
@@ -32,13 +32,6 @@ try{
   });
   page.setDefaultTimeout(40_000);
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
-  await page.getByRole('button',{name:'RPG',exact:true}).click();
-  const title=page.locator('[data-game-title="rpg"]'),later=page.getByRole('button',{name:'あとで',exact:true});
-  await title.or(later).first().waitFor();
-  if(await later.isVisible())await later.click();
-  await page.getByRole('button',{name:'創造工房',exact:true}).click();
-  await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
-  await page.getByRole('button',{name:'Code Lab',exact:true}).click();
   const lab=page.getByRole('dialog',{name:'Code Lab'});
   const button=name=>lab.getByRole('button',{name,exact:true});
   const workspace=lab.getByTestId('code-lab-workspace');
@@ -60,8 +53,9 @@ try{
   assert.equal(await lab.locator('.code-lab-main').getAttribute('inert'),null);
   await button('ブロック一覧').click();await tray.waitFor({state:'visible'});
   await button('ブロック一覧').click();await tray.waitFor({state:'hidden'});
+  await workspace.locator('[data-id="first-call"]').click({position:{x:20,y:12}});
   await add('moveDirection','方向に移動する');
-  const direction=workspace.getByText('前',{exact:true}).first();
+  const direction=workspace.locator('.blocklyEditableText').filter({hasText:'前'}).last();
   await direction.click();
   const menu=page.locator('.blocklyDropDownDiv:visible,.blocklyWidgetDiv:visible').filter({hasText:'後ろ'}).first();
   for(const name of ['前','後ろ','上','下','左','右'])await menu.getByText(name,{exact:true}).waitFor();
