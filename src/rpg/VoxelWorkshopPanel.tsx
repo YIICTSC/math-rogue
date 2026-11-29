@@ -22,7 +22,7 @@ import { WorkshopItemArt } from './WorkshopItemArt';
 
 export function VoxelIcon({block}:{block:string}){if(['shovel','axe','pickaxe','hoe'].includes(block))return <img className="voxel-item-icon" src={assetUrl(`images/rpg/workshop/${block}-v1.webp`)} alt=""/>;return <WorkshopItemArt block={block}/>;}
 export function VoxelWorkshopPanel({world,selfId,languageMode,send,onChoose,onClose,onBlueprintPreview,initial='materials'}:{world:World;selfId:string;languageMode:LanguageMode;send:(a:WorkshopAction|ResearchAction|BlueprintAction|SandboxAction)=>void;onChoose:(b:CatalogBlock)=>void;onClose:()=>void;onBlueprintPreview?:(value:BlueprintPreview)=>void;initial?:string}){
- const me=world.players[selfId],bag=me.life?.bag??{},farm=world.farm?.people[selfId],root=useRef<HTMLDivElement>(null);
+ const me=world.players[selfId],bag=me.life?.bag??{},farm=world.farm?.people[selfId],root=useRef<HTMLElement>(null);
  const [tab,setTab]=useState(initial),[query,setQuery]=useState(''),[group,setGroup]=useState('all'),[owned,setOwned]=useState(false),[batch,setBatch]=useState(1);
  const [selectedMaterial,setSelectedMaterial]=useState<string>(''),[selectedRecipe,setSelectedRecipe]=useState<string>(''),[craftGroup,setCraftGroup]=useState('all'),[readyOnly,setReadyOnly]=useState(false);
  const L=(ja:string,en:string,hi=ja)=>languageMode==='ENGLISH'?en:languageMode==='HIRAGANA'?hi:ja;
@@ -46,7 +46,7 @@ export function VoxelWorkshopPanel({world,selfId,languageMode,send,onChoose,onCl
  useEffect(()=>{const previous=document.activeElement as HTMLElement;root.current?.querySelector<HTMLElement>('[data-workshop-close]')?.focus();return()=>previous?.focus?.();},[]);
  const chest=nearbyWorkshop(world,me,'chest'),stock=chest?world.voxels?.containers?.[voxelKey(chest.x,chest.y,chest.z)]?.items??{}:{};
  const matches=(s:string)=>s.toLowerCase().includes(query.trim().toLowerCase());
- const recipeGroup=(r:typeof WORKSHOP_RECIPES[number])=>VOXEL_CATALOG[r.output as CatalogBlock]?.group??'workshop';
+ const recipeGroup=(r:typeof WORKSHOP_RECIPES[number])=>VOXEL_CATALOG[r.output as CatalogBlock]?.group??(/^(minecart|rowboat|cargo_boat|bamboo_raft|cargo_raft|glider_)/.test(r.output)?'railway':r.output.includes('bucket')?'fluids':/draught|essence|imprint_book/.test(r.output)?'alchemy':r.output==='crystal_powder'?'circuit':r.output==='fertilizer'||r.output==='bottled_honey'?'farm':'workshop');
  const recipeAmount=(r:typeof WORKSHOP_RECIPES[number])=>r.tier||r.output==='hoe'?1:batch;
  const materialList=CATALOG_BLOCKS.filter(b=>(group==='all'||VOXEL_CATALOG[b].group===group)&&(!owned||(bag[b]||0)>0)&&(matches(name(b))||matches(b)));
  const recipeList=WORKSHOP_RECIPES.filter(r=>(craftGroup==='all'||recipeGroup(r)===craftGroup)&&(!readyOnly||workshopStatus(world,me,r,recipeAmount(r))==='ready')&&(matches(recipeName(r))||matches(r.id)||matches(name(r.output))));
