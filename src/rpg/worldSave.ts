@@ -24,8 +24,10 @@ export function restoreWorldSave(save:RpgWorldSave,now=Date.now()){if(!validateW
  const timers=new Set(['deadlineAt','regrowAt','lastTick','now','lastMove','lastAction','lastTalk','lastPlayerTalk','expires','nextEventAt','nextTalk','endsAt','nextAt','target','started','nativeAt','waterAt','transportAt']);
  const shift=(v:unknown)=>{if(!v||typeof v!=='object')return;for(const [k,n] of Object.entries(v)){if(typeof n==='number'&&n>1e12&&timers.has(k))(v as Record<string,unknown>)[k]=n+elapsed;else if(n&&typeof n==='object')shift(n);}};shift(w);if(w.town)w.town.encounters={};w.life.now=now;w.life.lastTick=now;w.revision++;const migrated=migrateCampaign(migrateUnifiedWorld(w));delete migrated.dimensionId;if(migrated.gameMode==='COOP')migrated.buildingPhysics=1;restoreSandboxSettings(migrated);restoreCaverns(migrated);restoreMachinery(migrated);restoreFluids(migrated);restoreTransport(migrated,now);restorePackAnimals(migrated);restoreRealms(migrated,now);restoreCodeLab(migrated);restoreControllerPrograms(migrated,save.selfId,save.codeLabControllers);Object.values(migrated.players).forEach(p=>{delete p.voxelGesture;restoreWildlife(p);restoreEquipment(migrated,p);});return migrated;}
 const DB='learning-rogue-rpg-world',STORE='saves';
-type SaveSlot='latest'|'creative'|'earth';
-const slotOf=(w:World):SaveSlot=>w.earthTerrain?'earth':w.creative?'creative':'latest';
+export type SaveSlot='latest'|'creative'|'earth'|`earth:${string}`;
+export const MAX_EARTH_REGIONS=16;
+export function earthSaveSlot(t:{regionId?:string}):SaveSlot{return t.regionId?`earth:${t.regionId}`:'earth';}
+const slotOf=(w:World):SaveSlot=>w.earthTerrain?earthSaveSlot(w.earthTerrain):w.creative?'creative':'latest';
 function database():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('保存機能を開けませんでした。'));});}
 export async function readWorldSave(slot:SaveSlot='latest'):Promise<RpgWorldSave|null>{
  const db=await database();
@@ -58,6 +60,12 @@ export async function writeWorldSave(save:RpgWorldSave){
 
 /** Create, never replace, the dedicated Earth save. The check and add share one transaction. */
 export async function createEarthWorldSave(save:RpgWorldSave){
- if(!validateWorldSave(save)||slotOf(save.world)!=='earth')throw Error('Invalid Earth save');
- const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).add(save,'earth');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Earth save aborted'));});}finally{db.close();}
+ if(!validateWorldSave(save)||!save.world.earthTerrain)throw Error('Invalid Earth save');
+ const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),keys=store.getAllKeys();keys.onsuccess=()=>{const count=keys.result.filter(isEarthKey).length;if(count>=MAX_EARTH_REGIONS){tx.abort();return;}store.add(save,slotOf(save.world));};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Earth save aborted'));});}finally{db.close();}
+}
+
+function isEarthKey(k:IDBValidKey){return typeof k==='string'&&(k==='earth'||k.startsWith('earth:'));}
+export type EarthRegionSummary={slot:SaveSlot;lat:number;lon:number;savedAt:number;edits:number};
+export async function listEarthWorlds():Promise<EarthRegionSummary[]>{
+ const db=await database();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),store=tx.objectStore(STORE),keys=store.getAllKeys(),rows:EarthRegionSummary[]=[];keys.onsuccess=()=>{for(const key of keys.result.filter(isEarthKey).slice(0,MAX_EARTH_REGIONS)){const r=store.get(key);r.onsuccess=()=>{const s=r.result;if(validateWorldSave(s)&&s.world.earthTerrain&&slotOf(s.world)===key)rows.push({slot:key as SaveSlot,lat:s.world.earthTerrain.lat,lon:s.world.earthTerrain.lon,savedAt:s.savedAt,edits:Object.keys(s.world.voxels?.edits??{}).length});};}};tx.oncomplete=()=>resolve(rows.sort((a,b)=>b.savedAt-a.savedAt));tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}
 }

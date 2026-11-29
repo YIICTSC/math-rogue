@@ -1,4 +1,4 @@
-// Small Sponge v2 .schem -> existing RPG blueprint. No entities, commands or NBT execution.
+// Small Sponge v2/v3 .schem -> existing RPG blueprint. No entities, commands or NBT execution.
 const LIMIT=1024*1024,MAX_NODES=20000;
 export function parseNbt(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length>LIMIT)throw Error('NBT size limit');
@@ -12,7 +12,7 @@ export function parseNbt(bytes){
 }
 const BLOCK_MAP={stone:'stone',cobblestone:'cobble',stone_bricks:'stonebrick',dirt:'dirt',sand:'sand',gravel:'gravel',bricks:'brick',oak_planks:'plank',birch_planks:'birchplank',acacia_planks:'acaciaplank',dark_oak_planks:'darkplank',oak_log:'wood',birch_log:'birchwood',acacia_log:'acaciawood',dark_oak_log:'darkwood',glass:'glass',obsidian:'obsidian',sandstone:'sandstone',granite:'granite',diorite:'diorite',andesite:'andesite',deepslate:'deepslate'};
 export function schematicToBlueprint(root,name='Minecraft import'){
- const s=root?.Schematic??root;if(!s||s.Version!==2)throw Error('Only Sponge schematic v2 supported');
+ const raw=root?.Schematic??root;if(!raw||![2,3].includes(raw.Version))throw Error('Only Sponge schematic v2/v3 supported');const s=raw.Version===3?{...raw,Palette:raw.Blocks?.Palette,BlockData:raw.Blocks?.Data}:raw;
  const w=s.Width,h=s.Height,d=s.Length;if(![w,h,d].every(n=>Number.isInteger(n)&&n>=1&&n<=8))throw Error('Each axis must be 1–8 blocks');
  if(!s.Palette||typeof s.Palette!=='object'||!(s.BlockData instanceof Uint8Array))throw Error('Missing block data');
  const palette=new Map();for(const [state,id] of Object.entries(s.Palette)){if(!Number.isInteger(id)||id<0||id>4096||palette.has(id))throw Error('Invalid palette');palette.set(id,state);}

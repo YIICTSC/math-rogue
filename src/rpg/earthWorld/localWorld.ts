@@ -4,7 +4,7 @@ import {MAP_WIDTH,MAP_HEIGHT} from '../worldDimensions';
 import {validateWorldSave,type RpgWorldSave} from '../worldSave';
 import {createRegion,toGeo} from './core.mjs';
 import {loadTerrain} from './providers/gsi.mjs';
-import {validEarthTerrain,type EarthTerrain} from './localTerrain';
+import {earthRegionId,validEarthTerrain,type EarthTerrain} from './localTerrain';
 type Feature={kind:string;path:{x:number;z:number}[];polygon:boolean;height:number};
 export function rasterizeFeatures(features:Feature[],offset:{x:number;z:number}){
  const count=MAP_WIDTH*MAP_HEIGHT,kinds=new Array<number>(count).fill(0),buildingHeights=new Array<number>(count).fill(0);
@@ -24,7 +24,7 @@ export async function fetchLocalTerrain(region:ReturnType<typeof createRegion>,c
  const left=await loadTerrain(r,-48,0,{width:96,mode,offline,signal}),right=await loadTerrain(r,48,0,{width:96,mode,offline,signal});
  const heights:number[]=[];for(let z=-MAP_HEIGHT/2;z<MAP_HEIGHT/2;z++)for(let x=-MAP_WIDTH/2;x<MAP_WIDTH/2;x++){const d=x<0?left:right,i=(z-d.startZ)*d.width+x-d.startX;if(!d.valid[i])throw Error('Incomplete elevation data');heights.push(d.heights[i]);}
  const baseElevation=Math.min(...heights),max=Math.max(...heights);if(max-baseElevation>64)throw Error('Terrain elevation range exceeds local limit');
- const data:EarthTerrain={version:1,lat:anchor.lat,lon:anchor.lon,source:mode,baseElevation,heights:heights.map(h=>h-baseElevation),...rasterizeFeatures(features,center)};if(!validEarthTerrain(data))throw Error('Invalid terrain');return data;
+ const data:EarthTerrain={version:1,regionId:earthRegionId(anchor.lat,anchor.lon),lat:anchor.lat,lon:anchor.lon,source:mode,baseElevation,heights:heights.map(h=>h-baseElevation),...rasterizeFeatures(features,center)};if(!validEarthTerrain(data))throw Error('Invalid terrain');return data;
 }
 export function makeLocalEarthSave(template:RpgWorldSave,terrain:EarthTerrain,now=Date.now()):RpgWorldSave{
  if(!validateWorldSave(template)||!template.world.creative||template.world.earthTerrain||template.world.ended||!validEarthTerrain(terrain))throw Error('A valid Creative Workshop save is required');
