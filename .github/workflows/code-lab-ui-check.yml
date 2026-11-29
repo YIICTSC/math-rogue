@@ -23,6 +23,7 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test:rpg:code-lab
       - run: pnpm run server:build
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Web build
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
@@ -30,7 +31,6 @@ jobs:
           VITE_WEB_PRELOAD_ENABLED: 'false'
         run: pnpm run build
       - run: node scripts/verify-web-startup-budget.mjs
-      - run: pnpm exec playwright install --with-deps chromium
       - name: Code Lab modal and direction smoke test
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
