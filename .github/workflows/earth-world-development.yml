@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: earth-world-development
+  group: earth-world-development-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:

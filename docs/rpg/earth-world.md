@@ -59,3 +59,6 @@ Host-only storage now includes valid placed blocks, rotations, shared containers
 
 ## Multi-chunk import expansion
 Java Anvil selection reads up to 4×4×4 sections, at most 32 sections total, with a 18,000 non-air budget; only selected chunk records are decompressed sequentially. Missing chunk fails; missing section within a valid chunk is empty. Modern Java NBT and Education/Bedrock .mcstructure accept larger structures up to 64 per axis, 100,000 volume, 18,000 non-air, with existing 1 MiB NBT cap. Small blueprint path retains its old limits. This is selected-area import, not a whole Java or Bedrock LevelDB world. Real two-chunk synthetic MCA binary fixture added. No new runtime library.
+
+## Direct regional travel
+A directional trip remembers the elevation provider. Saved destinations reopen from IndexedDB without a terrain request; exact coordinate ID is preferred and a unique anchor within 0.5 m is used only for travel round-trip drift. New destinations require an explicit Enter adjacent region click and create a separate save; no automatic external geodata lookup. Still bounded regional loading, not seamless global streaming. Branch-specific CI concurrency prevents unrelated development runs from cancelling each other.
