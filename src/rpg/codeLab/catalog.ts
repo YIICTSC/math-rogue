@@ -13,6 +13,14 @@ const op = (label: LabWords, inputs: readonly LabType[], output?: LabType): LabO
 export const LAB_CATALOG = {
   agent: {
     summon: op(['ガクロイドを呼ぶ', 'Call Gakuroid', 'ガクロイドを よぶ'], []),
+    moveDirection: op(['方向に移動する（方向・歩数）','Move (direction, steps)','うごく（ほうこう・かず）'], ['text','number']),
+    faceDirection: op(['向きを変える','Face direction','むきを かえる'], ['text']),
+    jumpDirection: op(['方向に跳ぶ','Jump in direction','えらんだ ほうこうに とぶ'], ['text']),
+    targetDirection: op(['指定方向の座標','Position in direction','えらんだ ほうこうの ざひょう'], ['text'], 'position'),
+    placeDirection: op(['指定方向に素材を置く','Place selected block in direction','えらんだ ほうこうに おく'], ['text']),
+    mineDirection: op(['指定方向のブロックを採掘','Mine block in direction','えらんだ ほうこうを ほる'], ['text']),
+    moveBuildDirection: op(['指定方向に建築しながら進む（方向・歩数）','Build and move (direction, steps)','おきながら すすむ（ほうこう・かず）'], ['text','number']),
+    moveMineDirection: op(['指定方向に採掘しながら進む（方向・歩数）','Mine and move (direction, steps)','ほりながら すすむ（ほうこう・かず）'], ['text','number']),
     move: op(['移動（前・右・上）', 'Move (forward, right, up)', 'うごく（まえ・みぎ・うえ）'], ['number','number','number']),
     face: op(['向きを変える（北 = 0）', 'Face a direction (north = 0)', 'むきを かえる（きた = 0）'], ['number']),
     turn: op(['右へ何回曲がる？', 'Turn right this many times', 'みぎへ なんかい まがる？'], ['number']),
@@ -200,6 +208,10 @@ export const LAB_CATALOG = {
   },
 } as const;
 
+export const LAB_DIRECTIONS = ['forward','back','up','down','left','right'] as const;
+export type LabDirection=typeof LAB_DIRECTIONS[number];
+export const LAB_DIRECTION_WORDS:Record<LabDirection,LabWords>={forward:['前','Forward','まえ'],back:['後ろ','Back','うしろ'],up:['上','Up','うえ'],down:['下','Down','した'],left:['左','Left','ひだり'],right:['右','Right','みぎ']};
+export const LAB_DIRECTION_OPS:ReadonlySet<string>=new Set(['moveDirection','faceDirection','jumpDirection','targetDirection','placeDirection','mineDirection','moveBuildDirection','moveMineDirection']);
 export const LAB_OPS: Readonly<Record<string, LabOperation>> = Object.freeze(Object.assign(Object.create(null), ...Object.values(LAB_CATALOG)));
 export const LAB_EVENTS = {
   start: ['はじめたとき', 'On start', 'はじめたとき'],

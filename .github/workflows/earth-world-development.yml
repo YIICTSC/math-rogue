@@ -40,6 +40,7 @@ jobs:
       - run: node scripts/test-rpg-earth-peer-load.mjs
       - run: pnpm run test:rpg
       - run: pnpm run test:rpg:code-lab
+      - run: node scripts/test-rpg-code-lab-browser.mjs
       - run: pnpm run server:build
       - name: Web build without deployment
         env:

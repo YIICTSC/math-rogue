@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import { LAB_CATALOG, LAB_EVENTS, LAB_OPS, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, labText, type LabEvent, type LabLanguage, type LabType, type LabWords } from './catalog';
+import { LAB_CATALOG, LAB_EVENTS, LAB_OPS, LAB_DIRECTIONS, LAB_DIRECTION_WORDS, LAB_DIRECTION_OPS, type LabDirection, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, labText, type LabEvent, type LabLanguage, type LabType, type LabWords } from './catalog';
 import { LAB_LIMITS, labError, readLabProgram, type LabExpr, type LabHandler, type LabProgram, type LabStatement, type LabValue } from './program';
 
 export const editorGroups = {
@@ -36,6 +36,7 @@ interface PaletteItem {
 }
 const numberBlock=(value=1):BlockState=>({type:'lab_number',fields:{N:value}});
 const textBlock=(text=''):BlockState=>({type:'lab_text',fields:{S:text}});
+const directionBlock=(direction:LabDirection='forward'):BlockState=>({type:'lab_direction',fields:{D:direction}});
 const booleanBlock=(value=true):BlockState=>({type:'lab_boolean',fields:{B:value?'TRUE':'FALSE'}});
 const statementState=(type:string,inputs:BlockState['inputs']={},fields:BlockState['fields']={}):BlockState=>({type,inputs,fields});
 const opState=(name:string,args:BlockState[]):BlockState=>({
@@ -74,7 +75,7 @@ const defaultFor=(type:LabType)=>{
 function expressionBlock(expr:LabExpr):BlockState {
   if(expr.kind==='value')return valueBlock(expr.value);
   if(expr.kind==='var')return {type:'lab_get',fields:{NAME:expr.name}};
-  if(expr.kind==='op')return opState(expr.name,expr.args.map(expressionBlock));
+  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):expressionBlock(arg)));
   return {...statementState('lab_invoke'+expr.args.length,Object.fromEntries(expr.args.map((e,i)=>['A'+i,{block:expressionBlock(e)}])),{NAME:expr.name})};
 }
 function sequence(list:LabStatement[]):BlockState|undefined {
@@ -122,10 +123,10 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   for(const [group,operations] of Object.entries(LAB_CATALOG) as [EditorGroup, Record<string,typeof LAB_OPS[string]>][]){
     for(const [name,op] of Object.entries(operations)){
       const id='lab_op_'+name;
-      const defaults=initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
+      const defaults=LAB_DIRECTION_OPS.has(name)?op.inputs.map((type,i)=>i===0?directionBlock():defaultFor(type)):initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
       add(id,group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
-        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'?'shadow':'block']:b}])),
+        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'?'shadow':'block']:b}])),
       });
     }
   }
@@ -175,6 +176,7 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   structure('boolean','logic',['','', ''],[{type:'field_dropdown',name:'B',options:[
     [labText(['真','True','ほんとう'],language),'TRUE'],[labText(['偽','False','うそ'],language),'FALSE'],
   ]}],{output:'Boolean'});
+  structure('direction','agent',['方向','Direction','ほうこう'],[{type:'field_dropdown',name:'D',options:LAB_DIRECTIONS.map(d=>[labText(LAB_DIRECTION_WORDS[d],language),d])}],{output:'String',message0:'%1'},directionBlock());
   structure('null','logic',['値なし','Empty value','あたい なし'],[],{output:null});
   // Definitions are tied to the language of the currently mounted editor.
   definitions.forEach(def=>{delete Blockly.Blocks[def.type as string];});
@@ -193,6 +195,7 @@ export function workspaceProgram(workspace:Blockly.Workspace) {
     if(depth>LAB_LIMITS.depth)labError('depth');
     if(block.type==='lab_number')return {kind:'value',value:Number(val(block,'N'))};
     if(block.type==='lab_text')return {kind:'value',value:val(block,'S')};
+    if(block.type==='lab_direction'){const d=val(block,'D');if(!(LAB_DIRECTIONS as readonly string[]).includes(d))labError('type','direction');return {kind:'value',value:d};}
     if(block.type==='lab_boolean')return {kind:'value',value:val(block,'B')==='TRUE'};
     if(block.type==='lab_null')return {kind:'value',value:null};
     if(block.type==='lab_get')return {kind:'var',name:val(block,'NAME')};

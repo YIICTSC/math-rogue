@@ -285,10 +285,12 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   useEffect(()=>{
     const view=workspace.current;
     if(!view)return;
-    view.updateToolbox({kind:'flyoutToolbox',contents:flyoutVisible?entries.slice(0,36).map(item=>({kind:'block',...item.state})):[]});
-    if(!flyoutVisible)view.getFlyout()?.hide();
+    const show=flyoutVisible&&!toolbar&&tab==='blocks'&&screen==='edit';
+    view.updateToolbox({kind:'flyoutToolbox',contents:show?entries.slice(0,36).map(item=>({kind:'block',...item.state})):[]});
+    if(!show){view.getFlyout()?.hide();Blockly.WidgetDiv.hide();Blockly.DropDownDiv.hideWithoutAnimation();Blockly.Tooltip.hide();}
     Blockly.svgResize(view);
-  },[entries,flyoutVisible]);
+  },[entries,flyoutVisible,toolbar,tab,screen]);
+  useEffect(()=>{if(toolbar||tab!=='blocks'||screen!=='edit')setFlyoutVisible(false);},[toolbar,tab,screen]);
   useEffect(()=>{
     const query=window.matchMedia('(max-height: 535px), (max-width: 740px)');
     const resize=()=>{setDebugOpen(!query.matches);};
@@ -479,8 +481,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     {key:'course' as const,icon:<Flag size={16}/>,text:t('共同ゲーム','Room game','みんなの ゲーム')},
     ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
-  return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}`} role="dialog" aria-modal="true"
-    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();onClose();}}}>
+  return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}${toolbar?' code-lab-modal-open':''}`} role="dialog" aria-modal="true"
+    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else onClose();}}}>
     <header className="code-lab-header">
       <button ref={focusRef} onClick={onClose}><ArrowLeft size={18}/>{t('ゲームへ','Back to world','ゲームへ')}</button>
       <div className="code-lab-brand"><img src={gakuroidPortrait()} alt=""/><div><h1 id="code-lab-title">Code Lab</h1><input maxLength={72}
@@ -524,7 +526,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       <b>{assignment.title}</b><span>{assignment.description||l(classroomLesson.goal)}</span>
       <button onClick={()=>selectLesson(classroomLesson,assignment.starter)}>{t('課題を開く','Open assignment','かだいを ひらく')}</button>
     </div>}
-    <div className="code-lab-main">
+    <div className="code-lab-main" aria-hidden={!!toolbar} inert={!!toolbar}>
       <aside className="code-lab-palette" aria-label={t('ブロック置き場','Block library','ブロック おきば')}>
         <label className="code-lab-search"><Search size={14}/><input placeholder={t('ブロック検索','Find a block','ブロックを さがす')} value={search} onChange={e=>setSearch(e.target.value)}/></label>
         <div className="code-lab-categories">
@@ -598,7 +600,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         </div>
         <div className="code-lab-agent-status">
           <img src={gakuroidPortrait()} alt=""/><div><b>{t('ガクロイド','Gakuroid','ガクロイド')}</b>
-            <span>{agent?`X ${agent.cell.x} · Y ${agent.cell.y} · Z ${agent.cell.z} · ${['↑','→','↓','←'][agent.facing]}`:t('呼ぶとワールドに現れます','Call Gakuroid to bring it into the world','よぶと せかいに あらわれるよ')}</span></div>
+            <span>{agent?`X ${agent.cell.x} · Y ${agent.cell.y} · Z ${agent.cell.z} · ${agent.lookPitch===1?t('上','Up','うえ'):agent.lookPitch===-1?t('下','Down','した'):['↑','→','↓','←'][agent.facing]}`:t('呼ぶとワールドに現れます','Call Gakuroid to bring it into the world','よぶと せかいに あらわれるよ')}</span></div>
           {!live&&<button onClick={()=>resetTrial()} title={t('試運転をリセット','Reset simulation','ためした せかいを もどす')}><RotateCcw size={15}/></button>}
           {agent&&<select aria-label={t('ガクロイドの色','Gakuroid color','ガクロイドの いろ')} value={agent.color}
             onChange={e=>dispatch({type:'code-lab',command:'style',color:e.target.value as typeof agent.color,tool:agent.tool})}>
@@ -628,7 +630,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       </div>}
     </footer>
     {toolbar&&(toolbar!=='class'||teacher)&&<div className="code-lab-sheet-backdrop" onClick={()=>setToolbar(null)}>
-      <section className="code-lab-sheet" onClick={e=>e.stopPropagation()}>
+      <section className="code-lab-sheet" role="dialog" aria-modal="true" aria-label={featureButtons.find(item=>item.key===toolbar)?.text} onClick={e=>e.stopPropagation()}>
         <header><h2>{featureButtons.find(item=>item.key===toolbar)?.text}</h2><button onClick={()=>setToolbar(null)}>{t('閉じる','Close','とじる')}</button></header>
         {toolbar==='projects'&&<>
           <div className="code-lab-sheet-actions">

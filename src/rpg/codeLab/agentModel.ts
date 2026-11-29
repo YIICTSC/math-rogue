@@ -111,6 +111,7 @@ export class GakuroidModels {
         model.gestureAt=gestureAt;
       }
       model.mixer.update(reduced?0:dt);
+      const head=model.root.getObjectByName('Head');if(head&&agent.lookPitch)head.rotation.x=-(agent.lookPitch)*Math.PI/5;
     }
   }
   dispose() {
