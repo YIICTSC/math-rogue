@@ -1,0 +1,1 @@
+import React from 'react';import {createRoot} from 'react-dom/client';import GeoPreview from '../../src/rpg/earthWorld/GeoPreview';import '../../src/rpg/earthWorld/earth.css';createRoot(document.getElementById('root')!).render(<GeoPreview languageMode={'JAPANESE' as any} creativeSave={null} earthSave={null} earthLoading={false} onLaunch={()=>{}} onClose={()=>{}}/>);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRegion} from '../src/rpg/earthWorld/core.mjs';
-import {decodeRGB,NO_DATA,pixelAt,samplePlan,assemble,terrainChunk} from '../src/rpg/earthWorld/providers/gsi.mjs';
+import {decodeRGB,NO_DATA,pixelAt,samplePlan,assemble,terrainChunk,PROVIDERS} from '../src/rpg/earthWorld/providers/gsi.mjs';
 import {evictionPlan,TILE_BYTES} from '../src/rpg/earthWorld/terrainCache.mjs';
 import {parseFeatures} from '../src/rpg/earthWorld/vectors.mjs';
 assert.equal(decodeRGB(0,0,123),123);assert.equal(decodeRGB(255,255,156),-100);assert.equal(decodeRGB(128,0,0),NO_DATA);
@@ -10,4 +10,5 @@ const tiles=new Map([...plan.tiles.keys()].map(k=>[k,new Int32Array(65536).fill(
 assert.deepEqual(evictionPlan([{key:'a',at:1},{key:'b',at:2}],'c',2*TILE_BYTES,2),{accept:true,remove:['a']});
 assert.equal(evictionPlan([],'a',0).accept,false);
 assert.equal(parseFeatures(r,{type:'FeatureCollection',features:[{properties:{highway:'residential'},geometry:{type:'LineString',coordinates:[[140.3,35.7],[140.3001,35.7]]}}]}).length,1);
+const global=samplePlan(r,0,0,80,'global');assert.equal(global.step,512);assert([...global.tiles.keys()].every(k=>k.includes('demgm_png:8')));assert([...samplePlan(r,0,0,80,'detail').tiles.keys()].every(k=>k.includes('dem5a_png:15')));assert.throws(()=>terrainChunk(r,0,0,assemble(global,new Map())));assert.throws(()=>samplePlan(r,0,0,80,'invalid'));assert.equal(PROVIDERS.standard.id,'dem_png');
 console.log('PASS: GSI decoder, tile plan, missing data, chunks, eviction, vector projection');

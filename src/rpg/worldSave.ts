@@ -55,3 +55,9 @@ export async function writeWorldSave(save:RpgWorldSave){
   });
  }finally{db.close();}
 }
+
+/** Create, never replace, the dedicated Earth save. The check and add share one transaction. */
+export async function createEarthWorldSave(save:RpgWorldSave){
+ if(!validateWorldSave(save)||slotOf(save.world)!=='earth')throw Error('Invalid Earth save');
+ const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).add(save,'earth');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Earth save aborted'));});}finally{db.close();}
+}
