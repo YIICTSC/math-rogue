@@ -198,3 +198,11 @@
   .code-lab-agent-status { min-height: 33px; }
   .code-lab-agent-status img { width: 28px; height: 28px; }
 }
+
+/* Blockly SVG flyout must stay below all Code Lab sheets. */
+.code-lab-main{position:relative;z-index:0;isolation:isolate}
+.code-lab-sheet-backdrop{z-index:20}
+.code-lab-modal-open .blocklyFlyout,.code-lab-modal-open .blocklyScrollbarVertical,.code-lab-modal-open .blocklyScrollbarHorizontal{visibility:hidden!important;pointer-events:none!important}
+.code-lab-modal-open .code-lab-main{pointer-events:none}
+
+body:has(.code-lab-modal-open) :is(.blocklyWidgetDiv,.blocklyDropDownDiv,.blocklyTooltipDiv){visibility:hidden!important;pointer-events:none!important}

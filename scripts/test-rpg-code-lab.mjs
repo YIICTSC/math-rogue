@@ -9,6 +9,9 @@ try {
     'voxel','life','codeLab/textCode','machinery','worldSave','codeLab/coursework','sandboxAccess',
     'codeLab/classroom','codeLab/classArchive','codeLab/projects','worldDelta','codeLab/sharedCourse',
   ].map(path=>loader.ssrLoadModule(`/src/rpg/${path}.ts`)));
+  const D=await loader.ssrLoadModule('/src/rpg/codeLab/worldApi.ts');
+  for(const [direction,expected] of Object.entries({forward:[1,0,0],back:[-1,0,0],up:[0,0,1],down:[0,0,-1],left:[0,-1,0],right:[0,1,0]}))assert.deepEqual(D.labDirectionVector(direction),expected);
+  assert.deepEqual(D.labDirectionVector('forward',1),[0,0,1]);assert.throws(()=>D.labDirectionVector('invalid'));
   let now=1795854000000, sequence=0;
   const val=P.literal;
   const op=(name,...values)=>P.query(name,...values.map(val));
@@ -18,6 +21,7 @@ try {
   const events=[];
   const first=step('message','first'), second=step('message','second');
   const program=P.readLabProgram(document(first,second));
+  const directional=P.readLabProgram(document(step('moveDirection','right',2),step('faceDirection','up'),step('placeDirection','down')));for(const lang of ['javascript','python'])assert.deepEqual(T.readLabText(T.labTextCode(directional,lang),lang).handlers[0].body.map(s=>s.expr),directional.handlers[0].body.map(s=>s.expr));
   const vm=new LabRuntime(program,(_,args)=>{events.push(args[0]);return null;},[first.id]);
   vm.start(now);
   vm.advance(now+=150);

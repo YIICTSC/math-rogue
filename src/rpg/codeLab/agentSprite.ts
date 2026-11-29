@@ -28,6 +28,7 @@ export function drawGakuroids(ctx:CanvasRenderingContext2D,world:World,tile:numb
     ctx.fill();
     if(agent.color!=='jade')ctx.filter=agent.color==='amber'?'hue-rotate(306deg) saturate(1.25)':'hue-rotate(59deg) saturate(1.23)';
     ctx.drawImage(strip,frame*64,agent.facing*64,64,64,px-size*.5,py-size*.86,size,size);
+    ctx.filter='none';if(agent.lookPitch){ctx.fillStyle='#fff';ctx.font='bold '+Math.max(12,tile*.65)+'px sans-serif';ctx.textAlign='center';ctx.fillText(agent.lookPitch===1?'↑':'↓',px,py-size*.75);}
     ctx.restore();
   }
 }

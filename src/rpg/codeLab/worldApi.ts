@@ -33,6 +33,7 @@ import {
 } from './program';
 import { count, type LabRuntime, type LabWork } from './runtime';
 import { labBox, labLine, labShape } from './shapes';
+import {LAB_DIRECTIONS,type LabDirection} from './catalog';
 
 export const AGENT_POSES = ['idle','walk','run','turn','jump','mine','build','collect','carry','press','done',
   'cheer','puzzled','error','charge','sleep'] as const;
@@ -41,6 +42,7 @@ export interface CodeLabAgent {
   cell: LabPosition;
   realm?: RealmId;
   facing: number;
+  lookPitch?: -1|0|1;
   pose: AgentPose;
   color: 'jade' | 'amber' | 'violet';
   tool: boolean;
@@ -79,6 +81,11 @@ const relative = (direction:number,front:number,right:number,up:number) => ({
   x:front*vectors[direction&3].x+right*vectors[(direction+1)&3].x,
   y:up,z:front*vectors[direction&3].z+right*vectors[(direction+1)&3].z,
 });
+export function labDirectionVector(direction:unknown,pitch:CodeLabAgent['lookPitch']=0):[number,number,number]{
+ if(!(LAB_DIRECTIONS as readonly unknown[]).includes(direction))labError('type','direction');
+ switch(direction as LabDirection){case 'forward':return pitch?[0,0,pitch]:[1,0,0];case 'back':return pitch?[0,0,-pitch]:[-1,0,0];case 'up':return [0,0,1];case 'down':return [0,0,-1];case 'left':return [0,-1,0];case 'right':return [0,1,0];}
+ return labError('type','direction');
+}
 const assetBlock = (id:unknown): id is CatalogBlock => typeof id==='string' && Object.hasOwn(VOXEL_CATALOG,id);
 const materialItem = (id:unknown): id is VoxelItem => typeof id==='string' && Object.hasOwn(ALL_MATERIAL_NAMES,id);
 export function inLabWorld(world:World,{x,y,z}:LabPosition) {
@@ -97,6 +104,7 @@ export function checkedAgent(raw:unknown): CodeLabAgent | undefined {
     !['jade','amber','violet'].includes(a.color)||typeof a.tool!=='boolean'||!assetBlock(a.selected))return undefined;
   const {realm,...agent}=a;
   const resting={...agent,...(realm!=null?{realm}:{}),pose:'sleep' as const,changedAt:0};
+  if(resting.lookPitch!==-1&&resting.lookPitch!==1)delete resting.lookPitch;
   delete resting.workGesture;
   return resting;
 }
@@ -264,6 +272,16 @@ export class LabWorld {
       this.step(next,a.facing,jump?'jump':vm.speed===4?'run':'walk',vm.now);
     }
     yield {until:vm.now+(jump?430:250)};
+    return null;
+  }
+  private *directionMove(direction:string,steps:number,vm:LabRuntime,kind:'move'|'jump'|'build'|'mine'):LabWork {
+    const agent=this.agentOrFail();const [front,right,up]=labDirectionVector(direction,agent.lookPitch);
+    for(let i=0;i<count(steps,1,LAB_LIMITS.radius);i++){
+      const next=cellPlus(agent.cell,relative(agent.facing,front,right,up));
+      if(kind==='mine'&&blockAt(this.world,next.x,next.y,next.z))yield* this.edit(next,undefined,vm);
+      if(kind==='build'&&up){const previous=gridCell(agent.cell);yield* this.move(front,right,up,vm);yield* this.edit(previous,agent.selected,vm);}
+      else {if(kind==='build')yield* this.edit({...next,y:next.y-1},agent.selected,vm);yield* this.move(front,right,up,vm,kind==='jump');}
+    }
     return null;
   }
   private *path(target:LabPosition,walk:boolean,vm:LabRuntime):LabWork {
@@ -447,8 +465,24 @@ export class LabWorld {
       case 'agentCell': return this.agentOrFail().cell;
       case 'direction': return this.agentOrFail().facing;
       case 'state': return a?.pose??'sleep';
-      case 'face': this.agentOrFail().facing=count(n(),0,3);this.setPose('turn',vm.now);return this.pause(vm.now+200);
-      case 'turn': this.agentOrFail().facing=(this.agentOrFail().facing+count(n(),-4,4))&3;this.setPose('turn',vm.now);return this.pause(vm.now+200);
+      case 'faceDirection': {
+        const agent=this.agentOrFail(),d=text();labDirectionVector(d);
+        if(d==='up'||d==='down')agent.lookPitch=d==='up'?1:-1;
+        else if(d==='forward'){}else if(d==='back'&&agent.lookPitch)agent.lookPitch=agent.lookPitch===1?-1:1;
+        else {agent.facing=(agent.facing+({back:2,left:3,right:1}[d as 'back'|'left'|'right']))&3;delete agent.lookPitch;}
+        this.setPose('turn',vm.now);return this.pause(vm.now+200);
+      }
+      case 'moveDirection': return this.directionMove(text(),n(1),vm,'move');
+      case 'jumpDirection': return this.directionMove(text(),1,vm,'jump');
+      case 'moveBuildDirection': return this.directionMove(text(),n(1),vm,'build');
+      case 'moveMineDirection': return this.directionMove(text(),n(1),vm,'mine');
+      case 'targetDirection': case 'placeDirection': case 'mineDirection': {
+        const agent=this.agentOrFail(),[f,r,u]=labDirectionVector(text(),agent.lookPitch),target=cellPlus(agent.cell,relative(agent.facing,f,r,u));
+        if(name==='targetDirection')return target;
+        return this.edit(target,name==='placeDirection'?agent.selected:undefined,vm);
+      }
+      case 'face': delete this.agentOrFail().lookPitch;this.agentOrFail().facing=count(n(),0,3);this.setPose('turn',vm.now);return this.pause(vm.now+200);
+      case 'turn': delete this.agentOrFail().lookPitch;this.agentOrFail().facing=(this.agentOrFail().facing+count(n(),-4,4))&3;this.setPose('turn',vm.now);return this.pause(vm.now+200);
       case 'front': return forwardCell(this.agentOrFail().cell,this.agentOrFail().facing);
       case 'move': return this.move(n(),n(1),n(2),vm);
       case 'jump': return this.move(1,0,0,vm,true);

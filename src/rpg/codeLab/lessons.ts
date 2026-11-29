@@ -1,3 +1,4 @@
+import {LAB_DIRECTION_LEGACY} from './catalog';
 import type { World } from '../engine';
 import { inspectMachine } from '../machinery';
 import { blockAt } from '../voxel';
@@ -256,7 +257,7 @@ for(const [name,expr,value,notation] of advanced){
 
 export function lessonPassed(lesson:LabLesson,world:World,id:string,report:LabReport|undefined) {
   if(!report||report.status!=='done'&&report.status!=='armed'||report.error||
-    !lesson.required.every(tag=>report.used?.includes(tag)))return false;
+    !lesson.required.every(tag=>report.used?.some(used=>used===tag||LAB_DIRECTION_LEGACY[used]===tag||tag==='turn'&&used==='faceDirection')))return false;
   const result=lesson.objective;
   if(result.kind==='position'){
     const robot=world.players[id]?.codeLabAgent;
