@@ -18,6 +18,7 @@ export const editorGroups = {
   math: { title:['数・計算','Numbers & math','かず・けいさん'], color:'#495da0' },
   logic: { title:['論理','Logic','ほんとう・うそ'], color:'#496b63' },
   lists: { title:['リスト・文字','Lists & text','リスト・もじ'], color:'#755084' },
+  advanced: { title:['詳細・数値指定','Advanced numeric blocks','くわしい かずの めいれい'], color:'#596a72' },
 } satisfies Record<string,{title:LabWords;color:string}>;
 export type EditorGroup = keyof typeof editorGroups;
 const typeChecks:Record<LabType,string|undefined>={number:'Number',text:'String',boolean:'Boolean',position:'Position',list:'Array',any:undefined};
@@ -124,7 +125,8 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
     for(const [name,op] of Object.entries(operations)){
       const id='lab_op_'+name;
       const defaults=LAB_DIRECTION_OPS.has(name)?op.inputs.map((type,i)=>i===0?directionBlock():defaultFor(type)):initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
-      add(id,group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
+      const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name);
+      add(id,legacyDirection?'advanced':group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
         type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'?'shadow':'block']:b}])),
       });

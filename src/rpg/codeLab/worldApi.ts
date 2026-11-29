@@ -278,8 +278,8 @@ export class LabWorld {
     for(let i=0;i<count(steps,1,LAB_LIMITS.radius);i++){
       const next=cellPlus(agent.cell,relative(agent.facing,front,right,up));
       if(kind==='mine'&&blockAt(this.world,next.x,next.y,next.z))yield* this.edit(next,undefined,vm);
-      if(kind==='build'){if(up)labError('unsupported','vertical build-and-move');yield* this.edit({...next,y:next.y-1},agent.selected,vm);}
-      yield* this.move(front,right,up,vm,kind==='jump');
+      if(kind==='build'&&up){const previous=gridCell(agent.cell);yield* this.move(front,right,up,vm);yield* this.edit(previous,agent.selected,vm);}
+      else {if(kind==='build')yield* this.edit({...next,y:next.y-1},agent.selected,vm);yield* this.move(front,right,up,vm,kind==='jump');}
     }
     return null;
   }
@@ -467,7 +467,8 @@ export class LabWorld {
       case 'faceDirection': {
         const agent=this.agentOrFail(),d=text();labDirectionVector(d);
         if(d==='up'||d==='down')agent.lookPitch=d==='up'?1:-1;
-        else {agent.facing=(agent.facing+({forward:0,back:2,left:3,right:1}[d as 'forward'|'back'|'left'|'right']))&3;delete agent.lookPitch;}
+        else if(d==='forward'){}else if(d==='back'&&agent.lookPitch)agent.lookPitch=agent.lookPitch===1?-1:1;
+        else {agent.facing=(agent.facing+({back:2,left:3,right:1}[d as 'back'|'left'|'right']))&3;delete agent.lookPitch;}
         this.setPose('turn',vm.now);return this.pause(vm.now+200);
       }
       case 'moveDirection': return this.directionMove(text(),n(1),vm,'move');

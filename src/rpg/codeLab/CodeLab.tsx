@@ -145,6 +145,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [managedId,setManagedId]=useState('');
   const hostElement=useRef<HTMLDivElement>(null), focusRef=useRef<HTMLButtonElement>(null);
   const workspace=useRef<Blockly.WorkspaceSvg>(undefined);
+  const sheetRef=useRef<HTMLElement>(null),returnFocus=useRef<HTMLElement|null>(null);
   const selectedBlock=useRef<string>(undefined);
   const files=useRef<HTMLInputElement>(null);
   const portfolioFiles=useRef<HTMLInputElement>(null);
@@ -183,7 +184,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   },[language]);
   const classBlocks=useMemo<ClassBlockChoice[]>(()=>paletteEntries.flatMap(item=>{
     const id=item.id.replace(/^lab_(?:(?:op|event)_)?/,'');
-    return /^(number|text|boolean|null|get|call\d+|invoke\d+)$/.test(id)?[]:[{id,group:item.group,title:item.title}];
+    return item.id==='lab_direction'||/^(number|text|boolean|null|get|call\d+|invoke\d+)$/.test(id)?[]:[{id,group:item.group,title:item.title}];
   }),[paletteEntries]);
   const entries=useMemo(()=>paletteEntries.filter(item=>{
     if(search.trim())return item.title.some(title=>title.toLowerCase().includes(search.trim().toLowerCase()))||item.id.toLowerCase().includes(search.trim().toLowerCase());
@@ -291,6 +292,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     Blockly.svgResize(view);
   },[entries,flyoutVisible,toolbar,tab,screen]);
   useEffect(()=>{if(toolbar||tab!=='blocks'||screen!=='edit')setFlyoutVisible(false);},[toolbar,tab,screen]);
+  useEffect(()=>{if(toolbar){if(!returnFocus.current)returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;sheetRef.current?.querySelector('header button')?.focus();}else if(returnFocus.current){if(returnFocus.current.isConnected)returnFocus.current.focus();returnFocus.current=null;}},[toolbar]);
   useEffect(()=>{
     const query=window.matchMedia('(max-height: 535px), (max-width: 740px)');
     const resize=()=>{setDebugOpen(!query.matches);};
@@ -630,7 +632,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       </div>}
     </footer>
     {toolbar&&(toolbar!=='class'||teacher)&&<div className="code-lab-sheet-backdrop" onClick={()=>setToolbar(null)}>
-      <section className="code-lab-sheet" role="dialog" aria-modal="true" aria-label={featureButtons.find(item=>item.key===toolbar)?.text} onClick={e=>e.stopPropagation()}>
+      <section ref={sheetRef} className="code-lab-sheet" role="dialog" aria-modal="true" aria-label={featureButtons.find(item=>item.key===toolbar)?.text} onClick={e=>e.stopPropagation()}>
         <header><h2>{featureButtons.find(item=>item.key===toolbar)?.text}</h2><button onClick={()=>setToolbar(null)}>{t('閉じる','Close','とじる')}</button></header>
         {toolbar==='projects'&&<>
           <div className="code-lab-sheet-actions">

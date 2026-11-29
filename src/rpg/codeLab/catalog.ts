@@ -211,6 +211,7 @@ export const LAB_CATALOG = {
 export const LAB_DIRECTIONS = ['forward','back','up','down','left','right'] as const;
 export type LabDirection=typeof LAB_DIRECTIONS[number];
 export const LAB_DIRECTION_WORDS:Record<LabDirection,LabWords>={forward:['前','Forward','まえ'],back:['後ろ','Back','うしろ'],up:['上','Up','うえ'],down:['下','Down','した'],left:['左','Left','ひだり'],right:['右','Right','みぎ']};
+export const LAB_DIRECTION_LEGACY:Readonly<Record<string,string>>=Object.freeze({moveDirection:'move',faceDirection:'face',jumpDirection:'jump',targetDirection:'front',placeDirection:'place',mineDirection:'mine',moveBuildDirection:'moveBuild',moveMineDirection:'moveMine'});
 export const LAB_DIRECTION_OPS:ReadonlySet<string>=new Set(['moveDirection','faceDirection','jumpDirection','targetDirection','placeDirection','mineDirection','moveBuildDirection','moveMineDirection']);
 export const LAB_OPS: Readonly<Record<string, LabOperation>> = Object.freeze(Object.assign(Object.create(null), ...Object.values(LAB_CATALOG)));
 export const LAB_EVENTS = {

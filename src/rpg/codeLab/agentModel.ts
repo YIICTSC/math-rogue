@@ -13,6 +13,7 @@ type Model = {
   tint: THREE.MeshStandardMaterial;
   state?: AgentPose;
   gestureAt?: number;
+  lookPitch?:number;
   action?: THREE.AnimationAction;
   at: THREE.Vector3;
   wrench?: THREE.Object3D;
@@ -111,7 +112,7 @@ export class GakuroidModels {
         model.gestureAt=gestureAt;
       }
       model.mixer.update(reduced?0:dt);
-      const head=model.root.getObjectByName('Head');if(head&&agent.lookPitch)head.rotation.x=-(agent.lookPitch)*Math.PI/5;
+      const head=model.root.getObjectByName('Head');if(head&&(agent.lookPitch||model.lookPitch))head.rotation.x=-(agent.lookPitch??0)*Math.PI/5;model.lookPitch=agent.lookPitch;
     }
   }
   dispose() {
