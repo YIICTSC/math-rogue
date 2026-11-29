@@ -1,0 +1,45 @@
+name: Earth World development checks
+on:
+  push:
+    branches:
+      - chatgpt/earth-world-phase1
+permissions:
+  contents: read
+concurrency:
+  group: earth-world-development
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Pure Earth logic
+        run: |
+          node scripts/test-rpg-earth-world.mjs
+          node scripts/test-rpg-earth-terrain.mjs
+          node scripts/test-rpg-earth-vectors.mjs
+          node scripts/test-rpg-earth-schematic.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-rpg-earth-local.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-earth-browser.mjs
+      - run: pnpm run test:rpg
+      - run: pnpm run test:rpg:code-lab
+      - run: pnpm run server:build
+      - name: Web build without deployment
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - run: node scripts/verify-web-startup-budget.mjs

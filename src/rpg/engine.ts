@@ -1,3 +1,4 @@
+import type {EarthTerrain} from './earthWorld/localTerrain';
 import { advanceFluids, fluidAt } from './placedFluids';
 import { advanceCodeLab, applyCodeLabAction, captureLabPlayerAction, observeLabPlayerAction, suspendCodeLabPlayer, type LabAction, type LabClassRules } from './codeLab/authority';
 import { prepareClassroomPlayer, resetLabClassroom, type LabClassroom } from './codeLab/classroom';
@@ -172,6 +173,7 @@ export interface Adventurer {
   codeLabFacing?: number;
 }
 export interface World {
+  earthTerrain?:EarthTerrain;
   creative?:true;
   codeLabClass?: LabClassRules;
   codeLabClassroom?: LabClassroom;
@@ -785,7 +787,7 @@ function applyWorldAction(w:World,p:Adventurer,action:Action,now:number) {
        action.type.startsWith('arcade-')||action.type==='life-game'||action.type==='ending-progress'||
        action.type==='voxel-cave'&&action.command==='challenge'))return false;
   if(p.creativeFlight&&w.creative&&['voxel-dimension','voxel-transport','voxel-pack-animal','voxel-climb','life-enter'].includes(action.type))return false;
-  if(action.type==='voxel-dimension')return applyRealmTravel(w,p,action,now);
+  if(action.type==='voxel-dimension')return w.earthTerrain?false:applyRealmTravel(w,p,action,now);
   if(p.realm){
     const managesWorld=action.type==='voxel-admin'&&action.command==='option';
     if(managesWorld)return applyActionHere(w,p,action,now);
@@ -900,7 +902,7 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
       if(moved&&p.position3D){p.position3D.surface2D=true;p.position3D.layered2D=true;}
       return moved;
     }
-    if(p.position3D&&(p.position3D.surface2D||!legacyRegion(p.position3D.x,p.position3D.z)))return moveLandscape2D(w,p,action.dx,action.dy,now);
+    if(w.earthTerrain||p.position3D&&(p.position3D.surface2D||!legacyRegion(p.position3D.x,p.position3D.z)))return moveLandscape2D(w,p,action.dx,action.dy,now);
     const x = p.x + action.dx,
       y = p.y + action.dy,
       tile = w.tiles[y * WIDTH + x];
