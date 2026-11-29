@@ -11,14 +11,17 @@ try{
  assert(!send({type:'voxel-move',dx:10,dy:0}));assert(!send({type:'voxel-move',dx:NaN,dy:0}));assert(send({type:'voxel-snap'}));assert(!p.position3D);
  const lp=L.lifePlayer(p);lp.energy=6;lp.bag.wood=20;
  assert(send({type:'voxel-place',x:21,y:0,z:20,block:'wood'}));assert.equal(lp.bag.wood,19);near(lp.energy,5.9);assert(!L.lifeWalkable(w,21,20));
+ assert.equal(p.voxelGesture.kind,'build');assert.equal(p.voxelGesture.at,now);
  assert(send({type:'voxel-move',dx:.32,dy:0}));assert(send({type:'voxel-move',dx:.32,dy:0}));assert.equal(p.position3D.y,1,'One-block auto step');
  send({type:'voxel-snap'});assert(L.lifeWalkable(w,p.x,p.y));p.x=20;p.y=20;
  assert(!send({type:'voxel-place',x:20,y:0,z:20,block:'wood'}));assert(!send({type:'voxel-place',x:21,y:5,z:20,block:'wood'}));assert(!send({type:'voxel-place',x:50,y:0,z:50,block:'wood'}));
  w.voxels.edits['21,1,20']='wood';w.revision++;p.position3D={x:20.5,z:20.5,y:0};assert(send({type:'voxel-move',dx:.32,dy:0}));near(p.position3D.x,20.5);assert.equal(p.position3D.y,0,'No teleport through a two-block wall to a buried cavern');delete p.position3D;w.voxels.edits['21,1,20']=null;w.revision++;
  assert(send({type:'voxel-place',x:21,y:1,z:20,block:'wood'}));assert(send({type:'voxel-break',x:21,y:1,z:20}));assert(send({type:'voxel-break',x:21,y:0,z:20}));near(lp.energy,5.6);assert.equal(lp.bag.wood,20);
+ assert.equal(p.voxelGesture.kind,'mine');assert.equal(p.voxelGesture.at,now);
  w.tiles[20*E.WIDTH+21]='forest';delete w.voxels.edits['21,0,20'];delete w.voxels.edits['21,1,20'];w.revision++;
  for(const cell of V.vegetationCells(w,21,20)){if(V.blockAt(w,cell.x,cell.y,cell.z))assert(send({type:'voxel-break',x:cell.x,y:cell.y,z:cell.z}));}assert(L.lifeWalkable(w,21,20));assert.equal(V.blockAt(w,21,0,20),null);
  lp.energy=1;lp.bag.stone=3;assert(send({type:'voxel-place',x:22,y:0,z:20,block:'stone'}));near(lp.energy,.9);lp.energy=0;const rev=w.voxels.revision;assert(send({type:'voxel-break',x:22,y:0,z:20}));assert.equal(w.voxels.revision,rev);
+ assert.equal(p.voxelGesture.kind,'build');assert(p.voxelGesture.at<now,'recovery prompts do not trigger a mining swing');
  // Mine straight down: exposed ground disappears and feet fall to the next floor.
  lp.energy=6;p.position3D={x:20.5,z:20.5,y:0};assert(send({type:'voxel-break',x:20,y:-1,z:20}));assert.equal(p.position3D.y,-1);near(lp.energy,5.9);
  assert(send({type:'voxel-break',x:20,y:-2,z:20}));assert.equal(p.position3D.y,-2);assert(send({type:'voxel-snap'}));assert(!p.position3D);assert.equal(p.x,20);
@@ -29,6 +32,7 @@ try{
  lp.bag={wood:10,stone:10,plank:10,ore:10,steel:10,crystal:10};assert(send({type:'life-craft',recipe:'pickaxe-stone'}));assert.equal(lp.pickaxe,'stone');near(V.miningCost('steel',p),.9);assert(send({type:'life-craft',recipe:'pickaxe-iron'}));near(V.miningCost('steel',p),.6);assert(send({type:'life-craft',recipe:'pickaxe-steel'}));near(V.miningCost('steel',p),.36);
  p.position3D={x:steel.x+.5,z:steel.z+.5,y:steel.y+1};p.x=steel.x;p.y=steel.z;lp.energy=6;assert(send({type:'voxel-break',...steel}));near(lp.energy,5.64);assert(p.voxelDiscoveries.includes('steel'));
  p.profile={hp:72,maxHp:72,gold:100,deck:[],deckSize:0,character:'WARRIOR',image:''};const player={currentHp:72,maxHp:72,gold:100,deck:[],relics:[],rpgMutationRevision:0};const save=S.makeWorldSave(w,'a',player,now),restored=S.restoreWorldSave(JSON.parse(JSON.stringify(save)),now+10000);assert.deepEqual(restored.voxels,w.voxels);assert.equal(restored.players.a.life.pickaxe,'steel');assert.equal(restored.players.a.position3D.y,p.position3D.y);
+ assert.equal(restored.players.a.voxelGesture,undefined,'restoring a save does not replay a past edit');
  // Natural leaves, fruit and bushes are individually harvested, placed and saved.
  const vw=E.createWorld(42,undefined,0,now);vw.started=true;E.addPlayer(vw,'v','Gardener');vw.sites=[];const vp=vw.players.v,vl=L.lifePlayer(vp);const found=new Map();
  for(let z=2;z<E.HEIGHT-2;z++)for(let x=2;x<E.WIDTH-2;x++)for(const c of V.vegetationCells(vw,x,z))if(c.x===x&&c.z===z&&!found.has(c.block))found.set(c.block,c);

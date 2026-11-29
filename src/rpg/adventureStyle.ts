@@ -65,7 +65,18 @@ export function adventureAvatar(seed=0){
   for(const mesh of meshes){mesh.updateMatrix();const g=mesh.geometry.clone().applyMatrix4(mesh.matrix),color=(mesh.material as T.MeshStandardMaterial).color,values=[];for(let i=0;i<g.getAttribute('position').count;i++)values.push(color.r,color.g,color.b);g.setAttribute('color',new T.Float32BufferAttribute(values,3));pieces.push(g);parent.remove(mesh);}
   if(pieces.length){const geometry=mergeGeometries(pieces);merged.push(geometry);pieces.forEach(g=>g.dispose());const mesh=new T.Mesh(geometry,rigMaterial);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);}
  }
- return {root,update:(time:number,speed:number,airborne:boolean,reduced:boolean)=>{const stride=reduced?0:Math.sin(time*9)*Math.min(1,speed)*.65;limbs.forEach((l,i)=>l.rotation.x=airborne?(i<2?-.6:.3):stride*(i%2?1:-1)*(i<2?-1:1));body.position.y=reduced?0:Math.sin(time*(speed>.1?18:2))*(speed>.1?.025:.012);},dispose:()=>{root.removeFromParent();box.dispose();shadowGeometry.dispose();shadowMaterial.dispose();rigMaterial.dispose();merged.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ return {root,update:(time:number,speed:number,airborne:boolean,reduced:boolean,work?:{kind:'mine'|'build';progress:number})=>{
+  const stride=reduced?0:Math.sin(time*9)*Math.min(1,speed)*.65;
+  limbs.forEach((limb,index)=>{limb.rotation.x=airborne?(index<2?-.6:.3):stride*(index%2?1:-1)*(index<2?-1:1);});
+  body.rotation.x=0;
+  body.position.y=reduced?0:Math.sin(time*(speed>.1?18:2))*(speed>.1?.025:.012);
+  if(work&&!reduced){
+   const reach=Math.sin(Math.PI*work.progress);
+   limbs[0].rotation.x=-reach*(work.kind==='build'?1.25:.35);
+   limbs[1].rotation.x=-reach*(work.kind==='build'?1.25:2.4);
+   body.rotation.x=work.kind==='build'?.2*reach:-.22*Math.sin(2*Math.PI*work.progress);
+  }
+ },dispose:()=>{root.removeFromParent();box.dispose();shadowGeometry.dispose();shadowMaterial.dispose();rigMaterial.dispose();merged.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }
 /** Mortar follows world metres, so tall facades never stretch a single brick texture. */
 export function adventureMasonry(material:T.MeshStandardMaterial){

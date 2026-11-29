@@ -121,6 +121,7 @@ export interface NativeScene {
 }
 export interface Adventurer {
   creativeFlight?:true;
+  voxelGesture?: {kind:'mine'|'build'; x:number; z:number; at:number; realm?: World['dimensionId']};
   realm?:RealmVisit;
   gliding?: Gliding;
   packTraining?: PackTraining;
@@ -876,7 +877,11 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
     return applyNativeAction(w,p,{type:'native-enter',siteId:cavernGuardianId(action.id)},tell);
   }
   if(action.type.startsWith("voxel-")){
+    const voxelRevision=w.voxels?.revision;
     const changed=applyVoxel(w,p,action as VoxelAction,now);
+    if(changed&&p.voxelAt===now&&w.voxels?.revision!==voxelRevision&&(action.type==='voxel-break'||action.type==='voxel-place')){
+      p.voxelGesture={kind:action.type==='voxel-break'?'mine':'build',x:action.x,z:action.z,at:now,realm:w.dimensionId};
+    }
     if(changed&&action.type==='voxel-move'&&(!p.position3D||(p.position3D.x>=0&&p.position3D.x<WIDTH&&p.position3D.z>=0&&p.position3D.z<HEIGHT))){const house=w.life.houses.find(h=>h.x===p.x&&h.y===p.y);if(house)applyLifeAction(w,p,{type:'life-enter',houseId:house.id},now);}
     return changed;
   }

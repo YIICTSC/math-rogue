@@ -66,6 +66,16 @@ try{
   const scene=lab.locator('canvas[data-testid="rpg-world-3d"]');
   await scene.waitFor();
   await scene.and(lab.locator('canvas[data-gakuroids="1"]')).waitFor();
+  await workspace.getByText(/移動（前/).first().click();
+  await add('place','選んだ素材を前に置く');
+  await add('mine','前のブロックを採掘');
+  await scene.evaluate(canvas=>{
+    window.robotMotions=new Set();
+    new MutationObserver(()=>window.robotMotions.add(canvas.dataset.gakuroidAction))
+      .observe(canvas,{attributeFilter:['data-gakuroid-action']});
+  });
+  await button('実行').click();
+  await page.waitForFunction(()=>['walk','build','mine'].every(pose=>window.robotMotions.has(pose)));
   const originalFacing=await scene.getAttribute('data-facing');
   const region=await scene.boundingBox();
   const dragX=region.x+region.width*.4, dragY=region.y+region.height*.45;

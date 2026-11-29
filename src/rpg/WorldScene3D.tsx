@@ -41,7 +41,8 @@ import { configureStorybook } from '../three/storybookStyle';
 import {storyForSite} from './stories';
 import { residentsOf } from "./town/residents";
 import { residentPosition } from "./town/worldResidents";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown } from 'lucide-react';
 import * as THREE from "three";
 import type { World } from "./engine";
 import { WIDTH, HEIGHT } from "./engine";
@@ -83,6 +84,8 @@ export default function WorldScene3D(props: SceneProps) {
   const [thirdPerson,setThirdPerson]=useState(true);
   const [deviceTarget, setDeviceTarget] = useState<MachineCell|null>(null);
   const [blueprint,setBlueprint]=useState<BlueprintPreview|null>(null);
+  const [paletteOpen,setPaletteOpen]=useState(false);
+  const paletteId=useId();
   const preview=useRef(blueprint);
   preview.current=blueprint;
   const [mouseLook, setMouseLook] = useState(false);
@@ -498,9 +501,9 @@ export default function WorldScene3D(props: SceneProps) {
       farmStamp = "";
     const avatar=adventureAvatar();scene.add(avatar.root);
     const protagonist=new ProtagonistModel();scene.add(protagonist.root);
-    let attackUntil=0;
     const nature=new AdventureNature(scene,profile.low);
-    const previousActor=new THREE.Vector3();let boomLength=0,orbitZoom=1;
+    const previousActor=new THREE.Vector3();let strideUntil=0,actorReady=false;
+    let boomLength=0,orbitZoom=1;
     const adaptive=new AdventureQuality();const baseRatio=renderer.getPixelRatio();
     let groundMaterial: THREE.Material | undefined;
     const batches: THREE.InstancedMesh[] = [];
@@ -918,7 +921,7 @@ export default function WorldScene3D(props: SceneProps) {
       if(energyOf(current.life)<(kind==='voxel-place'?voxelPlaceCost(latest.current.world,current):.02)){latest.current.onEnergyRequest?.();return;}
       ray.setFromCamera(new THREE.Vector2(0,0),camera);
       const h=buildHit(latest.current.world);
-      if(h){attackUntil=performance.now()+700;if(kind==='voxel-break'&&Number.isFinite(miningCost(h.block,current,latest.current.world))&&energyOf(current.life)<miningCost(h.block,current,latest.current.world)){latest.current.onEnergyRequest?.();return;}latest.current.onVoxelAction?.({type:kind,x:h.x+(kind==='voxel-place'?h.normal.x:0),y:h.y+(kind==='voxel-place'?h.normal.y:0),z:h.z+(kind==='voxel-place'?h.normal.z:0),block:buildRef.current.selected,rotation:buildRef.current.rotation});}
+      if(h){if(kind==='voxel-break'&&Number.isFinite(miningCost(h.block,current,latest.current.world))&&energyOf(current.life)<miningCost(h.block,current,latest.current.world)){latest.current.onEnergyRequest?.();return;}latest.current.onVoxelAction?.({type:kind,x:h.x+(kind==='voxel-place'?h.normal.x:0),y:h.y+(kind==='voxel-place'?h.normal.y:0),z:h.z+(kind==='voxel-place'?h.normal.z:0),block:buildRef.current.selected,rotation:buildRef.current.rotation});}
 
     }
     const vertical=(e:KeyboardEvent)=>{if(e.code==='Space'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]')){e.preventDefault();latest.current.onVoxelAction?.({type:'voxel-jump'});}if(e.code==='KeyC'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]'))latest.current.onVoxelAction?.({type:'voxel-dive'});};
@@ -1073,6 +1076,7 @@ export default function WorldScene3D(props: SceneProps) {
         renderer.domElement.dataset.creatureModels=String(creatures.count);
         gakuroids.update(w,focusPoint,dt,options.current.reducedMotion);
         renderer.domElement.dataset.gakuroids=String(gakuroids.count);
+        renderer.domElement.dataset.gakuroidAction=gakuroids.pose(a.id)??'';
         if (
           w !== lastWorld ||
           w.revision !== lastRevision ||
@@ -1168,16 +1172,32 @@ export default function WorldScene3D(props: SceneProps) {
           camera.position.copy(subject).addScaledVector(orbit,cameraBoom(w,subject,orbit,3.6,buildingColliders));
           camera.lookAt(subject);
         }
-        const speed=previousActor.distanceTo(focus)/Math.max(dt,.001);
-        avatar.root.position.set(focus.x,playerHeight(w,a),focus.z);
-        if(speed>30||previousActor.lengthSq()===0)avatar.root.rotation.y=Math.atan2(direction.x,direction.z);
-        else if(speed>.1)avatar.root.rotation.y+=shortestTurn(avatar.root.rotation.y,Math.atan2(focus.x-previousActor.x,focus.z-previousActor.z))*smooth;
+        const stepX=focus.x-previousActor.x,stepZ=focus.z-previousActor.z;
+        const distance=Math.hypot(stepX,stepZ);
+        const relocate=!actorReady||distance>3;
+        if(relocate)strideUntil=0;
+        else if(distance>.008)strideUntil=time+180;
+        const moving=time<strideUntil;
+        const gesture=a.voxelGesture?.realm===w.dimensionId?a.voxelGesture:undefined;
+        const age=gesture?Date.now()-gesture.at:0;
+        const work=gesture&&age>=-250&&age<(gesture.kind==='mine'?580:500)?gesture:undefined;
+        const facing=work?Math.atan2(work.x+.5-focus.x,work.z+.5-focus.z)
+          :distance>.008&&!relocate?Math.atan2(stepX,stepZ)
+          :moving?avatar.root.rotation.y:Math.atan2(direction.x,direction.z);
+        avatar.root.rotation.y+=shortestTurn(avatar.root.rotation.y,facing)*(relocate?1:smooth);
+        const feet=new THREE.Vector3(focus.x,playerHeight(w,a),focus.z);
+        if(relocate)avatar.root.position.copy(feet);
+        else avatar.root.position.lerp(feet,smooth);
+        actorReady=true;
         avatar.root.visible=third&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors;
-        avatar.update(time/1000,Math.min(1,speed),!!a.position3D?.vy,options.current.reducedMotion);
+        const reduced=options.current.reducedMotion,airborne=!!a.position3D?.vy;
+        const motion=reduced?'Idle':work?.kind==='mine'?'Mine':work?.kind==='build'?'Build':airborne?'Jump':moving?'Walk':'Idle';
+        avatar.update(time/1000,moving?1:0,airborne,reduced,work?{kind:work.kind,progress:Math.max(0,age)/(work.kind==='mine'?580:500)}:undefined);
         protagonist.set(rpgProtagonist(a.profile,!!a.hero));protagonist.root.position.copy(avatar.root.position);protagonist.root.rotation.copy(avatar.root.rotation);
-        protagonist.update(dt,time<attackUntil?'Attack':a.position3D?.vy?'Jump':speed>.1?'Walk':'Idle',options.current.reducedMotion);
+        protagonist.update(dt,motion,reduced,work?.at);
         protagonist.root.visible=avatar.root.visible&&protagonist.ready;if(protagonist.ready)avatar.root.visible=false;
         renderer.domElement.dataset.protagonist=protagonist.root.userData.protagonist||'';renderer.domElement.dataset.protagonistReady=String(protagonist.ready);
+        renderer.domElement.dataset.protagonistAction=motion;
         previousActor.copy(focus);
         renderer.domElement.dataset.cameraMode=third?'third-person':'first-person';
         renderer.domElement.dataset.cameraDistance=String(camera.position.distanceTo(focus));
@@ -1336,7 +1356,11 @@ export default function WorldScene3D(props: SceneProps) {
   const showDevice=ridden||deviceTarget;
   const L=(ja:string,en:string,hi:string)=>sandboxText(props.languageMode,ja,en,hi);
   const labPreview=props.presentation==='codeLab';
+  const feet=me?playerHeight(props.world,me):0;
+  const water=me&&voxelWater(props.world,me.position3D?.x??me.x+.5,me.position3D?.z??me.y+.5,feet);
+  const canDescend=!!me?.creativeFlight||!!water&&feet<water.surface;
   const buildTap=(action:()=>void)=>multiTouchAction(action,'pan-y');
+  const blockIcon=(block:Block)=><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[block]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg>;
   return <div className="rpg-world-3d" ref={host}>
   <div className={building?'rpg-world-controls':undefined}>
   {props.presentation!=='conversation'&&<CameraControls
@@ -1347,11 +1371,10 @@ export default function WorldScene3D(props: SceneProps) {
       const delta=cameraDelta(x,y,options.current,dt);
       latest.current.onFacing(latest.current.facing+delta.yaw);
       setPitch(p=>Math.max(-1.45,Math.min(1.45,p+delta.pitch)));
-    }}/ >}{building&&<div className="rpg-voxel-dock" onPointerDown={e=>e.stopPropagation()}>
-
-    <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {me?playerHeight(props.world,me).toFixed(1):0}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...buildTap(()=>setEditSlot(!editSlot))}>⚙</button></header>
-    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[b]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg><small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>
-    <div className="rpg-voxel-actions"><button aria-label="Jump / Swim up" {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button><button aria-label="Dive" {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button><button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button><button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button></div>
+    }}/ >}{building&&<div className="rpg-voxel-dock" data-palette-open={paletteOpen} onPointerDown={e=>e.stopPropagation()}>
+    <div className="rpg-voxel-palette" id={paletteId}>
+    <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {feet.toFixed(1)}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...buildTap(()=>setEditSlot(!editSlot))}>⚙</button></header>
+    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}>{blockIcon(b)}<small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>
     <div className="rpg-workshop-actions"><button {...buildTap(()=>setEditSlot(true))}>{text("建築工房")}</button><button {...buildTap(()=>command('inspect'))}>{L('調べる','Inspect','しらべる')} <kbd>F</kbd></button><button aria-label={text("建材を回転")} {...buildTap(()=>setRotation(r=>(r+1)%4))}>↻ {rotation*90}°</button></div>
     {me?.life && (me.life.bag.bucket || me.life.bag.water_bucket || me.life.bag.lava_bucket) ? <div className="rpg-workshop-actions">
       {!!me.life.bag.bucket && <button {...buildTap(()=>command('scoop'))}>{L('くむ','Fill bucket','くむ')}</button>}
@@ -1363,8 +1386,20 @@ export default function WorldScene3D(props: SceneProps) {
       <button onClick={()=>setBlueprint(null)}>{L('仮表示を閉じる','Close preview','かりひょうじをとじる')}</button>
     </div>}
     <small className="rpg-voxel-target">{target?(target.block==='bedrock'||target.block==='oasis-water'||target.block==='door-top'?text(target.block==='bedrock'?'岩盤':target.block==='oasis-water'?'地下の水':'ドア'):sandboxItemName(target.block,props.languageMode)):text('照準をブロックに合わせる')} · ⚡ {target?(Number.isFinite(target.cost)?target.cost.toFixed(2):'—'):(me?voxelPlaceCost(props.world,me):.1).toFixed(2)}</small>
+    </div>
+    <div className="rpg-voxel-actions" data-can-descend={canDescend}>
+      <button className="rpg-voxel-palette-button" aria-controls={paletteId} aria-expanded={paletteOpen}
+        aria-label={L('素材・建築ツール','Materials and tools','そざい・けんちくツール')}
+        title={sandboxItemName(selected,props.languageMode)} {...buildTap(()=>setPaletteOpen(open=>!open))}>
+        {paletteOpen?<ChevronDown aria-hidden="true" size={20}/>:blockIcon(selected)}
+      </button>
+      <button aria-label={L('ジャンプ・浮上','Jump / Swim up','ジャンプ・うきあがる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button>
+      <button className="rpg-voxel-dive" aria-label={me?.creativeFlight?L('下降','Descend','かこう'):L('潜る','Dive','もぐる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button>
+      <button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button>
+      <button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>
+    </div>
   </div>}
-  </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={setBlueprint} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
+  </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={preview=>{setBlueprint(preview);if(preview)setPaletteOpen(true);}} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
       {!ridden&&<button onClick={()=>setDeviceTarget(null)} aria-label={L('閉じる','Close','とじる')}>×</button>}
       <MachineryInspector world={props.world} selfId={props.selfId} position={{x:showDevice.x,y:showDevice.y,z:showDevice.z}} languageMode={props.languageMode} send={action=>{
         props.onVoxelAction?.(action);

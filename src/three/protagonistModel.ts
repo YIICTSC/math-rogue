@@ -5,13 +5,15 @@ import {assetUrl} from '../utils/assetPaths';
 import {dressHero, avatarHero, type Sport} from './sportsWardrobe';
 import type {KartAvatar} from '../mini-games/gakuro-kart/avatar';
 import {isProtagonistId} from './protagonistCatalog';
+import {protagonistWorkClips} from './protagonistWorkAnimation';
+type ProtagonistMotion='Idle'|'Walk'|'Jump'|'Attack'|'Mine'|'Build';
 const cache=new Map<string,Promise<GLTF>>();
 function load(id:string){let promise=cache.get(id);if(!promise){promise=new GLTFLoader().loadAsync(assetUrl(id.startsWith('wardrobe/')?`models/sports-wardrobe/${id.slice(9)}.glb`:`models/protagonists/${id}.glb`));cache.set(id,promise);if(cache.size>8)cache.delete(cache.keys().next().value!);promise.catch(()=>cache.delete(id));}return promise;}
 export const prepareProtagonistModel=(id:unknown):Promise<void>=>isProtagonistId(id)?load(id).then(()=>undefined):Promise.resolve();
 /** Each instance owns its skin, geometry and materials; scene disposal cannot invalidate another player. */
 export class ProtagonistModel {
  readonly root=new T.Group();private model?:T.Group;private rests=new Map<string,T.Quaternion>();private mixer?:T.AnimationMixer;private action?:T.AnimationAction;private clips:T.AnimationClip[]=[];private request=0;private id?:string;private disposed=false;private elapsed=0;
- private lookKey='';private look?:KartAvatar;private sport?:Sport;private hair?:ProtagonistModel;private hairOnly=false;
+ private lookKey='';private look?:KartAvatar;private sport?:Sport;private hair?:ProtagonistModel;private hairOnly=false;private gestureAt?:number;
  private pending:Promise<void>=Promise.resolve();
  constructor(readonly seated=false){this.root.name='LearningRogueProtagonist';}
  setAvatar(avatar:KartAvatar,sport?:Sport){
@@ -35,7 +37,21 @@ export class ProtagonistModel {
    model.traverse(o=>{if(o instanceof T.Bone)this.rests.set(o.name,o.quaternion.clone());});this.model=model;if(wardrobe&&this.look)dressHero(model,this.look,this.sport,this.hairOnly);this.root.add(model);this.mixer=new T.AnimationMixer(model);this.root.userData.ready=true;this.update(0);}).catch(()=>{if(request===this.request)this.root.userData.failed=true;});
  }
  get ready(){return !!this.model;}
- update(dt:number,motion:'Idle'|'Walk'|'Jump'|'Attack'='Idle',reduced=false){this.hair?.update(dt,motion,reduced);if(!this.model||!this.mixer)return;const clip=this.clips.find(c=>c.name===(this.seated?'Idle':motion));if(clip&&this.action?.getClip()!==clip){const next=this.mixer.clipAction(clip);next.reset().play();if(this.action)this.action.crossFadeTo(next,.12,false);this.action=next;}
+ update(dt:number,motion:ProtagonistMotion='Idle',reduced=false,gestureAt?:number){
+  this.hair?.update(dt,motion,reduced,gestureAt);
+  if(!this.model||!this.mixer)return;
+  const work=motion==='Mine'||motion==='Build';
+  if(work&&!this.clips.some(c=>c.name===motion))this.clips.push(...protagonistWorkClips(this.rests));
+  const clip=this.clips.find(c=>c.name===(this.seated?'Idle':motion));
+  if(clip&&(this.action?.getClip()!==clip||work&&this.gestureAt!==gestureAt)){
+   const next=this.mixer.clipAction(clip);
+   next.reset().setLoop(work?T.LoopOnce:T.LoopRepeat,work?1:Infinity);
+   next.clampWhenFinished=work;
+   next.play();
+   if(this.action&&this.action!==next)this.action.crossFadeTo(next,work?.06:.12,false);
+   this.action=next;
+   this.gestureAt=gestureAt;
+  }
   this.elapsed+=Math.max(0,Math.min(dt,.1));if(reduced)this.mixer.setTime(0);else this.mixer.update(Math.max(0,Math.min(dt,.1)));
   if(this.seated){this.model.scale.setScalar(1.3);this.model.position.set(0,.1,-.1);this.pose('thigh.L',-.95);this.pose('thigh.R',-.95);this.pose('shin.L',1.25);this.pose('shin.R',1.25);this.pose('upper_arm.L',-.8);this.pose('upper_arm.R',-.8);this.pose('forearm.L',-.4);this.pose('forearm.R',-.4);}
  }

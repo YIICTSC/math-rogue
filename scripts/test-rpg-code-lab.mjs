@@ -106,6 +106,20 @@ try {
     return report;
   };
   const lessons=C.LAB_LESSONS;
+  const motions=await loader.ssrLoadModule('/src/rpg/codeLab/agentSprite.ts');
+  const sculpture=fixture('flat');
+  const sculptor=new (await loader.ssrLoadModule('/src/rpg/codeLab/worldApi.ts')).LabWorld(sculpture,sculpture.players.lab);
+  const robot={cell:{x:30,y:0,z:29},facing:0,pose:'idle',color:'jade',tool:true,selected:'plank',changedAt:now};
+  sculpture.players.lab.codeLabAgent=robot;
+  sculptor.setPose('build',now,'plank');
+  sculptor.finish('done',now);
+  assert.equal(motions.agentPose(robot,false,now+300),'build','the final action remains visible through program completion');
+  assert.equal(motions.agentPose(robot,false,now+500),'done');
+  sculptor.setPose('mine',now+500);
+  assert.equal(motions.agentPose(robot,false,now+500),'mine');
+  sculptor.setPose('walk',now+700);
+  assert.equal(motions.agentPose(robot,false,now+715),'walk','new movement interrupts the previous gesture');
+  assert.equal(motions.agentPose(robot,true,now+715),'idle');
   assert(lessons.length>=100);
   const failed=[];
   for(const lesson of lessons){

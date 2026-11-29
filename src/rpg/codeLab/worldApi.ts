@@ -46,6 +46,7 @@ export interface CodeLabAgent {
   tool: boolean;
   selected: CatalogBlock;
   changedAt: number;
+  workGesture?: {kind:'mine'|'build'; at:number; block?:CatalogBlock};
 }
 export type LabGameTarget = { cell: LabPosition; name: string; collected?: true };
 export type LabGameNpc = { cell:LabPosition; name:string; dialogue:string };
@@ -95,7 +96,9 @@ export function checkedAgent(raw:unknown): CodeLabAgent | undefined {
     a.cell.y<=MIN_DEPTH||a.cell.y>MAX_HEIGHT||!Number.isInteger(a.facing)||a.facing<0||a.facing>3||
     !['jade','amber','violet'].includes(a.color)||typeof a.tool!=='boolean'||!assetBlock(a.selected))return undefined;
   const {realm,...agent}=a;
-  return {...agent,...(realm!=null?{realm}:{}),pose:'sleep',changedAt:0};
+  const resting={...agent,...(realm!=null?{realm}:{}),pose:'sleep' as const,changedAt:0};
+  delete resting.workGesture;
+  return resting;
 }
 
 /** A narrow facade over the same world functions used by hands-on play. It never accepts raw RPG Actions. */
@@ -117,10 +120,11 @@ export class LabWorld {
   get agent() { return this.owner.codeLabAgent?.realm===this.realm?this.owner.codeLabAgent:undefined; }
   get position() { return labPlayerPosition(this.world,this.owner); }
   get builderPosition() { return this.builder??this.position; }
-  setPose(pose:AgentPose,now:number) {
+  setPose(pose:AgentPose,now:number,block?:CatalogBlock) {
     const agent=this.agent;
     if(!agent)return;
     agent.pose=pose;agent.changedAt=now;this.root.revision++;
+    if(pose==='mine'||pose==='build')agent.workGesture={kind:pose,at:now,block};
   }
   finish(pose:AgentPose,now:number) {
     this.setPose(pose,now);
@@ -202,7 +206,7 @@ export class LabWorld {
     }
     if(world.creative)fillCreativeStock(p);
     this.commit(world);
-    this.setPose(what?'build':'mine',now);
+    this.setPose(what?'build':'mine',now,what);
   }
   private *edit(raw:LabPosition,what:CatalogBlock|undefined,vm:LabRuntime):LabWork {
     if(this.placements.size>=LAB_LIMITS.buildCells||this.breaks.size>=LAB_LIMITS.buildCells)labError('limit');

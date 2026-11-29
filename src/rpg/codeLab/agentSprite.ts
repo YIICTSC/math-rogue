@@ -4,7 +4,11 @@ import { AGENT_POSES, type CodeLabAgent, type LabGame } from './worldApi';
 export const gakuroidPortrait = () => assetUrl('sprites/rpg/gakuroid/portrait.webp');
 let strip: HTMLImageElement | undefined;
 export function agentPose(agent:CodeLabAgent,quiet:boolean,now=Date.now()) {
-  return quiet?'idle':['sleep','error'].includes(agent.pose)||now-agent.changedAt<1200?agent.pose:'idle';
+  if(quiet)return 'idle';
+  const work=agent.workGesture;
+  if(work&&(agent.pose==='done'||agent.pose===work.kind)&&now-work.at<480)return work.kind;
+  const length=agent.pose==='walk'||agent.pose==='run'?310:agent.pose==='jump'?480:agent.pose==='build'||agent.pose==='mine'?480:1200;
+  return agent.pose==='sleep'||agent.pose==='error'||now-agent.changedAt<length?agent.pose:'idle';
 }
 export function drawGakuroids(ctx:CanvasRenderingContext2D,world:World,tile:number,
   bounds:{minX:number;maxX:number;minY:number;maxY:number},height:number|undefined,reduced:boolean,time:number) {

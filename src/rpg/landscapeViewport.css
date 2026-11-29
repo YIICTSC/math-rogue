@@ -204,8 +204,8 @@
     scrollbar-width: thin;
     padding: 4px;
   }
-  .rpg-root.rpg-root--compact .rpg-voxel-dock > header { min-height: 44px; height: auto; }
-  .rpg-root.rpg-root--compact .rpg-voxel-dock > header button { min-height: 44px; height: 44px; min-width: 44px; }
+  .rpg-root.rpg-root--compact .rpg-voxel-palette > header { min-height: 44px; height: auto; }
+  .rpg-root.rpg-root--compact .rpg-voxel-palette > header button { min-height: 44px; height: 44px; min-width: 44px; }
   .rpg-root.rpg-root--compact .rpg-voxel-slots { margin: 3px 0; }
   .rpg-root.rpg-root--compact .rpg-voxel-slots button { min-height: 44px; gap: 0; padding: 1px; }
   .rpg-root.rpg-root--compact .rpg-voxel-slots svg { width: 18px; height: 18px; }
@@ -280,4 +280,67 @@
   .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-container > .rpg-compact-message { width: 44px; }
   .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-container > .rpg-settings-map-button { top: calc(var(--rpg-hud-height) + 4px); left: calc(var(--rpg-safe-left) + 60px); }
   .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-container > .rpg-season-badge { top: calc(var(--rpg-hud-height) + 4px); left: calc(var(--rpg-safe-left) + 112px); max-width: 150px; }
+}
+
+@media (orientation: portrait) and (max-width: 480px),
+       (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .rpg-root.rpg-root.rpg-root--compact { --rpg-build-width: min(204px, calc(100vw - 118px)); }
+  .rpg-root.rpg-root--compact .rpg-world-controls > .rpg-voxel-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    padding: 3px;
+    background: #133731ee;
+  }
+  .rpg-root--compact .rpg-world-controls .rpg-voxel-palette {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    padding: 1px 2px 2px;
+  }
+  .rpg-root--compact .rpg-voxel-dock[data-palette-open="false"] .rpg-voxel-palette { display: none; }
+  .rpg-root--compact .rpg-voxel-dock .rpg-voxel-actions {
+    flex: 0 0 auto;
+    grid-template-columns: 44px 44px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px;
+  }
+  .rpg-root--compact .rpg-voxel-actions button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rpg-root--compact .rpg-voxel-actions .rpg-voxel-palette-button { display: grid; place-items: center; }
+  .rpg-root--compact .rpg-voxel-palette-button > svg { display: block; width: 23px; height: 23px; }
+  .rpg-root--compact .rpg-voxel-palette-button[aria-expanded="true"] { border-color: #ffe098; }
+  .rpg-root--compact .rpg-voxel-actions:not([data-can-descend="true"]) .rpg-voxel-dive { display: none; }
+  .rpg-root--compact .rpg-voxel-actions[data-can-descend="true"] {
+    grid-template-columns: 44px 1fr 1fr;
+  }
+  .rpg-root--compact .rpg-voxel-actions[data-can-descend="true"] > :nth-last-child(-n+2) {
+    grid-row: 2;
+  }
+  .rpg-root--compact .rpg-voxel-actions[data-can-descend="true"] > :last-child { grid-column: 2 / -1; }
+  .rpg-root--compact .rpg-map-container > .rpg-creative-controls {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .rpg-root.rpg-root.rpg-root--compact {
+    --rpg-build-width: min(204px, calc(100vw - var(--rpg-safe-left) - var(--rpg-safe-right) - 174px));
+  }
+  .rpg-root--compact .rpg-world-controls .rpg-camera-toolbar button { width: 44px; }
+}
+
+@media (orientation: portrait) and (max-width: 360px) {
+  .rpg-root.rpg-root--compact:has(.rpg-world-controls) .rpg-stick {
+    width: 84px;
+    height: 84px;
+    min-height: 84px;
+  }
+  .rpg-root.rpg-root--compact:has(.rpg-dpad) .rpg-world-controls {
+    bottom: 106px;
+    max-height: calc(100% - 245px);
+  }
 }
