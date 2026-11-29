@@ -314,7 +314,7 @@ export class RpgRoom {
   async createEarth(name:string,terrain:NonNullable<World['earthTerrain']>,setup?:RpgAdventureSetup){
     const {installLocalTerrain}=await import('./earthWorld/localWorld');
     const world=createWorld(crypto.getRandomValues(new Uint32Array(1))[0],normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined,0,Date.now(),'COOP');
-    installLocalTerrain(world,terrain);world.started=false;
+    installLocalTerrain(world,terrain);const {loadSharedBuild}=await import('./earthWorld/sharedBuild');const edits=await loadSharedBuild(terrain);if(world.voxels){world.voxels.edits=edits;world.voxels.revision++;}world.started=false;
     this.transport='host';this.host=true;this.code=createHostRoomCode();const peer=await this.open('learning-rogue-rpg-'+this.code);this.selfId=peer.id;this.world=world;world.hostId=this.selfId;
     if(!addPlayer(world,this.selfId,name))throw Error('Could not initialize Earth host');this.listenAsPeerHost(peer);
   }

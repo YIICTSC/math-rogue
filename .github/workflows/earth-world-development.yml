@@ -4,6 +4,7 @@ on:
     branches:
       - chatgpt/earth-world-phase1
       - chatgpt/earth-world-regions
+      - chatgpt/earth-world-final
 permissions:
   contents: read
 concurrency:

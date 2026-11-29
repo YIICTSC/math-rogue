@@ -69,7 +69,7 @@ export function traceVoxel(w:World,origin:{x:number;y:number;z:number},direction
  for(let i=0;i<64;i++){const axis=axes.reduce((a,b)=>next[a]<next[b]?a:b);const distance=next[axis];if(distance>reach)return null;next[axis]+=delta[axis];if(axis==='x')x+=step.x;if(axis==='y')y+=step.y;if(axis==='z')z+=step.z;const block=blockAt(w,x,y,z);if(block){const normal={x:0,y:0,z:0};normal[axis]=-step[axis];return {x,y,z,block,normal,distance};}}
  return null;
 }
-export function protectedVoxel(w:World,x:number,z:number){if(w.dimensionId)return realmProtected(x,z);if(STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1))return true;if(!legacyRegion(x,z))return !landscapeRegion(x,z)||STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1);return x<1||z<1||x>=WIDTH-1||z>=HEIGHT-1||occupiedFarmTile(w,z*WIDTH+x)||occupiedCityTile(w,z*WIDTH+x)||w.sites.some(s=>!s.subsurface&&Math.abs(s.x-x)+Math.abs(s.y-z)<=1)||w.life.houses.some(h=>Math.abs(h.x-x)+Math.abs(h.y-z)<=1);}
+export function protectedVoxel(w:World,x:number,z:number){if(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return true;if(w.dimensionId)return realmProtected(x,z);if(STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1))return true;if(!legacyRegion(x,z))return !landscapeRegion(x,z)||STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1);return x<1||z<1||x>=WIDTH-1||z>=HEIGHT-1||occupiedFarmTile(w,z*WIDTH+x)||occupiedCityTile(w,z*WIDTH+x)||w.sites.some(s=>!s.subsurface&&Math.abs(s.x-x)+Math.abs(s.y-z)<=1)||w.life.houses.some(h=>Math.abs(h.x-x)+Math.abs(h.y-z)<=1);}
 const heightCache=new Map<number,Int8Array>();
 const finalHeightCache=new WeakMap<World,{revision:number;heights:Int8Array;grades?:Uint8Array;editedColumns:Set<string>;flat:Set<string>}>();
 export function terrainHeight(w:World,x:number,z:number){
@@ -136,7 +136,7 @@ function vegetationAt(w:World,x:number,y:number,z:number):Block|null{
  return null;
 }
 export function blockAt(w:World,x:number,y:number,z:number):TerrainBlock|null {
- if(y>MAX_HEIGHT)return null;
+ if(y>MAX_HEIGHT||w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return null;
  if(w.dimensionId){
   if(!inRealm(x,z))return null;
   const key=voxelKey(x,y,z);
@@ -188,6 +188,7 @@ export function hasClosedSignalGate(w:World,x:number,z:number) {
 const blockTop=(w:World,x:number,y:number,z:number,b:TerrainBlock)=>b==='trapdoor'||b==='drawbridge'&&poweredGateOpen(w,x,y,z)?.21:shapeOf(b)==='slab'?.5:1;
 const forbiddenStep=(w:World,x:number,z:number,from:number,to:number)=>to>=from+.95&&isGatePart(blockAt(w,x,Math.floor(to-.01),z));
 export function bodyClear(w:World,x:number,z:number,feet:number,top=feet+WORLD_SCALE.playerHeight){
+ if(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return false;
  for(let y=Math.floor(feet);y<Math.ceil(top);y++){if(fluidAt(w,x,y,z)?.kind==='lava')return false;const b=blockAt(w,x,y,z);if(b==='cave-lava'||b&&cellSolid(w,x,y,z,b)&&y+blockTop(w,x,y,z,b)>feet+.001&&y<top-.001)return false;}return true;
 }
 export function floorAt(w:World,x:number,z:number,maxTop:number,minTop=MIN_DEPTH):number|null {

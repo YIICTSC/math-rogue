@@ -394,6 +394,7 @@ export default function RpgOnline({
   const persistLatest=useRef(persist);persistLatest.current=persist;
   useEffect(()=>{if(!world?.started||!selfId||room.current?.code||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
   useEffect(()=>{if(!world?.ended||room.current?.code||codeLabAssignment)return;const timer=setTimeout(()=>void persistLatest.current(true),1000);return()=>clearTimeout(timer);},[world?.ended,player.deck.length,codeLabAssignment]);
+  const checkpointEarth=async()=>{const r=room.current;if(!r?.host||!r.code||!r.world?.earthTerrain||saving)return;setSaving(true);try{const {saveSharedBuild}=await import('./earthWorld/sharedBuild');await saveSharedBuild(r.world,r.selfId);setSaveStatus(L('共同建築の基本ブロックを保存しました','Shared basic blocks saved','きょうどうけんちくのきほんブロックをほぞんしました'));}catch{setSaveStatus(L('共同建築を保存できませんでした','Could not save shared build','きょうどうけんちくをほぞんできませんでした'));}finally{setSaving(false);}};
   const saveToTitle=async()=>{if(await persist()) {room.current?.close();onTitle?.();}};
   const copyInviteUrl = useCallback(async () => {
     if (!inviteUrl) return;
@@ -617,6 +618,7 @@ export default function RpgOnline({
           <span>
             {world?.creative?L('素材 ∞','Materials ∞','そざい ∞'):world?`${Object.keys(world.players).length} / 40`:""}
           </span>
+          {world?.earthTerrain&&world.started&&roomCode&&room.current?.host&&<><button className="rpg-subtle" disabled={saving} onClick={()=>void checkpointEarth()}>{L('共同建築を保存','Save shared build','きょうどうけんちくをほぞん')}</button>{saveStatus&&<small role="status">{saveStatus}</small>}</>}
           {!compact&&world?.started&&!roomCode&&!codeLabAssignment&&onTitle&&<button className="rpg-subtle" disabled={saving} onClick={()=>void saveToTitle()}>
             保存してRPGタイトルへ
           </button>}
