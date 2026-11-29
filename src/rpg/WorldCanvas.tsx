@@ -1,3 +1,4 @@
+import {earthMapColor} from './earthWorld/localTerrain';
 import { drawBeaconMarkers, drawMachineCarts, drawMachineLayer, drawSurfaceMachines, type MachineLayer } from './machineLayer';
 import { drawGlider, drawWatercraft } from './transportDrawing';
 import { CAVERNS, cacheRecord, cavernCache, cavernEntrance, currentCavern } from './subsurface';
@@ -359,6 +360,7 @@ export default function WorldCanvas({
             if(pool||lava)rect(c,x*T+((Math.floor(time/400)+x+2*y)%9),y*T+6,6,1,pool?'#9adddf':'#ffc564');
             continue;
           }
+          if(w.earthTerrain&&legacyRegion(x,y)){rect(c,x*T,y*T,T,T,earthMapColor(w.earthTerrain,x,y));continue;}
           if(!legacyRegion(x,y)){if(stride>1){const e=landscapeEnvironment(w.seed,x,y);c.fillStyle=e.water?'#377f95':landscapeColor(w.seed,x,y);c.fillRect(x*T,y*T,T*stride,T*stride);}else drawLandscapeTile(c,w,x,y,T,time);continue;}
           const biome = biomeSurface(x,y);
           const tile = w.tiles[y * WIDTH + x],
@@ -404,7 +406,7 @@ export default function WorldCanvas({
           }
         }
       if(!realm&&!overview)for(let z=minY;z<maxY;z++)for(let x=minX;x<maxX;x++)drawLandscapeVegetation(c,w,x,z,T);
-      if(!realm)drawLandscapeBuildings(c,w,p,T,{minX,maxX,minY,maxY},s=>trans(s,languageMode));
+      if(!realm&&!w.earthTerrain)drawLandscapeBuildings(c,w,p,T,{minX,maxX,minY,maxY},s=>trans(s,languageMode));
       if(realm)drawCavernMark(c,REALM_GATE.x,REALM_GATE.z,'#9aebee','↥');
       if(w.city){const roads=new Set(w.city.roads);for(const tile of w.city.roads){const x=tile%WIDTH,y=Math.floor(tile/WIDTH);if(x<minX||x>=maxX||y<minY||y>=maxY)continue;rect(c,x*T,y*T,T,T,'#bbbaa1');rect(c,x*T+3,y*T+3,10,10,'#596166');for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]])if(roads.has((y+dy)*WIDTH+x+dx)||w.tiles[(y+dy)*WIDTH+x+dx]==='road')rect(c,x*T+(dx<0?0:dx>0?8:3),y*T+(dy<0?0:dy>0?8:3),dx?8:10,dy?8:10,'#596166');rect(c,x*T+7,y*T+7,2,2,'#decfa0');}}
       for(let y=Math.max(0,minY);!overview&&y<Math.min(HEIGHT,maxY);y++)for(let x=Math.max(0,minX);x<Math.min(WIDTH,maxX);x++){

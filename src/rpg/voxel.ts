@@ -1,3 +1,4 @@
+import {earthHeight,earthBlock} from './earthWorld/localTerrain';
 import { applyFluidAction, fluidAt, placedWater, type FluidAction, type PlacedFluids } from './placedFluids';
 import { applyResearch, type ResearchAction } from './technologyResearch';
 import { applyBlueprint, type BlueprintAction } from './blueprints';
@@ -47,6 +48,7 @@ function springWater(w:World,x:number,z:number){
  return cached.cells.get(Math.floor(x)+','+Math.floor(z))||null;
 }
 export function naturalVoxelWater(w:World,x:number,z:number){
+ if(w.earthTerrain&&!w.dimensionId)return null;
  if(w.dimensionId)return realmWater(w.dimensionId,w.seed,Math.floor(x),Math.floor(z));
  const spring=springWater(w,x,z);if(spring)return spring;
  if(!originalRegion(x,z)&&legacyRegion(x,z)&&waterProfile(x,z))return waterProfile(x,z);
@@ -71,6 +73,7 @@ export function protectedVoxel(w:World,x:number,z:number){if(w.dimensionId)retur
 const heightCache=new Map<number,Int8Array>();
 const finalHeightCache=new WeakMap<World,{revision:number;heights:Int8Array;grades?:Uint8Array;editedColumns:Set<string>;flat:Set<string>}>();
 export function terrainHeight(w:World,x:number,z:number){
+ if(w.earthTerrain&&!w.dimensionId)return earthHeight(w.earthTerrain,x,z);
  if(w.dimensionId)return realmHeight(w.dimensionId,w.seed,Math.floor(x),Math.floor(z));
  if(!legacyRegion(x,z))return 0;
  let cache=finalHeightCache.get(w);if(!cache||cache.revision!==w.revision){cache={revision:w.revision,heights:new Int8Array(WIDTH*HEIGHT).fill(-128),grades:w.terrainStyle===1?adventureRoadGrades(w.tiles,WIDTH,HEIGHT):undefined,editedColumns:new Set(Object.keys(w.voxels?.edits||{}).map(k=>{const [x,,z]=k.split(',');return `${x},${z}`;})),flat:new Set(w.voxels?.legacyFlat||[])};finalHeightCache.set(w,cache);}const cell=z*WIDTH+x;if(cache.heights[cell]!==-128)return cache.heights[cell];
@@ -98,7 +101,7 @@ export function terrainHeight(w:World,x:number,z:number){
 }
 const oasisCache=new Map<number,{id:string;x:number;z:number;depth:number}[]>();
 const trunkFor=(node:{sprite:number;material:string}):Block=>node.material==='frostwood'?'frostwood':node.sprite===1?'birchwood':node.sprite===2?'darkwood':node.sprite===7?'acaciawood':'wood';
-export function oasisCenters(w:World){let centers=oasisCache.get(w.seed);if(!centers){if(oasisCache.size>8)oasisCache.clear();centers=BIOMES.map((b,i)=>({id:`oasis-${i}`,x:b.x+9+(w.seed%5),z:b.y-7,depth:-7-(i%3)*2}));oasisCache.set(w.seed,centers);}return centers;}
+export function oasisCenters(w:World){if(w.earthTerrain)return [];let centers=oasisCache.get(w.seed);if(!centers){if(oasisCache.size>8)oasisCache.clear();centers=BIOMES.map((b,i)=>({id:`oasis-${i}`,x:b.x+9+(w.seed%5),z:b.y-7,depth:-7-(i%3)*2}));oasisCache.set(w.seed,centers);}return centers;}
 export function undergroundOasis(w:World,x:number,y:number,z:number){return oasisCenters(w).find(c=>((x+.5-c.x)/5.5)**2+((z+.5-c.z)/5.5)**2+((y+.5-c.depth)/2.8)**2<1);}
 /** Natural vegetation uses the same editable cells as player-built blocks. */
 export function vegetationCells(w:World,x:number,z:number):{x:number;y:number;z:number;block:Block}[]{
@@ -146,6 +149,7 @@ export function blockAt(w:World,x:number,y:number,z:number):TerrainBlock|null {
  if(!legacyRegion(x,z)){if(!landscapeRegion(x,z))return null;const key=voxelKey(x,y,z);if(w.voxels&&Object.hasOwn(w.voxels.edits,key))return w.voxels.edits[key];if(w.voxels?.edits[voxelKey(x,y-1,z)]==='door')return 'door-top';return y<=MIN_DEPTH?'bedrock':landscapeBlock(w.seed,x,y,z);}
  const key=voxelKey(x,y,z);if(w.voxels&&Object.hasOwn(w.voxels.edits,key))return w.voxels.edits[key];
  if(w.voxels?.edits[voxelKey(x,y-1,z)]==='door')return 'door-top';
+ if(w.earthTerrain)return earthBlock(w.earthTerrain,x,y,z);
  if(y<=MIN_DEPTH)return 'bedrock';
  const cavern=cavernBlock(w,x,y,z);if(cavern!==undefined)return cavern;
  const structure=landmarkBlock(x,y,z);if(structure)return structure as TerrainBlock;

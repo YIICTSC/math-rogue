@@ -27,6 +27,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
   const [settings,setSettings]=useState(false);
   const [lab,setLab]=useState(false);
   const [earth,setEarth]=useState(false);
+  const [earthSave,setEarthSave]=useState<RpgWorldSave|null>(null);
+  const [earthLoading,setEarthLoading]=useState(true);
   const [save,setSave]=useState<RpgWorldSave|null>(null);
   const [creative,setCreative]=useState<RpgWorldSave|null>(null);
   const [loading,setLoading]=useState(true);
@@ -40,11 +42,12 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
       .catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setLoading(false);});
     readWorldSave('creative').then(value=>{if(live)setCreative(value);})
       .catch(()=>{if(live)setCreativeError(true);}).finally(()=>{if(live)setCreativeLoading(false);});
+    if(debugEnabled)readWorldSave('earth').then(value=>{if(live)setEarthSave(value);}).catch(()=>{}).finally(()=>{if(live)setEarthLoading(false);});
     return()=>{live=false;};
-  },[]);
+  },[debugEnabled]);
 
   useRpgMusic((lab||earth)&&debugEnabled?null:'title',10,'title');
-  if(earth&&debugEnabled)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)}/></Suspense>;
+  if(earth&&debugEnabled)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} creativeSave={creative} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
 
   const finished=save?.world.ended&&save.world.endReason!=='clear';
