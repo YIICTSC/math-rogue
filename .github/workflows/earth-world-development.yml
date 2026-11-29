@@ -41,16 +41,6 @@ jobs:
       - run: node scripts/test-rpg-earth-browser.mjs
       - run: pnpm run test:rpg
       - run: pnpm run test:rpg:code-lab
-      - name: Code Lab browser regression
-        env:
-          VITE_ENABLE_DEBUG_FEATURES: 'true'
-        run: |
-          pnpm run dev > /tmp/code-lab-vite.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
-          curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
-          node scripts/test-rpg-code-lab-modal.mjs
       - run: pnpm run server:build
       - name: Web build without deployment
         env:
@@ -59,7 +49,6 @@ jobs:
           VITE_WEB_PRELOAD_ENABLED: 'false'
         run: pnpm run build
       - run: node scripts/verify-web-startup-budget.mjs
-      - run: node scripts/test-rpg-earth-peer-load.mjs
 
   capacity:
     runs-on: ubuntu-latest
@@ -91,3 +80,46 @@ jobs:
       - run: pnpm --dir baseline run build
       - run: pnpm --dir candidate run build
       - run: node candidate/scripts/verify-earth-world-budget.mjs baseline/dist candidate/dist
+
+  code-lab-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Code Lab browser regression
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+        run: |
+          pnpm run dev > /tmp/code-lab-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
+          node scripts/test-rpg-code-lab-modal.mjs
+
+  earth-peer-network:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-earth-peer-load.mjs

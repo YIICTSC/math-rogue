@@ -55,11 +55,16 @@ try{
   await button('ブロック一覧').click();await tray.waitFor({state:'hidden'});
   await workspace.locator('[data-id="first-call"]').click({position:{x:20,y:12}});
   await add('moveDirection','方向に移動する');
-  const direction=workspace.locator('.blocklyEditableText').filter({hasText:'前'}).last();
-  await direction.click();
+  // Do not depend on Blockly's internal SVG CSS class (shadow dropdowns may use another class).
+  await page.waitForFunction(()=>{const f=window.qaDirectionField?.();return f&&f.width>0&&f.height>0;});
+  const direction=await page.evaluate(()=>window.qaDirectionField());
+  assert.equal(direction.value,'forward');
+  assert.deepEqual(direction.options,[['前','forward'],['後ろ','back'],['上','up'],['下','down'],['左','left'],['右','right']]);
+  await page.mouse.click(direction.x,direction.y);
   const menu=page.locator('.blocklyDropDownDiv:visible,.blocklyWidgetDiv:visible').filter({hasText:'後ろ'}).first();
   for(const name of ['前','後ろ','上','下','左','右'])await menu.getByText(name,{exact:true}).waitFor();
   await menu.getByText('右',{exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.qaDirectionField()?.value),'right');
   await button('JavaScript').click();
   assert.match(await lab.getByLabel('JavaScript',{exact:true}).inputValue(),/lab\.moveDirection\("right", 1\)/);
   await button('ブロック').click();

@@ -62,3 +62,6 @@ Java Anvil selection reads up to 4×4×4 sections, at most 32 sections total, wi
 
 ## Direct regional travel
 A directional trip remembers the elevation provider. Saved destinations reopen from IndexedDB without a terrain request; exact coordinate ID is preferred and a unique anchor within 0.5 m is used only for travel round-trip drift. New destinations require an explicit Enter adjacent region click and create a separate save; no automatic external geodata lookup. Still bounded regional loading, not seamless global streaming. Branch-specific CI concurrency prevents unrelated development runs from cancelling each other.
+
+## Independent UI and network gates
+Regional travel candidate 5458d600 passed Earth browser/save, typecheck, RPG and Code Lab logic and Web capacity gates (+97,415 bytes against the pre-Earth baseline). Its Code Lab browser regression timed out locating a direction SVG field; this is not a successful dropdown test. The regression now inspects the real Blockly field options and clicks its actual SVG bounds, and the network/UI jobs run independently of the core build. These revised tests need execution; physical device load and whole-world imports remain incomplete.
