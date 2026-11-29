@@ -37,6 +37,7 @@ jobs:
       - run: node scripts/test-rpg-earth-room.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-earth-browser.mjs
+      - run: node scripts/test-rpg-earth-peer-load.mjs
       - run: pnpm run test:rpg
       - run: pnpm run test:rpg:code-lab
       - run: pnpm run server:build

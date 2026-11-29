@@ -1,0 +1,17 @@
+// Actual local WebRTC room connections, 40 independent PeerJS peers on one CI machine.
+import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {createServer} from 'vite';import {chromium} from 'playwright';
+let server,browser,signaling;const errors=[];
+try{
+ signaling=spawn(process.execPath,['--input-type=module','-e',`import{PeerServer}from'peer';PeerServer({host:'127.0.0.1',port:9047,path:'/earth'},()=>process.send('ready'));`],{stdio:['ignore','ignore','inherit','ipc']});
+ await new Promise((r,j)=>{const t=setTimeout(()=>j(Error('Signaling timeout')),10000);signaling.once('message',()=>{clearTimeout(t);r();});});
+ server=await createServer({logLevel:'error',cacheDir:'node_modules/.vite-earth-peer',optimizeDeps:{noDiscovery:true,include:['peerjs']},define:{'import.meta.env.VITE_RPG_PEER_HOST':'"127.0.0.1"','import.meta.env.VITE_RPG_PEER_PORT':'"9047"','import.meta.env.VITE_RPG_PEER_PATH':'"/earth"','import.meta.env.VITE_RPG_PEER_SECURE':'"false"','import.meta.env.VITE_RPG_ICE_SERVERS':'"[]"'},server:{watch:null,host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'earth-peer-fixture',configureServer(s){s.middlewares.use('/__earth-peer',(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(`<script type="module">import{RpgRoom}from'/src/rpg/network.ts';import{WIDTH,HEIGHT}from'/src/rpg/engine.ts';window.Room=RpgRoom;window.size=WIDTH*HEIGHT;</script>`);});}}]});
+ await server.listen();browser=await chromium.launch({headless:true});const page=await browser.newPage();page.setDefaultTimeout(90000);page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/__earth-peer');await page.waitForFunction(()=>window.Room);
+ const result=await page.evaluate(async()=>{const rooms=[],started=performance.now(),n=window.size;const host=new window.Room(()=>{},()=>{});rooms.push(host);window.rooms=rooms;await host.createEarth('Host',{version:1,lat:35.7,lon:140.3,source:'standard',baseElevation:10,heights:Array(n).fill(4),features:Array(n).fill(0),buildingHeights:Array(n).fill(0)});for(let i=1;i<40;i+=4){await Promise.all(Array.from({length:Math.min(4,40-i)},(_,j)=>{const room=new window.Room(()=>{},()=>{});rooms.push(room);return room.join(host.code,'Guest '+(i+j));}));}
+ const until=async predicate=>{const end=performance.now()+60000;while(!predicate()){if(performance.now()>end)throw Error('Room synchronization timeout');await new Promise(r=>setTimeout(r,100));}};
+ await until(()=>Object.keys(host.world.players).length===40&&rooms.every(r=>Object.keys(r.world?.players??{}).length===40));const joinMs=Math.round(performance.now()-started);
+ // Authoritative host mutation (not a fabricated network packet) and real PeerJS delta delivery.
+ host.world.voxels.edits['10,4,10']='brick';host.world.voxels.revision++;host.world.revision++;
+ const t=performance.now();await until(()=>rooms.every(r=>r.world.voxels.edits['10,4,10']==='brick'&&r.world.earthTerrain.heights[0]===4));const syncMs=Math.round(performance.now()-t);
+ const connections=host.connections.size;for(const r of rooms.slice(1))r.close(false);host.close(false);return {clients:rooms.length,connections,joinMs,syncMs};});
+ assert.equal(result.clients,40);assert.equal(result.connections,39);assert.deepEqual(errors,[]);console.log(JSON.stringify(result));console.log('PASS: 40 local WebRTC peers, authoritative terrain and edit synchronization (not 40 physical devices)');
+}finally{await browser?.close();await server?.close();signaling?.kill();}

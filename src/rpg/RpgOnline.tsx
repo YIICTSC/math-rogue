@@ -395,6 +395,7 @@ export default function RpgOnline({
   useEffect(()=>{if(!world?.started||!selfId||room.current?.code||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
   useEffect(()=>{if(!world?.ended||room.current?.code||codeLabAssignment)return;const timer=setTimeout(()=>void persistLatest.current(true),1000);return()=>clearTimeout(timer);},[world?.ended,player.deck.length,codeLabAssignment]);
   const checkpointEarth=async()=>{const r=room.current;if(!r?.host||!r.code||!r.world?.earthTerrain||saving)return;setSaving(true);try{const {saveSharedBuild}=await import('./earthWorld/sharedBuild');await saveSharedBuild(r.world,r.selfId);setSaveStatus(L('共同建築の基本ブロックを保存しました','Shared basic blocks saved','きょうどうけんちくのきほんブロックをほぞんしました'));}catch{setSaveStatus(L('共同建築を保存できませんでした','Could not save shared build','きょうどうけんちくをほぞんできませんでした'));}finally{setSaving(false);}};
+  const travelEarth=async(direction:'N'|'E'|'S'|'W')=>{const r=room.current,t=r?.world?.earthTerrain;if(!r||!t||r.code||!onTitle||saving)return;if(!await persist())return;try{const {requestEarthTravel}=await import('./earthWorld/regionTravel');requestEarthTravel(t.lat,t.lon,direction);r.close(false);onTitle();}catch{setSaveStatus(L('地域を移動できませんでした','Could not travel to the region','ちいきをいどうできませんでした'));}};
   const saveToTitle=async()=>{if(await persist()) {room.current?.close();onTitle?.();}};
   const copyInviteUrl = useCallback(async () => {
     if (!inviteUrl) return;
@@ -619,6 +620,7 @@ export default function RpgOnline({
             {world?.creative?L('素材 ∞','Materials ∞','そざい ∞'):world?`${Object.keys(world.players).length} / 40`:""}
           </span>
           {world?.earthTerrain&&world.started&&roomCode&&room.current?.host&&<><button className="rpg-subtle" disabled={saving} onClick={()=>void checkpointEarth()}>{L('共同建築を保存','Save shared build','きょうどうけんちくをほぞん')}</button>{saveStatus&&<small role="status">{saveStatus}</small>}</>}
+          {world?.earthTerrain&&world.started&&!roomCode&&onTitle&&<div className="rpg-earth-travel" aria-label={L('保存して隣接地域へ','Save and travel to adjacent region','ほぞんしてとなりのちいきへ')}>{(['N','E','S','W'] as const).map((d,i)=><button key={d} disabled={saving} className="rpg-subtle" title={L('保存して隣接地域へ','Save and travel to adjacent region','ほぞんしてとなりのちいきへ')+' '+d} onClick={()=>void travelEarth(d)}>{['↑','→','↓','←'][i]} {d}</button>)}</div>}
           {!compact&&world?.started&&!roomCode&&!codeLabAssignment&&onTitle&&<button className="rpg-subtle" disabled={saving} onClick={()=>void saveToTitle()}>
             保存してRPGタイトルへ
           </button>}
