@@ -7,6 +7,7 @@ on:
       - chatgpt/earth-world-final
       - chatgpt/earth-world-completion
       - chatgpt/earth-world-import-expansion
+      - chatgpt/earth-world-osm-fix
 permissions:
   contents: read
 concurrency:
