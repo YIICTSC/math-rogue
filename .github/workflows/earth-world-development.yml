@@ -6,6 +6,7 @@ on:
       - chatgpt/earth-world-regions
       - chatgpt/earth-world-final
       - chatgpt/earth-world-completion
+      - chatgpt/earth-world-import-expansion
 permissions:
   contents: read
 concurrency:

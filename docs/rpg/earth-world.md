@@ -56,3 +56,6 @@ In-game directional travel saves the local world, returns to the Earth preview w
 
 ## Version 2 shared checkpoints
 Host-only storage now includes valid placed blocks, rotations, shared containers, machine state, parked carts and fluid sources. Uses existing restoration validators, 4 MiB per checkpoint, 20k edits, 16 regions, terrain fingerprint. All restored placements and machine owners become the new host; no personal inventory, participants, riders, programs or private history are persisted. Controller registrations are deliberately stripped; users must re-register programs. V1 checkpoints remain readable. This is local host persistence, not durable server-wide or cross-region synchronization.
+
+## Multi-chunk import expansion
+Java Anvil selection reads up to 4×4×4 sections, at most 32 sections total, with a 18,000 non-air budget; only selected chunk records are decompressed sequentially. Missing chunk fails; missing section within a valid chunk is empty. Modern Java NBT and Education/Bedrock .mcstructure accept larger structures up to 64 per axis, 100,000 volume, 18,000 non-air, with existing 1 MiB NBT cap. Small blueprint path retains its old limits. This is selected-area import, not a whole Java or Bedrock LevelDB world. Real two-chunk synthetic MCA binary fixture added. No new runtime library.
