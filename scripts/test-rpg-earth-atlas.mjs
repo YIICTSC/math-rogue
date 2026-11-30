@@ -194,6 +194,41 @@ try {
   assert.equal(scenery.earthGuardrail(lookup(2,5),undefined),false);
   assert.equal(scenery.earthFacadeTint(2,3,'whiteconcrete','#fff'),'#a4b6bd');
   assert.equal(scenery.earthFacadeTint(2,2,'glass','#abc'),'#abc');
+  // Exercise the real machinery command path without placing any artificial rails.
+  const machines=await load('machinery');
+  const life=await load('life');
+  const trainWorld=worldApi.createEarthWorld(project,undefined,10_000);
+  const trainChunks=new runtime.EarthChunks(project);
+  const line={type:'line',kind:'rail',id:901,a:{x:990,z:8.5},b:{x:1080,z:8.5},bounds:[990,8.5,1080,8.5],tags:{railway:'rail',width:'1'}};
+  for(let cx=61;cx<=67;cx++)for(let cz=-1;cz<=1;cz++)trainChunks.put(await chunk.generateEarthChunk(project,cx,cz,source(42),[line],'ready',async()=>42));
+  // addPlayer is the ordinary engine operation; choose a loaded start next to the real mapped railway.
+  assert.ok(engine.addPlayer(trainWorld,'train-tester','Tester'));
+  trainWorld.hostId='train-tester';trainWorld.started=true;
+  const driver=trainWorld.players['train-tester'];
+  driver.x=1000;driver.y=7;driver.position3D={x:1000.5,y:42,z:7.5,surface2D:true,layered2D:true};
+  runtime.attachEarthChunks(trainWorld,trainChunks);
+  life.lifePlayer(driver).bag.minecart_engine=1;
+  assert.equal(trainWorld.voxels.machinery,undefined);
+  const cmd=(command,x,z,now,extra={})=>machines.applyMachineCommand(trainWorld,driver,{type:'voxel-device',command,x,y:42,z,...extra},now);
+  assert.equal(cmd('cart-place',1000,7,20_000,{value:'minecart_engine'}),false);
+  assert.equal(trainWorld.voxels.machinery,undefined);
+  assert.equal(cmd('cart-place',1000,8,20_500,{value:'minecart_engine'}),true);
+  assert.equal(life.lifePlayer(driver).bag.minecart_engine,0);
+  assert.deepEqual(trainWorld.voxels.edits,{});
+  assert.equal(cmd('cart-ride',1000,8,21_000),true);
+  const cart=()=>machines.machineCarts(trainWorld)[0];
+  // Set east as the chosen heading, using normal cart state.
+  trainWorld.voxels.machinery.carts[cart().id].direction=1;
+  assert.equal(cmd('cart-drive',1000,8,21_500),true);
+  for(let now=22_000;now<30_000;now+=250)machines.advanceMachinery(trainWorld,now);
+  assert.ok(cart().x>=1024,'Ridden cart traverses more than one natural chunk');
+  assert.equal(driver.x,cart().x);assert.equal(driver.y,cart().z);
+  assert.equal(driver.position3D.x,cart().x+.5);
+  assert.equal(cmd('cart-stop',cart().x,cart().z,30_500),true);
+  assert.equal(cmd('cart-ride',cart().x,cart().z,31_000),true);
+  assert.equal(machines.ridingCart(trainWorld,driver.id),false);
+  assert.equal(driver.x,Math.floor(driver.position3D.x));assert.equal(driver.y,Math.floor(driver.position3D.z));
+  assert.deepEqual(trainWorld.voxels.edits,{});
   const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
   assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
   console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));

@@ -928,7 +928,7 @@ function nextTimetableStop(cart:Cart) {
 
 function setRiderPosition(w: World, rider: Adventurer, cell: MachineCell) {
   rider.position3D = { x: cell.x + .5, y: cell.y, z: cell.z + .5, surface2D: rider.position3D?.surface2D, layered2D: rider.position3D?.layered2D };
-  if (legacyRegion(cell.x, cell.z)) {
+  if (w.earthProject || legacyRegion(cell.x, cell.z)) {
     rider.x = cell.x;
     rider.y = cell.z;
   }
@@ -996,7 +996,7 @@ function driveCarts(w: World, state: MachineryState) {
       next=railConnections(w,cell).find(candidate=>keyOf(candidate)===route.path[0]&&railSupported(w,candidate));
     }
     if (!next) { cart.moving=false; changed=true; continue; }
-    if (movingGateOccupied(w,next) || trailer && movingGateOccupied(w,cell,rider?[rider]:[],cart)) {
+    if (movingGateOccupied(w,next,rider?[rider]:[]) || trailer && movingGateOccupied(w,cell,rider?[rider]:[],cart)) {
       if (cart.timetable) cart.next=state.tick+2;
       else cart.moving=false;
       changed=true;
@@ -1079,9 +1079,13 @@ export function advanceMachinery(w: World, now: number) {
 
 export function applyMachineCommand(w: World, p: Adventurer, command: MachineCommand, now: number, workOrigin?:MachineCell) {
   if (typeof command.command !== 'string' || !allowedCell(w, command) || now - (p.voxelDeviceAt || 0) < 180) return false;
-  const state = stateOf(w);
-  if (!state) return false;
-  const key = keyOf(command), cell = fromKey(key), kind = kindAt(w, key), device = state.devices[key];
+  const key = keyOf(command), cell = fromKey(key), kind = kindAt(w, key);
+  // Mapped natural railway is public track, not an owned player edit.
+  const publicRail=!!w.earthProject&&kind==='rail'&&!Object.hasOwn(w.voxels?.edits??{},key)&&!w.voxels?.placedBy?.[key];
+  const existingState=stateOf(w);
+  const state=existingState??(publicRail&&command.command==='cart-place'&&w.voxels?{tick:0,devices:{},heads:{},carts:{}} as MachineryState:undefined);
+  if(!state)return false;
+  const device=state.devices[key];
   const x = workOrigin?.x??p.position3D?.x??p.x+.5, z = workOrigin?.z??p.position3D?.z??p.y+.5;
   const distance = Math.hypot(x - cell.x - .5, z - cell.z - .5, (workOrigin?.y??playerHeight(w,p)) - cell.y);
   if (distance > CART_REACH) return false;
@@ -1142,7 +1146,7 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
       const item = command.value ?? 'minecart';
       if (typeof item !== 'string' || !Object.hasOwn(CART_NAMES,item) ||
         cart || !railSupported(w, cell) || !lp.bag[item] ||
-        !owner || Object.keys(state.carts).length >= MAX_CARTS) return false;
+        (!owner&&!publicRail) || Object.keys(state.carts).length >= MAX_CARTS) return false;
       lp.bag[item]!--;
       // One cart can occupy a rail segment. The ID stays stable as it moves.
       state.carts[key + ':' + state.tick] = { owner: p.id, kind: item, cell: key, moving: false, next: state.tick };
@@ -1343,6 +1347,7 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
       break;
     default: return false;
   }
+  if(!existingState&&w.voxels)w.voxels.machinery=state;
   p.voxelDeviceAt = now;
   markNearby(workFor(w, state), state, cell);
   w.revision++;
