@@ -5,10 +5,10 @@ import {createServer} from 'vite';
 const loader=await createServer({publicDir:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},appType:'custom',logLevel:'error'});
 try {
   const load=path=>loader.ssrLoadModule('/src/rpg/'+path+'.ts');
-  const [atlas,terrain,chunk,stream,runtime,vectors,engine,worldApi,voxels,wire,program,compiler]=await Promise.all([
+  const [atlas,terrain,chunk,stream,runtime,vectors,engine,worldApi,voxels,wire,program,compiler,saves]=await Promise.all([
     'earthWorld/atlas','earthWorld/rasterAtlas','earthWorld/atlasChunk','earthWorld/atlasStream',
     'earthWorld/atlasRuntime','earthWorld/vectorAtlas','engine','earthWorld/atlasWorld','voxel','earthWorld/atlasWire',
-    'codeLab/program','codeLab/worldApi',
+    'codeLab/program','codeLab/worldApi','worldSave',
   ].map(load));
 
   const demo=vectors.EARTH_DEMOS[0];
@@ -73,6 +73,10 @@ try {
   assert.equal(runtime.earthEditedBlocks(world,cx,cz).length,2);
   assert.ok(compiler.inLabWorld(world,{x:cx*16,y:901,z:0}));
   assert.ok(program.labPosition({x:1000000,y:-25,z:8000000}));
+  const saved={version:1,selfId:explorer.id,savedAt:now,world,player:{deck:[],relics:[],currentHp:80,maxHp:80}};
+  const restored=saves.restoreWorldSave(saved,now);
+  assert.deepEqual(restored.players[explorer.id].position3D,explorer.position3D,'Atlas save retains the position outside the fixed RPG map');
+  assert.equal(restored.voxels.edits[`${cx*16},910,0`],'brick');
 
   const receiver=new runtime.EarthChunks(project);
   const writer=new wire.EarthChunkWriter();

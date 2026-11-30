@@ -41,6 +41,7 @@ export class EarthDataset {
 /** Directional priority, bounded concurrency and cancellation across world changes. */
 export class EarthStream {
   readonly chunks: EarthChunks;
+  startRadius = 1;
   private wanted = new Map<string, Job>();
   private running = new Map<string, AbortController>();
   private failures = new Map<string, number>();
@@ -95,6 +96,14 @@ export class EarthStream {
     this.chunks.bytes = this.transferred();
     this.changed();
   }
+  async prepareStart() {
+    await this.preload(0,0,1);
+    const nearby=walkableEarthSpawn(this.chunks);
+    if (nearby) return nearby;
+    this.startRadius=3;
+    await this.preload(0,0,this.startRadius);
+    return findEarthStart(this.chunks);
+  }
   retry() {
     this.failures.clear();
     for (const chunk of this.chunks.values()) if(chunk.failures||chunk.status==='failed'||!chunk.sources.some(Boolean)) this.retrying.add(earthChunkKey(chunk.cx,chunk.cz));
@@ -133,6 +142,10 @@ export class EarthStream {
     }
     this.chunks.pending = this.running.size;
   }
+}
+
+export function findEarthStart(chunks:EarthChunks) {
+  return walkableEarthSpawn(chunks)??walkableEarthSpawn(chunks,0,0,EARTH_CHUNK*3);
 }
 
 export function walkableEarthSpawn(chunks: EarthChunks, x = 0, z = 0, radius = EARTH_CHUNK) {

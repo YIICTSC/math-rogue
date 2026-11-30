@@ -164,7 +164,7 @@ export async function generateEarthChunk(
       putArea(shape, left - 1, front - 1, halo, i => { footprints[i] = shape; });
     } else {
       putArea(shape, left, front, EARTH_CHUNK, i => {
-        if (shape.kind === 'water') asWater(i, 2);
+        if (shape.kind === 'water') asWater(i, 2, shape.tags.ocean === true);
         else if (chunk.water[i] === MISSING_HEIGHT) chunk.cover[i] = landCover(shape);
       });
     }

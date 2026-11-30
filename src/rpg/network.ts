@@ -259,7 +259,7 @@ export class RpgRoom {
     const {createEarthWorld,addEarthPlayer}=await import('./earthWorld/atlasWorld');
     this.host=true;
     const stream=await this.openAtlas(project,offline,features);
-    await stream.preload(0,0,1);
+    await stream.prepareStart();
     if(this.closed)throw new Error('Earth room has closed');
     const world=createEarthWorld(project,setup);
     attachEarthChunks(world,stream.chunks);
@@ -440,7 +440,8 @@ export class RpgRoom {
     const {createEarthWorld,addEarthPlayer,restoreEarthHost}=await import('./earthWorld/atlasWorld');
     const stream=await this.openAtlas(project,false,features);
     const location=previousId&&saved?.players[previousId]?.position3D;
-    await stream.preload(location?location.x:0,location?location.z:0,1);
+    if (location) await stream.preload(location.x,location.z,1);
+    else await stream.prepareStart();
     const world=saved??createEarthWorld(project,normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined);
     attachEarthChunks(world,stream.chunks);
     this.transport='host';

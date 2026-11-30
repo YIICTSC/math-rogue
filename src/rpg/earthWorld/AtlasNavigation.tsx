@@ -5,6 +5,7 @@ import {copy} from '../town/catalog';
 import {earthColumn,activeEarthChunks,eachEarthCell} from './atlasRuntime';
 import {earthGeo,earthXY,inEarthWorld,type GeoPoint} from './atlas';
 import AtlasMap from './AtlasMap';
+import PlacePicker from './PlacePicker';
 import {earthColumnColor} from './atlasChunk';
 import './atlas.css';
 
@@ -90,12 +91,21 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       <span>N ↑ · {geo.lat.toFixed(6)}, {geo.lon.toFixed(6)}</span><span>X {x} · Z {z} · Y {player.position3D?.y.toFixed(1)??'—'}</span>
       <span>{L('地表の標高','Surface elevation','ちひょうのひょうこう')} {floor===undefined?'—':`${floor+project.datum} m`}</span>
       <span>{L('読み込み済み','Loaded','よみこみずみ')} {chunks?.size??0} · {L('待ち','Pending','まち')} {chunks?.pending??0}</span>
-      <span>{column?.chunk.status==='ready' ? L('地域パックの地物あり','Regional features available','ちいきのちぶつあり')
+      <span>{column?.chunk.status==='ready' ? L('OpenStreetMapの地物あり','OpenStreetMap features available','OpenStreetMapのちぶつあり')
         : column?.chunk.status==='imported' ? L('読み込んだ地物あり','Imported features available','よみこんだちぶつあり')
-        : column?.chunk.status==='unmapped' ? L('配布パックの範囲外 · 地形のみ','Outside vector coverage · terrain only','パックのはんいのそと · ちけいのみ')
+        : column?.chunk.status==='unmapped' ? L('現在地の地物データなし','No map features here','いまのばしょのちぶつデータがありません')
         : column?.chunk.status==='failed' ? L('地物の取得が未完了','Feature download incomplete','ちぶつのよみこみがまだです')
         : L('現在地の地形を読み込み中','Loading local terrain','いまのばしょをよみこみちゅう')}</span>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
     </div>
+    {world.creative&&<details>
+      <summary>{L('地名で行き先を探す','Find a destination by name','ちめいでいきさきをさがす')}</summary>
+      <PlacePicker worldwide languageMode={languageMode} offline={!navigator.onLine} disabled={busy} onSelect={(lat,lon)=>{
+        const point={lat,lon},at=earthXY(project,point);
+        if (inEarthWorld(project,at.x,at.z)) {select(point,true);setStatus('');}
+        else setStatus(L('ワールドの範囲内の行き先を選んでください。','Choose a destination within the world.','ワールドのはんいのなかからえらんでね。'));
+      }}/>
+    </details>}
     <div className="earth-atlas-compare">
       <div className="earth-atlas-map-panel">
         <div className="earth-atlas-chips">
@@ -132,7 +142,7 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       <span>{L('行き先','Destination','いきさき')} {selected.lat.toFixed(6)}, {selected.lon.toFixed(6)} · X {Math.floor(target.x)}, Z {Math.floor(target.z)}</span>
       {world.creative&&<button disabled={busy} onClick={()=>void warp(Math.floor(target.x),Math.floor(target.z))}>{L('行き先へ移動','Travel to destination','いきさきへいく')}</button>}
       {world.creative&&<button disabled={busy} onClick={()=>void warp(0,0)}>{L('開始地点へ戻る','Return to start','はじめのばしょにもどる')}</button>}
-      <button disabled={busy} onClick={onRetry}>{L('地形取得を再試行','Retry terrain download','ちけいをもういちどよみこむ')}</button>
+      <button disabled={busy} onClick={onRetry}>{L('地形・地物の取得を再試行','Retry terrain and features','ちけいとちぶつをもういちどよみこむ')}</button>
     </div>
     {status&&<p role="status">{status}</p>}
   </section>;

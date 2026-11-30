@@ -6,6 +6,7 @@ import {pixelAt} from './providers/gsi.mjs';
 type Layer = 'map'|'photo'|'relief';
 const TILE = 256;
 const BASE = 'https://cyberjapandata.gsi.go.jp/xyz';
+const OSM_RASTER = 'https://tile.openstreetmap.org';
 const LAYERS = {
   map: {path:'std', format:'png'},
   photo: {path:'seamlessphoto', format:'jpg'},
@@ -36,10 +37,11 @@ export default function AtlasMap({focus, point, area, project, player, layer, of
   const [center,setCenter] = useState(focus);
   const [bounds,setBounds] = useState({width:0,height:0});
   const [loadError,setLoadError] = useState(false);
+  const [osmFallback,setOsmFallback] = useState(false);
   const element = useRef<HTMLDivElement>(null);
   const hand = useRef<{id:number; x:number; y:number; px:number; py:number; moved:boolean}|undefined>(undefined);
   useEffect(()=>{setCenter(focus);},[focus.lat,focus.lon]);
-  useEffect(()=>{setLoadError(false);},[layer,zoom,offline]);
+  useEffect(()=>{setLoadError(false);setOsmFallback(false);},[layer,zoom,offline,focus.lat,focus.lon]);
   useEffect(()=>{
     const host = element.current;
     if(!host)return;
@@ -54,15 +56,25 @@ export default function AtlasMap({focus, point, area, project, player, layer, of
   const tileNodes: React.ReactNode[] = [];
   const endpoint = LAYERS[layer], zoomLimit = layer==='relief'?15:18;
   const activeLayer = zoom > zoomLimit ? LAYERS.map : endpoint;
+  const useOsm = activeLayer===LAYERS.map&&(center.lat<24||center.lat>47||center.lon<122||center.lon>154);
   if(!offline&&bounds.width&&bounds.height){
     for(let j=Math.floor(top/TILE);j<=Math.floor((top+bounds.height)/TILE);j++){
       if(j<0||j>=2**zoom)continue;
       for(let i=Math.floor(left/TILE);i<=Math.floor((left+bounds.width)/TILE);i++){
-        tileNodes.push(<img key={`${activeLayer.path}:${zoom}:${i},${j}`} className="earth-map-tile" alt="" draggable={false}
-          width={TILE} height={TILE} referrerPolicy="no-referrer"
+        const tile=`${zoom}/${wrap(i,2**zoom)}/${j}`;
+        const osmUrl=`${OSM_RASTER}/${tile}.png`;
+        tileNodes.push(<img key={`${useOsm?'osm':activeLayer.path}:${zoom}:${i},${j}`} className="earth-map-tile" alt="" draggable={false}
+          width={TILE} height={TILE} referrerPolicy={useOsm?'strict-origin-when-cross-origin':'no-referrer'}
           style={{left:i*TILE-left,top:j*TILE-top}}
-          src={`${BASE}/${activeLayer.path}/${zoom}/${wrap(i,2**zoom)}/${j}.${activeLayer.format}`}
-          onError={()=>setLoadError(true)}/>);
+          src={useOsm?osmUrl:`${BASE}/${activeLayer.path}/${tile}.${activeLayer.format}`}
+          onError={e=>{
+            const image=e.currentTarget;
+            if (activeLayer===LAYERS.map&&image.src!==osmUrl) {
+              image.referrerPolicy='strict-origin-when-cross-origin';
+              image.src=osmUrl;
+              setOsmFallback(true);
+            } else setLoadError(true);
+          }}/>);
       }
     }
   }
@@ -121,6 +133,10 @@ export default function AtlasMap({focus, point, area, project, player, layer, of
       <button type="button" aria-label={labels.zoomOut} onClick={()=>setZoom(v=>Math.max(4,v-1))}><Minus size={19}/></button>
       <button type="button" aria-label={labels.recenter} onClick={()=>setCenter(player??focus)}><LocateFixed size={19}/></button>
     </div>
-    <a className="earth-map-source" href="https://maps.gsi.go.jp/help/termsofuse.html" target="_blank" rel="noreferrer">GSI Maps</a>
+    <span className="earth-map-source">
+      {!useOsm&&<a href="https://maps.gsi.go.jp/help/termsofuse.html" target="_blank" rel="noreferrer">GSI Maps</a>}
+      {osmFallback&&!useOsm&&' · '}
+      {(osmFallback||useOsm)&&<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
+    </span>
   </div>;
 }

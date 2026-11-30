@@ -3,7 +3,7 @@ import { fillCreativeStock } from '../creative';
 import type { RpgAdventureSetup } from '../setup';
 import type { EarthProject } from './atlas';
 import { activeEarthChunks } from './atlasRuntime';
-import { walkableEarthSpawn } from './atlasStream';
+import { findEarthStart } from './atlasStream';
 
 /** Preserve RPG simulation and inventory. The legacy tile array is compatibility state only. */
 export function createEarthWorld(project: EarthProject, setup?: RpgAdventureSetup, now = Date.now()) {
@@ -25,7 +25,7 @@ export function createEarthWorld(project: EarthProject, setup?: RpgAdventureSetu
 
 export function putEarthPlayerAtSpawn(world: World, player: Adventurer) {
   const chunks = activeEarthChunks(world);
-  const spawn = chunks && walkableEarthSpawn(chunks);
+  const spawn = chunks && findEarthStart(chunks);
   if (!spawn) return false;
   player.x = Math.floor(spawn.x);
   player.y = Math.floor(spawn.z);

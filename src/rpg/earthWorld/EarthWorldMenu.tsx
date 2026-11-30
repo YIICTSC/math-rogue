@@ -49,7 +49,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [pending,setPending] = useState<EarthDraft>();
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
-  const [summary,setSummary] = useState<{ground:number; total:number; min:number; max:number; features:string; sources:string; bytes:number}>();
+  const [summary,setSummary] = useState<{ground:number; total:number; min:number; max:number; features:string; sources:string; bytes:number; buildings:number; transport:number}>();
   const [budget,setBudget] = useState(earthCacheBudget);
   const [storage,setStorage] = useState<{bytes:number; free?:number}>();
   const [source,setSource] = useState<string>();
@@ -57,7 +57,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [download,setDownload]=useState<{done:number;total:number}>();
   const downloadController=useRef<AbortController|undefined>(undefined);
   const preview = useRef<Awaited<ReturnType<typeof import('./atlasBrowser')['openBrowserEarth']>>|undefined>(undefined);
-  const [lastProgress,setLastProgress] = useState(0);
+  const [lastProgress,setLastProgress] = useState({done:0,total:9});
   const alive = useRef(true);
 
   const loadStorage = async () => {
@@ -94,25 +94,26 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const prepare = async () => {
     const position=coordinates();
     if(!position)return;
-    setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress(0);
+    setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress({done:0,total:9});
     try {
       const project=makeEarthProject(name,position,size,quality,style);
       const {openBrowserEarth}=await import('./atlasBrowser');
-      const {walkableEarthSpawn}=await import('./atlasStream');
-      const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress(atlas.stream.chunks.size);},{offline,features:source?JSON.parse(source):undefined});
+      const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress({done:atlas.stream.chunks.size,total:(atlas.stream.startRadius*2+1)**2});},{offline,features:source?JSON.parse(source):undefined});
       if(!alive.current){atlas.close();return;}
       preview.current=atlas;
-      await atlas.stream.preload(0,0,1);
+      const spawn=await atlas.stream.prepareStart();
       if(!alive.current)return;
       const chunks=[...atlas.stream.chunks.values()];
       const known=chunks.flatMap(c=>Array.from(c.heights).filter(h=>h!==MISSING_HEIGHT));
       const sources=[...new Set(chunks.flatMap(chunk=>Array.from(chunk.sources).map(source=>EARTH_ELEVATION_SOURCES[source-1]).filter(Boolean)))];
       const featureStates = new Set(chunks.map(chunk=>chunk.status));
       const features = featureStates.has('failed') ? L('取得失敗・再試行できます','Download failed · retry available','よみこめませんでした・やりなおせます')
-        : featureStates.has('unmapped') ? L('配布パックの範囲外・地形のみ','Outside packaged coverage · terrain only','パックのはんいのそと・ちけいのみ')
+        : featureStates.size===1&&featureStates.has('unmapped') ? L('開始地点の地物データなし','No map features at the start','はじめのばしょのちぶつデータがありません')
         : L('開始地点の地物を生成','Start area features ready','はじめのばしょのちぶつができました');
-      setSummary({ground:known.length,total:chunks.length*256,min:Math.min(...known),max:Math.max(...known),sources:sources.join(' / '),features,bytes:atlas.dataset.bytes});
-      if(!walkableEarthSpawn(atlas.stream.chunks))throw new Error('No walkable ground');
+      const buildings=chunks.reduce((n,chunk)=>n+chunk.building.filter(Boolean).length,0);
+      const transport=chunks.reduce((n,chunk)=>n+chunk.deck.filter(height=>height!==MISSING_HEIGHT).length,0);
+      setSummary({ground:known.length,total:chunks.length*256,min:Math.min(...known),max:Math.max(...known),sources:sources.join(' / '),features,bytes:atlas.dataset.bytes,buildings,transport});
+      if(!spawn)throw new Error('No walkable ground');
       setPending({project,offline,source,build:style==='creative'?build?.blueprint.cells:undefined});void loadStorage().catch(()=>{});
     } catch {
       if(alive.current)setMessage(L('開始地点を生成できませんでした。座標、通信、標高の提供範囲を確認してください。','Could not prepare the start. Check coordinates, connectivity and elevation coverage.','はじめのばしょをつくれませんでした。ざひょう、つうしん、ひょうこうがあるはんいをたしかめてね。'));
@@ -143,7 +144,9 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       const {preloadBrowserEarth}=await import('./atlasBrowser');
       const result=await preloadBrowserEarth(project,metres,controller.signal,(done,total)=>{if(alive.current)setDownload({done,total});});
       if(!alive.current)return;
-      setMessage(`${L('保存した標高サンプル','Cached elevation samples','ほぞんしたひょうこうのサンプル')} ${result.known}/${result.total} · ${storageText(result.bytes)}`);
+      const features=result.vectors.pack?L('地域パックを保存','Regional pack cached','ちいきパックをほぞんしました'):
+        `${L('保存した地物タイル','Cached vector tiles','ほぞんしたちぶつタイル')} ${result.vectors.tiles}`;
+      setMessage(`${L('保存した標高サンプル','Cached elevation samples','ほぞんしたひょうこうのサンプル')} ${result.known}/${result.total} · ${features} · ${storageText(result.bytes)}`);
       void loadStorage().catch(()=>{});
     }catch{if(alive.current)setMessage(controller.signal.aborted?L('取得を停止しました','Download stopped','とりこみをとめました'):L('地域データの取得に失敗しました','Could not download area data','ちいきのデータをよめませんでした'));}
     finally{downloadController.current=undefined;if(alive.current)setDownload(undefined);}
@@ -156,7 +159,8 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       const health=new URL('/health',base);
       health.protocol=health.protocol==='ws:'?'http:':health.protocol==='wss:'?'https:':health.protocol;
       const response=await fetch(health,{signal:AbortSignal.timeout(15000),cache:'no-store'});
-      if(!response.ok||(await response.json()).features?.earthAtlas!==2)throw new Error('Earth server unavailable');
+      const features=response.ok&&(await response.json()).features;
+      if(features?.earthAtlas!==2||draft.project.vectorVersion!==features.earthVectorVersion)throw new Error('Earth server unavailable');
       if(alive.current)onStart({...draft,server:true});
     }catch{if(alive.current)setMessage(L('専用サーバーの対応版が必要です。端末に保存したワールドから共同建築を開始できます。','This requires an updated dedicated server. You can host a shared world from your local saves.','あたらしいサーバーがひつようです。ほぞんしたワールドでいっしょにつくれます。'));}
     finally{if(alive.current)setBusy(false);}
@@ -189,7 +193,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       </section>
       <section className="earth-atlas-controls">
         <h2><MapPin size={19}/>{L('開始地点を選ぶ','Choose a starting point','はじめるばしょをえらぶ')}</h2>
-        <Suspense fallback={null}><SearchPlaces languageMode={languageMode} offline={offline} disabled={busy} onSelect={(a,b,label)=>select({lat:a,lon:b},label)}/></Suspense>
+        <Suspense fallback={null}><SearchPlaces worldwide languageMode={languageMode} offline={offline} disabled={busy} onSelect={(a,b,label)=>select({lat:a,lon:b},label)}/></Suspense>
         <div className="earth-atlas-coordinates">
           <label>{L('緯度','Latitude','いど')}<input type="number" step="any" min="-85" max="85" value={lat} disabled={busy} onChange={e=>{setLat(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>
           <label>{L('経度','Longitude','けいど')}<input type="number" step="any" min="-180" max="180" value={lon} disabled={busy} onChange={e=>{setLon(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>
@@ -209,13 +213,14 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         <div className="earth-atlas-data">
           <span>{size?`${(size/1000)**2} km²`:L('移動に合わせて生成','Generates as you travel','すすみながらつくります')} · {L('1ブロック ≈ 1 m','1 block ≈ 1 m','1ブロック ≈ 1 m')}</span>
           <span>{L('標高','Elevation','ひょうこう')} · {summary?.sources||'GSI DEM / Mapzen Terrain'}</span>
-          <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('地域パックなし','No vector pack here','ちいきパックはありません')}</span>
+          <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('周辺の地物を取得','Loads nearby map features','まわりのちぶつをよみこみます')}</span>
           <span>{L('ストレージ','Storage','ストレージ')} · {storage?storageText(storage.bytes):'—'}{storage?.free!==undefined?` · ${L('空き','Free','あき')} ${storageText(storage.free)}`:''}</span>
         </div>
-        {busy&&<p role="status">{lastProgress} / 9 · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+        {busy&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
         {summary&&<div className="earth-atlas-data" role="status">
           <strong>{summary.features}</strong>
           <span>{L('標高取得','Elevation coverage','ひょうこうがとれたかず')} {number(summary.ground)} / {number(summary.total)}{summary.ground>0?` · ${summary.min}–${summary.max} m`:''}</span>
+          <span>{L('建物のマス','Building cells','たてもののマス')} {number(summary.buildings)} · {L('道路・鉄道のマス','Road and rail cells','どうろとてつどうのマス')} {number(summary.transport)}</span>
           <span>{L('今回の取得量','Downloaded in this session','こんかいよみこんだりょう')} {storageText(summary.bytes)}</span>
         </div>}
         {message&&<p role="alert">{message}</p>}
@@ -267,7 +272,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       <button onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
       <p>{L('外観や水深は、現地データにない部分をゲーム用に補っています。','The game estimates building details and water depth where source data is unavailable.','たてもののこまかいかたちやみずのふかさは、データがないぶぶんをゲームでつくります。')}</p>
     </details>
-    <footer><a href="https://www.gsi.go.jp/" target="_blank" rel="noreferrer">{L('国土地理院','Geospatial Information Authority of Japan','こくどちりいん')}</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Mapzen Terrain Tiles</a></footer>
+    <footer><a href="https://www.gsi.go.jp/" target="_blank" rel="noreferrer">{L('国土地理院','Geospatial Information Authority of Japan','こくどちりいん')}</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://versatiles.org/" target="_blank" rel="noreferrer">VersaTiles</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Mapzen Terrain Tiles</a></footer>
   </main>;
 }
 

@@ -1,12 +1,14 @@
 const DB = 'learning-rogue-earth-atlas';
 const RASTERS = 'rasters';
 const VECTOR_PACKS = 'vectors';
+const VECTOR_TILES = 'vector-tiles';
 const STORAGE_KEY = 'rpg-earth-atlas-cache-budget';
 const MIB = 1024 ** 2;
 export const EARTH_CACHE_PRESETS = [512 * MIB, 2 * 1024 * MIB, 5 * 1024 * MIB, 10 * 1024 * MIB, 20 * 1024 * MIB];
 export const RASTER_BYTES = 256 * 256 * 4;
 
 type RasterRecord = {key: string; value: Int32Array; touched: number};
+type VectorRecord = {key:string; value:ArrayBuffer; touched:number};
 
 export function earthCacheBudget() {
   try {
@@ -36,10 +38,13 @@ export async function usableEarthCacheBudget() {
 
 function open() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(DB, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(RASTERS, {keyPath: 'key'}).createIndex('touched', 'touched');
-      request.result.createObjectStore(VECTOR_PACKS);
+    const request = indexedDB.open(DB, 2);
+    request.onupgradeneeded = event => {
+      if (event.oldVersion === 0) {
+        request.result.createObjectStore(RASTERS, {keyPath: 'key'}).createIndex('touched', 'touched');
+        request.result.createObjectStore(VECTOR_PACKS);
+      }
+      request.result.createObjectStore(VECTOR_TILES,{keyPath:'key'}).createIndex('touched','touched');
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -78,13 +83,18 @@ export function readAtlasRaster(key: string) {
 
 export function writeAtlasRaster(key: string, value: Int32Array, budget: number) {
   if (value.byteLength !== RASTER_BYTES || !Number.isFinite(budget) || budget < RASTER_BYTES) return Promise.resolve(false);
-  return transaction<boolean>(RASTERS, 'readwrite', (store, done) => {
+  return writeRecent(RASTERS,key,value,Math.floor(budget/RASTER_BYTES));
+}
+
+function writeRecent(name:string,key:string,value:Int32Array|ArrayBuffer,limit:number) {
+  if (limit < 1) return Promise.resolve(false);
+  return transaction<boolean>(name, 'readwrite', (store, done) => {
     const total = store.count();
     const current = store.getKey(key);
     current.onsuccess = () => {
-      let remove = total.result + Number(current.result === undefined) - Math.floor(budget / RASTER_BYTES);
+      let remove = total.result + Number(current.result === undefined) - limit;
       const write = () => {
-        store.put({key, value, touched: Date.now()} satisfies RasterRecord);
+        store.put({key, value, touched: Date.now()} satisfies RasterRecord|VectorRecord);
         done(true);
       };
       if (remove <= 0) { write(); return; }
@@ -111,7 +121,7 @@ export function atlasRasterStats() {
 
 export async function clearAtlasCache() {
   // Saves and player edits are stored in the RPG database, outside these stores.
-  await Promise.all([RASTERS, VECTOR_PACKS].map(name => transaction<void>(name, 'readwrite', (store, done) => {
+  await Promise.all([RASTERS, VECTOR_PACKS, VECTOR_TILES].map(name => transaction<void>(name, 'readwrite', (store, done) => {
     store.clear();
     done(undefined);
   })));
@@ -128,3 +138,18 @@ export const writeVectorPack = (key: string, payload: ArrayBuffer) =>
     store.put(payload, key);
     done(undefined);
   });
+
+export function readAtlasVectorTile(key:string) {
+  return transaction<ArrayBuffer|undefined>(VECTOR_TILES,'readwrite',(store,done)=>{
+    const request=store.get(key);
+    request.onsuccess=()=>{
+      const row=request.result as VectorRecord|undefined;
+      if (row?.value instanceof ArrayBuffer) {
+        store.put({...row,touched:Date.now()});
+        done(row.value);
+      } else done(undefined);
+    };
+  });
+}
+
+export const writeAtlasVectorTile=(key:string,value:ArrayBuffer,limit:number)=>writeRecent(VECTOR_TILES,key,value,limit);

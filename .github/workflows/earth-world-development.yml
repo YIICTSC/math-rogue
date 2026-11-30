@@ -39,6 +39,7 @@ jobs:
       - run: pnpm run typecheck
       - run: node scripts/test-rpg-earth-local.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs
+      - run: node scripts/test-rpg-earth-vector-archive.mjs
       - run: node scripts/test-rpg-earth-room.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-earth-browser.mjs

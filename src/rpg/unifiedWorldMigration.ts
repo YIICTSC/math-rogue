@@ -2,7 +2,7 @@ import {WIDTH,HEIGHT,createWorld,type World} from './engine';
 import {EXPANDED_WIDTH,EXPANDED_HEIGHT,originalRegion} from './worldDimensions';
 /** Restore the original footprint; archive the expanded world before touching it. */
 export function migrateUnifiedWorld(w:World):World {
- if(w.compactMapVersion===1)return w;
+ if(w.earthProject||w.compactMapVersion===1)return w;
  const expanded=w.tiles.length===EXPANDED_WIDTH*EXPANDED_HEIGHT;
  if(!expanded&&w.tiles.length!==WIDTH*HEIGHT)throw new Error('Unsupported RPG map dimensions');
  const sourceWidth=expanded?EXPANDED_WIDTH:WIDTH;

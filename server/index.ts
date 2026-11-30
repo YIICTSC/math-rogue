@@ -19,7 +19,7 @@ import {miniUpgrade,closeMiniRooms} from './miniRooms';
 import {golfUpgrade,closeGolfRooms} from './golfRooms';
 import {sessionResult} from '../src/services/sessionResults';
 import {endSession} from './sessionEnd';
-import {readEarthProject} from '../src/rpg/earthWorld/atlas';
+import {EARTH_VECTOR_VERSION,readEarthProject} from '../src/rpg/earthWorld/atlas';
 import {addEarthPlayer,createEarthWorld} from '../src/rpg/earthWorld/atlasWorld';
 import {EarthChunkWriter} from '../src/rpg/earthWorld/atlasWire';
 import {createServerEarth} from './earthRooms';
@@ -38,7 +38,7 @@ const server = createServer((req,res)=>{
     res.setHeader('Vary','Origin');
   }
   res.writeHead(req.url === '/health' ? 200 : 404);
-  res.end(JSON.stringify(req.url === '/health' ? {ok:true,service:'learning-rogue',protocol:1,rooms:rooms.size,features:{quizShow:1,secretMission:1,earthAtlas:2}} : {error:'not found'}));
+  res.end(JSON.stringify(req.url === '/health' ? {ok:true,service:'learning-rogue',protocol:1,rooms:rooms.size,features:{quizShow:1,secretMission:1,earthAtlas:2,earthVectorVersion:EARTH_VECTOR_VERSION}} : {error:'not found'}));
 });
 const sockets = new WebSocketServer({noServer:true,maxPayload:512*1024,perMessageDeflate:false});
 server.on('upgrade',(req,socket,head)=>{if(secretMissionUpgrade(req,socket,head,allowed))return;if(quizShowUpgrade(req,socket,head,allowed))return;if(vrUpgrade(req,socket,head,allowed))return;if(miniUpgrade(req,socket,head,allowed))return;if(golfUpgrade(req,socket,head,allowed))return;if(tennisUpgrade(req,socket,head,allowed))return;if(dodgeballUpgrade(req,socket,head,allowed))return;if(basketballUpgrade(req,socket,head,allowed))return;if(req.url!=='/online'){socket.destroy();return;}sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,req));});
@@ -102,8 +102,8 @@ sockets.on('connection',(socket,request)=>{
           rooms.set(code,candidate);
           const maxTime=setTimeout(()=>atlas.close(),30000);
           try{
-            await atlas.stream.preload(0,0,1);
-            if(socket.readyState!==WebSocket.OPEN||!atlas.stream.chunks.column(0,0))throw new Error('Start terrain unavailable');
+            const spawn=await atlas.stream.prepareStart();
+            if(socket.readyState!==WebSocket.OPEN||!spawn)throw new Error('Start terrain unavailable');
           } catch {
             atlas.close();rooms.delete(code);fail(m,'開始地点の標高を取得できませんでした。');return;
           } finally {preparingAtlas=false;clearTimeout(maxTime);}

@@ -11,6 +11,7 @@ const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),atom('IHDR',hea
 const network=globalThis.fetch;
 globalThis.fetch=(target,options)=>typeof target==='string'&&target.startsWith('https://cyberjapandata.gsi.go.jp/xyz/')?Promise.resolve(new Response(png)):network(target,options);`;
 const live=process.env.EARTH_ATLAS_SERVER_LIVE==='1';
+const outsidePack=process.env.EARTH_ATLAS_SERVER_OUTSIDE_PACK==='1';
 const port=process.env.EARTH_ATLAS_SERVER_TEST_PORT??'10141';
 const args=live?[]:['--import','data:text/javascript,'+encodeURIComponent(fixture)];
 const node=spawn(process.execPath,[...args,'server/dist/index.mjs'],{env:{...process.env,PORT:port},stdio:['ignore','pipe','pipe']});
@@ -31,7 +32,7 @@ try{
   const {makeEarthProject}=await loader.ssrLoadModule('/src/rpg/earthWorld/atlas.ts');
   const {EarthChunks}=await loader.ssrLoadModule('/src/rpg/earthWorld/atlasRuntime.ts');
   const {applyEarthChunks}=await loader.ssrLoadModule('/src/rpg/earthWorld/atlasWire.ts');
-  const project=makeEarthProject('Authority test',{lat:35.72680876,lon:140.34310815});
+  const project=makeEarthProject('Authority test',outsidePack?{lat:34.9853068888889,lon:135.758484111111}:{lat:35.72680876,lon:140.34310815});
   await eventually(async()=>{try{return (await fetch(`http://127.0.0.1:${port}/health`)).ok;}catch{return false;}});
   const connect=async(params)=>{
     const socket=new WebSocket(`ws://127.0.0.1:${port}/online`);
@@ -62,9 +63,14 @@ try{
   const guest=guests[0];
   action(host,{type:'rpg-start'});
   await eventually(()=>clients.every(client=>client.world.started&&client.chunks.size>8&&Object.keys(client.world.players).length===count));
+  if(outsidePack)await eventually(()=>clients.every(client=>[...client.chunks.values()].some(chunk=>chunk.status==='ready'&&chunk.track.some(Boolean))));
   const joinMs=Date.now()-startedAt;
   const position=host.world.players[host.id].position3D;
-  const x=Math.floor(position.x)+1,z=Math.floor(position.z),y=Math.floor(position.y);
+  const safe=[1,-1,2,-2].map(step=>Math.floor(position.x)+step).find(x=>{
+    const column=host.chunks.column(x,Math.floor(position.z));
+    return column&&!column.chunk.building[column.index]&&!column.chunk.track[column.index];
+  });
+  const x=safe??Math.floor(position.x)+1,z=Math.floor(position.z),y=Math.floor(position.y);
   action(host,{type:'voxel-place',x,y,z,block:'wood'});
   const k=[x,y,z].join(',');
   await eventually(()=>host.world.voxels.edits[k]==='wood'&&guest.world.voxels.edits[k]==='wood');
@@ -81,7 +87,7 @@ try{
   await eventually(()=>guest.world.hostId===guest.id);
   assert.equal(guest.world.voxels.edits[k],'wood');
   assert.deepEqual(clients.flatMap(client=>client.errors),[]);
-  console.log(JSON.stringify({clients:count,joinMs,terrain:live?'live raster':'synthetic raster',features:'real Tomisato pack',chunks:guest.chunks.size,transferredAuthority:true,remoteBuild:k}));
+  console.log(JSON.stringify({clients:count,joinMs,terrain:live?'live raster':'synthetic raster',features:outsidePack?'live VersaTiles archive, including tracks':'real Tomisato pack',chunks:guest.chunks.size,transferredAuthority:true,remoteBuild:k}));
 }finally{
   for(const client of clients)client.socket.close();
   node.kill();

@@ -375,10 +375,11 @@ export default function RpgOnline({
     setError("");
     room.current?.close();
     const r = new RpgRoom((w) => {
+      if (room.current !== r) return;
       setWorld(w);
       if (w.setup) onSetup(w.setup);
       onSnapshot({ world: w, selfId: r.selfId });
-    }, setError);
+    }, error => {if (room.current === r) setError(error);});
     r.transport=transport;
     room.current = r;
     onRoom(r);
@@ -394,11 +395,13 @@ export default function RpgOnline({
       if(room.current===r&&mode==='invite'&&!preparationComplete)onChooseCharacter?.();
     } catch (e) {
       r.close();
-      if (room.current === r) room.current = null;
+      if (room.current !== r) return;
+      room.current = null;
       setWorld(null);
       setError(e instanceof Error ? e.message : "接続できませんでした。");
-    } finally {
       setBusy(false);
+    } finally {
+      if (room.current === r) setBusy(false);
     }
   };
   useEffect(()=>{if(intent!=='practice'||resumeSave||!active||!preparationComplete||soloStarted.current)return;soloStarted.current=true;void start('practice');},[intent,!!resumeSave,active,preparationComplete]);

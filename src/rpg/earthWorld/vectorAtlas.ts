@@ -1,11 +1,12 @@
 import { EARTH_CHUNK, earthGeo, earthXY, type EarthPoint, type EarthProject, type GeoPoint } from './atlas';
 import { readBoundedBytes } from './rasterAtlas';
+import type { EarthVectorTiles } from './vectorTiles';
 
 export const EARTH_VECTOR_PATH = 'earth-world/kanto-v1';
 export const EARTH_VECTOR_LIMIT = 32 * 1024 * 1024;
 const BIN = 128;
 const MAX_PACK_BYTES = 8 * 1024 * 1024;
-type Bounds = readonly [number, number, number, number];
+export type Bounds = readonly [number, number, number, number];
 type VectorKind = 'building' | 'road' | 'rail' | 'water' | 'coast' | 'land' | 'parking' | 'platform';
 const kinds = new Set<VectorKind>(['building', 'road', 'rail', 'water', 'coast', 'land', 'parking', 'platform']);
 type Tags = Record<string, string | number | boolean | undefined>;
@@ -151,10 +152,12 @@ async function verifyPack(region: Region, bytes: Uint8Array<ArrayBuffer>) {
 export class EarthVectorSource {
   private index?: Promise<VectorManifest>;
   private loaded = new Map<string, Promise<VectorIndex>>();
-  bytes = 0;
+  private packBytes = 0;
   constructor(private project: EarthProject,
     private fetchAsset: (path: string, limit: number) => Promise<Uint8Array<ArrayBuffer>>,
-    private cache?: PackCache, private offline = false, private imports?: VectorIndex) {}
+    private cache?: PackCache, private offline = false, private imports?: VectorIndex, private tiles?: EarthVectorTiles) {}
+
+  get bytes() {return this.packBytes+(this.tiles?.bytes??0);}
 
   manifest() {
     return this.index ??= (async () => {
@@ -163,14 +166,14 @@ export class EarthVectorSource {
       const data = cached ? new Uint8Array(cached) : await this.fetchAsset(cacheKey, 512 * 1024);
       const manifest = readVectorManifest(JSON.parse(new TextDecoder().decode(data)));
       if (!cached) {
-        this.bytes += data.length;
+        this.packBytes += data.length;
         await this.cache?.write(cacheKey, data.buffer).catch(() => {});
       }
       return manifest;
     })();
   }
 
-  retry() { this.index = undefined; }
+  retry() { this.index = undefined; this.tiles?.retry(); }
 
   private async load(region: Region) {
     const file = `${EARTH_VECTOR_PATH}/${region.file}`;
@@ -184,7 +187,7 @@ export class EarthVectorSource {
     if (!data) {
       if (this.offline) throw new Error('Vector pack missing from offline storage');
       data = await this.fetchAsset(file, MAX_PACK_BYTES);
-      this.bytes += data.length;
+      this.packBytes += data.length;
       await verifyPack(region, data);
       await this.cache?.write(key, data.buffer).catch(() => {});
     }
@@ -193,27 +196,50 @@ export class EarthVectorSource {
     return new VectorIndex(this.project, JSON.parse(new TextDecoder().decode(raw)));
   }
 
+  private pack(region:Region) {
+    let data = this.loaded.get(region.id);
+    if (!data) {
+      data = this.load(region).catch(error=>{this.loaded.delete(region.id);throw error;});
+      this.loaded.set(region.id, data);
+      if (this.loaded.size > 3) this.loaded.delete(this.loaded.keys().next().value!);
+    }
+    return data;
+  }
+
+  async cacheArea(metres:number,signal:AbortSignal) {
+    const manifest=await this.manifest().catch(()=>undefined);
+    const region=manifest&&closestVectorRegion(manifest,this.project);
+    const distance=metres/2+32;
+    if (region) {
+      const complete=[[-distance,-distance],[-distance,distance],[distance,-distance],[distance,distance]].every(([x,z])=>{
+        const point=earthGeo(this.project,{x,z});
+        return point&&contains(region.bounds,point);
+      });
+      if (await this.pack(region).then(()=>complete,()=>false)) return {pack:true,tiles:0};
+    }
+    return {pack:false,tiles:this.project.vectorVersion?await this.tiles?.downloadArea(metres,signal)??0:0};
+  }
+
   async chunk(cx: number, cz: number) {
     const x = cx * EARTH_CHUNK, z = cz * EARTH_CHUNK;
     const center = earthGeo(this.project, {x: x + 8, z: z + 8});
     const bounds: Bounds = [x - 32, z - 32, x + EARTH_CHUNK + 32, z + EARTH_CHUNK + 32];
     const imports = this.imports?.query(bounds) ?? [];
     if (!center) return {state: 'unmapped' as const, features: imports};
-    let region: Region | undefined;
-    try { region = closestVectorRegion(await this.manifest(), center); }
-    catch { return {state: 'failed' as const, features: imports}; }
-    if (!region) return {state: imports.length ? 'imported' as const : 'unmapped' as const, features: imports};
-    let data = this.loaded.get(region.id);
-    if (!data) {
-      data = this.load(region);
-      this.loaded.set(region.id, data);
-      if (this.loaded.size > 3) this.loaded.delete(this.loaded.keys().next().value!);
-    }
+    let failed = false;
+    let region: Region|undefined;
     try {
-      return {state: 'ready' as const, features: [...new Set([...(await data).query(bounds), ...(await data).query([x-320,z-320,x+336,z+336],'coast')]), ...imports], region};
+      region = closestVectorRegion(await this.manifest(),center);
+      if (region) {
+        const index=await this.pack(region);
+        return {state:'ready' as const,features:[...new Set([...index.query(bounds),...index.query([x-320,z-320,x+336,z+336],'coast')]),...imports],region};
+      }
     } catch {
-      this.loaded.delete(region.id);
-      return {state: 'failed' as const, features: imports, region};
+      failed=true;
     }
+    const streamed=this.project.vectorVersion?await this.tiles?.chunk(bounds).catch(()=>({state:'failed' as const,features:[]})):undefined;
+    if (streamed?.state==='ready') return {state:'ready' as const,features:[...streamed.features,...imports]};
+    if (failed||streamed?.state==='failed') return {state:'failed' as const,features:[...streamed?.features??[],...imports],region};
+    return {state:imports.length?'imported' as const:'unmapped' as const,features:imports};
   }
 }

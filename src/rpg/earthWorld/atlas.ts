@@ -6,6 +6,7 @@ export const EARTH_MIN_Y = -12288;
 export const EARTH_MAX_Y = 16384;
 export const EARTH_COORDINATE_LIMIT = 20_050_000;
 export const EARTH_DATA_VERSION = 'gsi-atlas-2026-11-v1';
+export const EARTH_VECTOR_VERSION = '20261027';
 export type EarthSize = typeof EARTH_SIZES[number];
 export type EarthQuality = typeof EARTH_QUALITIES[number];
 export type GeoPoint = {lat: number; lon: number};
@@ -20,6 +21,7 @@ export type EarthProject = GeoPoint & {
   datum: number;
   mode?: 'creative'|'adventure';
   dataVersion: typeof EARTH_DATA_VERSION;
+  vectorVersion?: typeof EARTH_VECTOR_VERSION;
 };
 
 const DEG = Math.PI / 180;
@@ -36,15 +38,17 @@ export function readEarthProject(value: unknown): EarthProject | undefined {
     typeof p.id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(p.id) ||
     typeof p.name !== 'string' || !p.name.trim() || p.name.length > 80 ||
     !EARTH_SIZES.includes(p.size) || !EARTH_QUALITIES.includes(p.quality) ||
+    p.vectorVersion!==undefined&&p.vectorVersion!==EARTH_VECTOR_VERSION||
     p.mode!==undefined&&p.mode!=='creative'&&p.mode!=='adventure'||
     !Number.isInteger(p.datum) || Math.abs(p.datum) > 9000) return undefined;
   return {version: 2, id: p.id, name: p.name, lat: p.lat, lon: wrap(p.lon), size: p.size,
-    quality: p.quality, datum: p.datum, ...(p.mode?{mode:p.mode}:{}), dataVersion: EARTH_DATA_VERSION};
+    quality: p.quality, datum: p.datum, ...(p.mode?{mode:p.mode}:{}), dataVersion: EARTH_DATA_VERSION,
+    ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{})};
 }
 
 export function makeEarthProject(name: string, origin: GeoPoint, size: EarthSize = 4000, quality: EarthQuality = 'standard',mode?:EarthProject['mode']) {
   const p = readEarthProject({id: crypto.randomUUID(), name: name.trim(), lat:origin.lat, lon:origin.lon, size, quality, mode,
-    version: 2, datum: 0, dataVersion: EARTH_DATA_VERSION});
+    version: 2, datum: 0, dataVersion: EARTH_DATA_VERSION, vectorVersion:EARTH_VECTOR_VERSION});
   if (!p) throw new RangeError('Invalid Earth world settings');
   return p;
 }
