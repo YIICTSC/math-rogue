@@ -71,7 +71,7 @@ export function cityGmlToFeatures(xml,{wide=false}={}){
  const surfaces=(node,names)=>[...new Set(names.flatMap(tag=>own(node,tag).flatMap(polygons)))]
   .map(readSurface).filter(Boolean);
  const features=[];
- for(const building of buildings){
+ for(const [buildingIndex,building] of buildings.entries()){
   const measured=own(building,'measuredHeight')[0], height=Number(measured?.textContent);
   const levels=Number(own(building,'storeysAboveGround')[0]?.textContent);
   const defaults={building:'yes',...(levels>0?{'building:levels':levels}:{}),height:measured?.getAttribute('uom')==='m'&&height>0?height:levels>0?levels*3:6};
@@ -91,7 +91,7 @@ export function cityGmlToFeatures(xml,{wide=false}={}){
    if(features.length>=maxFeatures)throw Error('Feature limit');
    features.push({type:'Feature',properties,geometry:{type:'Polygon',coordinates:surface.rings}});
   };
-  const properties=verified?{...defaults,height:ceiling-floor,'plateau:ground':floor,'plateau:lod':lod2.length?2:1,'roof:shape':'flat'}:defaults;
+  const properties=verified?{...defaults,height:ceiling-floor,'plateau:ground':floor,'plateau:lod':lod2.length?2:1,'plateau:building':String(buildingIndex),'roof:shape':'flat'}:defaults;
   for(const face of base)add(face,properties);
   if(verified&&lod2.length)for(const roof of roofs)add(roof,{...properties,'plateau:roof':true});
  }

@@ -20,8 +20,8 @@ try {
   assert.equal(design.earthRoofProfile({'roof:shape':'hipped'},1,8,3,0,.5,true,false),5);
   assert.equal(design.earthRoofProfile({'roof:shape':'skillion'},1,8,3,.5,1,true,false),8);
   assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'no'},6,2.7,1,0),'road');
-  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,1,0),'footpath');
-  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,-1,0),'road');
+  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,-1,0),'footpath');
+  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,1,0),'road');
   assert.equal(design.earthRoadDetail({highway:'residential',lanes:1},6,0,0,0),'road');
   assert.equal(design.earthRoadDetail({highway:'primary',lanes:4},12,3,1,0),'marking');
   const relief=await load('earthWorld/atlasRelief');
@@ -120,6 +120,23 @@ try {
   ],'ready',async()=>42);
   assert.ok(painted.roof[3*16+3]>400);
   assert.equal(chunk.naturalEarthBlock(painted,12*16+2,2,42,12),'rail');
+  const ring=(left,front,right,back,height)=>[{x:left,z:front,height},{x:right,z:front,height},{x:right,z:back,height},{x:left,z:back,height}];
+  const face=(id,bounds,tags,height)=>({type:'area',kind:'building',id,bounds,rings:[ring(...bounds,height)],tags});
+  const buildingTags={building:'yes',height:12,'plateau:ground':42,'plateau:building':'1','roof:shape':'flat'};
+  const joined=await chunk.generateEarthChunk(project,0,0,source(42),[
+    face(1,[2,2,8,10],buildingTags,42),face(2,[8,2,14,10],buildingTags,42),
+    face(3,[2,2,8,10],{...buildingTags,'plateau:roof':true},50),
+    face(4,[8,2,14,10],{...buildingTags,'plateau:roof':true},54),
+  ],'ready',async()=>42);
+  assert.equal(joined.roof[6*16+7],50);assert.equal(joined.roof[6*16+8],54);
+  assert.equal(joined.walls[6*16+7]&chunk.EarthWalls.edge,0);
+  assert.equal(joined.walls[6*16+8]&chunk.EarthWalls.edge,0);
+  const road={type:'line',kind:'road',id:9,a:{x:-20,z:8},b:{x:40,z:8},bounds:[-20,8,40,8],tags:{highway:'residential',width:'8',sidewalk:'left'}};
+  const street=await chunk.generateEarthChunk(project,0,0,source(42),[road],'ready',async()=>42);
+  assert.equal(street.cover[4*16+2],chunk.EarthCover.footpath);
+  assert.notEqual(street.cover[11*16+2],chunk.EarthCover.footpath);
+  const old=await chunk.generateEarthChunk({...project,designVersion:undefined},0,0,source(42),[road],'ready',async()=>42);
+  assert.equal(old.cover[11*16+2],chunk.EarthCover.footpath);
   const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
   assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
   console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));

@@ -148,6 +148,8 @@ export async function generateEarthChunk(
   };
   const left = cx * EARTH_CHUNK, front = cz * EARTH_CHUNK;
   const halo = EARTH_CHUNK + 2, footprints: Array<Extract<VectorShape, {type: 'area'}> | undefined> = new Array(halo ** 2);
+  const roofProfiles:typeof footprints=new Array(halo ** 2);
+  const sameFootprint=(a:typeof footprints[number],b:typeof footprints[number])=>a===b||!!(project.designVersion===1&&a&&b&&a.tags['plateau:building']!==undefined&&a.tags['plateau:building']===b.tags['plateau:building']);
   const coastal = new Float32Array(CHUNK_CELLS).fill(Infinity);
   const coastID = new Uint8Array(CHUNK_CELLS);
   const priorities = new Uint8Array(CHUNK_CELLS);
@@ -162,7 +164,10 @@ export async function generateEarthChunk(
   for (const shape of shapes) {
     if (shape.type !== 'area') continue;
     if (shape.kind === 'building') {
-      putArea(shape, left - 1, front - 1, halo, i => { footprints[i] = shape; });
+      putArea(shape, left - 1, front - 1, halo, i => {
+        if(project.designVersion===1&&shape.tags['plateau:roof']===true&&shape.tags['plateau:building']!==undefined)roofProfiles[i]=shape;
+        else footprints[i]=shape;
+      });
     } else {
       putArea(shape, left, front, EARTH_CHUNK, i => {
         if (shape.kind === 'water') asWater(i, 2, shape.tags.ocean === true);
@@ -229,21 +234,22 @@ export async function generateEarthChunk(
     const meters = buildingHeight(shape.tags, style);
     const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + Math.max(0, Math.round(metres(shape.tags.min_height) || 0));
     const [minX, minZ, maxX, maxZ] = shape.bounds;
-    const edge = [j - 1, j + 1, j - halo, j + halo].some(n => footprints[n] !== shape);
+    const edge = [j - 1, j + 1, j - halo, j + halo].some(n => !sameFootprint(footprints[n],shape));
     const gx = left + x + .5, gz = front + z + .5;
-    const entry = footprints[j + halo] !== shape && Math.abs(gx - (minX + maxX) / 2) <= 1.2;
+    const entry = !sameFootprint(footprints[j + halo],shape) && Math.abs(gx - (minX + maxX) / 2) <= 1.2;
     const pitched = ['gabled','hipped','pyramidal','skillion'].includes(normalized(shape.tags['roof:shape'])) ||
       (!shape.tags['roof:shape'] && [1,6,7].includes(style));
     const wide = maxX - minX > maxZ - minZ;
     const fraction = wide ? (gz - minZ) / (maxZ - minZ) : (gx - minX) / (maxX - minX);
     const pitch = Math.min(12, Math.max(1, metres(shape.tags['roof:height']) || Math.min(4, meters / 3)));
-    const surface=shape.tags['plateau:roof']===true?roofHeight(shape.rings[0],gx,gz):undefined;
+    const profile=roofProfiles[j];
+    const surface=profile&&sameFootprint(shape,profile)?roofHeight(profile.rings[0],gx,gz):shape.tags['plateau:roof']===true?roofHeight(shape.rings[0],gx,gz):undefined;
     const revised=project.designVersion===1?earthRoofProfile(shape.tags,style,meters,metres(shape.tags['roof:height']),
       (gx-minX)/Math.max(.001,maxX-minX),(gz-minZ)/Math.max(.001,maxZ-minZ),wide,project.quality==='light'):undefined;
     const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+(revised??(meters+(pitched&&project.quality!=='light' ?
       Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0))));
     chunk.base[i] = Math.max(EARTH_MIN_Y, bottom);
-    chunk.roof[i] = roof;
+    chunk.roof[i] = project.designVersion===1?Math.max(chunk.base[i]+2,roof):roof;
     chunk.building[i] = style;
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
   }

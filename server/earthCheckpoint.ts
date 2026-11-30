@@ -9,6 +9,8 @@ const MAX_BYTES=32*1024*1024,MAX_EDITS=250_000,MAX_ARCHIVES=32;
 type Edits=NonNullable<World['voxels']>['edits'];
 type Rotations=NonNullable<World['voxels']>['rotations'];
 export type EarthConstructionBackup={version:1;kind:'earth-construction';id:string;project:EarthProject;savedAt:number;edits:Edits;rotations:NonNullable<Rotations>};
+// Serialize archive allocation within this server so parallel rooms cannot exceed the cap.
+let allocation=Promise.resolve();
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 function validCell(project:EarthProject,key:string){
  const p=key.split(',').map(Number);
@@ -51,9 +53,11 @@ export function createEarthCheckpoint(world:World,directory=process.env.EARTH_CH
   const backup=captureEarthConstruction(world,id),payload=JSON.stringify(backup);
   if(Buffer.byteLength(payload)>MAX_BYTES)throw Error('Earth backup too large');
   if(!ready){
-   await mkdir(root,{recursive:true,mode:0o700});
-   if((await readdir(root)).filter(v=>uuid.test(v)).length>=MAX_ARCHIVES)throw Error('Earth backup capacity reached');
-   await mkdir(folder,{mode:0o700});ready=true;
+   const allocate=allocation.then(async()=>{
+    await mkdir(root,{recursive:true,mode:0o700});
+    if((await readdir(root)).filter(v=>uuid.test(v)).length>=MAX_ARCHIVES)throw Error('Earth backup capacity reached');
+    await mkdir(folder,{mode:0o700});ready=true;
+   });allocation=allocate.catch(()=>{});await allocate;
   }
   const tmp=join(folder,'construction.tmp');
   try{await writeFile(tmp,payload,{mode:0o600});await rename(tmp,path);saved=revision;}
@@ -67,5 +71,5 @@ export function createEarthCheckpoint(world:World,directory=process.env.EARTH_CH
   pending=write().catch(()=>{console.warn('Earth construction checkpoint failed',id);}).finally(()=>{pending=undefined;});
   return pending;
  }
- return {id,flush,tick(now:number){if(!pending&&now-attempt>=30000)void flush();}};
+ return {id,flush,tick(now:number){if(!pending&&world.voxels?.revision!==saved&&now-attempt>=30000)void flush();}};
 }

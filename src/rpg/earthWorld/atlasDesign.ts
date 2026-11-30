@@ -18,9 +18,10 @@ export function earthRoofProfile(tags:Tags,style:number,total:number,requested:n
 /** Signed side uses the OSM way direction. Do not invent a sidewalk from sidewalk=no. */
 export function earthRoadDetail(tags:Tags,width:number,distance:number,side:number,along:number){
  const highway=word(tags.highway),sidewalk=word(tags.sidewalk);
- const left=side>0,right=side<0;
+ // X is east and Z is south, so positive cross-product means right of travel.
+ const left=side<0,right=side>0;
  const allowed=sidewalk==='yes'||sidewalk==='both'||left&&sidewalk==='left'||right&&sidewalk==='right'||
-   left&&['yes','separate'].includes(word(tags['sidewalk:left']))&&word(tags['sidewalk:left'])!=='separate'||
+   left&&word(tags['sidewalk:left'])==='yes'||
    right&&word(tags['sidewalk:right'])==='yes';
  if(allowed&&width/2-distance<=1&&width>=4)return 'footpath' as const;
  const lanes=Number(tags.lanes);
