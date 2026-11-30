@@ -76,12 +76,15 @@ export class EarthStream {
   }
   async preload(x: number, z: number, radius = 1) {
     const {cx, cz} = earthChunkAt(x, z);
+    return this.preloadArea(cx-radius,cz-radius,cx+radius,cz+radius);
+  }
+  async preloadArea(minCX:number,minCZ:number,maxCX:number,maxCZ:number){
+    if(![minCX,minCZ,maxCX,maxCZ].every(Number.isSafeInteger)||minCX>maxCX||minCZ>maxCZ||maxCX-minCX>=21||maxCZ-minCZ>=21||(maxCX-minCX+1)*(maxCZ-minCZ+1)>441)throw Error('Invalid preload footprint');
     const controller = new AbortController();
     const rows: Job[] = [];
-    for (let dz = -radius; dz <= radius; dz++) for (let dx = -radius; dx <= radius; dx++) {
-      if (earthChunkInWorld(this.chunks.project, cx + dx, cz + dz)) {
-        rows.push({cx: cx + dx, cz: cz + dz, key: earthChunkKey(cx + dx, cz + dz), priority: dx * dx + dz * dz});
-      }
+    const cx=(minCX+maxCX)/2,cz=(minCZ+maxCZ)/2;
+    for(let z=minCZ;z<=maxCZ;z++)for(let x=minCX;x<=maxCX;x++){
+      if(earthChunkInWorld(this.chunks.project,x,z))rows.push({cx:x,cz:z,key:earthChunkKey(x,z),priority:(x-cx)**2+(z-cz)**2});
     }
     rows.sort((a, b) => a.priority - b.priority);
     await Promise.all(Array.from({length: this.concurrency}, async () => {
