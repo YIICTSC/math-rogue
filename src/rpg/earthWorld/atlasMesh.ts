@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { World } from '../engine';
 import { blockAt, solid, VOXEL_COLORS } from '../voxel';
 import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
-import { EarthCover, EarthWalls, earthColumnColor, naturalEarthBlock, type EarthChunk } from './atlasChunk';
+import { EarthCover, EarthWalls, earthColumnColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
 import { MISSING_HEIGHT } from './rasterAtlas';
 
@@ -75,7 +75,7 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     const x = left + dx, z = front + dz;
     const height = floorSurface(w, x, z, chunk.heights[i]);
     const grade = chunk.deck[i], lake = chunk.water[i];
-    const tint = earthColumnColor(chunk, i, 'land');
+    const tint = earthColumnColor(chunk, i, 'land',w.earthProject);
     const slab = grade !== MISSING_HEIGHT && grade !== height;
     dry.top(dx, height, dz, step, slab || lake !== MISSING_HEIGHT ? soil : tint);
     if (lake !== MISSING_HEIGHT) wet.top(dx, lake - .05, dz, step, '#3989aa');
@@ -114,8 +114,13 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     }
     const roof = chunk.roof[i], base = chunk.base[i];
     if (chunk.building[i] && roof > base) {
-      const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z);
-      if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
+      const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z,w.earthProject);
+      if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) {
+        dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
+        if(step===1&&w.earthProject?.designVersion===1&&!(chunk.walls[i]&EarthWalls.edge))for(const {side,dx:ox,dz:oz} of sides){
+          if(!solid(blockAt(w,x+ox,roof-1,z+oz)))dry.side(side,dx,roof-1,roof,dz,1,VOXEL_COLORS[roofBlock]);
+        }
+      }
       if (chunk.walls[i] & EarthWalls.edge) {
         for (const {side, dx:ox, dz:oz} of sides) {
           const other = earthColumn(w, x + ox * step, z + oz * step);
@@ -123,7 +128,7 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
           const adjacent = other?.chunk.building[other.index] ? other.chunk.roof[other.index] : height;
           const stride = step === 1 ? 1 : 4;
           for (let y = Math.max(base, height); y < roof; y += stride) {
-            const block = naturalEarthBlock(chunk, i, x, y, z);
+            const block = naturalEarthBlock(chunk, i, x, y, z,w.earthProject);
             if (!block || edits[`${x},${y},${z}`] === null) continue;
             if (sameWall) {
               dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, VOXEL_COLORS[block]);
@@ -139,14 +144,16 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
         }
       }
     }
-    if (step === 1 && chunk.cover[i] === EarthCover.forest && !chunk.building[i]) {
-      for (let y = height; y < height + 5; y++) {
-        const block = naturalEarthBlock(chunk, i, x, y, z);
-        if (!block || edits[`${x},${y},${z}`] === null) continue;
-        for (const {side, dx:ox, dz:oz} of sides) if (!solid(blockAt(w, x + ox, y, z + oz))) {
-          dry.side(side, dx, y, y + 1, dz, 1, block === 'wood' ? '#745539' : '#5d8250');
-        }
-        if (!solid(blockAt(w,x,y+1,z))) dry.top(dx,y+1,dz,1,block==='wood'?'#947450':'#759458');
+    const decoration=earthDecoration(chunk,i,x,z,w.earthProject);
+    const legacyForest=(!w.earthProject?.designVersion||w.earthProject.quality==='light')&&chunk.cover[i]===EarthCover.forest&&!chunk.building[i];
+    if(step===1&&(decoration||legacyForest)){
+      const ground=chunk.heights[i],cap=decoration?.height??5;
+      for(let y=ground;y<ground+cap;y++){
+        const block=naturalEarthBlock(chunk,i,x,y,z,w.earthProject);
+        if(!block||Object.hasOwn(edits,`${x},${y},${z}`))continue;
+        const color=VOXEL_COLORS[block];
+        for(const {side,dx:ox,dz:oz} of sides)if(!solid(blockAt(w,x+ox,y,z+oz)))dry.side(side,dx,y,y+1,dz,1,color);
+        if(!solid(blockAt(w,x,y+1,z)))dry.top(dx,y+1,dz,1,color);
       }
     }
   }

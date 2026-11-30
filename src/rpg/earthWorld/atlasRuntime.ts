@@ -48,7 +48,7 @@ export const voxelMaxY = (world: World, fallback: number) => world.earthProject 
 
 export function atlasBlock(world: World, x: number, y: number, z: number) {
   const column = earthColumn(world, x, z);
-  return column ? naturalEarthBlock(column.chunk, column.index, x, y, z) : null;
+  return column ? naturalEarthBlock(column.chunk, column.index, x, y, z,world.earthProject) : null;
 }
 
 export function atlasWater(world: World, x: number, z: number) {
@@ -60,7 +60,7 @@ export function atlasWater(world: World, x: number, z: number) {
 
 export function atlasMapColor(world: World, x: number, z: number) {
   const column = earthColumn(world, x, z);
-  return column ? earthColumnColor(column.chunk, column.index) : '#23333a';
+  return column ? earthColumnColor(column.chunk, column.index,'terrain',world.earthProject) : '#23333a';
 }
 
 type Change = {x: number; z: number; y: number; block: NonNullable<World['voxels']>['edits'][string]};
@@ -87,7 +87,7 @@ export function atlasFloorHint(world: World, x: number, z: number) {
   const column = earthColumn(world, x, z);
   if (!column) return undefined;
   const {cx, cz} = earthChunkAt(x, z), {chunk, index} = column;
-  let top = Math.max(chunk.heights[index] + 5, chunk.roof[index], chunk.deck[index] + 1);
+  let top = Math.max(chunk.heights[index] + (world.earthProject?.designVersion===1?8:5), chunk.roof[index], chunk.deck[index] + 1);
   for (const cell of earthEditedBlocks(world, cx, cz)) if (cell.block && cell.x === x && cell.z === z) top = Math.max(top, cell.y + 2);
   return top;
 }

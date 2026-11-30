@@ -145,6 +145,38 @@ try {
   assert.ok(visited.has('22,22'),'Diagonal railway retains cardinal connections across chunk boundaries');
   assert.ok(design.railTouchesCell({x:0,z:0},{x:8,z:8},1,0));
   assert.equal(design.railTouchesCell({x:0,z:0},{x:8,z:8},1,0),design.railTouchesCell({x:8,z:8},{x:0,z:0},1,0));
+  const park=face(40,[-16,-16,32,32],{leisure:'park'},42);park.kind='land';
+  const parkChunk=await chunk.generateEarthChunk(project,0,0,source(42),[park],'ready',async()=>42);
+  const legacyPark={...project,designVersion:undefined};
+  let trunks=0,canopy=0;
+  for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+    const i=z*16+x;
+    for(let y=42;y<50;y++){
+      const block=chunk.naturalEarthBlock(parkChunk,i,x,y,z,project);
+      if(['wood','darkwood','birchwood'].includes(block))trunks++;
+      if(block==='leaves')canopy++;
+      assert.equal(chunk.naturalEarthBlock(parkChunk,i,x,y,z,legacyPark),null);
+    }
+  }
+  assert.ok(trunks>0&&canopy>0);
+  assert.equal(chunk.earthDecoration(parkChunk,0,0,0,{...project,quality:'light'}),null);
+  const sidewalk={...road,tags:{...road.tags,sidewalk:'both'}};
+  let lamps=0;
+  for(let cx=-2;cx<=2;cx++){
+    const c=await chunk.generateEarthChunk(project,cx,0,source(42),[sidewalk],'ready',async()=>42);
+    for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+      const i=z*16+x,gx=cx*16+x;
+      if(chunk.earthDecoration(c,i,gx,z,project)?.kind!=='lamp')continue;
+      lamps++;assert.equal(c.cover[i],chunk.EarthCover.footpath);assert.equal(chunk.naturalEarthBlock(c,i,gx,42,z,project),'steel');
+      assert.equal(chunk.naturalEarthBlock(c,i,gx,45,z,project),'lantern');assert.equal(chunk.naturalEarthBlock(c,i,gx,46,z,project),null);
+      assert.equal(chunk.naturalEarthBlock(c,i,gx,42,z,legacyPark),null);
+    }
+  }
+  assert.ok(lamps>0);
+  const farm=face(41,[-16,-16,32,32],{landuse:'farmland'},42);farm.kind='land';
+  const field=await chunk.generateEarthChunk(project,0,0,source(42),[farm],'ready',async()=>42);
+  assert.notEqual(chunk.earthColumnColor(field,0,'terrain',project),chunk.earthColumnColor(field,1,'terrain',project));
+  assert.equal(chunk.earthColumnColor(field,0,'terrain',legacyPark),chunk.earthColumnColor(field,1,'terrain',legacyPark));
   const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
   assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
   console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));

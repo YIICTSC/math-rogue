@@ -256,7 +256,7 @@ export async function generateEarthChunk(
   return chunk;
 }
 
-export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'elevation'|'transport'|'land'|'relief' = 'terrain') {
+export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'elevation'|'transport'|'land'|'relief' = 'terrain', project?:EarthProject) {
   if (chunk.heights[i] === MISSING_HEIGHT) return '#203138';
   if (mode === 'elevation' || mode === 'relief') {
     const h = chunk.heights[i];
@@ -267,10 +267,29 @@ export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'
   if (mode === 'transport' && chunk.cover[i] < EarthCover.footpath) return '#465c51';
   if (chunk.building[i] && mode === 'terrain') return ['#998169','#b78c60','#d7d2bf','#a57c70','#a1a9a6','#91b7c5','#864e3c','#bb7157'][chunk.building[i]];
   if (mode !== 'land' && chunk.deck[i] !== MISSING_HEIGHT && chunk.deck[i] < chunk.heights[i]) return '#606c77';
+  if(project?.designVersion===1&&project.quality!=='light'&&(mode==='terrain'||mode==='land')&&chunk.cover[i]===EarthCover.field&&!chunk.building[i]&&chunk.deck[i]===MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT){
+    const x=chunk.cx*EARTH_CHUNK+i%EARTH_CHUNK,z=chunk.cz*EARTH_CHUNK+Math.floor(i/EARTH_CHUNK);
+    return mod(x,4)===0?'#a28b62':mod(z,9)===0?'#877c4a':'#829351';
+  }
   return earthMapPalette[chunk.cover[i]];
 }
 
-export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: number, z: number): Block | 'bedrock' | null {
+/** Inferred deterministic objects, not individually surveyed. No new wire fields. */
+export function earthDecoration(chunk:EarthChunk,i:number,x:number,z:number,project?:EarthProject){
+  if(project?.designVersion!==1||project.quality==='light'||chunk.status==='failed'||chunk.status==='unmapped'||chunk.building[i]||chunk.water[i]!==MISSING_HEIGHT)return null;
+  const cover=chunk.cover[i],ground=chunk.heights[i];
+  if(ground===MISSING_HEIGHT)return null;
+  if(cover===EarthCover.footpath&&chunk.deck[i]===ground&&mod(3*x+5*z,67)===0)return {kind:'lamp' as const,height:4};
+  if(chunk.deck[i]!==MISSING_HEIGHT||cover!==EarthCover.forest&&cover!==EarthCover.park)return null;
+  const grid=cover===EarthCover.forest?5:9;
+  const gx=x-mod(x,grid),gz=z-mod(z,grid);
+  const seed=(Math.imul(gx,374761393)^Math.imul(gz,668265263))>>>0;
+  const dx=mod(x,grid)-(1+seed%3),dz=mod(z,grid)-(1+(seed>>>11)%3);
+  const variety=(seed>>>5)%3,height=variety===0?5:variety===1?7:6;
+  const trunk=variety===0?'wood':variety===1?'darkwood':'birchwood';
+  return {kind:'tree' as const,height,dx,dz,variety,trunk:trunk as Block};
+}
+export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: number, z: number, project?:EarthProject): Block | 'bedrock' | null {
   const ground = chunk.heights[i], deck = chunk.deck[i], cover = chunk.cover[i];
   if (ground === MISSING_HEIGHT) return null;
   if (y <= EARTH_MIN_Y) return 'bedrock';
@@ -298,6 +317,17 @@ export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: nu
       if (storey % 4 === 2 && mod(x + z, 5) < 3 && style !== 4 && style !== 6) return 'glass';
       return walls[style];
     }
+  }
+  if(project?.designVersion===1&&project.quality!=='light'){
+    const detail=earthDecoration(chunk,i,x,z,project),level=y-ground;
+    if(detail?.kind==='lamp'&&level>=0&&level<detail.height)return level===detail.height-1?'lantern':'steel';
+    if(detail?.kind==='tree'&&level>=0&&level<detail.height){
+      const {dx,dz,height,variety,trunk}=detail;
+      if(dx===0&&dz===0&&level<height-1)return trunk;
+      const distance=Math.abs(dx)+Math.abs(dz);
+      if(variety===1?level>=2&&distance<=Math.max(0,Math.min(2,height-1-level)):level>=height-3&&distance<=(level===height-1?1:2))return 'leaves';
+    }
+    return null;
   }
   if (cover === EarthCover.forest && !style) {
     const gx = x - mod(x, 5), gz = z - mod(z, 5);
