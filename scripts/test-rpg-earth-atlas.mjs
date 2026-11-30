@@ -137,6 +137,14 @@ try {
   assert.notEqual(street.cover[11*16+2],chunk.EarthCover.footpath);
   const old=await chunk.generateEarthChunk({...project,designVersion:undefined},0,0,source(42),[road],'ready',async()=>42);
   assert.equal(old.cover[11*16+2],chunk.EarthCover.footpath);
+  const diagonal={type:'line',kind:'rail',id:11,a:{x:-8,z:-8},b:{x:24,z:24},bounds:[-8,-8,24,24],tags:{railway:'rail'}};
+  const railWorld=new runtime.EarthChunks(project);
+  for(let cz=-1;cz<=1;cz++)for(let cx=-1;cx<=1;cx++)railWorld.put(await chunk.generateEarthChunk(project,cx,cz,source(42),[diagonal],'ready',async()=>42));
+  const queue=[[-5,-5]],visited=new Set(['-5,-5']);
+  for(let k=0;k<queue.length;k++){const [x,z]=queue[k];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,key=[nx,nz].join(',');const col=railWorld.column(nx,nz);if(!visited.has(key)&&col&&col.chunk.track[col.index]){visited.add(key);queue.push([nx,nz]);}}}
+  assert.ok(visited.has('22,22'),'Diagonal railway retains cardinal connections across chunk boundaries');
+  assert.ok(design.railTouchesCell({x:0,z:0},{x:8,z:8},1,0));
+  assert.equal(design.railTouchesCell({x:0,z:0},{x:8,z:8},1,0),design.railTouchesCell({x:8,z:8},{x:0,z:0},1,0));
   const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
   assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
   console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));

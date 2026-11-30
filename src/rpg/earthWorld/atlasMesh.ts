@@ -99,6 +99,13 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     if (chunk.track[i] && grade >= height && edits[`${x},${grade},${z}`] !== null) {
       dry.top(dx, grade + .075, dz, step, '#a39987');
       const alongX = chunk.track[i] === 2;
+      if(step===1&&w.earthProject?.designVersion===1){
+        // Orient sleepers perpendicular to the track; painted geometry is not a second rail block.
+        for(const offset of [.1,.6]){
+          if(alongX)dry.top(dx+offset,grade+.10,dz,.17,'#6b5040',false,1);
+          else dry.top(dx,grade+.10,dz+offset,1,'#6b5040',false,.17);
+        }
+      }
       for (const offset of [.18, .71]) {
         // Each rail head is a thin rectangle; the neighbouring cell has the same gauge.
         if (alongX) dry.top(dx, grade + .135, dz + offset, step, '#e3e2d9', false, .11);

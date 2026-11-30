@@ -42,11 +42,11 @@ function mapProperties(layer:typeof selectedLayers[number], properties:TilePrope
   const {height,min_height,levels,width,lanes,bridge,tunnel} = properties;
   switch (layer) {
     case 'buildings': case 'building_parts':
-      return {kind:'building',building:properties.building??'yes',height,min_height,'building:levels':levels,'roof:shape':properties.roof_shape};
+      return {kind:'building',building:properties.building??'yes',height,min_height,'building:levels':levels,'roof:shape':properties.roof_shape,'roof:height':properties.roof_height,'building:material':properties.building_material,amenity:properties.amenity,shop:properties.shop,office:properties.office};
     case 'streets':
       return properties.rail===true||['rail','light_rail','subway','tram','narrow_gauge','monorail'].includes(kind)
-        ? {kind:'rail',railway:kind,bridge,tunnel}
-        : {kind:'road',highway:kind.replace(/_link$/,''),width,lanes,bridge,tunnel};
+        ? {kind:'rail',railway:kind,bridge,tunnel,layer:properties.layer}
+        : {kind:'road',highway:kind.replace(/_link$/,''),width,lanes,bridge,tunnel,oneway:properties.oneway,sidewalk:properties.sidewalk,'sidewalk:left':properties.sidewalk_left,'sidewalk:right':properties.sidewalk_right,markings:properties.markings,layer:properties.layer};
     case 'street_polygons': return tunnel?undefined:{kind:'parking'};
     case 'ocean': return {kind:'water',ocean:true};
     case 'water_polygons': return {kind:'water',ocean:kind==='ocean'||kind==='sea'};

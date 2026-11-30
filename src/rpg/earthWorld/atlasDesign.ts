@@ -34,3 +34,20 @@ export function earthRoadDetail(tags:Tags,width:number,distance:number,side:numb
  for(let i=1;i<count;i++)if(Math.abs(cross-(-width/2+width*i/count))<.48&&((Math.floor(along)%7+7)%7)<3)return 'marking' as const;
  return 'road' as const;
 }
+
+/** Grid supercover for a segment, clipped by querying only the current chunk's cells.
+ * A corner crossing retains side cells in either traversal direction.
+ * Unlike a distance-only raster, this retains a cardinal connection on diagonal railways. */
+export function railTouchesCell(a:{x:number;z:number},b:{x:number;z:number},x:number,z:number){
+ const dx=b.x-a.x,dz=b.z-a.z;
+ if(dx===0&&dz===0)return Math.floor(a.x)===x&&Math.floor(a.z)===z;
+ let lo=0,hi=1;
+ for(const [start,delta,min] of [[a.x,dx,x],[a.z,dz,z]]){
+  if(delta===0){if(start<min||start>=min+1)return false;continue;}
+  const t0=(min-start)/delta,t1=(min+1-start)/delta;
+  lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));
+  if(lo>hi+1e-10)return false;
+ }
+ // Include both side cells at exact corners; the existing railway graph can traverse either.
+ return lo<=hi+1e-10;
+}

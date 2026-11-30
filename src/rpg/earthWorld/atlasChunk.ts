@@ -2,7 +2,7 @@ import { EARTH_CHUNK, EARTH_MAX_Y, EARTH_MIN_Y, type EarthPoint, type EarthProje
 import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
-import {earthRoofProfile,earthRoadDetail} from './atlasDesign';
+import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 
 export const EarthCover = {
   grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
@@ -184,7 +184,7 @@ export async function generateEarthChunk(
       for (let x = Math.max(left, Math.floor(minX - half)); x < Math.min(left + EARTH_CHUNK, Math.ceil(maxX + half)); x++) {
         const i = (z - front) * EARTH_CHUNK + x - left;
         const {distance, side, direction} = lineDistance(shape, x + .5, z + .5);
-        if (distance > half || chunk.heights[i] === MISSING_HEIGHT) continue;
+        if (chunk.heights[i] === MISSING_HEIGHT || distance > half && !(project.designVersion===1&&shape.kind==='rail'&&railTouchesCell(shape.a,shape.b,x,z))) continue;
         if (shape.kind === 'coast') {
           if (distance < coastal[i]) { coastal[i] = distance; coastID[i] = side > 0 ? 1 : 0; }
           continue;
@@ -249,7 +249,7 @@ export async function generateEarthChunk(
     const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+(revised??(meters+(pitched&&project.quality!=='light' ?
       Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0))));
     chunk.base[i] = Math.max(EARTH_MIN_Y, bottom);
-    chunk.roof[i] = project.designVersion===1?Math.max(chunk.base[i]+2,roof):roof;
+    chunk.roof[i] = project.designVersion===1?Math.min(EARTH_MAX_Y,Math.max(chunk.base[i]+2,roof)):roof;
     chunk.building[i] = style;
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
   }
