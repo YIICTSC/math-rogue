@@ -32,3 +32,38 @@ const region=Buffer.alloc(4*4096);region.set([0,0,2,1,0,0,3,1]);for(const off of
 const multi=await readAnvilArea(new Blob([region]),0,0,0,2,1,2);assert.equal(multi.blueprint.cells.length,16384);assert(multi.blueprint.cells.some(c=>c.x===31&&c.y===31&&c.z===15));assert.equal(multi.nonAir,16384);
 await assert.rejects(()=>readAnvilArea(new Blob([region]),0,0,0,3,1,2));
 console.log('PASS: multi-chunk Anvil file slices and expanded Java/Bedrock structures');
+
+import {litematicToBlueprint,readSchematic} from '../src/rpg/earthWorld/importers/schematic.mjs';
+import {gzipSync} from 'node:zlib';
+const packed=(ids,bits)=>{
+ const data=Array(Math.ceil(ids.length*bits/64)).fill(0n);
+ for(let i=0;i<ids.length;i++){
+  const at=i*bits,j=Math.floor(at/64),shift=at%64,value=BigInt(ids[i]);
+  data[j]=BigInt.asUintN(64,data[j]|value<<BigInt(shift));
+  if(shift+bits>64)data[j+1]|=value>>BigInt(64-shift);
+ }
+ return data;
+};
+const palette=['air','stone','bricks','glass','command_block'].map(n=>({Name:'minecraft:'+n}));
+const r=(position,size,ids)=>({Position:{x:position[0],y:position[1],z:position[2]},Size:{x:size[0],y:size[1],z:size[2]},BlockStatePalette:palette,BlockStates:packed(ids,3)});
+const ids=Array(32).fill(0);ids[0]=1;ids[21]=2;ids[31]=4;
+const aRegion=r([7,2,-3],[-8,2,2],ids),bRegion=r([8,2,-3],[1,1,1],[3]);
+const lm={Version:6,Regions:{main:aRegion,annex:bRegion}};
+const result=litematicToBlueprint(lm,'Campus',true);
+assert.equal(result.nonAir,4);assert.deepEqual(result.unsupported,['minecraft:command_block']);
+assert.deepEqual(result.blueprint.cells,[{x:0,y:0,z:0,block:'stone',rotation:0},{x:5,y:1,z:0,block:'brick',rotation:0},{x:8,y:0,z:0,block:'glass',rotation:0}]);
+assert.throws(()=>litematicToBlueprint(lm));assert.throws(()=>litematicToBlueprint({...lm,Version:99},'x',true));
+assert.throws(()=>litematicToBlueprint({...lm,Regions:{...lm.Regions,overlap:r([0,2,-3],[1,1,1],[1])}},'x',true));
+assert.throws(()=>litematicToBlueprint({...lm,Regions:{main:{...aRegion,BlockStates:[0n]}}},'x',true));
+assert.throws(()=>litematicToBlueprint({...lm,Regions:{main:{...aRegion,BlockStates:packed(Array(32).fill(7),3)}}},'x',true));
+assert.throws(()=>litematicToBlueprint({...lm,Regions:{...lm.Regions,remote:r([100,0,0],[1,1,1],[1])}},'x',true));
+// Real gzip NBT fixture with signed coordinates and a cross-word palette index.
+const triple=(name,obj)=>tag(10,name,compound(...Object.entries(obj).map(([k,v])=>tag(3,k,int(v)))));
+const longs=values=>bytes(int(values.length),...values.map(v=>{const b=Buffer.alloc(8);b.writeBigUInt64BE(v);return b;}));
+const regionTag=(name,row)=>tag(10,name,compound(triple('Position',row.Position),triple('Size',row.Size),
+ tag(9,'BlockStatePalette',bytes([10],int(row.BlockStatePalette.length),...row.BlockStatePalette.map(v=>compound(tag(8,'Name',str(v.Name)))))),
+ tag(12,'BlockStates',longs(row.BlockStates))));
+const litematicNbt=bytes([10],str(''),compound(tag(3,'Version',int(6)),tag(10,'Regions',compound(regionTag('main',aRegion),regionTag('annex',bRegion)))));
+const file=new Blob([gzipSync(litematicNbt)]);Object.defineProperty(file,'name',{value:'Campus.litematic'});
+assert.deepEqual(await readSchematic(file,true),result);
+console.log('PASS: Litematica signed multi-region positions, cross-word palette, limits and real gzip NBT');

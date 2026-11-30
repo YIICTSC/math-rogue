@@ -41,8 +41,58 @@ export function bedrockStructureToBlueprint(s,name='Minecraft import',large=fals
  const entries=[];for(let i=0;i<n;i++){const id=indices[0][i];if(id===-1)continue;const p=palette[id];if(typeof p?.name!=='string')throw Error('Invalid block');entries.push({pos:[Math.floor(i/(h*d)),Math.floor(i/d)%h,i%d],state:p.name});}
  const result=structureCells(size,entries,name,large);if(indices[1].some(i=>i!==-1&&palette[i]?.name!=='minecraft:air'))result.unsupported.push('secondary layer');return result;
 }
+
+/** Litematica v4-v6, tight 64-bit packing. Signed region sizes extend from Position.
+ * Normalize the complete bounding box; air never erases another region or the geographic world.
+ * Entities, tile entities, commands, ticks and inventory are ignored. */
+export function litematicToBlueprint(root,name='Minecraft import',large=false){
+ const maxAxis=large?64:8,maxVolume=large?262144:512,maxBlocks=large?18000:48;
+ if(!root||![4,5,6].includes(root.Version)||!root.Regions||typeof root.Regions!=='object'||Array.isArray(root.Regions))throw Error('Unsupported Litematic format');
+ const regions=Object.values(root.Regions);
+ if(!regions.length||regions.length>64)throw Error('Litematic region limit');
+ const axes=['x','y','z'],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity],parts=[];
+ let volume=0;
+ for(const r of regions){
+  const pos=axes.map(a=>r?.Position?.[a]),signed=axes.map(a=>r?.Size?.[a]);
+  if(!pos.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=30000000)||!signed.every(n=>Number.isInteger(n)&&n!==0&&Math.abs(n)<=maxAxis))throw Error('Invalid Litematic bounds');
+  const size=signed.map(Math.abs),start=pos.map((n,i)=>n+Math.min(0,signed[i]+1)),count=size.reduce((a,b)=>a*b,1);
+  // Positive dimensions start exactly at Position; negative ones start at Position+Size+1.
+  for(let i=0;i<3;i++){min[i]=Math.min(min[i],start[i]);max[i]=Math.max(max[i],start[i]+size[i]-1);}
+  if((volume+=count)>maxVolume)throw Error('Litematic volume limit');
+  const palette=r.BlockStatePalette,data=r.BlockStates;
+  if(!Array.isArray(palette)||!palette.length||palette.length>4096||palette.some(v=>typeof v?.Name!=='string'||v.Name.length>256))throw Error('Invalid Litematic palette');
+  const bits=Math.max(2,Math.ceil(Math.log2(palette.length)));
+  if(!Array.isArray(data)||data.length!==Math.ceil(count*bits/64)||data.some(v=>typeof v!=='bigint'||v<0n||v>0xffffffffffffffffn))throw Error('Invalid Litematic packed data');
+  parts.push({size,start,count,palette,data,bits});
+ }
+ if(max.some((n,i)=>n-min[i]+1>maxAxis))throw Error('Litematic combined bounds limit');
+ const cells=[],unsupported=new Set(),seen=new Set();let nonAir=0;
+ for(const {size:[w,h,d],start,count,palette,data,bits} of parts){
+  const mask=(1n<<BigInt(bits))-1n;
+  for(let i=0;i<count;i++){
+   const bit=i*bits,word=Math.floor(bit/64),shift=bit%64;
+   let value=data[word]>>BigInt(shift);
+   if(shift+bits>64)value|=data[word+1]<<BigInt(64-shift);
+   const entry=palette[Number(value&mask)];
+   if(!entry)throw Error('Litematic palette index');
+   const state=entry.Name;
+   if(['minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:structure_void'].includes(state))continue;
+   if(++nonAir>maxBlocks)throw Error('Litematic non-air limit');
+   const x=start[0]-min[0]+i%w,y=start[1]-min[1]+Math.floor(i/(w*d)),z=start[2]-min[2]+Math.floor(i/w)%d;
+   const key=[x,y,z].join(',');
+   if(seen.has(key))throw Error('Overlapping non-air Litematic regions');
+   seen.add(key);
+   const block=mapMinecraftBlock(state);
+   if(!block){unsupported.add(state);continue;}
+   cells.push({x,y,z,block,rotation:0});
+  }
+ }
+ if(!cells.length)throw Error('No supported blocks');
+ return {blueprint:{version:1,name:String(name).replace(/[\u0000-\u001f]/g,'').trim().slice(0,32)||'Minecraft import',cells},unsupported:[...unsupported],nonAir};
+}
+
 export async function readSchematic(file,large=false){
- if(file.size>LIMIT)throw Error('Compressed file too large');const head=new Uint8Array(await file.slice(0,2).arrayBuffer());let stream=file.stream();if(head[0]===31&&head[1]===139)stream=stream.pipeThrough(new DecompressionStream('gzip'));const reader=stream.getReader(),chunks=[];let size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>LIMIT)throw Error('Expanded NBT too large');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}const data=new Uint8Array(size);let at=0;for(const part of chunks){data.set(part,at);at+=part.length;}const bedrock=/\.mcstructure$/i.test(file.name),java=/\.nbt$/i.test(file.name);const parsed=parseNbt(data,bedrock,large),name=file.name.replace(/\.(?:schem|nbt|mcstructure)$/i,'');return bedrock?bedrockStructureToBlueprint(parsed,name,large):java?javaStructureToBlueprint(parsed,name,large):schematicToBlueprint(parsed,name,large);
+ if(file.size>LIMIT)throw Error('Compressed file too large');const head=new Uint8Array(await file.slice(0,2).arrayBuffer());let stream=file.stream();if(head[0]===31&&head[1]===139)stream=stream.pipeThrough(new DecompressionStream('gzip'));const reader=stream.getReader(),chunks=[];let size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>LIMIT)throw Error('Expanded NBT too large');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}const data=new Uint8Array(size);let at=0;for(const part of chunks){data.set(part,at);at+=part.length;}const bedrock=/\.mcstructure$/i.test(file.name),java=/\.nbt$/i.test(file.name),litematic=/\.litematic$/i.test(file.name);const parsed=parseNbt(data,bedrock,large),name=file.name.replace(/\.(?:schem|nbt|mcstructure|litematic)$/i,'');return bedrock?bedrockStructureToBlueprint(parsed,name,large):java?javaStructureToBlueprint(parsed,name,large):litematic?litematicToBlueprint(parsed,name,large):schematicToBlueprint(parsed,name,large);
 }
 
 export function mapMinecraftBlock(name){return typeof name==='string'&&name.startsWith('minecraft:')&&Object.hasOwn(BLOCK_MAP,name.slice(10))?BLOCK_MAP[name.slice(10)]:null;}
