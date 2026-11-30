@@ -145,3 +145,10 @@ RPGタイトルの「地球ワールド 2.0 β」から開く。地名・施設�
 - 専用サーバーのストレージへの永続保存、再起動後の共同ワールド復元を実装する。Peer部屋はローカルTURNで接続を検証した。公開環境の接続経路の実機確認を続ける。
 - Minecraftワールド全体の変換、Litematica、Bedrock LevelDB、許諾済みWorldCraft出力形式の対応を続ける。
 - iPhone・iPadのSafari、Windows学習端末、Android、Steam版で描画品質、通信、タッチ操作を実機確認する。
+
+## 2.0 realism iteration 1 (development)
+- New projects carry `designVersion:1`. Existing projects without the flag keep the previous roof and road generation. New buildings keep the measured/estimated total height envelope and generate gabled, hipped, pyramidal and skillion roofs inside it. New road markings respect lanes, one-way and explicit sidewalks, and parking receives inferred paint in the near renderer. These are procedural approximations, not surveyed façade or parking geometry. Dedicated server health advertises the new design version; a matching server build is required for new dedicated rooms.
+- The far terrain mask now follows actually rendered, complete 16 m meshes, not a fixed square cutout. It fills missing fine meshes with coarse relief, expands the high-quality view distance and avoids high-altitude fog overriding Earth settings. Far terrain is display only; movement still requires real chunks.
+- Local CityGML can resolve same-document GML polygon IDs, never external references. The wide import permits up to 32 MiB XML, 20k buildings and 1m vertices, subject to the existing vector index and backup limits. It is still not bulk PLATEAU download or 3D Tiles.
+- Optional `EARTH_CHECKPOINT_DIR` stores independent room construction checkpoints with atomic replacement. Uses server-generated IDs, 32 MiB/250k edits per backup, max 32 archives, no public endpoint or participant data. Only block edits and rotations are covered; a persistent volume must be configured by the operator. Live room restore, authentication/ownership, devices/containers and full online persistence remain follow-up work. No Render deployment or disk configuration performed.
+- Added tests for new roof/road rules, old project version, terrain masking, linked CityGML and construction archive readback. Road vehicles, active rail timetables and whole Minecraft worlds remain follow-up tasks.

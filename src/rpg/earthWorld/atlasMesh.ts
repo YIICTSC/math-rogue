@@ -92,6 +92,10 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
         for (const {side} of sides) dry.side(side, dx, height, grade - .55, dz, step, '#9a9890');
       }
     }
+    if (w.earthProject?.designVersion===1&&step===1&&chunk.cover[i]===EarthCover.pavement&&!chunk.building[i]&&lake===MISSING_HEIGHT&&grade===MISSING_HEIGHT&&!Object.hasOwn(edits,`${x},${height-1},${z}`)&&!Object.hasOwn(edits,`${x},${height},${z}`)) {
+      const mod=(a:number,b:number)=>((a%b)+b)%b;
+      if(mod(x,3)===0&&mod(z,7)<5)dry.top(dx+.42,height+.012,dz,.16,'#e9e5d0',false,1);
+    }
     if (chunk.track[i] && grade >= height && edits[`${x},${grade},${z}`] !== null) {
       dry.top(dx, grade + .075, dz, step, '#a39987');
       const alongX = chunk.track[i] === 2;
@@ -163,6 +167,9 @@ export class EarthChunkMeshes {
   private identity?: string;
   private lastKey?: string;
   private complete = false;
+  private covered = new Set<string>();
+  /** The coarse terrain may be hidden only by meshes that have actually been built. */
+  get coverage():ReadonlySet<string> {return this.covered;}
   constructor(scene: THREE.Object3D, private low: boolean) {
     this.group.name = 'Geographic chunks';
     scene.add(this.group);
@@ -212,10 +219,13 @@ export class EarthChunkMeshes {
       this.objects.set(name,{group,chunk,neighbours,edits,step,faces:dry.faces+wet.faces});
       built++;
     }
+    const next=new Set([...this.objects].filter(([,entry])=>entry.faces>0&&!entry.chunk.heights.includes(MISSING_HEIGHT)).map(([name])=>name));
+    if(next.size!==this.covered.size||[...next].some(name=>!this.covered.has(name)))this.covered=next;
   }
   dispose() {
     for (const key of this.objects.keys()) this.remove(key);
     this.group.removeFromParent();
+    this.covered=new Set();
     this.ground.dispose();
     this.water.dispose();
   }

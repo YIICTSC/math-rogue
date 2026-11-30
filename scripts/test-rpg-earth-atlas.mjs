@@ -13,7 +13,20 @@ try {
 
   const demo=vectors.EARTH_DEMOS[0];
   const project=atlas.makeEarthProject('Tomisato test',demo);
-  assert.equal(project.size,4000);
+  assert.equal(project.size,4000);assert.equal(project.designVersion,1);assert.equal(atlas.readEarthProject({...project,designVersion:undefined}).designVersion,undefined);assert.equal(atlas.readEarthProject({...project,designVersion:2}),undefined);
+  const design=await load('earthWorld/atlasDesign');
+  assert.equal(design.earthRoofProfile({'roof:shape':'gabled'},1,8,3,.5,.5,true,false),8);
+  assert.equal(design.earthRoofProfile({'roof:shape':'gabled'},1,8,3,.5,0,true,false),5);
+  assert.equal(design.earthRoofProfile({'roof:shape':'hipped'},1,8,3,0,.5,true,false),5);
+  assert.equal(design.earthRoofProfile({'roof:shape':'skillion'},1,8,3,.5,1,true,false),8);
+  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'no'},6,2.7,1,0),'road');
+  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,1,0),'footpath');
+  assert.equal(design.earthRoadDetail({highway:'residential',sidewalk:'left'},6,2.7,-1,0),'road');
+  assert.equal(design.earthRoadDetail({highway:'residential',lanes:1},6,0,0,0),'road');
+  assert.equal(design.earthRoadDetail({highway:'primary',lanes:4},12,3,1,0),'marking');
+  const relief=await load('earthWorld/atlasRelief');
+  assert.equal(relief.reliefTileMask(0,0,new Set(['0,0','1,0','-1,0'])),'0,0;1,0');
+  assert.equal(relief.reliefTileMask(-256,0,new Set(['-1,0','0,0'])),'-1,0');
   assert.equal(atlas.inEarthWorld(project,2000,0),false);
   assert.equal(atlas.inEarthWorld(project,-2000,0),true);
   for(const size of atlas.EARTH_SIZES){

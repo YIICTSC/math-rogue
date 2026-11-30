@@ -23,10 +23,11 @@ import {EARTH_VECTOR_VERSION,readEarthProject} from '../src/rpg/earthWorld/atlas
 import {addEarthPlayer,createEarthWorld} from '../src/rpg/earthWorld/atlasWorld';
 import {EarthChunkWriter} from '../src/rpg/earthWorld/atlasWire';
 import {createServerEarth} from './earthRooms';
+import {createEarthCheckpoint} from './earthCheckpoint';
 
 type Member = { socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport; earthChunks?:EarthChunkWriter; earthSentAt?:number };
 type Reservation = {id:string; spectator?:boolean; expiresAt:number};
-type Room = {machineryProtocol?:1; world: World; host: string; members: Map<string, Member>; revision: number; emptyAt: number; reservations:Map<string,Reservation>; residentCache?:Map<string,CreatedResident>; heroCache?: Map<string,World["players"][string]["hero"]>; deltas?:WorldDeltaWriter; atlas?:ReturnType<typeof createServerEarth> };
+type Room = {machineryProtocol?:1; world: World; host: string; members: Map<string, Member>; revision: number; emptyAt: number; reservations:Map<string,Reservation>; residentCache?:Map<string,CreatedResident>; heroCache?: Map<string,World["players"][string]["hero"]>; deltas?:WorldDeltaWriter; atlas?:ReturnType<typeof createServerEarth>; checkpoint?:ReturnType<typeof createEarthCheckpoint> };
 const REJOIN_MS = 120_000;
 const rooms = new Map<string, Room>();
 const allowed = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(s=>s.trim()).filter(Boolean));
@@ -38,7 +39,7 @@ const server = createServer((req,res)=>{
     res.setHeader('Vary','Origin');
   }
   res.writeHead(req.url === '/health' ? 200 : 404);
-  res.end(JSON.stringify(req.url === '/health' ? {ok:true,service:'learning-rogue',protocol:1,rooms:rooms.size,features:{quizShow:1,secretMission:1,earthAtlas:2,earthVectorVersion:EARTH_VECTOR_VERSION}} : {error:'not found'}));
+  res.end(JSON.stringify(req.url === '/health' ? {ok:true,service:'learning-rogue',protocol:1,rooms:rooms.size,features:{quizShow:1,secretMission:1,earthAtlas:2,earthDesignVersion:1,earthVectorVersion:EARTH_VECTOR_VERSION}} : {error:'not found'}));
 });
 const sockets = new WebSocketServer({noServer:true,maxPayload:512*1024,perMessageDeflate:false});
 server.on('upgrade',(req,socket,head)=>{if(secretMissionUpgrade(req,socket,head,allowed))return;if(quizShowUpgrade(req,socket,head,allowed))return;if(vrUpgrade(req,socket,head,allowed))return;if(miniUpgrade(req,socket,head,allowed))return;if(golfUpgrade(req,socket,head,allowed))return;if(tennisUpgrade(req,socket,head,allowed))return;if(dodgeballUpgrade(req,socket,head,allowed))return;if(basketballUpgrade(req,socket,head,allowed))return;if(req.url!=='/online'){socket.destroy();return;}sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,req));});
@@ -98,7 +99,7 @@ sockets.on('connection',(socket,request)=>{
         if(project){
           clearTimeout(timeout);
           preparingAtlas=true;
-          const atlas=createServerEarth(world,project);candidate.atlas=atlas;
+          const atlas=createServerEarth(world,project);candidate.atlas=atlas;candidate.checkpoint=createEarthCheckpoint(world);
           rooms.set(code,candidate);
           const maxTime=setTimeout(()=>atlas.close(),30000);
           try{
@@ -154,7 +155,7 @@ sockets.on('connection',(socket,request)=>{
     if(d.type==='session-end'){
       if(room.host===m.id && endSession(sessionResult('rpg',room.world),room.members.values())){
         room.world.ended=true;
-        for(const [code,candidate] of rooms)if(candidate===room){room.atlas?.close();rooms.delete(code);}
+        for(const [code,candidate] of rooms)if(candidate===room){void room.checkpoint?.flush();room.atlas?.close();rooms.delete(code);}
       }
       return;
     }
@@ -188,7 +189,7 @@ sockets.on('connection',(socket,request)=>{
       room.world.revision++;
     }else if(m.admitted)removePlayer(room.world,m.id);
     if(room.machineryProtocol)transferHost(room,roomCode);
-    if(!room.members.size)room.emptyAt=Date.now();
+    if(!room.members.size){room.emptyAt=Date.now();void room.checkpoint?.flush();}
   });
 });
 function sendAtlasTerrain(room:Room,now:number){
@@ -209,8 +210,9 @@ const tick=setInterval(()=>{
     for(const [token,holder]of room.reservations)if(holder.expiresAt<=now){
       room.reservations.delete(token);removePlayer(room.world,holder.id);
     }
-    if(room.emptyAt && now-room.emptyAt>(room.machineryProtocol?REJOIN_MS:60_000)){room.atlas?.close();rooms.delete(code);continue;}
+    if(room.emptyAt && now-room.emptyAt>(room.machineryProtocol?REJOIN_MS:60_000)){void room.checkpoint?.flush();room.atlas?.close();rooms.delete(code);continue;}
     if(!room.members.size)continue;
+    room.checkpoint?.tick(now);
     room.atlas?.center(room.members.keys());
     advanceWorld(room.world);
     for(const member of room.members.values()){
@@ -246,4 +248,4 @@ const tick=setInterval(()=>{
 },100);
 const heartbeat=setInterval(()=>{for(const socket of sockets.clients){const m=[...rooms.values()].flatMap(r=>[...r.members.values()]).find(m=>m.socket===socket);if(!m)continue;if(!m.alive){socket.terminate();continue;}m.alive=false;socket.ping();}},30000);
 server.listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('Learning Rogue game server ready'));
-process.on('SIGTERM',()=>{clearInterval(tick);clearInterval(heartbeat);for(const room of rooms.values())room.atlas?.close();closeSecretMissionRooms();closeQuizShowRooms();closeMiniRooms();closeGolfRooms();closeTennisRooms();closeDodgeRooms();closeBasketRooms();closeVrRooms();for(const s of sockets.clients)s.close(1001,'Server restarting');server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),5000).unref();});
+process.on('SIGTERM',()=>{clearInterval(tick);clearInterval(heartbeat);for(const room of rooms.values())room.atlas?.close();closeSecretMissionRooms();closeQuizShowRooms();closeMiniRooms();closeGolfRooms();closeTennisRooms();closeDodgeRooms();closeBasketRooms();closeVrRooms();for(const s of sockets.clients)s.close(1001,'Server restarting');server.close(()=>{void Promise.allSettled([...rooms.values()].map(room=>room.checkpoint?.flush())).then(()=>process.exit(0));});setTimeout(()=>process.exit(0),5000).unref();});

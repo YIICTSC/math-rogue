@@ -160,7 +160,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       health.protocol=health.protocol==='ws:'?'http:':health.protocol==='wss:'?'https:':health.protocol;
       const response=await fetch(health,{signal:AbortSignal.timeout(15000),cache:'no-store'});
       const features=response.ok&&(await response.json()).features;
-      if(features?.earthAtlas!==2||draft.project.vectorVersion!==features.earthVectorVersion)throw new Error('Earth server unavailable');
+      if(features?.earthAtlas!==2||draft.project.vectorVersion!==features.earthVectorVersion||draft.project.designVersion&&features.earthDesignVersion!==draft.project.designVersion)throw new Error('Earth server unavailable');
       if(alive.current)onStart({...draft,server:true});
     }catch{if(alive.current)setMessage(L('専用サーバーの対応版が必要です。端末に保存したワールドから共同建築を開始できます。','This requires an updated dedicated server. You can host a shared world from your local saves.','あたらしいサーバーがひつようです。ほぞんしたワールドでいっしょにつくれます。'));}
     finally{if(alive.current)setBusy(false);}
@@ -253,7 +253,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           const file=event.target.files?.[0];setSource(undefined);setPending(undefined);if(!file||file.size>EARTH_VECTOR_LIMIT)return;
           void file.text().then(async data=>{
             try {
-              const features=/\.(?:xml|gml)$/i.test(file.name)?(await import('./importers/citygml.mjs')).cityGmlToFeatures(data):JSON.parse(data);
+              const features=/\.(?:xml|gml)$/i.test(file.name)?(await import('./importers/citygml.mjs')).cityGmlToFeatures(data,{wide:true}):JSON.parse(data);
               const {VectorIndex}=await import('./vectorAtlas');
               new VectorIndex(makeEarthProject(name,point,size,quality),features);
               setSource(JSON.stringify(features));setMessage(file.name);

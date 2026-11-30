@@ -143,7 +143,7 @@ export default function WorldScene3D(props: SceneProps) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#9acbd6");
     scene.fog = new THREE.FogExp2("#9acbd6", 0.038);
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.06, props.world.earthProject ? (profile.low?720:1500) : prefs.mapQuality==="low"?360:600),
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.06, props.world.earthProject ? (profile.low?850:1900) : prefs.mapQuality==="low"?360:600),
       sun = new THREE.DirectionalLight("#fff1cc", 2.1);
     sun.position.set(-8, 18, 9);
     sun.castShadow = profile.shadows;
@@ -1280,11 +1280,11 @@ export default function WorldScene3D(props: SceneProps) {
       sun.target.position.set(camera.position.x, camera.position.y-1.62, camera.position.z);
       sun.target.updateMatrixWorld();
       skyDome.position.copy(camera.position);
-      relief?.update(activeEarthChunks(w)?.sampleRelief,avatar.root.position.x,avatar.root.position.z);
+      relief?.update(activeEarthChunks(w)?.sampleRelief,avatar.root.position.x,avatar.root.position.z,atlas?.coverage);
       if(relief)renderer.domElement.dataset.earthRelief=String(relief.group.children.length);
       const realm=w.dimensionId, phase = realm ? realm==='geode'||realm==='echo'?3:realm==='embers'?2:1 : calendar(w).phase;
       const exterior=!legacyRegion(camera.position.x,camera.position.z),pool=voxelWater(w,camera.position.x,camera.position.z,camera.position.y),underwater=!!pool&&camera.position.y<pool.surface&&camera.position.y>=pool.surface-pool.depth;
-      (scene.fog as THREE.FogExp2).density=underwater?.11:camera.position.y>170?.0035:w.earthProject ? profile.low?.003:.0012 : profile.low?.003:.0018;
+      (scene.fog as THREE.FogExp2).density=underwater?.11:w.earthProject ? profile.low?.0024:.00085 : camera.position.y>170?.0035:profile.low?.003:.0018;
       if(underwater){scene.background=new THREE.Color('#28748b');(scene.fog as THREE.FogExp2).color.set('#28748b');}
       renderer.domElement.dataset.actorSprites=String(actors.children.filter(o=>o instanceof THREE.Sprite).length);
       // Only the local protagonist uses a 3D model; every other actor keeps its artwork.

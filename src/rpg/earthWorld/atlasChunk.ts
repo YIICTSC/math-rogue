@@ -2,6 +2,7 @@ import { EARTH_CHUNK, EARTH_MAX_Y, EARTH_MIN_Y, type EarthPoint, type EarthProje
 import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
+import {earthRoofProfile,earthRoadDetail} from './atlasDesign';
 
 export const EarthCover = {
   grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
@@ -187,6 +188,7 @@ export async function generateEarthChunk(
           if (chunk.water[i] === MISSING_HEIGHT) asWater(i, width >= 6 ? 3 : 1);
           continue;
         }
+        if(shape.kind!=='road'&&shape.kind!=='rail')continue;
         const rail = shape.kind === 'rail';
         const foot = ['footway','path','cycleway','steps'].includes(String(shape.tags.highway));
         if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary'].includes(String(shape.tags.highway))) continue;
@@ -200,6 +202,7 @@ export async function generateEarthChunk(
         const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
         chunk.deck[i] = tunnel ? bed - Math.max(5, -layer * 5) : bridge ? bed + Math.max(3, layer * 4) : bed;
         chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
+          project.designVersion===1 ? EarthCover[project.quality==='light'?'road':earthRoadDetail(shape.tags,width,distance,side,direction?x:z)] :
           project.quality !== 'light' && width >= 5 && distance < .46 && mod(direction ? x : z, 7) < 3 ? EarthCover.marking :
           shape.tags.sidewalk && half - distance < 1 ? EarthCover.footpath : EarthCover.road;
         chunk.track[i] = rail ? direction + 1 : 0;
@@ -235,8 +238,10 @@ export async function generateEarthChunk(
     const fraction = wide ? (gz - minZ) / (maxZ - minZ) : (gx - minX) / (maxX - minX);
     const pitch = Math.min(12, Math.max(1, metres(shape.tags['roof:height']) || Math.min(4, meters / 3)));
     const surface=shape.tags['plateau:roof']===true?roofHeight(shape.rings[0],gx,gz):undefined;
-    const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+meters+(pitched&&project.quality!=='light' ?
-      Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0));
+    const revised=project.designVersion===1?earthRoofProfile(shape.tags,style,meters,metres(shape.tags['roof:height']),
+      (gx-minX)/Math.max(.001,maxX-minX),(gz-minZ)/Math.max(.001,maxZ-minZ),wide,project.quality==='light'):undefined;
+    const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+(revised??(meters+(pitched&&project.quality!=='light' ?
+      Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0))));
     chunk.base[i] = Math.max(EARTH_MIN_Y, bottom);
     chunk.roof[i] = roof;
     chunk.building[i] = style;

@@ -1,0 +1,35 @@
+import type {VectorShape} from './vectorAtlas';
+type Tags=VectorShape['tags'];
+const word=(value:unknown)=>String(value??'').toLowerCase();
+const clamp=(x:number)=>Math.max(0,Math.min(1,x));
+
+/** Height is the total envelope, not the wall height. Roof shape changes the profile within it. */
+export function earthRoofProfile(tags:Tags,style:number,total:number,requested:number,fx:number,fz:number,wide:boolean,light:boolean){
+ const shape=word(tags['roof:shape'])||([1,6,7].includes(style)?'gabled':'flat');
+ if(light||!['gabled','hipped','pyramidal','skillion'].includes(shape)||total<=2)return total;
+ const pitch=Math.min(total-2,12,Math.max(1,Number.isFinite(requested)&&requested>0?requested:Math.min(4,total/3)));
+ const ux=clamp(fx),uz=clamp(fz),cross=wide?uz:ux,along=wide?ux:uz;
+ const ridge=1-Math.abs(2*cross-1);
+ const factor=shape==='skillion'?cross:shape==='pyramidal'?Math.min(ridge,1-Math.abs(2*along-1)):
+   shape==='hipped'?Math.min(ridge,Math.min(1,4*Math.min(along,1-along))):ridge;
+ return Math.max(2,Math.min(total,Math.round(total-pitch+pitch*factor)));
+}
+
+/** Signed side uses the OSM way direction. Do not invent a sidewalk from sidewalk=no. */
+export function earthRoadDetail(tags:Tags,width:number,distance:number,side:number,along:number){
+ const highway=word(tags.highway),sidewalk=word(tags.sidewalk);
+ const left=side>0,right=side<0;
+ const allowed=sidewalk==='yes'||sidewalk==='both'||left&&sidewalk==='left'||right&&sidewalk==='right'||
+   left&&['yes','separate'].includes(word(tags['sidewalk:left']))&&word(tags['sidewalk:left'])!=='separate'||
+   right&&word(tags['sidewalk:right'])==='yes';
+ if(allowed&&width/2-distance<=1&&width>=4)return 'footpath' as const;
+ const lanes=Number(tags.lanes);
+ const oneway=['yes','1','-1','true'].includes(word(tags.oneway));
+ const motor=/^(motorway|trunk|primary|secondary|tertiary|residential|unclassified)(?:_link)?$/.test(highway);
+ if(!motor||width<5||word(tags.markings)==='no'||lanes===1||oneway&&!(lanes>1))return 'road' as const;
+ const count=Number.isInteger(lanes)&&lanes>=2&&lanes<=8?lanes:2;
+ // Distances are measured across the centreline. Lane stripes are world-aligned dashed markings.
+ const cross=side<0?-distance:distance;
+ for(let i=1;i<count;i++)if(Math.abs(cross-(-width/2+width*i/count))<.48&&((Math.floor(along)%7+7)%7)<3)return 'marking' as const;
+ return 'road' as const;
+}

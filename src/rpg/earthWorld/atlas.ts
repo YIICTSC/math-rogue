@@ -22,6 +22,7 @@ export type EarthProject = GeoPoint & {
   mode?: 'creative'|'adventure';
   dataVersion: typeof EARTH_DATA_VERSION;
   vectorVersion?: typeof EARTH_VECTOR_VERSION;
+  designVersion?: 1;
 };
 
 const DEG = Math.PI / 180;
@@ -39,16 +40,17 @@ export function readEarthProject(value: unknown): EarthProject | undefined {
     typeof p.name !== 'string' || !p.name.trim() || p.name.length > 80 ||
     !EARTH_SIZES.includes(p.size) || !EARTH_QUALITIES.includes(p.quality) ||
     p.vectorVersion!==undefined&&p.vectorVersion!==EARTH_VECTOR_VERSION||
+    p.designVersion!==undefined&&p.designVersion!==1||
     p.mode!==undefined&&p.mode!=='creative'&&p.mode!=='adventure'||
     !Number.isInteger(p.datum) || Math.abs(p.datum) > 9000) return undefined;
   return {version: 2, id: p.id, name: p.name, lat: p.lat, lon: wrap(p.lon), size: p.size,
     quality: p.quality, datum: p.datum, ...(p.mode?{mode:p.mode}:{}), dataVersion: EARTH_DATA_VERSION,
-    ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{})};
+    ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{}), ...(p.designVersion?{designVersion:p.designVersion}:{})};
 }
 
 export function makeEarthProject(name: string, origin: GeoPoint, size: EarthSize = 4000, quality: EarthQuality = 'standard',mode?:EarthProject['mode']) {
   const p = readEarthProject({id: crypto.randomUUID(), name: name.trim(), lat:origin.lat, lon:origin.lon, size, quality, mode,
-    version: 2, datum: 0, dataVersion: EARTH_DATA_VERSION, vectorVersion:EARTH_VECTOR_VERSION});
+    version: 2, datum: 0, dataVersion: EARTH_DATA_VERSION, vectorVersion:EARTH_VECTOR_VERSION, designVersion:1});
   if (!p) throw new RangeError('Invalid Earth world settings');
   return p;
 }
