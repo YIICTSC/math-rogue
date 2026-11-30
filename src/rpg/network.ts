@@ -348,7 +348,10 @@ export class RpgRoom {
     if(!this.world||this.closed)return;
     const snapshot=structuredClone(this.world);
     const terrain=this.atlas?.stream.chunks??this.receivedAtlas;
-    if(terrain&&snapshot.earthProject?.id===terrain.project.id)attachEarthChunks(snapshot,terrain);
+    if(terrain&&snapshot.earthProject?.id===terrain.project.id){
+      attachEarthChunks(this.world,terrain);
+      attachEarthChunks(snapshot,terrain);
+    }
     this.update(snapshot);
   }
   private async open(id?: string,waitMs=15_000,silent=false): Promise<Peer> {
@@ -463,6 +466,7 @@ export class RpgRoom {
   private listenAsPeerHost(peer:Peer) {
     const sent=new Map<string,number>();
     const atlasWriters=new Map<string,EarthChunkWriter>();
+    const announcedAtlasCenters=new Map<string,string>();
     const deltas=new WorldDeltaWriter();
     const admitPlayer=(id:string,name:string)=>{
       const world=this.world;
@@ -476,7 +480,15 @@ export class RpgRoom {
       }
       return true;
     };
+    const atlasCenter=(id:string)=>{
+      if(!this.world?.earthProject)return undefined;
+      const point=this.world.players[id]?.position3D;
+      if(!point)return undefined;
+      const {cx,cz}=earthChunkAt(point.x,point.z);
+      return `${cx},${cz}`;
+    };
     const sendAtlas=(conn:DataConnection)=>{
+      if(!this.world?.started)return;
       const terrain=this.atlas?.stream.chunks,position=this.world?.players[conn.peer]?.position3D;
       if(!terrain||!position||conn.dataChannel.bufferedAmount>65536)return;
       let writer=atlasWriters.get(conn.peer);
@@ -489,6 +501,8 @@ export class RpgRoom {
       if(!world)return;
       conn.send({type:'init',world:{...world,tiles:world.tiles.join(',')}});
       sent.set(conn.peer,world.revision);
+      const center=atlasCenter(conn.peer);
+      if(center)announcedAtlasCenters.set(conn.peer,center);
     };
     peer.on("connection", (conn) => {
       // Bound even unauthenticated/pending channels.
@@ -638,6 +652,7 @@ export class RpgRoom {
         } else if(data.type==='state-resync'&&admitted&&this.world.players[conn.peer]) {
           sent.delete(conn.peer);
           atlasWriters.delete(conn.peer);
+          announcedAtlasCenters.delete(conn.peer);
         } else if (
           data.type === "action" &&
           data.action &&
@@ -662,6 +677,7 @@ export class RpgRoom {
         this.connections.delete(conn.peer);
         sent.delete(conn.peer);
         atlasWriters.delete(conn.peer);
+        announcedAtlasCenters.delete(conn.peer);
         this.commands.delete(conn.peer);
         if (this.world&&admitted&&!left&&!this.closed) {
           const player=this.world.players[conn.peer];
@@ -730,11 +746,16 @@ export class RpgRoom {
         if(residents.length)conn.send({type:'resident-assets',residents});
         if(Object.keys(heroes).length)conn.send({type:'heroes',heroes});
         if(conn.dataChannel.bufferedAmount>131072)continue;
+        const center=atlasCenter(conn.peer);
+        const alreadyAnnounced=!!center&&announcedAtlasCenters.get(conn.peer)===center;
+        // Give the already announced neighborhood bandwidth before the next large party snapshot.
+        if(alreadyAnnounced)sendAtlas(conn);
         if(sent.get(conn.peer)!==revision){
           conn.send(delta&&sent.get(conn.peer)===delta.base?delta:{type:'state',state});
           sent.set(conn.peer,revision);
+          if(center)announcedAtlasCenters.set(conn.peer,center);
         }
-        sendAtlas(conn);
+        if(!alreadyAnnounced)sendAtlas(conn);
       }
       sendLabCopies(this.world);
     }, 250);
