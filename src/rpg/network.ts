@@ -6,7 +6,11 @@ import {createHostRoomCode,roomAddress,type OnlineTransport} from '../services/o
 import {changedResidentAssets,stripResidentAssets,type ResidentAssets} from './town/residentTransport';
 import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState} from './worldDelta';
 import type {CreatedResident} from './town/residents';
-import { openCreativeWorld } from './creative';
+import { fillCreativeStock, openCreativeWorld } from './creative';
+import { earthChunkAt, inEarthWorld, readEarthProject, type EarthProject } from './earthWorld/atlas';
+import { attachEarthChunks, EarthChunks } from './earthWorld/atlasRuntime';
+import { applyEarthChunks, EarthChunkWriter, type EarthChunkPacket } from './earthWorld/atlasWire';
+import type { openBrowserEarth } from './earthWorld/atlasBrowser';
 import type { P2PEvent } from "../services/p2pService";
 import Peer, { type DataConnection, type PeerOptions } from "peerjs";
 import {
@@ -38,7 +42,7 @@ async function peerIdentity(secret:string) {
 // Retain binary transport so PeerJS can still chunk large room snapshots.
 type WireWorld = Omit<World, "tiles"> & { tiles: World["tiles"] | string };
 type ServerHello = {name:string}&(
-  {create:true;setup:RpgAdventureSetup|null;minutes:number;gameMode:World['gameMode']} |
+  {create:true;setup:RpgAdventureSetup|null;minutes:number;gameMode:World['gameMode'];earthProject?:EarthProject} |
   {code:string;prepare?:true;resumeToken?:string}
 );
 function unpackWorld(world: WireWorld): World {
@@ -54,6 +58,13 @@ function isNativeProfile(value: unknown): value is NativeProfile {
 import {sessionResult} from '../services/sessionResults';
 import {SessionEnd, sendFinalResult} from '../services/sessionResultDisplay';
 export class RpgRoom {
+  private atlas?: Awaited<ReturnType<typeof openBrowserEarth>>;
+  private receivedAtlas?: EarthChunks;
+  private atlasTimer?: ReturnType<typeof setTimeout>;
+  private atlasStamp = '';
+  private atlasPositions = new Map<string, {x:number;z:number}>();
+  private atlasWarps = new Set<string>();
+  private lastAtlasWarp = new Map<string, number>();
   private sessionEnd = new SessionEnd('rpg', () => this.close(false));
   transport:OnlineTransport='host';
   private labReport?: CodeLabReport;
@@ -161,10 +172,11 @@ export class RpgRoom {
       if(this.receiveDungeon(d))return false;
       if(d.type==='lobby'){const setup=normalizeRpgAdventureSetup(d.setup);if(!setup)throw new Error('冒険設定を受け取れませんでした。');onSetup?.(setup);this.status('');return true;}
       if(d.type==='init'&&d.world){
+        if('create' in packet&&packet.earthProject&&d.world.earthProject?.id!==packet.earthProject.id)throw new Error('このサーバーは地球ワールド2.0に対応していません。');
         this.resumeToken=typeof d.resumeToken==='string'?d.resumeToken:undefined;
         this.world=unpackWorld(d.world);this.publishCodeLab(undefined);this.emit();this.status('');return true;
       }
-      if(this.receiveResidentAssets(d)||this.receiveHeroAssets(d)||this.receiveCodeLab(d))return false;
+      if(this.receiveResidentAssets(d)||this.receiveHeroAssets(d)||this.receiveCodeLab(d)||this.receiveAtlas(d))return false;
       this.receiveSharedWorld(d,()=>this.serverSend({type:'state-resync'}));return false;
     },()=>{
       if(this.closed)return;
@@ -176,7 +188,7 @@ export class RpgRoom {
         });
       }else{this.world=null;this.status('通信が切断されました。部屋に入り直してください。');}
     });
-    this.serverConnection=connection;await connection.open('online',{...packet,machineryProtocol:1,sandboxDeltas:1},reconnecting?20_000:180_000);
+    this.serverConnection=connection;await connection.open('online',{...packet,machineryProtocol:1,sandboxDeltas:1,earthAtlas:2},reconnecting?20_000:180_000);
   }
   private residentAssets=new Map<string,ResidentAssets>();
   private receiveResidentAssets(packet:{type?:string;residents?:ResidentAssets[]}){if(packet.type!=='resident-assets'||!Array.isArray(packet.residents))return false;for(const r of packet.residents){this.residentAssets.set(r.id,r);const target=this.world?.town?.customResidents?.find(x=>x.id===r.id);if(target)Object.assign(target,r);}this.emit();return true;}
@@ -204,6 +216,100 @@ export class RpgRoom {
   private status(message: string) {
     if (!this.closed) this.notifyStatus(message);
   }
+  private receiveAtlas(raw:unknown){
+    const packet=raw as EarthChunkPacket;
+    if(packet?.type!=='earth-atlas-chunks')return false;
+    const world=this.world,project=world?.earthProject&&readEarthProject(world.earthProject),player=world?.players[this.selfId];
+    if(!world||!project||!player?.position3D)return true;
+    if(this.receivedAtlas?.project.id!==project.id)this.receivedAtlas=new EarthChunks(project);
+    if(applyEarthChunks(this.receivedAtlas,player.position3D,packet)){
+      attachEarthChunks(world,this.receivedAtlas);
+      this.emit();
+    }
+    return true;
+  }
+  private async openAtlas(project: EarthProject, offline?:boolean, features?:unknown) {
+    const {openBrowserEarth}=await import('./earthWorld/atlasBrowser');
+    const atlas=await openBrowserEarth(project,()=>{
+      if(this.closed||this.atlasTimer)return;
+      this.atlasTimer=setTimeout(()=>{this.atlasTimer=undefined;this.emit();},75);
+    },{offline,features});
+    if(this.closed){atlas.close();throw new Error('Earth room has closed');}
+    this.atlas?.close();
+    this.atlas=atlas;
+    this.atlasStamp='';
+    this.atlasPositions.clear();
+    return atlas.stream;
+  }
+  private centerAtlas(){
+    if(!this.atlas||!this.world)return;
+    const centers=Object.values(this.world.players).filter(p=>!p.spectator&&p.position3D);
+    const stamp=centers.map(p=>{const {cx,cz}=earthChunkAt(p.position3D!.x,p.position3D!.z);return `${p.id}:${cx},${cz}`;}).join('|');
+    if(stamp===this.atlasStamp)return;
+    this.atlasStamp=stamp;
+    const targets=centers.map(p=>{
+      const {x,z}=p.position3D!,before=this.atlasPositions.get(p.id);
+      this.atlasPositions.set(p.id,{x,z});
+      return {x,z,dx:before?Math.sign(x-before.x):0,dz:before?Math.sign(z-before.z):0,radius:p.id===this.selfId?7:3};
+    });
+    for(const id of this.atlasPositions.keys())if(!centers.some(p=>p.id===id))this.atlasPositions.delete(id);
+    this.atlas.stream.center(targets);
+  }
+  async practiceAtlas(name:string,project:EarthProject,setup?:RpgAdventureSetup,offline?:boolean,features?:unknown,build?:import('./earthWorld/atlas').EarthDraft['build']){
+    const {createEarthWorld,addEarthPlayer}=await import('./earthWorld/atlasWorld');
+    this.host=true;
+    const stream=await this.openAtlas(project,offline,features);
+    await stream.preload(0,0,1);
+    if(this.closed)throw new Error('Earth room has closed');
+    const world=createEarthWorld(project,setup);
+    attachEarthChunks(world,stream.chunks);
+    if(!addEarthPlayer(world,this.selfId,name))throw new Error('No playable land in the start area');
+    if(build?.length){
+      await stream.preload(32,32,3);
+      const {installAtlasBuild}=await import('./earthWorld/importedBuild');
+      await installAtlasBuild(world,this.selfId,build);
+    }
+    if(this.closed)throw new Error('Earth room has closed');
+    this.world=world;
+    world.hostId=this.selfId;
+    applyAction(world,this.selfId,{type:'rpg-start'});
+    this.centerAtlas();
+    this.beginLocalTicks();
+    this.emit();
+  }
+  private beginLocalTicks(){
+    this.timer=setInterval(()=>{
+      const world=this.world;
+      if(!world)return;
+      this.centerAtlas();
+      advanceWorld(world);
+      this.publishCodeLab(codeLabReport(world,this.selfId));
+      if(world.revision!==this.lastRevision){this.lastRevision=world.revision;this.emit();}
+    },250);
+  }
+  async goToEarth(x:number,z:number,actor=this.selfId){
+    const world=this.world,project=world?.earthProject;
+    if(!world||!project||!world.creative||!world.started||world.ended||!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||
+      !inEarthWorld(project,x,z)||!world.players[actor]||world.players[actor].spectator||
+      this.atlasWarps.has(actor)||Date.now()-(this.lastAtlasWarp.get(actor)??0)<4000)return false;
+    const action={type:'voxel-earth-warp',x,z} as const;
+    if(this.serverConnection)return this.serverSend({type:'action',action});
+    if(!this.host){this.connections.get('host')?.send({type:'action',action});return true;}
+    if(!this.atlas)return false;
+    this.atlasWarps.add(actor);
+    this.lastAtlasWarp.set(actor,Date.now());
+    try{
+      await this.atlas.stream.preload(x,z,1);
+      if(this.closed||this.world!==world)return false;
+      const ok=applyAction(world,actor,action);
+      if(ok){this.centerAtlas();this.emit();}
+      return ok;
+    }finally{this.atlasWarps.delete(actor);}
+  }
+  retryEarthTerrain(){
+    this.atlas?.dataset.retry();
+    this.atlas?.stream.retry();
+  }
   practice(name: string, setup?: RpgAdventureSetup, timeLimitMinutes = 30, gameMode: World["gameMode"] = "COOP", creative=false) {
     this.host = true;
     this.world = createWorld(
@@ -218,29 +324,32 @@ export class RpgRoom {
       openCreativeWorld(this.world,this.world.players[this.selfId]);
       applyAction(this.world,this.selfId,{type:'rpg-start'});
     }
-    this.timer = setInterval(() => {
-      if (!this.world) return;
-      advanceWorld(this.world);
-      this.publishCodeLab(codeLabReport(this.world,this.selfId));
-      if (this.world.revision !== this.lastRevision) {this.lastRevision=this.world.revision;this.emit();}
-    }, 250);
+    this.beginLocalTicks();
     this.emit();
   }
-  resume(world:World,selfId:string) {
+  resume(world:World,selfId:string,options:{offline?:boolean;features?:unknown}={}) {
     if(!world.players[selfId]||world.ended)throw new Error('保存データを読み込めませんでした。');
     this.host=true;this.selfId=selfId;this.world=structuredClone(world);
     restoreCodeLab(this.world);
     restoreControllerPrograms(this.world,selfId,saveControllerPrograms(world,selfId));
-    this.timer=setInterval(()=>{
-      if(!this.world)return;
-      advanceWorld(this.world);
-      this.publishCodeLab(codeLabReport(this.world,this.selfId));
-      if(this.world.revision!==this.lastRevision){this.lastRevision=this.world.revision;this.emit();}
-    },250);
+    if(this.world.earthProject) {
+      const current=this.world,project=current.earthProject!;
+      void this.openAtlas(project,options.offline,options.features).then(stream=>{
+        if(this.closed||this.world!==current)return;
+        attachEarthChunks(current,stream.chunks);
+        this.centerAtlas();
+        this.emit();
+      }).catch(()=>this.status('地形を読み込めませんでした。'));
+    }
+    this.beginLocalTicks();
     this.emit();
   }
   private emit() {
-    if (this.world && !this.closed) this.update(structuredClone(this.world));
+    if(!this.world||this.closed)return;
+    const snapshot=structuredClone(this.world);
+    const terrain=this.atlas?.stream.chunks??this.receivedAtlas;
+    if(terrain&&snapshot.earthProject?.id===terrain.project.id)attachEarthChunks(snapshot,terrain);
+    this.update(snapshot);
   }
   private async open(id?: string,waitMs=15_000,silent=false): Promise<Peer> {
     const env = import.meta.env;
@@ -319,9 +428,62 @@ export class RpgRoom {
     if(!addPlayer(world,this.selfId,name))throw Error('Could not initialize Earth host');try{const {restoreSharedBuild}=await import('./earthWorld/sharedBuild');await restoreSharedBuild(world,this.selfId);}catch(error){this.close(false);throw error;}this.listenAsPeerHost(peer);
   }
 
+  async createAtlasOnServer(name:string,project:EarthProject,setup?:RpgAdventureSetup){
+    this.transport='server';
+    await this.connectServer({create:true,name,setup:normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({}),minutes:0,gameMode:'COOP',earthProject:project});
+  }
+
+  async createAtlas(name:string,project:EarthProject,setup?:RpgAdventureSetup,features?:unknown,saved?:World,previousId?:string){
+    const {createEarthWorld,addEarthPlayer,restoreEarthHost}=await import('./earthWorld/atlasWorld');
+    const stream=await this.openAtlas(project,false,features);
+    const location=previousId&&saved?.players[previousId]?.position3D;
+    await stream.preload(location?location.x:0,location?location.z:0,1);
+    const world=saved??createEarthWorld(project,normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined);
+    attachEarthChunks(world,stream.chunks);
+    this.transport='host';
+    this.host=true;
+    this.code=createHostRoomCode();
+    const peer=await this.open('learning-rogue-rpg-'+this.code);
+    this.selfId=peer.id;
+    this.world=world;
+    if(saved&&previousId) {
+      const programs=saveControllerPrograms(world,previousId);
+      restoreEarthHost(world,previousId,this.selfId);
+      restoreCodeLab(world);
+      restoreControllerPrograms(world,this.selfId,programs);
+      world.started=false;
+    } else {
+      world.hostId=this.selfId;
+      if(!addEarthPlayer(world,this.selfId,name))throw new Error('No playable land in the start area');
+    }
+    this.centerAtlas();
+    this.listenAsPeerHost(peer);
+  }
+
   private listenAsPeerHost(peer:Peer) {
     const sent=new Map<string,number>();
+    const atlasWriters=new Map<string,EarthChunkWriter>();
     const deltas=new WorldDeltaWriter();
+    const admitPlayer=(id:string,name:string)=>{
+      const world=this.world;
+      if(!world||!addPlayer(world,id,name))return false;
+      if(world.earthProject){
+        const host=world.players[this.selfId],guest=world.players[id];
+        if(!host?.position3D){removePlayer(world,id);return false;}
+        guest.position3D={...host.position3D,vy:undefined,surface2D:true,layered2D:true};
+        guest.x=host.x;guest.y=host.y;
+        if(world.creative)fillCreativeStock(guest);
+      }
+      return true;
+    };
+    const sendAtlas=(conn:DataConnection)=>{
+      const terrain=this.atlas?.stream.chunks,position=this.world?.players[conn.peer]?.position3D;
+      if(!terrain||!position||conn.dataChannel.bufferedAmount>65536)return;
+      let writer=atlasWriters.get(conn.peer);
+      if(!writer){writer=new EarthChunkWriter();atlasWriters.set(conn.peer,writer);}
+      const packet=writer.build(terrain,position);
+      if(packet)conn.send(packet);
+    };
     const init=(conn:DataConnection)=>{
       const world=this.world;
       if(!world)return;
@@ -371,6 +533,7 @@ export class RpgRoom {
           action?: Action;
           version?: number;
           earthWorld?:number;
+          earthAtlas?:number;
           admission?: string;
           profile?: unknown;
           credential?:unknown;
@@ -378,7 +541,7 @@ export class RpgRoom {
         };
         if(data.type==='hello'||data.type==='resume'){
           if(admitted||checkingIdentity)return;
-          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1){
+          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1||this.world.earthProject&&data.earthAtlas!==2){
             conn.send({type:'error',message:'同じバージョンのRPGオンラインで参加してください。'});
             return;
           }
@@ -443,7 +606,7 @@ export class RpgRoom {
             });
             return;
           }
-          if (!addPlayer(this.world, conn.peer, data.name)) {
+          if (!admitPlayer(conn.peer, data.name)) {
             conn.send({ type: "error", message: "部屋が満員です。" });
             return;
           }
@@ -461,7 +624,7 @@ export class RpgRoom {
             return;
           }
           const name = this.pendingInviteNames.get(conn.peer)!;
-          if (!addPlayer(this.world, conn.peer, name)) {
+          if (!admitPlayer(conn.peer, name)) {
             conn.send({ type: "error", message: "部屋が満員です。" });
             return;
           }
@@ -474,6 +637,7 @@ export class RpgRoom {
           admit();
         } else if(data.type==='state-resync'&&admitted&&this.world.players[conn.peer]) {
           sent.delete(conn.peer);
+          atlasWriters.delete(conn.peer);
         } else if (
           data.type === "action" &&
           data.action &&
@@ -486,6 +650,7 @@ export class RpgRoom {
             this.commands.set(conn.peer, { time: now, count: 1 });
           else if (++rate.count > 24) return;
           if(data.action.type==='code-lab'&&data.action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
+          if(data.action.type==='voxel-earth-warp'&&this.world.earthProject){void this.goToEarth(data.action.x,data.action.z,conn.peer).catch(()=>{});return;}
           if (applyAction(this.world, conn.peer, data.action)) this.emit();
         }
       });
@@ -496,6 +661,7 @@ export class RpgRoom {
         this.pendingInviteNames.delete(conn.peer);
         this.connections.delete(conn.peer);
         sent.delete(conn.peer);
+        atlasWriters.delete(conn.peer);
         this.commands.delete(conn.peer);
         if (this.world&&admitted&&!left&&!this.closed) {
           const player=this.world.players[conn.peer];
@@ -530,6 +696,7 @@ export class RpgRoom {
     };
     this.timer = setInterval(() => {
       if (!this.world) return;
+      this.centerAtlas();
       for(const [id,entry] of this.peerReservations)if(entry.expires<Date.now())this.peerReservations.delete(id);
       advanceWorld(this.world);
       this.publishCodeLab(codeLabReport(this.world,this.selfId));
@@ -545,6 +712,7 @@ export class RpgRoom {
       const revision=this.world.revision;
       if(revision===this.lastRevision&&[...this.connections.values()].every(conn=>!this.admittedPeers.has(conn)||
         !conn.open||!this.world?.players[conn.peer]||sent.get(conn.peer)===revision)){
+        for(const conn of this.connections.values())if(this.admittedPeers.has(conn)&&conn.open)sendAtlas(conn);
         sendLabCopies(this.world);
         return;
       }
@@ -561,9 +729,12 @@ export class RpgRoom {
         if(!this.admittedPeers.has(conn)||!conn.open||!this.world.players[conn.peer])continue;
         if(residents.length)conn.send({type:'resident-assets',residents});
         if(Object.keys(heroes).length)conn.send({type:'heroes',heroes});
-        if(conn.dataChannel.bufferedAmount>131072||sent.get(conn.peer)===revision)continue;
-        conn.send(delta&&sent.get(conn.peer)===delta.base?delta:{type:'state',state});
-        sent.set(conn.peer,revision);
+        if(conn.dataChannel.bufferedAmount>131072)continue;
+        if(sent.get(conn.peer)!==revision){
+          conn.send(delta&&sent.get(conn.peer)===delta.base?delta:{type:'state',state});
+          sent.set(conn.peer,revision);
+        }
+        sendAtlas(conn);
       }
       sendLabCopies(this.world);
     }, 250);
@@ -620,8 +791,8 @@ export class RpgRoom {
         else if(!resume)this.status('ホストとの接続が途切れました。');
       };
       conn.on('open',()=>conn.send(resume
-        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,seed:this.world?.seed,credential:this.peerSecret}
-        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
+        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,seed:this.world?.seed,credential:this.peerSecret}
+        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;
@@ -653,7 +824,7 @@ export class RpgRoom {
           return;
         }
         if(!active)return;
-        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data)||this.receiveLabCopy(data))return;
+        if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data)||this.receiveLabCopy(data)||this.receiveAtlas(data))return;
         this.receiveSharedWorld(data,()=>conn.send({type:'state-resync'}));
       });
       conn.on('close',lost);
@@ -685,6 +856,12 @@ export class RpgRoom {
             snapshot.hostId=this.selfId;
             snapshot.revision++;
             this.world=snapshot;
+            if(snapshot.earthProject){
+              const local=this.receivedAtlas;
+              const stream=await this.openAtlas(snapshot.earthProject).catch(()=>undefined);
+              if(stream&&local)for(const chunk of local.values())stream.chunks.put(chunk);
+              if(stream){attachEarthChunks(snapshot,stream.chunks);this.centerAtlas();}
+            }
             restoreCodeLab(snapshot);
             restoreControllerPrograms(snapshot,this.selfId,[...this.labControllerCopies.values()].map(copy=>copy.record));
             restoreLabSubmissions(snapshot,this.selfId,this.labSubmissionCopies.values());
@@ -747,6 +924,9 @@ export class RpgRoom {
     if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
       packet => sendFinalResult([...this.connections.values()].filter(conn=>this.admittedPeers.has(conn)), packet, true))) return;
     this.closed = true;
+    clearTimeout(this.atlasTimer);
+    this.atlas?.close();
+    this.receivedAtlas=undefined;
     const host=this.connections.get('host');
     if(!this.host&&host?.open)host.send({type:'leave'});
     this.hostingCandidate?.destroy();this.hostingCandidate=null;

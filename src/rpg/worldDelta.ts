@@ -72,13 +72,15 @@ export class WorldDeltaWriter {
   private dimensions=new Map<RealmId,PieceWriter>();
   private classroomLayout?:ClassroomLayout;
   private earthTerrain?:World['earthTerrain'];
+  private earthProject?:World['earthProject'];
 
   capture(snapshot:SharedWorldState):DeltaPacket|null {
     if(snapshot.revision===this.base)return null;
     const base=this.base;
     this.base=snapshot.revision;
-    const {voxels,players,realms,codeLabClassroom,earthTerrain,...light}=snapshot;
+    const {voxels,players,realms,codeLabClassroom,earthTerrain,earthProject,earthSaveGeneration:_privateSaveGeneration,...light}=snapshot;
     const terrainChanged=earthTerrain!==this.earthTerrain;this.earthTerrain=earthTerrain;
+    const earthProjectChanged=earthProject!==this.earthProject;this.earthProject=earthProject;
     const layout=codeLabClassroom?.layout;
     const classroomLayout=layout===this.classroomLayout?undefined:layout??null;
     this.classroomLayout=layout;
@@ -96,7 +98,7 @@ export class WorldDeltaWriter {
     }
     for(const id of this.dimensions.keys())if(!wireRealms[id])this.dimensions.delete(id);
     if(base<0)return null;
-    const wire:WireState={...light,...(terrainChanged&&earthTerrain?{earthTerrain}:{}),...(realms?{realms:wireRealms}:{}),
+    const wire:WireState={...light,...(terrainChanged&&earthTerrain?{earthTerrain}:{}),...(earthProjectChanged&&earthProject?{earthProject}:{}),...(realms?{realms:wireRealms}:{}),
       ...(codeLabClassroom?{codeLabClassroom:{revision:codeLabClassroom.revision}}:{}),players:Object.fromEntries(Object.entries(players).map(([id,player])=>{
       const {life,...rest}=player;
       if(!life)return [id,rest];
@@ -158,6 +160,7 @@ export function applyWorldDelta(world:World,packet:DeltaPacket):SharedWorldState
     if(!voxels)return null;
     realms[id]={...realm,voxels};
   }
-  return {...state,...(world.earthTerrain&&!state.earthTerrain?{earthTerrain:world.earthTerrain}:{}),...(voxels?{voxels}:{}),...(wireRealms?{realms}:{}),
+  return {...state,...(world.earthTerrain&&!state.earthTerrain?{earthTerrain:world.earthTerrain}:{}),
+    ...(world.earthProject&&!state.earthProject?{earthProject:world.earthProject}:{}),...(voxels?{voxels}:{}),...(wireRealms?{realms}:{}),
     ...(codeLabClassroom?{codeLabClassroom:{...codeLabClassroom,...(classroomLayout?{layout:classroomLayout}:{})}}:{}),players};
 }

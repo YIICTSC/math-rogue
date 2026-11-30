@@ -1,0 +1,299 @@
+import { EARTH_CHUNK, EARTH_MAX_Y, EARTH_MIN_Y, type EarthPoint, type EarthProject } from './atlas';
+import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
+import type { EarthVectorSource, VectorShape } from './vectorAtlas';
+import type { Block } from '../voxel';
+
+export const EarthCover = {
+  grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
+  pavement: 7, footpath: 8, road: 9, marking: 10, rail: 11, platform: 12,
+} as const;
+export type VectorState = Awaited<ReturnType<EarthVectorSource['chunk']>>['state'];
+export const CHUNK_CELLS = EARTH_CHUNK ** 2;
+const walls = [null, 'plank', 'whiteconcrete', 'brick', 'stonebrick', 'blueglass', 'darkplank', 'terracotta'] as const;
+const defaultRoofs = ['stone', 'darkplank', 'polishedstone', 'terracotta', 'stonebrick', 'blueglass', 'darkplank', 'red_sandstone'] as const;
+const sourceBlocks = ['dirt', 'dirt', 'dirt', 'dirt', 'sand', 'andesite', 'gravel', 'polishedstone', 'gravel', 'basalt',
+  'whiteconcrete', 'gravel', 'stonebrick'] as const;
+export const earthMapPalette = ['#769758', '#436940', '#958755', '#8ba762', '#d8c59c', '#8b949c', '#3d86ab',
+  '#a6a7a4', '#b6a88c', '#4a5961', '#f1e7bd', '#987b65', '#96918b'] as const;
+
+/** Compact column facts. Air, bedrock and ordinary strata are evaluated on demand. */
+export type EarthChunk = {
+  cx: number; cz: number;
+  heights: Int16Array;
+  sources: Uint8Array;
+  cover: Uint8Array;
+  water: Int16Array;
+  deck: Int16Array;
+  track: Uint8Array;
+  base: Int16Array;
+  roof: Int16Array;
+  building: Uint8Array;
+  walls: Uint8Array;
+  status: VectorState;
+  failures: number;
+};
+export const EarthWalls = { edge: 1, entry: 2 } as const;
+
+const missing = () => new Int16Array(CHUNK_CELLS).fill(MISSING_HEIGHT);
+const normalized = (value: string | number | boolean | undefined) => String(value ?? '').toLowerCase();
+const mod = (n: number, d: number) => ((n % d) + d) % d;
+
+function metres(raw: string | number | boolean | undefined) {
+  const text = normalized(raw);
+  const feet = text.match(/^([0-9.]+)\s*(?:ft|')\s*(?:([0-9.]+)\s*")?$/);
+  if (feet) return Number(feet[1]) * .3048 + Number(feet[2] ?? 0) * .0254;
+  return /^[-+]?\d+(?:\.\d+)?(?:\s*m)?$/.test(text) ? Number.parseFloat(text) : NaN;
+}
+
+function buildingStyle(tags: VectorShape['tags']) {
+  const type = [tags.building,tags.amenity,tags.office,tags.shop].map(normalized).join(' ');
+  if (/temple|shrine|religious|church|mosque/.test(type)) return 6;
+  if (/industrial|warehouse|hangar|garage|farm_auxiliary/.test(type)) return 4;
+  if (/office|commercial|retail|supermarket|hotel/.test(type)) return 5;
+  if (/school|university|hospital|civic|public|government|train_station|station/.test(type)) return 2;
+  if (/apartments|dormitory|terrace|residential/.test(type)) return 3;
+  if (/brick|stone/.test(normalized(tags['building:material']))) return 7;
+  return 1;
+}
+
+function buildingHeight(tags: VectorShape['tags'], style: number) {
+  const height = metres(tags.height ?? tags.measuredHeight ?? tags['bldg:measuredHeight']);
+  const levels = Number(tags['building:levels']);
+  if (height > 0) return Math.max(2, Math.round(height));
+  if (levels > 0 && Number.isFinite(levels)) return Math.max(2, Math.round(levels * (style === 5 ? 3.6 : 3)));
+  return [0, 6, 10, 12, 8, 13, 7, 6][style];
+}
+
+function roofHeight(ring: Extract<VectorShape,{type:'area'}>['rings'][number], x:number,z:number) {
+  const a=ring[0];
+  if(a?.height===undefined)return undefined;
+  for(let i=2;i<ring.length;i++){
+    const b=ring[i-1],c=ring[i];
+    if(b.height===undefined||c.height===undefined)continue;
+    const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z;
+    const determinant=bx*cz-cx*bz;
+    if(Math.abs(determinant)<.001)continue;
+    return a.height+((x-a.x)*cz-cx*(z-a.z))*(b.height-a.height)/determinant+
+      (bx*(z-a.z)-(x-a.x)*bz)*(c.height-a.height)/determinant;
+  }
+  return a.height;
+}
+
+function roadWidth(shape: Extract<VectorShape, {type: 'line'}>) {
+  const { tags, kind } = shape;
+  if (kind === 'coast') return 600;
+  const width = metres(tags.width);
+  if (width > 0) return Math.max(1, Math.min(45, width));
+  if (kind === 'rail') return 1.5;
+  if (kind === 'water') return tags.waterway === 'river' ? 12 : tags.waterway === 'canal' ? 6 : 2;
+  const lanes = Number(tags.lanes);
+  if (lanes > 0) return Math.min(36, 1.2 + lanes * 3.1);
+  switch (tags.highway) {
+    case 'motorway': case 'trunk': return 11;
+    case 'primary': return 9;
+    case 'secondary': return 7;
+    case 'tertiary': return 6;
+    case 'residential': case 'unclassified': return 5;
+    case 'footway': case 'path': case 'cycleway': case 'steps': return 1.8;
+    default: return 3;
+  }
+}
+
+function lineDistance({a,b}: Extract<VectorShape, {type: 'line'}>, x: number, z: number) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const length = dx * dx + dz * dz;
+  const t = length ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / length)) : 0;
+  return {distance: Math.hypot(x - a.x - t * dx, z - a.z - t * dz), side: dx * (z - a.z) - dz * (x - a.x),
+    direction: Math.abs(dx) > Math.abs(dz) ? 1 : 0};
+}
+
+function landCover(shape: VectorShape) {
+  const {landuse, natural, leisure} = shape.tags;
+  if (landuse === 'forest' || natural === 'wood' || natural === 'scrub') return EarthCover.forest;
+  if (['farmland','farmyard','orchard','vineyard','greenhouse_horticulture'].includes(String(landuse))) return EarthCover.field;
+  if (natural === 'beach' || natural === 'sand') return EarthCover.sand;
+  if (natural === 'bare_rock') return EarthCover.rock;
+  if (shape.kind === 'parking') return EarthCover.pavement;
+  if (shape.kind === 'platform') return EarthCover.platform;
+  if (leisure) return EarthCover.park;
+  return EarthCover.grass;
+}
+
+function putArea(shape: Extract<VectorShape, {type: 'area'}>, left: number, front: number, width: number,
+  write: (index: number, x: number, z: number) => void) {
+  for (let z = Math.max(front, Math.floor(shape.bounds[1])); z < Math.min(front + width, Math.ceil(shape.bounds[3])); z++) {
+    const crossings: number[] = [];
+    for (const ring of shape.rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i], b = ring[j];
+      if ((a.z > z + .5) !== (b.z > z + .5)) crossings.push(a.x + (z + .5 - a.z) / (b.z - a.z) * (b.x - a.x));
+    }
+    crossings.sort((a, b) => a - b);
+    for (let i = 1; i < crossings.length; i += 2) {
+      const start = Math.max(left, Math.ceil(crossings[i - 1] - .5));
+      const stop = Math.min(left + width, Math.ceil(crossings[i] - .5));
+      for (let x = start; x < stop; x++) write((z - front) * width + x - left, x, z);
+    }
+  }
+}
+
+export async function generateEarthChunk(
+  project: EarthProject, cx: number, cz: number, elevation: ElevationResult, shapes: VectorShape[], status: VectorState,
+  foundationAt: (point: EarthPoint) => Promise<number | undefined>,
+): Promise<EarthChunk> {
+  const chunk: EarthChunk = {
+    cx, cz, heights: elevation.heights.slice(), sources: elevation.sources, cover: new Uint8Array(CHUNK_CELLS),
+    water: missing(), deck: missing(), track: new Uint8Array(CHUNK_CELLS), base: missing(), roof: missing(),
+    building: new Uint8Array(CHUNK_CELLS), walls: new Uint8Array(CHUNK_CELLS), status, failures: elevation.failures,
+  };
+  const left = cx * EARTH_CHUNK, front = cz * EARTH_CHUNK;
+  const halo = EARTH_CHUNK + 2, footprints: Array<Extract<VectorShape, {type: 'area'}> | undefined> = new Array(halo ** 2);
+  const coastal = new Float32Array(CHUNK_CELLS).fill(Infinity);
+  const coastID = new Uint8Array(CHUNK_CELLS);
+  const priorities = new Uint8Array(CHUNK_CELLS);
+  const asWater = (index: number, depth: number, sea = false) => {
+    const ground = chunk.heights[index];
+    if (ground === MISSING_HEIGHT || chunk.water[index] !== MISSING_HEIGHT) return;
+    const surface = sea ? -project.datum : ground;
+    chunk.water[index] = surface;
+    chunk.heights[index] = sea ? Math.min(ground, surface - 1) : ground - depth;
+    chunk.cover[index] = EarthCover.water;
+  };
+  for (const shape of shapes) {
+    if (shape.type !== 'area') continue;
+    if (shape.kind === 'building') {
+      putArea(shape, left - 1, front - 1, halo, i => { footprints[i] = shape; });
+    } else {
+      putArea(shape, left, front, EARTH_CHUNK, i => {
+        if (shape.kind === 'water') asWater(i, 2);
+        else if (chunk.water[i] === MISSING_HEIGHT) chunk.cover[i] = landCover(shape);
+      });
+    }
+  }
+  for (const shape of shapes) {
+    if (shape.type !== 'line') continue;
+    const width = roadWidth(shape);
+    const [minX, minZ, maxX, maxZ] = shape.bounds;
+    const half = width / 2;
+    for (let z = Math.max(front, Math.floor(minZ - half)); z < Math.min(front + EARTH_CHUNK, Math.ceil(maxZ + half)); z++) {
+      for (let x = Math.max(left, Math.floor(minX - half)); x < Math.min(left + EARTH_CHUNK, Math.ceil(maxX + half)); x++) {
+        const i = (z - front) * EARTH_CHUNK + x - left;
+        const {distance, side, direction} = lineDistance(shape, x + .5, z + .5);
+        if (distance > half || chunk.heights[i] === MISSING_HEIGHT) continue;
+        if (shape.kind === 'coast') {
+          if (distance < coastal[i]) { coastal[i] = distance; coastID[i] = side > 0 ? 1 : 0; }
+          continue;
+        }
+        if (shape.kind === 'water') {
+          if (chunk.water[i] === MISSING_HEIGHT) asWater(i, width >= 6 ? 3 : 1);
+          continue;
+        }
+        const rail = shape.kind === 'rail';
+        const foot = ['footway','path','cycleway','steps'].includes(String(shape.tags.highway));
+        if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary'].includes(String(shape.tags.highway))) continue;
+        const priority = rail ? 3 : foot ? 1 : 2;
+        if (priority < priorities[i]) continue;
+        priorities[i] = priority;
+        const layer = Math.max(-4, Math.min(12, Number(shape.tags.layer) || 0));
+        const bridge = layer > 0 || (shape.tags.bridge && shape.tags.bridge !== 'no');
+        const tunnel = layer < 0 || (shape.tags.tunnel && shape.tags.tunnel !== 'no');
+        const ground = chunk.heights[i];
+        const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
+        chunk.deck[i] = tunnel ? bed - Math.max(5, -layer * 5) : bridge ? bed + Math.max(3, layer * 4) : bed;
+        chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
+          project.quality !== 'light' && width >= 5 && distance < .46 && mod(direction ? x : z, 7) < 3 ? EarthCover.marking :
+          shape.tags.sidewalk && half - distance < 1 ? EarthCover.footpath : EarthCover.road;
+        chunk.track[i] = rail ? direction + 1 : 0;
+      }
+    }
+  }
+  const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
+  await Promise.all([...new Set(footprints.filter(Boolean))].map(async shape => {
+    if (!shape) return;
+    const [a, b, c, d] = shape.bounds;
+    const y = await foundationAt({x: (a + c) / 2, z: (b + d) / 2});
+    if (y !== undefined) structures.set(shape, y);
+  }));
+  for (let i = 0; i < CHUNK_CELLS; i++) {
+    const x = i % EARTH_CHUNK, z = Math.floor(i / EARTH_CHUNK);
+    const j = (z + 1) * halo + x + 1;
+    if (coastID[i] && chunk.heights[i] <= -project.datum + 3 && chunk.water[i] === MISSING_HEIGHT) {
+      const surface = -project.datum;
+      if (chunk.deck[i] === MISSING_HEIGHT || chunk.deck[i] <= surface) asWater(i, 1, true);
+    }
+    const shape = footprints[j], y = shape && structures.get(shape);
+    if (!shape || y === undefined || chunk.heights[i] === MISSING_HEIGHT) continue;
+    const style = buildingStyle(shape.tags);
+    const meters = buildingHeight(shape.tags, style);
+    const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + Math.max(0, Math.round(metres(shape.tags.min_height) || 0));
+    const [minX, minZ, maxX, maxZ] = shape.bounds;
+    const edge = [j - 1, j + 1, j - halo, j + halo].some(n => footprints[n] !== shape);
+    const gx = left + x + .5, gz = front + z + .5;
+    const entry = footprints[j + halo] !== shape && Math.abs(gx - (minX + maxX) / 2) <= 1.2;
+    const pitched = ['gabled','hipped','pyramidal','skillion'].includes(normalized(shape.tags['roof:shape'])) ||
+      (!shape.tags['roof:shape'] && [1,6,7].includes(style));
+    const wide = maxX - minX > maxZ - minZ;
+    const fraction = wide ? (gz - minZ) / (maxZ - minZ) : (gx - minX) / (maxX - minX);
+    const pitch = Math.min(12, Math.max(1, metres(shape.tags['roof:height']) || Math.min(4, meters / 3)));
+    const surface=shape.tags['plateau:roof']===true?roofHeight(shape.rings[0],gx,gz):undefined;
+    const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+meters+(pitched&&project.quality!=='light' ?
+      Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0));
+    chunk.base[i] = Math.max(EARTH_MIN_Y, bottom);
+    chunk.roof[i] = roof;
+    chunk.building[i] = style;
+    chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
+  }
+  return chunk;
+}
+
+export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'elevation'|'transport'|'land'|'relief' = 'terrain') {
+  if (chunk.heights[i] === MISSING_HEIGHT) return '#203138';
+  if (mode === 'elevation' || mode === 'relief') {
+    const h = chunk.heights[i];
+    const slope = i % EARTH_CHUNK && chunk.heights[i - 1] !== MISSING_HEIGHT ? Math.max(-18, Math.min(18, (h - chunk.heights[i - 1]) * 7)) : 0;
+    const t = Math.log2(1 + Math.max(0, h) / 9);
+    return chunk.water[i] !== MISSING_HEIGHT ? '#397996' : `hsl(${122 - t * 10} 32% ${42 + t * 3 + (mode === 'relief' ? slope : 0)}%)`;
+  }
+  if (mode === 'transport' && chunk.cover[i] < EarthCover.footpath) return '#465c51';
+  if (chunk.building[i] && mode === 'terrain') return ['#998169','#b78c60','#d7d2bf','#a57c70','#a1a9a6','#91b7c5','#864e3c','#bb7157'][chunk.building[i]];
+  if (mode !== 'land' && chunk.deck[i] !== MISSING_HEIGHT && chunk.deck[i] < chunk.heights[i]) return '#606c77';
+  return earthMapPalette[chunk.cover[i]];
+}
+
+export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: number, z: number): Block | 'bedrock' | null {
+  const ground = chunk.heights[i], deck = chunk.deck[i], cover = chunk.cover[i];
+  if (ground === MISSING_HEIGHT) return null;
+  if (y <= EARTH_MIN_Y) return 'bedrock';
+  if (deck !== MISSING_HEIGHT) {
+    if (deck < ground && y >= deck && y < deck + 3) return y === deck && chunk.track[i] ? 'rail' : null;
+    if (y === deck && chunk.track[i]) return 'rail';
+    if (y === deck - 1) return sourceBlocks[cover];
+    if (deck > ground && y === deck - 4 && mod(x, 13) <= 1 && mod(z, 13) <= 1) return 'stonebrick';
+  }
+  if (y < ground) {
+    if (y === ground - 1) return chunk.water[i] !== MISSING_HEIGHT ? 'gravel' : sourceBlocks[cover];
+    if (y > ground - 4) return 'dirt';
+    const vein = (Math.imul(x + y, 374761393) ^ Math.imul(z - y, 668265263)) >>> 0;
+    if (y < ground - 9 && vein % 97 === 0) return 'ore';
+    if (y < ground - 24 && vein % 103 === 0) return 'crystal';
+    return y < -300 ? 'deepslate' : 'stone';
+  }
+  const roof = chunk.roof[i], base = chunk.base[i], style = chunk.building[i];
+  if (style && y >= base && y < roof) {
+    const storey = y - base;
+    if (y === roof - 1) return defaultRoofs[style];
+    if (storey % 4 === 0 && !((chunk.walls[i] & EarthWalls.entry) && storey === 0 && base === ground)) return 'stonebrick';
+    if (chunk.walls[i] & EarthWalls.edge) {
+      if ((chunk.walls[i] & EarthWalls.entry) && storey < 3) return null;
+      if (storey % 4 === 2 && mod(x + z, 5) < 3 && style !== 4 && style !== 6) return 'glass';
+      return walls[style];
+    }
+  }
+  if (cover === EarthCover.forest && !style) {
+    const gx = x - mod(x, 5), gz = z - mod(z, 5);
+    const seed = (Math.imul(gx, 374761393) ^ Math.imul(gz, 668265263)) >>> 0;
+    const dx = mod(x, 5) - (1 + seed % 3), dz = mod(z, 5) - (1 + (seed >>> 11) % 3);
+    if (!dx && !dz && y < ground + 4) return 'wood';
+    if (y >= ground + 3 && y < ground + 5 && Math.abs(dx) + Math.abs(dz) <= (y === ground + 3 ? 2 : 1)) return 'leaves';
+  }
+  return null;
+}

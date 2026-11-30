@@ -1,0 +1,222 @@
+import * as THREE from 'three';
+import type { World } from '../engine';
+import { blockAt, solid, VOXEL_COLORS } from '../voxel';
+import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
+import { EarthCover, EarthWalls, earthColumnColor, naturalEarthBlock, type EarthChunk } from './atlasChunk';
+import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
+import { MISSING_HEIGHT } from './rasterAtlas';
+
+type Corner = readonly [number, number, number];
+type Side = 'west'|'east'|'north'|'south';
+const sides = [
+  {side:'west', dx:-1, dz:0}, {side:'east', dx:1, dz:0},
+  {side:'north', dx:0, dz:-1}, {side:'south', dx:0, dz:1},
+] as const;
+const soil = '#85806a';
+
+class Surface {
+  private positions: number[] = [];
+  private colors: number[] = [];
+  private indices: number[] = [];
+  private pigment = new THREE.Color();
+  private shades = new Map<string, [number, number, number]>();
+  get faces() { return this.indices.length / 6; }
+  private face(color: string, corners: [Corner, Corner, Corner, Corner]) {
+    const start = this.positions.length / 3;
+    let rgb = this.shades.get(color);
+    if (!rgb) {
+      const paint = this.pigment.set(color);
+      rgb = [paint.r, paint.g, paint.b];
+      this.shades.set(color, rgb);
+    }
+    for (const corner of corners) {
+      this.positions.push(...corner);
+      this.colors.push(...rgb);
+    }
+    this.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+  }
+  top(x: number, y: number, z: number, step: number, color: string, underside = false, depth = step) {
+    const q: [Corner, Corner, Corner, Corner] = [[x,y,z],[x,y,z+depth],[x+step,y,z+depth],[x+step,y,z]];
+    this.face(color, underside ? [q[3],q[2],q[1],q[0]] : q);
+  }
+  side(side: Side, x: number, bottom: number, top: number, z: number, step: number, color: string) {
+    if (top <= bottom) return;
+    switch (side) {
+      case 'west': this.face(color, [[x,bottom,z],[x,bottom,z+step],[x,top,z+step],[x,top,z]]); break;
+      case 'east': this.face(color, [[x+step,bottom,z+step],[x+step,bottom,z],[x+step,top,z],[x+step,top,z+step]]); break;
+      case 'north': this.face(color, [[x+step,bottom,z],[x,bottom,z],[x,top,z],[x+step,top,z]]); break;
+      case 'south': this.face(color, [[x,bottom,z+step],[x+step,bottom,z+step],[x+step,top,z+step],[x,top,z+step]]); break;
+    }
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    g.setIndex(this.indices);
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+function floorSurface(w: World, x: number, z: number, y: number) {
+  const edits = w.voxels?.edits;
+  while (edits?.[`${x},${y - 1},${z}`] === null) y--;
+  return y;
+}
+
+function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
+  const dry = new Surface(), wet = new Surface();
+  const left = chunk.cx * EARTH_CHUNK, front = chunk.cz * EARTH_CHUNK;
+  const edits = w.voxels?.edits ?? {};
+  for (let dz = 0; dz < EARTH_CHUNK; dz += step) for (let dx = 0; dx < EARTH_CHUNK; dx += step) {
+    const i = dz * EARTH_CHUNK + dx;
+    if (chunk.heights[i] === MISSING_HEIGHT) continue;
+    const x = left + dx, z = front + dz;
+    const height = floorSurface(w, x, z, chunk.heights[i]);
+    const grade = chunk.deck[i], lake = chunk.water[i];
+    const tint = earthColumnColor(chunk, i, 'land');
+    const slab = grade !== MISSING_HEIGHT && grade !== height;
+    dry.top(dx, height, dz, step, slab || lake !== MISSING_HEIGHT ? soil : tint);
+    if (lake !== MISSING_HEIGHT) wet.top(dx, lake - .05, dz, step, '#3989aa');
+    for (const {side, dx:ox, dz:oz} of sides) {
+      const otherX = x + ox * step, otherZ = z + oz * step;
+      const other = earthColumn(w, otherX, otherZ);
+      const near = other ? floorSurface(w, otherX, otherZ, other.chunk.heights[other.index]) : height - 1;
+      if (near < height) dry.side(side, dx, near, height, dz, step, soil);
+    }
+    if (slab && grade > height) {
+      dry.top(dx, grade, dz, step, tint);
+      for (const {side} of sides) dry.side(side, dx, grade - .65, grade, dz, step, '#737a7e');
+      if (!((x % 13 + 13) % 13) && !((z % 13 + 13) % 13)) {
+        for (const {side} of sides) dry.side(side, dx, height, grade - .55, dz, step, '#9a9890');
+      }
+    }
+    if (chunk.track[i] && grade >= height && edits[`${x},${grade},${z}`] !== null) {
+      dry.top(dx, grade + .075, dz, step, '#a39987');
+      const alongX = chunk.track[i] === 2;
+      for (const offset of [.18, .71]) {
+        // Each rail head is a thin rectangle; the neighbouring cell has the same gauge.
+        if (alongX) dry.top(dx, grade + .135, dz + offset, step, '#e3e2d9', false, .11);
+        else dry.top(dx + offset, grade + .135, dz, .11, '#e3e2d9', false, step);
+      }
+    }
+    const roof = chunk.roof[i], base = chunk.base[i];
+    if (chunk.building[i] && roof > base) {
+      const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z);
+      if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
+      if (chunk.walls[i] & EarthWalls.edge) {
+        for (const {side, dx:ox, dz:oz} of sides) {
+          const other = earthColumn(w, x + ox * step, z + oz * step);
+          const sameWall = other?.chunk.base[other.index] === base && !other.chunk.walls[other.index];
+          const adjacent = other?.chunk.building[other.index] ? other.chunk.roof[other.index] : height;
+          const stride = step === 1 ? 1 : 4;
+          for (let y = Math.max(base, height); y < roof; y += stride) {
+            const block = naturalEarthBlock(chunk, i, x, y, z);
+            if (!block || edits[`${x},${y},${z}`] === null) continue;
+            if (sameWall) {
+              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, VOXEL_COLORS[block]);
+            } else if (adjacent <= y || !other || !solid(blockAt(w, x + ox * step, y, z + oz * step))) {
+              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, VOXEL_COLORS[block]);
+            }
+          }
+        }
+      } else if (step === 1) {
+        for (let y = Math.max(base, height); y < roof - 1; y += 4) if (edits[`${x},${y},${z}`] !== null) {
+          dry.top(dx, y + 1, dz, step, '#b0a799');
+          dry.top(dx, y, dz, step, '#a1978b', true);
+        }
+      }
+    }
+    if (step === 1 && chunk.cover[i] === EarthCover.forest && !chunk.building[i]) {
+      for (let y = height; y < height + 5; y++) {
+        const block = naturalEarthBlock(chunk, i, x, y, z);
+        if (!block || edits[`${x},${y},${z}`] === null) continue;
+        for (const {side, dx:ox, dz:oz} of sides) if (!solid(blockAt(w, x + ox, y, z + oz))) {
+          dry.side(side, dx, y, y + 1, dz, 1, block === 'wood' ? '#745539' : '#5d8250');
+        }
+        if (!solid(blockAt(w,x,y+1,z))) dry.top(dx,y+1,dz,1,block==='wood'?'#947450':'#759458');
+      }
+    }
+  }
+  if (step === 1) for (const cell of earthEditedBlocks(w, chunk.cx, chunk.cz)) {
+    if (cell.block !== null) continue;
+    const dx = cell.x - left, dz = cell.z - front;
+    const ground = chunk.heights[dz * EARTH_CHUNK + dx];
+    if (cell.y >= ground - 1 || ground === MISSING_HEIGHT) continue;
+    for (const {side, dx:ox, dz:oz} of sides) {
+      if (solid(blockAt(w,cell.x+ox,cell.y,cell.z+oz))) dry.side(side, dx, cell.y,cell.y+1,dz,1,'#747471');
+    }
+    if (solid(blockAt(w,cell.x,cell.y-1,cell.z))) dry.top(dx,cell.y,dz,1,'#898881');
+    if (solid(blockAt(w,cell.x,cell.y+1,cell.z))) dry.top(dx,cell.y+1,dz,1,'#747471',true);
+  }
+  return {dry, wet};
+}
+
+type Entry = {group: THREE.Group; chunk: EarthChunk; neighbours: Array<EarthChunk|undefined>; edits: number; step: number; faces: number};
+
+export class EarthChunkMeshes {
+  private objects = new Map<string, Entry>();
+  private group = new THREE.Group();
+  private ground = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
+  private water = new THREE.MeshPhongMaterial({vertexColors: true, transparent: true, opacity: .82, shininess: 44, depthWrite: false});
+  private identity?: string;
+  private lastKey?: string;
+  private complete = false;
+  constructor(scene: THREE.Object3D, private low: boolean) {
+    this.group.name = 'Geographic chunks';
+    scene.add(this.group);
+  }
+  get stats() {
+    return {meshes: this.objects.size, faces: [...this.objects.values()].reduce((n, entry) => n + entry.faces, 0)};
+  }
+  private remove(key: string) {
+    const old = this.objects.get(key);
+    old?.group.traverse(obj => { if (obj instanceof THREE.Mesh) obj.geometry.dispose(); });
+    old?.group.removeFromParent();
+    this.objects.delete(key);
+  }
+  update(w: World, x: number, z: number) {
+    const store = activeEarthChunks(w);
+    if (!store) return;
+    if (store.project.id !== this.identity) {
+      for (const key of this.objects.keys()) this.remove(key);
+      this.identity = store.project.id;
+      this.lastKey = undefined;
+    }
+    const center = earthChunkAt(x, z), edits = w.voxels?.revision ?? 0;
+    const key = [store.revision, center.cx, center.cz, edits].join(':');
+    if (key === this.lastKey && this.complete) return;
+    this.lastKey = key;
+    const candidates = [...store.values()].map(chunk => ({chunk, distance: Math.hypot(chunk.cx - center.cx, chunk.cz - center.cz)}))
+      .filter(({distance}) => distance <= (this.low ? 5.5 : 8)).sort((a,b) => a.distance - b.distance);
+    const visible = new Set(candidates.map(({chunk}) => earthChunkKey(chunk.cx,chunk.cz)));
+    for (const existing of this.objects.keys()) if (!visible.has(existing)) this.remove(existing);
+    let built = 0;
+    this.complete = true;
+    for (const {chunk,distance} of candidates) {
+      const name = earthChunkKey(chunk.cx,chunk.cz);
+      const step = distance <= (this.low ? 2 : 3.3) ? 1 : distance <= 5.2 ? 2 : 4;
+      const neighbours = sides.map(({dx,dz}) => store.get(chunk.cx+dx,chunk.cz+dz));
+      const previous = this.objects.get(name);
+      if (previous && previous.chunk === chunk && previous.step === step && previous.edits === edits &&
+        previous.neighbours.every((item,i) => item === neighbours[i])) continue;
+      if (built >= (this.low ? 2 : 3)) { this.complete = false; break; }
+      this.remove(name);
+      const {dry,wet} = surfaceMesh(w,chunk,step);
+      const group = new THREE.Group();
+      group.position.set(chunk.cx*EARTH_CHUNK,0,chunk.cz*EARTH_CHUNK);
+      if (dry.faces) group.add(new THREE.Mesh(dry.geometry(),this.ground));
+      if (wet.faces) group.add(new THREE.Mesh(wet.geometry(),this.water));
+      this.group.add(group);
+      this.objects.set(name,{group,chunk,neighbours,edits,step,faces:dry.faces+wet.faces});
+      built++;
+    }
+  }
+  dispose() {
+    for (const key of this.objects.keys()) this.remove(key);
+    this.group.removeFromParent();
+    this.ground.dispose();
+    this.water.dispose();
+  }
+}

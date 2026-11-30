@@ -2,7 +2,7 @@ import type { Adventurer, World } from './engine';
 import type { MachineCell } from './machinery';
 import { canAddMachinePart, machineCarts, machineStorage, recordMachineEdit } from './machinery';
 import { isMachinePart } from './machineryParts';
-import { applyVoxel, blockAt, MAX_HEIGHT, MIN_DEPTH, playerHeight, protectedVoxel, voxelKey, type Block } from './voxel';
+import { applyVoxel, blockAt, worldMaxY, worldMinY, voxelWorldReady, playerHeight, protectedVoxel, voxelKey, type Block } from './voxel';
 import { CATALOG_BLOCKS } from './voxelCatalog';
 import { canAfford, lifePlayer, type Bag } from './life';
 import { energyOf } from './energy';
@@ -139,7 +139,7 @@ export function applyBlueprint(w:World,p:Adventurer,action:BlueprintAction,now:n
     const pos=blueprintPoint(action,cell);
     return {...pos,previouslyEdited:Object.hasOwn(w.voxels?.edits??{},key(pos))};
   });
-  if(receipt.some(cell=>cell.y<=MIN_DEPTH||cell.y>MAX_HEIGHT||protectedVoxel(w,cell.x,cell.z)||!sandboxAllows(w,p.id,cell,'build')||
+  if(receipt.some(cell=>cell.y<=worldMinY(w)||cell.y>worldMaxY(w)||!voxelWorldReady(w,cell.x,cell.z)||protectedVoxel(w,cell.x,cell.z)||!sandboxAllows(w,p.id,cell,'build')||
     distance(w,p,cell)>4.5||!!blockAt(w,cell.x,cell.y,cell.z)))return false;
   if(receipt.some(cell=>isMachinePart(cell.block))&&!canAddMachinePart(w))return false;
   // The room remains unchanged when a later cell fails its collision or support check.

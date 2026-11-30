@@ -40,7 +40,8 @@ import {calendar,nearbyFlowers,residentActionEnergyCost} from './town/model';
 import {copy,SEASONS,RESIDENTS} from './town/catalog';
 import {FlowerSprite} from './town/Sprites';
 import {assetUrl} from '../utils/assetPaths';
-import {makeWorldSave,writeWorldSave,restoreWorldSave,canSaveWorld,type RpgWorldSave} from './worldSave';
+import {makeWorldSave,writeWorldSave,restoreWorldSave,canSaveWorld,createAtlasProjectSave,readAtlasProjectSource,type RpgWorldSave} from './worldSave';
+import type {EarthDraft} from './earthWorld/atlas';
 import useConversationVoice from './useConversationVoice';
 import { defaultHeroVoice, loadConversationVoice, saveConversationVoice } from './conversationVoice';
 import HeroBuilder from './HeroBuilder';
@@ -125,6 +126,7 @@ import "./rpg.css";
 import "./landscapeViewport.css";
 import "./codeLab/entry.css";
 
+const AtlasNavigation=lazy(()=>import('./earthWorld/AtlasNavigation'));
 const CodeLabEditor=lazy(()=>import('./codeLab/CodeLab'));
 
 const BONUS_RANKING_LABELS: Record<
@@ -173,7 +175,7 @@ export default function RpgOnline({
   sceneError,
   adventureSetup,
   autoJoinInvite = false,
-  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,
+  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,earthDraft,
   onRoom,
   onSnapshot,
   onEnergyRequest,
@@ -193,6 +195,7 @@ export default function RpgOnline({
   autoJoinInvite?: boolean;
   initialIntent?:RpgStartIntent;resumeSave?:RpgWorldSave|null;onTitle?:()=>void;
   codeLabAssignment?:string;
+  earthDraft?:EarthDraft;
   onRoom: (room: RpgRoom) => void;
   onSnapshot: (snapshot: RpgSnapshot) => void;
   onEnergyRequest?:()=>void;
@@ -206,6 +209,7 @@ export default function RpgOnline({
   const [hero,setHero]=useState<CustomHero|null>(()=>resumeSave?.player.customHero||null),[heroOpen,setHeroOpen]=useState(false),[memory,setMemory]=useState(loadMemory),[socialError,setSocialError]=useState('');
   const compact=useCompactRpgLayout();
   const [detail,setDetail]=useState<string|null>(null);
+  const [atlasOpen,setAtlasOpen]=useState(false);
   const detailRef=useRef<HTMLElement>(null);
   const [quickReady,setQuickReady]=useState(true);
   const [lifeOpen,setLifeOpen]=useState(false);
@@ -216,7 +220,7 @@ export default function RpgOnline({
   const [residentTarget,setResidentTarget]=useState<string|null>(null);
   const [npcChoicePending, setNpcChoicePending] = useState(false);
   const [selectedPeer, setSelectedPeer] = useState<string | null>(null);
-  const [transport,setTransport]=useState<OnlineTransport>(initialTransport);
+  const [transport,setTransport]=useState<OnlineTransport>(()=>earthDraft?.server?'server':initialTransport());
   const [sharedWorld, setWorld] = useState<World | null>(null);
   const inviteCode = useMemo(
     () =>
@@ -272,7 +276,7 @@ export default function RpgOnline({
   useEffect(()=>{if(settingsOpen||cityOpen||farmOpen){destination.current=null;walkingRoute.current=[];}},[settingsOpen,cityOpen,farmOpen]);
   const fishing=useFishingCollection(world?.players[room.current?.selfId||'']?.life?.fishRecords,world?.players[room.current?.selfId||'']?.life?.lastCatch,world?.players[room.current?.selfId||'']?`${world.seed}:${room.current?.selfId}`:undefined);
   useFishingAudio(world?.players[room.current?.selfId||'']?.life,world?.players[room.current?.selfId||'']?.message||'',active&&!interactionBlocked&&!world?.ended,fishing.result);
-  latest.current = { world, active: active && !labOpen && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
+  latest.current = { world, active: active && !labOpen && !atlasOpen && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
   useEffect(()=>{if(world?.players[room.current?.selfId||'']?.life?.indoors){destination.current=null;walkingRoute.current=[];setLifeOpen(false);}},[world?.players[room.current?.selfId||'']?.life?.indoors]);
   const selfId = room.current?.selfId || "",
     me = world?.players[selfId];
@@ -379,7 +383,9 @@ export default function RpgOnline({
     room.current = r;
     onRoom(r);
     try {
-      if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative);
+      if (mode === "practice" && earthDraft) await r.practiceAtlas(name,earthDraft.project,adventureSetup,earthDraft.offline,earthDraft.source?JSON.parse(earthDraft.source):undefined,earthDraft.build);
+      else if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative);
+      else if (mode === "create"&&earthDraft?.server) await r.createAtlasOnServer(name,earthDraft.project,adventureSetup);
       else if (mode === "create") await r.create(name, adventureSetup, timeLimitMinutes,gameMode);
       else {
         // Normal admission resolves only after the host has registered this player.
@@ -396,10 +402,54 @@ export default function RpgOnline({
     }
   };
   useEffect(()=>{if(intent!=='practice'||resumeSave||!active||!preparationComplete||soloStarted.current)return;soloStarted.current=true;void start('practice');},[intent,!!resumeSave,active,preparationComplete]);
-  useEffect(()=>{if(!resumeSave||resumed.current)return;resumed.current=true;const r=new RpgRoom(w=>{setWorld(w);onSnapshot({world:w,selfId:r.selfId});},setError);room.current=r;onRoom(r);try{const savedHero=resumeSave.player.customHero||resumeSave.world.players[resumeSave.selfId].hero||null;setHero(savedHero);setMemory(resumeSave.world.players[resumeSave.selfId].memory||loadMemory());if(resumeSave.earthOnline){const terrain=resumeSave.world.earthTerrain;if(!terrain)throw Error('Missing Earth terrain');void r.createEarth(resumeSave.world.players[resumeSave.selfId].name,terrain,resumeSave.world.setup).catch(()=>{r.close();setError('地球ワールドの部屋を作成できませんでした。');});}else r.resume(restoreWorldSave(resumeSave),resumeSave.selfId);setSaveStatus(resumeSave.earthOnline?'':'保存したワールドを再開しました。');}catch{r.close();setError('保存データを読み込めませんでした。');}return()=>{r.close();resumed.current=false;};},[resumeSave]);
-  const persist=async(quiet=false)=>{const r=room.current,w=r?.world;if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code||saveInProgress.current||codeLabAssignment)return false;if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');return false;}saveInProgress.current=true;setSaving(true);try{await writeWorldSave(w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current));setSaveStatus('ワールドを保存しました。');return true;}catch{setSaveStatus('保存できませんでした。端末の空き容量を確認してください。');return false;}finally{saveInProgress.current=false;setSaving(false);}};
+  useEffect(()=>{
+    if(!resumeSave||resumed.current)return;
+    resumed.current=true;
+    let live=true;
+    const r=new RpgRoom(w=>{setWorld(w);onSnapshot({world:w,selfId:r.selfId});},setError);
+    room.current=r;onRoom(r);
+    const load=async()=>{
+      try {
+        const member=resumeSave.world.players[resumeSave.selfId],project=resumeSave.world.earthProject;
+        const source=project&&await readAtlasProjectSource(project.id);
+        if(!live)return;
+        setHero(resumeSave.player.customHero||member.hero||null);
+        setMemory(member.memory||loadMemory());
+        const features=source?JSON.parse(source):undefined;
+        if(resumeSave.earthOnline&&project)await r.createAtlas(member.name,project,resumeSave.world.setup,features,restoreWorldSave(resumeSave),resumeSave.selfId);
+        else if(resumeSave.earthOnline&&resumeSave.world.earthTerrain)await r.createEarth(member.name,resumeSave.world.earthTerrain,resumeSave.world.setup);
+        else r.resume(restoreWorldSave(resumeSave),resumeSave.selfId,{offline:resumeSave.earthOffline,features});
+        if(live&&!resumeSave.earthOnline)setSaveStatus('保存したワールドを再開しました。');
+      } catch {
+        if(live){r.close();setError('保存データを読み込めませんでした。');}
+      }
+    };
+    void load();
+    return()=>{live=false;r.close();resumed.current=false;};
+  },[resumeSave]);
+  const persist=async(quiet=false)=>{
+    const r=room.current,w=r?.world;
+    if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code&&(!w.earthProject||r.transport==='server')||saveInProgress.current||codeLabAssignment)return false;
+    if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){
+      if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');
+      return false;
+    }
+    saveInProgress.current=true;setSaving(true);
+    try {
+      const save=w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current);
+      const generation=w.earthProject&&w.earthSaveGeneration===undefined
+        ? await createAtlasProjectSave(save,earthDraft?.source)
+        : await writeWorldSave(save);
+      if(generation!==undefined)w.earthSaveGeneration=generation;
+      setSaveStatus('ワールドを保存しました。');
+      return true;
+    } catch {
+      setSaveStatus('保存できませんでした。端末の空き容量を確認してください。');
+      return false;
+    } finally {saveInProgress.current=false;setSaving(false);}
+  };
   const persistLatest=useRef(persist);persistLatest.current=persist;
-  useEffect(()=>{if(!world?.started||!selfId||room.current?.code||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
+  useEffect(()=>{if(!world?.started||!selfId||room.current?.code&&(!world.earthProject||room.current.transport==='server')||codeLabAssignment)return;const initial=setTimeout(()=>void persistLatest.current(true),1000),timer=setInterval(()=>void persistLatest.current(true),30000);const hidden=()=>{if(document.hidden)void persistLatest.current(true);};document.addEventListener('visibilitychange',hidden);return()=>{clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',hidden);};},[selfId,world?.started,codeLabAssignment]);
   useEffect(()=>{if(!world?.ended||room.current?.code||codeLabAssignment)return;const timer=setTimeout(()=>void persistLatest.current(true),1000);return()=>clearTimeout(timer);},[world?.ended,player.deck.length,codeLabAssignment]);
   const checkpointEarth=async()=>{const r=room.current;if(!r?.host||!r.code||!r.world?.earthTerrain||saving)return;setSaving(true);try{const {saveSharedBuild}=await import('./earthWorld/sharedBuild');await saveSharedBuild(r.world,r.selfId);setSaveStatus(L('共同建築と共有設備を保存しました','Shared construction and devices saved','きょうどうけんちくとそうちをほぞんしました'));}catch{setSaveStatus(L('共同建築を保存できませんでした','Could not save shared build','きょうどうけんちくをほぞんできませんでした'));}finally{setSaving(false);}};
   const travelEarth=async(direction:'N'|'E'|'S'|'W')=>{const r=room.current,t=r?.world?.earthTerrain;if(!r||!t||r.code||!onTitle||saving)return;if(!await persist())return;try{const {requestEarthTravel}=await import('./earthWorld/regionTravel');requestEarthTravel(t.lat,t.lon,direction,t.source);r.close(false);onTitle();}catch{setSaveStatus(L('地域を移動できませんでした','Could not travel to the region','ちいきをいどうできませんでした'));}};
@@ -574,7 +624,7 @@ export default function RpgOnline({
     }
     if (pad.pressed[PAD.A]) interact();
     if (pad.pressed[PAD.X] && navigation.current.threeD) room.current?.send({type:'voxel-jump'});
-    if (pad.pressed[PAD.Y]) setOverview(v=>!v);
+    if (pad.pressed[PAD.Y]) world?.earthProject?setAtlasOpen(true):setOverview(v=>!v);
     if (pad.pressed[PAD.B] || pad.pressed[PAD.MENU]) setDetail('menu');
     if (pad.pressed[PAD.LB]) turn(facing-1);
     if (pad.pressed[PAD.RB]) turn(facing+1);
@@ -588,8 +638,8 @@ export default function RpgOnline({
   const musicScene:RpgMusicScene = !world||!world.started?'setup':world.ended?(world.endReason==='clear'?'clear':'ended'):homeRoom?'home':'map';
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const worldTitle=world?.codeLabClassroom?L('Code Lab 授業ワールド','Code Lab Classroom','Code Lab じゅぎょうワールド'):
-    world?.earthTerrain?L('地球ワールド（地域版）','Earth World (local)','ちきゅうワールド（ちいきばん）'):
-    world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode);
+    world?.earthProject?.name || (world?.earthTerrain?L('地球ワールド（地域版）','Earth World (local)','ちきゅうワールド（ちいきばん）'):
+    world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode));
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
   if(resumeSave?.earthOnline&&!world)return <div className="rpg-solo-loading" role="status">{L('地球ワールドの接続','Earth World connection','ちきゅうワールドのせつぞく')} {error&&trans(error,languageMode)}<button onClick={()=>{room.current?.close();(onTitle??onClose)();}}>{L('戻る','Back','もどる')}</button></div>;
@@ -733,7 +783,7 @@ export default function RpgOnline({
         ) : (
           <>
             <div className="rpg-game-grid">
-              <section className="rpg-exploration" inert={compact&&!!detail?true:undefined}>
+              <section className="rpg-exploration" inert={atlasOpen||compact&&!!detail?true:undefined}>
                 {compact&&<div className="rpg-compact-hud" aria-label="冒険の重要情報">
                   <button className="rpg-compact-menu" aria-label="部屋と操作の詳細" onClick={()=>openDetail('menu')}><Compass size={19}/><span className="rpg-desktop-title">{worldTitle}</span></button>
                   <button className="rpg-compact-health" aria-label="プレイヤーの状態" onClick={()=>openDetail('player')}><Heart size={15}/><span>HP <b>{hudHp}/{hudMaxHp}</b><i><em style={{width:`${Math.max(0,Math.min(100,hudHp/Math.max(1,hudMaxHp)*100))}%`}}/></i></span></button>
@@ -805,9 +855,9 @@ export default function RpgOnline({
                     {!spectating&&!dimension&&<button onClick={()=>{setDetail(null);setLifeOpen(false);setFarmOpen(true);}}>🌱 {trans("農園・牧場",languageMode)}</button>}
                     {world.city&&!spectating&&<button onClick={()=>setCityOpen(true)}>🏙 {trans('都市運営',languageMode)}</button>}
                     {!spectating&&!dimension && <button onClick={openLife}>🪓 {me.life?.indoors?'家とミニゲーム':'採取・クラフト'}</button>}
-                    <button onClick={() => setOverview(!overview)}>
+                    <button onClick={() => world.earthProject?setAtlasOpen(true):setOverview(!overview)}>
                       <Map size={16} />
-                      {overview ? "自分の近く" : "全体マップ"}
+                      {world.earthProject?L('地球ワールド地図','Earth World map','ちきゅうワールドのちず'):overview?"自分の近く":"全体マップ"}
                     </button>
                     <span>{viewedWorld?.dimensionId?realmName(viewedWorld.dimensionId,languageMode):trans(watched?.position3D&&!legacyRegion(watched.position3D.x,watched.position3D.z)?LANDSCAPE_BIOME_NAMES[landscapeEnvironment(world.seed,watched.position3D.x,watched.position3D.z).biome]:biomeAt(watched?.x??me.x,watched?.y??me.y).name,languageMode)}</span>
                   </div>
@@ -839,7 +889,7 @@ export default function RpgOnline({
                 {compact&&<nav className="rpg-compact-dock" aria-label="冒険メニュー">
                   {!spectating&&!dimension&&<button disabled={!active||interactionBlocked} {...multiTouchAction(openLife)}><Axe size={19}/><span>採取</span></button>}
                   {!spectating&&!dimension&&<button className="rpg-farm-dock" aria-label={trans('農園・牧場・ペット',languageMode)} aria-haspopup="dialog" disabled={!active||interactionBlocked} {...multiTouchAction(()=>{setDetail(null);setLifeOpen(false);setFarmOpen(true);})}><Sprout size={19} aria-hidden="true"/><span>{trans('農園',languageMode)}</span></button>}
-                  <button aria-pressed={overview} {...multiTouchAction(()=>setOverview(!overview))}><Map size={19}/><span>{overview?'近く':'全体'}</span></button>
+                  <button aria-pressed={overview} {...multiTouchAction(()=>world.earthProject?setAtlasOpen(true):setOverview(!overview))}><Map size={19}/><span>{world.earthProject?L('地図','Map','ちず'):overview?'近く':'全体'}</span></button>
                   {!world.creative&&<><button aria-haspopup="dialog" {...multiTouchAction(()=>openDetail('team'))}><Users size={19}/><span>仲間</span></button>
                   <button aria-haspopup="dialog" {...multiTouchAction(()=>openDetail('event'))}><Sparkles size={19}/><span>イベント</span><small>{world.activities.event.progress}/{world.activities.event.target}</small></button></>}
                   {!spectating&&<button aria-haspopup="dialog" {...multiTouchAction(()=>openDetail('journal'))}><BookOpen size={19}/><span>手帳</span></button>}
@@ -936,7 +986,7 @@ export default function RpgOnline({
                 </>}
                 {compact&&spectating&&<section data-rpg-panel="player" className="rpg-player-panel"><h2>{watched?.name||'ホスト観戦'}</h2><p>HP {hudHp} / {hudMaxHp}</p><p>コイン {watched?.gold||0} · 戦闘勝利 {watched?.completedBattles||0}</p></section>}
                 {compact&&spectating&&<section data-rpg-panel="team" className="rpg-player-panel"><button onClick={()=>openDetail('social')}>主人公と交流</button><h2>参加者とチーム</h2>{members.map(p=><p key={p.id}>{p.name} · HP {p.hp}/{p.maxHp}</p>)}</section>}
-                {compact&&<section data-rpg-panel="menu" className="rpg-player-panel rpg-room-details"><h2>木漏れ日のフロンティア</h2><p>{world.gameMode==='BATTLE_ROYALE'?'バトルロイヤル':'協力'} · 戦闘勝利 {watched?.completedBattles||0}</p><p>{biomeAt(watched?.x??me.x,watched?.y??me.y).name}</p><h3>採取エネルギー</h3><p>{energyOf(watched?.life)} / {GATHER_ENERGY_MAX}</p>{!spectating&&<><p>採取1回で1消費、1問正解で2回復。時間では回復しません。</p><button className="rpg-outline" disabled={!onEnergyRequest} onClick={requestEnergy}>問題を解いて回復</button></>}<h3>メッセージ</h3><p>{watched?.message}</p><h3>操作</h3><p>マップをタップして移動。矢印ボタンは押し続けて移動できます。</p><p>施設の近くで「調べる」、素材の近くで「採取」を使いましょう。</p>{spectating&&<><p>8秒ごとにランダム切替</p><button className="rpg-outline" onClick={spectators.next}>次のプレイヤー</button></>}{roomCode?<><p>ROOM <strong className="rpg-room-code">{roomCode}</strong></p><button className="rpg-invite-button" onClick={copyInviteUrl}>{inviteCopied?'コピーしました':'招待URLをコピー'}</button></>:<p>ひとり用 · 通信なし</p>}{!roomCode&&!codeLabAssignment&&<div className="rpg-save-controls"><h3>ワールドの保存</h3><p role="status">{saveStatus||'探索中は30秒ごとに自動保存します。'}</p><button className="rpg-outline" disabled={saving} onClick={()=>void persist()}>ワールドを保存する</button>{onTitle&&<button className="rpg-outline" disabled={saving} onClick={()=>void saveToTitle()}>保存してRPGタイトルへ</button>}</div>}<button className="rpg-outline" onClick={close}>学習ローグへ</button></section>}
+                {compact&&<section data-rpg-panel="menu" className="rpg-player-panel rpg-room-details"><h2>{worldTitle}</h2><p>{world.gameMode==='BATTLE_ROYALE'?'バトルロイヤル':'協力'} · 戦闘勝利 {watched?.completedBattles||0}</p><p>{biomeAt(watched?.x??me.x,watched?.y??me.y).name}</p><h3>採取エネルギー</h3><p>{energyOf(watched?.life)} / {GATHER_ENERGY_MAX}</p>{!spectating&&<><p>採取1回で1消費、1問正解で2回復。時間では回復しません。</p><button className="rpg-outline" disabled={!onEnergyRequest} onClick={requestEnergy}>問題を解いて回復</button></>}<h3>メッセージ</h3><p>{watched?.message}</p><h3>操作</h3><p>マップをタップして移動。矢印ボタンは押し続けて移動できます。</p><p>施設の近くで「調べる」、素材の近くで「採取」を使いましょう。</p>{spectating&&<><p>8秒ごとにランダム切替</p><button className="rpg-outline" onClick={spectators.next}>次のプレイヤー</button></>}{roomCode?<><p>ROOM <strong className="rpg-room-code">{roomCode}</strong></p><button className="rpg-invite-button" onClick={copyInviteUrl}>{inviteCopied?'コピーしました':'招待URLをコピー'}</button></>:<p>ひとり用 · 通信なし</p>}{!roomCode&&!codeLabAssignment&&<div className="rpg-save-controls"><h3>ワールドの保存</h3><p role="status">{saveStatus||'探索中は30秒ごとに自動保存します。'}</p><button className="rpg-outline" disabled={saving} onClick={()=>void persist()}>ワールドを保存する</button>{onTitle&&<button className="rpg-outline" disabled={saving} onClick={()=>void saveToTitle()}>保存してRPGタイトルへ</button>}</div>}<button className="rpg-outline" onClick={close}>学習ローグへ</button></section>}
                 </div>
               </aside>
             </div>
@@ -944,8 +994,11 @@ export default function RpgOnline({
             {!spectating&&active&&fishing.result&&!me.life?.work&&<FishingCatch catching={fishing.result} languageMode={languageMode} onContinue={continueFishing} onClose={fishing.close} onBook={()=>{fishing.close();setLifeInitialTab('fishbook');setLifeOpen(true);}}/>}
             {compact&&detail&&<div className="rpg-detail-backdrop" aria-hidden="true" onClick={()=>setDetail(null)}/>}
             {!spectating&&<ActivitiesPanel display="dialogs" languageMode={languageMode} world={world} selfId={selfId} selectedPeer={selectedPeer} send={action=>{destination.current=null;room.current?.send(action);}}/>}
+            {atlasOpen&&world.earthProject&&<Suspense fallback={null}><AtlasNavigation world={world} player={me} languageMode={languageMode} onClose={()=>setAtlasOpen(false)}
+              onWarp={async(x,z)=>await room.current?.goToEarth(x,z)??false} onRetry={()=>room.current?.retryEarthTerrain()}/></Suspense>}
             <footer className="rpg-footer">
               <p role="status">{watched?.message}</p>
+              {world.earthProject&&roomCode&&room.current?.host&&room.current.transport==='host'&&<button className="rpg-outline" disabled={saving} onClick={()=>void persist()}>{L('共同ワールドを保存','Save shared world','きょうどうワールドをほぞん')}</button>}
               {roomCode ? (
                 <div className="rpg-room-invite">
                   <span>ROOM <strong className="rpg-room-code">{roomCode}</strong></span>

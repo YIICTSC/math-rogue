@@ -1,3 +1,5 @@
+import {earthColumn} from '../earthWorld/atlasRuntime';
+import {EarthCover} from '../earthWorld/atlasChunk';
 import {currentVoxelRoom,roomContains,roomUsable} from '../voxelRooms';
 import {irrigatedPlot} from '../voxelWorkshop';
 import {roomWalkable,ROOM_WIDTH,ROOM_HEIGHT,furnishing,furnitureSize} from '../homeCatalog';
@@ -231,7 +233,23 @@ export function occupiedFarmTile(w: World, tile: number) {
   }
   return cache.tiles.has(tile);
 }
+function earthFarmGround(w:World,x:number,z:number) {
+ const column=earthColumn(w,x,z);
+ if(!column)return false;
+ const {chunk,index}=column;
+ return !chunk.building[index]&&([EarthCover.grass,EarthCover.field,EarthCover.park] as number[]).includes(chunk.cover[index]);
+}
+function earthFarmOccupied(w:World,x:number,z:number) {
+ return Object.values(w.farm?.people??{}).some(f=>
+  f.plots.some(plot=>{const position=plotPosition(f,plot);return position?.x===x&&position.y===z;})||
+  f.x!==undefined&&f.y!==undefined&&f.animals.some((_,i)=>f.x!+i%6===x&&f.y!+(i<6?0:5)===z));
+}
 export function validFarmSpot(w: World, x: number, y: number) {
+  if(w.earthProject){
+    if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y))return false;
+    for(let dz=0;dz<7;dz++)for(let dx=0;dx<7;dx++)if(!earthFarmGround(w,x+dx,y+dz)||earthFarmOccupied(w,x+dx,y+dz))return false;
+    return true;
+  }
   if (
     !Number.isInteger(x) ||
     !Number.isInteger(y) ||
@@ -616,15 +634,16 @@ export function applyFarm(w: World, p: Adventurer, a: FarmAction): boolean {
   if(a.type==='farm-till'){
     if(!lp.hoe||lp.indoors||!Number.isInteger(a.dx)||!Number.isInteger(a.dy)||Math.abs(a.dx)+Math.abs(a.dy)!==1)return false;
     const x=p.x+a.dx,y=p.y+a.dy,tile=y*WIDTH+x,plot=f.plots.find(v=>v.slot<plotLimit(f)&&!plotPosition(f,v));
-    if(!plot||x<2||y<2||x>=WIDTH-2||y>=HEIGHT-2||occupiedFarmTile(w,tile)||
+    if(!plot||(w.earthProject?!earthColumn(w,x,y)||earthFarmOccupied(w,x,y):x<2||y<2||x>=WIDTH-2||y>=HEIGHT-2||occupiedFarmTile(w,tile))||
       w.sites.some(v=>Math.abs(v.x-x)+Math.abs(v.y-y)<=1)||w.life.houses.some(h=>Math.abs(h.x-x)+Math.abs(h.y-y)<=1)||
       w.city?.lots.some(v=>v.x===x&&v.y===y)||w.city?.roads.includes(tile))return tell('耕せる草地でクワを使ってください。');
     const surface=terrainHeight(w,x,y),hydroponic=hydroponicBed(w,p.id,x,y)!==null;
-    if(!hydroponic&&(!(w.tiles[tile]==='grass'||w.tiles[tile]==='forest'&&!!w.life.nodes[tile]?.regrowAt)||
+    const tillable=w.earthProject?earthFarmGround(w,x,y):w.tiles[tile]==='grass'||w.tiles[tile]==='forest'&&!!w.life.nodes[tile]?.regrowAt;
+    if(!hydroponic&&(!tillable||
       w.voxels?.edits[voxelKey(x,0,y)]||w.voxels?.edits[voxelKey(x,surface,y)]))return tell('耕せる草地でクワを使ってください。');
     const cost=farmTillCost(w,p);
     if(energyOf(lp)<cost)return tell('エネルギーが足りません。問題に正解して回復しましょう。');
-    if(p.position3D&&p.position3D.y!==undefined&&p.position3D.y<0)return tell('農地は地上の草地で耕せます。');
+    if(p.position3D&&p.position3D.y<(w.earthProject?surface-1:0))return tell('農地は地上の草地で耕せます。');
     Object.assign(plot,{x,y,...(hydroponic?{hydroponic:true}:{})});lp.energy=Math.round((energyOf(lp)-cost)*100)/100;f.x??=x;f.y??=y-1;w.farm!.revision=(w.farm!.revision||0)+1;return tell('前の1マスを耕しました。種を植えられます。');
   }
   if (a.type === "farm-establish") {

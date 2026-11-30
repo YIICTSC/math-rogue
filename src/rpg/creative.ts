@@ -3,10 +3,10 @@ import { GATHER_ENERGY_MAX } from './energy';
 import { lifePlayer } from './life';
 import { ridingCart } from './machinery';
 import { traveling } from './transport';
-import { bodyClear, floorAt, MAX_HEIGHT, MIN_DEPTH, playerHeight, voxelWater } from './voxel';
+import { bodyClear, floorAt, playerHeight, voxelWater, worldMaxY, worldMinY, voxelWorldReady } from './voxel';
 import { ALL_MATERIAL_NAMES, type VoxelItem } from './voxelCatalog';
 import { inRealm } from './realmTerrain';
-import { landscapeRegion, legacyRegion, WORLD_SCALE } from './worldLandscape';
+import { legacyRegion, WORLD_SCALE } from './worldLandscape';
 
 export type RpgStartIntent='solo'|'online'|'join'|'creative';
 export type CreativeAction={type:'voxel-creative-flight'};
@@ -54,14 +54,14 @@ export function steerCreativeFlight(w:World,p:Adventurer,dx:number,dy:number,dz:
     !Number.isFinite(displacement)||displacement<=0||displacement>(dy||step2D?1:.45)||now-p.lastMove<cooldown)return false;
   const y=(pos.y??0)+dy;
   const x=pos.x+dx,z=pos.z+dz;
-  if(y<=MIN_DEPTH||y>MAX_HEIGHT+1||(!legacyRegion(x,z)&&!landscapeRegion(x,z))||
+  if(y<=worldMinY(w)||y>worldMaxY(w)+1||!voxelWorldReady(w,x,z)||
     (w.dimensionId&&!inRealm(x,z)))return false;
   const radius=WORLD_SCALE.radius;
   for(const [ox,oz] of [[-radius,-radius],[-radius,radius],[radius,-radius],[radius,radius]]){
     if(!bodyClear(w,Math.floor(x+ox),Math.floor(z+oz),Math.min(y,pos.y??0),Math.max(y,pos.y??0)+WORLD_SCALE.playerHeight))return false;
   }
   p.position3D={x,y,z,surface2D:step2D,layered2D:true};
-  if(legacyRegion(x,z)){p.x=Math.floor(x);p.y=Math.floor(z);}
+  if(w.earthProject||legacyRegion(x,z)){p.x=Math.floor(x);p.y=Math.floor(z);}
   p.lastMove=now;p.moveCount++;w.revision++;
   return true;
 }

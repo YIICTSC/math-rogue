@@ -334,7 +334,7 @@ export function restoreCodeLab(world:World) {
   }
   for(const player of Object.values(world.players)){
     if(!player.codeLabAgent)continue;
-    const agent=checkedAgent(player.codeLabAgent);
+    const agent=checkedAgent(player.codeLabAgent,world);
     if(agent&&(agent.realm===undefined||realmId(agent.realm)&&world.realms?.[agent.realm])&&inLabWorld(realmView(world,agent.realm),agent.cell))
       player.codeLabAgent=agent;
     else delete player.codeLabAgent;

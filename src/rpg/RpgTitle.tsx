@@ -11,12 +11,13 @@ import { useRpgMusic } from './music';
 import { copy } from './town/catalog';
 import { readWorldSave, type RpgWorldSave } from './worldSave';
 import {pendingEarthTravel} from './earthWorld/regionTravel';
+import type {EarthDraft} from './earthWorld/atlas';
 
 const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
 
 type Props = {
   languageMode: LanguageMode;
-  onNew: (mode: RpgStartIntent) => void;
+  onNew: (mode: RpgStartIntent, earth?: EarthDraft) => void;
   onContinue: (save: RpgWorldSave) => void;
   onClose: () => void;
   debugEnabled?: boolean;
@@ -27,7 +28,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const [settings,setSettings]=useState(false);
   const [lab,setLab]=useState(false);
-  const [earth,setEarth]=useState(()=>debugEnabled&&!!pendingEarthTravel());
+  const [earth,setEarth]=useState(()=>!!pendingEarthTravel());
   const [earthSave,setEarthSave]=useState<RpgWorldSave|null>(null);
   const [earthLoading,setEarthLoading]=useState(true);
   const [save,setSave]=useState<RpgWorldSave|null>(null);
@@ -43,12 +44,12 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
       .catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setLoading(false);});
     readWorldSave('creative').then(value=>{if(live)setCreative(value);})
       .catch(()=>{if(live)setCreativeError(true);}).finally(()=>{if(live)setCreativeLoading(false);});
-    if(debugEnabled)readWorldSave('earth').then(value=>{if(live)setEarthSave(value);}).catch(()=>{}).finally(()=>{if(live)setEarthLoading(false);});
+    readWorldSave('earth').then(value=>{if(live)setEarthSave(value);}).catch(()=>{}).finally(()=>{if(live)setEarthLoading(false);});
     return()=>{live=false;};
-  },[debugEnabled]);
+  },[]);
 
-  useRpgMusic((lab||earth)&&debugEnabled?null:'title',10,'title');
-  if(earth&&debugEnabled)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} creativeSave={creative} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue}/></Suspense>;
+  useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
+  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} creativeSave={creative} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
 
   const finished=save?.world.ended&&save.world.endReason!=='clear';
@@ -69,7 +70,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
         {label:'オンラインで遊ぶ',onClick:()=>onNew('online')},
         {label:'招待に参加する',onClick:()=>onNew('join')},
         {label:'RPG設定',onClick:()=>setSettings(true)},
-        ...(debugEnabled?[{label:L('地球ワールド（開発中）','Earth World (development)','ちきゅうワールド（かいはつちゅう）'),onClick:()=>setEarth(true)},{label:'ゲーム家具の練習室',onClick:()=>setLab(true)}]:[]),
+        {label:L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ'),onClick:()=>setEarth(true)},
+        ...(debugEnabled?[{label:'ゲーム家具の練習室',onClick:()=>setLab(true)}]:[]),
       ]}>
       {error?t('保存データを読み込めませんでした。'):loading?t('保存データを確認中…'):save?<>
         <strong>{save.world.players[save.selfId].name}</strong>

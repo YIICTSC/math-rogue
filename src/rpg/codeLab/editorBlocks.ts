@@ -270,7 +270,6 @@ export function insertFromPalette(workspace:Blockly.WorkspaceSvg, item:PaletteIt
     block.moveBy(24+viewLeft/workspace.scale+workspace.getTopBlocks(false).length*12,26+viewTop/workspace.scale);
   }
   block.select();
-  if(plug&&connection)workspace.zoomToFit();
-  else workspace.centerOnBlock(block.id,true);
+  workspace.centerOnBlock(block.id,true);
   return block.id;
 }

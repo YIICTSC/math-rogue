@@ -173,6 +173,8 @@ export interface Adventurer {
   codeLabFacing?: number;
 }
 export interface World {
+  earthProject?: import('./earthWorld/atlas').EarthProject;
+  earthSaveGeneration?: number;
   earthTerrain?:EarthTerrain;
   creative?:true;
   codeLabClass?: LabClassRules;
@@ -702,11 +704,13 @@ export function createWorld(
 }
 export function addPlayer(w: World, id: string, name: string) {
   if (w.ended || w.players[id] || Object.keys(w.players).length >= CAPACITY) return false;
+  const town=w.sites.find(s=>s.kind==='town');
+  if(!town&&!w.earthProject)return false;
   w.players[id] = {
     id,
     name: name.trim().slice(0, 16) || "冒険者",
-    x: w.sites.find(s=>s.kind === "town")!.x - 1 + (Object.keys(w.players).length % 3),
-    y: w.sites.find(s=>s.kind === "town")!.y + (Math.floor(Object.keys(w.players).length / 3) % 2),
+    x: town ? town.x - 1 + Object.keys(w.players).length % 3 : 0,
+    y: town ? town.y + Math.floor(Object.keys(w.players).length / 3) % 2 : 0,
     color: Object.keys(w.players).length % 6,
     hp: 75,
     maxHp: 75,
@@ -722,7 +726,7 @@ export function addPlayer(w: World, id: string, name: string) {
     siteUses: {},
     life: {energy:GATHER_ENERGY_MAX,bag:{wood:4,stone:2},lastAction:0,crafted:[]},
     npcEventsSeen: [],
-    message: "町で準備を整え、道に沿って探索しよう。",
+    message: w.earthProject ? w.earthProject.name : "町で準備を整え、道に沿って探索しよう。",
     lastMove: 0,
   };
   if(w.earthTerrain){const spawn=w.sites.find(s=>s.id==='earth-spawn');const p=w.players[id];if(spawn){p.x=spawn.x;p.y=spawn.y;p.position3D={x:spawn.x+.5,z:spawn.y+.5,y:w.earthTerrain.heights[spawn.y*WIDTH+spawn.x],surface2D:true,layered2D:true};}fillCreativeStock(p);}
@@ -788,7 +792,7 @@ function applyWorldAction(w:World,p:Adventurer,action:Action,now:number) {
        action.type.startsWith('arcade-')||action.type==='life-game'||action.type==='ending-progress'||
        action.type==='voxel-cave'&&action.command==='challenge'))return false;
   if(p.creativeFlight&&w.creative&&['voxel-dimension','voxel-transport','voxel-pack-animal','voxel-climb','life-enter'].includes(action.type))return false;
-  if(action.type==='voxel-dimension')return w.earthTerrain?false:applyRealmTravel(w,p,action,now);
+  if(action.type==='voxel-dimension')return w.earthTerrain||w.earthProject?false:applyRealmTravel(w,p,action,now);
   if(p.realm){
     const managesWorld=action.type==='voxel-admin'&&action.command==='option';
     if(managesWorld)return applyActionHere(w,p,action,now);
@@ -856,7 +860,7 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
     if(!['voxel-transport','voxel-pack-animal','native-profile','native-learning'].includes(action.type)) return false;
   }
   if(currentCavern(w,p)&&(['life-enter','life-cast','life-build','secret-search'].includes(action.type)||action.type.startsWith('town-')))return false;
-  const beyondLegacy=p.position3D&&(p.position3D.x<0||p.position3D.z<0||p.position3D.x>=WIDTH||p.position3D.z>=HEIGHT);
+  const beyondLegacy=!w.earthProject&&p.position3D&&(p.position3D.x<0||p.position3D.z<0||p.position3D.x>=WIDTH||p.position3D.z>=HEIGHT);
   if(beyondLegacy&&!action.type.startsWith('voxel-')&&action.type!=='native-profile'&&action.type!=='native-learning'&&action.type!=='life-craft'&&action.type!=='move'&&!(action.type.startsWith('farm-pet-')&&currentVoxelRoom(w,p)))return false;
   if (action.type.startsWith('town-'))return applyTown(w,p,action as TownAction,now);
   if(w.town?.encounters?.[id]&&action.type!=='native-profile'&&action.type!=='native-learning')return false;
@@ -903,7 +907,7 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
       if(moved&&p.position3D){p.position3D.surface2D=true;p.position3D.layered2D=true;}
       return moved;
     }
-    if(w.earthTerrain||p.position3D&&(p.position3D.surface2D||!legacyRegion(p.position3D.x,p.position3D.z)))return moveLandscape2D(w,p,action.dx,action.dy,now);
+    if(w.earthProject||w.earthTerrain||p.position3D&&(p.position3D.surface2D||!legacyRegion(p.position3D.x,p.position3D.z)))return moveLandscape2D(w,p,action.dx,action.dy,now);
     const x = p.x + action.dx,
       y = p.y + action.dy,
       tile = w.tiles[y * WIDTH + x];

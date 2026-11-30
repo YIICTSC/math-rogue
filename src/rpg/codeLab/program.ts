@@ -1,5 +1,6 @@
 import { LAB_EVENTS, LAB_OPS, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, type LabEvent, type LabType } from './catalog';
 import type { MachineCell } from '../machinery';
+import {EARTH_COORDINATE_LIMIT} from '../earthWorld/atlas';
 
 export const LAB_LIMITS = {
   bytes: 48_000, nodes: 480, depth: 18, string: 180, list: 64, memory: 2048,
@@ -55,7 +56,7 @@ export function labError(code: LabErrorCode, detail?: string): never {
 export function labPosition(value: unknown): value is LabPosition {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const { x, y, z } = value as LabPosition;
-  return [x, y, z].every(n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 100_000);
+  return [x, y, z].every(n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= EARTH_COORDINATE_LIMIT);
 }
 export const cellKey = ({x,y,z}: LabPosition) => [x,y,z].join(',');
 export const gridCell = ({x,y,z}: LabPosition) => ({x:Math.floor(x),y:Math.floor(y),z:Math.floor(z)});

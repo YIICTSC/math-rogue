@@ -6,6 +6,7 @@ import { recordMachineEdit } from '../machinery';
 import type { CatalogBlock } from '../voxelCatalog';
 import { blueprintPoint } from '../blueprints';
 import { blockAt } from '../voxel';
+import {activeEarthChunks,attachEarthChunks,EarthChunks} from '../earthWorld/atlasRuntime';
 import { codeLabReport, restoreCodeLab, type LabAction, type LabClassRules } from './authority';
 import { CLASSROOM_MAX, CLASSROOM_MIN, type PracticeLayout } from './coursework';
 import type { LessonFixture } from './lessons';
@@ -91,13 +92,27 @@ export class LabSimulation {
     policy?:Pick<LabClassRules,'materials'|'operations'>) {
     this.baseline=fixture?createLabLessonWorld(selfId,root.players[selfId].name,fixture,Date.now(),layout):structuredClone(root);
     if(fixture&&policy)this.baseline.codeLabClass={paused:false,materials:policy.materials,operations:policy.operations};
-    this.world=structuredClone(this.baseline);
+    if(!fixture&&root.earthProject){
+      const live=activeEarthChunks(root);
+      if(live){
+        const frozen=new EarthChunks(live.project);
+        for(const chunk of live.values())frozen.put(chunk);
+        attachEarthChunks(this.baseline,frozen);
+      }
+    }
+    this.world=this.copy(this.baseline);
     restoreCodeLab(this.world);
   }
   reset() {
-    this.world=structuredClone(this.baseline);
+    this.world=this.copy(this.baseline);
     restoreCodeLab(this.world);
   }
+  private copy(world:World){
+    const snapshot=structuredClone(world),chunks=activeEarthChunks(world);
+    if(chunks)attachEarthChunks(snapshot,chunks);
+    return snapshot;
+  }
+  snapshot() {return this.copy(this.world);}
   send(action:LabAction,now=Date.now()) {return applyAction(this.world,this.selfId,action,now);}
   tick(now=Date.now()) {advanceWorld(this.world,now);}
   get report() {return codeLabReport(this.world,this.selfId);}

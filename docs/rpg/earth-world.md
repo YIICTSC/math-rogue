@@ -1,4 +1,8 @@
-# Earth World — Phase 1A
+# Earth World
+
+現行の仕様は「Earth World 2.0 β」を参照。以下のPhase 1Aからの記録は旧地域版の開発履歴。
+
+## Phase 1A（開発履歴）
 
 Status: development-only foundation, NOT a playable geographic world. No actual map data fetched. The RPG title exposes a lazy preview only when debugEnabled is true. Existing fixed adventure world, saves, and transport are untouched.
 
@@ -68,3 +72,54 @@ Regional travel candidate 5458d600 passed Earth browser/save, typecheck, RPG and
 
 ## OSM acquisition resilience
 The reported iPhone preview showed all elevation samples but failed to acquire geographic features; actual HTTP status was not recorded by the old UI. Query is now centered on the current preview position (256m square), 25s server / 45s client timeout, manual choice of official Overpass or Private.coffee, shared per-module 60s cooldown and Retry-After handling, no automatic retries or provider switching, 4-entry/15-minute memory cache, partial responses rejected, diagnostic code displayed. Existing limits, attribution and local GeoJSON/CityGML imports retained. No new dependency. Public providers remain development-only; not for automatic classroom-wide requests. Mocked-response regression in test-rpg-earth-vectors.mjs; live iOS connectivity not established.
+
+## Earth World 2.0 β
+
+RPGタイトルの「地球ワールド 2.0 β」から開く。地名・施設名、座標、地図から開始地点を選び、範囲と再現精度を設定する。標準は4 km四方。1・8・16・32 km四方と、移動に合わせて生成する無限探索も選べる。地図では表示範囲の指定、国土地理院の一般地図・航空写真・傾斜図の切り替えができる。探索中はゲーム内の地形・標高・道路と鉄道・土地利用・陰影を現実の地図と並べて表示できる。
+
+### 座標と地形
+
+- Xは東、Zは南、Yはプロジェクトの基準面からの高さ。開始地点を原点とし、WGS 84の楕円体で距離を補正した正距方位図法を使用する。1ブロックは地域内でほぼ1 m。開始地点から大陸をまたぐ距離では縮尺のひずみが増える。
+- 国内は国土地理院の標高を優先する。高精細と都市モデル優先はDEM1A、標準はDEM5A/B/C、軽量はDEM10Bから探索する。欠損は次の精度、次いでMapzen Terrain Tilesへ引き継ぐ。最後まで標高を取得できない区画は欠損とし、立ち入りを止める。1 m格子の高さは元データの補間であり、元データの測量精度を超えない。
+- 地表と地物は16×16のチャンク。鉱層と空間は高さに応じて計算し、掘削・建築だけ記録する。Yは−12,288から16,384。座標の大きな場所でも描画用の頂点はチャンクの原点を基準に作る。
+- 周辺チャンクは現在地と進行方向を考慮して優先的に生成する。遠方の地形を低解像度で表示し、範囲を離れたチャンクと描画バッファーを解放する。2D・3Dは同じチャンクと操作結果を使う。
+
+### 実証地域とデータ
+
+地域地物はGeofabrik Kantōの2026-11-29公開スナップショットから抽出したOpenStreetMapデータ。地域パックには道路幅や車線数、橋・トンネルの属性、鉄道、用途、建物輪郭、土地利用、海岸・河川を含む。ワールドの境界内を移動する際に公開Overpassへ繰り返し問い合わせることはない。配布パックの範囲外は「地形のみ」と表示し、GeoJSONで地物を補える。
+
+| 地域パック | 建物 | 道路の地物 | 鉄道の地物 | gzip |
+| --- | ---: | ---: | ---: | ---: |
+| 富里市役所周辺 | 2,546 | 2,291 | 0 | 262,265 B |
+| 成田駅周辺 | 13,899 | 6,878 | 123 | 1,139,439 B |
+| 横浜・みなとみらい | 45,265 | 12,170 | 330 | 2,754,521 B |
+| 筑波山 | 101 | 618 | 0 | 106,984 B |
+| 九十九里浜 | 430 | 835 | 0 | 55,363 B |
+
+数はパック全体の地物数。選択ワールドの境界や品質によって、ゲーム内で使う部分集合は異なる。建物の窓・入口・材質や水底の深さは、地理データにない部分を推定する。実測地形と推定した外観・地下は区別して扱う。
+
+- [国土地理院・標高タイル](https://maps.gsi.go.jp/development/demtile.html)
+- [© OpenStreetMap contributors・ODbL](https://www.openstreetmap.org/copyright)
+- [Geofabrik Kantō](https://download.geofabrik.de/asia/japan/kanto.html)
+- [Mapzen Terrain Tilesと原データの出典](https://registry.opendata.aws/terrain-tiles/)
+- [PLATEAU CityGML](https://docs.plateauview.mlit.go.jp/datasets/citygml/)
+
+地物パックを更新する場合は `python scripts/build-earth-vector-packs.py` を使う。出力を新しいデータバージョンで管理する。GSIのライブタイルは提供元の更新を受けるため、生成時期が異なる端末で標高タイルが同一であることは保証しない。
+
+### 保存、遊び方、共同建築
+
+- 探索モードは資材と採取エネルギーを使用する。創造モードでは飛行と地図からの座標移動ができる。
+- 古い地域版は「旧地域ワールドを開く」から従来のセーブを使用できる。新方式のプロジェクトは別の保存枠に作り、チャンク単位の変更をトランザクションで保存する。地形キャッシュを消去しても建築データは保持する。バックアップファイルを復元すると新しい保存枠を割り当てる。
+- キャッシュ上限は512 MiBから20 GiBまで設定でき、ブラウザーの割り当ても確認する。1 km四方は選択精度で、4 km四方は広域標高で事前取得できる。対応地域のベクターパックもキャッシュする。オフラインでは保存済みの地形を使う。端末の空き容量やブラウザーのストレージ保存条件によって利用できる範囲は変わる。
+- 端末に保存した広域ワールドをPeerホストの共同部屋として開ける。ホストが採掘や建築を判定し、周辺チャンクとRPGの差分を送る。専用サーバーには新規の広域部屋を作るプロトコルを追加した。本番での利用にはサーバー側の対応版が必要。専用サーバーの再起動を越える永続保存は今後対応する。
+- Code Labでは既存の6方向・建築・採掘・設備ブロックに加え、緯度経度と標高の変換・取得ブロックを使える。ガクロイドのローカル操作距離と権限制限を適用する。
+- PLATEAU CityGMLはEPSG:6697のローカルファイルに対応する。LOD0輪郭、LOD1の外形高さ、LOD2の地上面と屋根面をボクセルに変換する。ファイル内で参照先の座標として記述されている表面を使用する。外部リンク、テクスチャ、材質、3D Tilesの自動配信は扱わない。
+- Minecraft建築は、Sponge Schematic、Java Structure NBT、Bedrock/Educationの構造ファイルとJava Anvilの選択範囲を読み込める。新規の創造ワールドに変換済みのブロックを置く。ワールド全体、`level.dat`、Litematica、`.mcworld`、LevelDBは今後対応する。
+
+### 検証
+
+`node scripts/test-rpg-earth-atlas.mjs` は4 km以上の境界、1 kmの連続移動、チャンクの破棄、地下・高層座標、鉄道ブロック、チャンク同期形式を確認する。標高は固定データを使い、富里のベクターパックは配布する実データを読む。
+
+`node scripts/test-rpg-earth-atlas-server.mjs` はローカルの専用サーバーを起動する。標高を固定データにして、地物パック、2人の同期、遠隔移動、変更の保持、Code Labを確認する。外部標高を使う試験は `EARTH_ATLAS_SERVER_LIVE=1` を指定する。
+
+`EARTH_ATLAS_URL=<Web版URL> node scripts/test-rpg-earth-atlas-browser.mjs` は実際の地形を使う。描画・ブラウザー・端末に応じて採取時間やFPSは変動する。容量監査ではEarth Worldの配布サイズを計測し、画像と地図の遅延読み込みおよび通常起動の監査を維持する。

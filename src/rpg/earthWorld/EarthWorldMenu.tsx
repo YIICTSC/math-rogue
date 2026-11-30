@@ -1,34 +1,274 @@
-import type {RpgWorldSave} from '../worldSave';
-import React,{useMemo,useRef,useState} from 'react';
+import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import {ArrowLeft, Download, Globe2, MapPin} from 'lucide-react';
 import type {LanguageMode} from '../../types';
+import {assetUrl} from '../../utils/assetPaths';
 import {copy} from '../town/catalog';
-import {createRegion,nearbyChunks,makeTestChunk,ChunkCache,chunkKey,toGeo,setEdit} from './core.mjs';
-import {loadRegion,saveRegion} from './storage.mjs';
+import {listEarthAtlasProjects, readWorldSave, type EarthAtlasSummary, type RpgWorldSave} from '../worldSave';
+import AtlasMap from './AtlasMap';
+import {EARTH_QUALITIES, EARTH_SIZES, makeEarthProject, type EarthDraft, type EarthQuality, type EarthSize, type GeoPoint} from './atlas';
+import {atlasRasterStats, clearAtlasCache, EARTH_CACHE_PRESETS, earthCacheBudget, setEarthCacheBudget} from './atlasCache';
+import {closestVectorRegion, EARTH_DEMOS, EARTH_VECTOR_LIMIT, EARTH_VECTOR_PATH, readVectorManifest, type VectorManifest} from './vectorAtlas';
+import {pendingEarthTravel} from './regionTravel';
+import type {ImportBuild} from './LargeBuildPicker';
+import {EARTH_ELEVATION_SOURCES, MISSING_HEIGHT} from './rasterAtlas';
 import './earth.css';
-import GeoPreview from './GeoPreview';
+import './atlas.css';
 
-export default function EarthWorldMenu({languageMode,onClose,creativeSave,earthSave,earthLoading,onLaunch}:{languageMode:LanguageMode;onClose:()=>void;creativeSave:RpgWorldSave|null;earthSave:RpgWorldSave|null;earthLoading:boolean;onLaunch:(save:RpgWorldSave)=>void}){
- const [geo,setGeo]=useState(true);
- const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
- const [lat,setLat]=useState('35.7'),[lon,setLon]=useState('140.3'),[size,setSize]=useState(512);
- const [region,setRegion]=useState(()=>createRegion(35.7,140.3,512));
- const [cursor,setCursor]=useState({x:0,z:0}),[edits,setEdits]=useState(()=>new Map()),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[loaded,setLoaded]=useState(false),[dirty,setDirty]=useState(false);
- const cache=useRef<ChunkCache|null>(null);if(!cache.current)cache.current=new ChunkCache(2*1024*1024);
- const chunks=useMemo(()=>nearbyChunks(region,cursor.x,cursor.z),[region,cursor]);
- for(const c of chunks){const k=chunkKey(region,c.cx,c.cz);if(!cache.current.get(k))cache.current.put(k,makeTestChunk(region,c.cx,c.cz));}
- const point=toGeo(region,cursor.x,cursor.z);
- const changeRegion=async()=>{if(dirty)return;setBusy(true);setMessage('');try{if(!lat.trim()||!lon.trim())throw Error('Missing coordinates');const next=createRegion(Number(lat),Number(lon),size);const s=await loadRegion(next);cache.current?.clear();setRegion(next);setCursor({x:0,z:0});setEdits(s.edits);setLoaded(true);setDirty(false);setMessage(L('地域を読み込みました','Region loaded','ちいきをよみこみました'));}catch{setMessage(L('座標または保存データを確認してください','Check coordinates or saved data','ざひょうやほぞんをかくにんしてください'));}finally{setBusy(false);}};
- const save=async()=>{setBusy(true);try{await saveRegion(region,edits);setDirty(false);setMessage(L('変更を保存しました','Changes saved','へんこうをほぞんしました'));}catch{setMessage(L('保存できませんでした','Could not save','ほぞんできませんでした'));}finally{setBusy(false);}};
- const edit=()=>{if(!loaded||busy)return;try{const m=new Map(edits);setEdit(region,m,cursor.x,0,cursor.z,'brick');setEdits(m);setDirty(true);}catch{setMessage(L('変更数の上限に達しました','Edit limit reached','へんこうすうのじょうげんです'));}};
- if(geo)return <GeoPreview languageMode={languageMode} onClose={onClose} creativeSave={creativeSave} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onLaunch}/>;
- return <main className="earth-dev"><header><h1>{L('地球ワールド・開発プレビュー','Earth World · development preview','ちきゅうワールド・かいはつプレビュー')}</h1><button disabled={busy||dirty} onClick={onClose}>{L('戻る','Back','もどる')}</button></header>
- {earthSave&&<button disabled={busy||dirty} onClick={()=>onLaunch(earthSave)}>{L('地域ワールドの続き','Continue local Earth World','ちいきワールドのつづき')}</button>}
- <button disabled={busy||dirty} onClick={()=>setGeo(true)}>{L('実地形を読み込む','Load real terrain','ほんもののちけいをよみこむ')}</button>
- <p role="note">{L('これは平坦なテスト地形です。実際の地図・RPG操作・オンラインはまだ接続していません。','Flat test terrain only. Real maps, RPG gameplay and online play are not connected yet.','これはたいらなテストちけいです。ほんもののちずやオンラインはまだつかえません。')}</p>
- <section className="earth-form"><label>{L('緯度','Latitude','いど')}<input type="number" step="any" min="-85" max="85" value={lat} onChange={e=>setLat(e.target.value)}/></label><label>{L('経度','Longitude','けいど')}<input type="number" step="any" min="-180" max="180" value={lon} onChange={e=>setLon(e.target.value)}/></label><label>{L('地域の幅','Region width','ちいきのはば')}<select value={size} onChange={e=>setSize(Number(e.target.value))}>{[256,512,1024].map(n=><option key={n} value={n}>{n} m</option>)}</select></label><button disabled={busy||dirty} onClick={()=>void changeRegion()}>{L('地域を読み込む','Load region','ちいきをよみこむ')}</button></section>
- <div className="earth-map" aria-label={L('チャンク確認','Chunk inspection','チャンクかくにん')}>{Array.from({length:25},(_,i)=>{const cx=Math.floor(cursor.x/16)+i%5-2,cz=Math.floor(cursor.z/16)+Math.floor(i/5)-2;const available=chunks.some(c=>c.cx===cx&&c.cz===cz);return <button key={cx+','+cz} disabled={!available||busy} aria-pressed={i===12} onClick={()=>setCursor({x:cx*16,z:cz*16})}>{cx}, {cz}</button>;})}</div>
- <p>X {cursor.x} · Z {cursor.z} · {point.lat.toFixed(6)}, {point.lon.toFixed(6)}</p>
- <p>{L('読込チャンク','Loaded chunks','よみこみチャンク')}: {chunks.length} · {L('キャッシュ','Cache','キャッシュ')}: {cache.current.bytes} B · {L('変更数','Edits','へんこうすう')}: {edits.size}</p>
- <div className="earth-form"><button disabled={busy||!loaded} onClick={edit}>{L('テストブロックを記録','Record test block','テストブロックをきろく')}</button><button disabled={busy||!loaded||!dirty} onClick={()=>void save()}>{L('保存','Save','ほぞん')}</button><button disabled={busy} onClick={()=>{cache.current?.clear();setCursor(v=>({...v}));setMessage(L('一時キャッシュを再生成しました','Temporary cache regenerated','いちじキャッシュをつくりなおしました'));}}>{L('キャッシュ再生成','Rebuild cache','キャッシュさいせいせい')}</button></div>{dirty&&<p>{L('未保存の変更があります。保存するか、変更を取り消してください。','Unsaved changes. Save or discard before leaving.','まだほぞんしていません。ほぞんするか、とりけしてください。')}</p>}{dirty&&<button disabled={busy} onClick={()=>{setBusy(true);loadRegion(region).then(s=>{setEdits(s.edits);setDirty(false);setMessage(L('変更を取り消しました','Changes discarded','へんこうをとりけしました'));}).catch(()=>setMessage(L('読み込みに失敗しました','Load failed','よみこめませんでした'))).finally(()=>setBusy(false));}}>{L('未保存の変更を取り消す','Discard unsaved changes','ほぞんしていないへんこうをとりけす')}</button>}<p role="status">{message}</p>
- </main>;
+const LargeBuildPicker=lazy(()=>import('./LargeBuildPicker'));
+const GeoPreview = lazy(() => import('./GeoPreview'));
+const m = 1024 ** 2;
+const defaultPoint = EARTH_DEMOS[0];
+const number = (n: number, places = 0) => n.toLocaleString(undefined, {maximumFractionDigits:places});
+const storageText = (bytes:number) => bytes >= 1024*m ? `${number(bytes/(1024*m),1)} GiB` : `${number(bytes/m,1)} MiB`;
+
+type MenuProps = {
+  languageMode: LanguageMode;
+  onClose: () => void;
+  onStart: (draft: EarthDraft) => void;
+  onLaunch: (save: RpgWorldSave) => void;
+  creativeSave: RpgWorldSave | null;
+  earthSave: RpgWorldSave | null;
+  earthLoading: boolean;
+};
+
+export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, creativeSave, earthSave, earthLoading}: MenuProps) {
+  const L = (ja:string,en:string,hi:string) => copy({ja,en,hi},languageMode);
+  const [legacy,setLegacy] = useState(() => !!pendingEarthTravel());
+  const [point,setPoint] = useState<GeoPoint>(defaultPoint);
+  const [focus,setFocus] = useState<GeoPoint>(defaultPoint);
+  const [lat,setLat] = useState(String(defaultPoint.lat));
+  const [lon,setLon] = useState(String(defaultPoint.lon));
+  const [name,setName] = useState(() => L(defaultPoint.ja,defaultPoint.en,defaultPoint.hi));
+  const [size,setSize] = useState<EarthSize>(4000);
+  const [style,setStyle]=useState<'creative'|'adventure'>('creative');
+  const [quality,setQuality] = useState<EarthQuality>('standard');
+  const [layer,setLayer] = useState<'map'|'photo'|'relief'>('map');
+  const [offline,setOffline] = useState(!navigator.onLine);
+  const [saved,setSaved] = useState<EarthAtlasSummary[]>();
+  const [manifest,setManifest] = useState<VectorManifest>();
+  const [pending,setPending] = useState<EarthDraft>();
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState('');
+  const [summary,setSummary] = useState<{ground:number; total:number; min:number; max:number; features:string; sources:string; bytes:number}>();
+  const [budget,setBudget] = useState(earthCacheBudget);
+  const [storage,setStorage] = useState<{bytes:number; free?:number}>();
+  const [source,setSource] = useState<string>();
+  const [build,setBuild] = useState<ImportBuild|null>(null);
+  const [download,setDownload]=useState<{done:number;total:number}>();
+  const downloadController=useRef<AbortController|undefined>(undefined);
+  const preview = useRef<Awaited<ReturnType<typeof import('./atlasBrowser')['openBrowserEarth']>>|undefined>(undefined);
+  const [lastProgress,setLastProgress] = useState(0);
+  const alive = useRef(true);
+
+  const loadStorage = async () => {
+    const local = await atlasRasterStats();
+    const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
+    if(alive.current) setStorage({bytes:local.bytes,free:estimate?.quota===undefined?undefined:Math.max(0,estimate.quota-(estimate.usage??0))});
+  };
+  const loadSaves = () => listEarthAtlasProjects().then(rows=>{if(alive.current)setSaved(rows);});
+  useEffect(() => {
+    alive.current=true;
+    const controller=new AbortController();
+    void loadSaves().catch(()=>{});
+    void loadStorage().catch(()=>{});
+    fetch(assetUrl(`${EARTH_VECTOR_PATH}/manifest.json`),{signal:controller.signal})
+      .then(response=>{if(!response.ok)throw new Error('Missing manifest');return response.json();})
+      .then(data=>{if(alive.current)setManifest(readVectorManifest(data));}).catch(()=>{});
+    return ()=>{alive.current=false;controller.abort();preview.current?.close();downloadController.current?.abort();};
+  },[]);
+  const select = (p:GeoPoint, label?:string, pan = true) => {
+    setPoint(p);
+    if(pan)setFocus({...p});
+    setLat(p.lat.toFixed(7));setLon(p.lon.toFixed(7));
+    if(label)setName(label);
+    setSummary(undefined);setPending(undefined);
+  };
+  const coordinates = () => lat.trim()&&lon.trim()?{lat:Number(lat),lon:Number(lon)}:undefined;
+  const region = manifest && closestVectorRegion(manifest,point);
+  const qualityNames = [
+    L('軽量','Light','けいりょう'),
+    L('標準','Standard','ひょうじゅん'),
+    L('高精細','High detail','こうせいさい'),
+    L('都市モデル優先','Prefer city models','としモデルをゆうせん'),
+  ];
+  const prepare = async () => {
+    const position=coordinates();
+    if(!position)return;
+    setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress(0);
+    try {
+      const project=makeEarthProject(name,position,size,quality,style);
+      const {openBrowserEarth}=await import('./atlasBrowser');
+      const {walkableEarthSpawn}=await import('./atlasStream');
+      const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress(atlas.stream.chunks.size);},{offline,features:source?JSON.parse(source):undefined});
+      if(!alive.current){atlas.close();return;}
+      preview.current=atlas;
+      await atlas.stream.preload(0,0,1);
+      if(!alive.current)return;
+      const chunks=[...atlas.stream.chunks.values()];
+      const known=chunks.flatMap(c=>Array.from(c.heights).filter(h=>h!==MISSING_HEIGHT));
+      const sources=[...new Set(chunks.flatMap(chunk=>Array.from(chunk.sources).map(source=>EARTH_ELEVATION_SOURCES[source-1]).filter(Boolean)))];
+      const featureStates = new Set(chunks.map(chunk=>chunk.status));
+      const features = featureStates.has('failed') ? L('取得失敗・再試行できます','Download failed · retry available','よみこめませんでした・やりなおせます')
+        : featureStates.has('unmapped') ? L('配布パックの範囲外・地形のみ','Outside packaged coverage · terrain only','パックのはんいのそと・ちけいのみ')
+        : L('開始地点の地物を生成','Start area features ready','はじめのばしょのちぶつができました');
+      setSummary({ground:known.length,total:chunks.length*256,min:Math.min(...known),max:Math.max(...known),sources:sources.join(' / '),features,bytes:atlas.dataset.bytes});
+      if(!walkableEarthSpawn(atlas.stream.chunks))throw new Error('No walkable ground');
+      setPending({project,offline,source,build:style==='creative'?build?.blueprint.cells:undefined});void loadStorage().catch(()=>{});
+    } catch {
+      if(alive.current)setMessage(L('開始地点を生成できませんでした。座標、通信、標高の提供範囲を確認してください。','Could not prepare the start. Check coordinates, connectivity and elevation coverage.','はじめのばしょをつくれませんでした。ざひょう、つうしん、ひょうこうがあるはんいをたしかめてね。'));
+    } finally {
+      preview.current?.close();preview.current=undefined;
+      if(alive.current)setBusy(false);
+    }
+  };
+  const openSaved = async (row:EarthAtlasSummary, online=false) => {
+    setMessage('');setBusy(true);
+    try {
+      const save=await readWorldSave(row.slot);
+      if(!save)throw new Error('Missing save');
+      if(alive.current)onLaunch(online?{...save,earthOnline:true}:{...save,earthOffline:offline});
+    } catch {if(alive.current)setMessage(L('保存データを開けませんでした。','Could not load the saved world.','ほぞんデータをひらけませんでした。'));}
+    finally {if(alive.current)setBusy(false);}
+  };
+
+  const downloadTerrain=async()=>{
+    const where=coordinates();
+    if(!where||downloadController.current)return;
+    const controller=new AbortController();
+    downloadController.current=controller;
+    const metres=size===1000?1000:4000;
+    setDownload({done:0,total:1});setMessage('');
+    try{
+      const project=makeEarthProject(name,where,size,quality);
+      const {preloadBrowserEarth}=await import('./atlasBrowser');
+      const result=await preloadBrowserEarth(project,metres,controller.signal,(done,total)=>{if(alive.current)setDownload({done,total});});
+      if(!alive.current)return;
+      setMessage(`${L('保存した標高サンプル','Cached elevation samples','ほぞんしたひょうこうのサンプル')} ${result.known}/${result.total} · ${storageText(result.bytes)}`);
+      void loadStorage().catch(()=>{});
+    }catch{if(alive.current)setMessage(controller.signal.aborted?L('取得を停止しました','Download stopped','とりこみをとめました'):L('地域データの取得に失敗しました','Could not download area data','ちいきのデータをよめませんでした'));}
+    finally{downloadController.current=undefined;if(alive.current)setDownload(undefined);}
+  };
+  const openServerWorld=async(draft:EarthDraft)=>{
+    const base=import.meta.env.VITE_ONLINE_SERVER_URL;
+    if(!base)return;
+    setBusy(true);setMessage('');
+    try{
+      const health=new URL('/health',base);
+      health.protocol=health.protocol==='ws:'?'http:':health.protocol==='wss:'?'https:':health.protocol;
+      const response=await fetch(health,{signal:AbortSignal.timeout(15000),cache:'no-store'});
+      if(!response.ok||(await response.json()).features?.earthAtlas!==2)throw new Error('Earth server unavailable');
+      if(alive.current)onStart({...draft,server:true});
+    }catch{if(alive.current)setMessage(L('専用サーバーの対応版が必要です。端末に保存したワールドから共同建築を開始できます。','This requires an updated dedicated server. You can host a shared world from your local saves.','あたらしいサーバーがひつようです。ほぞんしたワールドでいっしょにつくれます。'));}
+    finally{if(alive.current)setBusy(false);}
+  };
+  const exportProject=async(row:EarthAtlasSummary)=>{
+    try {
+      const {exportAtlas}=await import('./atlasTransfer');
+      const file=URL.createObjectURL(await exportAtlas(row.slot));
+      const link=document.createElement('a');link.href=file;link.download=`earth-${row.project.id}.json`;link.click();
+      setTimeout(()=>URL.revokeObjectURL(file),30000);
+    }catch{setMessage(L('バックアップを書き出せませんでした','Could not export the backup','バックアップをつくれませんでした'));}
+  };
+
+  if(legacy)return <Suspense fallback={null}><GeoPreview languageMode={languageMode} onClose={()=>setLegacy(false)} creativeSave={creativeSave} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onLaunch}/></Suspense>;
+  return <main className="earth-atlas">
+    <header className="earth-atlas-heading">
+      <button onClick={onClose}><ArrowLeft size={18}/>{L('RPGタイトルへ','RPG title','RPGタイトルへ')}</button>
+      <h1><Globe2 size={27}/>{L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ')}</h1>
+    </header>
+    <div className="earth-atlas-layout">
+      <section className="earth-atlas-map-panel" aria-label={L('開始地点と範囲','Starting point and area','はじめるばしょとはんい')}>
+        <div className="earth-atlas-chips">{EARTH_DEMOS.map(demo=><button key={demo.id} disabled={busy} aria-pressed={Math.abs(demo.lat-point.lat)<.000001&&Math.abs(demo.lon-point.lon)<.000001} onClick={()=>select(demo,L(demo.ja,demo.en,demo.hi))}>{L(demo.ja,demo.en,demo.hi)}</button>)}</div>
+        <AtlasMap focus={focus} point={point} area={size} layer={layer} offline={offline} onSelect={p=>{if(!busy)select(p,undefined,false);}}
+          labels={{map:L('開始地点を選ぶ地図','Select a start on the map','はじめるばしょをえらぶちず'),zoomIn:L('拡大','Zoom in','おおきくする'),zoomOut:L('縮小','Zoom out','ちいさくする'),recenter:L('開始地点へ','Center on start','はじめのばしょへ')}}/>
+        <div className="earth-atlas-chips">
+          <button aria-pressed={layer==='map'} onClick={()=>setLayer('map')}>{L('一般地図','Map','ちず')}</button>
+          <button aria-pressed={layer==='photo'} onClick={()=>setLayer('photo')}>{L('航空写真','Aerial imagery','こうくうしゃしん')}</button>
+          <button aria-pressed={layer==='relief'} onClick={()=>setLayer('relief')}>{L('傾斜','Slope','さかのかたむき')}</button>
+        </div>
+      </section>
+      <section className="earth-atlas-controls">
+        <h2><MapPin size={19}/>{L('開始地点を選ぶ','Choose a starting point','はじめるばしょをえらぶ')}</h2>
+        <Suspense fallback={null}><SearchPlaces languageMode={languageMode} offline={offline} disabled={busy} onSelect={(a,b,label)=>select({lat:a,lon:b},label)}/></Suspense>
+        <div className="earth-atlas-coordinates">
+          <label>{L('緯度','Latitude','いど')}<input type="number" step="any" min="-85" max="85" value={lat} disabled={busy} onChange={e=>{setLat(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>
+          <label>{L('経度','Longitude','けいど')}<input type="number" step="any" min="-180" max="180" value={lon} disabled={busy} onChange={e=>{setLon(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>
+          <button disabled={busy} onClick={()=>{const p=coordinates();if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<85&&Math.abs(p.lon)<=180)select(p);}}>{L('地図に表示','Show on map','ちずにだす')}</button>
+        </div>
+        <label>{L('ワールド名','World name','ワールドのなまえ')}<input value={name} maxLength={80} disabled={busy} onChange={e=>{setName(e.target.value);setPending(undefined);}}/></label>
+        <div className="earth-atlas-coordinates">
+          <label>{L('ワールドの広さ','World size','ワールドのひろさ')}<select value={size} disabled={busy} onChange={e=>{setSize(Number(e.target.value) as EarthSize);setPending(undefined);}}>
+            {EARTH_SIZES.map(n=><option value={n} key={n}>{n?`${n/1000} km × ${n/1000} km`:L('無限探索','Seamless exploration','むげんたんさく')}</option>)}</select></label>
+          <label>{L('再現精度','Reconstruction quality','さいげんのこまかさ')}<select value={quality} disabled={busy} onChange={e=>{setQuality(e.target.value as EarthQuality);setPending(undefined);}}>
+            {EARTH_QUALITIES.map((k,i)=><option value={k} key={k}>{qualityNames[i]}</option>)}</select></label>
+        </div>
+        <label>{L('遊び方','Play style','あそびかた')}<select value={style} disabled={busy} onChange={e=>{setStyle(e.target.value==='adventure'?'adventure':'creative');setPending(undefined);}}>
+          <option value="creative">{L('創造モード · 素材無制限・飛行','Creative · unlimited materials and flight','そうぞう · そざいむげん・ひこう')}</option>
+          <option value="adventure">{L('探索モード · 採掘・資材消費','Exploration · gather and spend materials','たんさく · そざいをあつめてつかう')}</option>
+        </select></label>
+        <div className="earth-atlas-data">
+          <span>{size?`${(size/1000)**2} km²`:L('移動に合わせて生成','Generates as you travel','すすみながらつくります')} · {L('1ブロック ≈ 1 m','1 block ≈ 1 m','1ブロック ≈ 1 m')}</span>
+          <span>{L('標高','Elevation','ひょうこう')} · {summary?.sources||'GSI DEM / Mapzen Terrain'}</span>
+          <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('地域パックなし','No vector pack here','ちいきパックはありません')}</span>
+          <span>{L('ストレージ','Storage','ストレージ')} · {storage?storageText(storage.bytes):'—'}{storage?.free!==undefined?` · ${L('空き','Free','あき')} ${storageText(storage.free)}`:''}</span>
+        </div>
+        {busy&&<p role="status">{lastProgress} / 9 · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+        {summary&&<div className="earth-atlas-data" role="status">
+          <strong>{summary.features}</strong>
+          <span>{L('標高取得','Elevation coverage','ひょうこうがとれたかず')} {number(summary.ground)} / {number(summary.total)}{summary.ground>0?` · ${summary.min}–${summary.max} m`:''}</span>
+          <span>{L('今回の取得量','Downloaded in this session','こんかいよみこんだりょう')} {storageText(summary.bytes)}</span>
+        </div>}
+        {message&&<p role="alert">{message}</p>}
+        <div className="earth-atlas-chips"><button className={!pending?'earth-atlas-primary':''} disabled={busy||!name.trim()} onClick={()=>void prepare()}>{L('開始地点を生成','Prepare starting area','はじめのばしょをつくる')}</button>
+          {pending&&<button className="earth-atlas-primary" onClick={()=>onStart(pending)}>{L('ゲームを始める','Start world','ゲームをはじめる')}</button>}
+          {pending&&import.meta.env.VITE_ONLINE_SERVER_URL&&!offline&&!source&&!build&&<button disabled={busy} onClick={()=>void openServerWorld(pending)}>{L('サーバーで新規共同部屋','New shared world on server','サーバーにあたらしいへやをつくる')}</button>}</div>
+      </section>
+    </div>
+    {!!saved?.length&&<section className="earth-atlas-controls"><h2>{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
+      <ul className="earth-atlas-saves">{saved.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
+        <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
+        <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
+        <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
+      </li>)}</ul>
+    </section>}
+    <details className="earth-atlas-controls"><summary>{L('データ・インポート・旧ワールド','Data, importing and legacy worlds','データ・よみこみ・まえのワールド')}</summary>
+      <label className="earth-atlas-check"><input type="checkbox" checked={offline} disabled={busy} onChange={e=>{setOffline(e.target.checked);setPending(undefined);}}/>{L('保存済みの地形をオフラインで利用','Use cached terrain offline','ほぞんしたちけいをオフラインでつかう')}</label>
+      <div className="earth-atlas-chips">
+        <label>{L('地形キャッシュ上限','Terrain cache limit','ちけいキャッシュのじょうげん')}<select value={EARTH_CACHE_PRESETS.includes(budget)?budget:0} disabled={busy} onChange={e=>{const next=Number(e.target.value);if(next){setEarthCacheBudget(next);setBudget(next);}else setBudget(1024*m);}}>{EARTH_CACHE_PRESETS.map(n=><option value={n} key={n}>{storageText(n)}</option>)}<option value="0">{L('カスタム','Custom','じぶんできめる')}</option></select></label>
+        {!EARTH_CACHE_PRESETS.includes(budget)&&<label>MiB<input type="number" min="1" max="20480" value={budget/m} onChange={e=>{const next=Number(e.target.value)*m;if(Number.isSafeInteger(next)&&next>=m&&next<=20480*m){setEarthCacheBudget(next);setBudget(next);}}}/></label>}
+        <button disabled={busy} onClick={()=>{void clearAtlasCache().then(loadStorage).catch(()=>setMessage(L('一時データを削除できませんでした','Could not clear cached data','いちじデータをけせませんでした')));}}>{L('地形キャッシュを削除','Clear terrain cache','ちけいキャッシュをけす')}</button>
+      </div>
+      <div className="earth-atlas-chips">
+        <button disabled={busy||offline||!!download} onClick={()=>void downloadTerrain()}><Download size={16}/>{size===1000?'1 km × 1 km':'4 km × 4 km'} · {L('標高と地物を先に取得','Download terrain and features','ちけいとちぶつをさきによむ')}</button>
+        {download&&<><progress value={download.done} max={download.total} aria-label={L('地域の取得進捗','Area download progress','ちいきのよみこみぐあい')}/>
+          <button onClick={()=>downloadController.current?.abort()}>{L('取得を停止','Stop download','よみこみをとめる')}</button></>}
+      </div>
+      <label><Download size={17}/>{L('地域地物を追加（GeoJSON・PLATEAU CityGML）','Add regional features (GeoJSON or PLATEAU CityGML)','ちいきのちぶつをよむ（GeoJSON・PLATEAU CityGML）')}
+        <input disabled={busy} type="file" accept=".geojson,.json,.gml,.xml,application/geo+json" onChange={event=>{
+          const file=event.target.files?.[0];setSource(undefined);setPending(undefined);if(!file||file.size>EARTH_VECTOR_LIMIT)return;
+          void file.text().then(async data=>{
+            try {
+              const features=/\.(?:xml|gml)$/i.test(file.name)?(await import('./importers/citygml.mjs')).cityGmlToFeatures(data):JSON.parse(data);
+              const {VectorIndex}=await import('./vectorAtlas');
+              new VectorIndex(makeEarthProject(name,point,size,quality),features);
+              setSource(JSON.stringify(features));setMessage(file.name);
+            }catch{setMessage(L('地物を読み込めませんでした。CityGMLはEPSG:6697に対応します。','Could not import map features. CityGML requires EPSG:6697.','ちぶつをよみこめませんでした。CityGMLはEPSG:6697をつかってね。'));}
+          });
+        }}/>
+      </label>
+      <Suspense fallback={null}><LargeBuildPicker languageMode={languageMode} disabled={busy||style==='adventure'} onChange={value=>{setBuild(value);setPending(undefined);}}/></Suspense>
+      <label>{L('バックアップを新しいワールドとして復元','Restore a backup as a new world','バックアップをあたらしいワールドとしてひらく')}
+        <input disabled={busy} type="file" accept=".json" onChange={event=>{
+          const file=event.target.files?.[0];if(!file)return;
+          void import('./atlasTransfer').then(m=>m.importAtlas(file)).then(loadSaves)
+            .then(()=>setMessage(L('ワールドを復元しました','World restored','ワールドをもどしました')))
+            .catch(()=>setMessage(L('バックアップを復元できませんでした','Could not restore the backup','バックアップをもどせませんでした')));
+        }}/></label>
+      <button onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
+      <p>{L('外観や水深は、現地データにない部分をゲーム用に補っています。','The game estimates building details and water depth where source data is unavailable.','たてもののこまかいかたちやみずのふかさは、データがないぶぶんをゲームでつくります。')}</p>
+    </details>
+    <footer><a href="https://www.gsi.go.jp/" target="_blank" rel="noreferrer">{L('国土地理院','Geospatial Information Authority of Japan','こくどちりいん')}</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Mapzen Terrain Tiles</a></footer>
+  </main>;
 }
+
+const SearchPlaces = lazy(() => import('./PlacePicker'));

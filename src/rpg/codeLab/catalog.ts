@@ -55,6 +55,10 @@ export const LAB_CATALOG = {
   },
   coordinates: {
     pos: op(['座標（X・高さY・Z）', 'Position (X, height Y, Z)', 'ざひょう（X・たかさY・Z）'], ['number','number','number'], 'position'),
+    geoPos: op(['緯度・経度・標高から座標を作る（地球）', 'Position from latitude, longitude and elevation (Earth)', 'いど・けいど・ひょうこうから ばしょを つくる（ちきゅう）'], ['number','number','number'], 'position'),
+    geoLatitude: op(['緯度を調べる（地球）', 'Latitude at position (Earth)', 'いどを しらべる（ちきゅう）'], ['position'], 'number'),
+    geoLongitude: op(['経度を調べる（地球）', 'Longitude at position (Earth)', 'けいどを しらべる（ちきゅう）'], ['position'], 'number'),
+    geoElevation: op(['地表の標高を調べる（地球）', 'Terrain elevation at position (Earth)', 'じめんの ひょうこうを しらべる（ちきゅう）'], ['position'], 'number'),
     relative: op(['自分からの相対座標（X・Y・Z）', 'Offset from me (X, Y, Z)', 'じぶんからの ざひょう（X・Y・Z）'], ['number','number','number'], 'position'),
     x: op(['X座標', 'X coordinate', 'X ざひょう'], ['position'], 'number'),
     y: op(['高さY', 'Height Y', 'たかさY'], ['position'], 'number'),

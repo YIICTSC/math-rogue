@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createServer} from 'vite';
+
+const loader=await createServer({publicDir:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},appType:'custom',logLevel:'error'});
+try {
+  const load=path=>loader.ssrLoadModule('/src/rpg/'+path+'.ts');
+  const [atlas,terrain,chunk,stream,runtime,vectors,engine,worldApi,voxels,wire,program,compiler]=await Promise.all([
+    'earthWorld/atlas','earthWorld/rasterAtlas','earthWorld/atlasChunk','earthWorld/atlasStream',
+    'earthWorld/atlasRuntime','earthWorld/vectorAtlas','engine','earthWorld/atlasWorld','voxel','earthWorld/atlasWire',
+    'codeLab/program','codeLab/worldApi',
+  ].map(load));
+
+  const demo=vectors.EARTH_DEMOS[0];
+  const project=atlas.makeEarthProject('Tomisato test',demo);
+  assert.equal(project.size,4000);
+  assert.equal(atlas.inEarthWorld(project,2000,0),false);
+  assert.equal(atlas.inEarthWorld(project,-2000,0),true);
+  for(const size of atlas.EARTH_SIZES){
+    const sample=atlas.makeEarthProject('Validation',demo,size);
+    assert.equal(atlas.inEarthWorld(sample,size?size/2-1:100000,0),true);
+    assert.equal(atlas.inEarthWorld(sample,size?size/2:21000000,0),false);
+  }
+  for(const x of [-15000,-2000,0,2000,15000]){
+    const point={x,z:x/3};
+    const geo=atlas.earthGeo(project,point), restored=atlas.earthXY(project,geo);
+    assert.ok(Math.hypot(restored.x-x,restored.z-point.z)<1e-5);
+  }
+  assert.deepEqual(atlas.earthChunkAt(-1,-1),{cx:-1,cz:-1,index:255});
+  const source=(h=42)=>({heights:new Int16Array(256).fill(h),sources:new Uint8Array(256).fill(2),failures:0});
+  const make=(cx,cz,h=42)=>chunk.generateEarthChunk(project,cx,cz,source(h),[],'ready',async()=>h);
+  let active=0,maxActive=0;
+  const streamer=new stream.EarthStream(project,async(cx,cz,signal)=>{
+    active++;maxActive=Math.max(active,maxActive);
+    await new Promise(resolve=>setTimeout(resolve,1));
+    active--;signal.throwIfAborted();
+    return make(cx,cz);
+  },()=>{},()=>0,120,3);
+  const world=worldApi.createEarthWorld(project,undefined,10_000);
+  runtime.attachEarthChunks(world,streamer.chunks);
+  await streamer.preload(0,0,1);
+  assert.ok(worldApi.addEarthPlayer(world,'atlas-test','Tester'));
+  world.hostId='atlas-test';
+  engine.applyAction(world,'atlas-test',{type:'rpg-start'},20_000);
+  const explorer=world.players['atlas-test'];
+  assert.ok(world.started);
+  assert.ok(!voxels.voxelWorldReady(world,1000,1000));
+  assert.equal(voxels.bodyClear(world,1000,1000,42),false);
+  let now=20_100;
+  for(let x=0;x<=1040;x++){
+    if(x%16===0){
+      streamer.center([{x,z:0,dx:1,radius:2}]);
+      await streamer.preload(x+8,0,1);
+    }
+    now+=400;
+    assert.ok(engine.applyAction(world,explorer.id,{type:'move',dx:1,dy:0},now),`Movement refused at ${x}`);
+  }
+  assert.ok(explorer.position3D.x>=1040);
+  assert.equal(Math.floor(explorer.position3D.x),explorer.x);
+  assert.ok(streamer.chunks.size<120);
+  assert.equal(streamer.chunks.get(0,0),undefined);
+  assert.ok(maxActive<=6);
+
+  const cx=Math.floor(explorer.position3D.x/16), cz=0;
+  streamer.chunks.put(await make(cx,cz,900));
+  assert.equal(voxels.terrainHeight(world,cx*16,0),900);
+  assert.equal(voxels.blockAt(world,cx*16,-80,0),'stone');
+  world.voxels.edits[`${cx*16},899,0`]=null;
+  world.voxels.edits[`${cx*16},910,0`]='brick';
+  world.voxels.revision++;
+  assert.equal(voxels.blockAt(world,cx*16,899,0),null);
+  assert.equal(voxels.blockAt(world,cx*16,910,0),'brick');
+  assert.equal(runtime.earthEditedBlocks(world,cx,cz).length,2);
+  assert.ok(compiler.inLabWorld(world,{x:cx*16,y:901,z:0}));
+  assert.ok(program.labPosition({x:1000000,y:-25,z:8000000}));
+
+  const receiver=new runtime.EarthChunks(project);
+  const writer=new wire.EarthChunkWriter();
+  const packet=writer.build(streamer.chunks,{x:cx*16,z:0});
+  assert.ok(packet);
+  assert.ok(wire.applyEarthChunks(receiver,{x:cx*16,z:0},packet));
+  assert.equal(receiver.column(cx*16,0).chunk.heights[0],900);
+  assert.ok(wire.applyEarthChunks(receiver,{x:-1900,z:-1900},packet));
+  assert.equal(receiver.size,0);
+  streamer.stop();
+
+  const packDir=new URL('../public/earth-world/kanto-v1/',import.meta.url);
+  const manifest=vectors.readVectorManifest(JSON.parse(await readFile(new URL('manifest.json',packDir),'utf8')));
+  assert.deepEqual(manifest.regions.map(region=>region.id).sort(),['kujukuri','narita','tomisato','tsukuba','yokohama']);
+  const tomisato=manifest.regions.find(region=>region.id==='tomisato');
+  assert.ok(tomisato.counts.building>2000&&tomisato.counts.road>2000);
+  const packs=new vectors.EarthVectorSource(project,async path=>new Uint8Array(await readFile(new URL(path.split('/').at(-1),packDir))));
+  const mapped=await packs.chunk(0,0);
+  assert.equal(mapped.state,'ready');
+  assert.ok(mapped.features.some(shape=>shape.kind==='building'));
+  assert.ok(mapped.features.some(shape=>shape.kind==='road'));
+  const fallback=await packs.chunk(-10000,-10000);
+  assert.equal(fallback.state,'unmapped');
+
+  const painted=await chunk.generateEarthChunk(project,0,0,source(42),[
+    {type:'area',kind:'building',id:1,rings:[[{x:2,z:2},{x:8,z:2},{x:8,z:8},{x:2,z:8}]],bounds:[2,2,8,8],tags:{building:'office',height:'400'}},
+    {type:'line',kind:'rail',id:2,a:{x:-32,z:12},b:{x:40,z:12},bounds:[-32,12,40,12],tags:{railway:'rail'}},
+  ],'ready',async()=>42);
+  assert.ok(painted.roof[3*16+3]>400);
+  assert.equal(chunk.naturalEarthBlock(painted,12*16+2,2,42,12),'rail');
+  const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
+  assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
+  console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));
+  console.log('PASS: wide bounds, projection, 1 km movement, chunks, tall terrain, underground edits, rail, wire and real vector pack');
+} finally {await loader.close();}

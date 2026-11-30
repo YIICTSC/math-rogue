@@ -313,7 +313,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       const revision=current.world.revision;
       current.tick();
       setPreviewReport(current.report);
-      if(current.world.revision!==revision)setPreview(structuredClone(current.world));
+      if(current.world.revision!==revision)setPreview(current.snapshot());
     },125);
     return ()=>clearInterval(interval);
   },[live]);

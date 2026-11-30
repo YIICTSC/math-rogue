@@ -1,4 +1,5 @@
 import type { Adventurer, World } from './engine';
+import {inEarthWorld} from './earthWorld/atlas';
 import { MAP_HEIGHT, MAP_WIDTH } from './worldDimensions';
 
 export const SANDBOX_OPTIONS={
@@ -58,13 +59,16 @@ export function recordSandboxEvent(w:World,p:Adventurer,event:Omit<SandboxEvent,
   if (state.history.length>MAX_HISTORY) state.history.splice(0,state.history.length-MAX_HISTORY);
 }
 
-function normalizeZone(value:unknown):ZoneInput|null {
+function normalizeZone(world:World,value:unknown):ZoneInput|null {
   const zone=value as ZoneInput;
   if (!zone||typeof zone.name!=='string'||!isZoneAccess(zone.access)) return null;
   const name=zone.name.trim();
   if (!name||name.length>24||/[\u0000-\u001f]/.test(name)) return null;
   const {left,right,front,back}=zone;
-  if (![left,right,front,back].every(Number.isSafeInteger)||left<1||front<1||right>=MAP_WIDTH-1||back>=MAP_HEIGHT-1||
+  const inBounds=world.earthProject?
+    inEarthWorld(world.earthProject,left,front)&&inEarthWorld(world.earthProject,right,back):
+    left>=1&&front>=1&&right<MAP_WIDTH-1&&back<MAP_HEIGHT-1;
+  if (![left,right,front,back].every(Number.isSafeInteger)||!inBounds||
     left>right||front>back||right-left>23||back-front>23) return null;
   if (zone.access==='private'&&(typeof zone.owner!=='string'||!zone.owner||zone.owner.length>180)) return null;
   return {name,left,right,front,back,access:zone.access,owner:zone.access==='private'?zone.owner:undefined};
@@ -78,7 +82,7 @@ export function applySandboxSettings(w:World,p:Adventurer,action:SandboxAction) 
     if (action.enabled) state.options[action.option]=true;
     else delete state.options[action.option];
   } else if (action.command==='zone') {
-    const zone=normalizeZone(action.zone);
+    const zone=normalizeZone(w,action.zone);
     if (!zone||zone.owner&&!Object.hasOwn(w.players,zone.owner)) return false;
     const state=w.sandbox??=newState();
     if (state.zones.length>=MAX_ZONES||state.zones.some(old=>intersects(zone,old))) return false;
@@ -98,7 +102,7 @@ export function restoreSandboxSettings(w:World) {
   const state=newState();
   for (const key of Object.keys(SANDBOX_OPTIONS) as SandboxOption[]) if (saved.options?.[key]===true) state.options[key]=true;
   if (Array.isArray(saved.zones)) for (const row of saved.zones.slice(0,MAX_ZONES)) {
-    const zone=normalizeZone(row);
+    const zone=normalizeZone(w,row);
     if (zone&&typeof row.id==='string'&&/^zone-\d+$/.test(row.id)&&!state.zones.some(old=>old.id===row.id||intersects(zone,old))) state.zones.push({...zone,id:row.id});
   }
   if (Array.isArray(saved.history)) state.history=saved.history.slice(-MAX_HISTORY).filter(event=>

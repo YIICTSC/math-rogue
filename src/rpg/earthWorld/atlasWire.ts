@@ -1,0 +1,88 @@
+import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
+import { type EarthChunk, type VectorState } from './atlasChunk';
+import type { EarthChunks } from './atlasRuntime';
+
+const signed = ['heights', 'water', 'deck', 'base', 'roof'] as const;
+const unsigned = ['sources', 'cover', 'track', 'building', 'walls'] as const;
+const cells = EARTH_CHUNK ** 2;
+const bytesPerChunk = cells * (signed.length * 2 + unsigned.length);
+const statuses = new Set<VectorState>(['ready','imported','failed','unmapped']);
+export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string};
+export type EarthChunkPacket = {type: 'earth-atlas-chunks'; id: string; chunks: EarthChunkWire[]};
+const packed = new WeakMap<EarthChunk, EarthChunkWire>();
+
+function encode(chunk: EarthChunk) {
+  let cached = packed.get(chunk);
+  if (cached) return cached;
+  const data = new Uint8Array(bytesPerChunk), view = new DataView(data.buffer);
+  let offset = 0;
+  for (const key of signed) for (const value of chunk[key]) {
+    view.setInt16(offset, value, true);
+    offset += 2;
+  }
+  for (const key of unsigned) {
+    data.set(chunk[key], offset);
+    offset += cells;
+  }
+  cached = {cx: chunk.cx, cz: chunk.cz, status: chunk.status, fails: chunk.failures, data: btoa(String.fromCharCode(...data))};
+  packed.set(chunk, cached);
+  return cached;
+}
+
+function decode(project: EarthProject, row: EarthChunkWire, around: {cx: number; cz: number}) {
+  if (!row || !earthChunkInWorld(project,row.cx,row.cz) || Math.abs(row.cx-around.cx)>9 || Math.abs(row.cz-around.cz)>9 ||
+      !statuses.has(row.status) || !Number.isInteger(row.fails) || row.fails<0 || row.fails>32 ||
+      typeof row.data !== 'string' || row.data.length !== Math.ceil(bytesPerChunk/3)*4) return undefined;
+  let binary: string;
+  try { binary = atob(row.data); } catch { return undefined; }
+  if (binary.length !== bytesPerChunk) return undefined;
+  const data = Uint8Array.from(binary, ch => ch.charCodeAt(0)), view = new DataView(data.buffer);
+  let offset = 0;
+  const chunk = {cx: row.cx, cz: row.cz, status: row.status, failures: row.fails} as EarthChunk;
+  for (const key of signed) {
+    chunk[key] = Int16Array.from({length:cells}, () => {const n=view.getInt16(offset,true);offset+=2;return n;});
+  }
+  for (const key of unsigned) { chunk[key] = data.slice(offset,offset+cells);offset+=cells; }
+  if (chunk.sources.some(n=>n>6)||chunk.cover.some(n=>n>12)||chunk.track.some(n=>n>2)||chunk.building.some(n=>n>7)||chunk.walls.some(n=>n>3)) return undefined;
+  return chunk;
+}
+
+export function earthInterest(point:EarthPoint,radius:number) {
+  const center=earthChunkAt(point.x,point.z);
+  const keys=new Map<string,{cx:number;cz:number;priority:number}>();
+  for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
+    const cx=center.cx+dx,cz=center.cz+dz;
+    keys.set(earthChunkKey(cx,cz),{cx,cz,priority:dx*dx+dz*dz});
+  }
+  return keys;
+}
+
+/** Per-connection natural terrain interest. Player edits use the existing world delta channel. */
+export class EarthChunkWriter {
+  private sent = new Map<string,EarthChunk>();
+  private pending = new Map<string,EarthChunkWire>();
+  build(store:EarthChunks, point:EarthPoint):EarthChunkPacket|undefined {
+    const keys=earthInterest(point,4);
+    for(const key of this.sent.keys())if(!keys.has(key))this.sent.delete(key);
+    this.pending.clear();
+    for(const [key,{cx,cz}] of [...keys].sort(([,a],[,b])=>a.priority-b.priority)){
+      if(this.pending.size>=4)break;
+      const chunk=store.get(cx,cz);
+      if(chunk&&this.sent.get(key)!==chunk)this.pending.set(key,encode(chunk));
+    }
+    if(this.pending.size===0)return undefined;
+    for(const [key,row] of this.pending)this.sent.set(key,store.get(row.cx,row.cz)!);
+    return {type:'earth-atlas-chunks',id:store.project.id,chunks:[...this.pending.values()]};
+  }
+}
+
+export function applyEarthChunks(store:EarthChunks, point:EarthPoint, packet:EarthChunkPacket) {
+  if(packet.id!==store.project.id||!Array.isArray(packet.chunks)||packet.chunks.length>4)return false;
+  const center=earthChunkAt(point.x,point.z);
+  for(const wire of packet.chunks){
+    const chunk=decode(store.project,wire,center);
+    if(chunk)store.put(chunk);
+  }
+  store.unload(new Set(earthInterest(point,5).keys()));
+  return true;
+}

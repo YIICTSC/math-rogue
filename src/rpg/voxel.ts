@@ -1,4 +1,6 @@
 import {earthHeight,earthBlock} from './earthWorld/localTerrain';
+import {inEarthWorld} from './earthWorld/atlas';
+import {atlasBlock,atlasFloorHint,atlasWater,earthColumn,earthLoaded,voxelMaxY,voxelMinY} from './earthWorld/atlasRuntime';
 import { applyFluidAction, fluidAt, placedWater, type FluidAction, type PlacedFluids } from './placedFluids';
 import { applyResearch, type ResearchAction } from './technologyResearch';
 import { applyBlueprint, type BlueprintAction } from './blueprints';
@@ -34,7 +36,12 @@ export const VOXEL_COLORS:Record<TerrainBlock,string>={...Object.fromEntries(BLO
 export type TerrainBlock=Block|'bedrock'|'oasis-water'|'cave-lava'|'door-top'|'piston_head';
 export const MIN_DEPTH=-18,MAX_HEIGHT=WORLD_SCALE.ceiling,EYE_HEIGHT=WORLD_SCALE.eyeHeight;
 export interface VoxelWorld {edits:Record<string,Block|null>;revision:number;placedBy?:Record<string,string>;terrainVersion?:2;legacyFlat?:string[];rotations?:Record<string,number>;containers?:Record<string,VoxelContainer>;machinery?:MachineryState;fluids?:PlacedFluids;details?:BuildingDetails}
-export type VoxelAction=WorkshopAction|MachineCommand|FluidAction|ResearchAction|BlueprintAction|SandboxAction|TransportAction|CavernAction|BuildingAction|PackAction|RealmAction|CreativeAction|{type:'voxel-landmark'}|{type:'voxel-building-survey'}|{type:'voxel-move';dx:number;dy:number}|{type:'voxel-snap';preserveHeight?:true}|{type:'voxel-jump'}|{type:'voxel-dive'}|{type:'voxel-break'|'voxel-place';x:number;y:number;z:number;block?:Block;rotation?:number};
+export type VoxelAction={type:'voxel-earth-warp';x:number;z:number}|WorkshopAction|MachineCommand|FluidAction|ResearchAction|BlueprintAction|SandboxAction|TransportAction|CavernAction|BuildingAction|PackAction|RealmAction|CreativeAction|{type:'voxel-landmark'}|{type:'voxel-building-survey'}|{type:'voxel-move';dx:number;dy:number}|{type:'voxel-snap';preserveHeight?:true}|{type:'voxel-jump'}|{type:'voxel-dive'}|{type:'voxel-break'|'voxel-place';x:number;y:number;z:number;block?:Block;rotation?:number};
+export const voxelWorldContains=(w:World,x:number,z:number)=>w.earthProject?inEarthWorld(w.earthProject,x,z):
+ w.earthTerrain?legacyRegion(x,z):legacyRegion(x,z)||landscapeRegion(x,z);
+export const voxelWorldReady=(w:World,x:number,z:number)=>voxelWorldContains(w,x,z)&&(!w.earthProject||earthLoaded(w,x,z));
+export const worldMinY=(w:World)=>voxelMinY(w,MIN_DEPTH);
+export const worldMaxY=(w:World)=>voxelMaxY(w,MAX_HEIGHT);
 export const voxelKey=(x:number,y:number,z:number)=>`${x},${y},${z}`;
 const springCache=new WeakMap<World,{revision:number;cells:Map<string,SpringWater>}>();
 function springWater(w:World,x:number,z:number){
@@ -48,6 +55,7 @@ function springWater(w:World,x:number,z:number){
  return cached.cells.get(Math.floor(x)+','+Math.floor(z))||null;
 }
 export function naturalVoxelWater(w:World,x:number,z:number){
+ if(w.earthProject)return atlasWater(w,x,z);
  if(w.earthTerrain&&!w.dimensionId)return null;
  if(w.dimensionId)return realmWater(w.dimensionId,w.seed,Math.floor(x),Math.floor(z));
  const spring=springWater(w,x,z);if(spring)return spring;
@@ -69,10 +77,11 @@ export function traceVoxel(w:World,origin:{x:number;y:number;z:number},direction
  for(let i=0;i<64;i++){const axis=axes.reduce((a,b)=>next[a]<next[b]?a:b);const distance=next[axis];if(distance>reach)return null;next[axis]+=delta[axis];if(axis==='x')x+=step.x;if(axis==='y')y+=step.y;if(axis==='z')z+=step.z;const block=blockAt(w,x,y,z);if(block){const normal={x:0,y:0,z:0};normal[axis]=-step[axis];return {x,y,z,block,normal,distance};}}
  return null;
 }
-export function protectedVoxel(w:World,x:number,z:number){if(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return true;if(w.dimensionId)return realmProtected(x,z);if(STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1))return true;if(!legacyRegion(x,z))return !landscapeRegion(x,z)||STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1);return x<1||z<1||x>=WIDTH-1||z>=HEIGHT-1||occupiedFarmTile(w,z*WIDTH+x)||occupiedCityTile(w,z*WIDTH+x)||w.sites.some(s=>!s.subsurface&&Math.abs(s.x-x)+Math.abs(s.y-z)<=1)||w.life.houses.some(h=>Math.abs(h.x-x)+Math.abs(h.y-z)<=1);}
+export function protectedVoxel(w:World,x:number,z:number){if(w.earthProject)return !inEarthWorld(w.earthProject,x,z);if(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return true;if(w.dimensionId)return realmProtected(x,z);if(STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1))return true;if(!legacyRegion(x,z))return !landscapeRegion(x,z)||STRUCTURES.some(l=>Math.abs(x-l.x)<l.width/2+1&&Math.abs(z-l.z)<l.depth/2+1);return x<1||z<1||x>=WIDTH-1||z>=HEIGHT-1||occupiedFarmTile(w,z*WIDTH+x)||occupiedCityTile(w,z*WIDTH+x)||w.sites.some(s=>!s.subsurface&&Math.abs(s.x-x)+Math.abs(s.y-z)<=1)||w.life.houses.some(h=>Math.abs(h.x-x)+Math.abs(h.y-z)<=1);}
 const heightCache=new Map<number,Int8Array>();
 const finalHeightCache=new WeakMap<World,{revision:number;heights:Int8Array;grades?:Uint8Array;editedColumns:Set<string>;flat:Set<string>}>();
 export function terrainHeight(w:World,x:number,z:number){
+ if(w.earthProject){const column=earthColumn(w,x,z);return column?column.chunk.heights[column.index]:0;}
  if(w.earthTerrain&&!w.dimensionId)return earthHeight(w.earthTerrain,x,z);
  if(w.dimensionId)return realmHeight(w.dimensionId,w.seed,Math.floor(x),Math.floor(z));
  if(!legacyRegion(x,z))return 0;
@@ -101,7 +110,7 @@ export function terrainHeight(w:World,x:number,z:number){
 }
 const oasisCache=new Map<number,{id:string;x:number;z:number;depth:number}[]>();
 const trunkFor=(node:{sprite:number;material:string}):Block=>node.material==='frostwood'?'frostwood':node.sprite===1?'birchwood':node.sprite===2?'darkwood':node.sprite===7?'acaciawood':'wood';
-export function oasisCenters(w:World){if(w.earthTerrain)return [];let centers=oasisCache.get(w.seed);if(!centers){if(oasisCache.size>8)oasisCache.clear();centers=BIOMES.map((b,i)=>({id:`oasis-${i}`,x:b.x+9+(w.seed%5),z:b.y-7,depth:-7-(i%3)*2}));oasisCache.set(w.seed,centers);}return centers;}
+export function oasisCenters(w:World){if(w.earthTerrain||w.earthProject)return [];let centers=oasisCache.get(w.seed);if(!centers){if(oasisCache.size>8)oasisCache.clear();centers=BIOMES.map((b,i)=>({id:`oasis-${i}`,x:b.x+9+(w.seed%5),z:b.y-7,depth:-7-(i%3)*2}));oasisCache.set(w.seed,centers);}return centers;}
 export function undergroundOasis(w:World,x:number,y:number,z:number){return oasisCenters(w).find(c=>((x+.5-c.x)/5.5)**2+((z+.5-c.z)/5.5)**2+((y+.5-c.depth)/2.8)**2<1);}
 /** Natural vegetation uses the same editable cells as player-built blocks. */
 export function vegetationCells(w:World,x:number,z:number):{x:number;y:number;z:number;block:Block}[]{
@@ -136,7 +145,15 @@ function vegetationAt(w:World,x:number,y:number,z:number):Block|null{
  return null;
 }
 export function blockAt(w:World,x:number,y:number,z:number):TerrainBlock|null {
- if(y>MAX_HEIGHT||w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return null;
+ if(y>worldMaxY(w)||w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return null;
+ if(w.earthProject){
+  if(!earthLoaded(w,x,z))return null;
+  const key=voxelKey(x,y,z);
+  if(hasPistonHead(w,key))return 'piston_head';
+  if(w.voxels&&Object.hasOwn(w.voxels.edits,key))return w.voxels.edits[key];
+  if(w.voxels?.edits[voxelKey(x,y-1,z)]==='door')return 'door-top';
+  return atlasBlock(w,x,y,z);
+ }
  if(w.dimensionId){
   if(!inRealm(x,z))return null;
   const key=voxelKey(x,y,z);
@@ -188,12 +205,13 @@ export function hasClosedSignalGate(w:World,x:number,z:number) {
 const blockTop=(w:World,x:number,y:number,z:number,b:TerrainBlock)=>b==='trapdoor'||b==='drawbridge'&&poweredGateOpen(w,x,y,z)?.21:shapeOf(b)==='slab'?.5:1;
 const forbiddenStep=(w:World,x:number,z:number,from:number,to:number)=>to>=from+.95&&isGatePart(blockAt(w,x,Math.floor(to-.01),z));
 export function bodyClear(w:World,x:number,z:number,feet:number,top=feet+WORLD_SCALE.playerHeight){
- if(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z))return false;
+ if((w.earthProject&&!earthLoaded(w,x,z))||(w.earthTerrain&&!w.dimensionId&&!legacyRegion(x,z)))return false;
  for(let y=Math.floor(feet);y<Math.ceil(top);y++){if(fluidAt(w,x,y,z)?.kind==='lava')return false;const b=blockAt(w,x,y,z);if(b==='cave-lava'||b&&cellSolid(w,x,y,z,b)&&y+blockTop(w,x,y,z,b)>feet+.001&&y<top-.001)return false;}return true;
 }
-export function floorAt(w:World,x:number,z:number,maxTop:number,minTop=MIN_DEPTH):number|null {
- if(!legacyRegion(x,z)&&!landscapeRegion(x,z))return null;
- for(let y=Math.min(MAX_HEIGHT,Math.ceil(maxTop)-1);y>=Math.max(MIN_DEPTH,Math.floor(minTop)-1);y--){const b=blockAt(w,x,y,z);if(b&&(cellSolid(w,x,y,z,b)||b==='scaffold')){const top=y+blockTop(w,x,y,z,b);if(top>=minTop-.001&&top<=maxTop+.001&&bodyClear(w,x,z,top))return top;}}
+export function floorAt(w:World,x:number,z:number,maxTop:number,minTop=worldMinY(w)):number|null {
+ if(!voxelWorldReady(w,x,z))return null;
+ const ceiling=w.earthProject?atlasFloorHint(w,x,z)??worldMaxY(w):worldMaxY(w);
+ for(let y=Math.min(ceiling,Math.ceil(maxTop)-1);y>=Math.max(worldMinY(w),Math.floor(minTop)-1);y--){const b=blockAt(w,x,y,z);if(b&&(cellSolid(w,x,y,z,b)||b==='scaffold')){const top=y+blockTop(w,x,y,z,b);if(top>=minTop-.001&&top<=maxTop+.001&&bodyClear(w,x,z,top))return top;}}
  return null;
 }
 export function playerHeight(w:World,p:Adventurer){return p.position3D?.y??floorAt(w,p.x,p.y,terrainHeight(w,p.x,p.y)+1)??0;}
@@ -240,6 +258,15 @@ function undoSandboxPlacement(w:World,p:Adventurer,number:number) {
  return true;
 }
 export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOrigin?:MachineCell){
+ if(a.type==='voxel-earth-warp'){
+  if(!w.earthProject||!w.creative||!w.started||p.spectator||p.life?.indoors||ridingCart(w,p.id)||boardedBoat(w,p.id)||
+    !Number.isSafeInteger(a.x)||!Number.isSafeInteger(a.z)||!voxelWorldReady(w,a.x,a.z))return false;
+  const cap=atlasFloorHint(w,a.x,a.z)??terrainHeight(w,a.x,a.z);
+  const y=floorAt(w,a.x,a.z,cap+2);
+  if(y===null||naturalVoxelWater(w,a.x,a.z)&&!p.creativeFlight||!bodyClear(w,a.x,a.z,y))return false;
+  p.position3D={x:a.x+.5,y,z:a.z+.5,surface2D:true,layered2D:true};p.x=a.x;p.y=a.z;
+  w.revision++;return true;
+ }
  if(a.type==='voxel-creative-flight')return false;
  if(a.type==='voxel-dimension')return false;
  if(a.type==='voxel-pack-animal')return !farmBusy(w,p)&&applyPackAction(w,p,a,now,!!p.gliding||!!boardedBoat(w,p.id));
@@ -277,6 +304,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
  const tell=(text:string)=>{p.message=text;w.revision++;return true;};
  if(a.type==='voxel-snap'){
   const current=p.position3D;
+  if(w.earthProject&&current){current.surface2D=true;current.layered2D=true;w.revision++;return true;}
   if(a.preserveHeight===true&&current&&!current.vy){
    const x=Math.floor(current.x),z=Math.floor(current.z),feet=playerHeight(w,p);
    const top=floorAt(w,x,z,feet+.05);
@@ -346,19 +374,19 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
    else {const ground=floorAt(w,Math.floor(x),Math.floor(z),feet+.01);if(ground!==null&&next<=ground){feet=ground;vy=0;}else feet=next;}
   }
   const dx=a.dx*Math.min(boost*stride,travel/(length||1)),dz=a.dy*Math.min(boost*stride,travel/(length||1));
-  const step=(nx:number,nz:number)=>{if(!legacyRegion(nx,nz)&&!landscapeRegion(nx,nz))return false;const r=WORLD_SCALE.radius;const corners=[[-r,-r],[-r,r],[r,-r],[r,r]].map(([ox,oz])=>({x:Math.floor(nx+ox),z:Math.floor(nz+oz)}));const heights=corners.map(c=>floorAt(w,c.x,c.z,feet+1));if(heights.some((h,i)=>h===null||forbiddenStep(w,corners[i].x,corners[i].z,feet,h)))return false;let next=Math.max(...heights as number[]);const pool=voxelWater(w,nx,nz,feet);if(pool&&next<pool.surface){next=Math.max(next,p.position3D?.swimming?Math.min(feet,pool.surface-.25):pool.surface-1.3);}else if(vy)next=Math.max(next,feet);if(corners.some(c=>!bodyClear(w,c.x,c.z,next)))return false;if(next<feet&&corners.some(c=>!bodyClear(w,c.x,c.z,next,feet+WORLD_SCALE.playerHeight)))return false;x=nx;z=nz;feet=next;return true;};
+  const step=(nx:number,nz:number)=>{if(!voxelWorldReady(w,nx,nz))return false;const r=WORLD_SCALE.radius;const corners=[[-r,-r],[-r,r],[r,-r],[r,r]].map(([ox,oz])=>({x:Math.floor(nx+ox),z:Math.floor(nz+oz)}));const heights=corners.map(c=>floorAt(w,c.x,c.z,feet+1));if(heights.some((h,i)=>h===null||forbiddenStep(w,corners[i].x,corners[i].z,feet,h)))return false;let next=Math.max(...heights as number[]);const pool=voxelWater(w,nx,nz,feet);if(pool&&next<pool.surface){next=Math.max(next,p.position3D?.swimming?Math.min(feet,pool.surface-.25):pool.surface-1.3);}else if(vy)next=Math.max(next,feet);if(corners.some(c=>!bodyClear(w,c.x,c.z,next)))return false;if(next<feet&&corners.some(c=>!bodyClear(w,c.x,c.z,next,feet+WORLD_SCALE.playerHeight)))return false;x=nx;z=nz;feet=next;return true;};
   const surface2D=!length&&p.position3D?.surface2D;
-  if(dx)step(x+dx,z);if(dz)step(x,z+dz);p.position3D={x,z,y:feet,oxygen:p.position3D?.oxygen,waterAt:p.position3D?.waterAt,...(surface2D?{surface2D:true,layered2D:true}:{}),...(vy?{vy}:{}),...(water?{swimming:!!p.position3D?.swimming}:{})};if(legacyRegion(x,z)){p.x=Math.max(1,Math.min(WIDTH-2,Math.floor(x)));p.y=Math.max(1,Math.min(HEIGHT-2,Math.floor(z)));}p.lastMove=now;p.moveCount++;w.revision++;
+  if(dx)step(x+dx,z);if(dz)step(x,z+dz);p.position3D={x,z,y:feet,oxygen:p.position3D?.oxygen,waterAt:p.position3D?.waterAt,...(surface2D?{surface2D:true,layered2D:true}:{}),...(vy?{vy}:{}),...(water?{swimming:!!p.position3D?.swimming}:{})};if(w.earthProject){p.x=Math.floor(x);p.y=Math.floor(z);}else if(legacyRegion(x,z)){p.x=Math.max(1,Math.min(WIDTH-2,Math.floor(x)));p.y=Math.max(1,Math.min(HEIGHT-2,Math.floor(z)));}p.lastMove=now;p.moveCount++;w.revision++;
   const oasis=legacyRegion(x,z)?undergroundOasis(w,p.x,feet,p.y):undefined;if(oasis&&!p.voxelDiscoveries?.includes(oasis.id)){(p.voxelDiscoveries??=[]).push(oasis.id);p.message='地下のオアシスを発見しました！';}
   return true;
  }
- let {x,y,z}=a;if(![x,y,z].every(Number.isInteger))return false;if(a.type==='voxel-break'&&blockAt(w,x,y,z)==='door-top')y--;if(![x,y,z].every(Number.isInteger)||y<=MIN_DEPTH||y>MAX_HEIGHT||protectedVoxel(w,x,z)||cavernStructure(w,x,y,z)||now-(p.voxelAt||0)<220)return false;
+ let {x,y,z}=a;if(![x,y,z].every(Number.isInteger))return false;if(a.type==='voxel-break'&&blockAt(w,x,y,z)==='door-top')y--;if(![x,y,z].every(Number.isInteger)||y<=worldMinY(w)||y>worldMaxY(w)||!voxelWorldReady(w,x,z)||protectedVoxel(w,x,z)||cavernStructure(w,x,y,z)||now-(p.voxelAt||0)<220)return false;
  const pos=workOrigin??p.position3D??{x:p.x+.5,y:playerHeight(w,p),z:p.y+.5};if(Math.hypot(x+.5-pos.x,y+.5-(pos.y+EYE_HEIGHT),z+.5-pos.z)>4.5)return false;
  if(!sandboxAllows(w,p.id,{x,y,z},a.type==='voxel-break'?'break':'build'))return false;
  const lp=lifePlayer(p),existing=blockAt(w,x,y,z),state=upgrade(w);
  const cost=a.type==='voxel-break'&&existing?miningCost(existing,p,w):voxelPlaceCost(w,p);
  const before=state.edits[voxelKey(x,y,z)]===null?null:undefined;
- if(Object.keys(state.edits).length>=18000&&!Object.hasOwn(state.edits,voxelKey(x,y,z)))return tell('このワールドのブロック編集上限に達しました。');
+ if(!w.earthProject&&Object.keys(state.edits).length>=18000&&!Object.hasOwn(state.edits,voxelKey(x,y,z)))return tell('このワールドのブロック編集上限に達しました。');
  if(a.type==='voxel-break'){
   if(!existing||existing==='bedrock'||existing==='oasis-water'||existing==='cave-lava'||existing==='piston_head')return false;
   if((isMachinePart(existing)||existing==='warehouse_chest')&&state.placedBy?.[voxelKey(x,y,z)]!==p.id&&
@@ -375,12 +403,12 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
   state.edits[id]=null;if(state.placedBy)delete state.placedBy[id];
   if(state.rotations)delete state.rotations[voxelKey(x,y,z)];if(state.containers)delete state.containers[voxelKey(x,y,z)];
   // Do not erase an entire crown when only its trunk or one leaf was harvested.
-  for(const [dx,dz] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){const tx=x+dx,tz=z+dz,tile=tz*WIDTH+tx,cells=vegetationCells(w,tx,tz);if(cells.length&&cells.every(c=>!solid(blockAt(w,c.x,c.y,c.z))))w.life.nodes[tile]={hits:0,regrowAt:Number.MAX_SAFE_INTEGER};}
+  if(!w.earthProject)for(const [dx,dz] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){const tx=x+dx,tz=z+dz,tile=tz*WIDTH+tx,cells=vegetationCells(w,tx,tz);if(cells.length&&cells.every(c=>!solid(blockAt(w,c.x,c.y,c.z))))w.life.nodes[tile]={hits:0,regrowAt:Number.MAX_SAFE_INTEGER};}
   if(existing==='steel'&&!p.voxelDiscoveries?.includes('steel'))(p.voxelDiscoveries??=[]).push('steel');
  }else{
   if(isMachinePart(a.block)&&!canAddMachinePart(w))return tell('このワールドの装置数上限に達しました。');
   if(isRail(a.block)&&!solid(blockAt(w,x,y-1,z)))return false;
-  if(a.block==='door'&&(y>=MAX_HEIGHT||blockAt(w,x,y+1,z)||!solid(blockAt(w,x,y-1,z))))return false;
+  if(a.block==='door'&&(y>=worldMaxY(w)||blockAt(w,x,y+1,z)||!solid(blockAt(w,x,y-1,z))))return false;
   const inRiver=legacyRegion(x,z)&&w.tiles[z*WIDTH+x]==='water';
   const bridge=a.block==='drawbridge'&&y>=(naturalVoxelWater(w,x,z)?.surface??0);
   if(existing||occupiedByBoat(w,x,y,z)||state.fluids?.sources[voxelKey(x,y,z)]||!a.block||!BLOCKS.includes(a.block)||(lp.bag[a.block]||0)<1||inRiver&&!bridge)return false;
@@ -404,22 +432,22 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
 /** Surface tile movement shares the solid/air map with 3D walking. */
 export function landscapeStep(w:World,pos:{x:number;z:number;y?:number;layered2D?:boolean},dx:number,dz:number){
  const x=Math.floor(pos.x)+dx,z=Math.floor(pos.z)+dz;
- if(!legacyRegion(x,z)&&!landscapeRegion(x,z))return null;
+ if(!voxelWorldReady(w,x,z))return null;
  let top=floorAt(w,x,z,(pos.y??0)+1);const water=voxelWater(w,x,z,top??pos.y);
  if(top!==null&&forbiddenStep(w,x,z,pos.y??0,top))return null;
  if(water&&(top===null||top<water.surface)){top=water.surface-1.3;if(!bodyClear(w,x,z,top))return null;}if(top===null)return null;
- if(legacyRegion(x,z)&&!pos.layered2D&&!water&&!lifeWalkable(w,x,z)&&!landscapeGate(x,z))return null;
+ if(!w.earthProject&&legacyRegion(x,z)&&!pos.layered2D&&!water&&!lifeWalkable(w,x,z)&&!landscapeGate(x,z))return null;
  return {x:x+.5,z:z+.5,y:top};
 }
 export function moveLandscape2D(w:World,p:Adventurer,dx:number,dz:number,now:number){
  const pos=p.position3D??{x:p.x+.5,z:p.y+.5,y:terrainHeight(w,p.x,p.y)};const next=landscapeStep(w,pos,dx,dz);if(!next)return false;
  p.position3D={...next,surface2D:true,layered2D:pos.layered2D,oxygen:pos.oxygen,waterAt:pos.waterAt};p.lastMove=now;p.moveCount++;w.revision++;
- if(legacyRegion(next.x,next.z)){p.x=Math.floor(next.x);p.y=Math.floor(next.z);if(!pos.layered2D&&!voxelWater(w,next.x,next.z))delete p.position3D;}
+ if(w.earthProject){p.x=Math.floor(next.x);p.y=Math.floor(next.z);}else if(legacyRegion(next.x,next.z)){p.x=Math.floor(next.x);p.y=Math.floor(next.z);if(!pos.layered2D&&!voxelWater(w,next.x,next.z))delete p.position3D;}
  return true;
 }
 /** Bounded A* uses the same height/body test as authoritative movement. */
 export function findLandscapeRoute(w:World,p:Adventurer,x:number,z:number){
- if(!p.position3D||!Number.isInteger(x)||!Number.isInteger(z)||!landscapeRegion(x,z)&&!legacyRegion(x,z))return [];
+ if(!p.position3D||!Number.isInteger(x)||!Number.isInteger(z)||!voxelWorldContains(w,x,z))return [];
  const start=p.position3D,heuristic=(pos:{x:number;z:number})=>Math.abs(Math.floor(pos.x)-x)+Math.abs(Math.floor(pos.z)-z),key=(pos:{x:number;z:number})=>Math.floor(pos.x)+','+Math.floor(pos.z);
  type Node={pos:{x:number;z:number;y?:number};path:{x:number;y:number}[];cost:number};
  const open:Node[]=[{pos:start,path:[],cost:0}],seen=new Map<string,number>([[key(start),0]]);let best=open[0];

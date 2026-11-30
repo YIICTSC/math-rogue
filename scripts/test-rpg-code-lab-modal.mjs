@@ -56,7 +56,7 @@ try{
   await workspace.locator('[data-id="first-call"]').click({position:{x:20,y:12}});
   await add('moveDirection','方向に移動する');
   // Do not depend on Blockly's internal SVG CSS class (shadow dropdowns may use another class).
-  await page.waitForFunction(()=>{const f=window.qaDirectionField?.();return f&&f.width>0&&f.height>0;});
+  await page.waitForFunction(()=>{const f=window.qaDirectionField?.();return f&&f.width>0&&f.height>0&&f.hit;});
   const direction=await page.evaluate(()=>window.qaDirectionField());
   assert.equal(direction.value,'forward');
   assert.deepEqual(direction.options,[['前','forward'],['後ろ','back'],['上','up'],['下','down'],['左','left'],['右','right']]);

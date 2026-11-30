@@ -8,7 +8,7 @@ import {
   WATERCRAFT_LIMIT, isWatercraftItem, type WatercraftItem,
 } from './transportCatalog';
 import { ALL_MATERIAL_NAMES, type VoxelItem } from './voxelCatalog';
-import { bodyClear, floorAt, MIN_DEPTH, naturalVoxelWater, playerHeight, protectedVoxel } from './voxel';
+import { bodyClear, floorAt, naturalVoxelWater, playerHeight, protectedVoxel, voxelWorldContains, worldMinY, worldMaxY } from './voxel';
 import { landscapeRegion, legacyRegion, WORLD_SCALE } from './worldLandscape';
 import { ridingAnimal, steerPackAnimal } from './packAnimals';
 import { inRealm } from './realmTerrain';
@@ -55,7 +55,7 @@ export const watercraft = boatValues;
 export const boardedBoat = (w: World, id: string) => w.transport && boatValues(w).find(boat => boat.rider === id);
 export const traveling = (w: World, p: Adventurer) => !!(p.gliding || boardedBoat(w, p.id) || ridingAnimal(w,p.id));
 const col = (x: number, z: number) => ({ x: Math.floor(x), z: Math.floor(z) });
-const inMap = (w:World,x:number,z:number) => w.dimensionId?inRealm(x,z):legacyRegion(x,z)||landscapeRegion(x,z);
+const inMap = (w:World,x:number,z:number)=>voxelWorldContains(w,x,z);
 const nearby = (position: Point, target: Point) => Math.hypot(position.x-target.x, position.y-target.y, position.z-target.z) <= reach;
 const centerOf = (w: World, p: Adventurer): Point => ({
   x: p.position3D?.x ?? p.x+.5, y: playerHeight(w,p), z: p.position3D?.z ?? p.y+.5,
@@ -240,7 +240,7 @@ function glideStep(w: World, pos: Point, glide: Gliding, dt: number) {
     const feet=water && ground!==landing && bodyClear(w,cell.x,cell.z,landing-1.2) ? landing-1.2 : landing;
     return {point:{x,y:feet,z},landed:true};
   }
-  if (y<=MIN_DEPTH+1) return {point:pos,landed:true};
+  if (y<=worldMinY(w)+1) return {point:pos,landed:true};
   return {point:{x,y,z},landed:false};
 }
 
@@ -249,7 +249,7 @@ export function glideEstimate(w: World, p: Adventurer) {
   let point=centerOf(w,p), distance=0;
   const glide={...p.gliding};
   const sample=.105;
-  const samples=Math.ceil((point.y-MIN_DEPTH)/(sample*GLIDER_DESCENT));
+  const samples=Math.min(w.earthProject?1024:Infinity,Math.ceil((point.y-worldMinY(w))/(sample*GLIDER_DESCENT)));
   for (let n=0;n<samples;n++) {
     const next=glideStep(w,point,glide,sample);
     distance+=Math.hypot(point.x-next.point.x,point.z-next.point.z);
@@ -296,7 +296,7 @@ export function restoreTransport(w: World, now: number) {
     for (const [id,boat] of Object.entries(saved.boats ?? {}).slice(0,WATERCRAFT_LIMIT)) {
       if (!/^boat-[1-9]\d{0,7}$/.test(id) || !boat || !isWatercraftItem(boat.item) ||
         typeof boat.owner!=='string' || ![boat.x,boat.y,boat.z,boat.heading].every(Number.isFinite) ||
-        !inMap(w,boat.x,boat.z) || boat.y < MIN_DEPTH || boat.y > WORLD_SCALE.ceiling) continue;
+        !inMap(w,boat.x,boat.z) || boat.y < worldMinY(w) || boat.y > worldMaxY(w)) continue;
       const slots=WATERCRAFT[boat.item].slots, cargo: Cargo={};
       for (const [item,count] of Object.entries(boat.cargo ?? {})) {
         if (Object.keys(cargo).length>=slots) break;
@@ -318,7 +318,7 @@ export function restoreTransport(w: World, now: number) {
     const glide=p.gliding;
     if (!glide) continue;
     const length=Math.hypot(glide.dx,glide.dz);
-    if (!p.position3D || p.position3D.y===undefined || !Number.isFinite(p.position3D.y) || p.position3D.y>WORLD_SCALE.ceiling+1 ||
+    if (!p.position3D || p.position3D.y===undefined || !Number.isFinite(p.position3D.y) || p.position3D.y>worldMaxY(w)+1 ||
       !Number.isFinite(length) || length===0 || !p.life?.bag.glider_wing || boardedBoat(w,p.id)) delete p.gliding;
     else p.gliding={dx:glide.dx/length,dz:glide.dz/length,lastUpdate:now,
       boost:Number.isFinite(glide.boost)?Math.min(GLIDER_BOOST_SECONDS,Math.max(0,glide.boost)):0,usedBoost:glide.usedBoost===true};

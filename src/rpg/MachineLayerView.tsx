@@ -9,7 +9,7 @@ import MachineryInspector, { sandboxItemName, sandboxText } from './MachineryIns
 import type { MachineLayerView as LayerFilter } from './machineLayer';
 import { fluidAt, fluidCanScoop } from './placedFluids';
 import type { BlueprintPreview } from './blueprints';
-import { blockAt, MAX_HEIGHT, MIN_DEPTH, miningCost, playerHeight, protectedVoxel, voxelPlaceCost, type Block, type VoxelAction } from './voxel';
+import { blockAt, worldMaxY, worldMinY, miningCost, playerHeight, protectedVoxel, voxelPlaceCost, type Block, type VoxelAction } from './voxel';
 import { VoxelWorkshopPanel } from './VoxelWorkshopPanel';
 import { currentCavern } from './subsurface';
 
@@ -39,7 +39,7 @@ export default function MachineLayerView(props: Props) {
   const playerZ = player.position3D?.z ?? player.y + .5;
   const ground = Math.floor(feet);
   const height=chosenHeight??(inside?ground:null);
-  const limit = (y: number) => Math.min(MAX_HEIGHT, Math.max(MIN_DEPTH + 1, y));
+  const limit = (y: number) => Math.min(worldMaxY(world), Math.max(worldMinY(world) + 1, y));
   const select = (x: number, z: number) => setPosition({ x, z });
   const layer = height === null ? undefined : { height, view: filter, selected: position, blueprint, onSelect: select,
     onNudge: (dx: number, dz: number) => {
@@ -80,9 +80,9 @@ export default function MachineLayerView(props: Props) {
           ? L('地下断面','Underground layers','ちかだんめん') : height === null
             ? L('高さ断面', 'Layers', 'たかさだんめん') : L('地表に戻る', 'Surface view', 'ちひょうにもどる')}</button>
         {height !== null && <>
-          <button aria-label={L('高さを下げる', 'Lower layer', 'たかさをさげる')} disabled={height <= MIN_DEPTH + 1} onClick={() => setHeight(limit(height - 1))}>−</button>
+          <button aria-label={L('高さを下げる', 'Lower layer', 'たかさをさげる')} disabled={height <= worldMinY(world) + 1} onClick={() => setHeight(limit(height - 1))}>−</button>
           <output aria-live="polite">Y {height}</output>
-          <button aria-label={L('高さを上げる', 'Raise layer', 'たかさをあげる')} disabled={height >= MAX_HEIGHT} onClick={() => setHeight(limit(height + 1))}>＋</button>
+          <button aria-label={L('高さを上げる', 'Raise layer', 'たかさをあげる')} disabled={height >= worldMaxY(world)} onClick={() => setHeight(limit(height + 1))}>＋</button>
           <button onClick={() => setHeight(limit(ground))}>{L('現在地', 'My level', 'げんざいち')}</button>
         </>}
       </div>

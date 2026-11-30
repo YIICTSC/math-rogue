@@ -1,6 +1,10 @@
 import { sandboxAllows } from './sandboxAccess';
 import { CreatureModels } from './lifestyle/creatureModels';
 import { GakuroidModels } from './codeLab/agentModel';
+import {EarthRelief} from './earthWorld/atlasRelief';
+import { EarthChunkMeshes } from './earthWorld/atlasMesh';
+import { EARTH_CHUNK, earthChunkAt } from './earthWorld/atlas';
+import { activeEarthChunks, earthEditedBlocks } from './earthWorld/atlasRuntime';
 import { labGameMarkers } from './codeLab/agentSprite';
 import type { LabGame } from './codeLab/worldApi';
 import { MachineryEffects } from './machineryRendering';
@@ -35,7 +39,7 @@ import { creaturePortrait } from './lifestyle/creatureArt';
 import {trans} from '../utils/textUtils';
 import type {LanguageMode} from '../types';
 import {energyOf} from './energy';
-import {BLOCKS,voxelWater,naturalVoxelWater,traceVoxel,blockAt,protectedVoxel,terrainHeight,oasisCenters,playerHeight,solid,miningCost,voxelPlaceCost,MIN_DEPTH,MAX_HEIGHT,EYE_HEIGHT,VOXEL_COLORS,type TerrainBlock,type Block,type VoxelAction} from './voxel';
+import {BLOCKS,voxelWater,naturalVoxelWater,traceVoxel,blockAt,protectedVoxel,terrainHeight,oasisCenters,playerHeight,solid,miningCost,voxelPlaceCost,MIN_DEPTH,worldMinY,worldMaxY,voxelWorldReady,EYE_HEIGHT,VOXEL_COLORS,type TerrainBlock,type Block,type VoxelAction} from './voxel';
 import { StorybookModels, type Placement, type StorybookModel } from '../three/storybookModels';
 import { configureStorybook } from '../three/storybookStyle';
 import {storyForSite} from './stories';
@@ -139,7 +143,7 @@ export default function WorldScene3D(props: SceneProps) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#9acbd6");
     scene.fog = new THREE.FogExp2("#9acbd6", 0.038);
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.06, prefs.mapQuality==="low"?360:600),
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.06, props.world.earthProject ? (profile.low?720:1500) : prefs.mapQuality==="low"?360:600),
       sun = new THREE.DirectionalLight("#fff1cc", 2.1);
     sun.position.set(-8, 18, 9);
     sun.castShadow = profile.shadows;
@@ -514,6 +518,9 @@ export default function WorldScene3D(props: SceneProps) {
       last = 0;
     const p = props.world.players[props.selfId];
     camera.position.set(p?.position3D?.x??(p?.x || 0) + 0.5, (p?playerHeight(props.world,p):0)+EYE_HEIGHT, p?.position3D?.z??(p?.y || 0) + 0.5);
+    const atlas = props.world.earthProject ? new EarthChunkMeshes(scene, profile.low) : undefined;
+    const relief = props.world.earthProject ? new EarthRelief(props.world.earthProject,profile.low) : undefined;
+    if(relief)scene.add(relief.group);
     function rebuild(w: World, x: number, y: number) {
       landscape.setDetailRegion(x,y,profile.low ? 12 : 19);
       batches.splice(0).forEach((b) => b.dispose());
@@ -526,14 +533,30 @@ export default function WorldScene3D(props: SceneProps) {
         editedTops.set(column,Math.max(editedTops.get(column)??MIN_DEPTH,hy));
       }
       const get=(bx:number,by:number,bz:number)=>{const k=`${bx},${by},${bz}`;if(!cache.has(k))cache.set(k,blockAt(w,bx,by,bz));return cache.get(k)!;};
-      for(let vz=Math.max(1,y-vr);vz<=Math.min(HEIGHT-2,y+vr);vz++)for(let vx=Math.max(1,x-vr);vx<=Math.min(WIDTH-2,x+vr);vx++)for(let vy=MIN_DEPTH;vy<=Math.max(terrainHeight(w,vx,vz)+4,editedTops.get(vx+','+vz)||0);vy++){
+      const origin=w.earthProject?new THREE.Vector3(Math.floor(x/EARTH_CHUNK)*EARTH_CHUNK,0,Math.floor(y/EARTH_CHUNK)*EARTH_CHUNK):undefined;
+      if(w.earthProject){
+        const from=earthChunkAt(x-vr,y-vr),to=earthChunkAt(x+vr,y+vr);
+        const add=(x:number,y:number,z:number)=>{const block=get(x,y,z);if(block)blocks[renderBlocks.indexOf(block)]?.push({x,y,z});};
+        for(let cz=from.cz;cz<=to.cz;cz++)for(let cx=from.cx;cx<=to.cx;cx++){
+          for(const change of earthEditedBlocks(w,cx,cz)){
+            if(!change.block)continue;
+            add(change.x,change.y,change.z);
+            if(change.block==='door')add(change.x,change.y+1,change.z);
+          }
+        }
+        for(const key of Object.keys(w.voxels?.machinery?.heads??{})){
+          const [ex,ey,ez]=key.split(',').map(Number);
+          if(Math.abs(ex-x)<=vr&&Math.abs(ez-y)<=vr)add(ex,ey,ez);
+        }
+      }else for(let vz=Math.max(1,y-vr);vz<=Math.min(HEIGHT-2,y+vr);vz++)for(let vx=Math.max(1,x-vr);vx<=Math.min(WIDTH-2,x+vr);vx++)for(let vy=MIN_DEPTH;vy<=Math.max(terrainHeight(w,vx,vz)+4,editedTops.get(vx+','+vz)||0);vy++){
         if(w.dimensionId&&!inRealm(vx,vz))continue;
         const b=get(vx,vy,vz);if(!b)continue;
         if(!w.dimensionId&&landmarkBlock(vx,vy,vz)&&!Object.hasOwn(w.voxels?.edits||{},`${vx},${vy},${vz}`))continue;
         if(fullCube(b)&&[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(([dx,dy,dz])=>{const neighbor=get(vx+dx,vy+dy,vz+dz);return !!neighbor&&fullCube(neighbor);}))continue;
         blocks[renderBlocks.indexOf(b)].push({x:vx,y:vy,z:vz});
       }
-      blocks.forEach((positions,i)=>{if(!positions.length)return;const block=renderBlocks[i],m=new THREE.InstancedMesh(construction.get(block),voxelMaterials[i],positions.length),matrix=new THREE.Matrix4();positions.forEach((v,j)=>{orientVoxel(w,block,v.x,v.y,v.z,matrix);if(block==='door'||block==='door-top'){const y=block==='door-top'?v.y-1:v.y;const alongX=solid(get(v.x-1,y,v.z))||solid(get(v.x+1,y,v.z));matrix.scale(new THREE.Vector3(alongX?1:.16,1,alongX?.16:1));}m.setMatrixAt(j,matrix);});m.userData.voxels=positions;m.userData.block=block;m.castShadow=true;m.receiveShadow=true;voxelGroup.add(m);});
+      blocks.forEach((positions,i)=>{if(!positions.length)return;const block=renderBlocks[i],m=new THREE.InstancedMesh(construction.get(block),voxelMaterials[i],positions.length),matrix=new THREE.Matrix4();positions.forEach((v,j)=>{orientVoxel(w,block,v.x,v.y,v.z,matrix);if(block==='door'||block==='door-top'){const y=block==='door-top'?v.y-1:v.y;const alongX=solid(get(v.x-1,y,v.z))||solid(get(v.x+1,y,v.z));matrix.scale(new THREE.Vector3(alongX?1:.16,1,alongX?.16:1));}if(origin)matrix.elements[12]-=origin.x,matrix.elements[14]-=origin.z;m.setMatrixAt(j,matrix);});if(origin)m.position.copy(origin);m.userData.voxels=positions;m.userData.block=block;m.castShadow=true;m.receiveShadow=true;voxelGroup.add(m);});
+      if(w.earthProject){models.set([]);return;}
       groundMaterial?.dispose();
       const radius = profile.low ? 12 : 19,
         cells: { x: number; y: number; tile: string }[] = [];
@@ -1069,6 +1092,11 @@ export default function WorldScene3D(props: SceneProps) {
       }
       if (a) {
         const focusPoint=new THREE.Vector3(a.position3D?.x??a.x,a.position3D?.y??0,a.position3D?.z??a.y);
+        if(atlas){
+          atlas.update(w,focusPoint.x,focusPoint.z);
+          renderer.domElement.dataset.earthMeshes=String(atlas.stats.meshes);
+          renderer.domElement.dataset.earthFaces=String(atlas.stats.faces);
+        }
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
@@ -1101,7 +1129,8 @@ export default function WorldScene3D(props: SceneProps) {
             )
             .join("|");
         }
-        const nextKey = `${w.voxelRooms?.map(r=>r.revision).join(',')||''}:${w.voxels?.revision||0}:${Math.floor((a.position3D?.x??a.x) / 4)}:${Math.floor((a.position3D?.z??a.y) / 4)}:${w.city?.revision || 0}:${w.life.houses.length}:${resourceStamp}:${farmStamp}:${Math.floor(w.life.time / (Object.values(w.farm?.people||{}).some(f=>f.pets.some(p=>w.voxelRooms?.some(r=>r.id===p.homeId)))?2:8))}`;
+        const nextKey = w.earthProject?[activeEarthChunks(w)?.revision,w.voxels?.revision,Math.floor(focusPoint.x/8),Math.floor(focusPoint.z/8)].join(':')
+          : `${w.voxelRooms?.map(r=>r.revision).join(',')||''}:${w.voxels?.revision||0}:${Math.floor((a.position3D?.x??a.x) / 4)}:${Math.floor((a.position3D?.z??a.y) / 4)}:${w.city?.revision || 0}:${w.life.houses.length}:${resourceStamp}:${farmStamp}:${Math.floor(w.life.time / (Object.values(w.farm?.people||{}).some(f=>f.pets.some(p=>w.voxelRooms?.some(r=>r.id===p.homeId)))?2:8))}`;
         if (nextKey !== key) {
           key = nextKey;
           rebuild(w, Math.floor(a.position3D?.x??a.x), Math.floor(a.position3D?.z??a.y));
@@ -1117,6 +1146,7 @@ export default function WorldScene3D(props: SceneProps) {
             if (flags[index] === opened) return;
             flags[index] = opened;
             orientVoxel(w,mesh.userData.block,x,y,z,matrix);
+            if(w.earthProject){matrix.elements[12]-=mesh.position.x;matrix.elements[14]-=mesh.position.z;}
             mesh.setMatrixAt(index,matrix);
             mesh.instanceMatrix.needsUpdate = true;
           });
@@ -1250,28 +1280,33 @@ export default function WorldScene3D(props: SceneProps) {
       sun.target.position.set(camera.position.x, camera.position.y-1.62, camera.position.z);
       sun.target.updateMatrixWorld();
       skyDome.position.copy(camera.position);
+      relief?.update(activeEarthChunks(w)?.sampleRelief,avatar.root.position.x,avatar.root.position.z);
+      if(relief)renderer.domElement.dataset.earthRelief=String(relief.group.children.length);
       const realm=w.dimensionId, phase = realm ? realm==='geode'||realm==='echo'?3:realm==='embers'?2:1 : calendar(w).phase;
       const exterior=!legacyRegion(camera.position.x,camera.position.z),pool=voxelWater(w,camera.position.x,camera.position.z,camera.position.y),underwater=!!pool&&camera.position.y<pool.surface&&camera.position.y>=pool.surface-pool.depth;
-      (scene.fog as THREE.FogExp2).density=underwater?.11:camera.position.y>170?.0035:profile.low?.003:.0018;
+      (scene.fog as THREE.FogExp2).density=underwater?.11:camera.position.y>170?.0035:w.earthProject ? profile.low?.003:.0012 : profile.low?.003:.0018;
       if(underwater){scene.background=new THREE.Color('#28748b');(scene.fog as THREE.FogExp2).color.set('#28748b');}
       renderer.domElement.dataset.actorSprites=String(actors.children.filter(o=>o instanceof THREE.Sprite).length);
       // Only the local protagonist uses a 3D model; every other actor keeps its artwork.
-      landscape.group.visible=!realm;
-      nature.group.visible=!realm;
-      if(!realm){
+      landscape.group.visible=!realm&&!w.earthProject;
+      nature.group.visible=!realm&&!w.earthProject;
+      if(!realm&&!w.earthProject){
         landscape.update(w,avatar.root.position,time/1000,phase===3,options.current.reducedMotion,creatures.count);
         nature.update(w,avatar.root.position,time/1000,options.current.reducedMotion,phase===3);
       }
       const detailRadius=profile.low?12:19;
       for(const g of distantBuildings.children){const s=g.userData.site,dx=Math.abs(s.x-avatar.root.position.x),dz=Math.abs(s.y-avatar.root.position.z);g.visible=(dx>=detailRadius||dz>=detailRadius)&&Math.hypot(dx,dz)<170;}
       ambience?.update(camera.position.y,underwater||!!pool,landscape.group.userData.stats?.weather==='rain');
-      renderer.domElement.dataset.dimension=realm??'surface';
+      renderer.domElement.dataset.dimension=w.earthProject?'earth':realm??'surface';
       renderer.domElement.dataset.landscape=JSON.stringify(landscape.group.userData.stats??{});renderer.domElement.dataset.underwater=String(underwater);
       const underground=!underwater&&camera.position.y<terrainHeight(w,Math.floor(camera.position.x),Math.floor(camera.position.z))-.5;
       lamp.position.copy(camera.position);lamp.intensity=underground?3:0;
       const cave=currentCavern(w,a);
-      const nearest=cave?{x:cave.x+.5,z:cave.z+.5,depth:CAVERNS[cave.id].floor}:oasisCenters(w).reduce((a,b)=>Math.hypot(b.x-camera.position.x,b.z-camera.position.z)<Math.hypot(a.x-camera.position.x,a.z-camera.position.z)?b:a);
-      oasisLight.color.set(cave?CAVERNS[cave.id].color:'#6cf1d7');oasisLight.position.set(nearest.x,nearest.depth+1.8,nearest.z);oasisLight.intensity=underground?(cave?3.7:2.5):0;
+      const oases=oasisCenters(w);
+      const nearest=cave?{x:cave.x+.5,z:cave.z+.5,depth:CAVERNS[cave.id].floor}:oases.length?
+        oases.reduce((a,b)=>Math.hypot(b.x-camera.position.x,b.z-camera.position.z)<Math.hypot(a.x-camera.position.x,a.z-camera.position.z)?b:a):undefined;
+      if(nearest){oasisLight.color.set(cave?CAVERNS[cave.id].color:'#6cf1d7');oasisLight.position.set(nearest.x,nearest.depth+1.8,nearest.z);}
+      oasisLight.intensity=underground&&nearest?(cave?3.7:2.5):0;
       if(!underwater){const haze=(scene.fog as THREE.FogExp2).color;haze.lerp(new THREE.Color(phase===3?'#354863':phase===2?'#dca88d':skyMaterial.uniforms.tone.value),phase===3?.7:phase===2?.35:0);}
       const brightness = underground?.1:phase === 3 ? 0.48 : phase === 2 ? 0.8 : 1;
       skyMaterial.uniforms.dark.value = brightness;
@@ -1292,7 +1327,7 @@ export default function WorldScene3D(props: SceneProps) {
       outline.visible=false;ghost.visible=false;
       if(buildRef.current.building){ray.setFromCamera(new THREE.Vector2(0,0),camera);const h=buildHit(w);let t:{block:TerrainBlock;cost:number}|null=null;
         if(h){outline.position.set(h.x+.5,h.y+.5,h.z+.5);outline.visible=true;t={block:h.block,cost:miningCost(h.block,w.players[latest.current.selfId],w)};
-          if(!buildRef.current.panel){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&y>MIN_DEPTH&&y<=MAX_HEIGHT&&(w.players[latest.current.selfId].life?.bag[chosen]||0)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
+          if(!buildRef.current.panel){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&voxelWorldReady(w,x,z)&&y>worldMinY(w)&&y<=worldMaxY(w)&&(w.players[latest.current.selfId].life?.bag[chosen]||0)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
         const k=t?t.block+':'+t.cost:'';if(k!==lastTarget){lastTarget=k;setTarget(t);}}
 
       windClock.value=options.current.reducedMotion?0:time/1000;
@@ -1302,6 +1337,7 @@ export default function WorldScene3D(props: SceneProps) {
       renderer.domElement.dataset.renderStats=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,pixelRatio:renderer.getPixelRatio(),qualityScale:adaptive.level});
       last = time;
       renderer.render(scene, camera);
+      if(w.earthProject)renderer.domElement.dataset.earthFrames=String(renderer.info.render.frame);
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
@@ -1331,7 +1367,7 @@ export default function WorldScene3D(props: SceneProps) {
       window.removeEventListener("blur",cancelLook);
       document.removeEventListener("visibilitychange",cancelLook);
       element.removeEventListener("voxel-command",command);voxelGroup.children.forEach(o=>{if(o instanceof THREE.InstancedMesh)o.dispose();});planned.dispose();plannedMaterial.dispose();voxelGeometry.dispose();construction.dispose();voxelMaterials.forEach(m=>{m.map?.dispose();m.dispose();});outlineMaterial.dispose();ghostMaterial.dispose();
-      protagonist.dispose();landscape.dispose();models.dispose();avatar.dispose();nature.dispose();
+      atlas?.dispose();relief?.dispose();protagonist.dispose();landscape.dispose();models.dispose();avatar.dispose();nature.dispose();
       batches.forEach((b) => b.dispose());
       groundMaterial?.dispose();
       geometries.forEach((g) => g.dispose());

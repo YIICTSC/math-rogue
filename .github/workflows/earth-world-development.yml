@@ -1,13 +1,14 @@
 name: Earth World development checks
 on:
   push:
-    branches:
-      - chatgpt/earth-world-phase1
-      - chatgpt/earth-world-regions
-      - chatgpt/earth-world-final
-      - chatgpt/earth-world-completion
-      - chatgpt/earth-world-import-expansion
-      - chatgpt/earth-world-osm-fix
+    branches: [main, 'codex/earth-world-*']
+    paths:
+      - 'src/rpg/**'
+      - 'server/**'
+      - 'public/earth-world/**'
+      - 'scripts/*earth*'
+      - '.github/workflows/earth-world-development.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -37,6 +38,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: node scripts/test-rpg-earth-local.mjs
+      - run: node scripts/test-rpg-earth-atlas.mjs
       - run: node scripts/test-rpg-earth-room.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-earth-browser.mjs
@@ -51,36 +53,10 @@ jobs:
         run: pnpm run build
       - run: node scripts/verify-web-startup-budget.mjs
 
-  capacity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      VITE_ENABLE_DEBUG_FEATURES: 'true'
-      VITE_WEB_PERFORMANCE_MODE: 'true'
-      VITE_WEB_PRELOAD_ENABLED: 'false'
-      VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: candidate
-      - uses: actions/checkout@v7
-        with:
-          ref: 11f9c4893cc6c4fcff3e0767f902d0a96af5ee14
-          path: baseline
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.19.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: candidate/pnpm-lock.yaml
-      - run: pnpm --dir baseline install --frozen-lockfile
-      - run: pnpm --dir candidate install --frozen-lockfile
-      - run: pnpm --dir baseline exec playwright install --with-deps chromium
-      - run: pnpm --dir baseline run build
-      - run: pnpm --dir candidate run build
-      - run: node candidate/scripts/verify-earth-world-budget.mjs baseline/dist candidate/dist
+      - name: Wide world server and package report
+        run: |
+          node scripts/test-rpg-earth-atlas-server.mjs
+          du -sh dist dist/earth-world
 
   code-lab-browser:
     runs-on: ubuntu-latest

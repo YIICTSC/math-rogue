@@ -1,7 +1,7 @@
 import type { Adventurer, World } from './engine';
 import { lifePlayer, type Bag } from './life';
 import { machineSignal, poweredGateOpen, type MachineCell } from './machinery';
-import { EYE_HEIGHT, blockAt, MAX_HEIGHT, MIN_DEPTH, playerHeight, protectedVoxel, voxelKey, naturalVoxelWater } from './voxel';
+import { EYE_HEIGHT, blockAt, worldMinY, worldMaxY, voxelWorldReady, playerHeight, protectedVoxel, voxelKey, naturalVoxelWater } from './voxel';
 import { WIDTH } from './engine';
 import { WORLD_SCALE, legacyRegion, roadAt } from './worldLandscape';
 import { sandboxAllows } from './sandboxAccess';
@@ -42,7 +42,7 @@ function lavaWouldCoverPlayer(w: World, pos: MachineCell) {
 
 function admissible(w: World, pos: MachineCell, owner: string) {
   const { x,y,z } = pos;
-  if (y <= MIN_DEPTH || y > MAX_HEIGHT || protectedVoxel(w,x,z) || !sandboxAllows(w,owner,pos,'fluid')) return false;
+  if (y <= worldMinY(w) || y > worldMaxY(w) || !voxelWorldReady(w,x,z) || protectedVoxel(w,x,z) || !sandboxAllows(w,owner,pos,'fluid')) return false;
   if (legacyRegion(x,z) ? w.tiles[z * WIDTH + x] === 'road' : roadAt(x,z)) return false;
   const block = blockAt(w,x,y,z);
   if (block && (block !== 'signal_gate' || !poweredGateOpen(w,x,y,z))) return false;
@@ -199,7 +199,7 @@ export function advanceFluids(w: World) {
 export function exchangeFluidBucket(w: World, pos: MachineCell, owner: string, bag: Bag, command: FluidAction['command'],
   canExchange: (removed: BucketItem, added: BucketItem) => boolean = () => true) {
   const { x, y, z } = pos;
-  if (![x,y,z].every(Number.isInteger) || y <= MIN_DEPTH || y > MAX_HEIGHT || protectedVoxel(w,x,z) || !sandboxAllows(w,owner,pos,'fluid')) return false;
+  if (![x,y,z].every(Number.isInteger) || y <= worldMinY(w) || y > worldMaxY(w) || !voxelWorldReady(w,x,z) || protectedVoxel(w,x,z) || !sandboxAllows(w,owner,pos,'fluid')) return false;
   const key = keyOf(pos), previous = state(w);
   const source = previous?.sources[key];
   let consumed: BucketItem, produced: BucketItem;
@@ -251,5 +251,5 @@ export function restoreFluids(w: World) {
 }
 
 function canRestoreSource(w:World,pos:MachineCell) {
-  return pos.y>MIN_DEPTH && pos.y<=MAX_HEIGHT && !protectedVoxel(w,pos.x,pos.z);
+  return pos.y>worldMinY(w) && pos.y<=worldMaxY(w) && !protectedVoxel(w,pos.x,pos.z);
 }

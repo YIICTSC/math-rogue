@@ -22,11 +22,13 @@ import { sandboxAllows } from '../sandboxAccess';
 import { calendar } from '../town/model';
 import { traveling } from '../transport';
 import {
-  applyVoxel, blockAt, bodyClear, EYE_HEIGHT, floorAt, MAX_HEIGHT, MIN_DEPTH, miningCost, playerHeight,
-  protectedVoxel, terrainHeight, voxelPlaceCost, voxelWater,
+  applyVoxel, blockAt, bodyClear, EYE_HEIGHT, floorAt, miningCost, playerHeight,
+  protectedVoxel, terrainHeight, voxelPlaceCost, voxelWater, voxelWorldContains, voxelWorldReady, worldMinY, worldMaxY,
 } from '../voxel';
 import { ALL_MATERIAL_NAMES, VOXEL_CATALOG, type CatalogBlock, type VoxelItem } from '../voxelCatalog';
 import { landscapeRegion, legacyRegion } from '../worldLandscape';
+import {earthGeo,earthXY,inEarthWorld} from '../earthWorld/atlas';
+import {earthColumn} from '../earthWorld/atlasRuntime';
 import {
   LAB_LIMITS, cellKey, cellPlus, gridCell, labDistance, labError, labPosition, sameCell,
   type LabPosition, type LabValue,
@@ -89,7 +91,7 @@ export function labDirectionVector(direction:unknown,pitch:CodeLabAgent['lookPit
 const assetBlock = (id:unknown): id is CatalogBlock => typeof id==='string' && Object.hasOwn(VOXEL_CATALOG,id);
 const materialItem = (id:unknown): id is VoxelItem => typeof id==='string' && Object.hasOwn(ALL_MATERIAL_NAMES,id);
 export function inLabWorld(world:World,{x,y,z}:LabPosition) {
-  return (world.dimensionId?inRealm(x,z):legacyRegion(x,z)||landscapeRegion(x,z)) && y>MIN_DEPTH && y<=MAX_HEIGHT;
+  return voxelWorldContains(world,x,z) && y>worldMinY(world) && y<=worldMaxY(world);
 }
 export function canUseCodeLab(world:World, player:Adventurer) {
   return world.started&&!world.ended&&world.gameMode==='COOP'&&!player.spectator&&!player.nativeScene&&
@@ -97,10 +99,10 @@ export function canUseCodeLab(world:World, player:Adventurer) {
     !traveling(world,player)&&!ridingCart(world,player.id)&&!world.town?.encounters?.[player.id]&&
     !world.town?.cooking[player.id]&&!(world.town?.dreams[player.id]&&!world.town.dreams[player.id].finished);
 }
-export function checkedAgent(raw:unknown): CodeLabAgent | undefined {
+export function checkedAgent(raw:unknown,world:World): CodeLabAgent | undefined {
   const a=raw as CodeLabAgent|undefined;
   if(!a||!labPosition(a.cell)||!Number.isSafeInteger(a.cell.x)||!Number.isSafeInteger(a.cell.z)||
-    a.cell.y<=MIN_DEPTH||a.cell.y>MAX_HEIGHT||!Number.isInteger(a.facing)||a.facing<0||a.facing>3||
+    a.cell.y<=worldMinY(world)||a.cell.y>worldMaxY(world)||!Number.isInteger(a.facing)||a.facing<0||a.facing>3||
     !['jade','amber','violet'].includes(a.color)||typeof a.tool!=='boolean'||!assetBlock(a.selected))return undefined;
   const {realm,...agent}=a;
   const resting={...agent,...(realm!=null?{realm}:{}),pose:'sleep' as const,changedAt:0};
@@ -161,6 +163,7 @@ export class LabWorld {
   private requireCell(position:LabPosition, mutation = false) {
     const cell=gridCell(position);
     if(!inLabWorld(this.world,cell)||!sandboxAllows(this.world,this.owner.id,cell,mutation?'build':'device'))labError('protected');
+    if(this.world.earthProject&&!voxelWorldReady(this.world,cell.x,cell.z))labError('notReady');
     if(mutation&&!this.inGroup(cell))labError('classroom');
     if(!this.readable(cell))labError('distance');
     return cell;
@@ -521,7 +524,7 @@ export class LabWorld {
         const target=this.requireCell(pos(),true);
         if(!bodyClear(world,target.x,target.z,target.y))labError('blocked');
         p.position3D={...centered(target),layered2D:true,surface2D:true};
-        if(legacyRegion(target.x,target.z)){p.x=target.x;p.y=target.z;}
+        if(world.earthProject||legacyRegion(target.x,target.z)){p.x=target.x;p.y=target.z;}
         this.root.revision++;
         return null;
       }
@@ -530,6 +533,26 @@ export class LabWorld {
         return null;
       case 'wait': return this.pause(vm.now+Math.max(1,Math.min(60,n()))*1000);
       case 'pos': return {x:n(),y:n(1),z:n(2)};
+      case 'geoPos': {
+        const project=world.earthProject,lat=n(),lon=n(1),elevation=n(2);
+        if(!project)labError('notReady');
+        if(Math.abs(lat)>=85||Math.abs(lon)>180)labError('number');
+        const xy=earthXY(project,{lat,lon}), target={...xy,y:elevation-project.datum};
+        if(!inLabWorld(world,target))labError('protected');
+        return target;
+      }
+      case 'geoLatitude':
+      case 'geoLongitude': {
+        const project=world.earthProject,target=pos();
+        const geo=project&&inEarthWorld(project,target.x,target.z)?earthGeo(project,target):undefined;
+        if(!geo)labError('notReady');
+        return name==='geoLatitude'?geo.lat:geo.lon;
+      }
+      case 'geoElevation': {
+        const target=cell(),column=earthColumn(world,target.x,target.z);
+        if(!world.earthProject||!column)labError('notReady');
+        return world.earthProject.datum+column.chunk.heights[column.index];
+      }
       case 'relative': return cellPlus(gridCell(this.position),{x:n(),y:n(1),z:n(2)});
       case 'x': return pos().x;
       case 'y': return pos().y;

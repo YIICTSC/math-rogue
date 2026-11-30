@@ -1,3 +1,4 @@
+import { atlasBlock } from './earthWorld/atlasRuntime';
 import type { Adventurer, World } from './engine';
 import { lifePlayer, type Bag } from './life';
 import { farmMachineSignal, operateFarmMachine, validFarmMachineJob, type FarmMachineJob } from './farm/model';
@@ -7,7 +8,7 @@ import { canPauseAutomation, isFilteredPart, isLogisticsPart, isMachinePart, isP
 import { ALL_MATERIAL_NAMES, CART_NAMES, WORKSHOP_RECIPES, type CartItem, type CatalogBlock, type VoxelItem } from './voxelCatalog';
 import { recordCityRailArrival } from './city/works';
 import { blockAt, bodyClear, floorAt, playerHeight, protectedVoxel, solid, terrainHeight, voxelKey, voxelWater,
-  MAX_HEIGHT, MIN_DEPTH, type TerrainBlock } from './voxel';
+  worldMaxY, worldMinY, voxelWorldReady, type TerrainBlock } from './voxel';
 import { DAY_SECONDS } from './town/catalog';
 import { legacyRegion } from './worldLandscape';
 import { sandboxAllows } from './sandboxAccess';
@@ -121,7 +122,13 @@ const keyOf = ({ x, y, z }: MachineCell) => voxelKey(x, y, z);
 const at = (w: World, pos: MachineCell) => blockAt(w, pos.x, pos.y, pos.z);
 const rotationAt = (w: World, key: string) => (w.voxels?.rotations?.[key] ?? 0) & 3;
 const stateOf = (w: World) => w.voxels?.machinery;
-const kindAt = (w: World, key: string) => w.voxels?.edits[key];
+const kindAt = (w: World, key: string) => {
+  if (Object.hasOwn(w.voxels?.edits??{}, key)) return w.voxels?.edits[key];
+  if (!w.earthProject) return undefined;
+  const {x,y,z}=fromKey(key);
+  const block=atlasBlock(w,x,y,z);
+  return block==='rail'?block:undefined;
+};
 
 interface CircuitWork {
   dirty: Set<string>;
@@ -239,7 +246,7 @@ const activeCart=(cart:Cart|undefined)=>!!cart&&(cart.moving || !!cart.waiting);
 
 function allowedCell(w: World, { x, y, z }: MachineCell) {
   return Number.isInteger(x) && Number.isInteger(y) && Number.isInteger(z) &&
-    y > MIN_DEPTH && y <= MAX_HEIGHT && !protectedVoxel(w, x, z);
+    y > worldMinY(w) && y <= worldMaxY(w) && !protectedVoxel(w, x, z);
 }
 
 function canMoveBlock(w: World, cell: MachineCell, owner: string, carrying:Adventurer[] = []) {
@@ -311,7 +318,7 @@ function updatePiston(w: World, state: MachineryState, work: CircuitWork, cell: 
     }
     const fillsAnEdit = line.length && !Object.hasOwn(w.voxels!.edits, keyOf(dest)) &&
       Object.keys(w.voxels!.edits).length >= 18000;
-    const blocked = !!at(w, dest) || !allowedCell(w,dest) || !sandboxAllows(w,owner,dest,'build') || movingGateOccupied(w,dest,carrying) || !!fillsAnEdit ||
+    const blocked = !!at(w, dest) || !allowedCell(w,dest) || !voxelWorldReady(w,dest.x,dest.z) || !sandboxAllows(w,owner,dest,'build') || movingGateOccupied(w,dest,carrying) || !!fillsAnEdit ||
       !!w.voxels?.fluids?.sources[keyOf(dest)] ||
       !!carrying.length && (line.length!==1 || !bodyClear(w,front.x,front.z,front.y+2) ||
         movingGateOccupied(w,offset(front,[0,1,0],2),carrying));
@@ -440,7 +447,7 @@ const beamGlass: Partial<Record<TerrainBlock,string|null>> = {
 const defaultBeamColor='#90fff3';
 function beaconBeamColor(w:World,cell:MachineCell) {
   let color=defaultBeamColor;
-  for (let y=cell.y+1;y<=MAX_HEIGHT;y++) {
+  for (let y=cell.y+1;y<=worldMaxY(w);y++) {
     const block=blockAt(w,cell.x,y,cell.z);
     if(!block)continue;
     if(!Object.hasOwn(beamGlass,block))return null;
@@ -1342,7 +1349,7 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
   return true;
 }
 
-const positionKey = /^-?\d{1,5},-?\d{1,4},-?\d{1,5}$/;
+const positionKey = /^-?\d{1,8},-?\d{1,5},-?\d{1,8}$/;
 const whole = (n: unknown, min: number, max: number) => typeof n === 'number' && Number.isSafeInteger(n) && n >= min && n <= max;
 export function restoreMachinery(w: World) {
   const voxels = w.voxels, saved = voxels?.machinery;
@@ -1405,7 +1412,7 @@ export function restoreMachinery(w: World) {
     if (!/^[-0-9,:]+$/.test(id) || !cart || !positionKey.test(cart.cell) ||
       !allowedCell(w, fromKey(cart.cell)) || typeof cart.owner !== 'string' || occupied.has(cart.cell)) continue;
     occupied.add(cart.cell);
-    const rail = isRail(voxels.edits[cart.cell]);
+    const rail = isRail(voxels.edits[cart.cell]) || !!w.earthProject && !Object.hasOwn(voxels.edits,cart.cell);
     const timetable=normalizeTimetable(w,cart.timetable);
     const restored: Cart = { owner: cart.owner.slice(0, 180), cell: cart.cell, moving: rail && cart.moving === true,
       next: whole(cart.next,0,tick+(timetable ? timetable.dwellSeconds*1000/STEP_MS : 3)) ? cart.next : tick+1 };

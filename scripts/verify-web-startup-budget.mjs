@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 
-const root = path.resolve('dist');
+const root = path.resolve(process.argv[2] || 'dist');
 const manifest = JSON.parse(await readFile(path.join(root, '.vite/manifest.json'), 'utf8'));
 const entry = Object.keys(manifest).find(key => manifest[key].isEntry && key.endsWith('index.html'));
 assert(entry, 'production entry must be present');

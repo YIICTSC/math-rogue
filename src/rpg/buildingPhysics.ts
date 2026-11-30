@@ -3,7 +3,7 @@ import { fluidAt } from './placedFluids';
 import { sandboxAllows } from './sandboxAccess';
 import { cavernStructure } from './subsurface';
 import { occupiedByBoat } from './transport';
-import { blockAt, bodyClear, floorAt, MIN_DEPTH, playerHeight, protectedVoxel, solid, voxelKey, voxelWater, type TerrainBlock } from './voxel';
+import { blockAt, bodyClear, floorAt, worldMinY, voxelWorldReady, playerHeight, protectedVoxel, solid, voxelKey, voxelWater, type TerrainBlock } from './voxel';
 
 export type BuildingDetails={gravity?:Record<string,true>;signs?:Record<string,string>};
 export type BuildingAction={type:'voxel-climb';direction:-1|1}|
@@ -56,7 +56,7 @@ export function advanceBuildPhysics(w:World,now:number) {
       continue;
     }
     const dest={x,y:y-1,z}, next=voxelKey(x,y-1,z);
-    if (y-1<=MIN_DEPTH || blockAt(w,x,y-1,z) || voxels.fluids?.sources[next] || protectedVoxel(w,x,z) ||
+    if (y-1<=worldMinY(w) || !voxelWorldReady(w,x,z) || blockAt(w,x,y-1,z) || voxels.fluids?.sources[next] || protectedVoxel(w,x,z) ||
       cavernStructure(w,x,y-1,z)||!sandboxAllows(w,id,dest,'build')) continue;
     if (occupiedByBoat(w,x,y-1,z)||supported.some(p=>p.x===x&&p.z===z&&p.feet<y&&p.feet+1.78>y-1)) {
       recheck=true;
