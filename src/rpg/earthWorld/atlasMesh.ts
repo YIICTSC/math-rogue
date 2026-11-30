@@ -5,6 +5,7 @@ import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
 import { EarthCover, EarthWalls, earthColumnColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
 import { MISSING_HEIGHT } from './rasterAtlas';
+import {earthCrossing,earthGuardrail,earthFacadeTint} from './atlasScenery';
 
 type Corner = readonly [number, number, number];
 type Side = 'west'|'east'|'north'|'south';
@@ -47,6 +48,14 @@ class Surface {
       case 'north': this.face(color, [[x+step,bottom,z],[x,bottom,z],[x,top,z],[x+step,top,z]]); break;
       case 'south': this.face(color, [[x,bottom,z+step],[x+step,bottom,z+step],[x+step,top,z+step],[x,top,z+step]]); break;
     }
+  }
+  // Small rectangular trim; all six faces share the same material.
+  cuboid(x:number,y:number,z:number,width:number,height:number,depth:number,color:string){
+    this.top(x,y+height,z,width,color,false,depth);this.top(x,y,z,width,color,true,depth);
+    this.face(color,[[x,y,z],[x,y,z+depth],[x,y+height,z+depth],[x,y+height,z]]);
+    this.face(color,[[x+width,y,z+depth],[x+width,y,z],[x+width,y+height,z],[x+width,y+height,z+depth]]);
+    this.face(color,[[x+width,y,z],[x,y,z],[x,y+height,z],[x+width,y+height,z]]);
+    this.face(color,[[x,y,z+depth],[x+width,y,z+depth],[x+width,y+height,z+depth],[x,y+height,z+depth]]);
   }
   geometry() {
     const g = new THREE.BufferGeometry();
@@ -96,10 +105,22 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
       const mod=(a:number,b:number)=>((a%b)+b)%b;
       if(mod(x,3)===0&&mod(z,7)<5)dry.top(dx+.42,height+.012,dz,.16,'#e9e5d0',false,1);
     }
+    const detailed=step===1&&w.earthProject?.designVersion===1&&w.earthProject.quality!=='light';
+    const current={chunk,index:i};
+    if(detailed&&grade!==MISSING_HEIGHT&&!Object.hasOwn(edits,`${x},${grade-1},${z}`)&&!Object.hasOwn(edits,`${x},${grade},${z}`)){
+      for(const {side,dx:ox,dz:oz} of sides){
+        if(!earthGuardrail(current,earthColumn(w,x+ox,z+oz)))continue;
+        const vertical=ox!==0,px=dx+(side==='east'?.9:0),pz=dz+(side==='south'?.9:0);
+        dry.cuboid(px,grade+.65,pz,vertical?.1:1,.18,vertical?1:.1,'#b9c0c4');
+        const along=vertical?z:x;
+        if(((along%3)+3)%3===0)dry.cuboid(px,grade,pz,.1,.65,.1,'#7f8a8c');
+      }
+    }
     if (chunk.track[i] && grade >= height && edits[`${x},${grade},${z}`] !== null) {
-      dry.top(dx, grade + .075, dz, step, '#a39987');
+      const crossing=detailed&&earthCrossing(current,x,z,(a,b)=>earthColumn(w,a,b));
+      dry.top(dx, grade + .075, dz, step, crossing?'#656969':'#a39987');
       const alongX = chunk.track[i] === 2;
-      if(step===1&&w.earthProject?.designVersion===1){
+      if(step===1&&w.earthProject?.designVersion===1&&!crossing){
         // Orient sleepers perpendicular to the track; painted geometry is not a second rail block.
         for(const offset of [.1,.6]){
           if(alongX)dry.top(dx+offset,grade+.10,dz,.17,'#6b5040',false,1);
@@ -130,10 +151,11 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
           for (let y = Math.max(base, height); y < roof; y += stride) {
             const block = naturalEarthBlock(chunk, i, x, y, z,w.earthProject);
             if (!block || edits[`${x},${y},${z}`] === null) continue;
+            const facade=detailed?earthFacadeTint(chunk.building[i],y-base,block,VOXEL_COLORS[block]):VOXEL_COLORS[block];
             if (sameWall) {
-              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, VOXEL_COLORS[block]);
+              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, facade);
             } else if (adjacent <= y || !other || !solid(blockAt(w, x + ox * step, y, z + oz * step))) {
-              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, VOXEL_COLORS[block]);
+              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, facade);
             }
           }
         }
