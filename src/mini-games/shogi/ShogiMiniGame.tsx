@@ -34,6 +34,7 @@ import { getShogiPieceEnglish, type ShogiPieceEnglishCopy } from './shogiTransla
 interface ShogiMiniGameProps {
   onBack: () => void;
   onFinish?: (result: 'WIN' | 'LOSE') => void;
+  isUiPreview?: boolean;
   languageMode?: LanguageMode;
   problemMode?: GameMode;
   problemModePool?: string[];
@@ -389,8 +390,12 @@ const GuideLegend: React.FC<{ languageMode?: LanguageMode }> = ({ languageMode }
   </div>
 );
 
-const ShogiMiniGame: React.FC<ShogiMiniGameProps> = ({ onBack, onFinish, languageMode, problemMode = 'MIXED' as GameMode, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult }) => {
+const ShogiMiniGame: React.FC<ShogiMiniGameProps> = ({ onBack, onFinish, languageMode, problemMode = 'MIXED' as GameMode, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult, isUiPreview }) => {
   const [progress, setProgress] = useState<ShogiProgress>(() => loadProgress());
+  const clearedStages = new Set(progress.completedStages).size;
+  useEffect(() => {
+    if (!isUiPreview) recordMiniGameScore('shogi_advance_stages', clearedStages);
+  }, [clearedStages, isUiPreview]);
   const [game, setGame] = useState<ShogiGameState | null>(null);
   const [startMode, setStartMode] = useState<ShogiMode>('STANDARD');
   const [startPlayMode, setStartPlayMode] = useState<ShogiPlayMode>('CPU');
@@ -741,3 +746,4 @@ const ShogiMiniGame: React.FC<ShogiMiniGameProps> = ({ onBack, onFinish, languag
 };
 
 export default ShogiMiniGame;
+import {recordMiniGameScore} from '../../services/miniGameRankingRecords';

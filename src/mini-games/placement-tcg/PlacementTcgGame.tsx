@@ -55,6 +55,7 @@ import {
 interface PlacementTcgGameProps {
   onBack: () => void;
   onFinish?: (result: 'WIN' | 'LOSE') => void;
+  isUiPreview?: boolean;
   languageMode?: LanguageMode;
   problemMode?: GameMode;
   problemModePool?: string[];
@@ -955,10 +956,17 @@ const CompletionOverlay: React.FC<{
   </div>
 );
 
-const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, languageMode, problemMode = 'MIXED' as GameMode, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult }) => {
+const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, languageMode, problemMode = 'MIXED' as GameMode, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult, isUiPreview }) => {
   const [savedRunAtOpen] = useState<PlacementRun | null>(() => loadPlacementRun());
   const [run, setRun] = useState<PlacementRun | null>(null);
   const [battle, setBattle] = useState<PlacementBattle | null>(null);
+  const endless = run ?? savedRunAtOpen;
+  const completedFloor = endless?.mode === 'ENDLESS'
+    ? endless.endlessFloor - (battle?.winner === 'player' || endless.pendingRewardStage === 'QUIZ' || endless.pendingRewardStage === 'PACK' ? 0 : 1)
+    : 0;
+  useEffect(() => {
+    if (!isUiPreview) recordMiniGameScore('tcg_endless_wins', completedFloor);
+  }, [completedFloor, isUiPreview]);
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
   const [inspectCard, setInspectCard] = useState<PlacementCardDefinition | null>(null);
   const [showRules, setShowRules] = useState(false);
@@ -1360,3 +1368,4 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
 };
 
 export default PlacementTcgGame;
+import { recordMiniGameScore } from '../../services/miniGameRankingRecords';

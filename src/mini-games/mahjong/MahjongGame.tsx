@@ -4,6 +4,7 @@ import { LanguageMode } from '../../types';
 import { assetUrl } from '../../utils/assetPaths';
 import { trans } from '../../utils/textUtils';
 import { audioService } from '../../services/audioService';
+import { recordMiniGameScore } from '../../services/miniGameRankingRecords';
 import { MAHJONG_ENGLISH, MAHJONG_HIRAGANA } from './copy';
 import { bestDiscard, HONORS, shapes, shanten, Tile, tileKey, tileName, waits } from './tiles';
 import { Call, canTsumo, cpuStep, createTable, indicators, isFuriten, kanTypes, riichiDiscards, seatWind, Table, TableAction, tableStep } from './table';
@@ -12,12 +13,12 @@ import './mahjong.css';
 
 const SAVE = 'learning_rogue_mahjong_expedition_v2';
 type Mode = 'lobby' | 'learn' | 'full' | 'rogue';
-type Props = { onBack: () => void; languageMode?: LanguageMode; onMissionClear?: () => void };
+type Props = { onBack: () => void; languageMode?: LanguageMode; onMissionClear?: () => void; isUiPreview?: boolean };
 const FLOWERS = ['紅梅', '青花', '翠竹', '金菊', '春', '夏', '秋', '冬'];
 const GROUP_NAMES = { sequence: '順子', triplet: '刻子', quad: '槓子', pair: '雀頭' };
 function savedRun(): Rogue | null { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); return validRogueSave(s) && s.phase !== 'lost' ? s : null; } catch { return null; } }
 
-export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissionClear }: Props) {
+export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissionClear, isUiPreview }: Props) {
   const tr = (s: string) => languageMode === 'ENGLISH' ? MAHJONG_ENGLISH[s] || s : languageMode === 'HIRAGANA' ? MAHJONG_HIRAGANA[s] || trans(s, languageMode) : s;
   const [mode, setMode] = useState<Mode>('lobby'), [table, setTable] = useState<Table>(() => createTable(4));
   const [rogue, setRogue] = useState<Rogue>(() => savedRun() || createRogue());
@@ -25,6 +26,7 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
   const [saveFailed, setSaveFailed] = useState(false), [continueAvailable, setContinueAvailable] = useState(() => Boolean(savedRun()));
   const [shopTarget, setShopTarget] = useState('');
   const notified = useRef(false);
+  const previousRankedPhase = useRef<Rogue['phase'] | null>(null);
   const nameOf = (seat: number) => seat === 0 ? tr('あなた') : `CPU ${seat}`;
   const label = (t: Tile) => t.type >= 34 ? tr(FLOWERS[t.type - 34]) : languageMode === 'ENGLISH' ? t.type < 27 ? `${t.type % 9 + 1} ${['Characters', 'Dots', 'Bamboo'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : languageMode === 'HIRAGANA' ? t.type < 27 ? `${t.type % 9 + 1}${['まん', 'ぴん', 'そー'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : tileName(t.type);
   const art = (t: Tile, small = false) => <span className={`mj-tile-art ${small ? 'mj-tile-small' : ''} ${t.foil ? 'mj-foil' : ''}`}><img draggable={false} src={assetUrl(`sprites/mahjong/tiles/${t.type >= 34 ? `f${t.type - 33}` : tileKey(t.type)}.webp`)} alt="" />{t.foil && <span className="mj-foil-star" aria-hidden="true">✦</span>}</span>;
@@ -46,6 +48,12 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
     if (mode !== 'rogue') return;
     try { localStorage.setItem(SAVE, JSON.stringify(rogue)); setContinueAvailable(rogue.phase !== 'lost'); setSaveFailed(false); } catch { setSaveFailed(true); }
   }, [mode, rogue]);
+  useEffect(() => {
+    if (!isUiPreview && mode === 'rogue' && previousRankedPhase.current === 'play' && rogue.phase !== 'play') {
+      recordMiniGameScore('mahjong_rogue_score', rogue.score);
+    }
+    previousRankedPhase.current = mode === 'rogue' ? rogue.phase : null;
+  }, [isUiPreview, mode, rogue.phase, rogue.score]);
   useEffect(() => {
     const won = mode === 'rogue' ? rogue.phase === 'won' : (mode === 'learn' || mode === 'full') && table.phase === 'finished' && table.players.every(p => p.points <= table.players[0].points);
     if (won && !notified.current) { notified.current = true; audioService.playSound('win'); onMissionClear?.(); }

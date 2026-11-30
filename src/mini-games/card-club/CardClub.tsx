@@ -9,6 +9,7 @@ import { useCardVoices } from './useCardVoices';
 import React,{useEffect,useRef,useState} from 'react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import { audioService } from '../../services/audioService';
+import { recordCardClubWin } from '../../services/miniGameRankingRecords';
 import { assetUrl } from '../../utils/assetPaths';
 import { CARD_CLUB_HIRAGANA } from './hiragana';
 import { trans } from '../../utils/textUtils';
@@ -29,13 +30,13 @@ import { ClassicTable } from './ClassicTable';
 import { casinoCaptureValid,casinoBuildValid,casinoValues } from './cassino';
 import { TableStock } from './TableStock';
 import { useCardPresentation } from './useCardPresentation';
-import { ClubSeats, SeatedTable } from './SeatedTable';
+import { ClubSeats, SeatedTable } from './SeatedTable.tsx';
 import { usesSeatedTable } from './seatedTable';
 import { duelResult, type LocalTableMatch } from '../shared/localTableMatch';
 
 const DEFAULT_HERO='high-school-warrior';
 
-export default function CardClub({onBack,languageMode='JAPANESE',localMatch}:Pick<MiniGameComponentProps,'onBack'|'languageMode'>&{localMatch?:LocalTableMatch<GameId>}){
+export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUiPreview,debugPreview}:Pick<MiniGameComponentProps,'onBack'|'languageMode'|'isUiPreview'|'debugPreview'>&{localMatch?:LocalTableMatch<GameId>}){
   const [bullType,setBullType]=useState(-1);
   const l=(jp:string,en:string)=>languageMode==='ENGLISH'?en:(languageMode==='HIRAGANA'&&CARD_CLUB_HIRAGANA[jp])||trans(jp,languageMode);
   const [inviteCode]=useState(()=>localMatch||OFFLINE_DISTRIBUTABLE?'':cardClubInviteCode(location.href));
@@ -80,6 +81,10 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch}:Pic
   },[localMatch]);
   useEffect(()=>{if(!localMatch)void audioService.playBGM(current?'poker_play':'poker_shop');},[!!current,localMatch]);
   useEffect(()=>{setSelected([]);},[current?.revision]);
+  useEffect(()=>{
+    if (!localMatch && !isUiPreview && !debugPreview && current?.phase === 'result' && current.winners.includes(current.self)
+      && !['hostEnded', 'draw', 'repetition'].includes(current.resultReason)) recordCardClubWin(current.game);
+  },[current,localMatch,isUiPreview,debugPreview]);
   const profile=()=>({name:name.trim().slice(0,32)||l('プレイヤー','Player'),hero});
   const remember=()=>{try{localStorage.setItem('card-club-hero',hero);localStorage.setItem('card-club-name',profile().name);}catch{}};
   const open=async(mode:'practice'|'create'|'join')=>{

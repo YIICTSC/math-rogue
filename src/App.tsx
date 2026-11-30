@@ -265,6 +265,7 @@ import { generateEnemyName } from './services/geminiService';
 import { generateDungeonMap, MAP_HEIGHT } from './services/mapGenerator';
 import { parseTransferData, serializeTransferData, storageService, isMainAdventureResumeState } from './services/storageService';
 import { onlineRankingService, type OnlineRankingProfile, type OnlineReward } from './services/onlineRankingService';
+import { MINI_GAME_RANKING_CHANGED, recordMiniGameScore } from './services/miniGameRankingRecords';
 import { getNextLaunchLockedManagedAssignment, getNextRequiredManagedAssignment, managementPortalService, toAssignmentPayload, type ManagementProfile } from './services/managementPortalService';
 import { ASSIGNMENT_NOTIFICATION_OPEN_EVENT } from './services/assignmentNotificationService';
 import { childSafetyService } from './services/childSafetyService';
@@ -2188,8 +2189,19 @@ const App: React.FC = () => {
     }, [gameState.screen, onlineRankingProfile]);
 
     useEffect(() => {
+        const recordChanged = () => onlineRankingService.markSnapshotsDirty();
+        window.addEventListener(MINI_GAME_RANKING_CHANGED, recordChanged);
+        return () => window.removeEventListener(MINI_GAME_RANKING_CHANGED, recordChanged);
+    }, []);
+
+    useEffect(() => {
         if (!onlineRankingProfile) return;
-        const retryOnlineRankingQueue = () => { void onlineRankingService.flushPendingSubmissions().catch(() => undefined); };
+        const retryOnlineRankingQueue = () => {
+            const retry = onlineRankingService.hasDirtySnapshots()
+                ? onlineRankingService.syncDirtySnapshots()
+                : onlineRankingService.flushPendingSubmissions();
+            void retry.catch(() => undefined);
+        };
         window.addEventListener('online', retryOnlineRankingQueue);
         return () => window.removeEventListener('online', retryOnlineRankingQueue);
     }, [onlineRankingProfile]);
@@ -6675,6 +6687,9 @@ const App: React.FC = () => {
 
     const handleCraneGameComplete = useCallback((result: CraneGameResult) => {
         const isMainEvent = stateRef.current.craneGameContext === 'EVENT';
+        if (isMainEvent && !isUiPreviewMode && result.outcome === 'WIN') {
+            recordMiniGameScore('adventure_crane_prizes', new Set(result.prizeIds ?? (result.prizeId ? [result.prizeId] : [])).size);
+        }
         if (!isMainEvent) {
             setGameState(prev => ({
                 ...prev,
@@ -6731,7 +6746,7 @@ const App: React.FC = () => {
             };
         });
         handleNodeComplete();
-    }, [handleNodeComplete, languageMode]);
+    }, [handleNodeComplete, isUiPreviewMode, languageMode]);
 
     const handleCraneGameReplay = useCallback((): boolean => {
         if (stateRef.current.craneGameContext !== 'EVENT' || stateRef.current.player.gold < CRANE_REPLAY_COST) return false;
@@ -10199,6 +10214,7 @@ const App: React.FC = () => {
 
     const handleDodgeballResult = (hit: boolean) => {
         if (hit) {
+            if (!isUiPreviewMode) recordMiniGameScore('adventure_dodgeball_hits', 1);
             audioService.playSound('win');
             setGameState(prev => ({
                 ...prev,
@@ -10215,6 +10231,7 @@ const App: React.FC = () => {
 
     const handleBasketballLayupResult = (hit: boolean) => {
         if (hit) {
+            if (!isUiPreviewMode) recordMiniGameScore('adventure_layup_hits', 1);
             audioService.playSound('win');
             setGameState(prev => ({
                 ...prev,
@@ -23080,7 +23097,7 @@ const App: React.FC = () => {
                             <div className="mb-2 text-xs font-black tracking-[0.32em] text-yellow-300">RANK IN!</div>
                             <h2 className="mb-2 text-3xl font-black text-yellow-100">{trans("ランキング入賞！", languageMode)}</h2>
                             <div className="ranking-reward-rank mb-5 rounded-xl border border-yellow-300/40 bg-yellow-950/35 px-4 py-3">
-                                <div className="text-lg font-black text-yellow-100">{trans(getOnlineRankingLabel(rankingRewardNotices[0].rankingId), languageMode)}</div>
+                                <div className="text-lg font-black text-yellow-100">{getOnlineRankingLabel(rankingRewardNotices[0].rankingId, languageMode)}</div>
                                 <div className="mt-1 text-xs font-bold text-yellow-200/80">
                                     {trans(getOnlineRankingPeriodLabel(rankingRewardNotices[0].periodType), languageMode)}
                                     {rankingRewardNotices[0].periodKey ? ` ・ ${rankingRewardNotices[0].periodKey}` : ''}

@@ -38,7 +38,7 @@ import {
   type Stat,
   type Text,
 } from './content';
-import DelveView, { Supplies } from './Delve';
+import DelveView, { Supplies } from './Delve.tsx';
 import type { BattleCue } from './battleFeedback';
 import { CharacterParameters, PARAMETERS_TITLE } from './CharacterParameters';
 import { declarationDifficulty } from './delve';

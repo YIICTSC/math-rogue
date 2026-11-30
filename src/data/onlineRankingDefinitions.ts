@@ -1,4 +1,8 @@
 import type { OnlineRankingDefinition, OnlinePeriodType } from '../services/onlineRankingService';
+import { MINI_GAME_RANKINGS } from './miniGameRankings';
+import type { LanguageMode } from '../types';
+import { trans } from '../utils/textUtils';
+import { MINI_GAMES } from '../miniGameConfig';
 
 export const ONLINE_RANKING_FALLBACKS: OnlineRankingDefinition[] = [
   { id: 'learning_correct', label: '今週の正解王', unit: '問', accent: 'cyan', description: '期間内に正解した問題数', calculation: '期間内の日別集計の正解数を合計' },
@@ -24,15 +28,37 @@ export const ONLINE_RANKING_FALLBACKS: OnlineRankingDefinition[] = [
   { id: 'rpg_total_damage', label: 'RPG総ダメージ数', unit: 'ダメージ', accent: 'red', description: 'RPGオンラインで与えた総ダメージ', calculation: '冒険中に記録された総ダメージ数' },
   { id: 'rpg_correct_answers', label: 'RPG総問題正解数', unit: '問', accent: 'cyan', description: 'RPGオンラインで正解した問題数', calculation: '冒険中に記録された総問題正解数' },
   { id: 'rpg_bonus', label: 'RPG特別ランキング', unit: 'pt', accent: 'gold', description: 'RPGオンラインの特別ランキング', calculation: '冒険ごとに選ばれた特別集計' },
+  ...MINI_GAME_RANKINGS.map(({ id, label, unit, calculation }) => ({
+    id, label: label[0], unit: unit[0], accent: 'cyan', description: '', calculation: calculation[0],
+  })),
 ];
 
-export type OnlineRankingCategoryId = 'learning' | 'adventure' | 'cards' | 'minigames';
+export type OnlineRankingCategoryId = 'learning' | 'adventure' | 'cards' | 'minigames' | 'sports' | 'ingame';
 
 export type OnlineRankingCategory = {
   id: OnlineRankingCategoryId;
   label: string;
   caption: string;
   rankingIds: string[];
+};
+
+const miniGameMenuRankings: Record<string, string[]> = {
+  GO_HOME: ['go_home_score'],
+  SURVIVOR: ['survivor_score'],
+  POKER: ['poker_best_hand'],
+  CARD_CLUB: ['card_club_games_won'],
+  DUNGEON: ['dungeon_score'],
+  DUNGEON_2: ['dungeon2_score'],
+  KOCHO: ['kocho_score'],
+  PAPER_PLANE: ['paper_plane_score'],
+  STAR_TIDE: ['star_tide_beacons', 'star_tide_mechanisms'],
+  LANTERN_WAR: ['lantern_war_chapters'],
+  SHOGI: ['shogi_advance_stages'],
+  GO: ['go_captures'],
+  CHESS: ['chess_cpu_wins'],
+  MAHJONG: ['mahjong_rogue_score'],
+  STONE_GLOW: ['stone_glow_score'],
+  LEARNING_TCG: ['tcg_endless_wins'],
 };
 
 export const ONLINE_RANKING_CATEGORIES: OnlineRankingCategory[] = [
@@ -58,17 +84,43 @@ export const ONLINE_RANKING_CATEGORIES: OnlineRankingCategory[] = [
     id: 'minigames',
     label: 'ミニゲーム',
     caption: 'MINIGAMES',
-    rankingIds: ['poker_best_hand', 'survivor_score', 'dungeon_score', 'dungeon2_score', 'kocho_score', 'paper_plane_score', 'go_home_score'],
+    rankingIds: MINI_GAMES.filter(game => !game.categoryOnly).flatMap(game => miniGameMenuRankings[game.id] ?? []),
   },
+  { id: 'sports', label: 'スポーツ・レース', caption: 'SPORTS', rankingIds: MINI_GAME_RANKINGS.filter(ranking => ranking.group === 'sports').map(ranking => ranking.id) },
+  { id: 'ingame', label: '冒険内ミニゲーム', caption: 'IN-GAME', rankingIds: MINI_GAME_RANKINGS.filter(ranking => ranking.group === 'ingame').map(ranking => ranking.id) },
 ];
+
+export const isAllTimeRanking = (id: string) => id.startsWith('growth_') ||
+  MINI_GAME_RANKINGS.some(ranking => ranking.id === id && ranking.aggregation === 'all');
 
 export const getOnlineRankingCategory = (rankingId: string) => (
   ONLINE_RANKING_CATEGORIES.find((category) => category.rankingIds.includes(rankingId)) || ONLINE_RANKING_CATEGORIES[0]
 );
 
-export const getOnlineRankingLabel = (rankingId: string) => (
-  ONLINE_RANKING_FALLBACKS.find((ranking) => ranking.id === rankingId)?.label || rankingId
-);
+const languageIndex = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
+
+export function localizeOnlineRanking(ranking: OnlineRankingDefinition, mode: LanguageMode) {
+  const miniGame = MINI_GAME_RANKINGS.find(item => item.id === ranking.id);
+  const index = languageIndex(mode);
+  return {
+    label: miniGame?.label[index] ?? trans(ranking.label, mode),
+    unit: miniGame?.unit[index] ?? trans(ranking.unit, mode),
+    description: trans(ranking.description, mode),
+    calculation: miniGame?.calculation[index] ?? trans(ranking.calculation || ranking.description, mode),
+  };
+}
+
+export function localizeOnlineRankingCategory(category: OnlineRankingCategory, mode: LanguageMode) {
+  const index = languageIndex(mode);
+  if (category.id === 'sports') return ['スポーツ・レース', 'Sports & Racing', 'スポーツ・レース'][index];
+  if (category.id === 'ingame') return ['冒険内ミニゲーム', 'In-Game Challenges', 'ぼうけんないミニゲーム'][index];
+  return trans(category.label, mode);
+}
+
+export const getOnlineRankingLabel = (rankingId: string, mode: LanguageMode) => {
+  const ranking = ONLINE_RANKING_FALLBACKS.find(item => item.id === rankingId);
+  return ranking ? localizeOnlineRanking(ranking, mode).label : rankingId;
+};
 
 export const getOnlineRankingPeriodLabel = (periodType: OnlinePeriodType | string) => {
   if (periodType === 'daily') return '今日のランキング';

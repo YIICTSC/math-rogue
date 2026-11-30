@@ -62,6 +62,7 @@ import {
   startNextSchoolTrpgChapter,
 } from './schoolTrpgEngine';
 import { clearSchoolTrpgCampaign, loadSchoolTrpgCampaign, saveSchoolTrpgCampaign } from './schoolTrpgSave';
+import { recordMiniGameScore } from '../../services/miniGameRankingRecords';
 import {
   localizeTrpgCopy,
   trpgCopy,
@@ -78,6 +79,7 @@ import {
 interface SchoolTrpgGameProps {
   onBack: () => void;
   onFinish?: (result: 'WIN' | 'LOSE') => void;
+  isUiPreview?: boolean;
   problemMode: GameMode;
   problemModePool?: string[];
   answerMode?: AnswerMode;
@@ -760,6 +762,7 @@ const StartScreen: React.FC<{
 const SchoolTrpgGame = ({
   onBack,
   onFinish,
+  isUiPreview,
   problemMode,
   problemModePool,
   answerMode = 'CHOICE',
@@ -780,6 +783,12 @@ const SchoolTrpgGame = ({
     if (!state) return;
     saveSchoolTrpgCampaign(state);
   }, [state]);
+
+  const progress = state ?? savedAtOpen;
+  const endingCount = new Set([...(progress?.endingHistory ?? []), progress?.endingId].filter(Boolean)).size;
+  useEffect(() => {
+    if (!isUiPreview) recordMiniGameScore('school_trpg_endings', endingCount);
+  }, [endingCount, isUiPreview]);
 
   useEffect(() => {
     if (!state) {

@@ -18,6 +18,7 @@ export default function Dodgeball({onClose,languageMode='JAPANESE',inviteCode=''
  const room=useRef<DodgeRoom|null>(null),mounted=useRef(true),snapshot=useRef(view),axis=useRef({x:0,y:0}),keys=useRef(new Set<string>()),padId=useRef<number|null>(null),activeRef=useRef(false),send=useRef<(c:DodgeCommand)=>void>(()=>{});snapshot.current=view;send.current=c=>room.current?.send(c);
  const self=room.current?.selfId||'local',me=view?.players.find(p=>p.id===self),m=view?.match,u=m?.units.find(u=>u.owner===self),active=view?.phase==='playing'&&m?.phase==='play'&&!!u&&!view.paused&&!menu&&!creator;activeRef.current=!!active;
  const reset=()=>{axis.current={x:0,y:0};keys.current.clear();padId.current=null;send.current({type:'move',x:0,y:0});};
+ useSportWinRanking('sports_dodgeball_wins',room.current,view?.phase,m,me?.spectator?undefined:u?.side);
  const quit=()=>{reset();const old=room.current;room.current=null;old?.close();setView(null);setMenu(false);setPicker(null);msg('');setEntry('title');};useSessionResultExit('dodgeball',quit);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;room.current?.close();};},[]);useEffect(()=>{if(!active)reset();room.current?.pause(menu||creator);},[active,menu,creator]);
  const soundEvent=useRef('');useEffect(()=>{if(!m)return;const key=`${m.id}:${m.serial}:${m.notice}`;if(soundEvent.current&&soundEvent.current!==key){if(['THROW','PASS','SPECIAL','DASH SHOT','AIR SHOT','COUNTER'].includes(m.notice))audioService.playAttackEffectSound('projectile');else if(['CATCH','PERFECT CATCH','NICE PASS'].includes(m.notice))audioService.playSound('select');else if(['HIT','OUT'].includes(m.notice))audioService.playSound('wrong');}soundEvent.current=key;},[m?.id,m?.serial,m?.notice]);
@@ -51,3 +52,4 @@ export default function Dodgeball({onClose,languageMode='JAPANESE',inviteCode=''
  {creator&&<SportsCharacterDialog avatar={avatar} onChange={changeAvatar} onClose={()=>setCreator(false)} languageMode={languageMode}/>}{picker&&<React.Suspense fallback={<div className="sports-loading">LOADING…</div>}><Lessons activity="dodgeball" languageMode={languageMode} busy={busy} error={message} onSelect={selectLesson} onBack={()=>{if(!busy)setPicker(null);}}/></React.Suspense>}
  </main></TranslatedUiTree>;
 }
+import {useSportWinRanking} from '../shared/useMiniGameRankings';

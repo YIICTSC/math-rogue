@@ -58,7 +58,7 @@ try {
   const { getEnemyLibraryByTheme } = await server.ssrLoadModule('/src/data/enemyCatalogs.ts');
   const { MINI_GAMES } = await server.ssrLoadModule('/src/miniGameConfig.ts');
   const { TYPING_LESSON_DEFINITIONS } = await server.ssrLoadModule('/src/data/typingLessonConfig.ts');
-  const { ONLINE_RANKING_FALLBACKS, ONLINE_RANKING_CATEGORIES } = await server.ssrLoadModule('/src/data/onlineRankingDefinitions.ts');
+  const { ONLINE_RANKING_FALLBACKS, ONLINE_RANKING_CATEGORIES, localizeOnlineRanking, localizeOnlineRankingCategory } = await server.ssrLoadModule('/src/data/onlineRankingDefinitions.ts');
   const { getDebugMagicEndingGalleryEntries } = await server.ssrLoadModule('/src/services/magicEndingService.ts');
   const REQUIRED_EXACT_TRANSLATIONS = {
     '課題連携': 'かだいれんけい',
@@ -129,13 +129,12 @@ try {
     }
   }
   for (const ranking of ONLINE_RANKING_FALLBACKS) {
-    for (const value of [ranking.label, ranking.unit, ranking.description]) {
-      const output = trans(value, 'HIRAGANA');
-      if (KANJI.test(output)) failures.push(`online ranking ${value} => ${output}`);
+    for (const [field, output] of Object.entries(localizeOnlineRanking(ranking, 'HIRAGANA'))) {
+      if (KANJI.test(output)) failures.push(`online ranking ${ranking.id}.${field} => ${output}`);
     }
   }
   for (const category of ONLINE_RANKING_CATEGORIES) {
-    const output = trans(category.label, 'HIRAGANA');
+    const output = localizeOnlineRankingCategory(category, 'HIRAGANA');
     if (KANJI.test(output)) failures.push(`online ranking category ${category.label} => ${output}`);
   }
 

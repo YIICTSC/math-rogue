@@ -22,6 +22,7 @@ import {loadAvatar,validAvatar,type KartAvatar} from '../gakuro-kart/avatar';
 import type {LessonSelection} from '../gakuro-kart/questions';
 import {BasketRoom} from './network';
 import type {BasketView,BasketCommand,Position} from './types';
+import {useSportWinRanking} from '../shared/useMiniGameRankings';
 import {POSITIONS,ROLES} from './rules';
 import {actionButtons,type CourtAction} from './controls';
 import {tutorialFinished,finishTutorial} from './tutorial';
@@ -42,6 +43,7 @@ export default function Basketball({onClose,languageMode='JAPANESE',inviteCode='
  const field=useRef<HTMLDivElement>(null),room=useRef<BasketRoom|null>(null),mounted=useRef(true),snapshot=useRef(view),axis=useRef({x:0,y:0}),keys=useRef(new Set<string>()),padId=useRef<number|null>(null),activeRef=useRef(false),holdingShot=useRef(false),gamepadShot=useRef(false);
  snapshot.current=view;
  const self=room.current?.selfId||'local',me=view?.players.find(p=>p.id===self),m=view?.match,u=m?.units.find(u=>u.owner===self);
+ useSportWinRanking('sports_basketball_wins',room.current,view?.phase,m,me?.spectator?undefined:u?.side);
  const active=view?.phase==='playing'&&m?.phase==='play'&&!!u&&!view.paused&&!menu&&!creator&&m.tutorial?.stage!=='complete';activeRef.current=!!active;
  const send=useRef<(command:BasketCommand)=>void>(()=>{});send.current=c=>room.current?.send(c);
  const cancelShot=()=>{if(holdingShot.current)send.current({type:'shot-cancel'});holdingShot.current=false;gamepadShot.current=false;};

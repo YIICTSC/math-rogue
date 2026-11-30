@@ -3,6 +3,7 @@ import { CARDS_LIBRARY } from '../constants';
 import { storageService } from './storageService';
 import { createAssignmentRewardCard } from '../utils/cardUtils';
 import { childSafetyService } from './childSafetyService';
+import { collectMiniGameRankingScores, readMiniGameRankingRecords } from './miniGameRankingRecords';
 
 export type OnlineRankingProfile = {
   id: string;
@@ -114,7 +115,7 @@ const isNonPositiveScoreSubmission = (item: Pick<QueuedSubmission, 'path' | 'bod
 const getSubmissionCompactKey = (path: string, body: string) => {
   try {
     const data = JSON.parse(body) as Record<string, unknown>;
-    if (path === '/api/v1/cards/snapshot' || path === '/api/v1/activity/snapshot') return path;
+    if (path === '/api/v1/cards/snapshot' || path === '/api/v1/activity/snapshot' || path === '/api/v1/activity/mini-games') return path;
     if (path === '/api/v1/learning/daily-summary') return `${path}:${data.date || ''}`;
     if (path === '/api/v1/scores') return `${path}:${data.rankingId || ''}:${data.periodType || ''}:${data.periodKey || ''}`;
     if (path === '/api/v1/teams/scores') return `${path}:${data.recordId || ''}`;
@@ -189,7 +190,9 @@ const submitOrQueue = async (path: string, body: string) => {
 
 const flushPendingSubmissions = async () => {
   const profile = onlineRankingService.getProfile();
-  if (!profile || (typeof navigator !== 'undefined' && !navigator.onLine)) return { sent: 0, remaining: getQueue().length };
+  if (!profile || !childSafetyService.canSubmitRanking() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    return { sent: 0, remaining: getQueue().length };
+  }
   const storedQueue = getQueue();
   const queue = storedQueue.filter((item) => !isNonPositiveScoreSubmission(item));
   if (queue.length !== storedQueue.length) saveQueue(queue);
@@ -417,6 +420,16 @@ const getActivitySnapshot = (registeredAt: string) => {
   };
 };
 
+const getMiniGameRankingSnapshot = () => {
+  const now = new Date();
+  const records = readMiniGameRankingRecords();
+  const periods = (['daily', 'weekly', 'monthly', 'season', 'all'] as const).map(periodType => {
+    const { start, key } = getPeriodWindow(periodType, now);
+    return { periodType, periodKey: key, scores: collectMiniGameRankingScores(records, start, now.getTime(), periodType === 'all') };
+  }).filter(period => Object.keys(period.scores).length > 0);
+  return { periods, platform: getPlatform(), source: 'learning-rogue' };
+};
+
 const getSnapshot = (periodType: OnlinePeriodType, registeredAt: string) => {
   const { start, key } = getPeriodWindow(periodType);
   const effectiveStart = Math.max(start, Date.parse(registeredAt) || 0);
@@ -517,8 +530,8 @@ export const onlineRankingService = {
     return profile;
   },
 
-  getLeaderboard: async (rankingId: string, periodType: OnlinePeriodType) => {
-    return request<{ ranking: OnlineRankingDefinition; periodType: OnlinePeriodType; periodKey: string; entries: OnlineLeaderboardEntry[]; rankings: OnlineRankingDefinition[] }>(`/api/v1/leaderboards?rankingId=${encodeURIComponent(rankingId)}&periodType=${periodType}&platform=${getPlatform()}&source=learning-rogue`);
+  getLeaderboard: async (rankingId: string, periodType: OnlinePeriodType, signal?: AbortSignal) => {
+    return request<{ ranking: OnlineRankingDefinition; periodType: OnlinePeriodType; periodKey: string; entries: OnlineLeaderboardEntry[]; rankings: OnlineRankingDefinition[] }>(`/api/v1/leaderboards?rankingId=${encodeURIComponent(rankingId)}&periodType=${periodType}&platform=${getPlatform()}&source=learning-rogue`, { signal });
   },
 
   createDeviceLinkCode: async () => request<{ code: string; expiresAt: string; expiresInSeconds: number }>('/api/v1/devices/link-code', {
@@ -548,6 +561,13 @@ export const onlineRankingService = {
       }
       await submitOrQueue('/api/v1/cards/snapshot', JSON.stringify(getCardSnapshot()));
       await submitOrQueue('/api/v1/activity/snapshot', JSON.stringify(getActivitySnapshot(profile.registeredAt)));
+      const miniGames = getMiniGameRankingSnapshot();
+      if (miniGames.periods.length) {
+        try { await submitOrQueue('/api/v1/activity/mini-games', JSON.stringify(miniGames)); }
+        catch (reason) {
+          if (!(reason instanceof OnlineRequestError) || reason.status !== 404) throw reason;
+        }
+      }
       for (const periodType of ['weekly', 'monthly', 'season', 'all'] as OnlinePeriodType[]) {
         const snapshot = getSnapshot(periodType, profile.registeredAt);
         for (const [rankingId, value] of Object.entries(snapshot.values)) {

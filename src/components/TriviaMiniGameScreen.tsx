@@ -7,6 +7,7 @@ import MiniGameProblemChallenge from './MiniGameProblemChallenge';
 import MahjongGame from '../mini-games/mahjong/MahjongGame';
 import { audioService } from '../services/audioService';
 import { storageService } from '../services/storageService';
+import { recordMiniGameScore } from '../services/miniGameRankingRecords';
 import { trans } from '../utils/textUtils';
 import { assetUrl } from '../utils/assetPaths';
 import { resolveStoneGlowRound, type StoneGlowOutcome } from '../mini-games/stone-glow/stoneGlowRules';
@@ -22,6 +23,7 @@ interface TriviaMiniGameProps {
   assignment?: AssignmentPayload | null;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
   onMissionClear?: () => void;
+  isUiPreview?: boolean;
 }
 
 const text = (languageMode: LanguageMode, japanese: string, english: string) =>
@@ -274,8 +276,11 @@ const advanceStoneCpu = (state: StoneGlowState): StoneGlowState => {
   return next;
 };
 
-const StoneGlowGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE', onMissionClear }) => {
+const StoneGlowGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE', onMissionClear, isUiPreview }) => {
   const [game, setGame] = useState<StoneGlowState>(createStoneGlowState);
+  useEffect(() => {
+    if (!isUiPreview && game.result) recordMiniGameScore('stone_glow_score', game.score);
+  }, [game.result, game.score, isUiPreview]);
   const discoveredStoneCardsRef = useRef(new Set<string>());
   useEffect(() => {
     [...game.market, ...game.owned, ...game.reserved].forEach(card => {
@@ -735,13 +740,16 @@ const GO_TERMS: Array<{ term: LocalCopy; description: LocalCopy }> = [
   { term: copy('パス', 'Pass'), description: copy('石を置かずに手番を渡すこと。2人が連続でパスすると終局です。', 'Yield the turn without playing a stone. Two consecutive passes end the game.') },
 ];
 
-const GoGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE' }) => {
+const GoGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE', isUiPreview }) => {
   const [board, setBoard] = useState<GoBoard>(emptyGoBoard);
   const [playMode, setPlayMode] = useState<'CPU' | 'LOCAL'>('CPU');
   const [side, setSide] = useState<'B' | 'W'>('B');
   const [showTerms, setShowTerms] = useState(false);
   const [captures, setCaptures] = useState(0); const [cpuCaptures, setCpuCaptures] = useState(0); const [passes, setPasses] = useState(0); const [moves, setMoves] = useState(0); const [koKey, setKoKey] = useState(''); const [finalScore, setFinalScore] = useState<{ black: number; white: number } | null>(null); const [result, setResult] = useState<'WIN' | 'LOSE' | 'DRAW' | null>(null);
   const restart = (nextMode = playMode) => { setPlayMode(nextMode); setBoard(emptyGoBoard()); setSide('B'); setCaptures(0); setCpuCaptures(0); setPasses(0); setMoves(0); setKoKey(''); setFinalScore(null); setResult(null); };
+  useEffect(() => {
+    if (!isUiPreview && result === 'WIN' && playMode === 'CPU') recordMiniGameScore('go_captures', captures);
+  }, [isUiPreview, result, playMode, captures]);
   const finish = (finalBoard: GoBoard) => {
     const score = scoreGo(finalBoard); setFinalScore(score); setResult(score.black === score.white ? 'DRAW' : score.black > score.white ? 'WIN' : 'LOSE');
   };
@@ -841,9 +849,12 @@ const CHESS_PIECE_GUIDE: Array<{ kind: ChessPiece['kind']; name: LocalCopy; move
   { kind: 'P', name: copy('ポーン', 'Pawn'), move: copy('前へ1マス。相手の駒は斜め前の1マスで取り、最奥段でクイーンに成ります。', 'One square forward; captures one square diagonally forward and promotes to a queen on the last rank.') },
 ];
 
-const ChessGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE' }) => {
+const ChessGame: React.FC<TriviaMiniGameProps> = ({ onBack, languageMode = 'JAPANESE', isUiPreview }) => {
   const [board, setBoard] = useState<ChessBoard>(createChessBoard); const [selected, setSelected] = useState<[number, number] | null>(null); const [turn, setTurn] = useState(1); const [lastCapture, setLastCapture] = useState<ChessPiece['kind'] | null>(null); const [result, setResult] = useState<'WIN' | 'LOSE' | null>(null);
   const [playMode, setPlayMode] = useState<'CPU' | 'LOCAL'>('CPU');
+  useEffect(() => {
+    if (!isUiPreview && result === 'WIN' && playMode === 'CPU') recordMiniGameScore('chess_cpu_wins', 1);
+  }, [isUiPreview, result, playMode]);
   const [side, setSide] = useState<'P' | 'C'>('P');
   const [showMoves, setShowMoves] = useState(false);
   const [lesson, setLesson] = useState(text(languageMode, '駒を選ぶと、駒本来の移動先を表示します。', 'Select a piece to show every destination allowed by its movement.'));

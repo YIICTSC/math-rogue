@@ -51,6 +51,8 @@ import './social.css';
 import useFishingAudio from './useFishingAudio';
 import {FishingFrame} from './FishSprite';
 import FishingCatch from './FishingCatch';
+import {useFurnitureRankings} from '../mini-games/shared/useMiniGameRankings';
+import {recordMiniGameScore} from '../services/miniGameRankingRecords';
 import useFishingCollection from './useFishingCollection';
 import {energyOf,GATHER_ENERGY_MAX} from './energy';
 import GatherMiniModal from './GatherMiniModal';
@@ -287,6 +289,11 @@ export default function RpgOnline({
   );
   const members: Adventurer[] = sharedWorld ? Object.values(sharedWorld.players) : [];
   const spectating = !!me?.spectator;
+  useFurnitureRankings(spectating || !active ? undefined : world?.life, selfId);
+  const catchSize = fishing.result?.size;
+  useEffect(() => {
+    if (!spectating && catchSize !== undefined) recordMiniGameScore('rpg_fishing_size', catchSize);
+  }, [spectating, catchSize, fishing.result?.at]);
   const candidates = members.filter(p => p.id !== selfId && !p.spectator);
   const spectators = useSpectatorTarget(spectating, candidates.map(p => p.id));
   const watched = spectating ? sharedWorld?.players[spectators.target || ''] : me;

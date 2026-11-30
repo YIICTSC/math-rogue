@@ -32,6 +32,7 @@ import { CraftSound } from './sound';
 import {village,shopRows} from './progression';
 import {GoalsPanel,HomePanel} from './GoalsPanel';
 import {gameOf} from './homeGames';
+import {useFurnitureRankings} from '../shared/useMiniGameRankings';
 import './craft.css';
 
 const ITEMS: Record<Material, [string, string]> = { wood:['🪵','木材'],stone:['🪨','石'],seed:['🌱','種'],crop:['🌾','作物'],fish:['🐟','魚'],plank:['🟫','木の床'],brick:['🧱','石のブロック'],flower:['🌷','花壇'],lamp:['🏮','ランタン'],bench:['🪑','ベンチ'],roof:['🏠','屋根'],fence:['🚧','フェンス'],window:['🪟','窓'],campfire:['🔥','たき火'],fruit:['🍎','果実'],meal:['🍲','料理'] };
@@ -67,6 +68,7 @@ export default function GakuroCraft({onClose,languageMode='JAPANESE',inviteCode=
   const [touchControl,setTouchControl]=useState<TouchControl>(loadTouchControl),analog=useRef<{dx:number;dz:number}|null>(null);
   const [saved]=useState(()=>!!loadIsland());
   const self=room.current?.selfId||'preview',me=world?.players[self];
+  useFurnitureRankings(me?.spectator ? undefined : world ?? undefined, self);
   const spectating=!!me?.spectator;
   const candidates=Object.values((world?.players||{}) as World['players']).filter(p=>p.id!==self&&!p.spectator);
   const spectators=useSpectatorTarget(spectating,candidates.map(p=>p.id));

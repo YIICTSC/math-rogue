@@ -88,6 +88,13 @@ export default function GakuroKart({ onClose, languageMode = 'JAPANESE', inviteC
   const stickInput = useRef(0);
   const currentPhase = useRef(world?.phase); currentPhase.current = world?.phase;
   const self = room.current?.selfId || 'preview', own = world?.players[self];
+  const rankedRace = useRef<{session: typeof room.current; seed: number} | null>(null);
+  useEffect(() => {
+    if (!room.current || !world || world.customCourse || own?.spectator || !own?.finish) return;
+    if (rankedRace.current?.session === room.current && rankedRace.current.seed === world.seed) return;
+    rankedRace.current = { session: room.current, seed: world.seed };
+    recordMiniGameScore('sports_kart_finishes', 1);
+  }, [world, own]);
   const racers = Object.values((world?.players || {}) as Race['players']);
   const spectating = !!own?.spectator;
   const spectators = useSpectatorTarget(spectating, racers.filter(p => p.id !== self && !p.cpu && !p.spectator).map(p => p.id));
@@ -284,3 +291,4 @@ export default function GakuroKart({ onClose, languageMode = 'JAPANESE', inviteC
     </>}
   </main></TranslatedUiTree>;
 }
+import {recordMiniGameScore} from '../../services/miniGameRankingRecords';

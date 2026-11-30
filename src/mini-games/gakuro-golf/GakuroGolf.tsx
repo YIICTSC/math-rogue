@@ -2,6 +2,7 @@ import GolfCoursePreview from './GolfCoursePreview';
 import CoursePicker from './CoursePicker';
 import {storageService} from '../../services/storageService';
 import SportsPresentation from '../shared/SportsPresentation';
+import {recordMiniGameScore} from '../../services/miniGameRankingRecords';
 import {initialTutorialMissTracker, recordTutorialShot} from './tutorialMisses';
 import {useSportsInvitation} from '../shared/useSportsInvitation';
 import {useSessionResultExit} from '../../services/useSessionResultExit';
@@ -65,6 +66,15 @@ export default function GakuroGolf({ onClose, languageMode = 'JAPANESE', inviteC
   const t = (s: string) => trans(s, languageMode);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; room.current?.close(); room.current = null; }; }, []);
   const self = room.current?.selfId || '', own = view?.players.find(p => p.id === self);
+  const recordedRound = useRef(false);
+  useEffect(() => {
+    if (own?.phase !== 'finished') { recordedRound.current = false; return; }
+    if (recordedRound.current || own.spectator || own.scores.length !== HOLES.length ||
+      !own.scores.every(strokes => strokes > 0)) return;
+    recordedRound.current = true;
+    const underPar = HOLES.reduce((total, hole, index) => total + hole.par - own.scores[index], 0);
+    recordMiniGameScore('sports_golf_under_par', underPar);
+  }, [own]);
   const spectating = !!own?.spectator;
   const pointRecorded=useRef(new Set<string>());
   useEffect(()=>{const q=view?.quiz;if(!q||spectating||q.selected===null||q.answer===null)return;const receipt=`golf:${self}:${q.shotId}:${q.index}:${q.question.id}`;if(pointRecorded.current.has(receipt))return;pointRecorded.current.add(receipt);storageService.saveAssignmentAnswer({pointReceipt:receipt,mode:q.question.mode,problemId:q.question.problemId,problemKey:q.question.id,question:q.question.question,correct:q.selected===q.answer,correctAnswer:q.question.options[q.answer],selectedAnswer:q.question.options[q.selected],answeredAt:new Date().toISOString(),elapsedMs:0});},[view?.quiz?.shotId,view?.quiz?.index,view?.quiz?.selected,view?.quiz?.answer,spectating,self]);

@@ -1,4 +1,7 @@
 export const ENGLISH_DISPLAY_COPY_EXACT: Record<string, string> = {
+  "冒険中に記録された総ダメージ数": "Total damage recorded during the adventure",
+  "冒険中に記録された総問題正解数": "Total correct answers recorded during the adventure",
+  "冒険ごとに選ばれた特別集計": "Special scoring selected for the adventure",
   "雨音を聞く": "listen to the rain",
   "小さな貸しを作った。12Gを得た。": "You did someone a small favor and gained 12G.",
   "少し横になる": "lie down a little",
@@ -1664,6 +1667,13 @@ export const ENGLISH_DISPLAY_COPY_EXACT: Record<string, string> = {
 };
 
 export const HIRAGANA_DISPLAY_COPY_EXACT: Record<string, string> = {
+  "星潮の航路": "せいちょうのこうろ",
+  "星潮の": "せいちょうの",
+  "航路": "こうろ",
+  "風と火を活かし、島々を自由に巡る探索・料理・学びの2DアクションRPG。": "かぜとひをいかし、しまじまをじゆうにめぐる たんさく・りょうり・まなびの2DアクションRPG。",
+  "冒険中に記録された総ダメージ数": "ぼうけんちゅうにきろくされたそうダメージすう",
+  "冒険中に記録された総問題正解数": "ぼうけんちゅうにきろくされたそうもんだいせいかいすう",
+  "冒険ごとに選ばれた特別集計": "ぼうけんごとにえらばれたとくべつしゅうけい",
   "深呼吸で調子が戻った。HPが8回復した。": "しんこきゅうでちょうしがもどった。HPが8かいふくした。",
   "小さな貸しを作った。12Gを得た。": "ちいさなかしをつくった。12Gをえた。",
   "首を突っ込む": "くびをつっこむ",

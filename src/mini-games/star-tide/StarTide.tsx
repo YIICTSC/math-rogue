@@ -18,6 +18,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import {audioService} from '../../services/audioService';
+import {recordMiniGameScore} from '../../services/miniGameRankingRecords';
 import {assetUrl} from '../../utils/assetPaths';
 import {CHAPTERS,ROOM_NAMES,TOOLS,ENDINGS} from './content';
 import {World,load,persist,key} from './engine';
@@ -43,7 +44,15 @@ export default function StarTide(props:MiniGameComponentProps){
  const focused=useRef(true);
  const active=useRef(false),pad=useRef<number|null>(null),chapter=CHAPTERS[w.s.chapter];
  active.current=page==='play'&&!question;
- const save=()=>{if(!persist(w.s))setWarning(l('保存領域が不足しています。空きを確認してください。','Saving failed. Please check available storage.'));};
+ const rankedProgress=useRef({beacons:0,mechanisms:0});
+ const save=()=>{
+  if(!persist(w.s)){setWarning(l('保存領域が不足しています。空きを確認してください。','Saving failed. Please check available storage.'));return;}
+  if(props.isUiPreview||props.debugPreview)return;
+  const beacons=new Set(w.s.beacons).size,mechanisms=new Set(w.s.solved).size;
+  if(beacons>rankedProgress.current.beacons)recordMiniGameScore('star_tide_beacons',beacons);
+  if(mechanisms>rankedProgress.current.mechanisms)recordMiniGameScore('star_tide_mechanisms',mechanisms);
+  rankedProgress.current={beacons,mechanisms};
+ };
  const releaseStick=()=>{input.current.x=0;input.current.y=0;pad.current=null;setStick({x:0,y:0});};
  const stop=()=>{weapons.cancel();padGuarding.current=false;w.guarding=false;w.queuedSlot=null;input.current.x=0;input.current.y=0;padInput.current={x:0,y:0};input.current.keys.clear();pad.current=null;setStick({x:0,y:0});};
  const openJournal=()=>{journalFrom.current=page==='ending'?'ending':'play';stop();save();setPage('journal');};

@@ -30,7 +30,7 @@ try {
   const { getEnemyLibraryByTheme } = await server.ssrLoadModule('/src/data/enemyCatalogs.ts');
   const { MINI_GAMES } = await server.ssrLoadModule('/src/miniGameConfig.ts');
   const { TYPING_LESSON_DEFINITIONS } = await server.ssrLoadModule('/src/data/typingLessonConfig.ts');
-  const { ONLINE_RANKING_FALLBACKS, ONLINE_RANKING_CATEGORIES } = await server.ssrLoadModule('/src/data/onlineRankingDefinitions.ts');
+  const { ONLINE_RANKING_FALLBACKS, ONLINE_RANKING_CATEGORIES, localizeOnlineRanking, localizeOnlineRankingCategory } = await server.ssrLoadModule('/src/data/onlineRankingDefinitions.ts');
   const { getDebugMagicEndingGalleryEntries } = await server.ssrLoadModule('/src/services/magicEndingService.ts');
   const { HELP_COPY } = await server.ssrLoadModule('/src/components/HelpScreen.tsx');
   const { BATTLE_BACKGROUND_SCENES, MAGIC_BATTLE_BACKGROUND_SCENES } = await server.ssrLoadModule('/src/data/battleBackgrounds.ts');
@@ -122,13 +122,12 @@ try {
     }
   }
   for (const ranking of ONLINE_RANKING_FALLBACKS) {
-    for (const value of [ranking.label, ranking.unit, ranking.description]) {
-      const output = trans(value, 'ENGLISH');
-      if (JAPANESE.test(output) || GENERIC_FALLBACK.test(output.trim())) failures.push(`online ranking ${value} => ${output}`);
+    for (const [field, output] of Object.entries(localizeOnlineRanking(ranking, 'ENGLISH'))) {
+      if (JAPANESE.test(output) || GENERIC_FALLBACK.test(output.trim())) failures.push(`online ranking ${ranking.id}.${field} => ${output}`);
     }
   }
   for (const category of ONLINE_RANKING_CATEGORIES) {
-    const output = trans(category.label, 'ENGLISH');
+    const output = localizeOnlineRankingCategory(category, 'ENGLISH');
     if (JAPANESE.test(output) || GENERIC_FALLBACK.test(output.trim())) failures.push(`online ranking category ${category.label} => ${output}`);
   }
   for (const [theme, copy] of Object.entries(HELP_COPY)) {
