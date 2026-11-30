@@ -801,6 +801,17 @@ function updateDevice(w: World, state: MachineryState, work: CircuitWork, key: s
   return changed;
 }
 
+/** Natural geographic track has no player owner, but placed track keeps its owner rules. */
+export function isPublicEarthRail(w:World,cell:MachineCell){
+  const key=keyOf(cell);
+  return !!w.earthProject&&kindAt(w,key)==='rail'&&!Object.hasOwn(w.voxels?.edits??{},key)&&!w.voxels?.placedBy?.[key];
+}
+export function canPlaceRailCart(w:World,cell:MachineCell,actor:string){
+  const key=keyOf(cell);
+  return allowedCell(w,cell)&&railSupported(w,cell)&&(sameOwner(w,key,actor)||isPublicEarthRail(w,cell))&&
+    sandboxAllows(w,actor,cell,'cart')&&!Object.values(stateOf(w)?.carts??{}).some(cart=>cart.cell===key)&&
+    Object.keys(stateOf(w)?.carts??{}).length<MAX_CARTS;
+}
 export function inspectMachine(w: World, x: number, y: number, z: number) {
   const key = voxelKey(x, y, z);
   const state=stateOf(w);
@@ -1081,7 +1092,7 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
   if (typeof command.command !== 'string' || !allowedCell(w, command) || now - (p.voxelDeviceAt || 0) < 180) return false;
   const key = keyOf(command), cell = fromKey(key), kind = kindAt(w, key);
   // Mapped natural railway is public track, not an owned player edit.
-  const publicRail=!!w.earthProject&&kind==='rail'&&!Object.hasOwn(w.voxels?.edits??{},key)&&!w.voxels?.placedBy?.[key];
+  const publicRail=isPublicEarthRail(w,cell);
   const existingState=stateOf(w);
   const state=existingState??(publicRail&&command.command==='cart-place'&&w.voxels?{tick:0,devices:{},heads:{},carts:{}} as MachineryState:undefined);
   if(!state)return false;
@@ -1145,8 +1156,7 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
     case 'cart-place': {
       const item = command.value ?? 'minecart';
       if (typeof item !== 'string' || !Object.hasOwn(CART_NAMES,item) ||
-        cart || !railSupported(w, cell) || !lp.bag[item] ||
-        (!owner&&!publicRail) || Object.keys(state.carts).length >= MAX_CARTS) return false;
+        !lp.bag[item] || !canPlaceRailCart(w,cell,p.id)) return false;
       lp.bag[item]!--;
       // One cart can occupy a rail segment. The ID stays stable as it moves.
       state.carts[key + ':' + state.tick] = { owner: p.id, kind: item, cell: key, moving: false, next: state.tick };

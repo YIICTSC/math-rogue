@@ -2,7 +2,7 @@ import React from 'react';
 import { CornerDownLeft, Play, RotateCw, Square, TrainFront } from 'lucide-react';
 import type { LanguageMode } from '../types';
 import type { World } from './engine';
-import { beaconRadius, canAutomate, canStore, cargoCart, circuitConnections, connectedStations, inspectMachine, machineCarts, machineStorage, NOTE_REPEATS, railConnections, storageLimits, waygateEndpoints, type MachineCell, type MachineCommand } from './machinery';
+import { beaconRadius, canPlaceRailCart, canAutomate, canStore, cargoCart, circuitConnections, connectedStations, inspectMachine, machineCarts, machineStorage, NOTE_REPEATS, railConnections, storageLimits, waygateEndpoints, type MachineCell, type MachineCommand } from './machinery';
 import { validFarmMachineJob } from './farm/model';
 import { CROPS, PRODUCTS } from './farm/catalog';
 import { copy } from './town/catalog';
@@ -126,6 +126,7 @@ export default function MachineryInspector({ world, selfId, position, languageMo
   const inventory = world.voxels?.containers?.[voxelKey(x, y, z)]?.items ?? {};
   const consignments = cart?.cargo ?? {};
   const carried = (Object.keys(CART_NAMES) as CartItem[]).filter(kind => (bag[kind]||0)>0);
+  const canPlaceCart=isRail(block)&&canPlaceRailCart(world,position,selfId);
   const routeStations=cart && !locomotive && mine && !cart.moving ? connectedStations(world,position,trailer?.cell).stations : [];
   const timetableStations=block==='station_rail' ? [{key:voxelKey(x,y,z),name:device?.stationName},...routeStations] : routeStations;
   const canCouple=cart?.owner===selfId && !cart.moving && !cart.waiting && !locomotive?.moving && !locomotive?.waiting;
@@ -137,7 +138,7 @@ export default function MachineryInspector({ world, selfId, position, languageMo
   const endpoints=block==='waygate'&&owner?waygateEndpoints(world,owner,key):[];
   const destination=endpoints.find(point=>point.key===device?.waygate);
   const dispatch = (op: Operation) => send({ type: 'voxel-device', ...position, ...op } as MachineCommand);
-  if (!device && !cart && !machineStorage(block) && !isSign(block)) return null;
+  if (!device && !cart && !canPlaceCart && !machineStorage(block) && !isSign(block)) return null;
   return <section className="rpg-device-inspector" aria-label={L('装置の調査', 'Inspect device', 'そうちのちょうさ')}>
     <header><strong>{block ? sandboxItemName(block, languageMode) : sandboxItemName('minecart', languageMode)}</strong>
       {device && <b data-signal={device.signal}>◆ {device.signal} / 15 · {['↑', '→', '↓', '←'][rotation]}</b>}
@@ -267,7 +268,8 @@ export default function MachineryInspector({ world, selfId, position, languageMo
           {device.tier>=4&&L('・弱体防止',' and debuff protection','・じゃくたいぼうし')}</>}</>
       : L('停止中 · 専用土台・空への通り道・ダイヤが必要', 'Inactive · needs a mineral pyramid, open sky and one diamond', 'ていしちゅう · どだい・そらへのとおりみち・ダイヤがひつよう')}</small>}
     {(cart || isRail(block)) && <div className="rpg-device-actions">
-      {!cart && owned && carried.map(value=><button key={value} onClick={() => dispatch({ command: 'cart-place',value })}><TrainFront size={16} /> {sandboxItemName(value,languageMode)} {L('を置く','· Place','をおく')}</button>)}
+      {!cart && canPlaceCart && carried.map(value=><button key={value} onClick={() => dispatch({ command: 'cart-place',value })}><TrainFront size={16} /> {sandboxItemName(value,languageMode)} {L('を置く','· Place','をおく')}</button>)}
+      {!cart&&canPlaceCart&&!carried.length&&<small>{L('トロッコを持っていると線路に置けます。','Carry a cart to place it on this rail.','トロッコをもっているとせんろにおけます。')}</small>}
       {cart && !locomotive?.moving && (!cart.rider || cart.rider === selfId) && <button onClick={() => dispatch({ command: 'cart-ride' })}><CornerDownLeft size={16} /> {cart.rider ? L('降りる', 'Dismount', 'おりる') : L('乗る', 'Board', 'のる')}</button>}
       {cart && !locomotive && mine && <button onClick={() => dispatch({ command: cart.moving || cart.waiting && cart.timetable ? 'cart-stop' : 'cart-drive' })}>
         {cart.moving || cart.waiting && cart.timetable ? <><Square size={15} /> {L('停止', 'Stop', 'ていし')}</> : <><Play size={15} /> {L('発車', 'Depart', 'はっしゃ')}</>}

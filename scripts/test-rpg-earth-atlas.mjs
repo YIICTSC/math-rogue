@@ -209,11 +209,24 @@ try {
   runtime.attachEarthChunks(trainWorld,trainChunks);
   life.lifePlayer(driver).bag.minecart_engine=1;
   assert.equal(trainWorld.voxels.machinery,undefined);
+  const trackCell={x:1000,y:42,z:8};
+  assert.equal(machines.isPublicEarthRail(trainWorld,trackCell),true);
+  assert.equal(machines.canPlaceRailCart(trainWorld,trackCell,driver.id),true);
+  assert.equal(machines.canPlaceRailCart(trainWorld,{...trackCell,z:7},driver.id),false);
+  // Owned replacement track is not public, and protected zones remain protected.
+  trainWorld.voxels.edits['1000,42,8']='rail';trainWorld.voxels.placedBy={'1000,42,8':'other'};
+  assert.equal(machines.isPublicEarthRail(trainWorld,trackCell),false);
+  assert.equal(machines.canPlaceRailCart(trainWorld,trackCell,driver.id),false);
+  delete trainWorld.voxels.edits['1000,42,8'];delete trainWorld.voxels.placedBy['1000,42,8'];
+  trainWorld.sandbox={options:{},zones:[{id:'blocked',name:'Protected',left:999,right:1001,front:8,back:8,access:'protected'}],history:[],sequence:0};
+  assert.equal(machines.canPlaceRailCart(trainWorld,trackCell,driver.id),false);
+  delete trainWorld.sandbox;
   const cmd=(command,x,z,now,extra={})=>machines.applyMachineCommand(trainWorld,driver,{type:'voxel-device',command,x,y:42,z,...extra},now);
   assert.equal(cmd('cart-place',1000,7,20_000,{value:'minecart_engine'}),false);
   assert.equal(trainWorld.voxels.machinery,undefined);
   assert.equal(cmd('cart-place',1000,8,20_500,{value:'minecart_engine'}),true);
   assert.equal(life.lifePlayer(driver).bag.minecart_engine,0);
+  assert.equal(machines.canPlaceRailCart(trainWorld,trackCell,driver.id),false);
   assert.deepEqual(trainWorld.voxels.edits,{});
   assert.equal(cmd('cart-ride',1000,8,21_000),true);
   const cart=()=>machines.machineCarts(trainWorld)[0];
