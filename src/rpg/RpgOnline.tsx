@@ -14,6 +14,7 @@ import BuildingGoalsPanel from './BuildingGoalsPanel';
 import {residentAppearance} from './town/wardrobe';
 import {findLandscapeRoute} from './voxel';
 import { traveling } from './transport';
+import RoadVehicleDock from './earthWorld/RoadVehicleDock';
 import type { RpgStartIntent } from './creative';
 import { cavernSiteReachable, currentCavern } from './subsurface';
 import { realmBattleReach, realmName, realmView, resolveWorldSite } from './realms';
@@ -510,7 +511,7 @@ export default function RpgOnline({
     if(roamingNpcSiteId && world?.players[selfId]?.npcEventResults?.[roamingNpcSiteId])setNpcChoicePending(false);
   },[roamingNpcSiteId,selfId,world?.players]);
   useEffect(()=>{if(prefs.mapView==='2D'&&me?.position3D&&!me.position3D.surface2D)room.current?.send({type:'voxel-snap',preserveHeight:true});},[prefs.mapView,!!me?.position3D]);
-  const usingTransport=!!world&&!!me&&traveling(world,me);
+  const usingTransport=!!world&&!!me&&(traveling(world,me)||world.roadVehicle?.riderId===me.id);
   useEffect(()=>{if(usingTransport){destination.current=null;walkingRoute.current=[];}},[usingTransport]);
   const [facing,setFacing]=useState(0);
   const [labFacing,setLabFacing]=useState(0);
@@ -830,7 +831,7 @@ export default function RpgOnline({
                   </span>}
                 </div>
                 <div className="rpg-map-container">{!spectating&&!world.creative&&<button className="rpg-season-badge" onClick={()=>setDetail('town')}>{copy(SEASONS[calendar(world).season],languageMode)} {calendar(world).date} · {trans('暮らし',languageMode)}</button>}{incomingRequest&&!me.life?.indoors&&<button className="rpg-social-invite" onClick={()=>openDetail('social')}>{incomingRequest.kind==='cohabit'?'同居のお誘い':'結婚のお申し込み'}</button>}{talkLine&&<div className="rpg-social-bubble" aria-live="polite"><b>{talkLine.speaker==='player'?'あなた':world.players[talkLine.speaker]?.hero?.name||world.players[talkLine.speaker]?.name||(residentsOf(world).find(r=>r.id===talkLine.speaker)?copy(residentsOf(world).find(r=>r.id===talkLine.speaker)!.name,languageMode):world.town?.people[talkLine.speaker]?.name)}</b>{socialLineText(talkLine,languageMode)}</div>}
-                  {world.creative&&!spectating&&!overview&&!me.life?.indoors&&<div className="rpg-season-badge rpg-creative-controls">
+                  {world.creative&&!spectating&&!overview&&!me.life?.indoors&&world.roadVehicle?.riderId!==me.id&&<div className="rpg-season-badge rpg-creative-controls">
                     <button type="button" aria-pressed={!!me.creativeFlight} disabled={!latest.current.active}
                       {...multiTouchAction(()=>{destination.current=null;walkingRoute.current=[];room.current?.send({type:'voxel-creative-flight'});})}>
                       {me.creativeFlight?L('着地','Land','ちゃくち'):L('飛行','Fly','ひこう')}
@@ -889,6 +890,7 @@ export default function RpgOnline({
                   {!spectating && <div className="rpg-map-bottom">
                     <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる</span><TouchPad flight={!!me.creativeFlight} disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
                     <div className="rpg-map-actions">
+                     {!overview&&room.current?.isLocalRoadVehicleWorld()&&<RoadVehicleDock world={world} player={me} languageMode={languageMode} disabled={!latest.current.active||hasActivityDialog} send={command=>{destination.current=null;walkingRoute.current=[];return room.current?.roadVehicleCommand(command)??false;}}/>}
                     {!dimension&&LANDMARKS.some(l=>Math.hypot(l.x-(me.position3D?.x??me.x),l.z-(me.position3D?.z??me.y))<Math.max(l.width,l.depth)/2+6)&&<button className="rpg-landmark-action" {...multiTouchAction(()=>room.current?.send({type:'voxel-landmark'}))}>🧭 {trans('調べる',languageMode)}</button>}
 
                     {!spectating&&!me.life?.indoors&&(!me.position3D||legacyRegion(me.position3D.x,me.position3D.z))&&nearbyResidents(world,me).length>0&&<div className="rpg-resident-quick" aria-label={trans('近くの住人',languageMode)}>{nearbyResidents(world,me).map(r=><button key={r.id} disabled={!latest.current.active} {...multiTouchAction(()=>openResident(r.id))}><img src={assetUrl(residentAppearance(world,r.id,r.portrait))} alt=""/><span>{copy(r.name,languageMode)}<small>{trans('話しかける',languageMode)}</small></span></button>)}</div>}

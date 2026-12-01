@@ -47,6 +47,7 @@ export function restoreEarthHost(world: World, previousId: string, nextId: strin
   if (!player || !world.earthProject) throw new Error('Missing Earth host');
   world.players = {[nextId]: {...player, id: nextId}};
   world.hostId = nextId;
+  delete world.roadVehicle; // Local solo vehicle must never be published to peers.
   for (const [key, owner] of Object.entries(world.voxels?.placedBy ?? {})) {
     if (owner === previousId) world.voxels!.placedBy![key] = nextId;
   }
