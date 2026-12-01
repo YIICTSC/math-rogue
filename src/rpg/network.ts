@@ -265,8 +265,10 @@ export class RpgRoom {
     attachEarthChunks(world,stream.chunks);
     if(!addEarthPlayer(world,this.selfId,name))throw new Error('No playable land in the start area');
     if(build?.length){
-      await stream.preload(32,32,3);
-      const {installAtlasBuild}=await import('./earthWorld/importedBuild');
+      const {installAtlasBuild,atlasImportPlan}=await import('./earthWorld/importedBuild');
+      const plan=atlasImportPlan(project,build);
+      await stream.preloadArea(plan.minCX,plan.minCZ,plan.maxCX,plan.maxCZ);
+      if(this.closed)throw new Error('Earth room has closed');
       await installAtlasBuild(world,this.selfId,build);
     }
     if(this.closed)throw new Error('Earth room has closed');

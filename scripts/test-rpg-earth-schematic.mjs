@@ -56,7 +56,7 @@ assert.throws(()=>litematicToBlueprint(lm));assert.throws(()=>litematicToBluepri
 assert.throws(()=>litematicToBlueprint({...lm,Regions:{...lm.Regions,overlap:r([0,2,-3],[1,1,1],[1])}},'x',true));
 assert.throws(()=>litematicToBlueprint({...lm,Regions:{main:{...aRegion,BlockStates:[0n]}}},'x',true));
 assert.throws(()=>litematicToBlueprint({...lm,Regions:{main:{...aRegion,BlockStates:packed(Array(32).fill(7),3)}}},'x',true));
-assert.throws(()=>litematicToBlueprint({...lm,Regions:{...lm.Regions,remote:r([100,0,0],[1,1,1],[1])}},'x',true));
+assert.throws(()=>litematicToBlueprint({...lm,Regions:{...lm.Regions,remote:r([200,0,0],[1,1,1],[1])}},'x',true));
 // Real gzip NBT fixture with signed coordinates and a cross-word palette index.
 const triple=(name,obj)=>tag(10,name,compound(...Object.entries(obj).map(([k,v])=>tag(3,k,int(v)))));
 const longs=values=>bytes(int(values.length),...values.map(v=>{const b=Buffer.alloc(8);b.writeBigUInt64BE(v);return b;}));
@@ -67,3 +67,17 @@ const litematicNbt=bytes([10],str(''),compound(tag(3,'Version',int(6)),tag(10,'R
 const file=new Blob([gzipSync(litematicNbt)]);Object.defineProperty(file,'name',{value:'Campus.litematic'});
 assert.deepEqual(await readSchematic(file,true),result);
 console.log('PASS: Litematica signed multi-region positions, cross-word palette, limits and real gzip NBT');
+
+// Expanded selection: sparse or dense real builds beyond the previous 64/18k cap.
+const campus={Version:2,Width:128,Height:4,Length:100,Palette:{'minecraft:stone':0},BlockData:new Uint8Array(51200)};
+assert.equal(schematicToBlueprint(campus,'Campus',true).blueprint.cells.length,51200);
+assert.throws(()=>schematicToBlueprint(campus));
+assert.throws(()=>schematicToBlueprint({...campus,Width:129},'Campus',true));
+assert.throws(()=>schematicToBlueprint({...campus,Height:5,BlockData:new Uint8Array(64000)},'Campus',true));
+assert.doesNotThrow(()=>validateAnvilSelection(0,0,-4,8,8,2,true));
+assert.throws(()=>validateAnvilSelection(0,0,-4,8,8,3,true));
+assert.throws(()=>validateAnvilSelection(0,0,-4,8,8,2));
+assert.equal(litematicToBlueprint({...lm,Regions:{...lm.Regions,remote:r([100,0,0],[1,1,1],[1])}},'Campus',true).blueprint.cells.length,4);
+const expandedNBT=bytes([10],str(''),compound(tag(7,'Blob',bytes(int(2*1024*1024),Buffer.alloc(2*1024*1024)))));
+assert.throws(()=>parseNbt(expandedNBT));assert.equal(parseNbt(expandedNBT,false,true).Blob.length,2*1024*1024);
+console.log('PASS: expanded Atlas import limits and preserved small import restrictions');
