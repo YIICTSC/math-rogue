@@ -67,7 +67,9 @@ try{
   await page.setViewportSize({width:390,height:844});
   await workshop.click();
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
-  await button('飛行',flight).click();
+  await button('飛行',flight).waitFor();
+  await page.keyboard.press('Space');await page.waitForTimeout(70);assert.equal(await button('飛行',flight).isVisible(),true,'A single Space press does not enable flight');
+  await page.keyboard.press('Space');await button('着地',flight).waitFor();
   const ground=await altitude();
   const up=button('上昇',flight),rect=await up.boundingBox(),cdp=await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:rect.x+rect.width/2,y:rect.y+rect.height/2}]});
@@ -75,6 +77,7 @@ try{
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForTimeout(180);const heldHeight=await altitude();await page.waitForTimeout(260);assert.equal(await altitude(),heldHeight,'Released touch stops ascent');
   await page.keyboard.down('Space');await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))>=value,heldHeight+1);await page.keyboard.up('Space');
+  await page.waitForTimeout(180);const keyboardHeight=await altitude();await page.waitForTimeout(350);assert.equal(await altitude(),keyboardHeight,'Releasing Space stops ascent');assert.equal(await button('着地',flight).isVisible(),true,'Holding Space never toggles flight off');
   await page.screenshot({path:join(output,'creative-flight-2d.png')});
   await button('2D / 3D').click();
   const canvas=page.getByTestId('rpg-world-3d');
@@ -85,8 +88,13 @@ try{
   const measured=Number(await canvas.getAttribute('data-camera-y'));
   assert(Number.isFinite(measured));
   await page.screenshot({path:join(output,'creative-flight-3d.png')});
-  await button('着地',flight).click();
+  await page.keyboard.press('Space');await page.waitForTimeout(70);await page.keyboard.press('Space');
   await button('飛行',flight).waitFor();
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Space');await page.waitForTimeout(70);await page.keyboard.down('Space');
+  await button('着地',flight).waitFor();const reenabledHeight=await altitude();
+  await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))>=value,reenabledHeight+1);await page.keyboard.up('Space');
+  await button('着地',flight).click();await button('飛行',flight).waitFor();
   await button('部屋と操作の詳細').click();
   await button('保存してRPGタイトルへ').click();
   await workshop.waitFor();

@@ -519,17 +519,17 @@ export default function RpgOnline({
   const turn=(n:number)=>setFacing(((n%4)+4)%4);
   useEffect(() => {
     if (!active || interactionBlocked) destination.current = null;
-    const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap();
+    const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
     const forward=()=>held.has('w')||held.has('arrowup');
     const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
-    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());};
-    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();};
+    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,performance.now());};
+    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
     const sendHorizontal=(dx:number,dy:number)=>{const dash=isFlight()&&forwardTap.active&&dy<0;const speed=dash?.512:.256;const v=relativeMove(dx*speed,dy*speed,navigation.current.facing);room.current?.send({type:'voxel-move',...v,...(dash?{flightDash:true as const}:{})});};
     const key = (e: KeyboardEvent) => {
       if (
-        !latest.current.active ||
-        (e.target as HTMLElement).closest("input,textarea,select,[role=dialog]")
+        !latest.current.active || document.hidden || !!document.querySelector('[role=dialog]') ||
+        (e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true],[role=dialog]")
       )
         return;
       if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
@@ -550,7 +550,21 @@ export default function RpgOnline({
       };
       if(navigation.current.threeD&&["q","r"].includes(e.key.toLowerCase())){e.preventDefault();setFacing(n=>(n+(e.key.toLowerCase()==="q"?3:1))%4);return;}
       const flight=latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
-      if(flight&&(e.code==='Space'||e.code==='KeyC')){
+      if(e.code==='Space'&&latest.current.world?.creative&&latest.current.world.started&&!latest.current.world.ended&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+        e.preventDefault();
+        if(e.repeat)return;
+        // Only a new physical press after release counts; keyboard auto-repeat never toggles flight.
+        const toggle=spaceTap.update(true,performance.now());
+        destination.current=null;walkingRoute.current=[];
+        if(toggle){
+          verticalHeld.delete('Space');
+          if(!flight)verticalHeld.add('Space'); // wait for authoritative flight activation, then ascend if still held
+          room.current?.send({type:'voxel-creative-flight'});
+        }else if(flight){verticalHeld.add('Space');verticalStep();}
+        else if(navigation.current.threeD)room.current?.send({type:'voxel-jump'});
+        return;
+      }
+      if(flight&&e.code==='KeyC'){
         e.preventDefault();
         if(!e.repeat){verticalHeld.add(e.code);verticalStep();}
         return;
@@ -570,9 +584,9 @@ export default function RpgOnline({
       }
     };
     window.addEventListener("keydown", key);window.addEventListener("keyup",release);window.addEventListener("blur",stop);
-    const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[role=dialog]')||!!document.querySelector('[role=dialog]');
+    const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
     document.addEventListener('visibilitychange',stop);
-    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!isFlight()){verticalHeld.clear();forwardTap.reset();return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
+    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!latest.current.world?.creative){verticalHeld.clear();forwardTap.reset();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');forwardTap.reset();return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
     const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!navigation.current.threeD)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
     const timer = window.setInterval(() => {
       const w = latest.current.world,

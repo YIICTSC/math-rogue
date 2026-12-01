@@ -7,6 +7,9 @@ on:
       - 'server/**'
       - 'public/earth-world/**'
       - 'scripts/*earth*'
+      - 'scripts/test-rpg-camera-*.mjs'
+      - 'scripts/test-rpg-flight-controls.mjs'
+      - 'scripts/test-rpg-creative-browser.mjs'
       - '.github/workflows/earth-world-development.yml'
   workflow_dispatch:
 permissions:

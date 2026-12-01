@@ -8,6 +8,8 @@ try{
  assert.equal(tap.update(true,100),false);assert.equal(tap.update(true,150),false);tap.update(false,180);
  assert.equal(tap.update(true,250),true);assert.equal(tap.update(true,900),true);assert.equal(tap.update(false,910),false);
  assert.equal(tap.update(true,920),false);tap.update(false,930);assert.equal(tap.update(true,1400),false);tap.reset();assert.equal(tap.active,false);
+ // A separate Space tracker must not share the forward dash state; repeats are not new edges.
+ const space=new input.ForwardFlightTap();assert.equal(space.update(true,10),false);assert.equal(space.update(true,30),false);assert.equal(space.update(true,500),false);space.update(false,510);assert.equal(space.update(true,520),false);space.update(false,530);assert.equal(space.update(true,600),true);assert.equal(tap.active,false);space.update(false,610);assert.equal(space.active,false);space.reset();assert.equal(space.update(true,650),false);
  const project=atlas.makeEarthProject('Flight test',{lat:35.7,lon:140.3});
  const w=worldApi.createEarthWorld(project,undefined,10000),tiles=new runtime.EarthChunks(project);
  const source={heights:new Int16Array(256).fill(42),sources:new Uint8Array(256).fill(2),failures:0};
