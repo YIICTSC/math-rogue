@@ -102,9 +102,9 @@ export function launchLocation(w: World, p: Adventurer): Point | null {
   return locations[0] ?? null;
 }
 
-function setPosition(p: Adventurer, point: Point, surface2D = p.position3D?.surface2D ?? true) {
+function setPosition(w: World, p: Adventurer, point: Point, surface2D = p.position3D?.surface2D ?? true) {
   p.position3D={...point,surface2D,layered2D:surface2D,oxygen:p.position3D?.oxygen};
-  if (legacyRegion(point.x,point.z)) {
+  if (w.earthProject || legacyRegion(point.x,point.z)) {
     p.x=Math.floor(point.x);
     p.y=Math.floor(point.z);
   }
@@ -140,7 +140,7 @@ export function applyTransport(w: World, p: Adventurer, action: TransportAction,
   if (action.command==='glide') {
     const point=launchGlide(w,p,action.heading);
     if (!point) return false;
-    setPosition(p,point);
+    setPosition(w,p,point);
     p.gliding={...compass[action.heading],lastUpdate:now,boost:0,usedBoost:false};
   } else if (action.command==='boost') {
     const glide=p.gliding;
@@ -165,13 +165,13 @@ export function applyTransport(w: World, p: Adventurer, action: TransportAction,
       if (occupied || boat.rider || waterSurface(w,boat.x,boat.z,boat.y)===null ||
         !sandboxAllows(w,p.id,cell,'cart',boat.owner)) return false;
       boat.rider=p.id;
-      setPosition(p,{x:boat.x,y:boat.y+deck,z:boat.z});
+      setPosition(w,p,{x:boat.x,y:boat.y+deck,z:boat.z});
     } else if (action.command==='dock') {
       if (boat.rider!==p.id) return false;
       const spot=mooringSpot(w,boat);
       if (!spot) return false;
       delete boat.rider;
-      setPosition(p,spot);
+      setPosition(w,p,spot);
     } else if (action.command==='stow') {
       if (occupied || boat.rider || boat.owner!==p.id || Object.values(boat.cargo).some(Boolean) ||
         !sandboxAllows(w,p.id,cell,'cart',boat.owner)) return false;
@@ -217,7 +217,7 @@ export function steerTransport(w: World, p: Adventurer, dx: number, dz: number, 
       if (y===null || intersectsBoat(w,x,y,z,boat)) return false;
       if (n===1) {
         Object.assign(boat,{x,y,z,heading:Math.atan2(dx,-dz)});
-        setPosition(p,{x,y:y+deck,z},!continuous);
+        setPosition(w,p,{x,y:y+deck,z},!continuous);
       }
     }
   }
@@ -283,7 +283,7 @@ export function advanceTransport(w: World, now: number) {
       if (next.landed) {delete p.gliding;break;}
       elapsed-=dt;
     }
-    setPosition(p,point);
+    setPosition(w,p,point);
     w.revision++;
   }
 }
@@ -307,7 +307,7 @@ export function restoreTransport(w: World, now: number) {
       if (rider && !aboard.has(rider.id) && !rider.spectator && !ridingCart(w,rider.id) && nearby(centerOf(w,rider),boat)) {
         restored.rider=rider.id;
         aboard.add(rider.id);
-        setPosition(rider,{x:boat.x,y:boat.y+deck,z:boat.z});
+        setPosition(w,rider,{x:boat.x,y:boat.y+deck,z:boat.z});
       }
       boats[id]=restored;
       sequence=Math.max(sequence,Number(id.slice(5)));
