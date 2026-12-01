@@ -5,7 +5,7 @@ import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
 import { EarthCover, EarthWalls, earthColumnColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
 import { MISSING_HEIGHT } from './rasterAtlas';
-import {earthCrossing,earthGuardrail,earthFacadeTint} from './atlasScenery';
+import {earthCrossing,earthGuardrail,earthFacadeTint,earthCrossingPost} from './atlasScenery';
 
 type Corner = readonly [number, number, number];
 type Side = 'west'|'east'|'north'|'south';
@@ -115,6 +115,14 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
         const along=vertical?z:x;
         if(((along%3)+3)%3===0)dry.cuboid(px,grade,pz,.1,.65,.1,'#7f8a8c');
       }
+    }
+    if(detailed&&height===chunk.heights[i]&&earthCrossingPost(current,x,z,(a,b)=>earthColumn(w,a,b))&&
+      ![height-1,height,height+1,height+2,height+3].some(y=>Object.hasOwn(edits,`${x},${y},${z}`))){
+      // Static inferred yellow/black crossing sign. No collision or operating barrier.
+      for(let n=0;n<6;n++)dry.cuboid(dx+.40,height+n*.38,dz+.40,.20,.38,.20,n%2?'#2c3030':'#e3bc3d');
+      dry.cuboid(dx+.12,height+2.05,dz+.38,.76,.38,.24,'#d9b936');
+      dry.cuboid(dx+.37,height+1.86,dz+.37,.26,.76,.26,'#2c3030');
+      dry.cuboid(dx+.38,height+2.10,dz+.12,.24,.38,.76,'#d9b936');
     }
     if (chunk.track[i] && grade >= height && edits[`${x},${grade},${z}`] !== null) {
       const crossing=detailed&&earthCrossing(current,x,z,(a,b)=>earthColumn(w,a,b));

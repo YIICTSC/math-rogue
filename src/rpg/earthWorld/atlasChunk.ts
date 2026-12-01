@@ -108,7 +108,11 @@ function lineDistance({a,b}: Extract<VectorShape, {type: 'line'}>, x: number, z:
     direction: Math.abs(dx) > Math.abs(dz) ? 1 : 0};
 }
 
-function landCover(shape: VectorShape) {
+function openSportsGround(shape:VectorShape){
+  return ['pitch','track','playground'].includes(normalized(shape.tags.leisure));
+}
+function landCover(shape: VectorShape,project:EarthProject) {
+  if(project.designVersion===1&&openSportsGround(shape))return ['sand','dirt','ground','clay','gravel'].includes(normalized(shape.tags.surface))?EarthCover.sand:EarthCover.grass;
   const {landuse, natural, leisure} = shape.tags;
   if (landuse === 'forest' || natural === 'wood' || natural === 'scrub') return EarthCover.forest;
   if (['farmland','farmyard','orchard','vineyard','greenhouse_horticulture'].includes(String(landuse))) return EarthCover.field;
@@ -171,9 +175,15 @@ export async function generateEarthChunk(
     } else {
       putArea(shape, left, front, EARTH_CHUNK, i => {
         if (shape.kind === 'water') asWater(i, 2, shape.tags.ocean === true);
-        else if (chunk.water[i] === MISSING_HEIGHT) chunk.cover[i] = landCover(shape);
+        else if (chunk.water[i] === MISSING_HEIGHT) chunk.cover[i] = landCover(shape,project);
       });
     }
+  }
+  // A mapped playfield is an open surface even when enclosed by a larger park polygon.
+  if(project.designVersion===1)for(const shape of shapes){
+    if(shape.type==='area'&&shape.kind==='land'&&openSportsGround(shape))putArea(shape,left,front,EARTH_CHUNK,i=>{
+      if(chunk.water[i]===MISSING_HEIGHT)chunk.cover[i]=landCover(shape,project);
+    });
   }
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;

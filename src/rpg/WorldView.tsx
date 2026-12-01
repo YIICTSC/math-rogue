@@ -4,6 +4,7 @@ import React, { lazy, Suspense, useState } from "react";
 import WorldCanvas from "./WorldCanvas";
 import MachineLayerView from "./MachineLayerView";
 import TransportDock from './TransportDock';
+import EarthCrossingNotice from './earthWorld/EarthCrossingNotice';
 import CavernDock from './CavernDock';
 import ClimbingControls from './ClimbingControls';
 import { RealmDock } from './RealmDock';
@@ -55,6 +56,7 @@ export default function WorldView(
         <MachineLayerView {...props} />
       )}{" "}
       {prefs.mapView==='2D'&&props.world.players[props.selfId]?.position3D&&(()=>{const pos=props.world.players[props.selfId].position3D!;return !legacyRegion(pos.x,pos.z)?<LandscapeCompass x={pos.x} z={pos.z} languageMode={props.languageMode}/>:null;})()}
+      {!props.overview&&!props.inputBlocked&&props.world.earthProject&&<EarthCrossingNotice world={props.world} selfId={props.selfId} languageMode={props.languageMode}/>}
       {!props.overview && props.onVoxelAction && <TransportDock world={props.world} selfId={props.selfId}
         languageMode={props.languageMode} facing={props.facing} disabled={props.inputBlocked} send={props.onVoxelAction}/>}
       {!props.overview && props.onVoxelAction && <CavernDock world={props.world} selfId={props.selfId}

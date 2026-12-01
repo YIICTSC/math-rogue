@@ -186,9 +186,27 @@ try {
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),true);
   assert.equal(scenery.earthCrossing(lookup(8,1),8,1,lookup),false);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,(x,z)=>x<8?undefined:lookup(x,z)),false);
+  // Warning posts use actual road/track continuity and never occupy mapped road cells.
+  const posts=[];
+  for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+    const col=lookup(x,z);if(scenery.earthCrossingPost(col,x,z,lookup))posts.push([x,z]);
+  }
+  assert.deepEqual(posts,[[7,5],[9,12]]);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),true);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:false}]),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:46,z:2,moving:true}]),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,(x,z)=>z===3?undefined:lookup(x,z),[{x:8,y:42,z:2,moving:true}]),false);
+  const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
+  const schoolField=await chunk.generateEarthChunk(project,0,0,source(42),[pitch,park],'ready',async()=>42);
+  assert.equal(schoolField.cover[7*16+7],chunk.EarthCover.sand);
+  assert.equal(schoolField.cover[0],chunk.EarthCover.park);
+  assert.equal(chunk.earthDecoration(schoolField,7*16+7,7,7,project),null);
+  const grassPitch=await chunk.generateEarthChunk(project,0,0,source(42),[{...pitch,tags:{leisure:'pitch',surface:'grass'}},park],'ready',async()=>42);
+  assert.equal(grassPitch.cover[7*16+7],chunk.EarthCover.grass);
   const elevated=await chunk.generateEarthChunk(project,0,0,source(42),[{...crossingRoad,tags:{...crossingRoad.tags,bridge:'yes',layer:1}},crossingRail],'ready',async()=>42);
   crossingStore.put(elevated);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),false);
   assert.equal(scenery.earthGuardrail(lookup(2,5),lookup(2,4)),true);
   assert.equal(scenery.earthGuardrail(lookup(2,5),lookup(2,6)),false);
   assert.equal(scenery.earthGuardrail(lookup(2,5),undefined),false);

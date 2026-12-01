@@ -54,7 +54,7 @@ function mapProperties(layer:typeof selectedLayers[number], properties:TilePrope
     default:
       if (kind==='parking') return {kind:'parking'};
       if (kind==='platform') return {kind:'platform'};
-      if (['park','garden','recreation_ground','sports_centre','pitch','golf_course'].includes(kind)) return {kind:'land',leisure:kind};
+      if (['park','garden','recreation_ground','sports_centre','pitch','playground','track','golf_course'].includes(kind)) return {kind:'land',leisure:kind,surface:properties.surface};
       if (['wood','scrub','beach','sand','bare_rock'].includes(kind)) return {kind:'land',natural:kind};
       if (['forest','farmland','farmyard','orchard','vineyard','greenhouse_horticulture','meadow','grass'].includes(kind)) return {kind:'land',landuse:kind};
       return undefined;
