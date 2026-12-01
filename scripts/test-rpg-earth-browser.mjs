@@ -18,6 +18,20 @@ const url='http://127.0.0.1:4261/'+dir+'/index.html';await page.goto(url);await 
  room.send({type:'voxel-creative-flight'});if(p.creativeFlight)throw Error('Flight while driving');
  await new Promise(r=>setTimeout(r,150));
  room.send({type:'voxel-move',dx:.256,dy:0});if(p.x!==6||p.position3D.surface2D!==false)throw Error('3D drive');
+ const M=await import('/src/rpg/earthWorld/roadCarModel.ts'),D=await import('/src/rpg/earthWorld/roadCarDrawing.ts'),G=await import('/src/rpg/earthWorld/roadCarRendering.ts');
+ const parts=M.earthRoadCarParts();
+ if(parts.length<18||parts.some(p=>Math.abs(p.x)+p.width/2>.501||Math.abs(p.z)+p.depth/2>.501||p.y-p.height/2<-.001||p.y+p.height/2>1))throw Error('Car footprint');
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const ctx=canvas.getContext('2d'),bounds={minX:0,minY:0,maxX:16,maxY:16};
+ if(!D.drawRoadCar(ctx,world,16,bounds)||!M.roadCarHidesRider(world,p.id))throw Error('Missing 2D car/rider state');
+ const pixel=ctx.getImageData(104,136,1,1).data;if(!pixel[3])throw Error('No car pixels at player position');
+ if(D.drawRoadCar(ctx,world,16,bounds,10))throw Error('Car on wrong elevation');
+ // Capture the real Three mesh created by the production renderer without a second module URL.
+ const scene={children:[],add(mesh){this.children.push(mesh);mesh.parent=this;},remove(mesh){this.children=this.children.filter(m=>m!==mesh);mesh.parent=null;},getObjectByName(name){return this.children.find(m=>m.name===name);}};
+ const model=new G.RoadCarModel(scene);
+ if(!model.update(world,p.position3D))throw Error('Missing 3D car');
+ const mesh=scene.getObjectByName('earth-road-car');
+ if(!mesh||mesh.position.x!==6.5||Math.abs(mesh.rotation.y+Math.PI/2)>.001||!mesh.geometry.attributes.color)throw Error('Incorrect 3D pose');
  const save={version:1,savedAt:Date.now(),selfId:'local',world,player:{deck:[],relics:[],currentHp:75,maxHp:75}};
  await S.createAtlasProjectSave(save);
  const stored=await S.readWorldSave('earth-atlas:'+project.id),restored=S.restoreWorldSave(stored);
@@ -25,7 +39,10 @@ const url='http://127.0.0.1:4261/'+dir+'/index.html';await page.goto(url);await 
  if(S.restoreWorldSave({...stored,earthOnline:true}).roadVehicle)throw Error('Online save vehicle leak');
  room.code='TEST';if(room.roadVehicleCommand('exit'))throw Error('Online command accepted');room.code='';
  if(!room.roadVehicleCommand('exit')||world.roadVehicle.riderId)throw Error('exit');
+ if(M.roadCarHidesRider(world,p.id)||!model.update(world,p.position3D))throw Error('Parked car/rider');
  if(!room.roadVehicleCommand('stow')||world.roadVehicle)throw Error('stow');
+ if(D.drawRoadCar(ctx,world,16,bounds)||model.update(world,p.position3D)||mesh.visible)throw Error('Stowed car still drawn');
+ model.dispose();if(scene.children.length)throw Error('Car geometry cleanup');
  room.close(false);return true;
 });assert.equal(roadResult,true);assert.deepEqual(errors,[]);console.log('PASS: mocked GSI PNG, persistent cache, offline reload and cache clear');
 }finally{await browser?.close();await server?.close();}

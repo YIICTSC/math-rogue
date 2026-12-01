@@ -30,6 +30,8 @@ import {WORLD_SCALE,legacyRegion,landscapeEnvironment,waterProfile,landmarkBlock
 import {VoxelWorkshopPanel} from './VoxelWorkshopPanel';
 import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRendering';
 import { TransportModels } from './transportRendering';
+import {RoadCarModel} from './earthWorld/roadCarRendering';
+import {roadCarHidesRider} from './earthWorld/roadCarModel';
 import { CAVERNS, cavernCache, cavernEntrance, cavernWater, currentCavern } from './subsurface';
 import { isSign } from './buildingPhysics';
 import {fullCube} from './voxelCatalog';
@@ -185,6 +187,7 @@ export default function WorldScene3D(props: SceneProps) {
     const models=new StorybookModels(scene,()=>{key='';});
     const machineryEffects=new MachineryEffects(scene,construction.cart);
     const transportModels=new TransportModels(scene, count=>{renderer.domElement.dataset.rpgTransportModels=String(count);});
+    const roadCarModel=new RoadCarModel(scene);
     const creatures=new CreatureModels(scene,profile.low);
     const gakuroids=new GakuroidModels(scene,profile.low);
     const landscape=new LandscapeScene(scene,profile.low?'low':'high',construction,b=>voxelMaterials[renderBlocks.indexOf(b)]);
@@ -1101,6 +1104,7 @@ export default function WorldScene3D(props: SceneProps) {
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
+        renderer.domElement.dataset.earthRoadCar=String(roadCarModel.update(w,focusPoint));
         creatures.update(w,focusPoint,time/1000,dt,options.current.reducedMotion);
         renderer.domElement.dataset.creatureModels=String(creatures.count);
         gakuroids.update(w,focusPoint,dt,options.current.reducedMotion);
@@ -1220,7 +1224,7 @@ export default function WorldScene3D(props: SceneProps) {
         if(relocate)avatar.root.position.copy(feet);
         else avatar.root.position.lerp(feet,smooth);
         actorReady=true;
-        avatar.root.visible=third&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors;
+        avatar.root.visible=third&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors&&!roadCarHidesRider(w,a.id);
         const reduced=options.current.reducedMotion,airborne=!!a.position3D?.vy;
         const motion=reduced?'Idle':work?.kind==='mine'?'Mine':work?.kind==='build'?'Build':airborne?'Jump':moving?'Walk':'Idle';
         avatar.update(time/1000,moving?1:0,airborne,reduced,work?{kind:work.kind,progress:Math.max(0,age)/(work.kind==='mine'?580:500)}:undefined);
@@ -1348,6 +1352,7 @@ export default function WorldScene3D(props: SceneProps) {
       window.removeEventListener('keydown', inspectKey);
       machineryEffects.dispose();
       transportModels.dispose();
+      roadCarModel.dispose();
       creatures.dispose();
       gakuroids.dispose();
       labTargets.dispose();targetMaterial.dispose();targetShape.dispose();
