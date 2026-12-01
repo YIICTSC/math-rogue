@@ -194,6 +194,9 @@ try {
   assert.deepEqual(posts,[[7,4],[9,12]]);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),true);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:false}]),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:8,moving:false}]),true);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:46,z:8,moving:false}]),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,(x,z)=>x<8?undefined:lookup(x,z),[{x:8,y:42,z:8,moving:false}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:46,z:2,moving:true}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,(x,z)=>z===3?undefined:lookup(x,z),[{x:8,y:42,z:2,moving:true}]),false);
   const edgeRoad={...crossingRoad,a:{x:-20,z:16.5},b:{x:40,z:16.5},bounds:[-20,16.5,40,16.5]};
@@ -204,6 +207,7 @@ try {
   assert.ok(scenery.earthCrossingPost(edgeLookup(14,12),14,12,edgeLookup));
   assert.ok(scenery.earthCrossingPost(edgeLookup(16,20),16,20,edgeLookup));
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:5,moving:true}]));
+  assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:16,moving:false}]));
   const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
   const schoolField=await chunk.generateEarthChunk(project,0,0,source(42),[pitch,park],'ready',async()=>42);
   assert.equal(schoolField.cover[7*16+7],chunk.EarthCover.sand);
@@ -215,6 +219,7 @@ try {
   crossingStore.put(elevated);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),false);
+  assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:8,moving:false}]),false);
   assert.equal(scenery.earthGuardrail(lookup(2,5),lookup(2,4)),true);
   assert.equal(scenery.earthGuardrail(lookup(2,5),lookup(2,6)),false);
   assert.equal(scenery.earthGuardrail(lookup(2,5),undefined),false);
