@@ -51,7 +51,13 @@ def tail_regions(path):
 
 def transcribe(asr,path,case):
     # No expected dialogue, initial prompt or vocabulary bias is passed to ASR.
-    segs,_ = asr.transcribe(str(path),language="ja",beam_size=5,temperature=0,
+    # Decode with FFmpeg to a 16 kHz mono float32 array, bypassing incompatible PyAV APIs.
+    import numpy as np
+    pcm = run(["ffmpeg","-v","error","-i",str(path),"-vn","-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout
+    audio = np.frombuffer(pcm,dtype="<f4").copy()
+    if audio.size == 0 or not np.isfinite(audio).all() or float(np.sqrt(np.mean(audio ** 2))) < 0.001:
+        raise ValueError(f"Invalid or silent decoded audio: {path}")
+    segs,_ = asr.transcribe(audio,language="ja",beam_size=5,temperature=0,
         condition_on_previous_text=False,word_timestamps=True,vad_filter=False)
     segments=list(segs)
     txt="".join(s.text for s in segments)
