@@ -127,6 +127,7 @@ jobs:
           name: creative-flight-diagnostics
           path: |
             /tmp/creative-flight-vite.log
+            tmp/rpg-creative-qa/
             test-results/
             playwright-report/
           if-no-files-found: warn
