@@ -1,4 +1,5 @@
 import type { World } from './engine';
+import {earthRailVehicleColor} from './earthWorld/railVehicles';
 import { beaconLandmarks, beaconRadius, inspectMachine, machineCarts, machineSignal, machineStorage, railConnections } from './machinery';
 import { isMachinePart, isRail, isTransportLane, MACHINE_PARTS } from './machineryParts';
 import { fluidAt } from './placedFluids';
@@ -231,14 +232,15 @@ export function drawMachineCarts(ctx: CanvasRenderingContext2D, w: World, tile: 
     if (!front) continue;
     ctx.beginPath();ctx.moveTo((cart.x+.5)*tile,(cart.z+.5)*tile);ctx.lineTo((front.x+.5)*tile,(front.z+.5)*tile);ctx.stroke();
   }
-  for (const { x, z, direction } of carts) {
+  for (const { x, z, direction,kind } of carts) {
     ctx.save();
     ctx.translate((x + .5) * tile, (z + .5) * tile);
     ctx.rotate((direction ?? 0) * Math.PI / 2);
     ctx.fillStyle = '#1e3138'; ctx.fillRect(-6, -6, 12, 12);
-    ctx.fillStyle = '#b27255'; ctx.fillRect(-5, -5, 10, 10);
+    ctx.fillStyle = w.earthProject?earthRailVehicleColor(kind):'#b27255'; ctx.fillRect(-5, -5, 10, 10);
     ctx.fillStyle = '#645054'; ctx.fillRect(-3, -3, 6, 7);
     ctx.fillStyle = '#f0db9b'; ctx.fillRect(-3, -5, 6, 2);
+    if(w.earthProject&&kind==='minecart_engine'){ctx.fillStyle='#fdf1b7';ctx.fillRect(-4,-5,2,2);ctx.fillRect(2,-5,2,2);}
     ctx.restore();
   }
 }

@@ -26,6 +26,7 @@ export type MachineCommand =
   | (MachineCell & { type: 'voxel-device'; command: 'waygate-link'; value: string })
   | (MachineCell & { type: 'voxel-device'; command: 'waygate-realm'; value: string })
   | (MachineCell & { type: 'voxel-device'; command: 'cart-place'; value?: CartItem })
+  | (MachineCell & { type: 'voxel-device'; command: 'cart-heading'; value: number })
   | (MachineCell & { type: 'voxel-device'; command: 'cart-cargo'; item: VoxelItem; direction: 'load' | 'unload'; amount: number })
   | (MachineCell & { type: 'voxel-device'; command: 'station-name'; value: string })
   | (MachineCell & { type: 'voxel-device'; command: 'cart-route'; value: string })
@@ -945,6 +946,12 @@ function setRiderPosition(w: World, rider: Adventurer, cell: MachineCell) {
   }
 }
 
+/** Only offer actual connected, supported rail exits for an idle Earth cart. */
+export function earthCartHeadings(w:World,cell:MachineCell,cart:Cart,trailer?:Cart){
+  if(!w.earthProject||cart.moving||cart.waiting||cart.coupledTo||cart.destination||cart.timetable||!railSupported(w,cell))return [];
+  return [...new Set(railConnections(w,cell).filter(next=>keyOf(next)!==trailer?.cell&&railSupported(w,next)).map(next=>next.direction))];
+}
+
 export function machineCartSpeed(w:World, cart:Cart) {
   const head=cart.coupledTo?stateOf(w)?.carts[cart.coupledTo]:cart;
   if (!head?.moving) return 0;
@@ -1179,6 +1186,12 @@ export function applyMachineCommand(w: World, p: Adventurer, command: MachineCom
         setRiderPosition(w, p, cell);
       }
       break;
+    case 'cart-heading': {
+      if(!cart||(cart.rider?cart.rider!==p.id:cart.owner!==p.id)||!Number.isInteger(command.value)||!earthCartHeadings(w,cell,cart,trailer).some(direction=>direction===command.value))return false;
+      cart.direction=command.value;
+      delete cart.previous;
+      break;
+    }
     case 'cart-drive':
     case 'cart-stop':
       if (!cart || cart.coupledTo || (cart.rider ? cart.rider !== p.id : cart.owner !== p.id)) return false;

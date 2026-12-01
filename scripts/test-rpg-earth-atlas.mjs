@@ -256,18 +256,37 @@ try {
   assert.deepEqual(trainWorld.voxels.edits,{});
   assert.equal(cmd('cart-ride',1000,8,21_000),true);
   const cart=()=>machines.machineCarts(trainWorld)[0];
-  // Set east as the chosen heading, using normal cart state.
-  trainWorld.voxels.machinery.carts[cart().id].direction=1;
-  assert.equal(cmd('cart-drive',1000,8,21_500),true);
+  // Select a heading through the same validated command used by the inspector.
+  assert.deepEqual(machines.earthCartHeadings(trainWorld,trackCell,cart()).sort(),[1,3]);
+  assert.equal(cmd('cart-heading',1000,8,21_250,{value:0}),false);
+  assert.equal(cmd('cart-heading',1000,8,21_300,{value:4}),false);
+  assert.equal(cmd('cart-heading',1000,8,21_500,{value:1}),true);
+  assert.equal(cart().direction,1);
+  assert.equal(cmd('cart-drive',1000,8,21_750),true);
+  assert.deepEqual(machines.earthCartHeadings(trainWorld,trackCell,cart()),[]);
   for(let now=22_000;now<30_000;now+=250)machines.advanceMachinery(trainWorld,now);
   assert.ok(cart().x>=1024,'Ridden cart traverses more than one natural chunk');
   assert.equal(driver.x,cart().x);assert.equal(driver.y,cart().z);
   assert.equal(driver.position3D.x,cart().x+.5);
   assert.equal(cmd('cart-stop',cart().x,cart().z,30_500),true);
-  assert.equal(cmd('cart-ride',cart().x,cart().z,31_000),true);
+  const terminal=cart().x;
+  assert.equal(cmd('cart-heading',cart().x,cart().z,30_750,{value:3}),true);
+  assert.equal(cmd('cart-drive',cart().x,cart().z,31_000),true);
+  for(let now=31_250;now<33_000;now+=250)machines.advanceMachinery(trainWorld,now);
+  assert.ok(cart().x<terminal,'Reverse heading drives west');
+  assert.equal(cmd('cart-stop',cart().x,cart().z,33_250),true);
+  assert.equal(cmd('cart-ride',cart().x,cart().z,33_500),true);
   assert.equal(machines.ridingCart(trainWorld,driver.id),false);
   assert.equal(driver.x,Math.floor(driver.position3D.x));assert.equal(driver.y,Math.floor(driver.position3D.z));
   assert.deepEqual(trainWorld.voxels.edits,{});
+  const appearance=await load('earthWorld/railVehicles');
+  const kinds=['minecart','minecart_engine','minecart_chest','minecart_hopper','minecart_work'];
+  assert.equal(new Set(kinds.map(kind=>appearance.earthRailVehicleColor(kind))).size,5);
+  for(const kind of kinds){
+    const parts=appearance.earthRailVehicleParts(kind);
+    assert.ok(parts.length>10&&parts.length<=20);
+    for(const p of parts)assert.ok(Math.abs(p.x)+p.width/2<=.51&&Math.abs(p.z)+p.depth/2<=.51&&p.y-p.height/2>=0&&p.y+p.height/2<=1);
+  }
   const importer=await load('earthWorld/importedBuild');
   const imported=worldApi.createEarthWorld(project,undefined,10000);
   const importStream=new stream.EarthStream(project,(cx,cz)=>make(cx,cz),()=>{},()=>0,280,3);
