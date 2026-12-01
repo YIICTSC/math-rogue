@@ -3,6 +3,8 @@ import type { World } from './engine';
 import { machineCarts, railConnections } from './machinery';
 import { isRail, isTransportLane } from './machineryParts';
 import { REALM_GATE, realmFloorAnchor } from './realmTerrain';
+import {earthRailVehicleParts} from './earthWorld/railVehicles';
+import type {CartItem} from './voxelCatalog';
 
 const DEVICE_VIEW_DISTANCE = 24;
 
@@ -22,6 +24,9 @@ export class MachineryEffects {
     color: 'white', transparent: true, opacity: .33, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false,
   }), 32);
   private carts: T.InstancedMesh;
+  private earthCars=new T.InstancedMesh(this.geometry,this.metal,48*20);
+  private earthParts=new Map<CartItem|undefined,ReturnType<typeof earthRailVehicleParts>>();
+  private partScale=new T.Vector3();
   private group = new T.Group();
   private world: World | null = null;
   private revision = -1;
@@ -34,7 +39,7 @@ export class MachineryEffects {
   constructor(parent: T.Object3D, cartShape: T.BufferGeometry) {
     // Geometry ownership stays with the workshop loader.
     this.carts = new T.InstancedMesh(cartShape, this.cartMaterial, 48);
-    for (const child of [this.tracks, this.couplers, this.signals, this.beams, this.carts, this.water, this.lava]) {
+    for (const child of [this.tracks, this.couplers, this.signals, this.beams, this.carts, this.earthCars, this.water, this.lava]) {
       child.count = 0;
       child.frustumCulled = false;
       this.group.add(child);
@@ -134,6 +139,7 @@ export class MachineryEffects {
       this.rebuild(w, focus);
     }
     this.carts.count = 0;
+    this.earthCars.count=0;
     const seen = new Set<string>();
     for (const target of this.cartTargets) {
       if (Math.hypot(target.x-focus.x,target.z-focus.z)>DEVICE_VIEW_DISTANCE) continue;
@@ -143,8 +149,22 @@ export class MachineryEffects {
       this.lastCarts.set(id, position);
       const newPosition = new T.Vector3(target.x+.5,target.y+.08,target.z+.5);
       position.lerp(newPosition, reducedMotion || position.distanceTo(newPosition) > 2 ? 1 : 1-Math.exp(-11*dt));
-      this.matrix.makeRotationY(-(target.direction ?? 0)*Math.PI/2).setPosition(position);
-      this.carts.setMatrixAt(this.carts.count++, this.matrix);
+      const angle=-(target.direction??0)*Math.PI/2;
+      if(w.earthProject){
+        let parts=this.earthParts.get(target.kind);
+        if(!parts){parts=earthRailVehicleParts(target.kind);this.earthParts.set(target.kind,parts);}
+        const c=Math.cos(angle),s=Math.sin(angle);
+        for(const p of parts){
+          if(this.earthCars.count>=this.earthCars.instanceMatrix.count)break;
+          this.matrix.makeRotationY(angle).scale(this.partScale.set(p.width,p.height,p.depth))
+            .setPosition(position.x+c*p.x+s*p.z,position.y+p.y,position.z-s*p.x+c*p.z);
+          this.earthCars.setColorAt(this.earthCars.count,new T.Color(p.color));
+          this.earthCars.setMatrixAt(this.earthCars.count++,this.matrix);
+        }
+      }else{
+        this.matrix.makeRotationY(angle).setPosition(position);
+        this.carts.setMatrixAt(this.carts.count++, this.matrix);
+      }
     }
     for (const id of this.lastCarts.keys()) if (!seen.has(id)) this.lastCarts.delete(id);
     this.couplers.count=0;
@@ -154,11 +174,13 @@ export class MachineryEffects {
     }
     this.couplers.instanceMatrix.needsUpdate=true;
     this.carts.instanceMatrix.needsUpdate = true;
+    this.earthCars.instanceMatrix.needsUpdate=true;
+    if(this.earthCars.instanceColor)this.earthCars.instanceColor.needsUpdate=true;
   }
 
   dispose() {
     this.group.removeFromParent();
-    for (const mesh of [this.tracks, this.couplers, this.signals, this.beams, this.carts, this.water, this.lava]) mesh.dispose();
+    for (const mesh of [this.tracks, this.couplers, this.signals, this.beams, this.carts, this.earthCars, this.water, this.lava]) mesh.dispose();
     this.geometry.dispose();
     this.luminous.dispose();
     this.metal.dispose();

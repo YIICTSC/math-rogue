@@ -2,7 +2,7 @@ import React from 'react';
 import { CornerDownLeft, Play, RotateCw, Square, TrainFront } from 'lucide-react';
 import type { LanguageMode } from '../types';
 import type { World } from './engine';
-import { beaconRadius, canPlaceRailCart, canAutomate, canStore, cargoCart, circuitConnections, connectedStations, inspectMachine, machineCarts, machineStorage, NOTE_REPEATS, railConnections, storageLimits, waygateEndpoints, type MachineCell, type MachineCommand } from './machinery';
+import { beaconRadius, earthCartHeadings, machineCartSpeed, canPlaceRailCart, canAutomate, canStore, cargoCart, circuitConnections, connectedStations, inspectMachine, machineCarts, machineStorage, NOTE_REPEATS, railConnections, storageLimits, waygateEndpoints, type MachineCell, type MachineCommand } from './machinery';
 import { validFarmMachineJob } from './farm/model';
 import { CROPS, PRODUCTS } from './farm/catalog';
 import { copy } from './town/catalog';
@@ -127,6 +127,7 @@ export default function MachineryInspector({ world, selfId, position, languageMo
   const consignments = cart?.cargo ?? {};
   const carried = (Object.keys(CART_NAMES) as CartItem[]).filter(kind => (bag[kind]||0)>0);
   const canPlaceCart=isRail(block)&&canPlaceRailCart(world,position,selfId);
+  const headings=cart&&mine?earthCartHeadings(world,position,cart,trailer):[];
   const routeStations=cart && !locomotive && mine && !cart.moving ? connectedStations(world,position,trailer?.cell).stations : [];
   const timetableStations=block==='station_rail' ? [{key:voxelKey(x,y,z),name:device?.stationName},...routeStations] : routeStations;
   const canCouple=cart?.owner===selfId && !cart.moving && !cart.waiting && !locomotive?.moving && !locomotive?.waiting;
@@ -277,6 +278,11 @@ export default function MachineryInspector({ world, selfId, position, languageMo
       {cart?.owner === selfId && !cart.rider && !cart.moving && !trailer && !locomotive && <button disabled={Object.values(consignments).some(Boolean)} onClick={() => dispatch({ command: 'cart-remove' })}>{L('回収', 'Pick up', 'かいしゅう')}</button>}
       {canCouple && (trailer || locomotive) && <button onClick={()=>dispatch({command:'cart-couple',value:''})}>{L('連結を外す','Uncouple','れんけつをはずす')}</button>}
     </div>}
+    {!!headings.length&&<div className="rpg-device-actions" aria-label={L('発車方向','Departure direction','はっしゃほうこう')}>
+      <small>{L('発車方向','Departure direction','はっしゃほうこう')}</small>
+      {headings.map(value=><button key={value} type="button" aria-pressed={cart?.direction===value} onClick={()=>dispatch({command:'cart-heading',value})}>{[L('↑ 北','↑ N','↑ きた'),L('→ 東','→ E','→ ひがし'),L('↓ 南','↓ S','↓ みなみ'),L('← 西','← W','← にし')][value]}</button>)}
+    </div>}
+    {world.earthProject&&cart&&<small>{L('速度','Speed','そくど')} {Math.round(machineCartSpeed(world,cart)*36)/10} km/h</small>}
     {!!candidates.length && <label>{L('後ろに車両を連結','Couple a following cart','うしろにしゃりょうをれんけつ')}
       <select value="" onChange={event=>dispatch({command:'cart-couple',value:event.target.value})}>
         <option value="" disabled>{L('車両を選ぶ','Choose a cart','しゃりょうをえらぶ')}</option>
