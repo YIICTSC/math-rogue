@@ -1,0 +1,78 @@
+name: Irodori RF enemy voice production
+on:
+  push:
+    branches: [voice/irodori-enemy-rf]
+    paths:
+      - '.github/workflows/irodori-enemy-rf.yml'
+      - 'scripts/irodori-enemy-rf.py'
+      - 'docs/irodori-enemy-rf-batch.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: irodori-enemy-rf-production
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/irodori-enemy-rf'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+          fetch-depth: 1
+      - name: Validate manifest and batch before model setup
+        run: python3 scripts/irodori-enemy-rf.py --validate
+      - name: Prepare pinned RF CPU environment
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+          python3 -m venv "$RUNNER_TEMP/asr"
+          "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Generate and validate selected voices
+        id: generate
+        continue-on-error: true
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-rf.py --upstream "$RUNNER_TEMP/irodori" --asr-python "$RUNNER_TEMP/asr/bin/python" --out rf-batch
+      - name: Persist verified audio and ledger on production branch
+        if: always() && steps.generate.outcome != 'skipped'
+        run: |
+          set -eu
+          if [ ! -f docs/irodori-enemy-rf-progress.json ]; then
+            echo 'No durable generation result'
+            exit 1
+          fi
+          git add -- docs/irodori-enemy-rf-progress.json
+          if [ -d docs/irodori-enemy-rf-references ]; then git add -- docs/irodori-enemy-rf-references; fi
+          git add -u -- public/sfx/enemy-voices public/sfx/enemy-voices-vacation
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Persist RF enemy voice batch $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/voice/irodori-enemy-rf
+      - name: Upload QA and audition artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: irodori-rf-production-${{ github.run_id }}
+          path: rf-batch/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Require every selected voice to pass
+        if: always()
+        run: test "${{ steps.generate.outcome }}" = success

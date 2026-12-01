@@ -1,0 +1,244 @@
+"""Bounded RF CPU production. Only fully verified samples replace existing OGGs."""
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "docs/irodori-enemy-rf-manifest.json"
+BATCH = ROOT / "docs/irodori-enemy-rf-batch.json"
+LEDGER = ROOT / "docs/irodori-enemy-rf-progress.json"
+REFS = ROOT / "docs/irodori-enemy-rf-references"
+MODEL = "Aratako/Irodori-TTS-v4.1-Small"
+REVISION = "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b"
+UPSTREAM = "f01c08cd40c0afa62a862439a5de12f6dcf62054"
+ACTIONS = ("spawn","attack","defense","skill","damage","defeat")
+DIRECTION = {
+    "spawn":"登場の一言。キャラクターの自信と余裕。",
+    "attack":"戦闘の掛け声。鋭い立ち上がりと力強いアクセント。",
+    "defense":"攻撃を受け止める。短く明確、落ち着いた強さ。",
+    "skill":"必殺技の発動。力を込め、決め台詞を明瞭に言い切る。",
+    "damage":"痛みや驚きの反応。短く自然に、台詞以外の声は出さない。",
+    "defeat":"敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。",
+}
+# These are original fictional character voices, not imitations of real actors.
+SPECIAL = {
+    "ENEMY_MG_17":"若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。",
+    "ENEMY_VACATION_HS_02":"成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。",
+    "ENEMY_HS_13":"年長男性。校長らしく深く重い声、威厳。",
+    "ENEMY_HS_14":"年長男性。真の校長らしく重低音、圧倒的な威厳。",
+    "ENEMY_MG_20":"成熟した女性の大魔女。気品ある低音、威厳。",
+    "ENEMY_MG_21":"成熟した女性の女王。神秘的な中低音、冷静な威圧。",
+}
+def run(cmd, **kw):
+    return subprocess.run(cmd, check=True, **kw)
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def atomic_json(path, data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(path.suffix+".tmp")
+    tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    tmp.replace(path)
+
+def seed(key):
+    return int.from_bytes(hashlib.sha256(key.encode()).digest()[:4],"little")%2000000000
+
+def normalized(s):
+    return "".join(c for c in unicodedata.normalize("NFKC",s) if unicodedata.category(c)[0] not in ("P","Z","S","C"))
+
+def validate():
+    m=json.loads(MANIFEST.read_text(encoding="utf-8"))
+    rows=m["rows"]
+    assert m["model"]==MODEL and len(rows)==900
+    assert len({r["id"] for r in rows})==len({r["path"] for r in rows})==900
+    counts=Counter((r["mode"],r["theme"]) for r in rows)
+    assert counts=={("standard","high-school"):318,("vacation","high-school"):318,("standard","magic"):132,("vacation","magic"):132}
+    groups={}
+    for r in rows:
+        prefix="enemy-voices-vacation" if r["mode"]=="vacation" else "enemy-voices"
+        assert r["action"] in ACTIONS and r["gender"] in ("male","female") and r["text"].strip()
+        assert re.fullmatch(r"(hs|mg)_\d{2}",r["enemyId"])
+        assert r["path"]==f'public/sfx/{prefix}/{r["theme"]}/{r["enemyId"]}/{r["action"]}.ogg'
+        assert r["id"]==f'{r["mode"]}-{r["enemyId"]}-{r["action"]}'
+        assert (ROOT/r["path"]).is_file(),r["path"]
+        groups.setdefault(r["speaker"],[]).append(r)
+    assert len(groups)==150
+    for group in groups.values():
+        assert {r["action"] for r in group}==set(ACTIONS) and len(group)==6
+        assert len({(r["gender"],r["mode"],r["enemyId"]) for r in group})==1
+    cfg=json.loads(BATCH.read_text(encoding="utf-8"))
+    speakers=cfg["speakers"]
+    assert 1<=len(speakers)<=4 and len(set(speakers))==len(speakers) and set(speakers)<=set(groups)
+    assert 1<=cfg["attempts"]<=3 and 0<=cfg["round"]<=20
+    print(f"Manifest: {len(rows)} paths, {len(groups)} speakers; selected {len(speakers)*6} lines",flush=True)
+    return m,groups,cfg
+
+def worker():
+    import numpy as np
+    from faster_whisper import WhisperModel
+    from pykakasi import kakasi
+    kk=kakasi()
+    def reading(s):
+        return normalized("".join(x["hira"] for x in kk.convert(s)))
+    asr=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=4,num_workers=1)
+    for line in sys.stdin:
+        try:
+            q=json.loads(line); path=q["path"]
+            pcm=run(["ffmpeg","-v","error","-i",path,"-vn","-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout
+            a=np.frombuffer(pcm,dtype="<f4").copy()
+            if not a.size or not np.isfinite(a).all(): raise ValueError("Invalid PCM")
+            rms=float(np.sqrt(np.mean(a*a))); peak=float(np.max(np.abs(a)))
+            clip=float(np.mean(np.abs(a)>=0.999))
+            dur=len(a)/16000
+            segs,_=asr.transcribe(a,language="ja",beam_size=5,temperature=0,condition_on_previous_text=False,word_timestamps=True,vad_filter=False)
+            segs=list(segs); txt="".join(s.text for s in segs)
+            words=[{"text":w.word,"start":w.start,"end":w.end,"probability":w.probability} for s in segs for w in (s.words or [])]
+            actual=reading(txt); expected=reading(q["text"])
+            exact=bool(actual) and (normalized(txt)==normalized(q["text"]) or actual==expected)
+            log=run(["ffmpeg","-hide_banner","-i",path,"-af","silencedetect=noise=-35dB:d=0.55","-f","null","-"],capture_output=True,text=True).stderr
+            starts=re.findall(r"silence_start:\s*([0-9.]+)",log); ends=re.findall(r"silence_end:\s*([0-9.]+)",log)
+            gaps=[{"start":float(x),"end":float(y)} for x,y in zip(starts,ends) if float(x)>0.3 and dur-float(y)>0.18]
+            # Measure terminal audible activity independently of ASR.
+            blocks=np.sqrt(np.mean(a[:len(a)//320*320].reshape(-1,320)**2,axis=1)) if len(a)>=320 else np.array([])
+            voiced=np.flatnonzero(blocks>10**(-35/20))
+            last_sound=(int(voiced[-1])+1)*0.02 if len(voiced) else 0
+            word_end=max((w["end"] for w in words),default=0)
+            tail=max(0,last_sound-word_end)
+            passed=exact and bool(words) and not gaps and 0.25<=dur<=q["max_seconds"] and rms>0.001 and clip<0.001 and tail<=0.55
+            print(json.dumps(dict(passed=bool(passed),transcript=txt,reading=actual,expected_reading=expected,exact=exact,
+                duration=dur,rms=rms,peak=peak,clip_fraction=clip,words=words,gaps=gaps,last_sound=last_sound,tail_after_asr=tail),ensure_ascii=False),flush=True)
+        except Exception as exc:
+            print(json.dumps({"passed":False,"error":str(exc)},ensure_ascii=False),flush=True)
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--validate",action="store_true")
+    p.add_argument("--qa-worker",action="store_true")
+    p.add_argument("--upstream",type=Path)
+    p.add_argument("--asr-python",type=Path)
+    p.add_argument("--out",type=Path)
+    a=p.parse_args()
+    if a.qa_worker: return worker()
+    manifest,groups,cfg=validate()
+    if a.validate: return
+    assert a.upstream and a.asr_python and a.out
+    upstream=a.upstream.resolve(); out=a.out.resolve(); out.mkdir(parents=True,exist_ok=True)
+    assert run(["git","rev-parse","HEAD"],cwd=upstream,capture_output=True,text=True).stdout.strip()==UPSTREAM
+    sys.path.insert(0,str(upstream))
+    from huggingface_hub import snapshot_download
+    from irodori_tts.inference_runtime import InferenceRuntime,RuntimeKey,SamplingRequest,save_wav
+    checkpoint=Path(snapshot_download(repo_id=MODEL,revision=REVISION,allow_patterns=["model.safetensors","tokenizer/*","README.md"]))/"model.safetensors"
+    runtime=InferenceRuntime.from_key(RuntimeKey(checkpoint=str(checkpoint),model_device="cpu",codec_device="cpu",model_precision="fp32",codec_precision="fp32"))
+    qa=subprocess.Popen([str(a.asr_python),str(Path(__file__).resolve()),"--qa-worker"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+    def inspect(path,text,seconds):
+        qa.stdin.write(json.dumps({"path":str(path),"text":text,"max_seconds":seconds+0.35},ensure_ascii=False)+"\n");qa.stdin.flush()
+        line=qa.stdout.readline()
+        if not line: raise RuntimeError("ASR worker exited")
+        return json.loads(line)
+    ledger=json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {"model":MODEL,"revision":REVISION,"upstream":UPSTREAM,"manifest_sha256":sha(MANIFEST),"accepted":{},"references":{},"attempts":{}}
+    assert ledger["model"]==MODEL and ledger["revision"]==REVISION and ledger["manifest_sha256"]==sha(MANIFEST)
+    allrows={r["id"]:r for r in manifest["rows"]}
+    for key,entry in ledger["accepted"].items():
+        assert key in allrows and entry["path"]==allrows[key]["path"]
+        assert sha(ROOT/entry["path"])==entry["sha256"],f"Accepted audio changed: {key}"
+        assert entry["raw"]["passed"] and entry["encoded"]["passed"]
+    def save():
+        ledger["remaining"]=900-len(ledger["accepted"])
+        atomic_json(LEDGER,ledger)
+        atomic_json(out/"report.json",ledger)
+    def synth(text,caption,key,seconds,ref=None):
+        req=SamplingRequest(text=text,caption=caption,no_ref=ref is None,ref_wav=str(ref) if ref else None,
+            seconds=seconds,num_steps=40,cfg_scale_text=3.0,cfg_scale_caption=3.0,
+            cfg_scale_speaker=5.0 if ref else 0.0,cfg_guidance_mode="independent",
+            seed=seed(key),trim_tail=True,context_kv_cache=True)
+        result=runtime.synthesize(req,log_fn=None)
+        wav=out/(key+".wav")
+        save_wav(wav,result.audio,result.sample_rate)
+        return wav
+    def budget(text,scale):
+        # Conservative bounded length based on kana estimate; no hard cutting.
+        n=len(normalized(text)); kana_extra=sum(1 for c in text if "\u4e00"<=c<="\u9fff")
+        return round(max(1.25,min(8.5,(0.55+(n+kana_extra)*0.14)*scale)),2)
+    def caption(row):
+        gender="男性" if row["gender"]=="male" else "女性"
+        special=SPECIAL.get(row["speaker"])
+        if special: return special
+        return f'{gender}の架空のアニメRPGキャラクター。役柄は{row["role"]}。外見は{row["appearance"]}。役柄に合う年齢感と声の高さ、明瞭な日本語。'
+    common="台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    selected=[]
+    save()
+    try:
+        for speaker in cfg["speakers"]:
+            group=groups[speaker]; selected.extend(r["id"] for r in group)
+            if all(r["id"] in ledger["accepted"] for r in group): continue
+            ref=REFS/(speaker+".flac")
+            refwav=out/(speaker+"-reference.wav")
+            if speaker in ledger["references"]:
+                assert ref.is_file() and sha(ref)==ledger["references"][speaker]["sha256"]
+                run(["ffmpeg","-v","error","-y","-i",str(ref),str(refwav)])
+            else:
+                anchor=next(r for r in group if r["action"]=="spawn")
+                # Synthetic anchor from the same fictional character, no real-person cloning.
+                text=anchor["text"]
+                for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
+                    key=f'{speaker}-ref-r{cfg["round"]}-{i}'
+                    secs=budget(text,scale)
+                    wav=synth(text,caption(anchor)+common,key,secs)
+                    check=inspect(wav,text,secs)
+                    ledger["attempts"][key]=check;save()
+                    if check["passed"]:
+                        ref.parent.mkdir(parents=True,exist_ok=True)
+                        run(["ffmpeg","-v","error","-y","-i",str(wav),"-c:a","flac",str(ref)])
+                        run(["ffmpeg","-v","error","-y","-i",str(ref),str(refwav)])
+                        ledger["references"][speaker]={"sha256":sha(ref),"text":text,"qa":check,"seed":seed(key),"caption":caption(anchor)+common}
+                        save();break
+                if speaker not in ledger["references"]:
+                    print("REFERENCE FAILED",speaker,flush=True);continue
+            for row in group:
+                rid=row["id"]
+                if rid in ledger["accepted"]: continue
+                for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
+                    key=f'{rid}-r{cfg["round"]}-{i}'
+                    secs=budget(row["text"],scale)
+                    cap=caption(row)+DIRECTION[row["action"]]+common
+                    try:
+                        wav=synth(row["text"],cap,key,secs,refwav)
+                        raw=inspect(wav,row["text"],secs)
+                        ogg=out/(key+".ogg")
+                        run(["ffmpeg","-v","error","-y","-i",str(wav),"-af","loudnorm=I=-18:TP=-1.5:LRA=7","-ac","1","-ar","48000","-c:a","libvorbis","-q:a","5",str(ogg)])
+                        encoded=inspect(ogg,row["text"],secs)
+                        entry={"path":row["path"],"text":row["text"],"speaker":speaker,"gender":row["gender"],
+                            "seed":seed(key),"seconds":secs,"caption":cap,"raw":raw,"encoded":encoded,
+                            "reference_sha256":ledger["references"][speaker]["sha256"],"sha256":sha(ogg)}
+                        ledger["attempts"][key]=entry
+                        if raw["passed"] and encoded["passed"]:
+                            dst=ROOT/row["path"]
+                            tmp=dst.with_suffix(".ogg.tmp")
+                            shutil.copyfile(ogg,tmp);tmp.replace(dst)
+                            ledger["accepted"][rid]=entry
+                            print("ACCEPTED",rid,flush=True);save();break
+                        print("REJECTED",rid,key,raw.get("transcript"),encoded.get("transcript"),flush=True)
+                    except Exception as exc:
+                        ledger["attempts"][key]={"error":str(exc),"path":row["path"]}
+                        print("ERROR",key,exc,flush=True)
+                    save()
+    finally:
+        qa.stdin.close();qa.wait(timeout=120)
+        save()
+    missing=[x for x in selected if x not in ledger["accepted"]]
+    print(f"Total accepted {len(ledger['accepted'])}/900; batch missing {missing}",flush=True)
+    if missing: raise SystemExit(1)
+
+if __name__=="__main__":
+    main()
