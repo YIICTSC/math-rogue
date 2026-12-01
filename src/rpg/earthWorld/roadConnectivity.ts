@@ -3,7 +3,7 @@ import {MISSING_HEIGHT} from './rasterAtlas';
 import {earthCrossing} from './atlasScenery';
 
 type Lookup=(x:number,z:number)=>{chunk:EarthChunk;index:number}|undefined;
-type RoadCell={x:number;y:number;z:number;crossingAxis:number};
+export type RoadCell={x:number;y:number;z:number;crossingAxis:number};
 const directions=[[1,0],[-1,0],[0,1],[0,-1]] as const;
 
 /** Inferred road-deck topology only; not a traffic permission or collision check. */
@@ -18,6 +18,17 @@ export function earthRoadCell(x:number,z:number,lookup:Lookup):RoadCell|undefine
   if((track!==1&&track!==2)||!earthCrossing(col,x,z,lookup))return undefined;
  }else if(c.cover[i]!==EarthCover.road&&c.cover[i]!==EarthCover.marking)return undefined;
  return {x,y,z,crossingAxis:track};
+}
+
+/** Single cardinal road edge, shared by navigation and vehicle motion.
+ * A crossing is traversable only across the track, never along it. */
+export function earthRoadNeighbor(from:RoadCell,dx:number,dz:number,lookup:Lookup):RoadCell|undefined{
+ if(!Number.isSafeInteger(dx)||!Number.isSafeInteger(dz)||Math.abs(dx)+Math.abs(dz)!==1)return undefined;
+ const axis=dx?1:2;
+ if(from.crossingAxis&&from.crossingAxis!==axis)return undefined;
+ const next=earthRoadCell(from.x+dx,from.z+dz,lookup);
+ if(!next||Math.abs(next.y-from.y)>1||next.crossingAxis&&next.crossingAxis!==axis)return undefined;
+ return next;
 }
 
 /** Cardinal, grade-limited traversal of loaded mapped cells. No diagonal shortcut
@@ -41,10 +52,8 @@ export function earthConnectedRoads(x:number,y:number,z:number,radius:number,loo
    if(Math.abs(nx-x)>radius||Math.abs(nz-z)>radius)continue;
    const id=key(nx,nz);
    if(cells.has(id))continue;
-   const axis=dx?1:2;
-   if(from.crossingAxis&&from.crossingAxis!==axis)continue;
-   const next=earthRoadCell(nx,nz,lookup);
-   if(!next||Math.abs(next.y-from.y)>1||next.crossingAxis&&next.crossingAxis!==axis)continue;
+   const next=earthRoadNeighbor(from,dx,dz,lookup);
+   if(!next)continue;
    if(cells.size>=maxCells){limited=true;continue;}
    cells.add(id);queue.push(next);
   }
