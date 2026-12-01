@@ -45,7 +45,12 @@ jobs:
           cd "$RUNNER_TEMP/irodori"
           uv sync --extra cpu --locked
           uv run --no-sync python infer.py --help
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
           ffmpeg -version
+          ffprobe -version
           df -h .
       - name: Generate and validate four enemy samples
         run: python3 scripts/irodori-enemy-audition.py --upstream "$RUNNER_TEMP/irodori" --model "${{ matrix.model }}" --output "audition-${{ matrix.model }}"
