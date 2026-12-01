@@ -1,0 +1,59 @@
+name: Irodori enemy voice audition (CPU)
+on:
+  push:
+    branches: [voice/irodori-enemy-audition]
+    paths:
+      - '.github/workflows/irodori-enemy-audition.yml'
+      - 'scripts/irodori-enemy-audition.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: irodori-enemy-audition-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audition:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [mf, rf]
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      UV_NO_CACHE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/irodori-enemy-audition.py
+            /src/data/humanoidEnemyVoiceLines.ts
+            /docs/humanoid-enemy-voice-lines.md
+            /public/sfx/enemy-voices/high-school/hs_02/attack.ogg
+            /public/sfx/enemy-voices/magic/mg_17/skill.ogg
+            /public/sfx/enemy-voices-vacation/high-school/hs_02/attack.ogg
+            /public/sfx/enemy-voices-vacation/magic/mg_17/skill.ogg
+      - name: Prepare pinned upstream CPU environment
+        run: |
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python -m pip install --disable-pip-version-check uv
+          cd "$RUNNER_TEMP/irodori"
+          uv sync --extra cpu --locked
+          uv run --no-sync python infer.py --help
+          ffmpeg -version
+          df -h .
+      - name: Generate and validate four enemy samples
+        run: python3 scripts/irodori-enemy-audition.py --upstream "$RUNNER_TEMP/irodori" --model "${{ matrix.model }}" --output "audition-${{ matrix.model }}"
+      - name: Upload audition package (7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: irodori-enemy-${{ matrix.model }}
+          path: audition-${{ matrix.model }}/
+          if-no-files-found: warn
+          retention-days: 7
