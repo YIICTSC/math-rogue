@@ -7,9 +7,11 @@ import {earthGeo,earthXY,inEarthWorld,type GeoPoint} from './atlas';
 import AtlasMap from './AtlasMap';
 import PlacePicker from './PlacePicker';
 import {earthColumnColor} from './atlasChunk';
+import {earthConnectedRoads} from './roadConnectivity';
+import {playerHeight} from '../voxel';
 import './atlas.css';
 
-type LocalLayer = Parameters<typeof earthColumnColor>[2];
+type LocalLayer = Parameters<typeof earthColumnColor>[2] | 'connected-road';
 
 export default function AtlasNavigation({world,player,languageMode,onClose,onWarp,onRetry}:{
   world:World; player:Adventurer; languageMode:LanguageMode; onClose:()=>void;
@@ -40,10 +42,13 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
   const chunks=activeEarthChunks(world);
   const column=earthColumn(world,x,z);
   const floor=column?.chunk.heights[column.index];
+  const currentY=playerHeight(world,player);
+  const connected=React.useMemo(()=>local==='connected-road'&&chunks?earthConnectedRoads(x,currentY,z,radius,(wx,wz)=>chunks.column(wx,wz)):undefined,[local,chunks,chunks?.revision,x,z,currentY,radius]);
   const localLayers = [
     ['terrain',L('ボクセル','Voxels','ブロックのちず')],
     ['elevation',L('標高','Elevation','ひょうこう')],
     ['transport',L('道路・鉄道','Roads and rail','どうろとてつどう')],
+    ['connected-road',L('接続道路','Connected roads','つながるどうろ')],
     ['land',L('土地利用','Land use','とちのつかいかた')],
     ['relief',L('地形陰影','Shaded relief','ちけいのかげ')],
   ] as const;
@@ -57,13 +62,13 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       eachEarthCell(chunk,(wx,wz,index)=>{
         const px=wx-x+radius,pz=wz-z+radius;
         if(px<0||pz<0||px>=size||pz>=size)return;
-        const color=earthColumnColor(chunk,index,local);
+        const color=local==='connected-road'?(connected?.cells.has(wx+','+wz)?'#50e7b0':earthColumnColor(chunk,index,'transport')):earthColumnColor(chunk,index,local);
         if(color){control.fillStyle=color;control.fillRect(px,pz,1,1);}
       });
     }
     control.fillStyle='#effff8';control.fillRect(radius-2,radius-2,5,5);
     control.fillStyle='#42a581';control.fillRect(radius-1,radius-1,3,3);
-  },[chunks,chunks?.revision,radius,local,x,z]);
+  },[chunks,chunks?.revision,radius,local,x,z,connected]);
   function select(point:GeoPoint,center=false){
     setSelected(point);setLat(point.lat.toFixed(7));setLon(point.lon.toFixed(7));
     if(center)setFocus({...point});
@@ -118,6 +123,7 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       </div>
       <div className="earth-atlas-map-panel">
         <div className="earth-atlas-chips">{localLayers.map(([key,label])=><button key={key} aria-pressed={local===key} onClick={()=>setLocal(key)}>{label}</button>)}</div>
+        {local==='connected-road'&&<p role="status">{connected?.cells.size?L('緑：現在地と接続する読み込み済み道路（推定）','Green: loaded roads connected to your position (inferred)','みどり：いまいるばしょとつながるどうろ（すいてい）'):L('道路上に移動すると接続範囲を表示します。','Stand on a mapped road to see its connections.','どうろにいどうすると、つながるはんいがみられます。')} {connected?.limited&&L('表示上限に到達','Display limit reached','ひょうじのじょうげんです')} {L('通行規制や車両衝突は未判定。','Traffic restrictions and collisions are not checked.','つうこうきせい・しょうとつはみはんてい。')}</p>}
         <div className="earth-atlas-overview"><canvas ref={canvas} width={radius*2} height={radius*2} aria-label={L('ゲーム内の周辺地図、上が北','Local game map, north at top','ゲームのちず、うえがきた')}/><span className="earth-atlas-scale">{radius*2} m</span></div>
         <div className="earth-atlas-chips">
           <button disabled={radius===32} onClick={()=>setRadius(value=>Math.max(32,value-32))}>{L('拡大','Zoom in','おおきくする')}</button>

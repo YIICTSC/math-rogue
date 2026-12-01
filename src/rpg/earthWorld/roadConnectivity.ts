@@ -1,0 +1,53 @@
+import {EarthCover,type EarthChunk} from './atlasChunk';
+import {MISSING_HEIGHT} from './rasterAtlas';
+import {earthCrossing} from './atlasScenery';
+
+type Lookup=(x:number,z:number)=>{chunk:EarthChunk;index:number}|undefined;
+type RoadCell={x:number;y:number;z:number;crossingAxis:number};
+const directions=[[1,0],[-1,0],[0,1],[0,-1]] as const;
+
+/** Inferred road-deck topology only; not a traffic permission or collision check. */
+export function earthRoadCell(x:number,z:number,lookup:Lookup):RoadCell|undefined{
+ if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z))return undefined;
+ const col=lookup(x,z);
+ if(!col)return undefined;
+ const {chunk:c,index:i}=col,y=c.deck[i],track=c.track[i];
+ if((c.status!=='ready'&&c.status!=='imported')||y===MISSING_HEIGHT||c.heights[i]===MISSING_HEIGHT||
+    c.building[i]||c.water[i]!==MISSING_HEIGHT&&y<=c.water[i])return undefined;
+ if(track){
+  if((track!==1&&track!==2)||!earthCrossing(col,x,z,lookup))return undefined;
+ }else if(c.cover[i]!==EarthCover.road&&c.cover[i]!==EarthCover.marking)return undefined;
+ return {x,y,z,crossingAxis:track};
+}
+
+/** Cardinal, grade-limited traversal of loaded mapped cells. No diagonal shortcut
+ * or turning onto a railway at a crossing. Limit both search radius and work. */
+export function earthConnectedRoads(x:number,y:number,z:number,radius:number,lookup:Lookup,maxCells=8192){
+ const cells=new Set<string>();
+ if(![x,y,z,radius,maxCells].every(Number.isFinite))return {cells,limited:false};
+ x=Math.floor(x);z=Math.floor(z);
+ radius=Math.max(0,Math.min(128,Math.floor(radius)));
+ maxCells=Math.max(1,Math.min(8192,Math.floor(maxCells)));
+ const first=earthRoadCell(x,z,lookup);
+ if(!first||Math.abs(first.y-y)>1)return {cells,limited:false};
+ const key=(x:number,z:number)=>x+','+z;
+ const queue=[first];
+ cells.add(key(x,z));
+ let limited=false;
+ for(let n=0;n<queue.length;n++){
+  const from=queue[n];
+  for(const [dx,dz] of directions){
+   const nx=from.x+dx,nz=from.z+dz;
+   if(Math.abs(nx-x)>radius||Math.abs(nz-z)>radius)continue;
+   const id=key(nx,nz);
+   if(cells.has(id))continue;
+   const axis=dx?1:2;
+   if(from.crossingAxis&&from.crossingAxis!==axis)continue;
+   const next=earthRoadCell(nx,nz,lookup);
+   if(!next||Math.abs(next.y-from.y)>1||next.crossingAxis&&next.crossingAxis!==axis)continue;
+   if(cells.size>=maxCells){limited=true;continue;}
+   cells.add(id);queue.push(next);
+  }
+ }
+ return {cells,limited};
+}

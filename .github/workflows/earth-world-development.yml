@@ -164,6 +164,7 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run server:build
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Web build without deployment
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'

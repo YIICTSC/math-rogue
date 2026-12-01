@@ -88,12 +88,32 @@ try{
   const measured=Number(await canvas.getAttribute('data-camera-y'));
   assert(Number.isFinite(measured));
   await page.screenshot({path:join(output,'creative-flight-3d.png')});
-  await page.keyboard.press('Space');await page.waitForTimeout(70);await page.keyboard.press('Space');
+  // CDP sends real browser key events with controlled timestamps. On CPU-rendered
+  // WebGL, awaiting separate Playwright calls can exceed the 350 ms gesture window.
+  // Keep the production gesture threshold unchanged and check the observed events.
+  await page.evaluate(()=>{
+    window.__creativeSpaceEvents=[];
+    for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+      if(e.code==='Space')window.__creativeSpaceEvents.push({type,time:e.timeStamp,repeat:e.repeat});
+    },true);
+  });
+  async function doubleSpace(hold=false){
+    await page.waitForTimeout(400);
+    const start=Date.now()/1000;
+    const events=[['keyDown',0],['keyUp',.03],['keyDown',.10],...(!hold?[['keyUp',.13]]:[])];
+    await Promise.all(events.map(([type,offset])=>cdp.send('Input.dispatchKeyEvent',{
+      type,key:' ',code:'Space',windowsVirtualKeyCode:32,nativeVirtualKeyCode:32,timestamp:start+offset,
+      ...(type==='keyDown'?{text:' ',unmodifiedText:' '}:{}),
+    })));
+    const observed=await page.evaluate(()=>window.__creativeSpaceEvents.filter(e=>e.type==='keydown'&&!e.repeat).slice(-2));
+    assert.equal(observed.length,2,'Both physical Space presses reached the browser');
+    assert(observed[1].time-observed[0].time<=350,'Space events must arrive within the production double-tap window: '+JSON.stringify(observed));
+  }
+  await doubleSpace();
   await button('飛行',flight).waitFor();
-  await page.waitForTimeout(400);
-  await page.keyboard.press('Space');await page.waitForTimeout(70);await page.keyboard.down('Space');
+  await doubleSpace(true);
   await button('着地',flight).waitFor();const reenabledHeight=await altitude();
-  await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))>=value,reenabledHeight+1);await page.keyboard.up('Space');
+  await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))>=value,reenabledHeight+1);await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32,nativeVirtualKeyCode:32});
   await button('着地',flight).click();await button('飛行',flight).waitFor();
   await button('部屋と操作の詳細').click();
   await button('保存してRPGタイトルへ').click();
@@ -121,6 +141,7 @@ try{
   console.log('PASS production Creative Workshop title, hero selection, 2D/3D flight, landing, separate IndexedDB save and resume.');
 }catch(error){
   console.error(errors,(await page?.locator('body').innerText({timeout:3000}).catch(()=>''))?.slice(0,900));
+  if(page){console.error('3D Space input trace:',await page.evaluate(()=>window.__creativeSpaceEvents??[]).catch(()=>[]));await page.screenshot({path:join(output,'creative-flight-failure.png')}).catch(()=>{});}
   throw error;
 }finally{
   await browser?.close();

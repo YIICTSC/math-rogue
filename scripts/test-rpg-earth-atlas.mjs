@@ -184,6 +184,16 @@ try {
   const crossingStore=new runtime.EarthChunks(project);crossingStore.put(junction);
   const lookup=(x,z)=>crossingStore.column(x,z);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),true);
+  const roadGraph=await load('earthWorld/roadConnectivity');
+  assert.ok(roadGraph.earthRoadCell(4,8,lookup));
+  assert.equal(roadGraph.earthRoadCell(8,1,lookup),undefined);
+  const roads=roadGraph.earthConnectedRoads(4,42,8,12,lookup);
+  assert.ok(roads.cells.has('12,8'),'Connected roadway crosses a same-grade railway');
+  assert.ok(!roads.cells.has('8,1'),'Rail alone is not a road');
+  assert.equal(roadGraph.earthConnectedRoads(4,55,8,12,lookup).cells.size,0);
+  assert.equal(roadGraph.earthConnectedRoads(4,42,8,12,(x,z)=>x===8?undefined:lookup(x,z)).cells.has('12,8'),false);
+  const limitedRoads=roadGraph.earthConnectedRoads(4,42,8,12,lookup,2);
+  assert.equal(limitedRoads.cells.size,2);assert.equal(limitedRoads.limited,true);
   assert.equal(scenery.earthCrossing(lookup(8,1),8,1,lookup),false);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,(x,z)=>x<8?undefined:lookup(x,z)),false);
   // Warning posts use actual road/track continuity and never occupy mapped road cells.
@@ -206,6 +216,7 @@ try {
   const edgeLookup=(x,z)=>edgeStore.column(x,z);
   assert.ok(scenery.earthCrossingPost(edgeLookup(14,12),14,12,edgeLookup));
   assert.ok(scenery.earthCrossingPost(edgeLookup(16,20),16,20,edgeLookup));
+  assert.ok(roadGraph.earthConnectedRoads(10,42,16,12,edgeLookup).cells.has('20,16'),'Road graph crosses loaded chunk boundaries');
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:5,moving:true}]));
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:16,moving:false}]));
   const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
@@ -217,6 +228,7 @@ try {
   assert.equal(grassPitch.cover[7*16+7],chunk.EarthCover.grass);
   const elevated=await chunk.generateEarthChunk(project,0,0,source(42),[{...crossingRoad,tags:{...crossingRoad.tags,bridge:'yes',layer:1}},crossingRail],'ready',async()=>42);
   crossingStore.put(elevated);
+  assert.equal(roadGraph.earthConnectedRoads(4,46,8,12,lookup).cells.has('12,8'),false,'Grade-separated rail does not connect road decks');
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:8,moving:false}]),false);
@@ -310,6 +322,31 @@ try {
   assert.equal(imported.voxels.placedBy['135,45,107'],'campus');
   await assert.rejects(()=>importer.installAtlasBuild(imported,'campus',campusCells));
   importStream.stop();
+  // Existing watercraft and glide movement must keep wide-world 2D/3D coordinates aligned.
+  const transport=await load('transport');
+  const boatWorld=worldApi.createEarthWorld(project,undefined,10000);
+  const boatChunks=new runtime.EarthChunks(project);
+  const pond={type:'area',kind:'water',id:1901,rings:[[{x:992,z:0},{x:1024,z:0},{x:1024,z:16},{x:992,z:16}]],bounds:[992,0,1024,16],tags:{}};
+  for(let cx=62;cx<=63;cx++)boatChunks.put(await chunk.generateEarthChunk(project,cx,0,source(42),[pond],'ready',async()=>42));
+  runtime.attachEarthChunks(boatWorld,boatChunks);
+  assert.ok(engine.addPlayer(boatWorld,'boat-tester','Tester'));
+  boatWorld.hostId='boat-tester';boatWorld.started=true;
+  const sailor=boatWorld.players['boat-tester'];
+  sailor.x=0;sailor.y=0;sailor.position3D={x:1000.9,y:42.18,z:8.5,surface2D:true,layered2D:true};
+  boatWorld.transport={sequence:1,boats:{'boat-1':{id:'boat-1',item:'rowboat',owner:sailor.id,rider:sailor.id,x:1000.9,y:42,z:8.5,heading:0,cargo:{}}}};
+  transport.restoreTransport(boatWorld,20_000);
+  assert.equal(transport.boardedBoat(boatWorld,sailor.id)?.id,'boat-1');
+  assert.equal(sailor.x,1000);assert.equal(sailor.y,8);
+  sailor.lastMove=20_000;
+  assert.equal(transport.steerTransport(boatWorld,sailor,.4,0,true,20_100),true);
+  assert.equal(sailor.x,1001);assert.equal(sailor.x,Math.floor(sailor.position3D.x));assert.equal(sailor.y,Math.floor(sailor.position3D.z));
+  // Glider flight uses the same position writer, with no new save or network fields.
+  delete boatWorld.transport;
+  sailor.position3D={x:1002.5,y:50,z:8.5,surface2D:false,layered2D:false};
+  sailor.gliding={dx:1,dz:0,lastUpdate:21_000,boost:0,usedBoost:false};
+  transport.advanceTransport(boatWorld,21_250);
+  assert.ok(sailor.position3D.x>1002.5);
+  assert.equal(sailor.x,Math.floor(sailor.position3D.x));assert.equal(sailor.y,Math.floor(sailor.position3D.z));
   const missing=await chunk.generateEarthChunk(project,0,0,source(terrain.MISSING_HEIGHT),[],'failed',async()=>undefined);
   assert.equal(chunk.naturalEarthBlock(missing,0,0,0,0),null);
   console.log(JSON.stringify({distance:Math.floor(explorer.position3D.x),keptChunks:receiver.size,rasterFixtures:'synthetic',source:'real Geofabrik snapshot',tomisato:tomisato.counts}));
