@@ -25,6 +25,7 @@ READING_OVERRIDES = {
     "standard-mg_17-defense": "ろうへき、たれろ。",
     "standard-mg_17-damage": "ひがゆらいだ。",
     "standard-mg_17-defeat": "しょうとうです。",
+    "vacation-hs_02-attack": "サンプルさいしゅ。ていこうはむいみよ。",
     "vacation-hs_02-spawn": "そのさんご、さいしゅきょかはでてる？",
     "vacation-hs_02-skill": "さんごはんのう、きけんいき――かくりする！",
 }
@@ -195,12 +196,12 @@ def main():
                 assert ref.is_file() and sha(ref)==ledger["references"][speaker]["sha256"]
                 run(["ffmpeg","-v","error","-y","-i",str(ref),str(refwav)])
             else:
-                anchor=next(r for r in group if r["action"]==("attack" if speaker=="ENEMY_VACATION_HS_02" else "spawn"))
+                anchor=next(r for r in group if r["action"]==("defense" if speaker=="ENEMY_VACATION_HS_02" else "spawn"))
                 # Synthetic anchor from the same fictional character, no real-person cloning.
                 text=anchor["text"]
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
                     key=f'{speaker}-ref-r{cfg["round"]}-{i}'
-                    secs=([3.3,3.7,3.1][i] if speaker=="ENEMY_VACATION_HS_02" else budget(text,scale))
+                    secs=budget(text,scale)
                     wav=synth(READING_OVERRIDES.get(anchor["id"],text),caption(anchor)+common,key,secs)
                     check=inspect(wav,text,secs)
                     ledger["attempts"][key]=check;save()
@@ -217,7 +218,7 @@ def main():
                 if rid in ledger["accepted"]: continue
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
                     key=f'{rid}-r{cfg["round"]}-{i}'
-                    secs=budget(row["text"],scale)
+                    secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale)
                     cap=caption(row)+DIRECTION[row["action"]]+common
                     try:
                         spoken=READING_OVERRIDES.get(rid,row["text"])
