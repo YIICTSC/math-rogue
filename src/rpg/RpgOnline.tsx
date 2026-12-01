@@ -522,7 +522,7 @@ export default function RpgOnline({
     const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
     const forward=()=>held.has('w')||held.has('arrowup');
     const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
-    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,performance.now());};
+    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
     const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
     const sendHorizontal=(dx:number,dy:number)=>{const dash=isFlight()&&forwardTap.active&&dy<0;const speed=dash?.512:.256;const v=relativeMove(dx*speed,dy*speed,navigation.current.facing);room.current?.send({type:'voxel-move',...v,...(dash?{flightDash:true as const}:{})});};
@@ -554,7 +554,7 @@ export default function RpgOnline({
         e.preventDefault();
         if(e.repeat)return;
         // Only a new physical press after release counts; keyboard auto-repeat never toggles flight.
-        const toggle=spaceTap.update(true,performance.now());
+        const toggle=spaceTap.update(true,e.timeStamp);
         destination.current=null;walkingRoute.current=[];
         if(toggle){
           verticalHeld.delete('Space');
