@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { mkdtemp, rm, stat, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +18,7 @@ try{
       export { TOWN_SHOPS } from './src/mini-games/pixel-rpg/towns';
       export * from './src/mini-games/pixel-rpg/campaign';
       export * from './src/mini-games/pixel-rpg/catalog';
+      export { jobCardArtworkPath } from './src/mini-games/pixel-rpg/jobCardArt';
       export * from './src/mini-games/pixel-rpg/save';
       export * from './src/mini-games/pixel-rpg/world';
       export * from './src/mini-games/pixel-rpg/music';
@@ -36,6 +37,22 @@ try{
   });
   const m=await import(pathToFileURL(outfile));
   assert.equal(m.JOB_LIST.length,26);
+  const jobArtwork=new Set();
+  for (const job of m.JOB_LIST) for (const technique of [job.signature,job.mastery]) {
+    const path=m.jobCardArtworkPath(technique.id);
+    assert.equal(path,'sprites/pixel-rpg/cards/pixel-rpg-'+technique.id.replace(':','-')+'.webp');
+    const bytes=await readFile('public/'+path);
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');
+    assert.equal(bytes.toString('ascii',8,16),'WEBPVP8 ');
+    assert.equal(bytes.readUInt16LE(26)&0x3fff,1024);
+    assert.equal(bytes.readUInt16LE(28)&0x3fff,559);
+    assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
+    jobArtwork.add(path);
+  }
+  assert.equal(jobArtwork.size,52);
+  assert.equal(m.jobCardArtworkPath('unknown'),undefined);
+  assert.equal(m.jobCardArtworkPath('job:unreleased'),undefined);
+  console.log('PASS: 52 dedicated job card asset paths and dimensions');
   assert.equal(m.HERO_LIST.length,53);
   assert(m.PROTAGONISTS.concat(m.ABYSS_HEROES).every(hero=>m.HEROES[hero.id]));
   const actorVoice=m.resolveBattleVoice('dungeons2-lyria','attack',()=>0);

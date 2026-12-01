@@ -5,6 +5,7 @@ import { assetUrl } from '../../utils/assetPaths';
 import { getAge9CardArtAlias, getCardIllustrationPaths } from '../../utils/cardIllustration';
 import { getMagicCardArtUrl } from '../../utils/cardArtPaths';
 import type { Technique } from './catalog';
+import { jobCardArtworkPath } from './jobCardArt';
 
 const elementalExamples: Record<Technique['element'], string> = {
   steel:'STRIKE', fire:'INFLAME', ice:'DEFEND', storm:'BALL_LIGHTNING', wind:'QUICK_SLASH', light:'BRILLIANCE', dark:'CATALYST',
@@ -12,6 +13,7 @@ const elementalExamples: Record<Technique['element'], string> = {
 
 export function TechniqueArtwork({ technique }: { technique: Technique }) {
   const { skill, source } = technique;
+  const dedicated = jobCardArtworkPath(technique.id);
   const fallbackKey = skill.summon ? 'YOSEI_HOSHI' : skill.heal ? 'MEDICINAL_ALOE' : skill.block && !skill.damage ? 'DEFEND'
     : skill.transform ? 'APOTHEOSIS' : skill.draw && !skill.damage ? 'DISCOVERY' : elementalExamples[technique.element];
   const fallback = CARDS_LIBRARY[fallbackKey];
@@ -20,7 +22,7 @@ export function TechniqueArtwork({ technique }: { technique: Technique }) {
     source.highSchoolCardArtIndex === undefined ? null : assetUrl(`sprites/high-school/cards/${source.highSchoolCardArtIndex}.webp`),
     ...getCardIllustrationPaths(source.id, source.name, source.originalNames).filter(path => !path.includes('/unknown-card.'))] : [];
   return <ResilientAssetImage className="pr-card-art" decoding="async" alt="" aria-hidden="true"
-    sources={[...original, ...getCardIllustrationPaths(fallbackKey, fallback.name)]} fallback={<Sparkles aria-hidden="true" />} />;
+    sources={[dedicated ? assetUrl(dedicated) : null, ...original, ...getCardIllustrationPaths(fallbackKey, fallback.name)]} fallback={<Sparkles aria-hidden="true" />} />;
 }
 
 export function TechniqueStrip({ parts }: { parts: readonly Technique[] }) {
