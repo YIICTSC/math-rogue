@@ -3,6 +3,8 @@ import {atlasMapColor,earthEditedBlocks} from './earthWorld/atlasRuntime';
 import {EARTH_COORDINATE_LIMIT,earthChunkAt} from './earthWorld/atlas';
 import { drawBeaconMarkers, drawMachineCarts, drawMachineLayer, drawSurfaceMachines, type MachineLayer } from './machineLayer';
 import { drawGlider, drawWatercraft } from './transportDrawing';
+import {drawRoadCar} from './earthWorld/roadCarDrawing';
+import {roadCarHidesRider} from './earthWorld/roadCarModel';
 import { CAVERNS, cacheRecord, cavernCache, cavernEntrance, currentCavern } from './subsurface';
 import { packAnimals, ridingAnimal } from './packAnimals';
 import { isMachinePart } from './machineryParts';
@@ -335,6 +337,7 @@ export default function WorldCanvas({
         drawMachineLayer(c, w, T, viewBounds, layer);
         drawMachineCarts(c, w, T, viewBounds, layer.height);
         drawWatercraft(c,w,T,viewBounds,time,layer.height);
+        drawRoadCar(c,w,T,viewBounds,layer.height);
         if(realm&&Math.abs(terrainHeight(w,REALM_GATE.x,REALM_GATE.z)-layer.height)<=1)drawCavernMark(c,REALM_GATE.x,REALM_GATE.z,'#9aebee','↥');
         const cavern=currentCavern(w,p);
         if (cavern && Math.abs(layer.height-CAVERNS[cavern.id].floor)<=1) {
@@ -524,7 +527,8 @@ export default function WorldCanvas({
         const walking=rider&&w.life.now-rider.lastMove<900;
         drawCreature(c,animal.kind,animal.x*T,animal.z*T+8,28,walking?'walk':'greet',facing,prefs.reducedMotion?0:time);
       }
-      Object.values(w.players).filter(p => !p.spectator && !p.life?.indoors && !currentCavern(w,p))
+      drawRoadCar(c,w,T,viewBounds,undefined,overview);
+      Object.values(w.players).filter(p => !p.spectator && !p.life?.indoors && !currentCavern(w,p) && !roadCarHidesRider(w,p.id))
         .sort((a, b) => mapPosition(a).z - mapPosition(b).z)
         .forEach((q) => person(c, q, prefs.reducedMotion?0:time, ridingAnimal(w,q.id)?11:0));
       c.restore();
