@@ -1,0 +1,64 @@
+name: Irodori enemy voice tail QA (CPU)
+on:
+  push:
+    branches: [voice/irodori-enemy-audition]
+    paths:
+      - '.github/workflows/irodori-enemy-tail-qa.yml'
+      - 'scripts/irodori-enemy-tail-qa.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: irodori-enemy-tail-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tail-qa:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [mf, rf]
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/irodori-enemy-tail-qa.py
+            /src/data/humanoidEnemyVoiceLines.ts
+            /docs/humanoid-enemy-voice-lines.md
+      - uses: actions/download-artifact@v4
+        with:
+          name: irodori-enemy-${{ matrix.model }}
+          path: previous
+          run-id: '46592824298'
+          github-token: ${{ github.token }}
+      - name: Install CPU synthesis and independent Japanese ASR
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+          python3 -m venv "$RUNNER_TEMP/asr"
+          "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Transcribe original and generate bounded candidates
+        run: |
+          "$RUNNER_TEMP/asr/bin/python" scripts/irodori-enemy-tail-qa.py --upstream "$RUNNER_TEMP/irodori" --previous previous --model "${{ matrix.model }}" --output "tail-qa-${{ matrix.model }}"
+      - name: Upload comparison and quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: irodori-enemy-tail-${{ matrix.model }}
+          path: tail-qa-${{ matrix.model }}/
+          if-no-files-found: warn
+          retention-days: 7
