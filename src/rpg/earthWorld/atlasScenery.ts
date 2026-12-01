@@ -61,25 +61,29 @@ export function earthCrossingPost(column:Column,x:number,z:number,lookup:Lookup)
 }
 
 type CrossingCart={x:number;y:number;z:number;moving:boolean};
-/** Bounded loaded-track search. This is a game warning, not a prediction of actual trains.
+/** Warn about a cart occupying a nearby crossing even if stopped, or a moving cart on connected track.
+ * Bounded loaded-track search. This is a game warning, not a prediction of actual trains.
  * Ignore disconnected/grade-separated rails, and never claim a clear crossing from missing tiles. */
 export function earthCrossingTraffic(x:number,y:number,z:number,lookup:Lookup,carts:readonly CrossingCart[]){
  const ax=Math.floor(x),az=Math.floor(z);
  const near=carts.filter(c=>Math.abs(c.x-ax)<=32&&Math.abs(c.z-az)<=32&&Math.abs(c.y-y)<=8);
  if(!near.length)return false;
- const occupied=new Set(near.filter(c=>c.moving).map(c=>[c.x,c.y,c.z].join(',')));
- if(!occupied.size)return false;
+ const occupied=new Set(near.map(c=>[c.x,c.y,c.z].join(',')));
+ const moving=new Set(near.filter(c=>c.moving).map(c=>[c.x,c.y,c.z].join(',')));
  type Cell={x:number;y:number;z:number;distance:number};
  const queue:Cell[]=[],seen=new Set<string>();
  const add=(cell:Cell)=>{const key=[cell.x,cell.y,cell.z].join(',');if(!seen.has(key)){seen.add(key);queue.push(cell);}};
  for(let dz=-5;dz<=5;dz++)for(let dx=-5;dx<=5;dx++){
   if(dx*dx+dz*dz>25)continue;
   const c=lookup(ax+dx,az+dz);
-  if(c&&Math.abs(grade(c)-y)<=2&&earthCrossing(c,ax+dx,az+dz,lookup))add({x:ax+dx,y:grade(c),z:az+dz,distance:0});
+  if(c&&Math.abs(grade(c)-y)<=2&&earthCrossing(c,ax+dx,az+dz,lookup)){
+   if(occupied.has([ax+dx,grade(c),az+dz].join(',')))return true;
+   if(moving.size)add({x:ax+dx,y:grade(c),z:az+dz,distance:0});
+  }
  }
  for(let i=0;i<queue.length&&i<1536;i++){
   const cell=queue[i];
-  if(occupied.has([cell.x,cell.y,cell.z].join(',')))return true;
+  if(moving.has([cell.x,cell.y,cell.z].join(',')))return true;
   if(cell.distance>=24)continue;
   for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
    const c=lookup(cell.x+dx,cell.z+dz);
