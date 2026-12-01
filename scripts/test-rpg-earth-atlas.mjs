@@ -184,6 +184,16 @@ try {
   const crossingStore=new runtime.EarthChunks(project);crossingStore.put(junction);
   const lookup=(x,z)=>crossingStore.column(x,z);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),true);
+  const roadGraph=await load('earthWorld/roadConnectivity');
+  assert.ok(roadGraph.earthRoadCell(4,8,lookup));
+  assert.equal(roadGraph.earthRoadCell(8,1,lookup),undefined);
+  const roads=roadGraph.earthConnectedRoads(4,42,8,12,lookup);
+  assert.ok(roads.cells.has('12,8'),'Connected roadway crosses a same-grade railway');
+  assert.ok(!roads.cells.has('8,1'),'Rail alone is not a road');
+  assert.equal(roadGraph.earthConnectedRoads(4,55,8,12,lookup).cells.size,0);
+  assert.equal(roadGraph.earthConnectedRoads(4,42,8,12,(x,z)=>x===8?undefined:lookup(x,z)).cells.has('12,8'),false);
+  const limitedRoads=roadGraph.earthConnectedRoads(4,42,8,12,lookup,2);
+  assert.equal(limitedRoads.cells.size,2);assert.equal(limitedRoads.limited,true);
   assert.equal(scenery.earthCrossing(lookup(8,1),8,1,lookup),false);
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,(x,z)=>x<8?undefined:lookup(x,z)),false);
   // Warning posts use actual road/track continuity and never occupy mapped road cells.
@@ -206,6 +216,7 @@ try {
   const edgeLookup=(x,z)=>edgeStore.column(x,z);
   assert.ok(scenery.earthCrossingPost(edgeLookup(14,12),14,12,edgeLookup));
   assert.ok(scenery.earthCrossingPost(edgeLookup(16,20),16,20,edgeLookup));
+  assert.ok(roadGraph.earthConnectedRoads(10,42,16,12,edgeLookup).cells.has('20,16'),'Road graph crosses loaded chunk boundaries');
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:5,moving:true}]));
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:16,moving:false}]));
   const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
@@ -217,6 +228,7 @@ try {
   assert.equal(grassPitch.cover[7*16+7],chunk.EarthCover.grass);
   const elevated=await chunk.generateEarthChunk(project,0,0,source(42),[{...crossingRoad,tags:{...crossingRoad.tags,bridge:'yes',layer:1}},crossingRail],'ready',async()=>42);
   crossingStore.put(elevated);
+  assert.equal(roadGraph.earthConnectedRoads(4,46,8,12,lookup).cells.has('12,8'),false,'Grade-separated rail does not connect road decks');
   assert.equal(scenery.earthCrossing(lookup(8,8),8,8,lookup),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:8,moving:false}]),false);
