@@ -118,16 +118,23 @@ try{
   await button('部屋と操作の詳細').click();
   await button('保存してRPGタイトルへ').click();
   await workshop.waitFor();
-  const saved=await page.evaluate(async()=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open('learning-rogue-rpg-world',1);
+  // The legacy v1 fixture above is intentionally migrated by the production save
+  // implementation. Inspect the resulting database without requesting a downgrade.
+  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{
+    const request=indexedDB.open('learning-rogue-rpg-world');
+    request.onupgradeneeded=()=>request.transaction.abort();
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
-      const db=request.result,tx=db.transaction('saves','readonly'),store=tx.objectStore('saves');
+      const db=request.result,version=db.version,stores=Array.from(db.objectStoreNames);
+      if(!stores.includes('saves')){db.close();reject(new Error('Missing saves store'));return;}
+      const tx=db.transaction('saves','readonly'),store=tx.objectStore('saves');
       const adventure=store.get('latest'),creative=store.get('creative');
-      tx.oncomplete=()=>{db.close();resolve({latest:adventure.result,creative:creative.result});};
-      tx.onerror=()=>reject(tx.error);
+      tx.oncomplete=()=>{db.close();resolve({version,stores,latest:adventure.result,creative:creative.result});};
+      tx.onerror=tx.onabort=()=>{db.close();reject(tx.error??new Error('Save read aborted'));};
     };
   }));
+  assert(saved.version>=2,'Legacy save must migrate to the Earth-capable database schema');
+  for(const name of ['saves','earth-chunk-edits','earth-project-sources'])assert(saved.stores.includes(name),'Migrated database must retain '+name);
   assert.equal(saved.latest?.world.seed,seed);
   assert.deepEqual(saved.latest?.world.players.local.life.bag,normal.players.local.life.bag);
   assert.equal(saved.creative?.world.creative,true);
