@@ -176,3 +176,6 @@ Crossing regression also spans four neighbouring chunks; near-mesh invalidation 
 
 ## Realism iteration 9 (development)
 Earth railway carts have distinct compact locomotive, passenger/open cart, freight, hopper and workshop appearances in 3D, with matching 2D colors. Geometry is procedural and fits the existing one-cell track physics; it is not a full-size passenger train, licensed real rolling stock or new transport simulation. The existing cart inspector offers north/east/south/west departure direction buttons only for supported connected rails on an idle Earth cart without a route or timetable, excluding the coupled trailer. The authority validates ownership/rider, reach, sandbox and valid connected directions. Current speed is displayed in km/h. Existing worlds outside Earth retain original appearance and controls. Tests replace direct cart direction mutation with the validated command, verify reverse travel and reject impossible directions; model bounds/color tests added. Browser visual testing and full CI remain required. No road car, active timetable expansion or online persistence changes.
+
+
+第9弾 PR #181: push CI 46559039746 の verify / code-lab-browser / earth-peer-network が合格し、main `c94def110af036c64090f5e9d1e9a8bcd1530e6c` に反映済み。実寸車両と実地形での走行検証は未完。第10弾の踏切内停車警告については [検証記録](earth-world-crossing-occupancy.md) を参照。
