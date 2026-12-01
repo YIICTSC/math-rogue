@@ -24,16 +24,29 @@ export function earthRoadDriveStep(w:World,from:RoadDrivePoint,dx:number,dz:numb
  if(carts.some(cart=>cart.x===next.x&&cart.z===next.z&&Math.abs(cart.y-next.y)<1)||
    !start.crossingAxis&&next.crossingAxis&&earthCrossingTraffic(next.x+.5,next.y,next.z+.5,lookup,carts))
    return {ok:false,reason:'crossing'};
- const clear=(cell:RoadCell)=>{
-   const water=voxelWater(w,cell.x,cell.z,cell.y);
-   const placed=placedWater(w,cell.x,cell.z,cell.y);
-   return (!water||water.surface<=cell.y)&&(!placed||placed.surface<=cell.y)&&
-     floorAt(w,cell.x,cell.z,cell.y,cell.y)===cell.y&&bodyClear(w,cell.x,cell.z,cell.y,cell.y+2);
- };
- if(!clear(start)||!clear(next))return {ok:false,reason:'obstacle'};
+ if(!roadCellClear(w,start)||!roadCellClear(w,next))return {ok:false,reason:'obstacle'};
  // For a grade transition, check both columns at the higher body level as well.
  const high=Math.max(start.y,next.y);
  if(!bodyClear(w,start.x,start.z,high,high+2)||!bodyClear(w,next.x,next.z,high,high+2))
    return {ok:false,reason:'obstacle'};
  return {ok:true,point:{x:next.x+.5,y:next.y,z:next.z+.5}};
+}
+
+/** Use authoritative floor and fluid queries for both parking and motion. */
+function roadCellClear(w:World,cell:RoadCell){
+ const water=voxelWater(w,cell.x,cell.z,cell.y);
+ const placed=placedWater(w,cell.x,cell.z,cell.y);
+ return (!water||water.surface<=cell.y)&&(!placed||placed.surface<=cell.y)&&
+   floorAt(w,cell.x,cell.z,cell.y,cell.y)===cell.y&&bodyClear(w,cell.x,cell.z,cell.y,cell.y+2);
+}
+
+/** A parking/boarding point cannot occupy an inferred railway crossing. */
+export function earthRoadParkingPoint(w:World,point:RoadDrivePoint):RoadDrivePoint|undefined{
+ if(!w.earthProject||w.dimensionId||![point.x,point.y,point.z].every(Number.isFinite)||
+    !voxelWorldReady(w,point.x,point.z))return undefined;
+ const lookup=(x:number,z:number)=>voxelWorldReady(w,x,z)?earthColumn(w,x,z):undefined;
+ const cell=earthRoadCell(Math.floor(point.x),Math.floor(point.z),lookup);
+ if(!cell||cell.crossingAxis||Math.abs(cell.y-point.y)>.25||!roadCellClear(w,cell))return undefined;
+ if(machineCarts(w).some(c=>c.x===cell.x&&c.z===cell.z&&Math.abs(c.y-cell.y)<1))return undefined;
+ return {x:cell.x+.5,y:cell.y,z:cell.z+.5};
 }
