@@ -248,7 +248,7 @@ export class EarthChunkMeshes {
     for (const {chunk,distance} of candidates) {
       const name = earthChunkKey(chunk.cx,chunk.cz);
       const step = distance <= (this.low ? 2 : 3.3) ? 1 : distance <= 5.2 ? 2 : 4;
-      const neighbours = sides.map(({dx,dz}) => store.get(chunk.cx+dx,chunk.cz+dz));
+      const neighbours = [...sides,{dx:-1,dz:-1},{dx:1,dz:-1},{dx:-1,dz:1},{dx:1,dz:1}].map(({dx,dz}) => store.get(chunk.cx+dx,chunk.cz+dz));
       const previous = this.objects.get(name);
       if (previous && previous.chunk === chunk && previous.step === step && previous.edits === edits &&
         previous.neighbours.every((item,i) => item === neighbours[i])) continue;

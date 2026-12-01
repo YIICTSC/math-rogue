@@ -191,11 +191,19 @@ try {
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){
     const col=lookup(x,z);if(scenery.earthCrossingPost(col,x,z,lookup))posts.push([x,z]);
   }
-  assert.deepEqual(posts,[[7,5],[9,12]]);
+  assert.deepEqual(posts,[[7,4],[9,12]]);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:true}]),true);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:42,z:2,moving:false}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,lookup,[{x:8,y:46,z:2,moving:true}]),false);
   assert.equal(scenery.earthCrossingTraffic(7.5,42,8.5,(x,z)=>z===3?undefined:lookup(x,z),[{x:8,y:42,z:2,moving:true}]),false);
+  const edgeRoad={...crossingRoad,a:{x:-20,z:16.5},b:{x:40,z:16.5},bounds:[-20,16.5,40,16.5]};
+  const edgeRail={...crossingRail,a:{x:15.5,z:-20},b:{x:15.5,z:40},bounds:[15.5,-20,15.5,40]};
+  const edgeStore=new runtime.EarthChunks(project);
+  for(let cz=0;cz<=1;cz++)for(let cx=0;cx<=1;cx++)edgeStore.put(await chunk.generateEarthChunk(project,cx,cz,source(42),[edgeRoad,edgeRail],'ready',async()=>42));
+  const edgeLookup=(x,z)=>edgeStore.column(x,z);
+  assert.ok(scenery.earthCrossingPost(edgeLookup(14,12),14,12,edgeLookup));
+  assert.ok(scenery.earthCrossingPost(edgeLookup(16,20),16,20,edgeLookup));
+  assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:5,moving:true}]));
   const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
   const schoolField=await chunk.generateEarthChunk(project,0,0,source(42),[pitch,park],'ready',async()=>42);
   assert.equal(schoolField.cover[7*16+7],chunk.EarthCover.sand);
