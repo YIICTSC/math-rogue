@@ -62,6 +62,8 @@ import {nearbyResources} from './nearbyResources';
 import {audioService} from '../services/audioService';
 import {useCompactRpgLayout} from './mobileLayout';
 import TouchPad from './TouchPad';
+import FlightVerticalButton from './FlightVerticalButton';
+import {ForwardFlightTap,FLIGHT_VERTICAL_REPEAT_MS} from './flightInput';
 import HomeRoom from './HomeRoom';
 import LifePanel from './LifePanel';
 import { gatherCost, natureAt, resourceReady } from './life';
@@ -517,13 +519,17 @@ export default function RpgOnline({
   const turn=(n:number)=>setFacing(((n%4)+4)%4);
   useEffect(() => {
     if (!active || interactionBlocked) destination.current = null;
-    const held=new Set<string>();
-    const release=(e:KeyboardEvent)=>held.delete(e.key.toLowerCase());
-    const stop=()=>held.clear();
+    const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
+    const forward=()=>held.has('w')||held.has('arrowup');
+    const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
+    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
+    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();};
+    const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
+    const sendHorizontal=(dx:number,dy:number)=>{const dash=isFlight()&&forwardTap.active&&dy<0;const speed=dash?.512:.256;const v=relativeMove(dx*speed,dy*speed,navigation.current.facing);room.current?.send({type:'voxel-move',...v,...(dash?{flightDash:true as const}:{})});};
     const key = (e: KeyboardEvent) => {
       if (
-        !latest.current.active ||
-        (e.target as HTMLElement).closest("input,textarea,select,[role=dialog]")
+        !latest.current.active || document.hidden || !!document.querySelector('[role=dialog]') ||
+        (e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true],[role=dialog]")
       )
         return;
       if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
@@ -544,18 +550,33 @@ export default function RpgOnline({
       };
       if(navigation.current.threeD&&["q","r"].includes(e.key.toLowerCase())){e.preventDefault();setFacing(n=>(n+(e.key.toLowerCase()==="q"?3:1))%4);return;}
       const flight=latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
-      if(flight&&!navigation.current.threeD&&(e.code==='Space'||e.code==='KeyC')){
+      if(e.code==='Space'&&latest.current.world?.creative&&latest.current.world.started&&!latest.current.world.ended&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
         e.preventDefault();
-        room.current?.send({type:e.code==='Space'?'voxel-jump':'voxel-dive'});
+        if(e.repeat)return;
+        // Only a new physical press after release counts; keyboard auto-repeat never toggles flight.
+        const toggle=spaceTap.update(true,e.timeStamp);
+        destination.current=null;walkingRoute.current=[];
+        if(toggle){
+          verticalHeld.delete('Space');
+          if(!flight)verticalHeld.add('Space'); // wait for authoritative flight activation, then ascend if still held
+          room.current?.send({type:'voxel-creative-flight'});
+        }else if(flight){verticalHeld.add('Space');verticalStep();}
+        else if(navigation.current.threeD)room.current?.send({type:'voxel-jump'});
+        return;
+      }
+      if(flight&&e.code==='KeyC'){
+        e.preventDefault();
+        if(!e.repeat){verticalHeld.add(e.code);verticalStep();}
         return;
       }
       const dir = dirs[e.key];
       if (dir) {
         e.preventDefault();
         destination.current = null;
-        if(navigation.current.threeD){if(!e.repeat){held.add(e.key.toLowerCase());const v=relativeMove(dir[0]*.256,dir[1]*.256,navigation.current.facing);room.current?.send({type:"voxel-move",...v});}return;}
+        if(!e.repeat){held.add(e.key.toLowerCase());if(flight)forwardTap.update(forward(),performance.now());else forwardTap.reset();}
+        if(navigation.current.threeD){if(!e.repeat)sendHorizontal(dir[0],dir[1]);return;}
         const step={dx:dir[0],dy:dir[1]};lastDirection.current=step;
-        room.current?.send(navigation.current.threeD?{type:"voxel-move",dx:step.dx*.32,dy:step.dy*.32}:{type:"move",...step});
+        room.current?.send({type:'move',...step,...(flight&&forwardTap.active&&step.dy<0?{flightDash:true as const}:{})});
       }
       if (e.key.toLowerCase() === "e") {
         e.preventDefault();
@@ -563,7 +584,10 @@ export default function RpgOnline({
       }
     };
     window.addEventListener("keydown", key);window.addEventListener("keyup",release);window.addEventListener("blur",stop);
-    const freeTimer=window.setInterval(()=>{if(!navigation.current.threeD||!latest.current.active||document.activeElement?.closest("[role=dialog]")){held.clear();return;}const dx=Number(held.has("d")||held.has("arrowright"))-Number(held.has("a")||held.has("arrowleft")),dy=Number(held.has("s")||held.has("arrowdown"))-Number(held.has("w")||held.has("arrowup"));const l=Math.hypot(dx,dy);if(l){const v=relativeMove(dx/l*.256,dy/l*.256,navigation.current.facing);room.current?.send({type:"voxel-move",...v});}},80);
+    const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
+    document.addEventListener('visibilitychange',stop);
+    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!latest.current.world?.creative){verticalHeld.clear();forwardTap.reset();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');forwardTap.reset();return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
+    const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!navigation.current.threeD)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
     const timer = window.setInterval(() => {
       const w = latest.current.world,
         p = w?.players[room.current?.selfId || ""],
@@ -577,7 +601,7 @@ export default function RpgOnline({
       else destination.current=null;
     }, 160);
     return () => {
-      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);clearInterval(freeTimer);
+      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);document.removeEventListener('visibilitychange',stop);clearInterval(freeTimer);clearInterval(verticalTimer);
       clearInterval(timer);
     };
   }, [active, interactionBlocked, interact]);
@@ -606,7 +630,7 @@ export default function RpgOnline({
   const quickTiles=compact&&world&&me&&!world.creative&&!dimension&&!exterior&&!spectating&&!me.life?.indoors&&!currentCavern(world,me)?nearbyResources(world,me).filter((tile,index,all)=>world.tiles[tile]!=='water'||all.find(t=>world.tiles[t]==='water')===tile):[];
   useEffect(()=>{if(compact&&me?.life?.work){destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);}},[compact,me?.life?.work?.started]);
   const openLife=()=>{destination.current=null;walkingRoute.current=[];setDetail(null);setLifeTarget(null);if(exterior)setLifeInitialTab('craft');setLifeOpen(true);};
-  const move=(dx:number,dy:number)=>{if(!latest.current.active)return;destination.current=null;walkingRoute.current=[];const step=navigation.current.threeD?relativeMove(dx,dy,navigation.current.facing):{dx,dy};if(!navigation.current.threeD)lastDirection.current={dx,dy};room.current?.send(navigation.current.threeD?{type:'voxel-move',dx:step.dx*.32,dy:step.dy*.32}:{type:'move',...step});};
+  const move=(dx:number,dy:number,flightDash=false)=>{if(!latest.current.active)return;destination.current=null;walkingRoute.current=[];const step=navigation.current.threeD?relativeMove(dx,dy,navigation.current.facing):{dx,dy};if(!navigation.current.threeD)lastDirection.current={dx,dy};const dash=flightDash&&!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;const speed=dash?.64:.32;room.current?.send(navigation.current.threeD?{type:'voxel-move',dx:step.dx*speed,dy:step.dy*speed,...(dash?{flightDash:true as const}:{})}:{type:'move',...step,...(dash?{flightDash:true as const}:{})});};
   const hudHp=spectating?watched?.hp||0:player.currentHp,hudMaxHp=spectating?watched?.maxHp||1:player.maxHp;
   const close = () => {
     void persist(true);
@@ -812,10 +836,8 @@ export default function RpgOnline({
                       {me.creativeFlight?L('着地','Land','ちゃくち'):L('飛行','Fly','ひこう')}
                     </button>
                     {me.creativeFlight&&prefs.mapView==='2D'&&<>
-                      <button aria-label={L('上昇','Ascend','じょうしょう')} disabled={!latest.current.active}
-                        {...multiTouchAction(()=>room.current?.send({type:'voxel-jump'}))}>↑</button>
-                      <button aria-label={L('下降','Descend','かこう')} disabled={!latest.current.active}
-                        {...multiTouchAction(()=>room.current?.send({type:'voxel-dive'}))}>↓</button>
+                      <FlightVerticalButton label={L('上昇','Ascend','じょうしょう')} disabled={!latest.current.active} onStep={()=>room.current?.send({type:'voxel-jump'})}>↑</FlightVerticalButton>
+                      <FlightVerticalButton label={L('下降','Descend','かこう')} disabled={!latest.current.active} onStep={()=>room.current?.send({type:'voxel-dive'})}>↓</FlightVerticalButton>
                     </>}
                     {me.creativeFlight&&<span>Y {Math.round(me.position3D?.y??0)}</span>}
                   </div>}
@@ -865,7 +887,7 @@ export default function RpgOnline({
                     <span>{viewedWorld?.dimensionId?realmName(viewedWorld.dimensionId,languageMode):trans(watched?.position3D&&!legacyRegion(watched.position3D.x,watched.position3D.z)?LANDSCAPE_BIOME_NAMES[landscapeEnvironment(world.seed,watched.position3D.x,watched.position3D.z).biome]:biomeAt(watched?.x??me.x,watched?.y??me.y).name,languageMode)}</span>
                   </div>
                   {!spectating && <div className="rpg-map-bottom">
-                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる</span><TouchPad disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
+                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる</span><TouchPad flight={!!me.creativeFlight} disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
                     <div className="rpg-map-actions">
                     {!dimension&&LANDMARKS.some(l=>Math.hypot(l.x-(me.position3D?.x??me.x),l.z-(me.position3D?.z??me.y))<Math.max(l.width,l.depth)/2+6)&&<button className="rpg-landmark-action" {...multiTouchAction(()=>room.current?.send({type:'voxel-landmark'}))}>🧭 {trans('調べる',languageMode)}</button>}
 

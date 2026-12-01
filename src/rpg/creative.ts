@@ -46,19 +46,26 @@ export function toggleCreativeFlight(w:World,p:Adventurer) {
   return true;
 }
 
-export function steerCreativeFlight(w:World,p:Adventurer,dx:number,dy:number,dz:number,step2D:boolean,now:number) {
+export function steerCreativeFlight(w:World,p:Adventurer,dx:number,dy:number,dz:number,step2D:boolean,now:number,dash=false) {
   const pos=p.position3D;
   const displacement=Math.hypot(dx,dy,dz);
-  const cooldown=dy||step2D?110:45;
+  const cooldown=dy?45:step2D?110:45;
   if(!pos||!w.creative||!p.creativeFlight||p.spectator||
-    !Number.isFinite(displacement)||displacement<=0||displacement>(dy||step2D?1:.45)||now-p.lastMove<cooldown)return false;
+    !w.started||w.ended||p.life?.indoors||p.nativeScene||
+    !Number.isFinite(displacement)||displacement<=0||displacement>(dy?.24:step2D?(dash?2:1):(dash?.9:.45))||now-p.lastMove<cooldown)return false;
   const y=(pos.y??0)+dy;
   const x=pos.x+dx,z=pos.z+dz;
   if(y<=worldMinY(w)||y>worldMaxY(w)+1||!voxelWorldReady(w,x,z)||
     (w.dimensionId&&!inRealm(x,z)))return false;
   const radius=WORLD_SCALE.radius;
-  for(const [ox,oz] of [[-radius,-radius],[-radius,radius],[radius,-radius],[radius,radius]]){
-    if(!bodyClear(w,Math.floor(x+ox),Math.floor(z+oz),Math.min(y,pos.y??0),Math.max(y,pos.y??0)+WORLD_SCALE.playerHeight))return false;
+  // Sample the entire swept path; a dash cannot skip a thin wall or an unloaded chunk.
+  const samples=Math.ceil(displacement/.24);
+  for(let i=1;i<=samples;i++){
+    const t=i/samples,px=pos.x+dx*t,pz=pos.z+dz*t,py=(pos.y??0)+dy*t;
+    if(!voxelWorldReady(w,px,pz))return false;
+    for(const [ox,oz] of [[-radius,-radius],[-radius,radius],[radius,-radius],[radius,radius]]){
+      if(!bodyClear(w,Math.floor(px+ox),Math.floor(pz+oz),Math.min(py,pos.y??0),Math.max(py,pos.y??0)+WORLD_SCALE.playerHeight))return false;
+    }
   }
   p.position3D={x,y,z,surface2D:step2D,layered2D:true};
   if(w.earthProject||legacyRegion(x,z)){p.x=Math.floor(x);p.y=Math.floor(z);}
