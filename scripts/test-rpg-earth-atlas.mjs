@@ -190,6 +190,27 @@ try {
   const roads=roadGraph.earthConnectedRoads(4,42,8,12,lookup);
   assert.ok(roads.cells.has('12,8'),'Connected roadway crosses a same-grade railway');
   assert.ok(!roads.cells.has('8,1'),'Rail alone is not a road');
+  // Road motion is a separate, read-only primitive; test the authoritative voxel floor
+  // and edits rather than trusting the navigation overlay.
+  const drive=await load('earthWorld/roadDriving');
+  const driveWorld=worldApi.createEarthWorld(project,undefined,10_000);
+  runtime.attachEarthChunks(driveWorld,crossingStore);
+  const origin={x:4.5,y:42,z:8.5};
+  const step=()=>drive.earthRoadDriveStep(driveWorld,origin,1,0);
+  assert.deepEqual(step(),{ok:true,point:{x:5.5,y:42,z:8.5}});
+  assert.deepEqual(drive.earthRoadDriveStep(driveWorld,origin,1,1),{ok:false,reason:'invalid'});
+  assert.deepEqual(drive.earthRoadDriveStep(driveWorld,{...origin,y:55},1,0),{ok:false,reason:'road'});
+  driveWorld.voxels.edits['5,42,8']='brick';
+  assert.deepEqual(step(),{ok:false,reason:'obstacle'},'Placed wall blocks road motion');
+  delete driveWorld.voxels.edits['5,42,8'];
+  driveWorld.voxels.edits['5,41,8']=null;
+  assert.deepEqual(step(),{ok:false,reason:'obstacle'},'Removed road support blocks motion');
+  delete driveWorld.voxels.edits['5,41,8'];
+  assert.deepEqual(step(),{ok:true,point:{x:5.5,y:42,z:8.5}});
+  assert.equal(roadGraph.earthRoadNeighbor(roadGraph.earthRoadCell(7,8,lookup),1,0,lookup)?.crossingAxis,1);
+  assert.equal(roadGraph.earthRoadNeighbor(roadGraph.earthRoadCell(8,8,lookup),0,1,lookup),undefined);
+  assert.equal(roadGraph.earthRoadNeighbor(roadGraph.earthRoadCell(7,8,lookup),1,0,(x,z)=>x===8?undefined:lookup(x,z)),undefined);
+
   assert.equal(roadGraph.earthConnectedRoads(4,55,8,12,lookup).cells.size,0);
   assert.equal(roadGraph.earthConnectedRoads(4,42,8,12,(x,z)=>x===8?undefined:lookup(x,z)).cells.has('12,8'),false);
   const limitedRoads=roadGraph.earthConnectedRoads(4,42,8,12,lookup,2);
@@ -217,6 +238,11 @@ try {
   assert.ok(scenery.earthCrossingPost(edgeLookup(14,12),14,12,edgeLookup));
   assert.ok(scenery.earthCrossingPost(edgeLookup(16,20),16,20,edgeLookup));
   assert.ok(roadGraph.earthConnectedRoads(10,42,16,12,edgeLookup).cells.has('20,16'),'Road graph crosses loaded chunk boundaries');
+  runtime.attachEarthChunks(driveWorld,edgeStore);
+  assert.equal(roadGraph.earthRoadNeighbor(roadGraph.earthRoadCell(14,16,edgeLookup),1,0,edgeLookup)?.crossingAxis,1);
+  // Unloaded forward chunk cannot be traversed even when the vector extends beyond it.
+  assert.deepEqual(drive.earthRoadDriveStep(driveWorld,{x:31.5,y:42,z:16.5},1,0),{ok:false,reason:'road'});
+
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:5,moving:true}]));
   assert.ok(scenery.earthCrossingTraffic(14.5,42,16.5,edgeLookup,[{x:15,y:42,z:16,moving:false}]));
   const pitch=face(93,[3,3,13,13],{leisure:'pitch',surface:'dirt'},42);pitch.kind='land';
