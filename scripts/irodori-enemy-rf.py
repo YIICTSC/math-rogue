@@ -21,6 +21,13 @@ REFS = ROOT / "docs/irodori-enemy-rf-references"
 MODEL = "Aratako/Irodori-TTS-v4.1-Small"
 REVISION = "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b"
 UPSTREAM = "f01c08cd40c0afa62a862439a5de12f6dcf62054"
+READING_OVERRIDES = {
+    "standard-mg_17-defense": "ろうへき、たれろ。",
+    "standard-mg_17-damage": "ひがゆらいだ。",
+    "standard-mg_17-defeat": "しょうとうです。",
+    "vacation-hs_02-spawn": "そのさんご、さいしゅきょかはでてる？",
+    "vacation-hs_02-skill": "さんごはんのう、きけんいき――かくりする！",
+}
 ACTIONS = ("spawn","attack","defense","skill","damage","defeat")
 DIRECTION = {
     "spawn":"登場の一言。キャラクターの自信と余裕。",
@@ -188,13 +195,13 @@ def main():
                 assert ref.is_file() and sha(ref)==ledger["references"][speaker]["sha256"]
                 run(["ffmpeg","-v","error","-y","-i",str(ref),str(refwav)])
             else:
-                anchor=next(r for r in group if r["action"]=="spawn")
+                anchor=next(r for r in group if r["action"]==("attack" if speaker=="ENEMY_VACATION_HS_02" else "spawn"))
                 # Synthetic anchor from the same fictional character, no real-person cloning.
                 text=anchor["text"]
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
                     key=f'{speaker}-ref-r{cfg["round"]}-{i}'
-                    secs=budget(text,scale)
-                    wav=synth(text,caption(anchor)+common,key,secs)
+                    secs=([3.3,3.7,3.1][i] if speaker=="ENEMY_VACATION_HS_02" else budget(text,scale))
+                    wav=synth(READING_OVERRIDES.get(anchor["id"],text),caption(anchor)+common,key,secs)
                     check=inspect(wav,text,secs)
                     ledger["attempts"][key]=check;save()
                     if check["passed"]:
@@ -213,13 +220,14 @@ def main():
                     secs=budget(row["text"],scale)
                     cap=caption(row)+DIRECTION[row["action"]]+common
                     try:
-                        wav=synth(row["text"],cap,key,secs,refwav)
+                        spoken=READING_OVERRIDES.get(rid,row["text"])
+                        wav=synth(spoken,cap,key,secs,refwav)
                         raw=inspect(wav,row["text"],secs)
                         ogg=out/(key+".ogg")
                         run(["ffmpeg","-v","error","-y","-i",str(wav),"-af","loudnorm=I=-18:TP=-1.5:LRA=7","-ac","1","-ar","48000","-c:a","libvorbis","-q:a","5",str(ogg)])
                         encoded=inspect(ogg,row["text"],secs)
                         entry={"path":row["path"],"text":row["text"],"speaker":speaker,"gender":row["gender"],
-                            "seed":seed(key),"seconds":secs,"caption":cap,"raw":raw,"encoded":encoded,
+                            "seed":seed(key),"seconds":secs,"caption":cap,"spoken_text":spoken,"raw":raw,"encoded":encoded,
                             "reference_sha256":ledger["references"][speaker]["sha256"],"sha256":sha(ogg)}
                         ledger["attempts"][key]=entry
                         if raw["passed"] and encoded["passed"]:
