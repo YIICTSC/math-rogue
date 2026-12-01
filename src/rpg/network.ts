@@ -9,6 +9,7 @@ import type {CreatedResident} from './town/residents';
 import { fillCreativeStock, openCreativeWorld } from './creative';
 import { earthChunkAt, inEarthWorld, readEarthProject, type EarthProject } from './earthWorld/atlas';
 import { attachEarthChunks, EarthChunks } from './earthWorld/atlasRuntime';
+import {localRoadVehicleCommand,reconcileLocalRoadVehicle,restoreRoadVehicle,routeLocalRoadVehicleAction,type RoadVehicleCommand} from './earthWorld/roadVehicle';
 import { applyEarthChunks, EarthChunkWriter, type EarthChunkPacket } from './earthWorld/atlasWire';
 import type { openBrowserEarth } from './earthWorld/atlasBrowser';
 import type { P2PEvent } from "../services/p2pService";
@@ -285,13 +286,14 @@ export class RpgRoom {
       if(!world)return;
       this.centerAtlas();
       advanceWorld(world);
+      if(this.isLocalRoadVehicleWorld())reconcileLocalRoadVehicle(world,world.players[this.selfId]);
       this.publishCodeLab(codeLabReport(world,this.selfId));
       if(world.revision!==this.lastRevision){this.lastRevision=world.revision;this.emit();}
     },250);
   }
   async goToEarth(x:number,z:number,actor=this.selfId){
     const world=this.world,project=world?.earthProject;
-    if(!world||!project||!world.creative||!world.started||world.ended||!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||
+    if(!world||!project||!world.creative||!world.started||world.ended||world.roadVehicle?.riderId===actor||!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||
       !inEarthWorld(project,x,z)||!world.players[actor]||world.players[actor].spectator||
       this.atlasWarps.has(actor)||Date.now()-(this.lastAtlasWarp.get(actor)??0)<4000)return false;
     const action={type:'voxel-earth-warp',x,z} as const;
@@ -332,6 +334,8 @@ export class RpgRoom {
   resume(world:World,selfId:string,options:{offline?:boolean;features?:unknown}={}) {
     if(!world.players[selfId]||world.ended)throw new Error('保存データを読み込めませんでした。');
     this.host=true;this.selfId=selfId;this.world=structuredClone(world);
+    const raw=this.world.roadVehicle;delete this.world.roadVehicle;
+    if(this.isLocalRoadVehicleWorld()&&raw){const restored=restoreRoadVehicle(this.world,this.world.players[selfId],raw,Date.now());if(restored)this.world.roadVehicle=restored;}
     restoreCodeLab(this.world);
     restoreControllerPrograms(this.world,selfId,saveControllerPrograms(world,selfId));
     if(this.world.earthProject) {
@@ -926,6 +930,13 @@ export class RpgRoom {
     if (this.serverConnection) { this.serverSend({ type: 'spectator', enabled }); return; }
     if (setSpectator(this.world, this.selfId, enabled)) this.emit();
   }
+  isLocalRoadVehicleWorld(){return !this.closed&&this.host&&!this.code&&!this.peer&&!this.serverConnection&&!!this.world?.earthProject&&this.world.creative===true&&Object.keys(this.world.players).length===1;}
+  roadVehicleCommand(command:RoadVehicleCommand,now=Date.now()){
+    const w=this.world,p=w?.players[this.selfId];
+    if(!w||!p||!this.isLocalRoadVehicleWorld())return false;
+    if(!localRoadVehicleCommand(w,p,command,now))return false;
+    this.centerAtlas();this.emit();return true;
+  }
   send(action: Action) {
     if (this.closed) return;
     if(this.serverConnection){this.serverSend({type:'action',action});return;}
@@ -938,7 +949,8 @@ export class RpgRoom {
     }
     if (this.host && this.world) {
       const revision=this.world.revision;
-      applyAction(this.world, this.selfId, action);
+      const p=this.world.players[this.selfId];
+      if(!p||!this.isLocalRoadVehicleWorld()||!routeLocalRoadVehicleAction(this.world,p,action,Date.now()))applyAction(this.world, this.selfId, action);
       this.publishCodeLab(codeLabReport(this.world,this.selfId));
       if(this.world.revision!==revision)this.emit();
     } else this.connections.get("host")?.send({ type: "action", action });
