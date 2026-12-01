@@ -14,6 +14,7 @@ import { isGatePart, isMachinePart } from './machineryParts';
 import { fluidCanScoop, type FluidAction } from './placedFluids';
 import { blueprintPoint, type BlueprintPreview } from './blueprints';
 import { multiTouchAction } from '../utils/multiTouchAction';
+import FlightVerticalButton from './FlightVerticalButton';
 import {ProtagonistModel} from '../three/protagonistModel';
 import {rpgProtagonist} from '../three/protagonistCatalog';
 import {AdventureNature} from './adventureNature';
@@ -947,7 +948,7 @@ export default function WorldScene3D(props: SceneProps) {
       if(h){if(kind==='voxel-break'&&Number.isFinite(miningCost(h.block,current,latest.current.world))&&energyOf(current.life)<miningCost(h.block,current,latest.current.world)){latest.current.onEnergyRequest?.();return;}latest.current.onVoxelAction?.({type:kind,x:h.x+(kind==='voxel-place'?h.normal.x:0),y:h.y+(kind==='voxel-place'?h.normal.y:0),z:h.z+(kind==='voxel-place'?h.normal.z:0),block:buildRef.current.selected,rotation:buildRef.current.rotation});}
 
     }
-    const vertical=(e:KeyboardEvent)=>{if(e.code==='Space'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]')){e.preventDefault();latest.current.onVoxelAction?.({type:'voxel-jump'});}if(e.code==='KeyC'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]'))latest.current.onVoxelAction?.({type:'voxel-dive'});};
+    const vertical=(e:KeyboardEvent)=>{if(latest.current.world.players[latest.current.selfId]?.creativeFlight)return;if(e.code==='Space'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]')){e.preventDefault();latest.current.onVoxelAction?.({type:'voxel-jump'});}if(e.code==='KeyC'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]'))latest.current.onVoxelAction?.({type:'voxel-dive'});};
     window.addEventListener('keydown',vertical);
     const physicsTimer=window.setInterval(()=>{const a=latest.current.world.players[latest.current.selfId];if(buildRef.current.building&&a?.position3D?.vy)latest.current.onVoxelAction?.({type:'voxel-move',dx:0,dy:0});},80);
     const openDevice = () => {
@@ -1429,8 +1430,9 @@ export default function WorldScene3D(props: SceneProps) {
         title={sandboxItemName(selected,props.languageMode)} {...buildTap(()=>setPaletteOpen(open=>!open))}>
         {paletteOpen?<ChevronDown aria-hidden="true" size={20}/>:blockIcon(selected)}
       </button>
-      <button aria-label={L('ジャンプ・浮上','Jump / Swim up','ジャンプ・うきあがる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button>
-      <button className="rpg-voxel-dive" aria-label={me?.creativeFlight?L('下降','Descend','かこう'):L('潜る','Dive','もぐる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button>
+      {me?.creativeFlight?<><FlightVerticalButton label={L('上昇','Ascend','じょうしょう')} disabled={props.inputBlocked||editSlot||!!showDevice} onStep={()=>props.onVoxelAction?.({type:'voxel-jump'})}>↑</FlightVerticalButton>
+      <FlightVerticalButton className="rpg-voxel-dive" label={L('下降','Descend','かこう')} disabled={props.inputBlocked||editSlot||!!showDevice} onStep={()=>props.onVoxelAction?.({type:'voxel-dive'})}>↓</FlightVerticalButton></>:<><button aria-label={L('ジャンプ・浮上','Jump / Swim up','ジャンプ・うきあがる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button>
+      <button className="rpg-voxel-dive" aria-label={L('潜る','Dive','もぐる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button></>}
       <button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button>
       <button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>
     </div>

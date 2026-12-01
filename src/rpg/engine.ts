@@ -227,7 +227,7 @@ export interface World {
   revision: number;
 }
 export type Action = RoomAction | VoxelAction | FarmAction | CityAction | TownAction | SocialAction | LifeAction | StoryAction | DuelAction | ActivityAction | LabAction
-  | { type: "move"; dx: number; dy: number }
+  | { type: "move"; dx: number; dy: number; flightDash?: true }
   | { type: "team"; target: string | null }
   | { type: "native-enter"; siteId: string }
   | { type: "native-ready"; token: string; maxHp: number }
@@ -841,10 +841,11 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
   if(w.creative&&p.creativeFlight&&p.position3D){
     if(action.type==='move'){
       if(!Number.isInteger(action.dx)||!Number.isInteger(action.dy)||Math.abs(action.dx)+Math.abs(action.dy)!==1)return false;
-      return steerCreativeFlight(w,p,action.dx,0,action.dy,true,now);
+      const dash=action.flightDash===true,scale=dash?2:1;
+      return steerCreativeFlight(w,p,action.dx*scale,0,action.dy*scale,true,now,dash);
     }
-    if(action.type==='voxel-move')return steerCreativeFlight(w,p,action.dx,0,action.dy,false,now);
-    if(action.type==='voxel-jump'||action.type==='voxel-dive')return steerCreativeFlight(w,p,0,action.type==='voxel-jump'?1:-1,0,!!p.position3D.surface2D,now);
+    if(action.type==='voxel-move')return steerCreativeFlight(w,p,action.dx,0,action.dy,false,now,action.flightDash===true);
+    if(action.type==='voxel-jump'||action.type==='voxel-dive')return steerCreativeFlight(w,p,0,action.type==='voxel-jump'?.24:-.24,0,!!p.position3D.surface2D,now);
     if(action.type==='voxel-snap'){p.position3D.surface2D=true;w.revision++;return true;}
   }
   if(traveling(w,p)) {

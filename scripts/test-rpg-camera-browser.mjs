@@ -87,8 +87,8 @@ try {
 
   await p.evaluate(async()=>{window.setCamera=(await import('/src/rpg/preferences.ts')).updateRpgPreferences;window.setCamera({lookControl:'both',lookInvertX:false,lookInvertY:false,lookSensitivity:1});});
   const canvas=p.locator('[data-testid=rpg-world-3d]'),element=await canvas.elementHandle();await p.getByRole('button',{name:'視点スティック',exact:true}).waitFor();
-  const box=await canvas.boundingBox(),x=box.x+box.width*.4,y=box.y+box.height*.35,before=await canvas.getAttribute('data-pitch');
-  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+30,y+20,{steps:4});await p.mouse.up();await p.waitForTimeout(100);assert(Number(await canvas.getAttribute('data-pitch'))<Number(before));
+  const box=await canvas.boundingBox(),x=box.x+box.width*.4,y=box.y+box.height*.35,before=await canvas.getAttribute('data-pitch'),beforeFacing=Number(await canvas.getAttribute('data-facing'));
+  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+30,y+20,{steps:4});await p.mouse.up();await p.waitForTimeout(100);assert(Number(await canvas.getAttribute('data-pitch'))<Number(before));const dragTurn=(Number(await canvas.getAttribute('data-facing'))-beforeFacing+4)%4;assert(dragTurn>0&&dragTurn<1,'Dragging right turns right');
   await p.getByRole('button',{name:'視点を水平に戻す',exact:true}).click();await p.waitForFunction(()=>Number(document.querySelector('[data-testid=rpg-world-3d]').dataset.pitch)===0);
   await p.evaluate(()=>window.setCamera({lookInvertY:true,lookControl:'both'}));await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+30,y+20,{steps:4});await p.mouse.up();await p.waitForTimeout(100);assert(Number(await canvas.getAttribute('data-pitch'))>0);
   await p.evaluate(()=>window.setCamera({lookControl:'stick',lookInvertY:false}));const locked=Number(await canvas.getAttribute('data-pitch'));await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+30,y+20,{steps:4});await p.mouse.up();await p.waitForTimeout(100);assert.equal(Number(await canvas.getAttribute('data-pitch')),locked);
