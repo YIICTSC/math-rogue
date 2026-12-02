@@ -82,5 +82,26 @@
       "The chemistry club president and the prism workshop",
       "かがくけんきゅうかいちょうと プリズムの こうぼう"
     ]
+  },
+  {
+    "heroId": "high-school-dodgeball",
+    "styleId": "pudding",
+    "name": [
+      "バスケ部エースと放課後のシュート",
+      "The basketball ace’s after-school shot",
+      "バスケぶエースと ほうかごの シュート"
+    ]
+  },
+  {
+    "heroId": "high-school-bard",
+    "styleId": "cast-2",
+    "guests": [
+      "magic-yamato"
+    ],
+    "name": [
+      "放送部ディレクターと夜の電波塔",
+      "The broadcasting director and the midnight radio tower",
+      "ほうそうぶディレクターと よるの でんぱとう"
+    ]
   }
 ]
