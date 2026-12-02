@@ -80,6 +80,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const lineGeometry=own(new T.BufferGeometry().setAttribute('position',linePoints));
   const lineMesh=new T.Line(lineGeometry,paint(new T.LineBasicMaterial({color:'#fff7d6',transparent:true,opacity:.85})));
   lineMesh.frustumCulled=false;fishing.add(bobber,ripple,lineMesh);fishing.visible=false;scene.add(fishing);
+  const bug=new T.Group(),bugColor=paint(new T.MeshBasicMaterial({color:'#e4a45d'}));
+  const bugBody=new T.Mesh(own(new T.SphereGeometry(.16,10,8)),bugColor);bugBody.scale.set(.75,1,.85);
+  const eyeGeo=own(new T.SphereGeometry(.018,6,5)),eyeMat=paint(new T.MeshBasicMaterial({color:'#2a4544'}));
+  for(const x of [-.045,.045]){const eye=new T.Mesh(eyeGeo,eyeMat);eye.position.set(x,.044,.119);bugBody.add(eye);}
+  const wingGeo=own(new T.SphereGeometry(.16,9,6));
+  const leftWing=new T.Mesh(wingGeo,bugColor),rightWing=new T.Mesh(wingGeo,bugColor);
+  leftWing.scale.set(1,.25,.72);rightWing.scale.copy(leftWing.scale);
+  leftWing.position.x=-.12;rightWing.position.x=.12;
+  const bugRing=new T.Mesh(own(new T.RingGeometry(.27,.33,16).rotateX(-Math.PI/2)),paint(new T.MeshBasicMaterial({color:'#fff5bd',side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false})));
+  bugRing.position.y=-.20;bug.add(bugBody,leftWing,rightWing,bugRing);bug.visible=false;scene.add(bug);
   const transform=new T.Object3D();
   const write=(mesh:T.InstancedMesh,i:number,point:Stamp,hidden=false)=>{
     const scale=hidden?0:(point.size??1);
@@ -251,6 +261,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     camera.lookAt(focus);camera.updateMatrixWorld();
     updateActor(player,pos,props.state.playerName??'',dt,clock,1);
     marker.position.set(player.x,player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    const bugHere=props.nearbyBug;bug.visible=Boolean(bugHere);
+    if(bugHere){
+      const {x,z,color,winged}=bugHere;
+      bug.position.set(x+.29,tileHeight(get(x,z))+.24+(winged?.20+.10*Math.sin(clock*4):.027*Math.sin(clock*6)),z+.22);
+      if(bug.userData.color!==color){bugColor.color.set(color);bug.userData.color=color;}
+      leftWing.visible=rightWing.visible=winged;leftWing.rotation.z=.62*Math.sin(clock*13);rightWing.rotation.z=-leftWing.rotation.z;
+    }
     const floating=props.fishingFloat;fishing.visible=Boolean(floating);
     if(floating){
       const {x,z,biting}=floating,h=biting?-.17+Math.sin(clock*21)*.036:-.039+Math.sin(clock*6)*.024;

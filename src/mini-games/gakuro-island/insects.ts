@@ -1,0 +1,45 @@
+import {getConditions,getIsland,type IslandState,type IslandPoint,type IslandConditions} from './engine';
+import {INSECT_IDS,INSECTS,type InsectHabitat,type InsectId} from './insectCatalog';
+
+export interface InsectSpot extends IslandPoint {spotId:string; insect:InsectId;distance:number}
+export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandConditions){
+ const day=hour>=6&&hour<18;
+ return INSECT_IDS.filter(id=>{
+  const insect=INSECTS[id];if(insect.habitat!==habitat)return false;
+  switch(insect.rule){
+   case 'all':return true;
+   case 'mild':return season!=='winter';
+   case 'mild-day':return season!=='winter'&&day&&weather!=='rain'&&weather!=='snow';
+   case 'summer-day':return season==='summer'&&day&&weather!=='rain';
+   case 'summer-night':return season==='summer'&&!day&&weather!=='rain';
+   case 'autumn-night':return season==='autumn'&&!day;
+   case 'autumn':return season==='autumn';
+  }
+ });
+}
+export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
+ const c=getConditions(state),{x,z}=state.position;
+ const pools={flower:insectsFor('flower',c),rock:insectsFor('rock',c),tree:insectsFor('tree',c)};
+ let nearest:InsectSpot|null=null;
+ for(const site of getIsland(state.seed).entities){
+  const habitat=site.kind;
+  if(habitat!=='rock'&&habitat!=='tree'&&habitat!=='flower')continue;
+  if(state.insectDays[site.id]===c.day||!pools[habitat].length)continue;
+  const distance=Math.abs(x-site.x)+Math.abs(z-site.z);
+  if(distance>range||(nearest&&distance>=nearest.distance))continue;
+  const pool=pools[habitat];
+  const index=(site.x*31+site.z*53+c.day)%pool.length;
+  nearest={x:site.x,z:site.z,spotId:site.id,insect:pool[index],distance};
+ }
+ return nearest;
+}
+export function catchInsect(state:IslandState){
+ const spot=nearbyInsect(state);
+ if(!spot)return {code:'too-far' as const,state};
+ if(!state.inventory.net)return {code:'need-net' as const,state};
+ const {insect,spotId}=spot;
+ if(state.inventory[insect]>=999)return {code:'full' as const,state};
+ const count=Math.min(999999,(state.insectLog[insect]??0)+1);
+ return {code:'caught' as const,insect,state:{...state,inventory:{...state.inventory,[insect]:state.inventory[insect]+1},
+  insectLog:{...state.insectLog,[insect]:count},insectDays:{...state.insectDays,[spotId]:getConditions(state).day}}};
+}
