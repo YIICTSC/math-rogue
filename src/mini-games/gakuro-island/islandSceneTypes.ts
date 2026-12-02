@@ -18,6 +18,9 @@ export interface IslandSceneResident extends IslandScenePoint {
 export interface IslandSceneConditions {
   day:number;hour:number;minute:number;season:string;weather:string;
 }
+export interface IslandFarmMarker extends IslandScenePoint {
+  id:string;stage:'empty'|'planted'|'sprout'|'ripe';crop?:string;wet?:boolean;
+}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
   state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
