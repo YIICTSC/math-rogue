@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AudioLines, ChevronLeft, ChevronRight, Download, FolderOpen, ListMusic, Mic, Piano, Play, Plus,
-  Repeat2, Save, SlidersHorizontal, Square, StepForward, Volume2, X} from 'lucide-react';
+import {AudioLines, ChevronLeft, ChevronRight, Download, FolderOpen, Keyboard, ListMusic, Mic, Piano, Play, Plus,
+  Repeat2, Timer, Upload, Save, SlidersHorizontal, Square, StepForward, Volume2, X} from 'lucide-react';
 import StudioTimeline, {instrumentIcons} from './StudioTimeline';
 import BarBlockMenu from './BarBlockMenu';
 import {copyBarBlock, planBarPaste, type BarBlock} from './barClipboard';
@@ -9,7 +9,12 @@ import type {LanguageMode} from '../types';
 import {audioService} from '../services/audioService';
 import {auditionNote, renderProject, toWav} from './audio';
 import {startLiveSequence, type LiveSequence, type RecordingStem} from './liveSequencer';
-import {exportWavFile} from './export';
+import {exportStudioFile, exportWavFile} from './export';
+import {barsForImportedAudio,exportMidiData,hasMidiMaterial,inspectAudioFile} from './dawFiles';
+import {tapTempo} from './studioTempo';
+import StudioHistoryButtons from './StudioHistoryButtons';
+import {studioHistoryShortcut,useStudioHistory} from './useStudioHistory';
+import PerformancePanel from './PerformancePanel';
 import RecordingEffectsPanel from './RecordingEffectsPanel';
 import type {TrackMixEdit} from './TrackQuickMixer';
 import {connectRecordingEffects} from './recordingEffects';
@@ -24,7 +29,7 @@ const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
 interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; }
 type AudioCtxConstructor = new() => AudioContext;
-type Panel = 'tracks' | 'edit' | 'mix' | 'song' | 'export';
+type Panel = 'tracks' | 'edit' | 'perform' | 'mix' | 'song' | 'export';
 
 export default function MusicCreator({languageMode, onClose}: {languageMode: LanguageMode; onClose: () => void}) {
   const language = languageMode === 'ENGLISH' ? 1 : languageMode === 'HIRAGANA' ? 2 : 0;
@@ -39,13 +44,17 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       </optgroup>:null;
     });
   const blank = () => makeProject(L('新しい曲','New song','あたらしい きょく'), trackName('keys'));
-  const [project, setProject] = useState<MusicProject>(blank);
+  const history = useStudioHistory(blank);
+  const {project}=history;
   const [saved, setSaved] = useState<MusicProject[]>([]);
   const [sceneLabels, setSceneLabels] = useState<library.AssignmentLabels>({});
   const [trackId, setTrackId] = useState(project.tracks[0].id);
   const [instrument, setInstrument] = useState<Instrument>('drums');
   const [bar, setBar] = useState(0);
   const [panel, setPanel] = useState<Panel>('tracks');
+  const [recordPerformance,setRecordPerformance]=useState(false);
+  const [performanceStep,setPerformanceStep]=useState(0);
+  const perfCursor=useRef({step:0,previous:0,last:0});
   const [gridHalf, setGridHalf] = useState(0);
   const [barClipboard,setBarClipboard]=useState<BarBlock|null>(null);
   const [pendingPaste,setPendingPaste]=useState<{trackId:string;bar:number;block:BarBlock;replaceCount:number;crossing:boolean}|null>(null);
@@ -62,6 +71,10 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const [monitor, setMonitor] = useState(false);
   const [playStep, setPlayStep] = useState(-1);
   const [loop, setLoop] = useState(false);
+  const [metronome,setMetronome]=useState(false);
+  const metronomeRef=useRef(false);
+  const tempoTaps=useRef<number[]>([]);
+  const audioPicker=useRef<HTMLInputElement>(null);
   const [removeConfirm, setRemoveConfirm] = useState<'track' | 'project' | null>(null);
   const [pendingProject, setPendingProject] = useState<MusicProject | undefined>();
   const alive = useRef(false);
@@ -124,7 +137,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     const release = audioService.acquireBgmScene('menu', {mode:'STUDY'}, 100);
     void Promise.all([refresh(), library.loadDraft()]).then(([, draft]) => {
       if (alive.current && draft) {
-        setProject(draft); setTrackId(draft.tracks[0].id); setDirty(true);
+        history.reset(draft); setTrackId(draft.tracks[0].id); setDirty(true);
       }
     }).catch(fail).finally(() => { if (alive.current) setBusy(false); });
     const handleHidden = () => {
@@ -148,28 +161,42 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if (dirty) void library.saveDraft(project).catch(fail);
   }, [project, dirty]);
 
-  const patch = (update: (value: MusicProject) => MusicProject) => {
-    setProject(current => update(current));
+  const patch = (update: (value: MusicProject) => MusicProject,group?:string) => {
+    history.edit(update,group);
     setDirty(true);
   };
-  const patchTrack = (id: string, update: (value: Track) => Track) => patch(current => ({
+  const patchTrack = (id: string, update: (value: Track) => Track,group?:string) => patch(current => ({
     ...current, tracks: current.tracks.map(t => t.id === id ? update(t) : t),
-  }));
+  }),group && id+':'+group);
+  const historyLocked=sequenceLocked||!!(pendingProject||pendingPaste||removeConfirm);
+  const navigateHistory=(direction:'undo'|'redo')=>{
+    if(historyLocked||!(direction==='undo'?history.canUndo:history.canRedo))return false;
+    if(playing)stopPreview();
+    setRecordPerformance(false);
+    direction==='undo'?history.undo():history.redo();
+    setDirty(true);
+    return true;
+  };
+  useEffect(()=>{
+    if(!project.tracks.some(t=>t.id===trackId))setTrackId(project.tracks[0].id);
+    if(bar>=project.bars)setBar(project.bars-1);
+  },[project,trackId,bar]);
   const changeTrackMix = (id:string,mix:TrackMixEdit) => {
     const selected=latestProject.current.tracks.find(t=>t.id===id);
     if (!selected || sequenceLocked) return;
     const next={...selected,...mix};
     latestProject.current={...latestProject.current,tracks:latestProject.current.tracks.map(t=>t.id===id?next:t)};
     live.current?.updateMix();
-    patchTrack(id,t=>({...t,...mix}));
+    patchTrack(id,t=>({...t,...mix}),mix.pan!==undefined?'pan':mix.gain!==undefined?'gain':undefined);
   };
-  const patchClip = (clipId: string, update: (value: Clip) => Clip) => patchTrack(track.id, t => ({
+  const patchClip = (clipId: string, update: (value: Clip) => Clip, group?:string) => patchTrack(track.id, t => ({
     ...t, clips: t.clips.map(c => c.id === clipId ? update(c) : c),
-  }));
+  }),group&&clipId+':'+group);
   const useProject = (next: MusicProject) => {
     setPendingProject(undefined); setMessage(''); setDirty(false);
     void library.deleteDraft().catch(fail);
-    setProject(next); setTrackId(next.tracks[0].id); setBar(0); setGridHalf(0);
+    setRecordPerformance(false);
+    history.reset(next); setTrackId(next.tracks[0].id); setBar(0); setGridHalf(0);
   };
   const changeProject = (next: MusicProject) => {
     if (next.id === project.id) return;
@@ -233,7 +260,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if (!alive.current || generation.current!==token) return;
     stopPreview();
     setPlaying(true);
-    live.current=startLiveSequence({ctx,readProject:()=>latestProject.current,fromBar,toBar,loop,recordingStems,
+    live.current=startLiveSequence({ctx,readProject:()=>latestProject.current,fromBar,toBar,loop,recordingStems,metronome:()=>metronomeRef.current,
       onStep:setPlayStep,onEnd:stopPreview});
   });
   const exportWav = () => run(async () => {
@@ -245,6 +272,37 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       ? L('ファイルアプリで「Learning Rogue Music」フォルダを開いてください。','Open the Learning Rogue Music folder in your Files app.','ファイルアプリで Learning Rogue Music フォルダを ひらいてね。')
       : L('WAVを書き出しました。','WAV export is ready.','WAVを かきだしたよ。'));
   });
+  const exportMidi = () => run(async () => {
+    const bytes=exportMidiData(project);
+    const where=await exportStudioFile(new Blob([bytes],{type:'audio/midi'}),project.name,'mid');
+    if(alive.current)setMessage(where==='documents'
+      ? L('ファイルアプリの「Learning Rogue Music」にMIDIを保存しました。','MIDI saved in the Learning Rogue Music folder.','ファイルアプリの Learning Rogue Music に MIDI を ほぞんしたよ。')
+      : L('MIDIを書き出しました。','MIDI export is ready.','MIDI を かきだしたよ。'));
+  });
+  const addAudioFile = (file:File) => run(async () => {
+    if(track.instrument!=='recording'||track.clips.length>=MAX_CLIPS)return;
+    const root=await getContext();
+    const checked=await inspectAudioFile(file,root);
+    if(!alive.current)return;
+    if('error' in checked){
+      setMessage(checked.error==='invalid'
+        ? L('この音声形式はこの端末では読み込めません。WAV、MP3などでお試しください。','This device cannot open that audio format. Try a WAV or MP3 file.','この おとは ひらけないよ。WAV や MP3 を つかってね。')
+        : L('音声ファイルは60秒・15MB以下にしてください。','Use audio up to 60 seconds and 15 MB.','おとは 60びょう・15MB までだよ。'));
+      return;
+    }
+    const bars=barsForImportedAudio(project.bpm,bar,checked.duration);
+    if(bars===null){
+      setMessage(L('この小節からは24小節に収まりません。開始位置を前に移してください。','This clip exceeds 24 bars here. Choose an earlier bar.','この ばしょでは 24しょうせつに はいらないよ。まえの しょうせつを えらんでね。'));
+      return;
+    }
+    const clip:Clip={id:newId(),audio:file,start:bar*4,duration:checked.duration,trimStart:0,trimEnd:checked.duration};
+    patch(p=>({...p,bars:Math.max(p.bars,bars),tracks:p.tracks.map(t=>t.id===track.id?{...t,clips:[...t.clips,clip]}:t)}));
+    setMessage(L('音声ファイルをこの小節に追加しました。','Audio file added at this bar.','この しょうせつに おとを いれたよ。'));
+  });
+  const tapBpm = () => {
+    const result=tapTempo(tempoTaps.current,performance.now());tempoTaps.current=result.taps;
+    if(result.bpm!==undefined&&result.bpm!==project.bpm)patch(p=>({...p,bpm:result.bpm!}),'tap-tempo');
+  };
   const startRecording = () => run(async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setMessage(L('この環境では録音できません。対応ブラウザーで開いてください。','Recording is unavailable here. Open the game in a supported browser.','ここでは ろくおんできないよ。たいおうブラウザーで ひらいてね。'));
@@ -368,6 +426,30 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if(target)commitBarPaste(target,pendingPaste.bar,pendingPaste.block,true);
     setPendingPaste(null);
   };
+  const playableTrack=track.instrument==='recording' ? project.tracks.find(t=>t.instrument!=='recording') : track;
+  useEffect(()=>{
+    perfCursor.current={step:0,previous:0,last:0};
+    setPerformanceStep(0);
+  },[playableTrack?.id,bar,recordPerformance]);
+  const performNote=(pitch:number,velocity:number,octave:number)=>{
+    if(!playableTrack||historyLocked)return;
+    void audition(playableTrack,{pitch,velocity,octave,length:noteLength});
+    if(!recordPerformance)return;
+    const {step,previous,last}=perfCursor.current;
+    const now=performance.now();
+    // Nearly simultaneous keys are one chord in step-record mode.
+    const chord=step>0&&now-last<85;
+    if(!live.current&&step>=16&&!chord)return;
+    const position=live.current?.currentStep() ?? (bar*16+(chord?previous:step));
+    if(!live.current&&!chord){
+      perfCursor.current={step:step+1,previous:step,last:now};
+      setPerformanceStep(step+1);
+    }
+    const note={step:position,pitch,velocity,octave,length:noteLength};
+    live.current?.updateNote(playableTrack,position,pitch);
+    live.current?.updateNote(playableTrack,position,pitch,note);
+    patchTrack(playableTrack.id,t=>({...t,notes:[...t.notes.filter(n=>n.step!==position||n.pitch!==pitch),note]}),'performance');
+  };
   const drumTrack=isDrumInstrument(track.instrument);
   const pitches = drumTrack ? (language === 1 ? DRUMS : drumJa) : (language === 1 ? PITCHES : pitchJa);
   const goBar = (next: number) => {
@@ -379,6 +461,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const tabs = [
     ['tracks', ListMusic, L('トラック','Tracks','トラック')],
     ['edit', Piano, L('エディター','Editor','エディター')],
+    ['perform', Keyboard, L('演奏','Play instruments','えんそう')],
     ['mix', SlidersHorizontal, L('ミックス','Mixer','ミックス')],
     ['song', FolderOpen, L('曲の管理','Song','きょく')],
     ['export', Download, L('出力・BGM','Export','かきだし')],
@@ -391,13 +474,18 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const location=Math.max(0,playStep);
   const niceName=project.name.trim() || L('タイトル未設定','Untitled','なまえなし');
   const hasSong=hasMaterial(project);
-  return <section className="music-studio" aria-label={title} data-panel={panel} data-recording={recording}>
+  return <section className="music-studio" aria-label={title} data-panel={panel} data-recording={recording} onKeyDown={e=>{
+    const action=studioHistoryShortcut(e.nativeEvent);
+    if(action&&navigateHistory(action))e.preventDefault();
+  }}>
     <header className="ms-top">
       <div className="ms-brand"><span className="ms-logo"><AudioLines size={20} aria-hidden="true"/></span>
         <div><small>LEARNING ROGUE</small><h2 title={title}>{L('ミュージッククリエイター','Music Creator','ミュージッククリエイター')}</h2></div>
       </div>
       <div className="ms-current" title={niceName}><strong>{niceName}</strong>{dirty && <i aria-label={L('未保存','Unsaved','ほぞんしていません')}/>}</div>
       <div className="ms-actions">
+        <StudioHistoryButtons language={language} canUndo={history.canUndo} canRedo={history.canRedo}
+          disabled={historyLocked} onUndo={()=>navigateHistory('undo')} onRedo={()=>navigateHistory('redo')}/>
         <button type="button" className="ms-save" title={saveLabel} aria-label={saveLabel} disabled={working} onClick={() => void run(save)}>
           <Save size={17} aria-hidden="true"/><span>{L('保存','Save','ほぞん')}</span>
         </button>
@@ -497,18 +585,46 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               <p>{L('この小節からマイクで歌声や楽器を録音します。録音は端末内に保存され、送信されません。重ね録りにはヘッドホンを使ってね。','Record vocals or instruments from this bar. Audio stays on this device. Use headphones when recording over the mix.','この しょうせつから うたや がっきを ろくおんするよ。おとは この たんまつだけに のこるよ。かさねどりには ヘッドホンを つかってね。')}</p>
               <div className="ms-tools"><label className="ms-check"><input type="checkbox" checked={backing} disabled={working} onChange={e=>setBacking(e.currentTarget.checked)} />{L('他の音を聴きながら録音','Record over the mix','おとを ききながら ろくおん')}</label>
               </div>
+              <div className="ms-tools">
+                <input hidden ref={audioPicker} type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" onChange={event=>{
+                  const file=event.currentTarget.files?.[0];event.currentTarget.value='';
+                  if(file&&!working)void addAudioFile(file);
+                }}/>
+                <button type="button" disabled={working||track.clips.length>=MAX_CLIPS} onClick={()=>audioPicker.current?.click()}>
+                  <Upload size={14} aria-hidden="true"/> {L('音声を読み込む','Import audio','おとを よみこむ')}
+                </button>
+              </div>
               <RecordingEffectsPanel effects={track.effects} monitor={monitor} disabled={working} language={language}
                 onEffects={effects=>patchTrack(track.id,t=>({...t,effects}))} onMonitor={setMonitor}/>
               {track.clips.map((clip,i)=><div className="ms-tools ms-clip" key={clip.id}>
                 <strong>{L('テイク','Take','テイク')} {i+1}</strong>
-                <label>{L('開始位置（拍）','Start (beats)','はじまり（はく）')}<input aria-label={L('開始位置（拍）','Start (beats)','はじまり（はく）')} type="range" min={0} max={project.bars*4-0.25} step={0.25} value={clip.start} disabled={working} onChange={e=>{const start=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,start}));}} /> {clip.start}</label>
-                <label>{L('切り出し開始（秒）','Trim start (s)','きりだし はじめ')}<input aria-label={L('切り出し開始（秒）','Trim start (s)','きりだし はじめ')} type="range" min={0} max={Math.max(0,Math.floor((clip.trimEnd-0.09)*100)/100)} step={0.01} value={clip.trimStart} disabled={working} onChange={e=>{const trimStart=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,trimStart}));}} /> {clip.trimStart.toFixed(2)}</label>
-                <label>{L('切り出し終了（秒）','Trim end (s)','きりだし おわり')}<input aria-label={L('切り出し終了（秒）','Trim end (s)','きりだし おわり')} type="range" min={Math.min(trimMax(clip),clip.trimStart+0.09)} max={trimMax(clip)} step={0.01} value={clip.trimEnd} disabled={working} onChange={e=>{const trimEnd=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,trimEnd}));}} /> {clip.trimEnd.toFixed(2)}</label>
+                <label>{L('開始位置（拍）','Start (beats)','はじまり（はく）')}<input aria-label={L('開始位置（拍）','Start (beats)','はじまり（はく）')} type="range" min={0} max={project.bars*4-0.25} step={0.25} value={clip.start} disabled={working} onChange={e=>{const start=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,start}),'start');}} /> {clip.start}</label>
+                <label>{L('切り出し開始（秒）','Trim start (s)','きりだし はじめ')}<input aria-label={L('切り出し開始（秒）','Trim start (s)','きりだし はじめ')} type="range" min={0} max={Math.max(0,Math.floor((clip.trimEnd-0.09)*100)/100)} step={0.01} value={clip.trimStart} disabled={working} onChange={e=>{const trimStart=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,trimStart}),'trimStart');}} /> {clip.trimStart.toFixed(2)}</label>
+                <label>{L('切り出し終了（秒）','Trim end (s)','きりだし おわり')}<input aria-label={L('切り出し終了（秒）','Trim end (s)','きりだし おわり')} type="range" min={Math.min(trimMax(clip),clip.trimStart+0.09)} max={trimMax(clip)} step={0.01} value={clip.trimEnd} disabled={working} onChange={e=>{const trimEnd=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,trimEnd}),'trimEnd');}} /> {clip.trimEnd.toFixed(2)}</label>
                 <button type="button" disabled={working} onClick={()=>patchTrack(track.id,t=>({...t, clips:t.clips.filter(c=>c.id!==clip.id)}))}>{L('テイクを削除','Remove take','テイクを けす')}</button>
               </div>)}
             </div>}
           </div>
         </>}
+        {panel==='perform'&&<div className="ms-form ms-perform">
+          <h3>{L('デジタル楽器','Digital instruments','デジタル がっき')}</h3>
+          {playableTrack?<><div className="ms-tools">
+            <label>{L('演奏するトラック','Performance track','えんそうする トラック')}<select value={playableTrack.id}
+              disabled={sequenceLocked} onChange={e=>setTrackId(e.currentTarget.value)}>
+              {project.tracks.filter(t=>t.instrument!=='recording').map(t=><option value={t.id} key={t.id}>{t.name || trackName(t.instrument)}</option>)}
+            </select></label>
+            <button type="button" aria-pressed={recordPerformance} disabled={historyLocked} onClick={()=>{
+              history.endGroup();setRecordPerformance(!recordPerformance);
+            }}>{L('演奏を記録','Record played notes','えんそうを きろく')}</button>
+            {recordPerformance&&<span role="status">{playing
+              ? L('再生位置に記録中','Recording at playhead','さいせい いちに きろくちゅう')
+              : performanceStep<16 ? L(`小節 ${bar+1} · ステップ ${performanceStep+1}`,`Bar ${bar+1} · Step ${performanceStep+1}`,`しょうせつ ${bar+1} · ステップ ${performanceStep+1}`)
+              : L('この小節の記録は完了しました。','This bar is full.','この しょうせつの きろくは おわりです。')}</span>}
+          </div>
+          <PerformancePanel L={L} instrument={playableTrack.instrument} onNote={performNote} disabled={historyLocked}
+            onPrepareAudio={()=>{void getContext().catch(()=>{});}}/></>
+          : <p>{L('演奏するには楽器トラックを追加してください。','Add an instrument track to play.','えんそうするには がっきトラックを たしてね。')}</p>}
+        </div>}
         {panel==='song'&&<div className="ms-form">
           <h3>{L('曲の管理','Song settings','きょくの かんり')}</h3>
           <p>{L('曲名、テンポ、小節数を設定し、この端末に保存できます。','Name your song, set the tempo and length, and save it on this device.','きょくの なまえ、はやさ、ながさを きめて、この たんまつに ほぞんできるよ。')}</p>
@@ -521,8 +637,14 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       <button type="button" disabled={working || !saved.some(p => p.id === project.id)} onClick={() => setRemoveConfirm('project')}>{L('曲を削除','Delete song','きょくを けす')}</button>
     </div>
 
+          <div className="ms-tools ms-tempo-tools">
+            <button type="button" aria-pressed={metronome} disabled={recording} onClick={()=>{
+              metronomeRef.current=!metronomeRef.current;setMetronome(metronomeRef.current);
+            }}><Timer size={14} aria-hidden="true"/> {L('メトロノーム','Metronome','メトロノーム')}</button>
+            <button type="button" disabled={working} onClick={tapBpm}>{L('タップでテンポ','Tap tempo','たたいて はやさを きめる')}</button>
+          </div>
           <div className="ms-fields">
-      <label>{L('速さ BPM','Tempo BPM','はやさ BPM')}<input aria-label={L('速さ BPM','Tempo BPM','はやさ BPM')} type="range" min={60} max={180} disabled={working} value={project.bpm} onChange={e => {const bpm=e.currentTarget.valueAsNumber;patch(p => ({...p,bpm}));}} />{project.bpm}</label>
+      <label>{L('速さ BPM','Tempo BPM','はやさ BPM')}<input aria-label={L('速さ BPM','Tempo BPM','はやさ BPM')} type="range" min={60} max={180} disabled={working} value={project.bpm} onChange={e => {const bpm=e.currentTarget.valueAsNumber;patch(p => ({...p,bpm}),'tempo-slider');}} />{project.bpm}</label>
       <label>{L('曲の長さ（小節）','Length (bars)','きょくの ながさ')}<select aria-label={L('曲の長さ（小節）','Length (bars)','きょくの ながさ')} disabled={working} value={project.bars} onChange={e => {
         const bars=+e.currentTarget.value;setBar(b => Math.min(b,bars-1));setGridHalf(0);patch(p => ({...p,bars}));
       }}>{Array.from({length: MAX_BARS}, (_,i) => i + 1).map(n => <option key={n}>{n}</option>)}</select></label>
@@ -537,7 +659,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
             </select>
           </label>
       <div className="ms-fields">
-        <label>{L('トラック名','Track name','トラックの なまえ')}<input aria-label={L('トラック名','Track name','トラックの なまえ')} maxLength={48} disabled={working} value={track.name} onChange={e => {const name=e.currentTarget.value;patchTrack(track.id,t=>({...t,name}));}} /></label>
+        <label>{L('トラック名','Track name','トラックの なまえ')}<input aria-label={L('トラック名','Track name','トラックの なまえ')} maxLength={48} disabled={working} value={track.name} onChange={e => {const name=e.currentTarget.value;patchTrack(track.id,t=>({...t,name}),'name');}} /></label>
         {track.instrument!=='recording'&&<label>{L('音色','Sound','おと')}
           <select aria-label={L('音色','Sound','おと')} disabled={working} value={track.instrument} onChange={e=>{
             const next=e.currentTarget.value as Instrument;
@@ -548,8 +670,8 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
             });
           }}>{instrumentOptions(i=>i!=='recording'&&isDrumInstrument(i)===drumTrack)}</select>
         </label>}
-        <label>{L('音量','Volume','おんりょう')}<input aria-label={L('音量','Volume','おんりょう')} type="range" min={0} max={1} step={0.01} disabled={working} value={track.gain} onChange={e => {const gain=e.currentTarget.valueAsNumber;patchTrack(track.id,t=>({...t,gain}));}} /></label>
-        <label>{L('音の左右','Stereo pan','おとの ひだり・みぎ')}<input aria-label={L('音の左右','Stereo pan','おとの ひだり・みぎ')} type="range" min={-1} max={1} step={0.01} disabled={working} value={track.pan} onChange={e => {const pan=e.currentTarget.valueAsNumber;patchTrack(track.id,t=>({...t,pan}));}} /></label>
+        <label>{L('音量','Volume','おんりょう')}<input aria-label={L('音量','Volume','おんりょう')} type="range" min={0} max={1} step={0.01} disabled={working} value={track.gain} onChange={e => {const gain=e.currentTarget.valueAsNumber;patchTrack(track.id,t=>({...t,gain}),'gain');}} /></label>
+        <label>{L('音の左右','Stereo pan','おとの ひだり・みぎ')}<input aria-label={L('音の左右','Stereo pan','おとの ひだり・みぎ')} type="range" min={-1} max={1} step={0.01} disabled={working} value={track.pan} onChange={e => {const pan=e.currentTarget.valueAsNumber;patchTrack(track.id,t=>({...t,pan}),'pan');}} /></label>
         <button type="button" disabled={working} aria-pressed={track.muted} onClick={() => patchTrack(track.id,t=>({...t,muted:!t.muted}))}>{L('消音','Mute','おとを けす')}</button>
         <button type="button" disabled={working} aria-pressed={track.solo} onClick={() => patchTrack(track.id,t=>({...t,solo:!t.solo}))}>{L('この音だけ','Solo','この おとだけ')}</button>
         <button type="button" disabled={working || project.tracks.length === 1} onClick={() => setRemoveConfirm('track')}>{L('トラックを削除','Delete track','トラックを けす')}</button>
@@ -559,6 +681,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
         {panel==='export'&&<div className="ms-form ms-export">
       <h3>{L('書き出し・ゲームのBGM','Export and game BGM','かきだし・ゲームの BGM')}</h3>
       <div className="ms-tools"><button type="button" disabled={working || !hasSong} onClick={()=>void exportWav()}>{L('WAVを書き出す','Export WAV','WAVを かきだす')}</button>
+        <button type="button" disabled={working||!hasMidiMaterial(project)} onClick={()=>void exportMidi()}>{L('MIDIを書き出す','Export MIDI','MIDI を かきだす')}</button>
         <label>{L('本編の場面','Game scene','ほんぺんの ばめん')}<select aria-label={L('本編の場面','Game scene','ほんぺんの ばめん')} value={scene} disabled={working} onChange={e=>setScene(e.currentTarget.value as Scene)}>{SCENES.map(([id,...name])=><option key={id} value={id}>{name[language]}</option>)}</select></label>
         <button type="button" disabled={working || !hasSong} onClick={()=>void run(async()=>{
           const wav=toWav(await renderProject(project));

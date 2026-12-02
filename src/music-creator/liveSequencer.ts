@@ -1,4 +1,5 @@
 import {scheduleSequenceNote} from './audio';
+import {scheduleMetronome} from './studioTempo';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
 
 export type RecordingStem={trackId:string;buffer:AudioBuffer};
@@ -9,12 +10,14 @@ interface Options {
   toBar:number;
   loop:boolean;
   recordingStems?:RecordingStem[];
+  metronome?:()=>boolean;
   onStep:(step:number)=>void;
   onEnd:()=>void;
 }
 export interface LiveSequence {
   stop:()=>void;
   updateMix:()=>void;
+  currentStep:()=>number;
   updateNote:(track:Track,step:number,pitch:number,note?:Note)=>void;
 }
 const LOOKAHEAD=.065;
@@ -26,7 +29,7 @@ const key=(id:string,step:number,pitch:number)=>JSON.stringify([id,step,pitch]);
  * Read current note rows before scheduling each slot; only hold one short
  * lookahead so edits stay interactive and offline WAV rendering stays independent.
  */
-export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingStems=[],onStep,onEnd}:Options):LiveSequence {
+export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingStems=[],metronome,onStep,onEnd}:Options):LiveSequence {
   const rangeStart=fromBar*16, span=(toBar-fromBar)*16;
   const stepDuration=stepSeconds(readProject().bpm), sequenceDuration=span*stepDuration;
   const start=ctx.currentTime+.035;
@@ -69,6 +72,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
   });
   updateMix();
   const slotStep=(ordinal:number)=>rangeStart+ordinal%span;
+  const currentStep=()=>slotStep( Math.max(0,Math.floor((ctx.currentTime-start)/stepDuration)) );
   const stop=()=>{
     if(stopped) return;
     stopped=true;
@@ -101,6 +105,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
     next=Math.max(next,Math.ceil((now-start-.018)/stepDuration));
     while((loop||next<span)&&start+next*stepDuration<=now+LOOKAHEAD) {
       const step=slotStep(next);
+      if(step%4===0&&metronome?.())scheduleMetronome(ctx,compressor,Math.max(now,start+next*stepDuration),step%16===0);
       for(const track of audibleTracks(readProject().tracks)) if(track.instrument!=='recording') {
         for(const note of track.notes) if(note.step===step) schedule(track,note,next);
       }
@@ -117,7 +122,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
   };
   interval=window.setInterval(fill,INTERVAL_MS);
   fill(); tick();
-  return {stop,updateMix,updateNote:(track,step,pitch,note)=>{
+  return {stop,updateMix,currentStep,updateNote:(track,step,pitch,note)=>{
     if(stopped||step<rangeStart||step>=rangeStart+span) return;
     const now=ctx.currentTime;
     if(!note) {
