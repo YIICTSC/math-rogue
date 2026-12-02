@@ -119,6 +119,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy,lowQualit
     </>:selected&&<>
      <h3 data-museum-inspected={selected}>{label(selected)}</h3>
      {room==='fossil'?<><IslandFossilPreview model={selected} label={label(selected)}/><p>{notes[selected as FossilId][lang]}</p></>:<>
+      <IslandFossilPreview model={selected} label={label(selected)} habitat={room}/>
       <p className="island-museum-habitat-name">{categoryIcon}{selectedStation?.label[lang]}</p>
       <p>{L('展示室に戻って、形や色、動きを見比べてみよう。','Return to the gallery and compare shape, color and movement.','てんじしつに もどって、かたち・いろ・うごきを くらべよう。')}</p>
       <div className="island-museum-habitat-choices">{selectedStation?.ids.filter(id=>donated.has(id)).map(id=><button key={id} onClick={()=>setSelected(id)} aria-pressed={id===selected}>{label(id)}</button>)}</div>

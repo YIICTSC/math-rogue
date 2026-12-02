@@ -3,6 +3,8 @@ import {Bone} from 'lucide-react';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {assetUrl} from '../../utils/assetPaths';
+import {buildSmallSpecimen} from './museumHabitatModels';
+import {EXHIBIT_INFO,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 
 export const fossilModelPath=(id:string)=>assetUrl('models/gakuro-island/fossils/'+id+'.glb');
 export function disposeFossilModel(root:T.Object3D){
@@ -11,7 +13,7 @@ export function disposeFossilModel(root:T.Object3D){
  for(const g of gs)g.dispose();for(const m of ms)m.dispose();
 }
 
-export function IslandFossilPreview({model,label,table=false}:{model:string;label:string;table?:boolean}){
+export function IslandFossilPreview({model,label,table=false,habitat}:{model:string;label:string;table?:boolean;habitat?:Exclude<MuseumRoom,'fossil'>}){
  const host=useRef<HTMLDivElement>(null);
  const [status,setStatus]=useState<'loading'|'ready'|'fallback'>('loading');
  useEffect(()=>{
@@ -39,7 +41,17 @@ export function IslandFossilPreview({model,label,table=false}:{model:string;labe
      roots.push(object);return object;
    };
    void (async()=>{
-     const specimen=await fetchModel(model);
+     let specimen:T.Object3D;
+     if(habitat&&Object.hasOwn(EXHIBIT_INFO,model)){
+       const id=model as ExhibitId,materials=new Map<string,T.Material>(),unused=new Set<T.BufferGeometry>();
+       specimen=buildSmallSpecimen(id,habitat,EXHIBIT_INFO[id].color,g=>{unused.add(g);return g;},c=>{
+         const prior=materials.get(c);if(prior)return prior;
+         const m=new T.MeshStandardMaterial({color:c,roughness:.85});materials.set(c,m);return m;
+       }).root;
+       specimen.traverse(o=>{if(o instanceof T.Mesh)unused.delete(o.geometry);});
+       for(const geo of unused)geo.dispose();
+       roots.push(specimen);
+     }else specimen=await fetchModel(model);
      const base=table?await fetchModel('museum-identification-table').catch(()=>null):null;
      if(stopped)return;
      if(base){
@@ -55,7 +67,7 @@ export function IslandFossilPreview({model,label,table=false}:{model:string;labe
      camera.lookAt(center);hasModels=true;draw();setStatus('ready');
    })().catch(()=>{if(!stopped)setStatus('fallback');});
    return()=>{stopped=true;observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);for(const r of roots)disposeFossilModel(r);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
- },[model,table]);
+ },[model,table,habitat]);
  return <div ref={host} className="island-fossil-preview" role="img" aria-label={label} data-island-fossil-model={model} data-island-fossil-renderer={status}>
    {status!=='ready'&&<span><Bone size={26}/>{label}</span>}
  </div>;

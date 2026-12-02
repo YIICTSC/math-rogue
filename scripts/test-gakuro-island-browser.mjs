@@ -464,6 +464,8 @@ try{
    await inspect.waitFor();
    await page.screenshot({path:join(output,'museum-'+habitat+'-phone.png')});
    await inspect.tap();await currentRoom.locator('[data-museum-inspected="'+id+'"]').waitFor();
+   await currentRoom.locator('[data-island-fossil-renderer=ready][data-island-fossil-model="'+id+'"]').waitFor();
+   await page.screenshot({path:join(output,'museum-'+habitat+'-inspect-phone.png')});
  }
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
