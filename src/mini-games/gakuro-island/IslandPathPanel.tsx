@@ -34,7 +34,7 @@ export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,o
     })}
    </div>
    <div className="island-path-detail"><p>{label}</p>
-    <small>{material?(material==='stone'?L('石','Stone','いし'):L('木材','Wood','もくざい'))+' 1 · ':''}{L('エネルギー','Energy','エネルギー')} 1</small>
+    <small>{material?(material==='stone'?L('石','Stone','いし'):L('木材','Wood','もくざい'))+' 1 · ':tool==='dirt'?L('材料なし','No materials','ざいりょう なし')+' · ':''}{L('エネルギー','Energy','エネルギー')} 1</small>
     <button type="button" data-path-confirm disabled={!ready} onClick={onConfirm}>{tool==='remove'?L('道をはがす','Remove path','みちを はがす'):L('道を敷く','Lay path','みちを つくる')}</button>
     {preview.code==='need-energy'&&<button type="button" onClick={onStudy}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>}
    </div>

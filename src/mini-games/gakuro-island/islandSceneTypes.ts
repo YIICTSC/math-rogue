@@ -1,3 +1,5 @@
+import type {PathStyle} from './islandPathCatalog';
+
 /** Structural view contract: rendering is read-only and independent of the save format. */
 export type IslandSceneTerrain='grass'|'sand'|'sea'|'river'|'bridge'|'plaza'|'path';
 export interface IslandScenePoint { x:number; z:number; }
@@ -21,8 +23,8 @@ export interface IslandSceneConditions {
 export interface IslandFarmMarker extends IslandScenePoint {
   id:string;stage:'empty'|'planted'|'sprout'|'ripe';crop?:string;wet?:boolean;
 }
-export interface IslandScenePath extends IslandScenePoint {style:'stone'|'wood'}
-export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:'stone'|'wood'|'remove'}
+export interface IslandScenePath extends IslandScenePoint {style:PathStyle}
+export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:PathStyle|'remove'}
 export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
