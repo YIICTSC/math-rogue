@@ -29,6 +29,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-pages-dist-footprint.mjs
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Build with Pages configuration
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
