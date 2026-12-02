@@ -1,0 +1,18 @@
+.island-mailbox{display:grid;gap:.6rem;color:#263e3b}
+.island-mailbox :is(p,h3,blockquote){margin:0}
+.island-mailbox-intro{display:flex;align-items:center;gap:.6rem;background:#ddece3;padding:.65rem;border-radius:14px}
+.island-mailbox-intro>div{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#f8ffed;color:#2e7252}
+.island-mailbox-recipients,.island-mailbox-templates{display:flex;flex-wrap:wrap;gap:.4rem}
+.island-mailbox-recipients button{display:flex;align-items:center;gap:.3rem}
+.island-mailbox button[aria-pressed=true]{background:#d0e6ca;border-color:#66976e}
+.island-mailbox-recipients button span{padding:.12rem .35rem;background:#265f51;color:white;border-radius:999px;font-size:.75rem}
+.island-mailbox section{display:grid;gap:.45rem;background:#f8efde;border:1px solid #ded0b3;padding:.62rem;border-radius:13px}
+.island-mailbox section h3{display:flex;gap:.4rem;align-items:center}
+.island-mailbox blockquote{padding:.65rem .75rem;background:#fff9ed;border-left:3px solid #cf965b;border-radius:1px 10px 10px 1px;line-height:1.55}
+.island-mailbox section button{justify-self:start}
+.island-mailbox section button[data-mail-send],.island-mailbox [data-mail-open]{display:flex;align-items:center;gap:.4rem}
+.island-mailbox-letters{display:grid;gap:.3rem;margin:0;padding:0;list-style:none}
+.island-mailbox-letters li{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.island-mailbox-letters li blockquote{flex-basis:100%}
+.island-mailbox-notice:empty{display:none}
+.island-mailbox-notice{font-weight:700;color:#226044}

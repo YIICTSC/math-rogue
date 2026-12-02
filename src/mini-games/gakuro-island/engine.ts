@@ -1,3 +1,4 @@
+import {isMailTemplate,MAIL_LIMIT_PER_RESIDENT,type ResidentMailRecord} from './residentMailCatalog';
 import type {ResidentErrandRecord} from './residentErrands';
 import {parseHomeFurnishings,type HomeFurniture,type HomeLevel} from './homeLayout';
 import {MAX_FRIENDSHIP,RESIDENT_IDS,type FriendshipRecord,type ResidentId} from './friendshipCatalog';
@@ -33,6 +34,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
   fishDonations:Partial<Record<FishId,true>>; insectDonations:Partial<Record<InsectId,true>>; seaDonations:Partial<Record<SeaId,true>>;
   homeFurnishings:HomeFurniture[]; homeLevel:HomeLevel;
+  residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
   friendships:Partial<Record<ResidentId,FriendshipRecord>>; friendshipDay:number;
   farmStarterClaimed:boolean; farmPlants:Record<string,FarmPlant>; farmWatered:Record<string,number>; farmDay:number;
@@ -219,7 +221,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -434,12 +436,26 @@ export function readIslandSave(raw:string|null):IslandState|null {
       residentErrands[id]={day,completed:entry.completed};
       residentErrandDay=Math.max(residentErrandDay,day);
     }
+    const residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>={};
+    let residentMailDay=count(d.residentMailDay,100_000)?d.residentMailDay as number:0;
+    if(object(d.residentMail))for(const id of RESIDENT_IDS){
+      const records=d.residentMail[id];
+      if(!Array.isArray(records))continue;
+      const unique=new Map<number,ResidentMailRecord>();
+      for(const entry of records){
+        if(!object(entry)||!isMailTemplate(entry.template)||!count(entry.sentDay,100_000)||entry.sentDay===0||typeof entry.read!=='boolean')continue;
+        const day=entry.sentDay as number;
+        if(!unique.has(day))unique.set(day,{template:entry.template,sentDay:day,read:entry.read});
+      }
+      const entries=[...unique.values()].sort((a,b)=>a.sentDay-b.sentDay).slice(-MAIL_LIMIT_PER_RESIDENT);
+      if(entries.length){residentMail[id]=entries;residentMailDay=Math.max(residentMailDay,...entries.map(entry=>entry.sentDay+(entry.read?1:0)));}
+    }
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay};
+      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay};
   } catch {return null;}
 }
 
