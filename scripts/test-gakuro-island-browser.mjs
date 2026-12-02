@@ -149,6 +149,8 @@ try{
  await touch('touchMove',cx,cy-38);
  await page.waitForFunction(z=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[1])<z,startZ);
  await touch('touchEnd');
+ await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const released=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),released,'Releasing the stick stops movement');
@@ -156,6 +158,8 @@ try{
  await touch('touchStart');
  await touch('touchMove',cx-32,cy);
  await touch('touchCancel');
+ await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const canceled=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),canceled,'Canceled touch cannot leave movement running');
