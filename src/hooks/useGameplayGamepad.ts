@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export type GameplayMode = 'gakuro-island' | 'pixel-rpg' | 'mini-rush' | 'flight-school' | 'rpg' | 'rpg-home' | 'vr' | 'vr-online' | 'vr-bomb' | 'race' | 'golf' | 'star-tide' | 'academy-sports' | 'tennis'|'dodgeball'|'basketball';
+export type GameplayMode = 'gakuro-island' | 'gakuro-island-museum' | 'pixel-rpg' | 'mini-rush' | 'flight-school' | 'rpg' | 'rpg-home' | 'vr' | 'vr-online' | 'vr-bomb' | 'race' | 'golf' | 'star-tide' | 'academy-sports' | 'tennis'|'dodgeball'|'basketball';
 export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, LS: 10, RS: 11 } as const;
 export type GameplayPad = { active: boolean; x: number; y: number; lookX: number; lookY: number; buttons: boolean[]; pressed: boolean[]; dt: number };
 const visible = (el: Element) => !!el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
@@ -9,7 +9,7 @@ const visible = (el: Element) => !!el.getClientRects().length && getComputedStyl
 export function liveGamepadSurface(): HTMLElement | null {
   if (document.hidden || !document.hasFocus()) return null;
   const surface = Array.from(document.querySelectorAll<HTMLElement>('[data-gamepad-live]')).find(visible) ?? null;
-  if (Array.from(document.querySelectorAll('[data-gamepad-modal], [data-gamepad-question-screen], [role="dialog"], .app-modal-overlay')).some(el=>visible(el)&&!(surface?.dataset.gamepadLive==='rpg-home'&&el.contains(surface)))) return null;
+  if (Array.from(document.querySelectorAll('[data-gamepad-modal], [data-gamepad-question-screen], [role="dialog"], .app-modal-overlay')).some(el=>visible(el)&&!((surface?.dataset.gamepadLive==='rpg-home'||surface?.dataset.gamepadLive==='gakuro-island-museum')&&el.contains(surface)))) return null;
   if (document.activeElement?.matches('input:not([type="range"]), textarea, select, [contenteditable="true"]')) return null;
   return surface;
 }

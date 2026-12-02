@@ -378,9 +378,61 @@ try{
  assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1,'Identified specimen survives reload');
  assert.equal(await page.locator('[data-island-fossil-model]').getAttribute('data-island-fossil-model'),fossil);
  await button('閉じる').tap();
+ await walkTo('hall');
+ const outside=await pos();
+ await button('工作台を開く').tap();await button('博物館に入る').tap();
+ const museum=page.getByRole('dialog',{name:'島の博物館'});
+ await museum.locator('[data-museum-renderer=webgl] canvas').waitFor();
+ await museum.locator('[data-museum-count="0"]').waitFor();
+ await museum.getByRole('button',{name:'寄贈カウンター',exact:true}).tap();
+ const donation=museum.locator('[data-museum-donate="'+fossil+'"]');
+ const beforeDonation=await energy();
+ await donation.tap();
+ await museum.getByText('寄贈しました。展示室で見られます。').waitFor();
+ await museum.locator('[data-museum-count="1"]').waitFor();
+ assert.equal(await energy(),beforeDonation-1);
+ assert.equal(await donation.count(),0);
+ await museum.getByRole('button',{name:'展示室に戻る',exact:true}).tap();
+ await museum.locator('[data-island-museum-models="1"]').waitFor();
+ const donatedSlot=museum.locator('[data-museum-exhibit="'+fossil+'"][data-placed=true]');
+ await donatedSlot.waitFor();
+ const sequence=await page.evaluate(async chosen=>{
+   const {MUSEUM_ENTRY,MUSEUM_SLOTS,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
+   const target=MUSEUM_SLOTS.find(x=>x.id===chosen),q=[[MUSEUM_ENTRY,[]]],seen=new Set();
+   for(const [p,history] of q){
+    if(museumDistance(target,p)<=1.27)return history;
+    if(history.length>=10)continue;
+    for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
+     const step=museumStep(p,dx,dz),id=step.x.toFixed(3)+','+step.z.toFixed(3);
+     if(!seen.has(id)){seen.add(id);q.push([step,[...history,k]]);}
+    }
+   }
+   return null;
+ },fossil);
+ assert(sequence&&sequence.length>0,'Exhibit is reached by walking');
+ for(const key of sequence)await page.keyboard.press(key);
+ await museum.getByRole('button',{name:'展示を調べる',exact:true}).waitFor();
+ await page.screenshot({path:join(output,'museum-gallery-phone.png')});
+ await page.keyboard.press('KeyE');
+ await museum.locator('[data-museum-inspected="'+fossil+'"]').waitFor();
+ await museum.locator('[data-island-fossil-renderer=ready]').waitFor();
+ await page.screenshot({path:join(output,'museum-inspect-phone.png')});
+ await museum.getByRole('button',{name:'展示室に戻る',exact:true}).tap();
+ await museum.locator('[data-museum-renderer=webgl] canvas').dispatchEvent('webglcontextlost',{cancelable:true});
+ await museum.locator('[data-museum-renderer="2d"]').waitFor();
+ assert.ok((await donatedSlot.textContent()).trim()!=='—','Text label survives without WebGL');
+ await museum.getByRole('button',{name:'展示を調べる',exact:true}).tap();
+ await museum.locator('[data-museum-inspected="'+fossil+'"]').waitFor();
+ await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
+ assert.equal(await pos(),outside);
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await button('工作台を開く').tap();await button('博物館に入る').tap();
+ await museum.locator('[data-museum-count="1"]').waitFor();
+ await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide, walkable museum, donation, inspection and 2D fallback');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

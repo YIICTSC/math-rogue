@@ -8,6 +8,7 @@ on:
       - 'src/components/MiniGameRouter.tsx'
       - 'src/components/MiniGameSelectScreen.tsx'
       - 'src/hooks/useGameplayGamepad.ts'
+      - 'src/components/GameplayGamepadHint.tsx'
       - 'src/miniGameConfig.ts'
       - 'src/types.ts'
       - 'public/sprites/mini-game-titles/gakuro-island-*.webp'
@@ -41,6 +42,7 @@ jobs:
       - run: node scripts/test-gakuro-island-engine.mjs
       - run: node scripts/test-gakuro-island-diving.mjs
       - run: node scripts/test-gakuro-island-fossils.mjs
+      - run: node scripts/test-gakuro-island-museum.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png

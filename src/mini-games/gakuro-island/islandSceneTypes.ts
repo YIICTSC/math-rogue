@@ -25,6 +25,7 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   fossilSites?:readonly (IslandScenePoint&{id:string})[];
   nearbyBug?:IslandScenePoint&{color:string;winged:boolean};
