@@ -290,7 +290,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   function run(now:number){
     if(disposed)return;
     frame=requestAnimationFrame(run);
-    if(document.hidden||now-lastDraw<(low?32:15))return;
+    if(document.hidden||read().paused||now-lastDraw<(low?32:15))return;
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;

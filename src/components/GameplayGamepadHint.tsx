@@ -1,6 +1,7 @@
 import React from 'react';
 import type { GameplayMode } from '../hooks/useGameplayGamepad';
 const hints: Record<GameplayMode, string> = {
+  'gakuro-island-museum': 'LS / D-pad: Walk · A: Inspect exhibit',
   'gakuro-island': 'LS / D-pad: Walk · A: Interact · Y: Island notebook',
   'pixel-rpg': 'LS / D-pad: Move · A: Interact · B / Y: Journal · X: World map · LB / RB: Dash',
   'flight-school': 'LS / D-pad: Steer and pitch · A: Primary · B: Brake / Hover · X: View · Menu: Pause',

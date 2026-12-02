@@ -1,0 +1,19 @@
+.island-museum-sheet.island-sheet{box-sizing:border-box;width:min(55rem,calc(100vw - 1rem));max-width:100%;max-height:calc(100dvh - 1.2rem);padding:clamp(.5rem,2vw,1rem);background:#fff9e8;}
+.island-museum{display:grid;gap:.45rem;}
+.island-museum-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;}
+.island-museum-toolbar strong,.island-museum-toolbar button,.island-museum-floor button{display:inline-flex;align-items:center;gap:.3rem;}
+.island-museum-toolbar strong{margin-right:auto;}
+.island-museum-toolbar span{font-weight:800;color:#47725e;}
+.island-museum-room{position:relative;height:clamp(15rem,54dvh,34rem);overflow:hidden;isolation:isolate;border:1px solid #b4c6b4;border-radius:1rem;background:#dcece7;}
+.island-museum-canvas,.island-museum-canvas canvas,.island-museum-map{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.island-museum-map{padding:.35rem;}
+.island-museum-floor{position:absolute;inset:auto .45rem .45rem;display:flex;align-items:end;justify-content:space-between;gap:.5rem;pointer-events:none;}
+.island-museum-floor .island-stick,.island-museum-floor button{pointer-events:auto;}
+.island-museum-direction small{display:block;padding:.35rem .5rem;border-radius:.55rem;background:#fff9e8;color:#356854;font-weight:650;}
+.island-museum-detail{position:absolute;inset:.5rem;overflow:auto;overscroll-behavior:contain;border-radius:.8rem;padding:.7rem;background:#fff9e8f5;box-shadow:0 .3rem .9rem #45351b26;}
+.island-museum-detail h3{font-weight:850;margin:.1rem 0 .42rem;font-size:1.15rem;}
+.island-museum-detail p{margin:.25rem 0;}
+.island-museum-exhibits{display:flex;gap:.25rem;flex-wrap:wrap;margin:0;padding:0;list-style:none;}
+.island-museum-exhibits li{border-radius:.45rem;padding:.2rem .4rem;background:#e6e0cb;font-size:.82rem;}
+.island-museum-exhibits li[data-placed="true"]{color:#fff;background:#3e7764;}
+@media(max-height:500px){.island-museum-room{height:max(10.3rem,51dvh);}.island-museum-sheet.island-sheet{padding:.43rem;}.island-museum-detail .island-fossil-preview{height:6.4rem;}}
