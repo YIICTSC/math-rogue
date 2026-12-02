@@ -182,15 +182,19 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
   const farmLayer=new T.Group();scene.add(farmLayer);
-  const farmMarker=createFarmMarkerFactory(g=>own(g),m=>paint(m));
-  let lastFarm:IslandSceneProps['farmPlots'];
+  const farmMarkers=createFarmMarkerFactory(g=>own(g),m=>paint(m),!low);
+  let lastFarm:IslandSceneProps['farmPlots'],lastFarmRevision=-1;
   const syncFarm=(plots:IslandSceneProps['farmPlots'])=>{
-    if(lastFarm===plots)return;
-    lastFarm=plots;farmLayer.clear();
+    if(lastFarm===plots&&lastFarmRevision===farmMarkers.revision)return;
+    lastFarm=plots;lastFarmRevision=farmMarkers.revision;farmLayer.clear();
+    let loaded=0;
     for(const p of plots??[]){
-      const marker=farmMarker(p);marker.position.set(p.x,tileHeight(get(p.x,p.z))+.014,p.z);farmLayer.add(marker);
+      const {marker,hasModel}=farmMarkers.create(p);
+      marker.position.set(p.x,tileHeight(get(p.x,p.z))+.014,p.z);farmLayer.add(marker);
+      if(hasModel)loaded++;
     }
     host.dataset.islandFarmPlots=String(plots?.length??0);
+    host.dataset.islandFarmModels=String(loaded);
   };
   const fossilLayer=new T.Group();scene.add(fossilLayer);
   const fossilPlate=own(new T.CylinderGeometry(.35,.38,.065,10));
@@ -420,8 +424,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
+    farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
-    delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;
+    delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

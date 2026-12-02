@@ -51,6 +51,8 @@ jobs:
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
       - run: node scripts/test-island-museum-assets-wave3.mjs /tmp/island-museum-assets-wave3.png
+      - run: node scripts/test-island-farm-assets-wave4.mjs /tmp/island-farm-assets-wave4.png
+      - run: node scripts/test-gakuro-island-farm-models-browser.mjs
       - run: node scripts/test-gakuro-island-browser.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs
       - run: pnpm run typecheck
