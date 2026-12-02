@@ -1,0 +1,69 @@
+import {canWalk,getConditions,getIsland,type IslandState} from './engine';
+import {RESIDENT_IDS,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
+import {homeEntrance} from './home';
+import {spendIslandEnergy} from './islandEnergy';
+import {isMailTemplate,MAIL_TEMPLATE_IDS,MAIL_LIMIT_PER_RESIDENT,type MailTemplate,type ResidentMailRecord} from './residentMailCatalog';
+export {MAIL_TEMPLATE_IDS,MAIL_LIMIT_PER_RESIDENT,type MailTemplate,type ResidentMailRecord} from './residentMailCatalog';
+export interface ResidentMailLetter {
+  residentId:ResidentId;template:MailTemplate;sentDay:number;replyDay:number;
+  status:'pending'|'unread'|'read';reply:MailTemplate|null;variant:0|1;
+}
+export interface ResidentMailView {
+  residentId:ResidentId;letters:ResidentMailLetter[];unread:number;canSend:boolean;
+}
+export type ResidentMailCode='sent'|'read'|'need-mailbox'|'unknown-resident'|'unknown-template'|'clock-rollback'|
+  'already-sent'|'need-energy'|'mailbox-full'|'already-read'|'not-arrived'|'no-letter';
+export interface ResidentMailResult {state:IslandState;code:ResidentMailCode;letter?:ResidentMailLetter}
+const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
+export function mailboxAvailable(state:IslandState):boolean {
+  const {x,z}=homeEntrance(state),p=state.position;
+  return canWalk(getIsland(state.seed),p)&&Math.abs(p.x-x)+Math.abs(p.z-z)<=1;
+}
+function variantFor(id:ResidentId,record:ResidentMailRecord):0|1 {
+  return (record.sentDay+RESIDENT_IDS.indexOf(id)+MAIL_TEMPLATE_IDS.indexOf(record.template))%2===0?0:1;
+}
+function view(id:ResidentId,record:ResidentMailRecord,day:number):ResidentMailLetter {
+  const {template,sentDay,read}=record,replyDay=sentDay+1,arrived=day>=replyDay;
+  return {residentId:id,template,sentDay,replyDay,status:arrived?(read?'read':'unread'):'pending',
+    reply:arrived?template:null,variant:arrived?variantFor(id,record):0};
+}
+export function residentMailbox(state:IslandState):ResidentMailView[] {
+  const {day}=getConditions(state);
+  return RESIDENT_IDS.map(residentId=>{
+    const records=state.residentMail[residentId]??[];
+    const letters=records.map(letter=>view(residentId,letter,day));
+    return {residentId,letters,unread:letters.filter(letter=>letter.status==='unread').length,
+      canSend:day>=state.residentMailDay&&!records.some(record=>record.sentDay>=day)&&
+        (records.length<MAIL_LIMIT_PER_RESIDENT||records.some(record=>record.read))};
+  });
+}
+export function sendResidentMail(state:IslandState,id:string,template:string):ResidentMailResult {
+  if(!mailboxAvailable(state))return {state,code:'need-mailbox'};
+  if(!known(id))return {state,code:'unknown-resident'};
+  if(!isMailTemplate(template))return {state,code:'unknown-template'};
+  const {day}=getConditions(state),records=state.residentMail[id]??[];
+  if(day<state.residentMailDay||records.some(record=>record.sentDay>day))return {state,code:'clock-rollback'};
+  if(records.some(record=>record.sentDay===day))return {state,code:'already-sent'};
+  const trim=records.length>=MAIL_LIMIT_PER_RESIDENT?records.findIndex(record=>record.read):-1;
+  if(records.length>=MAIL_LIMIT_PER_RESIDENT&&trim<0)return {state,code:'mailbox-full'};
+  const paid=spendIslandEnergy(state);
+  if(!paid)return {state,code:'need-energy'};
+  const record:ResidentMailRecord={template,sentDay:day,read:false};
+  return {state:{...paid,residentMailDay:day,residentMail:{...state.residentMail,
+    [id]:[...records.filter((_,index)=>index!==trim),record]}},code:'sent',letter:view(id,record,day)};
+}
+export function readResidentReply(state:IslandState,id:string,sentDay?:number):ResidentMailResult {
+  if(!mailboxAvailable(state))return {state,code:'need-mailbox'};
+  if(!known(id))return {state,code:'unknown-resident'};
+  const {day}=getConditions(state),records=state.residentMail[id]??[];
+  if(day<state.residentMailDay)return {state,code:'clock-rollback'};
+  const record=sentDay===undefined
+    ?records.find(entry=>entry.sentDay<day&&!entry.read)??records.filter(entry=>entry.sentDay<day).at(-1)??records.at(-1)
+    :records.find(entry=>entry.sentDay===sentDay);
+  if(!record)return {state,code:'no-letter'};
+  const letter=view(id,record,day);
+  if(letter.status==='pending')return {state,code:'not-arrived',letter};
+  if(letter.status==='read')return {state,code:'already-read',letter};
+  return {state:{...state,residentMailDay:day,residentMail:{...state.residentMail,
+    [id]:records.map(entry=>entry===record?{...entry,read:true}:entry)}},code:'read',letter:{...letter,status:'read'}};
+}
