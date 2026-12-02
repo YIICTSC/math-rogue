@@ -10921,6 +10921,1137 @@
       },
       "reference_sha256": "1ebd599fe7a85b6aeaaff4e197cbb5dfc1174dedabe8ce8eb08ce1b8c29eb18d",
       "sha256": "03eefda3b1661213bf5c445981fa0fde27017f818b5d57149777f50e46f5feaf"
+    },
+    "standard-hs_30-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/spawn.ogg",
+      "text": "校内放送です。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 1761391711,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "校内放送です。",
+      "raw": {
+        "passed": true,
+        "transcript": "校内放送です",
+        "reading": "こうないほうそうです",
+        "expected_reading": "こうないほうそうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1389155387878418,
+        "peak": 0.9869394898414612,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "校",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.43926993012428284
+          },
+          {
+            "text": "内",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9918937087059021
+          },
+          {
+            "text": "放",
+            "start": 0.78,
+            "end": 1.12,
+            "probability": 0.9809731841087341
+          },
+          {
+            "text": "送",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9998220801353455
+          },
+          {
+            "text": "です",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.6488315463066101
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.5
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "校内放送です",
+        "reading": "こうないほうそうです",
+        "expected_reading": "こうないほうそうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11478359252214432,
+        "peak": 0.7941197156906128,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "校",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.42507824301719666
+          },
+          {
+            "text": "内",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9906578063964844
+          },
+          {
+            "text": "放",
+            "start": 0.78,
+            "end": 1.12,
+            "probability": 0.9819970726966858
+          },
+          {
+            "text": "送",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.999828577041626
+          },
+          {
+            "text": "です",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.7015160322189331
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.5
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "c7c63132daf288aa406233d4abc9c2286baac0671981f025192043acd0286f06"
+    },
+    "standard-hs_30-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defense.ogg",
+      "text": "マイクで遮断。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 702794293,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マイクで遮断。",
+      "raw": {
+        "passed": true,
+        "transcript": "マイクで遮断",
+        "reading": "まいくでしゃだん",
+        "expected_reading": "まいくでしゃだん",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11934468150138855,
+        "peak": 0.9992644190788269,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9057939052581787
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9991779923439026
+          },
+          {
+            "text": "ク",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9994018077850342
+          },
+          {
+            "text": "で",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.8392520546913147
+          },
+          {
+            "text": "遮",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.7474100291728973
+          },
+          {
+            "text": "断",
+            "start": 1.26,
+            "end": 1.38,
+            "probability": 0.999598354101181
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マイクで遮断",
+        "reading": "まいくでしゃだん",
+        "expected_reading": "まいくでしゃだん",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09987875819206238,
+        "peak": 0.8118876218795776,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9126389026641846
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9990803003311157
+          },
+          {
+            "text": "ク",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9994494318962097
+          },
+          {
+            "text": "で",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.7919250726699829
+          },
+          {
+            "text": "遮",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.7739458382129669
+          },
+          {
+            "text": "断",
+            "start": 1.26,
+            "end": 1.38,
+            "probability": 0.9996362328529358
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "5bd5561a4373435ce56ca251cf23cf4f02d1fd37a085978be071c9caa7469f25"
+    },
+    "standard-hs_30-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/skill.ogg",
+      "text": "緊急放送。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 372503972,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "緊急放送。",
+      "raw": {
+        "passed": true,
+        "transcript": "緊急放送",
+        "reading": "きんきゅうほうそう",
+        "expected_reading": "きんきゅうほうそう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14464211463928223,
+        "peak": 0.8455406427383423,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "緊",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6603953242301941
+          },
+          {
+            "text": "急",
+            "start": 0.52,
+            "end": 0.82,
+            "probability": 0.9997209906578064
+          },
+          {
+            "text": "放",
+            "start": 0.82,
+            "end": 1.2,
+            "probability": 0.9713783860206604
+          },
+          {
+            "text": "送",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9997559189796448
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "緊急放送",
+        "reading": "きんきゅうほうそう",
+        "expected_reading": "きんきゅうほうそう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11827114969491959,
+        "peak": 0.6379044651985168,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "緊",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7079969644546509
+          },
+          {
+            "text": "急",
+            "start": 0.52,
+            "end": 0.84,
+            "probability": 0.9997242093086243
+          },
+          {
+            "text": "放",
+            "start": 0.84,
+            "end": 1.2,
+            "probability": 0.9697866439819336
+          },
+          {
+            "text": "送",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9997904896736145
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "89b2140853532fcbff860d55ca47bf923e2a802da6bd1678a718b4e8fad3967c"
+    },
+    "standard-hs_30-damage": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/damage.ogg",
+      "text": "ノイズが入った。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 532264803,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ノイズが入った。",
+      "raw": {
+        "passed": true,
+        "transcript": "ノイズが入った",
+        "reading": "のいずがいっった",
+        "expected_reading": "のいずがいっった",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.15608230233192444,
+        "peak": 0.9246196746826172,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.8469510674476624
+          },
+          {
+            "text": "イ",
+            "start": 0.2,
+            "end": 0.32,
+            "probability": 0.9963061809539795
+          },
+          {
+            "text": "ズ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9992744326591492
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9219583868980408
+          },
+          {
+            "text": "入",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9728934168815613
+          },
+          {
+            "text": "った",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9881979823112488
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.43999999999999995
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ノイズが入った",
+        "reading": "のいずがいっった",
+        "expected_reading": "のいずがいっった",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.129010409116745,
+        "peak": 0.7583054900169373,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.8484633564949036
+          },
+          {
+            "text": "イ",
+            "start": 0.2,
+            "end": 0.32,
+            "probability": 0.9961634874343872
+          },
+          {
+            "text": "ズ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9992408752441406
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9271738529205322
+          },
+          {
+            "text": "入",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.9761816263198853
+          },
+          {
+            "text": "った",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9915030002593994
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.43999999999999995
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "423c677fcee44dd3d230f746372e04247ef8bd7fbd19a73c984ea85648adfe3c"
+    },
+    "standard-hs_30-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defeat.ogg",
+      "text": "放送終了。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 1755446463,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "放送終了。",
+      "raw": {
+        "passed": true,
+        "transcript": "放送終了",
+        "reading": "ほうそうしゅうりょう",
+        "expected_reading": "ほうそうしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1482279896736145,
+        "peak": 0.6714036464691162,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "放",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9634527564048767
+          },
+          {
+            "text": "送",
+            "start": 0.4,
+            "end": 0.74,
+            "probability": 0.9998360872268677
+          },
+          {
+            "text": "終",
+            "start": 0.74,
+            "end": 1.12,
+            "probability": 0.9815844297409058
+          },
+          {
+            "text": "了",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9979415535926819
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "放送終了",
+        "reading": "ほうそうしゅうりょう",
+        "expected_reading": "ほうそうしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12422854453325272,
+        "peak": 0.5493097305297852,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "放",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.966690182685852
+          },
+          {
+            "text": "送",
+            "start": 0.42,
+            "end": 0.74,
+            "probability": 0.9998212456703186
+          },
+          {
+            "text": "終",
+            "start": 0.74,
+            "end": 1.12,
+            "probability": 0.9763728380203247
+          },
+          {
+            "text": "了",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9980954527854919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "d0554d7489021b496e81843b3363923eef6e6323e93ed03de1e68edcdeec2f47"
+    },
+    "standard-hs_31-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/spawn.ogg",
+      "text": "面談開始。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1654280030,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "面談開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "面談開始",
+        "reading": "めんだんかいし",
+        "expected_reading": "めんだんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11482176929712296,
+        "peak": 0.9379092454910278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "面",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8519265651702881
+          },
+          {
+            "text": "談",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9863402843475342
+          },
+          {
+            "text": "開始",
+            "start": 0.78,
+            "end": 1.2,
+            "probability": 0.9755761027336121
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "面談開始",
+        "reading": "めんだんかいし",
+        "expected_reading": "めんだんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09763770550489426,
+        "peak": 0.7992381453514099,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "面",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8618872165679932
+          },
+          {
+            "text": "談",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9850518703460693
+          },
+          {
+            "text": "開始",
+            "start": 0.78,
+            "end": 1.2,
+            "probability": 0.9726668000221252
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "1bb71a1cef347ab0997cd35ef4d7f013b4f4bea9591484ef5da525e7f8c7a570"
+    },
+    "standard-hs_31-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defense.ogg",
+      "text": "資料で受ける。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 638163695,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "資料で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "資料で受ける",
+        "reading": "しりょうでうける",
+        "expected_reading": "しりょうでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1126052588224411,
+        "peak": 0.7699412107467651,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "資",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8514787554740906
+          },
+          {
+            "text": "料",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.9998468160629272
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9734342098236084
+          },
+          {
+            "text": "受",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.9842574596405029
+          },
+          {
+            "text": "ける",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9766157865524292
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "資料で受ける",
+        "reading": "しりょうでうける",
+        "expected_reading": "しりょうでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09364188462495804,
+        "peak": 0.5922544002532959,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "資",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8297115564346313
+          },
+          {
+            "text": "料",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.9998412132263184
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9674838185310364
+          },
+          {
+            "text": "受",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.9845204949378967
+          },
+          {
+            "text": "ける",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.980554461479187
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "28e2ceba9bee9d784bbeb61b4d4fd7e51e483c9a693a6a5eb8a1b325db3df2df"
+    },
+    "standard-hs_31-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/skill.ogg",
+      "text": "志望変更です。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 333120382,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "志望変更です。",
+      "raw": {
+        "passed": true,
+        "transcript": "脂肪変更です",
+        "reading": "しぼうへんこうです",
+        "expected_reading": "しぼうへんこうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13633453845977783,
+        "peak": 0.9435714483261108,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "脂",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8448569476604462
+          },
+          {
+            "text": "肪",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9967306554317474
+          },
+          {
+            "text": "変",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.986355721950531
+          },
+          {
+            "text": "更",
+            "start": 1.12,
+            "end": 1.4,
+            "probability": 0.920549213886261
+          },
+          {
+            "text": "です",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.9504537582397461
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "脂肪変更です",
+        "reading": "しぼうへんこうです",
+        "expected_reading": "しぼうへんこうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11363299936056137,
+        "peak": 0.7600594758987427,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "脂",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7694091796875
+          },
+          {
+            "text": "肪",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.9960539042949677
+          },
+          {
+            "text": "変",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.9874948859214783
+          },
+          {
+            "text": "更",
+            "start": 1.12,
+            "end": 1.4,
+            "probability": 0.9371814131736755
+          },
+          {
+            "text": "です",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.9556496143341064
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "5574e81a83490f6475b05cfcf9e83fb1dd84d81ce1eee35f85c84fcb3bd915b6"
+    },
+    "standard-hs_32-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/spawn.ogg",
+      "text": "証明開始。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1668598724,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "証明開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "証明開始",
+        "reading": "しょうめいかいし",
+        "expected_reading": "しょうめいかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11476059257984161,
+        "peak": 0.9674701690673828,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "証",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9280698001384735
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9989859461784363
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.22,
+            "probability": 0.9888618588447571
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "証明開始",
+        "reading": "しょうめいかいし",
+        "expected_reading": "しょうめいかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.08342262357473373,
+        "peak": 0.6488942503929138,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "証",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9285521507263184
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9987249970436096
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.22,
+            "probability": 0.9876863956451416
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.42000000000000015
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "3a23162c080bea559184cda7e6488f47ee36087140af1e93fc805f379947e319"
+    },
+    "standard-hs_32-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/skill.ogg",
+      "text": "今だ！補題、発動！",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1198632798,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "今だ！補題、発動！",
+      "raw": {
+        "passed": true,
+        "transcript": "今だ!ホダイ発動!",
+        "reading": "いまだほだいはつどう",
+        "expected_reading": "いまだほだいはつどう",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11132529377937317,
+        "peak": 0.999719500541687,
+        "clip_fraction": 2.9904306220095695e-05,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6873199939727783
+          },
+          {
+            "text": "だ!",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9931879043579102
+          },
+          {
+            "text": "ホ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.06773253530263901
+          },
+          {
+            "text": "ダ",
+            "start": 1.12,
+            "end": 1.18,
+            "probability": 0.7748280763626099
+          },
+          {
+            "text": "イ",
+            "start": 1.18,
+            "end": 1.36,
+            "probability": 0.9808835983276367
+          },
+          {
+            "text": "発",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9340354800224304
+          },
+          {
+            "text": "動!",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.99924635887146
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "今だ!ホダイ発動!",
+        "reading": "いまだほだいはつどう",
+        "expected_reading": "いまだほだいはつどう",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.09257052093744278,
+        "peak": 0.8294040560722351,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.660729169845581
+          },
+          {
+            "text": "だ!",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.989293098449707
+          },
+          {
+            "text": "ホ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.056260667741298676
+          },
+          {
+            "text": "ダ",
+            "start": 1.12,
+            "end": 1.18,
+            "probability": 0.7566363215446472
+          },
+          {
+            "text": "イ",
+            "start": 1.18,
+            "end": 1.36,
+            "probability": 0.9822575449943542
+          },
+          {
+            "text": "発",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9238539934158325
+          },
+          {
+            "text": "動!",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.999267041683197
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "84ae3d59a781dfd850789a088c1586af61a5ea763a3ed3a0e8e82716e4dafe55"
+    },
+    "standard-hs_32-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defeat.ogg",
+      "text": "反例、認める。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1118383971,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反例、認める。",
+      "raw": {
+        "passed": true,
+        "transcript": "判例、認める!",
+        "reading": "はんれいみとめる",
+        "expected_reading": "はんれいみとめる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12113538384437561,
+        "peak": 1.0011327266693115,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "判",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8525693118572235
+          },
+          {
+            "text": "例、",
+            "start": 0.44,
+            "end": 0.78,
+            "probability": 0.8413524627685547
+          },
+          {
+            "text": "認",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.9147254824638367
+          },
+          {
+            "text": "め",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9993075132369995
+          },
+          {
+            "text": "る!",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9975008368492126
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.2400000000000002
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "判例、認める!",
+        "reading": "はんれいみとめる",
+        "expected_reading": "はんれいみとめる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09623933583498001,
+        "peak": 0.7624687552452087,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "判",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8448215425014496
+          },
+          {
+            "text": "例、",
+            "start": 0.44,
+            "end": 0.8,
+            "probability": 0.8202311396598816
+          },
+          {
+            "text": "認",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.9470952153205872
+          },
+          {
+            "text": "め",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9993601441383362
+          },
+          {
+            "text": "る!",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9970023036003113
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.2400000000000002
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "cf254b19a29b7374e16417ecb32f8b312de99947a7cbe6591f06cda8edb802e7"
     }
   },
   "references": {
@@ -12093,6 +13224,138 @@
       },
       "seed": 330973042,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は吹奏楽部の号令手。外見は指揮棒、譜面、金管の反射を背負う号令手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_30": {
+      "sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "text": "校内放送です。",
+      "qa": {
+        "passed": true,
+        "transcript": "校内放送です",
+        "reading": "こうないほうそうです",
+        "expected_reading": "こうないほうそうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14164967834949493,
+        "peak": 0.9903559684753418,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "校",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.5716304183006287
+          },
+          {
+            "text": "内",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.9912142753601074
+          },
+          {
+            "text": "放",
+            "start": 0.86,
+            "end": 1.24,
+            "probability": 0.9838466644287109
+          },
+          {
+            "text": "送",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.9997381567955017
+          },
+          {
+            "text": "です",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.9528446793556213
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0.20000000000000018
+      },
+      "seed": 246092002,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_31": {
+      "sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "text": "面談開始。",
+      "qa": {
+        "passed": true,
+        "transcript": "面談開始",
+        "reading": "めんだんかいし",
+        "expected_reading": "めんだんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11282946169376373,
+        "peak": 0.8940266370773315,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "面",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8494283556938171
+          },
+          {
+            "text": "談",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9820907711982727
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.2,
+            "probability": 0.9691659212112427
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "seed": 266875261,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_32": {
+      "sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "text": "証明開始。",
+      "qa": {
+        "passed": true,
+        "transcript": "証明開始",
+        "reading": "しょうめいかいし",
+        "expected_reading": "しょうめいかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10301310569047928,
+        "peak": 0.9533027410507202,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "証",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8579392731189728
+          },
+          {
+            "text": "明",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.9986432194709778
+          },
+          {
+            "text": "開始",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9921683669090271
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "seed": 1647090042,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -56219,7 +57482,4358 @@
       },
       "reference_sha256": "5e8ec5fe2700ef6790f01cab2959b95c6e5dfb28426554b8080f2eafdc416c2a",
       "sha256": "1766c1320a3ba98aa0ae9e959a7bc853c86a230b98b5449956dfff1afe19ff0e"
+    },
+    "ENEMY_HS_30-ref-r0-0": {
+      "passed": true,
+      "transcript": "校内放送です",
+      "reading": "こうないほうそうです",
+      "expected_reading": "こうないほうそうです",
+      "exact": true,
+      "duration": 1.95,
+      "rms": 0.14164967834949493,
+      "peak": 0.9903559684753418,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "校",
+          "start": 0.0,
+          "end": 0.68,
+          "probability": 0.5716304183006287
+        },
+        {
+          "text": "内",
+          "start": 0.68,
+          "end": 0.86,
+          "probability": 0.9912142753601074
+        },
+        {
+          "text": "放",
+          "start": 0.86,
+          "end": 1.24,
+          "probability": 0.9838466644287109
+        },
+        {
+          "text": "送",
+          "start": 1.24,
+          "end": 1.4,
+          "probability": 0.9997381567955017
+        },
+        {
+          "text": "です",
+          "start": 1.4,
+          "end": 1.7,
+          "probability": 0.9528446793556213
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.9000000000000001,
+      "tail_after_asr": 0.20000000000000018
+    },
+    "standard-hs_30-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/spawn.ogg",
+      "text": "校内放送です。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 1761391711,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "校内放送です。",
+      "raw": {
+        "passed": true,
+        "transcript": "校内放送です",
+        "reading": "こうないほうそうです",
+        "expected_reading": "こうないほうそうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1389155387878418,
+        "peak": 0.9869394898414612,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "校",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.43926993012428284
+          },
+          {
+            "text": "内",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9918937087059021
+          },
+          {
+            "text": "放",
+            "start": 0.78,
+            "end": 1.12,
+            "probability": 0.9809731841087341
+          },
+          {
+            "text": "送",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9998220801353455
+          },
+          {
+            "text": "です",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.6488315463066101
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.5
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "校内放送です",
+        "reading": "こうないほうそうです",
+        "expected_reading": "こうないほうそうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11478359252214432,
+        "peak": 0.7941197156906128,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "校",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.42507824301719666
+          },
+          {
+            "text": "内",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9906578063964844
+          },
+          {
+            "text": "放",
+            "start": 0.78,
+            "end": 1.12,
+            "probability": 0.9819970726966858
+          },
+          {
+            "text": "送",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.999828577041626
+          },
+          {
+            "text": "です",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.7015160322189331
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.5
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "c7c63132daf288aa406233d4abc9c2286baac0671981f025192043acd0286f06"
+    },
+    "standard-hs_30-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/attack.ogg",
+      "text": "はっ！音量、上げます！",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 303832816,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！音量、上げます！",
+      "raw": {
+        "passed": false,
+        "transcript": "音量を上げます",
+        "reading": "おんりょうをあげます",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.1275869458913803,
+        "peak": 0.91331946849823,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.6799999999999997,
+            "end": 1.14,
+            "probability": 0.6666991710662842
+          },
+          {
+            "text": "量",
+            "start": 1.14,
+            "end": 1.4,
+            "probability": 0.9912978410720825
+          },
+          {
+            "text": "を",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.8436566591262817
+          },
+          {
+            "text": "上",
+            "start": 1.6,
+            "end": 1.62,
+            "probability": 0.9234769344329834
+          },
+          {
+            "text": "げ",
+            "start": 1.62,
+            "end": 1.72,
+            "probability": 0.9999575614929199
+          },
+          {
+            "text": "ます",
+            "start": 1.72,
+            "end": 1.98,
+            "probability": 0.9923496842384338
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "音量を上げます",
+        "reading": "おんりょうをあげます",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10727217048406601,
+        "peak": 0.7520179748535156,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.6799999999999997,
+            "end": 1.14,
+            "probability": 0.6665656566619873
+          },
+          {
+            "text": "量",
+            "start": 1.14,
+            "end": 1.4,
+            "probability": 0.9923121333122253
+          },
+          {
+            "text": "を",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.7835115194320679
+          },
+          {
+            "text": "上",
+            "start": 1.6,
+            "end": 1.62,
+            "probability": 0.9267280697822571
+          },
+          {
+            "text": "げ",
+            "start": 1.62,
+            "end": 1.72,
+            "probability": 0.9999674558639526
+          },
+          {
+            "text": "ます",
+            "start": 1.72,
+            "end": 1.98,
+            "probability": 0.9919106364250183
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "f27f5df4630fa7d8234f25638155f916363f4716f0900b03c6163c169e6a8e17"
+    },
+    "standard-hs_30-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/attack.ogg",
+      "text": "はっ！音量、上げます！",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 1051112609,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！音量、上げます！",
+      "raw": {
+        "passed": false,
+        "transcript": "音量を上げます",
+        "reading": "おんりょうをあげます",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.13898399472236633,
+        "peak": 0.9830390214920044,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.45999999999999996,
+            "end": 0.84,
+            "probability": 0.9613013863563538
+          },
+          {
+            "text": "量",
+            "start": 0.84,
+            "end": 1.04,
+            "probability": 0.9975178241729736
+          },
+          {
+            "text": "を",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.8556219935417175
+          },
+          {
+            "text": "上",
+            "start": 1.22,
+            "end": 1.24,
+            "probability": 0.9417250752449036
+          },
+          {
+            "text": "げ",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9999328851699829
+          },
+          {
+            "text": "ます",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.9859375357627869
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.26
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "音量を上げます",
+        "reading": "おんりょうをあげます",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.11206645518541336,
+        "peak": 0.7423548102378845,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.45999999999999996,
+            "end": 0.84,
+            "probability": 0.9628998041152954
+          },
+          {
+            "text": "量",
+            "start": 0.84,
+            "end": 1.04,
+            "probability": 0.997579038143158
+          },
+          {
+            "text": "を",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.8181473016738892
+          },
+          {
+            "text": "上",
+            "start": 1.22,
+            "end": 1.24,
+            "probability": 0.9540662169456482
+          },
+          {
+            "text": "げ",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9999288320541382
+          },
+          {
+            "text": "ます",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.9856600761413574
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.26
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "aed1ae786a2509c7502544f0e92cb4990d1def2795c3f851b900aa53a5a7579d"
+    },
+    "standard-hs_30-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/attack.ogg",
+      "text": "はっ！音量、上げます！",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 163455790,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！音量、上げます！",
+      "raw": {
+        "passed": false,
+        "transcript": "音量上げま",
+        "reading": "おんりょうあげま",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.12442217022180557,
+        "peak": 0.9929631948471069,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.8999999999999999,
+            "end": 1.42,
+            "probability": 0.6576473712921143
+          },
+          {
+            "text": "量",
+            "start": 1.42,
+            "end": 1.82,
+            "probability": 0.9821661114692688
+          },
+          {
+            "text": "上",
+            "start": 1.82,
+            "end": 2.08,
+            "probability": 0.649517834186554
+          },
+          {
+            "text": "げ",
+            "start": 2.08,
+            "end": 2.18,
+            "probability": 0.9994951486587524
+          },
+          {
+            "text": "ま",
+            "start": 2.18,
+            "end": 2.22,
+            "probability": 0.5816587805747986
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.470625,
+            "end": 1.081146
+          }
+        ],
+        "last_sound": 2.32,
+        "tail_after_asr": 0.09999999999999964
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "音量上げま",
+        "reading": "おんりょうあげま",
+        "expected_reading": "はっおんりょうあげます",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.10431025922298431,
+        "peak": 0.7888975739479065,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "音",
+            "start": 0.9199999999999999,
+            "end": 1.44,
+            "probability": 0.7308551073074341
+          },
+          {
+            "text": "量",
+            "start": 1.44,
+            "end": 1.82,
+            "probability": 0.9879229664802551
+          },
+          {
+            "text": "上",
+            "start": 1.82,
+            "end": 2.08,
+            "probability": 0.6634596586227417
+          },
+          {
+            "text": "げ",
+            "start": 2.08,
+            "end": 2.18,
+            "probability": 0.9995928406715393
+          },
+          {
+            "text": "ま",
+            "start": 2.18,
+            "end": 2.24,
+            "probability": 0.4954219460487366
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.470604,
+            "end": 1.081312
+          }
+        ],
+        "last_sound": 2.32,
+        "tail_after_asr": 0.07999999999999963
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "d7bbba7d7ce288248b5cfdb504bb46c1c78604fb74b889870070495034d5f468"
+    },
+    "standard-hs_30-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defense.ogg",
+      "text": "マイクで遮断。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 702794293,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マイクで遮断。",
+      "raw": {
+        "passed": true,
+        "transcript": "マイクで遮断",
+        "reading": "まいくでしゃだん",
+        "expected_reading": "まいくでしゃだん",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11934468150138855,
+        "peak": 0.9992644190788269,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9057939052581787
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9991779923439026
+          },
+          {
+            "text": "ク",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9994018077850342
+          },
+          {
+            "text": "で",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.8392520546913147
+          },
+          {
+            "text": "遮",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.7474100291728973
+          },
+          {
+            "text": "断",
+            "start": 1.26,
+            "end": 1.38,
+            "probability": 0.999598354101181
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マイクで遮断",
+        "reading": "まいくでしゃだん",
+        "expected_reading": "まいくでしゃだん",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09987875819206238,
+        "peak": 0.8118876218795776,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9126389026641846
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9990803003311157
+          },
+          {
+            "text": "ク",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9994494318962097
+          },
+          {
+            "text": "で",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.7919250726699829
+          },
+          {
+            "text": "遮",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.7739458382129669
+          },
+          {
+            "text": "断",
+            "start": 1.26,
+            "end": 1.38,
+            "probability": 0.9996362328529358
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "5bd5561a4373435ce56ca251cf23cf4f02d1fd37a085978be071c9caa7469f25"
+    },
+    "standard-hs_30-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/skill.ogg",
+      "text": "緊急放送。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 372503972,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "緊急放送。",
+      "raw": {
+        "passed": true,
+        "transcript": "緊急放送",
+        "reading": "きんきゅうほうそう",
+        "expected_reading": "きんきゅうほうそう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14464211463928223,
+        "peak": 0.8455406427383423,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "緊",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6603953242301941
+          },
+          {
+            "text": "急",
+            "start": 0.52,
+            "end": 0.82,
+            "probability": 0.9997209906578064
+          },
+          {
+            "text": "放",
+            "start": 0.82,
+            "end": 1.2,
+            "probability": 0.9713783860206604
+          },
+          {
+            "text": "送",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9997559189796448
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "緊急放送",
+        "reading": "きんきゅうほうそう",
+        "expected_reading": "きんきゅうほうそう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11827114969491959,
+        "peak": 0.6379044651985168,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "緊",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7079969644546509
+          },
+          {
+            "text": "急",
+            "start": 0.52,
+            "end": 0.84,
+            "probability": 0.9997242093086243
+          },
+          {
+            "text": "放",
+            "start": 0.84,
+            "end": 1.2,
+            "probability": 0.9697866439819336
+          },
+          {
+            "text": "送",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9997904896736145
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "89b2140853532fcbff860d55ca47bf923e2a802da6bd1678a718b4e8fad3967c"
+    },
+    "standard-hs_30-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/damage.ogg",
+      "text": "ノイズが入った。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 864541150,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ノイズが入った。",
+      "raw": {
+        "passed": false,
+        "transcript": "ノイズが吐いてくる",
+        "reading": "のいずがはいてくる",
+        "expected_reading": "のいずがいっった",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.13932333886623383,
+        "peak": 1.004220962524414,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.727268397808075
+          },
+          {
+            "text": "イ",
+            "start": 0.48,
+            "end": 0.6,
+            "probability": 0.9921807050704956
+          },
+          {
+            "text": "ズ",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.9988621473312378
+          },
+          {
+            "text": "が",
+            "start": 0.72,
+            "end": 0.84,
+            "probability": 0.9616188406944275
+          },
+          {
+            "text": "吐",
+            "start": 0.84,
+            "end": 1.0,
+            "probability": 0.8080373704433441
+          },
+          {
+            "text": "いて",
+            "start": 1.0,
+            "end": 1.06,
+            "probability": 0.7604211568832397
+          },
+          {
+            "text": "く",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.21661485731601715
+          },
+          {
+            "text": "る",
+            "start": 1.18,
+            "end": 1.22,
+            "probability": 0.9467704892158508
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ノイズが吐いてくる",
+        "reading": "のいずがはいてくる",
+        "expected_reading": "のいずがいっった",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.11587191373109818,
+        "peak": 0.8068918585777283,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.2400000000000001,
+            "end": 0.48,
+            "probability": 0.7489668130874634
+          },
+          {
+            "text": "イ",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9924754500389099
+          },
+          {
+            "text": "ズ",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.9991212487220764
+          },
+          {
+            "text": "が",
+            "start": 0.74,
+            "end": 0.86,
+            "probability": 0.9594820737838745
+          },
+          {
+            "text": "吐",
+            "start": 0.86,
+            "end": 0.98,
+            "probability": 0.7656799852848053
+          },
+          {
+            "text": "いて",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.7723215818405151
+          },
+          {
+            "text": "く",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.15550030767917633
+          },
+          {
+            "text": "る",
+            "start": 1.18,
+            "end": 1.22,
+            "probability": 0.955703616142273
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "caa22c1a5d593997fa12fb97775f30fdbb272e05c7e8410fa4be345864dee087"
+    },
+    "standard-hs_30-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/damage.ogg",
+      "text": "ノイズが入った。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 532264803,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ノイズが入った。",
+      "raw": {
+        "passed": true,
+        "transcript": "ノイズが入った",
+        "reading": "のいずがいっった",
+        "expected_reading": "のいずがいっった",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.15608230233192444,
+        "peak": 0.9246196746826172,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.8469510674476624
+          },
+          {
+            "text": "イ",
+            "start": 0.2,
+            "end": 0.32,
+            "probability": 0.9963061809539795
+          },
+          {
+            "text": "ズ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9992744326591492
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9219583868980408
+          },
+          {
+            "text": "入",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9728934168815613
+          },
+          {
+            "text": "った",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9881979823112488
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.43999999999999995
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ノイズが入った",
+        "reading": "のいずがいっった",
+        "expected_reading": "のいずがいっった",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.129010409116745,
+        "peak": 0.7583054900169373,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ノ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.8484633564949036
+          },
+          {
+            "text": "イ",
+            "start": 0.2,
+            "end": 0.32,
+            "probability": 0.9961634874343872
+          },
+          {
+            "text": "ズ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9992408752441406
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9271738529205322
+          },
+          {
+            "text": "入",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.9761816263198853
+          },
+          {
+            "text": "った",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9915030002593994
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.43999999999999995
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "423c677fcee44dd3d230f746372e04247ef8bd7fbd19a73c984ea85648adfe3c"
+    },
+    "standard-hs_30-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defeat.ogg",
+      "text": "放送終了。",
+      "speaker": "ENEMY_HS_30",
+      "gender": "male",
+      "seed": 1755446463,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は放送部の支配者。外見はヘッドセット、マイク、放送卓を思わせる支配者。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "放送終了。",
+      "raw": {
+        "passed": true,
+        "transcript": "放送終了",
+        "reading": "ほうそうしゅうりょう",
+        "expected_reading": "ほうそうしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1482279896736145,
+        "peak": 0.6714036464691162,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "放",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9634527564048767
+          },
+          {
+            "text": "送",
+            "start": 0.4,
+            "end": 0.74,
+            "probability": 0.9998360872268677
+          },
+          {
+            "text": "終",
+            "start": 0.74,
+            "end": 1.12,
+            "probability": 0.9815844297409058
+          },
+          {
+            "text": "了",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9979415535926819
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "放送終了",
+        "reading": "ほうそうしゅうりょう",
+        "expected_reading": "ほうそうしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12422854453325272,
+        "peak": 0.5493097305297852,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "放",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.966690182685852
+          },
+          {
+            "text": "送",
+            "start": 0.42,
+            "end": 0.74,
+            "probability": 0.9998212456703186
+          },
+          {
+            "text": "終",
+            "start": 0.74,
+            "end": 1.12,
+            "probability": 0.9763728380203247
+          },
+          {
+            "text": "了",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9980954527854919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
+      "sha256": "d0554d7489021b496e81843b3363923eef6e6323e93ed03de1e68edcdeec2f47"
+    },
+    "ENEMY_HS_31-ref-r0-0": {
+      "passed": true,
+      "transcript": "面談開始",
+      "reading": "めんだんかいし",
+      "expected_reading": "めんだんかいし",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.11282946169376373,
+      "peak": 0.8940266370773315,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "面",
+          "start": 0.0,
+          "end": 0.58,
+          "probability": 0.8494283556938171
+        },
+        {
+          "text": "談",
+          "start": 0.58,
+          "end": 0.8,
+          "probability": 0.9820907711982727
+        },
+        {
+          "text": "開始",
+          "start": 0.8,
+          "end": 1.2,
+          "probability": 0.9691659212112427
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "standard-hs_31-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/spawn.ogg",
+      "text": "面談開始。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1654280030,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "面談開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "面談開始",
+        "reading": "めんだんかいし",
+        "expected_reading": "めんだんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11482176929712296,
+        "peak": 0.9379092454910278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "面",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8519265651702881
+          },
+          {
+            "text": "談",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9863402843475342
+          },
+          {
+            "text": "開始",
+            "start": 0.78,
+            "end": 1.2,
+            "probability": 0.9755761027336121
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "面談開始",
+        "reading": "めんだんかいし",
+        "expected_reading": "めんだんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09763770550489426,
+        "peak": 0.7992381453514099,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "面",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8618872165679932
+          },
+          {
+            "text": "談",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9850518703460693
+          },
+          {
+            "text": "開始",
+            "start": 0.78,
+            "end": 1.2,
+            "probability": 0.9726668000221252
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "1bb71a1cef347ab0997cd35ef4d7f013b4f4bea9591484ef5da525e7f8c7a570"
+    },
+    "standard-hs_31-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/attack.ogg",
+      "text": "進路票、提出。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1068321669,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路票、提出。",
+      "raw": {
+        "passed": false,
+        "transcript": "進路表 提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.13093063235282898,
+        "peak": 0.9738420248031616,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.5235427021980286
+          },
+          {
+            "text": "路",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9989197254180908
+          },
+          {
+            "text": "表",
+            "start": 0.54,
+            "end": 1.04,
+            "probability": 0.8536723852157593
+          },
+          {
+            "text": " 提",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9205678105354309
+          },
+          {
+            "text": "出",
+            "start": 1.62,
+            "end": 1.84,
+            "probability": 0.9974919557571411
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進路表 提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10828988999128342,
+        "peak": 0.7783600687980652,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4814317226409912
+          },
+          {
+            "text": "路",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9988729357719421
+          },
+          {
+            "text": "表",
+            "start": 0.54,
+            "end": 1.06,
+            "probability": 0.8497960567474365
+          },
+          {
+            "text": " 提",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.8926357626914978
+          },
+          {
+            "text": "出",
+            "start": 1.62,
+            "end": 1.84,
+            "probability": 0.9974057078361511
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "cb2dfbd969046e7d042886f0ec2a611385531721bb67256e345405339afaceb1"
+    },
+    "standard-hs_31-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/attack.ogg",
+      "text": "進路票、提出。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 372892306,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路票、提出。",
+      "raw": {
+        "passed": false,
+        "transcript": "進路表提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12978854775428772,
+        "peak": 0.7479416131973267,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5493220090866089
+          },
+          {
+            "text": "路",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9988170862197876
+          },
+          {
+            "text": "表",
+            "start": 0.68,
+            "end": 1.0,
+            "probability": 0.851402223110199
+          },
+          {
+            "text": "提",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9103938341140747
+          },
+          {
+            "text": "出",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9963940978050232
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進路表提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10958440601825714,
+        "peak": 0.5982634425163269,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5085133910179138
+          },
+          {
+            "text": "路",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9986892342567444
+          },
+          {
+            "text": "表",
+            "start": 0.68,
+            "end": 1.0,
+            "probability": 0.8290387392044067
+          },
+          {
+            "text": "提",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.92392897605896
+          },
+          {
+            "text": "出",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9965471625328064
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "72f80c97e4fafa0cef677d0777cf00c37dee8d6249f6033e751b35748488ebd6"
+    },
+    "standard-hs_31-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/attack.ogg",
+      "text": "進路票、提出。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1705310892,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路票、提出。",
+      "raw": {
+        "passed": false,
+        "transcript": "進路表提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12503981590270996,
+        "peak": 0.9365718364715576,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5691739320755005
+          },
+          {
+            "text": "路",
+            "start": 0.48,
+            "end": 0.6,
+            "probability": 0.9987388253211975
+          },
+          {
+            "text": "表",
+            "start": 0.6,
+            "end": 1.06,
+            "probability": 0.8858405351638794
+          },
+          {
+            "text": "提",
+            "start": 1.06,
+            "end": 1.46,
+            "probability": 0.819693922996521
+          },
+          {
+            "text": "出",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9982051849365234
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進路表提出",
+        "reading": "しんろおもてていしゅつ",
+        "expected_reading": "しんろひょうていしゅつ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10723882913589478,
+        "peak": 0.7874956130981445,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.6226222515106201
+          },
+          {
+            "text": "路",
+            "start": 0.48,
+            "end": 0.6,
+            "probability": 0.998701810836792
+          },
+          {
+            "text": "表",
+            "start": 0.6,
+            "end": 1.02,
+            "probability": 0.8906996846199036
+          },
+          {
+            "text": "提",
+            "start": 1.02,
+            "end": 1.48,
+            "probability": 0.8088434338569641
+          },
+          {
+            "text": "出",
+            "start": 1.48,
+            "end": 1.76,
+            "probability": 0.9986183643341064
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "e29c9c00af0eee1ac0ff8937b227867d2aafea7e83980285cfcddde1c134faed"
+    },
+    "standard-hs_31-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defense.ogg",
+      "text": "資料で受ける。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 638163695,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "資料で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "資料で受ける",
+        "reading": "しりょうでうける",
+        "expected_reading": "しりょうでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1126052588224411,
+        "peak": 0.7699412107467651,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "資",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8514787554740906
+          },
+          {
+            "text": "料",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.9998468160629272
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9734342098236084
+          },
+          {
+            "text": "受",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.9842574596405029
+          },
+          {
+            "text": "ける",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9766157865524292
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "資料で受ける",
+        "reading": "しりょうでうける",
+        "expected_reading": "しりょうでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09364188462495804,
+        "peak": 0.5922544002532959,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "資",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8297115564346313
+          },
+          {
+            "text": "料",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.9998412132263184
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9674838185310364
+          },
+          {
+            "text": "受",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.9845204949378967
+          },
+          {
+            "text": "ける",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.980554461479187
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "28e2ceba9bee9d784bbeb61b4d4fd7e51e483c9a693a6a5eb8a1b325db3df2df"
+    },
+    "standard-hs_31-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/skill.ogg",
+      "text": "志望変更です。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 333120382,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "志望変更です。",
+      "raw": {
+        "passed": true,
+        "transcript": "脂肪変更です",
+        "reading": "しぼうへんこうです",
+        "expected_reading": "しぼうへんこうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13633453845977783,
+        "peak": 0.9435714483261108,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "脂",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8448569476604462
+          },
+          {
+            "text": "肪",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9967306554317474
+          },
+          {
+            "text": "変",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.986355721950531
+          },
+          {
+            "text": "更",
+            "start": 1.12,
+            "end": 1.4,
+            "probability": 0.920549213886261
+          },
+          {
+            "text": "です",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.9504537582397461
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "脂肪変更です",
+        "reading": "しぼうへんこうです",
+        "expected_reading": "しぼうへんこうです",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11363299936056137,
+        "peak": 0.7600594758987427,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "脂",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7694091796875
+          },
+          {
+            "text": "肪",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.9960539042949677
+          },
+          {
+            "text": "変",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.9874948859214783
+          },
+          {
+            "text": "更",
+            "start": 1.12,
+            "end": 1.4,
+            "probability": 0.9371814131736755
+          },
+          {
+            "text": "です",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.9556496143341064
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "5574e81a83490f6475b05cfcf9e83fb1dd84d81ce1eee35f85c84fcb3bd915b6"
+    },
+    "standard-hs_31-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/damage.ogg",
+      "text": "くっ、判子が欠けた。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1967283090,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、判子が欠けた。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ、ハンゴがかけた",
+        "reading": "くっはんごがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.13065463304519653,
+        "peak": 0.9233174324035645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.913357138633728
+          },
+          {
+            "text": "っ、",
+            "start": 0.3,
+            "end": 1.02,
+            "probability": 0.836738646030426
+          },
+          {
+            "text": "ハ",
+            "start": 1.22,
+            "end": 1.22,
+            "probability": 0.1461201012134552
+          },
+          {
+            "text": "ン",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.9958983063697815
+          },
+          {
+            "text": "ゴ",
+            "start": 1.34,
+            "end": 1.4,
+            "probability": 0.9386010766029358
+          },
+          {
+            "text": "が",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.977527379989624
+          },
+          {
+            "text": "か",
+            "start": 1.62,
+            "end": 1.72,
+            "probability": 0.516477644443512
+          },
+          {
+            "text": "け",
+            "start": 1.72,
+            "end": 1.86,
+            "probability": 0.9981251358985901
+          },
+          {
+            "text": "た",
+            "start": 1.86,
+            "end": 1.98,
+            "probability": 0.9978712797164917
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっ、ハンゴがかけた",
+        "reading": "くっはんごがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10455199331045151,
+        "peak": 0.720601499080658,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8917402625083923
+          },
+          {
+            "text": "っ、",
+            "start": 0.3,
+            "end": 1.04,
+            "probability": 0.8525819182395935
+          },
+          {
+            "text": "ハ",
+            "start": 1.22,
+            "end": 1.24,
+            "probability": 0.13515672087669373
+          },
+          {
+            "text": "ン",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9958886504173279
+          },
+          {
+            "text": "ゴ",
+            "start": 1.34,
+            "end": 1.4,
+            "probability": 0.9443245530128479
+          },
+          {
+            "text": "が",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.9786431193351746
+          },
+          {
+            "text": "か",
+            "start": 1.62,
+            "end": 1.72,
+            "probability": 0.4887380003929138
+          },
+          {
+            "text": "け",
+            "start": 1.72,
+            "end": 1.86,
+            "probability": 0.9980601668357849
+          },
+          {
+            "text": "た",
+            "start": 1.86,
+            "end": 1.98,
+            "probability": 0.9981136322021484
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "0aac31e517bf64ccf9f212e2dfe6f2441932fbff30f8a1f2e066a525aa681543"
+    },
+    "standard-hs_31-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/damage.ogg",
+      "text": "くっ、判子が欠けた。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1268698464,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、判子が欠けた。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ! 犯行がかけた!",
+        "reading": "くっはんこうがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.15202942490577698,
+        "peak": 0.9165449142456055,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.73518967628479
+          },
+          {
+            "text": "っ!",
+            "start": 0.18,
+            "end": 0.72,
+            "probability": 0.8768698573112488
+          },
+          {
+            "text": " 犯",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.5846979916095734
+          },
+          {
+            "text": "行",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.42843690514564514
+          },
+          {
+            "text": "が",
+            "start": 1.18,
+            "end": 1.38,
+            "probability": 0.9861393570899963
+          },
+          {
+            "text": "か",
+            "start": 1.38,
+            "end": 1.46,
+            "probability": 0.642886757850647
+          },
+          {
+            "text": "け",
+            "start": 1.46,
+            "end": 1.58,
+            "probability": 0.9988719820976257
+          },
+          {
+            "text": "た!",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.9987720847129822
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "くっ、ハンコがかけた",
+        "reading": "くっはんこがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": true,
+        "duration": 1.84,
+        "rms": 0.11365602165460587,
+        "peak": 0.6634457111358643,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.7045962810516357
+          },
+          {
+            "text": "っ、",
+            "start": 0.18,
+            "end": 0.72,
+            "probability": 0.8643598556518555
+          },
+          {
+            "text": "ハ",
+            "start": 0.94,
+            "end": 0.98,
+            "probability": 0.09541044384241104
+          },
+          {
+            "text": "ン",
+            "start": 0.98,
+            "end": 1.08,
+            "probability": 0.9992861151695251
+          },
+          {
+            "text": "コ",
+            "start": 1.08,
+            "end": 1.16,
+            "probability": 0.9906542897224426
+          },
+          {
+            "text": "が",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.985052764415741
+          },
+          {
+            "text": "か",
+            "start": 1.36,
+            "end": 1.46,
+            "probability": 0.47752413153648376
+          },
+          {
+            "text": "け",
+            "start": 1.46,
+            "end": 1.58,
+            "probability": 0.9986799359321594
+          },
+          {
+            "text": "た",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.9981344938278198
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "9ee0d2e24bdbcb1008e8f50901f262ab9554597d0c7121429c80be12bc8a6924"
+    },
+    "standard-hs_31-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/damage.ogg",
+      "text": "くっ、判子が欠けた。",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 176003082,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、判子が欠けた。",
+      "raw": {
+        "passed": false,
+        "transcript": "ふぅ、ハンコが欠けた",
+        "reading": "ふぅはんこがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.13765905797481537,
+        "peak": 1.0036818981170654,
+        "clip_fraction": 2.670940170940171e-05,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.35935699939727783
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.28,
+            "end": 1.08,
+            "probability": 0.6156687438488007
+          },
+          {
+            "text": "ハ",
+            "start": 1.38,
+            "end": 1.38,
+            "probability": 0.09675460308790207
+          },
+          {
+            "text": "ン",
+            "start": 1.38,
+            "end": 1.5,
+            "probability": 0.9991459846496582
+          },
+          {
+            "text": "コ",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.9875606894493103
+          },
+          {
+            "text": "が",
+            "start": 1.6,
+            "end": 1.86,
+            "probability": 0.9571807980537415
+          },
+          {
+            "text": "欠",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.6199223846197128
+          },
+          {
+            "text": "け",
+            "start": 2.02,
+            "end": 2.14,
+            "probability": 0.9962531328201294
+          },
+          {
+            "text": "た",
+            "start": 2.14,
+            "end": 2.24,
+            "probability": 0.996225118637085
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふぅ、ハンコが欠けた",
+        "reading": "ふぅはんこがかけた",
+        "expected_reading": "くっはんこがかけた",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.10545598715543747,
+        "peak": 0.8001569509506226,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.3927539885044098
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.26,
+            "end": 1.08,
+            "probability": 0.5599357783794403
+          },
+          {
+            "text": "ハ",
+            "start": 1.38,
+            "end": 1.38,
+            "probability": 0.09406201541423798
+          },
+          {
+            "text": "ン",
+            "start": 1.38,
+            "end": 1.5,
+            "probability": 0.9993160963058472
+          },
+          {
+            "text": "コ",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.9897261261940002
+          },
+          {
+            "text": "が",
+            "start": 1.6,
+            "end": 1.88,
+            "probability": 0.9650811553001404
+          },
+          {
+            "text": "欠",
+            "start": 1.88,
+            "end": 2.02,
+            "probability": 0.647323340177536
+          },
+          {
+            "text": "け",
+            "start": 2.02,
+            "end": 2.14,
+            "probability": 0.9975511431694031
+          },
+          {
+            "text": "た",
+            "start": 2.14,
+            "end": 2.24,
+            "probability": 0.9958309531211853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "cda4f22e935e41a8c935070a25cebe91caaad5819e7838048bfeaed0ef938f37"
+    },
+    "standard-hs_31-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defeat.ogg",
+      "text": "くうっ、面談、終了…",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1136511645,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、面談、終了…",
+      "raw": {
+        "passed": false,
+        "transcript": "くぅ!面談終了!",
+        "reading": "くぅめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.15394502878189087,
+        "peak": 0.9492245316505432,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.21084925532341003
+          },
+          {
+            "text": "ぅ!",
+            "start": 0.28,
+            "end": 0.82,
+            "probability": 0.6096244975924492
+          },
+          {
+            "text": "面",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.7906429767608643
+          },
+          {
+            "text": "談",
+            "start": 1.14,
+            "end": 1.36,
+            "probability": 0.9106144905090332
+          },
+          {
+            "text": "終",
+            "start": 1.36,
+            "end": 1.82,
+            "probability": 0.9546151161193848
+          },
+          {
+            "text": "了!",
+            "start": 1.82,
+            "end": 2.02,
+            "probability": 0.997521698474884
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クー!面談終了!",
+        "reading": "くーめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12728337943553925,
+        "peak": 0.7943712472915649,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.3164157569408417
+          },
+          {
+            "text": "ー!",
+            "start": 0.32,
+            "end": 0.84,
+            "probability": 0.31804797053337097
+          },
+          {
+            "text": "面",
+            "start": 1.08,
+            "end": 1.14,
+            "probability": 0.8260943293571472
+          },
+          {
+            "text": "談",
+            "start": 1.14,
+            "end": 1.36,
+            "probability": 0.8844050765037537
+          },
+          {
+            "text": "終",
+            "start": 1.36,
+            "end": 1.82,
+            "probability": 0.9512760639190674
+          },
+          {
+            "text": "了!",
+            "start": 1.82,
+            "end": 2.04,
+            "probability": 0.9983487129211426
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "f5351d84cf78807c06a88f359e2d7791329238b2eed84958deef4e7115343353"
+    },
+    "standard-hs_31-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defeat.ogg",
+      "text": "くうっ、面談、終了…",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1662486823,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、面談、終了…",
+      "raw": {
+        "passed": false,
+        "transcript": "ふぅ、面談終了",
+        "reading": "ふぅめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.15344356000423431,
+        "peak": 0.8294015526771545,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6175187230110168
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.26,
+            "end": 0.66,
+            "probability": 0.6011411100625992
+          },
+          {
+            "text": "面",
+            "start": 0.9,
+            "end": 0.96,
+            "probability": 0.8614897131919861
+          },
+          {
+            "text": "談",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9748596549034119
+          },
+          {
+            "text": "終",
+            "start": 1.16,
+            "end": 1.52,
+            "probability": 0.981425404548645
+          },
+          {
+            "text": "了",
+            "start": 1.52,
+            "end": 1.74,
+            "probability": 0.9986844658851624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふん、面談終了",
+        "reading": "ふんめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.129970520734787,
+        "peak": 0.6904898881912231,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6360920667648315
+          },
+          {
+            "text": "ん、",
+            "start": 0.26,
+            "end": 0.66,
+            "probability": 0.32157957553863525
+          },
+          {
+            "text": "面",
+            "start": 0.9,
+            "end": 0.96,
+            "probability": 0.8892232775688171
+          },
+          {
+            "text": "談",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9772989153862
+          },
+          {
+            "text": "終",
+            "start": 1.16,
+            "end": 1.52,
+            "probability": 0.9818691611289978
+          },
+          {
+            "text": "了",
+            "start": 1.52,
+            "end": 1.74,
+            "probability": 0.9987190961837769
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "740e579dc86a0b66549406d4159e02a81b357f047c7fbf74dc7773f5b800a721"
+    },
+    "standard-hs_31-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defeat.ogg",
+      "text": "くうっ、面談、終了…",
+      "speaker": "ENEMY_HS_31",
+      "gender": "male",
+      "seed": 1888377141,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は進路指導の補佐。外見は進路票、分厚い資料、面談室の空気をまとった補佐。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、面談、終了…",
+      "raw": {
+        "passed": false,
+        "transcript": "Q.面談終了",
+        "reading": "Qめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.13481386005878448,
+        "peak": 0.9791213870048523,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "Q.",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.37545472383499146
+          },
+          {
+            "text": "面",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.7037366032600403
+          },
+          {
+            "text": "談",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9683966040611267
+          },
+          {
+            "text": "終",
+            "start": 1.54,
+            "end": 2.02,
+            "probability": 0.9716644883155823
+          },
+          {
+            "text": "了",
+            "start": 2.02,
+            "end": 2.28,
+            "probability": 0.9973989725112915
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.22,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "Q.面談終了",
+        "reading": "Qめんだんしゅうりょう",
+        "expected_reading": "くうっめんだんしゅうりょう",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11270029842853546,
+        "peak": 0.8054969310760498,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "Q.",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.3746539354324341
+          },
+          {
+            "text": "面",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.6860982775688171
+          },
+          {
+            "text": "談",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9687012434005737
+          },
+          {
+            "text": "終",
+            "start": 1.54,
+            "end": 2.02,
+            "probability": 0.9729223847389221
+          },
+          {
+            "text": "了",
+            "start": 2.02,
+            "end": 2.26,
+            "probability": 0.9974754452705383
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.22,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "88b4e4a2c8f8b7eb633d8f17731591ca77411ff1a27aedcedb7bc0057275ca3a",
+      "sha256": "358663f874285e39552ab49a34a117101dfe46cdd21fb3369fe16e9b3785ec1b"
+    },
+    "ENEMY_HS_32-ref-r0-0": {
+      "passed": true,
+      "transcript": "証明開始",
+      "reading": "しょうめいかいし",
+      "expected_reading": "しょうめいかいし",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.10301310569047928,
+      "peak": 0.9533027410507202,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "証",
+          "start": 0.0,
+          "end": 0.58,
+          "probability": 0.8579392731189728
+        },
+        {
+          "text": "明",
+          "start": 0.58,
+          "end": 0.82,
+          "probability": 0.9986432194709778
+        },
+        {
+          "text": "開始",
+          "start": 0.82,
+          "end": 1.24,
+          "probability": 0.9921683669090271
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.28,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "standard-hs_32-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/spawn.ogg",
+      "text": "証明開始。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1668598724,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "証明開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "証明開始",
+        "reading": "しょうめいかいし",
+        "expected_reading": "しょうめいかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11476059257984161,
+        "peak": 0.9674701690673828,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "証",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9280698001384735
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9989859461784363
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.22,
+            "probability": 0.9888618588447571
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "証明開始",
+        "reading": "しょうめいかいし",
+        "expected_reading": "しょうめいかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.08342262357473373,
+        "peak": 0.6488942503929138,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "証",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9285521507263184
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9987249970436096
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.22,
+            "probability": 0.9876863956451416
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.42000000000000015
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "3a23162c080bea559184cda7e6488f47ee36087140af1e93fc805f379947e319"
+    },
+    "standard-hs_32-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/attack.ogg",
+      "text": "そこっ！解を消す！",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 337488294,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！解を消す！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、会を消す",
+        "reading": "そこあをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.11857039481401443,
+        "peak": 0.9785503149032593,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8223112225532532
+          },
+          {
+            "text": "こ、",
+            "start": 0.42,
+            "end": 0.98,
+            "probability": 0.9962339997291565
+          },
+          {
+            "text": "会",
+            "start": 1.18,
+            "end": 1.2,
+            "probability": 0.33237484097480774
+          },
+          {
+            "text": "を",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.8083857297897339
+          },
+          {
+            "text": "消",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.8323796987533569
+          },
+          {
+            "text": "す",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9902206659317017
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、甲斐を消す",
+        "reading": "そこかいをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.09686888009309769,
+        "peak": 0.8473716378211975,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8069570064544678
+          },
+          {
+            "text": "こ、",
+            "start": 0.42,
+            "end": 0.98,
+            "probability": 0.996771514415741
+          },
+          {
+            "text": "甲",
+            "start": 1.18,
+            "end": 1.2,
+            "probability": 0.5247837733477354
+          },
+          {
+            "text": "斐",
+            "start": 1.2,
+            "end": 1.32,
+            "probability": 0.9664201140403748
+          },
+          {
+            "text": "を",
+            "start": 1.32,
+            "end": 1.46,
+            "probability": 0.9842374920845032
+          },
+          {
+            "text": "消",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9193922877311707
+          },
+          {
+            "text": "す",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9913022518157959
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "d86f5cb82e8ecd51987e422790e288f89ee3a65502e8fdbb924976811350dac1"
+    },
+    "standard-hs_32-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/attack.ogg",
+      "text": "そこっ！解を消す！",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1618666804,
+      "seconds": 1.59,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！解を消す！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、灰を消す",
+        "reading": "そこはいをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.11779695749282837,
+        "peak": 0.9984837770462036,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7970868349075317
+          },
+          {
+            "text": "こ、",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.995457649230957
+          },
+          {
+            "text": "灰",
+            "start": 0.92,
+            "end": 1.0,
+            "probability": 0.5682058483362198
+          },
+          {
+            "text": "を",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9928193688392639
+          },
+          {
+            "text": "消",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9806643724441528
+          },
+          {
+            "text": "す",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9931164979934692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、貝を消す",
+        "reading": "そこかいをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.09777097404003143,
+        "peak": 0.8375400900840759,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8027014136314392
+          },
+          {
+            "text": "こ、",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.9955356121063232
+          },
+          {
+            "text": "貝",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.5595355480909348
+          },
+          {
+            "text": "を",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9883129000663757
+          },
+          {
+            "text": "消",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9519572257995605
+          },
+          {
+            "text": "す",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9953208565711975
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "1c52b1c454636a3197d1c6ac9c00f468add22cb5c233caefbe5a9e9c3dbd567d"
+    },
+    "standard-hs_32-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/attack.ogg",
+      "text": "そこっ！解を消す！",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 292161386,
+      "seconds": 2.03,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！解を消す！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、会を消す",
+        "reading": "そこあをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.12291353940963745,
+        "peak": 0.9999657273292542,
+        "clip_fraction": 3.0788177339901475e-05,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.49920281767845154
+          },
+          {
+            "text": "こ、",
+            "start": 0.46,
+            "end": 1.14,
+            "probability": 0.9939287900924683
+          },
+          {
+            "text": "会",
+            "start": 1.34,
+            "end": 1.38,
+            "probability": 0.3399451673030853
+          },
+          {
+            "text": "を",
+            "start": 1.38,
+            "end": 1.56,
+            "probability": 0.7229430079460144
+          },
+          {
+            "text": "消",
+            "start": 1.56,
+            "end": 1.78,
+            "probability": 0.8595491051673889
+          },
+          {
+            "text": "す",
+            "start": 1.78,
+            "end": 1.94,
+            "probability": 0.9861656427383423
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、会を消す",
+        "reading": "そこあをけす",
+        "expected_reading": "そこっかいをけす",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.09657160937786102,
+        "peak": 0.7411242723464966,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5553945899009705
+          },
+          {
+            "text": "こ、",
+            "start": 0.46,
+            "end": 1.14,
+            "probability": 0.9943804144859314
+          },
+          {
+            "text": "会",
+            "start": 1.34,
+            "end": 1.38,
+            "probability": 0.5313720107078552
+          },
+          {
+            "text": "を",
+            "start": 1.38,
+            "end": 1.56,
+            "probability": 0.7448727488517761
+          },
+          {
+            "text": "消",
+            "start": 1.56,
+            "end": 1.78,
+            "probability": 0.8897125124931335
+          },
+          {
+            "text": "す",
+            "start": 1.78,
+            "end": 1.94,
+            "probability": 0.9862511157989502
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "d3262311a9d522697acef1c117ef01026d45ced6d589ca9f831d8c854cbc0304"
+    },
+    "standard-hs_32-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defense.ogg",
+      "text": "甘いっ、定理で守る。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 669513358,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、定理で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い、整理で守る",
+        "reading": "あまいせいりでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.11914557963609695,
+        "peak": 0.8927633166313171,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.8449636995792389
+          },
+          {
+            "text": "い、",
+            "start": 0.52,
+            "end": 1.02,
+            "probability": 0.993626594543457
+          },
+          {
+            "text": "整",
+            "start": 1.22,
+            "end": 1.28,
+            "probability": 0.18975812196731567
+          },
+          {
+            "text": "理",
+            "start": 1.28,
+            "end": 1.42,
+            "probability": 0.9996128678321838
+          },
+          {
+            "text": "で",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.9668461680412292
+          },
+          {
+            "text": "守",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9541672468185425
+          },
+          {
+            "text": "る",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9976170063018799
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2,
+        "tail_after_asr": 0.30000000000000027
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い! 整理で守る!",
+        "reading": "あまいせいりでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.08974912762641907,
+        "peak": 0.6469855308532715,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7577917873859406
+          },
+          {
+            "text": "い!",
+            "start": 0.52,
+            "end": 1.02,
+            "probability": 0.9926002025604248
+          },
+          {
+            "text": " 整",
+            "start": 1.28,
+            "end": 1.28,
+            "probability": 0.1864318698644638
+          },
+          {
+            "text": "理",
+            "start": 1.28,
+            "end": 1.42,
+            "probability": 0.9993962049484253
+          },
+          {
+            "text": "で",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.9669073820114136
+          },
+          {
+            "text": "守",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9601743221282959
+          },
+          {
+            "text": "る!",
+            "start": 1.74,
+            "end": 1.88,
+            "probability": 0.9982136487960815
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0.26000000000000023
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "2ab065e83c0c9beb6d1137ee41899f9f2dbfdbffb1eb4c3f31ec8255fb8c9e04"
+    },
+    "standard-hs_32-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defense.ogg",
+      "text": "甘いっ、定理で守る。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 311502744,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、定理で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い定理で守る",
+        "reading": "あまいていりでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.10860306024551392,
+        "peak": 0.9701238870620728,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8540467917919159
+          },
+          {
+            "text": "い",
+            "start": 0.46,
+            "end": 0.86,
+            "probability": 0.9928455948829651
+          },
+          {
+            "text": "定",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.17224372923374176
+          },
+          {
+            "text": "理",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9779189229011536
+          },
+          {
+            "text": "で",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.9748188853263855
+          },
+          {
+            "text": "守",
+            "start": 1.4,
+            "end": 1.58,
+            "probability": 0.9318840503692627
+          },
+          {
+            "text": "る",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9904636144638062
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い定理で守る",
+        "reading": "あまいていりでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.09071996808052063,
+        "peak": 0.7946038842201233,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8172954022884369
+          },
+          {
+            "text": "い",
+            "start": 0.46,
+            "end": 0.86,
+            "probability": 0.9944198727607727
+          },
+          {
+            "text": "定",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.3057151734828949
+          },
+          {
+            "text": "理",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9753205180168152
+          },
+          {
+            "text": "で",
+            "start": 1.22,
+            "end": 1.4,
+            "probability": 0.9726062417030334
+          },
+          {
+            "text": "守",
+            "start": 1.4,
+            "end": 1.58,
+            "probability": 0.9340745806694031
+          },
+          {
+            "text": "る",
+            "start": 1.58,
+            "end": 1.72,
+            "probability": 0.991664707660675
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "c82d6811374959b6f3881828fd59b7868b338dd4d42aa318925056867de460ee"
+    },
+    "standard-hs_32-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defense.ogg",
+      "text": "甘いっ、定理で守る。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 973884126,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、定理で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!定理で守る!",
+        "reading": "あまいていりでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.12531952559947968,
+        "peak": 0.9797160625457764,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7675482630729675
+          },
+          {
+            "text": "い!",
+            "start": 0.48,
+            "end": 1.16,
+            "probability": 0.9936646223068237
+          },
+          {
+            "text": "定",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.15822787582874298
+          },
+          {
+            "text": "理",
+            "start": 1.48,
+            "end": 1.68,
+            "probability": 0.9703058004379272
+          },
+          {
+            "text": "で",
+            "start": 1.68,
+            "end": 1.92,
+            "probability": 0.9860156774520874
+          },
+          {
+            "text": "守",
+            "start": 1.92,
+            "end": 2.18,
+            "probability": 0.9329343438148499
+          },
+          {
+            "text": "る!",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9969499707221985
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!兵力で守る!",
+        "reading": "あまいへいりょくでまもる",
+        "expected_reading": "あまいっていりでまもる",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.09732071310281754,
+        "peak": 0.7818291783332825,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.6998506337404251
+          },
+          {
+            "text": "い!",
+            "start": 0.48,
+            "end": 1.18,
+            "probability": 0.9917324781417847
+          },
+          {
+            "text": "兵",
+            "start": 1.26,
+            "end": 1.5,
+            "probability": 0.5977280363440514
+          },
+          {
+            "text": "力",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.6769810318946838
+          },
+          {
+            "text": "で",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9792550206184387
+          },
+          {
+            "text": "守",
+            "start": 1.94,
+            "end": 2.18,
+            "probability": 0.9576049447059631
+          },
+          {
+            "text": "る!",
+            "start": 2.18,
+            "end": 2.32,
+            "probability": 0.9937865734100342
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "cdd296023c1ec6cd328415d3ddcbe3f016cba3d355f4f67ef3fa848c248798ff"
+    },
+    "standard-hs_32-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/skill.ogg",
+      "text": "今だ！補題、発動！",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1198632798,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "今だ！補題、発動！",
+      "raw": {
+        "passed": true,
+        "transcript": "今だ!ホダイ発動!",
+        "reading": "いまだほだいはつどう",
+        "expected_reading": "いまだほだいはつどう",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11132529377937317,
+        "peak": 0.999719500541687,
+        "clip_fraction": 2.9904306220095695e-05,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6873199939727783
+          },
+          {
+            "text": "だ!",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9931879043579102
+          },
+          {
+            "text": "ホ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.06773253530263901
+          },
+          {
+            "text": "ダ",
+            "start": 1.12,
+            "end": 1.18,
+            "probability": 0.7748280763626099
+          },
+          {
+            "text": "イ",
+            "start": 1.18,
+            "end": 1.36,
+            "probability": 0.9808835983276367
+          },
+          {
+            "text": "発",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9340354800224304
+          },
+          {
+            "text": "動!",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.99924635887146
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "今だ!ホダイ発動!",
+        "reading": "いまだほだいはつどう",
+        "expected_reading": "いまだほだいはつどう",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.09257052093744278,
+        "peak": 0.8294040560722351,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.660729169845581
+          },
+          {
+            "text": "だ!",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.989293098449707
+          },
+          {
+            "text": "ホ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.056260667741298676
+          },
+          {
+            "text": "ダ",
+            "start": 1.12,
+            "end": 1.18,
+            "probability": 0.7566363215446472
+          },
+          {
+            "text": "イ",
+            "start": 1.18,
+            "end": 1.36,
+            "probability": 0.9822575449943542
+          },
+          {
+            "text": "発",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9238539934158325
+          },
+          {
+            "text": "動!",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.999267041683197
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "84ae3d59a781dfd850789a088c1586af61a5ea763a3ed3a0e8e82716e4dafe55"
+    },
+    "standard-hs_32-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/damage.ogg",
+      "text": "いたっ、式が崩れた。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 971446899,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、式が崩れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた!敷居が崩れた!",
+        "reading": "いたしきいがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11740440130233765,
+        "peak": 0.989419162273407,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.3400000000000002,
+            "end": 0.68,
+            "probability": 0.7090379595756531
+          },
+          {
+            "text": "敷",
+            "start": 0.98,
+            "end": 1.1,
+            "probability": 0.6253925412893295
+          },
+          {
+            "text": "居",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.7838914394378662
+          },
+          {
+            "text": "が",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.8927819728851318
+          },
+          {
+            "text": "崩",
+            "start": 1.36,
+            "end": 1.62,
+            "probability": 0.9749302566051483
+          },
+          {
+            "text": "れた!",
+            "start": 1.62,
+            "end": 1.82,
+            "probability": 0.9834223985671997
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた!敷居が崩れた!",
+        "reading": "いたしきいがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.09650949388742447,
+        "peak": 0.8111421465873718,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.3200000000000002,
+            "end": 0.64,
+            "probability": 0.7357861995697021
+          },
+          {
+            "text": "敷",
+            "start": 1.0,
+            "end": 1.1,
+            "probability": 0.6173440888524055
+          },
+          {
+            "text": "居",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.7330793142318726
+          },
+          {
+            "text": "が",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.8686361908912659
+          },
+          {
+            "text": "崩",
+            "start": 1.36,
+            "end": 1.62,
+            "probability": 0.9841384887695312
+          },
+          {
+            "text": "れた!",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9793890118598938
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "9fd4a555694c050bc8750a18c2a298605b1145e1f030421c42ca322fd9430426"
+    },
+    "standard-hs_32-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/damage.ogg",
+      "text": "いたっ、式が崩れた。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1961149191,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、式が崩れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた!四季が崩れた!",
+        "reading": "いたしきがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.11318310350179672,
+        "peak": 1.003114104270935,
+        "clip_fraction": 3.633720930232558e-05,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5820313096046448
+          },
+          {
+            "text": "四",
+            "start": 0.82,
+            "end": 0.92,
+            "probability": 0.09708833694458008
+          },
+          {
+            "text": "季",
+            "start": 0.92,
+            "end": 1.08,
+            "probability": 0.9909667670726776
+          },
+          {
+            "text": "が",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9952968955039978
+          },
+          {
+            "text": "崩",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9719327688217163
+          },
+          {
+            "text": "れた!",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.989574134349823
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた!敷居が崩れた!",
+        "reading": "いたしきいがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.0927329882979393,
+        "peak": 0.8030928373336792,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5578962564468384
+          },
+          {
+            "text": "敷",
+            "start": 0.82,
+            "end": 0.94,
+            "probability": 0.5951388478279114
+          },
+          {
+            "text": "居",
+            "start": 0.94,
+            "end": 1.06,
+            "probability": 0.8466785252094269
+          },
+          {
+            "text": "が",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.9248893857002258
+          },
+          {
+            "text": "崩",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.9812517464160919
+          },
+          {
+            "text": "れた!",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9859827160835266
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "83948b8de8d325ae29ee1b69a2a3021623992579522668bca2751347149b2ccf"
+    },
+    "standard-hs_32-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/damage.ogg",
+      "text": "いたっ、式が崩れた。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1609331253,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、式が崩れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた 四季が崩れた",
+        "reading": "いたしきがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10759302973747253,
+        "peak": 1.0051705837249756,
+        "clip_fraction": 2.8669724770642203e-05,
+        "words": [
+          {
+            "text": "いた",
+            "start": 0.5000000000000001,
+            "end": 0.9,
+            "probability": 0.6007799506187439
+          },
+          {
+            "text": " 四",
+            "start": 1.26,
+            "end": 1.34,
+            "probability": 0.2557045519351959
+          },
+          {
+            "text": "季",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9849662184715271
+          },
+          {
+            "text": "が",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9902764558792114
+          },
+          {
+            "text": "崩",
+            "start": 1.62,
+            "end": 1.86,
+            "probability": 0.9465108215808868
+          },
+          {
+            "text": "れた",
+            "start": 1.86,
+            "end": 2.06,
+            "probability": 0.9737468361854553
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた 四季が崩れた",
+        "reading": "いたしきがくずれた",
+        "expected_reading": "いたっしきがくずれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.0887037068605423,
+        "peak": 0.8093159198760986,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた",
+            "start": 0.0,
+            "end": 0.7,
+            "probability": 0.6078482270240784
+          },
+          {
+            "text": " 四",
+            "start": 1.26,
+            "end": 1.34,
+            "probability": 0.2012835294008255
+          },
+          {
+            "text": "季",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9876759350299835
+          },
+          {
+            "text": "が",
+            "start": 1.48,
+            "end": 1.62,
+            "probability": 0.9849928617477417
+          },
+          {
+            "text": "崩",
+            "start": 1.62,
+            "end": 1.86,
+            "probability": 0.9515757262706757
+          },
+          {
+            "text": "れた",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9660617709159851
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.411146,
+            "end": 1.0755
+          }
+        ],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "3a07cabe9ae031d119b4639a47a9536eb85f751da0c05d6fd0b392b4331b784b"
+    },
+    "standard-hs_32-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defeat.ogg",
+      "text": "反例、認める。",
+      "speaker": "ENEMY_HS_32",
+      "gender": "male",
+      "seed": 1118383971,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数学研究会の刺客。外見は方眼ノート、コンパス、数式入りの腕章の刺客。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反例、認める。",
+      "raw": {
+        "passed": true,
+        "transcript": "判例、認める!",
+        "reading": "はんれいみとめる",
+        "expected_reading": "はんれいみとめる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12113538384437561,
+        "peak": 1.0011327266693115,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "判",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8525693118572235
+          },
+          {
+            "text": "例、",
+            "start": 0.44,
+            "end": 0.78,
+            "probability": 0.8413524627685547
+          },
+          {
+            "text": "認",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.9147254824638367
+          },
+          {
+            "text": "め",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9993075132369995
+          },
+          {
+            "text": "る!",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9975008368492126
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.2400000000000002
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "判例、認める!",
+        "reading": "はんれいみとめる",
+        "expected_reading": "はんれいみとめる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09623933583498001,
+        "peak": 0.7624687552452087,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "判",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8448215425014496
+          },
+          {
+            "text": "例、",
+            "start": 0.44,
+            "end": 0.8,
+            "probability": 0.8202311396598816
+          },
+          {
+            "text": "認",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.9470952153205872
+          },
+          {
+            "text": "め",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9993601441383362
+          },
+          {
+            "text": "る!",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9970023036003113
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.2400000000000002
+      },
+      "reference_sha256": "93b810046f78fcd17395537f298fea03fd3b560d21af7c57dce9f9b8c7d88140",
+      "sha256": "cf254b19a29b7374e16417ecb32f8b312de99947a7cbe6591f06cda8edb802e7"
+    },
+    "standard-hs_28-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_28/damage.ogg",
+      "text": "ぐっ、絵の具が散った。",
+      "speaker": "ENEMY_HS_28",
+      "gender": "male",
+      "seed": 164177893,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は美術部の幻術師。外見は絵筆、絵の具まみれの袖、色彩で幻を作る部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、絵の具が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "ぐ、絵の具がつった",
+        "reading": "ぐえのぐがつった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.14676149189472198,
+        "peak": 0.8551949262619019,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.18879155814647675
+          },
+          {
+            "text": "絵",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.8822252452373505
+          },
+          {
+            "text": "の",
+            "start": 1.2,
+            "end": 1.28,
+            "probability": 0.9949783682823181
+          },
+          {
+            "text": "具",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9832122921943665
+          },
+          {
+            "text": "が",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.9859904050827026
+          },
+          {
+            "text": "つ",
+            "start": 1.62,
+            "end": 1.88,
+            "probability": 0.5031769871711731
+          },
+          {
+            "text": "った",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9776663780212402
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ぐ、絵の具がつった",
+        "reading": "ぐえのぐがつった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.11483221501111984,
+        "peak": 0.6733341813087463,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.19213828444480896
+          },
+          {
+            "text": "絵",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.8842150568962097
+          },
+          {
+            "text": "の",
+            "start": 1.2,
+            "end": 1.28,
+            "probability": 0.9948917627334595
+          },
+          {
+            "text": "具",
+            "start": 1.28,
+            "end": 1.42,
+            "probability": 0.9794470071792603
+          },
+          {
+            "text": "が",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.989398717880249
+          },
+          {
+            "text": "つ",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.5563353300094604
+          },
+          {
+            "text": "った",
+            "start": 1.9,
+            "end": 2.06,
+            "probability": 0.9790279269218445
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "037f4e9903dbdfc35370482b66ed081f6553d079831bc705be32150d3a9cf2c0",
+      "sha256": "6260f0206914fea95d50ceb796c7f1c86a68236b9379f76a42203901028410b3"
+    },
+    "standard-hs_28-damage-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_28/damage.ogg",
+      "text": "ぐっ、絵の具が散った。",
+      "speaker": "ENEMY_HS_28",
+      "gender": "male",
+      "seed": 90003533,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は美術部の幻術師。外見は絵筆、絵の具まみれの袖、色彩で幻を作る部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、絵の具が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "ぐ、絵の具が散った!",
+        "reading": "ぐえのぐがちった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.1502818912267685,
+        "peak": 0.9328674674034119,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.163599893450737
+          },
+          {
+            "text": "絵",
+            "start": 0.98,
+            "end": 1.1,
+            "probability": 0.736345961689949
+          },
+          {
+            "text": "の",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.9951024055480957
+          },
+          {
+            "text": "具",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.9706951975822449
+          },
+          {
+            "text": "が",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9100078344345093
+          },
+          {
+            "text": "散",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.776540219783783
+          },
+          {
+            "text": "った!",
+            "start": 1.74,
+            "end": 1.82,
+            "probability": 0.9825760126113892
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ぐ、絵の具が散った!",
+        "reading": "ぐえのぐがちった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11878955364227295,
+        "peak": 0.7128065824508667,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.17971517145633698
+          },
+          {
+            "text": "絵",
+            "start": 0.98,
+            "end": 1.1,
+            "probability": 0.6904520690441132
+          },
+          {
+            "text": "の",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.9931052327156067
+          },
+          {
+            "text": "具",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.968353807926178
+          },
+          {
+            "text": "が",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9151052832603455
+          },
+          {
+            "text": "散",
+            "start": 1.52,
+            "end": 1.74,
+            "probability": 0.687926173210144
+          },
+          {
+            "text": "った!",
+            "start": 1.74,
+            "end": 1.82,
+            "probability": 0.9802749752998352
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "037f4e9903dbdfc35370482b66ed081f6553d079831bc705be32150d3a9cf2c0",
+      "sha256": "b4ab9e2c95a7262ca8fb8e3eb8fc93ddf21ddc8d272d9e43ec57859070e6f340"
+    },
+    "standard-hs_28-damage-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_28/damage.ogg",
+      "text": "ぐっ、絵の具が散った。",
+      "speaker": "ENEMY_HS_28",
+      "gender": "male",
+      "seed": 1500623828,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は美術部の幻術師。外見は絵筆、絵の具まみれの袖、色彩で幻を作る部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、絵の具が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "グー、絵の具が散った",
+        "reading": "ぐーえのぐがちった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.14062297344207764,
+        "peak": 0.8951940536499023,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.41635456681251526
+          },
+          {
+            "text": "ー、",
+            "start": 0.38,
+            "end": 1.12,
+            "probability": 0.8331403136253357
+          },
+          {
+            "text": "絵",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9670719802379608
+          },
+          {
+            "text": "の",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9947803616523743
+          },
+          {
+            "text": "具",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9989843964576721
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.94,
+            "probability": 0.9912737011909485
+          },
+          {
+            "text": "散",
+            "start": 1.94,
+            "end": 2.2,
+            "probability": 0.8790851831436157
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.32,
+            "probability": 0.9780277013778687
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.456708,
+            "end": 1.128437
+          }
+        ],
+        "last_sound": 2.36,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "グー、絵の具が散った",
+        "reading": "ぐーえのぐがちった",
+        "expected_reading": "ぐっえのぐがちった",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.11070932447910309,
+        "peak": 0.6746619939804077,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4030877351760864
+          },
+          {
+            "text": "ー、",
+            "start": 0.4,
+            "end": 1.12,
+            "probability": 0.8332579731941223
+          },
+          {
+            "text": "絵",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9711413383483887
+          },
+          {
+            "text": "の",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9951635599136353
+          },
+          {
+            "text": "具",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.9992959499359131
+          },
+          {
+            "text": "が",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9914081692695618
+          },
+          {
+            "text": "散",
+            "start": 1.94,
+            "end": 2.2,
+            "probability": 0.8875918090343475
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.3,
+            "probability": 0.9814276695251465
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.449562,
+            "end": 1.129354
+          }
+        ],
+        "last_sound": 2.36,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "037f4e9903dbdfc35370482b66ed081f6553d079831bc705be32150d3a9cf2c0",
+      "sha256": "07831ac40b0796a728c508f210749148936aab618abf87528067b7f022c1e89c"
     }
   },
-  "remaining": 801
+  "remaining": 790
 }
