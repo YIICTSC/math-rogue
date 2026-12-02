@@ -71,6 +71,23 @@ export const MINI_GAMES: MiniGameConfig[] = [
     clearAction: () => {},
   },
   {
+    id: 'GAKURO_ISLAND',
+    name: 'ひろがれ学ロアイランド',
+    titleLines: ['ひろがれ学ロアイランド'],
+    description: 'まなびが育つ、ぼくだけの島。',
+    screen: GameScreen.MINI_GAME_GAKURO_ISLAND,
+    threshold: 0,
+    typeLabel: 'ISLAND LIFE',
+    typeColor: 'bg-teal-800',
+    glowColor: 'rgba(110,211,188,0.46)',
+    icon: Compass,
+    clearAction: () => {
+      for (const key of ['gakuro-island-save-v1','gakuro-island-backup-v1']) {
+        localStorage.removeItem(key); localStorage.removeItem(key+':play');
+      }
+    },
+  },
+  {
     id: 'KOTOBA_LIFE',
     name: 'ことば日和',
     titleLines: ['ことば日和'],

@@ -6,6 +6,7 @@ import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameSc
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
+const GakuroIsland = deferredScreen(() => import('../mini-games/gakuro-island/GakuroIsland'));
 const KotobaLife = deferredScreen(() => import('../mini-games/kotoba-life/KotobaLife'));
 const PokerGameScreen = deferredScreen(() => import('./PokerGameScreen'));
 const TraditionalGames = deferredScreen(() => import('../mini-games/traditional-games/TraditionalGames'));
@@ -71,6 +72,7 @@ export interface MiniGameComponentProps {
 const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComponentProps>>> = {
     [GameScreen.MINI_GAME_FLIGHT_SCHOOL]: FlightSchool,
     [GameScreen.MINI_GAME_KOTOBA_LIFE]: KotobaLife,
+    [GameScreen.MINI_GAME_GAKURO_ISLAND]: GakuroIsland,
     [GameScreen.MINI_GAME_GAKUROGEAR]: GakuroGear,
     [GameScreen.MINI_GAME_POKER]: PokerGameScreen,
     [GameScreen.MINI_GAME_CARD_CLUB]: CardClub,

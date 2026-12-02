@@ -1,0 +1,305 @@
+import * as T from 'three';
+import {createIslandModelFactory,islandHash} from './islandSceneModels';
+import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
+import type {IslandSceneConditions,IslandSceneEntity,IslandScenePoint,IslandSceneProps} from './islandSceneTypes';
+
+interface Stamp extends IslandScenePoint {heading?:number;size?:number;y?:number;id?:string}
+const PAINTS={
+  early:['#f5ceaf','#8fc7ca','#579fac','#f8d1a1','#ffdbad'],
+  midday:['#d9f2e8','#82cad0','#549eae','#fff4d2','#fff1ce'],
+  evening:['#f3c5ab','#a9b8ce','#5f8ea8','#f8c59f','#ffd19a'],
+  night:['#566b97','#5389a3','#336c8f','#a8b9e3','#d6cce8'],
+  cloudy:['#ccdcdd','#8cbbc2','#568fa5','#e0e8dc','#e4e6d5'],
+  rain:['#afbdc2','#80adb3','#528fa2','#dde5de','#e4ecea'],
+  snow:['#d0e2e9','#92bace','#6091a8','#e9f1f2','#ebf0ed'],
+  nightRain:['#586d8a','#647f96','#375d78','#bbc7d6','#b9d1d1'],
+} as const;
+const wraps=(current:number,target:number)=>Math.atan2(Math.sin(target-current),Math.cos(target-current));
+const paletteColors=new Map(Object.values(PAINTS).map(p=>[p,p.map(c=>new T.Color(c))] as const));
+const lightFor=({hour,weather}:IslandSceneConditions)=>{
+  const dark=hour<5||hour>=20, raining=/rain|storm|雨/.test(weather),snowing=/snow|雪/.test(weather);
+  if(dark)return raining||snowing?PAINTS.nightRain:PAINTS.night;
+  if(raining)return PAINTS.rain;
+  if(snowing)return PAINTS.snow;
+  if(/cloud|雲|曇/.test(weather))return PAINTS.cloudy;
+  return hour<8?PAINTS.early:hour>=16?PAINTS.evening:PAINTS.midday;
+};
+export function islandViewExtent(aspect:number,low:boolean) {
+  // Tall phones retain a useful amount of land without tiny human figures.
+  const h=aspect<.8?Math.max(10.2,6.6/aspect):aspect>1.7?9.4:10.7;
+  return h*(low?1.025:1);
+}
+const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
+
+export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
+  onLost:()=>void) {
+  const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
+  const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  renderer.domElement.className='gi-scene-canvas';
+  renderer.domElement.setAttribute('aria-hidden','true');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.55));
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.NoToneMapping;
+  host.appendChild(renderer.domElement);
+  const scene=new T.Scene();
+  const sky=new T.Color(PAINTS.midday[0]);
+  scene.background=sky;
+  scene.fog=new T.Fog(sky,25,64);
+  const camera=new T.OrthographicCamera(-7,7,5.5,-5.5,.1,90);
+  const lights=new T.HemisphereLight('#fff3db','#9fc3a8',2.09);
+  const sun=new T.DirectionalLight('#fff1ce',1.68);sun.position.set(-7,17,9);
+  scene.add(lights,sun);
+  const modelFactory=createIslandModelFactory(low);
+  const geometries=new Set<T.BufferGeometry>(), materials=new Set<T.Material>();
+  const own=<G extends T.BufferGeometry>(g:G)=>{geometries.add(g);return g;};
+  const paint=<M extends T.Material>(m:M)=>{materials.add(m);return m;};
+  const surface=paint(new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0}));
+  const matte=paint(new T.MeshLambertMaterial({vertexColors:true}));
+  const foamMat=paint(new T.MeshBasicMaterial({color:'#e4f2d8',transparent:true,opacity:.64,depthWrite:false,side:T.DoubleSide}));
+  const shadowMat=paint(new T.MeshBasicMaterial({color:'#3f5950',transparent:true,depthWrite:false,opacity:.18,side:T.DoubleSide}));
+  const vegetationMat=low?matte:surface;
+  const land=createIslandTerrain(world,conditions.season,low);
+  const ground=new T.Mesh(own(land.geometry),surface), foam=new T.Mesh(own(land.foam),foamMat);
+  foam.renderOrder=1;scene.add(ground,foam);
+  const seaMaterial=paint(makeIslandWater(low));
+  const sea=new T.Mesh(own(new T.PlaneGeometry(world.width+110,world.height+110)),seaMaterial);
+  sea.rotation.x=-Math.PI/2;
+  sea.position.set((world.width-1)/2,-.131,(world.height-1)/2);scene.add(sea);
+
+  const shadowGeo=own(new T.CircleGeometry(1,low?10:16));shadowGeo.rotateX(-Math.PI/2);
+  const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
+  const markerMat=paint(new T.MeshBasicMaterial({color:'#ffe992',transparent:true,opacity:.97,side:T.DoubleSide}));
+  const marker=new T.Mesh(markerGeo,markerMat);marker.renderOrder=3;scene.add(marker);
+  const transform=new T.Object3D();
+  const write=(mesh:T.InstancedMesh,i:number,point:Stamp,hidden=false)=>{
+    const scale=hidden?0:(point.size??1);
+    transform.position.set(point.x,point.y??tileHeight(get(Math.round(point.x),Math.round(point.z))),point.z);
+    transform.rotation.set(0,point.heading??0,0);
+    transform.scale.setScalar(scale);transform.updateMatrix();
+    mesh.setMatrixAt(i,transform.matrix);
+  };
+  const availableModels=new Map<string,T.BufferGeometry>();
+  const geom=(key:string,make:()=>T.BufferGeometry)=>{
+    const cached=availableModels.get(key);
+    if(cached)return cached;
+    const result=own(make());availableModels.set(key,result);return result;
+  };
+  const stamps=new Map<string,{geometry:T.BufferGeometry;points:Stamp[];material:T.Material}>();
+  const place=(key:string,make:()=>T.BufferGeometry,point:Stamp,material:T.Material=vegetationMat)=>{
+    const entry=stamps.get(key);
+    if(entry){entry.points.push(point);return;}
+    stamps.set(key,{geometry:geom(key,make),points:[point],material});
+  };
+  const shadows:Stamp[]=[];
+  const occupied=new Set(world.entities.map(e=>e.x+':'+e.z));
+  const drawEntity=(entity:IslandSceneEntity)=>{
+    const {id,x,z,kind}=entity, variation=islandHash(id), variant=Math.floor(variation*4);
+    const at={x,z,heading:(variation-.5)*.56,size:.85+variation*.26};
+    const tree=kind==='tree', block=kind==='shop'||kind==='hall'||kind==='house';
+    if(tree)place('tree:'+variant,()=>modelFactory.tree(variant,conditions.season),at);
+    else if(kind==='flower'){
+      if(entity.item==='shell')place('shell',()=>modelFactory.shell(),{...at,id,heading:variation*6.28});
+      else place('flower:'+variant,()=>modelFactory.flower(variant),{...at,id,heading:variation*6.28});
+    }else if(kind==='rock')place('rock:'+variant%2,()=>modelFactory.rock(variant%2),{...at,heading:variation*6.28});
+    else if(block)place(kind,()=>modelFactory.structure(kind),{...at,heading:variation*.14-.08,size:1});
+    else if(kind==='dock')place(kind,()=>modelFactory.plank(true),{...at,heading:0,size:1.04,y:.06});
+    if(tree||block||kind==='rock')shadows.push({x:x+.16,z:z-.045,size:tree?.43:block?.63:.25,y:tileHeight(get(x,z))+.005});
+  };
+  world.entities.forEach(drawEntity);
+  for(const tile of world.tiles){
+    const {x,z,terrain}=tile;
+    if(terrain==='bridge'){
+      const horizontal=Number(isWater(get(x,z-1)))+Number(isWater(get(x,z+1)))>
+        Number(isWater(get(x-1,z)))+Number(isWater(get(x+1,z)));
+      place('bridge',()=>modelFactory.plank(),{x,z,heading:horizontal?1.5708:0,size:1,y:.056});
+    }else if(terrain==='grass'&&!occupied.has(x+':'+z)){
+      const value=islandHash('sprout:'+x+':'+z);
+      if(value>.86)place('sprout',()=>modelFactory.sprout(),{x:x+.25*(value-.5),z:z-.13,heading:value*6.28,size:.74+value*.34});
+      if(value<.014&&islandHash('nook:'+x+':'+z)>.70)place('nook',()=>modelFactory.nook(),{x:x-.27,z:z+.18,size:.68});
+    }
+  }
+  const collections:{mesh:T.InstancedMesh;points:Stamp[]}[]=[];
+  for(const batch of stamps.values()){
+    const mesh=new T.InstancedMesh(batch.geometry,batch.material,batch.points.length);
+    for(const [i,point] of batch.points.entries())write(mesh,i,point);
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
+    if(batch.points.some(point=>point.id))collections.push({mesh,points:batch.points});
+  }
+  if(shadows.length){
+    const mesh=new T.InstancedMesh(shadowGeo,shadowMat,shadows.length);
+    shadows.forEach((point,i)=>write(mesh,i,point));
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
+  }
+  const geometryCloud=geom('cloud',()=>modelFactory.cloud()), cloudPaint=paint(new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.77}));
+  const clouds=Array.from({length:low?4:7},(_,i)=>{
+    const cloud=new T.Mesh(geometryCloud,cloudPaint);
+    cloud.scale.setScalar(.8+islandHash('cloud:'+i)*1.5);
+    cloud.position.set(i*9-world.width*.3,3.5+i*.32,-5-(i%3)*6);
+    scene.add(cloud);return {cloud,x:cloud.position.x};
+  });
+  const droplets=low?35:80;
+  const rainSeeds=Array.from({length:droplets},(_,i)=>({
+    x:islandHash('rainx'+i)*20-10,z:islandHash('rainz'+i)*20-10,phase:islandHash('rainy'+i)*9,
+  }));
+  const rainData=new Float32Array(droplets*6), rainGeo=own(new T.BufferGeometry());
+  const rainPosition=new T.BufferAttribute(rainData,3);rainPosition.setUsage(T.DynamicDrawUsage);rainGeo.setAttribute('position',rainPosition);
+  const rain=new T.LineSegments(rainGeo,paint(new T.LineBasicMaterial({color:'#d2e8e7',transparent:true,opacity:.35})));
+  rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+
+  const spawn=initial.state.position;
+  const tracking=new T.Vector3(spawn.x,.1,spawn.z);
+  const focus=new T.Vector3(), target=new T.Vector3(), vector=new T.Vector3();
+  let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
+  const paintColors=PAINTS.midday.map(c=>new T.Color(c));
+  function face(actor:{mesh:T.Mesh;heading:number;goal:number},heading:number,dt:number){
+    actor.goal=heading;actor.heading+=Math.min(1,dt*12)*wraps(actor.heading,heading);actor.mesh.rotation.y=actor.heading;
+  }
+  interface VisualActor {
+    mesh:T.Mesh;shade:T.Mesh;label:HTMLSpanElement; kind:string;
+    x:number;z:number;dstX:number;dstZ:number;heading:number;goal:number;
+  }
+  function createActor(key:string,kind:string,position:IslandScenePoint,name:string):VisualActor {
+    const variant=kind==='player'?3:Math.floor(islandHash(key)*5);
+    const mesh=new T.Mesh(geom('actor:'+kind+':'+variant,()=>modelFactory.actor(kind,variant)),surface);
+    if(kind==='player')mesh.scale.setScalar(1.04);else mesh.scale.setScalar(.90+variant*.018);
+    const shade=new T.Mesh(shadowGeo,shadowMat);
+    shade.scale.setScalar(.27);
+    const label=document.createElement('span');label.className='gi-scene-name';label.dataset.actor=kind==='player'?'player':'resident';
+    label.textContent=labelText(name);label.hidden=!label.textContent;labelHost.appendChild(label);
+    scene.add(mesh,shade);
+    return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};
+  }
+  function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1){
+    const x=position.x,z=position.z;
+    if(actor.dstX!==x||actor.dstZ!==z){
+      actor.goal=Math.atan2(x-actor.dstX,z-actor.dstZ);
+      actor.dstX=x;actor.dstZ=z;
+    }
+    const distance=Math.hypot(x-actor.x,z-actor.z), ease=Math.min(1,dt*12.5);
+    if(distance>7){actor.x=x;actor.z=z;}
+    else {actor.x+=ease*(x-actor.x);actor.z+=ease*(z-actor.z);}
+    const walking=distance>.075;
+    const y=tileHeight(get(Math.round(actor.x),Math.round(actor.z)))+(get(Math.round(actor.x),Math.round(actor.z))==='bridge'?.22:0);
+    actor.mesh.position.set(actor.x,y+(walking?Math.abs(Math.sin(clock*14))*.067*bob:Math.sin(clock*2.6+actor.x)*.017),actor.z);
+    face(actor,actor.goal,dt);
+    actor.shade.position.set(actor.x+.05,y+.006,actor.z);
+    const text=labelText(name);
+    if(actor.label.textContent!==text)actor.label.textContent=text;
+    vector.set(actor.x,actor.mesh.position.y+(actor.kind==='rabbit'?1.33:1.12),actor.z).project(camera);
+    actor.label.hidden=!text||Math.abs(vector.x)>1.01||Math.abs(vector.y)>1.03;
+    if(!actor.label.hidden)actor.label.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0) translate(-50%,-100%)';
+  }
+  const player=createActor('player','player',spawn,initial.state.playerName??'');
+  const residents=new Map<string,VisualActor>();
+  const aim=new T.Vector3(5.8,9.8,10.8);
+  function resize(){
+    if(disposed)return;
+    const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight);
+    if(width===viewW&&height===viewH)return;
+    viewW=width;viewH=height;
+    renderer.setSize(width,height,false);
+    const aspect=width/height, h=islandViewExtent(aspect,low);
+    camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;
+    camera.updateProjectionMatrix();
+  }
+  const observation=typeof ResizeObserver==='function'?new ResizeObserver(resize):undefined;
+  observation?.observe(host);window.addEventListener('resize',resize);resize();
+  const ray=new T.Raycaster(), ndc=new T.Vector2(), plane=new T.Plane(new T.Vector3(0,1,0),-.075), pick=new T.Vector3();
+  let down:{x:number;z:number;id:number}|undefined;
+  const pointerDown=(event:PointerEvent)=>{if(event.isPrimary&&(event.pointerType!=='mouse'||event.button===0))down={x:event.clientX,z:event.clientY,id:event.pointerId};};
+  const pointerUp=(event:PointerEvent)=>{
+    const before=down;down=undefined;
+    const select=read().onTileSelect;
+    if(!before||!select||event.pointerId!==before.id||Math.hypot(event.clientX-before.x,event.clientY-before.z)>9)return;
+    const bounds=renderer.domElement.getBoundingClientRect();
+    ndc.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
+    ray.setFromCamera(ndc,camera);
+    if(!ray.ray.intersectPlane(plane,pick))return;
+    const x=Math.round(pick.x), z=Math.round(pick.z);
+    if(x>=0&&z>=0&&x<world.width&&z<world.height)select(x,z);
+  };
+  const pointerCancel=()=>{down=undefined;};
+  const lost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(frame);onLost();};
+  renderer.domElement.addEventListener('pointerdown',pointerDown);
+  renderer.domElement.addEventListener('pointerup',pointerUp);
+  renderer.domElement.addEventListener('pointercancel',pointerCancel);
+  renderer.domElement.addEventListener('pointerleave',pointerCancel);
+  renderer.domElement.addEventListener('webglcontextlost',lost);
+
+  function run(now:number){
+    if(disposed)return;
+    frame=requestAnimationFrame(run);
+    if(document.hidden||now-lastDraw<(low?32:15))return;
+    const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
+    lastDraw=now;resize();
+    const props=read(), pos=props.state.position;
+    target.set(pos.x,.10,pos.z);
+    if(target.distanceTo(tracking)>8)tracking.copy(target);
+    else tracking.lerp(target,Math.min(1,dt*7.4));
+    focus.set(tracking.x,.42,tracking.z);
+    camera.position.copy(focus).add(aim);
+    camera.lookAt(focus);camera.updateMatrixWorld();
+    updateActor(player,pos,props.state.playerName??'',dt,clock,1);
+    marker.position.set(player.x,player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    const active=new Set<string>();
+    for(const resident of props.residents){
+      active.add(resident.id);
+      let actor=residents.get(resident.id);
+      if(!actor||actor.kind!==resident.kind){
+        if(actor){scene.remove(actor.mesh,actor.shade);actor.label.remove();}
+        actor=createActor(resident.id,resident.kind,resident,resident.name);
+        residents.set(resident.id,actor);
+      }
+      updateActor(actor,resident,resident.name,dt,clock,.48);
+    }
+    for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh,actor.shade);actor.label.remove();residents.delete(id);}
+    const gathered=props.state.gathered;
+    if(gathered!==previousGathered||previousDay!==props.conditions.day){
+      previousGathered=gathered;previousDay=props.conditions.day;
+      const collected=gathered&&typeof gathered==='object'?gathered as Record<string,unknown>:{};
+      for(const {mesh,points} of collections){
+        points.forEach((point,i)=>write(mesh,i,point,Boolean(point.id&&Object.hasOwn(collected,point.id)&&
+          (Number(collected[point.id])===props.conditions.day||collected[point.id]===true))));
+        mesh.instanceMatrix.needsUpdate=true;
+      }
+    }
+    const palette=lightFor(props.conditions);
+    const colors=paletteColors.get(palette)!;
+    for(let i=0;i<colors.length;i++)paintColors[i].lerp(colors[i],Math.min(1,dt*2.7));
+    sky.copy(paintColors[0]);(scene.fog as T.Fog).color.copy(sky);
+    seaMaterial.uniforms.sea.value.copy(paintColors[1]);seaMaterial.uniforms.deep.value.copy(paintColors[2]);
+    seaMaterial.uniforms.glint.value.copy(paintColors[3]);seaMaterial.uniforms.clock.value=clock;
+    lights.color.copy(paintColors[3]);sun.color.copy(paintColors[4]);
+    const dark=palette===PAINTS.night||palette===PAINTS.nightRain;
+    const raining=/rain|storm|雨/.test(props.conditions.weather),snowing=/snow|雪/.test(props.conditions.weather);
+    lights.intensity=T.MathUtils.lerp(lights.intensity,dark?1.39:2.09,dt*2.4);
+    sun.intensity=T.MathUtils.lerp(sun.intensity,dark?.72:raining||snowing||palette===PAINTS.cloudy?1.09:1.68,dt*2.4);
+    for(const {cloud,x} of clouds)cloud.position.x=x+Math.sin(clock*.075+x)*1.8;
+    rain.visible=raining||snowing;
+    if(rain.visible){
+      for(let i=0;i<droplets;i++){
+        const seed=rainSeeds[i],x=tracking.x+seed.x,z=tracking.z+seed.z,phase=(clock*(snowing?.70:2.3)+seed.phase)%9;
+        const gust=snowing?Math.sin(phase+seed.x)*.28:phase*.09;
+        const shift=i*6;
+        rainData[shift]=x+gust;rainData[shift+1]=9-phase;rainData[shift+2]=z;
+        rainData[shift+3]=x+gust+(snowing?.025:.12);rainData[shift+4]=9-phase+(snowing?.04:.37);rainData[shift+5]=z+.028;
+      }
+      rainPosition.needsUpdate=true;
+    }
+    renderer.render(scene,camera);
+    if(!bakedStats){host.dataset.islandDrawCalls=String(renderer.info.render.calls);bakedStats=true;}
+  }
+  frame=requestAnimationFrame(run);
+  return ()=> {
+    if(disposed)return;
+    disposed=true;cancelAnimationFrame(frame);observation?.disconnect();window.removeEventListener('resize',resize);
+    renderer.domElement.removeEventListener('pointerdown',pointerDown);
+    renderer.domElement.removeEventListener('pointerup',pointerUp);
+    renderer.domElement.removeEventListener('pointercancel',pointerCancel);
+    renderer.domElement.removeEventListener('pointerleave',pointerCancel);
+    renderer.domElement.removeEventListener('webglcontextlost',lost);
+    modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
+    scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    delete host.dataset.islandDrawCalls;
+  };
+}

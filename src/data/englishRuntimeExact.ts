@@ -31,6 +31,8 @@ export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
   ...RELEASE_110_ENGLISH,
   '星潮の航路': 'Star Tide',
   'ことば日和': 'Kotoba Biyori',
+  'ひろがれ学ロアイランド': 'Gakuro Island',
+  'まなびが育つ、ぼくだけの島。': 'A little island to learn and grow.',
   '継界戦記 灯を継ぐ者たち': 'Confluence Chronicles: Heirs of the Lantern',
   'GAKURO VRトレーニング': 'GAKURO VR Training',
   'VRトレーニング': 'VR Training',

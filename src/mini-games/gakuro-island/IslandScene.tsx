@@ -1,0 +1,70 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {createIslandScene3d} from './islandScene3d';
+import type {IslandSceneProps} from './islandSceneTypes';
+import './islandScene.css';
+
+export type {IslandSceneProps} from './islandSceneTypes';
+
+const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
+function IslandFallback({world,state,conditions,residents,onTileSelect}:IslandSceneProps){
+  const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
+  useEffect(()=>{
+    const el=canvas.current,ctx=el?.getContext('2d');
+    if(!el||!ctx)return;
+    const draw=()=>{
+      const width=Math.max(1,el.clientWidth),height=Math.max(1,el.clientHeight),ratio=Math.min(window.devicePixelRatio||1,1.5);
+      el.width=Math.round(width*ratio);el.height=Math.round(height*ratio);ctx.scale(ratio,ratio);
+      const unit=Math.max(10,Math.min(width/13,height/12)), x=width/2-(state.position.x+.5)*unit,z=height/2-(state.position.z+.5)*unit;
+      size.current={unit,x,z};
+      const dark=conditions.hour<5||conditions.hour>=20;
+      ctx.fillStyle=dark?'#426e91':ground.sea;ctx.fillRect(0,0,width,height);
+      for(const tile of world.tiles){
+        const a=x+tile.x*unit,b=z+tile.z*unit;
+        if(a+unit<0||a>width||b+unit<0||b>height)continue;
+        ctx.fillStyle=tile.terrain==='sea'&&dark?'#426e91':ground[tile.terrain];ctx.fillRect(a,b,unit+.25,unit+.25);
+      }
+      const dot=(at:{x:number;z:number},radius:number,fill:string)=>{
+        ctx.beginPath();ctx.arc(x+(at.x+.5)*unit,z+(at.z+.5)*unit,radius*unit,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+      };
+      for(const entity of world.entities){
+        const gathered=state.gathered&&typeof state.gathered==='object'?state.gathered as Record<string,unknown>:{};
+        if(entity.kind==='flower'&&Number(gathered[entity.id])===conditions.day)continue;
+        if(entity.kind==='house'||entity.kind==='shop'||entity.kind==='hall'){
+          ctx.fillStyle=entity.kind==='house'?'#c7745e':entity.kind==='shop'?'#398e8c':'#7b6c9e';
+          ctx.fillRect(x+(entity.x+.15)*unit,z+(entity.z+.15)*unit,unit*.70,unit*.69);
+        }else if(entity.kind!=='dock'){
+          dot(entity,entity.kind==='tree'?.37:.19,entity.kind==='tree'?'#427b6b':entity.kind==='rock'?'#819aac':entity.item==='shell'?'#f6c4b0':'#efa1a9');
+        }
+      }
+      for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
+      dot(state.position,.36,'#fff0a6');dot(state.position,.24,'#6d6db4');
+    };
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
+    return()=>observer?.disconnect();
+  },[world,state,residents,conditions]);
+  return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
+    if(!onTileSelect)return;
+    const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
+    const a=Math.floor((event.clientX-box.left-x)/unit),b=Math.floor((event.clientY-box.top-z)/unit);
+    if(a>=0&&b>=0&&a<world.width&&b<world.height)onTileSelect(a,b);
+  }}/>;
+}
+
+export default function IslandScene(props:IslandSceneProps){
+  const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
+  const [fallback,setFallback]=useState(false);
+  live.current=props;
+  useEffect(()=>{
+    if(fallback||!host.current||!labels.current)return;
+    try{return createIslandScene3d(host.current,labels.current,live.current,()=>live.current,()=>setFallback(true));}
+    catch{
+      host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);
+    }
+  },[props.world,props.lowQuality,props.conditions.season,fallback]);
+  return <div className="gi-scene" data-island-scene data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
+    {fallback?<IslandFallback {...props}/>:<>
+      <div ref={host} className="gi-scene-host"/>
+      <div ref={labels} className="gi-scene-labels" aria-hidden="true"/>
+    </>}
+  </div>;
+}
