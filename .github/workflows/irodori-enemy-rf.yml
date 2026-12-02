@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/irodori-enemy-rf.yml'
       - 'scripts/irodori-enemy-rf.py'
+      - 'scripts/test-irodori-enemy-rf-batch.py'
       - 'docs/irodori-enemy-rf-batch.json'
   workflow_dispatch:
 permissions:
@@ -31,7 +32,9 @@ jobs:
             public/sfx/enemy-voices-vacation
           fetch-depth: 1
       - name: Validate manifest and batch before model setup
-        run: python3 scripts/irodori-enemy-rf.py --validate
+        run: |
+          python3 scripts/test-irodori-enemy-rf-batch.py
+          python3 scripts/irodori-enemy-rf.py --plan
       - name: Prepare pinned RF CPU environment
         run: |
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then

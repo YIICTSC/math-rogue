@@ -86,11 +86,48 @@ def validate():
         assert {r["action"] for r in group}==set(ACTIONS) and len(group)==6
         assert len({(r["gender"],r["mode"],r["enemyId"]) for r in group})==1
     cfg=json.loads(BATCH.read_text(encoding="utf-8"))
-    speakers=cfg["speakers"]
-    assert 1<=len(speakers)<=4 and len(set(speakers))==len(speakers) and set(speakers)<=set(groups)
-    assert 1<=cfg["attempts"]<=3 and 0<=cfg["round"]<=20
-    print(f"Manifest: {len(rows)} paths, {len(groups)} speakers; selected {len(speakers)*6} lines",flush=True)
+    if cfg.get("mode") == "pending":
+        assert type(cfg["max_speakers"]) is int and 2 <= cfg["max_speakers"] <= 4
+        assert type(cfg["retry_slots"]) is int and 1 <= cfg["retry_slots"] < cfg["max_speakers"]
+    else:
+        assert cfg.get("mode", "manual") == "manual"
+        speakers=cfg["speakers"]
+        assert 1<=len(speakers)<=4 and len(set(speakers))==len(speakers) and set(speakers)<=set(groups)
+        assert 0<=cfg["round"]<=20
+    assert 1<=cfg["attempts"]<=3
+    print(f"Manifest: {len(rows)} paths, {len(groups)} speakers",flush=True)
     return m,groups,cfg
+
+
+def plan_batch(groups, cfg, ledger):
+    """Select pending speakers and allocate new deterministic seeds per retry."""
+    if cfg.get("mode") != "pending":
+        return [(speaker,cfg["round"]) for speaker in cfg["speakers"]]
+    owners={rid:speaker for speaker,group in groups.items()
+            for rid in [speaker+"-ref", *(r["id"] for r in group)]}
+    rounds={speaker:set() for speaker in groups}
+    for key in ledger["attempts"]:
+        match=re.fullmatch(r"(.+)-r(\d+)-\d+",key)
+        if match and match[1] in owners:
+            rounds[owners[match[1]]].add(int(match[2]))
+    fresh=[]; retry=[]
+    for speaker,group in groups.items():
+        remaining=sum(r["id"] not in ledger["accepted"] for r in group)
+        if not remaining: continue
+        if not rounds[speaker]:
+            fresh.append((speaker,0))
+        else:
+            # Prefer fewer tried rounds, then a nearly complete speaker.
+            retry.append((len(rounds[speaker]),remaining,speaker,max(rounds[speaker])+1))
+    retry.sort()
+    retry=[(speaker,round_index) for _,_,speaker,round_index in retry]
+    slots=cfg["max_speakers"]
+    retry_count=min(cfg["retry_slots"],len(retry))
+    fresh_count=min(slots-retry_count,len(fresh))
+    retry_count=min(slots-fresh_count,len(retry))
+    # Start new speakers before retries so the batch always advances.
+    return fresh[:fresh_count]+retry[:retry_count]
+
 
 def worker():
     import numpy as np
@@ -132,6 +169,7 @@ def worker():
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--validate",action="store_true")
+    p.add_argument("--plan",action="store_true")
     p.add_argument("--qa-worker",action="store_true")
     p.add_argument("--upstream",type=Path)
     p.add_argument("--asr-python",type=Path)
@@ -140,6 +178,16 @@ def main():
     if a.qa_worker: return worker()
     manifest,groups,cfg=validate()
     if a.validate: return
+    ledger=json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {"model":MODEL,"revision":REVISION,"upstream":UPSTREAM,"manifest_sha256":sha(MANIFEST),"accepted":{},"references":{},"attempts":{}}
+    assert ledger["model"]==MODEL and ledger["revision"]==REVISION and ledger["manifest_sha256"]==sha(MANIFEST)
+    allrows={r["id"]:r for r in manifest["rows"]}
+    for key,entry in ledger["accepted"].items():
+        assert key in allrows and entry["path"]==allrows[key]["path"]
+        assert sha(ROOT/entry["path"])==entry["sha256"],f"Accepted audio changed: {key}"
+        assert entry["raw"]["passed"] and entry["encoded"]["passed"]
+    plan=plan_batch(groups,cfg,ledger)
+    print(f"Accepted {len(ledger['accepted'])}/900; planned speaker rounds: {plan}",flush=True)
+    if a.plan or not plan: return
     assert a.upstream and a.asr_python and a.out
     upstream=a.upstream.resolve(); out=a.out.resolve(); out.mkdir(parents=True,exist_ok=True)
     assert run(["git","rev-parse","HEAD"],cwd=upstream,capture_output=True,text=True).stdout.strip()==UPSTREAM
@@ -154,13 +202,6 @@ def main():
         line=qa.stdout.readline()
         if not line: raise RuntimeError("ASR worker exited")
         return json.loads(line)
-    ledger=json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {"model":MODEL,"revision":REVISION,"upstream":UPSTREAM,"manifest_sha256":sha(MANIFEST),"accepted":{},"references":{},"attempts":{}}
-    assert ledger["model"]==MODEL and ledger["revision"]==REVISION and ledger["manifest_sha256"]==sha(MANIFEST)
-    allrows={r["id"]:r for r in manifest["rows"]}
-    for key,entry in ledger["accepted"].items():
-        assert key in allrows and entry["path"]==allrows[key]["path"]
-        assert sha(ROOT/entry["path"])==entry["sha256"],f"Accepted audio changed: {key}"
-        assert entry["raw"]["passed"] and entry["encoded"]["passed"]
     def save():
         ledger["remaining"]=900-len(ledger["accepted"])
         atomic_json(LEDGER,ledger)
@@ -187,7 +228,7 @@ def main():
     selected=[]
     save()
     try:
-        for speaker in cfg["speakers"]:
+        for speaker,round_index in plan:
             group=groups[speaker]; selected.extend(r["id"] for r in group)
             if all(r["id"] in ledger["accepted"] for r in group): continue
             ref=REFS/(speaker+".flac")
@@ -200,7 +241,7 @@ def main():
                 # Synthetic anchor from the same fictional character, no real-person cloning.
                 text=anchor["text"]
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
-                    key=f'{speaker}-ref-r{cfg["round"]}-{i}'
+                    key=f'{speaker}-ref-r{round_index}-{i}'
                     secs=budget(text,scale)
                     wav=synth(READING_OVERRIDES.get(anchor["id"],text),caption(anchor)+common,key,secs)
                     check=inspect(wav,text,secs)
@@ -217,8 +258,8 @@ def main():
                 rid=row["id"]
                 if rid in ledger["accepted"]: continue
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
-                    key=f'{rid}-r{cfg["round"]}-{i}'
-                    secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale * (1.15 if cfg["round"] >= 3 else 1.0))
+                    key=f'{rid}-r{round_index}-{i}'
+                    secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale * (1.15 if round_index >= 3 else 1.0))
                     cap=caption(row)+DIRECTION[row["action"]]+common
                     try:
                         # Alternate orthography without changing the intended utterance.
@@ -229,7 +270,7 @@ def main():
                             "vacation-hs_02-attack": ("サンプル採取。抵抗は無意味よ。", "サンプル採取、抵抗は無意味よ。", "サンプルさいしゅ。抵抗は無意味よ。"),
                             "vacation-hs_02-skill": ("珊瑚反応、危険域――隔離する！", "サンゴ反応、危険域、隔離する！", "珊瑚反応、危険域、かくりする！"),
                         }
-                        spoken=READING_OVERRIDES[rid] if cfg["round"] >= 4 and i == 0 and rid in READING_OVERRIDES else variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
+                        spoken=READING_OVERRIDES[rid] if round_index >= 4 and i == 0 and rid in READING_OVERRIDES else variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
                         wav=synth(spoken,cap,key,secs,refwav)
                         raw=inspect(wav,row["text"],secs,READING_OVERRIDES.get(rid))
                         ogg=out/(key+".ogg")
