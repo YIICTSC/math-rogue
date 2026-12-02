@@ -37,6 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-engine.mjs
+      - run: node scripts/test-gakuro-island-diving.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-gakuro-island-browser.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs

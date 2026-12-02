@@ -1,3 +1,4 @@
+import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
 import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
 import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
@@ -23,6 +24,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
+  seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
@@ -33,7 +35,9 @@ export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathere
 export interface IslandResult {state:IslandState;message:string;code:IslandResultCode}
 const FISH_ITEMS=Object.fromEntries(FISH_IDS.map(id=>[id,{name:FISH_CATALOG[id].names[0],price:FISH_CATALOG[id].price}])) as Record<FishId,{name:string;price:number}>;
 const BUG_ITEMS=Object.fromEntries(INSECT_IDS.map(id=>[id,{name:INSECTS[id].names[0],price:INSECTS[id].price}])) as Record<InsectId,{name:string;price:number}>;
+const SEA_ITEMS=Object.fromEntries(SEA_IDS.map(id=>[id,{name:SEA_CATALOG[id].names[0],price:SEA_CATALOG[id].price}])) as Record<SeaId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...SEA_ITEMS,
   ...BUG_ITEMS,net:{name:'虫とりあみ',price:5},
   ...FISH_ITEMS,rod:{name:'つりざお',price:5},
   wood:{name:'木材',price:12},stone:{name:'石',price:9},flower:{name:'花',price:15},shell:{name:'貝がら',price:18},
@@ -178,7 +182,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,gathered:{},fishLog:{},insectLog:{},insectDays:{},createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -314,7 +318,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
       ||!count(d.coins,MAX_COINS)||!object(d.inventory)||!object(d.gathered)||!object(d.position))return null;
     const inventory=emptyInventory();
     for(const item of ITEMS){
-      // Older v1 saves predate fishing. New slots default to zero.
+      // Older v1 saves may lack fishing, insects, or diving. New slots default to zero.
       if(!BASE_ITEMS.has(item)&&d.inventory[item]===undefined)continue;
       if(!count(d.inventory[item],LIMIT))return null;
       inventory[item]=d.inventory[item] as number;
@@ -329,11 +333,17 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if(object(d.insectDays))for(const e of world.entities)if(e.kind==='rock'||e.kind==='tree'||e.kind==='flower'){
       const n=d.insectDays[e.id];if(count(n,100_000)&&(n as number)>0)insectDays[e.id]=n as number;
     }
+    const seaLog:Partial<Record<SeaId,number>>={},seaDays:Record<string,number>={};
+    if(object(d.seaLog))for(const id of SEA_IDS){const n=d.seaLog[id];if(count(n,999999)&&(n as number)>0)seaLog[id]=n as number;}
+    if(object(d.seaDays))for(const tile of world.tiles)if(tile.terrain==='sea'){
+      const key=tile.x+','+tile.z,n=d.seaDays[key];
+      if(count(n,100_000)&&(n as number)>0)seaDays[key]=n as number;
+    }
     const avatar=islandAvatar(d.avatar);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays};
+      position,inventory,coins:d.coins as number,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays};
   } catch {return null;}
 }
 

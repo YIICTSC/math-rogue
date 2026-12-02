@@ -159,6 +159,7 @@ try{
    const path=await page.evaluate(async target=>{
      const {canWalk,getIsland,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
+     const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
@@ -166,7 +167,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
          if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
@@ -231,9 +232,42 @@ try{
  await button('島のタイトルへ').click();await page.reload();await card.click();
  await page.getByRole('button',{name:/つづきから/}).click();
  await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
+ await walkTo('coast');
+ const shore=await pos();
+ await button('海に入る').tap();
+ await page.locator('[data-island-dive=surface]').waitFor();
+ assert.notEqual(await pos(),shore);
+ const diveRoute=await page.evaluate(async shore=>{
+   const {readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+   const {beginDive,moveDive,seaSpots}=await import('/src/mini-games/gakuro-island/diving.ts');
+   const [x,z]=shore.split(',').map(Number),base={...readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),position:{x,z}};
+   const first=beginDive(base),seen=new Set([first.position.x+','+first.position.z]),queue=[[first,[]]];
+   for(const [dive,keys] of queue){
+     if(seaSpots(base,dive).some(p=>p.available&&p.x===dive.position.x&&p.z===dive.position.z))return keys;
+     for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
+       const next=moveDive(base,dive,dx,dz),key=next.position.x+','+next.position.z;
+       if(!seen.has(key)){seen.add(key);queue.push([next,[...keys,k]]);}
+     }
+   }
+   return null;
+ },shore);
+ assert(diveRoute,'An available seabed discovery is reachable');
+ for(const key of diveRoute)await page.keyboard.press(key);
+ await page.waitForTimeout(650);
+ await page.screenshot({path:join(output,'sea-swim-phone.png')});
+ await button('もぐる').tap();
+ await page.locator('[data-island-dive=underwater]').waitFor();
+ await page.waitForTimeout(550);
+ await button('海の幸をとる').tap();
+ await page.getByText(/海の幸を見つけた！/).waitFor();
+ await button('岸に戻る').tap();assert.equal(await pos(),shore,'Return to the starting coast');
+ await button('アイランドノート').tap();await button('海の幸図鑑').tap();
+ assert.equal(await page.locator('[data-island-sea-found=true]').count(),1);
+ await page.screenshot({path:join(output,'sea-guide-phone.png')});
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

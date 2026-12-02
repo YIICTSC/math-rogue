@@ -92,6 +92,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   leftWing.position.x=-.12;rightWing.position.x=.12;
   const bugRing=new T.Mesh(own(new T.RingGeometry(.27,.33,16).rotateX(-Math.PI/2)),paint(new T.MeshBasicMaterial({color:'#fff5bd',side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false})));
   bugRing.position.y=-.20;bug.add(bugBody,leftWing,rightWing,bugRing);bug.visible=false;scene.add(bug);
+  const seaRingGeo=own(new T.RingGeometry(.19,.23,12).rotateX(-Math.PI/2));
+  const seaFoamMat=paint(new T.MeshBasicMaterial({color:'#d3fff1',side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.95}));
+  const diveMarkers=new T.InstancedMesh(seaRingGeo,seaFoamMat,64);
+  diveMarkers.frustumCulled=false;diveMarkers.count=0;scene.add(diveMarkers);
+  const seaActive=new T.Mesh(seaRingGeo,seaFoamMat);seaActive.visible=false;scene.add(seaActive);
   const transform=new T.Object3D();
   const write=(mesh:T.InstancedMesh,i:number,point:Stamp,hidden=false)=>{
     const scale=hidden?0:(point.size??1);
@@ -280,13 +285,25 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       readyId=selected;host.dataset.islandHeroReady=selected;
     }
     updateActor(player,pos,props.state.playerName??'',dt,clock,1);
-    player.mesh.visible=!showHero;hero.root.visible=showHero;
+    const ocean=props.oceanDive;
+    player.mesh.visible=!showHero&&!ocean?.submerged;hero.root.visible=showHero&&!ocean?.submerged;
+    if(ocean)player.mesh.position.y-=.38;
+    if(ocean?.submerged)player.label.hidden=true;
     if(showHero){
-      hero.root.position.set(player.x,player.groundY??0,player.z);
+      hero.root.position.set(player.x,(player.groundY??0)-(ocean ? .41 : 0),player.z);
       hero.root.rotation.y=player.heading;
       hero.update(dt,player.walking?'Walk':'Idle');
     }
-    marker.position.set(player.x,player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    marker.position.set(player.x,ocean?-.115:player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    diveMarkers.count=Math.min(diveMarkers.instanceMatrix.count,ocean?.spots.length??0);
+    for(let i=0;i<diveMarkers.count;i++){
+      const at=ocean!.spots[i],w=1+.22*Math.sin(clock*6+i);
+      transform.position.set(at.x,-.112,at.z);transform.rotation.set(0,0,0);transform.scale.setScalar(w);transform.updateMatrix();
+      diveMarkers.setMatrixAt(i,transform.matrix);
+    }
+    if(diveMarkers.count)diveMarkers.instanceMatrix.needsUpdate=true;
+    seaActive.visible=Boolean(ocean?.submerged);
+    if(ocean?.submerged){seaActive.position.set(player.x,-.108,player.z);seaActive.scale.setScalar(2.4+.3*Math.sin(clock*7));}
     const bugHere=props.nearbyBug;bug.visible=Boolean(bugHere);
     if(bugHere){
       const {x,z,color,winged}=bugHere;

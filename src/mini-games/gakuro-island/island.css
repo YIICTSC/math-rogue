@@ -102,3 +102,6 @@
 .island-hero-thumb{display:grid;place-items:center;height:53px;border-radius:9px;overflow:hidden;background:#d4e6cf;}
 .island-hero-thumb img{width:100%;height:53px;object-fit:contain;}
 .island-hero-picker select{width:100%;min-height:39px;background:#fffbf1;border:1px solid #8faf97;border-radius:8px;padding:.24rem .45rem;}
+
+.island-dive-signal{background:#daf8f1;color:#1b5e64;}
+.island-fish-list li[data-island-sea-found=false]{color:#526962;}
