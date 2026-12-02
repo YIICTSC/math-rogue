@@ -1,0 +1,9 @@
+.island-farm-panel{display:grid;gap:.5rem;}
+.island-farm-panel p{margin:.15rem 0;}
+.island-farm-status{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;background:#dfecd7;border-radius:.9rem;}
+.island-farm-status div{display:grid;gap:.1rem;}
+.island-farm-status strong{font-size:1rem;}
+.island-farm-status small{color:#405c4b;}
+.island-farm-emblem{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:.8rem;background:#fff4d5;color:#517655;}
+.island-farm-status .island-farm-water{margin-left:auto;color:#245d71;display:flex;gap:.2rem;align-items:center;}
+.island-farm-panel .island-list span,.island-farm-panel button{display:inline-flex;align-items:center;gap:.33rem;}

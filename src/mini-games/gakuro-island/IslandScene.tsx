@@ -8,7 +8,7 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
@@ -49,6 +49,11 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }
       }
       for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
+      for(const plot of farmPlots??[]){
+        const a=x+(plot.x+.10)*unit,b=z+(plot.z+.12)*unit;
+        ctx.fillStyle=plot.wet?'#825947':'#aa7654';ctx.fillRect(a,b,.80*unit,.76*unit);
+        if(plot.stage!=='empty')dot(plot,plot.stage==='ripe'?.24:.13,plot.stage==='ripe'?'#edbf77':'#83be80');
+      }
       for(const site of fossilSites??[]){
         dot(site,.29,'#a75d3e');
         const a=x+(site.x+.5)*unit,b=z+(site.z+.5)*unit,d=.13*unit;
@@ -75,7 +80,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots]);
   return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;

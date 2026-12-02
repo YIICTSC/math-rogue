@@ -1,5 +1,6 @@
 import {canWalk,getConditions,getIsland,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
+import {farmPlots} from './farm';
 
 export const FOSSILS_PER_DAY=3;
 export interface FossilSite extends IslandPoint {id:string;available:boolean}
@@ -32,7 +33,8 @@ const dailyDesign=new WeakMap<IslandWorld,{day:number;spots:readonly IslandPoint
 function dailySpots(state:IslandState,day:number) {
   const world=getIsland(state.seed),cached=dailyDesign.get(world);
   if(cached?.day===day)return cached.spots;
-  const rank=candidates(world).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
+  const farmland=new Set(farmPlots(state).map(key));
+  const rank=candidates(world).filter(p=>!farmland.has(key(p))).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
   const spots:IslandPoint[]=[];
   for(const {p} of rank){
     if(spots.every(other=>distance(other,p)>=4))spots.push(p);
@@ -47,7 +49,12 @@ function dailySpots(state:IslandState,day:number) {
 export function fossilSites(state:IslandState):FossilSite[] {
   const {day}=getConditions(state);
   const dateMovedBack=Object.values(state.fossilDays).some(value=>value>day);
-  return dailySpots(state,day).map(p=>({x:p.x,z:p.z,id:key(p),available:!dateMovedBack&&state.fossilDays[key(p)]!==day}));
+  let remaining=Math.max(0,FOSSILS_PER_DAY-Object.values(state.fossilDays).filter(value=>value===day).length);
+  return dailySpots(state,day).map(p=>{
+    const id=key(p),available=!dateMovedBack&&remaining>0&&state.fossilDays[id]!==day;
+    if(available)remaining--;
+    return {x:p.x,z:p.z,id,available};
+  });
 }
 export function digFossil(state:IslandState,id?:string):DigResult {
   if(!state.inventory.shovel)return {state,code:'need-shovel'};
