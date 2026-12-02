@@ -128,9 +128,54 @@ try{
  await page.getByRole('button',{name:/つづきから/}).click();
  assert.equal(await pos(),returnPos,'Continue restores the saved position');
  assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
+ const walkTo=async target=>{
+   const path=await page.evaluate(async target=>{
+     const {canWalk,getIsland,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
+     const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
+     const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
+     const queue=[[x,z,[]]],seen=new Set([x+','+z]);
+     for(const [px,pz,keys] of queue){
+       const simulated={...save,position:{x:px,z:pz}};
+       const result=interact(simulated);
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&result.code==='hall')||(target==='water'&&fishingSpot(simulated)))return keys;
+       for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
+         const id=(px+dx)+','+(pz+dz);
+         if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
+       }
+     }
+     return null;
+   },target);
+   assert(path,'Reachable fishing objective: '+target);
+   for(const key of path)await page.keyboard.press(key);
+ };
+ await walkTo('wood');await button('しらべる').click();
+ await walkTo('hall');await button('しらべる').click();
+ await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'つりざお'}).getByRole('button',{name:'作る'}).click();
+ await button('閉じる').click();
+ await walkTo('water');
+ await button('つりをする').click();
+ await page.locator('[data-island-fishing=waiting]').waitFor();
+ await button('ひきあげる').click();
+ await page.getByText('早すぎた！ウキが沈むまで待とう。').waitFor();
+ await page.setViewportSize({width:390,height:844});
+ await button('つりをする').tap();
+ await page.screenshot({path:join(output,'fishing-phone.png')});
+ await page.locator('[data-island-fishing=bite]').waitFor();
+ await page.keyboard.press('KeyE');
+ await page.getByText(/つれた！/).waitFor();
+ await button('アイランドノート').tap();await button('魚図鑑').tap();
+ assert.equal(await page.locator('[data-fish-discovered=true]').count(),1);
+ await page.screenshot({path:join(output,'fish-guide-phone.png')});
+ await button('閉じる').tap();
+ await button('島のタイトルへ').click();await page.reload();await card.click();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await button('アイランドノート').tap();await button('魚図鑑').tap();
+ assert.equal(await page.locator('[data-fish-discovered=true]').count(),1,'Fish guide survives reload');
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save and continue');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing and fish guide');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

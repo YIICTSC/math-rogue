@@ -1,16 +1,18 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,Compass,Leaf,Map,Package,Save,Settings2,Sun,TentTree} from 'lucide-react';
+import {ArrowLeft,BookOpen,Compass,Fish,Leaf,Map,Package,Save,Settings2,Sun,TentTree} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
 import IslandStick from './IslandStick';
+import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
+import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
 import {createIsland,getIsland,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandState,type Item} from './engine';
 import './island.css';
 
 type Mode='real'|'play';
-type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market';
+type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish';
 const PRESETS=[
  {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
  {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
@@ -89,7 +91,8 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
  const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??value;
- const item=(value:string)=>LABEL_ITEMS[value]?.[lang]??value;
+ const fishName=(id:FishId)=>FISH_CATALOG[id].names[lang];
+ const item=(value:string)=>Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value;
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  const [mode,setMode]=useState<Mode>('real');
@@ -102,6 +105,8 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
+ const [cast,setCast]=useState<FishingCast|null>(null),castRef=useRef<FishingCast|null>(null);
+ const [biting,setBiting]=useState(false);
  const [saveFailure,setSaveFailure]=useState(false);
  const [lowQuality,setLowQuality]=useState(()=>{try{return localStorage.getItem('learning-rogue:gakuro-island:quality')!=='normal';}catch{return true;}});
  const [sound,setSound]=useState(true);
@@ -113,16 +118,58 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    current.current=next;setState(next);
  },[]);
  const walk=useCallback((dx:number,dz:number)=>{
-   const existing=current.current;if(!existing)return false;
+   const existing=current.current;if(!existing||castRef.current)return false;
    const next=movePlayer(existing,dx,dz);if(next===existing)return false;
    update(next);return true;
  },[update]);
+ const changeCast=(next:FishingCast|null)=>{
+   castRef.current=next;setCast(next);setBiting(false);
+ };
+ const startFishing=()=>{
+   if(!current.current||panel||castRef.current)return;
+   const next=castLine(current.current,performance.now(),Math.random(),Math.random());
+   if(!next)return;
+   pressed.current=null;setMessage('');changeCast(next);
+   if(sound)audioService.playSound('select');
+ };
+ const reelFishing=()=>{
+   const active=castRef.current,base=current.current;
+   if(!active||!base)return;
+   changeCast(null);
+   const result=reelLine(base,active,performance.now());
+   if(result.code==='caught'){
+     update(result.state);setSaveFailure(!persistSlot(result.state));
+     setMessage(L('つれた！','Caught it!','つれたよ！')+' '+fishName(result.fish));
+     if(sound)audioService.playSound('select');
+   }else if(result.code==='early'){
+     setMessage(L('早すぎた！ウキが沈むまで待とう。','Too early! Wait for the float to dip.','はやかった！ ウキが しずむまで まとう。'));
+   }else if(result.code==='full'){
+     setMessage(L('これ以上は持てません。','Your bag is full.','これいじょうは もてないよ。'));
+   }else if(result.code==='late'){
+     setMessage(L('魚が逃げた。もう一度つってみよう。','The fish got away. Try another cast.','さかなが にげたよ。もういちど つってみよう。'));
+   }
+ };
+ useEffect(()=>{
+   if(!cast)return;
+   if(phase!=='field'||panel){changeCast(null);return;}
+   const wait=window.setTimeout(()=>{if(castRef.current===cast)setBiting(true);},Math.max(0,cast.biteAt-performance.now()));
+   const expire=window.setTimeout(()=>{
+     if(castRef.current!==cast)return;
+     changeCast(null);
+     setMessage(lang===1?'The fish got away. Try another cast.':lang===2?'さかなが にげたよ。もういちど つってみよう。':'魚が逃げた。もう一度つってみよう。');
+   },Math.max(0,cast.endsAt-performance.now()));
+   const cancel=()=>changeCast(null);
+   const visibility=()=>{if(document.hidden)cancel();};
+   window.addEventListener('blur',cancel);window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',visibility);
+   return()=>{clearTimeout(wait);clearTimeout(expire);window.removeEventListener('blur',cancel);window.removeEventListener('pagehide',cancel);document.removeEventListener('visibilitychange',visibility);};
+ },[cast,phase,panel,lang]);
  const useResult=(result:ReturnType<typeof interact>)=>{
    update(result.state);
    const copy=RESULTS[result.code];
    setMessage(lang===0||!copy?result.message:copy[lang-1]);
  };
  const useNearby=()=>{
+   if(castRef.current){reelFishing();return;}
    const base=current.current;if(!base)return;
    const result=interact(base);useResult(result);
    if(result.code==='shop')setPanel('market');
@@ -152,7 +199,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  };
  const leave=()=>{
    if(phase==='field'&&!save()&&!window.confirm(L('保存できませんでした。島を出ますか？','Could not save. Leave the island?','ほぞんできなかったよ。しまを でる？')))return;
-   pressed.current=null;setPanel(null);setMessage('');setPhase('title');
+   changeCast(null);pressed.current=null;setPanel(null);setMessage('');setPhase('title');
  };
  useEffect(()=>{
    if(!sound)return;
@@ -178,10 +225,11 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  useEffect(()=>{
    const down=(e:KeyboardEvent)=>{
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea'))return;
-     if(e.key==='Escape'){if(panel){e.preventDefault();setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
+     if(e.key==='Escape'){if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
      if(phase!=='field'||panel||e.altKey||e.ctrlKey||e.metaKey)return;
      const direction=keys[e.code];
      if(direction){e.preventDefault();if(!e.repeat){pressed.current=direction;walk(...direction);}return;}
+     if(e.code==='KeyF'&&!e.repeat){e.preventDefault();startFishing();}
      if(e.code==='KeyE'&&!e.repeat){e.preventDefault();useNearby();}
      if(e.code==='KeyI'&&!e.repeat){e.preventDefault();setPanel('inventory');}
    };
@@ -196,10 +244,13 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
      if(Math.abs(pad.x)>Math.abs(pad.y))walk(Math.sign(pad.x),0);else walk(0,Math.sign(pad.y));
      padAt.current=.14;
    }
+   if(pad.pressed[PAD.X])startFishing();
    if(pad.pressed[PAD.A])useNearby();if(pad.pressed[PAD.Y])setPanel('inventory');
  });
- const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ')})[p];
+ const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん')})[p];
  const known=state??saved??sandbox;
+ const spot=state&&fishingSpot(state);
+ const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
  return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={state?state.position.x+','+state.position.z:undefined} data-gamepad-live={phase==='field'?'gakuro-island':undefined}>
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
    {phase==='title'&&<main className="island-title">
@@ -232,6 +283,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    </main>}
    {phase==='field'&&state&&conditions&&<>
       <IslandScene world={world} state={state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
+        fishingFloat={cast?{...cast.spot,biting}:undefined}
         onTileSelect={(x,z)=>{if(!panel&&Math.abs(x-state.position.x)+Math.abs(z-state.position.z)===1)walk(x-state.position.x,z-state.position.z);}}/>
       <header className="island-hud">
        <button onClick={leave} aria-label={L('島のタイトルへ','Island title','しまの タイトルへ')}><ArrowLeft size={18}/></button>
@@ -240,20 +292,31 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
         <button onClick={()=>{pressed.current=null;setPanel('inventory');}} aria-label={L('アイランドノート','Island notebook','アイランドノート')}><BookOpen size={20}/></button></div>
       </header>
       <div className="island-bottom">
-       <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel)} walk={walk}/>
-       <p className="island-message" role="status">{message||L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる')}</p>
-       <button className="island-primary island-use" onClick={useNearby}><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</button>
+       <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||cast)} walk={walk}/>
+       {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
+       {!cast&&<p className="island-message" role="status">{message||L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる')}</p>}
+       <div className="island-field-actions">
+        {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
+        <button className="island-primary island-use" onClick={useNearby}>{cast?<><Fish size={17}/>{L('ひきあげる','Reel in','ひきあげる')}</>:<><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</>}</button>
+       </div>
       </div>
    </>}
    {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。空き容量を確認してください。','Island save failed. Check device storage.','しまを ほぞんできなかったよ。あきようりょうを かくにんしてね。')}</p>}
    {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget)setPanel(null);}}>
     <section className="island-sheet" role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">ISLAND NOTEBOOK</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>setPanel(null)} aria-label={L('閉じる','Close','とじる')}>×</button></header>
-      {phase==='field'&&<nav aria-label="Island notebook">{(['inventory','map','residents','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
+      {phase==='field'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='inventory'&&<>
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <ul className="island-list">{Object.entries(state?.inventory??{}).filter(([,n])=>Number(n)>0).map(([k,n])=><li key={k}>{item(k)}<b>{String(n)}</b></li>)}</ul>
        {!Object.values(state?.inventory??{}).some(n=>Number(n)>0)&&<p>{L('島で見つけたものがここに入ります。','Things you find on the island appear here.','しまの もちものは ここに はいるよ。')}</p>}
+      </>}
+      {panel==='fish'&&state&&<>
+       <p className="island-fish-count"><Fish size={16}/>{Object.keys(state.fishLog).length} / {FISH_IDS.length}</p>
+       <ul className="island-fish-list">{FISH_IDS.map(id=>{
+         const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<b>× {n}</b>}</li>;
+       })}</ul>
       </>}
       {panel==='market'&&<>
        <p>{L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>

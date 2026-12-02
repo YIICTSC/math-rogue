@@ -70,6 +70,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
   const markerMat=paint(new T.MeshBasicMaterial({color:'#ffe992',transparent:true,opacity:.97,side:T.DoubleSide}));
   const marker=new T.Mesh(markerGeo,markerMat);marker.renderOrder=3;scene.add(marker);
+  const fishing=new T.Group();
+  const bobber=new T.Mesh(own(new T.SphereGeometry(.112,10,7)),paint(new T.MeshBasicMaterial({color:'#ef6857'})));
+  bobber.scale.y=1.3;
+  const bobberCap=new T.Mesh(own(new T.SphereGeometry(.076,8,6)),paint(new T.MeshBasicMaterial({color:'#fff6db'})));
+  bobberCap.position.y=.085;bobber.add(bobberCap);
+  const ripple=new T.Mesh(own(new T.RingGeometry(.25,.31,18).rotateX(-Math.PI/2)),paint(new T.MeshBasicMaterial({color:'#fff4be',side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.9})));
+  const linePoints=new T.BufferAttribute(new Float32Array(9),3);linePoints.setUsage(T.DynamicDrawUsage);
+  const lineGeometry=own(new T.BufferGeometry().setAttribute('position',linePoints));
+  const lineMesh=new T.Line(lineGeometry,paint(new T.LineBasicMaterial({color:'#fff7d6',transparent:true,opacity:.85})));
+  lineMesh.frustumCulled=false;fishing.add(bobber,ripple,lineMesh);fishing.visible=false;scene.add(fishing);
   const transform=new T.Object3D();
   const write=(mesh:T.InstancedMesh,i:number,point:Stamp,hidden=false)=>{
     const scale=hidden?0:(point.size??1);
@@ -241,6 +251,14 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     camera.lookAt(focus);camera.updateMatrixWorld();
     updateActor(player,pos,props.state.playerName??'',dt,clock,1);
     marker.position.set(player.x,player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    const floating=props.fishingFloat;fishing.visible=Boolean(floating);
+    if(floating){
+      const {x,z,biting}=floating,h=biting?-.17+Math.sin(clock*21)*.036:-.039+Math.sin(clock*6)*.024;
+      bobber.position.set(x,h,z);
+      ripple.visible=biting;ripple.position.set(x,-.115,z);ripple.scale.setScalar(.91+Math.sin(clock*16)*.16);
+      linePoints.setXYZ(0,player.x,player.mesh.position.y+.61,player.z);
+      linePoints.setXYZ(1,(x+player.x)/2,.28,(z+player.z)/2);linePoints.setXYZ(2,x,h+.035,z);linePoints.needsUpdate=true;
+    }
     const active=new Set<string>();
     for(const resident of props.residents){
       active.add(resident.id);
