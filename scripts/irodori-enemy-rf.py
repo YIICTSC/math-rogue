@@ -218,10 +218,18 @@ def main():
                 if rid in ledger["accepted"]: continue
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
                     key=f'{rid}-r{cfg["round"]}-{i}'
-                    secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale)
+                    secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale * (1.15 if cfg["round"] >= 3 else 1.0))
                     cap=caption(row)+DIRECTION[row["action"]]+common
                     try:
-                        spoken=READING_OVERRIDES.get(rid,row["text"])
+                        # Alternate orthography without changing the intended utterance.
+                        variants = {
+                            "standard-mg_17-damage": ("火が揺らいだ。", "ひが揺らいだ。", "火がゆらいだ。"),
+                            "standard-mg_17-defeat": ("消灯です。", "しょうとうです。", "消灯、です。"),
+                            "vacation-hs_02-spawn": ("その珊瑚、採取許可は出てる？", "そのサンゴ、採取許可は出てる？", "その珊瑚、さいしゅ許可は出てる？"),
+                            "vacation-hs_02-attack": ("サンプル採取。抵抗は無意味よ。", "サンプル採取、抵抗は無意味よ。", "サンプルさいしゅ。抵抗は無意味よ。"),
+                            "vacation-hs_02-skill": ("珊瑚反応、危険域――隔離する！", "サンゴ反応、危険域、隔離する！", "珊瑚反応、危険域、かくりする！"),
+                        }
+                        spoken=variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
                         wav=synth(spoken,cap,key,secs,refwav)
                         raw=inspect(wav,row["text"],secs)
                         ogg=out/(key+".ogg")
