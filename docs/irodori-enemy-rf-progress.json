@@ -1519,6 +1519,519 @@
       },
       "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
       "sha256": "147ac0e55f086428b176788b5f4a7756b7ffeaac7bc5cff258e7e6e00f123636"
+    },
+    "standard-hs_02-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/spawn.ogg",
+      "text": "問診開始。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 918050815,
+      "seconds": 1.87,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "問診開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "問診開始",
+        "reading": "もんしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.11680169403553009,
+        "peak": 0.6517748832702637,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8157012462615967
+          },
+          {
+            "text": "診",
+            "start": 0.56,
+            "end": 0.92,
+            "probability": 0.4794376790523529
+          },
+          {
+            "text": "開始",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9820572137832642
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "問診開始",
+        "reading": "もんしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.10674475878477097,
+        "peak": 0.5510053038597107,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8113793134689331
+          },
+          {
+            "text": "診",
+            "start": 0.56,
+            "end": 0.92,
+            "probability": 0.48678094893693924
+          },
+          {
+            "text": "開始",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9869394302368164
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "68366e9ca1c15b50889cec60d169c593059731f23a3f40ce64b60e3e3fa05430"
+    },
+    "standard-hs_02-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/attack.ogg",
+      "text": "はっ！メス、入ります！",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1866926442,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！メス、入ります！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!メス入ります!",
+        "reading": "はっめすいります",
+        "expected_reading": "はっめすいります",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12930390238761902,
+        "peak": 0.8282709121704102,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.6056916117668152
+          },
+          {
+            "text": "っ!",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.5407710671424866
+          },
+          {
+            "text": "メ",
+            "start": 0.96,
+            "end": 1.06,
+            "probability": 0.410631000995636
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.9899660348892212
+          },
+          {
+            "text": "入",
+            "start": 1.26,
+            "end": 1.52,
+            "probability": 0.6176151633262634
+          },
+          {
+            "text": "ります!",
+            "start": 1.52,
+            "end": 1.78,
+            "probability": 0.9923805594444275
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!メス入ります!",
+        "reading": "はっめすいります",
+        "expected_reading": "はっめすいります",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10603807866573334,
+        "peak": 0.6756751537322998,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.571017324924469
+          },
+          {
+            "text": "っ!",
+            "start": 0.66,
+            "end": 0.92,
+            "probability": 0.5865720510482788
+          },
+          {
+            "text": "メ",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.5045143365859985
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9896159172058105
+          },
+          {
+            "text": "入",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.6089127063751221
+          },
+          {
+            "text": "ります!",
+            "start": 1.52,
+            "end": 1.78,
+            "probability": 0.9930533766746521
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "384f804b17b677d2595d02a5659411301b43b84997812e877b12cf2f98380ba7"
+    },
+    "standard-hs_02-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/skill.ogg",
+      "text": "所見、陽性。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1285617401,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "所見、陽性。",
+      "raw": {
+        "passed": true,
+        "transcript": "初見要請",
+        "reading": "しょけんようせい",
+        "expected_reading": "しょけんようせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12280549854040146,
+        "peak": 0.6558129787445068,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "初",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.32025158405303955
+          },
+          {
+            "text": "見",
+            "start": 0.44,
+            "end": 0.7,
+            "probability": 0.9546708464622498
+          },
+          {
+            "text": "要",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.8135009407997131
+          },
+          {
+            "text": "請",
+            "start": 1.04,
+            "end": 1.32,
+            "probability": 0.9708302021026611
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.3400000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "所見要請",
+        "reading": "しょけんようせい",
+        "expected_reading": "しょけんようせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10568974167108536,
+        "peak": 0.5710386037826538,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "所",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.4120499789714813
+          },
+          {
+            "text": "見",
+            "start": 0.42,
+            "end": 0.7,
+            "probability": 0.9595964550971985
+          },
+          {
+            "text": "要",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.7753816246986389
+          },
+          {
+            "text": "請",
+            "start": 1.04,
+            "end": 1.34,
+            "probability": 0.9693794250488281
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.32000000000000006
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "2f42155f312f1b167a5bf1c6efb69389bcfe0bbeb03773e0f755fe790bf198c8"
+    },
+    "standard-hs_02-damage": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/damage.ogg",
+      "text": "試験管が割れた。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1057825378,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "試験管が割れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "試験管が割れた",
+        "reading": "しけんかんがわれた",
+        "expected_reading": "しけんかんがわれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1331268548965454,
+        "peak": 0.7019171118736267,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "試",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8957691788673401
+          },
+          {
+            "text": "験",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9976954758167267
+          },
+          {
+            "text": "管",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.6082903742790222
+          },
+          {
+            "text": "が",
+            "start": 0.88,
+            "end": 1.18,
+            "probability": 0.9925472140312195
+          },
+          {
+            "text": "割",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9822928607463837
+          },
+          {
+            "text": "れた",
+            "start": 1.32,
+            "end": 1.64,
+            "probability": 0.985537588596344
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "試験管が割れた",
+        "reading": "しけんかんがわれた",
+        "expected_reading": "しけんかんがわれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11104296147823334,
+        "peak": 0.570335865020752,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "試",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8597809672355652
+          },
+          {
+            "text": "験",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9980057179927826
+          },
+          {
+            "text": "管",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.5734671950340271
+          },
+          {
+            "text": "が",
+            "start": 0.88,
+            "end": 1.18,
+            "probability": 0.992689311504364
+          },
+          {
+            "text": "割",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9813103377819061
+          },
+          {
+            "text": "れた",
+            "start": 1.32,
+            "end": 1.64,
+            "probability": 0.9862555265426636
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "2ce7e6928b0b906c2b0cd23e49b92e59af6519d7a558aa314da0800af849cbea"
+    },
+    "standard-hs_02-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defeat.ogg",
+      "text": "査問、終了。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 217191676,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "査問、終了。",
+      "raw": {
+        "passed": true,
+        "transcript": "サモン終了",
+        "reading": "さもんしゅうりょう",
+        "expected_reading": "さもんしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12182750552892685,
+        "peak": 0.7152155637741089,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.22833386063575745
+          },
+          {
+            "text": "モ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.890419065952301
+          },
+          {
+            "text": "ン",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9991593360900879
+          },
+          {
+            "text": "終",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9329860210418701
+          },
+          {
+            "text": "了",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.9970548152923584
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "サモン終了",
+        "reading": "さもんしゅうりょう",
+        "expected_reading": "さもんしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10628329962491989,
+        "peak": 0.5909379720687866,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.17902834713459015
+          },
+          {
+            "text": "モ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.9060609936714172
+          },
+          {
+            "text": "ン",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9989665746688843
+          },
+          {
+            "text": "終",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9304017424583435
+          },
+          {
+            "text": "了",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.9968981742858887
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "e674f078b3cb14a88564b663a864d9e0420dbd56fa6db420866dd0e8368b818d"
     }
   },
   "references": {
@@ -1637,6 +2150,46 @@
       },
       "seed": 1134061280,
       "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_02": {
+      "sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "text": "問診開始。",
+      "qa": {
+        "passed": true,
+        "transcript": "問診開始",
+        "reading": "もんしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11893664300441742,
+        "peak": 0.8210808038711548,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5644962191581726
+          },
+          {
+            "text": "診",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.5481923967599869
+          },
+          {
+            "text": "開始",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9866141676902771
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.42000000000000015
+      },
+      "seed": 1910072343,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -10762,7 +11315,1726 @@
       },
       "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
       "sha256": "e54bb207210bcc359c0afcb545487b042f58fe713e4d7e80ea4f0ad258cd448a"
+    },
+    "ENEMY_HS_00-ref-r0-0": {
+      "passed": false,
+      "transcript": "ワンショー締めます",
+      "reading": "わんしょーしめます",
+      "expected_reading": "わんしょうしめます",
+      "exact": false,
+      "duration": 1.81,
+      "rms": 0.14461325109004974,
+      "peak": 0.9810460805892944,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ワ",
+          "start": 0.0,
+          "end": 0.28,
+          "probability": 0.3103298544883728
+        },
+        {
+          "text": "ン",
+          "start": 0.28,
+          "end": 0.48,
+          "probability": 0.9994304776191711
+        },
+        {
+          "text": "ショ",
+          "start": 0.48,
+          "end": 0.58,
+          "probability": 0.9761446118354797
+        },
+        {
+          "text": "ー",
+          "start": 0.58,
+          "end": 0.94,
+          "probability": 0.5889949798583984
+        },
+        {
+          "text": "締",
+          "start": 0.94,
+          "end": 1.16,
+          "probability": 0.6047138422727585
+        },
+        {
+          "text": "め",
+          "start": 1.16,
+          "end": 1.26,
+          "probability": 0.9994581341743469
+        },
+        {
+          "text": "ます",
+          "start": 1.26,
+          "end": 1.52,
+          "probability": 0.9952923059463501
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.44,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_00-ref-r0-1": {
+      "passed": false,
+      "transcript": "ワンショー締めます",
+      "reading": "わんしょーしめます",
+      "expected_reading": "わんしょうしめます",
+      "exact": false,
+      "duration": 1.59,
+      "rms": 0.12230781465768814,
+      "peak": 0.8773069381713867,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ワ",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.5722042322158813
+        },
+        {
+          "text": "ン",
+          "start": 0.4,
+          "end": 0.56,
+          "probability": 0.9952728152275085
+        },
+        {
+          "text": "ショ",
+          "start": 0.56,
+          "end": 0.62,
+          "probability": 0.965858519077301
+        },
+        {
+          "text": "ー",
+          "start": 0.62,
+          "end": 0.8,
+          "probability": 0.702204704284668
+        },
+        {
+          "text": "締",
+          "start": 0.8,
+          "end": 0.92,
+          "probability": 0.7457800656557083
+        },
+        {
+          "text": "め",
+          "start": 0.92,
+          "end": 1.0,
+          "probability": 0.9995172023773193
+        },
+        {
+          "text": "ます",
+          "start": 1.0,
+          "end": 1.22,
+          "probability": 0.9943432807922363
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_00-ref-r0-2": {
+      "passed": false,
+      "transcript": "ワンショー 締めます",
+      "reading": "わんしょーしめます",
+      "expected_reading": "わんしょうしめます",
+      "exact": false,
+      "duration": 2.03,
+      "rms": 0.1368129849433899,
+      "peak": 0.8636970520019531,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ワ",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.4088727831840515
+        },
+        {
+          "text": "ン",
+          "start": 0.44,
+          "end": 0.66,
+          "probability": 0.9989470839500427
+        },
+        {
+          "text": "ショ",
+          "start": 0.66,
+          "end": 0.82,
+          "probability": 0.9687876105308533
+        },
+        {
+          "text": "ー",
+          "start": 0.82,
+          "end": 1.32,
+          "probability": 0.46839359402656555
+        },
+        {
+          "text": " 締",
+          "start": 1.44,
+          "end": 1.48,
+          "probability": 0.6846839934587479
+        },
+        {
+          "text": "め",
+          "start": 1.48,
+          "end": 1.58,
+          "probability": 0.9996140599250793
+        },
+        {
+          "text": "ます",
+          "start": 1.58,
+          "end": 1.82,
+          "probability": 0.9797907471656799
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.02,
+      "tail_after_asr": 0.19999999999999996
+    },
+    "ENEMY_HS_01-ref-r0-0": {
+      "passed": false,
+      "transcript": "免費も死ねる",
+      "reading": "めんひもしねる",
+      "expected_reading": "めんひもしめる",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.13298366963863373,
+      "peak": 0.9582849740982056,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "免",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.8090949356555939
+        },
+        {
+          "text": "費",
+          "start": 0.32,
+          "end": 0.48,
+          "probability": 0.8802742958068848
+        },
+        {
+          "text": "も",
+          "start": 0.48,
+          "end": 0.96,
+          "probability": 0.93263179063797
+        },
+        {
+          "text": "死",
+          "start": 0.96,
+          "end": 1.14,
+          "probability": 0.45854678750038147
+        },
+        {
+          "text": "ね",
+          "start": 1.14,
+          "end": 1.24,
+          "probability": 0.9818783402442932
+        },
+        {
+          "text": "る",
+          "start": 1.24,
+          "end": 1.38,
+          "probability": 0.9961672425270081
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.28,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_01-ref-r0-1": {
+      "passed": false,
+      "transcript": "是非も締める",
+      "reading": "ぜひもしめる",
+      "expected_reading": "めんひもしめる",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.13616015017032623,
+      "peak": 0.9461039304733276,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "是",
+          "start": 0.0,
+          "end": 0.18,
+          "probability": 0.0769691988825798
+        },
+        {
+          "text": "非",
+          "start": 0.18,
+          "end": 0.24,
+          "probability": 0.9998672008514404
+        },
+        {
+          "text": "も",
+          "start": 0.24,
+          "end": 0.7,
+          "probability": 0.8682446479797363
+        },
+        {
+          "text": "締",
+          "start": 0.7,
+          "end": 0.9,
+          "probability": 0.6172160133719444
+        },
+        {
+          "text": "め",
+          "start": 0.9,
+          "end": 1.0,
+          "probability": 0.9990131855010986
+        },
+        {
+          "text": "る",
+          "start": 1.0,
+          "end": 1.14,
+          "probability": 0.9986050724983215
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.06,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_01-ref-r0-2": {
+      "passed": false,
+      "transcript": "運命日も締める",
+      "reading": "うんめいにちもしめる",
+      "expected_reading": "めんひもしめる",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.1236756294965744,
+      "peak": 0.8826800584793091,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "運",
+          "start": 0.0,
+          "end": 0.2,
+          "probability": 0.13440674543380737
+        },
+        {
+          "text": "命",
+          "start": 0.2,
+          "end": 0.34,
+          "probability": 0.7306060791015625
+        },
+        {
+          "text": "日",
+          "start": 0.34,
+          "end": 0.46,
+          "probability": 0.46153777837753296
+        },
+        {
+          "text": "も",
+          "start": 0.46,
+          "end": 0.96,
+          "probability": 0.9923710823059082
+        },
+        {
+          "text": "締",
+          "start": 0.96,
+          "end": 1.24,
+          "probability": 0.5535566173493862
+        },
+        {
+          "text": "め",
+          "start": 1.24,
+          "end": 1.34,
+          "probability": 0.9985523819923401
+        },
+        {
+          "text": "る",
+          "start": 1.34,
+          "end": 1.56,
+          "probability": 0.9989020824432373
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.42,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_02-ref-r0-0": {
+      "passed": true,
+      "transcript": "問診開始",
+      "reading": "もんしんかいし",
+      "expected_reading": "もんしんかいし",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.11893664300441742,
+      "peak": 0.8210808038711548,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "問",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.5644962191581726
+        },
+        {
+          "text": "診",
+          "start": 0.56,
+          "end": 0.82,
+          "probability": 0.5481923967599869
+        },
+        {
+          "text": "開始",
+          "start": 0.82,
+          "end": 1.24,
+          "probability": 0.9866141676902771
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.42000000000000015
+    },
+    "standard-hs_02-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/spawn.ogg",
+      "text": "問診開始。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 15424665,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "問診開始。",
+      "raw": {
+        "passed": false,
+        "transcript": "問訊開始",
+        "reading": "もんじんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.1183311715722084,
+        "peak": 0.7492603063583374,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.23240648210048676
+          },
+          {
+            "text": "訊",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.7499248385429382
+          },
+          {
+            "text": "開始",
+            "start": 0.8,
+            "end": 1.24,
+            "probability": 0.9749166369438171
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.42000000000000015
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "猛進開始",
+        "reading": "もうしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10657677054405212,
+        "peak": 0.6717144250869751,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "猛",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.6063206121325493
+          },
+          {
+            "text": "進",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.27962061762809753
+          },
+          {
+            "text": "開始",
+            "start": 0.78,
+            "end": 1.22,
+            "probability": 0.9746671319007874
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "30af52fff98d4fe8fdbc8222d6aa82a039176842f2e3399b23088ac3f40f9700"
+    },
+    "standard-hs_02-spawn-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/spawn.ogg",
+      "text": "問診開始。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 226897075,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "問診開始。",
+      "raw": {
+        "passed": false,
+        "transcript": "萌新開始",
+        "reading": "ほうしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.11314407736063004,
+        "peak": 0.6928021907806396,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "萌",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.594950407743454
+          },
+          {
+            "text": "新",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.922393262386322
+          },
+          {
+            "text": "開始",
+            "start": 0.6,
+            "end": 1.0,
+            "probability": 0.9717646837234497
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "萌新開始",
+        "reading": "ほうしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.10634244233369827,
+        "peak": 0.6414920091629028,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "萌",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6121684238314629
+          },
+          {
+            "text": "新",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.9387473464012146
+          },
+          {
+            "text": "開始",
+            "start": 0.6,
+            "end": 1.0,
+            "probability": 0.9634339809417725
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "3a173971442d10cbfa2f696343de52ecf26ae28cc6ecfdc197b7b918d7a3be5f"
+    },
+    "standard-hs_02-spawn-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/spawn.ogg",
+      "text": "問診開始。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 918050815,
+      "seconds": 1.87,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "問診開始。",
+      "raw": {
+        "passed": true,
+        "transcript": "問診開始",
+        "reading": "もんしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.11680169403553009,
+        "peak": 0.6517748832702637,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8157012462615967
+          },
+          {
+            "text": "診",
+            "start": 0.56,
+            "end": 0.92,
+            "probability": 0.4794376790523529
+          },
+          {
+            "text": "開始",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9820572137832642
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "問診開始",
+        "reading": "もんしんかいし",
+        "expected_reading": "もんしんかいし",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.10674475878477097,
+        "peak": 0.5510053038597107,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "問",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8113793134689331
+          },
+          {
+            "text": "診",
+            "start": 0.56,
+            "end": 0.92,
+            "probability": 0.48678094893693924
+          },
+          {
+            "text": "開始",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9869394302368164
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "68366e9ca1c15b50889cec60d169c593059731f23a3f40ce64b60e3e3fa05430"
+    },
+    "standard-hs_02-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/attack.ogg",
+      "text": "はっ！メス、入ります！",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1866926442,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！メス、入ります！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!メス入ります!",
+        "reading": "はっめすいります",
+        "expected_reading": "はっめすいります",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12930390238761902,
+        "peak": 0.8282709121704102,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.6056916117668152
+          },
+          {
+            "text": "っ!",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.5407710671424866
+          },
+          {
+            "text": "メ",
+            "start": 0.96,
+            "end": 1.06,
+            "probability": 0.410631000995636
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.9899660348892212
+          },
+          {
+            "text": "入",
+            "start": 1.26,
+            "end": 1.52,
+            "probability": 0.6176151633262634
+          },
+          {
+            "text": "ります!",
+            "start": 1.52,
+            "end": 1.78,
+            "probability": 0.9923805594444275
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!メス入ります!",
+        "reading": "はっめすいります",
+        "expected_reading": "はっめすいります",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10603807866573334,
+        "peak": 0.6756751537322998,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.571017324924469
+          },
+          {
+            "text": "っ!",
+            "start": 0.66,
+            "end": 0.92,
+            "probability": 0.5865720510482788
+          },
+          {
+            "text": "メ",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.5045143365859985
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9896159172058105
+          },
+          {
+            "text": "入",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.6089127063751221
+          },
+          {
+            "text": "ります!",
+            "start": 1.52,
+            "end": 1.78,
+            "probability": 0.9930533766746521
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "384f804b17b677d2595d02a5659411301b43b84997812e877b12cf2f98380ba7"
+    },
+    "standard-hs_02-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1229479279,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い 軽手で防御",
+        "reading": "あまいけいてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.1440463662147522,
+        "peak": 0.8440048694610596,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9726583361625671
+          },
+          {
+            "text": "い",
+            "start": 0.4,
+            "end": 1.16,
+            "probability": 0.9947015643119812
+          },
+          {
+            "text": " 軽",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9626049697399139
+          },
+          {
+            "text": "手",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.7263309955596924
+          },
+          {
+            "text": "で",
+            "start": 1.58,
+            "end": 1.8,
+            "probability": 0.9945112466812134
+          },
+          {
+            "text": "防",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.39817121624946594
+          },
+          {
+            "text": "御",
+            "start": 1.98,
+            "end": 2.16,
+            "probability": 0.697139635682106
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.428583,
+            "end": 1.134083
+          }
+        ],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い 軽手で防御",
+        "reading": "あまいけいてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.1128719225525856,
+        "peak": 0.6472796201705933,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9628647267818451
+          },
+          {
+            "text": "い",
+            "start": 0.42,
+            "end": 1.16,
+            "probability": 0.9963009357452393
+          },
+          {
+            "text": " 軽",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9581865966320038
+          },
+          {
+            "text": "手",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.7627431750297546
+          },
+          {
+            "text": "で",
+            "start": 1.58,
+            "end": 1.8,
+            "probability": 0.9952945113182068
+          },
+          {
+            "text": "防",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.3978525996208191
+          },
+          {
+            "text": "御",
+            "start": 1.98,
+            "end": 2.16,
+            "probability": 0.6912969201803207
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.42825,
+            "end": 1.134375
+          }
+        ],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "7679192fb07139c1bb809e16772df7f59bcc18bbea3a7e5713aae08ef471a17d"
+    },
+    "standard-hs_02-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1327797563,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで暴御",
+        "reading": "あまいかるてでぼうお",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.15076345205307007,
+        "peak": 0.8470537066459656,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.967453807592392
+          },
+          {
+            "text": "い",
+            "start": 0.42,
+            "end": 0.98,
+            "probability": 0.9956316947937012
+          },
+          {
+            "text": "カ",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.5488495230674744
+          },
+          {
+            "text": "ル",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9996857643127441
+          },
+          {
+            "text": "テ",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.9896061420440674
+          },
+          {
+            "text": "で",
+            "start": 1.36,
+            "end": 1.6,
+            "probability": 0.7768221497535706
+          },
+          {
+            "text": "暴",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.7036648392677307
+          },
+          {
+            "text": "御",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.5219359546899796
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いカルテで暴御",
+        "reading": "あまいかるてでぼうお",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11714552342891693,
+        "peak": 0.6346249580383301,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9648136496543884
+          },
+          {
+            "text": "い",
+            "start": 0.44,
+            "end": 0.98,
+            "probability": 0.9957143664360046
+          },
+          {
+            "text": "カ",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.5564291477203369
+          },
+          {
+            "text": "ル",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9995798468589783
+          },
+          {
+            "text": "テ",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.9875308871269226
+          },
+          {
+            "text": "で",
+            "start": 1.36,
+            "end": 1.62,
+            "probability": 0.8557275533676147
+          },
+          {
+            "text": "暴",
+            "start": 1.62,
+            "end": 1.76,
+            "probability": 0.7072461843490601
+          },
+          {
+            "text": "御",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.5621011704206467
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "a4803c89a84191d922baa3fce91837b88fb7f742ce7fc22f93f588f5114cccac"
+    },
+    "standard-hs_02-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1825432150,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.13575729727745056,
+        "peak": 0.6862639784812927,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.9517513513565063
+          },
+          {
+            "text": "い",
+            "start": 0.64,
+            "end": 1.14,
+            "probability": 0.9954038858413696
+          },
+          {
+            "text": "カ",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.3912642300128937
+          },
+          {
+            "text": "ル",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9995560050010681
+          },
+          {
+            "text": "テ",
+            "start": 1.48,
+            "end": 1.58,
+            "probability": 0.991965651512146
+          },
+          {
+            "text": "で",
+            "start": 1.58,
+            "end": 1.82,
+            "probability": 0.5972797274589539
+          },
+          {
+            "text": "暴",
+            "start": 1.82,
+            "end": 1.96,
+            "probability": 0.7874334454536438
+          },
+          {
+            "text": "徒",
+            "start": 1.96,
+            "end": 2.16,
+            "probability": 0.4543038010597229
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.11038964241743088,
+        "peak": 0.5748008489608765,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.9465109407901764
+          },
+          {
+            "text": "い",
+            "start": 0.64,
+            "end": 1.14,
+            "probability": 0.9949201941490173
+          },
+          {
+            "text": "カ",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.41503286361694336
+          },
+          {
+            "text": "ル",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9995231628417969
+          },
+          {
+            "text": "テ",
+            "start": 1.48,
+            "end": 1.58,
+            "probability": 0.9889097809791565
+          },
+          {
+            "text": "で",
+            "start": 1.58,
+            "end": 1.82,
+            "probability": 0.6724797487258911
+          },
+          {
+            "text": "暴",
+            "start": 1.82,
+            "end": 1.96,
+            "probability": 0.7742295265197754
+          },
+          {
+            "text": "徒",
+            "start": 1.96,
+            "end": 2.24,
+            "probability": 0.5318872630596161
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "73a3ff78679a80700fd81422608977658486fe2a77abfe8e6281de81e5c0c22f"
+    },
+    "standard-hs_02-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/skill.ogg",
+      "text": "所見、陽性。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1285617401,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "所見、陽性。",
+      "raw": {
+        "passed": true,
+        "transcript": "初見要請",
+        "reading": "しょけんようせい",
+        "expected_reading": "しょけんようせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12280549854040146,
+        "peak": 0.6558129787445068,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "初",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.32025158405303955
+          },
+          {
+            "text": "見",
+            "start": 0.44,
+            "end": 0.7,
+            "probability": 0.9546708464622498
+          },
+          {
+            "text": "要",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.8135009407997131
+          },
+          {
+            "text": "請",
+            "start": 1.04,
+            "end": 1.32,
+            "probability": 0.9708302021026611
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.3400000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "所見要請",
+        "reading": "しょけんようせい",
+        "expected_reading": "しょけんようせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10568974167108536,
+        "peak": 0.5710386037826538,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "所",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.4120499789714813
+          },
+          {
+            "text": "見",
+            "start": 0.42,
+            "end": 0.7,
+            "probability": 0.9595964550971985
+          },
+          {
+            "text": "要",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.7753816246986389
+          },
+          {
+            "text": "請",
+            "start": 1.04,
+            "end": 1.34,
+            "probability": 0.9693794250488281
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.32000000000000006
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "2f42155f312f1b167a5bf1c6efb69389bcfe0bbeb03773e0f755fe790bf198c8"
+    },
+    "standard-hs_02-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/damage.ogg",
+      "text": "試験管が割れた。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1057825378,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "試験管が割れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "試験管が割れた",
+        "reading": "しけんかんがわれた",
+        "expected_reading": "しけんかんがわれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1331268548965454,
+        "peak": 0.7019171118736267,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "試",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8957691788673401
+          },
+          {
+            "text": "験",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9976954758167267
+          },
+          {
+            "text": "管",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.6082903742790222
+          },
+          {
+            "text": "が",
+            "start": 0.88,
+            "end": 1.18,
+            "probability": 0.9925472140312195
+          },
+          {
+            "text": "割",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9822928607463837
+          },
+          {
+            "text": "れた",
+            "start": 1.32,
+            "end": 1.64,
+            "probability": 0.985537588596344
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "試験管が割れた",
+        "reading": "しけんかんがわれた",
+        "expected_reading": "しけんかんがわれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11104296147823334,
+        "peak": 0.570335865020752,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "試",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8597809672355652
+          },
+          {
+            "text": "験",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9980057179927826
+          },
+          {
+            "text": "管",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.5734671950340271
+          },
+          {
+            "text": "が",
+            "start": 0.88,
+            "end": 1.18,
+            "probability": 0.992689311504364
+          },
+          {
+            "text": "割",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9813103377819061
+          },
+          {
+            "text": "れた",
+            "start": 1.32,
+            "end": 1.64,
+            "probability": 0.9862555265426636
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "2ce7e6928b0b906c2b0cd23e49b92e59af6519d7a558aa314da0800af849cbea"
+    },
+    "standard-hs_02-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defeat.ogg",
+      "text": "査問、終了。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 217191676,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "査問、終了。",
+      "raw": {
+        "passed": true,
+        "transcript": "サモン終了",
+        "reading": "さもんしゅうりょう",
+        "expected_reading": "さもんしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12182750552892685,
+        "peak": 0.7152155637741089,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.22833386063575745
+          },
+          {
+            "text": "モ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.890419065952301
+          },
+          {
+            "text": "ン",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9991593360900879
+          },
+          {
+            "text": "終",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9329860210418701
+          },
+          {
+            "text": "了",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.9970548152923584
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "サモン終了",
+        "reading": "さもんしゅうりょう",
+        "expected_reading": "さもんしゅうりょう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10628329962491989,
+        "peak": 0.5909379720687866,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.17902834713459015
+          },
+          {
+            "text": "モ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.9060609936714172
+          },
+          {
+            "text": "ン",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9989665746688843
+          },
+          {
+            "text": "終",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9304017424583435
+          },
+          {
+            "text": "了",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.9968981742858887
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "e674f078b3cb14a88564b663a864d9e0420dbd56fa6db420866dd0e8368b818d"
+    },
+    "standard-mg_17-defeat-r5-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1538223827,
+      "seconds": 1.76,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "しょうとうです。",
+      "raw": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.10989724844694138,
+        "peak": 0.8071701526641846,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.6714506298303604
+          },
+          {
+            "text": "刀",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.8872303366661072
+          },
+          {
+            "text": "です",
+            "start": 0.82,
+            "end": 1.16,
+            "probability": 0.9118841290473938
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.09870756417512894,
+        "peak": 0.7269957065582275,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.6441102772951126
+          },
+          {
+            "text": "刀",
+            "start": 0.64,
+            "end": 0.84,
+            "probability": 0.8809753656387329
+          },
+          {
+            "text": "です",
+            "start": 0.84,
+            "end": 1.18,
+            "probability": 0.9163078665733337
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "e5243ca811469f7bc81f18d039b4c7b22af0f00f47087b327ed62c7a6f04eaf5"
+    },
+    "standard-mg_17-defeat-r5-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 764744385,
+      "seconds": 1.55,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "しょうとうです。",
+      "raw": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.55,
+        "rms": 0.12532074749469757,
+        "peak": 0.817851185798645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5533472672104836
+          },
+          {
+            "text": "刀",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9145451784133911
+          },
+          {
+            "text": "です",
+            "start": 0.72,
+            "end": 1.04,
+            "probability": 0.9217299222946167
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.55,
+        "rms": 0.10212338715791702,
+        "peak": 0.66972815990448,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5565425641834736
+          },
+          {
+            "text": "刀",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.8956940174102783
+          },
+          {
+            "text": "です",
+            "start": 0.72,
+            "end": 1.04,
+            "probability": 0.9249075651168823
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "bf503941a204e77595bb5d0d752885e2105bb3d3915d37d5ba529b882ff0cf7c"
+    },
+    "standard-mg_17-defeat-r5-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1117742131,
+      "seconds": 1.97,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "消灯、です。",
+      "raw": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.97,
+        "rms": 0.12827540934085846,
+        "peak": 0.9160404205322266,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5495537109673023
+          },
+          {
+            "text": "刀",
+            "start": 0.46,
+            "end": 1.18,
+            "probability": 0.9075906872749329
+          },
+          {
+            "text": "です",
+            "start": 1.18,
+            "end": 1.54,
+            "probability": 0.7013871669769287
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.714583,
+            "end": 1.285333
+          }
+        ],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "衝刀です",
+        "reading": "しょうかたなです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.97,
+        "rms": 0.10974682867527008,
+        "peak": 0.7863891124725342,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "衝",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5593006983399391
+          },
+          {
+            "text": "刀",
+            "start": 0.46,
+            "end": 1.2,
+            "probability": 0.9134869873523712
+          },
+          {
+            "text": "です",
+            "start": 1.2,
+            "end": 1.54,
+            "probability": 0.70769864320755
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.714479,
+            "end": 1.285458
+          }
+        ],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "37c7a231d8f54f33942c0324076c46f039bee282cbfb45e3785ba10a11ab0786"
     }
   },
-  "remaining": 889
+  "remaining": 884
 }
