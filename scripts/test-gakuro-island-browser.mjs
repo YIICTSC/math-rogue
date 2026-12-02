@@ -36,9 +36,16 @@ try{
  await choices.nth(1).click();
  await page.getByLabel('島の名前').fill('はるかぜ島');
  await page.getByLabel('プレイヤーの名前').fill('せかい');
+ const hero=page.getByRole('combobox',{name:'主人公を選ぶ'});
+ assert.equal(await hero.locator('optgroup[label="高校編"] option').count(),9);
+ assert.equal(await hero.locator('optgroup[label="マジック編"] option').count(),17);
+ await hero.selectOption('high-school-warrior');
+ await page.locator('.island-hero-thumb img').evaluate(img=>img.decode());
+ await page.screenshot({path:join(output,'hero-picker.png')});
  await button('島へ出発').click();
  await page.locator('[data-island-phase=field]').waitFor();
  await page.locator('[data-island-renderer=webgl] canvas').waitFor();
+ await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
  await page.evaluate(async()=>{ const {getIsland,ISLAND_SAVE_KEY,readIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts'); const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)); if(save.seed!=='ribbon-river'||save.name!=='はるかぜ島')throw Error('wrong island saved'); if(getIsland(save.seed).tiles.length<200)throw Error('no useful island'); });
  await page.screenshot({path:join(output,'field-desktop.png')});
  const pos=()=>page.evaluate(()=>document.querySelector('[data-island-position]').getAttribute('data-island-position'));
@@ -195,9 +202,18 @@ try{
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1,'Bug guide survives reload');
  await button('閉じる').tap();
+ await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
+ await button('アイランドノート').tap();await button('設定').tap();
+ await hero.selectOption('magic-akari');
+ await button('閉じる').tap();
+ await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
+ await page.screenshot({path:join(output,'magic-hero-field-phone.png')});
+ await button('島のタイトルへ').click();await page.reload();await card.click();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug catching and bug guide');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

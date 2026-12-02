@@ -5,6 +5,8 @@ import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
+import {IslandHeroPicker} from './IslandHeroPicker';
+import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
@@ -102,6 +104,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const [seed,setSeed]=useState<string>(PRESETS[0].seed);
  const [islandName,setIslandName]=useState('');
  const [playerName,setPlayerName]=useState('');
+ const [avatar,setAvatar]=useState<IslandAvatar>('islander');
  const [saved,setSaved]=useState<IslandState|null>(()=>loadSlot('real'));
  const [sandbox,setSandbox]=useState<IslandState|null>(()=>loadSlot('play'));
  const [state,setState]=useState<IslandState|null>(null);
@@ -202,7 +205,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const begin=()=>{
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
-   const next=createIsland({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed,mode});
+   const next=createIsland({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed,mode,avatar});
    if(!persistSlot(next))setSaveFailure(true);
    if(mode==='play')setSandbox(next);else setSaved(next);
    resume(next);
@@ -297,6 +300,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
       <label>{L('島の名前','Island name','しまの なまえ')}<input maxLength={24} value={islandName} placeholder={L('まなび島','Learning Isle','まなびしま')} onChange={e=>setIslandName(e.target.value)}/></label>
       <label>{L('プレイヤーの名前','Player name','プレイヤーの なまえ')}<input maxLength={20} value={playerName} placeholder={L('旅人','Traveler','たびびと')} onChange={e=>setPlayerName(e.target.value)}/></label>
      </div>
+     <IslandHeroPicker lang={lang} value={avatar} onChange={id=>{setAvatar(id);setConfirmReset(false);}}/>
      {confirmReset&&<p role="alert">{L('この島のセーブを置き換えます。もう一度押すと確定します。','This replaces the save for this mode. Press again to confirm.','この モードの きろくを おきかえるよ。もういちど おしてね。')}</p>}
      <button className="island-primary" onClick={begin}>{confirmReset?L('新しい島に置き換える','Replace with new island','あたらしい しまに おきかえる'):L('島へ出発','Travel to the island','しまへ しゅっぱつ')}</button>
     </div>
@@ -367,6 +371,11 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}
       {panel==='settings'&&<div className="island-settings">
+       {phase==='field'&&state&&<IslandHeroPicker lang={lang} value={state.avatar} onChange={avatar=>{
+         if(!current.current)return;
+         const next={...current.current,avatar};
+         update(next);setSaveFailure(!persistSlot(next));
+       }}/>}
        <label><input type="checkbox" checked={lowQuality} onChange={e=>{setLowQuality(e.target.checked);try{localStorage.setItem('learning-rogue:gakuro-island:quality',e.target.checked?'low':'normal');}catch{}}}/>{L('軽い画質にする','Performance mode','かるい がしつ')}</label>
        <label><input type="checkbox" checked={sound} onChange={e=>{if(e.target.checked)void audioService.unlockAudio();setSound(e.target.checked);}}/>{L('音楽と効果音','Music and sounds','おんがくと こうかおん')}</label>
        <p>{L('島の記録はこの端末に保存します。','The island is saved on this device.','しまの きろくは この たんまつに ほぞんします。')}</p>

@@ -135,4 +135,13 @@ assert.equal(soldBug.inventory[caughtBug.insect],0);assert.equal(soldBug.insectL
 delete oldSave.state.insectDays;delete oldSave.state.insectLog;
 for(const id of ['net','pillbug','cricket','ladybird','butterfly','swallowtail','beetle','cicada','mantis'])delete oldSave.state.inventory[id];
 assert.deepEqual(m.readIslandSave(JSON.stringify(oldSave)),start,'Older island saves gain empty insect data');
+for(const avatar of ['high-school-warrior','magic-akari']){
+ const hero=m.createIsland({...setup,avatar});
+ assert.equal(hero.avatar,avatar);
+ assert.equal(m.readIslandSave(m.writeIslandSave(hero)).avatar,avatar);
+}
+delete oldSave.state.avatar;
+assert.equal(m.readIslandSave(JSON.stringify(oldSave)).avatar,'islander');
+assert.equal(m.createIsland({...setup,avatar:'elementary-warrior'}).avatar,'islander');
+assert.equal(m.readIslandSave(JSON.stringify({...oldSave,state:{...oldSave.state,avatar:'../wrong'}})).avatar,'islander');
 console.log('PASS 60 deterministic island maps, both bridges, water/obstacles, scheduled villagers, time/weather, gather/craft/sell, and save/backup.');

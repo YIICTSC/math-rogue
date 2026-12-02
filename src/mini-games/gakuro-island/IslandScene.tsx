@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createIslandScene3d} from './islandScene3d';
 import type {IslandSceneProps} from './islandSceneTypes';
+import {assetUrl} from '../../utils/assetPaths';
+import {islandAvatar} from './islandHeroes';
 import './islandScene.css';
 
 export type {IslandSceneProps} from './islandSceneTypes';
@@ -8,6 +10,16 @@ export type {IslandSceneProps} from './islandSceneTypes';
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
 function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
+  const avatar=islandAvatar(state.avatar);
+  const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
+  useEffect(()=>{
+    setPortrait(null);
+    if(avatar==='islander')return;
+    const img=new Image();let canceled=false;
+    img.onload=()=>{if(!canceled)setPortrait(img);};
+    img.src=assetUrl('models/protagonists/'+avatar+'.png');
+    return()=>{canceled=true;};
+  },[avatar]);
   useEffect(()=>{
     const el=canvas.current,ctx=el?.getContext('2d');
     if(!el||!ctx)return;
@@ -47,10 +59,14 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         dot(fishingFloat,fishingFloat.biting?.29:.15,fishingFloat.biting?'#fff2a0':'#fb6259');
       }
       dot(state.position,.36,'#fff0a6');dot(state.position,.24,'#6d6db4');
+      if(portrait&&portrait.naturalHeight){
+        const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
+        ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
+      }
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait]);
   return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
