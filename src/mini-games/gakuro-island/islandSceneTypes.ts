@@ -20,7 +20,7 @@ export interface IslandSceneConditions {
 }
 export interface IslandSceneProps {
   world:IslandSceneWorld;
-  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown};
+  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
   residents:readonly IslandSceneResident[];
   conditions:IslandSceneConditions;
   lowQuality?:boolean;

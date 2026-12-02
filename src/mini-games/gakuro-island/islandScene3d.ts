@@ -1,3 +1,5 @@
+import {ProtagonistModel} from '../../three/protagonistModel';
+import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import * as T from 'three';
 import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
@@ -176,7 +178,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   }
   interface VisualActor {
     mesh:T.Mesh;shade:T.Mesh;label:HTMLSpanElement; kind:string;
-    x:number;z:number;dstX:number;dstZ:number;heading:number;goal:number;
+    x:number;z:number;dstX:number;dstZ:number;heading:number;goal:number;groundY?:number;walking?:boolean;labelHeight?:number;
   }
   function createActor(key:string,kind:string,position:IslandScenePoint,name:string):VisualActor {
     const variant=kind==='player'?3:Math.floor(islandHash(key)*5);
@@ -198,18 +200,23 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const distance=Math.hypot(x-actor.x,z-actor.z), ease=Math.min(1,dt*12.5);
     if(distance>7){actor.x=x;actor.z=z;}
     else {actor.x+=ease*(x-actor.x);actor.z+=ease*(z-actor.z);}
-    const walking=distance>.075;
+    const walking=distance>.075;actor.walking=walking;
     const y=tileHeight(get(Math.round(actor.x),Math.round(actor.z)))+(get(Math.round(actor.x),Math.round(actor.z))==='bridge'?.22:0);
+    actor.groundY=y;
     actor.mesh.position.set(actor.x,y+(walking?Math.abs(Math.sin(clock*14))*.067*bob:Math.sin(clock*2.6+actor.x)*.017),actor.z);
     face(actor,actor.goal,dt);
     actor.shade.position.set(actor.x+.05,y+.006,actor.z);
     const text=labelText(name);
     if(actor.label.textContent!==text)actor.label.textContent=text;
-    vector.set(actor.x,actor.mesh.position.y+(actor.kind==='rabbit'?1.33:1.12),actor.z).project(camera);
+    vector.set(actor.x,actor.mesh.position.y+(actor.labelHeight??(actor.kind==='rabbit'?1.33:1.12)),actor.z).project(camera);
     actor.label.hidden=!text||Math.abs(vector.x)>1.01||Math.abs(vector.y)>1.03;
     if(!actor.label.hidden)actor.label.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0) translate(-50%,-100%)';
   }
   const player=createActor('player','player',spawn,initial.state.playerName??'');
+  const hero=new ProtagonistModel(),heroSize=new T.Vector3(),heroBounds=new T.Box3();
+  hero.root.scale.setScalar(.83);scene.add(hero.root);
+  let heroId:IslandAvatar='islander',readyId:IslandAvatar='islander';
+  hero.root.visible=false;
   const residents=new Map<string,VisualActor>();
   const aim=new T.Vector3(5.8,9.8,10.8);
   function resize(){
@@ -259,7 +266,26 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     focus.set(tracking.x,.42,tracking.z);
     camera.position.copy(focus).add(aim);
     camera.lookAt(focus);camera.updateMatrixWorld();
+    const selected=islandAvatar(props.state.avatar);
+    if(selected!==heroId){
+      heroId=selected;readyId='islander';player.labelHeight=undefined;
+      delete host.dataset.islandHeroReady;
+      void hero.set(selected==='islander'?undefined:selected);
+    }
+    const showHero=selected!=='islander'&&hero.ready;
+    if(showHero&&readyId!==selected){
+      hero.root.updateMatrixWorld(true);
+      heroBounds.setFromObject(hero.root).getSize(heroSize);
+      player.labelHeight=Math.max(1.12,Math.min(2.6,heroSize.y+.17));
+      readyId=selected;host.dataset.islandHeroReady=selected;
+    }
     updateActor(player,pos,props.state.playerName??'',dt,clock,1);
+    player.mesh.visible=!showHero;hero.root.visible=showHero;
+    if(showHero){
+      hero.root.position.set(player.x,player.groundY??0,player.z);
+      hero.root.rotation.y=player.heading;
+      hero.update(dt,player.walking?'Walk':'Idle');
+    }
     marker.position.set(player.x,player.shade.position.y+.009,player.z);markerMat.opacity=.89;
     const bugHere=props.nearbyBug;bug.visible=Boolean(bugHere);
     if(bugHere){
@@ -333,6 +359,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('pointercancel',pointerCancel);
     renderer.domElement.removeEventListener('pointerleave',pointerCancel);
     renderer.domElement.removeEventListener('webglcontextlost',lost);
+    hero.dispose();delete host.dataset.islandHeroReady;
     modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandDrawCalls;

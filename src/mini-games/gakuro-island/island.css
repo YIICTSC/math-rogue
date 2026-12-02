@@ -97,3 +97,8 @@
 .island-fish-list li span{flex:1;display:grid;min-width:0;}
 .island-fish-list li small{opacity:.8;}
 .island-fish-list li[data-fish-discovered=false],.island-fish-list li[data-island-bug-found=false]{color:#526962;}
+.gakuro-island .island-hero-picker{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:.55rem;margin:.3rem 0 .62rem;padding:.4rem .5rem;border:1px solid #659d7e50;border-radius:13px;background:#e9f1da;}
+.island-hero-picker>span:last-child{display:grid;gap:.22rem;}
+.island-hero-thumb{display:grid;place-items:center;height:53px;border-radius:9px;overflow:hidden;background:#d4e6cf;}
+.island-hero-thumb img{width:100%;height:53px;object-fit:contain;}
+.island-hero-picker select{width:100%;min-height:39px;background:#fffbf1;border:1px solid #8faf97;border-radius:8px;padding:.24rem .45rem;}

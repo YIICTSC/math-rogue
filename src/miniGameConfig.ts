@@ -71,6 +71,19 @@ export const MINI_GAMES: MiniGameConfig[] = [
     clearAction: () => {},
   },
   {
+    id: 'KOTOBA_LIFE',
+    name: 'ことば日和',
+    titleLines: ['ことば日和'],
+    description: 'ことばを教え、小さなともだちと暮らす会話ゲーム。',
+    screen: GameScreen.MINI_GAME_KOTOBA_LIFE,
+    threshold: 0,
+    typeLabel: 'LIFE',
+    typeColor: 'bg-emerald-800',
+    glowColor: 'rgba(168,200,160,0.5)',
+    icon: Heart,
+    clearAction: () => localStorage.removeItem('learning-rogue:kotoba-life:v1'),
+  },
+  {
     id: 'GAKURO_ISLAND',
     name: 'ひろがれ学ロアイランド',
     titleLines: ['ひろがれ学ロアイランド'],
@@ -86,19 +99,6 @@ export const MINI_GAMES: MiniGameConfig[] = [
         localStorage.removeItem(key); localStorage.removeItem(key+':play');
       }
     },
-  },
-  {
-    id: 'KOTOBA_LIFE',
-    name: 'ことば日和',
-    titleLines: ['ことば日和'],
-    description: 'ことばを教え、小さなともだちと暮らす会話ゲーム。',
-    screen: GameScreen.MINI_GAME_KOTOBA_LIFE,
-    threshold: 0,
-    typeLabel: 'LIFE',
-    typeColor: 'bg-emerald-800',
-    glowColor: 'rgba(168,200,160,0.5)',
-    icon: Heart,
-    clearAction: () => localStorage.removeItem('learning-rogue:kotoba-life:v1'),
   },
   {
     id: 'GAKURO',

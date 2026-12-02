@@ -23,10 +23,30 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
  await page.goto(url);
- const card=page.locator('button[data-island-feature]');
+ const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
+ const kotoba=page.locator('button[data-mini-game-id=KOTOBA_LIFE]');
  await card.waitFor();
  assert.equal(await card.isEnabled(),true,'No points or clears are required');
- await card.locator('img').evaluate(img=>img.decode());
+ assert.equal(await card.evaluate(el=>el.previousElementSibling?.dataset.miniGameId),'KOTOBA_LIFE','Island follows Kotoba Biyori');
+ assert.equal(await page.locator('.mini-game-select-grid button').first().getAttribute('data-mini-game-id'),'MUSIC_CREATOR');
+ await card.locator('.mini-game-select-card-icon>div').evaluate(async el=>{
+  const css=getComputedStyle(el).backgroundImage;
+  if(!css.includes('gakuro-island-menu-icon.webp'))throw Error('Island needs its own small icon');
+  const img=new Image();img.src=css.slice(5,-2);await img.decode();
+  if(img.naturalWidth!==img.naturalHeight)throw Error('Expected square menu artwork');
+ });
+ for(const [width,height,file] of [[1280,800,'menu-desktop.png'],[390,844,'menu-phone.png'],[844,390,'menu-landscape.png']]){
+  await page.setViewportSize({width,height});
+  // Read both cards in one layout pass after changing the viewport.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const [islandBounds,kotobaBounds]=await page.locator('button[data-mini-game-id=GAKURO_ISLAND],button[data-mini-game-id=KOTOBA_LIFE]').evaluateAll(
+    nodes=>nodes.reverse().map(el=>{const {width,height}=el.getBoundingClientRect();return {width,height};}));
+  assert(islandBounds&&kotobaBounds&&Math.abs(islandBounds.height-kotobaBounds.height)<2&&Math.abs(islandBounds.width-kotobaBounds.width)<2,
+   'Island and Kotoba cards use equal grid cells at '+width+'×'+height+' (measured '+JSON.stringify([islandBounds,kotobaBounds])+')');
+  assert.notEqual(await card.evaluate(el=>getComputedStyle(el).gridColumn),'1 / -1','Island cannot span the grid');
+  await page.screenshot({path:join(output,file)});
+ }
+ await page.setViewportSize({width:1280,height:800});
  await card.click();
  await page.getByRole('heading',{name:'ひろがれ学ロアイランド'}).waitFor();
  await page.screenshot({path:join(output,'title.png')});
@@ -36,9 +56,16 @@ try{
  await choices.nth(1).click();
  await page.getByLabel('島の名前').fill('はるかぜ島');
  await page.getByLabel('プレイヤーの名前').fill('せかい');
+ const hero=page.getByRole('combobox',{name:'主人公を選ぶ'});
+ assert.equal(await hero.locator('optgroup[label="高校編"] option').count(),9);
+ assert.equal(await hero.locator('optgroup[label="マジック編"] option').count(),17);
+ await hero.selectOption('high-school-warrior');
+ await page.locator('.island-hero-thumb img').evaluate(img=>img.decode());
+ await page.screenshot({path:join(output,'hero-picker.png')});
  await button('島へ出発').click();
  await page.locator('[data-island-phase=field]').waitFor();
  await page.locator('[data-island-renderer=webgl] canvas').waitFor();
+ await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
  await page.evaluate(async()=>{ const {getIsland,ISLAND_SAVE_KEY,readIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts'); const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)); if(save.seed!=='ribbon-river'||save.name!=='はるかぜ島')throw Error('wrong island saved'); if(getIsland(save.seed).tiles.length<200)throw Error('no useful island'); });
  await page.screenshot({path:join(output,'field-desktop.png')});
  const pos=()=>page.evaluate(()=>document.querySelector('[data-island-position]').getAttribute('data-island-position'));
@@ -195,9 +222,18 @@ try{
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1,'Bug guide survives reload');
  await button('閉じる').tap();
+ await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
+ await button('アイランドノート').tap();await button('設定').tap();
+ await hero.selectOption('magic-akari');
+ await button('閉じる').tap();
+ await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
+ await page.screenshot({path:join(output,'magic-hero-field-phone.png')});
+ await button('島のタイトルへ').click();await page.reload();await card.click();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug catching and bug guide');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

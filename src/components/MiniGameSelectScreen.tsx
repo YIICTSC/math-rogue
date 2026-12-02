@@ -6,7 +6,7 @@ import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfi
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
-import '../mini-games/gakuro-island/islandCard.css';
+import '../mini-games/gakuro-island/miniGameCardLayout.css';
 import { trans } from '../utils/textUtils';
 
 interface MiniGameSelectScreenProps {
@@ -36,6 +36,7 @@ const MINI_GAME_SPRITE_ICONS: Record<string, MiniGameSpriteDefinition> = {
   LANTERN_WAR: { src:'sprites/lantern-war/menu-icon.webp',columns:1,rows:1,index:0 },
   FLIGHT_SCHOOL: { src: 'sprites/flight-school/menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
   KOTOBA_LIFE: { src: 'sprites/kotoba-life/menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
+  GAKURO_ISLAND: { src: 'sprites/mini-game-titles/gakuro-island-menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
   AFTER_SCHOOL_RUSH: { src: 'sprites/after-school-rush/menu-icon-v1.webp', columns: 1, rows: 1, index: 0 },
   STAR_TIDE: { src: 'sprites/star-tide/menu-icon.webp', columns: 1, rows: 1, index: 0 },
   CARD_CLUB: { src: 'sprites/card-club/menu-icon.webp', columns: 1, rows: 1, index: 0 },
@@ -318,14 +319,13 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                     'aria-haspopup': 'dialog' as const,
                     onClick: () => setMusicCreatorOpen(true),
                   })}
-                  data-island-feature={island||undefined}
+                  data-mini-game-id={game?.id ?? 'MUSIC_CREATOR'}
                   className={`mini-game-select-card group relative bg-slate-800 border-4 border-slate-600 hover:border-white p-2 md:p-4 rounded-xl flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left transition-all shadow-xl overflow-hidden h-36 md:h-32 ${!unlocked ? 'grayscale opacity-60' : 'hover:bg-slate-700'}`}
                   style={{
                     borderColor: unlocked ? undefined : '#475569',
                     boxShadow: unlocked ? `0 0 20px ${game?.glowColor ?? 'rgba(94,234,212,0.35)'}` : undefined
                   }}
                 >
-                  {island&&<img className="gakuro-island-card-art" src={assetUrl('sprites/mini-game-titles/gakuro-island-hero.webp')} alt="" aria-hidden="true" loading="lazy"/>}
                   {game && !unlocked && <LockedOverlay game={game} />}
                   <div className={`absolute top-0 right-0 ${game?.typeColor ?? 'bg-teal-800'} text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-bl-lg shadow-md z-10`}>
                     {game ? trans(game.typeLabel, languageMode) : studio.badge}
