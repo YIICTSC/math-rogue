@@ -1,5 +1,5 @@
 import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
-import { generateEarthChunk, type EarthChunk } from './atlasChunk';
+import { generateEarthChunk, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { EarthChunks } from './atlasRuntime';
 import { EarthRasterSource, MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import { EarthVectorSource } from './vectorAtlas';
@@ -152,28 +152,35 @@ export function findEarthStart(chunks:EarthChunks) {
 }
 
 export function walkableEarthSpawn(chunks: EarthChunks, x = 0, z = 0, radius = EARTH_CHUNK) {
-  let fallback: {x:number;y:number;z:number;surface2D:true;layered2D:true}|undefined;
-  for (let ring = 0; ring <= radius; ring++) {
+  let best: {x:number;y:number;z:number;surface2D:true;layered2D:true}|undefined;
+  let bestDistance=Infinity;
+  const clearGround=(gx:number,gz:number)=>{
+    const column=chunks.column(gx,gz);
+    if(!column)return undefined;
+    const {chunk,index}=column,base=chunk.heights[index];
+    if(chunk.building[index]||chunk.track[index]||chunk.water[index]!==MISSING_HEIGHT||
+      naturalEarthBlock(chunk,index,gx,base,gz,chunks.project)||naturalEarthBlock(chunk,index,gx,base+1,gz,chunks.project))return undefined;
+    return base;
+  };
+
+  // Prefer the chosen block, then the closest safe one, not a far-away wide clearing.
+  // Search rings incrementally and stop when the next ring cannot be closer.
+  for (let ring = 0; ring <= radius && (Math.max(0,ring-.5))**2 <= bestDistance; ring++) {
     for (let dz = -ring; dz <= ring; dz++) for (let dx = -ring; dx <= ring; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
       const gx = Math.floor(x) + dx, gz = Math.floor(z) + dz;
-      const center = chunks.column(gx, gz);
-      if (!center || center.chunk.building[center.index] || center.chunk.track[center.index] || center.chunk.water[center.index] !== MISSING_HEIGHT) continue;
-      const base = center.chunk.heights[center.index];
-      if ([[0, 1], [1, 0], [-1, 0], [0, -1]].every(([ox, oz]) => {
-        const next = chunks.column(gx + ox, gz + oz);
-        return next && Math.abs(next.chunk.heights[next.index] - base) <= 1;
-      })) {
-        const position={x:gx+.5,y:base,z:gz+.5,surface2D:true as const,layered2D:true as const};
-        fallback??=position;
-        let open=true;
-        for(let q=-3;q<=3&&open;q++)for(let t=-3;t<=3;t++){
-          const next=chunks.column(gx+t,gz+q);
-          if(!next||next.chunk.building[next.index]||Math.abs(next.chunk.heights[next.index]-base)>2){open=false;break;}
-        }
-        if(open)return position;
-      }
+      const distance = (gx+.5-x)**2+(gz+.5-z)**2;
+      if (distance>=bestDistance) continue;
+      const base=clearGround(gx,gz);
+      if(base===undefined)continue;
+      // Being near a cliff is fine; being trapped with no walkable exit is not.
+      if(![[0,1],[1,0],[-1,0],[0,-1]].some(([ox,oz])=>{
+        const next=clearGround(gx+ox,gz+oz);
+        return next!==undefined&&Math.abs(next-base)<=1;
+      }))continue;
+      best={x:gx+.5,y:base,z:gz+.5,surface2D:true,layered2D:true};
+      bestDistance=distance;
     }
   }
-  return fallback;
+  return best;
 }

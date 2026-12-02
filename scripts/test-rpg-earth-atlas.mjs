@@ -52,6 +52,19 @@ try {
   const world=worldApi.createEarthWorld(project,undefined,10_000);
   runtime.attachEarthChunks(world,streamer.chunks);
   await streamer.preload(0,0,1);
+  const requested=streamer.chunks.column(0,0);
+  const adjacent=streamer.chunks.column(1,0);
+  adjacent.chunk.building[adjacent.index]=1;
+  adjacent.chunk.heights[adjacent.index]=55;
+  assert.deepEqual(stream.findEarthStart(streamer.chunks),{x:.5,y:42,z:.5,surface2D:true,layered2D:true},
+    'A walkable pin beside a cliff still wins if it has a safe exit');
+  requested.chunk.water[requested.index]=42;
+  const safe=stream.findEarthStart(streamer.chunks);
+  assert(safe&&Math.hypot(safe.x-.5,safe.z-.5)<=Math.SQRT2&&!(safe.x===.5&&safe.z===.5),
+    'A water pin falls back to nearby safe terrain, never the water block');
+  requested.chunk.water[requested.index]=terrain.MISSING_HEIGHT;
+  adjacent.chunk.building[adjacent.index]=0;
+  adjacent.chunk.heights[adjacent.index]=42;
   assert.ok(worldApi.addEarthPlayer(world,'atlas-test','Tester'));
   world.hostId='atlas-test';
   engine.applyAction(world,'atlas-test',{type:'rpg-start'},20_000);

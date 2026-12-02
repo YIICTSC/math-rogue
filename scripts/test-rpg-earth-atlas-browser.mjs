@@ -26,6 +26,7 @@ let destination;
 const name=mobile?'mobile':demo;
 const shot=suffix=>page.screenshot({path:join(output,`${name}-${suffix}.png`),timeout:30000});
 const button=(n,container=page)=>container.getByRole('button',{name:n,exact:true});
+const startPrepared=()=>button('ゲームを始める').or(button('近くの安全な地点でゲームを始める'));
 async function step(name, run) {
   const start=performance.now();
   const result=await run();
@@ -79,7 +80,7 @@ try {
   });
   await step('Generate real terrain and regional features',async()=>{
     await button('開始地点を生成').click();
-    await button('ゲームを始める').waitFor({timeout:65000});
+    await startPrepared().waitFor({timeout:65000});
     status=await page.locator('.earth-atlas-data[role="status"]').innerText();
     assert.match(status,/標高取得 ([\d,]+) \/ \1\s/);
     assert.match(status,/開始地点の地物を生成/);
@@ -102,7 +103,7 @@ try {
     return values;
   });
   await step('Launch shared 2D world',async()=>{
-    await button('ゲームを始める').click();
+    await startPrepared().click();
     await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
     await button('2D / 3D').waitFor({timeout:50000});
     assert.equal(await page.locator('.rpg-connection-error').count(),0);
