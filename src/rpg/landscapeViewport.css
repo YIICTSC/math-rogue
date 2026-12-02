@@ -8,6 +8,8 @@
     display: flex;
     gap: 6px;
     align-items: flex-end;
+    flex-direction: row;
+    max-height: none;
     pointer-events: none;
   }
   .rpg-root--compact .rpg-world-controls > :is(.rpg-camera-controls, .rpg-voxel-dock) {

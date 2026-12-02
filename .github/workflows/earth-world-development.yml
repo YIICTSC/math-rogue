@@ -94,6 +94,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-earth-browser.mjs
       - run: node scripts/test-rpg-camera-browser.mjs
+      - run: node scripts/test-rpg-camera-desktop-controls.mjs
 
   creative-flight-browser:
     runs-on: ubuntu-latest

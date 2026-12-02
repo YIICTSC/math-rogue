@@ -64,7 +64,7 @@ import {audioService} from '../services/audioService';
 import {useCompactRpgLayout} from './mobileLayout';
 import TouchPad from './TouchPad';
 import FlightVerticalButton from './FlightVerticalButton';
-import {ForwardFlightTap,FLIGHT_VERTICAL_REPEAT_MS} from './flightInput';
+import {ForwardFlightTap,FLIGHT_VERTICAL_REPEAT_MS,rpgMoveKey} from './flightInput';
 import HomeRoom from './HomeRoom';
 import LifePanel from './LifePanel';
 import { gatherCost, natureAt, resourceReady } from './life';
@@ -523,14 +523,23 @@ export default function RpgOnline({
     const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
     const forward=()=>held.has('w')||held.has('arrowup');
     const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
-    const release=(e:KeyboardEvent)=>{held.delete(e.key.toLowerCase());verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
-    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();};
+    const canDash=()=>navigation.current.threeD||isFlight();
+    let lastStep=-Infinity,pendingDash:number|undefined;
+    const clearPendingDash=()=>{window.clearTimeout(pendingDash);pendingDash=undefined;};
+    const release=(e:KeyboardEvent)=>{held.delete(rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
+    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
-    const sendHorizontal=(dx:number,dy:number)=>{const dash=isFlight()&&forwardTap.active&&dy<0;const speed=dash?.512:.256;const v=relativeMove(dx*speed,dy*speed,navigation.current.facing);room.current?.send({type:'voxel-move',...v,...(dash?{flightDash:true as const}:{})});};
+    const sendHorizontal=(dx:number,dy:number,dash=forwardTap.active&&dy<0)=>{
+      const flight=isFlight(),speed=dash&&flight?.512:.256;
+      const v=relativeMove(dx*speed,dy*speed,navigation.current.facing);
+      lastStep=performance.now();
+      room.current?.send({type:'voxel-move',...v,...(dash?(flight?{flightDash:true as const}:{groundDash:true as const}):{})});
+    };
+    const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
     const key = (e: KeyboardEvent) => {
       if (
-        !latest.current.active || document.hidden || !!document.querySelector('[role=dialog]') ||
-        (e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true],[role=dialog]")
+        blocked() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+        (e.target instanceof HTMLElement && !!e.target.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))
       )
         return;
       if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
@@ -540,13 +549,13 @@ export default function RpgOnline({
       if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
         ['armed','running','waiting'].includes(labStatusRef.current??''))room.current?.send({type:'code-lab',command:'key',value:e.code});
       const dirs: Record<string, number[]> = {
-        ArrowUp: [0, -1],
+        arrowup: [0, -1],
         w: [0, -1],
-        ArrowDown: [0, 1],
+        arrowdown: [0, 1],
         s: [0, 1],
-        ArrowLeft: [-1, 0],
+        arrowleft: [-1, 0],
         a: [-1, 0],
-        ArrowRight: [1, 0],
+        arrowright: [1, 0],
         d: [1, 0],
       };
       if(navigation.current.threeD&&["q","r"].includes(e.key.toLowerCase())){e.preventDefault();setFacing(n=>(n+(e.key.toLowerCase()==="q"?3:1))%4);return;}
@@ -570,12 +579,28 @@ export default function RpgOnline({
         if(!e.repeat){verticalHeld.add(e.code);verticalStep();}
         return;
       }
-      const dir = dirs[e.key];
+      const moveKey=rpgMoveKey(e);
+      const dir = Object.hasOwn(dirs,moveKey)?dirs[moveKey]:undefined;
       if (dir) {
         e.preventDefault();
         destination.current = null;
-        if(!e.repeat){held.add(e.key.toLowerCase());if(flight)forwardTap.update(forward(),performance.now());else forwardTap.reset();}
-        if(navigation.current.threeD){if(!e.repeat)sendHorizontal(dir[0],dir[1]);return;}
+        if(!e.repeat){held.add(moveKey);if(canDash())forwardTap.update(forward(),performance.now());else forwardTap.reset();}
+        if(navigation.current.threeD){
+          if(!e.repeat){
+            const dash=forwardTap.active&&dir[1]<0;
+            if(dash&&performance.now()-lastStep<50){
+              // A rapid second tap can fall inside the authority's move cooldown.
+              // Send one dash step at the next valid time, even if W was released.
+              clearPendingDash();
+              const startedFlying=isFlight(),targetRoom=room.current;
+              pendingDash=window.setTimeout(()=>{
+                pendingDash=undefined;
+                if(!blocked()&&navigation.current.threeD&&room.current===targetRoom&&isFlight()===startedFlying)sendHorizontal(0,-1,true);
+              }, Math.max(0,50-(performance.now()-lastStep)));
+            }else if(pendingDash===undefined)sendHorizontal(dir[0],dir[1],dash);
+          }
+          return;
+        }
         const step={dx:dir[0],dy:dir[1]};lastDirection.current=step;
         room.current?.send({type:'move',...step,...(flight&&forwardTap.active&&step.dy<0?{flightDash:true as const}:{})});
       }
@@ -585,10 +610,9 @@ export default function RpgOnline({
       }
     };
     window.addEventListener("keydown", key);window.addEventListener("keyup",release);window.addEventListener("blur",stop);
-    const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
     document.addEventListener('visibilitychange',stop);
-    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!latest.current.world?.creative){verticalHeld.clear();forwardTap.reset();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');forwardTap.reset();return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
-    const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!navigation.current.threeD)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
+    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!latest.current.world?.creative){verticalHeld.clear();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
+    const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!canDash())forwardTap.reset();if(!navigation.current.threeD){clearPendingDash();return;}if(pendingDash!==undefined||performance.now()-lastStep<50)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
     const timer = window.setInterval(() => {
       const w = latest.current.world,
         p = w?.players[room.current?.selfId || ""],
@@ -602,7 +626,7 @@ export default function RpgOnline({
       else destination.current=null;
     }, 160);
     return () => {
-      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);document.removeEventListener('visibilitychange',stop);clearInterval(freeTimer);clearInterval(verticalTimer);
+      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);document.removeEventListener('visibilitychange',stop);clearInterval(freeTimer);clearInterval(verticalTimer);clearPendingDash();
       clearInterval(timer);
     };
   }, [active, interactionBlocked, interact]);
