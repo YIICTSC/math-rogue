@@ -250,5 +250,26 @@
       "Soma Mikage and the star chart above the clouds",
       "みかげ そうまと うんかいの せいず"
     ]
+  },
+  {
+    "heroId": "magic-minato",
+    "styleId": "cast-10",
+    "name": [
+      "白石 湊と雪の時計台",
+      "Minato Shiraishi and the snowy clocktower",
+      "しらいし みなとと ゆきの とけいだい"
+    ]
+  },
+  {
+    "heroId": "magic-riku",
+    "styleId": "pudding",
+    "guests": [
+      "end-vesper"
+    ],
+    "name": [
+      "天音 理玖とねじ巻き列車",
+      "Riku Amane and the wind-up train",
+      "あまね りくと ねじまきれっしゃ"
+    ]
   }
 ]
