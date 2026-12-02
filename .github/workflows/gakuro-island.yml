@@ -15,6 +15,8 @@ on:
       - 'public/models/gakuro-island/**'
       - 'scripts/test-island-museum-assets*.mjs'
       - 'scripts/test-island-fossil-assets*.mjs'
+      - 'scripts/test-island-kitchen-visual-browser.mjs'
+      - 'scripts/test-island-cooking-assets*.mjs'
       - 'scripts/fixtures/gakuro-island*.tsx'
       - 'scripts/test-gakuro-island*.mjs'
       - '.github/workflows/gakuro-island.yml'
