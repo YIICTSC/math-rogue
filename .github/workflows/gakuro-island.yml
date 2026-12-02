@@ -96,6 +96,12 @@ jobs:
       - run: node scripts/test-gakuro-island-checkup-browser.mjs
       - run: node scripts/test-gakuro-island-bridge-browser.mjs
       - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-browser.mjs
+      - name: Verify the constructed bridge ramps and rendering fallbacks
+        shell: bash
+        run: |
+          for mode in normal low 2d 404 abort; do
+            ISLAND_RAMP_MODE="$mode" node scripts/test-gakuro-island-bridge-ramps-browser.mjs
+          done
       - run: node scripts/test-island-kitchen-visual-browser.mjs
       - run: node scripts/test-gakuro-island-sea-model-browser.mjs
       - run: node scripts/test-island-bamboo-display-browser.mjs /tmp/island-bamboo-display
