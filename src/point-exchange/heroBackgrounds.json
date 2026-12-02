@@ -334,5 +334,26 @@
       "Celis and the origami cranes in the wind",
       "セリスと かぜに まう おりづる"
     ]
+  },
+  {
+    "heroId": "dungeons2-flora",
+    "styleId": "study",
+    "name": [
+      "フローラと森へ運ぶ花の種",
+      "Flora and the flower seeds for the woods",
+      "フローラと もりへ はこぶ はなの たね"
+    ]
+  },
+  {
+    "heroId": "dungeons2-noctia",
+    "styleId": "ink",
+    "guests": [
+      "elementary-bard"
+    ],
+    "name": [
+      "ノクティアと月夜の放送室",
+      "Noctia and the moonlit broadcast studio",
+      "ノクティアと つきよの ほうそうしつ"
+    ]
   }
 ]
