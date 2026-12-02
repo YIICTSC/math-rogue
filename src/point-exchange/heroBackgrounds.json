@@ -145,5 +145,26 @@
       "Akari Hoshimiya and the star compass",
       "ほしみやあかりと ほしを さす らしんばん"
     ]
+  },
+  {
+    "heroId": "magic-shizuku",
+    "styleId": "chibi",
+    "name": [
+      "水城しずくと月明かりの紙舟",
+      "Shizuku Mizuki and the moonlit paper boat",
+      "みずきしずくと つきあかりの かみぶね"
+    ]
+  },
+  {
+    "heroId": "magic-hiyori",
+    "styleId": "cast-13",
+    "guests": [
+      "dungeons2-flora"
+    ],
+    "name": [
+      "花咲ひよりとフェルトの花飾り",
+      "Hiyori Hanasaki and the felt flower garland",
+      "はなさきひよりと フェルトの はなかざり"
+    ]
   }
 ]
