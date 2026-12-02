@@ -1,10 +1,12 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,Bug,Compass,Fish,Leaf,Map,Package,Save,Settings2,Sun,TentTree,Waves} from 'lucide-react';
+import {ArrowLeft,BookOpen,Bug,Compass,Fish,Leaf,Map,Package,Save,Settings2,Sun,TentTree,Waves,Zap} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
+import {IslandProblemPicker,IslandStudy,type IslandProblemChoice} from './IslandLearning';
+import {refillIslandEnergy,spendIslandEnergy} from './islandEnergy';
 import {beginDive,canSwimAt,moveDive,submergeDive,tickDive,collectDive,finishDive,seaSpots,DIVE_SURFACE_MS,type DiveSession} from './diving';
 import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
 import {IslandHeroPicker} from './IslandHeroPicker';
@@ -93,7 +95,12 @@ function IslandMap({world,position,title}:{world:World;position?:{x:number;z:num
  return <canvas ref={canvas} width={180} height={140} className="island-map" role="img" aria-label={title}/>;
 }
 
-export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameComponentProps) {
+export default function GakuroIsland(props:MiniGameComponentProps){
+ const [choice,setChoice]=useState<IslandProblemChoice|null>(null);
+ if(!choice)return <IslandProblemPicker languageMode={props.languageMode??'JAPANESE'} assignment={props.assignment} onChoose={setChoice} onBack={props.onBack}/>;
+ return <IslandGame {...props} choice={choice}/>;
+}
+function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,choice}:MiniGameComponentProps&{choice:IslandProblemChoice}) {
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
@@ -115,6 +122,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
+ const [study,setStudy]=useState(0),studyCounter=useRef(0),studyOffset=useRef(0),studyAt=useRef<number|null>(null),studyButton=useRef<HTMLButtonElement>(null),studyReturn=useRef<HTMLElement|null>(null);
  const [dive,setDive]=useState<DiveSession|null>(null),diveRef=useRef<DiveSession|null>(null);
  const changeDive=useCallback((next:DiveSession|null)=>{diveRef.current=next;setDive(next);},[]);
  const [cast,setCast]=useState<FishingCast|null>(null),castRef=useRef<FishingCast|null>(null);
@@ -146,10 +154,38 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const changeCast=(next:FishingCast|null)=>{
    castRef.current=next;setCast(next);setBiting(false);
  };
+ const openStudy=()=>{
+   if(!current.current||studyAt.current!==null)return;
+   studyReturn.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+   studyAt.current=performance.now();clearControls();setStudy(++studyCounter.current);
+ };
+ const finishStudy=()=>{
+   const started=studyAt.current;if(started===null)return;
+   const elapsed=performance.now()-started;
+   studyAt.current=null;setStudy(0);clearControls();
+   if(castRef.current){
+     const shifted={...castRef.current,biteAt:castRef.current.biteAt+elapsed,endsAt:castRef.current.endsAt+elapsed};
+     castRef.current=shifted;setCast(shifted);
+   }
+   if(diveRef.current?.submergedAt!=null)changeDive({...diveRef.current,submergedAt:diveRef.current.submergedAt+elapsed});
+   window.requestAnimationFrame(()=>{const prior=studyReturn.current;
+     if(prior?.isConnected&&prior!==document.body)prior.focus();else studyButton.current?.focus();
+   });
+ };
+ const commitPaid=(next:IslandState)=>{
+   const paid=spendIslandEnergy(next);
+   if(!paid){setMessage(L('エネルギーが足りません。問題に正解すると回復します。','Solve a question to gain energy.','エネルギーが たりません。もんだいに せいかいすると ふえるよ。'));openStudy();return false;}
+   update(paid);setSaveFailure(!persistSlot(paid));return true;
+ };
+ const earnEnergy=()=>{
+   const base=current.current;if(!base)return;
+   const next=refillIslandEnergy(base);
+   update(next);setSaveFailure(!persistSlot(next));
+ };
  const startFishing=()=>{
    if(!current.current||panel||castRef.current||diveRef.current)return;
    const next=castLine(current.current,performance.now(),Math.random(),Math.random());
-   if(!next)return;
+   if(!next||!commitPaid(current.current))return;
    clearControls();setMessage('');changeCast(next);
    if(sound)audioService.playSound('select');
  };
@@ -157,7 +193,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    if(!current.current||castRef.current||diveRef.current||panel)return;
    const result=catchInsect(current.current);
    if(result.code==='caught'){
-     update(result.state);setSaveFailure(!persistSlot(result.state));
+     if(!commitPaid(result.state))return;
      setMessage(L('つかまえた！','Caught one!','つかまえたよ！')+' '+bugName(result.insect));
      if(sound)audioService.playSound('select');
    }else if(result.code==='need-net'){
@@ -184,11 +220,11 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    }
  };
  useEffect(()=>{
-   if(!cast)return;
+   if(!cast||study)return;
    if(phase!=='field'||panel){changeCast(null);return;}
-   const wait=window.setTimeout(()=>{if(castRef.current===cast)setBiting(true);},Math.max(0,cast.biteAt-performance.now()));
+   const wait=window.setTimeout(()=>{if(castRef.current===cast&&studyAt.current===null)setBiting(true);},Math.max(0,cast.biteAt-performance.now()));
    const expire=window.setTimeout(()=>{
-     if(castRef.current!==cast)return;
+     if(castRef.current!==cast||studyAt.current!==null)return;
      changeCast(null);
      setMessage(lang===1?'The fish got away. Try another cast.':lang===2?'さかなが にげたよ。もういちど つってみよう。':'魚が逃げた。もう一度つってみよう。');
    },Math.max(0,cast.endsAt-performance.now()));
@@ -196,9 +232,9 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    const visibility=()=>{if(document.hidden)cancel();};
    window.addEventListener('blur',cancel);window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',visibility);
    return()=>{clearTimeout(wait);clearTimeout(expire);window.removeEventListener('blur',cancel);window.removeEventListener('pagehide',cancel);document.removeEventListener('visibilitychange',visibility);};
- },[cast,phase,panel,lang]);
+ },[cast,phase,panel,lang,study]);
  const useResult=(result:ReturnType<typeof interact>)=>{
-   update(result.state);
+   if(['talk','gathered','crafted','sold'].includes(result.code)){if(!commitPaid(result.state))return;}else update(result.state);
    const copy=RESULTS[result.code];
    setMessage(lang===0||!copy?result.message:copy[lang-1]);
  };
@@ -218,6 +254,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    if(!active||!base)return;
    const now=performance.now();
    if(active.submergedAt===null){
+     if(!commitPaid(base))return;
      clearControls();setMessage('');changeDive(submergeDive(base,active,now));return;
    }
    const result=collectDive(base,active,now);changeDive(result.dive);
@@ -234,16 +271,17 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    }
  };
  useEffect(()=>{
-   if(!dive)return;
+   if(!dive||study)return;
    if(panel||phase!=='field'){leaveSea();return;}
    if(dive.submergedAt===null)return;
    const timer=window.setTimeout(()=>{
-     if(diveRef.current!==dive)return;
+     if(diveRef.current!==dive||studyAt.current!==null)return;
      changeDive(tickDive(dive,performance.now()+1));
    },Math.max(0,dive.submergedAt+DIVE_SURFACE_MS-performance.now())+16);
    return ()=>clearTimeout(timer);
- },[dive,panel,phase,changeDive]);
+ },[dive,panel,phase,changeDive,study]);
  const useNearby=()=>{
+   if(studyAt.current!==null)return;
    if(diveRef.current){diveAction();return;}
    if(castRef.current){reelFishing();return;}
    const base=current.current;if(!base)return;
@@ -297,7 +335,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
      const manual=limitMoveVector(Number(held.has('KeyD'))-Number(held.has('KeyA')),Number(held.has('KeyS'))-Number(held.has('KeyW')));
      const touch=touchVector.current,pad=padVector.current;
      const input=touch.x||touch.z?touch:manual.x||manual.z?manual:pad;
-     if(base&&!panel&&!document.hidden&&!castRef.current&&(!swimming||swimming.submergedAt===null)&&(input.x||input.z)){
+     if(base&&!panel&&studyAt.current===null&&!document.hidden&&!castRef.current&&(!swimming||swimming.submergedAt===null)&&(input.x||input.z)){
        const anchor=swimming?.position??base.position;
        const point=movement.current&&sameMovementPoint(movementCell(movement.current),anchor)?movement.current:anchor;
        const world=getIsland(base.seed);
@@ -327,6 +365,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  },[phase,panel,update,changeDive,clearControls]);
  const keyboard=useRef<(e:KeyboardEvent)=>void>(()=>{});
  keyboard.current=(e:KeyboardEvent)=>{
+     if(studyAt.current!==null){if(e.key==='Escape'){e.preventDefault();finishStudy();}return;}
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea'))return;
      if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
      if(phase!=='field'||panel||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -345,7 +384,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);};
  },[]);
  useGameplayGamepad('gakuro-island',pad=>{
-   if(phase!=='field'||panel||!pad.active){padVector.current={x:0,z:0};return;}
+   if(phase!=='field'||panel||studyAt.current!==null||!pad.active){padVector.current={x:0,z:0};return;}
    padVector.current=stickMoveVector(pad.x,pad.y,.23);
    if(pad.pressed[PAD.RB]){if(diveRef.current)leaveSea();else enterSea();}
    if(pad.pressed[PAD.LB])scoopInsect();
@@ -362,7 +401,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
  const besideHall=state&&world.entities.some(e=>e.id==='hall'&&Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)<=1);
  const insect=state&&!cast&&!dive?nearbyInsect(state,2):null;
  const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
- return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'?'gakuro-island':undefined}>
+ return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'?'gakuro-island':undefined}>
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
    {phase==='title'&&<main className="island-title">
     <button className="island-back" onClick={onBack}><ArrowLeft size={17}/>{L('ミニゲームへ戻る','Back to mini-games','ミニゲームへ もどる')}</button>
@@ -399,15 +438,16 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
-        onTileSelect={(x,z)=>{if(!panel&&scenePosition&&Math.abs(x-scenePosition.x)+Math.abs(z-scenePosition.z)===1)walk(x-scenePosition.x,z-scenePosition.z);}}/>
-      <header className="island-hud">
+        onTileSelect={(x,z)=>{if(!panel&&studyAt.current===null&&scenePosition&&Math.abs(x-scenePosition.x)+Math.abs(z-scenePosition.z)===1)walk(x-scenePosition.x,z-scenePosition.z);}}/>
+      <header className="island-hud" inert={Boolean(study)}>
        <button onClick={leave} aria-label={L('島のタイトルへ','Island title','しまの タイトルへ')}><ArrowLeft size={18}/></button>
        <div className="island-hud-card"><strong>{state.name}</strong><small><Sun size={13}/>{loc(conditions.season)} · {loc(conditions.weather)} · {String(conditions.hour).padStart(2,'0')}:{String(conditions.minute).padStart(2,'0')}</small></div>
+       <div className="island-energy" title={L('エネルギー','Energy','エネルギー')}><Zap size={15}/><b>{state.energy}</b></div>
        <div className="island-hud-actions"><button onClick={()=>{clearControls();setPanel('map');}} aria-label={panelTitle('map')}><Map size={19}/></button>
         <button onClick={()=>{clearControls();setPanel('inventory');}} aria-label={L('アイランドノート','Island notebook','アイランドノート')}><BookOpen size={20}/></button></div>
       </header>
-      <div className="island-bottom">
-       <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||cast||dive&&dive.submergedAt!==null)} onVector={setStickVector}/>
+      <div className="island-bottom" inert={Boolean(study)}>
+       <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||study||cast||dive&&dive.submergedAt!==null)} onVector={setStickVector}/>
        {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
        {dive&&<p className="island-fishing-signal island-dive-signal" role="status"><Waves size={18}/>{dive.submergedAt===null?L('泡を目印に泳ごう','Swim toward the bubbles','あわを めじるしに およごう'):L('海の幸を探そう','Look for sea life','うみの さちを さがそう')}</p>}
        {!cast&&(!dive||message)&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
@@ -416,13 +456,14 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
         {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
-        <button className="island-primary island-use" onClick={useNearby}>{dive?<><Waves size={17}/>{dive.submergedAt===null?L('もぐる','Dive','もぐる'):L('海の幸をとる','Collect sea life','うみの さちを とる')}</>:cast?<><Fish size={17}/>{L('ひきあげる','Reel in','ひきあげる')}</>:<><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</>}</button>
+        <div className="island-core-actions"><button className="island-study-start" ref={studyButton} onClick={openStudy}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
+        <button className="island-primary island-use" onClick={useNearby}>{dive?<><Waves size={17}/>{dive.submergedAt===null?L('もぐる','Dive','もぐる'):L('海の幸をとる','Collect sea life','うみの さちを とる')}</>:cast?<><Fish size={17}/>{L('ひきあげる','Reel in','ひきあげる')}</>:<><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</>}</button></div>
        </div>
       </div>
    </>}
    {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。空き容量を確認してください。','Island save failed. Check device storage.','しまを ほぞんできなかったよ。あきようりょうを かくにんしてね。')}</p>}
    {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget)setPanel(null);}}>
-    <section className="island-sheet" role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
+    <section className="island-sheet" inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">ISLAND NOTEBOOK</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>setPanel(null)} aria-label={L('閉じる','Close','とじる')}>×</button></header>
       {phase==='field'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='inventory'&&<>
@@ -481,5 +522,11 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
       </div>}
     </section>
    </div>}
+   {study!==0&&state&&<IslandStudy key={study} choice={choice} assignment={assignment} languageMode={languageMode} energy={state.energy} problemOffset={studyOffset.current} onBack={finishStudy}
+     onResult={result=>{
+       const active=current.current;studyOffset.current++;
+       if(result.correct&&active?.createdAt===state.createdAt&&active.seed===state.seed&&active.mode===state.mode)earnEnergy();
+       onAnswerResult?.(result);
+     }}/>}
  </section>;
 }
