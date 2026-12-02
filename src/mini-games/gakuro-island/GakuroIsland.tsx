@@ -122,7 +122,8 @@ function IslandMap({world,position,title,sites,farm,home}:{world:World;position?
 
 export default function GakuroIsland(props:MiniGameComponentProps){
  const [choice,setChoice]=useState<IslandProblemChoice|null>(null);
- if(!choice)return <IslandProblemPicker languageMode={props.languageMode??'JAPANESE'} assignment={props.assignment} onChoose={setChoice} onBack={props.onBack}/>;
+ if(!choice)return <IslandProblemPicker languageMode={props.languageMode??'JAPANESE'} assignment={props.assignment}
+   modeCorrectCounts={props.modeCorrectCounts} modeMasteryMap={props.modeMasteryMap} onChoose={setChoice} onBack={props.onBack}/>;
  return <IslandGame {...props} choice={choice}/>;
 }
 function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,choice}:MiniGameComponentProps&{choice:IslandProblemChoice}) {
@@ -719,13 +720,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    </>}
    {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。空き容量を確認してください。','Island save failed. Check device storage.','しまを ほぞんできなかったよ。あきようりょうを かくにんしてね。')}</p>}
    {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget){if(panel==='home')closeHome();else setPanel(null);}}}>
-    <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
+    <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':panel==='home'?'island-sheet island-home-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
       {phase==='field'&&panel!=='museum'&&panel!=='resident'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
-      {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} notice={message} itemName={item}
+      {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} study={Boolean(study)} notice={message} itemName={item}
        onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
        onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}

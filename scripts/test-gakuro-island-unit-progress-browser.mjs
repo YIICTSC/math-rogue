@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+
+// Full app, not component stubs. No progress, accounts, assignment, or save seeded.
+const url=process.env.APP_URL||'http://127.0.0.1:4190/';
+const output=process.env.QA_OUTPUT||'/tmp/gakuro-island-unit-progress';
+await mkdir(output,{recursive:true});
+const key='pixel_spire_mode_correct_counts_v1',mode='MATH_G1_U05';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:[
+ '--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+ '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+]});
+const context=await browser.newContext({viewport:{width:1280,height:800},locale:'ja-JP',serviceWorkers:'block'});
+await context.addInitScript(()=>{
+ if(!localStorage.getItem('pixel_spire_language_mode_v1'))localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+});
+const page=await context.newPage();page.setDefaultTimeout(24000);
+const results={},errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const btn=(name,scope=page)=>scope.getByRole('button',{name}).first();
+const later=()=>btn(/^(Decide Later|あとで決める|あとで|後で)$/);
+const maybe=async(selector,wait=1600)=>selector.waitFor({timeout:wait}).then(async()=>{await selector.click();return true;},()=>false);
+const counts=()=>page.evaluate(({key,mode})=>Number(JSON.parse(localStorage.getItem(key)||'{}')[mode]||0),{key,mode});
+const badge=(scope=page)=>btn(/あわせていくつ[（(]たしざん[）)]/,scope);
+const main=async()=>{
+ await maybe(later());
+ await btn(/^問題$|^Question$/).click({timeout:65000});
+ await maybe(later());
+ await maybe(btn(/^通常問題$|^Normal Problems$/));
+ await maybe(btn(/^算数(・数学)?$|^Math$|^さんすう$/));
+ await badge().waitFor();
+};
+const island=async()=>{
+ await maybe(later());
+ const open=btn(/^ミニゲーム$|^Mini-games$/);
+ if(await open.isVisible())await open.click();
+ if(await maybe(later())&&await open.isVisible())await open.click();
+ await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
+ const picker=page.locator('[data-island-problem-entry]');
+ await picker.waitFor({timeout:50000});
+ await maybe(btn(/^通常問題$|^Normal Problems$/,picker));
+ await maybe(btn(/^算数(・数学)?$|^Math$|^さんすう$/,picker));
+ await badge(picker).waitFor();
+ return picker;
+};
+async function answer(scope,expected){
+ const board=scope.locator('button.unit-board-close').or(btn(/^(Back to question|もんだいにもどる|板書を閉じる)$/,scope)).first();
+ await maybe(board,4500);
+ let q='';
+ for(let i=0;i<75&&!q;i++){
+  if(await board.isVisible())await board.click();
+  q=(await scope.locator('div').evaluateAll(nodes=>{
+    const title=nodes.find(el=>el.classList.contains('basic-challenge-question'))?.querySelector('h3');
+    if(title?.getBoundingClientRect().width)return title.textContent.trim();
+    const lines=(nodes[0]?.ownerDocument.body.innerText??'').split('\n');
+    return lines.find(line=>/あわせ|たすと|\+/.test(line)&&/[?？]/.test(line)&&line.match(/\d+/g)?.length===2)||'';
+  })).trim();
+  if(!q)await page.waitForTimeout(220);
+ }
+ const nums=q.match(/\d+/g)?.map(Number)??[];
+ assert.equal(nums.length,2,`expected 2 addends in ${q}`);
+ const n=nums[0]+nums[1];
+ const choice=btn(new RegExp('^'+n+'(?:[ぁ-んァ-ヶ一-龠]+)?$'),scope);
+ await maybe(board,500);
+ await choice.click();
+ await page.waitForFunction(({key,mode,expected})=>Number(JSON.parse(localStorage.getItem(key)||'{}')[mode]||0)===expected,{key,mode,expected});
+ return {q,n,count:await counts()};
+}
+try{
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
+ const grade=btn(/^小学1年|^Grade 1|^1年生/);
+ await maybe(grade,14000);
+ await main();
+ assert.equal(await counts(),0);
+ await badge().click();
+ await btn(/^チャレンジ開始[！!]?$|^Start Challenge!$/).click();
+ await page.locator('.problem-challenge-active-header').waitFor();
+ results.mainAnswer=await answer(page,1);console.log('Main correct:',results.mainAnswer);
+ await btn(/^終了$|^End$|^Quit$/).click();
+ await maybe(btn(/^戻る$|^Back$/),6000);
+ const picker=await island();
+ results.islandBefore=await badge(picker).innerText();
+ assert.match(results.islandBefore,/1\/100/);console.log('Island reads main count:',results.islandBefore);
+ await page.screenshot({path:join(output,'01-island-inherits-main.png')});
+ await badge(picker).click();
+ await btn(/この条件で開始|Start with|このじょうけんではじめる/i,picker).click();
+ await btn(/^はじめから$|^Start a new island$/).click();
+ await btn(/^島へ出発$|^Travel to the island$/).click();
+ await page.locator('[data-island-phase=field]').waitFor();
+ await page.locator('.island-study-start').click();
+ const study=page.locator('[data-island-study]');
+ await study.waitFor();
+ results.islandAnswer=await answer(study,2);console.log('Island correct:',results.islandAnswer);
+ await page.locator('[data-island-study][data-island-question="2"]').waitFor();
+ assert.equal(await counts(),2,'exactly one increment despite rerender and next question');
+ await page.screenshot({path:join(output,'02-island-answer-next.png')});
+ await btn(/島へ戻る|Back to island|しまへ もどる/,study).click();
+ await btn(/^島のタイトルへ$|^Island title$|しまの タイトルへ/).click();
+ await btn(/^ミニゲームへ戻る$|^Back to mini-games$|ミニゲームへ もどる/).click();
+ const reentry=await island();
+ results.islandAfter=await badge(reentry).innerText();
+ assert.match(results.islandAfter,/2\/100/);
+ await page.screenshot({path:join(output,'03-island-reentry.png')});
+ await btn(/^戻る$|^Back$|^もどる$/,reentry).click();
+ const selector=page.locator('.mini-game-select-grid').first();
+ await selector.waitFor();
+ await btn(/^戻る$|^Back$|タイトルへ|Title screen|ミニゲーム選択を閉じる/).click();
+ await main();
+ results.mainAfter=await badge().innerText();
+ assert.match(results.mainAfter,/2\/100/);
+ assert.equal(await counts(),2);
+ await page.screenshot({path:join(output,'04-main-shows-island-answer.png')});
+ assert.deepEqual(errors,[]);
+ console.log(results);
+}catch(e){results.error=String(e);results.screen=(await page.locator('body').innerText().catch(()=>'' )).slice(0,2800);await page.screenshot({path:join(output,'failure.png')}).catch(()=>{});throw e;}
+finally{await writeFile(join(output,'results.json'),JSON.stringify({results,errors},null,2));await browser.close();}

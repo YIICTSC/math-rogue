@@ -23,3 +23,38 @@
 .island-home-upgrade ul{display:flex;flex-wrap:wrap;gap:.28rem .78rem;list-style:none;padding:0;font-size:.86rem;color:#285449}
 .island-home-upgrade button{justify-self:start}
 .island-home-upgrade div{display:flex;flex-wrap:wrap;gap:.4rem}
+
+.island-home-sheet.island-sheet{box-sizing:border-box;width:min(740px,100%);max-height:calc(100dvh - 1rem)}
+.island-home-layout{position:relative}
+.island-home-modes button{display:inline-flex;align-items:center;gap:.35rem}
+.island-home-help{font-size:.85rem}
+.island-home[data-home-mode=walk] .island-home-layout{grid-template-columns:minmax(0,1fr)}
+.island-home[data-home-mode=walk] .island-home-view{height:clamp(240px,52dvh,400px)}
+.island-home-layout:has(.island-home-view:not([hidden])) .island-home-map{display:none}
+.island-home-map{position:relative;width:min(100%,350px);aspect-ratio:1;grid-auto-rows:minmax(0,1fr)}
+.island-home-map>span{display:grid;place-items:center;color:#8b6945;background:#fff4dd;border-radius:4px}
+.island-home-map>span[data-home-tile-kind=door]{background:#a5cbb2}
+.island-home-map>span[data-home-tile-kind=lantern],.island-home-map>span[data-home-tile-kind=bench]{background:#edd0a0;color:#503e22}
+.island-home-map-marker{position:absolute;z-index:1;pointer-events:none;width:14px;height:14px;border:2px solid #fff4dd;border-radius:50%;background:#176e5c;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #15483f}
+.island-home-stick{position:absolute;left:.5rem;bottom:.5rem}
+.island-home-stick .island-stick{--stick-size:clamp(72px,19vw,94px)}
+.island-home-layout:has(.island-home-view[hidden]) .island-home-stick{left:.25rem;bottom:.25rem}
+@media(max-width:620px){
+ .island-home[data-home-mode=walk] .island-home-view{height:clamp(220px,47dvh,375px)}
+ .island-home[data-home-mode=build] .island-home-view{height:clamp(120px,21dvh,190px)}
+ .island-home-sheet .island-home-grid button{min-height:27px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .island-home{gap:.35rem}
+ .island-home-sheet.island-sheet{padding:.45rem}
+ .island-home[data-home-mode=walk] .island-home-view{height:clamp(130px,45dvh,210px)}
+ .island-home-map{width:min(100%,45dvh)}
+ .island-home-sheet .island-home-grid button{min-height:19px}
+ .island-home-grid{gap:2px;padding:.18rem}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .island-home[data-home-mode=build] .island-home-help{display:none}
+ .island-home[data-home-mode=build] .island-home-view{height:clamp(105px,36dvh,170px)}
+ .island-home-sheet .island-home-grid button{min-height:17px}
+ .island-home-sheet .island-home-grid button svg{width:13px;height:13px}
+}

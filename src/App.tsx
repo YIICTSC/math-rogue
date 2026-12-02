@@ -2050,6 +2050,7 @@ const App: React.FC = () => {
     const [showDebugLog, setShowDebugLog] = useState<boolean>(false);
     const [showDataTransferModal, setShowDataTransferModal] = useState<boolean>(false);
     const [modeCorrectCounts, setModeCorrectCounts] = useState<Record<string, number>>(() => storageService.getModeCorrectCounts());
+    const modeMasteryMap = useMemo(() => Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100])), [modeCorrectCounts]);
     const [studentGradeMode, setStudentGradeMode] = useState<LanguageMode>(() => storageService.getStudentProfile().dailyAssignmentLanguageMode || getInitialStudentGradeMode(languageMode));
     const [studentProfile, setStudentProfile] = useState<StudentProfile>(() => {
         const promoted = promoteStudentProfileForSchoolYear(storageService.getStudentProfile());
@@ -21504,7 +21505,7 @@ const App: React.FC = () => {
                                 setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }));
                             }}
                             languageMode={languageMode}
-                            modeMasteryMap={Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100]))}
+                            modeMasteryMap={modeMasteryMap}
                             modeCorrectCounts={modeCorrectCounts}
                             visualTheme={visualTheme}
                         />
@@ -21532,6 +21533,8 @@ const App: React.FC = () => {
                             problemMode={miniGameProblemMode}
                             problemModePool={miniGameProblemModePool}
                             answerMode={miniGameAnswerMode}
+                            modeCorrectCounts={modeCorrectCounts}
+                            modeMasteryMap={modeMasteryMap}
                             assignment={assignmentProblemSource}
                             onAnswerResult={handleAssignmentAnswerResult}
                             languageMode={languageMode}
@@ -21552,7 +21555,7 @@ const App: React.FC = () => {
                             bypassUnitRotation={Boolean(assignmentProblemSource)}
                             onBack={() => setPendingResumeProblemSelection(false)}
                             languageMode={languageMode}
-                            modeMasteryMap={Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100]))}
+                            modeMasteryMap={modeMasteryMap}
                             modeCorrectCounts={modeCorrectCounts}
                             visualTheme={visualTheme}
                         />
@@ -21566,7 +21569,7 @@ const App: React.FC = () => {
                             bypassUnitRotation={Boolean(assignmentProblemSource)}
                             onBack={returnToTitle}
                             languageMode={languageMode}
-                            modeMasteryMap={Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100]))}
+                            modeMasteryMap={modeMasteryMap}
                             modeCorrectCounts={modeCorrectCounts}
                             visualTheme={visualTheme}
                         />

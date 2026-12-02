@@ -34,6 +34,8 @@ interface MiniGameRouterProps {
     problemMode: GameMode;
     problemModePool?: string[];
     answerMode?: AnswerMode;
+    modeCorrectCounts?: Record<string, number>;
+    modeMasteryMap?: Record<string, boolean>;
     assignment?: AssignmentPayload | null;
     onAnswerResult?: (result: AssignmentAnswerResult) => void;
     languageMode?: LanguageMode;
@@ -52,6 +54,8 @@ export interface MiniGameComponentProps {
     problemMode: GameMode;
     problemModePool?: string[];
     answerMode?: AnswerMode;
+    modeCorrectCounts?: Record<string, number>;
+    modeMasteryMap?: Record<string, boolean>;
     assignment?: AssignmentPayload | null;
     onAnswerResult?: (result: AssignmentAnswerResult) => void;
     languageMode?: LanguageMode;
@@ -97,7 +101,7 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_CRANE]: CraneGame,
 };
 
-const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
+const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
     const Component = MINI_GAME_MAP[screen];
 
     if (!Component) {
@@ -119,6 +123,8 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             problemMode={problemMode}
             problemModePool={problemModePool}
             answerMode={answerMode}
+            modeCorrectCounts={modeCorrectCounts}
+            modeMasteryMap={modeMasteryMap}
             assignment={assignment}
             onAnswerResult={onAnswerResult}
             languageMode={languageMode}
