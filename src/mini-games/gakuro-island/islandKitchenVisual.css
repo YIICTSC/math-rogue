@@ -1,0 +1,33 @@
+.island-kitchen-preview{
+ border:1px solid #dfccaf;
+ background:linear-gradient(135deg,#fff1d8,#e5f2dc);
+ border-radius:14px;
+ overflow:hidden;
+ margin:.4rem 0 .6rem;
+}
+.island-kitchen-picture{height:clamp(98px,19vh,166px)}
+.island-kitchen-picture canvas{display:block;width:100%;height:100%}
+.island-kitchen-preview:not([data-kitchen-visual="ready"]) canvas{visibility:hidden}
+.island-kitchen-preview[data-kitchen-visual="low"] .island-kitchen-picture,
+.island-kitchen-preview[data-kitchen-visual="fallback"] .island-kitchen-picture{height:0}
+.island-kitchen-caption{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap;padding:.35rem .65rem .48rem;color:#38544d}
+.island-kitchen-caption small{color:#624d39;font-size:.76rem}
+.island-kitchen-notice:empty{display:none}
+.island-kitchen-recipes li{padding:.38rem .45rem;gap:.25rem}
+.island-kitchen-name{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:.1rem .28rem;min-width:0}
+.island-kitchen-name small{grid-column:2;line-height:1.2}
+.island-kitchen-controls{display:flex;align-items:center;gap:.28rem;white-space:nowrap}
+.island-kitchen-controls button{min-height:36px;padding:.25rem .65rem}
+.island-kitchen-controls button[aria-pressed="true"]{outline:2px solid #49856c;outline-offset:-2px;background:#eef8ea}
+@media(max-height:540px){
+ .island-kitchen-picture{height:82px}
+ .island-kitchen-help{font-size:.78rem;line-height:1.2;margin:.2rem 0}
+ .island-kitchen-recipes li{padding:.23rem .38rem}
+}
+@media(max-width:380px){
+ .island-kitchen-controls button{padding:.22rem .42rem}
+ .island-kitchen-name strong{overflow-wrap:anywhere}
+}
+@media(max-height:540px) and (min-width:520px){
+ .island-kitchen-body:has(.island-kitchen-preview){display:grid;grid-template-columns:minmax(120px,.8fr) minmax(225px,1.2fr);align-items:start;gap:.55rem}
+}
