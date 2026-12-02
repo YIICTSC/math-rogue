@@ -222432,6 +222432,1467 @@
       },
       "reference_sha256": "0258db0e204e54f7f95a9e4fbc61c700ec58fe0b25e0d63d51c87e9455cfcb41",
       "sha256": "ff5f1d33eb1deb76e6b0d99237cf9768800c55a248586707ffba1b54a6bfd0f7"
+    },
+    "ENEMY_VACATION_HS_35-ref-r0-0": {
+      "passed": false,
+      "transcript": "合図は一度だけ 遅れたら置いてくよ",
+      "reading": "あいずはいちどだけおくれたらおいてくよ",
+      "expected_reading": "あいずはいちどだけおくれたらおいてくよ",
+      "exact": true,
+      "duration": 3.63,
+      "rms": 0.136763334274292,
+      "peak": 1.0034464597702026,
+      "clip_fraction": 1.721763085399449e-05,
+      "words": [
+        {
+          "text": "合",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.5569020509719849
+        },
+        {
+          "text": "図",
+          "start": 0.32,
+          "end": 0.54,
+          "probability": 0.9992433488368988
+        },
+        {
+          "text": "は",
+          "start": 0.54,
+          "end": 0.74,
+          "probability": 0.9071284532546997
+        },
+        {
+          "text": "一",
+          "start": 0.74,
+          "end": 0.98,
+          "probability": 0.7638978362083435
+        },
+        {
+          "text": "度",
+          "start": 0.98,
+          "end": 1.16,
+          "probability": 0.9971664547920227
+        },
+        {
+          "text": "だけ",
+          "start": 1.16,
+          "end": 1.82,
+          "probability": 0.952578067779541
+        },
+        {
+          "text": " 遅",
+          "start": 1.84,
+          "end": 2.56,
+          "probability": 0.8982959091663361
+        },
+        {
+          "text": "れた",
+          "start": 2.56,
+          "end": 2.82,
+          "probability": 0.990510880947113
+        },
+        {
+          "text": "ら",
+          "start": 2.82,
+          "end": 2.96,
+          "probability": 0.9905855059623718
+        },
+        {
+          "text": "置",
+          "start": 2.96,
+          "end": 3.14,
+          "probability": 0.8905751705169678
+        },
+        {
+          "text": "いて",
+          "start": 3.14,
+          "end": 3.3,
+          "probability": 0.9954231381416321
+        },
+        {
+          "text": "く",
+          "start": 3.3,
+          "end": 3.42,
+          "probability": 0.749072790145874
+        },
+        {
+          "text": "よ",
+          "start": 3.42,
+          "end": 3.6,
+          "probability": 0.9596495628356934
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.414354,
+          "end": 2.216063
+        }
+      ],
+      "last_sound": 3.58,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_35-ref-r0-1": {
+      "passed": false,
+      "transcript": "合図は一度だけ 遅れたら置いてくよ",
+      "reading": "あいずはいちどだけおくれたらおいてくよ",
+      "expected_reading": "あいずはいちどだけおくれたらおいてくよ",
+      "exact": true,
+      "duration": 3.19,
+      "rms": 0.14273546636104584,
+      "peak": 0.865031898021698,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "合",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.5262706875801086
+        },
+        {
+          "text": "図",
+          "start": 0.36,
+          "end": 0.54,
+          "probability": 0.9995854496955872
+        },
+        {
+          "text": "は",
+          "start": 0.54,
+          "end": 0.72,
+          "probability": 0.9193004369735718
+        },
+        {
+          "text": "一",
+          "start": 0.72,
+          "end": 0.92,
+          "probability": 0.7875791788101196
+        },
+        {
+          "text": "度",
+          "start": 0.92,
+          "end": 1.06,
+          "probability": 0.9977184534072876
+        },
+        {
+          "text": "だけ",
+          "start": 1.06,
+          "end": 1.54,
+          "probability": 0.9575897455215454
+        },
+        {
+          "text": " 遅",
+          "start": 1.54,
+          "end": 2.22,
+          "probability": 0.8738313019275665
+        },
+        {
+          "text": "れた",
+          "start": 2.22,
+          "end": 2.42,
+          "probability": 0.9943897128105164
+        },
+        {
+          "text": "ら",
+          "start": 2.42,
+          "end": 2.56,
+          "probability": 0.9955790638923645
+        },
+        {
+          "text": "置",
+          "start": 2.56,
+          "end": 2.74,
+          "probability": 0.8820050358772278
+        },
+        {
+          "text": "いて",
+          "start": 2.74,
+          "end": 2.86,
+          "probability": 0.9965512752532959
+        },
+        {
+          "text": "く",
+          "start": 2.86,
+          "end": 2.98,
+          "probability": 0.675706684589386
+        },
+        {
+          "text": "よ",
+          "start": 2.98,
+          "end": 3.16,
+          "probability": 0.9398857355117798
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.329208,
+          "end": 1.913312
+        }
+      ],
+      "last_sound": 3.14,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_35-ref-r0-2": {
+      "passed": false,
+      "transcript": "合図は一度だけ 遅れたら置いてくよ",
+      "reading": "あいずはいちどだけおくれたらおいてくよ",
+      "expected_reading": "あいずはいちどだけおくれたらおいてくよ",
+      "exact": true,
+      "duration": 4.07,
+      "rms": 0.13653744757175446,
+      "peak": 0.975696325302124,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "合",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.4824230968952179
+        },
+        {
+          "text": "図",
+          "start": 0.46,
+          "end": 0.64,
+          "probability": 0.9992415308952332
+        },
+        {
+          "text": "は",
+          "start": 0.64,
+          "end": 0.78,
+          "probability": 0.8544785976409912
+        },
+        {
+          "text": "一",
+          "start": 0.78,
+          "end": 0.98,
+          "probability": 0.8324020504951477
+        },
+        {
+          "text": "度",
+          "start": 0.98,
+          "end": 1.12,
+          "probability": 0.995667576789856
+        },
+        {
+          "text": "だけ",
+          "start": 1.12,
+          "end": 2.0,
+          "probability": 0.9633381366729736
+        },
+        {
+          "text": " 遅",
+          "start": 2.0,
+          "end": 2.66,
+          "probability": 0.935226321220398
+        },
+        {
+          "text": "れた",
+          "start": 2.66,
+          "end": 2.9,
+          "probability": 0.9549639821052551
+        },
+        {
+          "text": "ら",
+          "start": 2.9,
+          "end": 3.06,
+          "probability": 0.9914826154708862
+        },
+        {
+          "text": "置",
+          "start": 3.06,
+          "end": 3.24,
+          "probability": 0.7195073366165161
+        },
+        {
+          "text": "いて",
+          "start": 3.24,
+          "end": 3.4,
+          "probability": 0.9961733222007751
+        },
+        {
+          "text": "く",
+          "start": 3.4,
+          "end": 3.52,
+          "probability": 0.7587540745735168
+        },
+        {
+          "text": "よ",
+          "start": 3.52,
+          "end": 3.72,
+          "probability": 0.9505043625831604
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.425792,
+          "end": 2.369417
+        }
+      ],
+      "last_sound": 3.64,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_36-ref-r0-0": {
+      "passed": false,
+      "transcript": "貝殻の鎧見た目ほど弱くないぞ",
+      "reading": "かいがらのよろいみためほどよわくないぞ",
+      "expected_reading": "かいがらのよろいみためほどやわらかくないぞ",
+      "exact": false,
+      "duration": 3.35,
+      "rms": 0.14886562526226044,
+      "peak": 0.7434660196304321,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.753095269203186
+        },
+        {
+          "text": "殻",
+          "start": 0.4,
+          "end": 0.62,
+          "probability": 0.9861464202404022
+        },
+        {
+          "text": "の",
+          "start": 0.62,
+          "end": 0.82,
+          "probability": 0.9901592135429382
+        },
+        {
+          "text": "鎧",
+          "start": 0.82,
+          "end": 1.56,
+          "probability": 0.9567650556564331
+        },
+        {
+          "text": "見",
+          "start": 1.56,
+          "end": 1.9,
+          "probability": 0.638523519039154
+        },
+        {
+          "text": "た",
+          "start": 1.9,
+          "end": 2.02,
+          "probability": 0.9859181642532349
+        },
+        {
+          "text": "目",
+          "start": 2.02,
+          "end": 2.16,
+          "probability": 0.9970709085464478
+        },
+        {
+          "text": "ほど",
+          "start": 2.16,
+          "end": 2.36,
+          "probability": 0.8911530375480652
+        },
+        {
+          "text": "弱",
+          "start": 2.36,
+          "end": 2.68,
+          "probability": 0.7360393404960632
+        },
+        {
+          "text": "く",
+          "start": 2.68,
+          "end": 2.86,
+          "probability": 0.9949091076850891
+        },
+        {
+          "text": "ない",
+          "start": 2.86,
+          "end": 2.96,
+          "probability": 0.9798134565353394
+        },
+        {
+          "text": "ぞ",
+          "start": 2.96,
+          "end": 3.2,
+          "probability": 0.9467485547065735
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.031521,
+          "end": 1.620167
+        }
+      ],
+      "last_sound": 3.3000000000000003,
+      "tail_after_asr": 0.10000000000000009
+    },
+    "ENEMY_VACATION_HS_36-ref-r0-1": {
+      "passed": false,
+      "transcript": "貝殻の鎧、見た目ほど弱くないぞ",
+      "reading": "かいがらのよろいみためほどよわくないぞ",
+      "expected_reading": "かいがらのよろいみためほどやわらかくないぞ",
+      "exact": false,
+      "duration": 2.95,
+      "rms": 0.14826178550720215,
+      "peak": 0.7796221971511841,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.8072257041931152
+        },
+        {
+          "text": "殻",
+          "start": 0.4,
+          "end": 0.64,
+          "probability": 0.9857160151004791
+        },
+        {
+          "text": "の",
+          "start": 0.64,
+          "end": 0.82,
+          "probability": 0.986909806728363
+        },
+        {
+          "text": "鎧、",
+          "start": 0.82,
+          "end": 1.4,
+          "probability": 0.9613319238026937
+        },
+        {
+          "text": "見",
+          "start": 1.64,
+          "end": 1.72,
+          "probability": 0.9809158444404602
+        },
+        {
+          "text": "た",
+          "start": 1.72,
+          "end": 1.82,
+          "probability": 0.9918839931488037
+        },
+        {
+          "text": "目",
+          "start": 1.82,
+          "end": 1.92,
+          "probability": 0.998664140701294
+        },
+        {
+          "text": "ほど",
+          "start": 1.92,
+          "end": 2.08,
+          "probability": 0.8078351616859436
+        },
+        {
+          "text": "弱",
+          "start": 2.08,
+          "end": 2.36,
+          "probability": 0.7985939085483551
+        },
+        {
+          "text": "く",
+          "start": 2.36,
+          "end": 2.54,
+          "probability": 0.9980804920196533
+        },
+        {
+          "text": "ない",
+          "start": 2.54,
+          "end": 2.66,
+          "probability": 0.9867885112762451
+        },
+        {
+          "text": "ぞ",
+          "start": 2.66,
+          "end": 2.86,
+          "probability": 0.9956207871437073
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.9,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_36-ref-r0-2": {
+      "passed": false,
+      "transcript": "貝殻の鎧、見た目ほど弱くないぞ",
+      "reading": "かいがらのよろいみためほどよわくないぞ",
+      "expected_reading": "かいがらのよろいみためほどやわらかくないぞ",
+      "exact": false,
+      "duration": 3.75,
+      "rms": 0.14661692082881927,
+      "peak": 0.6503958106040955,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.7775518596172333
+        },
+        {
+          "text": "殻",
+          "start": 0.46,
+          "end": 0.76,
+          "probability": 0.9931315183639526
+        },
+        {
+          "text": "の",
+          "start": 0.76,
+          "end": 0.98,
+          "probability": 0.9802932739257812
+        },
+        {
+          "text": "鎧、",
+          "start": 0.98,
+          "end": 1.7,
+          "probability": 0.966483473777771
+        },
+        {
+          "text": "見",
+          "start": 2.02,
+          "end": 2.04,
+          "probability": 0.9771381616592407
+        },
+        {
+          "text": "た",
+          "start": 2.04,
+          "end": 2.16,
+          "probability": 0.9961159229278564
+        },
+        {
+          "text": "目",
+          "start": 2.16,
+          "end": 2.3,
+          "probability": 0.9992440938949585
+        },
+        {
+          "text": "ほど",
+          "start": 2.3,
+          "end": 2.52,
+          "probability": 0.8897860050201416
+        },
+        {
+          "text": "弱",
+          "start": 2.52,
+          "end": 2.86,
+          "probability": 0.7881550192832947
+        },
+        {
+          "text": "く",
+          "start": 2.86,
+          "end": 3.08,
+          "probability": 0.9933373928070068
+        },
+        {
+          "text": "ない",
+          "start": 3.08,
+          "end": 3.24,
+          "probability": 0.9867691993713379
+        },
+        {
+          "text": "ぞ",
+          "start": 3.24,
+          "end": 3.6,
+          "probability": 0.9715504050254822
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.62,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_VACATION_HS_37-ref-r0-0": {
+      "passed": false,
+      "transcript": "その答え赤線1本で海に流すわ",
+      "reading": "そのこたえあかせん1ほんでうみにながすわ",
+      "expected_reading": "そのこたえあかせんいっぽんでうみにながすわ",
+      "exact": false,
+      "duration": 3.49,
+      "rms": 0.14324425160884857,
+      "peak": 0.9640701413154602,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "その",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.9230925440788269
+        },
+        {
+          "text": "答",
+          "start": 0.5,
+          "end": 0.78,
+          "probability": 0.9410768151283264
+        },
+        {
+          "text": "え",
+          "start": 0.78,
+          "end": 1.2,
+          "probability": 0.989210844039917
+        },
+        {
+          "text": "赤",
+          "start": 1.2,
+          "end": 1.48,
+          "probability": 0.813804030418396
+        },
+        {
+          "text": "線",
+          "start": 1.48,
+          "end": 1.6,
+          "probability": 0.8658484220504761
+        },
+        {
+          "text": "1",
+          "start": 1.6,
+          "end": 1.86,
+          "probability": 0.5350866317749023
+        },
+        {
+          "text": "本",
+          "start": 1.86,
+          "end": 1.98,
+          "probability": 0.9974464178085327
+        },
+        {
+          "text": "で",
+          "start": 1.98,
+          "end": 2.14,
+          "probability": 0.992268979549408
+        },
+        {
+          "text": "海",
+          "start": 2.14,
+          "end": 2.34,
+          "probability": 0.9776811599731445
+        },
+        {
+          "text": "に",
+          "start": 2.34,
+          "end": 2.58,
+          "probability": 0.8754431009292603
+        },
+        {
+          "text": "流",
+          "start": 2.58,
+          "end": 2.78,
+          "probability": 0.9909772872924805
+        },
+        {
+          "text": "す",
+          "start": 2.78,
+          "end": 2.98,
+          "probability": 0.9985559582710266
+        },
+        {
+          "text": "わ",
+          "start": 2.98,
+          "end": 3.12,
+          "probability": 0.9484987258911133
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.08,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_37-ref-r0-1": {
+      "passed": false,
+      "transcript": "その答え赤線1本で海に流すわ",
+      "reading": "そのこたえあかせん1ほんでうみにながすわ",
+      "expected_reading": "そのこたえあかせんいっぽんでうみにながすわ",
+      "exact": false,
+      "duration": 3.07,
+      "rms": 0.13732817769050598,
+      "peak": 0.7889293432235718,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "その",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.8727740049362183
+        },
+        {
+          "text": "答",
+          "start": 0.36,
+          "end": 0.68,
+          "probability": 0.9171990752220154
+        },
+        {
+          "text": "え",
+          "start": 0.68,
+          "end": 1.06,
+          "probability": 0.9838077425956726
+        },
+        {
+          "text": "赤",
+          "start": 1.06,
+          "end": 1.36,
+          "probability": 0.8429902791976929
+        },
+        {
+          "text": "線",
+          "start": 1.36,
+          "end": 1.5,
+          "probability": 0.9043102264404297
+        },
+        {
+          "text": "1",
+          "start": 1.5,
+          "end": 1.78,
+          "probability": 0.539927065372467
+        },
+        {
+          "text": "本",
+          "start": 1.78,
+          "end": 1.9,
+          "probability": 0.9968559741973877
+        },
+        {
+          "text": "で",
+          "start": 1.9,
+          "end": 2.1,
+          "probability": 0.993573009967804
+        },
+        {
+          "text": "海",
+          "start": 2.1,
+          "end": 2.3,
+          "probability": 0.9614186882972717
+        },
+        {
+          "text": "に",
+          "start": 2.3,
+          "end": 2.54,
+          "probability": 0.8757713437080383
+        },
+        {
+          "text": "流",
+          "start": 2.54,
+          "end": 2.72,
+          "probability": 0.9901618957519531
+        },
+        {
+          "text": "す",
+          "start": 2.72,
+          "end": 2.92,
+          "probability": 0.9977572560310364
+        },
+        {
+          "text": "わ",
+          "start": 2.92,
+          "end": 3.04,
+          "probability": 0.8561621308326721
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.0,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_37-ref-r0-2": {
+      "passed": false,
+      "transcript": "その答え赤線1本で海に流すわ",
+      "reading": "そのこたえあかせん1ほんでうみにながすわ",
+      "expected_reading": "そのこたえあかせんいっぽんでうみにながすわ",
+      "exact": false,
+      "duration": 3.91,
+      "rms": 0.14469105005264282,
+      "peak": 1.0040782690048218,
+      "clip_fraction": 1.59846547314578e-05,
+      "words": [
+        {
+          "text": "その",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.8691873550415039
+        },
+        {
+          "text": "答",
+          "start": 0.54,
+          "end": 0.9,
+          "probability": 0.9391405582427979
+        },
+        {
+          "text": "え",
+          "start": 0.9,
+          "end": 1.28,
+          "probability": 0.9858851432800293
+        },
+        {
+          "text": "赤",
+          "start": 1.28,
+          "end": 1.62,
+          "probability": 0.7948264181613922
+        },
+        {
+          "text": "線",
+          "start": 1.62,
+          "end": 1.78,
+          "probability": 0.8979080319404602
+        },
+        {
+          "text": "1",
+          "start": 1.78,
+          "end": 2.14,
+          "probability": 0.5744970440864563
+        },
+        {
+          "text": "本",
+          "start": 2.14,
+          "end": 2.26,
+          "probability": 0.9972883462905884
+        },
+        {
+          "text": "で",
+          "start": 2.26,
+          "end": 2.44,
+          "probability": 0.9914587140083313
+        },
+        {
+          "text": "海",
+          "start": 2.44,
+          "end": 2.66,
+          "probability": 0.9593145251274109
+        },
+        {
+          "text": "に",
+          "start": 2.66,
+          "end": 2.92,
+          "probability": 0.8929241299629211
+        },
+        {
+          "text": "流",
+          "start": 2.92,
+          "end": 3.14,
+          "probability": 0.9915225505828857
+        },
+        {
+          "text": "す",
+          "start": 3.14,
+          "end": 3.38,
+          "probability": 0.9988766312599182
+        },
+        {
+          "text": "わ",
+          "start": 3.38,
+          "end": 3.54,
+          "probability": 0.8529062867164612
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.48,
+      "tail_after_asr": 0
+    },
+    "vacation-hs_32-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/skill.ogg",
+      "text": "波形収束！答えを一点に集める！",
+      "speaker": "ENEMY_VACATION_HS_32",
+      "gender": "male",
+      "seed": 1911765780,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数式ボード研究員。外見は数式ボード研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "波形収束！答えを一点に集める！",
+      "raw": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.14505741000175476,
+        "peak": 0.9405379891395569,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9209409356117249
+          },
+          {
+            "text": "形",
+            "start": 0.3,
+            "end": 0.52,
+            "probability": 0.982150137424469
+          },
+          {
+            "text": "収",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.7624631226062775
+          },
+          {
+            "text": "束",
+            "start": 0.76,
+            "end": 1.4,
+            "probability": 0.9321629405021667
+          },
+          {
+            "text": " 答",
+            "start": 1.96,
+            "end": 2.04,
+            "probability": 0.9817803502082825
+          },
+          {
+            "text": "え",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.8858912587165833
+          },
+          {
+            "text": "を",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.9957528114318848
+          },
+          {
+            "text": "1",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.5125555992126465
+          },
+          {
+            "text": "点",
+            "start": 2.62,
+            "end": 2.8,
+            "probability": 0.9957214593887329
+          },
+          {
+            "text": "に",
+            "start": 2.8,
+            "end": 3.02,
+            "probability": 0.9871102571487427
+          },
+          {
+            "text": "集",
+            "start": 3.02,
+            "end": 3.24,
+            "probability": 0.9839734435081482
+          },
+          {
+            "text": "め",
+            "start": 3.24,
+            "end": 3.34,
+            "probability": 0.999204695224762
+          },
+          {
+            "text": "る",
+            "start": 3.34,
+            "end": 3.46,
+            "probability": 0.9987793564796448
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.104458,
+            "end": 1.672083
+          }
+        ],
+        "last_sound": 3.38,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.11907965689897537,
+        "peak": 0.7887085676193237,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9230408072471619
+          },
+          {
+            "text": "形",
+            "start": 0.3,
+            "end": 0.52,
+            "probability": 0.9840408563613892
+          },
+          {
+            "text": "収",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.7502102851867676
+          },
+          {
+            "text": "束",
+            "start": 0.76,
+            "end": 1.44,
+            "probability": 0.9454450011253357
+          },
+          {
+            "text": " 答",
+            "start": 1.84,
+            "end": 2.04,
+            "probability": 0.9831096529960632
+          },
+          {
+            "text": "え",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.8896622061729431
+          },
+          {
+            "text": "を",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.9960359930992126
+          },
+          {
+            "text": "1",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.5057656764984131
+          },
+          {
+            "text": "点",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.9957723021507263
+          },
+          {
+            "text": "に",
+            "start": 2.78,
+            "end": 3.02,
+            "probability": 0.9871537089347839
+          },
+          {
+            "text": "集",
+            "start": 3.02,
+            "end": 3.24,
+            "probability": 0.9855455756187439
+          },
+          {
+            "text": "め",
+            "start": 3.24,
+            "end": 3.34,
+            "probability": 0.999213695526123
+          },
+          {
+            "text": "る",
+            "start": 3.34,
+            "end": 3.46,
+            "probability": 0.9988725781440735
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.096104,
+            "end": 1.676
+          }
+        ],
+        "last_sound": 3.38,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ae9cfa943c527f98739f37dabaa86b039724699336c9f464f3c6ed2102f94626",
+      "sha256": "4b75bc1b206e880e2d0406241f161aa0337c4738c6b8119b50396bae41817264"
+    },
+    "vacation-hs_32-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/skill.ogg",
+      "text": "波形収束！答えを一点に集める！",
+      "speaker": "ENEMY_VACATION_HS_32",
+      "gender": "male",
+      "seed": 1890838683,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数式ボード研究員。外見は数式ボード研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "波形収束！答えを一点に集める！",
+      "raw": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.14342939853668213,
+        "peak": 0.9259519577026367,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.8852464556694031
+          },
+          {
+            "text": "形",
+            "start": 0.28,
+            "end": 0.48,
+            "probability": 0.9882283806800842
+          },
+          {
+            "text": "収",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.8430430293083191
+          },
+          {
+            "text": "束",
+            "start": 0.7,
+            "end": 1.22,
+            "probability": 0.9552547931671143
+          },
+          {
+            "text": " 答",
+            "start": 1.58,
+            "end": 1.68,
+            "probability": 0.9792187809944153
+          },
+          {
+            "text": "え",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.9202431440353394
+          },
+          {
+            "text": "を",
+            "start": 1.84,
+            "end": 2.02,
+            "probability": 0.9958943128585815
+          },
+          {
+            "text": "1",
+            "start": 2.02,
+            "end": 2.24,
+            "probability": 0.41473621129989624
+          },
+          {
+            "text": "点",
+            "start": 2.24,
+            "end": 2.38,
+            "probability": 0.9951377511024475
+          },
+          {
+            "text": "に",
+            "start": 2.38,
+            "end": 2.6,
+            "probability": 0.9893594980239868
+          },
+          {
+            "text": "集",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.9803907871246338
+          },
+          {
+            "text": "め",
+            "start": 2.84,
+            "end": 2.94,
+            "probability": 0.9986863732337952
+          },
+          {
+            "text": "る",
+            "start": 2.94,
+            "end": 3.04,
+            "probability": 0.9978070855140686
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.98,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.11821490526199341,
+        "peak": 0.7844305038452148,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.8867201209068298
+          },
+          {
+            "text": "形",
+            "start": 0.28,
+            "end": 0.48,
+            "probability": 0.990001916885376
+          },
+          {
+            "text": "収",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.8474664390087128
+          },
+          {
+            "text": "束",
+            "start": 0.7,
+            "end": 1.22,
+            "probability": 0.9497683048248291
+          },
+          {
+            "text": " 答",
+            "start": 1.56,
+            "end": 1.66,
+            "probability": 0.9756504893302917
+          },
+          {
+            "text": "え",
+            "start": 1.66,
+            "end": 1.84,
+            "probability": 0.9076033234596252
+          },
+          {
+            "text": "を",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.99639493227005
+          },
+          {
+            "text": "1",
+            "start": 2.0,
+            "end": 2.24,
+            "probability": 0.4450226426124573
+          },
+          {
+            "text": "点",
+            "start": 2.24,
+            "end": 2.38,
+            "probability": 0.9945477843284607
+          },
+          {
+            "text": "に",
+            "start": 2.38,
+            "end": 2.6,
+            "probability": 0.9907107949256897
+          },
+          {
+            "text": "集",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.9790703058242798
+          },
+          {
+            "text": "め",
+            "start": 2.84,
+            "end": 2.94,
+            "probability": 0.9988547563552856
+          },
+          {
+            "text": "る",
+            "start": 2.94,
+            "end": 3.04,
+            "probability": 0.9980200529098511
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.98,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ae9cfa943c527f98739f37dabaa86b039724699336c9f464f3c6ed2102f94626",
+      "sha256": "72ce52efe7113fdaaec6134551addf8efb105d2baadc4ab241ea45d2e80d5e48"
+    },
+    "vacation-hs_32-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/skill.ogg",
+      "text": "波形収束！答えを一点に集める！",
+      "speaker": "ENEMY_VACATION_HS_32",
+      "gender": "male",
+      "seed": 941870893,
+      "seconds": 3.91,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は数式ボード研究員。外見は数式ボード研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "波形収束！答えを一点に集める！",
+      "raw": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.1416388750076294,
+        "peak": 0.8976680040359497,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.9333482384681702
+          },
+          {
+            "text": "形",
+            "start": 0.34,
+            "end": 0.6,
+            "probability": 0.9871014356613159
+          },
+          {
+            "text": "収",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.7751306891441345
+          },
+          {
+            "text": "束",
+            "start": 0.86,
+            "end": 1.42,
+            "probability": 0.9152184128761292
+          },
+          {
+            "text": " 答",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9885224103927612
+          },
+          {
+            "text": "え",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.8959607481956482
+          },
+          {
+            "text": "を",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9971933960914612
+          },
+          {
+            "text": "1",
+            "start": 2.42,
+            "end": 2.7,
+            "probability": 0.4375419318675995
+          },
+          {
+            "text": "点",
+            "start": 2.7,
+            "end": 2.9,
+            "probability": 0.9895325899124146
+          },
+          {
+            "text": "に",
+            "start": 2.9,
+            "end": 3.2,
+            "probability": 0.9893425703048706
+          },
+          {
+            "text": "集",
+            "start": 3.2,
+            "end": 3.52,
+            "probability": 0.9820722937583923
+          },
+          {
+            "text": "め",
+            "start": 3.52,
+            "end": 3.66,
+            "probability": 0.9990140199661255
+          },
+          {
+            "text": "る",
+            "start": 3.66,
+            "end": 3.84,
+            "probability": 0.9989194869995117
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "波形収束 答えを1点に集める",
+        "reading": "はけいしゅうそくこたえを1てんにあつめる",
+        "expected_reading": "はけいしゅうそくこたえをいってんにあつめる",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.12156176567077637,
+        "peak": 0.7674230337142944,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "波",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.9425508379936218
+          },
+          {
+            "text": "形",
+            "start": 0.34,
+            "end": 0.6,
+            "probability": 0.9854749441146851
+          },
+          {
+            "text": "収",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.793667733669281
+          },
+          {
+            "text": "束",
+            "start": 0.86,
+            "end": 1.52,
+            "probability": 0.9218488335609436
+          },
+          {
+            "text": " 答",
+            "start": 1.82,
+            "end": 2.04,
+            "probability": 0.986543595790863
+          },
+          {
+            "text": "え",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.8926259875297546
+          },
+          {
+            "text": "を",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9971781969070435
+          },
+          {
+            "text": "1",
+            "start": 2.42,
+            "end": 2.72,
+            "probability": 0.4419654607772827
+          },
+          {
+            "text": "点",
+            "start": 2.72,
+            "end": 2.9,
+            "probability": 0.9927332401275635
+          },
+          {
+            "text": "に",
+            "start": 2.9,
+            "end": 3.2,
+            "probability": 0.9881771206855774
+          },
+          {
+            "text": "集",
+            "start": 3.2,
+            "end": 3.52,
+            "probability": 0.9836004376411438
+          },
+          {
+            "text": "め",
+            "start": 3.52,
+            "end": 3.66,
+            "probability": 0.9991920590400696
+          },
+          {
+            "text": "る",
+            "start": 3.66,
+            "end": 3.84,
+            "probability": 0.9986862540245056
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ae9cfa943c527f98739f37dabaa86b039724699336c9f464f3c6ed2102f94626",
+      "sha256": "00eb13aabe439e4535aad961a5efefc257dbcf1632bc84d4953c8e053e29ed2d"
     }
   },
   "remaining": 542
