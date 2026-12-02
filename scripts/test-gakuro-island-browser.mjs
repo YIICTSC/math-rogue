@@ -578,9 +578,22 @@ try{
  const beforeFurniture=await energy();
  const indoorWalk=home.locator('[data-home-mode=walk]');
  await indoorWalk.waitFor();
+ // The pose is continuous; a slow polling runner can miss the single tile
+ // that the camera passes through while W is held.
+ const indoorStart=(await indoorWalk.getAttribute('data-island-home-pose')).split(',').map(Number);
  await page.keyboard.down('KeyW');
- await indoorWalk.and(home.locator('[data-island-home-position="3,4"]')).waitFor();
- await page.keyboard.up('KeyW');
+ try {
+   await page.waitForFunction(([startX,startZ])=>{
+     const pose=document.querySelector('[data-home-mode=walk]')?.getAttribute('data-island-home-pose');
+     if(!pose)return false;
+     const [x,z]=pose.split(',').map(Number);
+     return Math.abs(x-startX)<.015&&z<=startZ-.9;
+   },indoorStart,{timeout:6000});
+ } finally {await page.keyboard.up('KeyW');}
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const indoorStopped=await indoorWalk.getAttribute('data-island-home-pose');
+ await page.waitForTimeout(200);
+ assert.equal(await indoorWalk.getAttribute('data-island-home-pose'),indoorStopped,'Indoor movement should stop after W is released');
  await home.getByRole('button',{name:'ビルド',exact:true}).tap();
  await home.locator('[data-home-tile="3,6"]').tap();await home.locator('[data-home-place=lantern]').tap();
  await home.getByText('出入口を空けておこう。').waitFor();assert.equal(await energy(),beforeFurniture);
