@@ -17,3 +17,9 @@
 .island-museum-exhibits li{border-radius:.45rem;padding:.2rem .4rem;background:#e6e0cb;font-size:.82rem;}
 .island-museum-exhibits li[data-placed="true"]{color:#fff;background:#3e7764;}
 @media(max-height:500px){.island-museum-room{height:max(10.3rem,51dvh);}.island-museum-sheet.island-sheet{padding:.43rem;}.island-museum-detail .island-fossil-preview{height:6.4rem;}}
+.island-museum-rooms{display:flex;align-items:center;gap:.27rem;overflow-x:auto;scrollbar-width:thin;padding:.16rem 0 .24rem;}
+.island-museum-rooms button{flex:none;white-space:nowrap;font-size:.78rem;min-height:2rem;padding:.35rem .42rem;}
+.island-museum-rooms button[aria-pressed="true"],.island-museum-habitat-choices button[aria-pressed="true"]{background:#d2e9dc;color:#21463b;}
+.island-museum-habitat-name{display:flex;align-items:center;gap:.5rem;color:#397061;font-weight:800;}
+.island-museum-habitat-choices{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;}
+@media(max-height:500px){.island-museum-rooms button{min-height:1.8rem;padding:.18rem .34rem;}.island-museum-room{height:max(9.65rem,46dvh);}}
