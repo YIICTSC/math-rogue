@@ -1,6 +1,8 @@
 import {ProtagonistModel} from '../../three/protagonistModel';
 import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
 import type {IslandSceneConditions,IslandSceneEntity,IslandScenePoint,IslandSceneProps} from './islandSceneTypes';
@@ -178,6 +180,33 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const focus=new T.Vector3(), target=new T.Vector3(), vector=new T.Vector3();
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
+  const fossilLayer=new T.Group();scene.add(fossilLayer);
+  const fossilPlate=own(new T.CylinderGeometry(.35,.38,.065,10));
+  const fossilPlatePaint=paint(new T.MeshLambertMaterial({color:'#ad6b49'}));
+  const fossilCrack=own(new T.BoxGeometry(.36,.021,.056));
+  const fossilCrackPaint=paint(new T.MeshBasicMaterial({color:'#4d3222'}));
+  let fossilStamp:T.Object3D|null=null,fossilKey='',fossilLoading=false;
+  const syncFossils=(sites:IslandSceneProps['fossilSites'])=>{
+    const key=(sites??[]).map(x=>x.id).join('|')+(fossilStamp?':model':':fallback');
+    if(key===fossilKey)return;
+    fossilKey=key;fossilLayer.clear();
+    for(const s of sites??[]){
+      const marker=fossilStamp?fossilStamp.clone(true):new T.Group();
+      if(!fossilStamp){
+        const plate=new T.Mesh(fossilPlate,fossilPlatePaint);plate.position.y=.032;marker.add(plate);
+        for(const angle of [-.60,.68]){const crack=new T.Mesh(fossilCrack,fossilCrackPaint);crack.position.y=.071;crack.rotation.y=angle;marker.add(crack);}
+      }
+      marker.position.set(s.x,tileHeight(get(s.x,s.z))+.014,s.z);fossilLayer.add(marker);
+    }
+    if(!fossilLoading&&sites?.length){
+      fossilLoading=true;
+      new GLTFLoader().load(fossilModelPath('dig-marker'),result=>{
+        if(disposed){disposeFossilModel(result.scene);return;}fossilStamp=result.scene;
+        host.dataset.islandFossilMarkers='glb';
+      },undefined,()=>{if(!disposed)host.dataset.islandFossilMarkers='fallback';});
+    }
+  };
+
   function face(actor:{mesh:T.Mesh;heading:number;goal:number},heading:number,dt:number){
     actor.goal=heading;actor.heading+=Math.min(1,dt*12)*wraps(actor.heading,heading);actor.mesh.rotation.y=actor.heading;
   }
@@ -265,6 +294,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
+    syncFossils(props.fossilSites);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -377,6 +407,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('pointerleave',pointerCancel);
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
+    if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandDrawCalls;

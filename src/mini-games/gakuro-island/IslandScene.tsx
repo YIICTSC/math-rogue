@@ -8,7 +8,7 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
@@ -49,6 +49,12 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }
       }
       for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
+      for(const site of fossilSites??[]){
+        dot(site,.29,'#a75d3e');
+        const a=x+(site.x+.5)*unit,b=z+(site.z+.5)*unit,d=.13*unit;
+        ctx.beginPath();ctx.moveTo(a-d,b-d);ctx.lineTo(a+d,b+d);ctx.moveTo(a+d,b-d);ctx.lineTo(a-d,b+d);
+        ctx.strokeStyle='#503422';ctx.lineWidth=Math.max(2,.09*unit);ctx.stroke();
+      }
       if(oceanDive){
         for(const spot of oceanDive.spots){dot(spot,.26,'#d5f9ef');dot(spot,.17,'#63aeb8');dot({x:spot.x+.13,z:spot.z-.12},.07,'#e9fff6');}
       }
@@ -69,7 +75,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites]);
   return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;

@@ -11,6 +11,8 @@ on:
       - 'src/miniGameConfig.ts'
       - 'src/types.ts'
       - 'public/sprites/mini-game-titles/gakuro-island-*.webp'
+      - 'public/models/gakuro-island/fossils/**'
+      - 'scripts/test-island-fossil-assets*.mjs'
       - 'scripts/fixtures/gakuro-island*.tsx'
       - 'scripts/test-gakuro-island*.mjs'
       - '.github/workflows/gakuro-island.yml'
@@ -38,7 +40,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-engine.mjs
       - run: node scripts/test-gakuro-island-diving.mjs
+      - run: node scripts/test-gakuro-island-fossils.mjs
       - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
+      - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
       - run: node scripts/test-gakuro-island-browser.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs
       - run: pnpm run typecheck
