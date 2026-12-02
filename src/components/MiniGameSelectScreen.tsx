@@ -5,6 +5,7 @@ import { audioService } from '../services/audioService';
 import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfig';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
+import MusicCreatorDialog, { MusicCreatorEntry } from '../music-creator/MusicCreatorDialog';
 import { trans } from '../utils/textUtils';
 
 interface MiniGameSelectScreenProps {
@@ -107,6 +108,7 @@ export const MiniGameSpriteIcon: React.FC<{
 };
 
 const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, languageMode }) => {
+  const [musicCreatorOpen, setMusicCreatorOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<MiniGameConfig | null>(null);
   const longPressTimer = useRef<any>(null);
   const isLongPress = useRef(false);
@@ -119,7 +121,6 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
-  const firstUnlockedGameId = visibleGames.find(isUnlocked)?.id;
 
   const handlePressStart = (game: MiniGameConfig) => {
     if (!isUnlocked(game)) return;
@@ -250,6 +251,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
       <div className="absolute inset-0 bg-slate-950/64 pointer-events-none" />
       <div className="absolute inset-0 texture-dark-matter opacity-30 pointer-events-none"></div>
       
+      {musicCreatorOpen && <MusicCreatorDialog languageMode={languageMode} onClose={() => setMusicCreatorOpen(false)}/>}
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div className="app-modal-overlay fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 animate-in fade-in duration-200" data-gamepad-initial-scope="mini-game-delete-confirm">
@@ -292,11 +294,11 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               : '※ボタン長押し、またはゲームに合わせてYボタンでセーブデータを削除できます'}
           </p>
           
+          <MusicCreatorEntry languageMode={languageMode} onOpen={() => setMusicCreatorOpen(true)}/>
           <div className="mini-game-select-grid grid grid-cols-2 md:grid-cols-3 gap-3 w-full mb-8 shrink-0 px-1 md:px-2">
             {visibleGames.map((game) => (
               <button
                 key={game.id}
-                data-gamepad-initial-choice={game.id === firstUnlockedGameId ? true : undefined}
                 data-gamepad-delete-target={isUnlocked(game) ? true : undefined}
                 aria-keyshortcuts={isUnlocked(game) ? 'Y' : undefined}
                 {...bindPress(game)}

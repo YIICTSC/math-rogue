@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import fs from 'node:fs/promises';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
 
-const file=`.rpg-desktop-controls-${process.pid}.tsx`;
+const file=`.rpg-desktop-controls-${randomUUID()}.tsx`;
 let server,browser;
 try {
   const source=await fs.readFile('scripts/test-rpg-mobile-browser.mjs','utf8');
   const fixture=source.match(/const fixture=`([\s\S]*?)`;\r?\nlet server/)[1];
-  await fs.writeFile(file,fixture.replace('<RpgOnline player={player}', '<RpgOnline initialIntent="solo" player={player}'));
+  await fs.writeFile(file,fixture.replace('<RpgOnline player={player}', '<RpgOnline initialIntent="solo" player={player}').replace("control:'dpad',controlDefaultVersion:2","control:'dpad',controlDefaultVersion:2,mapQuality:'low'"));
   server=await createServer({cacheDir:'tmp/vite-desktop-controls-test',publicDir:false,appType:'custom',
     optimizeDeps:{noDiscovery:true,entries:[],include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','peerjs','three','lucide-react']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error',
@@ -63,13 +64,14 @@ try {
   assert((await packets()).every(a=>!a.groundDash&&!a.flightDash));
   await page.waitForTimeout(400);
   await clear();
-  await page.keyboard.press('w');
-  await page.waitForTimeout(100);
-  await page.keyboard.down('Shift');
-  await page.keyboard.down('W');
-  await page.waitForFunction(()=>window.sent.some(a=>a.type==='voxel-move'&&a.groundDash===true));
-  await page.keyboard.up('W');
-  await page.keyboard.up('Shift');
+  // Deliver both physical-key edges in one browser task so software WebGL
+  // frames or driver round trips cannot consume the double-tap window.
+  await page.evaluate(()=>{
+    const emit=(type,key,shiftKey=false)=>window.dispatchEvent(new KeyboardEvent(type,{code:'KeyW',key,shiftKey,bubbles:true}));
+    emit('keydown','w');emit('keyup','w');emit('keydown','W',true);
+  });
+  await page.waitForFunction(()=>window.sent.some(a=>a.type==='voxel-move'&&a.groundDash===true),undefined,{timeout:10000});
+  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',key:'W',shiftKey:true,bubbles:true})));
   await page.waitForTimeout(120);
   const stopped=(await packets()).length;
   await page.waitForTimeout(160);
@@ -80,7 +82,7 @@ try {
     const event=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'w',code:'KeyW',bubbles:true}));
     event('keydown');event('keyup');event('keydown');event('keyup');
   });
-  await page.waitForFunction(()=>window.sent.some(a=>a.type==='voxel-move'&&a.groundDash===true));
+  await page.waitForFunction(()=>window.sent.some(a=>a.type==='voxel-move'&&a.groundDash===true),undefined,{timeout:10000});
   assert.deepEqual(errors,[]);
   console.log('PASS PC viewport HUD spacing and hit testing, physical W dash, repeat rejection, quick taps, and release.');
 }finally{

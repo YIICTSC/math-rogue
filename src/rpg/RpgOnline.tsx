@@ -526,7 +526,7 @@ export default function RpgOnline({
     const canDash=()=>navigation.current.threeD||isFlight();
     let lastStep=-Infinity,pendingDash:number|undefined;
     const clearPendingDash=()=>{window.clearTimeout(pendingDash);pendingDash=undefined;};
-    const release=(e:KeyboardEvent)=>{held.delete(rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),performance.now());if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
+    const release=(e:KeyboardEvent)=>{held.delete(rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),e.timeStamp);if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
     const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
     const sendHorizontal=(dx:number,dy:number,dash=forwardTap.active&&dy<0)=>{
@@ -584,7 +584,7 @@ export default function RpgOnline({
       if (dir) {
         e.preventDefault();
         destination.current = null;
-        if(!e.repeat){held.add(moveKey);if(canDash())forwardTap.update(forward(),performance.now());else forwardTap.reset();}
+        if(!e.repeat){held.add(moveKey);if(canDash())forwardTap.update(forward(),e.timeStamp);else forwardTap.reset();}
         if(navigation.current.threeD){
           if(!e.repeat){
             const dash=forwardTap.active&&dir[1]<0;

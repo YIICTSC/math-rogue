@@ -24,10 +24,8 @@ try {
   page.setDefaultTimeout(35000);
   const base='http://127.0.0.1:'+server.httpServer.address().port+'/music-creator-test';
   const button=name=>page.getByRole('button',{name,exact:true});
-  const openStudio=async()=>{
-    await page.getByRole('button',{name:/ポイント交換/}).click();
-    await button('ミュージッククリエイター').click();
-  };
+  const entry=button('学習ローグ ミュージッククリエイター');
+  const openStudio=async()=>{await entry.click(); await page.locator('.music-studio').waitFor();};
   await page.addInitScript(() => {
     const media=navigator.mediaDevices;
     if(!media) return;
@@ -35,23 +33,14 @@ try {
     media.getUserMedia=async options => window.__musicTestStream=await capture(options);
   });
   await page.goto(base,{waitUntil:'commit'});
+  await entry.waitFor();
+  assert(await entry.isEnabled(), 'Studio can open with zero points and zero game clears');
+  assert(await entry.evaluate(node=>Boolean(node.compareDocumentPosition(document.querySelector('.mini-game-select-card')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'Studio precedes the first game card');
   await openStudio();
-  const unlock=button('ミュージッククリエイターを解放');
-  assert(await unlock.isDisabled());
-  await page.evaluate(async()=> {
-    const {changePoints}=await import('/src/point-exchange/store.ts');
-    await changePoints(s=>{s.earned=19999;return true;});
-  });
-  assert(await unlock.isDisabled(), '19,999 P cannot unlock');
-  await page.evaluate(async()=> {
-    const {awardAnswer}=await import('/src/point-exchange/store.ts');
-    await awardAnswer({correct:true,pointReceipt:'music-creator-qa'});
-  });
-  await unlock.click();
-  await page.locator('.music-studio').waitFor();
   const wallet=await page.evaluate(async()=> (await import('/src/point-exchange/store.ts')).readPoints(false));
-  assert.equal(wallet.spent,20000);
-  assert(wallet.owned.includes('music-creator'));
+  assert.equal(wallet.earned,0);
+  assert.equal(wallet.spent,0);
+  assert(!wallet.owned.includes('music-creator'));
   await page.getByLabel('曲名',{exact:true}).fill('ステージのテーマ');
   await page.getByLabel('曲の長さ（小節）',{exact:true}).selectOption('1');
   await button('ド 1:1').click();
@@ -95,6 +84,12 @@ try {
     const {audioService}=await import('/src/services/audioService.ts');
     return audioService.getCurrentBgmType()==='battle' && audioService.currentSource?.loop===true;
   });
+  // Simulate a wallet from the previous release while keeping the same local studio database.
+  await page.evaluate(async()=> {
+    const {readPoints,POINT_KEY}=await import('/src/point-exchange/store.ts');
+    localStorage.setItem(POINT_KEY,JSON.stringify({...readPoints(false),earned:20000,spent:20000,owned:['music-creator'],
+      history:[{id:'music-creator',price:20000,at:'2026-12-02T00:00:00Z'}]}));
+  });
   await page.reload({waitUntil:'commit'});
   await openStudio();
   await page.getByLabel('保存した曲',{exact:true}).selectOption({label:'ステージのテーマ'});
@@ -111,12 +106,31 @@ try {
   await page.waitForFunction(async()=>!(await (await import('/src/music-creator/library.ts')).getSceneBgm('battle')));
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]){
     await page.setViewportSize(viewport);
-    const dialog=await page.locator('.points-dialog').boundingBox();
+    const dialog=await page.locator('.music-creator-dialog').boundingBox();
     assert(dialog&&dialog.x>=0&&dialog.width<=viewport.width+1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
+  await page.keyboard.press('Escape');
+  await page.locator('.music-creator-dialog').waitFor({state:'detached'});
+  await entry.waitFor();
+  await page.getByRole('button',{name:/ポイント交換/}).click();
+  assert.equal(await page.locator('.points-tabs button').count(),4);
+  assert.equal(await page.locator('.points-tabs').getByRole('button',{name:'ミュージッククリエイター'}).count(),0);
+  await button('記録・アルバム').click();
+  assert.match(await page.locator('.points-history').textContent(),/ミュージッククリエイター.*20,?000/);
+  await button('閉じる').click();
+  const fallback=await page.evaluate(async()=>{
+    const {audioService}=await import('/src/services/audioService.ts');
+    const {changePoints,readPoints}=await import('/src/point-exchange/store.ts');
+    if (readPoints(false).spent!==20000) throw Error('The previous wallet history was changed');
+    await changePoints(s=>{s.owned.push('bgm:rest');s.bgm='rest';return true;});
+    audioService.stopBGM();
+    await audioService.playBGM('menu',true,{mode:'OSCILLATOR'});
+    return audioService.getCurrentBgmType();
+  });
+  assert.equal(fallback,'rest','A missing custom title mix still plays the selected jukebox BGM');
   assert.deepEqual(errors,[]);
-  console.log('PASS 20,000-point unlock, two sequencer tracks, overdub with fake mic, local save/reload and draft recovery, stereo WAV, live battle BGM and restore, responsive dialog');
+  console.log('PASS first mini-game entry at zero points, legacy purchase history, no shop entry, two sequencer tracks, overdub with fake mic, local save/reload and draft recovery, stereo WAV, live battle BGM and restore, responsive dialog');
 } finally {
   await browser?.close();
   await server?.close();
