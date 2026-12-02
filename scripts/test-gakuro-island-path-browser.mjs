@@ -76,13 +76,20 @@ try{
  await page.locator('[data-island-laid-paths="1"]').waitFor();
  assert.equal(await energy(),before-1);assert.equal((await read()).inventory.stone,0);
  assert.equal((await read()).customPaths[tile],'stone');
+ const undo=editor.locator('[data-path-undo]'),redo=editor.locator('[data-path-redo]');
+ await undo.tap();await page.locator('[data-island-laid-paths="0"]').waitFor();
+ assert.equal(await energy(),before);assert.equal((await read()).inventory.stone,1);
+ await redo.tap();await page.locator('[data-island-laid-paths="1"]').waitFor();
+ assert.equal(await energy(),before-1);assert.equal((await read()).inventory.stone,0);
+ await page.screenshot({path:join(output,'path-redo-phone.png')});
  await button('閉じる').tap();await page.screenshot({path:join(output,'path-stone-laid-phone.png')});
  const outside=await position();
  await button('島のタイトルへ').tap();await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
  assert.equal(await position(),outside);await page.locator('[data-island-laid-paths="1"]').waitFor();
- await open();await editor.locator('[data-path-tool=remove]').tap();await setTarget();await editor.locator('[data-path-confirm]').tap();
+ await open();assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
+ await editor.locator('[data-path-tool=remove]').tap();await setTarget();await editor.locator('[data-path-confirm]').tap();
  await page.locator('[data-island-laid-paths="0"]').waitFor();assert.equal(await energy(),before-2);
  assert.equal(Object.keys((await read()).customPaths).length,0);
  assert.deepEqual(errors,[]);
- console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only');console.log('Screenshots',output);
+ console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only, and per-session undo/redo with exact refunds');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

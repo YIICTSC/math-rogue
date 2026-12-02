@@ -19,12 +19,16 @@ export function islandPaths(state:IslandState):IslandPath[] {
 }
 // Preview is pure and re-evaluated on confirmation; moving or spending between
 // preview and confirmation cannot bypass any requirement.
-export function previewIslandPath(state:IslandState,position:IslandPoint,style:string|null):PathPreview {
-  if(style!==null&&!isPathStyle(style))return {code:'unknown-style'};
-  const world=getIsland(state.seed),issue=islandPathTileIssue(world,position),id=idOf(position);
+export function islandPathTargetIssue(state:IslandState,position:IslandPoint):'too-far'|'invalid-tile'|'occupied'|null {
+  const world=getIsland(state.seed);
   if(!Number.isInteger(position.x)||!Number.isInteger(position.z)||
     !canWalk(world,state.position)||Math.abs(position.x-state.position.x)+Math.abs(position.z-state.position.z)>1)
-    return {code:'too-far'};
+    return 'too-far';
+  return islandPathTileIssue(world,position);
+}
+export function previewIslandPath(state:IslandState,position:IslandPoint,style:string|null):PathPreview {
+  if(style!==null&&!isPathStyle(style))return {code:'unknown-style'};
+  const issue=islandPathTargetIssue(state,position),id=idOf(position);
   if(issue)return {code:issue};
   const existing=state.customPaths[id];
   if(style===null){

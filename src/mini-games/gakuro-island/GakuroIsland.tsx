@@ -6,7 +6,8 @@ import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
 import {IslandPathPanel,type IslandPathTool} from './IslandPathPanel';
-import {islandPaths,previewIslandPath,placeIslandPath,removeIslandPath} from './islandPaths';
+import {islandPaths,previewIslandPath} from './islandPaths';
+import {canRedoIslandPath,canUndoIslandPath,createIslandPathHistory,editIslandPath,redoIslandPath,undoIslandPath} from './islandPathHistory';
 import {IslandMailBox} from './IslandMailBox';
 import {mailboxAvailable,readResidentReply,residentMailbox,sendResidentMail,type MailTemplate} from './residentMail';
 import {IslandHome} from './IslandHome';
@@ -151,6 +152,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
+ const pathHistory=useRef(createIslandPathHistory());
  const [pathTarget,setPathTarget]=useState<IslandPoint|null>(null),[pathTool,setPathTool]=useState<IslandPathTool>('stone');
  const [confirmHomeUpgrade,setConfirmHomeUpgrade]=useState(false);
  const [homeSession,setHomeSession]=useState<HomeSession|null>(null);
@@ -446,13 +448,26 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
    clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
  };
- const confirmPath=()=>{
+ const changePathHistory=(action:'edit'|'undo'|'redo')=>{
    const base=current.current;if(!base||!pathTarget||studyAt.current!==null)return;
-   const result=pathTool==='remove'?removeIslandPath(base,pathTarget):placeIslandPath(base,pathTarget,pathTool);
-   if(result.code==='placed'||result.code==='removed'){
-     update(result.state);setSaveFailure(!persistSlot(result.state));
-     setMessage(result.code==='placed'?L('道を敷きました。','Path laid.','みちを つくったよ。'):L('道をはがしました。','Path removed.','みちを はがしたよ。'));
+   const history=pathHistory.current;
+   const operation=action==='edit'?editIslandPath(base,history,pathTarget,pathTool==='remove'?null:pathTool):
+     action==='undo'?undoIslandPath(base,history):redoIslandPath(base,history);
+   const notices={
+     placed:L('道を敷きました。','Path laid.','みちを つくったよ。'),
+     removed:L('道をはがしました。','Path removed.','みちを はがしたよ。'),
+     undone:L('道づくりを1つ元に戻しました。','Undid one path edit.','みちづくりを ひとつ もどしたよ。'),
+     redone:L('道づくりを1つやり直しました。','Redid one path edit.','みちづくりを ひとつ やりなおしたよ。'),
+   } as const;
+   if(Object.hasOwn(notices,operation.code)){
+     pathHistory.current=operation.history;update(operation.state);setSaveFailure(!persistSlot(operation.state));
+     setMessage(notices[operation.code as keyof typeof notices]);
      if(sound)audioService.playSound('select');
+   }else{
+     const failure=operation.code==='too-far'?L('対象のマスに近づいてください。','Move closer to the target tile.','その マスの そばに いこう。'):
+       operation.code==='energy-full'||operation.code==='material-full'?L('持ち物やエネルギーに空きが必要です。','You need space for the refund.','もちものや エネルギーに あきが いるよ。'):
+       L('今はこの操作をやり直せません。','This edit can’t be changed right now.','いまは この そうさを かえられないよ。');
+     setMessage(failure);
    }
  };
  const openMailbox=()=>{
@@ -518,6 +533,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(sound)audioService.playSound('select');
  };
  const resume=(next:IslandState)=>{
+   pathHistory.current=createIslandPathHistory();
    clearControls();resetPose();setConfirmReset(false);setPanel(null);setMessage('');update(tickIsland(next));
    setPhase('field');if(sound)void audioService.unlockAudio();
  };
@@ -705,7 +721,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
       {phase==='field'&&panel!=='museum'&&panel!=='resident'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
-      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={confirmPath} onStudy={openStudy}/>}
+      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
       {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} notice={message} itemName={item}
        onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
