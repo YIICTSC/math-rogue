@@ -72,9 +72,51 @@ try{
  await page.getByRole('dialog',{name:'島の地図'}).locator('canvas').waitFor();
  await button('閉じる').click();
  await page.setViewportSize({width:390,height:844});
- const touchBefore=await pos();
- for(const name of ['上','右','下','左']){await button(name).tap();if(await pos()!==touchBefore)break;}
- assert.notEqual(await pos(),touchBefore,'Touch pad moves the explorer');
+ const runway=await page.evaluate(async()=>{
+   const {canWalk,getIsland}=await import('/src/mini-games/gakuro-island/engine.ts');
+   const map=getIsland('ribbon-river'), [px,pz]=document.querySelector('[data-island-position]').getAttribute('data-island-position').split(',').map(Number);
+   const directions=[[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']];
+   const queue=[[px,pz,[]]],seen=new Set([px+','+pz]);
+   for(const [x,z,path] of queue){
+     const clear=(dx,dz)=>canWalk(map,{x:x+dx,z:z+dz});
+     if([1,2,3,4].every(dx=>clear(dx,0)&&clear(dx,-1)))return path;
+     for(const [dx,dz,k] of directions){
+       const id=(x+dx)+','+(z+dz);
+       if(!seen.has(id)&&clear(dx,dz)){seen.add(id);queue.push([x+dx,z+dz,[...path,k]]);}
+     }
+   }
+   return null;
+ });
+ assert(runway,'Open test ground is reachable');
+ for(const key of runway)await page.keyboard.press(key);
+ const stick=page.getByRole('group',{name:'移動',exact:true});
+ const size=await stick.boundingBox();assert(size);
+ const cx=Math.round(size.x+size.width/2),cy=Math.round(size.y+size.height/2);
+ const client=await page.context().newCDPSession(page);
+ const touch=(type,x=cx,y=cy)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:1}]});
+ const delta=()=>pos().then(value=>value.split(',').map(Number));
+ const [startX,startZ]=await delta();
+ await touch('touchStart');
+ await page.waitForTimeout(260);
+ assert.deepEqual(await delta(),[startX,startZ],'The center does not move the player');
+ await touch('touchMove',cx+35,cy);
+ await page.waitForFunction(x=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[0])>=x+2,startX);
+ await touch('touchMove',cx,cy-36);
+ await touch('touchMove',cx,cy-38);
+ await page.waitForFunction(z=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[1])<z,startZ);
+ await touch('touchEnd');
+ const released=await pos();
+ await page.waitForTimeout(300);
+ assert.equal(await pos(),released,'Releasing the stick stops movement');
+ assert.equal(await stick.getAttribute('data-active'),'false','The stick resets after release');
+ await touch('touchStart');
+ await touch('touchMove',cx-32,cy);
+ await touch('touchCancel');
+ const canceled=await pos();
+ await page.waitForTimeout(300);
+ assert.equal(await pos(),canceled,'Canceled touch cannot leave movement running');
+ assert.equal(await stick.getAttribute('data-active'),'false','Canceled touch resets the stick');
+ await client.detach();
  await page.screenshot({path:join(output,'field-phone.png')});
  await page.setViewportSize({width:844,height:390});
  const bottom=await button('しらべる').boundingBox();assert(bottom&&bottom.y+bottom.height<=390);
@@ -90,5 +132,5 @@ try{
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch, gathering, inventory, map, save and continue');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save and continue');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

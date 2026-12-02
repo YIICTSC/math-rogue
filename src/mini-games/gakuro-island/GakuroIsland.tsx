@@ -1,10 +1,11 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,BookOpen,Compass,Leaf,Map,Package,Save,Settings2,Sun,TentTree} from 'lucide-react';
+import {ArrowLeft,BookOpen,Compass,Leaf,Map,Package,Save,Settings2,Sun,TentTree} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
+import IslandStick from './IslandStick';
 import {createIsland,getIsland,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandState,type Item} from './engine';
 import './island.css';
 
@@ -112,8 +113,9 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    current.current=next;setState(next);
  },[]);
  const walk=useCallback((dx:number,dz:number)=>{
-   const existing=current.current;if(!existing)return;
-   const next=movePlayer(existing,dx,dz);if(next!==existing)update(next);
+   const existing=current.current;if(!existing)return false;
+   const next=movePlayer(existing,dx,dz);if(next===existing)return false;
+   update(next);return true;
  },[update]);
  const useResult=(result:ReturnType<typeof interact>)=>{
    update(result.state);
@@ -238,10 +240,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
         <button onClick={()=>{pressed.current=null;setPanel('inventory');}} aria-label={L('アイランドノート','Island notebook','アイランドノート')}><BookOpen size={20}/></button></div>
       </header>
       <div className="island-bottom">
-       <div className="island-move" role="group" aria-label={L('移動','Movement','いどう')}>
-        {([[0,-1,ArrowUp,L('上','Up','うえ')],[-1,0,ArrowLeft,L('左','Left','ひだり')],[1,0,ArrowRight,L('右','Right','みぎ')],[0,1,ArrowDown,L('下','Down','した')]] as const).map(([dx,dz,Icon,name],i)=><button key={name} className={'island-move-'+i} aria-label={name}
-          onPointerDown={e=>{if(panel)return;pressed.current=[dx,dz];e.currentTarget.setPointerCapture?.(e.pointerId);walk(dx,dz);}} onPointerUp={()=>pressed.current=null} onPointerCancel={()=>pressed.current=null} onLostPointerCapture={()=>pressed.current=null} onClick={e=>{if(e.detail===0)walk(dx,dz);}}><Icon size={19}/></button>)}
-       </div>
+       <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel)} walk={walk}/>
        <p className="island-message" role="status">{message||L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる')}</p>
        <button className="island-primary island-use" onClick={useNearby}><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</button>
       </div>
