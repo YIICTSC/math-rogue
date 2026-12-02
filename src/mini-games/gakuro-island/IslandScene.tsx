@@ -8,7 +8,7 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
@@ -34,6 +34,22 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         const a=x+tile.x*unit,b=z+tile.z*unit;
         if(a+unit<0||a>width||b+unit<0||b>height)continue;
         ctx.fillStyle=tile.terrain==='sea'&&dark?'#426e91':ground[tile.terrain];ctx.fillRect(a,b,unit+.25,unit+.25);
+      }
+      for(const path of laidPaths??[]){
+        const a=x+(path.x+.05)*unit,b=z+(path.z+.05)*unit;
+        ctx.fillStyle=path.style==='stone'?'#a4a9af':'#ad7c53';ctx.fillRect(a,b,.90*unit,.90*unit);
+        ctx.strokeStyle=path.style==='stone'?'#757d82':'#70452c';ctx.lineWidth=Math.max(1,.055*unit);
+        ctx.beginPath();
+        if(path.style==='stone'){
+          ctx.moveTo(a+.45*unit,b);ctx.lineTo(a+.45*unit,b+.90*unit);ctx.moveTo(a,b+.45*unit);ctx.lineTo(a+.90*unit,b+.45*unit);
+        }else for(const row of [.225,.45,.675]){
+          ctx.moveTo(a,b+row*unit);ctx.lineTo(a+.90*unit,b+row*unit);
+        }
+        ctx.stroke();
+      }
+      if(pathCursor){
+        ctx.strokeStyle=pathCursor.valid?'#228e68':'#b9584c';ctx.lineWidth=Math.max(2,.10*unit);
+        ctx.strokeRect(x+(pathCursor.x+.05)*unit,z+(pathCursor.z+.05)*unit,.90*unit,.90*unit);
       }
       const dot=(at:{x:number;z:number},radius:number,fill:string)=>{
         ctx.beginPath();ctx.arc(x+(at.x+.5)*unit,z+(at.z+.5)*unit,radius*unit,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
@@ -88,7 +104,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor]);
   return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;

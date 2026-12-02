@@ -183,6 +183,43 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
   const home=createIslandHomeExterior(low);scene.add(home.root);
+  const paths=new T.Group();scene.add(paths);
+  const pathPlate=own(new T.BoxGeometry(.90,.024,.90));
+  const pathPaint={stone:paint(new T.MeshLambertMaterial({color:'#7a858b'})),wood:paint(new T.MeshLambertMaterial({color:'#755037'}))};
+  const pathDetail={stone:own(new T.BoxGeometry(.412,.015,.412)),wood:own(new T.BoxGeometry(.845,.015,.186))};
+  const pathShades={
+   stone:['#a4adb1','#bec4c6','#aeb7ba','#939fa6'],wood:['#b98054','#c59162','#b88255','#a9744e'],
+  } as const;
+  const detailColor=new T.Color(),paintedPathDetail=paint(new T.MeshLambertMaterial({color:'#ffffff'}));
+  const pathCursor=new T.Mesh(pathPlate,paint(new T.MeshBasicMaterial({color:'#278a66',opacity:.56,transparent:true,depthWrite:false})));pathCursor.visible=false;scene.add(pathCursor);
+  let livePaths:IslandSceneProps['laidPaths'],pathInstances:T.InstancedMesh[]=[];
+  const clearPaths=()=>{for(const model of pathInstances){paths.remove(model);model.dispose();}pathInstances=[];};
+  const pathTransform=new T.Matrix4();
+  const syncPaths=(layout:IslandSceneProps['laidPaths'],cursor:IslandSceneProps['pathCursor'])=>{
+   if(livePaths!==layout){
+    livePaths=layout;clearPaths();
+    for(const style of ['stone','wood'] as const){
+     const tiles=layout?.filter(path=>path.style===style)??[];if(!tiles.length)continue;
+     const model=new T.InstancedMesh(pathPlate,pathPaint[style],tiles.length);
+     const details=new T.InstancedMesh(pathDetail[style],paintedPathDetail,tiles.length*4);
+     for(const [i,p] of tiles.entries()){
+      const height=tileHeight(get(p.x,p.z));
+      model.setMatrixAt(i,pathTransform.makeTranslation(p.x,height+.017,p.z));
+      for(let j=0;j<4;j++){
+       const x=style==='stone'?p.x+(j%2===0?-.215:.215):p.x;
+       const z=style==='stone'?p.z+(j<2?-.215:.215):p.z+(j-1.5)*.211;
+       details.setMatrixAt(i*4+j,pathTransform.makeTranslation(x,height+.032,z));
+       details.setColorAt(i*4+j,detailColor.set(pathShades[style][j]));
+      }
+     }
+     model.computeBoundingSphere();details.computeBoundingSphere();pathInstances.push(model,details);paths.add(model,details);
+    }
+    host.dataset.islandLaidPaths=String(layout?.length??0);
+   }
+   pathCursor.visible=Boolean(cursor);
+   if(cursor){pathCursor.position.set(cursor.x,tileHeight(get(cursor.x,cursor.z))+.047,cursor.z);pathCursor.material.color.set(cursor.valid?'#278a66':'#b9584c');}
+   if(cursor)host.dataset.islandPathCursor=cursor.x+','+cursor.z;else if(host.dataset.islandPathCursor)delete host.dataset.islandPathCursor;
+  };
   const farmLayer=new T.Group();scene.add(farmLayer);
   const farmMarkers=createFarmMarkerFactory(g=>own(g),m=>paint(m),!low);
   let lastFarm:IslandSceneProps['farmPlots'],lastFarmRevision=-1;
@@ -312,7 +349,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -433,6 +470,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
+    clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };

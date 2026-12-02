@@ -1,5 +1,5 @@
 import {spendIslandEnergy} from './islandEnergy';
-import {canWalk,getIsland,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getIsland,islandHomeEntrance,type IslandMode,type IslandPoint,type IslandState} from './engine';
 import {homeFurnitureCells,homeLayoutIssue,inHome,isHomeItem,isHomeRotation,roomForHomeLevel,type HomeFurniture,type HomeLevel,type HomeRotation} from './homeLayout';
 export {HOME_WIDTH,HOME_DEPTH,HOME_DOOR,HOME_ITEMS,homeFurnitureCells,type HomeFurniture,type HomeRotation,type HomeItem,type HomeLevel,type HomeRoom} from './homeLayout';
 
@@ -9,18 +9,8 @@ export type HomeCode='placed'|'rotated'|'removed'|'not-home'|'invalid-item'|'inv
 export type HomeResult={state:IslandState;code:HomeCode;furniture?:HomeFurniture};
 const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
 const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
-const entrances=new WeakMap<IslandWorld,Readonly<IslandPoint>>();
 export function homeEntrance(state:IslandState):Readonly<IslandPoint> {
-  const world=getIsland(state.seed),entry=entrances.get(world);
-  if(entry)return entry;
-  const hall=world.entities.find(e=>e.id==='hall')??world.spawn;
-  // The plaza and spawn are generated as one reachable mostly empty area.
-  const points=world.tiles.filter(tile=>tile.terrain==='plaza'&&distance(tile,world.spawn)<=2&&distance(tile,hall)>=2&&
-    canWalk(world,tile)&&!world.entities.some(e=>same(e,tile))&&!same(tile,world.spawn));
-  points.sort((a,b)=>distance(a,hall)-distance(b,hall)||b.z-a.z||a.x-b.x);
-  const {x,z}=points[0]??world.spawn;
-  const anchor=Object.freeze({x,z});
-  entrances.set(world,anchor);return anchor;
+  return islandHomeEntrance(getIsland(state.seed));
 }
 export const homeRoom=(state:IslandState)=>roomForHomeLevel(state.homeLevel);
 export const HOME_UPGRADE_COST=Object.freeze({wood:8,stone:5,coins:160});

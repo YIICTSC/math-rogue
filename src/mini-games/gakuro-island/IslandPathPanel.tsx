@@ -1,0 +1,44 @@
+import React from 'react';
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,BookOpen,Footprints,Pickaxe} from 'lucide-react';
+import type {IslandPoint,IslandState} from './engine';
+import {PATH_STYLES,PATH_STYLE_IDS,previewIslandPath,type PathStyle} from './islandPaths';
+import './islandPathPanel.css';
+
+export type IslandPathTool=PathStyle|'remove';
+type Props={state:IslandState;target:IslandPoint;tool:IslandPathTool;lang:0|1|2;notice:string;onTarget:(p:IslandPoint)=>void;onTool:(tool:IslandPathTool)=>void;onConfirm:()=>void;onStudy:()=>void};
+const directions=[{x:0,z:-1,place:2,Icon:ArrowUp,names:['上','North','うえ']},{x:-1,z:0,place:4,Icon:ArrowLeft,names:['左','West','ひだり']},
+ {x:0,z:0,place:5,Icon:Footprints,names:['足元','Here','あしもと']},{x:1,z:0,place:6,Icon:ArrowRight,names:['右','East','みぎ']},
+ {x:0,z:1,place:8,Icon:ArrowDown,names:['下','South','した']}];
+export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,onConfirm,onStudy}:Props){
+ const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
+ const shape=tool==='remove'?null:tool,preview=previewIslandPath(state,target,shape),ready=preview.code==='placeable'||preview.code==='removable';
+ const label=preview.code==='placeable'?L('この場所に道を敷けます。','You can lay a path here.','ここに みちを つくれるよ。'):
+  preview.code==='removable'?L('ここの道をはがせます。','You can remove this path.','ここの みちを はがせるよ。'):
+  preview.code==='no-material'?L('材料が1個必要です。','You need one material.','ざいりょうが ひとつ いるよ。'):
+  preview.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):
+  preview.code==='already-paved'?L('ここには道があります。','There is already a path here.','ここには みちが あるよ。'):
+  preview.code==='no-path'?L('ここに道はありません。','There is no path here.','ここに みちは ないよ。'):
+  L('この場所の地面は変えられません。','You can’t change this spot.','この ばしょは かえられないよ。');
+ const material=tool==='remove'?null:PATH_STYLES[tool].material;
+ return <div className="island-path-panel" data-path-preview={preview.code}>
+  <p>{L('近くの空いた草地・広場を選びます。道を敷いても通り方は変わりません。','Choose an empty nearby grass or plaza tile. Paths don’t change where you can walk.','ちかくの あいている くさちや ひろばを えらぼう。みちを おいても あるきかたは おなじ。')}</p>
+  <div className="island-path-tools" role="group" aria-label={L('道の種類','Path tools','みちの しゅるい')}>
+   {PATH_STYLE_IDS.map(t=><button type="button" key={t} data-path-tool={t} aria-pressed={t===tool} onClick={()=>onTool(t)}>{PATH_STYLES[t].names[lang]}</button>)}
+   <button type="button" data-path-tool="remove" aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}><Pickaxe size={15}/>{L('はがす','Remove','はがす')}</button>
+  </div>
+  <div className="island-path-layout">
+   <div className="island-path-dirs" role="group" aria-label={L('場所を選ぶ','Choose a tile','ばしょを えらぶ')}>
+    {directions.map(d=>{
+     const p={x:state.position.x+d.x,z:state.position.z+d.z},c=previewIslandPath(state,p,shape).code;
+     return <button type="button" style={{gridArea:`${Math.floor((d.place-1)/3)+1} / ${(d.place-1)%3+1}`}} key={d.place} data-path-target={p.x+','+p.z} data-path-position-ok={c==='placeable'||c==='removable'} aria-pressed={target.x===p.x&&target.z===p.z} onClick={()=>onTarget(p)}><d.Icon size={17}/><small>{d.names[lang]}</small></button>;
+    })}
+   </div>
+   <div className="island-path-detail"><p>{label}</p>
+    <small>{material?(material==='stone'?L('石','Stone','いし'):L('木材','Wood','もくざい'))+' 1 · ':''}{L('エネルギー','Energy','エネルギー')} 1</small>
+    <button type="button" data-path-confirm disabled={!ready} onClick={onConfirm}>{tool==='remove'?L('道をはがす','Remove path','みちを はがす'):L('道を敷く','Lay path','みちを つくる')}</button>
+    {preview.code==='need-energy'&&<button type="button" onClick={onStudy}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>}
+   </div>
+  </div>
+  {notice&&<p className="island-path-notice" role="status">{notice}</p>}
+ </div>;
+}
