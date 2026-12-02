@@ -131,6 +131,7 @@ try{
  const walkTo=async target=>{
    const path=await page.evaluate(async target=>{
      const {canWalk,getIsland,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
@@ -138,7 +139,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&result.code==='hall')||(target==='water'&&fishingSpot(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&result.code==='hall')||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
          if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
@@ -173,9 +174,30 @@ try{
  await button('アイランドノート').tap();await button('魚図鑑').tap();
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1,'Fish guide survives reload');
  await button('閉じる').tap();
+ await walkTo('insect');
+ await button('虫をとる').tap();
+ await page.getByText('案内所の工作台で虫とりあみを作ろう。').waitFor();
+ await walkTo('wood');await button('しらべる').click();
+ await walkTo('hall');await button('しらべる').click();
+ await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'虫とりあみ'}).getByRole('button',{name:'作る'}).click();
+ await button('閉じる').click();
+ await walkTo('insect');
+ await page.waitForTimeout(700); // Let the camera settle at the bug before capturing the progress image.
+ await page.screenshot({path:join(output,'bug-catching-phone.png')});
+ await button('虫をとる').tap();
+ await page.getByText(/つかまえた！/).waitFor();
+ await button('アイランドノート').tap();await button('虫図鑑').tap();
+ assert.equal(await page.locator('[data-island-bug-found=true]').count(),1);
+ await page.screenshot({path:join(output,'bug-guide-phone.png')});
+ await button('閉じる').tap();
+ await button('島のタイトルへ').click();await page.reload();await card.click();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await button('アイランドノート').tap();await button('虫図鑑').tap();
+ assert.equal(await page.locator('[data-island-bug-found=true]').count(),1,'Bug guide survives reload');
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing and fish guide');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug catching and bug guide');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

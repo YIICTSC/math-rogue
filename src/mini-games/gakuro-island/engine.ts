@@ -1,3 +1,4 @@
+import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
 import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
 
 export const ISLAND_SAVE_KEY='gakuro-island-save-v1';
@@ -20,6 +21,7 @@ export interface IslandSetup {seed:string;name:string;playerName:string;mode?:Is
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   mode:IslandMode; position:IslandPoint; inventory:Record<Item,number>; coins:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
+  insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
@@ -29,7 +31,9 @@ export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathere
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
 export interface IslandResult {state:IslandState;message:string;code:IslandResultCode}
 const FISH_ITEMS=Object.fromEntries(FISH_IDS.map(id=>[id,{name:FISH_CATALOG[id].names[0],price:FISH_CATALOG[id].price}])) as Record<FishId,{name:string;price:number}>;
+const BUG_ITEMS=Object.fromEntries(INSECT_IDS.map(id=>[id,{name:INSECTS[id].names[0],price:INSECTS[id].price}])) as Record<InsectId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...BUG_ITEMS,net:{name:'虫とりあみ',price:5},
   ...FISH_ITEMS,rod:{name:'つりざお',price:5},
   wood:{name:'木材',price:12},stone:{name:'石',price:9},flower:{name:'花',price:15},shell:{name:'貝がら',price:18},
   bouquet:{name:'花束',price:60},bench:{name:'木のベンチ',price:75},charm:{name:'海のチャーム',price:55},
@@ -37,6 +41,7 @@ export const ISLAND_ITEMS={
 export type Item=keyof typeof ISLAND_ITEMS;
 const BASE_ITEMS=new Set<Item>(['wood','stone','flower','shell','bouquet','bench','charm']);
 export const ISLAND_RECIPES={
+  net:{name:'虫とりあみ',cost:{wood:1},output:'net'},
   rod:{name:'つりざお',cost:{wood:1},output:'rod'},
   bouquet:{name:'花束',cost:{flower:3},output:'bouquet'},
   bench:{name:'木のベンチ',cost:{wood:4,stone:1},output:'bench'},
@@ -172,7 +177,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,gathered:{},fishLog:{},createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,gathered:{},fishLog:{},insectLog:{},insectDays:{},createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -318,10 +323,15 @@ export function readIslandSave(raw:string|null):IslandState|null {
     for(const [id,day] of Object.entries(d.gathered))if(validIds.has(id)&&count(day,100_000))gathered[id]=day as number;
     const fishLog:Partial<Record<FishId,number>>={};
     if(object(d.fishLog))for(const id of FISH_IDS){const n=d.fishLog[id];if(count(n,999999)&&(n as number)>0)fishLog[id]=n as number;}
+    const insectLog:Partial<Record<InsectId,number>>={},insectDays:Record<string,number>={};
+    if(object(d.insectLog))for(const id of INSECT_IDS){const n=d.insectLog[id];if(count(n,999999)&&(n as number)>0)insectLog[id]=n as number;}
+    if(object(d.insectDays))for(const e of world.entities)if(e.kind==='rock'||e.kind==='tree'||e.kind==='flower'){
+      const n=d.insectDays[e.id];if(count(n,100_000)&&(n as number)>0)insectDays[e.id]=n as number;
+    }
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,
-      position,inventory,coins:d.coins as number,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog};
+      position,inventory,coins:d.coins as number,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays};
   } catch {return null;}
 }
 

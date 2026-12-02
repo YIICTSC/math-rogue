@@ -24,6 +24,7 @@ export interface IslandSceneProps {
   residents:readonly IslandSceneResident[];
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
+  nearbyBug?:IslandScenePoint&{color:string;winged:boolean};
   fishingFloat?:IslandScenePoint&{biting:boolean};
   label?:string;
   onTileSelect?:(x:number,z:number)=>void;
