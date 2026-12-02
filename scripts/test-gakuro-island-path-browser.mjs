@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {mkdtemp} from 'node:fs/promises';
+import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const output=await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
+await mkdir(output,{recursive:true});
 let vite,browser;
 const errors=[];
 try{
@@ -35,6 +36,7 @@ try{
    await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
  };
  await card.waitFor();await chooseIsland();
+ await button('設定').tap();await page.getByRole('checkbox',{name:'軽い画質にする'}).uncheck();await button('閉じる').tap();
  await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
  await page.getByLabel('島の名前').fill('こみち島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]');await field.waitFor();
@@ -51,8 +53,8 @@ try{
    for(const [p,keys] of queue){
     const trial={...state,position:p};
     if(mode==='stone'&&e.interact(trial).state.inventory.stone>state.inventory.stone)return {keys};
-    if(mode==='path'){
-     const target=[[0,0],...steps].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).find(q=>paths.previewIslandPath(trial,q,'stone').code==='placeable');
+    if(mode==='path'||mode==='dirt'){
+     const target=[[0,0],...steps].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).find(q=>paths.previewIslandPath(trial,q,mode==='dirt'?'dirt':'stone').code==='placeable');
      if(target)return {keys,target:target.x+','+target.z};
     }
     for(const [dx,dz,key] of steps){
@@ -90,6 +92,61 @@ try{
  await editor.locator('[data-path-tool=remove]').tap();await setTarget();await editor.locator('[data-path-confirm]').tap();
  await page.locator('[data-island-laid-paths="0"]').waitFor();assert.equal(await energy(),before-2);
  assert.equal(Object.keys((await read()).customPaths).length,0);
+ await button('閉じる').tap();
+ await walk('stone');await button('しらべる').tap();
+ const brickTile=await walk('path');await open();await editor.locator('[data-path-tool=brick]').tap();
+ await editor.locator('[data-path-target="'+brickTile+'"]').tap();
+ const brickStart=await read();
+ await editor.locator('[data-path-confirm]').tap();
+ await page.locator('[data-island-path-draw-batches="1"][data-island-laid-paths="1"]').waitFor();
+ assert.equal((await read()).inventory.stone,brickStart.inventory.stone-1);
+ assert.equal((await read()).customPaths[brickTile],'brick');
+ await undo.tap();assert.equal((await read()).inventory.stone,brickStart.inventory.stone);
+ await redo.tap();assert.equal((await read()).inventory.stone,brickStart.inventory.stone-1);
+ await button('閉じる').tap();
+ const dirtTile=await walk('dirt');await open();await editor.locator('[data-path-tool=dirt]').tap();
+ await editor.locator('[data-path-target="'+dirtTile+'"]').tap();
+ const dirtStart=await read();
+ await editor.getByText(/材料なし/).waitFor();
+ await editor.locator('[data-path-confirm]').tap();
+ await page.locator('[data-island-path-draw-batches="2"][data-island-laid-paths="2"]').waitFor();
+ assert.equal((await read()).customPaths[dirtTile],'dirt');
+ assert.deepEqual((await read()).inventory,dirtStart.inventory);
+ assert.equal(await energy(),dirtStart.energy-1);
+ await undo.tap();assert.deepEqual((await read()).inventory,dirtStart.inventory);assert.equal(await energy(),dirtStart.energy);
+ await redo.tap();assert.deepEqual((await read()).inventory,dirtStart.inventory);assert.equal(await energy(),dirtStart.energy-1);
+ await page.screenshot({path:join(output,'brick-dirt-editor.png')});
+ await button('閉じる').tap();
+ await page.setViewportSize({width:1000,height:700});
+ await page.screenshot({path:join(output,'brick-dirt-field.png')});
+ const newPosition=await position();
+ await button('島のタイトルへ').tap();await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
+ await page.locator('[data-island-path-draw-batches="2"][data-island-laid-paths="2"]').waitFor();
+ assert.equal(await position(),newPosition);assert.deepEqual((await read()).customPaths,{[brickTile]:'brick',[dirtTile]:'dirt'});
+ await button('アイランドノート').tap();await button('設定').tap();
+ await page.getByRole('checkbox',{name:'軽い画質にする'}).check();await button('閉じる').tap();
+ await page.locator('[data-island-path-draw-batches="2"][data-island-laid-paths="2"]').waitFor();
+ await page.screenshot({path:join(output,'brick-dirt-low-field.png')});
+ await button('島のタイトルへ').tap();
+ // Reopen the same persisted island with no WebGL context available.
+ await page.addInitScript(()=>{
+   const get=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(kind,...options){return /webgl/i.test(kind)?null:get.call(this,kind,...options);};
+ });
+ await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
+ const flat=page.locator('[data-island-renderer="2d"] canvas');await flat.waitFor();
+ const pigments=await flat.evaluate(el=>{
+   const {data}=el.getContext('2d').getImageData(0,0,el.width,el.height);
+   let brick=0,dirt=0;
+   for(let i=0;i<data.length;i+=4){
+     if(data[i]===169&&data[i+1]===109&&data[i+2]===86)brick++;
+     if(data[i]===211&&data[i+1]===163&&data[i+2]===115)dirt++;
+   }
+   return {brick,dirt};
+ });
+ assert(pigments.brick>0&&pigments.dirt>0,JSON.stringify(pigments));
+ await page.screenshot({path:join(output,'brick-dirt-2d-field.png')});
+
  assert.deepEqual(errors,[]);
- console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only, and per-session undo/redo with exact refunds');console.log('Screenshots',output);
+ console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only, per-session undo/redo with exact refunds; red brick and dirt render in two batches, keep exact cost, and reload in normal and light modes');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

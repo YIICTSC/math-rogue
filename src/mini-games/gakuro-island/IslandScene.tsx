@@ -1,3 +1,4 @@
+import {pathPattern,pathRotation,patternBase} from './islandPathPatterns';
 import React,{useEffect,useRef,useState} from 'react';
 import {createIslandScene3d} from './islandScene3d';
 import type {IslandSceneProps} from './islandSceneTypes';
@@ -37,6 +38,16 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
       }
       for(const path of laidPaths??[]){
         const a=x+(path.x+.05)*unit,b=z+(path.z+.05)*unit;
+        if(a+.90*unit<0||a>width||b+.90*unit<0||b>height)continue;
+        if(path.style==='brick'||path.style==='dirt'){
+          ctx.fillStyle=patternBase[path.style];ctx.fillRect(a,b,.90*unit,.90*unit);
+          ctx.save();ctx.translate(a+.45*unit,b+.45*unit);ctx.rotate(-pathRotation(path.style,path.x,path.z));
+          for(const {points,color} of pathPattern[path.style]){
+            ctx.beginPath();points.forEach(([dx,dz],i)=>i?ctx.lineTo(dx*unit,dz*unit):ctx.moveTo(dx*unit,dz*unit));
+            ctx.closePath();ctx.fillStyle=color;ctx.fill();
+          }
+          ctx.restore();continue;
+        }
         ctx.fillStyle=path.style==='stone'?'#a4a9af':'#ad7c53';ctx.fillRect(a,b,.90*unit,.90*unit);
         ctx.strokeStyle=path.style==='stone'?'#757d82':'#70452c';ctx.lineWidth=Math.max(1,.055*unit);
         ctx.beginPath();

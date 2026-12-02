@@ -38,7 +38,8 @@ export function previewIslandPath(state:IslandState,position:IslandPoint,style:s
   }
   const nextStyle=style as PathStyle,path={...position,id,style:nextStyle};
   if(existing)return {code:'already-paved',path:{...path,style:existing}};
-  if(state.inventory[PATH_STYLES[nextStyle].material]<1)return {code:'no-material',path};
+  const {material}=PATH_STYLES[nextStyle];
+  if(material&&state.inventory[material]<1)return {code:'no-material',path};
   if(state.energy<ENERGY_PER_ACTION)return {code:'need-energy',path};
   return {code:'placeable',path};
 }
@@ -48,7 +49,7 @@ export function placeIslandPath(state:IslandState,position:IslandPoint,style:str
   const paid=spendIslandEnergy(state);
   if(!paid)return {state,code:'need-energy'};
   const path=preview.path,{material}=PATH_STYLES[path.style];
-  return {state:{...paid,inventory:{...state.inventory,[material]:state.inventory[material]-1},
+  return {state:{...paid,inventory:material?{...state.inventory,[material]:state.inventory[material]-1}:state.inventory,
     customPaths:{...state.customPaths,[path.id]:path.style}},code:'placed',path};
 }
 export function removeIslandPath(state:IslandState,position:IslandPoint):PathResult {

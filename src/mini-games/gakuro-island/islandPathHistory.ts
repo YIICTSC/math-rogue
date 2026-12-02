@@ -48,8 +48,9 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
   if(energy<0)return reject(state,history,'need-energy',path);
   if(!Number.isSafeInteger(energy))return reject(state,history,'energy-full',path);
   let inventory=state.inventory;
-  if(kind==='placed'){
-    const material=PATH_STYLES[path.style].material,amount=inventory[material]+(undo?1:-1);
+  const {material}=PATH_STYLES[path.style];
+  if(kind==='placed'&&material){
+    const amount=inventory[material]+(undo?1:-1);
     if(amount<0)return reject(state,history,'no-material',path);
     if(amount>INVENTORY_LIMIT)return reject(state,history,'material-full',path);
     inventory={...inventory,[material]:amount};

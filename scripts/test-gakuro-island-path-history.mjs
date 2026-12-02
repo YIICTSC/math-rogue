@@ -16,7 +16,21 @@ for(let i=0;i<24;i++){
   const empty=m.createIslandPathHistory(),id=position.x+','+position.z;
   reject(m.undoIslandPath(base,empty),base,empty,'no-history');
   reject(m.editIslandPath(base,empty,position,'__proto__'),base,empty,'unknown-style');
-  const edit=m.editIslandPath(base,empty,position,'wood');
+  for(const [style,stoneCost] of [['brick',1],['dirt',0]]){
+  const newEdit=m.editIslandPath(base,empty,position,style);
+  assert.equal(newEdit.code,'placed');assert.equal(newEdit.state.energy,99);
+  assert.equal(newEdit.state.inventory.stone,50-stoneCost);assert.equal(newEdit.state.inventory.wood,50);
+  const back=m.undoIslandPath(newEdit.state,newEdit.history);
+  assert.equal(back.code,'undone');assert.deepEqual(back.state,base);
+  const forward=m.redoIslandPath(back.state,back.history);
+  assert.equal(forward.code,'redone');assert.deepEqual(forward.state,newEdit.state);
+  const lifted=m.editIslandPath(forward.state,forward.history,position,null);
+  assert.equal(lifted.code,'removed');assert.equal(lifted.state.energy,98);
+  assert.deepEqual(lifted.state.inventory,forward.state.inventory);
+  const relaid=m.undoIslandPath(lifted.state,lifted.history);
+  assert.equal(relaid.code,'undone');assert.deepEqual(relaid.state,forward.state);
+ }
+ const edit=m.editIslandPath(base,empty,position,'wood');
   assert.equal(edit.code,'placed');assert(m.canUndoIslandPath(edit.history));assert(!m.canRedoIslandPath(edit.history));
   const other={...edit.state,coins:100,friendshipDay:1,energy:edit.state.energy+3,inventory:{...edit.state.inventory,stone:53},friendships:{komugi:{points:5,lastGiftDay:1,lastTalkDay:1}}};
   const remote={...other,position:{x:0,z:0}};

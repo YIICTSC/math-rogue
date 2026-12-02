@@ -7,6 +7,8 @@ import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
+import {createPathPatternGeometry} from './islandPathGeometry3d';
+import {pathRotation,patternStyles} from './islandPathPatterns';
 import type {IslandSceneConditions,IslandSceneEntity,IslandScenePoint,IslandSceneProps} from './islandSceneTypes';
 
 interface Stamp extends IslandScenePoint {heading?:number;size?:number;y?:number;id?:string}
@@ -195,6 +197,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   let livePaths:IslandSceneProps['laidPaths'],pathInstances:T.InstancedMesh[]=[];
   const clearPaths=()=>{for(const model of pathInstances){paths.remove(model);model.dispose();}pathInstances=[];};
   const pathTransform=new T.Matrix4();
+  const patternMaterial=paint(new T.MeshLambertMaterial({vertexColors:true}));
+  const patternGeometry={brick:own(createPathPatternGeometry('brick',low)),dirt:own(createPathPatternGeometry('dirt',low))};
   const syncPaths=(layout:IslandSceneProps['laidPaths'],cursor:IslandSceneProps['pathCursor'])=>{
    if(livePaths!==layout){
     livePaths=layout;clearPaths();
@@ -214,6 +218,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
      }
      model.computeBoundingSphere();details.computeBoundingSphere();pathInstances.push(model,details);paths.add(model,details);
     }
+    for(const style of patternStyles){
+     const tiles=layout?.filter(path=>path.style===style)??[];if(!tiles.length)continue;
+     const model=new T.InstancedMesh(patternGeometry[style],patternMaterial,tiles.length);
+     for(const [i,p] of tiles.entries()){
+      pathTransform.makeRotationY(pathRotation(style,p.x,p.z)).setPosition(p.x,tileHeight(get(p.x,p.z)),p.z);
+      model.setMatrixAt(i,pathTransform);
+     }
+     model.computeBoundingSphere();pathInstances.push(model);paths.add(model);
+    }
+    host.dataset.islandPathDrawBatches=String(pathInstances.length);
     host.dataset.islandLaidPaths=String(layout?.length??0);
    }
    pathCursor.visible=Boolean(cursor);
