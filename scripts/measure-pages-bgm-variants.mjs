@@ -52,6 +52,13 @@ const model = [96,112,128,160].flatMap(kbps => [true,false].map(flag => plan(kbp
 const report={
   notice:'Analysis only; exact file/hash or duration/codec checks do not prove all browser and game behavior. No files modified.',
   modeledAfterSeparateMediaPartition:{caveat:'Not encoded, published or verified. Protects existing menu/math MP3, 25 unpaired MP3 and the two mismatched pairs. Non-audio partitions still require routing tests and approval.',baseline, model},
+  originalMp3CandidateAfterAdditionalNonAudioTrial: {
+    caveat:'Preserves all MP3 plus time-mismatch Ogg. Omits only measured duration-matched Ogg in arithmetic and relies on non-audio rehosting. No assets moved.',
+    combinedAdditionalNonAudioCandidates:whole.additionalReadOnlyTrial.bytes,
+    measuredOpusPotential:sum(matching,'opusBytes'),
+    retained:baseline-sum(matching,'opusBytes')-whole.additionalReadOnlyTrial.bytes,
+    retainedAlsoKeepingMenuAndMathOpus:baseline-sum(optionalOnly,'opusBytes')-whole.additionalReadOnlyTrial.bytes,
+  },
   sourceMp3:{count:files.length,bytes:sum(files),identicalAliases:{groups:duplicateSets.length,redundantBytes:duplicateSets.reduce((n,p)=>n+sum(p)-p[0].bytes,0)}},
   oggPairs:{count:pairs.length,mp3Bytes:sum(pairs),opusBytes:sum(pairs,'opusBytes')},
   unpairedMp3:{count:missing.length,bytes:sum(missing),sample:missing.slice(0,12)},

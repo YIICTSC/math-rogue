@@ -20,6 +20,20 @@ const candidateGroups = {
 };
 const title = new Set(['sprites/high-school/title-background.webp', 'sprites/magic/title-background.webp', 'sprites/learning-rogue-title-background.webp']);
 const browserAudio = /^(web-audio\/)?bgm(?:-new)?\//;
+const trialGroups = {
+  speechDecor:['sfx/table-declarations/','sfx/poker-rivals/','sfx/protagonist-voice-audition/','sfx/academy-broadcast/','sfx/traditional-table-voices/','sfx/card-club-voices/','sfx/go-home-dash/'],
+  animationAndSpeech:['sfx/technique-cuts/','sprites/ultimate-cutins/'],
+  gameSceneArt:['sprites/backgrounds/mini-games/','sprites/mahjong/','sprites/shogi/','sprites/kocho-field/','sprites/after-school-poker/'],
+  lateCampaignArt:['sprites/endless-bosses/','sprites/backgrounds/learning-rogue/endless-'],
+};
+const keepFromTrial = new Set([
+  ...['chess','go','learning-tcg','mahjong','school-trpg','shogi','stone-glow'].map(n=>'sprites/backgrounds/mini-games/badges/'+n+'.png'),
+  ...['high-school-caretaker','high-school-warrior','magic-minato','magic-rei'].map(n=>'sprites/after-school-poker/portraits/'+n+'.webp'),
+  'sfx/traditional-table-voices/high-school-warrior/table-start.mp3',
+]);
+const keepFirstUse = /(^|\/)(icons?|logos?|pwa|menus?|selection|entrance|tutorial)([\/_.-]|$)/i;
+const trial = {};
+const observedProtection = {};
 const summary = {};
 const mismatch = [];
 const seen = new Set();
@@ -49,6 +63,14 @@ function walk(dir) {
     const out = summary[g] ??= { bytes: 0, files: 0 };
     out.bytes += b;
     out.files++;
+    if (keepFromTrial.has(path)) observedProtection[path] = b;
+    if (g !== 'keptManifestOther' || keepFromTrial.has(path) || keepFirstUse.test(path)) continue;
+    const name = Object.entries(trialGroups).find(([, prefixes])=>prefixes.some(p=>path.startsWith(p)))?.[0];
+    if(name) {
+      const t=trial[name]??={files:0,bytes:0};
+      t.files++;
+      t.bytes+=b;
+    }
   }
 }
 walk(root);
@@ -66,6 +88,13 @@ console.log(JSON.stringify({
   inputCommit: process.env.AUDIT_INPUT_SHA || null,
   manifestVersion: manifest.contentVersion,
   total, fileCount: seen.size, summary, limit, target,
+  additionalReadOnlyTrial:{
+    groups:trial,
+    bytes:Object.values(trial).reduce((n,row)=>n+row.bytes,0),
+    retainedScreensObservedProtection:observedProtection,
+    expectedProtectionPaths:keepFromTrial.size,
+    notice:'These paths only sized from exact dist. They were not moved or accepted for production.',
+  },
   allBgmRetained: outcome(retainedIfAllBgmKept),
   namedClassroomBgmRetained: outcome(retainedIfNamedTracksKept),
   manifestMissingAfterCleanup: { count: missing.length, sample: missing.slice(0, 12) },
