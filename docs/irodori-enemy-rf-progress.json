@@ -16897,6 +16897,765 @@
       },
       "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
       "sha256": "6783f163d68c43130186082d4a74968328e5d006750c9977b97614b4f666a597"
+    },
+    "standard-hs_45-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/spawn.ogg",
+      "text": "一服どうぞ。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 563220704,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "一服どうぞ。",
+      "raw": {
+        "passed": true,
+        "transcript": "一服どうぞ",
+        "reading": "いっぷくどうぞ",
+        "expected_reading": "いっぷくどうぞ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10938752442598343,
+        "peak": 0.8220846056938171,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5375952124595642
+          },
+          {
+            "text": "服",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.33206695318222046
+          },
+          {
+            "text": "どう",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.8855424523353577
+          },
+          {
+            "text": "ぞ",
+            "start": 0.94,
+            "end": 1.2,
+            "probability": 0.9995392560958862
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "一服どうぞ",
+        "reading": "いっぷくどうぞ",
+        "expected_reading": "いっぷくどうぞ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.0939318835735321,
+        "peak": 0.7223410606384277,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5471161007881165
+          },
+          {
+            "text": "服",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.3969309628009796
+          },
+          {
+            "text": "どう",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.8786540627479553
+          },
+          {
+            "text": "ぞ",
+            "start": 0.94,
+            "end": 1.2,
+            "probability": 0.9995325803756714
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "b576b9008fcf98086bf6a5dd14b7dc4a61a50ff5aa28fc06a6e972afcecce9c0"
+    },
+    "standard-hs_45-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defense.ogg",
+      "text": "茶碗で受けます。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 960481221,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "茶碗で受けます。",
+      "raw": {
+        "passed": true,
+        "transcript": "茶碗で受けます",
+        "reading": "ちゃわんでうけます",
+        "expected_reading": "ちゃわんでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10645762830972672,
+        "peak": 0.8131079077720642,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "茶",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5513654947280884
+          },
+          {
+            "text": "碗",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9579818546772003
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.9859278202056885
+          },
+          {
+            "text": "受",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.8567691445350647
+          },
+          {
+            "text": "け",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.9993665814399719
+          },
+          {
+            "text": "ます",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.981485903263092
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "茶碗で受けます",
+        "reading": "ちゃわんでうけます",
+        "expected_reading": "ちゃわんでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.08726590871810913,
+        "peak": 0.6796081066131592,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "茶",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6079235672950745
+          },
+          {
+            "text": "碗",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9667385816574097
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.981479823589325
+          },
+          {
+            "text": "受",
+            "start": 0.88,
+            "end": 1.06,
+            "probability": 0.8207681179046631
+          },
+          {
+            "text": "け",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.999259889125824
+          },
+          {
+            "text": "ます",
+            "start": 1.18,
+            "end": 1.42,
+            "probability": 0.9816828966140747
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "05d5aa0dbc2b95b80464cba4a7cc409f0c04279dae06c3875f647de1b3d94810"
+    },
+    "standard-hs_45-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/skill.ogg",
+      "text": "静寂の湯気。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 260119622,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "静寂の湯気。",
+      "raw": {
+        "passed": true,
+        "transcript": "静寂の湯気",
+        "reading": "せいじゃくのゆげ",
+        "expected_reading": "せいじゃくのゆげ",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10471413284540176,
+        "peak": 0.7883306741714478,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "静",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8556731343269348
+          },
+          {
+            "text": "寂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9833816885948181
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.12,
+            "probability": 0.9846839308738708
+          },
+          {
+            "text": "湯",
+            "start": 1.12,
+            "end": 1.3,
+            "probability": 0.9281795024871826
+          },
+          {
+            "text": "気",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9465751647949219
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "静寂の湯気",
+        "reading": "せいじゃくのゆげ",
+        "expected_reading": "せいじゃくのゆげ",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.0942346379160881,
+        "peak": 0.7121320962905884,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "静",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8563462495803833
+          },
+          {
+            "text": "寂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9866611957550049
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.12,
+            "probability": 0.9852001667022705
+          },
+          {
+            "text": "湯",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9419405460357666
+          },
+          {
+            "text": "気",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.9403592348098755
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "9db7c9c27e8e9e5b6ef87e2b077867ff7ca8136f55b67b0293582fa914a51736"
+    },
+    "standard-hs_45-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defeat.ogg",
+      "text": "お点前、失礼。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 1299859339,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "お点前、失礼。",
+      "raw": {
+        "passed": true,
+        "transcript": "お手前失礼!",
+        "reading": "おてまえしつれい",
+        "expected_reading": "おてまえしつれい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09030885994434357,
+        "peak": 0.6858761310577393,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8873269557952881
+          },
+          {
+            "text": "手",
+            "start": 0.46,
+            "end": 0.62,
+            "probability": 0.9481245875358582
+          },
+          {
+            "text": "前",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9694725871086121
+          },
+          {
+            "text": "失",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.9904516935348511
+          },
+          {
+            "text": "礼!",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9983961880207062
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "お手前失礼!",
+        "reading": "おてまえしつれい",
+        "expected_reading": "おてまえしつれい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.08114805817604065,
+        "peak": 0.6195574402809143,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8792219161987305
+          },
+          {
+            "text": "手",
+            "start": 0.46,
+            "end": 0.62,
+            "probability": 0.9583755135536194
+          },
+          {
+            "text": "前",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.961584210395813
+          },
+          {
+            "text": "失",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.9927816987037659
+          },
+          {
+            "text": "礼!",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.998504102230072
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "fb52d98d47518c950bd603c18077c88b76a9456d904e9115f851e70fc498bfe0"
+    },
+    "standard-hs_47-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/spawn.ogg",
+      "text": "位置について。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1067884624,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "位置について。",
+      "raw": {
+        "passed": true,
+        "transcript": "位置について",
+        "reading": "いちについて",
+        "expected_reading": "いちについて",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14756332337856293,
+        "peak": 0.8940297961235046,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "位",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.767421305179596
+          },
+          {
+            "text": "置",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9995598196983337
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9870240688323975
+          },
+          {
+            "text": "つ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9956276416778564
+          },
+          {
+            "text": "いて",
+            "start": 0.92,
+            "end": 1.26,
+            "probability": 0.9997616410255432
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "位置について",
+        "reading": "いちについて",
+        "expected_reading": "いちについて",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11244621127843857,
+        "peak": 0.6785166263580322,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "位",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7427517175674438
+          },
+          {
+            "text": "置",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9994425177574158
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9868262410163879
+          },
+          {
+            "text": "つ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9950196743011475
+          },
+          {
+            "text": "いて",
+            "start": 0.92,
+            "end": 1.28,
+            "probability": 0.9997546076774597
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "2c07642df73fd61a1fe90ed4b6166f7582a1e3af603bef9781be4b293910f880"
+    },
+    "standard-hs_47-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/skill.ogg",
+      "text": "ラストスパート。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1921728414,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラストスパート。",
+      "raw": {
+        "passed": true,
+        "transcript": "ラストスパート",
+        "reading": "らすとすぱーと",
+        "expected_reading": "らすとすぱーと",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.131813645362854,
+        "peak": 0.9988809823989868,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3117101192474365
+          },
+          {
+            "text": "スト",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9991276860237122
+          },
+          {
+            "text": "ス",
+            "start": 0.68,
+            "end": 0.88,
+            "probability": 0.9844390749931335
+          },
+          {
+            "text": "パ",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.8566868901252747
+          },
+          {
+            "text": "ート",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9860183000564575
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ラストスパート",
+        "reading": "らすとすぱーと",
+        "expected_reading": "らすとすぱーと",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11128855496644974,
+        "peak": 0.8344827890396118,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3943319618701935
+          },
+          {
+            "text": "スト",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9993095397949219
+          },
+          {
+            "text": "ス",
+            "start": 0.68,
+            "end": 0.88,
+            "probability": 0.9818899631500244
+          },
+          {
+            "text": "パ",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.7771299481391907
+          },
+          {
+            "text": "ート",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.9837349653244019
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "f1fd63cb71857655858d52d3d6dd3cc5ce5d13f5dcce7210bd99564a15ad4062"
+    },
+    "standard-hs_40-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_40/skill.ogg",
+      "text": "燃えろ！ソロ、入る！",
+      "speaker": "ENEMY_HS_40",
+      "gender": "female",
+      "seed": 684642261,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は軽音部ギタリスト。外見はエレキギター、缶バッジ、アンプ音を背負うギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "燃えろ！ソロ、入る！",
+      "raw": {
+        "passed": true,
+        "transcript": "燃えろ!そろ!入る!",
+        "reading": "もえろそろいる",
+        "expected_reading": "もえろそろいる",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.15122289955615997,
+        "peak": 0.8283964991569519,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7672560214996338
+          },
+          {
+            "text": "え",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9637384414672852
+          },
+          {
+            "text": "ろ!",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9981624484062195
+          },
+          {
+            "text": "そ",
+            "start": 0.9,
+            "end": 0.98,
+            "probability": 0.8149601221084595
+          },
+          {
+            "text": "ろ!",
+            "start": 0.98,
+            "end": 1.3,
+            "probability": 0.9975748658180237
+          },
+          {
+            "text": "入",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.44192934036254883
+          },
+          {
+            "text": "る!",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.6044037938117981
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "燃えろ!そろ!入る!",
+        "reading": "もえろそろいる",
+        "expected_reading": "もえろそろいる",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.11569959670305252,
+        "peak": 0.638472318649292,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7241131216287613
+          },
+          {
+            "text": "え",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9554225206375122
+          },
+          {
+            "text": "ろ!",
+            "start": 0.42,
+            "end": 0.74,
+            "probability": 0.997655987739563
+          },
+          {
+            "text": "そ",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.8411874175071716
+          },
+          {
+            "text": "ろ!",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.997719943523407
+          },
+          {
+            "text": "入",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.5052605271339417
+          },
+          {
+            "text": "る!",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.6717419028282166
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3d31deae802a056e34c35dc49f5efb132ee2335a33eb5773095ed9b37c4ef6da",
+      "sha256": "c7a158ead30d709a495a8d84d109cbaabd3152109e727de4242134aadb46dc50"
     }
   },
   "references": {
@@ -18731,6 +19490,104 @@
       },
       "seed": 1148273094,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_45": {
+      "sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "text": "一服どうぞ。",
+      "qa": {
+        "passed": true,
+        "transcript": "一服どうぞ",
+        "reading": "いっぷくどうぞ",
+        "expected_reading": "いっぷくどうぞ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11389649659395218,
+        "peak": 0.7684453725814819,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.630765974521637
+          },
+          {
+            "text": "服",
+            "start": 0.48,
+            "end": 0.64,
+            "probability": 0.33510822057724
+          },
+          {
+            "text": "どう",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.8922879695892334
+          },
+          {
+            "text": "ぞ",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.9990863800048828
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "seed": 1023687580,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_47": {
+      "sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "text": "位置について。",
+      "qa": {
+        "passed": true,
+        "transcript": "位置について",
+        "reading": "いちについて",
+        "expected_reading": "いちについて",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1427784115076065,
+        "peak": 0.7716560363769531,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "位",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.03685488924384117
+          },
+          {
+            "text": "置",
+            "start": 0.36,
+            "end": 0.48,
+            "probability": 0.9947662353515625
+          },
+          {
+            "text": "に",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.9882612824440002
+          },
+          {
+            "text": "つ",
+            "start": 0.7,
+            "end": 0.88,
+            "probability": 0.9815785884857178
+          },
+          {
+            "text": "いて",
+            "start": 0.88,
+            "end": 1.26,
+            "probability": 0.999427318572998
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "seed": 1261351755,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -86371,7 +87228,3269 @@
       },
       "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
       "sha256": "e162d34f77047d55148e98b9544f142744bdcd7a68641ad26a1ccb0dbeb7c0c4"
+    },
+    "ENEMY_HS_45-ref-r0-0": {
+      "passed": true,
+      "transcript": "一服どうぞ",
+      "reading": "いっぷくどうぞ",
+      "expected_reading": "いっぷくどうぞ",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.11389649659395218,
+      "peak": 0.7684453725814819,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "一",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.630765974521637
+        },
+        {
+          "text": "服",
+          "start": 0.48,
+          "end": 0.64,
+          "probability": 0.33510822057724
+        },
+        {
+          "text": "どう",
+          "start": 0.64,
+          "end": 0.9,
+          "probability": 0.8922879695892334
+        },
+        {
+          "text": "ぞ",
+          "start": 0.9,
+          "end": 1.18,
+          "probability": 0.9990863800048828
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.12,
+      "tail_after_asr": 0
+    },
+    "standard-hs_45-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/spawn.ogg",
+      "text": "一服どうぞ。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 563220704,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "一服どうぞ。",
+      "raw": {
+        "passed": true,
+        "transcript": "一服どうぞ",
+        "reading": "いっぷくどうぞ",
+        "expected_reading": "いっぷくどうぞ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10938752442598343,
+        "peak": 0.8220846056938171,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5375952124595642
+          },
+          {
+            "text": "服",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.33206695318222046
+          },
+          {
+            "text": "どう",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.8855424523353577
+          },
+          {
+            "text": "ぞ",
+            "start": 0.94,
+            "end": 1.2,
+            "probability": 0.9995392560958862
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "一服どうぞ",
+        "reading": "いっぷくどうぞ",
+        "expected_reading": "いっぷくどうぞ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.0939318835735321,
+        "peak": 0.7223410606384277,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5471161007881165
+          },
+          {
+            "text": "服",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.3969309628009796
+          },
+          {
+            "text": "どう",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.8786540627479553
+          },
+          {
+            "text": "ぞ",
+            "start": 0.94,
+            "end": 1.2,
+            "probability": 0.9995325803756714
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "b576b9008fcf98086bf6a5dd14b7dc4a61a50ff5aa28fc06a6e972afcecce9c0"
+    },
+    "standard-hs_45-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/attack.ogg",
+      "text": "せいっ！茶杓、鋭く！",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 481401865,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "せいっ！茶杓、鋭く！",
+      "raw": {
+        "passed": false,
+        "transcript": "セイ!茶釈、鋭く!",
+        "reading": "せいちゃしゃくするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11514869332313538,
+        "peak": 0.9959362149238586,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "セ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.15989570319652557
+          },
+          {
+            "text": "イ!",
+            "start": 0.32,
+            "end": 0.6,
+            "probability": 0.9600064158439636
+          },
+          {
+            "text": "茶",
+            "start": 0.8,
+            "end": 0.94,
+            "probability": 0.33116859197616577
+          },
+          {
+            "text": "釈、",
+            "start": 0.94,
+            "end": 1.34,
+            "probability": 0.5659465044736862
+          },
+          {
+            "text": "鋭",
+            "start": 1.46,
+            "end": 1.64,
+            "probability": 0.9874620040257772
+          },
+          {
+            "text": "く!",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.9986792206764221
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "せい!茶釈、鋭く!",
+        "reading": "せいちゃしゃくするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.09611878544092178,
+        "peak": 0.841343879699707,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.14631038904190063
+          },
+          {
+            "text": "い!",
+            "start": 0.32,
+            "end": 0.66,
+            "probability": 0.9412974715232849
+          },
+          {
+            "text": "茶",
+            "start": 0.86,
+            "end": 0.94,
+            "probability": 0.336127907037735
+          },
+          {
+            "text": "釈、",
+            "start": 0.94,
+            "end": 1.32,
+            "probability": 0.6382755786180496
+          },
+          {
+            "text": "鋭",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9796680013338724
+          },
+          {
+            "text": "く!",
+            "start": 1.64,
+            "end": 1.92,
+            "probability": 0.9989573955535889
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "c4149cc19551167d1e9cb058f7dac9e3f6b8a7ae64ef5ce4142ce6b27a02c401"
+    },
+    "standard-hs_45-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/attack.ogg",
+      "text": "せいっ！茶杓、鋭く！",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 710575846,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "せいっ！茶杓、鋭く！",
+      "raw": {
+        "passed": false,
+        "transcript": "セイ、斜尺鋭く!",
+        "reading": "せいしゃしゃくするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1128230094909668,
+        "peak": 0.8578945398330688,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "セ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.1065637469291687
+          },
+          {
+            "text": "イ、",
+            "start": 0.32,
+            "end": 0.7,
+            "probability": 0.9846919178962708
+          },
+          {
+            "text": "斜",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.6684701591730118
+          },
+          {
+            "text": "尺",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.7548326253890991
+          },
+          {
+            "text": "鋭",
+            "start": 1.16,
+            "end": 1.48,
+            "probability": 0.9873294234275818
+          },
+          {
+            "text": "く!",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.9987483024597168
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "せい、斜尺鋭く!",
+        "reading": "せいしゃしゃくするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.09651774168014526,
+        "peak": 0.7419692277908325,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.17989496886730194
+          },
+          {
+            "text": "い、",
+            "start": 0.32,
+            "end": 0.72,
+            "probability": 0.9781484603881836
+          },
+          {
+            "text": "斜",
+            "start": 0.92,
+            "end": 1.04,
+            "probability": 0.6761884540319443
+          },
+          {
+            "text": "尺",
+            "start": 1.04,
+            "end": 1.16,
+            "probability": 0.700603187084198
+          },
+          {
+            "text": "鋭",
+            "start": 1.16,
+            "end": 1.48,
+            "probability": 0.9857221444447836
+          },
+          {
+            "text": "く!",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.998777449131012
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "b5f640d9fba2ca62771d20f1c28d77598558ead10c7bd3c5b687e7c2fade2606"
+    },
+    "standard-hs_45-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/attack.ogg",
+      "text": "せいっ！茶杓、鋭く！",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 1066343418,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "せいっ！茶杓、鋭く！",
+      "raw": {
+        "passed": false,
+        "transcript": "聖、咀嚼、鋭く",
+        "reading": "ひじりそしゃくするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.11380933970212936,
+        "peak": 0.8431123495101929,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "聖、",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5356270186603069
+          },
+          {
+            "text": "咀",
+            "start": 0.8,
+            "end": 0.92,
+            "probability": 0.47544578090310097
+          },
+          {
+            "text": "嚼、",
+            "start": 0.92,
+            "end": 1.12,
+            "probability": 0.9511924684047699
+          },
+          {
+            "text": "鋭",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.9779554804166158
+          },
+          {
+            "text": "く",
+            "start": 1.78,
+            "end": 2.08,
+            "probability": 0.9838411211967468
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "精い! 茶色! 鋭く!",
+        "reading": "せいいちゃいろするどく",
+        "expected_reading": "せいっちゃしゃくするどく",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.09592647105455399,
+        "peak": 0.7375231981277466,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "精",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4699685573577881
+          },
+          {
+            "text": "い!",
+            "start": 0.38,
+            "end": 0.7,
+            "probability": 0.15636591613292694
+          },
+          {
+            "text": " 茶",
+            "start": 0.82,
+            "end": 0.92,
+            "probability": 0.4862120747566223
+          },
+          {
+            "text": "色!",
+            "start": 0.92,
+            "end": 1.12,
+            "probability": 0.737788200378418
+          },
+          {
+            "text": " 鋭",
+            "start": 1.68,
+            "end": 1.78,
+            "probability": 0.9891867637634277
+          },
+          {
+            "text": "く!",
+            "start": 1.78,
+            "end": 2.0,
+            "probability": 0.9933227896690369
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "0ae0ec3977d0c4192296488c63aef125a23babccac12dbdc0edf88eb8b832fd4"
+    },
+    "standard-hs_45-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defense.ogg",
+      "text": "茶碗で受けます。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 960481221,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "茶碗で受けます。",
+      "raw": {
+        "passed": true,
+        "transcript": "茶碗で受けます",
+        "reading": "ちゃわんでうけます",
+        "expected_reading": "ちゃわんでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10645762830972672,
+        "peak": 0.8131079077720642,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "茶",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5513654947280884
+          },
+          {
+            "text": "碗",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9579818546772003
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.9859278202056885
+          },
+          {
+            "text": "受",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.8567691445350647
+          },
+          {
+            "text": "け",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.9993665814399719
+          },
+          {
+            "text": "ます",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.981485903263092
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "茶碗で受けます",
+        "reading": "ちゃわんでうけます",
+        "expected_reading": "ちゃわんでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.08726590871810913,
+        "peak": 0.6796081066131592,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "茶",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6079235672950745
+          },
+          {
+            "text": "碗",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9667385816574097
+          },
+          {
+            "text": "で",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.981479823589325
+          },
+          {
+            "text": "受",
+            "start": 0.88,
+            "end": 1.06,
+            "probability": 0.8207681179046631
+          },
+          {
+            "text": "け",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.999259889125824
+          },
+          {
+            "text": "ます",
+            "start": 1.18,
+            "end": 1.42,
+            "probability": 0.9816828966140747
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "05d5aa0dbc2b95b80464cba4a7cc409f0c04279dae06c3875f647de1b3d94810"
+    },
+    "standard-hs_45-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/skill.ogg",
+      "text": "静寂の湯気。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 260119622,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "静寂の湯気。",
+      "raw": {
+        "passed": true,
+        "transcript": "静寂の湯気",
+        "reading": "せいじゃくのゆげ",
+        "expected_reading": "せいじゃくのゆげ",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10471413284540176,
+        "peak": 0.7883306741714478,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "静",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8556731343269348
+          },
+          {
+            "text": "寂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9833816885948181
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.12,
+            "probability": 0.9846839308738708
+          },
+          {
+            "text": "湯",
+            "start": 1.12,
+            "end": 1.3,
+            "probability": 0.9281795024871826
+          },
+          {
+            "text": "気",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9465751647949219
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "静寂の湯気",
+        "reading": "せいじゃくのゆげ",
+        "expected_reading": "せいじゃくのゆげ",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.0942346379160881,
+        "peak": 0.7121320962905884,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "静",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8563462495803833
+          },
+          {
+            "text": "寂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9866611957550049
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.12,
+            "probability": 0.9852001667022705
+          },
+          {
+            "text": "湯",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9419405460357666
+          },
+          {
+            "text": "気",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.9403592348098755
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "9db7c9c27e8e9e5b6ef87e2b077867ff7ca8136f55b67b0293582fa914a51736"
+    },
+    "standard-hs_45-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/damage.ogg",
+      "text": "うわっ、袱紗が乱れた。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 1468159147,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、袱紗が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわっ、服装が乱れた",
+        "reading": "うわっふくそうがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.13189919292926788,
+        "peak": 0.9032586812973022,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.760744571685791
+          },
+          {
+            "text": "っ、",
+            "start": 0.42,
+            "end": 0.84,
+            "probability": 0.43725550174713135
+          },
+          {
+            "text": "服",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.8584054112434387
+          },
+          {
+            "text": "装",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.6138531416654587
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9920735955238342
+          },
+          {
+            "text": "乱",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.9546117186546326
+          },
+          {
+            "text": "れた",
+            "start": 1.56,
+            "end": 1.82,
+            "probability": 0.9229475259780884
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.11999999999999988
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわっ、服装が乱れた",
+        "reading": "うわっふくそうがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.10256437957286835,
+        "peak": 0.6881682872772217,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7110035419464111
+          },
+          {
+            "text": "っ、",
+            "start": 0.44,
+            "end": 0.84,
+            "probability": 0.44617003202438354
+          },
+          {
+            "text": "服",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.834244430065155
+          },
+          {
+            "text": "装",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.6166419833898544
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.994074285030365
+          },
+          {
+            "text": "乱",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.9428712725639343
+          },
+          {
+            "text": "れた",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.9175076484680176
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.1399999999999999
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "6c28f0cda973e5ab61f582ff394298a103ed27e8e589400481f320008a88b434"
+    },
+    "standard-hs_45-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/damage.ogg",
+      "text": "うわっ、袱紗が乱れた。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 73431660,
+      "seconds": 1.96,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、袱紗が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ、服裾が乱れた",
+        "reading": "うわふくすそがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.12318006902933121,
+        "peak": 0.8262966871261597,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9118950366973877
+          },
+          {
+            "text": "服",
+            "start": 0.72,
+            "end": 0.92,
+            "probability": 0.40175384283065796
+          },
+          {
+            "text": "裾",
+            "start": 0.92,
+            "end": 1.06,
+            "probability": 0.5566727817058563
+          },
+          {
+            "text": "が",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.9946893453598022
+          },
+          {
+            "text": "乱",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9499484300613403
+          },
+          {
+            "text": "れた",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9066945910453796
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0.09999999999999987
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ、服裾が乱れた",
+        "reading": "うわふくすそがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.09539764374494553,
+        "peak": 0.62331223487854,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8904731869697571
+          },
+          {
+            "text": "服",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.3326936960220337
+          },
+          {
+            "text": "裾",
+            "start": 0.92,
+            "end": 1.06,
+            "probability": 0.5760221630334854
+          },
+          {
+            "text": "が",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.9941549897193909
+          },
+          {
+            "text": "乱",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9590370953083038
+          },
+          {
+            "text": "れた",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.8757732510566711
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "a40d5c2a069bcab9d216797683537af19f743237d8c171f6459c5c316ac31b86"
+    },
+    "standard-hs_45-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/damage.ogg",
+      "text": "うわっ、袱紗が乱れた。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 750457860,
+      "seconds": 2.5,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、袱紗が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ、服裾が乱れた",
+        "reading": "うわふくすそがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.11609140038490295,
+        "peak": 0.8911178112030029,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7009482383728027
+          },
+          {
+            "text": "服",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.6461728811264038
+          },
+          {
+            "text": "裾",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.5268453657627106
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9864335060119629
+          },
+          {
+            "text": "乱",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.9935174584388733
+          },
+          {
+            "text": "れた",
+            "start": 1.72,
+            "end": 2.0,
+            "probability": 0.95941561460495
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2,
+        "tail_after_asr": 0.20000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ、服裾が乱れた",
+        "reading": "うわふくすそがみだれた",
+        "expected_reading": "うわっふくさがみだれた",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.09389549493789673,
+        "peak": 0.7085250616073608,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.6973863244056702
+          },
+          {
+            "text": "服",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.671787440776825
+          },
+          {
+            "text": "裾",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.46588681638240814
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9860020875930786
+          },
+          {
+            "text": "乱",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.9946711957454681
+          },
+          {
+            "text": "れた",
+            "start": 1.72,
+            "end": 2.0,
+            "probability": 0.9659237265586853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0.18000000000000016
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "0a93a470ba491e2b3d68a9d38ef91327d0e26b6f8fba2e848ad06c8dbfbe755e"
+    },
+    "standard-hs_45-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defeat.ogg",
+      "text": "お点前、失礼。",
+      "speaker": "ENEMY_HS_45",
+      "gender": "female",
+      "seed": 1299859339,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茶道部の令嬢。外見は茶器、和風の羽織、静かな所作の令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "お点前、失礼。",
+      "raw": {
+        "passed": true,
+        "transcript": "お手前失礼!",
+        "reading": "おてまえしつれい",
+        "expected_reading": "おてまえしつれい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09030885994434357,
+        "peak": 0.6858761310577393,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8873269557952881
+          },
+          {
+            "text": "手",
+            "start": 0.46,
+            "end": 0.62,
+            "probability": 0.9481245875358582
+          },
+          {
+            "text": "前",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9694725871086121
+          },
+          {
+            "text": "失",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.9904516935348511
+          },
+          {
+            "text": "礼!",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9983961880207062
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "お手前失礼!",
+        "reading": "おてまえしつれい",
+        "expected_reading": "おてまえしつれい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.08114805817604065,
+        "peak": 0.6195574402809143,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8792219161987305
+          },
+          {
+            "text": "手",
+            "start": 0.46,
+            "end": 0.62,
+            "probability": 0.9583755135536194
+          },
+          {
+            "text": "前",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.961584210395813
+          },
+          {
+            "text": "失",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.9927816987037659
+          },
+          {
+            "text": "礼!",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.998504102230072
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "97135edd60665c8c8f218993213b88733bf7a3fc6711c7f1dfe02a66250abc2a",
+      "sha256": "fb52d98d47518c950bd603c18077c88b76a9456d904e9115f851e70fc498bfe0"
+    },
+    "ENEMY_HS_46-ref-r0-0": {
+      "passed": false,
+      "transcript": "窓を見ます",
+      "reading": "まどをみます",
+      "expected_reading": "てきをみます",
+      "exact": false,
+      "duration": 1.53,
+      "rms": 0.1521228700876236,
+      "peak": 0.8648703694343567,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "窓",
+          "start": 0.0,
+          "end": 0.6,
+          "probability": 0.5475840903818607
+        },
+        {
+          "text": "を",
+          "start": 0.6,
+          "end": 0.82,
+          "probability": 0.9813587069511414
+        },
+        {
+          "text": "見",
+          "start": 0.82,
+          "end": 0.96,
+          "probability": 0.8416284322738647
+        },
+        {
+          "text": "ます",
+          "start": 0.96,
+          "end": 1.28,
+          "probability": 0.9868116974830627
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.52,
+      "tail_after_asr": 0.24
+    },
+    "ENEMY_HS_46-ref-r0-1": {
+      "passed": false,
+      "transcript": "窓を見ます",
+      "reading": "まどをみます",
+      "expected_reading": "てきをみます",
+      "exact": false,
+      "duration": 1.35,
+      "rms": 0.14388877153396606,
+      "peak": 0.7378987073898315,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "窓",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.7402624189853668
+        },
+        {
+          "text": "を",
+          "start": 0.46,
+          "end": 0.68,
+          "probability": 0.9800123572349548
+        },
+        {
+          "text": "見",
+          "start": 0.68,
+          "end": 0.82,
+          "probability": 0.965480387210846
+        },
+        {
+          "text": "ます",
+          "start": 0.82,
+          "end": 1.08,
+          "probability": 0.9708800911903381
+        }
+      ],
+      "gaps": [],
+      "last_sound": 0.9,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_46-ref-r0-2": {
+      "passed": false,
+      "transcript": "窓を見ます",
+      "reading": "まどをみます",
+      "expected_reading": "てきをみます",
+      "exact": false,
+      "duration": 1.71,
+      "rms": 0.13163214921951294,
+      "peak": 0.7358884811401367,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "窓",
+          "start": 0.0,
+          "end": 0.72,
+          "probability": 0.5400944463908672
+        },
+        {
+          "text": "を",
+          "start": 0.72,
+          "end": 0.9,
+          "probability": 0.9833351373672485
+        },
+        {
+          "text": "見",
+          "start": 0.9,
+          "end": 1.02,
+          "probability": 0.8383309841156006
+        },
+        {
+          "text": "ます",
+          "start": 1.02,
+          "end": 1.4,
+          "probability": 0.9846836924552917
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.16,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_47-ref-r0-0": {
+      "passed": true,
+      "transcript": "位置について",
+      "reading": "いちについて",
+      "expected_reading": "いちについて",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.1427784115076065,
+      "peak": 0.7716560363769531,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "位",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.03685488924384117
+        },
+        {
+          "text": "置",
+          "start": 0.36,
+          "end": 0.48,
+          "probability": 0.9947662353515625
+        },
+        {
+          "text": "に",
+          "start": 0.48,
+          "end": 0.7,
+          "probability": 0.9882612824440002
+        },
+        {
+          "text": "つ",
+          "start": 0.7,
+          "end": 0.88,
+          "probability": 0.9815785884857178
+        },
+        {
+          "text": "いて",
+          "start": 0.88,
+          "end": 1.26,
+          "probability": 0.999427318572998
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.26,
+      "tail_after_asr": 0
+    },
+    "standard-hs_47-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/spawn.ogg",
+      "text": "位置について。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1067884624,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "位置について。",
+      "raw": {
+        "passed": true,
+        "transcript": "位置について",
+        "reading": "いちについて",
+        "expected_reading": "いちについて",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14756332337856293,
+        "peak": 0.8940297961235046,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "位",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.767421305179596
+          },
+          {
+            "text": "置",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9995598196983337
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9870240688323975
+          },
+          {
+            "text": "つ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9956276416778564
+          },
+          {
+            "text": "いて",
+            "start": 0.92,
+            "end": 1.26,
+            "probability": 0.9997616410255432
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "位置について",
+        "reading": "いちについて",
+        "expected_reading": "いちについて",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11244621127843857,
+        "peak": 0.6785166263580322,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "位",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7427517175674438
+          },
+          {
+            "text": "置",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9994425177574158
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9868262410163879
+          },
+          {
+            "text": "つ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9950196743011475
+          },
+          {
+            "text": "いて",
+            "start": 0.92,
+            "end": 1.28,
+            "probability": 0.9997546076774597
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "2c07642df73fd61a1fe90ed4b6166f7582a1e3af603bef9781be4b293910f880"
+    },
+    "standard-hs_47-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/attack.ogg",
+      "text": "たあっ！風を抜く！",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1174074936,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！風を抜く！",
+      "raw": {
+        "passed": false,
+        "transcript": "かあ、風を抜く",
+        "reading": "かあかぜをぬく",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.15089304745197296,
+        "peak": 0.8569636344909668,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "か",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.3706519901752472
+          },
+          {
+            "text": "あ、",
+            "start": 0.4,
+            "end": 1.08,
+            "probability": 0.3136475086212158
+          },
+          {
+            "text": "風",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.8518955707550049
+          },
+          {
+            "text": "を",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9757770299911499
+          },
+          {
+            "text": "抜",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9466143846511841
+          },
+          {
+            "text": "く",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9969726800918579
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.341125,
+            "end": 0.910979
+          }
+        ],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "か、風を抜く",
+        "reading": "かかぜをぬく",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.11039622873067856,
+        "peak": 0.5922290682792664,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "か、",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.4633963406085968
+          },
+          {
+            "text": "風",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9290935397148132
+          },
+          {
+            "text": "を",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9646543264389038
+          },
+          {
+            "text": "抜",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9489642083644867
+          },
+          {
+            "text": "く",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9962272644042969
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.350062,
+            "end": 0.910979
+          }
+        ],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "590bfe6822a707b41fd207d9876d16dd6cab50661391b2109c1659609220cf45"
+    },
+    "standard-hs_47-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/attack.ogg",
+      "text": "たあっ！風を抜く！",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 66659067,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！風を抜く！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、風を抜か…",
+        "reading": "さあかぜをぬか",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.17101457715034485,
+        "peak": 0.8082174062728882,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.1060929000377655
+          },
+          {
+            "text": "あ、",
+            "start": 0.42,
+            "end": 0.84,
+            "probability": 0.7306432127952576
+          },
+          {
+            "text": "風",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.949591875076294
+          },
+          {
+            "text": "を",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9651795625686646
+          },
+          {
+            "text": "抜",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9194593727588654
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.42697665095329285
+          },
+          {
+            "text": "…",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.3005678057670593
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、風を抜か…",
+        "reading": "さあかぜをぬか",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.13100078701972961,
+        "peak": 0.6183429956436157,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.11505013704299927
+          },
+          {
+            "text": "あ、",
+            "start": 0.4,
+            "end": 0.84,
+            "probability": 0.7506277561187744
+          },
+          {
+            "text": "風",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.940585196018219
+          },
+          {
+            "text": "を",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9623370170593262
+          },
+          {
+            "text": "抜",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9201351404190063
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.38579195737838745
+          },
+          {
+            "text": "…",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.300388902425766
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "9e28591ffbc14dd516bdb6f520f7f0daaf519c6daf6d69ed6bf36415c1a4a9b0"
+    },
+    "standard-hs_47-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/attack.ogg",
+      "text": "たあっ！風を抜く！",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 325365988,
+      "seconds": 2.03,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！風を抜く！",
+      "raw": {
+        "passed": false,
+        "transcript": "だ!風を抜く!",
+        "reading": "だかぜをぬく",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.14716939628124237,
+        "peak": 0.9987982511520386,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "だ!",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.3281921446323395
+          },
+          {
+            "text": "風",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.7096487879753113
+          },
+          {
+            "text": "を",
+            "start": 1.38,
+            "end": 1.58,
+            "probability": 0.9628538489341736
+          },
+          {
+            "text": "抜",
+            "start": 1.58,
+            "end": 1.76,
+            "probability": 0.9686054587364197
+          },
+          {
+            "text": "く!",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9966267347335815
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.526167,
+            "end": 1.091271
+          }
+        ],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "だ、風を抜く",
+        "reading": "だかぜをぬく",
+        "expected_reading": "たあっかぜをぬく",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.10780290514230728,
+        "peak": 0.7285566329956055,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "だ、",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.31107285618782043
+          },
+          {
+            "text": "風",
+            "start": 1.26,
+            "end": 1.38,
+            "probability": 0.9566355347633362
+          },
+          {
+            "text": "を",
+            "start": 1.38,
+            "end": 1.6,
+            "probability": 0.950793445110321
+          },
+          {
+            "text": "抜",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.9678423404693604
+          },
+          {
+            "text": "く",
+            "start": 1.76,
+            "end": 1.98,
+            "probability": 0.9938166737556458
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.524833,
+            "end": 1.091292
+          }
+        ],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "586ffc4e627c2d3ca3b2b146e114d1edb4b8441c1dfddf2bb179e263b9054d25"
+    },
+    "standard-hs_47-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defense.ogg",
+      "text": "甘いっ、スパイクで踏む。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1705588093,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、スパイクで踏む。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!スパイクで踏む!",
+        "reading": "あまいすぱいくでふむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.14573830366134644,
+        "peak": 0.9799501299858093,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.5000000000000004,
+            "end": 0.7400000000000002,
+            "probability": 0.9716790616512299
+          },
+          {
+            "text": "い!",
+            "start": 0.7400000000000002,
+            "end": 0.98,
+            "probability": 0.9850940704345703
+          },
+          {
+            "text": "ス",
+            "start": 1.16,
+            "end": 1.22,
+            "probability": 0.5475191473960876
+          },
+          {
+            "text": "パ",
+            "start": 1.22,
+            "end": 1.28,
+            "probability": 0.9856743216514587
+          },
+          {
+            "text": "イ",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.99952232837677
+          },
+          {
+            "text": "ク",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9991028308868408
+          },
+          {
+            "text": "で",
+            "start": 1.48,
+            "end": 1.6,
+            "probability": 0.968262255191803
+          },
+          {
+            "text": "踏",
+            "start": 1.6,
+            "end": 1.7,
+            "probability": 0.9506606161594391
+          },
+          {
+            "text": "む!",
+            "start": 1.7,
+            "end": 1.8,
+            "probability": 0.9947829842567444
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!スパイクで踏む!",
+        "reading": "あまいすぱいくでふむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.1064978614449501,
+        "peak": 0.6937371492385864,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.5799999999999996,
+            "end": 0.7799999999999998,
+            "probability": 0.9704504311084747
+          },
+          {
+            "text": "い!",
+            "start": 0.7799999999999998,
+            "end": 0.98,
+            "probability": 0.9842709898948669
+          },
+          {
+            "text": "ス",
+            "start": 1.16,
+            "end": 1.22,
+            "probability": 0.6004434823989868
+          },
+          {
+            "text": "パ",
+            "start": 1.22,
+            "end": 1.28,
+            "probability": 0.9871391654014587
+          },
+          {
+            "text": "イ",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.9994219541549683
+          },
+          {
+            "text": "ク",
+            "start": 1.36,
+            "end": 1.46,
+            "probability": 0.9990707635879517
+          },
+          {
+            "text": "で",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9788938164710999
+          },
+          {
+            "text": "踏",
+            "start": 1.6,
+            "end": 1.7,
+            "probability": 0.9598386883735657
+          },
+          {
+            "text": "む!",
+            "start": 1.7,
+            "end": 1.8,
+            "probability": 0.994549572467804
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "c400d52d4885116f2ac1ebe43f2a7fab26d0e118d7bdf9f8c7f4f84227642b3b"
+    },
+    "standard-hs_47-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defense.ogg",
+      "text": "甘いっ、スパイクで踏む。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 971015012,
+      "seconds": 1.96,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、スパイクで踏む。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いスパイクで踏む",
+        "reading": "あまいすぱいくでふむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.15444397926330566,
+        "peak": 0.9222294688224792,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9275454580783844
+          },
+          {
+            "text": "い",
+            "start": 0.48,
+            "end": 0.94,
+            "probability": 0.9865810871124268
+          },
+          {
+            "text": "ス",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.2878342866897583
+          },
+          {
+            "text": "パ",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.9939042925834656
+          },
+          {
+            "text": "イ",
+            "start": 1.22,
+            "end": 1.3,
+            "probability": 0.9995168447494507
+          },
+          {
+            "text": "ク",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9989508390426636
+          },
+          {
+            "text": "で",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9450423717498779
+          },
+          {
+            "text": "踏",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.6981751173734665
+          },
+          {
+            "text": "む",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.9956215023994446
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いスパイクで踏む",
+        "reading": "あまいすぱいくでふむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11912457644939423,
+        "peak": 0.7192634344100952,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9377610981464386
+          },
+          {
+            "text": "い",
+            "start": 0.48,
+            "end": 0.94,
+            "probability": 0.9847856760025024
+          },
+          {
+            "text": "ス",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.29593491554260254
+          },
+          {
+            "text": "パ",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.9936861395835876
+          },
+          {
+            "text": "イ",
+            "start": 1.22,
+            "end": 1.3,
+            "probability": 0.9995217323303223
+          },
+          {
+            "text": "ク",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9988419413566589
+          },
+          {
+            "text": "で",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9607555866241455
+          },
+          {
+            "text": "踏",
+            "start": 1.56,
+            "end": 1.68,
+            "probability": 0.7218230068683624
+          },
+          {
+            "text": "む",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.9939993619918823
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "75b9ab0cac5dc8e789de6612c8c965df84adc8ffbc4d6d07ff5b43946c3aa412"
+    },
+    "standard-hs_47-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defense.ogg",
+      "text": "甘いっ、スパイクで踏む。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 913979911,
+      "seconds": 2.5,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、スパイクで踏む。",
+      "raw": {
+        "passed": false,
+        "transcript": "まい スパイクでゆむ",
+        "reading": "まいすぱいくでゆむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.17778436839580536,
+        "peak": 0.962436854839325,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.01655672676861286
+          },
+          {
+            "text": "い",
+            "start": 0.22,
+            "end": 0.78,
+            "probability": 0.8268487453460693
+          },
+          {
+            "text": " ス",
+            "start": 1.04,
+            "end": 1.1,
+            "probability": 0.9763787984848022
+          },
+          {
+            "text": "パ",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.959711492061615
+          },
+          {
+            "text": "イ",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9988333582878113
+          },
+          {
+            "text": "ク",
+            "start": 1.4,
+            "end": 1.76,
+            "probability": 0.992823600769043
+          },
+          {
+            "text": "で",
+            "start": 1.76,
+            "end": 2.18,
+            "probability": 0.6550609469413757
+          },
+          {
+            "text": "ゆ",
+            "start": 2.18,
+            "end": 2.48,
+            "probability": 0.12807391583919525
+          },
+          {
+            "text": "む",
+            "start": 2.48,
+            "end": 2.48,
+            "probability": 0.7123143076896667
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "まい スパイクでゆむ",
+        "reading": "まいすぱいくでゆむ",
+        "expected_reading": "あまいっすぱいくでふむ",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.14265795052051544,
+        "peak": 0.7825924158096313,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.013401368632912636
+          },
+          {
+            "text": "い",
+            "start": 0.22,
+            "end": 0.74,
+            "probability": 0.8388717174530029
+          },
+          {
+            "text": " ス",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9730710387229919
+          },
+          {
+            "text": "パ",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9548578858375549
+          },
+          {
+            "text": "イ",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9988127946853638
+          },
+          {
+            "text": "ク",
+            "start": 1.4,
+            "end": 1.76,
+            "probability": 0.9937467575073242
+          },
+          {
+            "text": "で",
+            "start": 1.76,
+            "end": 2.18,
+            "probability": 0.6669513583183289
+          },
+          {
+            "text": "ゆ",
+            "start": 2.18,
+            "end": 2.48,
+            "probability": 0.10691346973180771
+          },
+          {
+            "text": "む",
+            "start": 2.48,
+            "end": 2.48,
+            "probability": 0.7379533052444458
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "bc07dbdb754e636d56ac1382716282414b921401fda3df3b84053237879bb01c"
+    },
+    "standard-hs_47-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/skill.ogg",
+      "text": "ラストスパート。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1921728414,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラストスパート。",
+      "raw": {
+        "passed": true,
+        "transcript": "ラストスパート",
+        "reading": "らすとすぱーと",
+        "expected_reading": "らすとすぱーと",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.131813645362854,
+        "peak": 0.9988809823989868,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3117101192474365
+          },
+          {
+            "text": "スト",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9991276860237122
+          },
+          {
+            "text": "ス",
+            "start": 0.68,
+            "end": 0.88,
+            "probability": 0.9844390749931335
+          },
+          {
+            "text": "パ",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.8566868901252747
+          },
+          {
+            "text": "ート",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9860183000564575
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ラストスパート",
+        "reading": "らすとすぱーと",
+        "expected_reading": "らすとすぱーと",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11128855496644974,
+        "peak": 0.8344827890396118,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3943319618701935
+          },
+          {
+            "text": "スト",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9993095397949219
+          },
+          {
+            "text": "ス",
+            "start": 0.68,
+            "end": 0.88,
+            "probability": 0.9818899631500244
+          },
+          {
+            "text": "パ",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.7771299481391907
+          },
+          {
+            "text": "ート",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.9837349653244019
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "f1fd63cb71857655858d52d3d6dd3cc5ce5d13f5dcce7210bd99564a15ad4062"
+    },
+    "standard-hs_47-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/damage.ogg",
+      "text": "きゃっ、息が跳ねた。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 584448294,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "きゃっ、息が跳ねた。",
+      "raw": {
+        "passed": false,
+        "transcript": "きゃ、息が跳ねて",
+        "reading": "きゃいきがはねて",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.16252411901950836,
+        "peak": 0.9677314162254333,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.4081791043281555
+          },
+          {
+            "text": "ゃ、",
+            "start": 0.26,
+            "end": 0.62,
+            "probability": 0.9920921325683594
+          },
+          {
+            "text": "息",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.9787221550941467
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9942892789840698
+          },
+          {
+            "text": "跳",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.7255958914756775
+          },
+          {
+            "text": "ね",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.9947038292884827
+          },
+          {
+            "text": "て",
+            "start": 1.72,
+            "end": 1.86,
+            "probability": 0.8022373914718628
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "きゃ、息が跳ねて",
+        "reading": "きゃいきがはねて",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.12333821505308151,
+        "peak": 0.719112753868103,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.3980181813240051
+          },
+          {
+            "text": "ゃ、",
+            "start": 0.26,
+            "end": 0.66,
+            "probability": 0.9922663569450378
+          },
+          {
+            "text": "息",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.9772217273712158
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9946310520172119
+          },
+          {
+            "text": "跳",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.8030500411987305
+          },
+          {
+            "text": "ね",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.9967882633209229
+          },
+          {
+            "text": "て",
+            "start": 1.72,
+            "end": 1.86,
+            "probability": 0.6087042689323425
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "3288a55e2cfd5e1959decec09c7c99ab14be8b25207abb589e2004c92fd014cf"
+    },
+    "standard-hs_47-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/damage.ogg",
+      "text": "きゃっ、息が跳ねた。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1203595062,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "きゃっ、息が跳ねた。",
+      "raw": {
+        "passed": false,
+        "transcript": "きゃっ、息が跳ねて",
+        "reading": "きゃっいきがはねて",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1668723225593567,
+        "peak": 0.9542815685272217,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.07512849569320679
+          },
+          {
+            "text": "ゃ",
+            "start": 0.16,
+            "end": 0.58,
+            "probability": 0.9664603471755981
+          },
+          {
+            "text": "っ、",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.5201357007026672
+          },
+          {
+            "text": "息",
+            "start": 0.94,
+            "end": 1.08,
+            "probability": 0.9810994267463684
+          },
+          {
+            "text": "が",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.9942529797554016
+          },
+          {
+            "text": "跳",
+            "start": 1.32,
+            "end": 1.52,
+            "probability": 0.851349413394928
+          },
+          {
+            "text": "ね",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9976527094841003
+          },
+          {
+            "text": "て",
+            "start": 1.7,
+            "end": 1.7,
+            "probability": 0.7898461222648621
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "きゃっ、息が跳ねて",
+        "reading": "きゃっいきがはねて",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1210009902715683,
+        "peak": 0.698798418045044,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.08136492222547531
+          },
+          {
+            "text": "ゃ",
+            "start": 0.16,
+            "end": 0.58,
+            "probability": 0.9739145040512085
+          },
+          {
+            "text": "っ、",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.48903676867485046
+          },
+          {
+            "text": "息",
+            "start": 0.94,
+            "end": 1.08,
+            "probability": 0.9804558753967285
+          },
+          {
+            "text": "が",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.9932798743247986
+          },
+          {
+            "text": "跳",
+            "start": 1.32,
+            "end": 1.52,
+            "probability": 0.8707348108291626
+          },
+          {
+            "text": "ね",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9972466230392456
+          },
+          {
+            "text": "て",
+            "start": 1.7,
+            "end": 1.7,
+            "probability": 0.685205340385437
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "450715edea2af1cdd639a845cc3ff3a82eacec47ea7fcdccf8a0b8a5300f4c4c"
+    },
+    "standard-hs_47-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/damage.ogg",
+      "text": "きゃっ、息が跳ねた。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1364725335,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "きゃっ、息が跳ねた。",
+      "raw": {
+        "passed": false,
+        "transcript": "ああ、息が放た",
+        "reading": "ああいきがほうった",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.15264341235160828,
+        "peak": 0.970312774181366,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ああ、",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.10204566270112991
+          },
+          {
+            "text": "息",
+            "start": 0.86,
+            "end": 1.04,
+            "probability": 0.9820544719696045
+          },
+          {
+            "text": "が",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.9978419542312622
+          },
+          {
+            "text": "放",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.4078313410282135
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.4366455376148224
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、息が跳ねた",
+        "reading": "やあいきがはねた",
+        "expected_reading": "きゃっいきがはねた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12026888877153397,
+        "peak": 0.7692298889160156,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.11006391048431396
+          },
+          {
+            "text": "あ、",
+            "start": 0.2,
+            "end": 0.76,
+            "probability": 0.5425334572792053
+          },
+          {
+            "text": "息",
+            "start": 0.9,
+            "end": 1.04,
+            "probability": 0.985889196395874
+          },
+          {
+            "text": "が",
+            "start": 1.04,
+            "end": 1.3,
+            "probability": 0.9981042146682739
+          },
+          {
+            "text": "跳",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.263943612575531
+          },
+          {
+            "text": "ね",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9916085600852966
+          },
+          {
+            "text": "た",
+            "start": 1.64,
+            "end": 1.84,
+            "probability": 0.9900671243667603
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "078d0f1e0d190f2dfa645403e5ea22ded6a496fbffa335f85e231651ede7b8c6"
+    },
+    "standard-hs_47-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defeat.ogg",
+      "text": "ゴール、遠い。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1804222611,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ゴール、遠い。",
+      "raw": {
+        "passed": false,
+        "transcript": "ゴールド",
+        "reading": "ごーるど",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.17323246598243713,
+        "peak": 0.9904943704605103,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.4744539260864258
+          },
+          {
+            "text": "ール",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.37617382407188416
+          },
+          {
+            "text": "ド",
+            "start": 0.82,
+            "end": 1.36,
+            "probability": 0.3466056287288666
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ゴールド",
+        "reading": "ごーるど",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.13572540879249573,
+        "peak": 0.7778518199920654,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.5831663608551025
+          },
+          {
+            "text": "ール",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.6409791111946106
+          },
+          {
+            "text": "ド",
+            "start": 0.86,
+            "end": 1.36,
+            "probability": 0.2739865481853485
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "602b1fd098cc8de8fcb7dd8dbab23e63cd7378320144d13f4c3380a2dfa471ae"
+    },
+    "standard-hs_47-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defeat.ogg",
+      "text": "ゴール、遠い。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 1812375080,
+      "seconds": 1.25,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ゴール、遠い。",
+      "raw": {
+        "passed": false,
+        "transcript": "ゴールド",
+        "reading": "ごーるど",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.18606647849082947,
+        "peak": 0.851081132888794,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.884675145149231
+          },
+          {
+            "text": "ール",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.910662055015564
+          },
+          {
+            "text": "ド",
+            "start": 0.68,
+            "end": 1.12,
+            "probability": 0.3451521694660187
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.11999999999999988
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ゴールド",
+        "reading": "ごーるど",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.1389479786157608,
+        "peak": 0.6206393837928772,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8996236324310303
+          },
+          {
+            "text": "ール",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.8755293488502502
+          },
+          {
+            "text": "ド",
+            "start": 0.64,
+            "end": 1.12,
+            "probability": 0.4421335458755493
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.11999999999999988
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "058f80acb93ed3918d58b5e59642f5b66de23c48d2dbad447c2fd6c066fbbf6a"
+    },
+    "standard-hs_47-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_47/defeat.ogg",
+      "text": "ゴール、遠い。",
+      "speaker": "ENEMY_HS_47",
+      "gender": "female",
+      "seed": 823957893,
+      "seconds": 1.56,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は陸上部の疾走者。外見はスパイク、ゼッケン、前傾姿勢で風を切る選手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ゴール、遠い。",
+      "raw": {
+        "passed": false,
+        "transcript": "ゴール 同意",
+        "reading": "ごーるどうい",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.56,
+        "rms": 0.1668417900800705,
+        "peak": 0.8607600927352905,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8681858777999878
+          },
+          {
+            "text": "ール",
+            "start": 0.4,
+            "end": 0.9,
+            "probability": 0.9960000514984131
+          },
+          {
+            "text": " 同",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.6989006996154785
+          },
+          {
+            "text": "意",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9862207174301147
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ゴール、同意!",
+        "reading": "ごーるどうい",
+        "expected_reading": "ごーるとおい",
+        "exact": false,
+        "duration": 1.56,
+        "rms": 0.12324895709753036,
+        "peak": 0.6296447515487671,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゴ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8659718036651611
+          },
+          {
+            "text": "ール、",
+            "start": 0.42,
+            "end": 0.9,
+            "probability": 0.9971663355827332
+          },
+          {
+            "text": "同",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.5697765350341797
+          },
+          {
+            "text": "意!",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9725430607795715
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "595580d3dee043ca9035d6de75a1d7096e4a1ca20abc8a8ad0d8b0ee0bc7103d",
+      "sha256": "d281543f50f6390e5bcf4849d48ae016081a494c9d49516de6d79fcfb164bd14"
+    },
+    "standard-hs_40-skill-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_40/skill.ogg",
+      "text": "燃えろ！ソロ、入る！",
+      "speaker": "ENEMY_HS_40",
+      "gender": "female",
+      "seed": 323212327,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は軽音部ギタリスト。外見はエレキギター、缶バッジ、アンプ音を背負うギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "燃えろ！ソロ、入る！",
+      "raw": {
+        "passed": false,
+        "transcript": "燃えろ、ソロ、ハイ",
+        "reading": "もえろそろはい",
+        "expected_reading": "もえろそろいる",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.1382947713136673,
+        "peak": 0.9101024866104126,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.819442480802536
+          },
+          {
+            "text": "え",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9280591607093811
+          },
+          {
+            "text": "ろ、",
+            "start": 0.38,
+            "end": 0.94,
+            "probability": 0.999240517616272
+          },
+          {
+            "text": "ソ",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.3539630174636841
+          },
+          {
+            "text": "ロ、",
+            "start": 1.22,
+            "end": 1.54,
+            "probability": 0.9980782270431519
+          },
+          {
+            "text": "ハ",
+            "start": 1.7,
+            "end": 1.78,
+            "probability": 0.49477580189704895
+          },
+          {
+            "text": "イ",
+            "start": 1.78,
+            "end": 1.78,
+            "probability": 0.9713620543479919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "燃えろ!そろ!はい!",
+        "reading": "もえろそろはい",
+        "expected_reading": "もえろそろいる",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.10955414175987244,
+        "peak": 0.6971741914749146,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.8236804902553558
+          },
+          {
+            "text": "え",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9277465343475342
+          },
+          {
+            "text": "ろ!",
+            "start": 0.38,
+            "end": 0.94,
+            "probability": 0.9992187023162842
+          },
+          {
+            "text": "そ",
+            "start": 1.14,
+            "end": 1.2,
+            "probability": 0.6427062153816223
+          },
+          {
+            "text": "ろ!",
+            "start": 1.2,
+            "end": 1.54,
+            "probability": 0.9979968667030334
+          },
+          {
+            "text": "はい!",
+            "start": 1.72,
+            "end": 1.78,
+            "probability": 0.754084050655365
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3d31deae802a056e34c35dc49f5efb132ee2335a33eb5773095ed9b37c4ef6da",
+      "sha256": "9ef863cbb7c9505dedc2532772bfc0700db5fdddbb80977b41674e40d7c2026a"
+    },
+    "standard-hs_40-skill-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_40/skill.ogg",
+      "text": "燃えろ！ソロ、入る！",
+      "speaker": "ENEMY_HS_40",
+      "gender": "female",
+      "seed": 684642261,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は軽音部ギタリスト。外見はエレキギター、缶バッジ、アンプ音を背負うギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "燃えろ！ソロ、入る！",
+      "raw": {
+        "passed": true,
+        "transcript": "燃えろ!そろ!入る!",
+        "reading": "もえろそろいる",
+        "expected_reading": "もえろそろいる",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.15122289955615997,
+        "peak": 0.8283964991569519,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7672560214996338
+          },
+          {
+            "text": "え",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9637384414672852
+          },
+          {
+            "text": "ろ!",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9981624484062195
+          },
+          {
+            "text": "そ",
+            "start": 0.9,
+            "end": 0.98,
+            "probability": 0.8149601221084595
+          },
+          {
+            "text": "ろ!",
+            "start": 0.98,
+            "end": 1.3,
+            "probability": 0.9975748658180237
+          },
+          {
+            "text": "入",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.44192934036254883
+          },
+          {
+            "text": "る!",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.6044037938117981
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "燃えろ!そろ!入る!",
+        "reading": "もえろそろいる",
+        "expected_reading": "もえろそろいる",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.11569959670305252,
+        "peak": 0.638472318649292,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "燃",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7241131216287613
+          },
+          {
+            "text": "え",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9554225206375122
+          },
+          {
+            "text": "ろ!",
+            "start": 0.42,
+            "end": 0.74,
+            "probability": 0.997655987739563
+          },
+          {
+            "text": "そ",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.8411874175071716
+          },
+          {
+            "text": "ろ!",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.997719943523407
+          },
+          {
+            "text": "入",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.5052605271339417
+          },
+          {
+            "text": "る!",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.6717419028282166
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3d31deae802a056e34c35dc49f5efb132ee2335a33eb5773095ed9b37c4ef6da",
+      "sha256": "c7a158ead30d709a495a8d84d109cbaabd3152109e727de4242134aadb46dc50"
     }
   },
-  "remaining": 745
+  "remaining": 738
 }
