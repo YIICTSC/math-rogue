@@ -5,7 +5,7 @@ import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
-import {beginDive,moveDive,submergeDive,tickDive,collectDive,finishDive,seaSpots,type DiveSession} from './diving';
+import {beginDive,moveDive,submergeDive,tickDive,collectDive,finishDive,seaSpots,DIVE_SURFACE_MS,type DiveSession} from './diving';
 import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
 import {IslandHeroPicker} from './IslandHeroPicker';
 import type {IslandAvatar} from './islandHeroes';
@@ -232,7 +232,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    const timer=window.setTimeout(()=>{
      if(diveRef.current!==dive)return;
      changeDive(tickDive(dive,performance.now()+1));
-   },Math.max(0,dive.submergedAt+3700-performance.now())+16);
+   },Math.max(0,dive.submergedAt+DIVE_SURFACE_MS-performance.now())+16);
    return ()=>clearTimeout(timer);
  },[dive,panel,phase,changeDive]);
  const useNearby=()=>{
@@ -375,7 +375,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
        <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||cast||dive&&dive.submergedAt!==null)} walk={walk}/>
        {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
        {dive&&<p className="island-fishing-signal island-dive-signal" role="status"><Waves size={18}/>{dive.submergedAt===null?L('泡を目印に泳ごう','Swim toward the bubbles','あわを めじるしに およごう'):L('海の幸を探そう','Look for sea life','うみの さちを さがそう')}</p>}
-       {!cast&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
+       {!cast&&(!dive||message)&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
        <div className="island-field-actions">
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}

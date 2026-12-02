@@ -1,7 +1,8 @@
 import {canWalk,getConditions,getIsland,getTile,type IslandConditions,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
 
-const COAST_RANGE=5, SEARCH_MS=480, SURFACE_MS=3700;
+const COAST_RANGE=5, SEARCH_MS=480;
+export const DIVE_SURFACE_MS=3700;
 const directions=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
 const key=(a:IslandPoint)=>a.x+','+a.z;
@@ -100,7 +101,7 @@ export function surfaceDive(dive:DiveSession):DiveSession {
   return dive.submergedAt===null?dive:{...dive,submergedAt:null};
 }
 export function tickDive(dive:DiveSession,now:number):DiveSession {
-  return dive.submergedAt!==null&&Number.isFinite(now)&&now-dive.submergedAt>=SURFACE_MS?surfaceDive(dive):dive;
+  return dive.submergedAt!==null&&Number.isFinite(now)&&now-dive.submergedAt>=DIVE_SURFACE_MS?surfaceDive(dive):dive;
 }
 export function finishDive(state:IslandState,_dive:DiveSession):IslandState {
   // Swimming coordinates never replace the persisted land position.
@@ -110,7 +111,7 @@ export function collectDive(state:IslandState,dive:DiveSession,now:number):DiveR
   if(!Number.isFinite(now)||!checkedRegion(state,dive))return {state,dive:surfaceDive(dive),code:'lost'};
   if(dive.submergedAt===null)return {state,dive,code:'surface'};
   const elapsed=now-dive.submergedAt;
-  if(elapsed>=SURFACE_MS)return {state,dive:surfaceDive(dive),code:'surfaced'};
+  if(elapsed>=DIVE_SURFACE_MS)return {state,dive:surfaceDive(dive),code:'surfaced'};
   if(elapsed<SEARCH_MS)return {state,dive,code:'searching'};
   const id=key(dive.position),spot=seaSpots(state,dive).find(p=>p.id===id);
   if(!spot)return {state,dive,code:'empty'};

@@ -62,7 +62,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         dot(fishingFloat,fishingFloat.biting?.29:.15,fishingFloat.biting?'#fff2a0':'#fb6259');
       }
       dot(state.position,.36,'#fff0a6');dot(state.position,.24,oceanDive?.submerged?'#0d7299':'#6d6db4');
-      if(portrait&&portrait.naturalHeight){
+      if(portrait&&portrait.naturalHeight&&!oceanDive?.submerged){
         const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
         ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
       }
