@@ -1,0 +1,55 @@
+name: Pages capacity audit
+
+on:
+  push:
+    branches: ['codex/pages-capacity-audit']
+    paths:
+      - '.github/workflows/pages-capacity-audit.yml'
+      - 'scripts/cleanup-dist-assets.mjs'
+      - 'scripts/test-pages-dist-footprint.mjs'
+
+permissions:
+  contents: read
+concurrency:
+  group: pages-capacity-audit
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-pages-dist-footprint.mjs
+      - name: Build with Pages configuration
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+        run: pnpm run build
+      - run: node scripts/verify-web-startup-budget.mjs
+      - name: Match sprite paths from the Pages deployment build
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const root = 'dist';
+          for (const name of readdirSync(root,{recursive:true,withFileTypes:true})) {
+            if (!name.isFile() || !/\.(css|html|js)$/.test(name.name)) continue;
+            const file=path.join(name.parentPath,name.name);
+            const before=readFileSync(file,'utf8');
+            const after=before.replaceAll('/sprites/','/math-rogue/sprites/');
+            if (after!==before) writeFileSync(file,after);
+          }
+          NODE
+      - name: Report actual post-cleanup site bytes, no deployment
+        run: pnpm run cleanup:dist-assets
