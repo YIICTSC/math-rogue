@@ -139,7 +139,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&result.code==='hall')||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
          if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
@@ -151,7 +151,7 @@ try{
    for(const key of path)await page.keyboard.press(key);
  };
  await walkTo('wood');await button('しらべる').click();
- await walkTo('hall');await button('しらべる').click();
+ await walkTo('hall');await button('工作台を開く').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'つりざお'}).getByRole('button',{name:'作る'}).click();
  await button('閉じる').click();
  await walkTo('water');
@@ -178,7 +178,7 @@ try{
  await button('虫をとる').tap();
  await page.getByText('案内所の工作台で虫とりあみを作ろう。').waitFor();
  await walkTo('wood');await button('しらべる').click();
- await walkTo('hall');await button('しらべる').click();
+ await walkTo('hall');await button('工作台を開く').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'虫とりあみ'}).getByRole('button',{name:'作る'}).click();
  await button('閉じる').click();
  await walkTo('insect');
