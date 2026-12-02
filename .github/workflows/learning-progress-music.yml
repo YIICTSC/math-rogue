@@ -1,7 +1,7 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card']
     paths:
       - 'src/music-creator/**'
       - 'src/point-exchange/**'
