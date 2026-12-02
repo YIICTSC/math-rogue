@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {Armchair,BookOpen,ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Lamp,LogOut,RotateCw} from 'lucide-react';
 import type {IslandPoint,IslandState,Item} from './engine';
-import {HOME_DEPTH,HOME_DOOR,HOME_WIDTH,homeFurniture,homeFurnitureAt,moveInHome,type HomeSession} from './home';
+import {homeRoom,homeFurniture,homeFurnitureAt,moveInHome,type HomeSession} from './home';
 import {IslandHomeView} from './IslandHomeView';
 import './islandHome.css';
 
@@ -11,17 +11,17 @@ type Props={state:IslandState;session:HomeSession;lang:0|1|2;lowQuality:boolean;
 export function IslandHome({state,session,lang,lowQuality,notice,itemName,onMove,onPlace,onRotate,onRemove,onExit,onStudy}:Props){
  const [selected,setSelected]=useState<IslandPoint>({x:1,z:2});
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
- const objects=homeFurniture(state),focused=homeFurnitureAt(state,selected.x,selected.z);
+ const room=homeRoom(state),objects=homeFurniture(state),focused=homeFurnitureAt(state,selected.x,selected.z);
  const move=(dx:number,dz:number)=>onMove(moveInHome(state,session,dx,dz));
- return <div className="island-home" data-island-home-position={session.position.x+','+session.position.z} data-island-home-placed={objects.length} onKeyDown={e=>{
+ return <div className="island-home" data-island-home-position={session.position.x+','+session.position.z} data-island-home-placed={objects.length} data-island-home-level={room.level} onKeyDown={e=>{
   const vector=steps[e.code];if(!vector||e.altKey||e.ctrlKey||e.metaKey)return;
   e.preventDefault();move(...vector);
  }}>
   <p>{L('マスを選んで家具を置こう。矢印・WASDや下の方向ボタンで歩けます。','Select a tile to furnish the room. Walk with arrows, WASD, or the buttons.','マスを えらんで かぐを おこう。やじるしや WASD、したの ボタンで あるけるよ。')}</p>
   <div className="island-home-layout">
-   <IslandHomeView furniture={objects} position={session.position} selected={selected} label={L('室内の3Dプレビュー','3D room preview','へやの 3D プレビュー')} lowQuality={lowQuality}/>
-   <div className="island-home-grid" role="group" aria-label={L('部屋のマス','Room tiles','へやの マス')}>{Array.from({length:HOME_DEPTH*HOME_WIDTH},(_,i)=>{
-    const x=i%HOME_WIDTH,z=Math.floor(i/HOME_WIDTH),door=x===HOME_DOOR.x&&z===HOME_DOOR.z,here=x===session.position.x&&z===session.position.z;
+   <IslandHomeView room={room} furniture={objects} position={session.position} selected={selected} label={L('室内の3Dプレビュー','3D room preview','へやの 3D プレビュー')} lowQuality={lowQuality}/>
+   <div className="island-home-grid" style={{gridTemplateColumns:`repeat(${room.width},minmax(0,1fr))`}} role="group" aria-label={L('部屋のマス','Room tiles','へやの マス')}>{Array.from({length:room.depth*room.width},(_,i)=>{
+    const x=i%room.width,z=Math.floor(i/room.width),door=x===room.door.x&&z===room.door.z,here=x===session.position.x&&z===session.position.z;
     const piece=homeFurnitureAt(state,x,z);
     const label=here?L('現在地','Your location','いまの ばしょ'):piece?itemName(piece.item):door?L('出入口','Door','でいりぐち'):L('空き','Empty','あき');
     return <button type="button" key={i} data-home-tile={x+','+z} aria-pressed={x===selected.x&&z===selected.z} data-home-tile-kind={here?'player':piece?.item??(door?'door':'empty')}

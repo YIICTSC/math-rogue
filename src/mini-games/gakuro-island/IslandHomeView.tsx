@@ -1,10 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
-import {HOME_DEPTH,HOME_DOOR,HOME_WIDTH,type HomeFurniture} from './home';
+import {homeRoom,type HomeFurniture} from './home';
 
-type Props={furniture:readonly HomeFurniture[];position:IslandPoint;selected:IslandPoint;label:string;lowQuality:boolean};
-export function IslandHomeView({furniture,position,selected,label,lowQuality}:Props){
+type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;selected:IslandPoint;label:string;lowQuality:boolean};
+export function IslandHomeView({room,furniture,position,selected,label,lowQuality}:Props){
  const host=useRef<HTMLDivElement>(null),world=useRef<null|{update:(props:Props)=>void}>(null);
  const [ready,setReady]=useState(false);
  useEffect(()=>{
@@ -16,7 +16,8 @@ export function IslandHomeView({furniture,position,selected,label,lowQuality}:Pr
   renderer.domElement.setAttribute('aria-hidden','true');el.appendChild(renderer.domElement);
   const scene=new T.Scene(),staticRoot=new T.Group(),live=new T.Group();scene.add(staticRoot,live);
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,60);
-  camera.position.set(11,10,14);camera.lookAt(3,0,3);
+  const cx=(room.width-1)/2,cz=(room.depth-1)/2,house=room.level===1;
+  camera.position.set(cx+8,10,cz+11);camera.lookAt(cx,0,cz);
   scene.add(new T.HemisphereLight(0xf8fbf0,0xa88463,2));
   const light=new T.DirectionalLight(0xfff5d8,2.1);light.position.set(-2,8,6);scene.add(light);
   const box=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(.5,12,8),mat=new Map<string,T.Material>();
@@ -25,18 +26,20 @@ export function IslandHomeView({furniture,position,selected,label,lowQuality}:Pr
    const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;
   };
   const tile=(root:T.Object3D,c:string,x:number,y:number,z:number,w:number,h:number,d:number)=>shape(root,box,c,x,y,z,w,h,d);
-  for(let z=0;z<HOME_DEPTH;z++)for(let x=0;x<HOME_WIDTH;x++)tile(staticRoot,(x+z)%2?'#d9a86e':'#e9be85',x,-.059,z,.972,.12,.972);
-  for(const [x,z,w,d] of [[3,-.57,7.15,.18],[-.57,3,.18,7.15]]){
-   tile(staticRoot,'#93b7a2',x,.67,z,w,1.45,d);tile(staticRoot,'#e5e2bd',x,.17,z,w+.04,.23,d+.04);
+  for(let z=0;z<room.depth;z++)for(let x=0;x<room.width;x++)tile(staticRoot,(x+z)%2?'#d9a86e':'#e9be85',x,-.059,z,.972,.12,.972);
+  const wall=house?'#b3aa82':'#93b7a2',trim=house?'#eecb9a':'#e5e2bd';
+  for(const [x,z,w,d] of [[cx,-.57,room.width+.15,.18],[-.57,cz,.18,room.depth+.15]]){
+   tile(staticRoot,wall,x,.67,z,w,1.45,d);tile(staticRoot,trim,x,.17,z,w+.04,.23,d+.04);
   }
-  tile(staticRoot,'#6b8a73',3,1.26,-.45,2,.14,.03);
-  tile(staticRoot,'#b5dce1',3,.91,-.439,1.82,.57,.04);
-  tile(staticRoot,'#f6e6bb',3,.91,-.41,.075,.57,.05);
-  for(let x=0;x<HOME_WIDTH;x++)if(x!==HOME_DOOR.x)tile(staticRoot,'#c39f75',x,.075,HOME_DEPTH-.45,.98,.21,.14);
-  tile(staticRoot,'#699d84',HOME_DOOR.x,.02,HOME_DOOR.z,.82,.038,.77);
+  tile(staticRoot,'#6b8a73',cx,1.26,-.45,2,.14,.03);
+  tile(staticRoot,'#b5dce1',cx,.91,-.439,1.82,.57,.04);
+  tile(staticRoot,'#f6e6bb',cx,.91,-.41,.075,.57,.05);
+  if(house)tile(staticRoot,'#6b8a73',-.435,.92,cz,.035,.58,1.44);
+  for(let x=0;x<room.width;x++)if(x!==room.door.x)tile(staticRoot,'#c39f75',x,.075,room.depth-.45,.98,.21,.14);
+  tile(staticRoot,'#699d84',room.door.x,.02,room.door.z,.82,.038,.77);
   const draw=()=>{
    const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
-   const ratio=w/h,halfW=Math.max(5.5,3.6*ratio),halfH=halfW/ratio;
+   const ratio=w/h,halfW=Math.max(house?6.9:5.5,(house?4.35:3.6)*ratio),halfH=halfW/ratio;
    camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);renderer.render(scene,camera);
   };
@@ -68,7 +71,7 @@ export function IslandHomeView({furniture,position,selected,label,lowQuality}:Pr
   const display=()=>setReady(false);
   renderer.domElement.addEventListener('webglcontextlost',display);setReady(true);
   return()=>{world.current=null;resize.disconnect();renderer.domElement.removeEventListener('webglcontextlost',display);box.dispose();sphere.dispose();for(const m of mat.values())m.dispose();renderer.dispose();renderer.domElement.remove();setReady(false);};
- },[lowQuality]);
- useEffect(()=>{world.current?.update({furniture,position,selected,label,lowQuality});},[furniture,position,selected,label,lowQuality]);
+ },[room.width,room.depth,room.door.x,room.door.z,room.level,lowQuality]);
+ useEffect(()=>{world.current?.update({room,furniture,position,selected,label,lowQuality});},[room,furniture,position,selected,label,lowQuality]);
  return <div ref={host} className="island-home-view" data-island-home-renderer={ready?'webgl':'grid'} role={ready?'img':undefined} aria-label={ready?label:undefined} hidden={!ready}/>;
 }
