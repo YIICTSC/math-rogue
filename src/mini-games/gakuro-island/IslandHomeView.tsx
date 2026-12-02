@@ -36,7 +36,7 @@ export function IslandHomeView({furniture,position,selected,label,lowQuality}:Pr
   tile(staticRoot,'#699d84',HOME_DOOR.x,.02,HOME_DOOR.z,.82,.038,.77);
   const draw=()=>{
    const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
-   const ratio=w/h,halfW=Math.max(5.5,3.3*ratio),halfH=halfW/ratio;
+   const ratio=w/h,halfW=Math.max(5.5,3.6*ratio),halfH=halfW/ratio;
    camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);renderer.render(scene,camera);
   };
@@ -45,14 +45,17 @@ export function IslandHomeView({furniture,position,selected,label,lowQuality}:Pr
    for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
-     root.position.set(f.x+(rotated?0:.5),0,f.z+(rotated?.5:0));root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
+     root.position.set(f.x+(rotated?0:.5),0,f.z+(rotated ? .5 : 0));root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      tile(root,'#ad6339',0,.29,0,1.78,.17,.46);
      tile(root,'#98522f',0,.59,-.17,1.78,.36,.12);
      for(const dx of [-.66,.66])tile(root,'#694b3a',dx,.14,0,.16,.28,.39);
     }else{
-     tile(live,'#356858',f.x,.085,f.z,.38,.16,.38);
-     shape(live,sphere,'#ffe8a4',f.x,.39,f.z,.32,.54,.32);
-     tile(live,'#356858',f.x,.69,f.z,.38,.096,.38);
+     const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
+     tile(root,'#356858',0,.085,0,.38,.16,.38);
+     shape(root,sphere,'#ffe8a4',0,.39,0,.32,.54,.32);
+     tile(root,'#356858',0,.69,0,.38,.096,.38);
+     tile(root,'#275247',.15,.40,.17,.058,.46,.057);
+     tile(root,'#94662b',-.09,.17,.196,.09,.095,.055);
     }
    }
    shape(live,sphere,'#386f6b',position.x,.21,position.z,.47,.43,.43);
