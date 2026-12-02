@@ -115,5 +115,5 @@
 .island-study>header>*{display:flex;align-items:center;gap:.22rem;}
 .island-study>header>span{color:#ffedab;text-align:right;}
 .island-study>header>button{padding-inline:.45rem;white-space:nowrap;}
-.island-study-question{position:relative;flex:1;min-height:0;overflow:auto;}
+.island-study-question{position:relative;z-index:0;isolation:isolate;flex:1;min-height:0;overflow:auto;}
 @media(max-width:385px){.island-hud .island-energy{padding-inline:.25rem;}.island-study>header>strong{display:none;}}

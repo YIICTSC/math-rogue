@@ -85,6 +85,8 @@ try{
  const savedPlace=await page.locator('[data-island-position]').getAttribute('data-island-position');
  await button('問題').tap();
  const study=page.locator('[data-island-study]');
+ const boardReturn=study.locator('.unit-board-return');
+ if(await boardReturn.waitFor({timeout:2500}).then(()=>true,()=>false))await boardReturn.click();
  for(let index=1;index<=5;index++){
    const stem=await study.locator('.basic-challenge-question h3').innerText();
    const nums=stem.match(/\d+/g).map(Number);
