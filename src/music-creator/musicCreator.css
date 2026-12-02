@@ -1,0 +1,75 @@
+.music-studio {
+  --ms-surface: #19263d;
+  --ms-border: #526484;
+  --ms-text: #f1f6ff;
+  --ms-muted: #c6d4ec;
+  --ms-accent: #75f2d2;
+  display: grid;
+  gap: .85rem;
+  color: var(--ms-text);
+  min-width: 0;
+}
+.music-studio :is(h2,h3,p) { margin: 0; }
+.music-studio small, .music-studio p { color: var(--ms-muted); }
+.music-studio .ms-title, .music-studio .ms-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .55rem;
+}
+.music-studio .ms-title { justify-content: space-between; align-items: center; }
+.music-studio .ms-title small { letter-spacing: .14em; color: var(--ms-accent); font-weight: 700; }
+.music-studio :is(label, .ms-editor, .ms-export, .ms-tracks, .ms-recording) { display: grid; gap: .35rem; min-width: 0; }
+.music-studio :is(input:not([type=checkbox]),select,button) {
+  color: var(--ms-text);
+  min-height: 42px;
+  max-width: 100%;
+  border: 1px solid var(--ms-border);
+  background: #233451;
+  border-radius: .5rem;
+}
+.music-studio :is(input:not([type=checkbox]),select) { padding: .25rem .45rem; }
+.music-studio input[type=range] { accent-color: var(--ms-accent); width: 8rem; }
+.music-studio input[type=checkbox] { accent-color: var(--ms-accent); width: 1.15rem; height: 1.15rem; }
+.music-studio button:disabled { opacity: .56; cursor: default; }
+.music-studio button:focus-visible, .music-studio input:focus-visible, .music-studio select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; z-index: 1; }
+.music-studio label.ms-check { display:flex; align-items:center; min-height:42px; gap:.45rem; }
+.music-studio .ms-accent { background: var(--ms-accent); color: #0b2523; font-weight: 800; }
+.music-studio :is(.ms-editor,.ms-export,.ms-tracks,.ms-transport) {
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+  border-radius: .8rem;
+  padding: .7rem;
+}
+.music-studio .ms-track-strip { display: flex; gap: .45rem; padding: .2rem; overflow-x:auto; }
+.music-studio .ms-track-strip button { flex-shrink: 0; max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-studio button[aria-pressed=true] { border-color: var(--ms-accent); box-shadow: inset 0 0 0 1px var(--ms-accent); }
+.music-studio .ms-track-strip .ms-track-keys { border-inline-start: .45rem solid #6adefc; }
+.music-studio .ms-track-strip .ms-track-bell { border-inline-start: .45rem solid #c6a7fe; }
+.music-studio .ms-track-strip .ms-track-bass { border-inline-start: .45rem solid #90f0b3; }
+.music-studio .ms-track-strip .ms-track-drums { border-inline-start: .45rem solid #ffbf68; }
+.music-studio .ms-track-strip .ms-track-recording { border-inline-start: .45rem solid #ff9cb0; }
+.music-studio .ms-bar-selector { align-items: center; }
+.music-studio .ms-bar-selector label { display:flex; align-items: center; }
+.music-studio .ms-grid-scroll { overflow: auto; padding: .2rem; }
+.music-studio .ms-grid {
+  display:grid;
+  grid-template-columns: 5.4rem repeat(16, minmax(30px, 1fr));
+  gap: 4px;
+  min-width: 630px;
+  align-items: center;
+}
+.music-studio .ms-grid small { text-align:center; }
+.music-studio .ms-grid .ms-beat { border-inline-start-color: #a4bbde; }
+.music-studio .ms-grid span { position:sticky; left:0; color:var(--ms-text); background: var(--ms-surface); font-size:.85rem; z-index: 1; }
+.music-studio .ms-grid button { padding: 0; min-width: 0; min-height: 34px; }
+.music-studio .ms-grid button[aria-pressed=true] { color: #0b2523; background:var(--ms-accent); }
+.music-studio .ms-grid button[aria-pressed=true]::after { content:'●'; }
+.music-studio .ms-grid button[data-playing=true] { outline: 2px solid #ffea8c; outline-offset: -2px; opacity: 1; }
+.music-studio .ms-record { border-color:#ff9cb0; color:#ffc8d3; }
+.music-studio .ms-clip, .music-studio .ms-alert { border: 1px solid var(--ms-border); border-radius: .55rem; padding: .55rem; }
+.music-studio .ms-clip { background: #263756; }
+.music-studio .ms-alert { background:#50402c; }
+.music-studio .ms-alert button { margin: .3rem; }
+.music-studio .ms-status { min-height: 1.5em; }
+@media (pointer: coarse) { .music-studio .ms-grid { grid-template-columns: 5.4rem repeat(16, minmax(40px, 1fr)); } .music-studio .ms-grid button { min-height: 40px; } }

@@ -72,10 +72,24 @@ export default function PrivacyControlsModal(props: Props) {
     } finally { setBusy(false); }
   };
 
-  const clearLocal = () => {
-    if (!window.confirm('この端末のゲーム進行、学習記録、設定をすべて削除します。サーバーデータは別のボタンで削除してください。続けますか？')) return;
-    storageService.clearAllLocalData();
-    window.location.reload();
+  const clearLocal = async () => {
+    const copy = (ja: string, en: string, hi: string) => languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hi : ja;
+    if (!window.confirm(copy(
+      'この端末のゲーム進行、学習記録、ゲーム内の録音・曲、設定をすべて削除します。サーバーデータは別のボタンで削除してください。続けますか？',
+      'Delete all game progress, learning records, in-game recordings and songs, and settings from this device? Use the other buttons to delete server data.',
+      'このたんまつのゲーム、べんきょうのきろく、ゲームないのろくおん・きょく、せっていをすべてけすよ。サーバーのデータはべつのボタンでけしてね。つづける？',
+    ))) return;
+    setBusy(true); setMessage('');
+    try {
+      const {clearMusicLibrary} = await import('../music-creator/library');
+      await clearMusicLibrary();
+      storageService.clearAllLocalData();
+      window.location.reload();
+    } catch {
+      setMessage(copy('端末のデータを削除できませんでした。別のタブで学習ローグを開いている場合は閉じて、もう一度お試しください。',
+        'Could not clear local data. Close any other Learning Rogue tabs and try again.',
+        'たんまつのデータをけせなかったよ。ほかのタブでがくしゅうローグをひらいていたら、とじてからもういちどためしてね。'));
+    } finally { setBusy(false); }
   };
 
   return <div data-gamepad-modal data-gamepad-initial-scope="privacy-controls" className="fixed inset-0 z-[10090] flex items-center justify-center bg-black/90 p-3" role="dialog" aria-modal="true" aria-labelledby="privacy-controls-title">
@@ -95,7 +109,7 @@ export default function PrivacyControlsModal(props: Props) {
         {managementProfile && settings.learningAggregationAuthorizedAt && <button disabled={busy} onClick={() => void revokeLearningConsent()} className="flex items-center justify-center gap-2 rounded-xl border border-amber-500 bg-amber-950 px-4 py-3 font-black text-amber-100"><ShieldCheck size={17} />{t('学習集計の許可を取り消す')}</button>}
         {managementProfile && <button disabled={busy} onClick={() => void requestLearningDeletion()} className="flex items-center justify-center gap-2 rounded-xl border border-rose-500 bg-rose-950 px-4 py-3 font-black text-rose-100"><Trash2 size={17} />{t('学習集計データを削除申請')}</button>}
         {onlineProfile && <button disabled={busy} onClick={() => void deleteRanking()} className="flex items-center justify-center gap-2 rounded-xl border border-rose-500 bg-rose-950 px-4 py-3 font-black text-rose-100"><Trash2 size={17} />{t('ランキングデータを削除')}</button>}
-        <button disabled={busy} onClick={clearLocal} className="flex items-center justify-center gap-2 rounded-xl border border-rose-700 bg-slate-900 px-4 py-3 font-black text-rose-200"><Trash2 size={17} />{t('この端末の全データを削除')}</button>
+        <button disabled={busy} onClick={() => void clearLocal()} className="flex items-center justify-center gap-2 rounded-xl border border-rose-700 bg-slate-900 px-4 py-3 font-black text-rose-200"><Trash2 size={17} />{t('この端末の全データを削除')}</button>
       </div>
       {message && <p className="mt-4 rounded-xl border border-cyan-800 bg-cyan-950/40 p-3 text-sm font-bold text-cyan-100">{message}</p>}
       <div className="mt-5 flex flex-wrap gap-3 text-xs font-bold text-cyan-300">

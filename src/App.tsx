@@ -21496,6 +21496,7 @@ const App: React.FC = () => {
                     <div className="absolute inset-0">
                         <ModeSelectionScreen
                             onSelectMode={handleMiniGameModeSelect}
+                            bypassUnitRotation={Boolean(assignmentProblemSource)}
                             onBack={() => {
                                 setPendingMiniGameScreen(null);
                                 setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }));
@@ -21546,6 +21547,7 @@ const App: React.FC = () => {
                     <div className="absolute inset-0 z-[1200] isolate bg-slate-950">
                         <ModeSelectionScreen
                             onSelectMode={handleModeSelect}
+                            bypassUnitRotation={Boolean(assignmentProblemSource)}
                             onBack={() => setPendingResumeProblemSelection(false)}
                             languageMode={languageMode}
                             modeMasteryMap={Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100]))}
@@ -21559,6 +21561,7 @@ const App: React.FC = () => {
                     <div className="absolute inset-0">
                         <ModeSelectionScreen
                             onSelectMode={handleModeSelect}
+                            bypassUnitRotation={Boolean(assignmentProblemSource)}
                             onBack={returnToTitle}
                             languageMode={languageMode}
                             modeMasteryMap={Object.fromEntries(Object.entries(modeCorrectCounts).map(([mode, count]) => [mode, count >= 100]))}

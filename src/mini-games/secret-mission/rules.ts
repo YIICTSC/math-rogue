@@ -111,7 +111,7 @@ export interface View {
   lesson:string;map:MapId;large:boolean;roster:Roster[];group:number;groups:{id:number;count:number;phase:Phase;done:number;total:number}[];
   canStart:boolean;canRematch:boolean;self?:Actor;actors:Actor[];bodies:{id:string;x:number;z:number;name:string}[];
   role?:Role;allies:string[];hint:ActionHint;completed:number[];assigned:number[];task?:TaskView;
-  clock:number;done:number;total:number;alarm?:Alarm;meeting?:MeetingView;winner?:Winner;won?:boolean;report?:StudyStats;
+  clock:number;done:number;total:number;alarm?:Alarm;meeting?:MeetingView;winner?:Winner;won?:boolean;report?:StudyStats;correctAnswers?:number;correctModes?:string[];
   reports?:StudyReport[];stunReady?:number;sabotageReady?:number;abilityReady?:number;notes?:string[];camera?:number;
   event?:{serial:number;kind:EventKind};
 }

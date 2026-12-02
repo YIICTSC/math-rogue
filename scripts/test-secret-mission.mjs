@@ -57,10 +57,12 @@ try{
   assert.equal(game.view(b.id,tick).task,undefined);
   const token=view.task.token;
   send(game,a.id,'answer',{token,text:'3'});
-  assert.equal(g.done,0);assert.equal(a.stats.correct,0);
+  assert.equal(g.done,0);assert.equal(a.stats.correct,0);assert.equal(game.view(a.id,tick).correctAnswers,0);
   advance(game,350);send(game,a.id,'answer',{token,text:'－３'});
   send(game,a.id,'answer',{token,text:'－３'});
   assert.equal(g.done,1);assert.equal(a.stats.correct,1);assert.equal(a.stats.answers,2);
+  assert.equal(game.view(a.id,tick).correctAnswers,1);assert.equal(game.view(b.id,tick).correctAnswers,0);
+  assert.deepEqual(game.view(a.id,tick).correctModes,['MATH_G7_U01']);assert.deepEqual(game.view(b.id,tick).correctModes,[]);
   assert(a.completed.has(station),'Completion is durable and only counted once');
 
   Object.assign(attacker,{x:point.x+.8,z:point.z});Object.assign(b,{x:point.x-1,z:point.z});

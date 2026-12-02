@@ -1,3 +1,4 @@
+import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 import { drawProblemVisual } from '../utils/drawProblemVisual';
 
@@ -139,7 +140,7 @@ const isEnglishSpeakingReviewMode = (mode: string) =>
 
 const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onComplete, mode, modePool, onModeCorrect, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, customProblems = EMPTY_CUSTOM_PROBLEMS, problemOffset = 0, reviewProblem = null, assignmentUnits, debugProblems = EMPTY_DEBUG_PROBLEMS, previewOnly = false }) => {
   const pointQuestionRef = React.useRef<{problem:unknown;index:number;receipt:string}>({problem:null,index:-1,receipt:''});
-  const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=crypto.randomUUID();}return q.receipt;};
+  const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=createAnswerReceipt();}return q.receipt;};
   const [problems, setProblems] = useState<ExtendedGeneralProblem[]>([]);
   const [currentProblemIndex, setCurrentProblemIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -417,7 +418,6 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
       setFeedback('CORRECT');
       try { audioService.playSound('correct'); } catch { /* Audio failure must not strand the answered question. */ }
       if (!previewOnly) {
-        onModeCorrect?.(problems[currentProblemIndex].sourceMode, 1);
         const currentTotal = storageService.getMathCorrectCount();
         storageService.saveMathCorrectCount(currentTotal + 1);
         const currentStreak = storageService.getHintStreaks()[problems[currentProblemIndex].sourceMode] || 0;
@@ -449,9 +449,10 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
       storageService.markProblemCycleCorrect(cycleScope, answerResult.problemKey);
     }
 
-    if (!previewOnly && debugProblems.length === 0) void awardAnswer(answerResult);
+    if (!debugSkip && !previewOnly && debugProblems.length === 0) void awardAnswer(answerResult);
 
     setTimeout(() => {
+      if (isCorrect && !previewOnly) onModeCorrect?.(answerResult.mode, 1);
       onAnswerResult?.(answerResult);
       if (isChallenge) {
           onComplete(isCorrect ? 1 : 0);
@@ -465,7 +466,7 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
         onComplete(isCorrect ? correctCount + 1 : correctCount);
       }
     }, 1200);
-  }, [correctCount, currentProblemIndex, isAnswered, isChallenge, onAnswerResult, onComplete, onModeCorrect, previewOnly, problems, stopPronunciation]);
+  }, [correctCount, currentProblemIndex, debugSkip, debugProblems.length, isAnswered, isChallenge, onAnswerResult, onComplete, onModeCorrect, previewOnly, problems, stopPronunciation]);
 
   const handleAnswer = (option: string) => {
     if (currentProblem) submitAnswerResult(option === currentProblem.actualCorrectAnswer, option);
