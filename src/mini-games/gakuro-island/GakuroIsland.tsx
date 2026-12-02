@@ -13,7 +13,8 @@ import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
 import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
-import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type DishId} from './farmCatalog';
+import {IslandKitchenVisual} from './IslandKitchenVisual';
+import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,type CropId,type DishId} from './farmCatalog';
 import {farmPlots,claimFarmStarter,buyCropSeed,sowCrop,waterCrop,harvestCrop,cookIslandDish} from './farm';
 import type {IslandFarmMarker} from './islandSceneTypes';
 import {IslandProblemPicker,IslandStudy,type IslandProblemChoice} from './IslandLearning';
@@ -349,6 +350,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const copy=messages[result.code];
    setMessage(copy?copy[lang]:success?L('畑の作業ができました。','Garden action complete.','はたけの さぎょうが できたよ。'):L('今はこの作業ができません。','This garden action is not available now.','いまは この さぎょうが できません。'));
    if(success&&sound)audioService.playSound('select');
+   return success;
  };
  const openMuseum=()=>{clearControls();setMessage('');setPanel('museum');};
  const makeDonation=(room:MuseumRoom,id:ExhibitId)=>{
@@ -697,14 +699,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onSow={crop=>useFarm(s=>sowCrop(s,activeFarm.id,crop as CropId))}
        onWater={()=>useFarm(s=>waterCrop(s,activeFarm.id))}
        onHarvest={()=>useFarm(s=>harvestCrop(s,activeFarm.id))}/>}
-      {panel==='kitchen'&&state&&<>
-       <p>{L('畑の作物で料理を作れます。できた料理は商店で売れます。','Cook with your garden crops and sell the dishes at the market.','はたけで とれた やさいや くだもので りょうりを つくろう。おみせで うれるよ。')}</p>
-       <p role="status">{message}</p>
-       <ul className="island-list">{DISH_IDS.map(id=>{
-        const recipe=DISH_CATALOG[id],count=state.inventory[recipe.ingredient]??0;
-        return <li key={id}><span><CookingPot size={17}/>{recipe.names[lang]}<br/><small>{item(recipe.ingredient)} × 1（{count}）</small></span><button data-farm-cook={id} disabled={count===0} onClick={()=>useFarm(s=>cookIslandDish(s,id))}>{L('料理する','Cook','りょうり する')}</button></li>;
-       })}</ul>
-      </>}
+      {panel==='kitchen'&&state&&<IslandKitchenVisual lang={lang} lowQuality={lowQuality} notice={message} inventory={state.inventory} itemName={item}
+       onCook={id=>useFarm(s=>cookIslandDish(s,id))===true}/>}
       {panel==='inventory'&&<>
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <ul className="island-list">{Object.entries(state?.inventory??{}).filter(([,n])=>Number(n)>0).map(([k,n])=><li key={k}>{item(k)}<b>{String(n)}</b></li>)}</ul>
