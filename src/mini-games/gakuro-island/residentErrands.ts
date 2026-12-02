@@ -1,0 +1,70 @@
+import {canWalk,getConditions,getIsland,getResidents,MAX_COINS,type IslandState} from './engine';
+import {MAX_FRIENDSHIP,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
+import {spendIslandEnergy} from './islandEnergy';
+
+const ERRAND_ITEMS={
+  komugi:['flower','wood','shell'],
+  yuzuha:['wood','flower','stone'],
+  mameta:['stone','wood','flower'],
+  shion:['shell','stone','flower'],
+} as const;
+export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
+export interface ResidentErrandRecord {day:number;completed:boolean}
+export interface ResidentErrand {
+  residentId:ResidentId; item:ErrandItem; coins:number; friendship:number; day:number;
+  status:'offered'|'accepted'|'completed';
+}
+export type ErrandCode='accepted'|'delivered'|'unknown-resident'|'too-far'|'clock-rollback'|
+  'already-accepted'|'already-completed'|'not-accepted'|'no-item'|'need-energy'|'full';
+export interface ResidentErrandResult {state:IslandState;code:ErrandCode;errand?:ResidentErrand}
+const FRIENDSHIP_REWARD=2;
+const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
+function stableHash(text:string){
+  let h=2166136261;
+  for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
+  return (h^(h>>>16))>>>0;
+}
+export function residentErrand(state:IslandState,id:string):ResidentErrand|null {
+  if(!known(id))return null;
+  const {day}=getConditions(state),current=state.residentErrands[id];
+  const pool=ERRAND_ITEMS[id],item=pool[(stableHash(state.seed+':'+id)+day-1)%pool.length];
+  const coins=item==='shell'?28:item==='flower'?25:item==='wood'?22:19;
+  return {residentId:id,item,coins,friendship:FRIENDSHIP_REWARD,day,
+    status:current?.day!==day?'offered':current.completed?'completed':'accepted'};
+}
+function interactCheck(state:IslandState,errand:ResidentErrand):ErrandCode|null {
+  const {residentId,day}=errand,p=state.position;
+  const npc=getResidents(state).find(npc=>npc.id===residentId);
+  if(!npc||!canWalk(getIsland(state.seed),p)||Math.abs(p.x-npc.x)+Math.abs(p.z-npc.z)>1)return 'too-far';
+  if(day<state.residentErrandDay||day<(state.residentErrands[residentId]?.day??0))return 'clock-rollback';
+  return null;
+}
+export function acceptResidentErrand(state:IslandState,id:string):ResidentErrandResult {
+  const errand=residentErrand(state,id);
+  if(!errand)return {state,code:'unknown-resident'};
+  const issue=interactCheck(state,errand);
+  if(issue)return {state,code:issue,errand};
+  if(errand.status==='accepted')return {state,code:'already-accepted',errand};
+  if(errand.status==='completed')return {state,code:'already-completed',errand};
+  return {state:{...state,residentErrandDay:errand.day,residentErrands:{...state.residentErrands,
+    [errand.residentId]:{day:errand.day,completed:false}}},code:'accepted',errand:{...errand,status:'accepted'}};
+}
+export function deliverResidentErrand(state:IslandState,id:string):ResidentErrandResult {
+  const errand=residentErrand(state,id);
+  if(!errand)return {state,code:'unknown-resident'};
+  const issue=interactCheck(state,errand);
+  if(issue)return {state,code:issue,errand};
+  if(errand.status==='completed')return {state,code:'already-completed',errand};
+  if(errand.status!=='accepted')return {state,code:'not-accepted',errand};
+  const {residentId,item,day,coins}=errand;
+  if(!Number.isInteger(state.inventory[item])||state.inventory[item]<1)return {state,code:'no-item',errand};
+  if(state.coins+coins>MAX_COINS)return {state,code:'full',errand};
+  const paid=spendIslandEnergy(state);
+  if(!paid)return {state,code:'need-energy',errand};
+  const current=state.friendships[residentId]??{points:0,lastTalkDay:0,lastGiftDay:0};
+  const points=Math.min(MAX_FRIENDSHIP,current.points+errand.friendship);
+  return {state:{...paid,coins:state.coins+coins,inventory:{...state.inventory,[item]:state.inventory[item]-1},
+    residentErrandDay:day,residentErrands:{...state.residentErrands,[residentId]:{day,completed:true}},
+    friendships:{...state.friendships,[residentId]:{...current,points}}},
+    code:'delivered',errand:{...errand,friendship:points-current.points,status:'completed'}};
+}

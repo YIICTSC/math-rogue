@@ -1,13 +1,15 @@
 import React from 'react';
-import {Gift,Heart,MessagesSquare} from 'lucide-react';
+import {BookOpen,ClipboardList,Gift,Heart,MessagesSquare} from 'lucide-react';
 import type {IslandState,Item} from './engine';
 import {RESIDENT_GIFT_ITEMS,residentFriendship} from './friendship';
+import {residentErrand} from './residentErrands';
 import './islandFriendship.css';
 
-type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void};
-export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift}:Props){
+type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void;onAccept:()=>void;onDeliver:()=>void;onStudy:()=>void};
+export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift,onAccept,onDeliver,onStudy}:Props){
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
  const info=residentFriendship(state,id),choices=RESIDENT_GIFT_ITEMS.filter(item=>state.inventory[item]>0);
+ const errand=residentErrand(state,id);
  const levels=[L('知り合い','Acquaintance','しりあい'),L('顔なじみ','Familiar face','かおなじみ'),L('友だち','Friend','ともだち'),L('大切な友だち','Close friend','たいせつな ともだち')];
  return <div className="island-friendship" data-island-resident={id} data-resident-friendship={info.points}>
   <div className="island-friendship-card"><div className="island-friendship-icon" aria-hidden><MessagesSquare size={24}/></div>
@@ -16,6 +18,20 @@ export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,la
   </div>
   <blockquote>{dialogue}</blockquote>
   <p className="island-friendship-notice" role="status">{notice}</p>
+  {errand&&<section className="island-errand" data-resident-errand={errand.status} data-resident-errand-item={errand.item}>
+   <h3><ClipboardList size={17} aria-hidden/>{L('きょうのおつかい','Today’s errand','きょうの おつかい')}</h3>
+   {errand.status==='completed'?<p>{L('おつかい完了。ありがとう！','Errand complete. Thank you!','おつかい おわり。ありがとう！')}</p>:<>
+    <p>{L(itemName(errand.item)+'を1つ探しているんだ。時間があったらお願い。','I’m looking for one '+itemName(errand.item)+'. Help if you have time.','だれか '+itemName(errand.item)+'を ひとつ もってきて くれないかな。')}</p>
+    <dl><div><dt>{L('お礼','Reward','おれい')}</dt><dd>{errand.coins} {L('島コイン','island coins','しまコイン')}</dd></div>
+     <div><dt>{L('なかよし度','Friendship','なかよしど')}</dt><dd>+{errand.friendship}</dd></div></dl>
+    {errand.status==='offered'?<button type="button" data-resident-errand-action="accept" onClick={onAccept}>{L('引き受ける','Accept the errand','ひきうける')}</button>:
+     <div className="island-errand-actions">
+      <button type="button" data-resident-errand-action="deliver" onClick={onDeliver} disabled={state.energy<=0||state.inventory[errand.item]<1}>{L('おつかいの品を渡す','Deliver the item','おつかいの しなを わたす')} · 1</button>
+      {state.energy<=0&&<button type="button" onClick={onStudy}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>}
+      {state.inventory[errand.item]<1&&<small>{L('まだ持っていません。','You don’t have this item yet.','まだ もっていないよ。')}</small>}
+     </div>}
+   </>}
+  </section>}
   <h3><Gift size={17} aria-hidden/>{L('贈り物','Gifts','おくりもの')}</h3>
   <p>{L('好物','Favorites','すきな もの')}: {info.likes.map(itemName).join('・')}</p>
   {info.giftedToday?<p data-resident-gifted>{L('きょうの贈り物はもう渡しました。','A gift has already been given today.','きょうは もう おくりものを わたしたよ。')}</p>:
