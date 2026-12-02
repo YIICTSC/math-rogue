@@ -1,6 +1,6 @@
 import {renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
-import {connectRecordingEffects, normalizeRecordingEffects} from './recordingEffects';
+import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
@@ -67,17 +67,18 @@ export function auditionNote(ctx: AudioContext, track: Track, note: Note, bpm: n
   window.setTimeout(() => gain.disconnect(), 950);
 }
 export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars,
-  options: {masterCompression?: boolean} = {}): Promise<AudioBuffer> {
+  options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {
   const step = stepSeconds(project.bpm);
+  const sampleRate = options.sampleRate ?? SAMPLE_RATE;
   const skip = fromBar > 0 && audibleTracks(project.tracks).some(track =>
-    track.instrument === 'recording' && track.clips.length > 0 && Object.values(normalizeRecordingEffects(track.effects)).some(Boolean))
+    track.instrument === 'recording' && track.clips.length > 0 && hasRecordingEffects(track.effects))
     ? fromBar * 16 * step : 0;
   // Render the effects' lead-in before cropping a bar, so echoes and room
   // tails from earlier bars sound the same as they do in the full song.
   const start = skip ? 0 : fromBar * 16 * step;
   const end = toBar * 16 * step;
   const seconds = end - start;
-  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * SAMPLE_RATE)), SAMPLE_RATE);
+  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
   let master: AudioNode = ctx.destination;
   if (options.masterCompression !== false) {
     const compressor = ctx.createDynamicsCompressor();
@@ -88,8 +89,8 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   }
   await Promise.all(audibleTracks(project.tracks).map(async track => {
     const amp = ctx.createGain();
-    amp.gain.value = track.gain;
-    if (typeof ctx.createStereoPanner === 'function') {
+    amp.gain.value = options.trackMix === false ? 1 : track.gain;
+    if (options.trackMix !== false && typeof ctx.createStereoPanner === 'function') {
       const pan = ctx.createStereoPanner();
       pan.pan.value = track.pan;
       amp.connect(pan).connect(master);
@@ -126,8 +127,8 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   }));
   const rendered = await ctx.startRendering();
   if (!skip) return rendered;
-  const first = Math.min(rendered.length - 1, Math.round(skip * SAMPLE_RATE));
-  const cropped = ctx.createBuffer(2, rendered.length - first, SAMPLE_RATE);
+  const first = Math.min(rendered.length - 1, Math.round(skip * sampleRate));
+  const cropped = ctx.createBuffer(2, rendered.length - first, sampleRate);
   for (let ch=0;ch<2;ch++) cropped.copyToChannel(rendered.getChannelData(ch).subarray(first),ch);
   return cropped;
 }

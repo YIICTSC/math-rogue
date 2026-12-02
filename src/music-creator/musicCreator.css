@@ -116,8 +116,9 @@
 .music-studio .ms-measures { display:grid; grid-template-columns:repeat(var(--ms-bars),minmax(0,1fr)); min-width:0; position:relative; min-height:100%; }
 .music-studio .ms-lane-label { position:sticky; left:0; z-index:2; background:#1c2638; min-width:0; }
 .music-studio .ms-ruler-label { display:flex; align-items:center; padding-left:10px; color:#bac9de; font-size:11px; }
-.music-studio button.ms-track-label { display:flex; gap:7px; align-items:center; text-align:left; border-radius:0; padding:3px 6px 3px 8px; border-width:0 0 0 3px; border-color:var(--ms-color); color:var(--ms-color); }
-.music-studio button.ms-track-label[aria-pressed=true] { background:#28445b; box-shadow:inset -2px 0 var(--ms-color); }
+.music-studio .ms-track-card { display:grid; align-content:start; border-left:3px solid var(--ms-color); }
+.music-studio .ms-lane-row[data-selected=true] .ms-track-card { background:#28445b; box-shadow:inset -2px 0 var(--ms-color); }
+.music-studio button.ms-track-label { display:flex; gap:7px; align-items:center; text-align:left; border-radius:0; padding:3px 6px 3px 8px; border:0; min-height:30px; background:transparent; color:var(--ms-color); }
 .music-studio button.ms-track-label:disabled { opacity:1; }
 .music-studio .ms-track-label svg { flex:none; }
 .music-studio .ms-track-label span { flex:1; min-width:0; }
@@ -296,4 +297,17 @@
 @media (max-width:400px) {
   .music-studio .ms-add select { flex:1 1 auto; }
   .music-studio .ms-add span { display:none; }
+}
+
+.music-studio .ms-quick-mix { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:0 4px 4px; }
+.music-studio .ms-quick-mix button { display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:28px;height:28px;padding:1px;color:#d2deec;background:#192439;border:1px solid #465673;border-radius:5px; }
+.music-studio .ms-quick-mix button:is([aria-pressed=true],[aria-expanded=true]) { color:#fff1af;background:#3f4257;border-color:var(--ms-color); }
+.music-studio .ms-quick-mix button small { font-size:9px;letter-spacing:-.04em; }
+.music-studio .ms-quick-slider { display:grid;gap:2px;padding:1px 6px 5px;min-width:0;font-size:10px;color:#e2eeff; }
+.music-studio .ms-quick-slider span { display:flex;gap:3px;justify-content:space-between;align-items:baseline; }
+.music-studio .ms-quick-slider input { width:100%;min-width:0;height:19px;margin:0;accent-color:var(--ms-color); }
+@media (max-width:740px) {
+  .music-studio .ms-quick-mix button { height:29px;min-height:29px; }
+  .music-studio .ms-quick-mix button svg { width:13px; }
+  .music-studio .ms-quick-mix button small { font-size:8px; }
 }

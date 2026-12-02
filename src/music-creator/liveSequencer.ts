@@ -1,18 +1,20 @@
 import {scheduleSequenceNote} from './audio';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
 
+export type RecordingStem={trackId:string;buffer:AudioBuffer};
 interface Options {
   ctx:AudioContext;
   readProject:()=>MusicProject;
   fromBar:number;
   toBar:number;
   loop:boolean;
-  recordingMix?:AudioBuffer;
+  recordingStems?:RecordingStem[];
   onStep:(step:number)=>void;
   onEnd:()=>void;
 }
 export interface LiveSequence {
   stop:()=>void;
+  updateMix:()=>void;
   updateNote:(track:Track,step:number,pitch:number,note?:Note)=>void;
 }
 const LOOKAHEAD=.065;
@@ -24,27 +26,54 @@ const key=(id:string,step:number,pitch:number)=>JSON.stringify([id,step,pitch]);
  * Read current note rows before scheduling each slot; only hold one short
  * lookahead so edits stay interactive and offline WAV rendering stays independent.
  */
-export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingMix,onStep,onEnd}:Options):LiveSequence {
+export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingStems=[],onStep,onEnd}:Options):LiveSequence {
   const rangeStart=fromBar*16, span=(toBar-fromBar)*16;
   const stepDuration=stepSeconds(readProject().bpm), sequenceDuration=span*stepDuration;
   const start=ctx.currentTime+.035;
   const compressor=ctx.createDynamicsCompressor();
   compressor.threshold.value=-8; compressor.ratio.value=7; compressor.connect(ctx.destination);
-  const recording=recordingMix?ctx.createBufferSource():undefined;
-  if(recording&&recordingMix) {
-    recording.buffer=recordingMix; recording.loop=loop;
-    recording.loopEnd=Math.min(sequenceDuration, recordingMix.duration);
-    recording.connect(compressor); recording.start(start);
-  }
   let next=0, lastStep=-1, stopped=false, interval=0, frame=0;
   const outputs=new Map<string,{gain:GainNode;pan?:StereoPannerNode}>();
   const pending=new Map<string,Map<number,{at:number;gate:GainNode}>>();
+  const getOutput=(track:Track)=>{
+    const existing=outputs.get(track.id);
+    if(existing) return existing;
+    const gain=ctx.createGain();
+    gain.gain.value=track.gain;
+    const pan=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():undefined;
+    if(pan){pan.pan.value=track.pan;gain.connect(pan).connect(compressor);}else gain.connect(compressor);
+    const output={gain,pan};outputs.set(track.id,output);
+    return output;
+  };
+  const updateMix=()=>{
+    if(stopped)return;
+    const {tracks}=readProject();
+    const audible=new Set(audibleTracks(tracks).map(track=>track.id));
+    const now=ctx.currentTime;
+    for(const track of tracks){
+      const output=outputs.get(track.id);
+      if(!output)continue;
+      output.gain.gain.setTargetAtTime(audible.has(track.id)?track.gain:0,now,.012);
+      output.pan?.pan.setTargetAtTime(track.pan,now,.012);
+    }
+  };
+  const recordings=recordingStems.flatMap(({trackId,buffer})=>{
+    const track=readProject().tracks.find(t=>t.id===trackId);
+    if(!track) return [];
+    const node=ctx.createBufferSource();
+    node.buffer=buffer;node.loop=loop;
+    node.loopEnd=Math.min(sequenceDuration,buffer.duration);
+    node.connect(getOutput(track).gain);
+    node.start(start);
+    return [node];
+  });
+  updateMix();
   const slotStep=(ordinal:number)=>rangeStart+ordinal%span;
   const stop=()=>{
     if(stopped) return;
     stopped=true;
     window.clearInterval(interval); cancelAnimationFrame(frame);
-    if(recording) {try{recording.stop();}catch{} recording.disconnect();}
+    for(const recording of recordings) {try{recording.stop();}catch{} recording.disconnect();}
     for(const gates of pending.values())for(const {gate} of gates.values())gate.disconnect();
     pending.clear();
     for(const {gain,pan} of outputs.values()){gain.disconnect();pan?.disconnect();}
@@ -53,14 +82,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingM
   const schedule=(track:Track,note:Note,ordinal:number)=>{
     const id=key(track.id,note.step,note.pitch), at=start+ordinal*stepDuration;
     if(stopped||pending.get(id)?.has(ordinal)) return;
-    let output=outputs.get(track.id);
-    if(!output) {
-      const gain=ctx.createGain();
-      gain.gain.value=track.gain;
-      const pan=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():undefined;
-      if(pan){pan.pan.value=track.pan;gain.connect(pan).connect(compressor);}else gain.connect(compressor);
-      output={gain,pan};outputs.set(track.id,output);
-    }
+    const output=getOutput(track);
     const gate=ctx.createGain();
     gate.connect(output.gain);
     const entries=pending.get(id)??new Map<number,{at:number;gate:GainNode}>();
@@ -95,7 +117,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingM
   };
   interval=window.setInterval(fill,INTERVAL_MS);
   fill(); tick();
-  return {stop,updateNote:(track,step,pitch,note)=>{
+  return {stop,updateMix,updateNote:(track,step,pitch,note)=>{
     if(stopped||step<rangeStart||step>=rangeStart+span) return;
     const now=ctx.currentTime;
     if(!note) {

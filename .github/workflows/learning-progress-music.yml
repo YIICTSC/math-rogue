@@ -50,6 +50,8 @@ jobs:
           node scripts/test-unit-rotation-browser.mjs
           node scripts/test-music-creator-browser.mjs
           node scripts/test-music-creator-effects-browser.mjs
+          node scripts/test-music-creator-quick-mixer-browser.mjs
+          node scripts/test-music-creator-bar-copy-browser.mjs
           node scripts/test-music-creator-palette-browser.mjs
       - run: pnpm run server:build
       - run: pnpm run build

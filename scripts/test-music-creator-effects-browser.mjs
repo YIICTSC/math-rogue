@@ -40,6 +40,20 @@ try {
   assert.equal(await monitor.isChecked(),false);
   await preset.selectOption('space');
   await page.getByText('エフェクトを調整',{exact:true}).click();
+  const bypass=page.getByLabel('バイパス（原音）');
+  const drive=page.getByRole('slider',{name:'オーバードライブ',exact:true});
+  const cabinet=page.getByRole('slider',{name:'ギターアンプ風',exact:true});
+  await preset.selectOption('amp');
+  assert.equal(await drive.inputValue(),'0.72');
+  assert.equal(await cabinet.inputValue(),'0.82');
+  await bypass.check();
+  assert.equal(await drive.inputValue(),'0.72','Bypass preserves knob settings');
+  await bypass.uncheck();
+  await preset.selectOption('synth');
+  assert.equal(await page.getByRole('slider',{name:'シンセ声',exact:true}).inputValue(),'0.88');
+  const fit=await page.locator('.ms-record-fx').evaluate(node=>node.scrollWidth<=node.clientWidth+1);
+  assert(fit,'Recording controls fit a phone viewport');
+  await preset.selectOption('space');
   const delay=page.getByRole('slider',{name:'ディレイ',exact:true});
   assert.equal(await delay.inputValue(),'0.3');
   await delay.fill('0.8');
@@ -59,7 +73,7 @@ try {
   const sound=await page.evaluate(async()=>{
     const lib=await import('/src/music-creator/library.ts');
     const {renderProject,toWav}=await import('/src/music-creator/audio.ts');
-    const {normalizeRecordingEffects}=await import('/src/music-creator/recordingEffects.ts');
+    const {connectRecordingEffects,hasRecordingEffects,normalizeRecordingEffects,RECORDING_EFFECTS}=await import('/src/music-creator/recordingEffects.ts');
     const [project]=await lib.loadProjects();
     const clipTrack=project.tracks.find(t=>t.instrument==='recording');
     const clip=clipTrack.clips[0];
@@ -70,7 +84,7 @@ try {
     const fullDiff=(a,b)=>a.getChannelData(0).reduce((s,x,i)=>s+Math.abs(x-b.getChannelData(0)[i]),0);
     const tail=(buf,after)=>buf.getChannelData(0).subarray(Math.round(after*buf.sampleRate)).reduce((s,x)=>s+x*x,0);
     const independent={};
-    for (const key of ['compressor','chorus','delay','reverb','radio']) {
+    for (const [key] of RECORDING_EFFECTS) {
       const single=await renderProject(byTrack({...normalizeRecordingEffects(),[key]:.8}));
       independent[key]=fullDiff(dry,single);
     }
@@ -79,18 +93,47 @@ try {
     const latePart=await renderProject(late,1,2);
     const offset=Math.round(16*15/project.bpm*lateFull.sampleRate);
     const partDiff=latePart.getChannelData(0).reduce((sum,v,i)=>sum+Math.abs(v-lateFull.getChannelData(0)[offset+i]),0);
+    const draw=async(fx,bpm,source)=>{
+      const sampleRate=24000;
+      const ctx=new OfflineAudioContext(1,24000,sampleRate);
+      const graph=connectRecordingEffects(ctx,ctx.destination,fx,bpm);
+      const signal=ctx.createBuffer(1,12000,sampleRate);
+      const samples=signal.getChannelData(0);
+      if(source==='impulse') samples[1200]=.7;
+      if(source==='loud') for(let i=0;i<samples.length;i++) samples[i]=2*Math.sin(i*.075);
+      const input=ctx.createBufferSource();
+      input.buffer=signal;
+      input.connect(graph.input);
+      input.start();
+      return (await ctx.startRendering()).getChannelData(0);
+    };
+    const all=Object.fromEntries(RECORDING_EFFECTS.map(([key])=>[key,1]));
+    const stacked=await draw({...all,compressor:0},90,'loud');
+    const mute=await draw(all,90,'silent');
+    const unprocessed=await draw(null,90,'loud');
+    const bypassed=await draw({...all,bypass:true},90,'loud');
+    const firstEcho=async bpm=>(await draw({delay:1},bpm,'impulse')).findIndex((x,i)=>i>1400&&Math.abs(x)>.001);
     const hash=bytes=>crypto.subtle.digest('SHA-256',bytes).then(a=>Array.from(new Uint8Array(a)).join(','));
     return {wetWav:(await toWav(wet).arrayBuffer()).byteLength,diff:fullDiff(dry,wet),dryTail:tail(dry,clip.trimEnd+.07),
       wetTail:tail(wet,clip.trimEnd+.07),rawHash:await hash(rawBytes),afterHash:await hash(await clip.audio.arrayBuffer()),
-      partDiff,independent,levels:clipTrack.effects,bad:normalizeRecordingEffects({delay:3,radio:-1,reverb:NaN})};
+      partDiff,independent,stackPeak:stacked.reduce((peak,n)=>Math.max(peak,Math.abs(n)),0),
+      silencePeak:mute.reduce((peak,n)=>Math.max(peak,Math.abs(n)),0),
+      bypassIdentical:unprocessed.every((x,i)=>x===bypassed[i]) && !hasRecordingEffects({...all,bypass:true}),
+      delays:[await firstEcho(50),await firstEcho(150)],levels:clipTrack.effects,bad:normalizeRecordingEffects({delay:3,radio:-1,reverb:NaN})};
   });
   assert(sound.diff>0.1&&sound.wetWav>44);
   assert(sound.wetTail>sound.dryTail+0.0001,'Reverb and echo have an audible tail after the dry take');
   assert.equal(sound.rawHash,sound.afterHash);
   assert(sound.partDiff<1e-4,'Bar preview retains earlier bars’ effect tails');
-  assert(Object.values(sound.independent).every(n=>n>0.01),'Each of the five effects modifies actual audio');
+  for (const [key,value] of Object.entries(sound.independent)) assert(value>0.01,`Effect ${key} modifies actual audio`);
+  assert(sound.stackPeak>0.001&&sound.stackPeak<0.98,'All effects can be stacked without runaway peaks');
+  assert(sound.silencePeak<1e-7,'Modulation effects add no independently audible oscillator');
+  assert(sound.bypassIdentical,'Global bypass is sample-identical to the dry graph');
+  for(const [actual,expected] of sound.delays.map((sample,i)=>[sample,[15600,6000][i]]))
+    assert(Math.abs(actual-expected)<16,`Tempo delay first echo at sample ${expected}; got ${actual}`);
   assert.equal(sound.levels.delay,.8);
-  assert.deepEqual(sound.bad,{delay:1,radio:0,reverb:0,chorus:0,compressor:0});
+  assert.equal(sound.bad.delay,1);
+  assert(Object.entries(sound.bad).every(([key,value])=>key==='delay' || value===0 || value===false));
   await button('閉じる').click();
   await page.reload();
   await open();
@@ -101,7 +144,7 @@ try {
   assert.equal(await preset.inputValue(),'custom');
   assert.equal(await monitor.isChecked(),false,'Live monitoring requires fresh user opt-in');
   assert.deepEqual(errors,[]);
-  console.log('PASS five audible recording effects, tails across bars, monitor/cleanup, dry take retained, preset roundtrip, phone layout');
+  console.log('PASS twelve audible recording effects, presets/bypass, tempo/peak checks, tails across bars, monitor/cleanup, dry take retained, preset roundtrip, phone layout');
 } finally {
   await browser?.close();
   await vite?.close();
