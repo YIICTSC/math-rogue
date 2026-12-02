@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { readPoints } from '../point-exchange/store';
+import { checkUnitRotation, configuredUnitGrade, inferredUnitGrade, readUnitRotation, writeUnitRotation } from '../utils/unitRotation';
 import { AnswerMode, GameMode, LanguageMode } from '../types';
 import {
   Brain, Book, Languages, FlaskConical, Globe, MapPin,
@@ -26,6 +28,7 @@ interface ModeSelectionScreenProps {
   modeCorrectCounts?: Record<string, number>;
   visualTheme?: VisualThemeId;
   fixedAnswerMode?: AnswerMode;
+  bypassUnitRotation?: boolean;
 }
 
 interface MathUnitOption {
@@ -973,7 +976,17 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
   modeCorrectCounts = {},
   visualTheme = 'elementary',
   fixedAnswerMode,
+  bypassUnitRotation = false,
 }) => {
+  const rotation = useRef<ReturnType<typeof readUnitRotation> | null>(null);
+  const masteryDialog = useRef<HTMLDialogElement>(null);
+  const [reviewBreak, setReviewBreak] = useState<{ name: string; remaining: number } | null>(null);
+  const studentGrade = configuredUnitGrade(storageService.getStudentProfile().grade || '');
+  useEffect(() => {
+    if (reviewBreak && !masteryDialog.current?.open) masteryDialog.current?.showModal();
+  }, [reviewBreak]);
+  const closeReviewBreak = () => { masteryDialog.current?.close(); setReviewBreak(null); };
+  const L = (ja: string, en: string, hi: string) => languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hi : ja;
   const [selectedCategory, setSelectedCategory] = useState<SubjectCategoryConfig>(SUBJECT_CATEGORIES[0]);
   const [selectedSubModeId, setSelectedSubModeId] = useState<string>(SUBJECT_CATEGORIES[0].subModes[0]?.id || '');
   const [selectedGrade, setSelectedGrade] = useState<number>(3);
@@ -1028,7 +1041,26 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
     }
   }, [defaultDisplayedCategory, displayedCategories, selectedCategory, selectedSubModeId]);
 
+  const canReview = (mode: string, name: string, grade?: number) => {
+    if (bypassUnitRotation) return true;
+    const current = rotation.current || readUnitRotation();
+    const actualGrade = grade ?? inferredUnitGrade(mode);
+    const next = checkUnitRotation(current, readPoints(false).unitCorrectCounts, mode, !!studentGrade && studentGrade === actualGrade);
+    rotation.current = next.state;
+    if (next.state !== current) writeUnitRotation(next.state);
+    if (!next.remaining) return true;
+    setReviewBreak({ name, remaining: next.remaining });
+    return false;
+  };
+
   const handleSelect = (mode: string, modePool?: string[]) => {
+    const fallback = selectedCategory.subModes.find(sub => sub.mode === mode)?.name || mode;
+    const units = getAllSelectableUnits();
+    for (const pick of (modePool?.length ? modePool : [mode])) {
+      const name = units.find(unit => unit.id.indexOf('GRADE_SUMMARY_') !== 0
+        && (unit.mode === pick || unit.modes?.includes(pick)))?.name || (pick === mode ? fallback : pick);
+      if (!canReview(pick, formatProblemSelectionUnitName(name))) return;
+    }
     audioService.playSound('select');
     const selectedAnswerMode = fixedAnswerMode || (canSelectAnswerMode ? answerMode : 'CHOICE');
     if (!fixedAnswerMode) saveAnswerModePreference(selectedAnswerMode);
@@ -1265,6 +1297,9 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
                   <button
                     key={unit.id}
                     onClick={() => {
+                      if (!isSelected && selectedCategory.id !== 'SUMMARY' &&
+                        !(unit.modes?.length ? unit.modes : unit.mode ? [unit.mode] : [])
+                          .every(mode => canReview(mode, getUnitLabel(unit.name), selectedMathGrade))) return;
                       setSelectedMathUnitIds((prev) => prev.includes(unit.id)
                         ? prev.filter((id) => id !== unit.id)
                         : [...prev, unit.id]);
@@ -1402,6 +1437,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
             selected: selectedSubModeId === sub.id,
             theme,
             onClick: () => {
+              if (!canReview(sub.mode, getSubLabel(sub.id, sub.name))) return;
               setSelectedSubModeId(sub.id);
               audioService.playSound('select');
             },
@@ -1605,6 +1641,20 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
       }}
     >
       <div className="absolute inset-0 bg-slate-950/65 pointer-events-none" />
+      {reviewBreak && <dialog ref={masteryDialog} onCancel={event => { event.preventDefault(); closeReviewBreak(); }}
+        data-gamepad-modal aria-labelledby="unit-review-title"
+        className="m-auto w-[min(90vw,28rem)] rounded-2xl border border-emerald-400 bg-slate-950 p-6 text-white shadow-xl backdrop:bg-black/70">
+        <h2 id="unit-review-title" className="mb-2 text-xl font-black">{L('この単元はマスターしているよ！', 'You’ve mastered this unit!', 'このたんげんはマスターしているよ！')}</h2>
+        <p className="mb-2 text-emerald-300" data-allow-japanese="true">{reviewBreak.name}</p>
+        <p className="mb-5">{L(
+          `次は別の単元にチャレンジ！ ほかの1つの単元であと${reviewBreak.remaining}問正解すると、また選べるよ。`,
+          `Try another unit! Get ${reviewBreak.remaining} more correct answers in another single unit to choose this one again.`,
+          `つぎはべつのたんげんにチャレンジ！ ほかの1つのたんげんであと${reviewBreak.remaining}もんせいかいすると、またえらべるよ。`,
+        )}</p>
+        <button type="button" autoFocus onClick={closeReviewBreak} className="w-full rounded-lg bg-emerald-400 px-4 py-3 font-black text-slate-950">
+          {L('別の単元を選ぶ', 'Choose another unit', 'べつのたんげんをえらぶ')}
+        </button>
+      </dialog>}
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
         <button
           type="button"

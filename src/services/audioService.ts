@@ -3,6 +3,8 @@ import { tableMaterialNames, nextMaterialTake, TABLE_MATERIAL_GAIN, materialFall
 import academyBroadcastVoices from '../mini-games/academy-sports/broadcastVoices.generated.json';
 import {ACADEMY_VOICES} from '../mini-games/academy-sports/voiceCatalog';
 import {readPoints} from '../point-exchange/store';
+import {getSceneBgm} from '../music-creator/library';
+import {isScene, PRODUCT_ID as MUSIC_CREATOR_ID} from '../music-creator/project';
 import {techniqueVoiceParts,dungeonTechniqueKey,type TechniqueSpeechMode,type VoicePart} from '../components/school-dungeon/techniques/voiceParts';
 import {isGameAudioInterrupted, prepareWebAudioSession, registerGameAudio, resumeGameAudio} from './webAudioSession';
 import { stopQuestionSpeech } from './questionSpeech';
@@ -33,7 +35,7 @@ export type QuizShowCue = 'question' | 'correct' | 'incorrect' | 'buzzer' | 'rev
 const QUIZ_SHOW_CUES: Record<QuizShowCue, number> = { question: 2200, correct: 2200, incorrect: 1700, buzzer: 800, reveal: 2400, deadline: 2600, results: 2200, countdown: 2300 };
 export type BgmPlaybackOptions = {
   /** Pin a scene's track to the requested asset set, independent of the title setting. */
-  mode?: 'NEW' | 'OLD';
+  mode?: 'NEW' | 'OLD' | 'STUDY';
   /** Use a specific themed track without changing the user's active theme. */
   theme?: BgmThemeId;
 };
@@ -140,12 +142,13 @@ class AudioService {
   private backgroundPlaybackEnabled: boolean = false;
   private isLooping: boolean = true;
   private currentBgmType: string | null = null;
+  private customBgmScene: string | null = null;
   private bgmAdvanceMode: 'random' | 'sorted' = 'random';
   private bgmSequence: string[] = [];
   
   private bgmMode: 'OSCILLATOR' | 'NEW' | 'OLD' | 'STUDY' = 'NEW';
   private bgmTheme: BgmThemeId = 'elementary';
-  private currentBgmModeOverride: 'NEW' | 'OLD' | null = null;
+  private currentBgmModeOverride: 'NEW' | 'OLD' | 'STUDY' | null = null;
   private currentBgmThemeOverride: BgmThemeId | null = null;
   private bgmVolume: number = 1;
   private bgmDuckMultiplier: number = 1;
@@ -516,7 +519,7 @@ class AudioService {
 
   private async restartCurrentBGM() {
       if (!this.currentBgmType || !this.isPlayingBGM || (this.currentBgmModeOverride ?? this.bgmMode) === 'STUDY') return;
-      const type = this.currentBgmType;
+      const type = this.customBgmScene ?? this.currentBgmType;
       const loop = this.isLooping;
       const options: BgmPlaybackOptions | undefined = this.currentBgmModeOverride || this.currentBgmThemeOverride
           ? {
@@ -767,7 +770,7 @@ class AudioService {
           ...(this.currentBgmThemeOverride ? { theme: this.currentBgmThemeOverride } : {}),
       };
       return {
-          type: this.currentBgmType,
+          type: this.customBgmScene ?? this.currentBgmType,
           loop: this.isLooping,
           options: Object.keys(options).length ? options : undefined,
           paused: this.isBgmPaused,
@@ -1346,7 +1349,9 @@ class AudioService {
   public async playBGM(type: 'battle' | 'mid_boss' | 'boss' | 'final_boss' | 'menu' | 'map' | 'shop' | 'event' | 'rest' | 'reward' | 'victory' | 'game_over' | 'math' | 'poker_shop' | 'poker_play' | 'survivor_metal' | 'school_psyche' | 'dungeon_gym' | 'dungeon_science' | 'dungeon_music' | 'dungeon_library' | 'dungeon_roof' | 'dungeon_boss' | 'paper_plane_setup' | 'paper_plane_battle' | 'paper_plane_vacation' | 'star_tide_sky' | 'relic_select' | 'kocho_setup' | 'kocho_battle' | 'kocho_boss' | PixelRpgTrack | 'random', loop: boolean = true, options?: BgmPlaybackOptions) {
       const scene = this.currentBgmScene();
       if (scene) { type = scene.type; loop = true; options = scene.options; }
-      if (type === 'menu' && !scene) { const chosen=readPoints().bgm; if(chosen) type=chosen as typeof type; }
+      const rewards = !scene && isScene(type) ? readPoints() : undefined;
+      const creatorScene = rewards?.owned.includes(MUSIC_CREATOR_ID) ? type : null;
+      if (type === 'menu' && rewards?.bgm && !creatorScene) type = rewards.bgm as typeof type;
       if (type === 'random') {
           await this.playRandomBGM();
           return;
@@ -1356,7 +1361,7 @@ class AudioService {
       const themeOverride = options?.theme ?? null;
       if (
           this.isPlayingBGM
-          && this.currentBgmType === type
+          && (this.customBgmScene ?? this.currentBgmType) === type
           && this.isLooping === loop
           && this.currentBgmModeOverride === modeOverride
           && this.currentBgmThemeOverride === themeOverride
@@ -1364,6 +1369,7 @@ class AudioService {
       this.init(); 
       this.stopBGM();
       this.currentBgmType = type;
+      this.customBgmScene = creatorScene;
       this.currentBgmModeOverride = modeOverride;
       this.currentBgmThemeOverride = themeOverride;
       this.isPlayingBGM = true;
@@ -1382,10 +1388,47 @@ class AudioService {
       }
       this.applyBgmVolume(true);
 
+      // Studio mixes are device-local. Scoped previews and Study Mode keep their
+      // existing behavior, and a missing/invalid mix falls through to stock BGM.
+      if (creatorScene) {
+          const wav = await getSceneBgm(creatorScene);
+          if (!this.isCurrentPlayback(type, playbackGeneration)) return;
+          if (wav && await this.playCreatorMix(wav, type, loop, playbackGeneration)) return;
+          if (!this.isCurrentPlayback(type, playbackGeneration)) return;
+          if (type === 'menu' && rewards?.bgm) {
+              type = rewards.bgm as typeof type;
+              this.currentBgmType = type;
+          }
+      }
+
       if (playbackMode === 'NEW' || playbackMode === 'OLD') {
           await this.playMp3(type, loop, playbackGeneration, playbackMode, playbackTheme);
       } else {
           this.playOscillatorBGM(type);
+      }
+  }
+
+  private async playCreatorMix(wav: Blob, type: string, loop: boolean, generation: number) {
+      const ctx = this.ctx;
+      const gain = this.bgmGain;
+      if (!ctx || !gain) return false;
+      try {
+          const buffer = await ctx.decodeAudioData(await wav.arrayBuffer());
+          if (!this.isCurrentPlayback(type, generation)) return false;
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = loop;
+          source.connect(gain);
+          source.onended = () => {
+              if (loop || !this.isCurrentPlayback(type, generation)) return;
+              if (this.bgmAdvanceMode === 'sorted') void this.playNextSequentialBGM();
+              else void this.playRandomBGM();
+          };
+          source.start();
+          this.currentSource = source;
+          return true;
+      } catch {
+          return false;
       }
   }
 
@@ -1703,6 +1746,7 @@ class AudioService {
       this.isBgmPaused = false;
       this.pausedForAppBackground = false;
       this.currentBgmType = null;
+      this.customBgmScene = null;
       this.currentBgmModeOverride = null;
       this.currentBgmThemeOverride = null;
   }

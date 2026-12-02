@@ -1,0 +1,51 @@
+name: Learning progress and music checks
+on:
+  push:
+    branches: [main, 'codex/learning-progress-music']
+    paths:
+      - 'src/music-creator/**'
+      - 'src/point-exchange/**'
+      - 'src/utils/unitRotation.ts'
+      - 'src/components/*ChallengeScreen.tsx'
+      - 'src/components/ModeSelectionScreen.tsx'
+      - 'src/mini-games/secret-mission/**'
+      - 'src/services/audioService.ts'
+      - 'scripts/test-learning-progress.mjs'
+      - 'scripts/test-unit-rotation-browser.mjs'
+      - 'scripts/test-music-creator*.mjs'
+      - '.github/workflows/learning-progress-music.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: learning-progress-music-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Points, secret mission and studio logic
+        run: |
+          pnpm run test:points
+          pnpm run test:secret-mission
+          node scripts/test-learning-progress.mjs
+          node scripts/test-music-creator.mjs
+      - name: Unit selection and mixing in Chromium
+        run: |
+          node scripts/test-unit-rotation-browser.mjs
+          node scripts/test-music-creator-browser.mjs
+      - run: pnpm run server:build
+      - run: pnpm run build

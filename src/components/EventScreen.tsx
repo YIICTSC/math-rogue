@@ -1,3 +1,4 @@
+import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -91,7 +92,8 @@ interface EventScreenProps {
 }
 
 const EventScreen: React.FC<EventScreenProps> = ({ title, description, options, imageKey, image, resultLog, onContinue, typingMode = false, interactionDisabled = false, interactionDisabledMessage, languageMode, visualTheme = 'elementary', appearanceMode = 'STANDARD', imageZoomEnabled = false }) => {
-  const pointsSession=React.useRef(crypto.randomUUID());
+  const pointsSession=React.useRef('');
+  if (!pointsSession.current) pointsSession.current = createAnswerReceipt();
   const supporterNpcProfile = useMemo(() => {
     const fileName = imageKey?.match(/^high-school-supporter-npc\/([^/]+)$/)?.[1];
     return HIGH_SCHOOL_SUPPORTER_NPC_EVENTS.find(profile => profile.imageFile === fileName);

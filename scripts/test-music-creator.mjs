@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+
+const result = await build({stdin:{contents:`
+  export * from './src/music-creator/project';
+  export {toWav} from './src/music-creator/audio';
+  export {PRODUCTS} from './src/point-exchange/catalog';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const m = await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+assert.deepEqual(m.PRODUCTS.filter(x=>x.id===m.PRODUCT_ID),[{id:'music-creator',price:20000}]);
+assert.equal(m.stepSeconds(120),0.125);
+assert.equal(new Set(m.SCENES.map(([key])=>key)).size,m.SCENES.length);
+assert(m.isScene('battle') && !m.isScene('poker_play'));
+const song=m.makeProject('Test','Keyboard');
+const keys=song.tracks[0], drums=m.makeTrack('drums','Drum');
+song.tracks.push(drums);
+assert(!m.hasMaterial(song));
+keys.notes=m.toggleNote(keys.notes,0,3,4,0.6,-1);
+assert.deepEqual(keys.notes,[{step:0,pitch:3,length:4,velocity:0.6,octave:-1}]);
+assert(m.hasMaterial(song));
+drums.solo=true;
+assert(!m.hasMaterial(song), 'An empty solo masks the other track');
+drums.muted=true;
+assert(m.hasMaterial(song), 'Muting a solo restores remaining tracks');
+keys.notes=m.toggleNote(keys.notes,0,3);
+assert(!m.hasMaterial(song));
+const l=new Float32Array([0,0.5,-1]), r=new Float32Array([1,-0.5,0]);
+const wav=await m.toWav({length:3,numberOfChannels:2,sampleRate:32000,getChannelData:i=>[l,r][i]}).arrayBuffer();
+const view=Buffer.from(wav);
+assert.equal(view.subarray(0,4).toString(),'RIFF');
+assert.equal(view.subarray(8,12).toString(),'WAVE');
+assert.equal(view.readUInt32LE(24),32000);
+assert.equal(view.readUInt32LE(40),12);
+assert.deepEqual(Array.from({length:6},(_,i)=>view.readInt16LE(44+2*i)),[0,32767,16383,-16384,-32768,0]);
+console.log('PASS creator price, scene contracts, timeline and note parameters, mixer solo/mute, and PCM encoding');

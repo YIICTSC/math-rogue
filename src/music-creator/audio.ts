@@ -1,0 +1,128 @@
+import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
+
+const SAMPLE_RATE = 32000;
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+function renderNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
+  const {pitch, length: held = 1, velocity = 1, octave = 0} = note;
+  const amp = ctx.createGain();
+  const instrument = track.instrument;
+  const length = Math.min(end - at, instrument === 'drums' ? [0.19, 0.14, 0.06, 0.12][pitch] || 0.10 : step * held * (instrument === 'bell' ? 1.4 : 0.96));
+  if (length <= 0) return;
+  const strength = instrument === 'drums' ? 0.63 : instrument === 'bass' ? 0.40 : 0.24;
+  const attack = Math.min(0.008, length / 4);
+  amp.gain.setValueAtTime(0.0001, at);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0001, strength * velocity), at + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  amp.connect(out);
+  if (instrument === 'drums' && pitch > 0) {
+    const frames = Math.max(1, Math.ceil(length * ctx.sampleRate));
+    const data = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const samples = data.getChannelData(0);
+    let seed = 89 * (pitch + 1);
+    for (let i = 0; i < frames; ++i) {
+      seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+      samples[i] = seed / 2147483648;
+      if (pitch === 3 && i < frames * 0.22) samples[i] *= i % 190 < 75 ? 1 : 0.12;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = data;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = pitch === 2 ? 6500 : pitch === 3 ? 1400 : 700;
+    noise.connect(filter).connect(amp);
+    noise.start(at);
+    return;
+  }
+  const osc = ctx.createOscillator();
+  if (instrument === 'drums') {
+    osc.frequency.setValueAtTime(146, at);
+    osc.frequency.exponentialRampToValueAtTime(44, at + length);
+  } else {
+    const midi = (instrument === 'bass' ? 36 : instrument === 'bell' ? 72 : 60) + (SCALE[pitch] ?? 0) + octave * 12;
+    osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    osc.type = instrument === 'keys' ? 'triangle' : 'sine';
+  }
+  osc.connect(amp);
+  if (instrument === 'bell') {
+    const partial = ctx.createOscillator();
+    const partialGain = ctx.createGain();
+    partial.frequency.value = osc.frequency.value * 2.73;
+    partialGain.gain.value = 0.41;
+    partial.connect(partialGain).connect(amp);
+    partial.start(at);
+    partial.stop(at + length);
+  }
+  osc.start(at);
+  osc.stop(at + length);
+}
+export function auditionNote(ctx: AudioContext, track: Track, note: Note, bpm: number) {
+  const start = ctx.currentTime + 0.008;
+  const gain = ctx.createGain();
+  gain.gain.value = track.gain;
+  gain.connect(ctx.destination);
+  renderNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + 0.8);
+  window.setTimeout(() => gain.disconnect(), 950);
+}
+export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars): Promise<AudioBuffer> {
+  const step = stepSeconds(project.bpm);
+  const start = fromBar * 16 * step;
+  const end = toBar * 16 * step;
+  const seconds = end - start;
+  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * SAMPLE_RATE)), SAMPLE_RATE);
+  const master = ctx.createDynamicsCompressor();
+  master.threshold.value = -8;
+  master.ratio.value = 7;
+  master.connect(ctx.destination);
+  await Promise.all(audibleTracks(project.tracks).map(async track => {
+    const amp = ctx.createGain();
+    amp.gain.value = track.gain;
+    if (typeof ctx.createStereoPanner === 'function') {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = track.pan;
+      amp.connect(pan).connect(master);
+    } else amp.connect(master);
+    if (track.instrument !== 'recording') {
+      for (const note of track.notes) {
+        const time = note.step * step;
+        if (time >= start - 1e-7 && time < end - 1e-7) renderNote(ctx, track, amp, note, Math.max(0, time - start), step, seconds);
+      }
+    } else await Promise.all(track.clips.map(async clip => {
+      const at = clip.start * step * 4;
+      const to = Math.min(end, at + clip.trimEnd - clip.trimStart);
+      const from = Math.max(start, at);
+      if (to <= from) return;
+      const buffer = await ctx.decodeAudioData(await clip.audio.arrayBuffer());
+      const offset = clip.trimStart + from - at;
+      const length = Math.min(to - from, buffer.duration - offset);
+      if (length <= 0) return;
+      const source = ctx.createBufferSource();
+      const edge = ctx.createGain();
+      source.buffer = buffer;
+      source.connect(edge).connect(amp);
+      const time = Math.max(0, from - start);
+      const fade = Math.min(0.008, length / 3);
+      edge.gain.setValueAtTime(0, time);
+      edge.gain.linearRampToValueAtTime(1, time + fade);
+      edge.gain.setValueAtTime(1, time + length - fade);
+      edge.gain.linearRampToValueAtTime(0, time + length);
+      source.start(time, offset, length);
+    }));
+  }));
+  return ctx.startRendering();
+}
+export function toWav(buffer: AudioBuffer): Blob {
+  const channels = buffer.numberOfChannels;
+  const length = buffer.length * channels * 2;
+  const view = new DataView(new ArrayBuffer(44 + length));
+  const tag = (offset: number, word: string) => [...word].forEach((ch, i) => view.setUint8(offset + i, ch.charCodeAt(0)));
+  tag(0, 'RIFF'); view.setUint32(4, 36 + length, true); tag(8, 'WAVE'); tag(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, channels, true);
+  view.setUint32(24, buffer.sampleRate, true); view.setUint32(28, buffer.sampleRate * channels * 2, true);
+  view.setUint16(32, channels * 2, true); view.setUint16(34, 16, true); tag(36, 'data'); view.setUint32(40, length, true);
+  const pcm = Array.from({length: channels}, (_, index) => buffer.getChannelData(index));
+  for (let i = 0; i < buffer.length; i++) for (let ch = 0; ch < channels; ch++) {
+    const value = Math.max(-1, Math.min(1, pcm[ch][i]));
+    view.setInt16(44 + ((i * channels + ch) * 2), value * (value < 0 ? 32768 : 32767), true);
+  }
+  return new Blob([view.buffer], {type: 'audio/wav'});
+}

@@ -1,3 +1,4 @@
+import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Card as ICard, CardType, Enemy, EnemyIntentType, LanguageMode, Player, Potion, SelectionState, VisualEffectInstance } from '../types';
@@ -201,7 +202,8 @@ const TypingBattleScene: React.FC<TypingBattleSceneProps> = ({
     const seenShakeEffectIdsRef = useRef<Set<string>>(new Set());
 
     const [input, setInput] = useState('');
-    const pointsSession=React.useRef(crypto.randomUUID());
+    const pointsSession=React.useRef('');
+    if (!pointsSession.current) pointsSession.current = createAnswerReceipt();
     const [promptSequence,setPromptSequence] = useState(0);
     const battleExperience = useMemo(()=>combatExperience,[battleKey,act,floor]);
     const [prompt, setPrompt] = useState<TypingPrompt | null>(null);

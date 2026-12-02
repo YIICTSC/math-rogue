@@ -1,3 +1,4 @@
+import { awardAnswer } from '../../point-exchange/store';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import { ArrowLeft, DoorOpen, Gamepad2, Users, Fingerprint, Copy, BookOpen, PencilLine, Check } from 'lucide-react';
 import { audioService } from '../../services/audioService';
@@ -51,6 +52,19 @@ export default function SecretMission({initialCode,onBack,language='JAPANESE'}:{
   const [copied,setCopied]=useState(false),[profile,setProfile]=useState(readProfile),[customTitle,setCustomTitle]=useState(t('クラスの問題','Class quiz'));
   const [custom,setCustom]=useState([{question:'',answer:'',options:['','','']}]);
   const connection=useRef<MissionConnection|null>(null), generation=useRef(0), attempted=useRef(false), profileReceipt=useRef('');
+  const roundCredit=useRef({ key: '', correct: 0 });
+  const correctAnswers=view?.correctAnswers ?? view?.report?.correct;
+  const correctModes=view?.correctModes;
+  const creditKey=view && !view.observer && view.self ? JSON.stringify([view.round, view.who]) : '';
+  useEffect(()=>{
+    if(!creditKey || typeof correctAnswers!=='number' || !Number.isSafeInteger(correctAnswers) || correctAnswers<0 || correctAnswers>10000) return;
+    if(roundCredit.current.key!==creditKey) roundCredit.current={key:creditKey,correct:0};
+    // Use authoritative acknowledged answers, never inputs, other players, or puzzle completion.
+    for(let i=roundCredit.current.correct+1;i<=correctAnswers;i++) {
+      void awardAnswer({correct:true,mode:correctModes?.[i-1],pointReceipt:`secret-mission:${creditKey}:${i}`});
+    }
+    roundCredit.current.correct=Math.max(roundCredit.current.correct,correctAnswers);
+  },[creditKey,correctAnswers,correctModes]);
   const phase=view?.phase;
   const bgm=phase==='result'?view.winner?.side==='ended'?'lobby':view.won||view.observer?'clear':'fail':view?.task?'quiz'
     :phase==='briefing'||phase==='talk'||phase==='vote'||phase==='eject'||view?.alarm?.kind==='critical'?'royale'

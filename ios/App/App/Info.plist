@@ -62,10 +62,14 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>小学生編の主人公アイコンを撮影して作成するためにカメラを使用します。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>英語問題で発音を判定するためにマイクを使用します。</string>
+	<string>英語問題の発音判定と、ミュージッククリエイターで歌声や楽器を録音するためにマイクを使用します。録音した曲はこの端末に保存されます。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>英語問題で発音した内容を認識し、回答を判定するために音声認識を使用します。</string>
 	<key>UILaunchStoryboardName</key>

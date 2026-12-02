@@ -26,7 +26,7 @@ type Player=Point&{
   poseUntil:number; task?:ActiveTask; assigned:number[]; completed:Set<number>; used:number; nextStun:number; nextSabotage:number;
   nextAbility:number; nextChat:number; shieldUntil:number; hiddenUntil:number; speedUntil:number; canHide:boolean; taggedAt:number;
   rescueLeft:number; camera?:number; cameraUntil:number; emote?:Emote; mimic?:{id:string; alias:string; until:number};
-  stats:StudyStats; questions:StudyReport['questions']; notes:string[]; event?:{serial:number;kind:EventKind}; brain?:Brain;
+  stats:StudyStats; correctModes:string[]; questions:StudyReport['questions']; notes:string[]; event?:{serial:number;kind:EventKind}; brain?:Brain;
 };
 type Meeting={
   by:string; victim?:string; messages:MeetingMessage[]; ballots:Map<string,string>; ejected?:string;
@@ -68,7 +68,7 @@ export class MissionRoom {
       id,name:safeName(name),avatar,bot,connected:true,ready:bot||id===this.host,awayAt:0,x:0,z:0,face:0,group:-1,
       role:'crew',presence:'watching',publicOut:false,animation:'idle',poseUntil:0,assigned:[],completed:new Set(),
       used:0,nextStun:0,nextSabotage:0,nextAbility:0,nextChat:0,shieldUntil:0,hiddenUntil:0,speedUntil:0,canHide:false,taggedAt:0,
-      rescueLeft:1,cameraUntil:0,stats:emptyStats(),questions:Object.create(null),notes:[],
+      rescueLeft:1,cameraUntil:0,stats:emptyStats(),correctModes:[],questions:Object.create(null),notes:[],
       brain:bot?{path:[],planAt:0,reactAt:now,suspicion:new Map()}:undefined,
     };
     this.players.set(id,p);
@@ -175,7 +175,7 @@ export class MissionRoom {
       x,z,group:g.id,presence:'active',publicOut:false,face:Math.PI,input:undefined,animation:'idle',poseUntil:0,task:undefined,
       assigned:assignments,completed:new Set<number>(),used:0,nextStun:now+BRIEF_MS+this.settings.stunDelay*500,
       nextSabotage:now+BRIEF_MS+9000,nextAbility:now+BRIEF_MS,shieldUntil:0,hiddenUntil:0,speedUntil:0,canHide:false,
-      taggedAt:0,rescueLeft:1,camera:undefined,cameraUntil:0,emote:undefined,mimic:undefined,stats:emptyStats(),
+      taggedAt:0,rescueLeft:1,camera:undefined,cameraUntil:0,emote:undefined,mimic:undefined,stats:emptyStats(),correctModes:[],
       questions:Object.create(null),notes:[],event:undefined,
     });
     if(p.brain){p.brain.path=[];p.brain.goal=undefined;p.brain.reactAt=now+BRIEF_MS+1500;p.brain.suspicion.clear();}
@@ -290,6 +290,7 @@ export class MissionRoom {
       const perUnit=p.stats.units[unit]??={answers:0,correct:0};
       const detail=p.questions[q.id]??={prompt:q.question,unit,answers:0,correct:0};
       for(const score of [p.stats,perUnit,detail]){score.answers++;if(correct)score.correct++;}
+      if(correct) p.correctModes.push(q.mode);
     }
     if(!correct){task.wrong=true;this.event(p,'wrong');return;}
     if(task.practice||this.settings.difficulty==='easy'||(task.purpose==='repair'&&p.role==='engineer')){
@@ -667,7 +668,8 @@ export class MissionRoom {
       task:p.task?this.taskView(p.task):undefined,clock:g?.clock??0,done:g?.done??0,total:g?.total??0,alarm:g?.alarm,
       meeting:meeting&&showDead?{by:meeting.by,victim:meeting.victim,messages:meeting.messages,voted:meeting.ballots.has(id),ejected:meeting.ejected,
         revealed:meeting.revealed,totals:voting?meeting.totals:undefined,ballots:voting&&this.settings.votes==='open'?Object.fromEntries(meeting.ballots):undefined}:undefined,
-      winner:g?.winner,won:g?.winner&&owns?this.won(g,p):undefined,report:g?.winner&&owns?p.stats:undefined,
+      winner:g?.winner,won:g?.winner&&owns?this.won(g,p):undefined,report:g?.winner&&owns?p.stats:undefined,correctAnswers:g&&owns?p.stats.correct:undefined,
+      correctModes:g&&owns?p.correctModes.slice():undefined,
       reports:teacher&&this.groups.length?[
         ...this.departedReports.values(),...[...this.players.values()].filter(o=>!o.bot&&o.group>=0).map(o=>this.studyReport(o)),
       ]:undefined,
