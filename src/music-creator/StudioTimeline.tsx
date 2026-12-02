@@ -1,8 +1,9 @@
 import React, {useEffect, useRef, type CSSProperties} from 'react';
-import {Bell, Drum, Guitar, Mic, Piano, VolumeX, Headphones, Plus} from 'lucide-react';
+import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphones, Plus} from 'lucide-react';
 import {stepSeconds, type Instrument, type MusicProject} from './project';
 
-export const instrumentIcons = {keys:Piano, bell:Bell, bass:Guitar, drums:Drum, recording:Mic};
+import {instrumentFamily} from './instrumentVoices';
+export const instrumentIcons = {keys:Piano, mallets:Bell, strings:Guitar, bass:Guitar, winds:Radio, synth:AudioWaveform, drums:Drum, recording:Mic};
 type Copy = (ja: string, en: string, hi: string) => string;
 interface Props {
   project: MusicProject;
@@ -42,7 +43,7 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
       </div>
     </div>
     {project.tracks.map((track,i)=>{
-      const Icon=instrumentIcons[track.instrument];
+      const family=instrumentFamily(track.instrument), Icon=instrumentIcons[family];
       const scheduledNotes=new Map<number,typeof track.notes>();
       for(const note of track.notes) {
         const index=Math.floor(note.step/16);
@@ -50,7 +51,7 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
         const notes=scheduledNotes.get(index);
         if(notes) notes.push(note); else scheduledNotes.set(index,[note]);
       }
-      return <div className="ms-lane-row" data-instrument={track.instrument} data-selected={track.id===trackId}
+      return <div className="ms-lane-row" data-family={family} data-selected={track.id===trackId}
         data-muted={track.muted} key={track.id} style={{'--ms-bars':project.bars} as CSSProperties}>
         <button type="button" className="ms-lane-label ms-track-label" aria-pressed={track.id===trackId} disabled={working}
           title={track.name || trackName(track.instrument)} onClick={()=>chooseTrack(track.id)}>

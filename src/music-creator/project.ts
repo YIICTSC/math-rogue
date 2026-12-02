@@ -1,13 +1,15 @@
+import type {RecordingEffects} from './recordingEffects';
+import type {Instrument} from './instrumentVoices';
+export {INSTRUMENTS, type Instrument} from './instrumentVoices';
+
 export const MAX_BARS = 24;
 export const MAX_TRACKS = 12;
 export const MAX_PROJECTS = 12;
 export const PITCHES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', "C'"] as const;
 export const DRUMS = ['Kick', 'Snare', 'Hi-hat', 'Clap'] as const;
-export const INSTRUMENTS = ['keys', 'bell', 'bass', 'drums', 'recording'] as const;
-export type Instrument = typeof INSTRUMENTS[number];
 export interface Clip { id: string; audio: Blob; start: number; duration: number; trimStart: number; trimEnd: number; }
 export interface Note { step: number; pitch: number; length?: number; velocity?: number; octave?: number; }
-export interface Track { id: string; name: string; instrument: Instrument; gain: number; pan: number; muted: boolean; solo: boolean; notes: Note[]; clips: Clip[]; }
+export interface Track { id: string; name: string; instrument: Instrument; gain: number; pan: number; muted: boolean; solo: boolean; notes: Note[]; clips: Clip[]; effects?: RecordingEffects; }
 export interface MusicProject { id: string; name: string; bars: number; bpm: number; tracks: Track[]; updatedAt: number; }
 export const SCENES = [
   ['menu','タイトル','Title','タイトル'], ['map','マップ','Map','マップ'], ['battle','通常戦','Battle','ふつうの たたかい'],

@@ -85,11 +85,14 @@
 .music-studio .ms-readout>*+* { border-inline-start:1px solid var(--ms-border); }
 .music-studio .ms-readout small { display:block; margin-top:3px; font-size:8px; color:#9fb1ce; }
 .music-studio button.ms-tempo { border:0; border-inline-start:1px solid var(--ms-border); background:transparent; border-radius:0; }
-.music-studio [data-instrument=keys] { --ms-color:#8aacf9; }
-.music-studio [data-instrument=bell] { --ms-color:#d6a5ff; }
-.music-studio [data-instrument=bass] { --ms-color:#82deaf; }
-.music-studio [data-instrument=drums] { --ms-color:#f0c16f; }
-.music-studio [data-instrument=recording] { --ms-color:#fa9cbd; }
+.music-studio [data-family=keys] { --ms-color:#8aacf9; }
+.music-studio [data-family=mallets] { --ms-color:#d6a5ff; }
+.music-studio [data-family=strings] { --ms-color:#eca4d6; }
+.music-studio [data-family=winds] { --ms-color:#89d6ea; }
+.music-studio [data-family=synth] { --ms-color:#d9b1ff; }
+.music-studio [data-family=bass] { --ms-color:#82deaf; }
+.music-studio [data-family=drums] { --ms-color:#f0c16f; }
+.music-studio [data-family=recording] { --ms-color:#fa9cbd; }
 
 .music-studio .ms-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px 9px; background:#151b27; }
 .music-studio .ms-nav button { display:flex; align-items:center; justify-content:center; gap:5px; padding-inline:2px; border-color:transparent; background:transparent; color:#b5c4dc; white-space:nowrap; }
@@ -276,4 +279,21 @@
   .music-studio .ms-edit-body { grid-template-columns:117px minmax(0,1fr); }
   .music-studio .ms-edit-body[data-record-editor=true] { grid-template-columns:minmax(0,1fr); }
   .music-studio .ms-grid { grid-template-columns:48px repeat(16,minmax(27px,1fr)); }
+}
+
+.ms-record-fx { display:grid;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--ms-border);border-radius:10px;background:#18202d; }
+.ms-record-fx h3 { display:flex;align-items:center;gap:6px;margin:0;color:var(--ms-active);font-size:.9rem; }
+.ms-fx-top { display:flex;gap:8px 15px;align-items:center;flex-wrap:wrap; }
+.ms-fx-top label { display:flex;gap:7px;align-items:center;font-size:.78rem; }
+.ms-record-fx p { margin:0;font-size:.75rem;color:var(--ms-muted); }
+.ms-record-fx summary { cursor:pointer;font-size:.78rem;padding:5px 0; }
+.ms-fx-sliders { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px 12px; }
+.ms-fx-sliders label { min-width:0;font-size:.76rem; }
+.ms-fx-sliders label span { display:flex;justify-content:space-between;gap:3px; }
+.ms-fx-sliders input { width:100%; }
+.music-studio .ms-add select { max-width:min(42%,240px); }
+.music-studio .ms-add-button { white-space:nowrap; }
+@media (max-width:400px) {
+  .music-studio .ms-add select { flex:1 1 auto; }
+  .music-studio .ms-add span { display:none; }
 }
