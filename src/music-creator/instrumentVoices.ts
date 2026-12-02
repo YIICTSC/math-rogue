@@ -1,3 +1,5 @@
+import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
+import {recordedInstrumentBase} from './recordedInstrumentSettings';
 // Built-in, original Web Audio voices. Stable IDs are part of the song format.
 const voices = {
   keys: ['keys', '鍵盤', 'Keys', 'けんばん'],
@@ -38,11 +40,15 @@ const voices = {
   'acoustic-kit': ['drums', 'スタジオドラム', 'Studio drums', 'スタジオドラム'],
   'electronic-kit': ['drums', 'エレクトロドラム', 'Electronic drums', 'エレクトロドラム'],
   'chiptune-kit': ['drums', '8ビットドラム', '8-bit drums', '8ビットドラム'],
+  'recorded-jazz-kit': ['drums', '生ドラム：ジャズ', 'Acoustic jazz drums', 'なまドラム：ジャズ'],
+  'recorded-live-kit': ['drums', '生ドラム：ライブ', 'Acoustic live drums', 'なまドラム：ライブ'],
+  'recorded-brush-kit': ['drums', '生ドラム：ブラシ', 'Acoustic brush drums', 'なまドラム：ブラシ'],
   recording: ['recording', '録音', 'Recording', 'ろくおん'],
 } as const;
-export type Instrument = keyof typeof voices;
-export type InstrumentFamily = typeof voices[Instrument][0];
-export const INSTRUMENTS = Object.keys(voices) as Instrument[];
+type OriginalInstrument=keyof typeof voices;
+export type Instrument = OriginalInstrument|AcousticInstrumentId;
+export type InstrumentFamily = typeof voices[OriginalInstrument][0];
+export const INSTRUMENTS = [...Object.keys(voices),...Object.keys(ACOUSTIC_INSTRUMENT_SAMPLES)] as Instrument[];
 export const INSTRUMENT_FAMILIES = {
   keys: ['鍵盤', 'Keys', 'けんばん'],
   mallets: ['ベル・打楽器', 'Mallets & bells', 'ベル・だがっき'],
@@ -53,8 +59,14 @@ export const INSTRUMENT_FAMILIES = {
   drums: ['ドラムキット', 'Drum kits', 'ドラムキット'],
   recording: ['録音', 'Recording', 'ろくおん'],
 } as const satisfies Record<InstrumentFamily, readonly [string,string,string]>;
-export const isInstrument = (value: unknown): value is Instrument => typeof value === 'string' && Object.hasOwn(voices, value);
-const voiceInfo = (instrument: Instrument) => isInstrument(instrument) ? voices[instrument] : voices.keys;
+export const isInstrument = (value: unknown): value is Instrument => typeof value === 'string' && (Object.hasOwn(voices,value)||Object.hasOwn(ACOUSTIC_INSTRUMENT_SAMPLES,value));
+const voiceInfo = (instrument: Instrument):readonly [InstrumentFamily,string,string,string] => {
+ if(Object.hasOwn(ACOUSTIC_INSTRUMENT_SAMPLES,instrument)){
+   const sample=ACOUSTIC_INSTRUMENT_SAMPLES[instrument as AcousticInstrumentId];
+   return [sample.family,sample.ja+'（実録）',sample.en+' (recorded)',sample.hi+'（じつろく）'];
+ }
+ return voices[instrument as OriginalInstrument]??voices.keys;
+};
 export const instrumentFamily = (instrument: Instrument): InstrumentFamily => voiceInfo(instrument)[0];
 export const instrumentName = (instrument: Instrument, language: 0 | 1 | 2) => voiceInfo(instrument)[language+1];
 export const isDrumInstrument = (instrument: Instrument) => instrumentFamily(instrument) === 'drums';
@@ -133,6 +145,7 @@ const presets = {
 } as const satisfies Partial<Record<Instrument,Voice>>;
 type PresetName=keyof typeof presets;
 export function instrumentRootMidi(name: Instrument) {
+  const recorded=recordedInstrumentBase(name);if(recorded!==undefined)return recorded;
   if(name==='bass')return 36;
   if(name==='bell')return 72;
   return 60+((presets as Partial<Record<Instrument,Voice>>)[name]?.transpose??0);

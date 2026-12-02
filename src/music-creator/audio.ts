@@ -1,10 +1,18 @@
-import {renderBuiltInVoice} from './instrumentVoices';
+import {loadRecordedSample,playRecordedSample,recordedVoice} from './recordedSamplePlayer';
+import {drumPitchCount} from './recordedDrums';
+import {isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
+  if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
+  const recorded=recordedVoice(track.instrument,note.pitch);
+  if(recorded){
+    if(!playRecordedSample(ctx,out,recorded,note,at,step,end))void loadRecordedSample(ctx,recorded.path).catch(()=>{});
+    return;
+  }
   if (renderBuiltInVoice(ctx, out, track.instrument, note, at, step, end)) return;
   const {pitch, length: held = 1, velocity = 1, octave = 0} = note;
   const amp = ctx.createGain();
@@ -58,13 +66,21 @@ export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: A
   osc.start(at);
   osc.stop(at + length);
 }
+export async function prepareRecordedProject(ctx:BaseAudioContext,project:MusicProject){
+  const paths=new Set<string>();
+  for(const track of project.tracks)for(const note of track.notes){
+    const sample=recordedVoice(track.instrument,note.pitch);
+    if(sample)paths.add(sample.path);
+  }
+  await Promise.all([...paths].map(path=>loadRecordedSample(ctx,path)));
+}
 export function auditionNote(ctx: AudioContext, track: Track, note: Note, bpm: number) {
   const start = ctx.currentTime + 0.008;
   const gain = ctx.createGain();
   gain.gain.value = Math.max(.55, track.gain);
   gain.connect(ctx.destination);
-  scheduleSequenceNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + 0.8);
-  window.setTimeout(() => gain.disconnect(), 950);
+  scheduleSequenceNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + (recordedVoice(track.instrument,note.pitch)?2.55:0.8));
+  window.setTimeout(() => gain.disconnect(), recordedVoice(track.instrument,note.pitch)?2700:950);
 }
 export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars,
   options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {
@@ -79,6 +95,7 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   const end = toBar * 16 * step;
   const seconds = end - start;
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
+  await prepareRecordedProject(ctx,{...project,tracks:audibleTracks(project.tracks)});
   let master: AudioNode = ctx.destination;
   if (options.masterCompression !== false) {
     const compressor = ctx.createDynamicsCompressor();

@@ -1,8 +1,10 @@
+import {recordedInstrumentProgram} from './recordedInstrumentSettings';
+import {drumMidiNote} from './recordedDrums';
 import {isDrumInstrument,instrumentFamily,instrumentRootMidi} from './instrumentVoices';
 import {audibleTracks, stepSeconds, MAX_BARS, type MusicProject, type Track} from './project';
 
 const PPQ=480, TICKS_PER_STEP=PPQ/4;
-const NOTES=[0,2,4,5,7,9,11,12], DRUM_NOTES=[36,38,42,39];
+const NOTES=[0,2,4,5,7,9,11,12];
 const safe=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const word=(v:number)=>[(v>>>8)&255,v&255];
 const uint=(v:number)=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
@@ -19,7 +21,7 @@ export function hasMidiMaterial(project:MusicProject){
   return audibleTracks(project.tracks).some(t=>t.instrument!=='recording'&&t.notes.some(n=>n.step>=0&&n.step<project.bars*16));
 }
 function noteNumber(track:Track,pitch:number,octave:number){
-  if(isDrumInstrument(track.instrument))return DRUM_NOTES[pitch];
+  if(isDrumInstrument(track.instrument))return drumMidiNote(track.instrument,pitch);
   const base=instrumentRootMidi(track.instrument);
   return NOTES[pitch]===undefined ? undefined : safe(base+NOTES[pitch]+12*octave,0,127);
 }
@@ -57,7 +59,7 @@ export function exportMidiData(project:MusicProject) {
     }
     events.sort((a,b)=>a.tick-b.tick || a.order-b.order);
     const bytes=[0,255,3,...vlq(name.length),...name];
-    if(!isDrums)bytes.push(0,0xc0|channel,programs[instrumentFamily(t.instrument)]);
+    if(!isDrums)bytes.push(0,0xc0|channel,recordedInstrumentProgram(t.instrument)??programs[instrumentFamily(t.instrument)]);
     if(!isDrums) {
       bytes.push(0,0xb0|channel,7,Math.round(safe(t.gain,0,1)*127));
       bytes.push(0,0xb0|channel,10,Math.round((safe(t.pan,-1,1)+1)*63.5));

@@ -29,6 +29,12 @@ try {
   const oscillatorCount=()=>page.evaluate(()=>window.__musicOscillators.length);
   await page.addInitScript(() => {
     window.__musicOscillators=[];
+    window.__recordedSources=[];
+    const sourceStart=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(window.__musicListening&&this.context instanceof AudioContext&&this.buffer)window.__recordedSources.push({seconds:this.buffer.duration,rate:this.playbackRate.value});
+      return sourceStart.apply(this,args);
+    };
     window.__musicAnalysers=new Map();
     window.__musicListening=false;
     const start=OscillatorNode.prototype.start;
@@ -64,6 +70,8 @@ try {
     const {renderProject,toWav}=await import('/src/music-creator/audio.ts');
     const {makeTrack,makeProject,INSTRUMENTS}=await import('/src/music-creator/project.ts');
     const {instrumentFamily,isDrumInstrument,isInstrument}=await import('/src/music-creator/instrumentVoices.ts');
+    const {ACOUSTIC_INSTRUMENT_SAMPLES}=await import('/src/music-creator/acousticInstrumentSamples.ts');
+    if(Object.keys(ACOUSTIC_INSTRUMENT_SAMPLES).length!==20||!Object.keys(ACOUSTIC_INSTRUMENT_SAMPLES).every(isInstrument))throw Error('Twenty acoustic voices must be selectable');
     const hashes=new Set(),families=new Set();
     for(const voice of INSTRUMENTS.filter(i=>i!=='recording')){
       const project={...makeProject('Sound','Voice'),bars:1};
@@ -80,7 +88,7 @@ try {
     }
     return {n:hashes.size,families:families.size,legacy:['keys','bell','bass','drums','recording'].every(isInstrument)};
   });
-  assert(counts.n>=35&&counts.families>=7&&counts.legacy);
+  assert(counts.n>=61&&counts.families>=7&&counts.legacy);
   const instrument=page.getByLabel('追加する楽器',{exact:true});
   await instrument.selectOption('electric-piano');
   assert.equal(await instrument.locator('optgroup').count(),8);
@@ -128,8 +136,48 @@ try {
   await page.getByLabel('音色',{exact:true}).selectOption('flute');
   await panel('エディター').click();
   assert.match(await page.locator('.ms-focus-track').innerText(),/フルート/);
+  const notes=await page.evaluate(async()=>{
+    const {RECORDED_DRUMS,drumMidiNote,drumSamplePath}=await import('/src/music-creator/recordedDrums.ts');
+    const {midiNote,keyPitch}=await import('/src/music-creator/performanceInput.ts');
+    const {renderProject,toWav}=await import('/src/music-creator/audio.ts');
+    const {makeProject,makeTrack}=await import('/src/music-creator/project.ts');
+    const {exportMidiData}=await import('/src/music-creator/dawFiles.ts');
+    const {copyBarBlock,planBarPaste}=await import('/src/music-creator/barClipboard.ts');
+    const recorded=new Set(),soloHashes=new Set();
+    for(const kit of Object.keys(RECORDED_DRUMS))for(let pitch=0;pitch<8;pitch++){
+      const path=drumSamplePath(kit,pitch);if(!path||recorded.has(path))throw Error('Repeated/missing actual sample');recorded.add(path);
+      const project={...makeProject('Sound','Voice'),bars:1}, track=makeTrack(kit,kit);
+      track.notes=[{pitch,step:0,velocity:.8}];project.tracks=[track];
+      const output=await renderProject(project);
+      if(!output.getChannelData(0).some(v=>Math.abs(v)>.016))throw Error('Silent recorded note');
+      const bytes=new Uint8Array(await toWav(output).arrayBuffer());
+      const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)).join(',');
+      if(soloHashes.has(hash))throw Error('Duplicate sample audio');
+      soloHashes.add(hash);
+      const note=drumMidiNote(kit,pitch);
+      if(midiNote(note,100,kit)?.pitch!==pitch)throw Error('Incorrect incoming GM drum mapping');
+      const midi=exportMidiData(project);
+      if(!midi.some((b,i)=>b===0x99&&midi[i+1]===note))throw Error('Incorrect exported GM drum mapping');
+      if(pitch>=4&&planBarPaste(makeTrack('drums','Legacy'),0,copyBarBlock(track,0)).status!=='out-of-range')throw Error('Old kit cannot accept new out-of-range lane');
+    }
+    if(keyPitch('KeyK','drums')!==null||keyPitch('KeyK','recorded-jazz-kit')!==7)throw Error('Legacy/new pad count');
+    return soloHashes.size;
+  });
+  assert.equal(notes,24);
+  await instrument.selectOption('recorded-brush-kit');await button('＋ トラックを追加').click();
+  await page.setViewportSize({width:320,height:568});
+  await button('チャイナクラッシュ 1:1').tap();
+  assert.equal(await button('チャイナクラッシュ 1:1').getAttribute('aria-pressed'),'true');
+  await page.waitForFunction(()=>window.__recordedSources.some(x=>x.rate===1&&x.seconds>1.3));
+  await page.setViewportSize({width:1280,height:800});
+  await instrument.selectOption('acousticPiano');await button('＋ トラックを追加').click();
+  assert.match(await page.locator('.ms-focus-track').innerText(),/生ピアノ/);
+  await page.evaluate(()=>window.__recordedSources.length=0);
+  await button('レ 1:2').click();
+  await page.waitForFunction(()=>window.__recordedSources.some(x=>Math.abs(x.rate-2**(2/12))<.001));
+  assert.equal(await button('レ 1:2').getAttribute('aria-pressed'),'true');
   assert.deepEqual(errors,[]);
-  console.log('PASS '+counts.n+' distinct rendered instrument WAVs, family groups and legacy IDs, audible click/keyboard/touch entry, silent erase and live loop edits');
+  console.log('PASS '+counts.n+' distinct rendered instrument WAVs, 24 different recorded drum hits, family groups and legacy IDs, audible click/keyboard/touch entry, silent erase and live loop edits');
 } finally {
   await browser?.close();
   await server?.close();

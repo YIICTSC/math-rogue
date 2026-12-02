@@ -1,7 +1,8 @@
+import {drumLabels,recordedDrumLanes} from './recordedDrums';
 import {Drum, Keyboard, Piano, Unplug, Volume2} from 'lucide-react';
 import React, {useEffect, useRef, useState} from 'react';
 import {instrumentName, isDrumInstrument, type Instrument} from './instrumentVoices';
-import {DRUMS,PITCHES} from './project';
+import {PITCHES} from './project';
 import {KEY_CODES,keyPitch,midiNote,pressureVelocity, type PerformanceNote} from './performanceInput';
 import './performancePanel.css';
 
@@ -15,7 +16,6 @@ interface Props {
   onPrepareAudio?:()=>void;
 }
 const SOLFEGE=['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑'];
-const DRUM_JA=['キック','スネア','ハイハット','クラップ'];
 type MidiState='off'|'pending'|'connected'|'unavailable'|'denied';
 const typingSelector='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"]';
 
@@ -24,7 +24,7 @@ export default function PerformancePanel({L,instrument,onNote,onPrepareAudio,dis
   const lang=en?1:language==='hi'?2:0;
   const drums=isDrumInstrument(instrument);
   const locked=disabled||instrument==='recording';
-  const labels=drums?(en?DRUMS:DRUM_JA):(en?PITCHES:SOLFEGE);
+  const labels=drums?drumLabels(instrument,lang):(en?PITCHES:SOLFEGE);
   const [octave,setOctave]=useState(0);
   const [velocity,setVelocity]=useState(.8);
   const [active,setActive]=useState(new Set<number>());
@@ -141,7 +141,8 @@ export default function PerformancePanel({L,instrument,onNote,onPrepareAudio,dis
   };
 
   const Icon=drums?Drum:Piano;
-  const help=drums
+  const extended=Boolean(recordedDrumLanes(instrument));
+  const help=extended?L('8つのパッドか A〜K の表示キーで演奏できます。','Play the eight pads or the labeled A–K keys.','8つの パッドか A〜K の キーで えんそうできるよ。'):drums
     ? L('パッドをタップ、または A・S・D・F で演奏できます。','Tap the pads or play with A, S, D and F.','パッドを タップするか、A・S・D・F を おしてね。')
     : L('白鍵をタップ、または A〜K の表示キーで演奏できます。','Tap the white keys or play with the labeled A–K keys.','しろい けんばんを タップするか、A〜K の かいてある キーを おしてね。');
   return <div className="ms-performance" ref={panel}>
@@ -198,6 +199,7 @@ export default function PerformancePanel({L,instrument,onNote,onPrepareAudio,dis
         'MIDI could not connect. Check browser permissions.','MIDIを つなげませんでした。ブラウザーの きょかを かくにんしてね。')
       :midiCount===0?L('MIDI機器が見つかりません。接続後に自動で検出します。',
         'No MIDI input found. A connected device will be detected automatically.','MIDIききが みつからないよ。つなぐと じどうで みつけるよ。')
+      :extended?L('標準MIDIのスネア、タム、シンバルなどに対応。','Supports General MIDI snares, toms and cymbals.','MIDIで スネア、タム、シンバルなどを ならせるよ。')
       :drums?L(`MIDI入力：${midiCount}台。標準ドラムのキック・スネア・ハイハット・クラップに対応。`,
         `MIDI inputs: ${midiCount}. Standard kick, snare, hi-hat and clap supported.`,`MIDIにゅうりょく：${midiCount}だい。キック・スネア・ハイハット・クラップが ならせるよ。`)
       :L(`MIDI入力：${midiCount}台。白鍵のC3〜C6に対応。`,`MIDI inputs: ${midiCount}. White keys C3–C6 supported.`,`MIDIにゅうりょく：${midiCount}だい。C3〜C6の しろい けんばんが つかえるよ。`))}</p>}

@@ -33,7 +33,17 @@ try {
     const capture=media.getUserMedia.bind(media);
     media.getUserMedia=async options => window.__musicTestStream=await capture(options);
   });
-  await page.goto(base,{waitUntil:'commit'});
+  for (const [locale,title,description] of [
+    ['ENGLISH','Learning Rogue Music Creator','Compose, record and make your own BGM.'],
+    ['HIRAGANA','がくしゅうローグ ミュージッククリエイター','さっきょく・ろくおん・BGMづくり。'],
+    ['JAPANESE','学習ローグ ミュージッククリエイター','作曲・録音・BGMづくり。'],
+  ]) {
+    await page.goto(base+'?locale='+locale,{waitUntil:'commit'});
+    const card=button(title);
+    await card.waitFor();
+    await card.getByText(description,{exact:true}).waitFor();
+    assert(await card.isEnabled(), `Studio can open without points in ${locale}`);
+  }
   await entry.waitFor();
   assert(await entry.isEnabled(), 'Studio can open with zero points and zero game clears');
   for (const [width,height] of [[1280,800],[390,844],[844,390],[320,568]]) {

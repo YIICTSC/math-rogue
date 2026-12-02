@@ -1,3 +1,4 @@
+import {drumPitchCount,midiDrumPitch} from './recordedDrums';
 import {type Instrument,isDrumInstrument} from './instrumentVoices';
 
 export const KEY_CODES=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK'] as const;
@@ -6,7 +7,7 @@ export interface PerformanceNote { pitch:number;velocity:number;octave:number; }
 
 export function keyPitch(code:string,instrument:Instrument) {
   const index=(KEY_CODES as readonly string[]).indexOf(code);
-  return index>=0&&index<(isDrumInstrument(instrument)?4:8)?index:null;
+  return index>=0&&index<(isDrumInstrument(instrument)?drumPitchCount(instrument):8)?index:null;
 }
 
 export function pressureVelocity(base:number,pressure:number,pointerType:string) {
@@ -20,8 +21,7 @@ export function midiNote(note:number,velocity:number,instrument:Instrument):Perf
   if(note<0||note>127||velocity<=0||velocity>127||instrument==='recording')return null;
   const strength=Math.max(.08,velocity/127);
   if(isDrumInstrument(instrument)){
-    const pitch=note===35||note===36?0:note===38||note===40?1:
-      note===42||note===44||note===46?2:note===39?3:null;
+    const pitch=midiDrumPitch(instrument,note);
     return pitch===null?null:{pitch,velocity:strength,octave:0};
   }
   const pitch=WHITE_KEYS.indexOf(note%12);

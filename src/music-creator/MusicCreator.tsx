@@ -1,3 +1,5 @@
+import {drumLabels,drumPitchCount,recordedDrumLanes} from './recordedDrums';
+import {loadRecordedSample,recordedVoice} from './recordedSamplePlayer';
 import React, {useEffect, useRef, useState} from 'react';
 import {AudioLines, ChevronLeft, ChevronRight, Download, FolderOpen, Keyboard, ListMusic, Mic, Piano, Play, Plus,
   Repeat2, Timer, Upload, Save, SlidersHorizontal, Square, StepForward, Volume2, X} from 'lucide-react';
@@ -7,7 +9,7 @@ import {copyBarBlock, planBarPaste, type BarBlock} from './barClipboard';
 import {INSTRUMENT_FAMILIES, instrumentFamily, instrumentName, isDrumInstrument} from './instrumentVoices';
 import type {LanguageMode} from '../types';
 import {audioService} from '../services/audioService';
-import {auditionNote, renderProject, toWav} from './audio';
+import {auditionNote, prepareRecordedProject, renderProject, toWav} from './audio';
 import {startLiveSequence, type LiveSequence, type RecordingStem} from './liveSequencer';
 import {exportStudioFile, exportWavFile} from './export';
 import {barsForImportedAudio,exportMidiData,hasMidiMaterial,inspectAudioFile} from './dawFiles';
@@ -19,11 +21,10 @@ import RecordingEffectsPanel from './RecordingEffectsPanel';
 import type {TrackMixEdit} from './TrackQuickMixer';
 import {connectRecordingEffects} from './recordingEffects';
 import * as library from './library';
-import {DRUMS, INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMaterial, makeProject,
+import {INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMaterial, makeProject,
   makeTrack, newId, stepSeconds, toggleNote, type Note, type Clip, type Instrument, type MusicProject, type Scene, type Track} from './project';
 import './musicCreator.css';
 
-const drumJa = ['キック', 'スネア', 'ハイハット', 'クラップ'];
 const pitchJa = ['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑'];
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
@@ -247,6 +248,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const preview = (fromBar: number, toBar: number) => run(async () => {
     const token = generation.current;
     const ctx = await getContext();
+    await prepareRecordedProject(ctx,project);
     const recordingStems: RecordingStem[] = [];
     // Separate only recording stems; instruments remain live Web Audio notes.
     // Keep the stems dry of volume/pan so those controls work without a re-render.
@@ -379,6 +381,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     const token = generation.current;
     try {
       const ctx=await getContext();
+      const sample=recordedVoice(voice.instrument,note.pitch);if(sample)await loadRecordedSample(ctx,sample.path);
       if (alive.current && token===generation.current) auditionNote(ctx,voice,{...note,step:0},project.bpm);
     } catch { /* Editing remains available when audio output is not available. */ }
   };
@@ -451,7 +454,15 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     patchTrack(playableTrack.id,t=>({...t,notes:[...t.notes.filter(n=>n.step!==position||n.pitch!==pitch),note]}),'performance');
   };
   const drumTrack=isDrumInstrument(track.instrument);
-  const pitches = drumTrack ? (language === 1 ? DRUMS : drumJa) : (language === 1 ? PITCHES : pitchJa);
+  useEffect(()=>{
+    const ctx=context.current;if(!ctx)return;
+    const rows=recordedDrumLanes(track.instrument)?.length??1;
+    for(let pitch=0;pitch<rows;pitch++){
+      const sample=recordedVoice(track.instrument,pitch);
+      if(sample)void loadRecordedSample(ctx,sample.path).catch(()=>{});
+    }
+  },[track.instrument]);
+  const pitches = drumTrack ? drumLabels(track.instrument,language) : (language === 1 ? PITCHES : pitchJa);
   const goBar = (next: number) => {
     setBar(Math.max(0, Math.min(project.bars-1, next))); setGridHalf(0);
   };
@@ -574,7 +585,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               </div>
               <div className="ms-grid-scroll" ref={gridScroll}><div className="ms-grid" data-half={gridHalf}>
                 <span></span>{Array.from({length:16},(_,i)=><small data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} key={i}>{i%4===0 ? i/4+1 : '·'}</small>)}
-                {pitches.map((pitch,index)=><React.Fragment key={pitch}><span>{pitch}</span>{Array.from({length:16},(_,i) => {
+                {pitches.map((pitch,index)=><React.Fragment key={pitch}><span title={pitch}>{pitch}</span>{Array.from({length:16},(_,i) => {
                   const step = bar * 16 + i;
                   return <button type="button" key={i} disabled={sequenceLocked} data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
                     aria-label={pitch+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===index)}
@@ -663,6 +674,10 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
         {track.instrument!=='recording'&&<label>{L('音色','Sound','おと')}
           <select aria-label={L('音色','Sound','おと')} disabled={working} value={track.instrument} onChange={e=>{
             const next=e.currentTarget.value as Instrument;
+            if(drumTrack&&track.notes.some(note=>note.pitch>=drumPitchCount(next)))setMessage(L(
+              'このキットにない行は鳴りません。音符は消えず、元のキットに戻すと鳴ります。',
+              'Rows unavailable in this kit are silent. Switch back to recover their sound.',
+              'この キットに ない ぎょうは なりません。もとの キットに もどすと なります。'));
             patchTrack(track.id,t=>{
               const before=trackName(t.instrument), tail=t.name.slice(before.length);
               const automatic=t.name===before||t.name.startsWith(before)&&/^ \d+$/.test(tail);

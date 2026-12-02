@@ -1,5 +1,6 @@
+import {drumPitchCount} from './recordedDrums';
 import {isDrumInstrument} from './instrumentVoices';
-import {DRUMS, PITCHES, type Note, type Track} from './project';
+import {PITCHES, type Note, type Track} from './project';
 
 const STEPS=16;
 type Kind='melody'|'drums';
@@ -33,7 +34,7 @@ interface Replacement {
 type Plan=Replacement|{status:'out-of-range';incompatible:true}|{status:'unavailable';incompatible:true};
 export function planBarPaste(track:Track,bar:number,block:BarBlock):Plan {
   if(track.instrument==='recording'||!Number.isInteger(bar)||bar<0||!block.notes.length)return {status:'unavailable',incompatible:true};
-  const targetKind=kind(track), pitchLimit=targetKind==='drums'?DRUMS.length:PITCHES.length;
+  const targetKind=kind(track), pitchLimit=targetKind==='drums'?drumPitchCount(track.instrument):PITCHES.length;
   if(block.notes.some(n=>n.pitch<0||n.pitch>=pitchLimit||!Number.isInteger(n.pitch)))return {status:'out-of-range',incompatible:true};
   const before=track.notes.filter(note=>inBar(note,bar));
   const moved=block.notes.map(note=>({...note,step:bar*STEPS+note.step}));
