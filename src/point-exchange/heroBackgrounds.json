@@ -187,5 +187,26 @@
       "Rei Kuroha and the lantern in the moon garden",
       "くろはれいと つきの にわの とうろう"
     ]
+  },
+  {
+    "heroId": "magic-madoka",
+    "styleId": "oil",
+    "name": [
+      "翠川まどかと翡翠の観測室",
+      "Madoka Midorikawa and the jade observatory",
+      "みどりかわまどかと ひすいの かんそくしつ"
+    ]
+  },
+  {
+    "heroId": "magic-koharu",
+    "styleId": "notebook",
+    "guests": [
+      "dungeons2-leon"
+    ],
+    "name": [
+      "風森こはると風の羅針盤",
+      "Koharu Kazamori and the wind compass",
+      "かざもりこはると かぜの らしんばん"
+    ]
   }
 ]
