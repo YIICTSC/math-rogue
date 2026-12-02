@@ -63,6 +63,7 @@ jobs:
       - run: node scripts/test-gakuro-island-bridge-preview.mjs
       - run: node scripts/test-gakuro-island-bridge-topology.mjs
       - run: node scripts/test-gakuro-island-bridge-save.mjs
+      - run: node scripts/test-gakuro-island-bridge-history.mjs
       - run: node scripts/test-bamboo-expedition.mjs
       - run: node scripts/test-gakuro-island-bamboo-save.mjs
       - run: pnpm exec playwright install --with-deps chromium
@@ -96,6 +97,8 @@ jobs:
       - run: node scripts/test-gakuro-island-checkup-browser.mjs
       - run: node scripts/test-gakuro-island-bridge-browser.mjs
       - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-browser.mjs
+      - run: node scripts/test-gakuro-island-bridge-history-browser.mjs
+      - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-history-browser.mjs
       - name: Verify the constructed bridge ramps and rendering fallbacks
         shell: bash
         run: |
