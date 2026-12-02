@@ -99,7 +99,7 @@ def worker():
     kk=kakasi()
     def reading(s):
         return normalized("".join(x["hira"] for x in kk.convert(s)))
-    asr=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=4,num_workers=1)
+    asr=WhisperModel("medium",device="cpu",compute_type="int8",cpu_threads=4,num_workers=1)
     for line in sys.stdin:
         try:
             q=json.loads(line); path=q["path"]
@@ -112,7 +112,7 @@ def worker():
             segs,_=asr.transcribe(a,language="ja",beam_size=5,temperature=0,condition_on_previous_text=False,word_timestamps=True,vad_filter=False)
             segs=list(segs); txt="".join(s.text for s in segs)
             words=[{"text":w.word,"start":w.start,"end":w.end,"probability":w.probability} for s in segs for w in (s.words or [])]
-            actual=reading(txt); expected=reading(q["text"])
+            actual=reading(txt); expected=reading(q.get("expected_reading", q["text"]))
             exact=bool(actual) and (normalized(txt)==normalized(q["text"]) or actual==expected)
             log=run(["ffmpeg","-hide_banner","-i",path,"-af","silencedetect=noise=-35dB:d=0.55","-f","null","-"],capture_output=True,text=True).stderr
             starts=re.findall(r"silence_start:\s*([0-9.]+)",log); ends=re.findall(r"silence_end:\s*([0-9.]+)",log)
@@ -149,8 +149,8 @@ def main():
     checkpoint=Path(snapshot_download(repo_id=MODEL,revision=REVISION,allow_patterns=["model.safetensors","tokenizer/*","README.md"]))/"model.safetensors"
     runtime=InferenceRuntime.from_key(RuntimeKey(checkpoint=str(checkpoint),model_device="cpu",codec_device="cpu",model_precision="fp32",codec_precision="fp32"))
     qa=subprocess.Popen([str(a.asr_python),str(Path(__file__).resolve()),"--qa-worker"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
-    def inspect(path,text,seconds):
-        qa.stdin.write(json.dumps({"path":str(path),"text":text,"max_seconds":seconds+0.35},ensure_ascii=False)+"\n");qa.stdin.flush()
+    def inspect(path,text,seconds,expected_reading=None):
+        qa.stdin.write(json.dumps({"path":str(path),"text":text,"max_seconds":seconds+0.35,"expected_reading":expected_reading or text},ensure_ascii=False)+"\n");qa.stdin.flush()
         line=qa.stdout.readline()
         if not line: raise RuntimeError("ASR worker exited")
         return json.loads(line)
@@ -229,14 +229,14 @@ def main():
                             "vacation-hs_02-attack": ("サンプル採取。抵抗は無意味よ。", "サンプル採取、抵抗は無意味よ。", "サンプルさいしゅ。抵抗は無意味よ。"),
                             "vacation-hs_02-skill": ("珊瑚反応、危険域――隔離する！", "サンゴ反応、危険域、隔離する！", "珊瑚反応、危険域、かくりする！"),
                         }
-                        spoken=variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
+                        spoken=READING_OVERRIDES[rid] if cfg["round"] >= 4 and i == 0 and rid in READING_OVERRIDES else variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
                         wav=synth(spoken,cap,key,secs,refwav)
-                        raw=inspect(wav,row["text"],secs)
+                        raw=inspect(wav,row["text"],secs,READING_OVERRIDES.get(rid))
                         ogg=out/(key+".ogg")
                         run(["ffmpeg","-v","error","-y","-i",str(wav),"-af","loudnorm=I=-18:TP=-1.5:LRA=7","-ac","1","-ar","48000","-c:a","libvorbis","-q:a","5",str(ogg)])
-                        encoded=inspect(ogg,row["text"],secs)
+                        encoded=inspect(ogg,row["text"],secs,READING_OVERRIDES.get(rid))
                         entry={"path":row["path"],"text":row["text"],"speaker":speaker,"gender":row["gender"],
-                            "seed":seed(key),"seconds":secs,"caption":cap,"spoken_text":spoken,"raw":raw,"encoded":encoded,
+                            "seed":seed(key),"seconds":secs,"caption":cap,"asr_model":"medium","spoken_text":spoken,"raw":raw,"encoded":encoded,
                             "reference_sha256":ledger["references"][speaker]["sha256"],"sha256":sha(ogg)}
                         ledger["attempts"][key]=entry
                         if raw["passed"] and encoded["passed"]:
