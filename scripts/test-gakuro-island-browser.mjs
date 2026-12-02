@@ -106,7 +106,7 @@ try{
    const queue=[[px,pz,[]]],seen=new Set([px+','+pz]);
    for(const [x,z,path] of queue){
      const clear=(dx,dz)=>canWalk(map,{x:x+dx,z:z+dz});
-     if([1,2,3,4].every(dx=>clear(dx,0)&&clear(dx,-1)))return path;
+     if([0,1,2,3,4,5].every(dx=>[0,-1,-2].every(dz=>clear(dx,dz))))return path;
      for(const [dx,dz,k] of directions){
        const id=(x+dx)+','+(z+dz);
        if(!seen.has(id)&&clear(dx,dz)){seen.add(id);queue.push([x+dx,z+dz,[...path,k]]);}
@@ -117,6 +117,16 @@ try{
  assert(runway,'Open test ground is reachable');
  for(const key of runway)await page.keyboard.press(key);
  const stick=page.getByRole('group',{name:'移動',exact:true});
+ const pose=()=>page.locator('[data-island-pose]').getAttribute('data-island-pose').then(value=>value.split(',').map(Number));
+ const [keyX,keyZ]=await pose();
+ await page.keyboard.down('KeyW');await page.keyboard.down('KeyD');
+ const diag=await page.waitForFunction(([x,z])=>{
+   const [a,b]=document.querySelector('[data-island-pose]').dataset.islandPose.split(',').map(Number);
+   return a-x>.12&&z-b>.12?[a-x,z-b]:false;
+ },[keyX,keyZ]).then(handle=>handle.jsonValue());
+ await page.keyboard.up('KeyW');await page.keyboard.up('KeyD');
+ assert(Math.abs(diag[0]-diag[1])<.33,'W+D travel continuously on both axes');
+ const atRest=await pose();await page.waitForTimeout(100);assert.deepEqual(await pose(),atRest);
  const size=await stick.boundingBox();assert(size);
  const cx=Math.round(size.x+size.width/2),cy=Math.round(size.y+size.height/2);
  const client=await page.context().newCDPSession(page);
@@ -126,22 +136,29 @@ try{
  await touch('touchStart');
  await page.waitForTimeout(260);
  assert.deepEqual(await delta(),[startX,startZ],'The center does not move the player');
+ const [stickX,stickZ]=await pose();
+ await touch('touchMove',cx+35,cy-16);
+ const angle=await page.waitForFunction(([x,z])=>{
+   const [a,b]=document.querySelector('[data-island-pose]').dataset.islandPose.split(',').map(Number);
+   return a-x>.19&&z-b>.07?[a-x,z-b]:false;
+ },[stickX,stickZ]).then(handle=>handle.jsonValue());
+ assert(angle[1]/angle[0]>.25&&angle[1]/angle[0]<.68,'An off-axis stick tilt carries the actual 360-degree direction');
  await touch('touchMove',cx+35,cy);
  await page.waitForFunction(x=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[0])>=x+2,startX);
  await touch('touchMove',cx,cy-36);
  await touch('touchMove',cx,cy-38);
  await page.waitForFunction(z=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[1])<z,startZ);
  await touch('touchEnd');
- const released=await pos();
+ const released=await pose();
  await page.waitForTimeout(300);
- assert.equal(await pos(),released,'Releasing the stick stops movement');
+ assert.deepEqual(await pose(),released,'Releasing the stick stops movement');
  assert.equal(await stick.getAttribute('data-active'),'false','The stick resets after release');
  await touch('touchStart');
  await touch('touchMove',cx-32,cy);
  await touch('touchCancel');
- const canceled=await pos();
+ const canceled=await pose();
  await page.waitForTimeout(300);
- assert.equal(await pos(),canceled,'Canceled touch cannot leave movement running');
+ assert.deepEqual(await pose(),canceled,'Canceled touch cannot leave movement running');
  assert.equal(await stick.getAttribute('data-active'),'false','Canceled touch resets the stick');
  await client.detach();
  await page.screenshot({path:join(output,'field-phone.png')});
@@ -176,7 +193,11 @@ try{
      return null;
    },target);
    assert(path,'Reachable fishing objective: '+target);
-   for(const key of path)await page.keyboard.press(key);
+   for(const key of path){
+     const before=await pos();
+     await page.keyboard.press(key);
+     assert.notEqual(await pos(),before,'Every planned key step applies before the next interaction ('+target+')');
+   }
  };
  await walkTo('wood');await button('しらべる').click();
  await walkTo('hall');await button('工作台を開く').click();

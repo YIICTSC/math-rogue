@@ -196,16 +196,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     scene.add(mesh,shade);
     return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};
   }
-  function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1){
+  function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1,direct=false){
     const x=position.x,z=position.z;
     if(actor.dstX!==x||actor.dstZ!==z){
       actor.goal=Math.atan2(x-actor.dstX,z-actor.dstZ);
       actor.dstX=x;actor.dstZ=z;
     }
     const distance=Math.hypot(x-actor.x,z-actor.z), ease=Math.min(1,dt*12.5);
-    if(distance>7){actor.x=x;actor.z=z;}
+    if(direct||distance>7){actor.x=x;actor.z=z;}
     else {actor.x+=ease*(x-actor.x);actor.z+=ease*(z-actor.z);}
-    const walking=distance>.075;actor.walking=walking;
+    const walking=distance>(direct?.003:.075);actor.walking=walking;
     const y=tileHeight(get(Math.round(actor.x),Math.round(actor.z)))+(get(Math.round(actor.x),Math.round(actor.z))==='bridge'?.22:0);
     actor.groundY=y;
     actor.mesh.position.set(actor.x,y+(walking?Math.abs(Math.sin(clock*14))*.067*bob:Math.sin(clock*2.6+actor.x)*.017),actor.z);
@@ -284,7 +284,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       player.labelHeight=Math.max(1.12,Math.min(2.6,heroSize.y+.17));
       readyId=selected;host.dataset.islandHeroReady=selected;
     }
-    updateActor(player,pos,props.state.playerName??'',dt,clock,1);
+    updateActor(player,pos,props.state.playerName??'',dt,clock,1,props.continuousMovement);
     const ocean=props.oceanDive;
     player.mesh.visible=!showHero&&!ocean?.submerged;hero.root.visible=showHero&&!ocean?.submerged;
     if(ocean)player.mesh.position.y-=.38;
