@@ -68,6 +68,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const context = useRef<AudioContext | undefined>(undefined);
   const source = useRef<AudioBufferSourceNode | undefined>(undefined);
   const live = useRef<LiveSequence | undefined>(undefined);
+  const gridScroll = useRef<HTMLDivElement>(null);
   const latestProject = useRef(project);
   latestProject.current=project;
   const animation = useRef(0);
@@ -76,6 +77,13 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const track = project.tracks.find(t => t.id === trackId) ?? project.tracks[0];
   const working = busy || playing || recording;
   const sequenceLocked = busy || recording;
+  useEffect(() => {
+    const grid = gridScroll.current;
+    if (grid && window.matchMedia('(max-width: 350px)').matches) {
+      grid.scrollTop = 0;
+      grid.scrollLeft = 0;
+    }
+  }, [gridHalf,bar,trackId,panel]);
   const trimMax = (c: Clip) => Math.floor(c.duration * 100) / 100;
 
   const refresh = async () => {
@@ -476,7 +484,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               </div>}
               <label className="ms-note-velocity">{L('置く音の強さ','New note strength','おく おとの つよさ')}<input aria-label={L('置く音の強さ','New note strength','おく おとの つよさ')} type="range" min={0.15} max={1} step={0.05} disabled={sequenceLocked} value={noteVelocity} onChange={e=>setNoteVelocity(e.currentTarget.valueAsNumber)} /></label>
               </div>
-              <div className="ms-grid-scroll"><div className="ms-grid" data-half={gridHalf}>
+              <div className="ms-grid-scroll" ref={gridScroll}><div className="ms-grid" data-half={gridHalf}>
                 <span></span>{Array.from({length:16},(_,i)=><small data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} key={i}>{i%4===0 ? i/4+1 : '·'}</small>)}
                 {pitches.map((pitch,index)=><React.Fragment key={pitch}><span>{pitch}</span>{Array.from({length:16},(_,i) => {
                   const step = bar * 16 + i;

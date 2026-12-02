@@ -270,7 +270,11 @@
 @media (max-width:350px) {
   .music-studio .ms-readout>* { min-width:26px; padding-inline:3px; }
   .music-studio .ms-readout strong { font-size:13px; }
-  .music-studio .ms-grid button { min-height:30px; }
+  .music-studio .ms-grid-scroll { padding:4px; }
+  .music-studio .ms-grid { grid-template-columns:31px repeat(8,minmax(24px,1fr)); }
+  .music-studio .ms-grid button { min-height:26px; }
+  .music-studio .ms-grid small { min-height:14px; }
+  .music-studio .ms-detailbar { gap:4px; padding-inline:5px; }
 }
 
 @media (min-width:741px) and (max-width:999px) and (min-height:780px) {
