@@ -56,6 +56,7 @@ jobs:
       - run: node scripts/test-gakuro-island-paths.mjs
       - run: node scripts/test-gakuro-island-path-history.mjs
       - run: node scripts/test-gakuro-island-path-geometry.mjs
+      - run: node scripts/test-gakuro-island-checkup.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
@@ -84,6 +85,7 @@ jobs:
       - run: node scripts/test-island-home-exterior-browser.mjs
       - run: node scripts/test-gakuro-island-resident-mail-browser.mjs
       - run: node scripts/test-gakuro-island-path-browser.mjs
+      - run: node scripts/test-gakuro-island-checkup-browser.mjs
       - run: node scripts/test-island-kitchen-visual-browser.mjs
       - run: node scripts/test-gakuro-island-sea-model-browser.mjs
       - run: pnpm run typecheck
