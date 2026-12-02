@@ -103,5 +103,26 @@
       "The broadcasting director and the midnight radio tower",
       "ほうそうぶディレクターと よるの でんぱとう"
     ]
+  },
+  {
+    "heroId": "high-school-librarian",
+    "styleId": "experiment",
+    "name": [
+      "文芸部書記と本の塔",
+      "The literature club secretary and the tower of books",
+      "ぶんげいぶしょきと ほんの とう"
+    ]
+  },
+  {
+    "heroId": "high-school-chef",
+    "styleId": "cast-8",
+    "guests": [
+      "magic-elliot"
+    ],
+    "name": [
+      "学食の料理長と焼きたての林檎タルト",
+      "The cafeteria chef and the freshly baked apple tart",
+      "がくしょくの りょうりちょうと やきたての りんごタルト"
+    ]
   }
 ]
