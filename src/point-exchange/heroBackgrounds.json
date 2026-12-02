@@ -313,5 +313,26 @@
       "Sakuya Kujo and the pinwheel in the rain",
       "くじょう さくやと あめの かざぐるま"
     ]
+  },
+  {
+    "heroId": "dungeons2-lyria",
+    "styleId": "notebook",
+    "name": [
+      "リリアと港の星の羅針盤",
+      "Lyria and the harbor star compass",
+      "リリアと みなとの ほしの らしんばん"
+    ]
+  },
+  {
+    "heroId": "dungeons2-celis",
+    "styleId": "chibi",
+    "guests": [
+      "elementary-assassin"
+    ],
+    "name": [
+      "セリスと風に舞う折り鶴",
+      "Celis and the origami cranes in the wind",
+      "セリスと かぜに まう おりづる"
+    ]
   }
 ]
