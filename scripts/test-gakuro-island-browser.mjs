@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {mkdtemp} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
+let vite,browser;
+const errors=[];
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+  plugins:[{name:'gakuro-island-test',configureServer(s){s.middlewares.use('/island-test',async(req,res)=>{
+   res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+  });}}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(40000);
+ const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
+ const button=(name)=>page.getByRole('button',{name,exact:true});
+ await page.goto(url);
+ const card=page.locator('button[data-island-feature]');
+ await card.waitFor();
+ assert.equal(await card.isEnabled(),true,'No points or clears are required');
+ await card.locator('img').evaluate(img=>img.decode());
+ await card.click();
+ await page.getByRole('heading',{name:'ひろがれ学ロアイランド'}).waitFor();
+ await page.screenshot({path:join(output,'title.png')});
+ await button('はじめから').click();
+ const choices=page.getByRole('group',{name:'島候補'}).getByRole('button');
+ assert.equal(await choices.count(),3);
+ await choices.nth(1).click();
+ await page.getByLabel('島の名前').fill('はるかぜ島');
+ await page.getByLabel('プレイヤーの名前').fill('せかい');
+ await button('島へ出発').click();
+ await page.locator('[data-island-phase=field]').waitFor();
+ await page.locator('[data-island-renderer=webgl] canvas').waitFor();
+ await page.evaluate(async()=>{ const {getIsland,ISLAND_SAVE_KEY,readIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts'); const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)); if(save.seed!=='ribbon-river'||save.name!=='はるかぜ島')throw Error('wrong island saved'); if(getIsland(save.seed).tiles.length<200)throw Error('no useful island'); });
+ await page.screenshot({path:join(output,'field-desktop.png')});
+ const pos=()=>page.evaluate(()=>document.querySelector('[data-island-position]').getAttribute('data-island-position'));
+ const before=await pos();
+ await page.keyboard.press('ArrowUp');
+ if(await pos()===before)await page.keyboard.press('ArrowRight');
+ assert.notEqual(await pos(),before,'Gameplay movement works with keyboard');
+
+ // Move to an accessible gathering point using the same path valid inputs use,
+ // then interact through the rendered HUD rather than writing game state.
+ const route=await page.evaluate(async()=>{
+  const {getIsland,canWalk,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+  const [px,pz]=document.querySelector('[data-island-position]').getAttribute('data-island-position').split(',').map(Number);
+  const map=getIsland('ribbon-river'),queue=[[px,pz,[]]],visited=new Set([px+','+pz]);
+  const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY));
+  for(const [x,z,keys] of queue){
+    if(interact({...save,position:{x,z}}).code==='gathered')return keys;
+    for(const [dx,dz,key] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
+      const k=(x+dx)+','+(z+dz);
+      if(!visited.has(k)&&canWalk(map,{x:x+dx,z:z+dz})){visited.add(k);queue.push([x+dx,z+dz,[...keys,key]]);}
+    }
+  }
+  return null;
+ });
+ assert(route,'A resource is reachable by walking');for(const key of route)await page.keyboard.press(key);
+ await button('しらべる').click();
+ await page.locator('.island-message').filter({hasText:/手に入れました/}).waitFor();
+ await button('アイランドノート').click();
+ await page.locator('.island-list li').first().waitFor();
+ await page.getByRole('button',{name:'島の地図',exact:true}).last().click();
+ await page.getByRole('dialog',{name:'島の地図'}).locator('canvas').waitFor();
+ await button('閉じる').click();
+ await page.setViewportSize({width:390,height:844});
+ const touchBefore=await pos();
+ for(const name of ['上','右','下','左']){await button(name).tap();if(await pos()!==touchBefore)break;}
+ assert.notEqual(await pos(),touchBefore,'Touch pad moves the explorer');
+ await page.screenshot({path:join(output,'field-phone.png')});
+ await page.setViewportSize({width:844,height:390});
+ const bottom=await button('しらべる').boundingBox();assert(bottom&&bottom.y+bottom.height<=390);
+ await page.screenshot({path:join(output,'field-landscape.png')});
+ const returnPos=await pos();
+ await button('島のタイトルへ').click();
+ await page.reload();
+ await card.click();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ assert.equal(await pos(),returnPos,'Continue restores the saved position');
+ assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
+ await button('島のタイトルへ').click();
+ await button('ミニゲームへ戻る').click();
+ await card.waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch, gathering, inventory, map, save and continue');console.log('Screenshots',output);
+}finally{await browser?.close();await vite?.close();}

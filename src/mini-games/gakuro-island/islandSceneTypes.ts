@@ -1,0 +1,28 @@
+/** Structural view contract: rendering is read-only and independent of the save format. */
+export type IslandSceneTerrain='grass'|'sand'|'sea'|'river'|'bridge'|'plaza'|'path';
+export interface IslandScenePoint { x:number; z:number; }
+export interface IslandSceneTile extends IslandScenePoint {terrain:IslandSceneTerrain}
+export interface IslandSceneEntity extends IslandScenePoint {
+  id:string; name:string;
+  kind:'tree'|'flower'|'rock'|'house'|'shop'|'hall'|'dock';
+  item?:string;
+}
+export interface IslandSceneWorld {
+  width:number;height:number;spawn:IslandScenePoint;
+  tiles:readonly IslandSceneTile[];
+  entities:readonly IslandSceneEntity[];
+}
+export interface IslandSceneResident extends IslandScenePoint {
+  id:string;name:string;kind:string;
+}
+export interface IslandSceneConditions {
+  day:number;hour:number;minute:number;season:string;weather:string;
+}
+export interface IslandSceneProps {
+  world:IslandSceneWorld;
+  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown};
+  residents:readonly IslandSceneResident[];
+  conditions:IslandSceneConditions;
+  lowQuality?:boolean;
+  onTileSelect?:(x:number,z:number)=>void;
+}

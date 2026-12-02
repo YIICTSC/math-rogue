@@ -1,0 +1,320 @@
+export const ISLAND_SAVE_KEY='gakuro-island-save-v1';
+export const ISLAND_BACKUP_KEY='gakuro-island-backup-v1';
+export const ISLAND_SAVE_VERSION=1;
+
+export type IslandMode='real'|'play';
+export type Terrain='grass'|'sand'|'sea'|'river'|'bridge'|'plaza'|'path';
+export type EntityKind='tree'|'flower'|'rock'|'house'|'shop'|'hall'|'dock';
+export type Season='spring'|'summer'|'autumn'|'winter';
+export type Weather='clear'|'cloudy'|'rain'|'snow';
+export interface IslandPoint {x:number;z:number}
+export interface IslandTile extends IslandPoint {terrain:Terrain}
+export interface IslandEntity extends IslandPoint {id:string;kind:EntityKind;name:string;item?:Item}
+export interface IslandWorld {
+  width:number; height:number; spawn:IslandPoint;
+  tiles:readonly IslandTile[]; entities:readonly IslandEntity[];
+}
+export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode}
+export interface IslandState extends Omit<IslandSetup,'mode'> {
+  mode:IslandMode; position:IslandPoint; inventory:Record<Item,number>; coins:number;
+  clockMinutes:number; createdAt:number; gathered:Record<string,number>;
+}
+export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
+export interface IslandResident extends IslandPoint {
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'; schedule:string; dialogue:string;
+}
+export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
+  'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
+export interface IslandResult {state:IslandState;message:string;code:IslandResultCode}
+export const ISLAND_ITEMS={
+  wood:{name:'木材',price:12},stone:{name:'石',price:9},flower:{name:'花',price:15},shell:{name:'貝がら',price:18},
+  bouquet:{name:'花束',price:60},bench:{name:'木のベンチ',price:75},charm:{name:'海のチャーム',price:55},
+} as const;
+export type Item=keyof typeof ISLAND_ITEMS;
+export const ISLAND_RECIPES={
+  bouquet:{name:'花束',cost:{flower:3},output:'bouquet'},
+  bench:{name:'木のベンチ',cost:{wood:4,stone:1},output:'bench'},
+  charm:{name:'海のチャーム',cost:{shell:2,flower:1},output:'charm'},
+} as const satisfies Record<string,{name:string;cost:Partial<Record<Item,number>>;output:Item}>;
+export type RecipeId=keyof typeof ISLAND_RECIPES;
+
+const ITEMS=Object.keys(ISLAND_ITEMS) as Item[];
+const WIDTH=33, HEIGHT=27, LIMIT=999, MAX_COINS=999999, PLAY_MINUTE_MS=1500;
+const DAY=1440, MS_MINUTE=60000;
+const SEASONS:readonly Season[]=['spring','summer','autumn','winter'];
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+const at=(x:number,z:number)=>({x,z});
+const key=({x,z}:IslandPoint)=>x+','+z;
+const hash=(key:string)=>{
+  let n=2166136261;
+  for(let i=0;i<key.length;i++){n=Math.imul(n^key.charCodeAt(i),16777619);}
+  n=Math.imul(n^(n>>>16),0x7feb352d);
+  n=Math.imul(n^(n>>>15),0x846ca68b);
+  return (n^(n>>>16))>>>0;
+};
+const safeText=(value:string,fallback:string,max:number)=>[...value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim()].slice(0,max).join('')||fallback;
+const cleanSeed=(seed:string)=>safeText(seed,'island',40);
+const emptyInventory=()=>Object.fromEntries(ITEMS.map(item=>[item,0])) as Record<Item,number>;
+const epochMinute=(now:number)=>clamp(Math.floor(now/MS_MINUTE),0,100_000_000);
+const solid=(kind:EntityKind)=>kind==='tree'||kind==='rock'||kind==='house'||kind==='shop'||kind==='hall';
+const dry=(terrain:Terrain)=>terrain!=='sea'&&terrain!=='river';
+
+const worlds=new Map<string,IslandWorld>();
+export function getIsland(seed:string):IslandWorld {
+  seed=cleanSeed(seed);
+  const cached=worlds.get(seed);
+  if(cached){worlds.delete(seed);worlds.set(seed,cached);return cached;}
+  const world=makeWorld(seed);
+  if(worlds.size>=12)worlds.delete(worlds.keys().next().value!);
+  worlds.set(seed,world);return world;
+}
+
+function makeWorld(seed:string):IslandWorld {
+  const cx=15+hash(seed+':center')%3, phase=(hash(seed+':river')%630)/100;
+  const zN=8+hash(seed+':north')%3, zS=17+hash(seed+':south')%3;
+  const riverCenter=(z:number)=>cx+Math.round(Math.sin(z*.39+phase)*1.35+Math.sin(z*.17)*.7);
+  const centerZ=12+hash(seed+':shore')%3;
+  const terrain=(x:number,z:number):Terrain=>{
+    const noise=(hash(seed+':'+x+','+z)%100)/1000-.05;
+    const outline=((x-cx)/15.15)**2+((z-centerZ)/12)**2+noise;
+    if(outline>1||x===0||z===0||x===WIDTH-1||z===HEIGHT-1)return 'sea';
+    if(Math.abs(x-riverCenter(z))<=1)return z===zN||z===zS?'bridge':'river';
+    if(outline>.76)return 'sand';
+    return 'grass';
+  };
+  const tiles=Array.from({length:WIDTH*HEIGHT},(_,i)=>{
+    const x=i%WIDTH,z=Math.floor(i/WIDTH);
+    return {x,z,terrain:terrain(x,z)};
+  });
+  const tile=(x:number,z:number)=>tiles[z*WIDTH+x];
+  const path=(x:number,z:number,surface:Terrain='path')=>{const t=tile(x,z);if(t&&dry(t.terrain)&&t.terrain!=='bridge')t.terrain=surface;};
+  const west=cx-6,east=cx+6;
+  for(const z of [zN,zS])for(let x=west;x<=east;x++)path(x,z);
+  for(let z=zN-1;z<=zS+1;z++){path(west,z);path(east,z);}
+  const spawn=at(west,zN+2);
+  for(let dz=-1;dz<=1;dz++)for(let dx=-2;dx<=1;dx++)path(west+dx,zN+2+dz,'plaza');
+  // Plaza buildings and the east-bank homes face a shared road, leaving its
+  // two bridge crossings and the shoreline walk free of obstacles.
+  const entities:IslandEntity[]=[
+    {id:'hall',kind:'hall',name:'島の案内所',x:west-2,z:zN+1},
+    {id:'shop',kind:'shop',name:'こもれび商店',x:west-2,z:zN+3},
+    {id:'house-1',kind:'house',name:'こむぎの家',x:east+1,z:zN+1},
+    {id:'house-2',kind:'house',name:'ゆずはの家',x:east+1,z:zN+3},
+    {id:'house-3',kind:'house',name:'まめたの家',x:east+1,z:zS-3},
+    {id:'house-4',kind:'house',name:'しおんの家',x:east+1,z:zS-1},
+  ];
+  const dock=tiles.filter(t=>t.terrain==='sand'&&t.x>east&&tiles[t.z*WIDTH+t.x+1]?.terrain==='sea')
+    .sort((a,b)=>Math.abs(a.z-zS)-Math.abs(b.z-zS))[0];
+  if(dock)entities.push({id:'dock',kind:'dock',name:'潮風の桟橋',x:dock.x,z:dock.z});
+  const occupied=new Set(entities.map(key));
+  // Always seed one reachable example of each material on a route shoulder.
+  const approachable:{x:number;z:number;kind:EntityKind;item:Item;name:string}[]=[
+    {x:west-1,z:zN+1,kind:'tree',item:'wood',name:'木材のとれる木'},
+    {x:west+1,z:zN+2,kind:'flower',item:'flower',name:'野の花'},
+    {x:east-1,z:zS-1,kind:'rock',item:'stone',name:'丸い石'},
+  ];
+  const beach=tiles.find(t=>t.terrain==='sand'&&t.x<west&&dry(tile(t.x+1,t.z)?.terrain));
+  if(beach)approachable.push({...beach,kind:'flower',item:'shell',name:'貝がら'});
+  for(const a of approachable){entities.push({...a,id:a.item+'-'+key(a)});occupied.add(key(a));}
+  for(const t of tiles){
+    if(!['grass','sand'].includes(t.terrain)||occupied.has(key(t)))continue;
+    const r=hash(seed+':material:'+key(t))%100;
+    let material:Pick<IslandEntity,'kind'|'item'|'name'>|undefined;
+    if(t.terrain==='sand'&&r<12)material={kind:'flower',item:'shell',name:'貝がら'};
+    if(t.terrain==='grass'&&r<9&&Math.abs(t.x-west)>1&&Math.abs(t.x-east)>1)material={kind:'tree',item:'wood',name:'木材のとれる木'};
+    else if(t.terrain==='grass'&&r>=9&&r<15)material={kind:'flower',item:'flower',name:'野の花'};
+    else if(t.terrain==='grass'&&r===15)material={kind:'rock',item:'stone',name:'丸い石'};
+    if(material)entities.push({...material,id:material.item+'-'+key(t),x:t.x,z:t.z});
+  }
+  const result={width:WIDTH,height:HEIGHT,spawn,tiles,entities};
+  // Coast and seed noise must never hide unreachable items behind the river
+  // or a belt of solid props. Keep only resources with a reachable neighbor.
+  const reachable=walkFlood(result,spawn);
+  return Object.freeze({...result,spawn:Object.freeze(spawn),tiles:Object.freeze(tiles.map(t=>Object.freeze(t))),
+    entities:Object.freeze(entities.filter(e=>!e.item||neighbors(e).some(p=>reachable.has(key(p)))||reachable.has(key(e))).map(e=>Object.freeze(e)))});
+}
+
+export function getTile(world:IslandWorld,x:number,z:number):IslandTile|undefined {
+  if(!Number.isInteger(x)||!Number.isInteger(z)||x<0||z<0||x>=world.width||z>=world.height)return;
+  return world.tiles[z*world.width+x];
+}
+
+export function canWalk(world:IslandWorld,p:IslandPoint):boolean {
+  const t=getTile(world,p.x,p.z);
+  return !!t&&dry(t.terrain)&&!world.entities.some(e=>e.x===p.x&&e.z===p.z&&solid(e.kind));
+}
+
+const neighbors=(p:IslandPoint)=>[at(p.x+1,p.z),at(p.x-1,p.z),at(p.x,p.z+1),at(p.x,p.z-1)];
+function walkFlood(world:IslandWorld,start:IslandPoint,goal?:IslandPoint){
+  const queue=[start], visited=new Map<string,IslandPoint|null>([[key(start),null]]);
+  for(let i=0;i<queue.length;i++){
+    const p=queue[i];
+    if(goal&&key(p)===key(goal))break;
+    for(const n of neighbors(p))if(!visited.has(key(n))&&canWalk(world,n)){visited.set(key(n),p);queue.push(n);}
+  }
+  return visited;
+}
+function walkPath(world:IslandWorld,start:IslandPoint,goal:IslandPoint) {
+  const visited=walkFlood(world,start,goal);
+  if(!visited.has(key(goal)))return [start];
+  const route:IslandPoint[]=[];
+  for(let p:IslandPoint|null=goal;p;p=visited.get(key(p))??null)route.push(p);
+  return route.reverse();
+}
+
+export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
+  const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
+  const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
+  return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,gathered:{},createdAt,
+    clockMinutes:mode==='real'?createdAt:510};
+}
+export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
+  const clockMinutes=state.mode==='real'&&Number.isFinite(now)?epochMinute(now):state.mode==='play'&&Number.isFinite(elapsedMs)
+    ? clamp(state.clockMinutes+Math.max(0,elapsedMs)/PLAY_MINUTE_MS,0,100_000_000):state.clockMinutes;
+  return clockMinutes===state.clockMinutes?state:{...state,clockMinutes};
+}
+
+const localDay=(date:Date)=>Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+export function getConditions(state:IslandState):IslandConditions {
+  const clock=Math.floor(state.clockMinutes);
+  const real=state.mode==='real',date=new Date(clock*MS_MINUTE);
+  const day=real?Math.max(1,localDay(date)-localDay(new Date(state.createdAt*MS_MINUTE))+1):Math.floor(clock/DAY)+1;
+  const hour=real?date.getHours():Math.floor(clock%DAY/60),minute=real?date.getMinutes():clock%60;
+  const season=SEASONS[real?Math.floor(((date.getMonth()+10)%12)/3):Math.floor((day-1)/7)%4];
+  const weatherRoll=hash(state.seed+':weather:'+(real?localDay(date):day)+':'+Math.floor(hour/4))%100;
+  const weather:Weather=weatherRoll<18?(season==='winter'?'snow':'rain'):weatherRoll<48?'cloudy':'clear';
+  return {day,hour,minute,season,weather};
+}
+
+export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
+  if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
+  const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
+    state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
+  return canWalk(getIsland(state.seed),position)?{...state,position}:state;
+}
+
+const residents=[
+  {id:'komugi',name:'こむぎ',kind:'rabbit',morning:'朝の花の見回り',afternoon:'広場でひと休み',
+    greet:'おはよう！朝の花は香りがちがうんだ。',chat:'こんど花を集めて、島の入り口に花束を飾りたいな。'},
+  {id:'yuzuha',name:'ゆずは',kind:'fox',morning:'川辺の散歩',afternoon:'商店のお手伝い',
+    greet:'川の向こうにも道が続いてるよ。橋を渡ってみた？',chat:'こもれび商店では、拾った材料を買い取ってくれるよ。'},
+  {id:'mameta',name:'まめた',kind:'bear',morning:'道具の点検',afternoon:'島の工作のお手伝い',
+    greet:'木材と石は、島の案内所の工作に使えるんだ。',chat:'おなかがすいたなあ。ひと休みしてから、また橋を見回るよ。'},
+  {id:'shion',name:'しおん',kind:'bird',morning:'潮風を観察',afternoon:'海辺を散歩',
+    greet:'貝がらは浜辺で見つかるよ。どれも少しずつ色がちがうんだ。',chat:'海の風って、季節が変わるたび違うにおいがするね。'},
+] as const;
+type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
+const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
+function residentRoutes(world:IslandWorld) {
+  const cached=islandResidents.get(world);
+  if(cached)return cached;
+  const entity=(id:string)=>world.entities.find(e=>e.id===id);
+  const near=(place:IslandPoint|undefined,preferred:IslandPoint)=>!place?preferred
+    : canWalk(world,place)?{x:place.x,z:place.z}:neighbors(place).find(p=>canWalk(world,p))??preferred;
+  const hall=near(entity('hall'),world.spawn),shop=near(entity('shop'),world.spawn),dock=near(entity('dock'),world.spawn);
+  const bridges=world.tiles.filter(t=>t.terrain==='bridge');
+  const north=bridges[1]??world.spawn,south=bridges.at(-2)??world.spawn;
+  const routes=residents.map((_,i)=>{
+    const home=near(entity('house-'+(i+1)),world.spawn);
+    const morning=[near(entity('flower-'+key(at(world.spawn.x+1,world.spawn.z))),world.spawn),north,hall,dock][i];
+    const afternoon=[world.spawn,shop,hall,south][i];
+    return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
+  });
+  islandResidents.set(world,routes);return routes;
+}
+
+export function getResidents(state:IslandState):readonly IslandResident[] {
+  const {hour,minute,weather,season}=getConditions(state),time=hour*60+minute;
+  const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
+  const routes=residentRoutes(getIsland(state.seed));
+  return residents.map((npc,i)=>{
+    const route=routes[i], indoors=time<420||time>=1260;
+    const storm=weather==='rain'||weather==='snow';
+    const spent=indoors||storm?route.home:time<720?routePoint(route.morning,420):time<1095?routePoint(route.afternoon,720):routePoint(route.evening,1095);
+    const schedule=indoors?'家の前でのんびり':storm?'雨や雪を避けて家の軒下へ':time<720?npc.morning:time<1095?npc.afternoon:'家に帰るところ';
+    const dialogue=indoors?'今日もおつかれさま。明日も島で会おうね。':storm
+      ? weather==='snow'?'雪のあとは島がふんわり静かになるね。':'雨音を聞くのも好き。今日はここでひと休み。'
+      : time<720?npc.greet:season==='autumn'&&i===0?'秋の島には、あたたかい色がいっぱいだね。':npc.chat;
+    return {id:npc.id,name:npc.name,kind:npc.kind,...spent,schedule,dialogue};
+  });
+}
+const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
+export const isGathered=(state:IslandState,id:string)=>state.gathered[id]===getConditions(state).day;
+const result=(state:IslandState,code:IslandResultCode,message:string):IslandResult=>({state,code,message});
+
+export function interact(state:IslandState,targetId?:string):IslandResult {
+  const world=getIsland(state.seed),characters=getResidents(state);
+  const candidates=[...characters,...world.entities];
+  const target=targetId!==undefined?candidates.find(e=>e.id===targetId):
+    candidates.filter(e=>distance(e,state.position)<=1).sort((a,b)=>distance(a,state.position)-distance(b,state.position))[0];
+  if(!target||distance(target,state.position)>1)return result(state,'too-far','近くに行くと、話したり、材料を拾ったりできます。');
+  if('dialogue'in target)return result(state,'talk',target.name+'「'+target.dialogue+'」');
+  if(target.item){
+    if(isGathered(state,target.id))return result(state,'already-gathered','今日はもうここで採りました。明日また来てみよう。');
+    if(state.inventory[target.item]>=LIMIT)return result(state,'full','これ以上は持てません。商店で売ってみよう。');
+    const inventory={...state.inventory,[target.item]:state.inventory[target.item]+1};
+    const gathered={...state.gathered,[target.id]:getConditions(state).day};
+    return result({...state,inventory,gathered},'gathered',ISLAND_ITEMS[target.item].name+'を手に入れました。');
+  }
+  if(target.kind==='shop')return result(state,'shop','こもれび商店へようこそ。持ち物から材料や工作品を売れます。');
+  if(target.kind==='hall')return result(state,'hall','島の案内所へようこそ。工作から材料を使って作品を作れます。');
+  if(target.kind==='dock')return result(state,'dock','潮風の桟橋。波の音が心地いい。');
+  return result(state,'house',target.name+'。住民は時刻に合わせて島を歩きます。');
+}
+
+const nearEntity=(state:IslandState,id:string)=>getIsland(state.seed).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
+export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
+  if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
+  if(!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
+    return result(state,'not-enough-items','売る品物が足りません。');
+  const earned=ISLAND_ITEMS[item].price*amount;
+  if(state.coins+earned>MAX_COINS)return result(state,'full','コインをこれ以上持てません。');
+  return result({...state,coins:state.coins+earned,inventory:{...state.inventory,[item]:state.inventory[item]-amount}},'sold',
+    ISLAND_ITEMS[item].name+'を売って '+earned+' コインになりました。');
+}
+export function craftItem(state:IslandState,recipeId:RecipeId):IslandResult {
+  if(!nearEntity(state,'hall'))return result(state,'need-hall','島の案内所のそばで工作できます。');
+  if(!Object.hasOwn(ISLAND_RECIPES,recipeId))return result(state,'unknown-recipe','知らない工作レシピです。');
+  const recipe=ISLAND_RECIPES[recipeId],cost=Object.entries(recipe.cost) as [Item,number][];
+  if(cost.some(([item,n])=>state.inventory[item]<n))return result(state,'not-enough-materials','材料が足りません。');
+  if(state.inventory[recipe.output]>=LIMIT)return result(state,'full','これ以上は持てません。');
+  const inventory={...state.inventory};
+  for(const [item,n] of cost)inventory[item]-=n;
+  inventory[recipe.output]++;
+  return result({...state,inventory},'crafted',recipe.name+'ができました。');
+}
+
+const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
+const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=max;
+export function writeIslandSave(state:IslandState):string {
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state});
+}
+
+export function readIslandSave(raw:string|null):IslandState|null {
+  if(!raw||raw.length>64000)return null;
+  try {
+    const envelope:unknown=JSON.parse(raw);
+    if(!object(envelope)||envelope.version!==ISLAND_SAVE_VERSION||!object(envelope.state))return null;
+    const d=envelope.state;
+    if(typeof d.seed!=='string'||typeof d.name!=='string'||typeof d.playerName!=='string'||(d.mode!=='real'&&d.mode!=='play')
+      ||!count(d.createdAt,100_000_000)||typeof d.clockMinutes!=='number'||!Number.isFinite(d.clockMinutes)||d.clockMinutes<0||d.clockMinutes>100_000_000
+      ||!count(d.coins,MAX_COINS)||!object(d.inventory)||!object(d.gathered)||!object(d.position))return null;
+    const inventory=emptyInventory();
+    for(const item of ITEMS){
+      if(!count(d.inventory[item],LIMIT))return null;
+      inventory[item]=d.inventory[item] as number;
+    }
+    const seed=cleanSeed(d.seed),world=getIsland(seed),validIds=new Set(world.entities.filter(e=>e.item).map(e=>e.id));
+    const gathered:Record<string,number>={};
+    for(const [id,day] of Object.entries(d.gathered))if(validIds.has(id)&&count(day,100_000))gathered[id]=day as number;
+    const savedPosition={x:d.position.x as number,z:d.position.z as number};
+    const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
+    return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,
+      position,inventory,coins:d.coins as number,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered};
+  } catch {return null;}
+}
+
+export function readIslandSaveWithBackup(primary:string|null,backup:string|null):IslandState|null {
+  return readIslandSave(primary)??readIslandSave(backup);
+}

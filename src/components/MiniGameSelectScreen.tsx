@@ -6,6 +6,7 @@ import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfi
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
+import '../mini-games/gakuro-island/islandCard.css';
 import { trans } from '../utils/textUtils';
 
 interface MiniGameSelectScreenProps {
@@ -299,8 +300,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
             {[null, ...visibleGames].map((game) => {
               // The first slot is a tool, not a game with unlocks or a deletable save.
               const unlocked = !game || isUnlocked(game);
-              const title = game ? trans(game.name, languageMode) : studio.title;
-              const titleLines = game
+              const island = game?.id==='GAKURO_ISLAND';
+              const title = game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
+              const titleLines = island ? [title] : game
                 ? languageMode === 'ENGLISH' ? [title] : game.titleLines.map(line => trans(line, languageMode))
                 : studio.titleLines;
 
@@ -316,12 +318,14 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                     'aria-haspopup': 'dialog' as const,
                     onClick: () => setMusicCreatorOpen(true),
                   })}
+                  data-island-feature={island||undefined}
                   className={`mini-game-select-card group relative bg-slate-800 border-4 border-slate-600 hover:border-white p-2 md:p-4 rounded-xl flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left transition-all shadow-xl overflow-hidden h-36 md:h-32 ${!unlocked ? 'grayscale opacity-60' : 'hover:bg-slate-700'}`}
                   style={{
                     borderColor: unlocked ? undefined : '#475569',
                     boxShadow: unlocked ? `0 0 20px ${game?.glowColor ?? 'rgba(94,234,212,0.35)'}` : undefined
                   }}
                 >
+                  {island&&<img className="gakuro-island-card-art" src={assetUrl('sprites/mini-game-titles/gakuro-island-hero.webp')} alt="" aria-hidden="true" loading="lazy"/>}
                   {game && !unlocked && <LockedOverlay game={game} />}
                   <div className={`absolute top-0 right-0 ${game?.typeColor ?? 'bg-teal-800'} text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-bl-lg shadow-md z-10`}>
                     {game ? trans(game.typeLabel, languageMode) : studio.badge}
@@ -333,14 +337,14 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
 
                   <div className="mini-game-select-card-copy flex flex-col items-center md:items-start w-full">
                     <span
-                      data-wrap-title={(!game || game.id === 'FLIGHT_SCHOOL') || undefined}
+                      data-wrap-title={(!game || island || game.id === 'FLIGHT_SCHOOL') || undefined}
                       className={`mini-game-title text-sm md:text-lg font-bold mb-1 text-white transition-colors ${languageMode === 'ENGLISH' ? 'mini-game-title-english' : ''}`}
                       aria-label={title}
                     >
                       {titleLines.map((line) => <span key={line} className="mini-game-title-line">{line}</span>)}
                     </span>
                     <span className="text-[9px] md:text-[10px] text-gray-400 group-hover:text-gray-200 leading-tight block">
-                      {game ? trans(game.description, languageMode) : studio.description}
+                      {game ? island ? (languageMode==='ENGLISH'?'A little island to learn and grow.':languageMode==='HIRAGANA'?'まなびが そだつ、ぼくだけの しま。':game.description) : trans(game.description, languageMode) : studio.description}
                     </span>
                   </div>
                 </button>
