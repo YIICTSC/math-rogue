@@ -88,3 +88,12 @@
 @media(prefers-reduced-motion:reduce){.gakuro-island .island-hero{animation:none;}}
 
 .island-title-copy h1>span{display:block;max-width:100%;font-size:.90em;}
+.island-field-actions{display:flex;flex-direction:column;align-items:stretch;gap:.35rem;}
+.island-field-actions button{display:flex;align-items:center;justify-content:center;gap:.3rem;white-space:nowrap;}
+.island-fishing-signal{margin:0;position:absolute;bottom:calc(100% + .45rem);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.4rem;width:max-content;max-width:95%;padding:.46rem .8rem;border:1px solid #48766c55;border-radius:20px;background:#fff8e3;color:#1c5044;font-weight:700;box-shadow:0 2px 12px #243c4740;pointer-events:none;}
+.island-fishing-signal[data-island-fishing=bite]{background:#ffe097;color:#4b3513;border-color:#9e783d;}
+.island-fish-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.4rem;}
+.island-fish-list li{display:flex;align-items:center;gap:.35rem;background:#e5edda;border-radius:9px;padding:.42rem .50rem;min-width:0;}
+.island-fish-list li span{flex:1;display:grid;min-width:0;}
+.island-fish-list li small{opacity:.8;}
+.island-fish-list li[data-fish-discovered=false]{color:#526962;}
