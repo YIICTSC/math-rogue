@@ -208,5 +208,26 @@
       "Koharu Kazamori and the wind compass",
       "かざもりこはると かぜの らしんばん"
     ]
+  },
+  {
+    "heroId": "magic-mirai",
+    "styleId": "cast-2",
+    "name": [
+      "紫藤みらいと星を映す劇場",
+      "Mirai Shido and the theater of projected stars",
+      "しどうみらいと ほしを うつす げきじょう"
+    ]
+  },
+  {
+    "heroId": "magic-sera",
+    "styleId": "study",
+    "guests": [
+      "dungeons2-leif"
+    ],
+    "name": [
+      "白峰セラと空を舞う紙の鳥",
+      "Sera Shiramine and the paper bird in flight",
+      "しらみねセラと そらを まう かみの とり"
+    ]
   }
 ]
