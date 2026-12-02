@@ -1,3 +1,5 @@
+import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
+import {recordedInstrumentBase} from './recordedInstrumentSettings';
 import {drumSamplePath} from './recordedDrums';
 
 export interface SampleVoice{path:string;rootMidi?:number;baseMidi?:number;level?:number}
@@ -25,7 +27,12 @@ export function loadRecordedSample(ctx:BaseAudioContext,path:string):Promise<Aud
 
 export function recordedVoice(instrument:string,pitch:number):SampleVoice|undefined {
  const path=drumSamplePath(instrument,pitch);
- return path?{path}:undefined;
+ if(path)return {path};
+ if(Object.hasOwn(ACOUSTIC_INSTRUMENT_SAMPLES,instrument)){
+  const sample=ACOUSTIC_INSTRUMENT_SAMPLES[instrument as AcousticInstrumentId];
+  return {path:sample.path,rootMidi:sample.rootMidi,baseMidi:recordedInstrumentBase(instrument),level:.49};
+ }
+ return undefined;
 }
 
 export function playRecordedSample(ctx:BaseAudioContext,out:AudioNode,voice:SampleVoice,note:{pitch:number;length?:number;velocity?:number;octave?:number},at:number,step:number,end:number){

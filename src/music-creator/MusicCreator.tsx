@@ -1,4 +1,4 @@
-import {drumLabels,recordedDrumLanes} from './recordedDrums';
+import {drumLabels,drumPitchCount,recordedDrumLanes} from './recordedDrums';
 import {loadRecordedSample,recordedVoice} from './recordedSamplePlayer';
 import React, {useEffect, useRef, useState} from 'react';
 import {AudioLines, ChevronLeft, ChevronRight, Download, FolderOpen, Keyboard, ListMusic, Mic, Piano, Play, Plus,
@@ -456,7 +456,8 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const drumTrack=isDrumInstrument(track.instrument);
   useEffect(()=>{
     const ctx=context.current;if(!ctx)return;
-    for(const [pitch] of (recordedDrumLanes(track.instrument)??[]).entries()){
+    const rows=recordedDrumLanes(track.instrument)?.length??1;
+    for(let pitch=0;pitch<rows;pitch++){
       const sample=recordedVoice(track.instrument,pitch);
       if(sample)void loadRecordedSample(ctx,sample.path).catch(()=>{});
     }
@@ -584,7 +585,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               </div>
               <div className="ms-grid-scroll" ref={gridScroll}><div className="ms-grid" data-half={gridHalf}>
                 <span></span>{Array.from({length:16},(_,i)=><small data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} key={i}>{i%4===0 ? i/4+1 : '·'}</small>)}
-                {pitches.map((pitch,index)=><React.Fragment key={pitch}><span>{pitch}</span>{Array.from({length:16},(_,i) => {
+                {pitches.map((pitch,index)=><React.Fragment key={pitch}><span title={pitch}>{pitch}</span>{Array.from({length:16},(_,i) => {
                   const step = bar * 16 + i;
                   return <button type="button" key={i} disabled={sequenceLocked} data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
                     aria-label={pitch+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===index)}
@@ -673,6 +674,10 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
         {track.instrument!=='recording'&&<label>{L('音色','Sound','おと')}
           <select aria-label={L('音色','Sound','おと')} disabled={working} value={track.instrument} onChange={e=>{
             const next=e.currentTarget.value as Instrument;
+            if(drumTrack&&track.notes.some(note=>note.pitch>=drumPitchCount(next)))setMessage(L(
+              'このキットにない行は鳴りません。音符は消えず、元のキットに戻すと鳴ります。',
+              'Rows unavailable in this kit are silent. Switch back to recover their sound.',
+              'この キットに ない ぎょうは なりません。もとの キットに もどすと なります。'));
             patchTrack(track.id,t=>{
               const before=trackName(t.instrument), tail=t.name.slice(before.length);
               const automatic=t.name===before||t.name.startsWith(before)&&/^ \d+$/.test(tail);

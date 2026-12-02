@@ -7,7 +7,7 @@ import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 const SAMPLE_RATE = 32000;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
-  if(isDrumInstrument(track.instrument)&&note.pitch>=drumPitchCount(track.instrument))return;
+  if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
   const recorded=recordedVoice(track.instrument,note.pitch);
   if(recorded){
     if(!playRecordedSample(ctx,out,recorded,note,at,step,end))void loadRecordedSample(ctx,recorded.path).catch(()=>{});

@@ -29,6 +29,12 @@ try {
   const oscillatorCount=()=>page.evaluate(()=>window.__musicOscillators.length);
   await page.addInitScript(() => {
     window.__musicOscillators=[];
+    window.__recordedSources=[];
+    const sourceStart=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(window.__musicListening&&this.context instanceof AudioContext&&this.buffer)window.__recordedSources.push({seconds:this.buffer.duration,rate:this.playbackRate.value});
+      return sourceStart.apply(this,args);
+    };
     window.__musicAnalysers=new Map();
     window.__musicListening=false;
     const start=OscillatorNode.prototype.start;
@@ -64,6 +70,8 @@ try {
     const {renderProject,toWav}=await import('/src/music-creator/audio.ts');
     const {makeTrack,makeProject,INSTRUMENTS}=await import('/src/music-creator/project.ts');
     const {instrumentFamily,isDrumInstrument,isInstrument}=await import('/src/music-creator/instrumentVoices.ts');
+    const {ACOUSTIC_INSTRUMENT_SAMPLES}=await import('/src/music-creator/acousticInstrumentSamples.ts');
+    if(Object.keys(ACOUSTIC_INSTRUMENT_SAMPLES).length!==20||!Object.keys(ACOUSTIC_INSTRUMENT_SAMPLES).every(isInstrument))throw Error('Twenty acoustic voices must be selectable');
     const hashes=new Set(),families=new Set();
     for(const voice of INSTRUMENTS.filter(i=>i!=='recording')){
       const project={...makeProject('Sound','Voice'),bars:1};
@@ -80,7 +88,7 @@ try {
     }
     return {n:hashes.size,families:families.size,legacy:['keys','bell','bass','drums','recording'].every(isInstrument)};
   });
-  assert(counts.n>=35&&counts.families>=7&&counts.legacy);
+  assert(counts.n>=61&&counts.families>=7&&counts.legacy);
   const instrument=page.getByLabel('追加する楽器',{exact:true});
   await instrument.selectOption('electric-piano');
   assert.equal(await instrument.locator('optgroup').count(),8);
@@ -160,8 +168,14 @@ try {
   await page.setViewportSize({width:320,height:568});
   await button('チャイナクラッシュ 1:1').tap();
   assert.equal(await button('チャイナクラッシュ 1:1').getAttribute('aria-pressed'),'true');
-  await page.waitForFunction(()=>window.__musicHasSound());
+  await page.waitForFunction(()=>window.__recordedSources.some(x=>x.rate===1&&x.seconds>1.3));
   await page.setViewportSize({width:1280,height:800});
+  await instrument.selectOption('acousticPiano');await button('＋ トラックを追加').click();
+  assert.match(await page.locator('.ms-focus-track').innerText(),/生ピアノ/);
+  await page.evaluate(()=>window.__recordedSources.length=0);
+  await button('レ 1:2').click();
+  await page.waitForFunction(()=>window.__recordedSources.some(x=>Math.abs(x.rate-2**(2/12))<.001));
+  assert.equal(await button('レ 1:2').getAttribute('aria-pressed'),'true');
   assert.deepEqual(errors,[]);
   console.log('PASS '+counts.n+' distinct rendered instrument WAVs, 24 different recorded drum hits, family groups and legacy IDs, audible click/keyboard/touch entry, silent erase and live loop edits');
 } finally {
