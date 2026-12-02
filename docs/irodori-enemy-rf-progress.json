@@ -21832,6 +21832,450 @@
       },
       "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
       "sha256": "3d25a6a092cb3d0cb3aae5331afcdad6d7becdd5cbdcc4af686c8f782e1a1b06"
+    },
+    "standard-mg_08-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/spawn.ogg",
+      "text": "糸を結ぶよ。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 261809867,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸を結ぶよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸を結ぶよ",
+        "reading": "いとをむすぶよ",
+        "expected_reading": "いとをむすぶよ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1363549679517746,
+        "peak": 0.7241023778915405,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9746257364749908
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9920610189437866
+          },
+          {
+            "text": "結",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.978627622127533
+          },
+          {
+            "text": "ぶ",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.9940140843391418
+          },
+          {
+            "text": "よ",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.998250424861908
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸を結ぶよ",
+        "reading": "いとをむすぶよ",
+        "expected_reading": "いとをむすぶよ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11213142424821854,
+        "peak": 0.587236225605011,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9787473976612091
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9935528039932251
+          },
+          {
+            "text": "結",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.979416012763977
+          },
+          {
+            "text": "ぶ",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.994448184967041
+          },
+          {
+            "text": "よ",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9980584979057312
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "e9e5c808d7871c839c910ae2fb626d3cbc5393df37a105893111bec28190bc41"
+    },
+    "standard-mg_08-attack": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/attack.ogg",
+      "text": "人形、噛んで。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1086599068,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "人形、噛んで。",
+      "raw": {
+        "passed": true,
+        "transcript": "人形 噛んで",
+        "reading": "にんぎょうかんで",
+        "expected_reading": "にんぎょうかんで",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1508083939552307,
+        "peak": 0.9564908742904663,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6238505840301514
+          },
+          {
+            "text": "形",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9600616693496704
+          },
+          {
+            "text": " 噛",
+            "start": 1.18,
+            "end": 1.28,
+            "probability": 0.8639923930168152
+          },
+          {
+            "text": "んで",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9625316858291626
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "人形 噛んで",
+        "reading": "にんぎょうかんで",
+        "expected_reading": "にんぎょうかんで",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12326239794492722,
+        "peak": 0.7801949977874756,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6455464363098145
+          },
+          {
+            "text": "形",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9637018442153931
+          },
+          {
+            "text": " 噛",
+            "start": 1.2,
+            "end": 1.28,
+            "probability": 0.9071817100048065
+          },
+          {
+            "text": "んで",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9628614783287048
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "2779288a2e44bffb3364233bd0f5a13308a2a7d3b375f255c839f3e43f71c487"
+    },
+    "standard-mg_08-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/defense.ogg",
+      "text": "糸幕、防御。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 651750085,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸幕、防御。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸幕防御",
+        "reading": "いとまくぼうぎょ",
+        "expected_reading": "いとまくぼうぎょ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.165022611618042,
+        "peak": 0.8213015794754028,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7294810712337494
+          },
+          {
+            "text": "幕",
+            "start": 0.42,
+            "end": 0.9,
+            "probability": 0.8355739116668701
+          },
+          {
+            "text": "防",
+            "start": 0.9,
+            "end": 1.36,
+            "probability": 0.46506789326667786
+          },
+          {
+            "text": "御",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9798320233821869
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸幕防御",
+        "reading": "いとまくぼうぎょ",
+        "expected_reading": "いとまくぼうぎょ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12526284158229828,
+        "peak": 0.6241328120231628,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7207202166318893
+          },
+          {
+            "text": "幕",
+            "start": 0.42,
+            "end": 0.94,
+            "probability": 0.8427790403366089
+          },
+          {
+            "text": "防",
+            "start": 0.94,
+            "end": 1.36,
+            "probability": 0.45529982447624207
+          },
+          {
+            "text": "御",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9736335873603821
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "ec65fe68c65055d161bf508d9981e82f6cf5758283d5be7b5f0699f56880fc01"
+    },
+    "standard-mg_08-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/damage.ogg",
+      "text": "くっ、リボンが解けた。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1527884561,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、リボンが解けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "くっ、リボンが解けた",
+        "reading": "くっりぼんがとけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.1419377326965332,
+        "peak": 0.8482871651649475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.5033649206161499
+          },
+          {
+            "text": "っ、",
+            "start": 0.32,
+            "end": 0.86,
+            "probability": 0.7331804037094116
+          },
+          {
+            "text": "リ",
+            "start": 1.08,
+            "end": 1.14,
+            "probability": 0.9887698888778687
+          },
+          {
+            "text": "ボ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9974568486213684
+          },
+          {
+            "text": "ン",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9973095655441284
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9952487349510193
+          },
+          {
+            "text": "解",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.4243656396865845
+          },
+          {
+            "text": "け",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9993076324462891
+          },
+          {
+            "text": "た",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9987826943397522
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "くっ!リボンが解けた!",
+        "reading": "くっりぼんがとけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.11215131729841232,
+        "peak": 0.6488451361656189,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.3860832750797272
+          },
+          {
+            "text": "っ!",
+            "start": 0.34,
+            "end": 0.86,
+            "probability": 0.7375003099441528
+          },
+          {
+            "text": "リ",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9249876737594604
+          },
+          {
+            "text": "ボ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9977772831916809
+          },
+          {
+            "text": "ン",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9979009628295898
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9945184588432312
+          },
+          {
+            "text": "解",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.49324995279312134
+          },
+          {
+            "text": "け",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9991573095321655
+          },
+          {
+            "text": "た!",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9985772371292114
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "2c943eff9ec119dbbff6814c3191ef4a44c0f6d17ec4d07d58a86a411785408c"
     }
   },
   "references": {
@@ -24214,6 +24658,58 @@
       },
       "seed": 1693294845,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_08": {
+      "sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "text": "糸を結ぶよ。",
+      "qa": {
+        "passed": true,
+        "transcript": "糸を結ぶよ",
+        "reading": "いとをむすぶよ",
+        "expected_reading": "いとをむすぶよ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.14780665934085846,
+        "peak": 0.9218348264694214,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.980697512626648
+          },
+          {
+            "text": "を",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9938507080078125
+          },
+          {
+            "text": "結",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9897596836090088
+          },
+          {
+            "text": "ぶ",
+            "start": 0.82,
+            "end": 0.98,
+            "probability": 0.9966555833816528
+          },
+          {
+            "text": "よ",
+            "start": 0.98,
+            "end": 1.18,
+            "probability": 0.9967318773269653
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "seed": 887486025,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -108487,7 +108983,2100 @@
       },
       "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
       "sha256": "7479f99f149be277974aeb00ffa053bd89e70972303d1301d438cf033072b3f6"
+    },
+    "ENEMY_MG_07-ref-r0-0": {
+      "passed": false,
+      "transcript": "骨鎧、起立!",
+      "reading": "ほねよろいきりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.11744824051856995,
+      "peak": 0.7244810461997986,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.574378490447998
+        },
+        {
+          "text": "鎧、",
+          "start": 0.46,
+          "end": 0.96,
+          "probability": 0.85532679160436
+        },
+        {
+          "text": "起",
+          "start": 1.12,
+          "end": 1.18,
+          "probability": 0.7600148916244507
+        },
+        {
+          "text": "立!",
+          "start": 1.18,
+          "end": 1.32,
+          "probability": 0.9993894100189209
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.22,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_07-ref-r0-1": {
+      "passed": false,
+      "transcript": "骨鎧、起立!",
+      "reading": "ほねよろいきりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.1370614618062973,
+      "peak": 0.7796405553817749,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.3,
+          "probability": 0.49494366347789764
+        },
+        {
+          "text": "鎧、",
+          "start": 0.3,
+          "end": 0.9,
+          "probability": 0.9151645501454672
+        },
+        {
+          "text": "起",
+          "start": 1.12,
+          "end": 1.12,
+          "probability": 0.9645551443099976
+        },
+        {
+          "text": "立!",
+          "start": 1.12,
+          "end": 1.32,
+          "probability": 0.9988238215446472
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.34,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_MG_07-ref-r0-2": {
+      "passed": false,
+      "transcript": "骨鎧、起立!",
+      "reading": "ほねよろいきりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.11804696172475815,
+      "peak": 0.7029301524162292,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.42,
+          "probability": 0.48539796471595764
+        },
+        {
+          "text": "鎧、",
+          "start": 0.42,
+          "end": 1.06,
+          "probability": 0.8180166085561117
+        },
+        {
+          "text": "起",
+          "start": 1.24,
+          "end": 1.24,
+          "probability": 0.9623115062713623
+        },
+        {
+          "text": "立!",
+          "start": 1.24,
+          "end": 1.5,
+          "probability": 0.9996788501739502
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.4000000000000001,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_08-ref-r0-0": {
+      "passed": true,
+      "transcript": "糸を結ぶよ",
+      "reading": "いとをむすぶよ",
+      "expected_reading": "いとをむすぶよ",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.14780665934085846,
+      "peak": 0.9218348264694214,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "糸",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.980697512626648
+        },
+        {
+          "text": "を",
+          "start": 0.44,
+          "end": 0.6,
+          "probability": 0.9938507080078125
+        },
+        {
+          "text": "結",
+          "start": 0.6,
+          "end": 0.82,
+          "probability": 0.9897596836090088
+        },
+        {
+          "text": "ぶ",
+          "start": 0.82,
+          "end": 0.98,
+          "probability": 0.9966555833816528
+        },
+        {
+          "text": "よ",
+          "start": 0.98,
+          "end": 1.18,
+          "probability": 0.9967318773269653
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.12,
+      "tail_after_asr": 0
+    },
+    "standard-mg_08-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/spawn.ogg",
+      "text": "糸を結ぶよ。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 261809867,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸を結ぶよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸を結ぶよ",
+        "reading": "いとをむすぶよ",
+        "expected_reading": "いとをむすぶよ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1363549679517746,
+        "peak": 0.7241023778915405,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9746257364749908
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9920610189437866
+          },
+          {
+            "text": "結",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.978627622127533
+          },
+          {
+            "text": "ぶ",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.9940140843391418
+          },
+          {
+            "text": "よ",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.998250424861908
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸を結ぶよ",
+        "reading": "いとをむすぶよ",
+        "expected_reading": "いとをむすぶよ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11213142424821854,
+        "peak": 0.587236225605011,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9787473976612091
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9935528039932251
+          },
+          {
+            "text": "結",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.979416012763977
+          },
+          {
+            "text": "ぶ",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.994448184967041
+          },
+          {
+            "text": "よ",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9980584979057312
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "e9e5c808d7871c839c910ae2fb626d3cbc5393df37a105893111bec28190bc41"
+    },
+    "standard-mg_08-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/attack.ogg",
+      "text": "人形、噛んで。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1086599068,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "人形、噛んで。",
+      "raw": {
+        "passed": true,
+        "transcript": "人形 噛んで",
+        "reading": "にんぎょうかんで",
+        "expected_reading": "にんぎょうかんで",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1508083939552307,
+        "peak": 0.9564908742904663,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6238505840301514
+          },
+          {
+            "text": "形",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9600616693496704
+          },
+          {
+            "text": " 噛",
+            "start": 1.18,
+            "end": 1.28,
+            "probability": 0.8639923930168152
+          },
+          {
+            "text": "んで",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9625316858291626
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "人形 噛んで",
+        "reading": "にんぎょうかんで",
+        "expected_reading": "にんぎょうかんで",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12326239794492722,
+        "peak": 0.7801949977874756,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6455464363098145
+          },
+          {
+            "text": "形",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9637018442153931
+          },
+          {
+            "text": " 噛",
+            "start": 1.2,
+            "end": 1.28,
+            "probability": 0.9071817100048065
+          },
+          {
+            "text": "んで",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9628614783287048
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "2779288a2e44bffb3364233bd0f5a13308a2a7d3b375f255c839f3e43f71c487"
+    },
+    "standard-mg_08-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/defense.ogg",
+      "text": "糸幕、防御。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 651750085,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸幕、防御。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸幕防御",
+        "reading": "いとまくぼうぎょ",
+        "expected_reading": "いとまくぼうぎょ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.165022611618042,
+        "peak": 0.8213015794754028,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7294810712337494
+          },
+          {
+            "text": "幕",
+            "start": 0.42,
+            "end": 0.9,
+            "probability": 0.8355739116668701
+          },
+          {
+            "text": "防",
+            "start": 0.9,
+            "end": 1.36,
+            "probability": 0.46506789326667786
+          },
+          {
+            "text": "御",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9798320233821869
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸幕防御",
+        "reading": "いとまくぼうぎょ",
+        "expected_reading": "いとまくぼうぎょ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12526284158229828,
+        "peak": 0.6241328120231628,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7207202166318893
+          },
+          {
+            "text": "幕",
+            "start": 0.42,
+            "end": 0.94,
+            "probability": 0.8427790403366089
+          },
+          {
+            "text": "防",
+            "start": 0.94,
+            "end": 1.36,
+            "probability": 0.45529982447624207
+          },
+          {
+            "text": "御",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9736335873603821
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "ec65fe68c65055d161bf508d9981e82f6cf5758283d5be7b5f0699f56880fc01"
+    },
+    "standard-mg_08-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/skill.ogg",
+      "text": "呪針、刺され。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 248351323,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "呪針、刺され。",
+      "raw": {
+        "passed": false,
+        "transcript": "獣神刺され",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.08762825280427933,
+        "peak": 0.5452566742897034,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6604841500520706
+          },
+          {
+            "text": "神",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.967056393623352
+          },
+          {
+            "text": "刺",
+            "start": 0.74,
+            "end": 1.02,
+            "probability": 0.8524094223976135
+          },
+          {
+            "text": "さ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9969618916511536
+          },
+          {
+            "text": "れ",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9995822310447693
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "獣神刺され!",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.0850059911608696,
+        "peak": 0.5345258712768555,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6290885806083679
+          },
+          {
+            "text": "神",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.9683036208152771
+          },
+          {
+            "text": "刺",
+            "start": 0.74,
+            "end": 1.02,
+            "probability": 0.8782909214496613
+          },
+          {
+            "text": "さ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9968163371086121
+          },
+          {
+            "text": "れ!",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9995104074478149
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "cc2bb2314efb62d2d8f9aa95523096e13e4c247c91bb25f8e485037e49efc95c"
+    },
+    "standard-mg_08-skill-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/skill.ogg",
+      "text": "呪針、刺され。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 279922268,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "呪針、刺され。",
+      "raw": {
+        "passed": false,
+        "transcript": "獣神刺され",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.11109025776386261,
+        "peak": 0.7013219594955444,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6906231641769409
+          },
+          {
+            "text": "神",
+            "start": 0.34,
+            "end": 0.8,
+            "probability": 0.9725550413131714
+          },
+          {
+            "text": "刺",
+            "start": 0.8,
+            "end": 1.16,
+            "probability": 0.7468354254961014
+          },
+          {
+            "text": "さ",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9929591417312622
+          },
+          {
+            "text": "れ",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9992040991783142
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "獣神刺され",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.10324878990650177,
+        "peak": 0.6588944792747498,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6952732652425766
+          },
+          {
+            "text": "神",
+            "start": 0.34,
+            "end": 0.8,
+            "probability": 0.9770812392234802
+          },
+          {
+            "text": "刺",
+            "start": 0.8,
+            "end": 1.16,
+            "probability": 0.7587849497795105
+          },
+          {
+            "text": "さ",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9928517937660217
+          },
+          {
+            "text": "れ",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9992604851722717
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "c5088025ee511f36322b54ef452261ad64a71f967a6341216496f2fa374e60b0"
+    },
+    "standard-mg_08-skill-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/skill.ogg",
+      "text": "呪針、刺され。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1391190434,
+      "seconds": 1.87,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "呪針、刺され。",
+      "raw": {
+        "passed": false,
+        "transcript": "獣神、刺され!",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.08873365819454193,
+        "peak": 0.5984987020492554,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7697885632514954
+          },
+          {
+            "text": "神、",
+            "start": 0.34,
+            "end": 0.96,
+            "probability": 0.9579179286956787
+          },
+          {
+            "text": "刺",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9546438753604889
+          },
+          {
+            "text": "さ",
+            "start": 1.46,
+            "end": 1.58,
+            "probability": 0.9973716735839844
+          },
+          {
+            "text": "れ!",
+            "start": 1.58,
+            "end": 1.68,
+            "probability": 0.9996856451034546
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "獣神、刺され!",
+        "reading": "じゅうじんさされ",
+        "expected_reading": "じゅはりさされ",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.09046376496553421,
+        "peak": 0.6030349135398865,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "獣",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.750558078289032
+          },
+          {
+            "text": "神、",
+            "start": 0.34,
+            "end": 0.98,
+            "probability": 0.9548509120941162
+          },
+          {
+            "text": "刺",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9551450610160828
+          },
+          {
+            "text": "さ",
+            "start": 1.46,
+            "end": 1.58,
+            "probability": 0.9977986216545105
+          },
+          {
+            "text": "れ!",
+            "start": 1.58,
+            "end": 1.68,
+            "probability": 0.9996711015701294
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "ef50c111e382f6632c76fa06610c038fdbd8cbffc1a7b0621ac1ff8a370a0378"
+    },
+    "standard-mg_08-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/damage.ogg",
+      "text": "くっ、リボンが解けた。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 283917737,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、リボンが解けた。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ!リボンがほどけた?",
+        "reading": "くっりぼんがほどけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14740018546581268,
+        "peak": 0.8362796902656555,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.2354155331850052
+          },
+          {
+            "text": "っ!",
+            "start": 0.2,
+            "end": 0.78,
+            "probability": 0.9029992818832397
+          },
+          {
+            "text": "リ",
+            "start": 1.0,
+            "end": 1.04,
+            "probability": 0.9106587767601013
+          },
+          {
+            "text": "ボ",
+            "start": 1.04,
+            "end": 1.16,
+            "probability": 0.996904194355011
+          },
+          {
+            "text": "ン",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9945526719093323
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.42,
+            "probability": 0.9927138686180115
+          },
+          {
+            "text": "ほど",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.5365462899208069
+          },
+          {
+            "text": "け",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9983009696006775
+          },
+          {
+            "text": "た?",
+            "start": 1.78,
+            "end": 1.86,
+            "probability": 0.9983367919921875
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっリボンがほどけた",
+        "reading": "くっりぼんがほどけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11016707867383957,
+        "peak": 0.5937166810035706,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.18653398752212524
+          },
+          {
+            "text": "っ",
+            "start": 0.2,
+            "end": 0.8,
+            "probability": 0.8969987034797668
+          },
+          {
+            "text": "リ",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.3821958005428314
+          },
+          {
+            "text": "ボ",
+            "start": 1.04,
+            "end": 1.16,
+            "probability": 0.9949381351470947
+          },
+          {
+            "text": "ン",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9955997467041016
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9912091493606567
+          },
+          {
+            "text": "ほど",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.6967601180076599
+          },
+          {
+            "text": "け",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.9973676800727844
+          },
+          {
+            "text": "た",
+            "start": 1.78,
+            "end": 1.9,
+            "probability": 0.9914029240608215
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "54d8a093dc5489847b1edf4bea04428ddc0aa80393918f1c3d41677b5280743b"
+    },
+    "standard-mg_08-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/damage.ogg",
+      "text": "くっ、リボンが解けた。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 747671544,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、リボンが解けた。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ!リボンがほどけた!",
+        "reading": "くっりぼんがほどけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.14282532036304474,
+        "peak": 0.8942631483078003,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.4281141757965088
+          },
+          {
+            "text": "っ!",
+            "start": 0.2,
+            "end": 0.7,
+            "probability": 0.9107039570808411
+          },
+          {
+            "text": "リ",
+            "start": 0.82,
+            "end": 0.9,
+            "probability": 0.9343562126159668
+          },
+          {
+            "text": "ボ",
+            "start": 0.9,
+            "end": 1.0,
+            "probability": 0.9979863166809082
+          },
+          {
+            "text": "ン",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9988682270050049
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9962354302406311
+          },
+          {
+            "text": "ほど",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.6599918603897095
+          },
+          {
+            "text": "け",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.9980244636535645
+          },
+          {
+            "text": "た!",
+            "start": 1.56,
+            "end": 1.66,
+            "probability": 0.9969303011894226
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっリボンがほどけた",
+        "reading": "くっりぼんがほどけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1135069951415062,
+        "peak": 0.6979601383209229,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.3890171945095062
+          },
+          {
+            "text": "っ",
+            "start": 0.18,
+            "end": 0.7,
+            "probability": 0.9120814204216003
+          },
+          {
+            "text": "リ",
+            "start": 0.7,
+            "end": 0.9,
+            "probability": 0.4407409727573395
+          },
+          {
+            "text": "ボ",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.997219443321228
+          },
+          {
+            "text": "ン",
+            "start": 1.02,
+            "end": 1.12,
+            "probability": 0.9986446499824524
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9915183186531067
+          },
+          {
+            "text": "ほど",
+            "start": 1.22,
+            "end": 1.4,
+            "probability": 0.7254123687744141
+          },
+          {
+            "text": "け",
+            "start": 1.4,
+            "end": 1.56,
+            "probability": 0.9973024129867554
+          },
+          {
+            "text": "た",
+            "start": 1.56,
+            "end": 1.7,
+            "probability": 0.9889835715293884
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "951c22251d3cb1d6ba6158d75e4722a5de17b9b7cb7082e30ab034c572560abf"
+    },
+    "standard-mg_08-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/damage.ogg",
+      "text": "くっ、リボンが解けた。",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1527884561,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、リボンが解けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "くっ、リボンが解けた",
+        "reading": "くっりぼんがとけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.1419377326965332,
+        "peak": 0.8482871651649475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.5033649206161499
+          },
+          {
+            "text": "っ、",
+            "start": 0.32,
+            "end": 0.86,
+            "probability": 0.7331804037094116
+          },
+          {
+            "text": "リ",
+            "start": 1.08,
+            "end": 1.14,
+            "probability": 0.9887698888778687
+          },
+          {
+            "text": "ボ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9974568486213684
+          },
+          {
+            "text": "ン",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9973095655441284
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9952487349510193
+          },
+          {
+            "text": "解",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.4243656396865845
+          },
+          {
+            "text": "け",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9993076324462891
+          },
+          {
+            "text": "た",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9987826943397522
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "くっ!リボンが解けた!",
+        "reading": "くっりぼんがとけた",
+        "expected_reading": "くっりぼんがとけた",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.11215131729841232,
+        "peak": 0.6488451361656189,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.3860832750797272
+          },
+          {
+            "text": "っ!",
+            "start": 0.34,
+            "end": 0.86,
+            "probability": 0.7375003099441528
+          },
+          {
+            "text": "リ",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9249876737594604
+          },
+          {
+            "text": "ボ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9977772831916809
+          },
+          {
+            "text": "ン",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9979009628295898
+          },
+          {
+            "text": "が",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9945184588432312
+          },
+          {
+            "text": "解",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.49324995279312134
+          },
+          {
+            "text": "け",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9991573095321655
+          },
+          {
+            "text": "た!",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9985772371292114
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "2c943eff9ec119dbbff6814c3191ef4a44c0f6d17ec4d07d58a86a411785408c"
+    },
+    "standard-mg_08-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/defeat.ogg",
+      "text": "くうっ、糸が切れた…",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1335900294,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、糸が切れた…",
+      "raw": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14317446947097778,
+        "peak": 0.8121675252914429,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.5299314260482788
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.28,
+            "end": 0.94,
+            "probability": 0.8368789255619049
+          },
+          {
+            "text": "糸",
+            "start": 1.06,
+            "end": 1.3,
+            "probability": 0.9950837194919586
+          },
+          {
+            "text": "が",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9966981410980225
+          },
+          {
+            "text": "切",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9603960514068604
+          },
+          {
+            "text": "れた",
+            "start": 1.64,
+            "end": 1.82,
+            "probability": 0.9951775074005127
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.398271,
+            "end": 0.998563
+          }
+        ],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11577805876731873,
+        "peak": 0.658563494682312,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.5154843926429749
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.28,
+            "end": 0.96,
+            "probability": 0.837992250919342
+          },
+          {
+            "text": "糸",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9945359230041504
+          },
+          {
+            "text": "が",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9967881441116333
+          },
+          {
+            "text": "切",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9653051495552063
+          },
+          {
+            "text": "れた",
+            "start": 1.64,
+            "end": 1.82,
+            "probability": 0.996538519859314
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.381937,
+            "end": 0.998875
+          }
+        ],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "e47f71f5ce7b2337b99b443e258dfd9f1da0aa134cfe8e4ca9073f9793bb25c4"
+    },
+    "standard-mg_08-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/defeat.ogg",
+      "text": "くうっ、糸が切れた…",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 1002922243,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、糸が切れた…",
+      "raw": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.15526579320430756,
+        "peak": 0.6189481019973755,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.5970467925071716
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.24,
+            "end": 0.72,
+            "probability": 0.8981106579303741
+          },
+          {
+            "text": "糸",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9935449957847595
+          },
+          {
+            "text": "が",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.9977758526802063
+          },
+          {
+            "text": "切",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9510977268218994
+          },
+          {
+            "text": "れた",
+            "start": 1.4,
+            "end": 1.58,
+            "probability": 0.9958595633506775
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12515506148338318,
+        "peak": 0.4767642915248871,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.5739094018936157
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.24,
+            "end": 0.72,
+            "probability": 0.8939621150493622
+          },
+          {
+            "text": "糸",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.992222934961319
+          },
+          {
+            "text": "が",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.9974138736724854
+          },
+          {
+            "text": "切",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.959018886089325
+          },
+          {
+            "text": "れた",
+            "start": 1.4,
+            "end": 1.58,
+            "probability": 0.9964685440063477
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "e46948e0af7916914789522774e643ee0aad9e106fe8e905e6abfd9d047d24d6"
+    },
+    "standard-mg_08-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_08/defeat.ogg",
+      "text": "くうっ、糸が切れた…",
+      "speaker": "ENEMY_MG_08",
+      "gender": "male",
+      "seed": 81772457,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は呪い人形の操者。外見は小さな人形、糸巻き、暗いリボンを揺らす操者。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、糸が切れた…",
+      "raw": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.14843876659870148,
+        "peak": 0.8220627903938293,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.5822136998176575
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.32,
+            "end": 0.88,
+            "probability": 0.8370965421199799
+          },
+          {
+            "text": "糸",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9948360621929169
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.997288703918457
+          },
+          {
+            "text": "切",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9447138905525208
+          },
+          {
+            "text": "れた",
+            "start": 1.56,
+            "end": 1.74,
+            "probability": 0.9960689544677734
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぅ、糸が切れた",
+        "reading": "くぅいとがきれた",
+        "expected_reading": "くうっいとがきれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.1186339408159256,
+        "peak": 0.6638644933700562,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.5802544951438904
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.34,
+            "end": 0.88,
+            "probability": 0.8378385007381439
+          },
+          {
+            "text": "糸",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9945338666439056
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9972960352897644
+          },
+          {
+            "text": "切",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9544004201889038
+          },
+          {
+            "text": "れた",
+            "start": 1.56,
+            "end": 1.74,
+            "probability": 0.9950053095817566
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "9c9bf2887642323e42f8129c49a4343c27226830865846b11072ec017cd77310",
+      "sha256": "d113ded2427b564bec55b080b9e71b2db3080eda878943ea297ced5b4319d379"
+    },
+    "ENEMY_MG_09-ref-r0-0": {
+      "passed": false,
+      "transcript": "しかげんつよめ",
+      "reading": "しかげんつよめ",
+      "expected_reading": "ひかげんつよめ",
+      "exact": false,
+      "duration": 1.81,
+      "rms": 0.11077382415533066,
+      "peak": 0.947254478931427,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "しか",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.21216051280498505
+        },
+        {
+          "text": "げ",
+          "start": 0.46,
+          "end": 0.66,
+          "probability": 0.9816577434539795
+        },
+        {
+          "text": "ん",
+          "start": 0.66,
+          "end": 0.94,
+          "probability": 0.9908531308174133
+        },
+        {
+          "text": "つ",
+          "start": 0.94,
+          "end": 1.16,
+          "probability": 0.4202844500541687
+        },
+        {
+          "text": "よ",
+          "start": 1.16,
+          "end": 1.32,
+          "probability": 0.9368977546691895
+        },
+        {
+          "text": "め",
+          "start": 1.32,
+          "end": 1.46,
+          "probability": 0.9780781865119934
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.4000000000000001,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_09-ref-r0-1": {
+      "passed": false,
+      "transcript": "しかげんつよめ",
+      "reading": "しかげんつよめ",
+      "expected_reading": "ひかげんつよめ",
+      "exact": false,
+      "duration": 1.59,
+      "rms": 0.11402439326047897,
+      "peak": 0.8078120350837708,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "しか",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.13305436074733734
+        },
+        {
+          "text": "げ",
+          "start": 0.48,
+          "end": 0.64,
+          "probability": 0.9580200910568237
+        },
+        {
+          "text": "ん",
+          "start": 0.64,
+          "end": 0.86,
+          "probability": 0.9930663108825684
+        },
+        {
+          "text": "つ",
+          "start": 0.86,
+          "end": 1.0,
+          "probability": 0.43938547372817993
+        },
+        {
+          "text": "よ",
+          "start": 1.0,
+          "end": 1.1,
+          "probability": 0.8707022070884705
+        },
+        {
+          "text": "め",
+          "start": 1.1,
+          "end": 1.22,
+          "probability": 0.9560450315475464
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.16,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_09-ref-r0-2": {
+      "passed": false,
+      "transcript": "しかげんつよめー",
+      "reading": "しかげんつよめー",
+      "expected_reading": "ひかげんつよめ",
+      "exact": false,
+      "duration": 2.03,
+      "rms": 0.1444581151008606,
+      "peak": 0.991061806678772,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "しか",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.20469217002391815
+        },
+        {
+          "text": "げ",
+          "start": 0.48,
+          "end": 0.66,
+          "probability": 0.9598276019096375
+        },
+        {
+          "text": "ん",
+          "start": 0.66,
+          "end": 0.9,
+          "probability": 0.99428790807724
+        },
+        {
+          "text": "つ",
+          "start": 0.9,
+          "end": 1.08,
+          "probability": 0.7085075974464417
+        },
+        {
+          "text": "よ",
+          "start": 1.08,
+          "end": 1.26,
+          "probability": 0.9323376417160034
+        },
+        {
+          "text": "め",
+          "start": 1.26,
+          "end": 1.52,
+          "probability": 0.9883861541748047
+        },
+        {
+          "text": "ー",
+          "start": 1.52,
+          "end": 1.8,
+          "probability": 0.33631831407546997
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.02,
+      "tail_after_asr": 0.21999999999999997
+    },
+    "standard-mg_04-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 342571758,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "や!黒札どうぞ!",
+        "reading": "やくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1381189525127411,
+        "peak": 0.996695339679718,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や!",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.41495099663734436
+          },
+          {
+            "text": "黒",
+            "start": 0.9,
+            "end": 0.98,
+            "probability": 0.9527129828929901
+          },
+          {
+            "text": "札",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.8633193075656891
+          },
+          {
+            "text": "どう",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.7126918435096741
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.9996191263198853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いや黒札どうぞ",
+        "reading": "いやくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10739541053771973,
+        "peak": 0.7951956987380981,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.2684021294116974
+          },
+          {
+            "text": "黒",
+            "start": 0.66,
+            "end": 0.98,
+            "probability": 0.750290721654892
+          },
+          {
+            "text": "札",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.6919540464878082
+          },
+          {
+            "text": "どう",
+            "start": 1.2,
+            "end": 1.42,
+            "probability": 0.9316730499267578
+          },
+          {
+            "text": "ぞ",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.9989367127418518
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "abba37d605029e8d506f9590abceb0c82fe2951adbf59ccc19ae72a91252745b"
+    },
+    "standard-mg_04-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1777666932,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "ヤンフダ!どうぞ!",
+        "reading": "やんふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.13203327357769012,
+        "peak": 1.0035004615783691,
+        "clip_fraction": 3.633720930232558e-05,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.25631678104400635
+          },
+          {
+            "text": "ンフ",
+            "start": 0.42,
+            "end": 0.56,
+            "probability": 0.9635795652866364
+          },
+          {
+            "text": "ダ!",
+            "start": 0.56,
+            "end": 0.86,
+            "probability": 0.6690531373023987
+          },
+          {
+            "text": "どう",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.6973624229431152
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9996721744537354
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ヤンフダ、どうぞ!",
+        "reading": "やんふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10788165032863617,
+        "peak": 0.7597222924232483,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.3054642379283905
+          },
+          {
+            "text": "ンフ",
+            "start": 0.42,
+            "end": 0.56,
+            "probability": 0.9599712789058685
+          },
+          {
+            "text": "ダ、",
+            "start": 0.56,
+            "end": 0.88,
+            "probability": 0.6115161180496216
+          },
+          {
+            "text": "どう",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.9224036335945129
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.9997922778129578
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "fededd7d006b4b6959a9010344f5b4e69167c1e166c24b9099672d178fb65aa3"
+    },
+    "standard-mg_04-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 404302224,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ!クロフだ!どうぞ!",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13384202122688293,
+        "peak": 0.9844988584518433,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.3704344630241394
+          },
+          {
+            "text": "あ!",
+            "start": 0.46,
+            "end": 0.9,
+            "probability": 0.5846611857414246
+          },
+          {
+            "text": "ク",
+            "start": 0.98,
+            "end": 1.0,
+            "probability": 0.3211062550544739
+          },
+          {
+            "text": "ロ",
+            "start": 1.0,
+            "end": 1.06,
+            "probability": 0.9978735446929932
+          },
+          {
+            "text": "フ",
+            "start": 1.06,
+            "end": 1.12,
+            "probability": 0.9492506980895996
+          },
+          {
+            "text": "だ!",
+            "start": 1.12,
+            "end": 1.4,
+            "probability": 0.7888825535774231
+          },
+          {
+            "text": "どう",
+            "start": 1.6,
+            "end": 1.66,
+            "probability": 0.9295680522918701
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9996705055236816
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、黒札、どうぞ!",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10283296555280685,
+        "peak": 0.7646482586860657,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.37557628750801086
+          },
+          {
+            "text": "あ、",
+            "start": 0.48,
+            "end": 0.9,
+            "probability": 0.565412163734436
+          },
+          {
+            "text": "黒",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.8873794376850128
+          },
+          {
+            "text": "札、",
+            "start": 1.06,
+            "end": 1.4,
+            "probability": 0.7852149903774261
+          },
+          {
+            "text": "どう",
+            "start": 1.62,
+            "end": 1.66,
+            "probability": 0.9840608239173889
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9998171925544739
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "17dc3cb0d08ab897d2fbec29f0f979b9e2b0b24c56edd51558c57ac48f56f61e"
     }
   },
-  "remaining": 700
+  "remaining": 696
 }
