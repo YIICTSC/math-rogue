@@ -271,5 +271,26 @@
       "Riku Amane and the wind-up train",
       "あまね りくと ねじまきれっしゃ"
     ]
+  },
+  {
+    "heroId": "magic-yamato",
+    "styleId": "cast-13",
+    "name": [
+      "黒瀬 大和と冬のランタン工房",
+      "Yamato Kurose and the winter lantern workshop",
+      "くろせ やまとと ふゆの ランタンこうぼう"
+    ]
+  },
+  {
+    "heroId": "magic-leon",
+    "styleId": "experiment",
+    "guests": [
+      "end-hikari"
+    ],
+    "name": [
+      "神代 レオンと潮風の紙帆船",
+      "Leon Kamishiro and the sea-breeze paper sailboat",
+      "かみしろ レオンと しおかぜの かみはんせん"
+    ]
   }
 ]
