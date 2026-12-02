@@ -3,5 +3,5 @@
   "max_speakers": 4,
   "retry_slots": 1,
   "attempts": 3,
-  "cycle": 5
+  "cycle": 6
 }
