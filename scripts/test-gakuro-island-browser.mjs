@@ -17,7 +17,7 @@ try{
   });}}]});
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
- const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true});
+ const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
@@ -25,6 +25,15 @@ try{
  await page.goto(url);
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  const kotoba=page.locator('button[data-mini-game-id=KOTOBA_LIFE]');
+ const chooseIsland=async()=>{
+   await card.click();
+   await page.locator('[data-island-problem-entry]').getByRole('heading',{name:'モード選択'}).waitFor();
+   const entry=page.locator('[data-island-problem-entry]');
+   await page.screenshot({path:join(output,'island-problem-choice.png')});
+   await entry.getByRole('button',{name:'計算',exact:true}).click();
+   await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
+   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
+ };
  await card.waitFor();
  assert.equal(await card.isEnabled(),true,'No points or clears are required');
  assert.equal(await card.evaluate(el=>el.previousElementSibling?.dataset.miniGameId),'KOTOBA_LIFE','Island follows Kotoba Biyori');
@@ -47,7 +56,7 @@ try{
   await page.screenshot({path:join(output,file)});
  }
  await page.setViewportSize({width:1280,height:800});
- await card.click();
+ await chooseIsland();
  await page.getByRole('heading',{name:'ひろがれ学ロアイランド'}).waitFor();
  await page.screenshot({path:join(output,'title.png')});
  await button('はじめから').click();
@@ -68,6 +77,35 @@ try{
  await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
  await page.evaluate(async()=>{ const {getIsland,ISLAND_SAVE_KEY,readIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts'); const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)); if(save.seed!=='ribbon-river'||save.name!=='はるかぜ島')throw Error('wrong island saved'); if(getIsland(save.seed).tiles.length<200)throw Error('no useful island'); });
  await page.screenshot({path:join(output,'field-desktop.png')});
+ const energy=()=>page.locator('[data-island-energy]').getAttribute('data-island-energy').then(Number);
+ const energyBefore=await energy();
+ await page.setViewportSize({width:390,height:844});
+ const [studyBox,interactBox]=await Promise.all([button('問題').boundingBox(),button('しらべる').boundingBox()]);
+ assert(studyBox&&interactBox&&studyBox.x<interactBox.x&&Math.abs(studyBox.y-interactBox.y)<4,'Study stays left of Interact on phones');
+ const savedPlace=await page.locator('[data-island-position]').getAttribute('data-island-position');
+ await button('問題').tap();
+ const study=page.locator('[data-island-study]');
+ const boardReturn=study.locator('.unit-board-return');
+ if(await boardReturn.waitFor({timeout:2500}).then(()=>true,()=>false))await boardReturn.click();
+ for(let index=1;index<=5;index++){
+   const stem=await study.locator('.basic-challenge-question h3').innerText();
+   const nums=stem.match(/\d+/g).map(Number);
+   assert.equal(nums.length,2,stem);
+   const correct=nums[0]+nums[1],opts=study.locator('[data-gamepad-zone=challenge-options]');
+   if(index===1){
+     await opts.filter({hasNotText:new RegExp('^'+correct+'$')}).first().click();
+   }else{
+     await opts.filter({hasText:new RegExp('^'+correct+'$')}).click();
+   }
+   await page.locator('[data-island-question="'+(index+1)+'"]').waitFor();
+   assert.equal(await energy(),energyBefore+3*Math.max(0,index-1));
+ }
+ await page.screenshot({path:join(output,'island-learning-phone.png')});
+ await study.getByRole('button',{name:'島へ戻る'}).tap();
+ await study.waitFor({state:'detached'});
+ assert.equal(await page.locator('[data-island-position]').getAttribute('data-island-position'),savedPlace);
+ await page.screenshot({path:join(output,'island-energy-phone.png')});
+ await page.setViewportSize({width:1280,height:800});
  const pos=()=>page.evaluate(()=>document.querySelector('[data-island-position]').getAttribute('data-island-position'));
  const before=await pos();
  await page.keyboard.press('ArrowUp');
@@ -93,6 +131,7 @@ try{
  assert(route,'A resource is reachable by walking');for(const key of route)await page.keyboard.press(key);
  await button('しらべる').click();
  await page.locator('.island-message').filter({hasText:/手に入れました/}).waitFor();
+ assert.equal(await energy(),energyBefore+11,'A successful gather spends exactly one energy');
  await button('アイランドノート').click();
  await page.locator('.island-list li').first().waitFor();
  await page.getByRole('button',{name:'島の地図',exact:true}).last().click();
@@ -118,6 +157,8 @@ try{
  for(const key of runway)await page.keyboard.press(key);
  const stick=page.getByRole('group',{name:'移動',exact:true});
  const pose=()=>page.locator('[data-island-pose]').getAttribute('data-island-pose').then(value=>value.split(',').map(Number));
+ // Input dispatch can finish before React commits the last movement frame.
+ const flushPose=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const [keyX,keyZ]=await pose();
  await page.keyboard.down('KeyW');await page.keyboard.down('KeyD');
  const diag=await page.waitForFunction(([x,z])=>{
@@ -126,7 +167,10 @@ try{
  },[keyX,keyZ]).then(handle=>handle.jsonValue());
  await page.keyboard.up('KeyW');await page.keyboard.up('KeyD');
  assert(Math.abs(diag[0]-diag[1])<.33,'W+D travel continuously on both axes');
- const atRest=await pose();await page.waitForTimeout(100);assert.deepEqual(await pose(),atRest);
+ await flushPose();
+ const atRest=await pose();
+ await page.waitForTimeout(300);
+ assert.deepEqual(await pose(),atRest,'Releasing both movement keys stops travel');
  const size=await stick.boundingBox();assert(size);
  const cx=Math.round(size.x+size.width/2),cy=Math.round(size.y+size.height/2);
  const client=await page.context().newCDPSession(page);
@@ -150,7 +194,7 @@ try{
  await page.waitForFunction(z=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[1])<z,startZ);
  await touch('touchEnd');
  await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
- await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await flushPose();
  const released=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),released,'Releasing the stick stops movement');
@@ -159,7 +203,7 @@ try{
  await touch('touchMove',cx-32,cy);
  await touch('touchCancel');
  await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
- await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await flushPose();
  const canceled=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),canceled,'Canceled touch cannot leave movement running');
@@ -172,7 +216,7 @@ try{
  const returnPos=await pos();
  await button('島のタイトルへ').click();
  await page.reload();
- await card.click();
+ await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  assert.equal(await pos(),returnPos,'Continue restores the saved position');
  assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
@@ -222,7 +266,7 @@ try{
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1);
  await page.screenshot({path:join(output,'fish-guide-phone.png')});
  await button('閉じる').tap();
- await button('島のタイトルへ').click();await page.reload();await card.click();
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();await button('魚図鑑').tap();
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1,'Fish guide survives reload');
@@ -243,7 +287,7 @@ try{
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1);
  await page.screenshot({path:join(output,'bug-guide-phone.png')});
  await button('閉じる').tap();
- await button('島のタイトルへ').click();await page.reload();await card.click();
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1,'Bug guide survives reload');
@@ -254,7 +298,7 @@ try{
  await button('閉じる').tap();
  await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await page.screenshot({path:join(output,'magic-hero-field-phone.png')});
- await button('島のタイトルへ').click();await page.reload();await card.click();
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await walkTo('coast');
