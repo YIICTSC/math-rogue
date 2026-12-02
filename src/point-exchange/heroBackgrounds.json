@@ -124,5 +124,26 @@
       "The cafeteria chef and the freshly baked apple tart",
       "がくしょくの りょうりちょうと やきたての りんごタルト"
     ]
+  },
+  {
+    "heroId": "high-school-gardener",
+    "styleId": "rain",
+    "name": [
+      "園芸部部長と雨上がりの苗床",
+      "The gardening club captain and the nursery after rain",
+      "えんげいぶぶちょうと あめあがりの なえどこ"
+    ]
+  },
+  {
+    "heroId": "magic-akari",
+    "styleId": "cast-10",
+    "guests": [
+      "dungeons2-lyria"
+    ],
+    "name": [
+      "星宮あかりと星を指す羅針盤",
+      "Akari Hoshimiya and the star compass",
+      "ほしみやあかりと ほしを さす らしんばん"
+    ]
   }
 ]
