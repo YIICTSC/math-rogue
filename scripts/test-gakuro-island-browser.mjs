@@ -345,7 +345,7 @@ try{
  await walkTo('stone');await button('しらべる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'シャベル'}).getByRole('button',{name:'作る'}).tap();
- await page.getByText('シャベルができました。').waitFor();
+ await page.getByRole('dialog',{name:'工作台'}).getByText('シャベルができました。').waitFor();
  await button('閉じる').tap();
  await walkTo('fossil');
  await page.waitForTimeout(500);
