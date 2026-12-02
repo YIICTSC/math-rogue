@@ -1,9 +1,10 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects', 'codex/music-daw-expansion']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects', 'codex/music-daw-expansion', 'codex/music-recorded-samples']
     paths:
       - 'src/music-creator/**'
+      - 'public/sfx/music-creator/**'
       - 'src/point-exchange/**'
       - 'src/utils/unitRotation.ts'
       - 'src/components/*ChallengeScreen.tsx'

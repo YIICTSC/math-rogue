@@ -38,6 +38,9 @@ const voices = {
   'acoustic-kit': ['drums', 'スタジオドラム', 'Studio drums', 'スタジオドラム'],
   'electronic-kit': ['drums', 'エレクトロドラム', 'Electronic drums', 'エレクトロドラム'],
   'chiptune-kit': ['drums', '8ビットドラム', '8-bit drums', '8ビットドラム'],
+  'recorded-jazz-kit': ['drums', '生ドラム：ジャズ', 'Acoustic jazz drums', 'なまドラム：ジャズ'],
+  'recorded-live-kit': ['drums', '生ドラム：ライブ', 'Acoustic live drums', 'なまドラム：ライブ'],
+  'recorded-brush-kit': ['drums', '生ドラム：ブラシ', 'Acoustic brush drums', 'なまドラム：ブラシ'],
   recording: ['recording', '録音', 'Recording', 'ろくおん'],
 } as const;
 export type Instrument = keyof typeof voices;

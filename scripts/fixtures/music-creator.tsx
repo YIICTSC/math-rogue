@@ -6,8 +6,10 @@ import {audioService} from '../../src/services/audioService';
 import '../../src/styles.css';
 
 function Harness() {
+  const locale = new URLSearchParams(window.location.search).get('locale');
+  const languageMode = locale === 'ENGLISH' || locale === 'HIRAGANA' ? locale : 'JAPANESE';
   return <main className="start-menu-root" style={{height:'100dvh',color:'white',background:'#112133'}}>
-    <MiniGameSelectScreen languageMode="JAPANESE" totalMathCorrect={0} mainClearCount={0} isDebug={false}
+    <MiniGameSelectScreen languageMode={languageMode} totalMathCorrect={0} mainClearCount={0} isDebug={false}
       onSelect={() => {}} onBack={() => {}}/>
     <aside style={{position:'absolute', bottom:0, right:0, zIndex:12}}>
     <PointExchange languageMode="JAPANESE"/>

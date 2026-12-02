@@ -10,7 +10,7 @@ export function musicCreatorCopy(languageMode: LanguageMode) {
   const L = (ja: string, en: string, hi: string) => languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hi : ja;
   return {
     title: L('学習ローグ ミュージッククリエイター', 'Learning Rogue Music Creator', 'がくしゅうローグ ミュージッククリエイター'),
-    description: L('作曲・録音・BGMづくり。ポイント不要。', 'Compose, record and make your own BGM. No points required.', 'さっきょく・ろくおん・BGMづくり。ポイントはいらないよ。'),
+    description: L('作曲・録音・BGMづくり。', 'Compose, record and make your own BGM.', 'さっきょく・ろくおん・BGMづくり。'),
     titleLines: [L('学習ローグ', 'Learning Rogue', 'がくしゅうローグ'), L('ミュージッククリエイター', 'Music Creator', 'ミュージッククリエイター')],
     badge: L('作曲ツール', 'MUSIC TOOL', 'さっきょく'),
     close: L('閉じる', 'Close', 'とじる'),

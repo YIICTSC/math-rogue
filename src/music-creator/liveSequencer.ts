@@ -98,8 +98,8 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
     if(stopped) return;
     const now=ctx.currentTime;
     for(const [id,gates] of pending) {
-      // Four sixteenth steps plus the longest preset tail fit within 1.5s.
-      for(const [ordinal,{at,gate}] of gates) if(at+1.5<now){gate.disconnect();gates.delete(ordinal);}
+      // Long recorded cymbal tails may ring for up to 2.25s.
+      for(const [ordinal,{at,gate}] of gates) if(at+2.6<now){gate.disconnect();gates.delete(ordinal);}
       if(!gates.size) pending.delete(id);
     }
     next=Math.max(next,Math.ceil((now-start-.018)/stepDuration));
