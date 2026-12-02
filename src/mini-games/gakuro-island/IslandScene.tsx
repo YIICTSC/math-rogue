@@ -8,7 +8,7 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
@@ -49,6 +49,9 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }
       }
       for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
+      if(oceanDive){
+        for(const spot of oceanDive.spots){dot(spot,.26,'#d5f9ef');dot(spot,.17,'#63aeb8');dot({x:spot.x+.13,z:spot.z-.12},.07,'#e9fff6');}
+      }
       if(nearbyBug){
         dot({x:nearbyBug.x+.22,z:nearbyBug.z+.12},.25,'#fff4cf');
         dot({x:nearbyBug.x+.22,z:nearbyBug.z+.12},.16,nearbyBug.color);
@@ -58,7 +61,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         ctx.strokeStyle='#fff4d6';ctx.lineWidth=1.4;ctx.stroke();
         dot(fishingFloat,fishingFloat.biting?.29:.15,fishingFloat.biting?'#fff2a0':'#fb6259');
       }
-      dot(state.position,.36,'#fff0a6');dot(state.position,.24,'#6d6db4');
+      dot(state.position,.36,'#fff0a6');dot(state.position,.24,oceanDive?.submerged?'#0d7299':'#6d6db4');
       if(portrait&&portrait.naturalHeight){
         const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
         ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
@@ -66,7 +69,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive]);
   return <canvas className="gi-scene-canvas" ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
