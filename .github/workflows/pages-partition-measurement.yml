@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -49,10 +51,19 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          export AUDIT_INPUT_SHA="$(git rev-parse HEAD^)"
+          AUDIT_INPUT_SHA="$(git rev-parse --verify HEAD~2)"
+          test "$AUDIT_INPUT_SHA" = "bb7c282457252a7fd13cdf5fa2009ae1f0ed7019"
+          export AUDIT_INPUT_SHA
           node scripts/measure-pages-partition-candidates.mjs dist | tee pages-partition-measurement.json
+      - name: Inspect existing BGM codec pairs and compatibility costs
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/measure-pages-bgm-variants.mjs dist | tee pages-bgm-variants.json
       - uses: actions/upload-artifact@v4
         with:
           name: pages-partition-measurement
-          path: pages-partition-measurement.json
+          path: |
+            pages-partition-measurement.json
+            pages-bgm-variants.json
           retention-days: 7
