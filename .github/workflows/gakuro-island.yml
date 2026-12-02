@@ -15,6 +15,8 @@ on:
       - 'public/models/gakuro-island/**'
       - 'scripts/test-island-museum-assets*.mjs'
       - 'scripts/test-island-fossil-assets*.mjs'
+      - 'scripts/test-island-kitchen-visual-browser.mjs'
+      - 'scripts/test-island-cooking-assets*.mjs'
       - 'scripts/fixtures/gakuro-island*.tsx'
       - 'scripts/test-gakuro-island*.mjs'
       - '.github/workflows/gakuro-island.yml'
@@ -51,12 +53,15 @@ jobs:
       - run: node scripts/test-gakuro-island-house-upgrade.mjs
       - run: node scripts/test-gakuro-island-resident-errands.mjs
       - run: node scripts/test-gakuro-island-resident-mail.mjs
+      - run: node scripts/test-gakuro-island-paths.mjs
+      - run: node scripts/test-gakuro-island-path-history.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
       - run: node scripts/test-island-museum-assets-wave3.mjs /tmp/island-museum-assets-wave3.png
       - run: node scripts/test-island-farm-assets-wave4.mjs /tmp/island-farm-assets-wave4.png
       - run: node scripts/test-island-housing-assets-wave5.mjs /tmp/island-housing-assets-wave5.png
+      - run: node scripts/test-island-cooking-assets-wave6.mjs /tmp/island-cooking-assets-wave6.png
       - run: node scripts/test-gakuro-island-farm-models-browser.mjs
       - run: node scripts/test-gakuro-island-browser.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs
@@ -64,5 +69,8 @@ jobs:
       - run: node scripts/test-gakuro-island-house-upgrade-browser.mjs
       - run: node scripts/test-island-home-exterior-browser.mjs
       - run: node scripts/test-gakuro-island-resident-mail-browser.mjs
+      - run: node scripts/test-gakuro-island-path-browser.mjs
+      - run: node scripts/test-island-kitchen-visual-browser.mjs
+      - run: node scripts/test-gakuro-island-sea-model-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs

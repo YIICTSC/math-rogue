@@ -1,0 +1,13 @@
+.island-path-panel{display:grid;gap:.6rem;color:#23413a}
+.island-path-panel p{margin:0}
+.island-path-tools{display:flex;flex-wrap:wrap;gap:.35rem}
+.island-path-panel button{display:inline-flex;align-items:center;gap:.3rem}
+.island-path-panel button[aria-pressed=true]{background:#d5ecd7;border-color:#4d8e72}
+.island-path-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;align-items:center;background:#f2edda;padding:.55rem;border-radius:12px}
+.island-path-dirs{display:grid;grid-template:repeat(3,minmax(35px,auto))/repeat(3,minmax(43px,auto));gap:.2rem}
+.island-sheet .island-path-dirs button{display:grid;justify-items:center;padding:.22rem;gap:0}
+.island-path-dirs button[data-path-position-ok=true]{color:#24674d}
+.island-path-detail{display:grid;gap:.42rem}
+.island-path-detail button{justify-self:start}
+.island-path-notice{font-weight:700;color:#24674d}
+.island-path-sheet{align-self:end;width:min(100%,560px)}

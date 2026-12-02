@@ -1,3 +1,4 @@
+import {isPathStyle,type PathStyle} from './islandPathCatalog';
 import {isMailTemplate,MAIL_LIMIT_PER_RESIDENT,type ResidentMailRecord} from './residentMailCatalog';
 import type {ResidentErrandRecord} from './residentErrands';
 import {parseHomeFurnishings,type HomeFurniture,type HomeLevel} from './homeLayout';
@@ -33,6 +34,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
   fishDonations:Partial<Record<FishId,true>>; insectDonations:Partial<Record<InsectId,true>>; seaDonations:Partial<Record<SeaId,true>>;
+  customPaths:Record<string,PathStyle>;
   homeFurnishings:HomeFurniture[]; homeLevel:HomeLevel;
   residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
@@ -217,11 +219,36 @@ export function islandFarmSoil(world:IslandWorld) {
   farmSoilByWorld.set(world,result);return result;
 }
 
+const entrances=new WeakMap<IslandWorld,Readonly<IslandPoint>>();
+export function islandHomeEntrance(world:IslandWorld):Readonly<IslandPoint> {
+  const entry=entrances.get(world);
+  if(entry)return entry;
+  const hall=world.entities.find(e=>e.id==='hall')??world.spawn;
+  // The plaza and spawn are generated as one reachable mostly empty area.
+  const points=world.tiles.filter(tile=>tile.terrain==='plaza'&&distance(tile,world.spawn)<=2&&distance(tile,hall)>=2&&
+    canWalk(world,tile)&&!world.entities.some(e=>key(e)===key(tile))&&key(tile)!==key(world.spawn));
+  points.sort((a,b)=>distance(a,hall)-distance(b,hall)||b.z-a.z||a.x-b.x);
+  const {x,z}=points[0]??world.spawn;
+  const anchor=Object.freeze({x,z});
+  entrances.set(world,anchor);return anchor;
+}
+const pathReservedByWorld=new WeakMap<IslandWorld,ReadonlySet<string>>();
+export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-tile'|'occupied'|null {
+  const tile=getTile(world,p.x,p.z);
+  if(!tile||(tile.terrain!=='grass'&&tile.terrain!=='plaza'))return 'invalid-tile';
+  let reserved=pathReservedByWorld.get(world);
+  if(!reserved){
+    reserved=new Set([...world.entities,...islandFarmSoil(world),world.spawn,islandHomeEntrance(world)].map(key));
+    pathReservedByWorld.set(world,reserved);
+  }
+  return reserved.has(key(p))||!canWalk(world,p)?'occupied':null;
+}
+
 export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,customPaths:{},createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -450,12 +477,17 @@ export function readIslandSave(raw:string|null):IslandState|null {
       const entries=[...unique.values()].sort((a,b)=>a.sentDay-b.sentDay).slice(-MAIL_LIMIT_PER_RESIDENT);
       if(entries.length){residentMail[id]=entries;residentMailDay=Math.max(residentMailDay,...entries.map(entry=>entry.sentDay+(entry.read?1:0)));}
     }
+    const customPaths:Record<string,PathStyle>={};
+    if(object(d.customPaths))for(const tile of world.tiles){
+      const id=key(tile),style=d.customPaths[id];
+      if(isPathStyle(style)&&!islandPathTileIssue(world,tile))customPaths[id]=style;
+    }
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay};
+      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths};
   } catch {return null;}
 }
 

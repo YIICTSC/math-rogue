@@ -7,6 +7,10 @@ import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,type ExhibitId,type MuseumRoom} from '
 import {buildSmallSpecimen} from './museumHabitatModels';
 import type {IslandPoint} from './engine';
 
+const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
+// Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
+const AQUARIUM_FLOOR=.345, AQUARIUM_MAX_CENTER=.47;
+
 export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true){
  const stations=MUSEUM_ROOM_STATIONS[kind];
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -47,6 +51,16 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  const head=new T.Mesh(headGeo,materials('#f1c48f'));head.position.y=.65;player.add(head);
  const cap=new T.Mesh(headGeo,materials('#394b4c'));cap.scale.set(1.14,.55,1.12);cap.position.y=.76;player.add(cap);
  const loader=new GLTFLoader();
+ const seaRequests=new AbortController();
+ let replacementCount=0;
+ host.dataset.islandSeaSpecimenModels='0';
+ const loadSeaModel=async(id:ExhibitId)=>{
+  const response=await fetch(assetUrl('models/gakuro-island/museum/sea-life/'+id+'.glb'),{signal:seaRequests.signal});
+  if(!response.ok)throw Error('Sea exhibit unavailable');
+  const {scene}=await loader.parseAsync(await response.arrayBuffer(),'');
+  if(ended){disposeFossilModel(scene);return null;}
+  return scene;
+ };
  const fetchModel=async(id:string,museum=false)=>{
   const {scene}=await loader.loadAsync(museum?assetUrl('models/gakuro-island/museum/'+id+'.glb'):fossilModelPath(id));
   if(ended){disposeFossilModel(scene);return null;}
@@ -83,6 +97,21 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     const z=s.z+(i%2===0?-.064:.086);
     specimen.root.position.set(x,y,z);room.add(specimen.root);
     const animate=kind==='fish'||(kind==='insect'&&specimen.wings.length>0);
+    if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
+     const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);
+     const displayX=s.x+localX;
+     specimen.root.position.set(displayX,AQUARIUM_FLOOR,z);
+     void loadSeaModel(id).then(model=>{
+      if(!model)return;
+      if(ended){disposeFossilModel(model);return;}
+      model.position.set(displayX,AQUARIUM_FLOOR,z);
+      loaded.push(model);
+      room.remove(specimen.root);
+      room.add(model);
+      host.dataset.islandSeaSpecimenModels=String(++replacementCount);
+      dirty=true;
+     }).catch(()=>{/* Existing handmade specimen stays visible if transport or decode fails. */});
+    }
     if(animate)swimmers.push({...specimen,x,y,z,seed:i+.7*s.x});
     host.dataset.islandMuseumModels=String(++count);dirty=true;
    });
@@ -115,9 +144,9 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  };
  frame=requestAnimationFrame(loop);
  return ()=>{
-  ended=true;cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
+  ended=true;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
   for(const model of loaded)disposeFossilModel(model);
   for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();
-  delete host.dataset.islandMuseumModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+  delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
  };
 }

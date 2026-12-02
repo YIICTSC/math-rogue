@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import {mkdtemp} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
+let vite,browser;
+const errors=[];
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+  plugins:[{name:'gakuro-island-test',configureServer(s){s.middlewares.use('/island-test',async(req,res)=>{
+   res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+  });}}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:420,height:860},hasTouch:true,locale:'ja-JP'});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(40000);
+ const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
+ const button=(name)=>page.getByRole('button',{name,exact:true});
+ await page.goto(url);
+ const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
+ 
+ const chooseIsland=async()=>{
+   await card.click();
+   await page.locator('[data-island-problem-entry]').getByRole('heading',{name:'モード選択'}).waitFor();
+   const entry=page.locator('[data-island-problem-entry]');
+   await page.screenshot({path:join(output,'island-problem-choice.png')});
+   await entry.getByRole('button',{name:'計算',exact:true}).click();
+   await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
+   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
+ };
+ await card.waitFor();await chooseIsland();
+ await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
+ await page.getByLabel('島の名前').fill('こみち島');await button('島へ出発').click();
+ const field=page.locator('[data-island-phase=field]');await field.waitFor();
+ const energy=()=>field.getAttribute('data-island-energy').then(Number);
+ const position=()=>field.getAttribute('data-island-position');
+ const read=()=>page.evaluate(async()=>{const e=await import('/src/mini-games/gakuro-island/engine.ts');return e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));});
+ const walk=async mode=>{
+  const answer=await page.evaluate(async mode=>{
+   const e=await import('/src/mini-games/gakuro-island/engine.ts'),paths=await import('/src/mini-games/gakuro-island/islandPaths.ts');
+   const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),world=e.getIsland(state.seed);
+   const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
+   const steps=[[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']];
+   const queue=[[{x,z},[]]],seen=new Set([x+','+z]);
+   for(const [p,keys] of queue){
+    const trial={...state,position:p};
+    if(mode==='stone'&&e.interact(trial).state.inventory.stone>state.inventory.stone)return {keys};
+    if(mode==='path'){
+     const target=[[0,0],...steps].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).find(q=>paths.previewIslandPath(trial,q,'stone').code==='placeable');
+     if(target)return {keys,target:target.x+','+target.z};
+    }
+    for(const [dx,dz,key] of steps){
+     const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;
+     if(!seen.has(id)&&e.canWalk(world,q)){seen.add(id);queue.push([q,[...keys,key]]);}
+    }
+   }
+  },mode);assert(answer);for(const key of answer.keys)await page.keyboard.press(key);
+  return answer.target;
+ };
+ await walk('stone');await button('しらべる').tap();const tile=await walk('path'),before=await energy();
+ const open=async()=>{await button('島の地図').tap();await page.locator('[data-open-island-paths]').tap();};
+ const editor=page.getByRole('dialog',{name:'道づくり'}),setTarget=()=>editor.locator('[data-path-target="'+tile+'"]').tap();
+ await open();await setTarget();
+ await page.locator('[data-island-path-cursor="'+tile+'"]').waitFor();
+ await editor.locator('[data-path-preview=placeable]').waitFor();
+ assert.equal(await energy(),before);assert.equal(Object.keys((await read()).customPaths).length,0);
+ await page.screenshot({path:join(output,'path-preview-phone.png')});
+ await button('閉じる').tap();assert.equal(await energy(),before);
+ await open();await setTarget();await editor.locator('[data-path-confirm]').tap();
+ await page.locator('[data-island-laid-paths="1"]').waitFor();
+ assert.equal(await energy(),before-1);assert.equal((await read()).inventory.stone,0);
+ assert.equal((await read()).customPaths[tile],'stone');
+ const undo=editor.locator('[data-path-undo]'),redo=editor.locator('[data-path-redo]');
+ await undo.tap();await page.locator('[data-island-laid-paths="0"]').waitFor();
+ assert.equal(await energy(),before);assert.equal((await read()).inventory.stone,1);
+ await redo.tap();await page.locator('[data-island-laid-paths="1"]').waitFor();
+ assert.equal(await energy(),before-1);assert.equal((await read()).inventory.stone,0);
+ await page.screenshot({path:join(output,'path-redo-phone.png')});
+ await button('閉じる').tap();await page.screenshot({path:join(output,'path-stone-laid-phone.png')});
+ const outside=await position();
+ await button('島のタイトルへ').tap();await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
+ assert.equal(await position(),outside);await page.locator('[data-island-laid-paths="1"]').waitFor();
+ await open();assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
+ await editor.locator('[data-path-tool=remove]').tap();await setTarget();await editor.locator('[data-path-confirm]').tap();
+ await page.locator('[data-island-laid-paths="0"]').waitFor();assert.equal(await energy(),before-2);
+ assert.equal(Object.keys((await read()).customPaths).length,0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only, and per-session undo/redo with exact refunds');console.log('Screenshots',output);
+}finally{await browser?.close();await vite?.close();}
