@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
+import {createFarmMarkerFactory} from './islandFarmModels3d';
 import type {IslandSceneConditions,IslandSceneEntity,IslandScenePoint,IslandSceneProps} from './islandSceneTypes';
 
 interface Stamp extends IslandScenePoint {heading?:number;size?:number;y?:number;id?:string}
@@ -180,6 +181,17 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const focus=new T.Vector3(), target=new T.Vector3(), vector=new T.Vector3();
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
+  const farmLayer=new T.Group();scene.add(farmLayer);
+  const farmMarker=createFarmMarkerFactory(g=>own(g),m=>paint(m));
+  let lastFarm:IslandSceneProps['farmPlots'];
+  const syncFarm=(plots:IslandSceneProps['farmPlots'])=>{
+    if(lastFarm===plots)return;
+    lastFarm=plots;farmLayer.clear();
+    for(const p of plots??[]){
+      const marker=farmMarker(p);marker.position.set(p.x,tileHeight(get(p.x,p.z))+.014,p.z);farmLayer.add(marker);
+    }
+    host.dataset.islandFarmPlots=String(plots?.length??0);
+  };
   const fossilLayer=new T.Group();scene.add(fossilLayer);
   const fossilPlate=own(new T.CylinderGeometry(.35,.38,.065,10));
   const fossilPlatePaint=paint(new T.MeshLambertMaterial({color:'#ad6b49'}));
@@ -294,7 +306,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -410,6 +422,6 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
-    delete host.dataset.islandDrawCalls;
+    delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;
   };
 }

@@ -1,10 +1,14 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,Bone,Bug,Compass,Fish,Landmark,Leaf,Map,Package,Save,Settings2,Shovel,Sun,TentTree,Waves,Zap} from 'lucide-react';
+import {ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Map,Package,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
+import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
+import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type DishId} from './farmCatalog';
+import {farmPlots,claimFarmStarter,buyCropSeed,sowCrop,waterCrop,harvestCrop,cookIslandDish} from './farm';
+import type {IslandFarmMarker} from './islandSceneTypes';
 import {IslandProblemPicker,IslandStudy,type IslandProblemChoice} from './IslandLearning';
 import {refillIslandEnergy,spendIslandEnergy} from './islandEnergy';
 import {beginDive,canSwimAt,moveDive,submergeDive,tickDive,collectDive,finishDive,seaSpots,DIVE_SURFACE_MS,type DiveSession} from './diving';
@@ -27,7 +31,7 @@ import {canWalk,createIsland,getIsland,getConditions,getResidents,interact,moveP
 import './island.css';
 
 type Mode='real'|'play';
-type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum';
+type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen';
 const PRESETS=[
  {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
  {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
@@ -36,7 +40,7 @@ const PRESETS=[
 const ART='sprites/mini-game-titles/gakuro-island-hero.webp';
 const keys:Record<string,[number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 const keyFor=(key:string,mode:Mode)=>mode==='real'?key:key+':play';
-const LABEL_ITEMS:Record<string,[string,string,string]>={shovel:['シャベル','Shovel','シャベル'],[UNASSESSED_FOSSIL]:['未鑑定の化石','Unidentified fossil','まだ なまえの わからない かせき'],wood:['木材','Wood','もくざい'],stone:['石','Stone','いし'],fruit:['くだもの','Fruit','くだもの'],petal:['花びら','Petal','はなびら'],shell:['貝がら','Shell','かいがら'],twig:['枝','Twig','えだ'],weed:['草','Grass','くさ'],bench:['ベンチ','Bench','ベンチ'],lamp:['ランタン','Lantern','ランタン'],rod:['つりざお','Fishing rod','つりざお'],net:['虫とりあみ','Bug net','むしとりあみ'],flower:['花','Flower','はな'],bouquet:['花束','Bouquet','はなたば'],charm:['お守り','Charm','おまもり']};
+const LABEL_ITEMS:Record<string,[string,string,string]>={wateringCan:['じょうろ','Watering can','じょうろ'],shovel:['シャベル','Shovel','シャベル'],[UNASSESSED_FOSSIL]:['未鑑定の化石','Unidentified fossil','まだ なまえの わからない かせき'],wood:['木材','Wood','もくざい'],stone:['石','Stone','いし'],fruit:['くだもの','Fruit','くだもの'],petal:['花びら','Petal','はなびら'],shell:['貝がら','Shell','かいがら'],twig:['枝','Twig','えだ'],weed:['草','Grass','くさ'],bench:['ベンチ','Bench','ベンチ'],lamp:['ランタン','Lantern','ランタン'],rod:['つりざお','Fishing rod','つりざお'],net:['虫とりあみ','Bug net','むしとりあみ'],flower:['花','Flower','はな'],bouquet:['花束','Bouquet','はなたば'],charm:['お守り','Charm','おまもり']};
 const labels:Record<string,[string,string,string]>={spring:['春','Spring','はる'],summer:['夏','Summer','なつ'],autumn:['秋','Autumn','あき'],winter:['冬','Winter','ふゆ'],sunny:['晴れ','Sunny','はれ'],clear:['晴れ','Clear','はれ'],cloudy:['くもり','Cloudy','くもり'],rain:['雨','Rain','あめ'],snow:['雪','Snow','ゆき'],fog:['霧','Fog','きり'],storm:['雷雨','Storm','らいう']};
 
 const residentSchedule:Record<string,[string,string]>={
@@ -83,7 +87,7 @@ function persistSlot(state:IslandState) {
   } catch {return false;}
 }
 type World=ReturnType<typeof getIsland>;
-function IslandMap({world,position,title,sites}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[]}) {
+function IslandMap({world,position,title,sites,farm}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[]}) {
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
    const target=canvas.current,ctx=target?.getContext('2d');if(!ctx||!target)return;
@@ -94,12 +98,13 @@ function IslandMap({world,position,title,sites}:{world:World;position?:IslandPoi
    for(const e of world.entities.filter(e=>['hall','shop','house','dock'].includes(e.kind))){
      ctx.fillStyle='#805a43';ctx.fillRect(e.x*w-1,e.z*h-1,w+2,h+2);
    }
+   for(const plot of farm??[]){ctx.fillStyle='#a26343';ctx.fillRect(plot.x*w,plot.z*h,w,h);}
    ctx.strokeStyle='#432f20';ctx.lineWidth=1.6;
    for(const site of sites??[]){const x=(site.x+.5)*w,z=(site.z+.5)*h,d=2.4;ctx.beginPath();ctx.moveTo(x-d,z-d);ctx.lineTo(x+d,z+d);ctx.moveTo(x-d,z+d);ctx.lineTo(x+d,z-d);ctx.stroke();}
    const point=position??world.spawn;
    ctx.beginPath();ctx.arc((point.x+.5)*w,(point.z+.5)*h,Math.max(3,w*.75),0,Math.PI*2);
    ctx.fillStyle='#ff795c';ctx.fill();ctx.strokeStyle='#fff8dd';ctx.lineWidth=2;ctx.stroke();
- },[world,position,sites]);
+ },[world,position,sites,farm]);
  return <canvas ref={canvas} width={180} height={140} className="island-map" role="img" aria-label={title}/>;
 }
 
@@ -117,7 +122,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const bugName=(id:InsectId)=>INSECTS[id].names[lang];
  const seaName=(id:SeaId)=>SEA_CATALOG[id].names[lang];
  const fossilName=(id:FossilId)=>FOSSIL_CATALOG[id].names[lang];
- const item=(value:string)=>Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value;
+ const farmItemName=(value:string)=>{
+   if(Object.hasOwn(DISH_CATALOG,value))return DISH_CATALOG[value as DishId].names[lang];
+   const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
+   const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
+ };
+ const item=(value:string)=>farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  const [mode,setMode]=useState<Mode>('real');
@@ -131,6 +141,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
+ const [activeFarmId,setActiveFarmId]=useState<string|null>(null);
  const [shownFossil,setShownFossil]=useState<FossilId|null>(null);
  const [study,setStudy]=useState(0),studyCounter=useRef(0),studyOffset=useRef(0),studyAt=useRef<number|null>(null),studyButton=useRef<HTMLButtonElement>(null),studyReturn=useRef<HTMLElement|null>(null);
  const [dive,setDive]=useState<DiveSession|null>(null),diveRef=useRef<DiveSession|null>(null);
@@ -151,6 +162,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const world=useMemo(()=>getIsland(state?.seed??seed),[state?.seed,seed]);
  const conditions=useMemo(()=>state?getConditions(state):null,[state]);
  const residents=useMemo(()=>state?getResidents(state):[],[state]);
+ const plots=useMemo(()=>state?farmPlots(state):[],[state?.seed,state?.farmPlants,state?.farmWatered,conditions?.day]);
+ const farmVisual:readonly IslandFarmMarker[]=plots;
+ const activeFarm=plots.find(p=>p.id===activeFarmId);
+ const farmOptions:FarmPanelCrop[]=CROP_IDS.map(id=>({id,label:CROP_CATALOG[id].names,seeds:state?.inventory[CROP_CATALOG[id].seedItem]??0,color:CROP_CATALOG[id].color,required:CROP_CATALOG[id].wateringDays}));
+
  const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],[state?.seed,conditions?.day,state?.fossilDays]);
  const update=useCallback((next:IslandState)=>{
    current.current=next;setState(next);
@@ -291,6 +307,30 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    },Math.max(0,dive.submergedAt+DIVE_SURFACE_MS-performance.now())+16);
    return ()=>clearTimeout(timer);
  },[dive,panel,phase,changeDive,study]);
+ const openFarm=(id:string)=>{clearControls();setMessage('');setActiveFarmId(id);setPanel('farm');};
+ const useFarm=(action:(base:IslandState)=>{state:IslandState;code:string})=>{
+   const base=current.current;if(!base||studyAt.current!==null)return;
+   const result=action(base);
+   const success=result.state!==base;
+   if(success&&!commitPaid(result.state))return;
+   const messages:Record<string,[string,string,string]>={
+    starter:['初めての種を受け取りました。畑へ行ってみよう。','Your first seeds are ready. Try the garden.','はじめての たねを もらったよ。はたけへ いこう。'],
+    bought:['種を買いました。','Seeds purchased.','たねを かったよ。'],
+    sown:['種をまきました。','The seed is planted.','たねを まいたよ。'],
+    watered:['水をあげました。','Watering complete.','みずを あげたよ。'],
+    harvested:['収穫しました！','Harvested!','しゅうかく したよ！'],
+    cooked:['料理ができました！','Your dish is ready!','りょうりが できたよ！'],
+    'no-produce':['材料の作物がありません。','You need the crop listed in the recipe.','りょうりに つかう やさいや くだものが ないよ。'],
+    'need-watering-can':['工作台でじょうろを作ろう。','Craft a watering can at the workshop.','こうさくだいで じょうろを つくろう。'],
+    'already-watered':['この畑は今日、水やり済みです。','This plot was already watered today.','この はたけは きょう みずやりずみ。'],
+    'not-enough-coins':['島コインが足りません。','Not enough island coins.','しまコインが たりません。'],
+    'clock-rollback':['島の時計が戻ったため、この作業はまだできません。','The island clock moved back. Try again on a later day.','しまの とけいが もどりました。ひが すすんだら もういちど。'],
+    full:['これ以上は持てません。','Your bag is full.','これいじょうは もてないよ。'],
+   };
+   const copy=messages[result.code];
+   setMessage(copy?copy[lang]:success?L('畑の作業ができました。','Garden action complete.','はたけの さぎょうが できたよ。'):L('今はこの作業ができません。','This garden action is not available now.','いまは この さぎょうが できません。'));
+   if(success&&sound)audioService.playSound('select');
+ };
  const openMuseum=()=>{clearControls();setMessage('');setPanel('museum');};
  const makeDonation=(room:MuseumRoom,id:ExhibitId)=>{
    const base=current.current;if(!base||studyAt.current!==null)return;
@@ -441,7 +481,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(pad.pressed[PAD.X])startFishing();
    if(pad.pressed[PAD.A])useNearby();if(pad.pressed[PAD.Y])setPanel('inventory');
  });
- const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん')})[p];
+ const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん'),farm:L('島の畑','Island garden','しまの はたけ'),kitchen:L('料理台','Cooking station','りょうりだい')})[p];
  const known=state??saved??sandbox;
  const spot=state&&!dive&&fishingSpot(state);
  const canEnterSea=Boolean(state&&!dive&&!cast&&beginDive(state));
@@ -449,6 +489,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const renderPosition=pose&&scenePosition&&sameMovementPoint(movementCell(pose),scenePosition)?pose:scenePosition;
  const bubbles=state&&dive?seaSpots(state,dive).filter(spot=>spot.available):[];
  const besideHall=state&&world.entities.some(e=>e.id==='hall'&&Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)<=1);
+ const nearbyFarm=state&&!cast&&!dive?plots.find(p=>Math.abs(p.x-state.position.x)+Math.abs(p.z-state.position.z)<=1):undefined;
  const nearbyDig=state&&!cast&&!dive?digSites.find(s=>Math.abs(s.x-state.position.x)+Math.abs(s.z-state.position.z)<=1):undefined;
  const unknownCount=state?.inventory[UNASSESSED_FOSSIL]??0;
  const stillKnown=(shownFossil&&state?.fossilLog[shownFossil])?shownFossil:null;
@@ -488,7 +529,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    </main>}
    {phase==='field'&&state&&conditions&&<>
       <IslandScene world={world} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
-        continuousMovement={Boolean(pose)} fossilSites={digSites} paused={panel==='museum'}
+        continuousMovement={Boolean(pose)} fossilSites={digSites} farmPlots={farmVisual} paused={panel==='museum'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
@@ -509,6 +550,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
         {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
+        {nearbyFarm&&<button onClick={()=>openFarm(nearbyFarm.id)}><Sprout size={16}/>{L('畑をみる','Tend plot','はたけを みる')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
         <div className="island-core-actions"><button className="island-study-start" ref={studyButton} onClick={openStudy}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
@@ -522,6 +564,18 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
       {phase==='field'&&panel!=='museum'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
+      {panel==='farm'&&activeFarm&&state&&<IslandFarmPanel plot={activeFarm} lang={lang} crops={farmOptions} growth={activeFarm.waterings} notice={message} hasCan={state.inventory.wateringCan>0}
+       onSow={crop=>useFarm(s=>sowCrop(s,activeFarm.id,crop as CropId))}
+       onWater={()=>useFarm(s=>waterCrop(s,activeFarm.id))}
+       onHarvest={()=>useFarm(s=>harvestCrop(s,activeFarm.id))}/>}
+      {panel==='kitchen'&&state&&<>
+       <p>{L('畑の作物で料理を作れます。できた料理は商店で売れます。','Cook with your garden crops and sell the dishes at the market.','はたけで とれた やさいや くだもので りょうりを つくろう。おみせで うれるよ。')}</p>
+       <p role="status">{message}</p>
+       <ul className="island-list">{DISH_IDS.map(id=>{
+        const recipe=DISH_CATALOG[id],count=state.inventory[recipe.ingredient]??0;
+        return <li key={id}><span><CookingPot size={17}/>{recipe.names[lang]}<br/><small>{item(recipe.ingredient)} × 1（{count}）</small></span><button data-farm-cook={id} disabled={count===0} onClick={()=>useFarm(s=>cookIslandDish(s,id))}>{L('料理する','Cook','りょうり する')}</button></li>;
+       })}</ul>
+      </>}
       {panel==='inventory'&&<>
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <ul className="island-list">{Object.entries(state?.inventory??{}).filter(([,n])=>Number(n)>0).map(([k,n])=><li key={k}>{item(k)}<b>{String(n)}</b></li>)}</ul>
@@ -568,6 +622,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='market'&&<>
        <p>{L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <p role="status">{message}</p>
+       <h3>{L('種を買う','Buy seeds','たねを かう')}</h3>
+       <ul className="island-list">{CROP_IDS.map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}<button data-farm-buy={id} onClick={()=>useFarm(s=>buyCropSeed(s,id))}>{L('種を買う','Buy seed','たねを かう')} · {CROP_CATALOG[id].seedPrice}</button></li>)}</ul>
        <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
         const count=state?.inventory[id as Item]??0;if(count<=0||id===UNASSESSED_FOSSIL)return null;
         return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
@@ -575,12 +631,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       </>}
       {panel==='workshop'&&<>
        <p role="status">{message}</p>
+       {!state?.farmStarterClaimed&&<button onClick={()=>useFarm(claimFarmStarter)}><Sprout size={16}/>{L('はじめての種をもらう','Pick up starter seeds','はじめての たねを もらう')}</button>}
+       <button onClick={()=>{clearControls();setMessage('');setPanel('kitchen');}}><CookingPot size={16}/>{L('料理台を開く','Open cooking station','りょうりだいを ひらく')}</button>
        <button onClick={openMuseum}><Landmark size={16}/>{L('博物館に入る','Enter museum','はくぶつかんに はいる')}</button>
        <button onClick={openAppraisal}>{panelTitle('appraisal')}{unknownCount>0?' · '+unknownCount:''}</button>
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
-      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites}/><p>{L('オレンジの点は現在地、×印は掘れる場所です。','Orange marks your position; X marks places to dig.','オレンジの てんは いまの ばしょ。×じるしは ほれる ばしょだよ。')}</p></>}
+      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑です。','Orange marks your position, X marks dig spots, and brown tiles are garden plots.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけだよ。')}</p></>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}

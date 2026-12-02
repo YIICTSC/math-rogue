@@ -226,6 +226,7 @@ try{
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
+     const {farmPlots}=await import('/src/mini-games/gakuro-island/farm.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
@@ -233,7 +234,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
          if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
@@ -476,9 +477,58 @@ try{
    await museum.locator('[data-museum-room="'+habitat+'"] [data-museum-count="1"]').waitFor();
  }
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
+ await walkTo('wood');await button('しらべる').tap();
+ await walkTo('stone');await button('しらべる').tap();
+ await walkTo('hall');await button('工作台を開く').tap();
+ const farmWorkshop=page.getByRole('dialog',{name:'工作台'});
+ const starter=farmWorkshop.getByRole('button',{name:'はじめての種をもらう',exact:true});
+ await starter.tap();
+ await farmWorkshop.getByText(/初めての種を受け取りました/).waitFor();
+ assert.equal(await starter.count(),0,'Starter seeds do not repeat');
+ await farmWorkshop.locator('li').filter({hasText:'じょうろ'}).getByRole('button',{name:'作る',exact:true}).tap();
+ await farmWorkshop.getByText('じょうろができました。').waitFor();
+ await button('閉じる').tap();
+ await walkTo('farm');await page.screenshot({path:join(output,'farm-ground-phone.png')});
+ await button('畑をみる').tap();
+ const plot=page.getByRole('dialog',{name:'島の畑'});
+ const farmEnergy=await energy();
+ await plot.locator('[data-farm-sow=tomisatoWatermelon]').tap();
+ await plot.locator('[data-farm-stage=planted]').waitFor();
+ assert.equal(await energy(),farmEnergy-1);
+ const farmClock=await page.evaluate(()=>Date.now());
+ for(let i=0;i<3;i++){
+   if(i>0)await page.clock.setFixedTime(farmClock+i*86400000);
+   const water=plot.getByRole('button',{name:'水をやる',exact:true});
+   await water.tap();
+   if(i<2)await plot.getByRole('button',{name:'今日は水やり済み',exact:true}).waitFor();
+ }
+ await plot.locator('[data-farm-stage=ripe]').waitFor();
+ await page.screenshot({path:join(output,'farm-ripe-phone.png')});
+ await plot.getByRole('button',{name:'収穫する',exact:true}).tap();
+ await plot.locator('[data-farm-stage=empty]').waitFor();
+ assert.equal(await energy(),farmEnergy-5);
+ await button('閉じる').tap();await button('アイランドノート').tap();
+ const inventory=page.getByRole('dialog',{name:'持ち物'});
+ await inventory.getByRole('listitem').filter({hasText:'富里のスイカ'}).waitFor();
+ await page.screenshot({path:join(output,'farm-inventory-phone.png')});
+ await button('閉じる').tap();
+ await walkTo('hall');await button('工作台を開く').tap();
+ await farmWorkshop.getByRole('button',{name:'料理台を開く',exact:true}).tap();
+ const kitchen=page.getByRole('dialog',{name:'料理台'});
+ const energiesBeforeCook=await energy();
+ await kitchen.locator('[data-farm-cook=watermelonSorbet]').tap();
+ await kitchen.getByText('料理ができました！').waitFor();
+ assert.equal(await energy(),energiesBeforeCook-1);
+ await page.screenshot({path:join(output,'farm-kitchen-phone.png')});
+ await button('閉じる').tap();
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await button('アイランドノート').tap();
+ await inventory.getByRole('listitem').filter({hasText:/シャーベット/}).waitFor();
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide, walkable museum, donation, inspection and 2D fallback, three habitat exhibits, all donations persist');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide, walkable museum, donation, inspection and 2D fallback, three habitat exhibits, all donations persist, farm starter, sow/water/harvest, cooking and reload');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

@@ -1,3 +1,4 @@
+import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type CropSeed,type DishId,type FarmPlant} from './farmCatalog';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {readIslandEnergy,STARTING_ISLAND_ENERGY} from './islandEnergy';
 import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
@@ -28,6 +29,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
   fishDonations:Partial<Record<FishId,true>>; insectDonations:Partial<Record<InsectId,true>>; seaDonations:Partial<Record<SeaId,true>>;
+  farmStarterClaimed:boolean; farmPlants:Record<string,FarmPlant>; farmWatered:Record<string,number>; farmDay:number;
   fossilLog:Partial<Record<FossilId,number>>; fossilDays:Record<string,number>; fossilQueue:FossilId[]; fossilDonations:Partial<Record<FossilId,true>>;
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
@@ -41,7 +43,13 @@ const FISH_ITEMS=Object.fromEntries(FISH_IDS.map(id=>[id,{name:FISH_CATALOG[id].
 const BUG_ITEMS=Object.fromEntries(INSECT_IDS.map(id=>[id,{name:INSECTS[id].names[0],price:INSECTS[id].price}])) as Record<InsectId,{name:string;price:number}>;
 const SEA_ITEMS=Object.fromEntries(SEA_IDS.map(id=>[id,{name:SEA_CATALOG[id].names[0],price:SEA_CATALOG[id].price}])) as Record<SeaId,{name:string;price:number}>;
 const FOSSIL_ITEMS=Object.fromEntries(FOSSIL_IDS.map(id=>[id,{name:FOSSIL_CATALOG[id].names[0],price:FOSSIL_CATALOG[id].price}])) as Record<FossilId,{name:string;price:number}>;
+const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
+  const crop=CROP_CATALOG[id];
+  return [[id,{name:crop.names[0],price:crop.price}],[crop.seedItem,{name:crop.names[0]+'の種',price:Math.floor(crop.seedPrice/2)}]];
+})) as Record<CropId|CropSeed,{name:string;price:number}>;
+const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...CROP_ITEMS,...DISH_ITEMS,wateringCan:{name:'じょうろ',price:8},
   ...FOSSIL_ITEMS,shovel:{name:'シャベル',price:5},[UNASSESSED_FOSSIL]:{name:'未鑑定の化石',price:0},
   ...SEA_ITEMS,
   ...BUG_ITEMS,net:{name:'虫とりあみ',price:5},
@@ -52,6 +60,7 @@ export const ISLAND_ITEMS={
 export type Item=keyof typeof ISLAND_ITEMS;
 const BASE_ITEMS=new Set<Item>(['wood','stone','flower','shell','bouquet','bench','charm']);
 export const ISLAND_RECIPES={
+  wateringCan:{name:'じょうろ',cost:{wood:1,stone:1},output:'wateringCan'},
   shovel:{name:'シャベル',cost:{wood:1,stone:1},output:'shovel'},
   net:{name:'虫とりあみ',cost:{wood:1},output:'net'},
   rod:{name:'つりざお',cost:{wood:1},output:'rod'},
@@ -185,11 +194,24 @@ function walkPath(world:IslandWorld,start:IslandPoint,goal:IslandPoint) {
   return route.reverse();
 }
 
+const farmSoilByWorld=new WeakMap<IslandWorld,ReadonlyArray<Readonly<IslandPoint&{id:string}>>>();
+export function islandFarmSoil(world:IslandWorld) {
+  const cached=farmSoilByWorld.get(world);
+  if(cached)return cached;
+  const hall=world.entities.find(entity=>entity.id==='hall')??world.spawn;
+  const reachable=walkFlood(world,world.spawn),occupied=new Set(world.entities.map(key));
+  const plots=world.tiles.filter(t=>t.terrain==='grass'&&reachable.has(key(t))&&!occupied.has(key(t)))
+    .sort((a,b)=>distance(a,hall)-distance(b,hall)||a.z-b.z||a.x-b.x)
+    .slice(0,6).map(({x,z})=>Object.freeze({x,z,id:key({x,z})}));
+  const result=Object.freeze(plots);
+  farmSoilByWorld.set(world,result);return result;
+}
+
 export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -364,12 +386,31 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const fishDonations=donationFlags(d.fishDonations,FISH_IDS);
     const insectDonations=donationFlags(d.insectDonations,INSECT_IDS);
     const seaDonations=donationFlags(d.seaDonations,SEA_IDS);
+    const farmStarterClaimed=d.farmStarterClaimed===true;
+    let farmDay=count(d.farmDay,100_000)?d.farmDay as number:0;
+    const farmPlants:Record<string,FarmPlant>={};
+    if(object(d.farmPlants))for(const {id} of islandFarmSoil(world)){
+      const plant=d.farmPlants[id];
+      if(!object(plant)||typeof plant.crop!=='string'||!Object.hasOwn(CROP_CATALOG,plant.crop))continue;
+      const crop=plant.crop as CropId,max=CROP_CATALOG[crop].wateringDays;
+      if(!count(plant.plantedDay,100_000)||!count(plant.lastWaterDay,100_000)||!count(plant.waterings,max))continue;
+      const {plantedDay,lastWaterDay,waterings}=plant as unknown as FarmPlant;
+      if(plantedDay<1||(waterings===0?lastWaterDay!==0:lastWaterDay-plantedDay+1<waterings))continue;
+      farmPlants[id]={crop,plantedDay,lastWaterDay,waterings};
+      farmDay=Math.max(farmDay,plantedDay,lastWaterDay);
+    }
+    const farmWatered:Record<string,number>={};
+    for(const {id} of islandFarmSoil(world)){
+      const saved=object(d.farmWatered)&&count(d.farmWatered[id],100_000)?d.farmWatered[id] as number:0;
+      const last=Math.max(saved,farmPlants[id]?.lastWaterDay??0);
+      if(last>0){farmWatered[id]=last;farmDay=Math.max(farmDay,last);}
+    }
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations};
+      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay};
   } catch {return null;}
 }
 
