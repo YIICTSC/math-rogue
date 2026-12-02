@@ -23,10 +23,27 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
  await page.goto(url);
- const card=page.locator('button[data-island-feature]');
+ const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
+ const kotoba=page.locator('button[data-mini-game-id=KOTOBA_LIFE]');
  await card.waitFor();
  assert.equal(await card.isEnabled(),true,'No points or clears are required');
- await card.locator('img').evaluate(img=>img.decode());
+ assert.equal(await card.evaluate(el=>el.previousElementSibling?.dataset.miniGameId),'KOTOBA_LIFE','Island follows Kotoba Biyori');
+ assert.equal(await page.locator('.mini-game-select-grid button').first().getAttribute('data-mini-game-id'),'MUSIC_CREATOR');
+ await card.locator('.mini-game-select-card-icon>div').evaluate(async el=>{
+  const css=getComputedStyle(el).backgroundImage;
+  if(!css.includes('gakuro-island-menu-icon.webp'))throw Error('Island needs its own small icon');
+  const img=new Image();img.src=css.slice(5,-2);await img.decode();
+  if(img.naturalWidth!==img.naturalHeight)throw Error('Expected square menu artwork');
+ });
+ for(const [width,height,file] of [[1280,800,'menu-desktop.png'],[390,844,'menu-phone.png'],[844,390,'menu-landscape.png']]){
+  await page.setViewportSize({width,height});
+  const islandBounds=await card.boundingBox(),kotobaBounds=await kotoba.boundingBox();
+  assert(islandBounds&&kotobaBounds&&Math.abs(islandBounds.height-kotobaBounds.height)<2&&Math.abs(islandBounds.width-kotobaBounds.width)<2,
+   'Island and Kotoba cards use equal grid cells at '+width+'×'+height);
+  assert.notEqual(await card.evaluate(el=>getComputedStyle(el).gridColumn),'1 / -1','Island cannot span the grid');
+  await page.screenshot({path:join(output,file)});
+ }
+ await page.setViewportSize({width:1280,height:800});
  await card.click();
  await page.getByRole('heading',{name:'ひろがれ学ロアイランド'}).waitFor();
  await page.screenshot({path:join(output,'title.png')});
