@@ -73,3 +73,64 @@
 .music-studio .ms-alert button { margin: .3rem; }
 .music-studio .ms-status { min-height: 1.5em; }
 @media (pointer: coarse) { .music-studio .ms-grid { grid-template-columns: 5.4rem repeat(16, minmax(40px, 1fr)); } .music-studio .ms-grid button { min-height: 40px; } }
+
+.music-creator-entry {
+  width: 100%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .65rem .9rem;
+  margin-block-end: .65rem;
+  border: 2px solid #4bbaac;
+  border-radius: .8rem;
+  background: linear-gradient(110deg, #13354c, #163345 65%, #1d4650);
+  color: #f1f6ff;
+  text-align: start;
+}
+.music-creator-entry:is(:hover,:focus-visible) { border-color: #92ffdc; }
+.music-creator-entry svg { flex: none; color: #92ffdc; }
+.music-creator-entry :is(strong,small) { display: block; overflow-wrap: anywhere; }
+.music-creator-entry strong { font-size: clamp(.9rem, 2.7vw, 1.2rem); }
+.music-creator-entry small { color: #d0f2f3; line-height: 1.25; font-size: .74rem; }
+.music-creator-dialog {
+  box-sizing: border-box;
+  width: min(72rem, calc(100vw - max(12px, env(safe-area-inset-left, 0px)) - max(12px, env(safe-area-inset-right, 0px))));
+  max-width: none;
+  height: min(56rem, calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px))));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #4bbaac;
+  border-radius: .85rem;
+  background: #101a2c;
+  color: #f1f6ff;
+  overflow: hidden;
+}
+.music-creator-dialog[open] { display: flex; flex-direction: column; }
+.music-creator-dialog::backdrop { background: rgb(5 10 22 / .78); }
+.music-creator-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .35rem .75rem;
+  border-bottom: 1px solid #526484;
+  color: #92ffdc;
+  letter-spacing: .13em;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.music-creator-dialog-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 42px;
+  padding: .25rem .65rem;
+  border: 1px solid #526484;
+  border-radius: .45rem;
+  background: #253653;
+  color: #f1f6ff;
+  letter-spacing: normal;
+}
+.music-creator-dialog-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: .7rem; }
+.music-creator-dialog-body button:not(.ms-grid button) { padding-inline: .5rem; }

@@ -7,7 +7,7 @@ const result = await build({stdin:{contents:`
   export {PRODUCTS} from './src/point-exchange/catalog';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m = await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
-assert.deepEqual(m.PRODUCTS.filter(x=>x.id===m.PRODUCT_ID),[{id:'music-creator',price:20000}]);
+assert(!m.PRODUCTS.some(x=>x.id==='music-creator'), 'Music Creator is not sold for points');
 assert.equal(m.stepSeconds(120),0.125);
 assert.equal(new Set(m.SCENES.map(([key])=>key)).size,m.SCENES.length);
 assert(m.isScene('battle') && !m.isScene('poker_play'));
@@ -32,4 +32,4 @@ assert.equal(view.subarray(8,12).toString(),'WAVE');
 assert.equal(view.readUInt32LE(24),32000);
 assert.equal(view.readUInt32LE(40),12);
 assert.deepEqual(Array.from({length:6},(_,i)=>view.readInt16LE(44+2*i)),[0,32767,16383,-16384,-32768,0]);
-console.log('PASS creator price, scene contracts, timeline and note parameters, mixer solo/mute, and PCM encoding');
+console.log('PASS no point purchase, scene contracts, timeline and note parameters, mixer solo/mute, and PCM encoding');

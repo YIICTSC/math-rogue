@@ -1,5 +1,3 @@
-export const PRODUCT_ID = 'music-creator';
-export const PRICE = 20000;
 export const MAX_BARS = 24;
 export const MAX_TRACKS = 12;
 export const MAX_PROJECTS = 12;

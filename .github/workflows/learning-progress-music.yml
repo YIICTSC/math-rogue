@@ -1,13 +1,15 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry']
     paths:
       - 'src/music-creator/**'
       - 'src/point-exchange/**'
       - 'src/utils/unitRotation.ts'
       - 'src/components/*ChallengeScreen.tsx'
       - 'src/components/ModeSelectionScreen.tsx'
+      - 'src/components/MiniGameSelectScreen.tsx'
+      - 'scripts/fixtures/music-creator.tsx'
       - 'src/mini-games/secret-mission/**'
       - 'src/services/audioService.ts'
       - 'scripts/test-learning-progress.mjs'

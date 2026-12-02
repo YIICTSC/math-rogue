@@ -1,4 +1,3 @@
-import {PRICE, PRODUCT_ID} from '../music-creator/project';
 import castBackgrounds from './backgroundCast.json';
 export type Copy=[string,string,string];
 export const BACKGROUNDS:{id:string;name:Copy;category:'quiet'|'epic'|'fun'|'season';price:number}[]=[
@@ -32,7 +31,7 @@ export const TRACKS=[
 {id:'victory',name:['明日への凱歌','Victory for tomorrow','あしたへのがいか'] as Copy,price:80},
 {id:'math',name:['ひらめきの時間','Time for inspiration','ひらめきのじかん'] as Copy,price:30},
 ];
-export const PRODUCTS=[...BACKGROUNDS.map(b=>({id:'bg:'+b.id,price:b.price})),...TRACKS.map(t=>({id:'bgm:'+t.id,price:t.price})),{id:'theater',price:10000},{id:PRODUCT_ID,price:PRICE}];
+export const PRODUCTS=[...BACKGROUNDS.map(b=>({id:'bg:'+b.id,price:b.price})),...TRACKS.map(t=>({id:'bgm:'+t.id,price:t.price})),{id:'theater',price:10000}];
 export const backgroundPath=(id:string,portrait=false)=>`sprites/point-exchange/${id}-${portrait?'portrait':'landscape'}.webp`;
 export const ART_STYLES:Record<string,Copy>={notebook:['ガッシュ・紙の風合い','Gouache / paper texture','ガッシュ・かみのふうあい'],window:['アニメ調','Anime','アニメちょう'],study:['水彩アニメ','Watercolor anime','すいさいアニメ'],stars:['幻想アニメ','Fantasy anime','げんそうアニメ'],sky:['壮大なアニメ','Epic anime','そうだいなアニメ'],tree:['装飾画風','Decorative painting','そうしょくがふう'],pudding:['2頭身ちびアニメ','Two-head chibi anime','2とうしんちびアニメ'],garden:['劇画・墨の表現','Gekiga / brush ink','げきが・すみのひょうげん'],experiment:['3頭身ちびアニメ','Three-head chibi anime','3とうしんちびアニメ'],sakura:['版画風','Woodblock-inspired','はんがふう'],rain:['水彩画','Watercolor painting','すいさいが'],snow:['絵本風','Storybook','えほんふう'],chibi:['ちびキャラアニメ','Chibi anime','ちびキャラアニメ'],film:['実写調','Live-action style','じっしゃちょう'],ink:['モノクロ劇画','Monochrome gekiga','モノクロげきが'],paper:['切り絵','Layered papercut','きりえ'],oil:['油絵・名画風','Classical oil painting','あぶらえ・めいがふう'],pixel:['ドット絵','Pixel art','ドットえ']};
 
