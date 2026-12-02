@@ -10,7 +10,8 @@ import {IslandCheckup} from './IslandCheckup';
 import {IslandBambooTravel} from './IslandBambooTravel';
 import {abandonBambooExpedition,bambooTripReceipt,departBambooExpedition,gatherBambooExpedition,moveBambooExpedition,returnBambooExpedition} from './islandBambooLedger';
 import {IslandBridgePanel} from './IslandBridgePanel';
-import {ISLAND_BRIDGE_DRAFT_COST,ISLAND_BRIDGE_REMOVAL_ENERGY,placeIslandBridge,previewIslandBridge,removeIslandBridge} from './islandBridgePreview';
+import {ISLAND_BRIDGE_DRAFT_COST,ISLAND_BRIDGE_REMOVAL_ENERGY,previewIslandBridge} from './islandBridgePreview';
+import {canRedoIslandBridge,canUndoIslandBridge,createIslandBridgeHistory,editIslandBridge,redoIslandBridge,undoIslandBridge,type IslandBridgeEdit,type BridgeHistoryCode} from './islandBridgeHistory';
 import {getIslandTraversal,islandBridges,spanFromEndpoints} from './islandBridgeTopology';
 import {islandPaths,previewIslandPath} from './islandPaths';
 import {canRedoIslandPath,canUndoIslandPath,createIslandPathHistory,editIslandPath,redoIslandPath,undoIslandPath} from './islandPathHistory';
@@ -171,6 +172,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
  const [bridgeSelection,setBridgeSelection]=useState<{id:string;mode:'build'|'remove'}|null>(null);
+ const bridgeHistory=useRef(createIslandBridgeHistory());
  const pathHistory=useRef(createIslandPathHistory());
  const [pathTarget,setPathTarget]=useState<IslandPoint|null>(null),[pathTool,setPathTool]=useState<IslandPathTool>('stone');
  const [confirmHomeUpgrade,setConfirmHomeUpgrade]=useState(false);
@@ -488,21 +490,41 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      result.code==='not-enough-coins'?L('島コインが足りません。','You need more island coins.','しまコインが たりないよ。'):
      L('案内所のそばで増築できます。','Upgrade beside the hall.','あんないじょの そばで いえを ひろく できるよ。'));
  };
+ const bridgeBlocked=(base:IslandState)=>studyAt.current!==null||diveRef.current!==null||
+   castRef.current!==null||Boolean(base.bambooExpedition.active)||Boolean(homeSession);
  const openBridges=()=>{
-   if(!current.current||studyAt.current!==null||diveRef.current||castRef.current)return;
+   const base=current.current;if(phase!=='field'||!base||bridgeBlocked(base))return;
    clearControls();resetPose();setMessage('');setBridgeSelection(null);setPanel('bridges');
  };
- const editBridge=(id:string,dismantle:boolean)=>{
-  const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
-  const candidate=bridgeCandidates.find(b=>b.id===id);
-  if(!dismantle&&!candidate)return;
-  const result=dismantle?removeIslandBridge(base,id):placeIslandBridge(base,candidate!.start,candidate!.end);
-  if(result.code==='placed'||result.code==='removed'){
-    setBridgeSelection(null);resetPose();update(result.state);setSaveFailure(!persistSlot(result.state));
-    setMessage(result.code==='placed'?L('橋をかけました。','Bridge built.','はしを かけたよ。'):L('橋を撤去しました。','Bridge removed.','はしを とりのぞいたよ。'));
-  }else setMessage(result.code==='not-enough'?L('材料やエネルギーが足りません。','Not enough materials or energy.','ざいりょうか エネルギーが たりないよ。'):
-   result.code==='on-bridge'||result.code==='would-block'?L('安全に撤去できません。','This bridge cannot be removed safely.','あんぜんに とりのぞけないよ。'):
-   L('この場所では操作できません。','You cannot make that change here.','ここでは できないよ。'));
+ const bridgeFailure=(code:BridgeHistoryCode)=>{
+   switch(code){
+     case 'on-bridge':return L('橋の上では撤去できません。岸へ移動してください。','Step onto a bank before removing this bridge.','はしの うえでは とりのぞけないよ。きしに いこう。');
+     case 'not-at-bank':return L('対象の橋の岸辺に近づいてください。','Move closer to either bank of this bridge.','この はしの きしに ちかづいてね。');
+     case 'would-block':return L('島の通り道を保てないため変更できません。','This change would block an island route.','しまの みちが とおれなくなるから、かえられないよ。');
+     case 'reserved':case 'overlap':return L('道や別の橋などがあるため変更できません。','A path, another bridge, or a landmark is in the way.','みちや ほかの はしなどが あるから、かえられないよ。');
+     case 'not-enough':return L('木材、石、またはエネルギーが足りません。','Not enough wood, stone, or energy.','もくざい、いし、または エネルギーが たりないよ。');
+     case 'material-full':return L('持ち物に返却する材料の空きがありません。','Make room in your bag for the refunded materials.','もどる ざいりょうを いれる あきが ないよ。');
+     case 'energy-full':return L('エネルギーが上限のため返却できません。','Your energy is too full for the refund.','エネルギーが いっぱいで もどせないよ。');
+     case 'limit':return L('かけられる橋の数が上限です。','You have reached the bridge limit.','これいじょう はしを かけられないよ。');
+     case 'history-conflict':case 'not-found':case 'no-history':return L('橋の状態が変わったため操作できません。','The bridge has changed, so this edit cannot be replayed.','はしの ようすが かわったから、そうさ できないよ。');
+     default:return L('この場所には安全な橋をかけられません。','A safe bridge cannot be built here.','ここには あんぜんな はしを かけられないよ。');
+   }
+ };
+ const editBridge=(action:IslandBridgeEdit|'undo'|'redo')=>{
+   const base=current.current;if(phase!=='field'||panel!=='bridges'||!base||bridgeBlocked(base))return;
+   const history=bridgeHistory.current;
+   const result=action==='undo'?undoIslandBridge(base,history):action==='redo'?redoIslandBridge(base,history):editIslandBridge(base,history,action);
+   if(result.state===base){setMessage(bridgeFailure(result.code));return;}
+   if(!persistSlot(result.state,base)){
+     setSaveFailure(true);
+     setMessage(L('保存できなかったので、橋と履歴は変更していません。','The save failed. Your bridges and edit history did not change.','ほぞんできなかったから、はしも りれきも そのままだよ。'));
+     return;
+   }
+   bridgeHistory.current=result.history;setBridgeSelection(null);resetPose();update(result.state);setSaveFailure(false);
+   setMessage(result.code==='placed'?L('橋をかけました。','Bridge built.','はしを かけたよ。'):
+     result.code==='removed'?L('橋を撤去しました。','Bridge removed.','はしを とりのぞいたよ。'):
+     result.code==='undone'?L('橋づくりを1つ元に戻しました。','Undid one bridge edit.','はしづくりを ひとつ もどしたよ。'):
+     L('橋づくりを1つやり直しました。','Redid one bridge edit.','はしづくりを ひとつ やりなおしたよ。'));
  };
  const openPaths=()=>{
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
@@ -638,6 +660,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const resume=(next:IslandState)=>{
    pathHistory.current=createIslandPathHistory();
+   bridgeHistory.current=createIslandBridgeHistory();setBridgeSelection(null);
    clearControls();resetPose();setConfirmReset(false);setPanel(null);setMessage('');update(tickIsland(next));
    setPhase('field');if(sound)void audioService.unlockAudio();
  };
@@ -806,7 +829,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||study||cast||dive&&dive.submergedAt!==null)} onVector={setStickVector}/>
        {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
        {dive&&<p className="island-fishing-signal island-dive-signal" role="status"><Waves size={18}/>{dive.submergedAt===null?L('泡を目印に泳ごう','Swim toward the bubbles','あわを めじるしに およごう'):L('海の幸を探そう','Look for sea life','うみの さちを さがそう')}</p>}
-       {!cast&&(!dive||message)&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
+       {panel!=='bridges'&&!cast&&(!dive||message)&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
        <div className="island-field-actions">
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
@@ -832,8 +855,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
-        cost={ISLAND_BRIDGE_DRAFT_COST} removalEnergy={ISLAND_BRIDGE_REMOVAL_ENERGY} notice={message} onPreview={(id,mode)=>setBridgeSelection(id&&mode?{id,mode}:null)}
-        onBuild={id=>editBridge(id,false)} onRemove={id=>editBridge(id,true)} onStudy={openStudy}/>
+        cost={ISLAND_BRIDGE_DRAFT_COST} removalEnergy={ISLAND_BRIDGE_REMOVAL_ENERGY} notice={message} selection={bridgeSelection} onPreview={(id,mode)=>{setMessage('');setBridgeSelection(id&&mode?{id,mode}:null);}}
+        onBuild={id=>{const candidate=bridgeCandidates.find(b=>b.id===id);if(candidate)editBridge({kind:'place',start:candidate.start,end:candidate.end});}}
+        onRemove={id=>editBridge({kind:'remove',id})} onStudy={openStudy} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
+        canUndo={canUndoIslandBridge(bridgeHistory.current)} canRedo={canRedoIslandBridge(bridgeHistory.current)} onUndo={()=>editBridge('undo')} onRedo={()=>editBridge('redo')}/>
       </>}
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
