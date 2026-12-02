@@ -1,3 +1,4 @@
+import {MAX_FRIENDSHIP,RESIDENT_IDS,type FriendshipRecord,type ResidentId} from './friendshipCatalog';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type CropSeed,type DishId,type FarmPlant} from './farmCatalog';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {readIslandEnergy,STARTING_ISLAND_ENERGY} from './islandEnergy';
@@ -29,6 +30,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
   fishDonations:Partial<Record<FishId,true>>; insectDonations:Partial<Record<InsectId,true>>; seaDonations:Partial<Record<SeaId,true>>;
+  friendships:Partial<Record<ResidentId,FriendshipRecord>>; friendshipDay:number;
   farmStarterClaimed:boolean; farmPlants:Record<string,FarmPlant>; farmWatered:Record<string,number>; farmDay:number;
   fossilLog:Partial<Record<FossilId,number>>; fossilDays:Record<string,number>; fossilQueue:FossilId[]; fossilDonations:Partial<Record<FossilId,true>>;
 }
@@ -211,7 +213,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -280,7 +282,7 @@ export function getResidents(state:IslandState):readonly IslandResident[] {
     const schedule=indoors?'家の前でのんびり':storm?'雨や雪を避けて家の軒下へ':time<720?npc.morning:time<1095?npc.afternoon:'家に帰るところ';
     const dialogue=indoors?'今日もおつかれさま。明日も島で会おうね。':storm
       ? weather==='snow'?'雪のあとは島がふんわり静かになるね。':'雨音を聞くのも好き。今日はここでひと休み。'
-      : time<720?npc.greet:season==='autumn'&&i===0?'秋の島には、あたたかい色がいっぱいだね。':npc.chat;
+      : time>=1095?'そろそろ家に帰るところだよ。また明日、お話ししようね。':time<720?npc.greet:season==='autumn'&&i===0?'秋の島には、あたたかい色がいっぱいだね。':npc.chat;
     return {id:npc.id,name:npc.name,kind:npc.kind,...spent,schedule,dialogue};
   });
 }
@@ -405,12 +407,22 @@ export function readIslandSave(raw:string|null):IslandState|null {
       const last=Math.max(saved,farmPlants[id]?.lastWaterDay??0);
       if(last>0){farmWatered[id]=last;farmDay=Math.max(farmDay,last);}
     }
+    const friendships:Partial<Record<ResidentId,FriendshipRecord>>={};
+    let friendshipDay=count(d.friendshipDay,100_000)?d.friendshipDay as number:0;
+    if(object(d.friendships))for(const id of RESIDENT_IDS){
+      const record=d.friendships[id];
+      if(!object(record)||!count(record.points,MAX_FRIENDSHIP)||!count(record.lastTalkDay,100_000)||!count(record.lastGiftDay,100_000))continue;
+      const {points,lastTalkDay,lastGiftDay}=record as unknown as FriendshipRecord;
+      if(!points||(!lastTalkDay&&!lastGiftDay))continue;
+      friendships[id]={points,lastTalkDay,lastGiftDay};
+      friendshipDay=Math.max(friendshipDay,lastTalkDay,lastGiftDay);
+    }
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay};
+      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay};
   } catch {return null;}
 }
 
