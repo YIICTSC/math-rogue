@@ -17,3 +17,9 @@
 .island-home-notice{color:#266047;font-weight:700}
 .island-home-notice:empty{display:none}
 @media(max-width:620px){.island-home-layout{grid-template-columns:minmax(0,1fr)}.island-home-view{height:clamp(148px,26vh,230px)}}
+
+.island-home-upgrade{display:grid;gap:.45rem;padding:.58rem .65rem;border:1px solid #c3d1ad;border-radius:13px;background:#edf3df}
+.island-home-upgrade p,.island-home-upgrade ul{margin:0}
+.island-home-upgrade ul{display:flex;flex-wrap:wrap;gap:.28rem .78rem;list-style:none;padding:0;font-size:.86rem;color:#285449}
+.island-home-upgrade button{justify-self:start}
+.island-home-upgrade div{display:flex;flex-wrap:wrap;gap:.4rem}
