@@ -227,6 +227,7 @@ try{
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
      const {farmPlots}=await import('/src/mini-games/gakuro-island/farm.ts');
+     const {enterHome}=await import('/src/mini-games/gakuro-island/home.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
@@ -234,6 +235,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
+       if(target==='home'&&enterHome(simulated))return keys;
        if(target==='resident'&&getResidents(simulated).some(e=>Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))return keys;
        if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
@@ -548,9 +550,53 @@ try{
  await page.getByRole('button',{name:'住民の名簿',exact:true}).tap();
  await page.getByRole('dialog',{name:'住民の名簿'}).getByText(new RegExp('なかよし度 '+points+'$')).waitFor();
  await button('閉じる').tap();
+ const houseStudyEnergy=await energy();
+ await button('問題').tap();
+ if(await boardReturn.waitFor({timeout:2500}).then(()=>true,()=>false))await boardReturn.click();
+ for(let i=0;i<2;i++){
+  const [a,b]=(await study.locator('.basic-challenge-question h3').innerText()).match(/\d+/g).map(Number);
+  await study.locator('[data-gamepad-zone=challenge-options]').filter({hasText:new RegExp('^'+(a+b)+'$')}).click();
+  await page.waitForFunction(n=>Number(document.querySelector('[data-island-energy]').dataset.islandEnergy)===n,houseStudyEnergy+(i+1)*3);
+  await study.locator("xpath=self::*[@data-island-question='"+(i+2)+"']").waitFor();
+ }
+ await study.getByRole('button',{name:'島へ戻る'}).tap();await study.waitFor({state:'detached'});
+ await walkTo('wood');await button('しらべる').tap();
+ await walkTo('stone');await button('しらべる').tap();
+ await walkTo('hall');await button('工作台を開く').tap();
+ await farmWorkshop.locator('li').filter({hasText:'ランタン'}).getByRole('button',{name:'作る',exact:true}).tap();
+ await farmWorkshop.getByText('ランタンができました。').waitFor();
+ await button('閉じる').tap();
+ await button('アイランドノート').tap();await button('設定').tap();
+ const quality=page.getByLabel('軽い画質にする');
+ if(await quality.isChecked())await quality.uncheck();
+ await button('閉じる').tap();
+ await walkTo('home');
+ const outdoor=await pos(),openTent=page.locator('[data-island-enter-home]');
+ await openTent.tap();
+ const home=page.getByRole('dialog',{name:'マイテント'});
+ await home.locator('[data-island-home-renderer=webgl] canvas').waitFor();
+ const beforeFurniture=await energy();
+ await home.getByRole('button',{name:'前',exact:true}).tap();
+ await home.locator('[data-island-home-position="3,5"]').waitFor();
+ await page.keyboard.press('KeyW');await home.locator('[data-island-home-position="3,4"]').waitFor();
+ await home.locator('[data-home-tile="3,6"]').tap();await home.locator('[data-home-place=lantern]').tap();
+ await home.getByText('出入口を空けておこう。').waitFor();assert.equal(await energy(),beforeFurniture);
+ await home.locator('[data-home-tile="1,2"]').tap();await home.locator('[data-home-place=lantern]').tap();
+ await home.locator('[data-island-home-placed="1"]').waitFor();
+ await home.locator('[data-home-action=rotate]').tap();await home.getByText('家具の向きを変えました。').waitFor();assert.equal(await energy(),beforeFurniture-2);
+ await page.screenshot({path:join(output,'tent-furnished-phone.png')});
+ await home.getByRole('button',{name:'島へ出る',exact:true}).tap();assert.equal(await pos(),outdoor);
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ assert.equal(await pos(),outdoor);await openTent.tap();
+ await home.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').tap();
+ await home.locator('[data-home-action=remove]').tap();
+ await home.getByText('家具を持ち物に戻しました。').waitFor();assert.equal(await energy(),beforeFurniture-3);
+ await home.getByRole('button',{name:'島へ出る',exact:true}).tap();
+ assert.equal(await pos(),outdoor);
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide, walkable museum, donation, inspection and 2D fallback, three habitat exhibits, all donations persist, farm starter, sow/water/harvest, cooking and reload');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide, walkable museum, donation, inspection and 2D fallback, three habitat exhibits, all donations persist, farm starter, sow/water/harvest, cooking, resident gift and reload, and a furnished tent with placement, movement, exit and persistence');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

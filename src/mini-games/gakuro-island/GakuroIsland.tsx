@@ -5,6 +5,8 @@ import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
+import {IslandHome} from './IslandHome';
+import {homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
@@ -33,7 +35,7 @@ import {canWalk,createIsland,getIsland,getConditions,getResidents,interact,moveP
 import './island.css';
 
 type Mode='real'|'play';
-type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'resident';
+type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'resident'|'home';
 const PRESETS=[
  {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
  {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
@@ -89,7 +91,7 @@ function persistSlot(state:IslandState) {
   } catch {return false;}
 }
 type World=ReturnType<typeof getIsland>;
-function IslandMap({world,position,title,sites,farm}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[]}) {
+function IslandMap({world,position,title,sites,farm,home}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[];home?:IslandPoint}) {
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
    const target=canvas.current,ctx=target?.getContext('2d');if(!ctx||!target)return;
@@ -103,10 +105,11 @@ function IslandMap({world,position,title,sites,farm}:{world:World;position?:Isla
    for(const plot of farm??[]){ctx.fillStyle='#a26343';ctx.fillRect(plot.x*w,plot.z*h,w,h);}
    ctx.strokeStyle='#432f20';ctx.lineWidth=1.6;
    for(const site of sites??[]){const x=(site.x+.5)*w,z=(site.z+.5)*h,d=2.4;ctx.beginPath();ctx.moveTo(x-d,z-d);ctx.lineTo(x+d,z+d);ctx.moveTo(x-d,z+d);ctx.lineTo(x+d,z-d);ctx.stroke();}
+   if(home){const x=(home.x+.5)*w,z=(home.z+.5)*h;ctx.beginPath();ctx.moveTo(x,z-4.5);ctx.lineTo(x-4.3,z+3.6);ctx.lineTo(x+4.3,z+3.6);ctx.closePath();ctx.fillStyle='#217455';ctx.fill();}
    const point=position??world.spawn;
    ctx.beginPath();ctx.arc((point.x+.5)*w,(point.z+.5)*h,Math.max(3,w*.75),0,Math.PI*2);
    ctx.fillStyle='#ff795c';ctx.fill();ctx.strokeStyle='#fff8dd';ctx.lineWidth=2;ctx.stroke();
- },[world,position,sites,farm]);
+ },[world,position,sites,farm,home]);
  return <canvas ref={canvas} width={180} height={140} className="island-map" role="img" aria-label={title}/>;
 }
 
@@ -143,6 +146,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
+ const [homeSession,setHomeSession]=useState<HomeSession|null>(null);
  const [activeResidentId,setActiveResidentId]=useState<string|null>(null);
  const [activeFarmId,setActiveFarmId]=useState<string|null>(null);
  const [shownFossil,setShownFossil]=useState<FossilId|null>(null);
@@ -167,6 +171,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const residents=useMemo(()=>state?getResidents(state):[],[state]);
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
+ const canEnterHome=Boolean(state&&!cast&&!dive&&enterHome(state));
  const activeResident=residents.find(r=>r.id===activeResidentId);
  const plots=useMemo(()=>state?farmPlots(state):[],[state?.seed,state?.farmPlants,state?.farmWatered,conditions?.day]);
  const farmVisual:readonly IslandFarmMarker[]=plots;
@@ -395,6 +400,32 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):result.code==='too-far'?L('住民が移動しました。そばで話しかけよう。','The resident moved. Walk closer.','じゅうみんが いどうしたよ。そばまで いこう。'):L('今はこの贈り物を渡せません。','You cannot give this gift right now.','いまは この おくりものを わたせないよ。'));
  };
+ const openHome=()=>{
+   const base=current.current;
+   if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
+   const room=enterHome(base);if(!room)return;
+   clearControls();resetPose();setMessage('');setHomeSession(room);setPanel('home');
+   if(sound)audioService.playSound('select');
+ };
+ const closeHome=()=>{
+   const base=current.current;if(base&&homeSession){const next=exitHome(base,homeSession);if(next!==base)update(next);}
+   setHomeSession(null);setMessage('');setPanel(null);
+ };
+ const homeAction=(perform:(base:IslandState,room:HomeSession)=>HomeResult)=>{
+   const base=current.current;if(!base||!homeSession||studyAt.current!==null)return;
+   const result=perform(base,homeSession);
+   const checks:Partial<Record<HomeResult['code'],[string,string,string]>>={
+    placed:['家具を置きました。','Furniture placed.','かぐを おいたよ。'],
+    rotated:['家具の向きを変えました。','Furniture rotated.','かぐの むきを かえたよ。'],
+    removed:['家具を持ち物に戻しました。','Furniture returned to your bag.','かぐを もちものへ もどしたよ。'],
+    overlap:['家具が重なっています。','There is furniture in the way.','かぐが かさなっているよ。'],
+    'blocked-door':['出入口を空けておこう。','Keep the doorway clear.','でいりぐちを あけておこう。'],
+    'blocked-route':['部屋を歩けるように通路を空けよう。','Leave a path to every open tile.','へやを あるけるように みちを あけよう。'],
+    'occupied-by-player':['立っているマスには置けません。','Move away from that tile first.','たっている マスには おけないよ。'],
+   };
+   if(result.state!==base){if(!commitPaid(result.state))return;if(sound)audioService.playSound('select');}
+   setMessage(checks[result.code]?.[lang]??L('そこには置けません。','That action is unavailable.','そこには おけないよ。'));
+ };
  const useNearby=()=>{
    if(studyAt.current!==null)return;
    if(diveRef.current){diveAction();return;}
@@ -487,7 +518,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  keyboard.current=(e:KeyboardEvent)=>{
      if(studyAt.current!==null){if(e.key==='Escape'){e.preventDefault();finishStudy();}return;}
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea'))return;
-     if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
+     if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();if(panel==='home')closeHome();else setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
      if(phase!=='field'||panel||e.altKey||e.ctrlKey||e.metaKey)return;
      const direction=keys[e.code];
      if(direction){e.preventDefault();if(e.code.startsWith('Key')){if(!e.repeat)pressed.current.add(e.code);}else walk(...direction);return;}
@@ -512,7 +543,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(pad.pressed[PAD.X])startFishing();
    if(pad.pressed[PAD.A])useNearby();if(pad.pressed[PAD.Y])setPanel('inventory');
  });
- const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),resident:L('住民と話す','Talk to a resident','じゅうみんと はなす'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん'),farm:L('島の畑','Island garden','しまの はたけ'),kitchen:L('料理台','Cooking station','りょうりだい')})[p];
+ const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),resident:L('住民と話す','Talk to a resident','じゅうみんと はなす'),home:L('マイテント','My tent','マイテント'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん'),farm:L('島の畑','Island garden','しまの はたけ'),kitchen:L('料理台','Cooking station','りょうりだい')})[p];
  const known=state??saved??sandbox;
  const spot=state&&!dive&&fishingSpot(state);
  const canEnterSea=Boolean(state&&!dive&&!cast&&beginDive(state));
@@ -581,6 +612,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
         {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
+        {canEnterHome&&<button data-island-enter-home onClick={openHome}><TentTree size={16}/>{L('マイテントに入る','Enter my tent','マイテントに はいる')}</button>}
         {nearbyResident&&<button data-island-talk={nearbyResident.id} onClick={()=>openResident(nearbyResident.id)}>{L(nearbyResident.name+'と話す','Talk to '+nearbyResident.name,nearbyResident.name+'と はなす')}</button>}
         {nearbyFarm&&<button onClick={()=>openFarm(nearbyFarm.id)}><Sprout size={16}/>{L('畑をみる','Tend plot','はたけを みる')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
@@ -591,11 +623,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       </div>
    </>}
    {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。空き容量を確認してください。','Island save failed. Check device storage.','しまを ほぞんできなかったよ。あきようりょうを かくにんしてね。')}</p>}
-   {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget)setPanel(null);}}>
+   {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget){if(panel==='home')closeHome();else setPanel(null);}}}>
     <section className={panel==='museum'?'island-sheet island-museum-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
-      <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
-      {phase==='field'&&panel!=='museum'&&panel!=='resident'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
+      <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
+      {phase==='field'&&panel!=='museum'&&panel!=='resident'&&panel!=='home'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
       {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
+      {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} notice={message} itemName={item}
+       onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
+       onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?activeResident.dialogue:lang===1?'Good to see you! '+scheduleLabel(activeResident.schedule)+'.':'あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。'}
        notice={message} lang={lang} itemName={item} onGift={sendGift}/>}
@@ -673,7 +708,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
-      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑です。','Orange marks your position, X marks dig spots, and brown tiles are garden plots.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけだよ。')}</p></>}
+      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={state?homeEntrance(state):undefined}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角はマイテントです。','Orange marks your location, X marks dig spots, brown tiles are gardens, and the green triangle is your tent.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは テントだよ。')}</p></>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}

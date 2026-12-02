@@ -47,6 +47,7 @@ jobs:
       - run: node scripts/test-gakuro-island-museum-habitats.mjs
       - run: node scripts/test-gakuro-island-farm.mjs
       - run: node scripts/test-gakuro-island-friendship.mjs
+      - run: node scripts/test-gakuro-island-home.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
