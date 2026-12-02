@@ -1,3 +1,5 @@
+import {parseIslandBridges} from './islandBridgePreview';
+import {getIslandTraversal,type IslandBridgePlacement} from './islandBridgeTopology';
 import {isPathStyle,type PathStyle} from './islandPathCatalog';
 import {isMailTemplate,MAIL_LIMIT_PER_RESIDENT,type ResidentMailRecord} from './residentMailCatalog';
 import type {ResidentErrandRecord} from './residentErrands';
@@ -35,6 +37,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
   fishDonations:Partial<Record<FishId,true>>; insectDonations:Partial<Record<InsectId,true>>; seaDonations:Partial<Record<SeaId,true>>;
   customPaths:Record<string,PathStyle>;
+  customBridges:readonly IslandBridgePlacement[];
   homeFurnishings:HomeFurniture[]; homeLevel:HomeLevel;
   residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
@@ -248,7 +251,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
-    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,customPaths:{},createdAt,
+    position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,customPaths:{},customBridges:[],createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
@@ -273,7 +276,7 @@ export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return canWalk(getIsland(state.seed),position)?{...state,position}:state;
+  return canWalk(getIslandTraversal(state),position)?{...state,position}:state;
 }
 
 const residents=[
@@ -482,12 +485,13 @@ export function readIslandSave(raw:string|null):IslandState|null {
       const id=key(tile),style=d.customPaths[id];
       if(isPathStyle(style)&&!islandPathTileIssue(world,tile))customPaths[id]=style;
     }
+    const customBridges=parseIslandBridges(world,d.customBridges,customPaths);
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
-    const position=canWalk(world,savedPosition)?savedPosition:{...world.spawn};
+    const position=canWalk(getIslandTraversal({seed,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     return {seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths};
+      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges};
   } catch {return null;}
 }
 

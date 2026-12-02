@@ -33,6 +33,7 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   homeSite?:IslandHomeExterior;
