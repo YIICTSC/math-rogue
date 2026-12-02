@@ -21004,6 +21004,834 @@
       },
       "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
       "sha256": "7df60234e0834aba960daa470399dbc56dff18d6238efa8c882207e61e0d762b"
+    },
+    "standard-mg_04-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/spawn.ogg",
+      "text": "開幕、影芝居。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 180775482,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "開幕、影芝居。",
+      "raw": {
+        "passed": true,
+        "transcript": "開幕 影芝居",
+        "reading": "かいまくかげしばい",
+        "expected_reading": "かいまくかげしばい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12918469309806824,
+        "peak": 1.0029995441436768,
+        "clip_fraction": 6.41025641025641e-05,
+        "words": [
+          {
+            "text": "開",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7125239372253418
+          },
+          {
+            "text": "幕",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9992141723632812
+          },
+          {
+            "text": " 影",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9112217426300049
+          },
+          {
+            "text": "芝",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9512302875518799
+          },
+          {
+            "text": "居",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.9985311329364777
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "開幕 影芝居",
+        "reading": "かいまくかげしばい",
+        "expected_reading": "かいまくかげしばい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10082466155290604,
+        "peak": 0.7942938208580017,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "開",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7794035077095032
+          },
+          {
+            "text": "幕",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9991015195846558
+          },
+          {
+            "text": " 影",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.8975011706352234
+          },
+          {
+            "text": "芝",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.941296398639679
+          },
+          {
+            "text": "居",
+            "start": 1.46,
+            "end": 1.72,
+            "probability": 0.9978528916835785
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "e6c61450279cd4f6e48dfac178698590793155e7fcfefb3413e2255644cde9e2"
+    },
+    "standard-mg_04-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/defense.ogg",
+      "text": "ふっ、幕で隠す。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 398939920,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、幕で隠す。",
+      "raw": {
+        "passed": true,
+        "transcript": "ふっ 幕で隠す",
+        "reading": "ふっまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.16287493705749512,
+        "peak": 0.9977772235870361,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.6364772319793701
+          },
+          {
+            "text": "っ",
+            "start": 0.18,
+            "end": 0.48,
+            "probability": 0.7948393225669861
+          },
+          {
+            "text": " 幕",
+            "start": 0.56,
+            "end": 0.66,
+            "probability": 0.872197151184082
+          },
+          {
+            "text": "で",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.9961299896240234
+          },
+          {
+            "text": "隠",
+            "start": 0.88,
+            "end": 1.1,
+            "probability": 0.9910485744476318
+          },
+          {
+            "text": "す",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9960113763809204
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ふっ 幕で隠す",
+        "reading": "ふっまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.12706303596496582,
+        "peak": 0.8167513012886047,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.6043188571929932
+          },
+          {
+            "text": "っ",
+            "start": 0.18,
+            "end": 0.5,
+            "probability": 0.7973596453666687
+          },
+          {
+            "text": " 幕",
+            "start": 0.56,
+            "end": 0.64,
+            "probability": 0.8762016296386719
+          },
+          {
+            "text": "で",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9968321919441223
+          },
+          {
+            "text": "隠",
+            "start": 0.9,
+            "end": 1.1,
+            "probability": 0.991980791091919
+          },
+          {
+            "text": "す",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9966714382171631
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "cb6b2b31aa78897612dc4d1b059f63728a502366651ff918eb86e92a46eced61"
+    },
+    "standard-mg_04-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/skill.ogg",
+      "text": "種明かしなし。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1668020543,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "種明かしなし。",
+      "raw": {
+        "passed": true,
+        "transcript": "種明かしなし",
+        "reading": "たねあきかしなし",
+        "expected_reading": "たねあきかしなし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12492206692695618,
+        "peak": 0.9917058944702148,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.851140558719635
+          },
+          {
+            "text": "明",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9229974746704102
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.5580112934112549
+          },
+          {
+            "text": "し",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9973510503768921
+          },
+          {
+            "text": "な",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8758026957511902
+          },
+          {
+            "text": "し",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9936005473136902
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "種明かしなし",
+        "reading": "たねあきかしなし",
+        "expected_reading": "たねあきかしなし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09253514558076859,
+        "peak": 0.7127190232276917,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7683632969856262
+          },
+          {
+            "text": "明",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.917827844619751
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.5335392355918884
+          },
+          {
+            "text": "し",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9967066645622253
+          },
+          {
+            "text": "な",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8854811787605286
+          },
+          {
+            "text": "し",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.9917699098587036
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "feb2b3df63b11c1c25ec14379d15ee5dfe6fa20edad65f8977abcacbf749b9a4"
+    },
+    "standard-mg_04-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/damage.ogg",
+      "text": "うわっ、影が薄い。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1858271405,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、影が薄い。",
+      "raw": {
+        "passed": true,
+        "transcript": "うわっ、影が薄い",
+        "reading": "うわっかげがうすい",
+        "expected_reading": "うわっかげがうすい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1220971941947937,
+        "peak": 1.0059984922409058,
+        "clip_fraction": 6.906077348066299e-05,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9389309287071228
+          },
+          {
+            "text": "っ、",
+            "start": 0.56,
+            "end": 0.88,
+            "probability": 0.5301725268363953
+          },
+          {
+            "text": "影",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.9514437913894653
+          },
+          {
+            "text": "が",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.9913831353187561
+          },
+          {
+            "text": "薄",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9851445853710175
+          },
+          {
+            "text": "い",
+            "start": 1.36,
+            "end": 1.52,
+            "probability": 0.9980340600013733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "うわっ、影が薄い",
+        "reading": "うわっかげがうすい",
+        "expected_reading": "うわっかげがうすい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10236285626888275,
+        "peak": 0.8461896181106567,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9555183053016663
+          },
+          {
+            "text": "っ、",
+            "start": 0.56,
+            "end": 0.88,
+            "probability": 0.5161058902740479
+          },
+          {
+            "text": "影",
+            "start": 0.94,
+            "end": 0.98,
+            "probability": 0.9607825875282288
+          },
+          {
+            "text": "が",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.9926759600639343
+          },
+          {
+            "text": "薄",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9873035252094269
+          },
+          {
+            "text": "い",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9978923201560974
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "6fbda224913b22bb5e5ec176329fee5be2af9bfd229ee91ee880355a3b7b2816"
+    },
+    "standard-mg_04-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/defeat.ogg",
+      "text": "終幕です。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 337038221,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "終幕です。",
+      "raw": {
+        "passed": true,
+        "transcript": "終幕です",
+        "reading": "しゅうまくです",
+        "expected_reading": "しゅうまくです",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.11555616557598114,
+        "peak": 0.9293960332870483,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "終",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5461515188217163
+          },
+          {
+            "text": "幕",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.98423832654953
+          },
+          {
+            "text": "です",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9835612773895264
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "終幕です",
+        "reading": "しゅうまくです",
+        "expected_reading": "しゅうまくです",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.09698774665594101,
+        "peak": 0.7840761542320251,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "終",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5728183388710022
+          },
+          {
+            "text": "幕",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.9795069098472595
+          },
+          {
+            "text": "です",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9811456799507141
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "2a0f7dd3750d0a9ce18d6a073f36963b491be984e6a4975084e6a99cd45c8e9d"
+    },
+    "standard-mg_05-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/spawn.ogg",
+      "text": "鈴、鳴らします。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1142069211,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鈴、鳴らします。",
+      "raw": {
+        "passed": true,
+        "transcript": "鈴 鳴らします",
+        "reading": "すずならします",
+        "expected_reading": "すずならします",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12367378920316696,
+        "peak": 1.0050959587097168,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.42000000000000015,
+            "end": 0.78,
+            "probability": 0.8712661266326904
+          },
+          {
+            "text": " 鳴",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.9853655397891998
+          },
+          {
+            "text": "ら",
+            "start": 1.02,
+            "end": 1.12,
+            "probability": 0.9986878037452698
+          },
+          {
+            "text": "します",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.961630642414093
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鈴、鳴らします",
+        "reading": "すずならします",
+        "expected_reading": "すずならします",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10365436226129532,
+        "peak": 0.813494861125946,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴、",
+            "start": 0.0,
+            "end": 0.76,
+            "probability": 0.8595161437988281
+          },
+          {
+            "text": "鳴",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.916891485452652
+          },
+          {
+            "text": "ら",
+            "start": 1.02,
+            "end": 1.12,
+            "probability": 0.9995936751365662
+          },
+          {
+            "text": "します",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9912822246551514
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "1d67fdacca30e17b84b9ed92794d1bcf62a7e2690ee093b761a138573505fa75"
+    },
+    "standard-mg_05-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/defense.ogg",
+      "text": "清めの袖。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 978211114,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "清めの袖。",
+      "raw": {
+        "passed": true,
+        "transcript": "きよめの袖",
+        "reading": "きよめのそで",
+        "expected_reading": "きよめのそで",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.13034088909626007,
+        "peak": 0.9818792343139648,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.486418217420578
+          },
+          {
+            "text": "よ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.8551929593086243
+          },
+          {
+            "text": "め",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9925432205200195
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9509522914886475
+          },
+          {
+            "text": "袖",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9700141549110413
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.98,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "きよめの袖",
+        "reading": "きよめのそで",
+        "expected_reading": "きよめのそで",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10833123326301575,
+        "peak": 0.7657766938209534,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4676072895526886
+          },
+          {
+            "text": "よ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.8352642059326172
+          },
+          {
+            "text": "め",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9920130372047424
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9432395100593567
+          },
+          {
+            "text": "袖",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.969854325056076
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.98,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "7d08adc800051db25b94581850de7832167de6d9d152585c420f5aa064da10b3"
+    },
+    "standard-mg_05-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/damage.ogg",
+      "text": "鈴が濁った。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1008185506,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鈴が濁った。",
+      "raw": {
+        "passed": true,
+        "transcript": "鈴が濁った",
+        "reading": "すずがにごった",
+        "expected_reading": "すずがにごった",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1264811009168625,
+        "peak": 0.9680429697036743,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8680121600627899
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9834772944450378
+          },
+          {
+            "text": "濁",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.8591163754463196
+          },
+          {
+            "text": "った",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.9970417618751526
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鈴が濁った",
+        "reading": "すずがにごった",
+        "expected_reading": "すずがにごった",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10616545379161835,
+        "peak": 0.7981057167053223,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8714628219604492
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9814972877502441
+          },
+          {
+            "text": "濁",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.8951447010040283
+          },
+          {
+            "text": "った",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9970935583114624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "3d25a6a092cb3d0cb3aae5331afcdad6d7becdd5cbdcc4af686c8f782e1a1b06"
     }
   },
   "references": {
@@ -23288,6 +24116,104 @@
       },
       "seed": 1636348871,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_04": {
+      "sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "text": "開幕、影芝居。",
+      "qa": {
+        "passed": true,
+        "transcript": "開幕 影芝居",
+        "reading": "かいまくかげしばい",
+        "expected_reading": "かいまくかげしばい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12118742614984512,
+        "peak": 1.0015175342559814,
+        "clip_fraction": 3.205128205128205e-05,
+        "words": [
+          {
+            "text": "開",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.6905332803726196
+          },
+          {
+            "text": "幕",
+            "start": 0.48,
+            "end": 0.82,
+            "probability": 0.9991881251335144
+          },
+          {
+            "text": " 影",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.9285587668418884
+          },
+          {
+            "text": "芝",
+            "start": 1.18,
+            "end": 1.46,
+            "probability": 0.966926634311676
+          },
+          {
+            "text": "居",
+            "start": 1.46,
+            "end": 1.66,
+            "probability": 0.9970732927322388
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "seed": 1972095485,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_05": {
+      "sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "text": "鈴、鳴らします。",
+      "qa": {
+        "passed": true,
+        "transcript": "鈴 鳴らします",
+        "reading": "すずならします",
+        "expected_reading": "すずならします",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11932888627052307,
+        "peak": 0.9868006110191345,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.3799999999999999,
+            "end": 0.74,
+            "probability": 0.8670798242092133
+          },
+          {
+            "text": " 鳴",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.9730394184589386
+          },
+          {
+            "text": "ら",
+            "start": 0.98,
+            "end": 1.08,
+            "probability": 0.9989796280860901
+          },
+          {
+            "text": "します",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.9731687903404236
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "seed": 1693294845,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -104649,7 +105575,2919 @@
       },
       "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
       "sha256": "f5bb39a1af4d0c87942b0acc10afd5260f88910dee8a01b41d83e9c1fb1b8e07"
+    },
+    "ENEMY_MG_04-ref-r0-0": {
+      "passed": true,
+      "transcript": "開幕 影芝居",
+      "reading": "かいまくかげしばい",
+      "expected_reading": "かいまくかげしばい",
+      "exact": true,
+      "duration": 1.95,
+      "rms": 0.12118742614984512,
+      "peak": 1.0015175342559814,
+      "clip_fraction": 3.205128205128205e-05,
+      "words": [
+        {
+          "text": "開",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.6905332803726196
+        },
+        {
+          "text": "幕",
+          "start": 0.48,
+          "end": 0.82,
+          "probability": 0.9991881251335144
+        },
+        {
+          "text": " 影",
+          "start": 1.06,
+          "end": 1.18,
+          "probability": 0.9285587668418884
+        },
+        {
+          "text": "芝",
+          "start": 1.18,
+          "end": 1.46,
+          "probability": 0.966926634311676
+        },
+        {
+          "text": "居",
+          "start": 1.46,
+          "end": 1.66,
+          "probability": 0.9970732927322388
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.54,
+      "tail_after_asr": 0
+    },
+    "standard-mg_04-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/spawn.ogg",
+      "text": "開幕、影芝居。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 180775482,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "開幕、影芝居。",
+      "raw": {
+        "passed": true,
+        "transcript": "開幕 影芝居",
+        "reading": "かいまくかげしばい",
+        "expected_reading": "かいまくかげしばい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12918469309806824,
+        "peak": 1.0029995441436768,
+        "clip_fraction": 6.41025641025641e-05,
+        "words": [
+          {
+            "text": "開",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7125239372253418
+          },
+          {
+            "text": "幕",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9992141723632812
+          },
+          {
+            "text": " 影",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9112217426300049
+          },
+          {
+            "text": "芝",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9512302875518799
+          },
+          {
+            "text": "居",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.9985311329364777
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "開幕 影芝居",
+        "reading": "かいまくかげしばい",
+        "expected_reading": "かいまくかげしばい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10082466155290604,
+        "peak": 0.7942938208580017,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "開",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7794035077095032
+          },
+          {
+            "text": "幕",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9991015195846558
+          },
+          {
+            "text": " 影",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.8975011706352234
+          },
+          {
+            "text": "芝",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.941296398639679
+          },
+          {
+            "text": "居",
+            "start": 1.46,
+            "end": 1.72,
+            "probability": 0.9978528916835785
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "e6c61450279cd4f6e48dfac178698590793155e7fcfefb3413e2255644cde9e2"
+    },
+    "standard-mg_04-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1837029655,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ黒札どうぞ",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1294204592704773,
+        "peak": 0.9956949949264526,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.32215070724487305
+          },
+          {
+            "text": "あ",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.4449182450771332
+          },
+          {
+            "text": "黒",
+            "start": 0.8,
+            "end": 0.92,
+            "probability": 0.7235348373651505
+          },
+          {
+            "text": "札",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.8765764236450195
+          },
+          {
+            "text": "どう",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.919142484664917
+          },
+          {
+            "text": "ぞ",
+            "start": 1.38,
+            "end": 1.56,
+            "probability": 0.9996033310890198
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ黒札どうぞ",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10556650906801224,
+        "peak": 0.8026718497276306,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.3229729235172272
+          },
+          {
+            "text": "あ",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.40427929162979126
+          },
+          {
+            "text": "黒",
+            "start": 0.8,
+            "end": 0.92,
+            "probability": 0.759102076292038
+          },
+          {
+            "text": "札",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.8643632233142853
+          },
+          {
+            "text": "どう",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9206801652908325
+          },
+          {
+            "text": "ぞ",
+            "start": 1.38,
+            "end": 1.56,
+            "probability": 0.9995504021644592
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "dceec71f6b0e9d834a303efe893a0f9039d07f67112dd991543767def1d4cebc"
+    },
+    "standard-mg_04-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 46760763,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ黒札",
+        "reading": "やあくろふだ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.14018592238426208,
+        "peak": 0.9389258623123169,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.42476886510849
+          },
+          {
+            "text": "あ",
+            "start": 0.54,
+            "end": 0.96,
+            "probability": 0.3897046148777008
+          },
+          {
+            "text": "黒",
+            "start": 0.96,
+            "end": 1.12,
+            "probability": 0.6442111432552338
+          },
+          {
+            "text": "札",
+            "start": 1.12,
+            "end": 1.5,
+            "probability": 0.8626624345779419
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.21999999999999997
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、黒札、どっ",
+        "reading": "やあくろふだどっ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.11436288058757782,
+        "peak": 0.752277135848999,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.3922716975212097
+          },
+          {
+            "text": "あ、",
+            "start": 0.58,
+            "end": 0.96,
+            "probability": 0.3575027287006378
+          },
+          {
+            "text": "黒",
+            "start": 1.06,
+            "end": 1.12,
+            "probability": 0.9150959849357605
+          },
+          {
+            "text": "札、",
+            "start": 1.12,
+            "end": 1.52,
+            "probability": 0.8873802125453949
+          },
+          {
+            "text": "ど",
+            "start": 1.7,
+            "end": 1.7,
+            "probability": 0.5907742381095886
+          },
+          {
+            "text": "っ",
+            "start": 1.7,
+            "end": 1.7,
+            "probability": 0.1456621289253235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "6893a8a355425f3d6dd0c6d819695bd3a534768bdeb7b49ebaf17c9d10d98b08"
+    },
+    "standard-mg_04-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1983909364,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ! 黒札どうぞ!",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13662658631801605,
+        "peak": 0.9909582138061523,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.38077887892723083
+          },
+          {
+            "text": "あ!",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.2094055563211441
+          },
+          {
+            "text": " 黒",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.9637981355190277
+          },
+          {
+            "text": "札",
+            "start": 0.98,
+            "end": 1.34,
+            "probability": 0.8271353542804718
+          },
+          {
+            "text": "どう",
+            "start": 1.34,
+            "end": 1.62,
+            "probability": 0.40286949276924133
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.62,
+            "end": 1.84,
+            "probability": 0.9997584223747253
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ黒札どうぞ",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10339602082967758,
+        "peak": 0.7366398572921753,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.33353376388549805
+          },
+          {
+            "text": "あ",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.2528478801250458
+          },
+          {
+            "text": "黒",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.7206874787807465
+          },
+          {
+            "text": "札",
+            "start": 1.0,
+            "end": 1.38,
+            "probability": 0.6053879112005234
+          },
+          {
+            "text": "どう",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.8824440240859985
+          },
+          {
+            "text": "ぞ",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9993206262588501
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "e463470c173fa97d999fe599d853f655e335ccd757eb596e526ae20cf21bc3a1"
+    },
+    "standard-mg_04-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/defense.ogg",
+      "text": "ふっ、幕で隠す。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1430201699,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、幕で隠す。",
+      "raw": {
+        "passed": false,
+        "transcript": "ふ、幕で隠す",
+        "reading": "ふまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.12198648601770401,
+        "peak": 0.99842768907547,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ、",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.48570123314857483
+          },
+          {
+            "text": "幕",
+            "start": 0.74,
+            "end": 0.82,
+            "probability": 0.9504023194313049
+          },
+          {
+            "text": "で",
+            "start": 0.82,
+            "end": 1.04,
+            "probability": 0.996266782283783
+          },
+          {
+            "text": "隠",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.9703902900218964
+          },
+          {
+            "text": "す",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.997919499874115
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふ、幕で隠す",
+        "reading": "ふまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10195247083902359,
+        "peak": 0.8435571193695068,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ、",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.44244781136512756
+          },
+          {
+            "text": "幕",
+            "start": 0.74,
+            "end": 0.82,
+            "probability": 0.9451972842216492
+          },
+          {
+            "text": "で",
+            "start": 0.82,
+            "end": 1.04,
+            "probability": 0.9961036443710327
+          },
+          {
+            "text": "隠",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.9795914888381958
+          },
+          {
+            "text": "す",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9980311989784241
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "dde3c9a87b2ff274390cc01e96f089095201e386d2f34cecea872e0c8367891b"
+    },
+    "standard-mg_04-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/defense.ogg",
+      "text": "ふっ、幕で隠す。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 398939920,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、幕で隠す。",
+      "raw": {
+        "passed": true,
+        "transcript": "ふっ 幕で隠す",
+        "reading": "ふっまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.16287493705749512,
+        "peak": 0.9977772235870361,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.6364772319793701
+          },
+          {
+            "text": "っ",
+            "start": 0.18,
+            "end": 0.48,
+            "probability": 0.7948393225669861
+          },
+          {
+            "text": " 幕",
+            "start": 0.56,
+            "end": 0.66,
+            "probability": 0.872197151184082
+          },
+          {
+            "text": "で",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.9961299896240234
+          },
+          {
+            "text": "隠",
+            "start": 0.88,
+            "end": 1.1,
+            "probability": 0.9910485744476318
+          },
+          {
+            "text": "す",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9960113763809204
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ふっ 幕で隠す",
+        "reading": "ふっまくでかくす",
+        "expected_reading": "ふっまくでかくす",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.12706303596496582,
+        "peak": 0.8167513012886047,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.18,
+            "probability": 0.6043188571929932
+          },
+          {
+            "text": "っ",
+            "start": 0.18,
+            "end": 0.5,
+            "probability": 0.7973596453666687
+          },
+          {
+            "text": " 幕",
+            "start": 0.56,
+            "end": 0.64,
+            "probability": 0.8762016296386719
+          },
+          {
+            "text": "で",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9968321919441223
+          },
+          {
+            "text": "隠",
+            "start": 0.9,
+            "end": 1.1,
+            "probability": 0.991980791091919
+          },
+          {
+            "text": "す",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9966714382171631
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "cb6b2b31aa78897612dc4d1b059f63728a502366651ff918eb86e92a46eced61"
+    },
+    "standard-mg_04-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/skill.ogg",
+      "text": "種明かしなし。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1668020543,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "種明かしなし。",
+      "raw": {
+        "passed": true,
+        "transcript": "種明かしなし",
+        "reading": "たねあきかしなし",
+        "expected_reading": "たねあきかしなし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12492206692695618,
+        "peak": 0.9917058944702148,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.851140558719635
+          },
+          {
+            "text": "明",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9229974746704102
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.5580112934112549
+          },
+          {
+            "text": "し",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9973510503768921
+          },
+          {
+            "text": "な",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8758026957511902
+          },
+          {
+            "text": "し",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9936005473136902
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "種明かしなし",
+        "reading": "たねあきかしなし",
+        "expected_reading": "たねあきかしなし",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09253514558076859,
+        "peak": 0.7127190232276917,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7683632969856262
+          },
+          {
+            "text": "明",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.917827844619751
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.5335392355918884
+          },
+          {
+            "text": "し",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9967066645622253
+          },
+          {
+            "text": "な",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8854811787605286
+          },
+          {
+            "text": "し",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.9917699098587036
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "feb2b3df63b11c1c25ec14379d15ee5dfe6fa20edad65f8977abcacbf749b9a4"
+    },
+    "standard-mg_04-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/damage.ogg",
+      "text": "うわっ、影が薄い。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1858271405,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、影が薄い。",
+      "raw": {
+        "passed": true,
+        "transcript": "うわっ、影が薄い",
+        "reading": "うわっかげがうすい",
+        "expected_reading": "うわっかげがうすい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1220971941947937,
+        "peak": 1.0059984922409058,
+        "clip_fraction": 6.906077348066299e-05,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9389309287071228
+          },
+          {
+            "text": "っ、",
+            "start": 0.56,
+            "end": 0.88,
+            "probability": 0.5301725268363953
+          },
+          {
+            "text": "影",
+            "start": 0.92,
+            "end": 0.98,
+            "probability": 0.9514437913894653
+          },
+          {
+            "text": "が",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.9913831353187561
+          },
+          {
+            "text": "薄",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9851445853710175
+          },
+          {
+            "text": "い",
+            "start": 1.36,
+            "end": 1.52,
+            "probability": 0.9980340600013733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "うわっ、影が薄い",
+        "reading": "うわっかげがうすい",
+        "expected_reading": "うわっかげがうすい",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10236285626888275,
+        "peak": 0.8461896181106567,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9555183053016663
+          },
+          {
+            "text": "っ、",
+            "start": 0.56,
+            "end": 0.88,
+            "probability": 0.5161058902740479
+          },
+          {
+            "text": "影",
+            "start": 0.94,
+            "end": 0.98,
+            "probability": 0.9607825875282288
+          },
+          {
+            "text": "が",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.9926759600639343
+          },
+          {
+            "text": "薄",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9873035252094269
+          },
+          {
+            "text": "い",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9978923201560974
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "6fbda224913b22bb5e5ec176329fee5be2af9bfd229ee91ee880355a3b7b2816"
+    },
+    "standard-mg_04-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/defeat.ogg",
+      "text": "終幕です。",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 337038221,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "終幕です。",
+      "raw": {
+        "passed": true,
+        "transcript": "終幕です",
+        "reading": "しゅうまくです",
+        "expected_reading": "しゅうまくです",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.11555616557598114,
+        "peak": 0.9293960332870483,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "終",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5461515188217163
+          },
+          {
+            "text": "幕",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.98423832654953
+          },
+          {
+            "text": "です",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9835612773895264
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "終幕です",
+        "reading": "しゅうまくです",
+        "expected_reading": "しゅうまくです",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.09698774665594101,
+        "peak": 0.7840761542320251,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "終",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5728183388710022
+          },
+          {
+            "text": "幕",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.9795069098472595
+          },
+          {
+            "text": "です",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9811456799507141
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "2a0f7dd3750d0a9ce18d6a073f36963b491be984e6a4975084e6a99cd45c8e9d"
+    },
+    "ENEMY_MG_05-ref-r0-0": {
+      "passed": true,
+      "transcript": "鈴 鳴らします",
+      "reading": "すずならします",
+      "expected_reading": "すずならします",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.11932888627052307,
+      "peak": 0.9868006110191345,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "鈴",
+          "start": 0.3799999999999999,
+          "end": 0.74,
+          "probability": 0.8670798242092133
+        },
+        {
+          "text": " 鳴",
+          "start": 0.92,
+          "end": 0.98,
+          "probability": 0.9730394184589386
+        },
+        {
+          "text": "ら",
+          "start": 0.98,
+          "end": 1.08,
+          "probability": 0.9989796280860901
+        },
+        {
+          "text": "します",
+          "start": 1.08,
+          "end": 1.32,
+          "probability": 0.9731687903404236
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.22,
+      "tail_after_asr": 0
+    },
+    "standard-mg_05-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/spawn.ogg",
+      "text": "鈴、鳴らします。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1142069211,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鈴、鳴らします。",
+      "raw": {
+        "passed": true,
+        "transcript": "鈴 鳴らします",
+        "reading": "すずならします",
+        "expected_reading": "すずならします",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12367378920316696,
+        "peak": 1.0050959587097168,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.42000000000000015,
+            "end": 0.78,
+            "probability": 0.8712661266326904
+          },
+          {
+            "text": " 鳴",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.9853655397891998
+          },
+          {
+            "text": "ら",
+            "start": 1.02,
+            "end": 1.12,
+            "probability": 0.9986878037452698
+          },
+          {
+            "text": "します",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.961630642414093
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鈴、鳴らします",
+        "reading": "すずならします",
+        "expected_reading": "すずならします",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10365436226129532,
+        "peak": 0.813494861125946,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴、",
+            "start": 0.0,
+            "end": 0.76,
+            "probability": 0.8595161437988281
+          },
+          {
+            "text": "鳴",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.916891485452652
+          },
+          {
+            "text": "ら",
+            "start": 1.02,
+            "end": 1.12,
+            "probability": 0.9995936751365662
+          },
+          {
+            "text": "します",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9912822246551514
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "1d67fdacca30e17b84b9ed92794d1bcf62a7e2690ee093b761a138573505fa75"
+    },
+    "standard-mg_05-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/attack.ogg",
+      "text": "月札、祓え。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1471847811,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "月札、祓え。",
+      "raw": {
+        "passed": false,
+        "transcript": "月札払え",
+        "reading": "がつさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.12359017133712769,
+        "peak": 0.8833391070365906,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "月",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.6793364882469177
+          },
+          {
+            "text": "札",
+            "start": 0.32,
+            "end": 0.82,
+            "probability": 0.7875018417835236
+          },
+          {
+            "text": "払",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.6671581417322159
+          },
+          {
+            "text": "え",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9675778746604919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "付き札払え",
+        "reading": "つきさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10025742650032043,
+        "peak": 0.7152609825134277,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "付",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.16425073146820068
+          },
+          {
+            "text": "き",
+            "start": 0.3,
+            "end": 0.38,
+            "probability": 0.8842055797576904
+          },
+          {
+            "text": "札",
+            "start": 0.38,
+            "end": 0.82,
+            "probability": 0.8577383756637573
+          },
+          {
+            "text": "払",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.6878927648067474
+          },
+          {
+            "text": "え",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9504879117012024
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "3a49bdb974fbdd6690a7ac1276e2d438851bd3bd505d45996d8e53a789c5d3ac"
+    },
+    "standard-mg_05-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/attack.ogg",
+      "text": "月札、祓え。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 727724010,
+      "seconds": 1.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "月札、祓え。",
+      "raw": {
+        "passed": false,
+        "transcript": "好き札払え",
+        "reading": "すきさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.13521075248718262,
+        "peak": 0.9133528470993042,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "好",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.32891663908958435
+          },
+          {
+            "text": "き",
+            "start": 0.24,
+            "end": 0.34,
+            "probability": 0.9961432814598083
+          },
+          {
+            "text": "札",
+            "start": 0.34,
+            "end": 0.64,
+            "probability": 0.9516548216342926
+          },
+          {
+            "text": "払",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.8224934935569763
+          },
+          {
+            "text": "え",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.9377387762069702
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.98,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "好き札払え",
+        "reading": "すきさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.10190905630588531,
+        "peak": 0.665361762046814,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "好",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.2921760082244873
+          },
+          {
+            "text": "き",
+            "start": 0.24,
+            "end": 0.34,
+            "probability": 0.9957684278488159
+          },
+          {
+            "text": "札",
+            "start": 0.34,
+            "end": 0.64,
+            "probability": 0.9299053251743317
+          },
+          {
+            "text": "払",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.8302890360355377
+          },
+          {
+            "text": "え",
+            "start": 0.9,
+            "end": 1.1,
+            "probability": 0.9214335083961487
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "e8c5aba5ea1c959b315a1a552e66f15a63362fc03c13771fce8d83e6bae762d8"
+    },
+    "standard-mg_05-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/attack.ogg",
+      "text": "月札、祓え。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 513790441,
+      "seconds": 1.71,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "月札、祓え。",
+      "raw": {
+        "passed": false,
+        "transcript": "月札払え",
+        "reading": "がつさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.10251874476671219,
+        "peak": 1.0020577907562256,
+        "clip_fraction": 7.309941520467836e-05,
+        "words": [
+          {
+            "text": "月",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5413650870323181
+          },
+          {
+            "text": "札",
+            "start": 0.48,
+            "end": 0.94,
+            "probability": 0.8506775200366974
+          },
+          {
+            "text": "払",
+            "start": 0.94,
+            "end": 1.22,
+            "probability": 0.8491768836975098
+          },
+          {
+            "text": "え",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9656827449798584
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "月札払え",
+        "reading": "がつさつはらえ",
+        "expected_reading": "がつさつふつえ",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.08496208488941193,
+        "peak": 0.8361116647720337,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "月",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.4996328055858612
+          },
+          {
+            "text": "札",
+            "start": 0.48,
+            "end": 0.94,
+            "probability": 0.9060192704200745
+          },
+          {
+            "text": "払",
+            "start": 0.94,
+            "end": 1.22,
+            "probability": 0.8622293174266815
+          },
+          {
+            "text": "え",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9576411247253418
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "095d31e776dd0965eca8e8a2927a46b6d68b0f9282ee9eb66f3565d5725bf31f"
+    },
+    "standard-mg_05-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/defense.ogg",
+      "text": "清めの袖。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 978211114,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "清めの袖。",
+      "raw": {
+        "passed": true,
+        "transcript": "きよめの袖",
+        "reading": "きよめのそで",
+        "expected_reading": "きよめのそで",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.13034088909626007,
+        "peak": 0.9818792343139648,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.486418217420578
+          },
+          {
+            "text": "よ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.8551929593086243
+          },
+          {
+            "text": "め",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9925432205200195
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9509522914886475
+          },
+          {
+            "text": "袖",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9700141549110413
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.98,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "きよめの袖",
+        "reading": "きよめのそで",
+        "expected_reading": "きよめのそで",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10833123326301575,
+        "peak": 0.7657766938209534,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4676072895526886
+          },
+          {
+            "text": "よ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.8352642059326172
+          },
+          {
+            "text": "め",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9920130372047424
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9432395100593567
+          },
+          {
+            "text": "袖",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.969854325056076
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.98,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "7d08adc800051db25b94581850de7832167de6d9d152585c420f5aa064da10b3"
+    },
+    "standard-mg_05-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/skill.ogg",
+      "text": "満月祓詞。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 604399744,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満月祓詞。",
+      "raw": {
+        "passed": false,
+        "transcript": "満月ハライト",
+        "reading": "まんげつはらいと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.13613645732402802,
+        "peak": 0.9828982353210449,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7667828798294067
+          },
+          {
+            "text": "月",
+            "start": 0.52,
+            "end": 0.84,
+            "probability": 0.9995205402374268
+          },
+          {
+            "text": "ハ",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.7094182372093201
+          },
+          {
+            "text": "ライ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9887625575065613
+          },
+          {
+            "text": "ト",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.9946892261505127
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "満月ハライト",
+        "reading": "まんげつはらいと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10862640291452408,
+        "peak": 0.7752704620361328,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7526500523090363
+          },
+          {
+            "text": "月",
+            "start": 0.52,
+            "end": 0.82,
+            "probability": 0.9994729161262512
+          },
+          {
+            "text": "ハ",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.7636463046073914
+          },
+          {
+            "text": "ライ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9911050200462341
+          },
+          {
+            "text": "ト",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.9945506453514099
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "2c3b2e9ddd9290ebdafa6b314c33e2c53b74cbb07bf9d08cfaf891267002f4a2"
+    },
+    "standard-mg_05-skill-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/skill.ogg",
+      "text": "満月祓詞。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1115910065,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満月祓詞。",
+      "raw": {
+        "passed": false,
+        "transcript": "まんげつはらと",
+        "reading": "まんげつはらと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.13827139139175415,
+        "peak": 1.0002399682998657,
+        "clip_fraction": 4.2517006802721085e-05,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.20930436253547668
+          },
+          {
+            "text": "ん",
+            "start": 0.3,
+            "end": 0.44,
+            "probability": 0.9948117733001709
+          },
+          {
+            "text": "げ",
+            "start": 0.44,
+            "end": 0.56,
+            "probability": 0.9398778080940247
+          },
+          {
+            "text": "つ",
+            "start": 0.56,
+            "end": 0.72,
+            "probability": 0.9984320998191833
+          },
+          {
+            "text": "は",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.5171776413917542
+          },
+          {
+            "text": "ら",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.9906449317932129
+          },
+          {
+            "text": "と",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.9890735745429993
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "まんげつはらと",
+        "reading": "まんげつはらと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.11456441879272461,
+        "peak": 0.8426219820976257,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.22278259694576263
+          },
+          {
+            "text": "ん",
+            "start": 0.3,
+            "end": 0.44,
+            "probability": 0.9925327897071838
+          },
+          {
+            "text": "げ",
+            "start": 0.44,
+            "end": 0.56,
+            "probability": 0.9259403944015503
+          },
+          {
+            "text": "つ",
+            "start": 0.56,
+            "end": 0.72,
+            "probability": 0.9981756210327148
+          },
+          {
+            "text": "は",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.5008110404014587
+          },
+          {
+            "text": "ら",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.9897003173828125
+          },
+          {
+            "text": "と",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.9887738227844238
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "bc9bf4f1bbad3ebb798502f94c8a3c9906af1d76d3781fede150190d5f31eb90"
+    },
+    "standard-mg_05-skill-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/skill.ogg",
+      "text": "満月祓詞。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1867021028,
+      "seconds": 1.87,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満月祓詞。",
+      "raw": {
+        "passed": false,
+        "transcript": "満月払いと",
+        "reading": "まんげつはらいと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.12971864640712738,
+        "peak": 1.001094102859497,
+        "clip_fraction": 3.342245989304813e-05,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7524171471595764
+          },
+          {
+            "text": "月",
+            "start": 0.58,
+            "end": 0.92,
+            "probability": 0.9994291663169861
+          },
+          {
+            "text": "払",
+            "start": 0.92,
+            "end": 1.26,
+            "probability": 0.7066833823919296
+          },
+          {
+            "text": "い",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9459035992622375
+          },
+          {
+            "text": "と",
+            "start": 1.42,
+            "end": 1.54,
+            "probability": 0.942302942276001
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "満月払いと",
+        "reading": "まんげつはらいと",
+        "expected_reading": "まんげつはらえことば",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.10730787366628647,
+        "peak": 0.8149586915969849,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7451580613851547
+          },
+          {
+            "text": "月",
+            "start": 0.58,
+            "end": 0.92,
+            "probability": 0.9994010925292969
+          },
+          {
+            "text": "払",
+            "start": 0.92,
+            "end": 1.26,
+            "probability": 0.7351039201021194
+          },
+          {
+            "text": "い",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9328641295433044
+          },
+          {
+            "text": "と",
+            "start": 1.42,
+            "end": 1.54,
+            "probability": 0.9404076933860779
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "97b03654cb94f54e6f9d67a3dc2c79cdad41eb9e6a5c88e37e64602319eaa60c"
+    },
+    "standard-mg_05-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/damage.ogg",
+      "text": "鈴が濁った。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1008185506,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鈴が濁った。",
+      "raw": {
+        "passed": true,
+        "transcript": "鈴が濁った",
+        "reading": "すずがにごった",
+        "expected_reading": "すずがにごった",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1264811009168625,
+        "peak": 0.9680429697036743,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8680121600627899
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9834772944450378
+          },
+          {
+            "text": "濁",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.8591163754463196
+          },
+          {
+            "text": "った",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.9970417618751526
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鈴が濁った",
+        "reading": "すずがにごった",
+        "expected_reading": "すずがにごった",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10616545379161835,
+        "peak": 0.7981057167053223,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鈴",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8714628219604492
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9814972877502441
+          },
+          {
+            "text": "濁",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.8951447010040283
+          },
+          {
+            "text": "った",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9970935583114624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "3d25a6a092cb3d0cb3aae5331afcdad6d7becdd5cbdcc4af686c8f782e1a1b06"
+    },
+    "standard-mg_05-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/defeat.ogg",
+      "text": "社へ戻ります。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 139664981,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "社へ戻ります。",
+      "raw": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.13468250632286072,
+        "peak": 0.9669418931007385,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.07725434750318527
+          },
+          {
+            "text": "シ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.9761892557144165
+          },
+          {
+            "text": "ロ",
+            "start": 0.6,
+            "end": 0.68,
+            "probability": 0.9996428489685059
+          },
+          {
+            "text": "へ",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9662675261497498
+          },
+          {
+            "text": "戻",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9511350691318512
+          },
+          {
+            "text": "ります",
+            "start": 1.06,
+            "end": 1.34,
+            "probability": 0.9904093742370605
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10762561857700348,
+        "peak": 0.7528192400932312,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.061763375997543335
+          },
+          {
+            "text": "シ",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.9790189266204834
+          },
+          {
+            "text": "ロ",
+            "start": 0.6,
+            "end": 0.68,
+            "probability": 0.9996730089187622
+          },
+          {
+            "text": "へ",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9641403555870056
+          },
+          {
+            "text": "戻",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9550620019435883
+          },
+          {
+            "text": "ります",
+            "start": 1.06,
+            "end": 1.34,
+            "probability": 0.9922084212303162
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "e74714f3cdbea3a40b5966f495458a48bb3d77fa5a00da00f95f8ef2454b500d"
+    },
+    "standard-mg_05-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/defeat.ogg",
+      "text": "社へ戻ります。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 1099918617,
+      "seconds": 1.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "社へ戻ります。",
+      "raw": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.1285950243473053,
+        "peak": 0.9723507165908813,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.06123700737953186
+          },
+          {
+            "text": "シ",
+            "start": 0.34,
+            "end": 0.46,
+            "probability": 0.9699124693870544
+          },
+          {
+            "text": "ロ",
+            "start": 0.46,
+            "end": 0.52,
+            "probability": 0.9995647072792053
+          },
+          {
+            "text": "へ",
+            "start": 0.52,
+            "end": 0.7,
+            "probability": 0.9581131339073181
+          },
+          {
+            "text": "戻",
+            "start": 0.7,
+            "end": 0.88,
+            "probability": 0.9618230164051056
+          },
+          {
+            "text": "ります",
+            "start": 0.88,
+            "end": 1.14,
+            "probability": 0.9921700358390808
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.04,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.10962582379579544,
+        "peak": 0.8299325704574585,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.059735000133514404
+          },
+          {
+            "text": "シ",
+            "start": 0.34,
+            "end": 0.46,
+            "probability": 0.9678838849067688
+          },
+          {
+            "text": "ロ",
+            "start": 0.46,
+            "end": 0.52,
+            "probability": 0.9996073842048645
+          },
+          {
+            "text": "へ",
+            "start": 0.52,
+            "end": 0.7,
+            "probability": 0.9620313048362732
+          },
+          {
+            "text": "戻",
+            "start": 0.7,
+            "end": 0.88,
+            "probability": 0.9647593796253204
+          },
+          {
+            "text": "ります",
+            "start": 0.88,
+            "end": 1.14,
+            "probability": 0.9927482008934021
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.04,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "d6fae38b946ef72693c6a00f3fd9716fd69eda55bb23f31d74cb8276b762232d"
+    },
+    "standard-mg_05-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_05/defeat.ogg",
+      "text": "社へ戻ります。",
+      "speaker": "ENEMY_MG_05",
+      "gender": "male",
+      "seed": 591456913,
+      "seconds": 1.87,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は月社の祓い手。外見は月紋の装束、鈴、清め札を持つ祓い手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "社へ戻ります。",
+      "raw": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.13411027193069458,
+        "peak": 0.9782218933105469,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.12827472388744354
+          },
+          {
+            "text": "シ",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.9122545123100281
+          },
+          {
+            "text": "ロ",
+            "start": 0.74,
+            "end": 0.82,
+            "probability": 0.9994227886199951
+          },
+          {
+            "text": "へ",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9832242727279663
+          },
+          {
+            "text": "戻",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.9119526147842407
+          },
+          {
+            "text": "ります",
+            "start": 1.24,
+            "end": 1.54,
+            "probability": 0.9639216065406799
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.32000000000000006
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ヤシロへ戻ります",
+        "reading": "やしろへもどります",
+        "expected_reading": "しゃへもどります",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.11079878360033035,
+        "peak": 0.7982217073440552,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヤ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.1091964989900589
+          },
+          {
+            "text": "シ",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.8892297148704529
+          },
+          {
+            "text": "ロ",
+            "start": 0.74,
+            "end": 0.82,
+            "probability": 0.999583899974823
+          },
+          {
+            "text": "へ",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9856860041618347
+          },
+          {
+            "text": "戻",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.9114093780517578
+          },
+          {
+            "text": "ります",
+            "start": 1.24,
+            "end": 1.54,
+            "probability": 0.9556057453155518
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.32000000000000006
+      },
+      "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
+      "sha256": "b4bf9bea30cf1b4bd56e54cdada5b5a691e5c673c58904bc5228faa8a842f22c"
+    },
+    "ENEMY_MG_06-ref-r0-0": {
+      "passed": false,
+      "transcript": "ふっふっふ、茨めぐっ",
+      "reading": "ふっふっふいばらめぐっ",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.1378701776266098,
+      "peak": 0.9973487854003906,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ふ",
+          "start": 0.0,
+          "end": 0.0,
+          "probability": 0.013518132269382477
+        },
+        {
+          "text": "っ",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.5967893004417419
+        },
+        {
+          "text": "ふ",
+          "start": 0.38,
+          "end": 0.48,
+          "probability": 0.7708072066307068
+        },
+        {
+          "text": "っ",
+          "start": 0.48,
+          "end": 0.48,
+          "probability": 0.7772101759910583
+        },
+        {
+          "text": "ふ、",
+          "start": 0.48,
+          "end": 1.0,
+          "probability": 0.9029145240783691
+        },
+        {
+          "text": "茨",
+          "start": 1.14,
+          "end": 1.46,
+          "probability": 0.8451856672763824
+        },
+        {
+          "text": "め",
+          "start": 1.46,
+          "end": 1.92,
+          "probability": 0.2640096843242645
+        },
+        {
+          "text": "ぐ",
+          "start": 1.92,
+          "end": 1.92,
+          "probability": 0.7186450362205505
+        },
+        {
+          "text": "っ",
+          "start": 1.92,
+          "end": 1.92,
+          "probability": 0.26844480633735657
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.94,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_MG_06-ref-r0-1": {
+      "passed": false,
+      "transcript": "いばら 寝づけ",
+      "reading": "いばらねづけ",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.1371341198682785,
+      "peak": 0.6710706949234009,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "い",
+          "start": 0.3999999999999999,
+          "end": 0.72,
+          "probability": 0.21037517488002777
+        },
+        {
+          "text": "ば",
+          "start": 0.72,
+          "end": 0.88,
+          "probability": 0.9356700778007507
+        },
+        {
+          "text": "ら",
+          "start": 0.88,
+          "end": 1.1,
+          "probability": 0.9674006700515747
+        },
+        {
+          "text": " 寝",
+          "start": 1.22,
+          "end": 1.3,
+          "probability": 0.7831387519836426
+        },
+        {
+          "text": "づ",
+          "start": 1.3,
+          "end": 1.4,
+          "probability": 0.5972282737493515
+        },
+        {
+          "text": "け",
+          "start": 1.4,
+          "end": 1.6,
+          "probability": 0.9889556765556335
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.06000000000000005
+    },
+    "ENEMY_MG_06-ref-r0-2": {
+      "passed": false,
+      "transcript": "ふっふっ、いばらめき",
+      "reading": "ふっふっいばらめき",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 2.18,
+      "rms": 0.12020457535982132,
+      "peak": 0.9537560343742371,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ふ",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.22065046429634094
+        },
+        {
+          "text": "っ",
+          "start": 0.38,
+          "end": 0.72,
+          "probability": 0.49324703216552734
+        },
+        {
+          "text": "ふ",
+          "start": 0.72,
+          "end": 1.16,
+          "probability": 0.9523536562919617
+        },
+        {
+          "text": "っ、",
+          "start": 1.16,
+          "end": 1.48,
+          "probability": 0.5400553345680237
+        },
+        {
+          "text": "い",
+          "start": 1.56,
+          "end": 1.64,
+          "probability": 0.42375972867012024
+        },
+        {
+          "text": "ば",
+          "start": 1.64,
+          "end": 1.76,
+          "probability": 0.8224630951881409
+        },
+        {
+          "text": "ら",
+          "start": 1.76,
+          "end": 1.94,
+          "probability": 0.9679497480392456
+        },
+        {
+          "text": "め",
+          "start": 1.94,
+          "end": 2.12,
+          "probability": 0.766822099685669
+        },
+        {
+          "text": "き",
+          "start": 2.12,
+          "end": 2.16,
+          "probability": 0.5218893885612488
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.18,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "standard-mg_01-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1813334650,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "他、負けん一戦!",
+        "reading": "ほかまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.11758385598659515,
+        "peak": 0.9598070383071899,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "他、",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.15673036873340607
+          },
+          {
+            "text": "負",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9553593993186951
+          },
+          {
+            "text": "け",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9854258298873901
+          },
+          {
+            "text": "ん",
+            "start": 1.1,
+            "end": 1.3,
+            "probability": 0.970146119594574
+          },
+          {
+            "text": "一",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9140950441360474
+          },
+          {
+            "text": "戦!",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.8958050906658173
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "他、負けん一戦!",
+        "reading": "ほかまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.09576885402202606,
+        "peak": 0.7970230579376221,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "他、",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.16390439867973328
+          },
+          {
+            "text": "負",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9609407484531403
+          },
+          {
+            "text": "け",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.985460102558136
+          },
+          {
+            "text": "ん",
+            "start": 1.1,
+            "end": 1.3,
+            "probability": 0.9777806401252747
+          },
+          {
+            "text": "一",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.8994292616844177
+          },
+          {
+            "text": "戦!",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.8950771391391754
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "5d96f4403136fd3cd44ab88f4e3c44db1cf736ed9342d02e2165a63f06fc1d8a"
+    },
+    "standard-mg_01-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 86197535,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、負けんいっ…",
+        "reading": "さあまけんいっ",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12364979833364487,
+        "peak": 0.9874982833862305,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.5399999999999996,
+            "end": 0.7799999999999998,
+            "probability": 0.6556495428085327
+          },
+          {
+            "text": "あ、",
+            "start": 0.7799999999999998,
+            "end": 1.02,
+            "probability": 0.7757166624069214
+          },
+          {
+            "text": "負",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.8876399099826813
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.9583491086959839
+          },
+          {
+            "text": "ん",
+            "start": 1.36,
+            "end": 1.72,
+            "probability": 0.7798465490341187
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.18180063366889954
+          },
+          {
+            "text": "っ",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.35266369581222534
+          },
+          {
+            "text": "…",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.28583118319511414
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、負けんいっ…",
+        "reading": "さあまけんいっ",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.09705150127410889,
+        "peak": 0.7489050030708313,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6733057498931885
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 1.02,
+            "probability": 0.7768601179122925
+          },
+          {
+            "text": "負",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.8016363978385925
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.9555901288986206
+          },
+          {
+            "text": "ん",
+            "start": 1.36,
+            "end": 1.72,
+            "probability": 0.8005048632621765
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.1844540536403656
+          },
+          {
+            "text": "っ",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.36402183771133423
+          },
+          {
+            "text": "…",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.292229026556015
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "7b519ba25ab6263c9fa9b7f8fbf17c8853b32cb106ea07420056a61b2eddbfe8"
+    },
+    "standard-mg_01-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1350989135,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ! 魔剣一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11275546997785568,
+        "peak": 1.003409504890442,
+        "clip_fraction": 2.670940170940171e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.4800146222114563
+          },
+          {
+            "text": "あ!",
+            "start": 0.52,
+            "end": 1.04,
+            "probability": 0.7360500693321228
+          },
+          {
+            "text": " 魔",
+            "start": 1.16,
+            "end": 1.24,
+            "probability": 0.8987365961074829
+          },
+          {
+            "text": "剣",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9184220433235168
+          },
+          {
+            "text": "一",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9392083287239075
+          },
+          {
+            "text": "戦!",
+            "start": 1.8,
+            "end": 2.04,
+            "probability": 0.7411754727363586
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ! 魔剣一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09359505772590637,
+        "peak": 0.8529824614524841,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.34378862380981445
+          },
+          {
+            "text": "あ!",
+            "start": 0.52,
+            "end": 1.0,
+            "probability": 0.6541410684585571
+          },
+          {
+            "text": " 魔",
+            "start": 1.16,
+            "end": 1.24,
+            "probability": 0.8607227206230164
+          },
+          {
+            "text": "剣",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9288746416568756
+          },
+          {
+            "text": "一",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9294655919075012
+          },
+          {
+            "text": "戦!",
+            "start": 1.8,
+            "end": 2.02,
+            "probability": 0.7440626472234726
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "7479f99f149be277974aeb00ffa053bd89e70972303d1301d438cf033072b3f6"
     }
   },
-  "remaining": 708
+  "remaining": 700
 }
