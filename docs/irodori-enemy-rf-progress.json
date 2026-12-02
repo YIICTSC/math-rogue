@@ -16057,6 +16057,846 @@
       },
       "reference_sha256": "b947944ea554bcc1aa6250cd863e6d32494131876dcbd903bd494a3383c004fb",
       "sha256": "8b3ebc73a1a6e384d5e5b3558aa4928b4e3b6abf8bbf7f9eccaff95e9675c5bb"
+    },
+    "standard-hs_42-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defense.ogg",
+      "text": "ふっ、白衣で覆う。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1065081580,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、白衣で覆う。",
+      "raw": {
+        "passed": true,
+        "transcript": "ふっ、白衣で覆う",
+        "reading": "ふっはくいでおおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.14318452775478363,
+        "peak": 0.9255436658859253,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8893791437149048
+          },
+          {
+            "text": "っ、",
+            "start": 0.44,
+            "end": 1.16,
+            "probability": 0.7721030712127686
+          },
+          {
+            "text": "白",
+            "start": 1.3,
+            "end": 1.36,
+            "probability": 0.5548689961433411
+          },
+          {
+            "text": "衣",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9903029501438141
+          },
+          {
+            "text": "で",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9910051822662354
+          },
+          {
+            "text": "覆",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.6653194427490234
+          },
+          {
+            "text": "う",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9948251247406006
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ふっ、白衣で覆う",
+        "reading": "ふっはくいでおおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.10036346316337585,
+        "peak": 0.6705389618873596,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.806492805480957
+          },
+          {
+            "text": "っ、",
+            "start": 0.44,
+            "end": 1.16,
+            "probability": 0.7327325940132141
+          },
+          {
+            "text": "白",
+            "start": 1.3,
+            "end": 1.36,
+            "probability": 0.5764950513839722
+          },
+          {
+            "text": "衣",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9911018908023834
+          },
+          {
+            "text": "で",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9916422367095947
+          },
+          {
+            "text": "覆",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.680140346288681
+          },
+          {
+            "text": "う",
+            "start": 1.92,
+            "end": 2.1,
+            "probability": 0.9945526719093323
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "60248e5fade88634376a8090d3abf57e9dde305a1f93759b2fb869c33d32e4d9"
+    },
+    "standard-hs_42-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/skill.ogg",
+      "text": "反応式、点火。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1850621870,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反応式、点火。",
+      "raw": {
+        "passed": true,
+        "transcript": "反応式点火",
+        "reading": "はんのうしきてんか",
+        "expected_reading": "はんのうしきてんか",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14865678548812866,
+        "peak": 0.9732663631439209,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6837511658668518
+          },
+          {
+            "text": "応",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.9887814521789551
+          },
+          {
+            "text": "式",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9448605179786682
+          },
+          {
+            "text": "点",
+            "start": 0.88,
+            "end": 1.3,
+            "probability": 0.4865584373474121
+          },
+          {
+            "text": "火",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9866142868995667
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "反応式点火",
+        "reading": "はんのうしきてんか",
+        "expected_reading": "はんのうしきてんか",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11273649334907532,
+        "peak": 0.7375450134277344,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6963663101196289
+          },
+          {
+            "text": "応",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.9919280409812927
+          },
+          {
+            "text": "式",
+            "start": 0.46,
+            "end": 0.86,
+            "probability": 0.9442083835601807
+          },
+          {
+            "text": "点",
+            "start": 0.86,
+            "end": 1.3,
+            "probability": 0.5275589823722839
+          },
+          {
+            "text": "火",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9869755506515503
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "a10be70f08c08bd8abd0ba969c197039b81d7c5d6ca0dc1d035b1be0be243608"
+    },
+    "standard-hs_42-damage": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/damage.ogg",
+      "text": "煙が薄い。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 916354733,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "煙が薄い。",
+      "raw": {
+        "passed": true,
+        "transcript": "煙が薄い",
+        "reading": "けむりがうすい",
+        "expected_reading": "けむりがうすい",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.14338894188404083,
+        "peak": 0.7347899675369263,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "煙",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9384986758232117
+          },
+          {
+            "text": "が",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.979090690612793
+          },
+          {
+            "text": "薄",
+            "start": 0.64,
+            "end": 1.0,
+            "probability": 0.8719180524349213
+          },
+          {
+            "text": "い",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.9962862730026245
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "煙が薄い",
+        "reading": "けむりがうすい",
+        "expected_reading": "けむりがうすい",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10439341515302658,
+        "peak": 0.5275294184684753,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "煙",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9401918649673462
+          },
+          {
+            "text": "が",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9799941778182983
+          },
+          {
+            "text": "薄",
+            "start": 0.64,
+            "end": 1.0,
+            "probability": 0.8350382745265961
+          },
+          {
+            "text": "い",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9971309304237366
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "75fb3daeae048f4f7cffade5922fcf54a3faffc86f98bda982199e3aa5a04121"
+    },
+    "standard-hs_42-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defeat.ogg",
+      "text": "換気します。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 314953936,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "換気します。",
+      "raw": {
+        "passed": true,
+        "transcript": "喚起します",
+        "reading": "かんきします",
+        "expected_reading": "かんきします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12947027385234833,
+        "peak": 1.0023154020309448,
+        "clip_fraction": 4.0849673202614376e-05,
+        "words": [
+          {
+            "text": "喚",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5228181257843971
+          },
+          {
+            "text": "起",
+            "start": 0.26,
+            "end": 0.4,
+            "probability": 0.9923719167709351
+          },
+          {
+            "text": "します",
+            "start": 0.4,
+            "end": 0.7,
+            "probability": 0.9819011092185974
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.64,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "喚起します",
+        "reading": "かんきします",
+        "expected_reading": "かんきします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.09100861847400665,
+        "peak": 0.7122913599014282,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "喚",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5373755320906639
+          },
+          {
+            "text": "起",
+            "start": 0.26,
+            "end": 0.4,
+            "probability": 0.991587221622467
+          },
+          {
+            "text": "します",
+            "start": 0.4,
+            "end": 0.66,
+            "probability": 0.9790456295013428
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.64,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "3e186a5894dbb6983ba38f52764347bd079259c1f5d362d30c25267f93c0b6f2"
+    },
+    "standard-hs_44-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/spawn.ogg",
+      "text": "議案、伏せます。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 823633459,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "議案、伏せます。",
+      "raw": {
+        "passed": true,
+        "transcript": "疑案、伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.11676965653896332,
+        "peak": 0.6740611791610718,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.5699446499347687
+          },
+          {
+            "text": "案、",
+            "start": 0.3,
+            "end": 0.64,
+            "probability": 0.8406318426132202
+          },
+          {
+            "text": "伏",
+            "start": 0.66,
+            "end": 1.14,
+            "probability": 0.898105800151825
+          },
+          {
+            "text": "せ",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.999755322933197
+          },
+          {
+            "text": "ます",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9936845898628235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "疑案、伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.07794768363237381,
+        "peak": 0.4572361409664154,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.5774323642253876
+          },
+          {
+            "text": "案、",
+            "start": 0.3,
+            "end": 0.84,
+            "probability": 0.8687109351158142
+          },
+          {
+            "text": "伏",
+            "start": 1.08,
+            "end": 1.16,
+            "probability": 0.9291931688785553
+          },
+          {
+            "text": "せ",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9997460246086121
+          },
+          {
+            "text": "ます",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9939175248146057
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "c52e13c581b8c7c3ff4d9715019d93c8aa6a7ce937c4d6c02dd4d8ade9c9478c"
+    },
+    "standard-hs_44-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/attack.ogg",
+      "text": "はっ！罠札、開示！",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1463798849,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！罠札、開示！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!罠札開示!",
+        "reading": "はっわなさつかいじ",
+        "expected_reading": "はっわなさつかいじ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11980998516082764,
+        "peak": 0.6647258996963501,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7874358296394348
+          },
+          {
+            "text": "っ!",
+            "start": 0.3,
+            "end": 0.98,
+            "probability": 0.7852016091346741
+          },
+          {
+            "text": "罠",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.6610056012868881
+          },
+          {
+            "text": "札",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9844848215579987
+          },
+          {
+            "text": "開",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.7190025448799133
+          },
+          {
+            "text": "示!",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.8909965753555298
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!罠札開示!",
+        "reading": "はっわなさつかいじ",
+        "expected_reading": "はっわなさつかいじ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.08726732432842255,
+        "peak": 0.4793698191642761,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.788017213344574
+          },
+          {
+            "text": "っ!",
+            "start": 0.3,
+            "end": 0.98,
+            "probability": 0.7842605113983154
+          },
+          {
+            "text": "罠",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.6620921939611435
+          },
+          {
+            "text": "札",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9848922789096832
+          },
+          {
+            "text": "開",
+            "start": 1.44,
+            "end": 1.7,
+            "probability": 0.7501934170722961
+          },
+          {
+            "text": "示!",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.8975797295570374
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "84d1abaf872e67fce3530664c7fb8cd3c52333d3acbe4e353f3d5b075dcc2f54"
+    },
+    "standard-hs_44-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/skill.ogg",
+      "text": "鳴れ！多数決、操作！",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1222537579,
+      "seconds": 2.37,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鳴れ！多数決、操作！",
+      "raw": {
+        "passed": true,
+        "transcript": "なれ、多数欠、捜査",
+        "reading": "なれたすうけつそうさ",
+        "expected_reading": "なれたすうけつそうさ",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.11017961800098419,
+        "peak": 0.6274763941764832,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "な",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.46526896953582764
+          },
+          {
+            "text": "れ、",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.9822437167167664
+          },
+          {
+            "text": "多",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9316889047622681
+          },
+          {
+            "text": "数",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9946202039718628
+          },
+          {
+            "text": "欠、",
+            "start": 1.28,
+            "end": 1.76,
+            "probability": 0.6525729596614838
+          },
+          {
+            "text": "捜",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.6231621205806732
+          },
+          {
+            "text": "査",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9986198842525482
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "なれ、多数欠、操作",
+        "reading": "なれたすうけつそうさ",
+        "expected_reading": "なれたすうけつそうさ",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.08908472210168839,
+        "peak": 0.507890522480011,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "な",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.47713854908943176
+          },
+          {
+            "text": "れ、",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.9763824939727783
+          },
+          {
+            "text": "多",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.919075608253479
+          },
+          {
+            "text": "数",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9948023557662964
+          },
+          {
+            "text": "欠、",
+            "start": 1.28,
+            "end": 1.74,
+            "probability": 0.6455734074115753
+          },
+          {
+            "text": "操",
+            "start": 2.02,
+            "end": 2.16,
+            "probability": 0.7844966650009155
+          },
+          {
+            "text": "作",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9988840222358704
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "4cfb35816d7f3bf173ed2d9afa5731e436a5bc92cc1f1acdb02584b9b19d4f71"
+    },
+    "standard-hs_44-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defeat.ogg",
+      "text": "策、尽きた。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 201504017,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "策、尽きた。",
+      "raw": {
+        "passed": true,
+        "transcript": "策 尽きた",
+        "reading": "さくことごときた",
+        "expected_reading": "さくことごときた",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10712017118930817,
+        "peak": 0.7671827077865601,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "策",
+            "start": 0.40000000000000013,
+            "end": 0.76,
+            "probability": 0.5572842322289944
+          },
+          {
+            "text": " 尽",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.8406615555286407
+          },
+          {
+            "text": "きた",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.923712968826294
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "策、尽きた",
+        "reading": "さくことごときた",
+        "expected_reading": "さくことごときた",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.08134355396032333,
+        "peak": 0.581157922744751,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "策、",
+            "start": 0.44000000000000017,
+            "end": 0.78,
+            "probability": 0.5661429539322853
+          },
+          {
+            "text": "尽",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.8038933277130127
+          },
+          {
+            "text": "きた",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.9725958108901978
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "6783f163d68c43130186082d4a74968328e5d006750c9977b97614b4f666a597"
     }
   },
   "references": {
@@ -17793,6 +18633,104 @@
       },
       "seed": 601807104,
       "caption": "女性の架空のアニメRPGキャラクター。役柄はバスケ部エース。外見は背番号付きユニフォーム、バッシュ、低いドリブル姿勢。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_42": {
+      "sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "text": "白煙、展開。",
+      "qa": {
+        "passed": true,
+        "transcript": "白煙展開",
+        "reading": "はくえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": true,
+        "duration": 1.47,
+        "rms": 0.148534893989563,
+        "peak": 0.7206271886825562,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6530239582061768
+          },
+          {
+            "text": "煙",
+            "start": 0.42,
+            "end": 0.86,
+            "probability": 0.5933743044734001
+          },
+          {
+            "text": "展",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.3396114706993103
+          },
+          {
+            "text": "開",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.9993767142295837
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "seed": 1567546058,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_44": {
+      "sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "text": "議案、伏せます。",
+      "qa": {
+        "passed": true,
+        "transcript": "議案、伏せます!",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.11258772760629654,
+        "peak": 0.6381005048751831,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "議",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6951942443847656
+          },
+          {
+            "text": "案、",
+            "start": 0.38,
+            "end": 0.72,
+            "probability": 0.999077558517456
+          },
+          {
+            "text": "伏",
+            "start": 0.74,
+            "end": 1.24,
+            "probability": 0.5932802110910416
+          },
+          {
+            "text": "せ",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.9995762705802917
+          },
+          {
+            "text": "ます!",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.9863588213920593
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0
+      },
+      "seed": 1148273094,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -82212,7 +83150,3228 @@
       },
       "reference_sha256": "1923dbd95f74439d2355944bac63491754ea8dd9d5e754a065f1fee2a12159b5",
       "sha256": "a6994cace7145b0cbc92040b0de62362ea2f8e3bf12a63c55ec2ce6e20be0615"
+    },
+    "ENEMY_HS_42-ref-r0-0": {
+      "passed": false,
+      "transcript": "白円展開",
+      "reading": "しろえんてんかい",
+      "expected_reading": "はくえんてんかい",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.13296328485012054,
+      "peak": 0.974394679069519,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "白",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.5567779541015625
+        },
+        {
+          "text": "円",
+          "start": 0.34,
+          "end": 0.68,
+          "probability": 0.1820288598537445
+        },
+        {
+          "text": "展",
+          "start": 0.68,
+          "end": 1.0,
+          "probability": 0.9464650750160217
+        },
+        {
+          "text": "開",
+          "start": 1.0,
+          "end": 1.18,
+          "probability": 0.9994590878486633
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.1400000000000001,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_42-ref-r0-1": {
+      "passed": true,
+      "transcript": "白煙展開",
+      "reading": "はくえんてんかい",
+      "expected_reading": "はくえんてんかい",
+      "exact": true,
+      "duration": 1.47,
+      "rms": 0.148534893989563,
+      "peak": 0.7206271886825562,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "白",
+          "start": 0.0,
+          "end": 0.42,
+          "probability": 0.6530239582061768
+        },
+        {
+          "text": "煙",
+          "start": 0.42,
+          "end": 0.86,
+          "probability": 0.5933743044734001
+        },
+        {
+          "text": "展",
+          "start": 0.86,
+          "end": 1.18,
+          "probability": 0.3396114706993103
+        },
+        {
+          "text": "開",
+          "start": 1.18,
+          "end": 1.34,
+          "probability": 0.9993767142295837
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.36,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "standard-hs_42-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/spawn.ogg",
+      "text": "白煙、展開。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 96527756,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白煙、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "白円展開",
+        "reading": "しろえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.1510659009218216,
+        "peak": 0.8822683691978455,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7781938314437866
+          },
+          {
+            "text": "円",
+            "start": 0.42,
+            "end": 0.94,
+            "probability": 0.10131925344467163
+          },
+          {
+            "text": "展",
+            "start": 0.94,
+            "end": 1.3,
+            "probability": 0.5301167964935303
+          },
+          {
+            "text": "開",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9992610812187195
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "白円展開",
+        "reading": "しろえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10740353167057037,
+        "peak": 0.6238272786140442,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8692314028739929
+          },
+          {
+            "text": "円",
+            "start": 0.42,
+            "end": 0.92,
+            "probability": 0.0939142182469368
+          },
+          {
+            "text": "展",
+            "start": 0.92,
+            "end": 1.3,
+            "probability": 0.7118164896965027
+          },
+          {
+            "text": "開",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9990891218185425
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "898b7668956ec2c2ddffdee385a3f222d43ebe572df78b8a700059437de95e80"
+    },
+    "standard-hs_42-spawn-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/spawn.ogg",
+      "text": "白煙、展開。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 258048059,
+      "seconds": 1.47,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白煙、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "白円展開",
+        "reading": "しろえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.15513134002685547,
+        "peak": 0.9352703094482422,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.9074262976646423
+          },
+          {
+            "text": "円",
+            "start": 0.34,
+            "end": 0.78,
+            "probability": 0.18858171999454498
+          },
+          {
+            "text": "展",
+            "start": 0.78,
+            "end": 1.08,
+            "probability": 0.8009136915206909
+          },
+          {
+            "text": "開",
+            "start": 1.08,
+            "end": 1.28,
+            "probability": 0.9993273019790649
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "白円展開",
+        "reading": "しろえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.11243074387311935,
+        "peak": 0.6736003160476685,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8933786153793335
+          },
+          {
+            "text": "円",
+            "start": 0.36,
+            "end": 0.76,
+            "probability": 0.1652929186820984
+          },
+          {
+            "text": "展",
+            "start": 0.76,
+            "end": 1.08,
+            "probability": 0.7926048040390015
+          },
+          {
+            "text": "開",
+            "start": 1.08,
+            "end": 1.26,
+            "probability": 0.9991494417190552
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "21f013bada2b28e2f090dad507eb2e6b72e8c627d6722e0dc4c8500b2c20b942"
+    },
+    "standard-hs_42-spawn-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/spawn.ogg",
+      "text": "白煙、展開。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1158853097,
+      "seconds": 1.87,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白煙、展開。",
+      "raw": {
+        "passed": true,
+        "transcript": "白煙 展開",
+        "reading": "はくえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.15074743330478668,
+        "peak": 0.9686007499694824,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8561567664146423
+          },
+          {
+            "text": "煙",
+            "start": 0.44,
+            "end": 1.12,
+            "probability": 0.544422697275877
+          },
+          {
+            "text": " 展",
+            "start": 1.48,
+            "end": 1.5,
+            "probability": 0.6473286747932434
+          },
+          {
+            "text": "開",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.999031662940979
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "白煙、展開",
+        "reading": "はくえんてんかい",
+        "expected_reading": "はくえんてんかい",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.10525359958410263,
+        "peak": 0.6763672232627869,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "白",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.896207869052887
+          },
+          {
+            "text": "煙、",
+            "start": 0.44,
+            "end": 1.12,
+            "probability": 0.5394825749099255
+          },
+          {
+            "text": "展",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.7284901142120361
+          },
+          {
+            "text": "開",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9991975426673889
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.639708,
+            "end": 1.190063
+          }
+        ],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "31e2f8cf9257160b9ee3287d6de735558a8171bbb760891dd01d1958d0810c12"
+    },
+    "standard-hs_42-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1528987254,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "手や、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14085304737091064,
+        "peak": 0.8774211406707764,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.15441763401031494
+          },
+          {
+            "text": "や、",
+            "start": 0.24,
+            "end": 1.06,
+            "probability": 0.5534536838531494
+          },
+          {
+            "text": "フ",
+            "start": 1.22,
+            "end": 1.28,
+            "probability": 0.8990535140037537
+          },
+          {
+            "text": "ラ",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9983053207397461
+          },
+          {
+            "text": "ス",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9635087847709656
+          },
+          {
+            "text": "コ",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9830071926116943
+          },
+          {
+            "text": "投",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.9930099248886108
+          },
+          {
+            "text": "げ",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.9997001886367798
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.322542,
+            "end": 1.078292
+          }
+        ],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1032082587480545,
+        "peak": 0.64898681640625,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.06682458519935608
+          },
+          {
+            "text": "や、",
+            "start": 0.24,
+            "end": 0.94,
+            "probability": 0.9617441892623901
+          },
+          {
+            "text": "フ",
+            "start": 1.24,
+            "end": 1.3,
+            "probability": 0.7861474752426147
+          },
+          {
+            "text": "ラ",
+            "start": 1.3,
+            "end": 1.4,
+            "probability": 0.9971356391906738
+          },
+          {
+            "text": "ス",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9645372033119202
+          },
+          {
+            "text": "コ",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9814357161521912
+          },
+          {
+            "text": "投",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.9898592829704285
+          },
+          {
+            "text": "げ",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.9995495676994324
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.320104,
+            "end": 1.080917
+          }
+        ],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "d55fbe4580079b5d9dcb1b6b91e4c6d0a7e9447d3d181c17802029aee4e8be75"
+    },
+    "standard-hs_42-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 361306325,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ!",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1390707790851593,
+        "peak": 0.9365629553794861,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.41294732689857483
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.66,
+            "probability": 0.947530210018158
+          },
+          {
+            "text": "フ",
+            "start": 0.94,
+            "end": 0.98,
+            "probability": 0.8092103600502014
+          },
+          {
+            "text": "ラ",
+            "start": 0.98,
+            "end": 1.1,
+            "probability": 0.9976456761360168
+          },
+          {
+            "text": "ス",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.9488876461982727
+          },
+          {
+            "text": "コ",
+            "start": 1.2,
+            "end": 1.32,
+            "probability": 0.9707832336425781
+          },
+          {
+            "text": "投",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9926164746284485
+          },
+          {
+            "text": "げ!",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9997757077217102
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10794901102781296,
+        "peak": 0.7099499702453613,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.45953139662742615
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.64,
+            "probability": 0.9578835964202881
+          },
+          {
+            "text": "フ",
+            "start": 0.94,
+            "end": 0.98,
+            "probability": 0.8029574155807495
+          },
+          {
+            "text": "ラ",
+            "start": 0.98,
+            "end": 1.1,
+            "probability": 0.9975132942199707
+          },
+          {
+            "text": "ス",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.9408876299858093
+          },
+          {
+            "text": "コ",
+            "start": 1.2,
+            "end": 1.32,
+            "probability": 0.9723071455955505
+          },
+          {
+            "text": "投",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9928768277168274
+          },
+          {
+            "text": "げ",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9997541308403015
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "ec5b72973c1256eeda504b3107be9aaee648cfdcf0104499ca94f4268ab75410"
+    },
+    "standard-hs_42-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 942587134,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、グラスコ投げ!",
+        "reading": "てやぐらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12441746145486832,
+        "peak": 0.9617288708686829,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.3251894414424896
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.72,
+            "probability": 0.9767370223999023
+          },
+          {
+            "text": "グ",
+            "start": 0.96,
+            "end": 0.98,
+            "probability": 0.45064035058021545
+          },
+          {
+            "text": "ラ",
+            "start": 0.98,
+            "end": 1.08,
+            "probability": 0.998197615146637
+          },
+          {
+            "text": "ス",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.9881837964057922
+          },
+          {
+            "text": "コ",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.8650970458984375
+          },
+          {
+            "text": "投",
+            "start": 1.3,
+            "end": 1.4,
+            "probability": 0.9871944785118103
+          },
+          {
+            "text": "げ!",
+            "start": 1.4,
+            "end": 1.56,
+            "probability": 0.9996084570884705
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、グラスコ投げ",
+        "reading": "てやぐらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.09552770107984543,
+        "peak": 0.7290449142456055,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.31812429428100586
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.72,
+            "probability": 0.9783257246017456
+          },
+          {
+            "text": "グ",
+            "start": 0.96,
+            "end": 0.98,
+            "probability": 0.41561049222946167
+          },
+          {
+            "text": "ラ",
+            "start": 0.98,
+            "end": 1.08,
+            "probability": 0.9982794523239136
+          },
+          {
+            "text": "ス",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.9873073101043701
+          },
+          {
+            "text": "コ",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.8644180297851562
+          },
+          {
+            "text": "投",
+            "start": 1.3,
+            "end": 1.4,
+            "probability": 0.9868632555007935
+          },
+          {
+            "text": "げ",
+            "start": 1.4,
+            "end": 1.56,
+            "probability": 0.9995296001434326
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "fa70429dbd82f3af1b2bd4ad166650193b7ccb648eb7e7e36cbdf5321163946d"
+    },
+    "standard-hs_42-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defense.ogg",
+      "text": "ふっ、白衣で覆う。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 565462559,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、白衣で覆う。",
+      "raw": {
+        "passed": false,
+        "transcript": "ふっ 白衣で負う",
+        "reading": "ふっはくいでおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.13820576667785645,
+        "peak": 0.9927046298980713,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.835399329662323
+          },
+          {
+            "text": "っ",
+            "start": 0.44,
+            "end": 1.0,
+            "probability": 0.7189003825187683
+          },
+          {
+            "text": " 白",
+            "start": 1.1,
+            "end": 1.16,
+            "probability": 0.8273698091506958
+          },
+          {
+            "text": "衣",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.9953369498252869
+          },
+          {
+            "text": "で",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9939253926277161
+          },
+          {
+            "text": "負",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.554705947637558
+          },
+          {
+            "text": "う",
+            "start": 1.72,
+            "end": 1.92,
+            "probability": 0.9891949892044067
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふっ 白衣で負う",
+        "reading": "ふっはくいでおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10338857024908066,
+        "peak": 0.7658411264419556,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7661229968070984
+          },
+          {
+            "text": "っ",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.7092779874801636
+          },
+          {
+            "text": " 白",
+            "start": 1.1,
+            "end": 1.16,
+            "probability": 0.817249596118927
+          },
+          {
+            "text": "衣",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.995669037103653
+          },
+          {
+            "text": "で",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.993198573589325
+          },
+          {
+            "text": "負",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.5458681061863899
+          },
+          {
+            "text": "う",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.9917504191398621
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "bfb609fa76627ee6afdc10e14a706cbc997050f5e3581c9509245cc935d92066"
+    },
+    "standard-hs_42-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defense.ogg",
+      "text": "ふっ、白衣で覆う。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 432913893,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、白衣で覆う。",
+      "raw": {
+        "passed": false,
+        "transcript": "ふっ、白衣で追う",
+        "reading": "ふっはくいでおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.14499609172344208,
+        "peak": 0.8648827075958252,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8747587203979492
+          },
+          {
+            "text": "っ、",
+            "start": 0.26,
+            "end": 0.86,
+            "probability": 0.6434499025344849
+          },
+          {
+            "text": "白",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.5258587598800659
+          },
+          {
+            "text": "衣",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9896294474601746
+          },
+          {
+            "text": "で",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9599677324295044
+          },
+          {
+            "text": "追",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.25700119137763977
+          },
+          {
+            "text": "う",
+            "start": 1.54,
+            "end": 1.7,
+            "probability": 0.9894275069236755
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふっ、白衣で追う",
+        "reading": "ふっはくいでおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10641653090715408,
+        "peak": 0.6175459623336792,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8542740345001221
+          },
+          {
+            "text": "っ、",
+            "start": 0.26,
+            "end": 0.82,
+            "probability": 0.6532230973243713
+          },
+          {
+            "text": "白",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.5459877848625183
+          },
+          {
+            "text": "衣",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9881718158721924
+          },
+          {
+            "text": "で",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.966230571269989
+          },
+          {
+            "text": "追",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.2744698226451874
+          },
+          {
+            "text": "う",
+            "start": 1.54,
+            "end": 1.7,
+            "probability": 0.9883870482444763
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "34d4573779c03016ec146a0dde489d3247d96700605d1f2011fd9f29517617a2"
+    },
+    "standard-hs_42-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defense.ogg",
+      "text": "ふっ、白衣で覆う。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1065081580,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ふっ、白衣で覆う。",
+      "raw": {
+        "passed": true,
+        "transcript": "ふっ、白衣で覆う",
+        "reading": "ふっはくいでおおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.14318452775478363,
+        "peak": 0.9255436658859253,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8893791437149048
+          },
+          {
+            "text": "っ、",
+            "start": 0.44,
+            "end": 1.16,
+            "probability": 0.7721030712127686
+          },
+          {
+            "text": "白",
+            "start": 1.3,
+            "end": 1.36,
+            "probability": 0.5548689961433411
+          },
+          {
+            "text": "衣",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9903029501438141
+          },
+          {
+            "text": "で",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9910051822662354
+          },
+          {
+            "text": "覆",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.6653194427490234
+          },
+          {
+            "text": "う",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9948251247406006
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ふっ、白衣で覆う",
+        "reading": "ふっはくいでおおう",
+        "expected_reading": "ふっはくいでおおう",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.10036346316337585,
+        "peak": 0.6705389618873596,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.806492805480957
+          },
+          {
+            "text": "っ、",
+            "start": 0.44,
+            "end": 1.16,
+            "probability": 0.7327325940132141
+          },
+          {
+            "text": "白",
+            "start": 1.3,
+            "end": 1.36,
+            "probability": 0.5764950513839722
+          },
+          {
+            "text": "衣",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9911018908023834
+          },
+          {
+            "text": "で",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9916422367095947
+          },
+          {
+            "text": "覆",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.680140346288681
+          },
+          {
+            "text": "う",
+            "start": 1.92,
+            "end": 2.1,
+            "probability": 0.9945526719093323
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "60248e5fade88634376a8090d3abf57e9dde305a1f93759b2fb869c33d32e4d9"
+    },
+    "standard-hs_42-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/skill.ogg",
+      "text": "反応式、点火。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 1850621870,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反応式、点火。",
+      "raw": {
+        "passed": true,
+        "transcript": "反応式点火",
+        "reading": "はんのうしきてんか",
+        "expected_reading": "はんのうしきてんか",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14865678548812866,
+        "peak": 0.9732663631439209,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6837511658668518
+          },
+          {
+            "text": "応",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.9887814521789551
+          },
+          {
+            "text": "式",
+            "start": 0.46,
+            "end": 0.88,
+            "probability": 0.9448605179786682
+          },
+          {
+            "text": "点",
+            "start": 0.88,
+            "end": 1.3,
+            "probability": 0.4865584373474121
+          },
+          {
+            "text": "火",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9866142868995667
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "反応式点火",
+        "reading": "はんのうしきてんか",
+        "expected_reading": "はんのうしきてんか",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11273649334907532,
+        "peak": 0.7375450134277344,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6963663101196289
+          },
+          {
+            "text": "応",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.9919280409812927
+          },
+          {
+            "text": "式",
+            "start": 0.46,
+            "end": 0.86,
+            "probability": 0.9442083835601807
+          },
+          {
+            "text": "点",
+            "start": 0.86,
+            "end": 1.3,
+            "probability": 0.5275589823722839
+          },
+          {
+            "text": "火",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9869755506515503
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "a10be70f08c08bd8abd0ba969c197039b81d7c5d6ca0dc1d035b1be0be243608"
+    },
+    "standard-hs_42-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/damage.ogg",
+      "text": "煙が薄い。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 916354733,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "煙が薄い。",
+      "raw": {
+        "passed": true,
+        "transcript": "煙が薄い",
+        "reading": "けむりがうすい",
+        "expected_reading": "けむりがうすい",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.14338894188404083,
+        "peak": 0.7347899675369263,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "煙",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9384986758232117
+          },
+          {
+            "text": "が",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.979090690612793
+          },
+          {
+            "text": "薄",
+            "start": 0.64,
+            "end": 1.0,
+            "probability": 0.8719180524349213
+          },
+          {
+            "text": "い",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.9962862730026245
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "煙が薄い",
+        "reading": "けむりがうすい",
+        "expected_reading": "けむりがうすい",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10439341515302658,
+        "peak": 0.5275294184684753,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "煙",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9401918649673462
+          },
+          {
+            "text": "が",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9799941778182983
+          },
+          {
+            "text": "薄",
+            "start": 0.64,
+            "end": 1.0,
+            "probability": 0.8350382745265961
+          },
+          {
+            "text": "い",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9971309304237366
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "75fb3daeae048f4f7cffade5922fcf54a3faffc86f98bda982199e3aa5a04121"
+    },
+    "standard-hs_42-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defeat.ogg",
+      "text": "換気します。",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 314953936,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "換気します。",
+      "raw": {
+        "passed": true,
+        "transcript": "喚起します",
+        "reading": "かんきします",
+        "expected_reading": "かんきします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12947027385234833,
+        "peak": 1.0023154020309448,
+        "clip_fraction": 4.0849673202614376e-05,
+        "words": [
+          {
+            "text": "喚",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5228181257843971
+          },
+          {
+            "text": "起",
+            "start": 0.26,
+            "end": 0.4,
+            "probability": 0.9923719167709351
+          },
+          {
+            "text": "します",
+            "start": 0.4,
+            "end": 0.7,
+            "probability": 0.9819011092185974
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.64,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "喚起します",
+        "reading": "かんきします",
+        "expected_reading": "かんきします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.09100861847400665,
+        "peak": 0.7122913599014282,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "喚",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5373755320906639
+          },
+          {
+            "text": "起",
+            "start": 0.26,
+            "end": 0.4,
+            "probability": 0.991587221622467
+          },
+          {
+            "text": "します",
+            "start": 0.4,
+            "end": 0.66,
+            "probability": 0.9790456295013428
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.64,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "3e186a5894dbb6983ba38f52764347bd079259c1f5d362d30c25267f93c0b6f2"
+    },
+    "ENEMY_HS_43-ref-r0-0": {
+      "passed": false,
+      "transcript": "フフフ、フラッシュ準備",
+      "reading": "ふふふふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 2.23,
+      "rms": 0.13091035187244415,
+      "peak": 0.9978431463241577,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.6841312646865845
+        },
+        {
+          "text": "フ",
+          "start": 0.34,
+          "end": 0.48,
+          "probability": 0.11600112915039062
+        },
+        {
+          "text": "フ、",
+          "start": 0.48,
+          "end": 1.0,
+          "probability": 0.6925201416015625
+        },
+        {
+          "text": "フ",
+          "start": 1.06,
+          "end": 1.14,
+          "probability": 0.8846542239189148
+        },
+        {
+          "text": "ラ",
+          "start": 1.14,
+          "end": 1.32,
+          "probability": 0.9990636706352234
+        },
+        {
+          "text": "ッ",
+          "start": 1.32,
+          "end": 1.4,
+          "probability": 0.9996629953384399
+        },
+        {
+          "text": "シ",
+          "start": 1.4,
+          "end": 1.48,
+          "probability": 0.9990804195404053
+        },
+        {
+          "text": "ュ",
+          "start": 1.48,
+          "end": 1.58,
+          "probability": 0.9997033476829529
+        },
+        {
+          "text": "準備",
+          "start": 1.58,
+          "end": 1.82,
+          "probability": 0.9675948619842529
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.86,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_HS_43-ref-r0-1": {
+      "passed": false,
+      "transcript": "フラッシュ準備!",
+      "reading": "ふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 1.96,
+      "rms": 0.12915253639221191,
+      "peak": 0.9099428653717041,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.8600000000000003,
+          "end": 1.1,
+          "probability": 0.7576133608818054
+        },
+        {
+          "text": "ラ",
+          "start": 1.1,
+          "end": 1.22,
+          "probability": 0.8118454217910767
+        },
+        {
+          "text": "ッ",
+          "start": 1.22,
+          "end": 1.24,
+          "probability": 0.9979807734489441
+        },
+        {
+          "text": "シ",
+          "start": 1.24,
+          "end": 1.32,
+          "probability": 0.9995287656784058
+        },
+        {
+          "text": "ュ",
+          "start": 1.32,
+          "end": 1.42,
+          "probability": 0.9996174573898315
+        },
+        {
+          "text": "準備!",
+          "start": 1.42,
+          "end": 1.6,
+          "probability": 0.9572658538818359
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6400000000000001,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_HS_43-ref-r0-2": {
+      "passed": false,
+      "transcript": "フラッシュ準備",
+      "reading": "ふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 2.5,
+      "rms": 0.12211861461400986,
+      "peak": 0.859535813331604,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.44000000000000006,
+          "end": 0.72,
+          "probability": 0.2794744670391083
+        },
+        {
+          "text": "ラ",
+          "start": 0.72,
+          "end": 0.9,
+          "probability": 0.9747665524482727
+        },
+        {
+          "text": "ッ",
+          "start": 0.9,
+          "end": 0.98,
+          "probability": 0.9993533492088318
+        },
+        {
+          "text": "シ",
+          "start": 0.98,
+          "end": 1.04,
+          "probability": 0.9973556995391846
+        },
+        {
+          "text": "ュ",
+          "start": 1.04,
+          "end": 1.14,
+          "probability": 0.9994807839393616
+        },
+        {
+          "text": "準備",
+          "start": 1.14,
+          "end": 1.36,
+          "probability": 0.948792576789856
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.3800000000000001,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_44-ref-r0-0": {
+      "passed": true,
+      "transcript": "議案、伏せます!",
+      "reading": "ぎあんふせます",
+      "expected_reading": "ぎあんふせます",
+      "exact": true,
+      "duration": 1.81,
+      "rms": 0.11258772760629654,
+      "peak": 0.6381005048751831,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "議",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.6951942443847656
+        },
+        {
+          "text": "案、",
+          "start": 0.38,
+          "end": 0.72,
+          "probability": 0.999077558517456
+        },
+        {
+          "text": "伏",
+          "start": 0.74,
+          "end": 1.24,
+          "probability": 0.5932802110910416
+        },
+        {
+          "text": "せ",
+          "start": 1.24,
+          "end": 1.4,
+          "probability": 0.9995762705802917
+        },
+        {
+          "text": "ます!",
+          "start": 1.4,
+          "end": 1.62,
+          "probability": 0.9863588213920593
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.48,
+      "tail_after_asr": 0
+    },
+    "standard-hs_44-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/spawn.ogg",
+      "text": "議案、伏せます。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 717890214,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "議案、伏せます。",
+      "raw": {
+        "passed": false,
+        "transcript": "疑案 伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10780461877584457,
+        "peak": 0.6419287919998169,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6448219865560532
+          },
+          {
+            "text": "案",
+            "start": 0.3,
+            "end": 0.82,
+            "probability": 0.7988192439079285
+          },
+          {
+            "text": " 伏",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.9710094034671783
+          },
+          {
+            "text": "せ",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9994992017745972
+          },
+          {
+            "text": "ます",
+            "start": 1.54,
+            "end": 1.78,
+            "probability": 0.9847649335861206
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.477375,
+            "end": 1.081479
+          }
+        ],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "疑案 伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.07738365232944489,
+        "peak": 0.47357428073883057,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6674225181341171
+          },
+          {
+            "text": "案",
+            "start": 0.3,
+            "end": 0.82,
+            "probability": 0.7751592397689819
+          },
+          {
+            "text": " 伏",
+            "start": 0.84,
+            "end": 1.38,
+            "probability": 0.9578986763954163
+          },
+          {
+            "text": "せ",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9994438290596008
+          },
+          {
+            "text": "ます",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9857219457626343
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.474937,
+            "end": 1.08375
+          }
+        ],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "61dab1cab562eb82b558918f04d27b011c7f3305772aec75db2ebc9cf059bfae"
+    },
+    "standard-hs_44-spawn-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/spawn.ogg",
+      "text": "議案、伏せます。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 823633459,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "議案、伏せます。",
+      "raw": {
+        "passed": true,
+        "transcript": "疑案、伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.11676965653896332,
+        "peak": 0.6740611791610718,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.5699446499347687
+          },
+          {
+            "text": "案、",
+            "start": 0.3,
+            "end": 0.64,
+            "probability": 0.8406318426132202
+          },
+          {
+            "text": "伏",
+            "start": 0.66,
+            "end": 1.14,
+            "probability": 0.898105800151825
+          },
+          {
+            "text": "せ",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.999755322933197
+          },
+          {
+            "text": "ます",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9936845898628235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "疑案、伏せます",
+        "reading": "ぎあんふせます",
+        "expected_reading": "ぎあんふせます",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.07794768363237381,
+        "peak": 0.4572361409664154,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "疑",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.5774323642253876
+          },
+          {
+            "text": "案、",
+            "start": 0.3,
+            "end": 0.84,
+            "probability": 0.8687109351158142
+          },
+          {
+            "text": "伏",
+            "start": 1.08,
+            "end": 1.16,
+            "probability": 0.9291931688785553
+          },
+          {
+            "text": "せ",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9997460246086121
+          },
+          {
+            "text": "ます",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9939175248146057
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "c52e13c581b8c7c3ff4d9715019d93c8aa6a7ce937c4d6c02dd4d8ade9c9478c"
+    },
+    "standard-hs_44-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/attack.ogg",
+      "text": "はっ！罠札、開示！",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1463798849,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！罠札、開示！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!罠札開示!",
+        "reading": "はっわなさつかいじ",
+        "expected_reading": "はっわなさつかいじ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11980998516082764,
+        "peak": 0.6647258996963501,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.7874358296394348
+          },
+          {
+            "text": "っ!",
+            "start": 0.3,
+            "end": 0.98,
+            "probability": 0.7852016091346741
+          },
+          {
+            "text": "罠",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.6610056012868881
+          },
+          {
+            "text": "札",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9844848215579987
+          },
+          {
+            "text": "開",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.7190025448799133
+          },
+          {
+            "text": "示!",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.8909965753555298
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!罠札開示!",
+        "reading": "はっわなさつかいじ",
+        "expected_reading": "はっわなさつかいじ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.08726732432842255,
+        "peak": 0.4793698191642761,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.788017213344574
+          },
+          {
+            "text": "っ!",
+            "start": 0.3,
+            "end": 0.98,
+            "probability": 0.7842605113983154
+          },
+          {
+            "text": "罠",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.6620921939611435
+          },
+          {
+            "text": "札",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9848922789096832
+          },
+          {
+            "text": "開",
+            "start": 1.44,
+            "end": 1.7,
+            "probability": 0.7501934170722961
+          },
+          {
+            "text": "示!",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.8975797295570374
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "84d1abaf872e67fce3530664c7fb8cd3c52333d3acbe4e353f3d5b075dcc2f54"
+    },
+    "standard-hs_44-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "text": "盤面、読んだ。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1844345820,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盤面、読んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "万年読んだ",
+        "reading": "まんねんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.1356932371854782,
+        "peak": 0.733574628829956,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "万",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.23816338181495667
+          },
+          {
+            "text": "年",
+            "start": 0.34,
+            "end": 0.94,
+            "probability": 0.8681163191795349
+          },
+          {
+            "text": "読",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.526449266821146
+          },
+          {
+            "text": "んだ",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9896809458732605
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "万年4だ!",
+        "reading": "まんねん4だ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.0971546620130539,
+        "peak": 0.520665168762207,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "万",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.2839019000530243
+          },
+          {
+            "text": "年",
+            "start": 0.36,
+            "end": 0.98,
+            "probability": 0.8971452116966248
+          },
+          {
+            "text": "4",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.3790785074234009
+          },
+          {
+            "text": "だ!",
+            "start": 1.28,
+            "end": 1.54,
+            "probability": 0.8412824273109436
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "0dc82721fafd510555c17d1cde191b8b6e016991c8569124bbc8f1c42f4c1626"
+    },
+    "standard-hs_44-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "text": "盤面、読んだ。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1950663162,
+      "seconds": 1.47,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盤面、読んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "版面、読んだ!",
+        "reading": "はんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.14696478843688965,
+        "peak": 0.7652682065963745,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "版",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.04942035675048828
+          },
+          {
+            "text": "面、",
+            "start": 0.32,
+            "end": 0.88,
+            "probability": 0.996976375579834
+          },
+          {
+            "text": "読",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.8848613500595093
+          },
+          {
+            "text": "んだ!",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.9884368777275085
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "版面、読んだ!",
+        "reading": "はんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.10070991516113281,
+        "peak": 0.5288689732551575,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "版",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.049560945481061935
+          },
+          {
+            "text": "面、",
+            "start": 0.32,
+            "end": 0.88,
+            "probability": 0.995250940322876
+          },
+          {
+            "text": "読",
+            "start": 1.16,
+            "end": 1.22,
+            "probability": 0.9212565124034882
+          },
+          {
+            "text": "んだ!",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.9885337948799133
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "74f7bc9632e9749a1218b3ad5896365032ebef448cebe123460804e5a8581bc9"
+    },
+    "standard-hs_44-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "text": "盤面、読んだ。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 845082180,
+      "seconds": 1.87,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盤面、読んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "万年読んだ",
+        "reading": "まんねんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.13627485930919647,
+        "peak": 0.6645441651344299,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "万",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.09863559156656265
+          },
+          {
+            "text": "年",
+            "start": 0.36,
+            "end": 1.12,
+            "probability": 0.8037092685699463
+          },
+          {
+            "text": "読",
+            "start": 1.12,
+            "end": 1.5,
+            "probability": 0.5381631515920162
+          },
+          {
+            "text": "んだ",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.9868862628936768
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.556479,
+            "end": 1.235396
+          }
+        ],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "版面読んだ",
+        "reading": "はんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.09574860334396362,
+        "peak": 0.47436708211898804,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "版",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.09348788112401962
+          },
+          {
+            "text": "面",
+            "start": 0.38,
+            "end": 1.12,
+            "probability": 0.9501559138298035
+          },
+          {
+            "text": "読",
+            "start": 1.12,
+            "end": 1.5,
+            "probability": 0.5879421383142471
+          },
+          {
+            "text": "んだ",
+            "start": 1.5,
+            "end": 1.74,
+            "probability": 0.9795690178871155
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.552812,
+            "end": 1.235604
+          }
+        ],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "851548918821248c220af4246cdca1c0b04832c518dbbb9cf68019ae57ba41cc"
+    },
+    "standard-hs_44-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/skill.ogg",
+      "text": "鳴れ！多数決、操作！",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1222537579,
+      "seconds": 2.37,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鳴れ！多数決、操作！",
+      "raw": {
+        "passed": true,
+        "transcript": "なれ、多数欠、捜査",
+        "reading": "なれたすうけつそうさ",
+        "expected_reading": "なれたすうけつそうさ",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.11017961800098419,
+        "peak": 0.6274763941764832,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "な",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.46526896953582764
+          },
+          {
+            "text": "れ、",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.9822437167167664
+          },
+          {
+            "text": "多",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9316889047622681
+          },
+          {
+            "text": "数",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9946202039718628
+          },
+          {
+            "text": "欠、",
+            "start": 1.28,
+            "end": 1.76,
+            "probability": 0.6525729596614838
+          },
+          {
+            "text": "捜",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.6231621205806732
+          },
+          {
+            "text": "査",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9986198842525482
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "なれ、多数欠、操作",
+        "reading": "なれたすうけつそうさ",
+        "expected_reading": "なれたすうけつそうさ",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.08908472210168839,
+        "peak": 0.507890522480011,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "な",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.47713854908943176
+          },
+          {
+            "text": "れ、",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.9763824939727783
+          },
+          {
+            "text": "多",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.919075608253479
+          },
+          {
+            "text": "数",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9948023557662964
+          },
+          {
+            "text": "欠、",
+            "start": 1.28,
+            "end": 1.74,
+            "probability": 0.6455734074115753
+          },
+          {
+            "text": "操",
+            "start": 2.02,
+            "end": 2.16,
+            "probability": 0.7844966650009155
+          },
+          {
+            "text": "作",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9988840222358704
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "4cfb35816d7f3bf173ed2d9afa5731e436a5bc92cc1f1acdb02584b9b19d4f71"
+    },
+    "standard-hs_44-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/damage.ogg",
+      "text": "いたっ、計算違いか。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1165677124,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、計算違いか。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた、計算違いか",
+        "reading": "いたけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.13020926713943481,
+        "peak": 0.7683701515197754,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた、",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5774356722831726
+          },
+          {
+            "text": "計",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.9722413420677185
+          },
+          {
+            "text": "算",
+            "start": 1.22,
+            "end": 1.52,
+            "probability": 0.9986571073532104
+          },
+          {
+            "text": "違",
+            "start": 1.52,
+            "end": 1.76,
+            "probability": 0.9573723077774048
+          },
+          {
+            "text": "い",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.99854576587677
+          },
+          {
+            "text": "か",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.9916046857833862
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた、計算違いか",
+        "reading": "いたけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.09473876655101776,
+        "peak": 0.5505587458610535,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた、",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.4826936721801758
+          },
+          {
+            "text": "計",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.9779953956604004
+          },
+          {
+            "text": "算",
+            "start": 1.22,
+            "end": 1.52,
+            "probability": 0.9987275004386902
+          },
+          {
+            "text": "違",
+            "start": 1.52,
+            "end": 1.76,
+            "probability": 0.9419804215431213
+          },
+          {
+            "text": "い",
+            "start": 1.76,
+            "end": 1.92,
+            "probability": 0.9983657002449036
+          },
+          {
+            "text": "か",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.9919087290763855
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "8657793c8f7b4d0eb03bb3e070978dd86a0dc4e5ddc5ecf37a8355021328f007"
+    },
+    "standard-hs_44-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/damage.ogg",
+      "text": "いたっ、計算違いか。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 580821866,
+      "seconds": 1.84,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、計算違いか。",
+      "raw": {
+        "passed": false,
+        "transcript": "言った!計算違いか!",
+        "reading": "いったけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12632018327713013,
+        "peak": 0.5885239839553833,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.13557055592536926
+          },
+          {
+            "text": "った!",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9921520352363586
+          },
+          {
+            "text": "計",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.6473032832145691
+          },
+          {
+            "text": "算",
+            "start": 0.98,
+            "end": 1.24,
+            "probability": 0.9993867874145508
+          },
+          {
+            "text": "違",
+            "start": 1.24,
+            "end": 1.48,
+            "probability": 0.9523972272872925
+          },
+          {
+            "text": "い",
+            "start": 1.48,
+            "end": 1.66,
+            "probability": 0.9993281364440918
+          },
+          {
+            "text": "か!",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.995267391204834
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "言った、計算違いか",
+        "reading": "いったけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.09439747780561447,
+        "peak": 0.4442259967327118,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.1255645900964737
+          },
+          {
+            "text": "った、",
+            "start": 0.26,
+            "end": 0.54,
+            "probability": 0.9905965328216553
+          },
+          {
+            "text": "計",
+            "start": 0.9,
+            "end": 0.98,
+            "probability": 0.9659961462020874
+          },
+          {
+            "text": "算",
+            "start": 0.98,
+            "end": 1.24,
+            "probability": 0.9995520710945129
+          },
+          {
+            "text": "違",
+            "start": 1.24,
+            "end": 1.48,
+            "probability": 0.9552832841873169
+          },
+          {
+            "text": "い",
+            "start": 1.48,
+            "end": 1.66,
+            "probability": 0.9993517994880676
+          },
+          {
+            "text": "か",
+            "start": 1.66,
+            "end": 1.82,
+            "probability": 0.994495689868927
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "5153138613523c462f06c636c1f6494ecde535457f1de7c70aa1b3f157737cd6"
+    },
+    "standard-hs_44-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/damage.ogg",
+      "text": "いたっ、計算違いか。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1219235952,
+      "seconds": 2.34,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、計算違いか。",
+      "raw": {
+        "passed": false,
+        "transcript": "言った、計算違いか",
+        "reading": "いったけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.13040418922901154,
+        "peak": 0.6895487904548645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.5048255920410156
+          },
+          {
+            "text": "った、",
+            "start": 0.32,
+            "end": 0.62,
+            "probability": 0.9944477081298828
+          },
+          {
+            "text": "計",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9659856557846069
+          },
+          {
+            "text": "算",
+            "start": 1.28,
+            "end": 1.56,
+            "probability": 0.9986571073532104
+          },
+          {
+            "text": "違",
+            "start": 1.56,
+            "end": 1.84,
+            "probability": 0.9624562859535217
+          },
+          {
+            "text": "い",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9995107650756836
+          },
+          {
+            "text": "か",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9898529648780823
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "言った、計算違いか",
+        "reading": "いったけいさんちがいか",
+        "expected_reading": "いたっけいさんちがいか",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09524497389793396,
+        "peak": 0.5009262561798096,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.42205876111984253
+          },
+          {
+            "text": "った、",
+            "start": 0.32,
+            "end": 0.8,
+            "probability": 0.9935854077339172
+          },
+          {
+            "text": "計",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9702978134155273
+          },
+          {
+            "text": "算",
+            "start": 1.28,
+            "end": 1.56,
+            "probability": 0.9984810948371887
+          },
+          {
+            "text": "違",
+            "start": 1.56,
+            "end": 1.84,
+            "probability": 0.9591737985610962
+          },
+          {
+            "text": "い",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9993578791618347
+          },
+          {
+            "text": "か",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.9895018935203552
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "c6cabd184ffa8eeeabf35f8472406fe485447f4ee686449acb6ad30b86cd716b"
+    },
+    "standard-hs_44-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defeat.ogg",
+      "text": "策、尽きた。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 201504017,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "策、尽きた。",
+      "raw": {
+        "passed": true,
+        "transcript": "策 尽きた",
+        "reading": "さくことごときた",
+        "expected_reading": "さくことごときた",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.10712017118930817,
+        "peak": 0.7671827077865601,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "策",
+            "start": 0.40000000000000013,
+            "end": 0.76,
+            "probability": 0.5572842322289944
+          },
+          {
+            "text": " 尽",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.8406615555286407
+          },
+          {
+            "text": "きた",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.923712968826294
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "策、尽きた",
+        "reading": "さくことごときた",
+        "expected_reading": "さくことごときた",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.08134355396032333,
+        "peak": 0.581157922744751,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "策、",
+            "start": 0.44000000000000017,
+            "end": 0.78,
+            "probability": 0.5661429539322853
+          },
+          {
+            "text": "尽",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.8038933277130127
+          },
+          {
+            "text": "きた",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.9725958108901978
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "6783f163d68c43130186082d4a74968328e5d006750c9977b97614b4f666a597"
+    },
+    "standard-hs_39-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 453661326,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ!",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.13333363831043243,
+        "peak": 0.9038585424423218,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8673937320709229
+          },
+          {
+            "text": "こ、",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9987249970436096
+          },
+          {
+            "text": "バイ",
+            "start": 1.16,
+            "end": 1.24,
+            "probability": 0.8917781114578247
+          },
+          {
+            "text": "カ",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9599454402923584
+          },
+          {
+            "text": "バイ!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.8568494319915771
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ!",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.10598450154066086,
+        "peak": 0.7045920491218567,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8601834774017334
+          },
+          {
+            "text": "こ、",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9985432624816895
+          },
+          {
+            "text": "バイ",
+            "start": 1.16,
+            "end": 1.24,
+            "probability": 0.8771651983261108
+          },
+          {
+            "text": "カ",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.960258424282074
+          },
+          {
+            "text": "バイ!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.840799868106842
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "970e2c4de55b3f740f1ad4e1117130a7e41dd667ca02d13652e492f781435a12"
+    },
+    "standard-hs_39-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 136530455,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、バイカ、バイカ",
+        "reading": "そこばいかばいか",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.14861464500427246,
+        "peak": 1.00246000289917,
+        "clip_fraction": 3.930817610062893e-05,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.5460610389709473
+          },
+          {
+            "text": "こ、",
+            "start": 0.34,
+            "end": 0.68,
+            "probability": 0.9984872341156006
+          },
+          {
+            "text": "バイ",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.5355048775672913
+          },
+          {
+            "text": "カ、",
+            "start": 0.94,
+            "end": 1.22,
+            "probability": 0.9547120332717896
+          },
+          {
+            "text": "バイ",
+            "start": 1.5,
+            "end": 1.56,
+            "probability": 0.9665829539299011
+          },
+          {
+            "text": "カ",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.24372157454490662
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、バイカ、バイカ",
+        "reading": "そこばいかばいか",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.12169118970632553,
+        "peak": 0.8389180302619934,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.43507978320121765
+          },
+          {
+            "text": "こ、",
+            "start": 0.36,
+            "end": 0.68,
+            "probability": 0.9986338019371033
+          },
+          {
+            "text": "バイ",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.512667179107666
+          },
+          {
+            "text": "カ、",
+            "start": 0.96,
+            "end": 1.22,
+            "probability": 0.9573417901992798
+          },
+          {
+            "text": "バイ",
+            "start": 1.5,
+            "end": 1.56,
+            "probability": 0.9652007818222046
+          },
+          {
+            "text": "カ",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.25027015805244446
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "e715674a71b71de9fb2f252109d9da960a8a4c9db1947b907922eba2633a3ad3"
+    },
+    "standard-hs_39-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 1805855594,
+      "seconds": 2.03,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.1414012759923935,
+        "peak": 0.9867967367172241,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.5004337430000305
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.96,
+            "probability": 0.9983042478561401
+          },
+          {
+            "text": "バイ",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.8507370948791504
+          },
+          {
+            "text": "カ",
+            "start": 1.26,
+            "end": 1.62,
+            "probability": 0.8949719667434692
+          },
+          {
+            "text": "バイ",
+            "start": 1.62,
+            "end": 1.92,
+            "probability": 0.4534889757633209
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.11003413796424866,
+        "peak": 0.7971619963645935,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.47654882073402405
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.96,
+            "probability": 0.9984173774719238
+          },
+          {
+            "text": "バイ",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.8639868497848511
+          },
+          {
+            "text": "カ",
+            "start": 1.24,
+            "end": 1.62,
+            "probability": 0.8858671188354492
+          },
+          {
+            "text": "バイ",
+            "start": 1.62,
+            "end": 1.92,
+            "probability": 0.5019463300704956
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "e162d34f77047d55148e98b9544f142744bdcd7a68641ad26a1ccb0dbeb7c0c4"
     }
   },
-  "remaining": 753
+  "remaining": 745
 }
