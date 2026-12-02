@@ -202,7 +202,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
    {phase==='title'&&<main className="island-title">
     <button className="island-back" onClick={onBack}><ArrowLeft size={17}/>{L('ミニゲームへ戻る','Back to mini-games','ミニゲームへ もどる')}</button>
-    <div className="island-title-copy"><p className="island-eyebrow">LEARNING ROGUE · ISLAND LIFE</p><h1 aria-label={title}>{lang===1?title:<><span>ひろがれ</span><span>{lang===2?'がくロアイランド':'学ロアイランド'}</span></>}</h1><p>{L('まなびが育つ、ぼくだけの島。','A little island to learn and grow.','まなびが そだつ、ぼくだけの しま。')}</p></div>
+    <div className="island-title-copy"><p className="island-eyebrow">LEARNING ROGUE · ISLAND LIFE</p><h1 aria-label={title}>{lang===1?title:<><span>{L('ひろがれ','Grow','ひろがれ')}</span><span>{lang===2?'がくロアイランド':'学ロアイランド'}</span></>}</h1><p>{L('まなびが育つ、ぼくだけの島。','A little island to learn and grow.','まなびが そだつ、ぼくだけの しま。')}</p></div>
     <nav aria-label={title} className="island-title-menu">
       {saved&&<button className="island-primary" onClick={()=>resume(saved)}><Leaf size={18}/>{L('つづきから','Continue','つづきから')} <small>{saved.name}</small></button>}
       <button className={saved?'':'island-primary'} onClick={()=>newGame('real')}><TentTree size={18}/>{L('はじめから','Start a new island','はじめから')}</button>
@@ -229,7 +229,7 @@ export default function GakuroIsland({onBack,languageMode='JAPANESE'}:MiniGameCo
     </div>
    </main>}
    {phase==='field'&&state&&conditions&&<>
-      <IslandScene world={world} state={state} residents={residents} conditions={conditions} lowQuality={lowQuality}
+      <IslandScene world={world} state={state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
         onTileSelect={(x,z)=>{if(!panel&&Math.abs(x-state.position.x)+Math.abs(z-state.position.z)===1)walk(x-state.position.x,z-state.position.z);}}/>
       <header className="island-hud">
        <button onClick={leave} aria-label={L('島のタイトルへ','Island title','しまの タイトルへ')}><ArrowLeft size={18}/></button>

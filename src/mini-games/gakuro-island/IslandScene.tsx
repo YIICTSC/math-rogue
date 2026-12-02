@@ -61,7 +61,7 @@ export default function IslandScene(props:IslandSceneProps){
       host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);
     }
   },[props.world,props.lowQuality,props.conditions.season,fallback]);
-  return <div className="gi-scene" data-island-scene data-island-renderer={fallback?'2d':'webgl'} aria-label="島の風景">
+  return <div className="gi-scene" data-island-scene data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
     {fallback?<IslandFallback {...props}/>:<>
       <div ref={host} className="gi-scene-host"/>
       <div ref={labels} className="gi-scene-labels" aria-hidden="true"/>
