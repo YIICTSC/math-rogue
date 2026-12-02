@@ -292,5 +292,26 @@
       "Leon Kamishiro and the sea-breeze paper sailboat",
       "かみしろ レオンと しおかぜの かみはんせん"
     ]
+  },
+  {
+    "heroId": "magic-elliot",
+    "styleId": "cast-20",
+    "name": [
+      "エリオット・ノクスと月の資料室",
+      "Elliot Nox and the moon archive",
+      "エリオット・ノクスと つきの しりょうしつ"
+    ]
+  },
+  {
+    "heroId": "magic-sakuya",
+    "styleId": "rain",
+    "guests": [
+      "elementary-warrior"
+    ],
+    "name": [
+      "九条 朔夜と雨の風車",
+      "Sakuya Kujo and the pinwheel in the rain",
+      "くじょう さくやと あめの かざぐるま"
+    ]
   }
 ]
