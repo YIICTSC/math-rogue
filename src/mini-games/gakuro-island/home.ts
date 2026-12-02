@@ -1,0 +1,80 @@
+import {canWalk,getIsland,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {HOME_DOOR,homeFurnitureCells,homeLayoutIssue,inHome,isHomeItem,isHomeRotation,type HomeFurniture,type HomeRotation} from './homeLayout';
+export {HOME_WIDTH,HOME_DEPTH,HOME_DOOR,HOME_ITEMS,homeFurnitureCells,type HomeFurniture,type HomeRotation,type HomeItem} from './homeLayout';
+
+export interface HomeSession {seed:string;mode:IslandMode;outside:IslandPoint;position:IslandPoint}
+export type HomeCode='placed'|'rotated'|'removed'|'not-home'|'invalid-item'|'invalid-rotation'|
+  'no-item'|'empty'|'full'|'outside'|'overlap'|'blocked-door'|'blocked-route'|'occupied-by-player';
+export type HomeResult={state:IslandState;code:HomeCode;furniture?:HomeFurniture};
+const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
+const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
+const entrances=new WeakMap<IslandWorld,Readonly<IslandPoint>>();
+export function homeEntrance(state:IslandState):Readonly<IslandPoint> {
+  const world=getIsland(state.seed),entry=entrances.get(world);
+  if(entry)return entry;
+  const hall=world.entities.find(e=>e.id==='hall')??world.spawn;
+  // The plaza and spawn are generated as one reachable mostly empty area.
+  const points=world.tiles.filter(tile=>tile.terrain==='plaza'&&distance(tile,world.spawn)<=2&&distance(tile,hall)>=2&&
+    canWalk(world,tile)&&!world.entities.some(e=>same(e,tile))&&!same(tile,world.spawn));
+  points.sort((a,b)=>distance(a,hall)-distance(b,hall)||b.z-a.z||a.x-b.x);
+  const {x,z}=points[0]??world.spawn;
+  const anchor=Object.freeze({x,z});
+  entrances.set(world,anchor);return anchor;
+}
+export function enterHome(state:IslandState):HomeSession|null {
+  if(!canWalk(getIsland(state.seed),state.position)||distance(state.position,homeEntrance(state))>1)return null;
+  return {seed:state.seed,mode:state.mode,outside:{...state.position},position:{...HOME_DOOR}};
+}
+function validSession(state:IslandState,session:HomeSession) {
+  return state.seed===session.seed&&state.mode===session.mode&&same(state.position,session.outside)&&
+    canWalk(getIsland(state.seed),state.position)&&distance(state.position,homeEntrance(state))<=1&&
+    inHome(session.position)&&!homeFurnitureAt(state,session.position.x,session.position.z);
+}
+export function exitHome(state:IslandState,_session:HomeSession):IslandState {
+  // The land location is never overwritten by an indoor movement.
+  return state;
+}
+export function homeFurniture(state:IslandState):HomeFurniture[] {
+  return state.homeFurnishings.map(piece=>({...piece}));
+}
+export function homeFurnitureAt(state:IslandState,x:number,z:number):HomeFurniture|undefined {
+  return state.homeFurnishings.find(piece=>homeFurnitureCells(piece).some(cell=>cell.x===x&&cell.z===z));
+}
+export function moveInHome(state:IslandState,session:HomeSession,dx:number,dz:number):HomeSession {
+  if(!validSession(state,session)||!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return session;
+  const position={x:session.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),z:session.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0)};
+  return inHome(position)&&!homeFurnitureAt(state,position.x,position.z)?{...session,position}:session;
+}
+function checkPlacement(session:HomeSession,piece:HomeFurniture,furniture:readonly HomeFurniture[]):HomeCode|null {
+  const issue=homeLayoutIssue(furniture);
+  if(issue)return issue;
+  return homeFurnitureCells(piece).some(cell=>same(cell,session.position))?'occupied-by-player':null;
+}
+export function placeHomeFurniture(state:IslandState,session:HomeSession,item:string,x:number,z:number,rotation:HomeRotation=0):HomeResult {
+  if(!validSession(state,session))return {state,code:'not-home'};
+  if(!isHomeItem(item))return {state,code:'invalid-item'};
+  if(!isHomeRotation(rotation))return {state,code:'invalid-rotation'};
+  if(!state.inventory[item])return {state,code:'no-item'};
+  const furniture={item,x,z,rotation},homeFurnishings=[...state.homeFurnishings,furniture];
+  const code=checkPlacement(session,furniture,homeFurnishings);
+  if(code)return {state,code};
+  return {state:{...state,homeFurnishings,inventory:{...state.inventory,[item]:state.inventory[item]-1}},code:'placed',furniture};
+}
+export function rotateHomeFurniture(state:IslandState,session:HomeSession,x:number,z:number):HomeResult {
+  if(!validSession(state,session))return {state,code:'not-home'};
+  const piece=homeFurnitureAt(state,x,z);
+  if(!piece)return {state,code:'empty'};
+  const furniture={...piece,rotation:((piece.rotation+1)%4) as HomeRotation};
+  const homeFurnishings=state.homeFurnishings.map(f=>f===piece?furniture:f);
+  const code=checkPlacement(session,furniture,homeFurnishings);
+  if(code)return {state,code};
+  return {state:{...state,homeFurnishings},code:'rotated',furniture};
+}
+export function removeHomeFurniture(state:IslandState,session:HomeSession,x:number,z:number):HomeResult {
+  if(!validSession(state,session))return {state,code:'not-home'};
+  const piece=homeFurnitureAt(state,x,z);
+  if(!piece)return {state,code:'empty'};
+  if(state.inventory[piece.item]>=999)return {state,code:'full'};
+  const homeFurnishings=state.homeFurnishings.filter(f=>f!==piece);
+  return {state:{...state,homeFurnishings,inventory:{...state.inventory,[piece.item]:state.inventory[piece.item]+1}},code:'removed',furniture:piece};
+}
