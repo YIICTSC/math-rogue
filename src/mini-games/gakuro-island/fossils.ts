@@ -1,0 +1,74 @@
+import {canWalk,getConditions,getIsland,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
+
+export const FOSSILS_PER_DAY=3;
+export interface FossilSite extends IslandPoint {id:string;available:boolean}
+type DigResult={state:IslandState;code:'need-shovel'|'too-far'|'already-dug'|'full'|'dug';site?:FossilSite};
+type IdentifyResult={state:IslandState;code:'need-hall'|'no-fossil'|'full'|'identified';fossil?:FossilId};
+
+const directions=[[0,-1],[1,0],[0,1],[-1,0]] as const;
+const key=(a:IslandPoint)=>a.x+','+a.z;
+const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
+function hash(text:string) {
+  let h=2166136261;
+  for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
+  h=Math.imul(h^(h>>>16),0x85ebca6b);
+  return (h^(h>>>13))>>>0;
+}
+const candidatesByWorld=new WeakMap<IslandWorld,IslandPoint[]>();
+function candidates(world:IslandWorld) {
+  const cached=candidatesByWorld.get(world);
+  if(cached)return cached;
+  const reach=new Set([key(world.spawn)]),queue=[world.spawn];
+  for(let i=0;i<queue.length;i++)for(const [dx,dz] of directions){
+    const p={x:queue[i].x+dx,z:queue[i].z+dz};
+    if(!reach.has(key(p))&&canWalk(world,p)){reach.add(key(p));queue.push(p);}
+  }
+  const occupied=new Set(world.entities.map(key));
+  const result=world.tiles.filter(t=>(t.terrain==='grass'||t.terrain==='sand')&&reach.has(key(t))&&!occupied.has(key(t)));
+  candidatesByWorld.set(world,result);return result;
+}
+const dailyDesign=new WeakMap<IslandWorld,{day:number;spots:readonly IslandPoint[]}>();
+function dailySpots(state:IslandState,day:number) {
+  const world=getIsland(state.seed),cached=dailyDesign.get(world);
+  if(cached?.day===day)return cached.spots;
+  const rank=candidates(world).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
+  const spots:IslandPoint[]=[];
+  for(const {p} of rank){
+    if(spots.every(other=>distance(other,p)>=4))spots.push(p);
+    if(spots.length===FOSSILS_PER_DAY)break;
+  }
+  for(const {p} of rank){
+    if(spots.length===FOSSILS_PER_DAY)break;
+    if(!spots.includes(p))spots.push(p);
+  }
+  dailyDesign.set(world,{day,spots});return spots;
+}
+export function fossilSites(state:IslandState):FossilSite[] {
+  const {day}=getConditions(state);
+  const dateMovedBack=Object.values(state.fossilDays).some(value=>value>day);
+  return dailySpots(state,day).map(p=>({x:p.x,z:p.z,id:key(p),available:!dateMovedBack&&state.fossilDays[key(p)]!==day}));
+}
+export function digFossil(state:IslandState,id?:string):DigResult {
+  if(!state.inventory.shovel)return {state,code:'need-shovel'};
+  const nearby=fossilSites(state).filter(site=>distance(state.position,site)<=1);
+  const site=id!==undefined?nearby.find(site=>site.id===id):nearby.find(site=>site.available)??nearby[0];
+  if(!site)return {state,code:'too-far'};
+  if(!site.available)return {state,code:'already-dug',site};
+  if(state.inventory[UNASSESSED_FOSSIL]>=999)return {state,code:'full',site};
+  const {day}=getConditions(state);
+  const fossil=FOSSIL_IDS[hash(state.seed+':fossil:'+day+':'+site.id)%FOSSIL_IDS.length];
+  const fossilDays=Object.fromEntries(Object.entries(state.fossilDays).filter(([,value])=>value===day));
+  return {state:{...state,inventory:{...state.inventory,[UNASSESSED_FOSSIL]:state.inventory[UNASSESSED_FOSSIL]+1},
+    fossilQueue:[...state.fossilQueue,fossil],fossilDays:{...fossilDays,[site.id]:day}},code:'dug',site};
+}
+export function identifyFossil(state:IslandState):IdentifyResult {
+  const hall=getIsland(state.seed).entities.find(entity=>entity.id==='hall');
+  if(!hall||distance(state.position,hall)>1)return {state,code:'need-hall'};
+  const [fossil,...fossilQueue]=state.fossilQueue;
+  if(!fossil||!state.inventory[UNASSESSED_FOSSIL])return {state,code:'no-fossil'};
+  if(state.inventory[fossil]>=999)return {state,code:'full'};
+  return {state:{...state,inventory:{...state.inventory,[UNASSESSED_FOSSIL]:state.inventory[UNASSESSED_FOSSIL]-1,
+    [fossil]:state.inventory[fossil]+1},fossilQueue,
+    fossilLog:{...state.fossilLog,[fossil]:Math.min(999999,(state.fossilLog[fossil]??0)+1)}},code:'identified',fossil};
+}

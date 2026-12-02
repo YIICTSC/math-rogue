@@ -225,6 +225,7 @@ try{
      const {canWalk,getIsland,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
+     const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
@@ -232,7 +233,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
          if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
@@ -334,9 +335,52 @@ try{
  assert.equal(await page.locator('[data-island-sea-found=true]').count(),1);
  await page.screenshot({path:join(output,'sea-guide-phone.png')});
  await button('閉じる').tap();
+ await walkTo('fossil');
+ await page.locator('[data-island-fossil-markers=glb]').waitFor();
+ const missingToolEnergy=await energy();
+ await button('ここを掘る').tap();
+ await page.getByText('工作台でシャベルを作ろう。').waitFor();
+ assert.equal(await energy(),missingToolEnergy,'Missing tool does not spend energy');
+ await walkTo('wood');await button('しらべる').tap();
+ await walkTo('stone');await button('しらべる').tap();
+ await walkTo('hall');await button('工作台を開く').tap();
+ await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'シャベル'}).getByRole('button',{name:'作る'}).tap();
+ await page.getByText('シャベルができました。').waitFor();
+ await button('閉じる').tap();
+ await walkTo('fossil');
+ await page.waitForTimeout(500);
+ await page.screenshot({path:join(output,'fossil-dig-phone.png')});
+ const beforeDig=await energy();
+ await button('ここを掘る').tap();
+ await page.getByText(/未鑑定の化石を掘り出した/).waitFor();
+ assert.equal(await energy(),beforeDig-1);
+ const afterDig=await energy();
+ await page.keyboard.press('KeyG');
+ assert.equal(await energy(),afterDig,'An extra attempt at the same position does not spend energy');
+ await walkTo('hall');await button('工作台を開く').tap();
+ await page.getByRole('button',{name:/^化石の鑑定/}).tap();
+ const appraisal=page.getByRole('dialog',{name:'化石の鑑定'});
+ await appraisal.locator('[data-island-fossil-model=fossil-unassessed-lump][data-island-fossil-renderer=ready]').waitFor();
+ await page.screenshot({path:join(output,'fossil-appraisal-phone.png')});
+ await appraisal.getByRole('button',{name:'1個鑑定する'}).tap();
+ await appraisal.locator('[data-island-fossil-model]:not([data-island-fossil-model=fossil-unassessed-lump])[data-island-fossil-renderer=ready]').waitFor();
+ assert.equal(await energy(),afterDig-1);
+ const fossil=await appraisal.locator('[data-island-fossil-model]').getAttribute('data-island-fossil-model');
+ assert(fossil&&fossil.startsWith('fossil-'));
+ await appraisal.getByRole('button',{name:'化石図鑑',exact:true}).last().tap();
+ assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1);
+ await page.locator('[data-island-fossil-renderer=ready]').waitFor();
+ await page.screenshot({path:join(output,'fossil-guide-phone.png')});
+ await button('閉じる').tap();
+ await button('島のタイトルへ').click();await page.reload();await chooseIsland();
+ await page.getByRole('button',{name:/つづきから/}).click();
+ await button('アイランドノート').tap();await button('化石図鑑').tap();
+ assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1,'Identified specimen survives reload');
+ assert.equal(await page.locator('[data-island-fossil-model]').getAttribute('data-island-fossil-model'),fossil);
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide');console.log('Screenshots',output);
+ console.log('PASS real mini-game hub and router, image, layout selection, WebGL field, keyboard and touch stick, gathering, inventory, map, save, fishing, fish guide, bug guide, both shared GLBs and persistent hero selection, coastal diving and sea guide, fossil digging/appraisal, energy and persistent 3D fossil guide');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}
