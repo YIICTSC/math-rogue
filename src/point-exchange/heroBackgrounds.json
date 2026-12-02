@@ -1,0 +1,44 @@
+[
+  {
+    "heroId": "aster",
+    "styleId": "notebook",
+    "name": [
+      "アステルと星路の地図",
+      "Aster and the chart of stars",
+      "アステルと ほしみちの ちず"
+    ]
+  },
+  {
+    "heroId": "lyra",
+    "styleId": "notebook",
+    "guests": [
+      "aster"
+    ],
+    "name": [
+      "リュラの星芽温室",
+      "Lyra’s greenhouse of star seedlings",
+      "リュラの ほしめの おんしつ"
+    ]
+  },
+  {
+    "heroId": "aster",
+    "styleId": "pixel",
+    "guests": [
+      "lyra"
+    ],
+    "name": [
+      "アステルと夜市の灯精",
+      "Aster and the night-market lantern sprite",
+      "アステルと よいちの ひかりの ようせい"
+    ]
+  },
+  {
+    "heroId": "lyra",
+    "styleId": "pixel",
+    "name": [
+      "リュラと灯蛾の小径",
+      "Lyra and the lantern-moth trail",
+      "リュラと ひかりの ガの こみち"
+    ]
+  }
+]
