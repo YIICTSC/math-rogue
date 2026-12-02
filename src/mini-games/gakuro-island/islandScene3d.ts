@@ -144,7 +144,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(terrain==='bridge'){
       const horizontal=Number(isWater(get(x,z-1)))+Number(isWater(get(x,z+1)))>
         Number(isWater(get(x-1,z)))+Number(isWater(get(x+1,z)));
-      place('bridge',()=>modelFactory.plank(),{x,z,heading:horizontal?1.5708:0,size:1,y:.056});
+      const axis=initial.bridgeAxes?.[x+','+z];
+      place('bridge',()=>modelFactory.plank(),{x,z,heading:(axis?axis==='x':horizontal)?Math.PI/2:0,size:1,y:.056});
     }else if(terrain==='grass'&&!occupied.has(x+':'+z)){
       const value=islandHash('sprout:'+x+':'+z);
       if(value>.86)place('sprout',()=>modelFactory.sprout(),{x:x+.25*(value-.5),z:z-.13,heading:value*6.28,size:.74+value*.34});

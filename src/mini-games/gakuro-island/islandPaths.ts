@@ -1,3 +1,4 @@
+import {getIslandTraversal} from './islandBridgeTopology';
 import {canWalk,getIsland,islandPathTileIssue,type IslandPoint,type IslandState} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
 import {PATH_STYLES,isPathStyle,type PathStyle} from './islandPathCatalog';
@@ -22,8 +23,9 @@ export function islandPaths(state:IslandState):IslandPath[] {
 export function islandPathTargetIssue(state:IslandState,position:IslandPoint):'too-far'|'invalid-tile'|'occupied'|null {
   const world=getIsland(state.seed);
   if(!Number.isInteger(position.x)||!Number.isInteger(position.z)||
-    !canWalk(world,state.position)||Math.abs(position.x-state.position.x)+Math.abs(position.z-state.position.z)>1)
+    !canWalk(getIslandTraversal(state),state.position)||Math.abs(position.x-state.position.x)+Math.abs(position.z-state.position.z)>1)
     return 'too-far';
+  if(state.customBridges.some(({start,end})=>idOf(start)===idOf(position)||idOf(end)===idOf(position)))return 'occupied';
   return islandPathTileIssue(world,position);
 }
 export function previewIslandPath(state:IslandState,position:IslandPoint,style:string|null):PathPreview {
