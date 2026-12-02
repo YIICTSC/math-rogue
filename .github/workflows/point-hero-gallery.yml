@@ -1,7 +1,7 @@
 name: Point exchange hero art
 on:
   push:
-    branches: [main, 'codex/point-hero-gallery-wave-01']
+    branches: [main, 'codex/point-hero-gallery-wave-*']
     paths:
       - 'src/point-exchange/**'
       - 'public/sprites/point-exchange/hero-*.webp'

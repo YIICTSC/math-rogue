@@ -40,5 +40,26 @@
       "Lyra and the lantern-moth trail",
       "リュラと ひかりの ガの こみち"
     ]
+  },
+  {
+    "heroId": "high-school-warrior",
+    "styleId": "study",
+    "name": [
+      "反逆の高校生と夕映えの風鈴",
+      "The rebel student and the twilight chimes",
+      "はんぎゃくの こうこうせいと ゆうばえの ふうりん"
+    ]
+  },
+  {
+    "heroId": "high-school-caretaker",
+    "styleId": "ink",
+    "guests": [
+      "magic-ren"
+    ],
+    "name": [
+      "生物部の先輩と雨の温室",
+      "The biology club senior and the rainlit greenhouse",
+      "せいぶつぶの せんぱいと あめの おんしつ"
+    ]
   }
 ]
