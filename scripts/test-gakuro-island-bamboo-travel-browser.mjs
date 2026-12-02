@@ -26,15 +26,16 @@ try{
  await page.goto(url);
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
 
- const fixture=await page.evaluate(async()=>{
+ const fixture=await page.evaluate(async({fallback})=>{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
   const state=e.createIsland({seed:'sunrise-mile',name:'たけ島',playerName:'旅人',mode:'real'});
   const dock=e.getIsland(state.seed).entities.find(el=>el.id==='dock');
   if(!dock||!e.canWalk(e.getIsland(state.seed),dock))return null;
   state.position={x:dock.x,z:dock.z};state.inventory.wood=8;
   localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
+  localStorage.setItem('learning-rogue:gakuro-island:quality',fallback?'low':'normal');
   return state.position;
- });
+ },{fallback});
  assert(fixture);
  await page.reload();
  const choose=async()=>{
