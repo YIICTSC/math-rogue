@@ -36,7 +36,7 @@ export const VOXEL_COLORS:Record<TerrainBlock,string>={...Object.fromEntries(BLO
 export type TerrainBlock=Block|'bedrock'|'oasis-water'|'cave-lava'|'door-top'|'piston_head';
 export const MIN_DEPTH=-18,MAX_HEIGHT=WORLD_SCALE.ceiling,EYE_HEIGHT=WORLD_SCALE.eyeHeight;
 export interface VoxelWorld {edits:Record<string,Block|null>;revision:number;placedBy?:Record<string,string>;terrainVersion?:2;legacyFlat?:string[];rotations?:Record<string,number>;containers?:Record<string,VoxelContainer>;machinery?:MachineryState;fluids?:PlacedFluids;details?:BuildingDetails}
-export type VoxelAction={type:'voxel-earth-warp';x:number;z:number}|WorkshopAction|MachineCommand|FluidAction|ResearchAction|BlueprintAction|SandboxAction|TransportAction|CavernAction|BuildingAction|PackAction|RealmAction|CreativeAction|{type:'voxel-landmark'}|{type:'voxel-building-survey'}|{type:'voxel-move';dx:number;dy:number;flightDash?:true}|{type:'voxel-snap';preserveHeight?:true}|{type:'voxel-jump'}|{type:'voxel-dive'}|{type:'voxel-break'|'voxel-place';x:number;y:number;z:number;block?:Block;rotation?:number};
+export type VoxelAction={type:'voxel-earth-warp';x:number;z:number}|WorkshopAction|MachineCommand|FluidAction|ResearchAction|BlueprintAction|SandboxAction|TransportAction|CavernAction|BuildingAction|PackAction|RealmAction|CreativeAction|{type:'voxel-landmark'}|{type:'voxel-building-survey'}|{type:'voxel-move';dx:number;dy:number;flightDash?:true;groundDash?:true}|{type:'voxel-snap';preserveHeight?:true}|{type:'voxel-jump'}|{type:'voxel-dive'}|{type:'voxel-break'|'voxel-place';x:number;y:number;z:number;block?:Block;rotation?:number};
 export const voxelWorldContains=(w:World,x:number,z:number)=>w.earthProject?inEarthWorld(w.earthProject,x,z):
  w.earthTerrain?legacyRegion(x,z):legacyRegion(x,z)||landscapeRegion(x,z);
 export const voxelWorldReady=(w:World,x:number,z:number)=>voxelWorldContains(w,x,z)&&(!w.earthProject||earthLoaded(w,x,z));
@@ -366,17 +366,21 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
   const surface=blockAt(w,Math.floor(x),Math.ceil(feet)-1,Math.floor(z));
   const dt=Math.min(.1,Math.max(0,(now-p.lastMove)/1000)),speed=water?WORLD_SCALE.swimSpeed:WORLD_SCALE.walkSpeed;
   const boost=w.gameMode==='BATTLE_ROYALE'?1:1+activeBeaconAt(w,p)*.055+(potionSeconds(w,p,'stride_draught')>0?.22:0);
-  const stride=water?1:terrainMoveFactor(surface),travel=Math.min(.45,.4*stride,dt*speed*boost*stride),length=Math.hypot(a.dx,a.dy);
+  const stride=water?1:terrainMoveFactor(surface),dash=a.groundDash===true&&!water?1.65:1;
+  const travel=Math.min(.45*dash,.4*stride*dash,dt*speed*boost*stride*dash),length=Math.hypot(a.dx,a.dy);
   let vy=p.position3D?.vy||0;
   if(!length&&!vy)return false;
   if(vy){const next=feet+vy*dt;vy-=WORLD_SCALE.gravity*dt;
    if(next>feet){if(bodyClear(w,Math.floor(x),Math.floor(z),feet,next+WORLD_SCALE.playerHeight))feet=next;else vy=-.1;}
    else {const ground=floorAt(w,Math.floor(x),Math.floor(z),feet+.01);if(ground!==null&&next<=ground){feet=ground;vy=0;}else feet=next;}
   }
-  const dx=a.dx*Math.min(boost*stride,travel/(length||1)),dz=a.dy*Math.min(boost*stride,travel/(length||1));
+  const dx=a.dx*Math.min(dash*boost*stride,travel/(length||1)),dz=a.dy*Math.min(dash*boost*stride,travel/(length||1));
   const step=(nx:number,nz:number)=>{if(!voxelWorldReady(w,nx,nz))return false;const r=WORLD_SCALE.radius;const corners=[[-r,-r],[-r,r],[r,-r],[r,r]].map(([ox,oz])=>({x:Math.floor(nx+ox),z:Math.floor(nz+oz)}));const heights=corners.map(c=>floorAt(w,c.x,c.z,feet+1));if(heights.some((h,i)=>h===null||forbiddenStep(w,corners[i].x,corners[i].z,feet,h)))return false;let next=Math.max(...heights as number[]);const pool=voxelWater(w,nx,nz,feet);if(pool&&next<pool.surface){next=Math.max(next,p.position3D?.swimming?Math.min(feet,pool.surface-.25):pool.surface-1.3);}else if(vy)next=Math.max(next,feet);if(corners.some(c=>!bodyClear(w,c.x,c.z,next)))return false;if(next<feet&&corners.some(c=>!bodyClear(w,c.x,c.z,next,feet+WORLD_SCALE.playerHeight)))return false;x=nx;z=nz;feet=next;return true;};
   const surface2D=!length&&p.position3D?.surface2D;
-  if(dx)step(x+dx,z);if(dz)step(x,z+dz);p.position3D={x,z,y:feet,oxygen:p.position3D?.oxygen,waterAt:p.position3D?.waterAt,...(surface2D?{surface2D:true,layered2D:true}:{}),...(vy?{vy}:{}),...(water?{swimming:!!p.position3D?.swimming}:{})};if(w.earthProject){p.x=Math.floor(x);p.y=Math.floor(z);}else if(legacyRegion(x,z)){p.x=Math.max(1,Math.min(WIDTH-2,Math.floor(x)));p.y=Math.max(1,Math.min(HEIGHT-2,Math.floor(z)));}p.lastMove=now;p.moveCount++;w.revision++;
+  // Retain normal walking, but sweep longer dash moves in short collision steps.
+  const samples=dash>1?Math.max(1,Math.ceil(Math.hypot(dx,dz)/.24)):1;
+  for(let i=0;i<samples;i++){if(dx)step(x+dx/samples,z);if(dz)step(x,z+dz/samples);}
+  p.position3D={x,z,y:feet,oxygen:p.position3D?.oxygen,waterAt:p.position3D?.waterAt,...(surface2D?{surface2D:true,layered2D:true}:{}),...(vy?{vy}:{}),...(water?{swimming:!!p.position3D?.swimming}:{})};if(w.earthProject){p.x=Math.floor(x);p.y=Math.floor(z);}else if(legacyRegion(x,z)){p.x=Math.max(1,Math.min(WIDTH-2,Math.floor(x)));p.y=Math.max(1,Math.min(HEIGHT-2,Math.floor(z)));}p.lastMove=now;p.moveCount++;w.revision++;
   const oasis=legacyRegion(x,z)?undergroundOasis(w,p.x,feet,p.y):undefined;if(oasis&&!p.voxelDiscoveries?.includes(oasis.id)){(p.voxelDiscoveries??=[]).push(oasis.id);p.message='地下のオアシスを発見しました！';}
   return true;
  }

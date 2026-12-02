@@ -39,3 +39,31 @@
 .rpg-camera-reset > svg { display: none; }
 
 .rpg-voxel-palette-button { display: none; }
+
+/* Camera and construction share one HUD stack. A growing palette must never
+   cover the camera buttons. Compact landscape can still lay it out as a row. */
+.rpg-world-controls {
+  position: absolute;
+  z-index: 7;
+  right: 8px;
+  bottom: 10px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 110px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.rpg-world-controls > :is(.rpg-camera-controls, .rpg-voxel-dock) {
+  position: static;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+.rpg-world-controls > .rpg-camera-controls { flex: 0 0 auto; }
+.rpg-world-controls > .rpg-voxel-dock {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

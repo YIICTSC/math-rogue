@@ -3,7 +3,10 @@ import {createServer} from 'vite';
 const loader=await createServer({publicDir:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},appType:'custom',logLevel:'error'});
 try{
  const load=path=>loader.ssrLoadModule('/src/rpg/'+path+'.ts');
- const [input,atlas,chunk,runtime,worldApi,engine]=await Promise.all(['flightInput','earthWorld/atlas','earthWorld/atlasChunk','earthWorld/atlasRuntime','earthWorld/atlasWorld','engine'].map(load));
+ const [input,atlas,chunk,runtime,worldApi,engine,voxel]=await Promise.all(['flightInput','earthWorld/atlas','earthWorld/atlasChunk','earthWorld/atlasRuntime','earthWorld/atlasWorld','engine','voxel'].map(load));
+ assert.equal(input.rpgMoveKey({code:'KeyW',key:'W'}),'w');
+ assert.equal(input.rpgMoveKey({code:'KeyW',key:'ц'}),'w');
+ assert.equal(input.rpgMoveKey({code:'',key:'ArrowUp'}),'arrowup');
  const tap=new input.ForwardFlightTap();
  assert.equal(tap.update(true,100),false);assert.equal(tap.update(true,150),false);tap.update(false,180);
  assert.equal(tap.update(true,250),true);assert.equal(tap.update(true,900),true);assert.equal(tap.update(false,910),false);
@@ -30,5 +33,21 @@ try{
  assert.equal(p.x,1003);
  p.position3D={x:1023.5,y:50,z:8.5,surface2D:false,layered2D:true};p.x=1023;
  assert.equal(act({type:'voxel-move',dx:.8,dy:0,flightDash:true},21300),false,'Unloaded chunk blocks dash');
- console.log('PASS: tap edge detection, smooth flight altitude, dash, cooldown, 2D/3D coordinates, swept collision, unloaded chunk');
+ delete p.creativeFlight;
+ const floor=voxel.terrainHeight(w,1000,8);
+ const stand=(x,z,last)=>{p.position3D={x,y:floor,z};p.x=Math.floor(x);p.y=Math.floor(z);p.lastMove=last;};
+ stand(1000.5,8.5,22000);
+ assert.equal(act({type:'voxel-move',dx:0,dy:-.256},22080),true);
+ const walk=8.5-p.position3D.z;
+ assert.ok(walk>.1);
+ stand(1000.5,8.5,22100);
+ assert.equal(act({type:'voxel-move',dx:0,dy:-.256,groundDash:true},22180),true);
+ const dash=8.5-p.position3D.z;
+ assert.ok(dash>walk*1.5,`Ground dash ${dash} should be faster than walk ${walk}`);
+ assert.equal(act({type:'voxel-move',dx:0,dy:-.256,groundDash:true},22190),false,'Ground dash keeps movement cooldown');
+ stand(1000.59,8.5,22200);
+ for(let y=floor;y<=floor+2;y++)w.voxels.edits[`1001,${y},8`]='brick';
+ assert.equal(act({type:'voxel-move',dx:.256,dy:0,groundDash:true},22280),true);
+ assert.ok(p.position3D.x<1001-.28,'Ground dash must not enter a wall');
+ console.log('PASS: ground sprint on Earth, input normalization, tap edge detection, smooth flight altitude, dash, cooldown, 2D/3D coordinates, swept collision, unloaded chunk');
 }finally{await loader.close();}

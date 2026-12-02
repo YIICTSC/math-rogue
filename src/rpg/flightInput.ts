@@ -15,3 +15,11 @@ export class ForwardFlightTap {
  }
  reset(){this.held=false;this.active=false;this.lastTap=-Infinity;}
 }
+
+// Physical WASD keys still work with Shift, Caps Lock and non-Latin input.
+const physicalMoveKey: Readonly<Record<string,string>> = {
+ KeyW:'w', KeyA:'a', KeyS:'s', KeyD:'d', ArrowUp:'arrowup', ArrowLeft:'arrowleft', ArrowDown:'arrowdown', ArrowRight:'arrowright',
+};
+export function rpgMoveKey({code,key}: Pick<KeyboardEvent,'code'|'key'>) {
+ return Object.hasOwn(physicalMoveKey,code)?physicalMoveKey[code]:key.toLowerCase();
+}
