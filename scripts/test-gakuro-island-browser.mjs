@@ -37,9 +37,12 @@ try{
  });
  for(const [width,height,file] of [[1280,800,'menu-desktop.png'],[390,844,'menu-phone.png'],[844,390,'menu-landscape.png']]){
   await page.setViewportSize({width,height});
-  const islandBounds=await card.boundingBox(),kotobaBounds=await kotoba.boundingBox();
+  // Read both cards in one layout pass after changing the viewport.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const [islandBounds,kotobaBounds]=await page.locator('button[data-mini-game-id=GAKURO_ISLAND],button[data-mini-game-id=KOTOBA_LIFE]').evaluateAll(
+    nodes=>nodes.reverse().map(el=>{const {width,height}=el.getBoundingClientRect();return {width,height};}));
   assert(islandBounds&&kotobaBounds&&Math.abs(islandBounds.height-kotobaBounds.height)<2&&Math.abs(islandBounds.width-kotobaBounds.width)<2,
-   'Island and Kotoba cards use equal grid cells at '+width+'×'+height);
+   'Island and Kotoba cards use equal grid cells at '+width+'×'+height+' (measured '+JSON.stringify([islandBounds,kotobaBounds])+')');
   assert.notEqual(await card.evaluate(el=>getComputedStyle(el).gridColumn),'1 / -1','Island cannot span the grid');
   await page.screenshot({path:join(output,file)});
  }

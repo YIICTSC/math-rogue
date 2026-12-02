@@ -6,6 +6,7 @@ import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfi
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
+import '../mini-games/gakuro-island/miniGameCardLayout.css';
 import { trans } from '../utils/textUtils';
 
 interface MiniGameSelectScreenProps {

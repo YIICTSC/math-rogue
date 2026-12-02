@@ -1,0 +1,8 @@
+/* At short landscape sizes, give every card the same row sizing rule,
+   including rows added after the original explicit grid template. */
+@media (orientation: landscape) and (max-height: 620px) {
+ .main-mini-game-select-screen .mini-game-select-grid {
+  grid-template-rows: none !important;
+  grid-auto-rows: minmax(0, 1fr) !important;
+ }
+}
