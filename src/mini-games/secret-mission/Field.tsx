@@ -1,14 +1,16 @@
 import React,{useEffect,useRef,useState} from 'react';
-import { Map as MapIcon, Radio, ScanEye, ShieldCheck, Wrench, Bell, Zap, Settings2, Crosshair, Flag } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { AVATAR_COLORS } from '../gakuro-kart/avatar';
 import BombStick from '../gakurogear/BombStick';
 import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
 import type { LanguageMode } from '../../types';
 import { MAPS, missionMap, type MissionMap } from './maps';
+import { paintMissionRoutes, ROUTE_COLORS } from './mapDesign';
 import { EMOTES, EMOTE_NAMES, ROLES, type Command, type Disruption, type Emote, type View } from './rules';
 import type { Copy } from './Settings';
 import { createMissionScene } from './scene';
 import Meeting,{Groups,facility,person,timeText} from './Meeting';
+import MissionHud,{hudCopy} from './MissionHud';
 import TaskDialog from './TaskDialog';
 import Results,{ClassReport} from './Results';
 import type { MissionProfile } from './profile';
@@ -19,6 +21,7 @@ export function MissionMapCanvas({map,view,full=false,t}:{map:MissionMap;view?:V
     const canvas=ref.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
     const x=(n:number)=>n*canvas.width/map.w,z=(n:number)=>n*canvas.height/map.d;
     ctx.fillStyle='#142837';ctx.fillRect(0,0,canvas.width,canvas.height);
+    paintMissionRoutes(ctx,map,x,z);
     for(const f of map.facilities){
       const target=(view?.assigned.includes(f.id)&&!view.completed.includes(f.id)&&view.alarm?.kind!=='signal');
       ctx.fillStyle=target?'#2c695c':'#293f51';
@@ -100,8 +103,10 @@ export default function Field({view,send,t,language,profile,onExit,quality,onQua
   const primary:Command|undefined=h.repair!==undefined?{type:'repair',id:h.repair}:h.terminal!==undefined?{type:'task',id:h.terminal}
     :h.hide?{type:'hide'}:h.door?{type:'unseal'}:h.tunnel?{type:'tunnel'}:h.meeting?{type:'meeting'}:h.camera
       ?{type:'camera',id:map.cameras.reduce((winner,cam,i,list)=>Math.hypot(cam.x-(self?.x??0),cam.z-(self?.z??0))<Math.hypot(list[winner].x-(self?.x??0),list[winner].z-(self?.z??0))?i:winner,0)}:undefined;
-  const primaryText=h.repair!==undefined?t('設備を復旧','Repair') : h.terminal!==undefined?t('学習端末を操作','Use terminal')
-    :h.hide?t('隠れる','Hide'):h.door?t('扉を開放','Unseal') : h.tunnel?t('整備通路','Service tunnel') : h.meeting?t('会議を開く','Call meeting'):h.camera?t('監視カメラ','Security camera'):t('施設を操作','Interact');
+  const L=(ja:string,en:string,hi:string)=>hudCopy(t,language,ja,en,hi);
+  const primaryText=h.repair!==undefined?L('復旧する','Repair','ふっきゅう する') : h.terminal!==undefined?L('端末を使う','Use terminal','たんまつを つかう')
+    :h.hide?L('隠れる','Hide','かくれる'):h.door?L('扉を開放','Unseal','とびらを あける') : h.tunnel?L('整備通路','Service tunnel','せいび つうろ')
+    :h.meeting?L('会議を開く','Call meeting','かいぎを ひらく'):h.camera?L('監視カメラ','Security camera','かんし カメラ'):L('使う','Use','つかう');
   const power:Command|undefined=h.special&&view.role==='medic'?{type:'ability',id:h.special}:h.stun?{type:'stun',id:h.stun}:h.special?{type:'ability',id:h.special}:undefined;
   const handle=useRef((key:Binding)=>{});handle.current=key=>{
     if(key==='map'&&view.phase==='field'){setPanel(p=>p==='map'?null:'map');return;}
@@ -171,32 +176,19 @@ export default function Field({view,send,t,language,profile,onExit,quality,onQua
   return <main className={'sm-field '+(system?'is-alarm':'')} data-secret-phase={view.phase} data-secret-group={view.group}
     data-gamepad-live={active?'vr':undefined} aria-label={t('対戦フィールド','Match field')}>
     <MissionViewport map={map} view={view} t={t} quality={quality}/>
-    <header className="sm-hud">
-      <div className="sm-hud-title"><span className="sm-brand">SECRET<span> MISSION</span></span><small>{t(MAPS[view.map].ja,MAPS[view.map].en)}{view.groups.length>1?' · '+t('班','Group')+' '+(view.group+1):''}</small></div>
-      <div className="sm-objective"><span>{t('共同任務','Shared tasks')} <b>{view.done}/{view.total}</b></span><progress max={Math.max(view.total,1)} value={view.done}/></div>
-      <strong className="sm-timer">{timeText(remaining)}</strong>
-      <button className="sm-icon" aria-label={t('操作と設定','Controls and settings')} onClick={()=>open('controls')}><Settings2 size={19}/></button>
-    </header>
+    <MissionHud view={view} t={t} language={language}
+      location={t(MAPS[view.map].ja,MAPS[view.map].en)+(view.groups.length>1?' · '+L('班','Group','はん')+' '+(view.group+1):'')}
+      near={nowHint} primaryText={primaryText} warning={warning} active={active}
+      blocked={!!panel||!!view.task||!!status} hasPower={!!power} hasPrimary={!!primary} sabotageReady={sabotageReady}
+      keyLabels={keys} onMap={()=>open('map')} onRole={()=>open('role')} onSettings={()=>open('controls')}
+      onSabotage={()=>open('systems')} onManage={()=>open('admin')} onPrimary={()=>handle.current('use')}
+      onReport={()=>handle.current('report')} onPower={()=>handle.current('action')}/>
     {view.paused&&!status&&<p role="status" className="sm-connection-banner">{t('一時停止中','Paused')}</p>}
-    {view.phase==='field'&&warning&&<div className="sm-alert" role="status"><Zap size={16}/>{warning} · {timeText((system?.ends??0)-view.now)}{system?.stations.length?' · '+system.repaired.length+'/'+system.stations.length:''}</div>}
-    {view.phase==='field'&&<aside className="sm-tools">
-      <button onClick={()=>open('map')} className="sm-map-button" aria-label={t('地図を開く','Open map')}><MissionMapCanvas map={map} view={view} t={t}/><span><MapIcon size={14}/>{t('地図','Map')}</span></button>
-      {view.role&&<button onClick={()=>open('role')} aria-label={t('役職と任務','Role and tasks')}><Flag size={15}/>{t('任務','Tasks')}</button>}
-      {shade&&!tag&&alive&&<button onClick={()=>open('systems')} aria-label={t('妨害マップ','Sabotage map')}><Zap size={15}/>{t('妨害','Sabotage')} {!sabotageReady&&timeText((view.sabotageReady??view.now)-view.now)}</button>}
-      {view.host&&<button onClick={()=>open('admin')}><Radio size={15}/>{t('進行','Manage')}</button>}
-    </aside>}
-    {view.phase==='field'&&active&&<>
-      <div className="sm-stick"><BombStick disabled={!active} en={language==='ENGLISH'} onChange={(x,z)=>{touch.current={x,z};}}/></div>
-      <div className="sm-actions">
-        {h.body&&alive&&<button className="sm-action-warning" onClick={()=>send({type:'report',id:h.body!})}><Bell size={18}/>{t('通報','Report')}</button>}
-        {power&&<button className={shade?'sm-action-warning':''} onClick={()=>send(power)}><Crosshair size={18}/>{h.stun?t('シャボン','Bubble'):t('役職アクション','Role action')}</button>}
-        <button className="sm-primary" disabled={!primary} onClick={()=>primary&&send(primary)}><Wrench size={19}/>{primaryText}</button>
-      </div>
-      <div className="sm-caption">{!alive?t('ゴーストとして学習を続けよう','Continue studying as a ghost'):nowHint||t('地図で次の端末を探そう','Use the map to find your next terminal')}</div>
-    </>}
+    {view.phase==='field'&&active&&<div className="sm-stick">
+      <BombStick disabled={!active} en={language==='ENGLISH'} onChange={(x,z)=>{touch.current={x,z};}}/>
+    </div>}
     {view.phase==='field'&&!alive&&!view.observer&&!view.settings.ghosts&&!view.task&&
       <div className="sm-caption"><button onClick={()=>send({type:'practice-task'})}>{t('個人練習をする','Practise on your own')}</button></div>}
-    {view.camera!==undefined&&<div className="sm-caption"><ScanEye size={16}/>{t('監視カメラ','Security camera')} {view.camera+1}</div>}
     {view.phase==='briefing'&&<div className="sm-overlay"><section className="sm-dialog sm-briefing" role="dialog" aria-modal="true" aria-label={t('役職発表','Role briefing')} data-side={role?.[2]}>
       <ShieldCheck size={39}/><small>{t('まもなく開始','Starting shortly')} · {timeText(remaining)}</small>
       <h2>{view.observer?t('進行・観戦','Moderator view'):tag?(shade?t('追うチーム','Chaser'):t('逃げるチーム','Runner')):role?t(role[0],role[1]):t('作戦開始','Mission starts')}</h2>
@@ -205,12 +197,14 @@ export default function Field({view,send,t,language,profile,onExit,quality,onQua
       <Groups view={view} send={send} t={t}/>
       <button onClick={onExit}>{t('退出','Leave')}</button>
     </section></div>}
-    {['talk','vote','eject'].includes(view.phase)&&<Meeting key={view.round+':'+view.group+':'+view.meeting?.by} view={view} map={map} t={t} send={send} onExit={onExit}/>}
+    {['talk','vote','eject'].includes(view.phase)&&<Meeting key={view.round+':'+view.group+':'+view.meeting?.by} view={view} map={map} t={t} language={language} send={send} onExit={onExit}/>}
     {view.phase==='result'&&!view.task&&<Results view={view} t={t} profile={profile} onExit={onExit} send={send}/>}
     {panel&&!view.task&&view.phase==='field'&&<div className="sm-overlay"><section className={'sm-dialog sm-panel '+(panel==='map'||panel==='systems'?'sm-map-panel':'')} role="dialog" aria-modal="true" aria-label={panel==='systems'?t('妨害工作','Sabotage'):panel==='role'?t('役職と任務','Role and tasks'):panel==='controls'?t('操作と設定','Controls and settings'):panel==='admin'?t('進行管理','Match management'):t('施設マップ','Facility map')}>
       <header><h2>{panel==='systems'?t('妨害工作','Sabotage'):panel==='role'?t('役職と任務','Role and tasks'):panel==='controls'?t('操作と設定','Controls and settings'):panel==='admin'?t('進行管理','Match management'):t('施設マップ','Facility map')}</h2><button onClick={()=>open(null)} aria-label={t('閉じる','Close')}>×</button></header>
       {(panel==='map'||panel==='systems')&&<>
         <MissionMapCanvas map={map} view={view} full t={t}/>
+        {panel==='map'&&<p className="sm-map-key"><span><i style={{background:ROUTE_COLORS.main}}/>{t('主通路','Main corridor')}</span>
+          <span><i style={{background:ROUTE_COLORS.service}}/>{t('整備ルート','Service loop')}</span></p>}
         {panel==='map'&&system?.kind==='signal'&&<p className="sm-warning">{t('通信障害中は任務の位置表示が消えます。','A communications outage hides task locations.')}</p>}
         {panel==='systems'&&<div className="sm-inline">{(['lights','signal','critical'] as const).map(kind=><button key={kind} disabled={!sabotageReady} onClick={()=>{send({type:'sabotage',kind});open(null);}}>{t(...alarmNames[kind])}</button>)}</div>}
         <ul className="sm-facilities">{map.facilities.map(f=><li key={f.id}><b>{f.id+1}</b><span>{t(f.ja,f.en)}</span>

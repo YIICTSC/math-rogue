@@ -157,6 +157,8 @@ try{
  for(const key of runway)await page.keyboard.press(key);
  const stick=page.getByRole('group',{name:'移動',exact:true});
  const pose=()=>page.locator('[data-island-pose]').getAttribute('data-island-pose').then(value=>value.split(',').map(Number));
+ // Input dispatch can finish before React commits the last movement frame.
+ const flushPose=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const [keyX,keyZ]=await pose();
  await page.keyboard.down('KeyW');await page.keyboard.down('KeyD');
  const diag=await page.waitForFunction(([x,z])=>{
@@ -165,7 +167,10 @@ try{
  },[keyX,keyZ]).then(handle=>handle.jsonValue());
  await page.keyboard.up('KeyW');await page.keyboard.up('KeyD');
  assert(Math.abs(diag[0]-diag[1])<.33,'W+D travel continuously on both axes');
- const atRest=await pose();await page.waitForTimeout(100);assert.deepEqual(await pose(),atRest);
+ await flushPose();
+ const atRest=await pose();
+ await page.waitForTimeout(300);
+ assert.deepEqual(await pose(),atRest,'Releasing both movement keys stops travel');
  const size=await stick.boundingBox();assert(size);
  const cx=Math.round(size.x+size.width/2),cy=Math.round(size.y+size.height/2);
  const client=await page.context().newCDPSession(page);
@@ -189,7 +194,7 @@ try{
  await page.waitForFunction(z=>Number(document.querySelector('[data-island-position]').dataset.islandPosition.split(',')[1])<z,startZ);
  await touch('touchEnd');
  await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
- await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await flushPose();
  const released=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),released,'Releasing the stick stops movement');
@@ -198,7 +203,7 @@ try{
  await touch('touchMove',cx-32,cy);
  await touch('touchCancel');
  await page.waitForFunction(()=>document.querySelector('[data-island-stick]').dataset.active==='false');
- await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await flushPose();
  const canceled=await pose();
  await page.waitForTimeout(300);
  assert.deepEqual(await pose(),canceled,'Canceled touch cannot leave movement running');

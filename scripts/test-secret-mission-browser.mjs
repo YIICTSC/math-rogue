@@ -53,8 +53,11 @@ try{
   const button=(page,name)=>page.getByRole('button',{name,exact:true});
   const go=async page=>{
     await page.goto(url,{waitUntil:'domcontentloaded'});
-    await button(page,'学習ローグ SECRET MISSION').waitFor();
+    const banner=button(page,'学習ローグ SECRET MISSION');
+    await banner.waitFor();
+    assert.equal(await banner.count(),1,'Only the dedicated footer banner launches Secret Mission');
     assert.equal(await button(page,'ステルスミッション').count(),1);
+    assert(await banner.evaluate(node=>node.closest('.game-launch-footer')!==null));
     await button(page,'学習ローグ SECRET MISSION').click();
     await page.locator('[data-secret-mission]').waitFor();
   };
@@ -63,6 +66,35 @@ try{
     const size=page.viewportSize();
     assert(box&&box.x>=-.5&&box.y>=-.5&&box.x+box.width<=size.width+.5&&box.y+box.height<=size.height+.5,selector+' fits the viewport');
   };
+
+  const title=await makePage({viewport:{width:1366,height:768}});
+  await title.goto(url,{waitUntil:'domcontentloaded'});
+  const banner=button(title,'学習ローグ SECRET MISSION');
+  await banner.waitFor();
+  await title.waitForFunction(()=>{
+    const art=document.querySelector('.vr-secret-banner img');
+    return art?.complete&&art.naturalWidth>=1000;
+  });
+  for(const [width,height] of [[1366,768],[320,568],[844,390],[568,320]]){
+    await title.setViewportSize({width,height});
+    await fit(title,'.vr-secret-banner');
+    await fit(title,'.game-launch-menu');
+    const placement=await title.evaluate(()=>{
+      const banner=document.querySelector('.vr-secret-banner').getBoundingClientRect();
+      const menu=document.querySelector('.game-launch-menu').getBoundingClientRect();
+      return [banner.top,menu.bottom,innerHeight-banner.bottom];
+    });
+    assert(placement[0]>=placement[1]-1&&placement[2]<75,'Dedicated banner sits below controls, near the bottom');
+    await title.screenshot({path:join(output,`vr-banner-${width}x${height}.png`)});
+  }
+  await banner.focus();
+  await title.keyboard.press('Enter');
+  await title.locator('[data-secret-mission]').waitFor();
+  await button(title,'戻る').click();
+  await banner.waitFor();
+  await title.waitForFunction(()=>document.activeElement?.classList.contains('vr-secret-banner'));
+  await title.close();
+  console.log('PASS dedicated illustrated VR title banner, narrow/landscape fit, keyboard launch and restored focus');
 
   const portrait=await makePage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1});
   await go(portrait);
@@ -92,6 +124,8 @@ try{
   await portrait.screenshot({path:join(output,'practice-landscape.png')});
   await button(portrait,'地図を開く').tap();
   await portrait.getByRole('dialog',{name:'施設マップ'}).waitFor();
+  await portrait.getByText('主通路',{exact:true}).waitFor();
+  await portrait.getByText('整備ルート',{exact:true}).waitFor();
   await fit(portrait,'.sm-panel');
   await portrait.screenshot({path:join(output,'map-landscape.png')});
   await portrait.close();
