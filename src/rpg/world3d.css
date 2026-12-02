@@ -67,3 +67,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.rpg-road-key-hint { display:none; }
+@media (any-pointer:fine) {
+  .rpg-map-container:has(.rpg-world-3d) .rpg-road-key-hint { display:inline; font-size:11px; }
+}

@@ -65,6 +65,7 @@ import {useCompactRpgLayout} from './mobileLayout';
 import TouchPad from './TouchPad';
 import FlightVerticalButton from './FlightVerticalButton';
 import {ForwardFlightTap,FLIGHT_VERTICAL_REPEAT_MS,rpgMoveKey} from './flightInput';
+import {ROAD_VEHICLE_INPUT_MS} from './earthWorld/roadVehicle';
 import HomeRoom from './HomeRoom';
 import LifePanel from './LifePanel';
 import { gatherCost, natureAt, resourceReady } from './life';
@@ -522,12 +523,19 @@ export default function RpgOnline({
     if (!active || interactionBlocked) destination.current = null;
     const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
     const forward=()=>held.has('w')||held.has('arrowup');
+    let driveRoom:RpgRoom|undefined;
+    const syncDriveRoom=()=>{
+      const r=room.current;
+      const next=navigation.current.threeD&&r&&latest.current.world?.roadVehicle?.riderId===r.selfId?r:undefined;
+      if(next!==driveRoom){driveRoom?.stopRoadVehicleDrive();held.clear();forwardTap.reset();spaceTap.reset();driveRoom=next;if(driveRoom?.world?.roadVehicle)setFacing(driveRoom.world.roadVehicle.heading);}
+      return driveRoom;
+    };
     const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
     const canDash=()=>navigation.current.threeD||isFlight();
     let lastStep=-Infinity,pendingDash:number|undefined;
     const clearPendingDash=()=>{window.clearTimeout(pendingDash);pendingDash=undefined;};
-    const release=(e:KeyboardEvent)=>{held.delete(rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),e.timeStamp);if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
-    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;};
+    const release=(e:KeyboardEvent)=>{held.delete(e.code==='Space'?'space':rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),e.timeStamp);if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
+    const stop=()=>{held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;driveRoom?.stopRoadVehicleDrive();};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
     const sendHorizontal=(dx:number,dy:number,dash=forwardTap.active&&dy<0)=>{
       const flight=isFlight(),speed=dash&&flight?.512:.256;
@@ -558,6 +566,13 @@ export default function RpgOnline({
         arrowright: [1, 0],
         d: [1, 0],
       };
+      const moveKey=rpgMoveKey(e),driving=syncDriveRoom();
+      if(driving&&(Object.hasOwn(dirs,moveKey)||e.code==='Space')){
+        e.preventDefault();
+        destination.current=null;walkingRoute.current=[];clearPendingDash();
+        if(!e.repeat)held.add(e.code==='Space'?'space':moveKey);
+        return;
+      }
       if(navigation.current.threeD&&["q","r"].includes(e.key.toLowerCase())){e.preventDefault();setFacing(n=>(n+(e.key.toLowerCase()==="q"?3:1))%4);return;}
       const flight=latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
       if(e.code==='Space'&&latest.current.world?.creative&&latest.current.world.started&&!latest.current.world.ended&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -579,7 +594,6 @@ export default function RpgOnline({
         if(!e.repeat){verticalHeld.add(e.code);verticalStep();}
         return;
       }
-      const moveKey=rpgMoveKey(e);
       const dir = Object.hasOwn(dirs,moveKey)?dirs[moveKey]:undefined;
       if (dir) {
         e.preventDefault();
@@ -611,13 +625,23 @@ export default function RpgOnline({
     };
     window.addEventListener("keydown", key);window.addEventListener("keyup",release);window.addEventListener("blur",stop);
     document.addEventListener('visibilitychange',stop);
-    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!latest.current.world?.creative){verticalHeld.clear();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
-    const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(!canDash())forwardTap.reset();if(!navigation.current.threeD){clearPendingDash();return;}if(pendingDash!==undefined||performance.now()-lastStep<50)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
+    const verticalTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(syncDriveRoom())return;if(!latest.current.world?.creative){verticalHeld.clear();spaceTap.reset();return;}if(!isFlight()){verticalHeld.delete('KeyC');return;}verticalStep();},FLIGHT_VERTICAL_REPEAT_MS);
+    const freeTimer=window.setInterval(()=>{if(blocked()){stop();return;}if(syncDriveRoom())return;if(!canDash())forwardTap.reset();if(!navigation.current.threeD){clearPendingDash();return;}if(pendingDash!==undefined||performance.now()-lastStep<50)return;const dx=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),dy=Number(held.has('s')||held.has('arrowdown'))-Number(forward());const l=Math.hypot(dx,dy);if(l)sendHorizontal(dx/l,dy/l);},80);
+    const driveTimer=window.setInterval(()=>{
+      if(blocked()){stop();return;}
+      const r=syncDriveRoom();
+      if(!r)return;
+      const throttle=Math.sign(Number(forward())-Number(held.has('s')||held.has('arrowdown'))) as -1|0|1;
+      const steer=Math.sign(Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))) as -1|0|1;
+      const heading=r.world?.roadVehicle?.heading;
+      if(r.tickRoadVehicleDrive(throttle,steer,held.has('space'))&&r.world?.roadVehicle?.heading!==heading)
+        setFacing(r.world!.roadVehicle!.heading);
+    },ROAD_VEHICLE_INPUT_MS);
     const timer = window.setInterval(() => {
       const w = latest.current.world,
         p = w?.players[room.current?.selfId || ""],
         target = destination.current;
-      if (!latest.current.active || !w || !p || p.nativeScene || !target)
+      if (!latest.current.active || !w || !p || p.nativeScene || syncDriveRoom() || !target)
         return;
       if(p.position3D&&(p.position3D.surface2D||!legacyRegion(p.position3D.x,p.position3D.z))){const x=Math.floor(p.position3D.x),y=Math.floor(p.position3D.z);while(walkingRoute.current[0]?.x===x&&walkingRoute.current[0]?.y===y)walkingRoute.current.shift();const next=walkingRoute.current[0];if(!next||Math.abs(next.x-x)+Math.abs(next.y-y)!==1){destination.current=null;return;}room.current?.send({type:'move',dx:next.x-x,dy:next.y-y});return;}
       while(walkingRoute.current[0]?.x===p.x && walkingRoute.current[0]?.y===p.y)walkingRoute.current.shift();
@@ -626,7 +650,7 @@ export default function RpgOnline({
       else destination.current=null;
     }, 160);
     return () => {
-      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);document.removeEventListener('visibilitychange',stop);clearInterval(freeTimer);clearInterval(verticalTimer);clearPendingDash();
+      window.removeEventListener("keydown", key);window.removeEventListener("keyup",release);window.removeEventListener("blur",stop);document.removeEventListener('visibilitychange',stop);clearInterval(freeTimer);clearInterval(verticalTimer);clearInterval(driveTimer);stop();
       clearInterval(timer);
     };
   }, [active, interactionBlocked, interact]);

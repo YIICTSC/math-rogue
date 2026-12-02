@@ -76,6 +76,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-rpg-camera-input.mjs
       - run: node scripts/test-rpg-flight-controls.mjs
+      - run: node scripts/test-rpg-earth-drive-logic.mjs
 
   earth-browser:
     runs-on: ubuntu-latest
@@ -96,6 +97,7 @@ jobs:
       - run: node scripts/test-rpg-earth-browser.mjs
       - run: node scripts/test-rpg-camera-browser.mjs
       - run: node scripts/test-rpg-camera-desktop-controls.mjs
+      - run: node scripts/test-rpg-earth-drive-controls.mjs
 
   creative-flight-browser:
     runs-on: ubuntu-latest
