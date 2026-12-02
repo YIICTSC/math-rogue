@@ -1,11 +1,11 @@
 
 import React, { useState, useRef } from 'react';
-import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock } from 'lucide-react';
+import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
 import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfig';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
-import MusicCreatorDialog, { MusicCreatorEntry } from '../music-creator/MusicCreatorDialog';
+import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
 import { trans } from '../utils/textUtils';
 
 interface MiniGameSelectScreenProps {
@@ -121,6 +121,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
+  const studio = musicCreatorCopy(languageMode);
 
   const handlePressStart = (game: MiniGameConfig) => {
     if (!isUnlocked(game)) return;
@@ -294,47 +295,57 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               : '※ボタン長押し、またはゲームに合わせてYボタンでセーブデータを削除できます'}
           </p>
           
-          <MusicCreatorEntry languageMode={languageMode} onOpen={() => setMusicCreatorOpen(true)}/>
           <div className="mini-game-select-grid grid grid-cols-2 md:grid-cols-3 gap-3 w-full mb-8 shrink-0 px-1 md:px-2">
-            {visibleGames.map((game) => (
-              <button
-                key={game.id}
-                data-gamepad-delete-target={isUnlocked(game) ? true : undefined}
-                aria-keyshortcuts={isUnlocked(game) ? 'Y' : undefined}
-                {...bindPress(game)}
-                className={`mini-game-select-card group relative bg-slate-800 border-4 border-slate-600 hover:border-white p-2 md:p-4 rounded-xl flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left transition-all shadow-xl overflow-hidden h-36 md:h-32 ${!isUnlocked(game) ? 'grayscale opacity-60' : 'hover:bg-slate-700'}`}
-                style={{ 
-                  borderColor: isUnlocked(game) ? undefined : '#475569',
-                  boxShadow: isUnlocked(game) ? `0 0 20px ${game.glowColor}` : undefined
-                }}
-              >
-                {!isUnlocked(game) && <LockedOverlay game={game} />}
-                <div className={`absolute top-0 right-0 ${game.typeColor} text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-bl-lg shadow-md z-10`}>
-                  {trans(game.typeLabel, languageMode)}
-                </div>
-                
-                <div className={`mini-game-select-card-icon p-2 md:p-3 rounded-full mb-2 md:mb-0 md:mr-3 group-hover:scale-110 transition-transform duration-300 border-2 border-white/10 shrink-0 bg-black/20`}>
-                  <MiniGameSpriteIcon game={game} />
-                </div>
+            {[null, ...visibleGames].map((game) => {
+              // The first slot is a tool, not a game with unlocks or a deletable save.
+              const unlocked = !game || isUnlocked(game);
+              const title = game ? trans(game.name, languageMode) : studio.title;
+              const titleLines = game
+                ? languageMode === 'ENGLISH' ? [title] : game.titleLines.map(line => trans(line, languageMode))
+                : studio.titleLines;
 
-                <div className="mini-game-select-card-copy flex flex-col items-center md:items-start w-full">
-                  <span
-                    data-wrap-title={game.id === 'FLIGHT_SCHOOL' || undefined}
-                    className={`mini-game-title text-sm md:text-lg font-bold mb-1 text-white transition-colors ${languageMode === 'ENGLISH' ? 'mini-game-title-english' : ''}`}
-                    aria-label={trans(game.name, languageMode)}
-                  >
-                    {languageMode === 'JAPANESE' || languageMode === 'HIRAGANA'
-                      ? game.titleLines.map((line) => (
-                          <span key={line} className="mini-game-title-line">{trans(line, languageMode)}</span>
-                        ))
-                      : <span className="mini-game-title-line">{trans(game.name, languageMode)}</span>}
-                  </span>
-                  <span className="text-[9px] md:text-[10px] text-gray-400 group-hover:text-gray-200 leading-tight block">
-                    {trans(game.description, languageMode)}
-                  </span>
-                </div>
-              </button>
-            ))}
+              return (
+                <button
+                  key={game?.id ?? 'MUSIC_CREATOR'}
+                  aria-keyshortcuts={game && unlocked ? 'Y' : undefined}
+                  data-gamepad-delete-target={game && unlocked ? true : undefined}
+                  {...(game ? bindPress(game) : {
+                    type: 'button' as const,
+                    'data-gamepad-initial-choice': true,
+                    'aria-label': title,
+                    'aria-haspopup': 'dialog' as const,
+                    onClick: () => setMusicCreatorOpen(true),
+                  })}
+                  className={`mini-game-select-card group relative bg-slate-800 border-4 border-slate-600 hover:border-white p-2 md:p-4 rounded-xl flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left transition-all shadow-xl overflow-hidden h-36 md:h-32 ${!unlocked ? 'grayscale opacity-60' : 'hover:bg-slate-700'}`}
+                  style={{
+                    borderColor: unlocked ? undefined : '#475569',
+                    boxShadow: unlocked ? `0 0 20px ${game?.glowColor ?? 'rgba(94,234,212,0.35)'}` : undefined
+                  }}
+                >
+                  {game && !unlocked && <LockedOverlay game={game} />}
+                  <div className={`absolute top-0 right-0 ${game?.typeColor ?? 'bg-teal-800'} text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-bl-lg shadow-md z-10`}>
+                    {game ? trans(game.typeLabel, languageMode) : studio.badge}
+                  </div>
+
+                  <div className="mini-game-select-card-icon p-2 md:p-3 rounded-full mb-2 md:mb-0 md:mr-3 group-hover:scale-110 transition-transform duration-300 border-2 border-white/10 shrink-0 bg-black/20">
+                    {game ? <MiniGameSpriteIcon game={game} /> : <SlidersHorizontal size={24} className="text-teal-200 max-w-full max-h-full" aria-hidden="true" />}
+                  </div>
+
+                  <div className="mini-game-select-card-copy flex flex-col items-center md:items-start w-full">
+                    <span
+                      data-wrap-title={(!game || game.id === 'FLIGHT_SCHOOL') || undefined}
+                      className={`mini-game-title text-sm md:text-lg font-bold mb-1 text-white transition-colors ${languageMode === 'ENGLISH' ? 'mini-game-title-english' : ''}`}
+                      aria-label={title}
+                    >
+                      {titleLines.map((line) => <span key={line} className="mini-game-title-line">{line}</span>)}
+                    </span>
+                    <span className="text-[9px] md:text-[10px] text-gray-400 group-hover:text-gray-200 leading-tight block">
+                      {game ? trans(game.description, languageMode) : studio.description}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           <button 

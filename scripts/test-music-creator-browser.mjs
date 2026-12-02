@@ -36,7 +36,23 @@ try {
   await page.goto(base,{waitUntil:'commit'});
   await entry.waitFor();
   assert(await entry.isEnabled(), 'Studio can open with zero points and zero game clears');
-  assert(await entry.evaluate(node=>Boolean(node.compareDocumentPosition(document.querySelector('.mini-game-select-card')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'Studio precedes the first game card');
+  for (const [width,height] of [[1280,800],[390,844],[844,390],[320,568]]) {
+    await page.setViewportSize({width,height});
+    const cards = await entry.evaluate(node => {
+      const next=node.nextElementSibling;
+      const size=el=>{const {width,height}=el.getBoundingClientRect();return [width,height];};
+      return {
+        first:node.parentElement.matches('.mini-game-select-grid') && node.parentElement.firstElementChild===node,
+        sharedClass:node.matches('.mini-game-select-card'),
+        deletable:node.hasAttribute('data-gamepad-delete-target'),
+        studio:size(node),
+        next:size(next),
+      };
+    });
+    assert(cards.first && cards.sharedClass && !cards.deletable, 'The free studio is the first card, not a full-width banner or deletable game');
+    assert(cards.studio.every((n,i)=>n>0 && Math.abs(n-cards.next[i])<1), `Studio and the next game use equal-sized cards at ${width}x${height}`);
+  }
+  await page.setViewportSize({width:1280,height:800});
   await openStudio();
   const wallet=await page.evaluate(async()=> (await import('/src/point-exchange/store.ts')).readPoints(false));
   assert.equal(wallet.earned,0);

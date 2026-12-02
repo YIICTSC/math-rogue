@@ -100,11 +100,11 @@ try {
   const miniGameCards = page.locator('.mini-game-select-card');
   assert.deepEqual(
     await miniGameCards.locator('.mini-game-title').evaluateAll((titles) =>
-      titles.slice(0, 2).map((title) => title.getAttribute('aria-label')),
+      titles.slice(0, 3).map((title) => title.getAttribute('aria-label')),
     ),
-    ['Card Club', 'Traditional Games of the World'],
+    ['Learning Rogue Music Creator', 'Card Club', 'Traditional Games of the World'],
   );
-  await miniGameCards.first().click();
+  await miniGameCards.filter({ has: page.locator('.mini-game-title[aria-label="Card Club"]') }).click();
   await page.locator('.card-club.cc-page-title').getByRole('button', { name: 'Play with CPU' }).waitFor();
   await page.locator('.card-club').getByRole('button', { name: 'Back', exact: true }).click();
 
