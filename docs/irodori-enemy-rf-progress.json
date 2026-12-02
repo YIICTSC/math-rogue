@@ -20047,6 +20047,963 @@
       },
       "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
       "sha256": "3a579806fba24f5c2f33b969903596974886e28504b67cbd57ed7045ce63ebb5"
+    },
+    "standard-mg_01-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/spawn.ogg",
+      "text": "仮面、装着。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1256465121,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面、装着。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面装着",
+        "reading": "かめんそうちゃく",
+        "expected_reading": "かめんそうちゃく",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11514300107955933,
+        "peak": 1.006310224533081,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9247330129146576
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9986971020698547
+          },
+          {
+            "text": "装",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9980422854423523
+          },
+          {
+            "text": "着",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.9977924823760986
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面装着",
+        "reading": "かめんそうちゃく",
+        "expected_reading": "かめんそうちゃく",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09604755789041519,
+        "peak": 0.8172993063926697,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.919582724571228
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9984710812568665
+          },
+          {
+            "text": "装",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9976548552513123
+          },
+          {
+            "text": "着",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.997751772403717
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "d56acb5dc2a815e82c79ba98732fd7a2d18728d2971b549dc41498a1789c8ad4"
+    },
+    "standard-mg_01-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/defense.ogg",
+      "text": "半月で受ける。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 608477767,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "半月で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "半月で受ける",
+        "reading": "はんつきでうける",
+        "expected_reading": "はんつきでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12446034699678421,
+        "peak": 0.9785978198051453,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "半",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.43563908338546753
+          },
+          {
+            "text": "月",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9812837243080139
+          },
+          {
+            "text": "で",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9896911978721619
+          },
+          {
+            "text": "受",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9348332285881042
+          },
+          {
+            "text": "ける",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.9888737201690674
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "半月で受ける",
+        "reading": "はんつきでうける",
+        "expected_reading": "はんつきでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1033448874950409,
+        "peak": 0.7984002828598022,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "半",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.36051854491233826
+          },
+          {
+            "text": "月",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9815835356712341
+          },
+          {
+            "text": "で",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9867832660675049
+          },
+          {
+            "text": "受",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9562118053436279
+          },
+          {
+            "text": "ける",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.9904084205627441
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "212fb8862770c07a1df858ae7e98e090c52c6afee937db0bec7533d356367334"
+    },
+    "standard-mg_01-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/skill.ogg",
+      "text": "仮面術式。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 280870221,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面術式。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面術式",
+        "reading": "かめんじゅつしき",
+        "expected_reading": "かめんじゅつしき",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.13371241092681885,
+        "peak": 0.9684776067733765,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9227509498596191
+          },
+          {
+            "text": "面",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9962401390075684
+          },
+          {
+            "text": "術",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9952262938022614
+          },
+          {
+            "text": "式",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.6200559139251709
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面術式",
+        "reading": "かめんじゅつしき",
+        "expected_reading": "かめんじゅつしき",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11041554808616638,
+        "peak": 0.785561203956604,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9252087771892548
+          },
+          {
+            "text": "面",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9964105486869812
+          },
+          {
+            "text": "術",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9971612095832825
+          },
+          {
+            "text": "式",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.5875498056411743
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "1d4fc805bc0c4f06287db47813e60b6ca1f89d854f3148504d560d1393765580"
+    },
+    "standard-mg_01-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/damage.ogg",
+      "text": "仮面に傷。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 753415595,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面に傷。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面に傷",
+        "reading": "かめんにきず",
+        "expected_reading": "かめんにきず",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12194535881280899,
+        "peak": 0.9881348013877869,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.868256688117981
+          },
+          {
+            "text": "面",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.9987053871154785
+          },
+          {
+            "text": "に",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9865463972091675
+          },
+          {
+            "text": "傷",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.9419373869895935
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面に傷",
+        "reading": "かめんにきず",
+        "expected_reading": "かめんにきず",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10215920954942703,
+        "peak": 0.7847937345504761,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.876419723033905
+          },
+          {
+            "text": "面",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.9987828135490417
+          },
+          {
+            "text": "に",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9884910583496094
+          },
+          {
+            "text": "傷",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.923933744430542
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "2ab514f087a28a130715cfa901388d554f8df022cb334fd0387a0a822c772b39"
+    },
+    "standard-mg_01-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/defeat.ogg",
+      "text": "素顔は見せない。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1427622754,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "素顔は見せない。",
+      "raw": {
+        "passed": true,
+        "transcript": "素顔は見せない",
+        "reading": "すがおはみせない",
+        "expected_reading": "すがおはみせない",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12752801179885864,
+        "peak": 0.9955077767372131,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "素",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.31659895181655884
+          },
+          {
+            "text": "顔",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9989446699619293
+          },
+          {
+            "text": "は",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9502820372581482
+          },
+          {
+            "text": "見",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9565157890319824
+          },
+          {
+            "text": "せ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.998836100101471
+          },
+          {
+            "text": "ない",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9965376853942871
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "素顔は見せない",
+        "reading": "すがおはみせない",
+        "expected_reading": "すがおはみせない",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.09955020993947983,
+        "peak": 0.7302404642105103,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "素",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.35190942883491516
+          },
+          {
+            "text": "顔",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9988834857940674
+          },
+          {
+            "text": "は",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9537488222122192
+          },
+          {
+            "text": "見",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9532320499420166
+          },
+          {
+            "text": "せ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9988304972648621
+          },
+          {
+            "text": "ない",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9969804883003235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "fcf5664e2e9169321dafd98995f81d188fb9af2a7fe28bb9040d48756a31bb0f"
+    },
+    "standard-mg_03-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/spawn.ogg",
+      "text": "水晶、点灯。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1195112762,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "水晶、点灯。",
+      "raw": {
+        "passed": true,
+        "transcript": "推奨点灯",
+        "reading": "すいしょうてんとう",
+        "expected_reading": "すいしょうてんとう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1469399631023407,
+        "peak": 0.7425025701522827,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "推",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.4143645763397217
+          },
+          {
+            "text": "奨",
+            "start": 0.42,
+            "end": 1.0,
+            "probability": 0.8827192485332489
+          },
+          {
+            "text": "点",
+            "start": 1.0,
+            "end": 1.32,
+            "probability": 0.2677619159221649
+          },
+          {
+            "text": "灯",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9728115200996399
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "推奨点灯",
+        "reading": "すいしょうてんとう",
+        "expected_reading": "すいしょうてんとう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12118808925151825,
+        "peak": 0.6102171540260315,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "推",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.37058553099632263
+          },
+          {
+            "text": "奨",
+            "start": 0.42,
+            "end": 1.0,
+            "probability": 0.8812195658683777
+          },
+          {
+            "text": "点",
+            "start": 1.0,
+            "end": 1.32,
+            "probability": 0.34309545159339905
+          },
+          {
+            "text": "灯",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9723720252513885
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "0706e8a70e0ae9c5e6ede6462da6d31ec33aa96435ea6dd27d544b5396627f79"
+    },
+    "standard-mg_03-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/defense.ogg",
+      "text": "結晶で守る。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1055221019,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "結晶で守る。",
+      "raw": {
+        "passed": true,
+        "transcript": "決勝で守る",
+        "reading": "けっしょうでまもる",
+        "expected_reading": "けっしょうでまもる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1557179093360901,
+        "peak": 0.7537577748298645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7870216965675354
+          },
+          {
+            "text": "勝",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.9936752915382385
+          },
+          {
+            "text": "で",
+            "start": 0.76,
+            "end": 1.16,
+            "probability": 0.9824441075325012
+          },
+          {
+            "text": "守",
+            "start": 1.16,
+            "end": 1.5,
+            "probability": 0.8877180218696594
+          },
+          {
+            "text": "る",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9989867806434631
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決勝で守る",
+        "reading": "けっしょうでまもる",
+        "expected_reading": "けっしょうでまもる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12098822742700577,
+        "peak": 0.5454728603363037,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7818698883056641
+          },
+          {
+            "text": "勝",
+            "start": 0.46,
+            "end": 0.76,
+            "probability": 0.9944303631782532
+          },
+          {
+            "text": "で",
+            "start": 0.76,
+            "end": 1.16,
+            "probability": 0.9838967323303223
+          },
+          {
+            "text": "守",
+            "start": 1.16,
+            "end": 1.5,
+            "probability": 0.8856335878372192
+          },
+          {
+            "text": "る",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9989758729934692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "be159cbdaff4e2f62903e4b002ef356e020a83ba7bc64c204b84d5e13dbce919"
+    },
+    "standard-mg_03-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/skill.ogg",
+      "text": "今だ！錬成、完成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 24698828,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "今だ！錬成、完成！",
+      "raw": {
+        "passed": true,
+        "transcript": "今だ!練成完成!",
+        "reading": "いまだれんせいかんせい",
+        "expected_reading": "いまだれんせいかんせい",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1430409848690033,
+        "peak": 0.7001367211341858,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.7472212910652161
+          },
+          {
+            "text": "だ!",
+            "start": 0.28,
+            "end": 0.86,
+            "probability": 0.9976407289505005
+          },
+          {
+            "text": "練",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.47900164127349854
+          },
+          {
+            "text": "成",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.8530770540237427
+          },
+          {
+            "text": "完成!",
+            "start": 1.54,
+            "end": 1.9,
+            "probability": 0.7839588522911072
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "今だ!練成完成!",
+        "reading": "いまだれんせいかんせい",
+        "expected_reading": "いまだれんせいかんせい",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11412767320871353,
+        "peak": 0.56215900182724,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.65768963098526
+          },
+          {
+            "text": "だ!",
+            "start": 0.28,
+            "end": 0.86,
+            "probability": 0.9977902173995972
+          },
+          {
+            "text": "練",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.5447397232055664
+          },
+          {
+            "text": "成",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.8421626091003418
+          },
+          {
+            "text": "完成!",
+            "start": 1.54,
+            "end": 1.92,
+            "probability": 0.7321135997772217
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "da878e902e3002db1d2f09c4131677b329d71a37fffbeabc6a5f14260963dec0"
+    },
+    "standard-mg_03-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/defeat.ogg",
+      "text": "負けたか、結晶、砕けた…",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1930891772,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、結晶、砕けた…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか決勝砕けた!",
+        "reading": "まけたかけっしょうくだけた",
+        "expected_reading": "まけたかけっしょうくだけた",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.15020479261875153,
+        "peak": 0.7511707544326782,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9362731873989105
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9985439777374268
+          },
+          {
+            "text": "た",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9984915256500244
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.993793249130249
+          },
+          {
+            "text": "決",
+            "start": 0.9,
+            "end": 1.24,
+            "probability": 0.6000947952270508
+          },
+          {
+            "text": "勝",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9913206696510315
+          },
+          {
+            "text": "砕",
+            "start": 1.52,
+            "end": 1.88,
+            "probability": 0.8481325209140778
+          },
+          {
+            "text": "け",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.998918890953064
+          },
+          {
+            "text": "た!",
+            "start": 2.1,
+            "end": 2.28,
+            "probability": 0.9988031387329102
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか決勝砕けた",
+        "reading": "まけたかけっしょうくだけた",
+        "expected_reading": "まけたかけっしょうくだけた",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.11775040626525879,
+        "peak": 0.5814257860183716,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9052329361438751
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9981389045715332
+          },
+          {
+            "text": "た",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9980496168136597
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.991424024105072
+          },
+          {
+            "text": "決",
+            "start": 0.9,
+            "end": 1.24,
+            "probability": 0.7245898246765137
+          },
+          {
+            "text": "勝",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9891631603240967
+          },
+          {
+            "text": "砕",
+            "start": 1.52,
+            "end": 1.88,
+            "probability": 0.8610190153121948
+          },
+          {
+            "text": "け",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.9987951517105103
+          },
+          {
+            "text": "た",
+            "start": 2.1,
+            "end": 2.26,
+            "probability": 0.9981661438941956
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "7df60234e0834aba960daa470399dbc56dff18d6238efa8c882207e61e0d762b"
     }
   },
   "references": {
@@ -22239,6 +23196,98 @@
       },
       "seed": 1638945527,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_01": {
+      "sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "text": "仮面、装着。",
+      "qa": {
+        "passed": true,
+        "transcript": "仮面装着",
+        "reading": "かめんそうちゃく",
+        "expected_reading": "かめんそうちゃく",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11711183935403824,
+        "peak": 0.8935977220535278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.933904379606247
+          },
+          {
+            "text": "面",
+            "start": 0.5,
+            "end": 0.7,
+            "probability": 0.9987379908561707
+          },
+          {
+            "text": "装",
+            "start": 0.7,
+            "end": 1.0,
+            "probability": 0.9981518685817719
+          },
+          {
+            "text": "着",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.9978786706924438
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "seed": 1991413968,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_03": {
+      "sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "text": "水晶、点灯。",
+      "qa": {
+        "passed": true,
+        "transcript": "推奨点灯",
+        "reading": "すいしょうてんとう",
+        "expected_reading": "すいしょうてんとう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.13575628399848938,
+        "peak": 0.6423707604408264,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "推",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5888471603393555
+          },
+          {
+            "text": "奨",
+            "start": 0.46,
+            "end": 0.82,
+            "probability": 0.9399351477622986
+          },
+          {
+            "text": "点",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.3743070960044861
+          },
+          {
+            "text": "灯",
+            "start": 1.14,
+            "end": 1.46,
+            "probability": 0.9843240082263947
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "seed": 1636348871,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -100542,7 +101591,3065 @@
       },
       "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
       "sha256": "79b24927f944bdbbff22cceecb480d7ec6c6c2b283d91840bcf5cbeb443e64f5"
+    },
+    "ENEMY_MG_01-ref-r0-0": {
+      "passed": true,
+      "transcript": "仮面装着",
+      "reading": "かめんそうちゃく",
+      "expected_reading": "かめんそうちゃく",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.11711183935403824,
+      "peak": 0.8935977220535278,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "仮",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.933904379606247
+        },
+        {
+          "text": "面",
+          "start": 0.5,
+          "end": 0.7,
+          "probability": 0.9987379908561707
+        },
+        {
+          "text": "装",
+          "start": 0.7,
+          "end": 1.0,
+          "probability": 0.9981518685817719
+        },
+        {
+          "text": "着",
+          "start": 1.0,
+          "end": 1.22,
+          "probability": 0.9978786706924438
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.26,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "standard-mg_01-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/spawn.ogg",
+      "text": "仮面、装着。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1256465121,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面、装着。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面装着",
+        "reading": "かめんそうちゃく",
+        "expected_reading": "かめんそうちゃく",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11514300107955933,
+        "peak": 1.006310224533081,
+        "clip_fraction": 3.74251497005988e-05,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9247330129146576
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9986971020698547
+          },
+          {
+            "text": "装",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9980422854423523
+          },
+          {
+            "text": "着",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.9977924823760986
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面装着",
+        "reading": "かめんそうちゃく",
+        "expected_reading": "かめんそうちゃく",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09604755789041519,
+        "peak": 0.8172993063926697,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.919582724571228
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9984710812568665
+          },
+          {
+            "text": "装",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9976548552513123
+          },
+          {
+            "text": "着",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.997751772403717
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "d56acb5dc2a815e82c79ba98732fd7a2d18728d2971b549dc41498a1789c8ad4"
+    },
+    "standard-mg_01-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 874774181,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、負けん一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.13404269516468048,
+        "peak": 0.9046947956085205,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.10088928043842316
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 0.86,
+            "probability": 0.6411006450653076
+          },
+          {
+            "text": "負",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.790145993232727
+          },
+          {
+            "text": "け",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.9865603446960449
+          },
+          {
+            "text": "ん",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.955826997756958
+          },
+          {
+            "text": "一",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9514045119285583
+          },
+          {
+            "text": "戦!",
+            "start": 1.56,
+            "end": 1.74,
+            "probability": 0.9536498486995697
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、負けん一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.09956563264131546,
+        "peak": 0.6390699148178101,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.10523596405982971
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 0.84,
+            "probability": 0.6424328684806824
+          },
+          {
+            "text": "負",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.6816541701555252
+          },
+          {
+            "text": "け",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.9875023365020752
+          },
+          {
+            "text": "ん",
+            "start": 1.2,
+            "end": 1.46,
+            "probability": 0.9599368572235107
+          },
+          {
+            "text": "一",
+            "start": 1.46,
+            "end": 1.56,
+            "probability": 0.9500871300697327
+          },
+          {
+            "text": "戦!",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9537463486194611
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "8e629127d8ef8a98b971fcff3e5653cc8b2d6b4ae41e69419602e204d4344751"
+    },
+    "standard-mg_01-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1682128630,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、待てん",
+        "reading": "さあまてん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.10333167016506195,
+        "peak": 1.0009764432907104,
+        "clip_fraction": 3.3967391304347826e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5739028453826904
+          },
+          {
+            "text": "あ、",
+            "start": 0.48,
+            "end": 1.12,
+            "probability": 0.6817404627799988
+          },
+          {
+            "text": "待",
+            "start": 1.3,
+            "end": 1.38,
+            "probability": 0.7627845406532288
+          },
+          {
+            "text": "て",
+            "start": 1.38,
+            "end": 1.48,
+            "probability": 0.9927461743354797
+          },
+          {
+            "text": "ん",
+            "start": 1.48,
+            "end": 1.82,
+            "probability": 0.7536073327064514
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、待てん",
+        "reading": "さあまてん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.08251525461673737,
+        "peak": 0.7224730849266052,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7422124147415161
+          },
+          {
+            "text": "あ、",
+            "start": 0.48,
+            "end": 1.12,
+            "probability": 0.7003635764122009
+          },
+          {
+            "text": "待",
+            "start": 1.3,
+            "end": 1.38,
+            "probability": 0.6815522313117981
+          },
+          {
+            "text": "て",
+            "start": 1.38,
+            "end": 1.46,
+            "probability": 0.9839593768119812
+          },
+          {
+            "text": "ん",
+            "start": 1.46,
+            "end": 1.82,
+            "probability": 0.6953423023223877
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "f5302f8d35e9a4dc06c4722425d223304bb1ac2c3b92c8909b9a70182034b225"
+    },
+    "standard-mg_01-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1169644351,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "た! 負けん一戦!",
+        "reading": "たまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11371902376413345,
+        "peak": 0.9978436231613159,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "た!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.2746047079563141
+          },
+          {
+            "text": " 負",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.8964113891124725
+          },
+          {
+            "text": "け",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.9792019724845886
+          },
+          {
+            "text": "ん",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.9830747246742249
+          },
+          {
+            "text": "一",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.8402854800224304
+          },
+          {
+            "text": "戦!",
+            "start": 1.78,
+            "end": 2.0,
+            "probability": 0.8887563943862915
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "た! 負けん一戦!",
+        "reading": "たまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.0934947282075882,
+        "peak": 0.8056589365005493,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "た!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.20735272765159607
+          },
+          {
+            "text": " 負",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.8590912520885468
+          },
+          {
+            "text": "け",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9813280701637268
+          },
+          {
+            "text": "ん",
+            "start": 1.34,
+            "end": 1.58,
+            "probability": 0.9800570011138916
+          },
+          {
+            "text": "一",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.8531240820884705
+          },
+          {
+            "text": "戦!",
+            "start": 1.78,
+            "end": 2.0,
+            "probability": 0.8810616433620453
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "5ce1de11cec9440382958c59c4523c2d6c2a5ce39a60c0675a0b5680de39bb4f"
+    },
+    "standard-mg_01-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/defense.ogg",
+      "text": "半月で受ける。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 608477767,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "半月で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "半月で受ける",
+        "reading": "はんつきでうける",
+        "expected_reading": "はんつきでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12446034699678421,
+        "peak": 0.9785978198051453,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "半",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.43563908338546753
+          },
+          {
+            "text": "月",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9812837243080139
+          },
+          {
+            "text": "で",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9896911978721619
+          },
+          {
+            "text": "受",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9348332285881042
+          },
+          {
+            "text": "ける",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.9888737201690674
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "半月で受ける",
+        "reading": "はんつきでうける",
+        "expected_reading": "はんつきでうける",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1033448874950409,
+        "peak": 0.7984002828598022,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "半",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.36051854491233826
+          },
+          {
+            "text": "月",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9815835356712341
+          },
+          {
+            "text": "で",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9867832660675049
+          },
+          {
+            "text": "受",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9562118053436279
+          },
+          {
+            "text": "ける",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.9904084205627441
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "212fb8862770c07a1df858ae7e98e090c52c6afee937db0bec7533d356367334"
+    },
+    "standard-mg_01-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/skill.ogg",
+      "text": "仮面術式。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 280870221,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面術式。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面術式",
+        "reading": "かめんじゅつしき",
+        "expected_reading": "かめんじゅつしき",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.13371241092681885,
+        "peak": 0.9684776067733765,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9227509498596191
+          },
+          {
+            "text": "面",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9962401390075684
+          },
+          {
+            "text": "術",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9952262938022614
+          },
+          {
+            "text": "式",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.6200559139251709
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面術式",
+        "reading": "かめんじゅつしき",
+        "expected_reading": "かめんじゅつしき",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11041554808616638,
+        "peak": 0.785561203956604,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9252087771892548
+          },
+          {
+            "text": "面",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9964105486869812
+          },
+          {
+            "text": "術",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9971612095832825
+          },
+          {
+            "text": "式",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.5875498056411743
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "1d4fc805bc0c4f06287db47813e60b6ca1f89d854f3148504d560d1393765580"
+    },
+    "standard-mg_01-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/damage.ogg",
+      "text": "仮面に傷。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 753415595,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "仮面に傷。",
+      "raw": {
+        "passed": true,
+        "transcript": "仮面に傷",
+        "reading": "かめんにきず",
+        "expected_reading": "かめんにきず",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12194535881280899,
+        "peak": 0.9881348013877869,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.868256688117981
+          },
+          {
+            "text": "面",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.9987053871154785
+          },
+          {
+            "text": "に",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9865463972091675
+          },
+          {
+            "text": "傷",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.9419373869895935
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "仮面に傷",
+        "reading": "かめんにきず",
+        "expected_reading": "かめんにきず",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10215920954942703,
+        "peak": 0.7847937345504761,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "仮",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.876419723033905
+          },
+          {
+            "text": "面",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.9987828135490417
+          },
+          {
+            "text": "に",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9884910583496094
+          },
+          {
+            "text": "傷",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.923933744430542
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "2ab514f087a28a130715cfa901388d554f8df022cb334fd0387a0a822c772b39"
+    },
+    "standard-mg_01-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/defeat.ogg",
+      "text": "素顔は見せない。",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1427622754,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "素顔は見せない。",
+      "raw": {
+        "passed": true,
+        "transcript": "素顔は見せない",
+        "reading": "すがおはみせない",
+        "expected_reading": "すがおはみせない",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12752801179885864,
+        "peak": 0.9955077767372131,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "素",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.31659895181655884
+          },
+          {
+            "text": "顔",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9989446699619293
+          },
+          {
+            "text": "は",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9502820372581482
+          },
+          {
+            "text": "見",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9565157890319824
+          },
+          {
+            "text": "せ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.998836100101471
+          },
+          {
+            "text": "ない",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9965376853942871
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "素顔は見せない",
+        "reading": "すがおはみせない",
+        "expected_reading": "すがおはみせない",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.09955020993947983,
+        "peak": 0.7302404642105103,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "素",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.35190942883491516
+          },
+          {
+            "text": "顔",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9988834857940674
+          },
+          {
+            "text": "は",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9537488222122192
+          },
+          {
+            "text": "見",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9532320499420166
+          },
+          {
+            "text": "せ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9988304972648621
+          },
+          {
+            "text": "ない",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9969804883003235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "fcf5664e2e9169321dafd98995f81d188fb9af2a7fe28bb9040d48756a31bb0f"
+    },
+    "ENEMY_MG_02-ref-r0-0": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.11975696682929993,
+      "peak": 1.0008561611175537,
+      "clip_fraction": 3.205128205128205e-05,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.0,
+          "end": 0.6,
+          "probability": 0.9141554236412048
+        },
+        {
+          "text": "し",
+          "start": 0.6,
+          "end": 0.74,
+          "probability": 0.710280179977417
+        },
+        {
+          "text": "出",
+          "start": 0.74,
+          "end": 0.78,
+          "probability": 0.9885391592979431
+        },
+        {
+          "text": "し",
+          "start": 0.78,
+          "end": 0.98,
+          "probability": 0.99391770362854
+        },
+        {
+          "text": "魔",
+          "start": 0.98,
+          "end": 1.16,
+          "probability": 0.9775859117507935
+        },
+        {
+          "text": "法",
+          "start": 1.16,
+          "end": 1.3,
+          "probability": 0.9992196559906006
+        },
+        {
+          "text": "です",
+          "start": 1.3,
+          "end": 1.66,
+          "probability": 0.9719475507736206
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.4000000000000001,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_02-ref-r0-1": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.13384133577346802,
+      "peak": 0.9886788725852966,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.9250607788562775
+        },
+        {
+          "text": "し",
+          "start": 0.54,
+          "end": 0.66,
+          "probability": 0.657488226890564
+        },
+        {
+          "text": "出",
+          "start": 0.66,
+          "end": 0.7,
+          "probability": 0.9868309497833252
+        },
+        {
+          "text": "し",
+          "start": 0.7,
+          "end": 0.88,
+          "probability": 0.9818903207778931
+        },
+        {
+          "text": "魔",
+          "start": 0.88,
+          "end": 1.04,
+          "probability": 0.9751117825508118
+        },
+        {
+          "text": "法",
+          "start": 1.04,
+          "end": 1.14,
+          "probability": 0.9990667700767517
+        },
+        {
+          "text": "です",
+          "start": 1.14,
+          "end": 1.46,
+          "probability": 0.977803647518158
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.26,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_02-ref-r0-2": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 2.18,
+      "rms": 0.11780120432376862,
+      "peak": 0.9917908906936646,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.8911875188350677
+        },
+        {
+          "text": "し",
+          "start": 0.52,
+          "end": 0.64,
+          "probability": 0.6577752828598022
+        },
+        {
+          "text": "出",
+          "start": 0.64,
+          "end": 0.68,
+          "probability": 0.9882875084877014
+        },
+        {
+          "text": "し",
+          "start": 0.68,
+          "end": 0.9,
+          "probability": 0.9877533316612244
+        },
+        {
+          "text": "魔",
+          "start": 0.9,
+          "end": 1.14,
+          "probability": 0.9741665124893188
+        },
+        {
+          "text": "法",
+          "start": 1.14,
+          "end": 1.32,
+          "probability": 0.9989192485809326
+        },
+        {
+          "text": "です",
+          "start": 1.32,
+          "end": 1.84,
+          "probability": 0.935462474822998
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.84,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_03-ref-r0-0": {
+      "passed": true,
+      "transcript": "推奨点灯",
+      "reading": "すいしょうてんとう",
+      "expected_reading": "すいしょうてんとう",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.13575628399848938,
+      "peak": 0.6423707604408264,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "推",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.5888471603393555
+        },
+        {
+          "text": "奨",
+          "start": 0.46,
+          "end": 0.82,
+          "probability": 0.9399351477622986
+        },
+        {
+          "text": "点",
+          "start": 0.82,
+          "end": 1.14,
+          "probability": 0.3743070960044861
+        },
+        {
+          "text": "灯",
+          "start": 1.14,
+          "end": 1.46,
+          "probability": 0.9843240082263947
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.56,
+      "tail_after_asr": 0.10000000000000009
+    },
+    "standard-mg_03-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/spawn.ogg",
+      "text": "水晶、点灯。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1195112762,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "水晶、点灯。",
+      "raw": {
+        "passed": true,
+        "transcript": "推奨点灯",
+        "reading": "すいしょうてんとう",
+        "expected_reading": "すいしょうてんとう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1469399631023407,
+        "peak": 0.7425025701522827,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "推",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.4143645763397217
+          },
+          {
+            "text": "奨",
+            "start": 0.42,
+            "end": 1.0,
+            "probability": 0.8827192485332489
+          },
+          {
+            "text": "点",
+            "start": 1.0,
+            "end": 1.32,
+            "probability": 0.2677619159221649
+          },
+          {
+            "text": "灯",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9728115200996399
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "推奨点灯",
+        "reading": "すいしょうてんとう",
+        "expected_reading": "すいしょうてんとう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12118808925151825,
+        "peak": 0.6102171540260315,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "推",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.37058553099632263
+          },
+          {
+            "text": "奨",
+            "start": 0.42,
+            "end": 1.0,
+            "probability": 0.8812195658683777
+          },
+          {
+            "text": "点",
+            "start": 1.0,
+            "end": 1.32,
+            "probability": 0.34309545159339905
+          },
+          {
+            "text": "灯",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9723720252513885
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "0706e8a70e0ae9c5e6ede6462da6d31ec33aa96435ea6dd27d544b5396627f79"
+    },
+    "standard-mg_03-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 838138142,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや!透明派、生成!",
+        "reading": "てやとうめいはせいせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.37,
+        "rms": 0.1459406465291977,
+        "peak": 0.8094873428344727,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.2802061140537262
+          },
+          {
+            "text": "や!",
+            "start": 0.24,
+            "end": 0.78,
+            "probability": 0.8701386451721191
+          },
+          {
+            "text": "透",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.6692951321601868
+          },
+          {
+            "text": "明",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.9997206330299377
+          },
+          {
+            "text": "派、",
+            "start": 1.4,
+            "end": 1.92,
+            "probability": 0.9487336575984955
+          },
+          {
+            "text": "生",
+            "start": 2.18,
+            "end": 2.22,
+            "probability": 0.4319234788417816
+          },
+          {
+            "text": "成!",
+            "start": 2.22,
+            "end": 2.34,
+            "probability": 0.9898335933685303
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.336417,
+            "end": 0.889854
+          }
+        ],
+        "last_sound": 2.36,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、透明派、生成!",
+        "reading": "てやとうめいはせいせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.37,
+        "rms": 0.12017505615949631,
+        "peak": 0.6223413348197937,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.2668297290802002
+          },
+          {
+            "text": "や、",
+            "start": 0.26,
+            "end": 0.8,
+            "probability": 0.875198245048523
+          },
+          {
+            "text": "透",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9532989263534546
+          },
+          {
+            "text": "明",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.9996606111526489
+          },
+          {
+            "text": "派、",
+            "start": 1.4,
+            "end": 1.92,
+            "probability": 0.9343478083610535
+          },
+          {
+            "text": "生",
+            "start": 2.1,
+            "end": 2.22,
+            "probability": 0.4604119062423706
+          },
+          {
+            "text": "成!",
+            "start": 2.22,
+            "end": 2.34,
+            "probability": 0.9872679114341736
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.336208,
+            "end": 0.889854
+          }
+        ],
+        "last_sound": 2.36,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "af8d60adc33eedcab0c59583db5e33e08f03e8eb20e7546a50bdb5b67e0f2ae6"
+    },
+    "standard-mg_03-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1692825219,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや!透明の鉢先生!",
+        "reading": "てやとうめいのはちせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12508803606033325,
+        "peak": 0.7646459341049194,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.19648055732250214
+          },
+          {
+            "text": "や!",
+            "start": 0.24,
+            "end": 0.68,
+            "probability": 0.9121586680412292
+          },
+          {
+            "text": "透",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.5040618777275085
+          },
+          {
+            "text": "明",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.8447402715682983
+          },
+          {
+            "text": "の",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9686699509620667
+          },
+          {
+            "text": "鉢",
+            "start": 1.24,
+            "end": 1.46,
+            "probability": 0.8423994481563568
+          },
+          {
+            "text": "先生!",
+            "start": 1.46,
+            "end": 1.82,
+            "probability": 0.35508233308792114
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.17999999999999994
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや!透明の鉢先生!",
+        "reading": "てやとうめいのはちせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.11083782464265823,
+        "peak": 0.6712344288825989,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.17892321944236755
+          },
+          {
+            "text": "や!",
+            "start": 0.26,
+            "end": 0.68,
+            "probability": 0.9039327502250671
+          },
+          {
+            "text": "透",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.4485761523246765
+          },
+          {
+            "text": "明",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.7415536642074585
+          },
+          {
+            "text": "の",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.976250946521759
+          },
+          {
+            "text": "鉢",
+            "start": 1.24,
+            "end": 1.46,
+            "probability": 0.793430745601654
+          },
+          {
+            "text": "先生!",
+            "start": 1.46,
+            "end": 1.82,
+            "probability": 0.4618079364299774
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.17999999999999994
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "47e746f84289d9adb98ed143dbf8c01fafbf9e95c4278f12e5be88052d9b9f7b"
+    },
+    "standard-mg_03-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1810142352,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、透明末先生!",
+        "reading": "てやとうめいまつせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.12968692183494568,
+        "peak": 0.6980323791503906,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.4328044354915619
+          },
+          {
+            "text": "や、",
+            "start": 0.3,
+            "end": 0.86,
+            "probability": 0.9521729946136475
+          },
+          {
+            "text": "透",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.7453781366348267
+          },
+          {
+            "text": "明",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.9992715716362
+          },
+          {
+            "text": "末",
+            "start": 1.8,
+            "end": 2.08,
+            "probability": 0.48358334973454475
+          },
+          {
+            "text": "先生!",
+            "start": 2.08,
+            "end": 2.46,
+            "probability": 0.4736810326576233
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.353917,
+            "end": 1.118542
+          }
+        ],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、透明伐先生!",
+        "reading": "てやとうめいばつせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.10218267142772675,
+        "peak": 0.5407545566558838,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.4380885064601898
+          },
+          {
+            "text": "や、",
+            "start": 0.3,
+            "end": 0.86,
+            "probability": 0.9590749144554138
+          },
+          {
+            "text": "透",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.7559611201286316
+          },
+          {
+            "text": "明",
+            "start": 1.6,
+            "end": 1.82,
+            "probability": 0.999431312084198
+          },
+          {
+            "text": "伐",
+            "start": 1.82,
+            "end": 2.02,
+            "probability": 0.5232479274272919
+          },
+          {
+            "text": "先生!",
+            "start": 2.02,
+            "end": 2.44,
+            "probability": 0.6627793908119202
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.353479,
+            "end": 1.118542
+          }
+        ],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "ffe98e4b8660d94343235f7433a9c8e625bb25061a617c44c9c12638ea711cd9"
+    },
+    "standard-mg_03-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/defense.ogg",
+      "text": "結晶で守る。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1055221019,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "結晶で守る。",
+      "raw": {
+        "passed": true,
+        "transcript": "決勝で守る",
+        "reading": "けっしょうでまもる",
+        "expected_reading": "けっしょうでまもる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1557179093360901,
+        "peak": 0.7537577748298645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7870216965675354
+          },
+          {
+            "text": "勝",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.9936752915382385
+          },
+          {
+            "text": "で",
+            "start": 0.76,
+            "end": 1.16,
+            "probability": 0.9824441075325012
+          },
+          {
+            "text": "守",
+            "start": 1.16,
+            "end": 1.5,
+            "probability": 0.8877180218696594
+          },
+          {
+            "text": "る",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9989867806434631
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決勝で守る",
+        "reading": "けっしょうでまもる",
+        "expected_reading": "けっしょうでまもる",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12098822742700577,
+        "peak": 0.5454728603363037,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7818698883056641
+          },
+          {
+            "text": "勝",
+            "start": 0.46,
+            "end": 0.76,
+            "probability": 0.9944303631782532
+          },
+          {
+            "text": "で",
+            "start": 0.76,
+            "end": 1.16,
+            "probability": 0.9838967323303223
+          },
+          {
+            "text": "守",
+            "start": 1.16,
+            "end": 1.5,
+            "probability": 0.8856335878372192
+          },
+          {
+            "text": "る",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9989758729934692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "be159cbdaff4e2f62903e4b002ef356e020a83ba7bc64c204b84d5e13dbce919"
+    },
+    "standard-mg_03-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/skill.ogg",
+      "text": "今だ！錬成、完成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 24698828,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "今だ！錬成、完成！",
+      "raw": {
+        "passed": true,
+        "transcript": "今だ!練成完成!",
+        "reading": "いまだれんせいかんせい",
+        "expected_reading": "いまだれんせいかんせい",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1430409848690033,
+        "peak": 0.7001367211341858,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.7472212910652161
+          },
+          {
+            "text": "だ!",
+            "start": 0.28,
+            "end": 0.86,
+            "probability": 0.9976407289505005
+          },
+          {
+            "text": "練",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.47900164127349854
+          },
+          {
+            "text": "成",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.8530770540237427
+          },
+          {
+            "text": "完成!",
+            "start": 1.54,
+            "end": 1.9,
+            "probability": 0.7839588522911072
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "今だ!練成完成!",
+        "reading": "いまだれんせいかんせい",
+        "expected_reading": "いまだれんせいかんせい",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.11412767320871353,
+        "peak": 0.56215900182724,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "今",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.65768963098526
+          },
+          {
+            "text": "だ!",
+            "start": 0.28,
+            "end": 0.86,
+            "probability": 0.9977902173995972
+          },
+          {
+            "text": "練",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.5447397232055664
+          },
+          {
+            "text": "成",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.8421626091003418
+          },
+          {
+            "text": "完成!",
+            "start": 1.54,
+            "end": 1.92,
+            "probability": 0.7321135997772217
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "da878e902e3002db1d2f09c4131677b329d71a37fffbeabc6a5f14260963dec0"
+    },
+    "standard-mg_03-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 432325203,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "痛っ!周辺に響い!",
+        "reading": "いたっしゅうへんにひびい",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11784404516220093,
+        "peak": 0.6578541994094849,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "痛",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.46270865201950073
+          },
+          {
+            "text": "っ!",
+            "start": 0.36,
+            "end": 0.96,
+            "probability": 0.3529037833213806
+          },
+          {
+            "text": "周",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.06323368847370148
+          },
+          {
+            "text": "辺",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.7023778259754181
+          },
+          {
+            "text": "に",
+            "start": 1.36,
+            "end": 1.62,
+            "probability": 0.9948931932449341
+          },
+          {
+            "text": "響",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.6740017831325531
+          },
+          {
+            "text": "い!",
+            "start": 1.8,
+            "end": 1.92,
+            "probability": 0.3872840702533722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた!中面に響い!",
+        "reading": "いたなかめんにひびい",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10255399346351624,
+        "peak": 0.566392183303833,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.28688332438468933
+          },
+          {
+            "text": "中",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.2534504532814026
+          },
+          {
+            "text": "面",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.38494229316711426
+          },
+          {
+            "text": "に",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9961010217666626
+          },
+          {
+            "text": "響",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.6734983623027802
+          },
+          {
+            "text": "い!",
+            "start": 1.8,
+            "end": 1.92,
+            "probability": 0.33990684151649475
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "5683b195158a47c637026e4627bc4ef964d1a33837c3179e48e0571c023e2ad9"
+    },
+    "standard-mg_03-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 370831733,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "痛っ 中綿に痺",
+        "reading": "いたっなかわたにひ",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.13128088414669037,
+        "peak": 0.7633901834487915,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "痛",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6168322563171387
+          },
+          {
+            "text": "っ",
+            "start": 0.36,
+            "end": 0.9,
+            "probability": 0.280801922082901
+          },
+          {
+            "text": " 中",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.24380867183208466
+          },
+          {
+            "text": "綿",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.6502431333065033
+          },
+          {
+            "text": "に",
+            "start": 1.2,
+            "end": 1.42,
+            "probability": 0.9774881601333618
+          },
+          {
+            "text": "痺",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.5976443439722061
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "痛っ 中綿に痺",
+        "reading": "いたっなかわたにひ",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10879552364349365,
+        "peak": 0.6434764266014099,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "痛",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.48128020763397217
+          },
+          {
+            "text": "っ",
+            "start": 0.36,
+            "end": 0.9,
+            "probability": 0.23716585338115692
+          },
+          {
+            "text": " 中",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.1383933424949646
+          },
+          {
+            "text": "綿",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.6428417414426804
+          },
+          {
+            "text": "に",
+            "start": 1.2,
+            "end": 1.42,
+            "probability": 0.9784100651741028
+          },
+          {
+            "text": "痺",
+            "start": 1.42,
+            "end": 1.58,
+            "probability": 0.5979262292385101
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "29ee56af92ff6dad2d504e151ecdfef3b14e19bb7baff1b9f48af58199c48737"
+    },
+    "standard-mg_03-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 210045155,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた!周辺にCB!",
+        "reading": "いたしゅうへんにCB",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12123600393533707,
+        "peak": 0.6936776041984558,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6968557834625244
+          },
+          {
+            "text": "周",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.127974733710289
+          },
+          {
+            "text": "辺",
+            "start": 1.36,
+            "end": 1.52,
+            "probability": 0.6443278193473816
+          },
+          {
+            "text": "に",
+            "start": 1.52,
+            "end": 1.78,
+            "probability": 0.9979842901229858
+          },
+          {
+            "text": "C",
+            "start": 1.78,
+            "end": 1.98,
+            "probability": 0.7590739130973816
+          },
+          {
+            "text": "B!",
+            "start": 1.98,
+            "end": 2.08,
+            "probability": 0.8860408663749695
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.369875,
+            "end": 0.937708
+          }
+        ],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた!周面にCB!",
+        "reading": "いたしゅうめんにCB",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10155157744884491,
+        "peak": 0.5681484937667847,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.6119197010993958
+          },
+          {
+            "text": "周",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.10170341283082962
+          },
+          {
+            "text": "面",
+            "start": 1.36,
+            "end": 1.52,
+            "probability": 0.6921231746673584
+          },
+          {
+            "text": "に",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9978274703025818
+          },
+          {
+            "text": "C",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.7115441560745239
+          },
+          {
+            "text": "B!",
+            "start": 1.98,
+            "end": 2.1,
+            "probability": 0.8988660573959351
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.374896,
+            "end": 0.937708
+          }
+        ],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "92457c72d14e7a3e168af12a23667a61d1a8130ac1a191a3feacd2c773805e03"
+    },
+    "standard-mg_03-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/defeat.ogg",
+      "text": "負けたか、結晶、砕けた…",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1930891772,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、結晶、砕けた…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか決勝砕けた!",
+        "reading": "まけたかけっしょうくだけた",
+        "expected_reading": "まけたかけっしょうくだけた",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.15020479261875153,
+        "peak": 0.7511707544326782,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9362731873989105
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9985439777374268
+          },
+          {
+            "text": "た",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9984915256500244
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.993793249130249
+          },
+          {
+            "text": "決",
+            "start": 0.9,
+            "end": 1.24,
+            "probability": 0.6000947952270508
+          },
+          {
+            "text": "勝",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9913206696510315
+          },
+          {
+            "text": "砕",
+            "start": 1.52,
+            "end": 1.88,
+            "probability": 0.8481325209140778
+          },
+          {
+            "text": "け",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.998918890953064
+          },
+          {
+            "text": "た!",
+            "start": 2.1,
+            "end": 2.28,
+            "probability": 0.9988031387329102
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか決勝砕けた",
+        "reading": "まけたかけっしょうくだけた",
+        "expected_reading": "まけたかけっしょうくだけた",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.11775040626525879,
+        "peak": 0.5814257860183716,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9052329361438751
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9981389045715332
+          },
+          {
+            "text": "た",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9980496168136597
+          },
+          {
+            "text": "か",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.991424024105072
+          },
+          {
+            "text": "決",
+            "start": 0.9,
+            "end": 1.24,
+            "probability": 0.7245898246765137
+          },
+          {
+            "text": "勝",
+            "start": 1.24,
+            "end": 1.52,
+            "probability": 0.9891631603240967
+          },
+          {
+            "text": "砕",
+            "start": 1.52,
+            "end": 1.88,
+            "probability": 0.8610190153121948
+          },
+          {
+            "text": "け",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.9987951517105103
+          },
+          {
+            "text": "た",
+            "start": 2.1,
+            "end": 2.26,
+            "probability": 0.9981661438941956
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "7df60234e0834aba960daa470399dbc56dff18d6238efa8c882207e61e0d762b"
+    },
+    "standard-hs_16-defense-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defense.ogg",
+      "text": "ホイッスル防御。",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 1480635185,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ホイッスル防御。",
+      "raw": {
+        "passed": false,
+        "transcript": "ホイする暴行",
+        "reading": "ほいするぼうこう",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.16044087707996368,
+        "peak": 0.6474823951721191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ホ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.14166870713233948
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9937969446182251
+          },
+          {
+            "text": "する",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.7347398996353149
+          },
+          {
+            "text": "暴",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.7483505010604858
+          },
+          {
+            "text": "行",
+            "start": 1.04,
+            "end": 1.38,
+            "probability": 0.9448538422584534
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.2200000000000002
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ホイする暴行",
+        "reading": "ほいするぼうこう",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.12957975268363953,
+        "peak": 0.5200881361961365,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ホ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.13474641740322113
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.52,
+            "probability": 0.993285596370697
+          },
+          {
+            "text": "する",
+            "start": 0.52,
+            "end": 0.74,
+            "probability": 0.7510037422180176
+          },
+          {
+            "text": "暴",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.7405858784914017
+          },
+          {
+            "text": "行",
+            "start": 1.04,
+            "end": 1.36,
+            "probability": 0.9502248764038086
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0.24
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "daff41e3e239e4de6a47a276667aa2ab21f0f7233dba1511e9d3df649b41fd51"
+    },
+    "standard-hs_16-defense-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defense.ogg",
+      "text": "ホイッスル防御。",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 153082679,
+      "seconds": 1.59,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ホイッスル防御。",
+      "raw": {
+        "passed": false,
+        "transcript": "ホイする!防御!",
+        "reading": "ほいするぼうぎょ",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.17659950256347656,
+        "peak": 0.7914864420890808,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ホ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.2969273626804352
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.46,
+            "probability": 0.9894747734069824
+          },
+          {
+            "text": "する!",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.6707443594932556
+          },
+          {
+            "text": "防",
+            "start": 1.04,
+            "end": 1.24,
+            "probability": 0.7591957449913025
+          },
+          {
+            "text": "御!",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.949248343706131
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ホイする!防御!",
+        "reading": "ほいするぼうぎょ",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.13009896874427795,
+        "peak": 0.5848085880279541,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ホ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.26568594574928284
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.46,
+            "probability": 0.9915891289710999
+          },
+          {
+            "text": "する!",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.6860493421554565
+          },
+          {
+            "text": "防",
+            "start": 1.04,
+            "end": 1.24,
+            "probability": 0.7761144042015076
+          },
+          {
+            "text": "御!",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9629634022712708
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "d98d72d6fc61c8f2af8597ec3bfaad5edfe5af1b68f55839662d01d8c2926f08"
+    },
+    "standard-hs_16-defense-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defense.ogg",
+      "text": "ホイッスル防御。",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 138197078,
+      "seconds": 2.03,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ホイッスル防御。",
+      "raw": {
+        "passed": false,
+        "transcript": "ほいするぼーぎょー",
+        "reading": "ほいするぼーぎょー",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.14264902472496033,
+        "peak": 0.7163088917732239,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ほ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.42598435282707214
+          },
+          {
+            "text": "い",
+            "start": 0.24,
+            "end": 0.44,
+            "probability": 0.9914239048957825
+          },
+          {
+            "text": "する",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.6626445055007935
+          },
+          {
+            "text": "ぼ",
+            "start": 0.62,
+            "end": 0.9,
+            "probability": 0.8314219117164612
+          },
+          {
+            "text": "ー",
+            "start": 0.9,
+            "end": 1.04,
+            "probability": 0.7207406163215637
+          },
+          {
+            "text": "ぎ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.42033651471138
+          },
+          {
+            "text": "ょ",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9799918532371521
+          },
+          {
+            "text": "ー",
+            "start": 1.22,
+            "end": 1.5,
+            "probability": 0.749233603477478
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.98,
+        "tail_after_asr": 0.48
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ほいするぼーぎょー",
+        "reading": "ほいするぼーぎょー",
+        "expected_reading": "ほいっするぼうぎょ",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.10421296954154968,
+        "peak": 0.5264676809310913,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ほ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.34195059537887573
+          },
+          {
+            "text": "い",
+            "start": 0.24,
+            "end": 0.44,
+            "probability": 0.990884006023407
+          },
+          {
+            "text": "する",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.7373068928718567
+          },
+          {
+            "text": "ぼ",
+            "start": 0.62,
+            "end": 0.9,
+            "probability": 0.7926699817180634
+          },
+          {
+            "text": "ー",
+            "start": 0.9,
+            "end": 1.04,
+            "probability": 0.669809103012085
+          },
+          {
+            "text": "ぎ",
+            "start": 1.04,
+            "end": 1.1,
+            "probability": 0.4446011483669281
+          },
+          {
+            "text": "ょ",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9784884452819824
+          },
+          {
+            "text": "ー",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.7049800753593445
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0.26
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "2a5bd66a22cc61b23184cbae071205f4f69df0e518c27c1c90c9d1b5193cb3db"
+    },
+    "standard-hs_16-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defeat.ogg",
+      "text": "くうっ、号令、失敗…",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 1734990696,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、号令、失敗…",
+      "raw": {
+        "passed": false,
+        "transcript": "クオー 合礼 失敗",
+        "reading": "くおーごうれいしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.16113139688968658,
+        "peak": 0.8752273321151733,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.549934983253479
+          },
+          {
+            "text": "オ",
+            "start": 0.3,
+            "end": 0.9,
+            "probability": 0.8303704857826233
+          },
+          {
+            "text": "ー",
+            "start": 0.9,
+            "end": 1.2,
+            "probability": 0.359490305185318
+          },
+          {
+            "text": " 合",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.5793483853340149
+          },
+          {
+            "text": "礼",
+            "start": 1.36,
+            "end": 1.6,
+            "probability": 0.7596588730812073
+          },
+          {
+            "text": " 失",
+            "start": 1.76,
+            "end": 1.9,
+            "probability": 0.9965212345123291
+          },
+          {
+            "text": "敗",
+            "start": 1.9,
+            "end": 2.06,
+            "probability": 0.991951197385788
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.469562,
+            "end": 1.083813
+          }
+        ],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クオー 合礼 失敗",
+        "reading": "くおーごうれいしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.11860597878694534,
+        "peak": 0.6450192928314209,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6590507626533508
+          },
+          {
+            "text": "オ",
+            "start": 0.3,
+            "end": 0.9,
+            "probability": 0.821251630783081
+          },
+          {
+            "text": "ー",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.3754328489303589
+          },
+          {
+            "text": " 合",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.5628094673156738
+          },
+          {
+            "text": "礼",
+            "start": 1.36,
+            "end": 1.6,
+            "probability": 0.7190437316894531
+          },
+          {
+            "text": " 失",
+            "start": 1.78,
+            "end": 1.9,
+            "probability": 0.9967238306999207
+          },
+          {
+            "text": "敗",
+            "start": 1.9,
+            "end": 2.06,
+            "probability": 0.9930075705051422
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.468229,
+            "end": 1.085167
+          }
+        ],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "0cfdb3279669056212b3776f6df1e62c7d6492846c83cf8a6d4a41ccd9bc7a25"
+    },
+    "standard-hs_16-defeat-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defeat.ogg",
+      "text": "くうっ、号令、失敗…",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 429475577,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、号令、失敗…",
+      "raw": {
+        "passed": false,
+        "transcript": "クー、合礼、失敗",
+        "reading": "くーごうれいしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.16820761561393738,
+        "peak": 0.9970295429229736,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.28918445110321045
+          },
+          {
+            "text": "ー、",
+            "start": 0.3,
+            "end": 0.76,
+            "probability": 0.8547627329826355
+          },
+          {
+            "text": "合",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.42334455251693726
+          },
+          {
+            "text": "礼、",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.6469839066267014
+          },
+          {
+            "text": "失",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9881578087806702
+          },
+          {
+            "text": "敗",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9920492172241211
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くー!ごーれー!失敗!",
+        "reading": "くーごーれーしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.13223013281822205,
+        "peak": 0.7833712100982666,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.37427815794944763
+          },
+          {
+            "text": "ー!",
+            "start": 0.34,
+            "end": 0.76,
+            "probability": 0.5007625818252563
+          },
+          {
+            "text": "ご",
+            "start": 0.94,
+            "end": 0.94,
+            "probability": 0.21058273315429688
+          },
+          {
+            "text": "ー",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.928303062915802
+          },
+          {
+            "text": "れ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.9860965609550476
+          },
+          {
+            "text": "ー!",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.6889902949333191
+          },
+          {
+            "text": "失",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.7556172013282776
+          },
+          {
+            "text": "敗!",
+            "start": 1.56,
+            "end": 1.66,
+            "probability": 0.9846458435058594
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "cd3c58e1c2e5665e96d2358ee338919ac53605a78adeb9cc3a6e5b4c1377b07d"
+    },
+    "standard-hs_16-defeat-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_16/defeat.ogg",
+      "text": "くうっ、号令、失敗…",
+      "speaker": "ENEMY_HS_16",
+      "gender": "male",
+      "seed": 747523579,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、号令、失敗…",
+      "raw": {
+        "passed": false,
+        "transcript": "くー、これ、失敗",
+        "reading": "くーこれしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.15719015896320343,
+        "peak": 0.9417649507522583,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.40951746702194214
+          },
+          {
+            "text": "ー、",
+            "start": 0.36,
+            "end": 1.26,
+            "probability": 0.5031781792640686
+          },
+          {
+            "text": "これ、",
+            "start": 1.44,
+            "end": 1.66,
+            "probability": 0.4200741648674011
+          },
+          {
+            "text": "失",
+            "start": 2.04,
+            "end": 2.1,
+            "probability": 0.8212544918060303
+          },
+          {
+            "text": "敗",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.998516172170639
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.377542,
+            "end": 1.157125
+          }
+        ],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くー、これ、失敗!",
+        "reading": "くーこれしっぱい",
+        "expected_reading": "くうっごうれいしっぱい",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.1153990626335144,
+        "peak": 0.6941125392913818,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.45167800784111023
+          },
+          {
+            "text": "ー、",
+            "start": 0.36,
+            "end": 1.26,
+            "probability": 0.48609453439712524
+          },
+          {
+            "text": "これ、",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.28420162200927734
+          },
+          {
+            "text": "失",
+            "start": 2.04,
+            "end": 2.1,
+            "probability": 0.8522189855575562
+          },
+          {
+            "text": "敗!",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.9986173808574677
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.362125,
+            "end": 1.157563
+          }
+        ],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a",
+      "sha256": "f5bb39a1af4d0c87942b0acc10afd5260f88910dee8a01b41d83e9c1fb1b8e07"
     }
   },
-  "remaining": 717
+  "remaining": 708
 }
