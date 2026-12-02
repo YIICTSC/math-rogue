@@ -8,6 +8,7 @@ import IslandScene from './IslandScene';
 import {IslandHome} from './IslandHome';
 import {homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
+import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
 import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type DishId} from './farmCatalog';
@@ -400,6 +401,22 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):result.code==='too-far'?L('住民が移動しました。そばで話しかけよう。','The resident moved. Walk closer.','じゅうみんが いどうしたよ。そばまで いこう。'):L('今はこの贈り物を渡せません。','You cannot give this gift right now.','いまは この おくりものを わたせないよ。'));
  };
+ const useResidentErrand=(action:'accept'|'deliver')=>{
+   const base=current.current;if(!base||!activeResidentId||studyAt.current!==null)return;
+   const result=(action==='accept'?acceptResidentErrand:deliverResidentErrand)(base,activeResidentId);
+   if(result.code==='accepted'){
+     update(result.state);setSaveFailure(!persistSlot(result.state));
+     setMessage(L('おつかいを引き受けました。','Errand accepted.','おつかいを ひきうけたよ。'));
+   }else if(result.code==='delivered'){
+     update(result.state);setSaveFailure(!persistSlot(result.state));
+     setMessage(L('おつかい完了。お礼を受け取りました！','Errand complete. You received your reward!','おつかい おわり。おれいを もらったよ！'));
+     if(sound)audioService.playSound('select');
+   }else {
+     setMessage(result.code==='too-far'?L('住民のそばで話そう。','Move closer to the resident.','じゅうみんの そばで はなそう。'):
+       result.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):
+       L('今はおつかいを進められません。','This errand can’t be updated right now.','いまは おつかいを すすめられないよ。'));
+   }
+ };
  const openHome=()=>{
    const base=current.current;
    if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
@@ -633,7 +650,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?activeResident.dialogue:lang===1?'Good to see you! '+scheduleLabel(activeResident.schedule)+'.':'あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。'}
-       notice={message} lang={lang} itemName={item} onGift={sendGift}/>}
+       notice={message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}/>}
       {panel==='farm'&&activeFarm&&state&&<IslandFarmPanel plot={activeFarm} lang={lang} crops={farmOptions} growth={activeFarm.waterings} notice={message} hasCan={state.inventory.wateringCan>0}
        onSow={crop=>useFarm(s=>sowCrop(s,activeFarm.id,crop as CropId))}
        onWater={()=>useFarm(s=>waterCrop(s,activeFarm.id))}
@@ -709,7 +726,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
       {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={state?homeEntrance(state):undefined}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角はマイテントです。','Orange marks your location, X marks dig spots, brown tiles are gardens, and the green triangle is your tent.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは テントだよ。')}</p></>}
-      {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}</small></li>)}</ul>}
+      {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}{state&&residentErrand(state,r.id)?.status==='accepted'?' · '+L('おつかい中','Errand active','おつかいちゅう'):''}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}
       {panel==='settings'&&<div className="island-settings">
