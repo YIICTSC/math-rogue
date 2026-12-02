@@ -22870,6 +22870,357 @@
       },
       "reference_sha256": "7cb34f2fb4bfeecdc52be348872585f13507ca7b3ae982a83698a66da13841e3",
       "sha256": "0b6a0606f4033d7bd206156f7d15ff5c0a6d71fd27e9e046ef43b637d7c7829e"
+    },
+    "standard-mg_14-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/spawn.ogg",
+      "text": "さあ、冷気、整列。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1223201124,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、冷気、整列。",
+      "raw": {
+        "passed": true,
+        "transcript": "さあ、礼器、整列",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.11974943429231644,
+        "peak": 1.003805160522461,
+        "clip_fraction": 2.8669724770642203e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7085605263710022
+          },
+          {
+            "text": "あ、",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.605228066444397
+          },
+          {
+            "text": "礼",
+            "start": 0.76,
+            "end": 0.86,
+            "probability": 0.6583289206027985
+          },
+          {
+            "text": "器、",
+            "start": 0.86,
+            "end": 1.3,
+            "probability": 0.44751983880996704
+          },
+          {
+            "text": "整",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.7576473951339722
+          },
+          {
+            "text": "列",
+            "start": 1.56,
+            "end": 1.74,
+            "probability": 0.9393818974494934
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "さあ、礼器、整列。",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.09963760524988174,
+        "peak": 0.8376064300537109,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6563870906829834
+          },
+          {
+            "text": "あ、",
+            "start": 0.46,
+            "end": 0.74,
+            "probability": 0.6178627610206604
+          },
+          {
+            "text": "礼",
+            "start": 0.74,
+            "end": 0.86,
+            "probability": 0.6738241165876389
+          },
+          {
+            "text": "器、",
+            "start": 0.86,
+            "end": 1.28,
+            "probability": 0.4176385998725891
+          },
+          {
+            "text": "整",
+            "start": 1.46,
+            "end": 1.54,
+            "probability": 0.737537682056427
+          },
+          {
+            "text": "列。",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9482747316360474
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "d0714d88dcc9bb92c38d339aeb299eab7b88d46ef458d09e8008e3c6f43fa6a9"
+    },
+    "standard-mg_14-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/skill.ogg",
+      "text": "氷面、反射。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 668187562,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "氷面、反射。",
+      "raw": {
+        "passed": true,
+        "transcript": "表面反射",
+        "reading": "ひょうめんはんしゃ",
+        "expected_reading": "ひょうめんはんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12973445653915405,
+        "peak": 0.9971655607223511,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8039155006408691
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.82,
+            "probability": 0.990441083908081
+          },
+          {
+            "text": "反",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.6888143420219421
+          },
+          {
+            "text": "射",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9999361038208008
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "表面反射",
+        "reading": "ひょうめんはんしゃ",
+        "expected_reading": "ひょうめんはんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10041853785514832,
+        "peak": 0.766852855682373,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8444034457206726
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.82,
+            "probability": 0.990190863609314
+          },
+          {
+            "text": "反",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.7211289405822754
+          },
+          {
+            "text": "射",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9999350905418396
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "f28fc02f0e4fe3d5a7bd6875988dfcc38eb0097aee18ad456ff58a80ae3ea76c"
+    },
+    "standard-mg_14-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/damage.ogg",
+      "text": "くっ、槍先が欠けた。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 421011690,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、槍先が欠けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "くっ、槍先が欠けた",
+        "reading": "くっやりさきがかけた",
+        "expected_reading": "くっやりさきがかけた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.12503962218761444,
+        "peak": 0.9881253242492676,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6950798630714417
+          },
+          {
+            "text": "っ、",
+            "start": 0.4,
+            "end": 0.82,
+            "probability": 0.5363156795501709
+          },
+          {
+            "text": "槍",
+            "start": 0.94,
+            "end": 1.06,
+            "probability": 0.8157840371131897
+          },
+          {
+            "text": "先",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.705153226852417
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9969744682312012
+          },
+          {
+            "text": "欠",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.8549171686172485
+          },
+          {
+            "text": "け",
+            "start": 1.54,
+            "end": 1.64,
+            "probability": 0.998687207698822
+          },
+          {
+            "text": "た",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.9994741082191467
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "くっ、槍先が欠けた",
+        "reading": "くっやりさきがかけた",
+        "expected_reading": "くっやりさきがかけた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.10113091766834259,
+        "peak": 0.7931667566299438,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.7480812072753906
+          },
+          {
+            "text": "っ、",
+            "start": 0.4,
+            "end": 0.82,
+            "probability": 0.5408973097801208
+          },
+          {
+            "text": "槍",
+            "start": 0.94,
+            "end": 1.06,
+            "probability": 0.8333247601985931
+          },
+          {
+            "text": "先",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.6574736833572388
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9966897964477539
+          },
+          {
+            "text": "欠",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.8529404699802399
+          },
+          {
+            "text": "け",
+            "start": 1.54,
+            "end": 1.64,
+            "probability": 0.9986975193023682
+          },
+          {
+            "text": "た",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.999416708946228
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "17604ca958bf5e2fd2b0cf615d833520d6de7820722d3541ceaa2977d168bab4"
     }
   },
   "references": {
@@ -25396,6 +25747,64 @@
       },
       "seed": 1843323531,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡界の幻術師。外見は鏡片、銀の衣、反射光で輪郭が揺れる幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_14": {
+      "sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "text": "さあ、冷気、整列。",
+      "qa": {
+        "passed": true,
+        "transcript": "さあ、霊気整列",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.12819147109985352,
+        "peak": 0.9146630167961121,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7303615808486938
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 0.86,
+            "probability": 0.5441928505897522
+          },
+          {
+            "text": "霊",
+            "start": 0.86,
+            "end": 0.98,
+            "probability": 0.6185743883252144
+          },
+          {
+            "text": "気",
+            "start": 0.98,
+            "end": 1.18,
+            "probability": 0.7789706587791443
+          },
+          {
+            "text": "整",
+            "start": 1.18,
+            "end": 1.5,
+            "probability": 0.6744346022605896
+          },
+          {
+            "text": "列",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.9223783612251282
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0.4600000000000002
+      },
+      "seed": 579058673,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -115434,7 +115843,2701 @@
       },
       "reference_sha256": "0cc61138cd4b0a24b833dd304ee8c23e76c933d23a4fbd295262636f30ee40ca",
       "sha256": "02fd2324b6179e8ca4e001d367da1c4714835cf86d30565ee4fea13a54c185ea"
+    },
+    "ENEMY_MG_13-ref-r0-0": {
+      "passed": false,
+      "transcript": "第一哀罪、構え!",
+      "reading": "だいいちあいつみかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 1.81,
+      "rms": 0.14161182940006256,
+      "peak": 0.8118225336074829,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第一",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.5351170897483826
+        },
+        {
+          "text": "哀",
+          "start": 0.52,
+          "end": 0.76,
+          "probability": 0.6893210113048553
+        },
+        {
+          "text": "罪、",
+          "start": 0.76,
+          "end": 1.12,
+          "probability": 0.7497283816337585
+        },
+        {
+          "text": "構",
+          "start": 1.42,
+          "end": 1.48,
+          "probability": 0.8371962904930115
+        },
+        {
+          "text": "え!",
+          "start": 1.48,
+          "end": 1.62,
+          "probability": 0.9929912090301514
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.58,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_13-ref-r0-1": {
+      "passed": false,
+      "transcript": "第1来、構え!",
+      "reading": "だい1らいかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 1.59,
+      "rms": 0.13291721045970917,
+      "peak": 0.7993830442428589,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.37946221232414246
+        },
+        {
+          "text": "1",
+          "start": 0.34,
+          "end": 0.48,
+          "probability": 0.9669166207313538
+        },
+        {
+          "text": "来、",
+          "start": 0.48,
+          "end": 1.06,
+          "probability": 0.2898293435573578
+        },
+        {
+          "text": "構",
+          "start": 1.38,
+          "end": 1.42,
+          "probability": 0.8851156830787659
+        },
+        {
+          "text": "え!",
+          "start": 1.42,
+          "end": 1.56,
+          "probability": 0.9919822812080383
+        }
+      ],
+      "gaps": [
+        {
+          "start": 0.549333,
+          "end": 1.18625
+        }
+      ],
+      "last_sound": 1.5,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_13-ref-r0-2": {
+      "passed": false,
+      "transcript": "第1ライン、構え!",
+      "reading": "だい1らいんかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 2.03,
+      "rms": 0.10990873724222183,
+      "peak": 0.9647487998008728,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.4047659635543823
+        },
+        {
+          "text": "1",
+          "start": 0.48,
+          "end": 0.66,
+          "probability": 0.9865390658378601
+        },
+        {
+          "text": "ライ",
+          "start": 0.66,
+          "end": 0.84,
+          "probability": 0.5173331499099731
+        },
+        {
+          "text": "ン、",
+          "start": 0.84,
+          "end": 1.3,
+          "probability": 0.9953516721725464
+        },
+        {
+          "text": "構",
+          "start": 1.44,
+          "end": 1.5,
+          "probability": 0.548080563545227
+        },
+        {
+          "text": "え!",
+          "start": 1.5,
+          "end": 1.72,
+          "probability": 0.9883928894996643
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.58,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_14-ref-r0-0": {
+      "passed": false,
+      "transcript": "さあ礼儀、成立!",
+      "reading": "さあれいぎせいりつ",
+      "expected_reading": "さあれいきせいれつ",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.12104383111000061,
+      "peak": 0.631416916847229,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.8583133816719055
+        },
+        {
+          "text": "あ",
+          "start": 0.36,
+          "end": 0.54,
+          "probability": 0.7012898921966553
+        },
+        {
+          "text": "礼",
+          "start": 0.54,
+          "end": 0.66,
+          "probability": 0.6465334594249725
+        },
+        {
+          "text": "儀、",
+          "start": 0.66,
+          "end": 1.34,
+          "probability": 0.8192858397960663
+        },
+        {
+          "text": "成",
+          "start": 1.6,
+          "end": 1.68,
+          "probability": 0.5932102799415588
+        },
+        {
+          "text": "立!",
+          "start": 1.68,
+          "end": 1.84,
+          "probability": 0.7144757509231567
+        }
+      ],
+      "gaps": [
+        {
+          "start": 0.742042,
+          "end": 1.292271
+        }
+      ],
+      "last_sound": 1.84,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_14-ref-r0-1": {
+      "passed": false,
+      "transcript": "さあ、礼儀整列",
+      "reading": "さあれいぎせいれつ",
+      "expected_reading": "さあれいきせいれつ",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.13427945971488953,
+      "peak": 0.641874372959137,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.7679550647735596
+        },
+        {
+          "text": "あ、",
+          "start": 0.4,
+          "end": 0.62,
+          "probability": 0.5761058926582336
+        },
+        {
+          "text": "礼",
+          "start": 0.62,
+          "end": 0.8,
+          "probability": 0.7736667394638062
+        },
+        {
+          "text": "儀",
+          "start": 0.8,
+          "end": 1.14,
+          "probability": 0.7585206925868988
+        },
+        {
+          "text": "整",
+          "start": 1.14,
+          "end": 1.42,
+          "probability": 0.6463934779167175
+        },
+        {
+          "text": "列",
+          "start": 1.42,
+          "end": 1.7,
+          "probability": 0.9766469597816467
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.68,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_14-ref-r0-2": {
+      "passed": true,
+      "transcript": "さあ、霊気整列",
+      "reading": "さあれいきせいれつ",
+      "expected_reading": "さあれいきせいれつ",
+      "exact": true,
+      "duration": 2.18,
+      "rms": 0.12819147109985352,
+      "peak": 0.9146630167961121,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.7303615808486938
+        },
+        {
+          "text": "あ、",
+          "start": 0.52,
+          "end": 0.86,
+          "probability": 0.5441928505897522
+        },
+        {
+          "text": "霊",
+          "start": 0.86,
+          "end": 0.98,
+          "probability": 0.6185743883252144
+        },
+        {
+          "text": "気",
+          "start": 0.98,
+          "end": 1.18,
+          "probability": 0.7789706587791443
+        },
+        {
+          "text": "整",
+          "start": 1.18,
+          "end": 1.5,
+          "probability": 0.6744346022605896
+        },
+        {
+          "text": "列",
+          "start": 1.5,
+          "end": 1.72,
+          "probability": 0.9223783612251282
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.18,
+      "tail_after_asr": 0.4600000000000002
+    },
+    "standard-mg_14-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/spawn.ogg",
+      "text": "さあ、冷気、整列。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1121298817,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、冷気、整列。",
+      "raw": {
+        "passed": true,
+        "transcript": "さあ、礼器、整列",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12735511362552643,
+        "peak": 0.9993168115615845,
+        "clip_fraction": 3.205128205128205e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.6365609169006348
+          },
+          {
+            "text": "あ、",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.7054904103279114
+          },
+          {
+            "text": "礼",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.733715757727623
+          },
+          {
+            "text": "器、",
+            "start": 0.76,
+            "end": 1.06,
+            "probability": 0.4039299786090851
+          },
+          {
+            "text": "整",
+            "start": 1.22,
+            "end": 1.28,
+            "probability": 0.7293543815612793
+          },
+          {
+            "text": "列",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9676103591918945
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、礼儀、成立",
+        "reading": "さあれいぎせいりつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.09779226779937744,
+        "peak": 0.78544020652771,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.6569471955299377
+          },
+          {
+            "text": "あ、",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.6979458332061768
+          },
+          {
+            "text": "礼",
+            "start": 0.72,
+            "end": 0.78,
+            "probability": 0.7631522417068481
+          },
+          {
+            "text": "儀、",
+            "start": 0.78,
+            "end": 1.12,
+            "probability": 0.8363105058670044
+          },
+          {
+            "text": "成",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.2887202799320221
+          },
+          {
+            "text": "立",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.7669498324394226
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "837b1c3fdec06e0abe00c0478772b5eb71fa59025c7d9423424a65e3b7ecf369"
+    },
+    "standard-mg_14-spawn-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/spawn.ogg",
+      "text": "さあ、冷気、整列。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1411498948,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、冷気、整列。",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ礼儀整列",
+        "reading": "さあれいぎせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1349474936723709,
+        "peak": 1.000992774963379,
+        "clip_fraction": 7.267441860465116e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7915076017379761
+          },
+          {
+            "text": "あ",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.6853885054588318
+          },
+          {
+            "text": "礼",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.5627683028578758
+          },
+          {
+            "text": "儀",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.9316881895065308
+          },
+          {
+            "text": "整",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.46955716609954834
+          },
+          {
+            "text": "列",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9441102147102356
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ礼儀整列",
+        "reading": "さあれいぎせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10649339109659195,
+        "peak": 0.8042908906936646,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.796673059463501
+          },
+          {
+            "text": "あ",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.6803549528121948
+          },
+          {
+            "text": "礼",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.5619383119046688
+          },
+          {
+            "text": "儀",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.9142221808433533
+          },
+          {
+            "text": "整",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.4865042567253113
+          },
+          {
+            "text": "列",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9642344117164612
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "44649014b9582775d94a30f2905f8065b8984b1a7f414dd662326f5ff899a37a"
+    },
+    "standard-mg_14-spawn-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/spawn.ogg",
+      "text": "さあ、冷気、整列。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1223201124,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、冷気、整列。",
+      "raw": {
+        "passed": true,
+        "transcript": "さあ、礼器、整列",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.11974943429231644,
+        "peak": 1.003805160522461,
+        "clip_fraction": 2.8669724770642203e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7085605263710022
+          },
+          {
+            "text": "あ、",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.605228066444397
+          },
+          {
+            "text": "礼",
+            "start": 0.76,
+            "end": 0.86,
+            "probability": 0.6583289206027985
+          },
+          {
+            "text": "器、",
+            "start": 0.86,
+            "end": 1.3,
+            "probability": 0.44751983880996704
+          },
+          {
+            "text": "整",
+            "start": 1.48,
+            "end": 1.56,
+            "probability": 0.7576473951339722
+          },
+          {
+            "text": "列",
+            "start": 1.56,
+            "end": 1.74,
+            "probability": 0.9393818974494934
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "さあ、礼器、整列。",
+        "reading": "さあれいきせいれつ",
+        "expected_reading": "さあれいきせいれつ",
+        "exact": true,
+        "duration": 2.18,
+        "rms": 0.09963760524988174,
+        "peak": 0.8376064300537109,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6563870906829834
+          },
+          {
+            "text": "あ、",
+            "start": 0.46,
+            "end": 0.74,
+            "probability": 0.6178627610206604
+          },
+          {
+            "text": "礼",
+            "start": 0.74,
+            "end": 0.86,
+            "probability": 0.6738241165876389
+          },
+          {
+            "text": "器、",
+            "start": 0.86,
+            "end": 1.28,
+            "probability": 0.4176385998725891
+          },
+          {
+            "text": "整",
+            "start": 1.46,
+            "end": 1.54,
+            "probability": 0.737537682056427
+          },
+          {
+            "text": "列。",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9482747316360474
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "d0714d88dcc9bb92c38d339aeb299eab7b88d46ef458d09e8008e3c6f43fa6a9"
+    },
+    "standard-mg_14-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/attack.ogg",
+      "text": "氷槍、貫け。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1869558430,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "氷槍、貫け。",
+      "raw": {
+        "passed": false,
+        "transcript": "表装を貫け!",
+        "reading": "ひょうそうをつらぬけ",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.1267717480659485,
+        "peak": 0.9227769374847412,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.3226673901081085
+          },
+          {
+            "text": "装",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.6916179656982422
+          },
+          {
+            "text": "を",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.8033543825149536
+          },
+          {
+            "text": "貫",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.9950815737247467
+          },
+          {
+            "text": "け!",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.9818559288978577
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "表装を貫け!",
+        "reading": "ひょうそうをつらぬけ",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.1036478653550148,
+        "peak": 0.7336263060569763,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.36217015981674194
+          },
+          {
+            "text": "装",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.7016205936670303
+          },
+          {
+            "text": "を",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.6872626543045044
+          },
+          {
+            "text": "貫",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.9948962926864624
+          },
+          {
+            "text": "け!",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.979951024055481
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "c8e2184d6caec5f762cf797d3017a75ee9d1cf0d0633b7d6ffed6c6a51fa9033"
+    },
+    "standard-mg_14-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/attack.ogg",
+      "text": "氷槍、貫け。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1827806523,
+      "seconds": 1.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "氷槍、貫け。",
+      "raw": {
+        "passed": false,
+        "transcript": "",
+        "reading": "",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.10958961397409439,
+        "peak": 1.004908561706543,
+        "clip_fraction": 9.259259259259259e-05,
+        "words": [],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 1.34
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "",
+        "reading": "",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.09071404486894608,
+        "peak": 0.7944140434265137,
+        "clip_fraction": 0.0,
+        "words": [],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 1.34
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "2aa873b6d4bb25a9fddcb7b102bbaad2db77ced7f6a9d1d025b22e634a791f6f"
+    },
+    "standard-mg_14-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/attack.ogg",
+      "text": "氷槍、貫け。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 372217389,
+      "seconds": 1.71,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "氷槍、貫け。",
+      "raw": {
+        "passed": false,
+        "transcript": "ひょうそうつらぬけ",
+        "reading": "ひょうそうつらぬけ",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.12688048183918,
+        "peak": 0.9148201942443848,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ひ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.035476088523864746
+          },
+          {
+            "text": "ょ",
+            "start": 0.44,
+            "end": 0.5,
+            "probability": 0.9859681129455566
+          },
+          {
+            "text": "う",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.9791994690895081
+          },
+          {
+            "text": "そう",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.7986016869544983
+          },
+          {
+            "text": "つ",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.5459200143814087
+          },
+          {
+            "text": "ら",
+            "start": 1.06,
+            "end": 1.12,
+            "probability": 0.996846616268158
+          },
+          {
+            "text": "ぬ",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9816943109035492
+          },
+          {
+            "text": "け",
+            "start": 1.22,
+            "end": 1.4,
+            "probability": 0.9933932423591614
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ひょうそうつらぬけ",
+        "reading": "ひょうそうつらぬけ",
+        "expected_reading": "こおりやりつらぬけ",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.10327751934528351,
+        "peak": 0.7231875658035278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ひ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.03816685825586319
+          },
+          {
+            "text": "ょ",
+            "start": 0.44,
+            "end": 0.5,
+            "probability": 0.9851298332214355
+          },
+          {
+            "text": "う",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.9818166494369507
+          },
+          {
+            "text": "そう",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.7768002152442932
+          },
+          {
+            "text": "つ",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.5184091925621033
+          },
+          {
+            "text": "ら",
+            "start": 1.06,
+            "end": 1.12,
+            "probability": 0.9972032308578491
+          },
+          {
+            "text": "ぬ",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9793949127197266
+          },
+          {
+            "text": "け",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9928389191627502
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "3297e0ee369b0174d7bd6582afae30a76be27d6bd44939e8d86eaed496359924"
+    },
+    "standard-mg_14-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defense.ogg",
+      "text": "止めるっ、鏡盾、凍れ。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 1439165866,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、鏡盾、凍れ。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める!山立恒例!",
+        "reading": "やめるやまりつこうれい",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.13329900801181793,
+        "peak": 0.9924043416976929,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.535391092300415
+          },
+          {
+            "text": "め",
+            "start": 0.4,
+            "end": 0.5,
+            "probability": 0.9952290058135986
+          },
+          {
+            "text": "る!",
+            "start": 0.5,
+            "end": 0.82,
+            "probability": 0.9976432919502258
+          },
+          {
+            "text": "山",
+            "start": 0.98,
+            "end": 1.06,
+            "probability": 0.20995613932609558
+          },
+          {
+            "text": "立",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.8131272792816162
+          },
+          {
+            "text": "恒",
+            "start": 1.28,
+            "end": 1.68,
+            "probability": 0.7383573949337006
+          },
+          {
+            "text": "例!",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.4144057631492615
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "止める、羽ばたて、恒例!",
+        "reading": "やめるはねばたてこうれい",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.10156065970659256,
+        "peak": 0.7449426651000977,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.5617318749427795
+          },
+          {
+            "text": "め",
+            "start": 0.4,
+            "end": 0.5,
+            "probability": 0.9942947030067444
+          },
+          {
+            "text": "る、",
+            "start": 0.5,
+            "end": 0.82,
+            "probability": 0.9971332550048828
+          },
+          {
+            "text": "羽",
+            "start": 0.94,
+            "end": 1.02,
+            "probability": 0.5432617105543613
+          },
+          {
+            "text": "ば",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.26814350485801697
+          },
+          {
+            "text": "た",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.998950719833374
+          },
+          {
+            "text": "て、",
+            "start": 1.26,
+            "end": 1.52,
+            "probability": 0.9354725480079651
+          },
+          {
+            "text": "恒",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.7557311356067657
+          },
+          {
+            "text": "例!",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.762086033821106
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "409f9c7e20d777daa51a3ee03590017bcb35142f0ef3915b7410fb2ce6bb0e80"
+    },
+    "standard-mg_14-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defense.ogg",
+      "text": "止めるっ、鏡盾、凍れ。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 24703653,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、鏡盾、凍れ。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める!凍れ!",
+        "reading": "やめるこおれ",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11386557668447495,
+        "peak": 0.8408301472663879,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5411708354949951
+          },
+          {
+            "text": "め",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9945372939109802
+          },
+          {
+            "text": "る!",
+            "start": 0.52,
+            "end": 1.16,
+            "probability": 0.9926888346672058
+          },
+          {
+            "text": "凍",
+            "start": 1.38,
+            "end": 1.44,
+            "probability": 0.5843441337347031
+          },
+          {
+            "text": "れ!",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.7969421744346619
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.605354,
+            "end": 1.191375
+          }
+        ],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "止める!凍れ!",
+        "reading": "やめるこおれ",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.08970285952091217,
+        "peak": 0.6390401124954224,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5004016757011414
+          },
+          {
+            "text": "め",
+            "start": 0.42,
+            "end": 0.54,
+            "probability": 0.9940928816795349
+          },
+          {
+            "text": "る!",
+            "start": 0.54,
+            "end": 1.16,
+            "probability": 0.9925881028175354
+          },
+          {
+            "text": "凍",
+            "start": 1.4,
+            "end": 1.44,
+            "probability": 0.5598410703241825
+          },
+          {
+            "text": "れ!",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.7798707485198975
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.603896,
+            "end": 1.191688
+          }
+        ],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "018ef9026620e67faea3440b46107436488b2c83c559503798ffb2bfbba02782"
+    },
+    "standard-mg_14-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defense.ogg",
+      "text": "止めるっ、鏡盾、凍れ。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 248405705,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、鏡盾、凍れ。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める、河北、恒例",
+        "reading": "やめるかほくこうれい",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.129090815782547,
+        "peak": 0.9990634918212891,
+        "clip_fraction": 2.5e-05,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.600688636302948
+          },
+          {
+            "text": "め",
+            "start": 0.4,
+            "end": 0.5,
+            "probability": 0.9938185811042786
+          },
+          {
+            "text": "る、",
+            "start": 0.5,
+            "end": 0.9,
+            "probability": 0.9970598816871643
+          },
+          {
+            "text": "河",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.6219960302114487
+          },
+          {
+            "text": "北、",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.3843463659286499
+          },
+          {
+            "text": "恒",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.8308235108852386
+          },
+          {
+            "text": "例",
+            "start": 2.0,
+            "end": 2.26,
+            "probability": 0.9038456082344055
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "止める、河北、恒例",
+        "reading": "やめるかほくこうれい",
+        "expected_reading": "やめるっかがみたてこおれ",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.10059200972318649,
+        "peak": 0.7894218564033508,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6204177737236023
+          },
+          {
+            "text": "め",
+            "start": 0.4,
+            "end": 0.5,
+            "probability": 0.9943999648094177
+          },
+          {
+            "text": "る、",
+            "start": 0.5,
+            "end": 0.9,
+            "probability": 0.996006429195404
+          },
+          {
+            "text": "河",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.5864634066820145
+          },
+          {
+            "text": "北、",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.4440145194530487
+          },
+          {
+            "text": "恒",
+            "start": 1.92,
+            "end": 2.0,
+            "probability": 0.8509443998336792
+          },
+          {
+            "text": "例",
+            "start": 2.0,
+            "end": 2.22,
+            "probability": 0.9131889939308167
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "28ead49b55a193fcad0a3e57ffd0ecabef2d979d25bc606aa11da0316fa1dd35"
+    },
+    "standard-mg_14-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/skill.ogg",
+      "text": "氷面、反射。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 668187562,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "氷面、反射。",
+      "raw": {
+        "passed": true,
+        "transcript": "表面反射",
+        "reading": "ひょうめんはんしゃ",
+        "expected_reading": "ひょうめんはんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.12973445653915405,
+        "peak": 0.9971655607223511,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8039155006408691
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.82,
+            "probability": 0.990441083908081
+          },
+          {
+            "text": "反",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.6888143420219421
+          },
+          {
+            "text": "射",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9999361038208008
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.22,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "表面反射",
+        "reading": "ひょうめんはんしゃ",
+        "expected_reading": "ひょうめんはんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10041853785514832,
+        "peak": 0.766852855682373,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "表",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8444034457206726
+          },
+          {
+            "text": "面",
+            "start": 0.48,
+            "end": 0.82,
+            "probability": 0.990190863609314
+          },
+          {
+            "text": "反",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.7211289405822754
+          },
+          {
+            "text": "射",
+            "start": 1.1,
+            "end": 1.28,
+            "probability": 0.9999350905418396
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "f28fc02f0e4fe3d5a7bd6875988dfcc38eb0097aee18ad456ff58a80ae3ea76c"
+    },
+    "standard-mg_14-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/damage.ogg",
+      "text": "くっ、槍先が欠けた。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 421011690,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、槍先が欠けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "くっ、槍先が欠けた",
+        "reading": "くっやりさきがかけた",
+        "expected_reading": "くっやりさきがかけた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.12503962218761444,
+        "peak": 0.9881253242492676,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6950798630714417
+          },
+          {
+            "text": "っ、",
+            "start": 0.4,
+            "end": 0.82,
+            "probability": 0.5363156795501709
+          },
+          {
+            "text": "槍",
+            "start": 0.94,
+            "end": 1.06,
+            "probability": 0.8157840371131897
+          },
+          {
+            "text": "先",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.705153226852417
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9969744682312012
+          },
+          {
+            "text": "欠",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.8549171686172485
+          },
+          {
+            "text": "け",
+            "start": 1.54,
+            "end": 1.64,
+            "probability": 0.998687207698822
+          },
+          {
+            "text": "た",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.9994741082191467
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "くっ、槍先が欠けた",
+        "reading": "くっやりさきがかけた",
+        "expected_reading": "くっやりさきがかけた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.10113091766834259,
+        "peak": 0.7931667566299438,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.7480812072753906
+          },
+          {
+            "text": "っ、",
+            "start": 0.4,
+            "end": 0.82,
+            "probability": 0.5408973097801208
+          },
+          {
+            "text": "槍",
+            "start": 0.94,
+            "end": 1.06,
+            "probability": 0.8333247601985931
+          },
+          {
+            "text": "先",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.6574736833572388
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9966897964477539
+          },
+          {
+            "text": "欠",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.8529404699802399
+          },
+          {
+            "text": "け",
+            "start": 1.54,
+            "end": 1.64,
+            "probability": 0.9986975193023682
+          },
+          {
+            "text": "た",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.999416708946228
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "17604ca958bf5e2fd2b0cf615d833520d6de7820722d3541ceaa2977d168bab4"
+    },
+    "standard-mg_14-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "text": "霜に戻る。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 857034900,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "霜に戻る。",
+      "raw": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.11528739333152771,
+        "peak": 0.9094530344009399,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.4675805866718292
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9706246256828308
+          },
+          {
+            "text": "戻",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.9864473044872284
+          },
+          {
+            "text": "る",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.9934881925582886
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.09658201783895493,
+        "peak": 0.7284082174301147,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.3872125744819641
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9622786045074463
+          },
+          {
+            "text": "戻",
+            "start": 0.72,
+            "end": 0.9,
+            "probability": 0.9901101887226105
+          },
+          {
+            "text": "る",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.9945523142814636
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "78c62af1d08ebd5f45d8ab669f8ec6ba5d3ce43104b2b48238ce7e2cdc77d766"
+    },
+    "standard-mg_14-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "text": "霜に戻る。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 260135988,
+      "seconds": 1.25,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "霜に戻る。",
+      "raw": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.12687921524047852,
+        "peak": 0.8478090763092041,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5633240938186646
+          },
+          {
+            "text": "に",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9856446981430054
+          },
+          {
+            "text": "戻",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9907625019550323
+          },
+          {
+            "text": "る",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9903725385665894
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.86,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.10178359597921371,
+        "peak": 0.6939817667007446,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.39598432183265686
+          },
+          {
+            "text": "に",
+            "start": 0.46,
+            "end": 0.62,
+            "probability": 0.9841259717941284
+          },
+          {
+            "text": "戻",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9928450882434845
+          },
+          {
+            "text": "る",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9866752028465271
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "8fab2f271e71c81c0b660efe7d9b20b7bb19588218d6bdd5afeabfb6fc70bfd9"
+    },
+    "standard-mg_14-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "text": "霜に戻る。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 407460519,
+      "seconds": 1.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "霜に戻る。",
+      "raw": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.56,
+        "rms": 0.12631383538246155,
+        "peak": 0.8937708735466003,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.31262093782424927
+          },
+          {
+            "text": "に",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.97596275806427
+          },
+          {
+            "text": "戻",
+            "start": 0.8,
+            "end": 1.06,
+            "probability": 0.9796221852302551
+          },
+          {
+            "text": "る",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.9944995641708374
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "下に戻る",
+        "reading": "したにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": false,
+        "duration": 1.56,
+        "rms": 0.10450345277786255,
+        "peak": 0.7139462232589722,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.25736498832702637
+          },
+          {
+            "text": "に",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9673399925231934
+          },
+          {
+            "text": "戻",
+            "start": 0.8,
+            "end": 1.06,
+            "probability": 0.985359251499176
+          },
+          {
+            "text": "る",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9937826991081238
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "fabcfad8491b894d1203fe31e3c180daeec9619f0a32cf3e0a9d2504e73d1174"
+    },
+    "ENEMY_MG_15-ref-r0-0": {
+      "passed": false,
+      "transcript": "血脈起こす",
+      "reading": "けつみゃくおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.15697994828224182,
+      "peak": 0.882752001285553,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "血",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.42069894075393677
+        },
+        {
+          "text": "脈",
+          "start": 0.56,
+          "end": 1.12,
+          "probability": 0.8616580963134766
+        },
+        {
+          "text": "起",
+          "start": 1.12,
+          "end": 1.54,
+          "probability": 0.263051837682724
+        },
+        {
+          "text": "こ",
+          "start": 1.54,
+          "end": 1.62,
+          "probability": 0.9847990870475769
+        },
+        {
+          "text": "す",
+          "start": 1.62,
+          "end": 1.64,
+          "probability": 0.9605796933174133
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.02000000000000024
+    },
+    "ENEMY_MG_15-ref-r0-1": {
+      "passed": false,
+      "transcript": "血脈起こす",
+      "reading": "けつみゃくおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.14576713740825653,
+      "peak": 0.9400962591171265,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "血",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.488391250371933
+        },
+        {
+          "text": "脈",
+          "start": 0.32,
+          "end": 0.9,
+          "probability": 0.7022644877433777
+        },
+        {
+          "text": "起",
+          "start": 0.9,
+          "end": 1.26,
+          "probability": 0.2986685633659363
+        },
+        {
+          "text": "こ",
+          "start": 1.26,
+          "end": 1.36,
+          "probability": 0.9904406070709229
+        },
+        {
+          "text": "す",
+          "start": 1.36,
+          "end": 1.44,
+          "probability": 0.9733502864837646
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.44,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_15-ref-r0-2": {
+      "passed": false,
+      "transcript": "血脈を起こす",
+      "reading": "けつみゃくをおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.09596478193998337,
+      "peak": 0.9747153520584106,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "血",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.13242346048355103
+        },
+        {
+          "text": "脈",
+          "start": 0.4,
+          "end": 0.88,
+          "probability": 0.7848496437072754
+        },
+        {
+          "text": "を",
+          "start": 0.88,
+          "end": 1.16,
+          "probability": 0.7750709652900696
+        },
+        {
+          "text": "起",
+          "start": 1.16,
+          "end": 1.26,
+          "probability": 0.9563625454902649
+        },
+        {
+          "text": "こ",
+          "start": 1.26,
+          "end": 1.4,
+          "probability": 0.9916008710861206
+        },
+        {
+          "text": "す",
+          "start": 1.4,
+          "end": 1.62,
+          "probability": 0.9982659220695496
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.5,
+      "tail_after_asr": 0
+    },
+    "standard-hs_19-skill-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/skill.ogg",
+      "text": "限定品、没収。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 808163213,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "限定品、没収。",
+      "raw": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.12579023838043213,
+        "peak": 0.9384013414382935,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.9620627760887146
+          },
+          {
+            "text": "定",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.9997599720954895
+          },
+          {
+            "text": "品",
+            "start": 0.68,
+            "end": 1.04,
+            "probability": 0.983904242515564
+          },
+          {
+            "text": "募",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.7718307673931122
+          },
+          {
+            "text": "集",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.9956797361373901
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10174329578876495,
+        "peak": 0.7075884342193604,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9624060988426208
+          },
+          {
+            "text": "定",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.9997642636299133
+          },
+          {
+            "text": "品",
+            "start": 0.68,
+            "end": 1.06,
+            "probability": 0.9835194945335388
+          },
+          {
+            "text": "募",
+            "start": 1.06,
+            "end": 1.4,
+            "probability": 0.6840810030698776
+          },
+          {
+            "text": "集",
+            "start": 1.4,
+            "end": 1.56,
+            "probability": 0.9942038655281067
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "7e26061b7780f2dbe85b2a9079f4fc3d2598ebe79709c38044684204b464c377"
+    },
+    "standard-hs_19-skill-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/skill.ogg",
+      "text": "限定品、没収。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 1175817340,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "限定品、没収。",
+      "raw": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12641794979572296,
+        "peak": 0.9329975843429565,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9527243375778198
+          },
+          {
+            "text": "定",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.9995720982551575
+          },
+          {
+            "text": "品",
+            "start": 0.62,
+            "end": 0.9,
+            "probability": 0.9893525838851929
+          },
+          {
+            "text": "募",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.928621917963028
+          },
+          {
+            "text": "集",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9789560437202454
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10290668159723282,
+        "peak": 0.7699930667877197,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9620205760002136
+          },
+          {
+            "text": "定",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.999512791633606
+          },
+          {
+            "text": "品",
+            "start": 0.62,
+            "end": 0.9,
+            "probability": 0.9923717975616455
+          },
+          {
+            "text": "募",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.9414740800857544
+          },
+          {
+            "text": "集",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9831810593605042
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "2239fb4c69e8007d503a04e8b6c55d0b79cc2c988f4b2b7570d45bba7f6d8fb9"
+    },
+    "standard-hs_19-skill-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/skill.ogg",
+      "text": "限定品、没収。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 1904769744,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "限定品、没収。",
+      "raw": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12879684567451477,
+        "peak": 0.8434346318244934,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9463946223258972
+          },
+          {
+            "text": "定",
+            "start": 0.48,
+            "end": 0.64,
+            "probability": 0.9994845390319824
+          },
+          {
+            "text": "品",
+            "start": 0.64,
+            "end": 0.96,
+            "probability": 0.9714122414588928
+          },
+          {
+            "text": "募",
+            "start": 0.96,
+            "end": 1.54,
+            "probability": 0.8695315420627594
+          },
+          {
+            "text": "集",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9944144487380981
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10112681239843369,
+        "peak": 0.6682208776473999,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9575443863868713
+          },
+          {
+            "text": "定",
+            "start": 0.48,
+            "end": 0.64,
+            "probability": 0.999582827091217
+          },
+          {
+            "text": "品",
+            "start": 0.64,
+            "end": 0.98,
+            "probability": 0.9711163640022278
+          },
+          {
+            "text": "募",
+            "start": 0.98,
+            "end": 1.54,
+            "probability": 0.827666699886322
+          },
+          {
+            "text": "集",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9936854243278503
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "c1d8d926b67f4b5d6126a83c6fad94c1b0e4d988d1cf696118beeae43d7d4343"
+    },
+    "standard-hs_19-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/damage.ogg",
+      "text": "くっ、値札が飛んだ。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 796042556,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、値札が飛んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ 寝札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.1360081285238266,
+        "peak": 0.9480045437812805,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.70113205909729
+          },
+          {
+            "text": "っ",
+            "start": 0.46,
+            "end": 0.92,
+            "probability": 0.9088940024375916
+          },
+          {
+            "text": " 寝",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.6727929711341858
+          },
+          {
+            "text": "札",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.995239794254303
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9349275231361389
+          },
+          {
+            "text": "飛",
+            "start": 1.42,
+            "end": 1.52,
+            "probability": 0.8614261150360107
+          },
+          {
+            "text": "んだ",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9942041039466858
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっ 寝札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10576671361923218,
+        "peak": 0.7375883460044861,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6257064342498779
+          },
+          {
+            "text": "っ",
+            "start": 0.46,
+            "end": 0.9,
+            "probability": 0.9087733626365662
+          },
+          {
+            "text": " 寝",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.6708421409130096
+          },
+          {
+            "text": "札",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9945175349712372
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9454340934753418
+          },
+          {
+            "text": "飛",
+            "start": 1.42,
+            "end": 1.52,
+            "probability": 0.8607284426689148
+          },
+          {
+            "text": "んだ",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9943260550498962
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "7708ff241b10cc4c715e8234744ed43ffb1ccef4a2c74aaccf2f6966bccc4cdd"
+    },
+    "standard-hs_19-damage-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/damage.ogg",
+      "text": "くっ、値札が飛んだ。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 1469414548,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、値札が飛んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ 根札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.13648036122322083,
+        "peak": 1.0129694938659668,
+        "clip_fraction": 6.793478260869565e-05,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.5056940317153931
+          },
+          {
+            "text": "っ",
+            "start": 0.12,
+            "end": 0.58,
+            "probability": 0.6052586436271667
+          },
+          {
+            "text": " 根",
+            "start": 0.72,
+            "end": 0.74,
+            "probability": 0.6389367580413818
+          },
+          {
+            "text": "札",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.9976088404655457
+          },
+          {
+            "text": "が",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.9928232431411743
+          },
+          {
+            "text": "飛",
+            "start": 1.06,
+            "end": 1.14,
+            "probability": 0.8611667156219482
+          },
+          {
+            "text": "んだ",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.9932714104652405
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっ 根札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.10458096116781235,
+        "peak": 0.7986011505126953,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.5304304957389832
+          },
+          {
+            "text": "っ",
+            "start": 0.12,
+            "end": 0.58,
+            "probability": 0.6625543236732483
+          },
+          {
+            "text": " 根",
+            "start": 0.7,
+            "end": 0.74,
+            "probability": 0.6713199615478516
+          },
+          {
+            "text": "札",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.997820109128952
+          },
+          {
+            "text": "が",
+            "start": 0.9,
+            "end": 1.06,
+            "probability": 0.9875553250312805
+          },
+          {
+            "text": "飛",
+            "start": 1.06,
+            "end": 1.14,
+            "probability": 0.8909668326377869
+          },
+          {
+            "text": "んだ",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.993480920791626
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "23c97047cf833dad9ef15c758534d57559f57c15fcda2a47322242b56e052496"
+    },
+    "standard-hs_19-damage-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/damage.ogg",
+      "text": "くっ、値札が飛んだ。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 1246071387,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、値札が飛んだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ 根札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.12931384146213531,
+        "peak": 0.9703740477561951,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7228102684020996
+          },
+          {
+            "text": "っ",
+            "start": 0.44,
+            "end": 1.0,
+            "probability": 0.9275445342063904
+          },
+          {
+            "text": " 根",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.5025292038917542
+          },
+          {
+            "text": "札",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.9973502457141876
+          },
+          {
+            "text": "が",
+            "start": 1.34,
+            "end": 1.54,
+            "probability": 0.9826934337615967
+          },
+          {
+            "text": "飛",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.8751168251037598
+          },
+          {
+            "text": "んだ",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.9963023662567139
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くっ 根札が飛んだ",
+        "reading": "くっねさつがとんだ",
+        "expected_reading": "くっねふだがとんだ",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09816856682300568,
+        "peak": 0.7239831686019897,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7731571793556213
+          },
+          {
+            "text": "っ",
+            "start": 0.44,
+            "end": 1.0,
+            "probability": 0.9166243672370911
+          },
+          {
+            "text": " 根",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.4814433455467224
+          },
+          {
+            "text": "札",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.9968017637729645
+          },
+          {
+            "text": "が",
+            "start": 1.34,
+            "end": 1.54,
+            "probability": 0.9772862792015076
+          },
+          {
+            "text": "飛",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9039798974990845
+          },
+          {
+            "text": "んだ",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.9961699843406677
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "9f8467818433dad8c899dad90e8d1593815d3eb3d7e3bb0ad5be85f1601d343c"
     }
   },
-  "remaining": 690
+  "remaining": 687
 }
