@@ -19426,6 +19426,627 @@
       },
       "reference_sha256": "b947944ea554bcc1aa6250cd863e6d32494131876dcbd903bd494a3383c004fb",
       "sha256": "4245497c63615dbaa3fee4e054c4468239cbe31a6e9f4d4ce52d65317951db23"
+    },
+    "standard-hs_51-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/spawn.ogg",
+      "text": "さあ、芽を見ます。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1258204790,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、芽を見ます。",
+      "raw": {
+        "passed": true,
+        "transcript": "さあ目を見ます",
+        "reading": "さあめをみます",
+        "expected_reading": "さあめをみます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.14959077537059784,
+        "peak": 0.5288265943527222,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9178914427757263
+          },
+          {
+            "text": "あ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.7680366039276123
+          },
+          {
+            "text": "目",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.5258128046989441
+          },
+          {
+            "text": "を",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.9970857501029968
+          },
+          {
+            "text": "見",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9221645593643188
+          },
+          {
+            "text": "ます",
+            "start": 1.34,
+            "end": 1.62,
+            "probability": 0.9799204468727112
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "さあ目を見ます",
+        "reading": "さあめをみます",
+        "expected_reading": "さあめをみます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1110209971666336,
+        "peak": 0.4086831212043762,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9033293128013611
+          },
+          {
+            "text": "あ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.7833106517791748
+          },
+          {
+            "text": "目",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.5348847508430481
+          },
+          {
+            "text": "を",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9969856142997742
+          },
+          {
+            "text": "見",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9340116381645203
+          },
+          {
+            "text": "ます",
+            "start": 1.34,
+            "end": 1.62,
+            "probability": 0.9808611273765564
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "a1aa13b4c90b18685217873ecfbb263017b17765843fdee7a4038eb764fcfcc7"
+    },
+    "standard-hs_51-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/attack.ogg",
+      "text": "はっ！刈り込みます！",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 503035300,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！刈り込みます！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!借り込みます!",
+        "reading": "はっかりこみます",
+        "expected_reading": "はっかりこみます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.140024796128273,
+        "peak": 0.9009996056556702,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.4600000000000004,
+            "end": 0.7400000000000002,
+            "probability": 0.722428023815155
+          },
+          {
+            "text": "っ!",
+            "start": 0.7400000000000002,
+            "end": 1.02,
+            "probability": 0.9027306437492371
+          },
+          {
+            "text": "借",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.7664690315723419
+          },
+          {
+            "text": "り",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9982179999351501
+          },
+          {
+            "text": "込",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9599525332450867
+          },
+          {
+            "text": "み",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9875542521476746
+          },
+          {
+            "text": "ます!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.9795677661895752
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!借り込みます!",
+        "reading": "はっかりこみます",
+        "expected_reading": "はっかりこみます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10315926373004913,
+        "peak": 0.6557821035385132,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.4600000000000004,
+            "end": 0.7400000000000002,
+            "probability": 0.7297055125236511
+          },
+          {
+            "text": "っ!",
+            "start": 0.7400000000000002,
+            "end": 1.02,
+            "probability": 0.8768923878669739
+          },
+          {
+            "text": "借",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.7701208889484406
+          },
+          {
+            "text": "り",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9980400204658508
+          },
+          {
+            "text": "込",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9659280478954315
+          },
+          {
+            "text": "み",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9747107028961182
+          },
+          {
+            "text": "ます!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.981189489364624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "a328ad05e74ec09490116e44b72994606d1e9b095f3b294c617fa9fb38f97118"
+    },
+    "standard-hs_52-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/spawn.ogg",
+      "text": "玉座へ来なさい。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1759792640,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "玉座へ来なさい。",
+      "raw": {
+        "passed": true,
+        "transcript": "玉座へ来なさい",
+        "reading": "ぎょくざへこなさい",
+        "expected_reading": "ぎょくざへこなさい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13657280802726746,
+        "peak": 0.8768590688705444,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9663209319114685
+          },
+          {
+            "text": "座",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9570243060588837
+          },
+          {
+            "text": "へ",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9692556262016296
+          },
+          {
+            "text": "来",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.7851946353912354
+          },
+          {
+            "text": "な",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.996034562587738
+          },
+          {
+            "text": "さい",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9958873391151428
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "玉座へ来なさい",
+        "reading": "ぎょくざへこなさい",
+        "expected_reading": "ぎょくざへこなさい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10476775467395782,
+        "peak": 0.6580937504768372,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9652566015720367
+          },
+          {
+            "text": "座",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9463865756988525
+          },
+          {
+            "text": "へ",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9598355889320374
+          },
+          {
+            "text": "来",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.774603009223938
+          },
+          {
+            "text": "な",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9946129322052002
+          },
+          {
+            "text": "さい",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9965474009513855
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "09d37269ecb605d72a9529131a90590fcda0952905558e6b99e0c91869b31b3f"
+    },
+    "standard-hs_52-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/attack.ogg",
+      "text": "答案、跪け。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 58545568,
+      "seconds": 1.71,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "答案、跪け。",
+      "raw": {
+        "passed": true,
+        "transcript": "東安ひざまづけ",
+        "reading": "とうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.15105469524860382,
+        "peak": 0.7601322531700134,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "東",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.4659739136695862
+          },
+          {
+            "text": "安",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.22667233645915985
+          },
+          {
+            "text": "ひ",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.44673269987106323
+          },
+          {
+            "text": "ざ",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9861348271369934
+          },
+          {
+            "text": "ま",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.3439691662788391
+          },
+          {
+            "text": "づ",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9822352528572083
+          },
+          {
+            "text": "け",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9976951479911804
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "東安ひざまづけ",
+        "reading": "とうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.11428568512201309,
+        "peak": 0.5484136939048767,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "東",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3582626283168793
+          },
+          {
+            "text": "安",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.1939365565776825
+          },
+          {
+            "text": "ひ",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.49099716544151306
+          },
+          {
+            "text": "ざ",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.9875373244285583
+          },
+          {
+            "text": "ま",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.36744043231010437
+          },
+          {
+            "text": "づ",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9829345941543579
+          },
+          {
+            "text": "け",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9975987076759338
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "33b76559ad49cda6839a2e963d81397443afb6c28c3baf1b4ceb37dd8ce98282"
+    },
+    "standard-hs_52-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defeat.ogg",
+      "text": "玉座を降りるわ。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 735874548,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "玉座を降りるわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "玉座を降りるわ",
+        "reading": "ぎょくざをおりるわ",
+        "expected_reading": "ぎょくざをおりるわ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13952362537384033,
+        "peak": 0.6173149347305298,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7849574387073517
+          },
+          {
+            "text": "座",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.952212780714035
+          },
+          {
+            "text": "を",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.7259663343429565
+          },
+          {
+            "text": "降",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.9081217050552368
+          },
+          {
+            "text": "り",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.9944135546684265
+          },
+          {
+            "text": "る",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9977191090583801
+          },
+          {
+            "text": "わ",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9477089643478394
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "玉座を降りるわ",
+        "reading": "ぎょくざをおりるわ",
+        "expected_reading": "ぎょくざをおりるわ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1069805920124054,
+        "peak": 0.4910176694393158,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7165679037570953
+          },
+          {
+            "text": "座",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.9447418451309204
+          },
+          {
+            "text": "を",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.7739576697349548
+          },
+          {
+            "text": "降",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.8653784394264221
+          },
+          {
+            "text": "り",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.9922314882278442
+          },
+          {
+            "text": "る",
+            "start": 1.14,
+            "end": 1.36,
+            "probability": 0.9967488050460815
+          },
+          {
+            "text": "わ",
+            "start": 1.36,
+            "end": 1.46,
+            "probability": 0.9426953196525574
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "3a579806fba24f5c2f33b969903596974886e28504b67cbd57ed7045ce63ebb5"
     }
   },
   "references": {
@@ -21502,6 +22123,122 @@
       },
       "seed": 1358374670,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_51": {
+      "sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "text": "さあ、芽を見ます。",
+      "qa": {
+        "passed": true,
+        "transcript": "さあ、目を見ます",
+        "reading": "さあめをみます",
+        "expected_reading": "さあめをみます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.15112288296222687,
+        "peak": 0.6706157922744751,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.896125853061676
+          },
+          {
+            "text": "あ、",
+            "start": 0.56,
+            "end": 1.04,
+            "probability": 0.7115783095359802
+          },
+          {
+            "text": "目",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9578094482421875
+          },
+          {
+            "text": "を",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.9992613196372986
+          },
+          {
+            "text": "見",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.8971685767173767
+          },
+          {
+            "text": "ます",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.9920978546142578
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "seed": 1400293023,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_52": {
+      "sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "text": "玉座へ来なさい。",
+      "qa": {
+        "passed": true,
+        "transcript": "玉座へ来なさい",
+        "reading": "ぎょくざへこなさい",
+        "expected_reading": "ぎょくざへこなさい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14438915252685547,
+        "peak": 0.9639157056808472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9325968325138092
+          },
+          {
+            "text": "座",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9437256455421448
+          },
+          {
+            "text": "へ",
+            "start": 0.76,
+            "end": 0.94,
+            "probability": 0.9528045058250427
+          },
+          {
+            "text": "来",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.7773604989051819
+          },
+          {
+            "text": "な",
+            "start": 1.14,
+            "end": 1.36,
+            "probability": 0.9979861974716187
+          },
+          {
+            "text": "さい",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9943194389343262
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "seed": 1638945527,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -95853,7 +96590,3959 @@
       },
       "reference_sha256": "b947944ea554bcc1aa6250cd863e6d32494131876dcbd903bd494a3383c004fb",
       "sha256": "4245497c63615dbaa3fee4e054c4468239cbe31a6e9f4d4ce52d65317951db23"
+    },
+    "ENEMY_HS_51-ref-r0-0": {
+      "passed": true,
+      "transcript": "さあ、目を見ます",
+      "reading": "さあめをみます",
+      "expected_reading": "さあめをみます",
+      "exact": true,
+      "duration": 1.81,
+      "rms": 0.15112288296222687,
+      "peak": 0.6706157922744751,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.896125853061676
+        },
+        {
+          "text": "あ、",
+          "start": 0.56,
+          "end": 1.04,
+          "probability": 0.7115783095359802
+        },
+        {
+          "text": "目",
+          "start": 1.24,
+          "end": 1.32,
+          "probability": 0.9578094482421875
+        },
+        {
+          "text": "を",
+          "start": 1.32,
+          "end": 1.48,
+          "probability": 0.9992613196372986
+        },
+        {
+          "text": "見",
+          "start": 1.48,
+          "end": 1.64,
+          "probability": 0.8971685767173767
+        },
+        {
+          "text": "ます",
+          "start": 1.64,
+          "end": 1.78,
+          "probability": 0.9920978546142578
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0
+    },
+    "standard-hs_51-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/spawn.ogg",
+      "text": "さあ、芽を見ます。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1258204790,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、芽を見ます。",
+      "raw": {
+        "passed": true,
+        "transcript": "さあ目を見ます",
+        "reading": "さあめをみます",
+        "expected_reading": "さあめをみます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.14959077537059784,
+        "peak": 0.5288265943527222,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9178914427757263
+          },
+          {
+            "text": "あ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.7680366039276123
+          },
+          {
+            "text": "目",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.5258128046989441
+          },
+          {
+            "text": "を",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.9970857501029968
+          },
+          {
+            "text": "見",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9221645593643188
+          },
+          {
+            "text": "ます",
+            "start": 1.34,
+            "end": 1.62,
+            "probability": 0.9799204468727112
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "さあ目を見ます",
+        "reading": "さあめをみます",
+        "expected_reading": "さあめをみます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1110209971666336,
+        "peak": 0.4086831212043762,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9033293128013611
+          },
+          {
+            "text": "あ",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.7833106517791748
+          },
+          {
+            "text": "目",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.5348847508430481
+          },
+          {
+            "text": "を",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9969856142997742
+          },
+          {
+            "text": "見",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9340116381645203
+          },
+          {
+            "text": "ます",
+            "start": 1.34,
+            "end": 1.62,
+            "probability": 0.9808611273765564
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "a1aa13b4c90b18685217873ecfbb263017b17765843fdee7a4038eb764fcfcc7"
+    },
+    "standard-hs_51-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/attack.ogg",
+      "text": "はっ！刈り込みます！",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 503035300,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "はっ！刈り込みます！",
+      "raw": {
+        "passed": true,
+        "transcript": "はっ!借り込みます!",
+        "reading": "はっかりこみます",
+        "expected_reading": "はっかりこみます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.140024796128273,
+        "peak": 0.9009996056556702,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.4600000000000004,
+            "end": 0.7400000000000002,
+            "probability": 0.722428023815155
+          },
+          {
+            "text": "っ!",
+            "start": 0.7400000000000002,
+            "end": 1.02,
+            "probability": 0.9027306437492371
+          },
+          {
+            "text": "借",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.7664690315723419
+          },
+          {
+            "text": "り",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9982179999351501
+          },
+          {
+            "text": "込",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9599525332450867
+          },
+          {
+            "text": "み",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9875542521476746
+          },
+          {
+            "text": "ます!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.9795677661895752
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はっ!借り込みます!",
+        "reading": "はっかりこみます",
+        "expected_reading": "はっかりこみます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10315926373004913,
+        "peak": 0.6557821035385132,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.4600000000000004,
+            "end": 0.7400000000000002,
+            "probability": 0.7297055125236511
+          },
+          {
+            "text": "っ!",
+            "start": 0.7400000000000002,
+            "end": 1.02,
+            "probability": 0.8768923878669739
+          },
+          {
+            "text": "借",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.7701208889484406
+          },
+          {
+            "text": "り",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9980400204658508
+          },
+          {
+            "text": "込",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9659280478954315
+          },
+          {
+            "text": "み",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.9747107028961182
+          },
+          {
+            "text": "ます!",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.981189489364624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "a328ad05e74ec09490116e44b72994606d1e9b095f3b294c617fa9fb38f97118"
+    },
+    "standard-hs_51-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defense.ogg",
+      "text": "蔓で受ける。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 203935001,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "蔓で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "するで受ける",
+        "reading": "するでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.13668350875377655,
+        "peak": 0.6183896064758301,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "する",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.507366955280304
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.9593015909194946
+          },
+          {
+            "text": "受",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.8279680609703064
+          },
+          {
+            "text": "ける",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.9939238429069519
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "するで受ける",
+        "reading": "するでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10317870229482651,
+        "peak": 0.47175464034080505,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "する",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5076599717140198
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.9549707174301147
+          },
+          {
+            "text": "受",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.8353573083877563
+          },
+          {
+            "text": "ける",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.9944847226142883
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "11bd2470c83ede1e72c25160dbe2f9fa277c72086588f8eca619d2c0a0405736"
+    },
+    "standard-hs_51-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defense.ogg",
+      "text": "蔓で受ける。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1951262254,
+      "seconds": 1.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "蔓で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "フルで受ける",
+        "reading": "ふるでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.13996516168117523,
+        "peak": 0.5833566188812256,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.30177173018455505
+          },
+          {
+            "text": "ル",
+            "start": 0.26,
+            "end": 0.34,
+            "probability": 0.9714645743370056
+          },
+          {
+            "text": "で",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9808902740478516
+          },
+          {
+            "text": "受",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.8798397779464722
+          },
+          {
+            "text": "ける",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9914608001708984
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0.3400000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "フルで受ける",
+        "reading": "ふるでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.10726050287485123,
+        "peak": 0.4431937336921692,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.35154402256011963
+          },
+          {
+            "text": "ル",
+            "start": 0.26,
+            "end": 0.34,
+            "probability": 0.974785566329956
+          },
+          {
+            "text": "で",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9806829690933228
+          },
+          {
+            "text": "受",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.87308269739151
+          },
+          {
+            "text": "ける",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9908139109611511
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "30b39579a9f32228278915123ed697dfbb1dcf6527887f43037645bb1c72267b"
+    },
+    "standard-hs_51-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defense.ogg",
+      "text": "蔓で受ける。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 490960787,
+      "seconds": 1.71,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "蔓で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "するで受ける",
+        "reading": "するでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.13709615170955658,
+        "peak": 0.7275232076644897,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "する",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6154628992080688
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.9554187059402466
+          },
+          {
+            "text": "受",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.8554460406303406
+          },
+          {
+            "text": "ける",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.9912734627723694
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "するで受ける",
+        "reading": "するでうける",
+        "expected_reading": "つるでうける",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.10896409302949905,
+        "peak": 0.5561572313308716,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "する",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5680704116821289
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.9516036510467529
+          },
+          {
+            "text": "受",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.8485960364341736
+          },
+          {
+            "text": "ける",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9913081526756287
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "d6b33d411a327316068795c777f70756b0eac59fec91c5abb18cd6ab23c5cf6e"
+    },
+    "standard-hs_51-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/skill.ogg",
+      "text": "花壇、増殖。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 153906908,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "花壇、増殖。",
+      "raw": {
+        "passed": false,
+        "transcript": "火弾増殖",
+        "reading": "ひだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.15240934491157532,
+        "peak": 0.8435894250869751,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.380948007106781
+          },
+          {
+            "text": "弾",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.8644736111164093
+          },
+          {
+            "text": "増",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9815630912780762
+          },
+          {
+            "text": "殖",
+            "start": 0.96,
+            "end": 1.32,
+            "probability": 0.8374767303466797
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "火弾増殖",
+        "reading": "ひだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.11399535834789276,
+        "peak": 0.6346330046653748,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.44241243600845337
+          },
+          {
+            "text": "弾",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.8474086225032806
+          },
+          {
+            "text": "増",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9822100102901459
+          },
+          {
+            "text": "殖",
+            "start": 0.96,
+            "end": 1.32,
+            "probability": 0.8695385158061981
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "446ccaf63a8bd61cf2023ec4ba5a467fa5f13f449d272573674e901afdbbeadc"
+    },
+    "standard-hs_51-skill-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/skill.ogg",
+      "text": "花壇、増殖。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1071335501,
+      "seconds": 1.47,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "花壇、増殖。",
+      "raw": {
+        "passed": false,
+        "transcript": "火弾増殖",
+        "reading": "ひだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.1649765968322754,
+        "peak": 0.8728264570236206,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.3726139962673187
+          },
+          {
+            "text": "弾",
+            "start": 0.3,
+            "end": 0.7,
+            "probability": 0.8558101654052734
+          },
+          {
+            "text": "増",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.8374030888080597
+          },
+          {
+            "text": "殖",
+            "start": 1.04,
+            "end": 1.44,
+            "probability": 0.9026121497154236
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "火弾増殖",
+        "reading": "ひだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": false,
+        "duration": 1.47,
+        "rms": 0.12078189849853516,
+        "peak": 0.6284124851226807,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.26799365878105164
+          },
+          {
+            "text": "弾",
+            "start": 0.3,
+            "end": 0.7,
+            "probability": 0.8424261510372162
+          },
+          {
+            "text": "増",
+            "start": 0.7,
+            "end": 1.04,
+            "probability": 0.7978150546550751
+          },
+          {
+            "text": "殖",
+            "start": 1.04,
+            "end": 1.38,
+            "probability": 0.8699074685573578
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "98221b2618379414c9c66a8f32549f7b0fcaad61654c036f65a33d565d42f126"
+    },
+    "standard-hs_51-skill-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/skill.ogg",
+      "text": "花壇、増殖。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1336956159,
+      "seconds": 1.87,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "花壇、増殖。",
+      "raw": {
+        "passed": false,
+        "transcript": "火弾増殖",
+        "reading": "ひだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": false,
+        "duration": 1.87,
+        "rms": 0.14548015594482422,
+        "peak": 0.8897877335548401,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.32336047291755676
+          },
+          {
+            "text": "弾",
+            "start": 0.46,
+            "end": 0.8,
+            "probability": 0.5890894830226898
+          },
+          {
+            "text": "増",
+            "start": 0.8,
+            "end": 1.12,
+            "probability": 0.8411742448806763
+          },
+          {
+            "text": "殖",
+            "start": 1.12,
+            "end": 1.5,
+            "probability": 0.8982806205749512
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "花壇増殖",
+        "reading": "かだんぞうしょく",
+        "expected_reading": "かだんぞうしょく",
+        "exact": true,
+        "duration": 1.87,
+        "rms": 0.11102748662233353,
+        "peak": 0.661722719669342,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "花",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.1589657962322235
+          },
+          {
+            "text": "壇",
+            "start": 0.46,
+            "end": 0.82,
+            "probability": 0.6847464889287949
+          },
+          {
+            "text": "増",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.7952941060066223
+          },
+          {
+            "text": "殖",
+            "start": 1.12,
+            "end": 1.48,
+            "probability": 0.9589436948299408
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "5d65aaae031777a3dc14c7f61ae2d58b5926b477bdc9fcf874a6ee2cc6da9098"
+    },
+    "standard-hs_51-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/damage.ogg",
+      "text": "うわっ、葉が散った。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 479588268,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、葉が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ!歯が散った!",
+        "reading": "うわはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1488780975341797,
+        "peak": 0.962766706943512,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7136940956115723
+          },
+          {
+            "text": "歯",
+            "start": 0.82,
+            "end": 1.04,
+            "probability": 0.8821272253990173
+          },
+          {
+            "text": "が",
+            "start": 1.04,
+            "end": 1.2,
+            "probability": 0.9875952005386353
+          },
+          {
+            "text": "散",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.8299675285816193
+          },
+          {
+            "text": "った!",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.995631217956543
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "うわっ、歯が散った!",
+        "reading": "うわっはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10936551541090012,
+        "peak": 0.6526341438293457,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7011773586273193
+          },
+          {
+            "text": "っ、",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.4120800793170929
+          },
+          {
+            "text": "歯",
+            "start": 0.94,
+            "end": 1.02,
+            "probability": 0.906740128993988
+          },
+          {
+            "text": "が",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9871895909309387
+          },
+          {
+            "text": "散",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.8824294209480286
+          },
+          {
+            "text": "った!",
+            "start": 1.34,
+            "end": 1.54,
+            "probability": 0.9944477081298828
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "ed1c3e1c438d5ecd77f6caa1ac78ded255e95fce20c980211278392f8c1e911a"
+    },
+    "standard-hs_51-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/damage.ogg",
+      "text": "うわっ、葉が散った。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 153126360,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、葉が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ、歯が散った!",
+        "reading": "うわはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.16182073950767517,
+        "peak": 0.7114847898483276,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8885276317596436
+          },
+          {
+            "text": "歯",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.8725152611732483
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9857812523841858
+          },
+          {
+            "text": "散",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.8471896648406982
+          },
+          {
+            "text": "った!",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9967987537384033
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ、歯が散った",
+        "reading": "うわはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.11933943629264832,
+        "peak": 0.530623197555542,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8309441208839417
+          },
+          {
+            "text": "歯",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.8748452961444855
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9869280457496643
+          },
+          {
+            "text": "散",
+            "start": 1.02,
+            "end": 1.22,
+            "probability": 0.8204066753387451
+          },
+          {
+            "text": "った",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.995873749256134
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "f53e24285e9665e1bb47bf61022827c54394da1af0489b610da56ae3b2b30705"
+    },
+    "standard-hs_51-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/damage.ogg",
+      "text": "うわっ、葉が散った。",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 296402295,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、葉が散った。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ、刃が散った",
+        "reading": "うわはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.1486034244298935,
+        "peak": 0.8850719332695007,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.8864179849624634
+          },
+          {
+            "text": "刃",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.6919241845607758
+          },
+          {
+            "text": "が",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.9686675667762756
+          },
+          {
+            "text": "散",
+            "start": 1.34,
+            "end": 1.58,
+            "probability": 0.9038973450660706
+          },
+          {
+            "text": "った",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.9945545196533203
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ、歯が散った",
+        "reading": "うわはがちった",
+        "expected_reading": "うわっはがちった",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.11354625225067139,
+        "peak": 0.6775521039962769,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ、",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.8555828928947449
+          },
+          {
+            "text": "歯",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.7054619193077087
+          },
+          {
+            "text": "が",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.976423442363739
+          },
+          {
+            "text": "散",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.8737759292125702
+          },
+          {
+            "text": "った",
+            "start": 1.56,
+            "end": 1.78,
+            "probability": 0.9946053624153137
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "8f609b982d66f484db5b8415b6dad9fe949b2a67234e9ae501b34697977d752f"
+    },
+    "standard-hs_51-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defeat.ogg",
+      "text": "ああっ、土へ返ります…",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 821804429,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ああっ、土へ返ります…",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、土へ帰ります!",
+        "reading": "さあつちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.15608727931976318,
+        "peak": 0.6839039325714111,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.1284007728099823
+          },
+          {
+            "text": "あ、",
+            "start": 0.24,
+            "end": 0.72,
+            "probability": 0.7776378393173218
+          },
+          {
+            "text": "土",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.9876431226730347
+          },
+          {
+            "text": "へ",
+            "start": 1.1,
+            "end": 1.48,
+            "probability": 0.9983348250389099
+          },
+          {
+            "text": "帰",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.9844793379306793
+          },
+          {
+            "text": "ります!",
+            "start": 1.7,
+            "end": 2.04,
+            "probability": 0.9750863909721375
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ああ、土へ帰ります!",
+        "reading": "ああつちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12161336094141006,
+        "peak": 0.5433505773544312,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ああ、",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.2246093899011612
+          },
+          {
+            "text": "土",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.9850748777389526
+          },
+          {
+            "text": "へ",
+            "start": 1.1,
+            "end": 1.48,
+            "probability": 0.9976911544799805
+          },
+          {
+            "text": "帰",
+            "start": 1.48,
+            "end": 1.7,
+            "probability": 0.9796755313873291
+          },
+          {
+            "text": "ります!",
+            "start": 1.7,
+            "end": 1.96,
+            "probability": 0.9633431434631348
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "30d1472600c837f00965333550b911520551128ec0e3ed721eb03c758004eafa"
+    },
+    "standard-hs_51-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defeat.ogg",
+      "text": "ああっ、土へ返ります…",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1398886727,
+      "seconds": 1.84,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ああっ、土へ返ります…",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、父へ帰ります!",
+        "reading": "さあちちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.13527601957321167,
+        "peak": 0.6642903089523315,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.22606772184371948
+          },
+          {
+            "text": "あ、",
+            "start": 0.2,
+            "end": 0.68,
+            "probability": 0.8070862889289856
+          },
+          {
+            "text": "父",
+            "start": 0.88,
+            "end": 1.0,
+            "probability": 0.5218644738197327
+          },
+          {
+            "text": "へ",
+            "start": 1.0,
+            "end": 1.26,
+            "probability": 0.9656034111976624
+          },
+          {
+            "text": "帰",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9945248961448669
+          },
+          {
+            "text": "ります!",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.9655742645263672
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、父へ帰ります!",
+        "reading": "さあちちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.11044043302536011,
+        "peak": 0.5511873960494995,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.2323301136493683
+          },
+          {
+            "text": "あ、",
+            "start": 0.2,
+            "end": 0.68,
+            "probability": 0.8066663146018982
+          },
+          {
+            "text": "父",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.638656735420227
+          },
+          {
+            "text": "へ",
+            "start": 1.0,
+            "end": 1.26,
+            "probability": 0.9641937613487244
+          },
+          {
+            "text": "帰",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9932597875595093
+          },
+          {
+            "text": "ります!",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.9693449139595032
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "3384b16aa615ca216876847601e44d0229ebca71e729518b4c347d5b538b1e55"
+    },
+    "standard-hs_51-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defeat.ogg",
+      "text": "ああっ、土へ返ります…",
+      "speaker": "ENEMY_HS_51",
+      "gender": "female",
+      "seed": 1679576410,
+      "seconds": 2.34,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は園芸委員の剪定者。外見は剪定ばさみ、園芸エプロン、葉のついた制服袖。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ああっ、土へ返ります…",
+      "raw": {
+        "passed": false,
+        "transcript": "ああ、土へ帰ります!",
+        "reading": "ああつちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.13348619639873505,
+        "peak": 0.6127656698226929,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ああ、",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.3328838646411896
+          },
+          {
+            "text": "土",
+            "start": 0.94,
+            "end": 1.08,
+            "probability": 0.9805468916893005
+          },
+          {
+            "text": "へ",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.998127281665802
+          },
+          {
+            "text": "帰",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9816529154777527
+          },
+          {
+            "text": "ります!",
+            "start": 1.5,
+            "end": 1.86,
+            "probability": 0.9709028005599976
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.07999999999999985
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ああ、土へ帰ります!",
+        "reading": "ああつちへかえります",
+        "expected_reading": "ああっつちへかえります",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.10689225792884827,
+        "peak": 0.4963841438293457,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ああ、",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.34635719656944275
+          },
+          {
+            "text": "土",
+            "start": 0.98,
+            "end": 1.08,
+            "probability": 0.9736020565032959
+          },
+          {
+            "text": "へ",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.9979603290557861
+          },
+          {
+            "text": "帰",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9814450442790985
+          },
+          {
+            "text": "ります!",
+            "start": 1.5,
+            "end": 1.86,
+            "probability": 0.9720635414123535
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0.05999999999999983
+      },
+      "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
+      "sha256": "d87ee4fb142aad9f8d298097dcb5a90f50b4509dc2b80279a22023802e734c8e"
+    },
+    "ENEMY_HS_52-ref-r0-0": {
+      "passed": true,
+      "transcript": "玉座へ来なさい",
+      "reading": "ぎょくざへこなさい",
+      "expected_reading": "ぎょくざへこなさい",
+      "exact": true,
+      "duration": 1.95,
+      "rms": 0.14438915252685547,
+      "peak": 0.9639157056808472,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "玉",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.9325968325138092
+        },
+        {
+          "text": "座",
+          "start": 0.56,
+          "end": 0.76,
+          "probability": 0.9437256455421448
+        },
+        {
+          "text": "へ",
+          "start": 0.76,
+          "end": 0.94,
+          "probability": 0.9528045058250427
+        },
+        {
+          "text": "来",
+          "start": 0.94,
+          "end": 1.14,
+          "probability": 0.7773604989051819
+        },
+        {
+          "text": "な",
+          "start": 1.14,
+          "end": 1.36,
+          "probability": 0.9979861974716187
+        },
+        {
+          "text": "さい",
+          "start": 1.36,
+          "end": 1.56,
+          "probability": 0.9943194389343262
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.52,
+      "tail_after_asr": 0
+    },
+    "standard-hs_52-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/spawn.ogg",
+      "text": "玉座へ来なさい。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1759792640,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "玉座へ来なさい。",
+      "raw": {
+        "passed": true,
+        "transcript": "玉座へ来なさい",
+        "reading": "ぎょくざへこなさい",
+        "expected_reading": "ぎょくざへこなさい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13657280802726746,
+        "peak": 0.8768590688705444,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9663209319114685
+          },
+          {
+            "text": "座",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9570243060588837
+          },
+          {
+            "text": "へ",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9692556262016296
+          },
+          {
+            "text": "来",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.7851946353912354
+          },
+          {
+            "text": "な",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.996034562587738
+          },
+          {
+            "text": "さい",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9958873391151428
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "玉座へ来なさい",
+        "reading": "ぎょくざへこなさい",
+        "expected_reading": "ぎょくざへこなさい",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10476775467395782,
+        "peak": 0.6580937504768372,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9652566015720367
+          },
+          {
+            "text": "座",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9463865756988525
+          },
+          {
+            "text": "へ",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9598355889320374
+          },
+          {
+            "text": "来",
+            "start": 0.98,
+            "end": 1.14,
+            "probability": 0.774603009223938
+          },
+          {
+            "text": "な",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9946129322052002
+          },
+          {
+            "text": "さい",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9965474009513855
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "09d37269ecb605d72a9529131a90590fcda0952905558e6b99e0c91869b31b3f"
+    },
+    "standard-hs_52-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/attack.ogg",
+      "text": "答案、跪け。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1994591860,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "答案、跪け。",
+      "raw": {
+        "passed": false,
+        "transcript": "同案、膝まづけ!",
+        "reading": "どうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.1586066633462906,
+        "peak": 0.7948025465011597,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "同",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.18270210921764374
+          },
+          {
+            "text": "案、",
+            "start": 0.36,
+            "end": 0.66,
+            "probability": 0.894694983959198
+          },
+          {
+            "text": "膝",
+            "start": 0.9,
+            "end": 0.98,
+            "probability": 0.738434836268425
+          },
+          {
+            "text": "ま",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.5551216006278992
+          },
+          {
+            "text": "づ",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9441208243370056
+          },
+          {
+            "text": "け!",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9991137385368347
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "東安、膝まづけ!",
+        "reading": "とうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11190448701381683,
+        "peak": 0.5383944511413574,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "東",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.2927038073539734
+          },
+          {
+            "text": "安、",
+            "start": 0.36,
+            "end": 0.66,
+            "probability": 0.633530855178833
+          },
+          {
+            "text": "膝",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.6734881699085236
+          },
+          {
+            "text": "ま",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.5870040059089661
+          },
+          {
+            "text": "づ",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9302052855491638
+          },
+          {
+            "text": "け!",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9990754127502441
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "169d75619d1386f333e5525f37103627da17cbf7cf21d1101d938f194c95af88"
+    },
+    "standard-hs_52-attack-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/attack.ogg",
+      "text": "答案、跪け。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 335761898,
+      "seconds": 1.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "答案、跪け。",
+      "raw": {
+        "passed": false,
+        "transcript": "銅鞍、ひざまず…",
+        "reading": "どうくらひざまず",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.1472771167755127,
+        "peak": 0.6637346744537354,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "銅",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5276396945118904
+          },
+          {
+            "text": "鞍、",
+            "start": 0.42,
+            "end": 0.9,
+            "probability": 0.6417504847049713
+          },
+          {
+            "text": "ひ",
+            "start": 1.14,
+            "end": 1.16,
+            "probability": 0.22763162851333618
+          },
+          {
+            "text": "ざ",
+            "start": 1.16,
+            "end": 1.24,
+            "probability": 0.9945058226585388
+          },
+          {
+            "text": "まず",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.916696310043335
+          },
+          {
+            "text": "…",
+            "start": 1.32,
+            "end": 1.32,
+            "probability": 0.14127111434936523
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.32,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "銅鞍、膝まず…",
+        "reading": "どうくらひざまず",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.1210746020078659,
+        "peak": 0.53727126121521,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "銅",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5201755333691835
+          },
+          {
+            "text": "鞍、",
+            "start": 0.42,
+            "end": 0.9,
+            "probability": 0.6045681138833364
+          },
+          {
+            "text": "膝",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.6271593272686005
+          },
+          {
+            "text": "まず",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.6276400685310364
+          },
+          {
+            "text": "…",
+            "start": 1.32,
+            "end": 1.32,
+            "probability": 0.1763308346271515
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "a57e7e26ae51c0a7e53ef70744a0bbe44275e3443d28d83ea09b769954e02669"
+    },
+    "standard-hs_52-attack-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/attack.ogg",
+      "text": "答案、跪け。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 58545568,
+      "seconds": 1.71,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "答案、跪け。",
+      "raw": {
+        "passed": true,
+        "transcript": "東安ひざまづけ",
+        "reading": "とうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.15105469524860382,
+        "peak": 0.7601322531700134,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "東",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.4659739136695862
+          },
+          {
+            "text": "安",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.22667233645915985
+          },
+          {
+            "text": "ひ",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.44673269987106323
+          },
+          {
+            "text": "ざ",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9861348271369934
+          },
+          {
+            "text": "ま",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.3439691662788391
+          },
+          {
+            "text": "づ",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9822352528572083
+          },
+          {
+            "text": "け",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9976951479911804
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "東安ひざまづけ",
+        "reading": "とうあんひざまづけ",
+        "expected_reading": "とうあんひざまづけ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.11428568512201309,
+        "peak": 0.5484136939048767,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "東",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3582626283168793
+          },
+          {
+            "text": "安",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.1939365565776825
+          },
+          {
+            "text": "ひ",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.49099716544151306
+          },
+          {
+            "text": "ざ",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.9875373244285583
+          },
+          {
+            "text": "ま",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.36744043231010437
+          },
+          {
+            "text": "づ",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9829345941543579
+          },
+          {
+            "text": "け",
+            "start": 1.5,
+            "end": 1.62,
+            "probability": 0.9975987076759338
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "33b76559ad49cda6839a2e963d81397443afb6c28c3baf1b4ceb37dd8ce98282"
+    },
+    "standard-hs_52-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defense.ogg",
+      "text": "止めるっ、王冠で受ける。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 780464209,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、王冠で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "王冠で受ける",
+        "reading": "おうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.51,
+        "rms": 0.1475359946489334,
+        "peak": 0.7650642395019531,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "王",
+            "start": 0.6199999999999999,
+            "end": 1.14,
+            "probability": 0.01164676807820797
+          },
+          {
+            "text": "冠",
+            "start": 1.14,
+            "end": 1.42,
+            "probability": 0.9463769793510437
+          },
+          {
+            "text": "で",
+            "start": 1.42,
+            "end": 1.68,
+            "probability": 0.9735053777694702
+          },
+          {
+            "text": "受",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9258387088775635
+          },
+          {
+            "text": "ける",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.990672767162323
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "おうかんで受ける",
+        "reading": "おうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.51,
+        "rms": 0.11211948096752167,
+        "peak": 0.5781116485595703,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.6599999999999999,
+            "end": 1.1,
+            "probability": 0.05569569766521454
+          },
+          {
+            "text": "う",
+            "start": 1.1,
+            "end": 1.32,
+            "probability": 0.2702179551124573
+          },
+          {
+            "text": "か",
+            "start": 1.32,
+            "end": 1.42,
+            "probability": 0.8866194486618042
+          },
+          {
+            "text": "んで",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.6478826999664307
+          },
+          {
+            "text": "受",
+            "start": 1.62,
+            "end": 1.88,
+            "probability": 0.8847334980964661
+          },
+          {
+            "text": "ける",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.9884164929389954
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "1415baca4f54f873cdc1a68f8a1eb63a49d58a00e413599d179d8c5835e359d1"
+    },
+    "standard-hs_52-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defense.ogg",
+      "text": "止めるっ、王冠で受ける。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1394348630,
+      "seconds": 2.21,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、王冠で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める?王冠で受ける",
+        "reading": "やめるおうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.21,
+        "rms": 0.1367347687482834,
+        "peak": 0.8192671537399292,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.04,
+            "probability": 0.007576893083751202
+          },
+          {
+            "text": "め",
+            "start": 0.04,
+            "end": 0.16,
+            "probability": 0.9859660267829895
+          },
+          {
+            "text": "る?",
+            "start": 0.16,
+            "end": 0.78,
+            "probability": 0.9960544109344482
+          },
+          {
+            "text": "王",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9010520577430725
+          },
+          {
+            "text": "冠",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9870405495166779
+          },
+          {
+            "text": "で",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9969732761383057
+          },
+          {
+            "text": "受",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9704420566558838
+          },
+          {
+            "text": "ける",
+            "start": 1.64,
+            "end": 1.78,
+            "probability": 0.9902006983757019
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "覚める?王冠で受ける",
+        "reading": "さめるおうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.21,
+        "rms": 0.11194759607315063,
+        "peak": 0.6591465473175049,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "覚",
+            "start": 0.0,
+            "end": 0.06,
+            "probability": 0.46735963225364685
+          },
+          {
+            "text": "め",
+            "start": 0.06,
+            "end": 0.18,
+            "probability": 0.6177871227264404
+          },
+          {
+            "text": "る?",
+            "start": 0.18,
+            "end": 0.74,
+            "probability": 0.994881272315979
+          },
+          {
+            "text": "王",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9026768207550049
+          },
+          {
+            "text": "冠",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9889421463012695
+          },
+          {
+            "text": "で",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.99613356590271
+          },
+          {
+            "text": "受",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.7897581458091736
+          },
+          {
+            "text": "ける",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.9878934025764465
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "1333219c5c9eb2da1078bb5e246b407a21fa63e929c0a4d21c60c38b8de69136"
+    },
+    "standard-hs_52-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defense.ogg",
+      "text": "止めるっ、王冠で受ける。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1972836246,
+      "seconds": 2.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "止めるっ、王冠で受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める 王冠で受ける",
+        "reading": "やめるおうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.81,
+        "rms": 0.13977020978927612,
+        "peak": 0.8264894485473633,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.599745512008667
+          },
+          {
+            "text": "め",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.997267484664917
+          },
+          {
+            "text": "る",
+            "start": 0.6,
+            "end": 1.4,
+            "probability": 0.9918729662895203
+          },
+          {
+            "text": " 王",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.8771203756332397
+          },
+          {
+            "text": "冠",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9828283786773682
+          },
+          {
+            "text": "で",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.991093099117279
+          },
+          {
+            "text": "受",
+            "start": 2.12,
+            "end": 2.28,
+            "probability": 0.9748601317405701
+          },
+          {
+            "text": "ける",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9876766204833984
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.645167,
+            "end": 1.421437
+          }
+        ],
+        "last_sound": 2.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "止める 王冠で受ける",
+        "reading": "やめるおうかんでうける",
+        "expected_reading": "やめるっおうかんでうける",
+        "exact": false,
+        "duration": 2.81,
+        "rms": 0.10451165586709976,
+        "peak": 0.6158491969108582,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6978812217712402
+          },
+          {
+            "text": "め",
+            "start": 0.46,
+            "end": 0.6,
+            "probability": 0.996519923210144
+          },
+          {
+            "text": "る",
+            "start": 0.6,
+            "end": 1.4,
+            "probability": 0.9892783164978027
+          },
+          {
+            "text": " 王",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.8674673438072205
+          },
+          {
+            "text": "冠",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9797689914703369
+          },
+          {
+            "text": "で",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9902803301811218
+          },
+          {
+            "text": "受",
+            "start": 2.12,
+            "end": 2.28,
+            "probability": 0.9774067401885986
+          },
+          {
+            "text": "ける",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9892940521240234
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.644146,
+            "end": 1.424167
+          }
+        ],
+        "last_sound": 2.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "f17b21abeb4331aafb49b03efb7ab71af94f09be7224f38dd921c2e013d37817"
+    },
+    "standard-hs_52-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/skill.ogg",
+      "text": "決める！満点勅令！",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1070586514,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！満点勅令！",
+      "raw": {
+        "passed": false,
+        "transcript": "決める 満点チョクレッ",
+        "reading": "きめるまんてんちょくれっ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.13853339850902557,
+        "peak": 0.8436967134475708,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5809590816497803
+          },
+          {
+            "text": "め",
+            "start": 0.44,
+            "end": 0.56,
+            "probability": 0.9958145022392273
+          },
+          {
+            "text": "る",
+            "start": 0.56,
+            "end": 1.34,
+            "probability": 0.9913226366043091
+          },
+          {
+            "text": " 満",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.892633318901062
+          },
+          {
+            "text": "点",
+            "start": 1.72,
+            "end": 1.92,
+            "probability": 0.4936334788799286
+          },
+          {
+            "text": "チ",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.5527875423431396
+          },
+          {
+            "text": "ョ",
+            "start": 2.08,
+            "end": 2.1,
+            "probability": 0.9985923171043396
+          },
+          {
+            "text": "ク",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.8550318479537964
+          },
+          {
+            "text": "レ",
+            "start": 2.2,
+            "end": 2.2,
+            "probability": 0.9824840426445007
+          },
+          {
+            "text": "ッ",
+            "start": 2.2,
+            "end": 2.2,
+            "probability": 0.12301652133464813
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.624625,
+            "end": 1.3285
+          }
+        ],
+        "last_sound": 2.22,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "決める 満点チョクレッ",
+        "reading": "きめるまんてんちょくれっ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.10866235941648483,
+        "peak": 0.673362135887146,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6026031374931335
+          },
+          {
+            "text": "め",
+            "start": 0.46,
+            "end": 0.56,
+            "probability": 0.9950835704803467
+          },
+          {
+            "text": "る",
+            "start": 0.56,
+            "end": 1.34,
+            "probability": 0.989617109298706
+          },
+          {
+            "text": " 満",
+            "start": 1.54,
+            "end": 1.72,
+            "probability": 0.8792018592357635
+          },
+          {
+            "text": "点",
+            "start": 1.72,
+            "end": 1.9,
+            "probability": 0.5660344362258911
+          },
+          {
+            "text": "チ",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.5056900382041931
+          },
+          {
+            "text": "ョ",
+            "start": 2.08,
+            "end": 2.1,
+            "probability": 0.99826580286026
+          },
+          {
+            "text": "ク",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.8599696159362793
+          },
+          {
+            "text": "レ",
+            "start": 2.2,
+            "end": 2.2,
+            "probability": 0.9818010330200195
+          },
+          {
+            "text": "ッ",
+            "start": 2.2,
+            "end": 2.2,
+            "probability": 0.15255244076251984
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.622917,
+            "end": 1.329583
+          }
+        ],
+        "last_sound": 2.22,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "aff7455f0e746880b8421cfd59706c16aad27e0c7658b487c904cf1332bee647"
+    },
+    "standard-hs_52-skill-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/skill.ogg",
+      "text": "決める！満点勅令！",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1568261031,
+      "seconds": 1.96,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！満点勅令！",
+      "raw": {
+        "passed": false,
+        "transcript": "決める 満点チョクレ",
+        "reading": "きめるまんてんちょくれ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.14756426215171814,
+        "peak": 0.8830069303512573,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.45944640040397644
+          },
+          {
+            "text": "め",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9970511198043823
+          },
+          {
+            "text": "る",
+            "start": 0.58,
+            "end": 1.1,
+            "probability": 0.9978294968605042
+          },
+          {
+            "text": " 満",
+            "start": 1.36,
+            "end": 1.44,
+            "probability": 0.9687663316726685
+          },
+          {
+            "text": "点",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.7274484634399414
+          },
+          {
+            "text": "チ",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.25847235321998596
+          },
+          {
+            "text": "ョ",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.998458743095398
+          },
+          {
+            "text": "ク",
+            "start": 1.88,
+            "end": 1.94,
+            "probability": 0.83577561378479
+          },
+          {
+            "text": "レ",
+            "start": 1.94,
+            "end": 1.94,
+            "probability": 0.9781001210212708
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "決める 満点チョクレッ",
+        "reading": "きめるまんてんちょくれっ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11099790036678314,
+        "peak": 0.6488037109375,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5385816097259521
+          },
+          {
+            "text": "め",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9965783953666687
+          },
+          {
+            "text": "る",
+            "start": 0.58,
+            "end": 1.1,
+            "probability": 0.9971514344215393
+          },
+          {
+            "text": " 満",
+            "start": 1.32,
+            "end": 1.46,
+            "probability": 0.9520910680294037
+          },
+          {
+            "text": "点",
+            "start": 1.46,
+            "end": 1.64,
+            "probability": 0.7047860026359558
+          },
+          {
+            "text": "チ",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.28836503624916077
+          },
+          {
+            "text": "ョ",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.9985083937644958
+          },
+          {
+            "text": "ク",
+            "start": 1.88,
+            "end": 1.94,
+            "probability": 0.7677114009857178
+          },
+          {
+            "text": "レ",
+            "start": 1.94,
+            "end": 1.94,
+            "probability": 0.9813644289970398
+          },
+          {
+            "text": "ッ",
+            "start": 1.94,
+            "end": 1.94,
+            "probability": 0.15579679608345032
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "eff4a2b3e38f883aec387afe8f7ee75d429df3fbf9b47de0f78a74de325f3ec2"
+    },
+    "standard-hs_52-skill-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/skill.ogg",
+      "text": "決める！満点勅令！",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1383749534,
+      "seconds": 2.5,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！満点勅令！",
+      "raw": {
+        "passed": false,
+        "transcript": "リメール 満点チョクレ",
+        "reading": "りめーるまんてんちょくれ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.15229691565036774,
+        "peak": 0.7835837006568909,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "リ",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.053260061889886856
+          },
+          {
+            "text": "メ",
+            "start": 0.16,
+            "end": 0.3,
+            "probability": 0.9691216945648193
+          },
+          {
+            "text": "ール",
+            "start": 0.3,
+            "end": 0.82,
+            "probability": 0.7816261649131775
+          },
+          {
+            "text": " 満",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.9388538300991058
+          },
+          {
+            "text": "点",
+            "start": 1.32,
+            "end": 1.74,
+            "probability": 0.8982295393943787
+          },
+          {
+            "text": "チ",
+            "start": 1.74,
+            "end": 1.88,
+            "probability": 0.4481365382671356
+          },
+          {
+            "text": "ョ",
+            "start": 1.88,
+            "end": 2.14,
+            "probability": 0.9978405237197876
+          },
+          {
+            "text": "ク",
+            "start": 2.14,
+            "end": 2.3,
+            "probability": 0.3283129334449768
+          },
+          {
+            "text": "レ",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9252985715866089
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "キメる? 満点チョクレ",
+        "reading": "きめるまんてんちょくれ",
+        "expected_reading": "きめるまんてんちょくれい",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.11794688552618027,
+        "peak": 0.5504686832427979,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "キ",
+            "start": 0.0,
+            "end": 0.14,
+            "probability": 0.053128477185964584
+          },
+          {
+            "text": "メ",
+            "start": 0.14,
+            "end": 0.26,
+            "probability": 0.9328834414482117
+          },
+          {
+            "text": "る?",
+            "start": 0.26,
+            "end": 0.8,
+            "probability": 0.550381064414978
+          },
+          {
+            "text": " 満",
+            "start": 1.2,
+            "end": 1.32,
+            "probability": 0.9332725703716278
+          },
+          {
+            "text": "点",
+            "start": 1.32,
+            "end": 1.74,
+            "probability": 0.7539496421813965
+          },
+          {
+            "text": "チ",
+            "start": 1.74,
+            "end": 1.88,
+            "probability": 0.5930814146995544
+          },
+          {
+            "text": "ョ",
+            "start": 1.88,
+            "end": 2.14,
+            "probability": 0.9982921481132507
+          },
+          {
+            "text": "ク",
+            "start": 2.14,
+            "end": 2.36,
+            "probability": 0.4899265170097351
+          },
+          {
+            "text": "レ",
+            "start": 2.36,
+            "end": 2.48,
+            "probability": 0.9279463291168213
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "9608f1e1171248d434bbe8bfd17bbc3a30778fdefc76b4f5f43a124265fb8d69"
+    },
+    "standard-hs_52-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/damage.ogg",
+      "text": "ぐっ、王冠が揺れた。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 1162934117,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、王冠が揺れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "ぐ、王冠が揺れた",
+        "reading": "ぐおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.14387312531471252,
+        "peak": 0.8708065748214722,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5420104265213013
+          },
+          {
+            "text": "王",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.8851407170295715
+          },
+          {
+            "text": "冠",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.983919084072113
+          },
+          {
+            "text": "が",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9933111667633057
+          },
+          {
+            "text": "揺",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9434793889522552
+          },
+          {
+            "text": "れた",
+            "start": 1.46,
+            "end": 1.68,
+            "probability": 0.9904282093048096
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ぐ、王冠が揺れた",
+        "reading": "ぐおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.11054234206676483,
+        "peak": 0.6737152934074402,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ、",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.46801045536994934
+          },
+          {
+            "text": "王",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.8657689690589905
+          },
+          {
+            "text": "冠",
+            "start": 0.92,
+            "end": 1.12,
+            "probability": 0.9854590892791748
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9915215969085693
+          },
+          {
+            "text": "揺",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9375856220722198
+          },
+          {
+            "text": "れた",
+            "start": 1.46,
+            "end": 1.68,
+            "probability": 0.989303708076477
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "d61878640cf7025833cf77b004fc9bd27335c71363a2c54235ce0a68f00098aa"
+    },
+    "standard-hs_52-damage-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/damage.ogg",
+      "text": "ぐっ、王冠が揺れた。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 838115035,
+      "seconds": 1.84,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、王冠が揺れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "くぐ、王冠が揺れた",
+        "reading": "くぐおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.15986929833889008,
+        "peak": 0.7189222574234009,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.14904804527759552
+          },
+          {
+            "text": "ぐ、",
+            "start": 0.2,
+            "end": 0.46,
+            "probability": 0.9920958876609802
+          },
+          {
+            "text": "王",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.8465347290039062
+          },
+          {
+            "text": "冠",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9828678965568542
+          },
+          {
+            "text": "が",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9920545816421509
+          },
+          {
+            "text": "揺",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9346336126327515
+          },
+          {
+            "text": "れた",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.9694469571113586
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぐ、王冠が揺れた",
+        "reading": "くぐおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12158537656068802,
+        "peak": 0.5577383041381836,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.1806550770998001
+          },
+          {
+            "text": "ぐ、",
+            "start": 0.22,
+            "end": 0.46,
+            "probability": 0.9904714822769165
+          },
+          {
+            "text": "王",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.856102466583252
+          },
+          {
+            "text": "冠",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9854216575622559
+          },
+          {
+            "text": "が",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.9925496578216553
+          },
+          {
+            "text": "揺",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9259964227676392
+          },
+          {
+            "text": "れた",
+            "start": 1.46,
+            "end": 1.64,
+            "probability": 0.9759238362312317
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "11c75393e7a91fbcae10d763c6fdf3963891226290a840aef0efc893f76ce747"
+    },
+    "standard-hs_52-damage-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/damage.ogg",
+      "text": "ぐっ、王冠が揺れた。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 581161632,
+      "seconds": 2.34,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、王冠が揺れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "グー、王冠が揺れた",
+        "reading": "ぐーおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.14186657965183258,
+        "peak": 0.8078199028968811,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.397225558757782
+          },
+          {
+            "text": "ー、",
+            "start": 0.4,
+            "end": 0.88,
+            "probability": 0.851798951625824
+          },
+          {
+            "text": "王",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.8318341970443726
+          },
+          {
+            "text": "冠",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.9787362515926361
+          },
+          {
+            "text": "が",
+            "start": 1.4,
+            "end": 1.54,
+            "probability": 0.9935334920883179
+          },
+          {
+            "text": "揺",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9458997845649719
+          },
+          {
+            "text": "れた",
+            "start": 1.74,
+            "end": 1.94,
+            "probability": 0.9899646639823914
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "グー、王冠が揺れた",
+        "reading": "ぐーおうかんがゆれた",
+        "expected_reading": "ぐっおうかんがゆれた",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.10887613892555237,
+        "peak": 0.5975518226623535,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.42156583070755005
+          },
+          {
+            "text": "ー、",
+            "start": 0.4,
+            "end": 0.88,
+            "probability": 0.85164475440979
+          },
+          {
+            "text": "王",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.8476342558860779
+          },
+          {
+            "text": "冠",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.9821037948131561
+          },
+          {
+            "text": "が",
+            "start": 1.4,
+            "end": 1.54,
+            "probability": 0.9931435585021973
+          },
+          {
+            "text": "揺",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9593721628189087
+          },
+          {
+            "text": "れた",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9887816309928894
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "e48ce81890b47a6783d5730fddbad1af9753bb5a66babac8165ebc396bda6a98"
+    },
+    "standard-hs_52-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defeat.ogg",
+      "text": "玉座を降りるわ。",
+      "speaker": "ENEMY_HS_52",
+      "gender": "female",
+      "seed": 735874548,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は試験女王。外見は王冠風の髪飾り、答案束、玉座のような机に立つ女王。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "玉座を降りるわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "玉座を降りるわ",
+        "reading": "ぎょくざをおりるわ",
+        "expected_reading": "ぎょくざをおりるわ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13952362537384033,
+        "peak": 0.6173149347305298,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7849574387073517
+          },
+          {
+            "text": "座",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.952212780714035
+          },
+          {
+            "text": "を",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.7259663343429565
+          },
+          {
+            "text": "降",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.9081217050552368
+          },
+          {
+            "text": "り",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.9944135546684265
+          },
+          {
+            "text": "る",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9977191090583801
+          },
+          {
+            "text": "わ",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9477089643478394
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "玉座を降りるわ",
+        "reading": "ぎょくざをおりるわ",
+        "expected_reading": "ぎょくざをおりるわ",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1069805920124054,
+        "peak": 0.4910176694393158,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "玉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7165679037570953
+          },
+          {
+            "text": "座",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.9447418451309204
+          },
+          {
+            "text": "を",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.7739576697349548
+          },
+          {
+            "text": "降",
+            "start": 0.96,
+            "end": 1.04,
+            "probability": 0.8653784394264221
+          },
+          {
+            "text": "り",
+            "start": 1.04,
+            "end": 1.14,
+            "probability": 0.9922314882278442
+          },
+          {
+            "text": "る",
+            "start": 1.14,
+            "end": 1.36,
+            "probability": 0.9967488050460815
+          },
+          {
+            "text": "わ",
+            "start": 1.36,
+            "end": 1.46,
+            "probability": 0.9426953196525574
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5642347e2d38f76d7ed861eddd412160180fc89a528cf4fc6a4ab8b137b78731",
+      "sha256": "3a579806fba24f5c2f33b969903596974886e28504b67cbd57ed7045ce63ebb5"
+    },
+    "ENEMY_MG_00-ref-r0-0": {
+      "passed": false,
+      "transcript": "反逆、転換",
+      "reading": "はんぎゃくてんかん",
+      "expected_reading": "はんぎゃくてんか",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.12406527251005173,
+      "peak": 0.9967629909515381,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "反",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.7563464045524597
+        },
+        {
+          "text": "逆、",
+          "start": 0.38,
+          "end": 1.12,
+          "probability": 0.9835845232009888
+        },
+        {
+          "text": "転",
+          "start": 1.28,
+          "end": 1.42,
+          "probability": 0.9732438921928406
+        },
+        {
+          "text": "換",
+          "start": 1.42,
+          "end": 1.58,
+          "probability": 0.969773530960083
+        }
+      ],
+      "gaps": [
+        {
+          "start": 0.598229,
+          "end": 1.171937
+        }
+      ],
+      "last_sound": 1.56,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_00-ref-r0-1": {
+      "passed": false,
+      "transcript": "反逆転換",
+      "reading": "はんぎゃくてんかん",
+      "expected_reading": "はんぎゃくてんか",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.15269382297992706,
+      "peak": 0.752594530582428,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "反",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.7860265970230103
+        },
+        {
+          "text": "逆",
+          "start": 0.38,
+          "end": 0.7,
+          "probability": 0.9894841015338898
+        },
+        {
+          "text": "転",
+          "start": 0.7,
+          "end": 0.98,
+          "probability": 0.8967419564723969
+        },
+        {
+          "text": "換",
+          "start": 0.98,
+          "end": 1.16,
+          "probability": 0.41698622703552246
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.1400000000000001,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_00-ref-r0-2": {
+      "passed": false,
+      "transcript": "反逆転換!",
+      "reading": "はんぎゃくてんかん",
+      "expected_reading": "はんぎゃくてんか",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.14227262139320374,
+      "peak": 0.9860035181045532,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "反",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.7148887515068054
+        },
+        {
+          "text": "逆",
+          "start": 0.52,
+          "end": 0.98,
+          "probability": 0.988901287317276
+        },
+        {
+          "text": "転",
+          "start": 0.98,
+          "end": 1.3,
+          "probability": 0.7985105514526367
+        },
+        {
+          "text": "換!",
+          "start": 1.3,
+          "end": 1.5,
+          "probability": 0.2661832869052887
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.86,
+      "tail_after_asr": 0.3600000000000001
+    },
+    "standard-hs_50-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 1792252190,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "いや、流星落ちて!",
+        "reading": "いやりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12259132415056229,
+        "peak": 0.6455657482147217,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや、",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.40382033586502075
+          },
+          {
+            "text": "流",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.767571747303009
+          },
+          {
+            "text": "星",
+            "start": 1.36,
+            "end": 1.52,
+            "probability": 0.9963173866271973
+          },
+          {
+            "text": "落",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9559610486030579
+          },
+          {
+            "text": "ち",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.9952607750892639
+          },
+          {
+            "text": "て!",
+            "start": 1.96,
+            "end": 2.06,
+            "probability": 0.9967760443687439
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.424625,
+            "end": 1.005917
+          }
+        ],
+        "last_sound": 2.04,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いや、流星落ちて!",
+        "reading": "いやりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.09758704155683517,
+        "peak": 0.4952094554901123,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや、",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.4204491972923279
+          },
+          {
+            "text": "流",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.7626917362213135
+          },
+          {
+            "text": "星",
+            "start": 1.38,
+            "end": 1.52,
+            "probability": 0.9965128302574158
+          },
+          {
+            "text": "落",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9655342698097229
+          },
+          {
+            "text": "ち",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.9948251247406006
+          },
+          {
+            "text": "て!",
+            "start": 1.96,
+            "end": 2.06,
+            "probability": 0.9968944787979126
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.423437,
+            "end": 1.005979
+          }
+        ],
+        "last_sound": 2.04,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "f4207ba14525207fa6a939215ce89b34a6abb22800c5494b3674d60a88cdcc24"
+    },
+    "standard-hs_50-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 442606076,
+      "seconds": 1.84,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ、流星落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12386875599622726,
+        "peak": 0.6660305857658386,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4615384340286255
+          },
+          {
+            "text": "あ、",
+            "start": 0.32,
+            "end": 0.8,
+            "probability": 0.42264455556869507
+          },
+          {
+            "text": "流",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.8035318851470947
+          },
+          {
+            "text": "星",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9969417452812195
+          },
+          {
+            "text": "落",
+            "start": 1.3,
+            "end": 1.56,
+            "probability": 0.9648697972297668
+          },
+          {
+            "text": "ち",
+            "start": 1.56,
+            "end": 1.68,
+            "probability": 0.9957214593887329
+          },
+          {
+            "text": "て!",
+            "start": 1.68,
+            "end": 1.78,
+            "probability": 0.9979020357131958
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、流星落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.09731900691986084,
+        "peak": 0.5339161157608032,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4593004882335663
+          },
+          {
+            "text": "あ、",
+            "start": 0.32,
+            "end": 0.8,
+            "probability": 0.4758548438549042
+          },
+          {
+            "text": "流",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.831182599067688
+          },
+          {
+            "text": "星",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9969223141670227
+          },
+          {
+            "text": "落",
+            "start": 1.3,
+            "end": 1.56,
+            "probability": 0.9687662720680237
+          },
+          {
+            "text": "ち",
+            "start": 1.56,
+            "end": 1.68,
+            "probability": 0.9959115982055664
+          },
+          {
+            "text": "て!",
+            "start": 1.68,
+            "end": 1.78,
+            "probability": 0.9978713989257812
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "4b75fd26574b1913bc5da6253459e34070f6563f12c34ad201e02b89cc913481"
+    },
+    "standard-hs_50-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 93239000,
+      "seconds": 2.34,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ、流星、落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11601916700601578,
+        "peak": 0.6414169073104858,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.3367261588573456
+          },
+          {
+            "text": "あ、",
+            "start": 0.4,
+            "end": 1.0,
+            "probability": 0.4548938274383545
+          },
+          {
+            "text": "流",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.3399793207645416
+          },
+          {
+            "text": "星、",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9977339506149292
+          },
+          {
+            "text": "落",
+            "start": 1.9,
+            "end": 2.0,
+            "probability": 0.949494481086731
+          },
+          {
+            "text": "ち",
+            "start": 2.0,
+            "end": 2.12,
+            "probability": 0.9978604912757874
+          },
+          {
+            "text": "て!",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.9961977601051331
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、流星、落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09159758687019348,
+        "peak": 0.4983290433883667,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.3560793101787567
+          },
+          {
+            "text": "あ、",
+            "start": 0.42,
+            "end": 1.02,
+            "probability": 0.39160579442977905
+          },
+          {
+            "text": "流",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.38696837425231934
+          },
+          {
+            "text": "星、",
+            "start": 1.36,
+            "end": 1.64,
+            "probability": 0.9977250695228577
+          },
+          {
+            "text": "落",
+            "start": 1.9,
+            "end": 2.0,
+            "probability": 0.9380300045013428
+          },
+          {
+            "text": "ち",
+            "start": 2.0,
+            "end": 2.12,
+            "probability": 0.9975232481956482
+          },
+          {
+            "text": "て!",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.99642014503479
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "79b24927f944bdbbff22cceecb480d7ec6c6c2b283d91840bcf5cbeb443e64f5"
     }
   },
-  "remaining": 722
+  "remaining": 717
 }
