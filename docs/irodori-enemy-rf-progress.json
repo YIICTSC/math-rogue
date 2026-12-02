@@ -2032,6 +2032,474 @@
       },
       "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
       "sha256": "e674f078b3cb14a88564b663a864d9e0420dbd56fa6db420866dd0e8368b818d"
+    },
+    "standard-hs_04-spawn": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/spawn.ogg",
+      "text": "採点、始めます。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1080896570,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "採点、始めます。",
+      "raw": {
+        "passed": true,
+        "transcript": "祭典始めます",
+        "reading": "さいてんはじめます",
+        "expected_reading": "さいてんはじめます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12484141439199448,
+        "peak": 0.8089265823364258,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9398640096187592
+          },
+          {
+            "text": "典",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9660930037498474
+          },
+          {
+            "text": "始",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.4124926030635834
+          },
+          {
+            "text": "め",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9997157454490662
+          },
+          {
+            "text": "ます",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.9667957425117493
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "祭典始めます",
+        "reading": "さいてんはじめます",
+        "expected_reading": "さいてんはじめます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09778135269880295,
+        "peak": 0.647521436214447,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.929515540599823
+          },
+          {
+            "text": "典",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9694361686706543
+          },
+          {
+            "text": "始",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.4208553433418274
+          },
+          {
+            "text": "め",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9997345805168152
+          },
+          {
+            "text": "ます",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.962841272354126
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "b7f8775326d420c84f9cd7e0baf53ab6f442d034f7ec78310b56aa41722148e9"
+    },
+    "standard-hs_04-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/attack.ogg",
+      "text": "合格点未満。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1512531344,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "合格点未満。",
+      "raw": {
+        "passed": true,
+        "transcript": "合格点未満",
+        "reading": "ごうかくてんみまん",
+        "expected_reading": "ごうかくてんみまん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14757661521434784,
+        "peak": 0.8374944925308228,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "合",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7261625528335571
+          },
+          {
+            "text": "格",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9983687996864319
+          },
+          {
+            "text": "点",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9314286708831787
+          },
+          {
+            "text": "未",
+            "start": 1.0,
+            "end": 1.28,
+            "probability": 0.9592854976654053
+          },
+          {
+            "text": "満",
+            "start": 1.28,
+            "end": 1.72,
+            "probability": 0.9982253611087799
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "合格点未満",
+        "reading": "ごうかくてんみまん",
+        "expected_reading": "ごうかくてんみまん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11113262176513672,
+        "peak": 0.6267979741096497,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "合",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7110903263092041
+          },
+          {
+            "text": "格",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9980679154396057
+          },
+          {
+            "text": "点",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9276630878448486
+          },
+          {
+            "text": "未",
+            "start": 1.0,
+            "end": 1.28,
+            "probability": 0.9588161706924438
+          },
+          {
+            "text": "満",
+            "start": 1.28,
+            "end": 1.72,
+            "probability": 0.9980551600456238
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "42fc520947ad11afbfa04d7b20ac9ee00b34a0fe2a60e019f1088d1b0964c915"
+    },
+    "standard-hs_04-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/skill.ogg",
+      "text": "決める！基準、更新！",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1688086693,
+      "seconds": 1.96,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！基準、更新！",
+      "raw": {
+        "passed": true,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.12766686081886292,
+        "peak": 0.8993475437164307,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.4336758852005005
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9972430467605591
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9991576671600342
+          },
+          {
+            "text": "基",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.49634072184562683
+          },
+          {
+            "text": "準",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.9997715353965759
+          },
+          {
+            "text": "更",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9756683111190796
+          },
+          {
+            "text": "新!",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.9974578022956848
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.09778477251529694,
+        "peak": 0.681230902671814,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.5048170685768127
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9955751895904541
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9985093474388123
+          },
+          {
+            "text": "基",
+            "start": 1.14,
+            "end": 1.2,
+            "probability": 0.4756004214286804
+          },
+          {
+            "text": "準",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.999722421169281
+          },
+          {
+            "text": "更",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9742363095283508
+          },
+          {
+            "text": "新!",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.996752142906189
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "d16e2ce0f4bd9f4f50f80727ac692f31b52615184fa896602eee1d703c7329a3"
+    },
+    "standard-hs_04-damage": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/damage.ogg",
+      "text": "ぐっ、銀髪が乱れた。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1752761086,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、銀髪が乱れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "ぐっ!銀髪が乱れた!",
+        "reading": "ぐっぎんぱつがみだれた",
+        "expected_reading": "ぐっぎんぱつがみだれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1321122646331787,
+        "peak": 0.8366619348526001,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5672647356987
+          },
+          {
+            "text": "っ!",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.7237673401832581
+          },
+          {
+            "text": "銀",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.9634109735488892
+          },
+          {
+            "text": "髪",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9899651408195496
+          },
+          {
+            "text": "が",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.993394672870636
+          },
+          {
+            "text": "乱",
+            "start": 1.48,
+            "end": 1.68,
+            "probability": 0.990023672580719
+          },
+          {
+            "text": "れた!",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9868914484977722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "グッ!銀髪が乱れた!",
+        "reading": "ぐっぎんぱつがみだれた",
+        "expected_reading": "ぐっぎんぱつがみだれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.0993315652012825,
+        "peak": 0.6318564414978027,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.34314361214637756
+          },
+          {
+            "text": "ッ!",
+            "start": 0.28,
+            "end": 0.78,
+            "probability": 0.7754228115081787
+          },
+          {
+            "text": "銀",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.959877610206604
+          },
+          {
+            "text": "髪",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9915262758731842
+          },
+          {
+            "text": "が",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.994429886341095
+          },
+          {
+            "text": "乱",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9901963770389557
+          },
+          {
+            "text": "れた!",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9846367835998535
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "f05d1c5f893c05015fc0a6fdb30cc12ff0442bc17dd113c44472ef09a6d34e6c"
     }
   },
   "references": {
@@ -2190,6 +2658,58 @@
       },
       "seed": 1910072343,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_04": {
+      "sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "text": "採点、始めます。",
+      "qa": {
+        "passed": true,
+        "transcript": "祭典始めます",
+        "reading": "さいてんはじめます",
+        "expected_reading": "さいてんはじめます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.13008449971675873,
+        "peak": 0.8283389210700989,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.851357489824295
+          },
+          {
+            "text": "典",
+            "start": 0.44,
+            "end": 1.08,
+            "probability": 0.9565013647079468
+          },
+          {
+            "text": "始",
+            "start": 1.08,
+            "end": 1.4,
+            "probability": 0.3748539686203003
+          },
+          {
+            "text": "め",
+            "start": 1.4,
+            "end": 1.58,
+            "probability": 0.9996494054794312
+          },
+          {
+            "text": "ます",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.988893449306488
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "seed": 1911001812,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -13034,7 +13554,2048 @@
       },
       "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
       "sha256": "37c7a231d8f54f33942c0324076c46f039bee282cbfb45e3785ba10a11ab0786"
+    },
+    "ENEMY_HS_03-ref-r0-0": {
+      "passed": false,
+      "transcript": "さあ貸し出し付加です",
+      "reading": "さあかしだしふかです",
+      "expected_reading": "さあたいしゅつふかです",
+      "exact": false,
+      "duration": 2.23,
+      "rms": 0.1333184838294983,
+      "peak": 0.966022789478302,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.6753998398780823
+        },
+        {
+          "text": "あ",
+          "start": 0.46,
+          "end": 0.88,
+          "probability": 0.8586389422416687
+        },
+        {
+          "text": "貸",
+          "start": 0.88,
+          "end": 1.1,
+          "probability": 0.6975024044513702
+        },
+        {
+          "text": "し",
+          "start": 1.1,
+          "end": 1.2,
+          "probability": 0.6509625315666199
+        },
+        {
+          "text": "出",
+          "start": 1.2,
+          "end": 1.32,
+          "probability": 0.9797937273979187
+        },
+        {
+          "text": "し",
+          "start": 1.32,
+          "end": 1.46,
+          "probability": 0.9986153841018677
+        },
+        {
+          "text": "付",
+          "start": 1.46,
+          "end": 1.62,
+          "probability": 0.5913281440734863
+        },
+        {
+          "text": "加",
+          "start": 1.62,
+          "end": 1.74,
+          "probability": 0.8392029404640198
+        },
+        {
+          "text": "です",
+          "start": 1.74,
+          "end": 1.96,
+          "probability": 0.9775859117507935
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.86,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_03-ref-r0-1": {
+      "passed": false,
+      "transcript": "さあ、貸し出し不可です",
+      "reading": "さあかしだしふかです",
+      "expected_reading": "さあたいしゅつふかです",
+      "exact": false,
+      "duration": 1.96,
+      "rms": 0.14164528250694275,
+      "peak": 0.9705829620361328,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.7064059376716614
+        },
+        {
+          "text": "あ、",
+          "start": 0.46,
+          "end": 0.82,
+          "probability": 0.8283957839012146
+        },
+        {
+          "text": "貸",
+          "start": 0.96,
+          "end": 1.1,
+          "probability": 0.9736693203449249
+        },
+        {
+          "text": "し",
+          "start": 1.1,
+          "end": 1.2,
+          "probability": 0.6677420139312744
+        },
+        {
+          "text": "出",
+          "start": 1.2,
+          "end": 1.32,
+          "probability": 0.9774714112281799
+        },
+        {
+          "text": "し",
+          "start": 1.32,
+          "end": 1.46,
+          "probability": 0.9978406429290771
+        },
+        {
+          "text": "不",
+          "start": 1.46,
+          "end": 1.6,
+          "probability": 0.3959990441799164
+        },
+        {
+          "text": "可",
+          "start": 1.6,
+          "end": 1.76,
+          "probability": 0.9807681441307068
+        },
+        {
+          "text": "です",
+          "start": 1.76,
+          "end": 1.94,
+          "probability": 0.9427851438522339
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.96,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_03-ref-r0-2": {
+      "passed": false,
+      "transcript": "さあ、貸し出し付加です",
+      "reading": "さあかしだしふかです",
+      "expected_reading": "さあたいしゅつふかです",
+      "exact": false,
+      "duration": 2.5,
+      "rms": 0.12702970206737518,
+      "peak": 0.973008394241333,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "さ",
+          "start": 0.0,
+          "end": 0.42,
+          "probability": 0.810072660446167
+        },
+        {
+          "text": "あ、",
+          "start": 0.42,
+          "end": 1.18,
+          "probability": 0.834511399269104
+        },
+        {
+          "text": "貸",
+          "start": 1.4,
+          "end": 1.52,
+          "probability": 0.9481907188892365
+        },
+        {
+          "text": "し",
+          "start": 1.52,
+          "end": 1.66,
+          "probability": 0.5102675557136536
+        },
+        {
+          "text": "出",
+          "start": 1.66,
+          "end": 1.76,
+          "probability": 0.9654027223587036
+        },
+        {
+          "text": "し",
+          "start": 1.76,
+          "end": 1.92,
+          "probability": 0.9973940849304199
+        },
+        {
+          "text": "付",
+          "start": 1.92,
+          "end": 2.06,
+          "probability": 0.828910231590271
+        },
+        {
+          "text": "加",
+          "start": 2.06,
+          "end": 2.22,
+          "probability": 0.8807789087295532
+        },
+        {
+          "text": "です",
+          "start": 2.22,
+          "end": 2.44,
+          "probability": 0.9665075540542603
+        }
+      ],
+      "gaps": [
+        {
+          "start": 0.517958,
+          "end": 1.17325
+        }
+      ],
+      "last_sound": 2.4,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_04-ref-r0-0": {
+      "passed": true,
+      "transcript": "祭典始めます",
+      "reading": "さいてんはじめます",
+      "expected_reading": "さいてんはじめます",
+      "exact": true,
+      "duration": 1.81,
+      "rms": 0.13008449971675873,
+      "peak": 0.8283389210700989,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "祭",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.851357489824295
+        },
+        {
+          "text": "典",
+          "start": 0.44,
+          "end": 1.08,
+          "probability": 0.9565013647079468
+        },
+        {
+          "text": "始",
+          "start": 1.08,
+          "end": 1.4,
+          "probability": 0.3748539686203003
+        },
+        {
+          "text": "め",
+          "start": 1.4,
+          "end": 1.58,
+          "probability": 0.9996494054794312
+        },
+        {
+          "text": "ます",
+          "start": 1.58,
+          "end": 1.78,
+          "probability": 0.988893449306488
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6400000000000001,
+      "tail_after_asr": 0
+    },
+    "standard-hs_04-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/spawn.ogg",
+      "text": "採点、始めます。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1080896570,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "採点、始めます。",
+      "raw": {
+        "passed": true,
+        "transcript": "祭典始めます",
+        "reading": "さいてんはじめます",
+        "expected_reading": "さいてんはじめます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12484141439199448,
+        "peak": 0.8089265823364258,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9398640096187592
+          },
+          {
+            "text": "典",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9660930037498474
+          },
+          {
+            "text": "始",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.4124926030635834
+          },
+          {
+            "text": "め",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9997157454490662
+          },
+          {
+            "text": "ます",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.9667957425117493
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "祭典始めます",
+        "reading": "さいてんはじめます",
+        "expected_reading": "さいてんはじめます",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.09778135269880295,
+        "peak": 0.647521436214447,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.929515540599823
+          },
+          {
+            "text": "典",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9694361686706543
+          },
+          {
+            "text": "始",
+            "start": 0.98,
+            "end": 1.28,
+            "probability": 0.4208553433418274
+          },
+          {
+            "text": "め",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9997345805168152
+          },
+          {
+            "text": "ます",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.962841272354126
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "b7f8775326d420c84f9cd7e0baf53ab6f442d034f7ec78310b56aa41722148e9"
+    },
+    "standard-hs_04-attack-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/attack.ogg",
+      "text": "合格点未満。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1512531344,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "合格点未満。",
+      "raw": {
+        "passed": true,
+        "transcript": "合格点未満",
+        "reading": "ごうかくてんみまん",
+        "expected_reading": "ごうかくてんみまん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.14757661521434784,
+        "peak": 0.8374944925308228,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "合",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7261625528335571
+          },
+          {
+            "text": "格",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9983687996864319
+          },
+          {
+            "text": "点",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9314286708831787
+          },
+          {
+            "text": "未",
+            "start": 1.0,
+            "end": 1.28,
+            "probability": 0.9592854976654053
+          },
+          {
+            "text": "満",
+            "start": 1.28,
+            "end": 1.72,
+            "probability": 0.9982253611087799
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "合格点未満",
+        "reading": "ごうかくてんみまん",
+        "expected_reading": "ごうかくてんみまん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.11113262176513672,
+        "peak": 0.6267979741096497,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "合",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7110903263092041
+          },
+          {
+            "text": "格",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.9980679154396057
+          },
+          {
+            "text": "点",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9276630878448486
+          },
+          {
+            "text": "未",
+            "start": 1.0,
+            "end": 1.28,
+            "probability": 0.9588161706924438
+          },
+          {
+            "text": "満",
+            "start": 1.28,
+            "end": 1.72,
+            "probability": 0.9980551600456238
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "42fc520947ad11afbfa04d7b20ac9ee00b34a0fe2a60e019f1088d1b0964c915"
+    },
+    "standard-hs_04-defense-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defense.ogg",
+      "text": "採点板、展開。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 977605623,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "採点板、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "最天板展開!",
+        "reading": "さいてんばんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1313955932855606,
+        "peak": 0.8915572762489319,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "最",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.3956764340400696
+          },
+          {
+            "text": "天",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.7024914622306824
+          },
+          {
+            "text": "板",
+            "start": 0.66,
+            "end": 1.2,
+            "probability": 0.8561925292015076
+          },
+          {
+            "text": "展",
+            "start": 1.2,
+            "end": 1.56,
+            "probability": 0.47719645500183105
+          },
+          {
+            "text": "開!",
+            "start": 1.56,
+            "end": 1.84,
+            "probability": 0.9995025396347046
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "祭典版 展開!",
+        "reading": "さいてんはんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.09900015592575073,
+        "peak": 0.6831395626068115,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5526132173836231
+          },
+          {
+            "text": "典",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.882930338382721
+          },
+          {
+            "text": "版",
+            "start": 0.66,
+            "end": 1.18,
+            "probability": 0.9012853503227234
+          },
+          {
+            "text": " 展",
+            "start": 1.3,
+            "end": 1.56,
+            "probability": 0.9464827179908752
+          },
+          {
+            "text": "開!",
+            "start": 1.56,
+            "end": 1.84,
+            "probability": 0.9993901252746582
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "9ca06e1615e4b1ca436e9534aaa8e52101d69b862a4afc5dcd6b010a31adc28c"
+    },
+    "standard-hs_04-defense-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defense.ogg",
+      "text": "採点板、展開。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1033582871,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "採点板、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "祭典版 展開",
+        "reading": "さいてんはんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1332528442144394,
+        "peak": 0.814507007598877,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.5612994432449341
+          },
+          {
+            "text": "典",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9530721604824066
+          },
+          {
+            "text": "版",
+            "start": 0.56,
+            "end": 1.12,
+            "probability": 0.8849137425422668
+          },
+          {
+            "text": " 展",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9592816233634949
+          },
+          {
+            "text": "開",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.999174177646637
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "祭典版 展開",
+        "reading": "さいてんはんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1019379273056984,
+        "peak": 0.619125247001648,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.5454117059707642
+          },
+          {
+            "text": "典",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9581392109394073
+          },
+          {
+            "text": "版",
+            "start": 0.56,
+            "end": 1.12,
+            "probability": 0.8731901049613953
+          },
+          {
+            "text": " 展",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9704189300537109
+          },
+          {
+            "text": "開",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9991305470466614
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "c7950aefa5962065def8d916a6b46c5c3010b2a2bc9c1fa89e72cfb0bfbb99f0"
+    },
+    "standard-hs_04-defense-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defense.ogg",
+      "text": "採点板、展開。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 2388680,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "採点板、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "祭典版 展開",
+        "reading": "さいてんはんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12197088450193405,
+        "peak": 0.8701381683349609,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6331822425127029
+          },
+          {
+            "text": "典",
+            "start": 0.52,
+            "end": 0.74,
+            "probability": 0.8928810656070709
+          },
+          {
+            "text": "版",
+            "start": 0.74,
+            "end": 1.42,
+            "probability": 0.8756430745124817
+          },
+          {
+            "text": " 展",
+            "start": 1.7,
+            "end": 1.94,
+            "probability": 0.9372549653053284
+          },
+          {
+            "text": "開",
+            "start": 1.94,
+            "end": 2.16,
+            "probability": 0.9991614818572998
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.945354,
+            "end": 1.639938
+          }
+        ],
+        "last_sound": 2.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "祭典版 展開",
+        "reading": "さいてんはんてんかい",
+        "expected_reading": "さいてんいたてんかい",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.09492313861846924,
+        "peak": 0.690395712852478,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "祭",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6284003406763077
+          },
+          {
+            "text": "典",
+            "start": 0.52,
+            "end": 0.74,
+            "probability": 0.9001104235649109
+          },
+          {
+            "text": "版",
+            "start": 0.74,
+            "end": 1.42,
+            "probability": 0.8662097454071045
+          },
+          {
+            "text": " 展",
+            "start": 1.7,
+            "end": 1.94,
+            "probability": 0.9419934153556824
+          },
+          {
+            "text": "開",
+            "start": 1.94,
+            "end": 2.16,
+            "probability": 0.999239444732666
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.945312,
+            "end": 1.641875
+          }
+        ],
+        "last_sound": 2.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "540cf9568f373c1ddfa587511e1889e39e4ef4256e02289ce0eec58e1b70d250"
+    },
+    "standard-hs_04-skill-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/skill.ogg",
+      "text": "決める！基準、更新！",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 568153160,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！基準、更新！",
+      "raw": {
+        "passed": false,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.1282818615436554,
+        "peak": 0.9765752553939819,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.5737079977989197
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9973198771476746
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 1.06,
+            "probability": 0.9987069368362427
+          },
+          {
+            "text": "基",
+            "start": 1.28,
+            "end": 1.38,
+            "probability": 0.681820809841156
+          },
+          {
+            "text": "準",
+            "start": 1.38,
+            "end": 1.72,
+            "probability": 0.9996033310890198
+          },
+          {
+            "text": "更",
+            "start": 1.72,
+            "end": 2.04,
+            "probability": 0.9463430643081665
+          },
+          {
+            "text": "新!",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9972260594367981
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.451271,
+            "end": 1.077542
+          }
+        ],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.09340042620897293,
+        "peak": 0.7211313843727112,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.6009999513626099
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9974126219749451
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 1.06,
+            "probability": 0.9984725117683411
+          },
+          {
+            "text": "基",
+            "start": 1.28,
+            "end": 1.38,
+            "probability": 0.662564218044281
+          },
+          {
+            "text": "準",
+            "start": 1.38,
+            "end": 1.72,
+            "probability": 0.9996762275695801
+          },
+          {
+            "text": "更",
+            "start": 1.72,
+            "end": 2.04,
+            "probability": 0.944786787033081
+          },
+          {
+            "text": "新!",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9974272847175598
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.451271,
+            "end": 1.077542
+          }
+        ],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "511da94b13e4ba960083264487a18e190fe2afa1260c7c30833085386041b1e2"
+    },
+    "standard-hs_04-skill-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/skill.ogg",
+      "text": "決める！基準、更新！",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1688086693,
+      "seconds": 1.96,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決める！基準、更新！",
+      "raw": {
+        "passed": true,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.12766686081886292,
+        "peak": 0.8993475437164307,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.4336758852005005
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9972430467605591
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9991576671600342
+          },
+          {
+            "text": "基",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.49634072184562683
+          },
+          {
+            "text": "準",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.9997715353965759
+          },
+          {
+            "text": "更",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9756683111190796
+          },
+          {
+            "text": "新!",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.9974578022956848
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決める!基準更新!",
+        "reading": "きめるきじゅんこうしん",
+        "expected_reading": "きめるきじゅんこうしん",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.09778477251529694,
+        "peak": 0.681230902671814,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.5048170685768127
+          },
+          {
+            "text": "め",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9955751895904541
+          },
+          {
+            "text": "る!",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9985093474388123
+          },
+          {
+            "text": "基",
+            "start": 1.14,
+            "end": 1.2,
+            "probability": 0.4756004214286804
+          },
+          {
+            "text": "準",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.999722421169281
+          },
+          {
+            "text": "更",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9742363095283508
+          },
+          {
+            "text": "新!",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.996752142906189
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "d16e2ce0f4bd9f4f50f80727ac692f31b52615184fa896602eee1d703c7329a3"
+    },
+    "standard-hs_04-damage-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/damage.ogg",
+      "text": "ぐっ、銀髪が乱れた。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1752761086,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ぐっ、銀髪が乱れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "ぐっ!銀髪が乱れた!",
+        "reading": "ぐっぎんぱつがみだれた",
+        "expected_reading": "ぐっぎんぱつがみだれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.1321122646331787,
+        "peak": 0.8366619348526001,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ぐ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5672647356987
+          },
+          {
+            "text": "っ!",
+            "start": 0.26,
+            "end": 0.76,
+            "probability": 0.7237673401832581
+          },
+          {
+            "text": "銀",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.9634109735488892
+          },
+          {
+            "text": "髪",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9899651408195496
+          },
+          {
+            "text": "が",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.993394672870636
+          },
+          {
+            "text": "乱",
+            "start": 1.48,
+            "end": 1.68,
+            "probability": 0.990023672580719
+          },
+          {
+            "text": "れた!",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9868914484977722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "グッ!銀髪が乱れた!",
+        "reading": "ぐっぎんぱつがみだれた",
+        "expected_reading": "ぐっぎんぱつがみだれた",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.0993315652012825,
+        "peak": 0.6318564414978027,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "グ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.34314361214637756
+          },
+          {
+            "text": "ッ!",
+            "start": 0.28,
+            "end": 0.78,
+            "probability": 0.7754228115081787
+          },
+          {
+            "text": "銀",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.959877610206604
+          },
+          {
+            "text": "髪",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9915262758731842
+          },
+          {
+            "text": "が",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.994429886341095
+          },
+          {
+            "text": "乱",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9901963770389557
+          },
+          {
+            "text": "れた!",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9846367835998535
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "f05d1c5f893c05015fc0a6fdb30cc12ff0442bc17dd113c44472ef09a6d34e6c"
+    },
+    "standard-hs_04-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defeat.ogg",
+      "text": "退席します。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 289092243,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "退席します。",
+      "raw": {
+        "passed": false,
+        "transcript": "退席しまーす!",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.13576096296310425,
+        "peak": 0.7993100881576538,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.768044114112854
+          },
+          {
+            "text": "席",
+            "start": 0.34,
+            "end": 0.62,
+            "probability": 0.8007819652557373
+          },
+          {
+            "text": "しま",
+            "start": 0.62,
+            "end": 1.04,
+            "probability": 0.7850825786590576
+          },
+          {
+            "text": "ー",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.8173545002937317
+          },
+          {
+            "text": "す!",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9964483976364136
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "退席しまーす",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.09758829325437546,
+        "peak": 0.5583788156509399,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7119016647338867
+          },
+          {
+            "text": "席",
+            "start": 0.34,
+            "end": 0.62,
+            "probability": 0.7878390252590179
+          },
+          {
+            "text": "しま",
+            "start": 0.62,
+            "end": 1.06,
+            "probability": 0.794323205947876
+          },
+          {
+            "text": "ー",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.8130280375480652
+          },
+          {
+            "text": "す",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9961464405059814
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "204cc6bfa9f2a9112bd8f59193a77ac386388c960a6ba9ed21381e1e9e55fa14"
+    },
+    "standard-hs_04-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defeat.ogg",
+      "text": "退席します。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1037823946,
+      "seconds": 1.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "退席します。",
+      "raw": {
+        "passed": false,
+        "transcript": "退席しまーす!",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.13635650277137756,
+        "peak": 0.7388006448745728,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4924311637878418
+          },
+          {
+            "text": "席",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.818374365568161
+          },
+          {
+            "text": "しま",
+            "start": 0.6,
+            "end": 0.92,
+            "probability": 0.6743574142456055
+          },
+          {
+            "text": "ー",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.8022632598876953
+          },
+          {
+            "text": "す!",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9957705140113831
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "退席しまーす!",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.0999460220336914,
+        "peak": 0.4946185052394867,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.45933911204338074
+          },
+          {
+            "text": "席",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.7876201868057251
+          },
+          {
+            "text": "しま",
+            "start": 0.6,
+            "end": 0.92,
+            "probability": 0.6401472091674805
+          },
+          {
+            "text": "ー",
+            "start": 0.92,
+            "end": 1.12,
+            "probability": 0.799872636795044
+          },
+          {
+            "text": "す!",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9963233470916748
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "7e1d570f28f4416692141a89365fc2d044ce0c208933e3836171c053bd336bff"
+    },
+    "standard-hs_04-defeat-r0-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defeat.ogg",
+      "text": "退席します。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1475760070,
+      "seconds": 1.71,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "退席します。",
+      "raw": {
+        "passed": false,
+        "transcript": "退席しまーす!",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.129827618598938,
+        "peak": 0.604728102684021,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8223147392272949
+          },
+          {
+            "text": "席",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.7796128988265991
+          },
+          {
+            "text": "しま",
+            "start": 0.76,
+            "end": 1.14,
+            "probability": 0.7614465951919556
+          },
+          {
+            "text": "ー",
+            "start": 1.14,
+            "end": 1.52,
+            "probability": 0.8162288665771484
+          },
+          {
+            "text": "す!",
+            "start": 1.52,
+            "end": 1.62,
+            "probability": 0.9961434602737427
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "退席しまーす!",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.10049468278884888,
+        "peak": 0.4696124792098999,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8139668703079224
+          },
+          {
+            "text": "席",
+            "start": 0.42,
+            "end": 0.76,
+            "probability": 0.8055028915405273
+          },
+          {
+            "text": "しま",
+            "start": 0.76,
+            "end": 1.18,
+            "probability": 0.7616450786590576
+          },
+          {
+            "text": "ー",
+            "start": 1.18,
+            "end": 1.52,
+            "probability": 0.841910719871521
+          },
+          {
+            "text": "す!",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9959469437599182
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "c6c422b657c82a9a01f4d731bb897775518899f6b01d35d8b8b1fc82bcea84bc"
+    },
+    "ENEMY_HS_05-ref-r0-0": {
+      "passed": false,
+      "transcript": "鎖解除",
+      "reading": "くさりかいじょ",
+      "expected_reading": "くさりかいじょう",
+      "exact": false,
+      "duration": 1.39,
+      "rms": 0.1269005537033081,
+      "peak": 0.9804456233978271,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "鎖",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.8867534200350443
+        },
+        {
+          "text": "解",
+          "start": 0.52,
+          "end": 0.78,
+          "probability": 0.48960527777671814
+        },
+        {
+          "text": "除",
+          "start": 0.78,
+          "end": 0.96,
+          "probability": 0.9179257750511169
+        }
+      ],
+      "gaps": [],
+      "last_sound": 0.98,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_05-ref-r0-1": {
+      "passed": false,
+      "transcript": "鎖帰れ",
+      "reading": "くさりかえれ",
+      "expected_reading": "くさりかいじょう",
+      "exact": false,
+      "duration": 1.25,
+      "rms": 0.13004596531391144,
+      "peak": 1.0008697509765625,
+      "clip_fraction": 5e-05,
+      "words": [
+        {
+          "text": "鎖",
+          "start": 0.0,
+          "end": 0.6,
+          "probability": 0.8539592425028483
+        },
+        {
+          "text": "帰",
+          "start": 0.6,
+          "end": 0.82,
+          "probability": 0.7249595820903778
+        },
+        {
+          "text": "れ",
+          "start": 0.82,
+          "end": 1.02,
+          "probability": 0.9504272937774658
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0.21999999999999997
+    },
+    "ENEMY_HS_05-ref-r0-2": {
+      "passed": false,
+      "transcript": "鎖解除",
+      "reading": "くさりかいじょ",
+      "expected_reading": "くさりかいじょう",
+      "exact": false,
+      "duration": 1.56,
+      "rms": 0.13573116064071655,
+      "peak": 0.7003608345985413,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "鎖",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.7927035490671793
+        },
+        {
+          "text": "解",
+          "start": 0.56,
+          "end": 0.98,
+          "probability": 0.5092653632164001
+        },
+        {
+          "text": "除",
+          "start": 0.98,
+          "end": 1.18,
+          "probability": 0.9612951874732971
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.3800000000000001,
+      "tail_after_asr": 0.20000000000000018
+    },
+    "standard-hs_02-defense-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 691745475,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.14297163486480713,
+        "peak": 0.8046401143074036,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9546001851558685
+          },
+          {
+            "text": "い",
+            "start": 0.5,
+            "end": 0.9,
+            "probability": 0.996290922164917
+          },
+          {
+            "text": "カ",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.3105619549751282
+          },
+          {
+            "text": "ル",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.9996839761734009
+          },
+          {
+            "text": "テ",
+            "start": 1.2,
+            "end": 1.3,
+            "probability": 0.9943080544471741
+          },
+          {
+            "text": "で",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.6607858538627625
+          },
+          {
+            "text": "暴",
+            "start": 1.52,
+            "end": 1.68,
+            "probability": 0.641501396894455
+          },
+          {
+            "text": "徒",
+            "start": 1.68,
+            "end": 1.86,
+            "probability": 0.44579017162323
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い、カルテで防御",
+        "reading": "あまいかるてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.11289060115814209,
+        "peak": 0.6009644865989685,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9368731379508972
+          },
+          {
+            "text": "い、",
+            "start": 0.5,
+            "end": 0.9,
+            "probability": 0.9964320659637451
+          },
+          {
+            "text": "カ",
+            "start": 1.06,
+            "end": 1.1,
+            "probability": 0.47277000546455383
+          },
+          {
+            "text": "ル",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.9995414018630981
+          },
+          {
+            "text": "テ",
+            "start": 1.18,
+            "end": 1.28,
+            "probability": 0.9932637214660645
+          },
+          {
+            "text": "で",
+            "start": 1.28,
+            "end": 1.52,
+            "probability": 0.7821232080459595
+          },
+          {
+            "text": "防",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.3564119040966034
+          },
+          {
+            "text": "御",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.7389180511236191
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "c3a383fa8a40a2bec6aa98d70b8e528db6821c5e0734739c43dc62b8b65cc728"
+    },
+    "standard-hs_02-defense-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1068863260,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで暴行",
+        "reading": "あまいかるてでぼうこう",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.15298442542552948,
+        "peak": 0.8285915851593018,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9619671404361725
+          },
+          {
+            "text": "い",
+            "start": 0.42,
+            "end": 1.06,
+            "probability": 0.9961912631988525
+          },
+          {
+            "text": "カ",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.459420770406723
+          },
+          {
+            "text": "ル",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9996625185012817
+          },
+          {
+            "text": "テ",
+            "start": 1.34,
+            "end": 1.42,
+            "probability": 0.9917408227920532
+          },
+          {
+            "text": "で",
+            "start": 1.42,
+            "end": 1.68,
+            "probability": 0.9541844129562378
+          },
+          {
+            "text": "暴",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.6809705793857574
+          },
+          {
+            "text": "行",
+            "start": 1.84,
+            "end": 1.94,
+            "probability": 0.32371985912323
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.428208,
+            "end": 1.022188
+          }
+        ],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いカルテで暴行",
+        "reading": "あまいかるてでぼうこう",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.12703442573547363,
+        "peak": 0.6969704031944275,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9522532522678375
+          },
+          {
+            "text": "い",
+            "start": 0.42,
+            "end": 1.06,
+            "probability": 0.9950775504112244
+          },
+          {
+            "text": "カ",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.4386328160762787
+          },
+          {
+            "text": "ル",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9996449947357178
+          },
+          {
+            "text": "テ",
+            "start": 1.34,
+            "end": 1.42,
+            "probability": 0.9907668828964233
+          },
+          {
+            "text": "で",
+            "start": 1.42,
+            "end": 1.68,
+            "probability": 0.9533169865608215
+          },
+          {
+            "text": "暴",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.6882031857967377
+          },
+          {
+            "text": "行",
+            "start": 1.84,
+            "end": 1.94,
+            "probability": 0.3274758458137512
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.425625,
+            "end": 1.022188
+          }
+        ],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "eb31e2ae36210d6f798c30f693c90f457a4134153b002f40dbeb4459d9be54bf"
+    },
+    "standard-hs_02-defense-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1574029435,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い! 軽手で防御",
+        "reading": "あまいけいてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.13689349591732025,
+        "peak": 0.7977116107940674,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9659261405467987
+          },
+          {
+            "text": "い!",
+            "start": 0.44,
+            "end": 1.12,
+            "probability": 0.9956855773925781
+          },
+          {
+            "text": " 軽",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.8202885389328003
+          },
+          {
+            "text": "手",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.9015759825706482
+          },
+          {
+            "text": "で",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.9979997277259827
+          },
+          {
+            "text": "防",
+            "start": 1.8,
+            "end": 2.0,
+            "probability": 0.3867737352848053
+          },
+          {
+            "text": "御",
+            "start": 2.0,
+            "end": 2.24,
+            "probability": 0.6852887719869614
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.498021,
+            "end": 1.148729
+          }
+        ],
+        "last_sound": 2.48,
+        "tail_after_asr": 0.23999999999999977
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い! 軽手で防御",
+        "reading": "あまいけいてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.11022109538316727,
+        "peak": 0.6428021788597107,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9588610529899597
+          },
+          {
+            "text": "い!",
+            "start": 0.44,
+            "end": 1.12,
+            "probability": 0.9957822561264038
+          },
+          {
+            "text": " 軽",
+            "start": 1.32,
+            "end": 1.42,
+            "probability": 0.9351196885108948
+          },
+          {
+            "text": "手",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.90428626537323
+          },
+          {
+            "text": "で",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.9979270696640015
+          },
+          {
+            "text": "防",
+            "start": 1.8,
+            "end": 2.0,
+            "probability": 0.4295804798603058
+          },
+          {
+            "text": "御",
+            "start": 2.0,
+            "end": 2.24,
+            "probability": 0.6877221763134003
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.495646,
+            "end": 1.149958
+          }
+        ],
+        "last_sound": 2.48,
+        "tail_after_asr": 0.23999999999999977
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "38bafdc911eb3d617201db6fb0dfa5db24aae984611cc9f313273136e02c4009"
     }
   },
-  "remaining": 884
+  "remaining": 880
 }
