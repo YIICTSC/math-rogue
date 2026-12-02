@@ -166,5 +166,26 @@
       "Hiyori Hanasaki and the felt flower garland",
       "はなさきひよりと フェルトの はなかざり"
     ]
+  },
+  {
+    "heroId": "magic-tsubasa",
+    "styleId": "ink",
+    "name": [
+      "火神つばさと風の屋上",
+      "Tsubasa Kagami and the rooftop winds",
+      "かがみつばさと かぜの おくじょう"
+    ]
+  },
+  {
+    "heroId": "magic-rei",
+    "styleId": "cast-20",
+    "guests": [
+      "dungeons2-aurene"
+    ],
+    "name": [
+      "黒羽れいと月の庭の灯籠",
+      "Rei Kuroha and the lantern in the moon garden",
+      "くろはれいと つきの にわの とうろう"
+    ]
   }
 ]
