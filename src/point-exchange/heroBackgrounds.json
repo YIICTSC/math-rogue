@@ -229,5 +229,26 @@
       "Sera Shiramine and the paper bird in flight",
       "しらみねセラと そらを まう かみの とり"
     ]
+  },
+  {
+    "heroId": "magic-ren",
+    "styleId": "cast-8",
+    "name": [
+      "朝霧 蓮と温室の古い羅針盤",
+      "Ren Asagiri and the old compass in the conservatory",
+      "あさぎり れんと おんしつの ふるい らしんばん"
+    ]
+  },
+  {
+    "heroId": "magic-soma",
+    "styleId": "sky",
+    "guests": [
+      "mio"
+    ],
+    "name": [
+      "御影 颯真と雲海の星図",
+      "Soma Mikage and the star chart above the clouds",
+      "みかげ そうまと うんかいの せいず"
+    ]
   }
 ]
