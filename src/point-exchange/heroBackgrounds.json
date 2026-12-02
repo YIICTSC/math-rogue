@@ -61,5 +61,26 @@
       "The biology club senior and the rainlit greenhouse",
       "せいぶつぶの せんぱいと あめの おんしつ"
     ]
+  },
+  {
+    "heroId": "high-school-assassin",
+    "styleId": "sky",
+    "name": [
+      "謎めく転入生と雲海の朝",
+      "The mysterious transfer student above the clouds",
+      "なぞめく てんにゅうせいと うんかいの あさ"
+    ]
+  },
+  {
+    "heroId": "high-school-mage",
+    "styleId": "oil",
+    "guests": [
+      "magic-minato"
+    ],
+    "name": [
+      "化学研究会長とプリズムの工房",
+      "The chemistry club president and the prism workshop",
+      "かがくけんきゅうかいちょうと プリズムの こうぼう"
+    ]
   }
 ]
