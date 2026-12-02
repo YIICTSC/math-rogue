@@ -1,0 +1,89 @@
+import React, {useEffect, useRef, type CSSProperties} from 'react';
+import {Bell, Drum, Guitar, Mic, Piano, VolumeX, Headphones, Plus} from 'lucide-react';
+import {stepSeconds, type Instrument, type MusicProject} from './project';
+
+export const instrumentIcons = {keys:Piano, bell:Bell, bass:Guitar, drums:Drum, recording:Mic};
+type Copy = (ja: string, en: string, hi: string) => string;
+interface Props {
+  project: MusicProject;
+  trackId: string;
+  bar: number;
+  playStep: number;
+  working: boolean;
+  L: Copy;
+  trackName: (instrument: Instrument) => string;
+  chooseTrack: (id: string, nextBar?: number) => void;
+  chooseBar: (bar: number) => void;
+}
+
+export default function StudioTimeline({project, trackId, bar, playStep, working, L, trackName, chooseTrack, chooseBar}: Props) {
+  const ruler = useRef<HTMLDivElement>(null);
+  const playingBar = Math.min(project.bars-1, Math.floor(playStep / 16));
+  const cursor = Math.max(0, Math.min(project.bars * 16 - 1, playStep < 0 ? bar * 16 : playStep));
+  const bars = Array.from({length: project.bars}, (_, i)=>i);
+  useEffect(() => {
+    if (playingBar < 0) return;
+    const scroller = ruler.current?.parentElement;
+    const measure = ruler.current?.querySelector<HTMLElement>(`[data-bar="${playingBar}"]`);
+    const label = ruler.current?.firstElementChild;
+    if (!scroller || !measure || !label) return;
+    const left = measure.getBoundingClientRect().left, right = measure.getBoundingClientRect().right;
+    if (left < label.getBoundingClientRect().right) scroller.scrollLeft += left - label.getBoundingClientRect().right;
+    else if (right > scroller.getBoundingClientRect().right) scroller.scrollLeft += right - scroller.getBoundingClientRect().right;
+  }, [playingBar]);
+  const playhead = <span aria-hidden="true" className="ms-playhead" data-live={playStep >= 0} style={{left:`calc(${100*cursor/(project.bars*16)}% + 1px)`}}/>;
+  return <div className="ms-lanes-scroll" role="group" aria-label={L('トラックと小節','Tracks and bars','トラックと しょうせつ')}>
+    <div className="ms-ruler ms-lane-row" ref={ruler} style={{'--ms-bars':project.bars} as CSSProperties}>
+      <span className="ms-lane-label ms-ruler-label">{L('トラック','Tracks','トラック')}</span>
+      <div className="ms-measures">
+        {bars.map(index=><button type="button" data-bar={index} aria-label={L(`小節 ${index+1}`,`Bar ${index+1}`,`しょうせつ ${index+1}`)}
+          aria-pressed={index===bar} disabled={working} key={index} onClick={()=>chooseBar(index)}>{String(index+1).padStart(2,'0')}</button>)}
+        {playhead}
+      </div>
+    </div>
+    {project.tracks.map((track,i)=>{
+      const Icon=instrumentIcons[track.instrument];
+      const scheduledNotes=new Map<number,typeof track.notes>();
+      for(const note of track.notes) {
+        const index=Math.floor(note.step/16);
+        if(index>=project.bars) continue;
+        const notes=scheduledNotes.get(index);
+        if(notes) notes.push(note); else scheduledNotes.set(index,[note]);
+      }
+      return <div className="ms-lane-row" data-instrument={track.instrument} data-selected={track.id===trackId}
+        data-muted={track.muted} key={track.id} style={{'--ms-bars':project.bars} as CSSProperties}>
+        <button type="button" className="ms-lane-label ms-track-label" aria-pressed={track.id===trackId} disabled={working}
+          title={track.name || trackName(track.instrument)} onClick={()=>chooseTrack(track.id)}>
+          <Icon size={16} aria-hidden="true"/><span><strong>{track.name || trackName(track.instrument)}</strong>
+            <small>{String(i+1).padStart(2,'0')} · {trackName(track.instrument)}</small></span>
+          {track.muted?<VolumeX size={13} aria-label={L('消音中','Muted','おとを けしています')}/>:track.solo?<Headphones size={13} aria-label={L('ソロ','Solo','ソロ')}/>:null}
+        </button>
+        <div className="ms-lane-strip">
+          <div className="ms-measures ms-lane-cells">
+            {bars.map(index=>{
+              const notes=scheduledNotes.get(index);
+              return <button type="button" className={notes?'ms-note-region':undefined} key={index} disabled={working}
+                aria-label={L(`${track.name} · 小節 ${index+1}`,`${track.name} · bar ${index+1}`,`${track.name} · しょうせつ ${index+1}`)}
+                onClick={()=>chooseTrack(track.id,index)}>
+                {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={note.step+':'+note.pitch}
+                  style={{left:`${(note.step%16)*6}%`,bottom:`${note.pitch*10}%`,width:`${Math.min(24,(note.length??1)*5)}%`}}/>)}</span>
+                : track.id===trackId&&index===bar ? <Plus size={12} aria-hidden="true"/>:null}
+              </button>;
+            })}
+          </div>
+          {track.clips.map((clip,index)=>{
+            const left=100*clip.start/(project.bars*4), width=100*(clip.trimEnd-clip.trimStart)/(4*stepSeconds(project.bpm)*project.bars*4);
+            if (left>=100 || width<=0) return null;
+            return <button className="ms-audio-region" type="button" disabled={working} key={clip.id}
+              aria-label={L(`${track.name} · テイク ${index+1}`,`${track.name} · take ${index+1}`,`${track.name} · テイク ${index+1}`)}
+              onClick={()=>chooseTrack(track.id,Math.floor(clip.start/4))}
+              style={{left:`calc(${left}% + 2px)`,width:`max(16px, calc(${Math.min(width,100-left)}% - 4px))`}}>
+              <Mic size={12} aria-hidden="true"/><span aria-hidden="true"> {index+1}</span>
+            </button>;
+          })}
+          {playhead}
+        </div>
+      </div>;
+    })}
+  </div>;
+}

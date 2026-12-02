@@ -36,13 +36,8 @@ export default function MusicCreatorDialog({languageMode, onClose}: {languageMod
   return createPortal(<dialog ref={dialog} className="music-creator-dialog" aria-label={copy.title}
     data-gamepad-modal data-gamepad-initial-scope="music-creator"
     onCancel={event => { event.preventDefault(); onClose(); }}>
-    <header className="music-creator-dialog-header"><span>MUSIC STUDIO</span>
-      <button type="button" data-gamepad-back data-gamepad-initial-choice aria-label={copy.close} onClick={onClose}>
-        <X size={18} aria-hidden="true"/> {copy.close}
-      </button>
-    </header>
-    <div className="music-creator-dialog-body">
-      <Suspense fallback={<p role="status">{copy.loading}</p>}><MusicCreator languageMode={languageMode}/></Suspense>
-    </div>
+    <Suspense fallback={<div className="ms-opening"><p role="status">{copy.loading}</p>
+      <button type="button" data-gamepad-back aria-label={copy.close} onClick={onClose}><X size={19} aria-hidden="true"/></button>
+    </div>}><MusicCreator languageMode={languageMode} onClose={onClose}/></Suspense>
   </dialog>, document.body);
 }

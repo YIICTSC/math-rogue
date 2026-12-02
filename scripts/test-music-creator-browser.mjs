@@ -17,7 +17,7 @@ try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:[
     '--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',
   ]});
-  const context=await browser.newContext({permissions:['microphone'],acceptDownloads:true,hasTouch:true});
+  const context=await browser.newContext({viewport:{width:1280,height:800},permissions:['microphone'],acceptDownloads:true,hasTouch:true});
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -25,6 +25,7 @@ try {
   const base='http://127.0.0.1:'+server.httpServer.address().port+'/music-creator-test';
   const button=name=>page.getByRole('button',{name,exact:true});
   const entry=button('学習ローグ ミュージッククリエイター');
+  const panel=name=>page.locator('.ms-nav').getByRole('button',{name,exact:true});
   const openStudio=async()=>{await entry.click(); await page.locator('.music-studio').waitFor();};
   await page.addInitScript(() => {
     const media=navigator.mediaDevices;
@@ -41,14 +42,18 @@ try {
   assert.equal(wallet.earned,0);
   assert.equal(wallet.spent,0);
   assert(!wallet.owned.includes('music-creator'));
+  await panel('曲の管理').click();
   await page.getByLabel('曲名',{exact:true}).fill('ステージのテーマ');
   await page.getByLabel('曲の長さ（小節）',{exact:true}).selectOption('1');
+  await panel('エディター').click();
   await button('ド 1:1').click();
   await button('ソ 1:8').click();
   assert.equal(await button('ド 1:1').getAttribute('aria-pressed'),'true');
+  await panel('トラック').click();
   await button('＋ トラックを追加').click();
   await button('キック 1:1').click();
   await button('スネア 1:9').click();
+  await panel('トラック').click();
   await page.getByLabel('追加する楽器',{exact:true}).selectOption('recording');
   await button('＋ トラックを追加').click();
   await page.getByLabel('他の音を聴きながら録音',{exact:true}).check();
@@ -62,6 +67,7 @@ try {
   await page.getByText('この端末に保存しました。',{exact:true}).waitFor();
   await button('▶ 曲を再生').click();
   await button('■ 停止').click();
+  await panel('出力・BGM').click();
   const downloading=page.waitForEvent('download');
   await button('WAVを書き出す').click();
   const wav=await fs.readFile(await (await downloading).path());
@@ -92,23 +98,88 @@ try {
   });
   await page.reload({waitUntil:'commit'});
   await openStudio();
+  await panel('曲の管理').click();
   await page.getByLabel('保存した曲',{exact:true}).selectOption({label:'ステージのテーマ'});
   assert.equal(await page.getByLabel('曲名',{exact:true}).inputValue(),'ステージのテーマ');
-  await page.getByRole('button',{name:/録音 3/}).click();
+  await panel('トラック').click();
+  await page.locator('.ms-track-label').getByText('録音 3',{exact:true}).click();
   await page.locator('.ms-clip').waitFor();
+  await panel('曲の管理').click();
   await page.getByLabel('曲名',{exact:true}).fill('下書きに変更');
   await page.waitForFunction(async()=> (await (await import('/src/music-creator/library.ts')).loadDraft())?.name==='下書きに変更');
   await button('閉じる').click();
   await openStudio();
+  await panel('曲の管理').click();
   await page.waitForFunction(()=>document.querySelector('input[aria-label="曲名"]')?.value==='下書きに変更');
+  await panel('出力・BGM').click();
   await page.getByLabel('本編の場面',{exact:true}).selectOption('battle');
   await button('標準BGMに戻す').click();
   await page.waitForFunction(async()=>!(await (await import('/src/music-creator/library.ts')).getSceneBgm('battle')));
-  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]){
-    await page.setViewportSize(viewport);
-    const dialog=await page.locator('.music-creator-dialog').boundingBox();
-    assert(dialog&&dialog.x>=0&&dialog.width<=viewport.width+1);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await panel('曲の管理').click();
+  await page.getByLabel('曲の長さ（小節）',{exact:true}).selectOption('4');
+  await panel('トラック').click();
+  await button('小節 2').click();
+  await page.locator('.ms-track-label').getByText('鍵盤',{exact:true}).click();
+  await button('レ 2:4').click();
+  assert.equal(await button('レ 2:4').getAttribute('aria-pressed'),'true','Ruler moves the editor to the selected measure');
+  await button('▶ 曲を再生').click();
+  await page.locator('.ms-ruler .ms-playhead[data-live="true"]').waitFor();
+  await panel('ミックス').click();
+  await button('■ 停止').click();
+  await page.locator('.ms-ruler .ms-playhead[data-live="false"]').waitFor();
+  const screenshotDir=process.env.MUSIC_CREATOR_SCREENSHOT_DIR;
+  if(screenshotDir) await fs.mkdir(screenshotDir,{recursive:true});
+  for(const [name,width,height] of [['small',320,568],['phone',390,844],['landscape',844,390],['tablet',768,1024],['desktop',1280,800],['wide',1440,900]]){
+    await page.setViewportSize({width,height});
+    await panel('トラック').click();
+    const dialog=page.locator('.music-creator-dialog');
+    const box=await dialog.boundingBox();
+    assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,name+' fit');
+    await page.waitForFunction(() => document.querySelector('.music-creator-dialog').clientHeight === document.querySelector('.music-studio').clientHeight);
+    await button('小節 1').click();
+    await page.locator('.ms-track-label').getByText('鍵盤',{exact:true}).click();
+    if(width<=740){
+      assert.equal(await page.locator('.ms-grid button:visible').count(),64,'8 steps per pitch on compact screens');
+      await button('後半の8ステップ').click();
+      assert(await button('ド 1:9').isVisible());
+      assert(!(await button('ド 1:1').isVisible()));
+      await button('ド 1:9').click();
+      await button('ド 1:9').click();
+      await button('前半の8ステップ').click();
+    }else assert.equal(await page.locator('.ms-grid button:visible').count(),128);
+    if(name==='small'){
+      const pitchesFit=()=>page.locator('.ms-grid-scroll').evaluate(grid=>{
+        const area=grid.getBoundingClientRect();
+        return [...grid.querySelectorAll('button')].filter(key=>key.getClientRects().length)
+          .every(key=>{const r=key.getBoundingClientRect();return r.top>=area.top&&r.bottom<=area.bottom+1&&r.left>=area.left&&r.right<=area.right+1;});
+      });
+      assert(await pitchesFit(),'All eight pitches fit in the first half at 320×568');
+      await button('後半の8ステップ').click();
+      assert(await pitchesFit(),'All eight pitches fit in the second half at 320×568');
+      await button('前半の8ステップ').click();
+    }
+    const key=await button('ド 1:1').boundingBox();
+    assert(key&&key.width>=24&&key.height>=24,name+' edit target');
+    if(screenshotDir) await dialog.screenshot({path:`${screenshotDir}/${name}-editor.png`});
+    for(const tab of ['トラック','ミックス','曲の管理','出力・BGM']){
+      await panel(tab).click();
+      const layout=await page.evaluate(()=>{
+        const dialog=document.querySelector('.music-creator-dialog');
+        const studio=document.querySelector('.music-studio');
+        const transport=document.querySelector('.ms-transport').getBoundingClientRect();
+        const work=document.querySelector('.ms-work').getBoundingClientRect();
+        return {
+          dialog:[dialog.scrollWidth,dialog.clientWidth,dialog.scrollHeight,dialog.clientHeight],
+          studio:[studio.scrollWidth,studio.clientWidth,studio.scrollHeight,studio.clientHeight],
+          transport:transport.top>=dialog.getBoundingClientRect().top && transport.bottom<=work.top,
+          workHeight:work.height, viewport:[document.documentElement.scrollWidth,innerWidth],
+        };
+      });
+      const overflow=([scrollW,w,scrollH,h])=>scrollW>w+1||scrollH>h+1;
+      assert(!overflow(layout.dialog)&&!overflow(layout.studio)&&layout.transport&&layout.workHeight>100&&layout.viewport[0]<=layout.viewport[1],
+        `${name} panel ${tab} does not scroll its dialog and keeps transport visible: ${JSON.stringify(layout)}`);
+      if(screenshotDir && tab==='トラック') await dialog.screenshot({path:`${screenshotDir}/${name}-tracks.png`});
+    }
   }
   await page.keyboard.press('Escape');
   await page.locator('.music-creator-dialog').waitFor({state:'detached'});
