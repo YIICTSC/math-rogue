@@ -232,3 +232,7 @@
   .sm-map-panel>:not(header):not(canvas) {grid-column:2;}
   .sm-map-panel>.sm-facilities {grid-template-columns:1fr;}
 }
+
+.sm-map-key {display:flex; flex-wrap:wrap; gap:.3rem .9rem; margin:0; color:#dfebf3; font-size:.82rem;}
+.sm-map-key span {display:inline-flex; align-items:center; gap:.32rem;}
+.sm-map-key i {display:inline-block; width:1rem; height:.22rem; border-radius:4px;}
