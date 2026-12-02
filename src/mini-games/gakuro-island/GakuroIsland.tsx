@@ -174,6 +174,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
  const houseBuilt=state?.homeLevel===1;
+ const homeAnchor=state?homeEntrance(state):undefined;
  const canEnterHome=Boolean(state&&!cast&&!dive&&enterHome(state));
  const activeResident=residents.find(r=>r.id===activeResidentId);
  const plots=useMemo(()=>state?farmPlots(state):[],[state?.seed,state?.farmPlants,state?.farmWatered,conditions?.day]);
@@ -622,7 +623,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    </main>}
    {phase==='field'&&state&&conditions&&<>
       <IslandScene world={world} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
-        continuousMovement={Boolean(pose)} fossilSites={digSites} farmPlots={farmVisual} paused={panel==='museum'||panel==='home'}
+        continuousMovement={Boolean(pose)} fossilSites={digSites} farmPlots={farmVisual} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
@@ -751,7 +752,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
-      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={state?homeEntrance(state):undefined}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は自分の住まいです。','Orange marks your location, X marks dig spots, brown tiles are gardens, and the green triangle is your home.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは じぶんの すまいだよ。')}</p></>}
+      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={homeAnchor}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は自分の住まいです。','Orange marks your location, X marks dig spots, brown tiles are gardens, and the green triangle is your home.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは じぶんの すまいだよ。')}</p></>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}{state&&residentErrand(state,r.id)?.status==='accepted'?' · '+L('おつかい中','Errand active','おつかいちゅう'):''}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}

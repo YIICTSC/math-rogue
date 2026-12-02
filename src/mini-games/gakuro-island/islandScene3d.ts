@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
+import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import type {IslandSceneConditions,IslandSceneEntity,IslandScenePoint,IslandSceneProps} from './islandSceneTypes';
 
@@ -181,6 +182,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const focus=new T.Vector3(), target=new T.Vector3(), vector=new T.Vector3();
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
+  const home=createIslandHomeExterior(low);scene.add(home.root);
   const farmLayer=new T.Group();scene.add(farmLayer);
   const farmMarkers=createFarmMarkerFactory(g=>own(g),m=>paint(m),!low);
   let lastFarm:IslandSceneProps['farmPlots'],lastFarmRevision=-1;
@@ -377,6 +379,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       updateActor(actor,resident,resident.name,dt,clock,.48);
     }
     for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh,actor.shade);actor.label.remove();residents.delete(id);}
+    const homeSite=props.homeSite;
+    home.update(homeSite,homeSite?tileHeight(get(homeSite.x,homeSite.z))+.016:0,player,residents.values());
+    const homeStatus=home.status();
+    if(homeStatus&&host.dataset.islandHomeExterior!==homeStatus)host.dataset.islandHomeExterior=homeStatus;
+    else if(!homeStatus)delete host.dataset.islandHomeExterior;
     const gathered=props.state.gathered;
     if(gathered!==previousGathered||previousDay!==props.conditions.day){
       previousGathered=gathered;previousDay=props.conditions.day;
@@ -424,6 +431,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
+    home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;

@@ -21,6 +21,7 @@ export interface IslandSceneConditions {
 export interface IslandFarmMarker extends IslandScenePoint {
   id:string;stage:'empty'|'planted'|'sprout'|'ripe';crop?:string;wet?:boolean;
 }
+export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
   state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
@@ -30,6 +31,7 @@ export interface IslandSceneProps {
   continuousMovement?:boolean;
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
+  homeSite?:IslandHomeExterior;
   farmPlots?:readonly IslandFarmMarker[];
   fossilSites?:readonly (IslandScenePoint&{id:string})[];
   nearbyBug?:IslandScenePoint&{color:string;winged:boolean};
