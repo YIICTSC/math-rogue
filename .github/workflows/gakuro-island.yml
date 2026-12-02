@@ -15,6 +15,9 @@ on:
       - 'public/models/gakuro-island/**'
       - 'scripts/test-island-museum-assets*.mjs'
       - 'scripts/test-island-fossil-assets*.mjs'
+      - 'scripts/test-island-bamboo-display-browser.mjs'
+      - 'scripts/fixtures/island-bamboo-display.tsx'
+      - 'scripts/test-bamboo-expedition.mjs'
       - 'scripts/test-island-kitchen-visual-browser.mjs'
       - 'scripts/test-island-cooking-assets*.mjs'
       - 'scripts/fixtures/gakuro-island*.tsx'
@@ -60,6 +63,8 @@ jobs:
       - run: node scripts/test-gakuro-island-bridge-preview.mjs
       - run: node scripts/test-gakuro-island-bridge-topology.mjs
       - run: node scripts/test-gakuro-island-bridge-save.mjs
+      - run: node scripts/test-bamboo-expedition.mjs
+      - run: node scripts/test-gakuro-island-bamboo-save.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
@@ -93,5 +98,8 @@ jobs:
       - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-browser.mjs
       - run: node scripts/test-island-kitchen-visual-browser.mjs
       - run: node scripts/test-gakuro-island-sea-model-browser.mjs
+      - run: node scripts/test-island-bamboo-display-browser.mjs /tmp/island-bamboo-display
+      - run: node scripts/test-gakuro-island-bamboo-travel-browser.mjs
+      - run: ISLAND_BAMBOO_2D=1 node scripts/test-gakuro-island-bamboo-travel-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs

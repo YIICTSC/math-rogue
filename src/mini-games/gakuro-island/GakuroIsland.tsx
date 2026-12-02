@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Mail,Map,Package,Route,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
+import {Ship,ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Mail,Map,Package,Route,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
@@ -7,6 +7,8 @@ import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
 import {IslandPathPanel,type IslandPathTool} from './IslandPathPanel';
 import {IslandCheckup} from './IslandCheckup';
+import {IslandBambooTravel} from './IslandBambooTravel';
+import {abandonBambooExpedition,bambooTripReceipt,departBambooExpedition,gatherBambooExpedition,moveBambooExpedition,returnBambooExpedition} from './islandBambooLedger';
 import {IslandBridgePanel} from './IslandBridgePanel';
 import {ISLAND_BRIDGE_DRAFT_COST,ISLAND_BRIDGE_REMOVAL_ENERGY,placeIslandBridge,previewIslandBridge,removeIslandBridge} from './islandBridgePreview';
 import {getIslandTraversal,islandBridges,spanFromEndpoints} from './islandBridgeTopology';
@@ -90,13 +92,18 @@ function loadSlot(mode:Mode) {
     return readIslandSave(saved)??readIslandSave(localStorage.getItem(keyFor(ISLAND_BACKUP_KEY,mode)));
   } catch { return null; }
 }
-function persistSlot(state:IslandState) {
+function persistSlot(state:IslandState,expected?:IslandState) {
+  const voyageKey=(s:IslandState)=>JSON.stringify([s.bambooExpedition.lastDay,s.bambooExpedition.active?.key,s.bambooExpedition.active?.revision]);
   const mode=state.mode as Mode, key=keyFor(ISLAND_SAVE_KEY,mode), backup=keyFor(ISLAND_BACKUP_KEY,mode);
   try {
     const next=writeIslandSave(state);
     const current=localStorage.getItem(key);
     if(current===next)return true;
-    if(current&&readIslandSave(current))localStorage.setItem(backup,current);
+    const existing=readIslandSave(current);
+    if(existing&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
+      if(voyageKey(existing)!==voyageKey(expected??state))return false;
+    }else if(expected&&existing)return false;
+    if(existing&&current)localStorage.setItem(backup,current);
     localStorage.setItem(key,next);
     return true;
   } catch {return false;}
@@ -227,11 +234,15 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const farmOptions:FarmPanelCrop[]=CROP_IDS.map(id=>({id,label:CROP_CATALOG[id].names,seeds:state?.inventory[CROP_CATALOG[id].seedItem]??0,color:CROP_CATALOG[id].color,required:CROP_CATALOG[id].wateringDays}));
 
  const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],[state?.seed,conditions?.day,state?.fossilDays]);
+ const bambooTrip=state?.bambooExpedition.active;
+ const [bambooOverflow,setBambooOverflow]=useState(0);
+ const sailingDock=world.entities.find(e=>e.id==='dock');
+ const nearSailingDock=Boolean(state&&!bambooTrip&&!cast&&!dive&&sailingDock&&residentDistance(sailingDock,state.position)<=1);
  const update=useCallback((next:IslandState)=>{
    current.current=next;setState(next);
  },[]);
  const walk=useCallback((dx:number,dz:number)=>{
-   const existing=current.current;if(!existing||castRef.current)return false;
+   const existing=current.current;if(!existing||existing.bambooExpedition.active||castRef.current)return false;
    const swimming=diveRef.current;
    if(swimming){const next=moveDive(existing,swimming,dx,dz);if(next===swimming)return false;resetPose();changeDive(next);return true;}
    const next=movePlayer(existing,dx,dz);if(next===existing)return false;
@@ -581,6 +592,50 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(result.code==='hall'){setConfirmHomeUpgrade(false);setPanel('workshop');}
    if(sound)audioService.playSound('select');
  };
+ const commitVoyage=(base:IslandState,next:IslandState)=>{
+   if(base===next||current.current!==base)return false;
+   if(!persistSlot(next,base)){setSaveFailure(true);return false;}
+   setSaveFailure(false);update(next);return true;
+ };
+ const sailToBamboo=()=>{
+   const base=current.current;if(!base||castRef.current||diveRef.current||studyAt.current!==null||panel)return;
+   const result=departBambooExpedition(base);
+   if(result.code!=='departed'){
+     setMessage(result.code==='already-sailed'?L('今日はもう離島へ行きました。また明日。','You have already sailed today. Try again tomorrow.','きょうは もう ふねに のったよ。また あした。'):
+      L('いまは離島行きの船に乗れません。','The boat is not available right now.','いまは ふねに のれません。'));return;
+   }
+   if(commitVoyage(base,result.state)){clearControls();resetPose();setMessage('');setBambooOverflow(0);}
+ };
+ const moveOnBamboo=(dx:number,dz:number)=>{
+   const base=current.current;if(!base)return;
+   const receipt=bambooTripReceipt(base),from=base.bambooExpedition.active?.position;
+   if(!receipt||!from)return;
+   const result=moveBambooExpedition(base,receipt,{x:from.x+dx,z:from.z+dz});
+   if(result.code==='moved'&&commitVoyage(base,result.state))setMessage('');
+ };
+ const collectBamboo=(id:string)=>{
+   const base=current.current;if(!base)return;
+   const receipt=bambooTripReceipt(base);if(!receipt)return;
+   const result=gatherBambooExpedition(base,receipt,id);
+   if(result.code==='gathered'&&commitVoyage(base,result.state)){
+      setMessage(L('竹を旅の荷物に入れました。','Bamboo added to your trip cargo.','たけを たびの にもつに いれたよ。'));
+      if(sound)audioService.playSound('select');
+   }else if(result.code==='expired'||result.code==='clock-rollback'){
+      setMessage(L('今日はこれ以上採れません。採った竹は桟橋から持ち帰れます。','Gathering is closed for this trip. Bring your cargo home from the pier.','もう たけは とれないよ。とった たけは さんばしから もちかえれるよ。'));
+   }
+ };
+ const returnFromBamboo=(allowOverflow:boolean,abandon=false):'done'|'confirm'|'failed'=>{
+   const base=current.current;if(!base)return 'failed';
+   const receipt=bambooTripReceipt(base);if(!receipt)return 'failed';
+   const result=abandon?abandonBambooExpedition(base,receipt):returnBambooExpedition(base,receipt);
+   if(result.code!=='returned'&&result.code!=='abandoned')return 'failed';
+   if(!abandon&&result.leftBehind&&!allowOverflow){setBambooOverflow(result.leftBehind);return 'confirm';}
+   if(!commitVoyage(base,result.state))return 'failed';
+   clearControls();resetPose();setBambooOverflow(0);
+   setMessage(abandon?L('本島に戻りました。竹は離島に残しました。','Back on your island. The bamboo stayed behind.','しまに かえったよ。たけは こじまに おいてきたよ。'):
+    L(`本島に戻りました。木材を ${result.wood} 個持ち帰りました。`,`Back home with ${result.wood} wood.`,`しまに かえったよ。もくざい ${result.wood} こを もちかえったよ。`));
+   return 'done';
+ };
  const resume=(next:IslandState)=>{
    pathHistory.current=createIslandPathHistory();
    clearControls();resetPose();setConfirmReset(false);setPanel(null);setMessage('');update(tickIsland(next));
@@ -627,7 +682,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      const manual=limitMoveVector(Number(held.has('KeyD'))-Number(held.has('KeyA')),Number(held.has('KeyS'))-Number(held.has('KeyW')));
      const touch=touchVector.current,pad=padVector.current;
      const input=touch.x||touch.z?touch:manual.x||manual.z?manual:pad;
-     if(base&&!panel&&studyAt.current===null&&!document.hidden&&!castRef.current&&(!swimming||swimming.submergedAt===null)&&(input.x||input.z)){
+     if(base&&!base.bambooExpedition.active&&!panel&&studyAt.current===null&&!document.hidden&&!castRef.current&&(!swimming||swimming.submergedAt===null)&&(input.x||input.z)){
        const anchor=swimming?.position??base.position;
        const point=movement.current&&sameMovementPoint(movementCell(movement.current),anchor)?movement.current:anchor;
        const world=getIslandTraversal(base);
@@ -657,6 +712,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  },[phase,panel,update,changeDive,clearControls]);
  const keyboard=useRef<(e:KeyboardEvent)=>void>(()=>{});
  keyboard.current=(e:KeyboardEvent)=>{
+     if(current.current?.bambooExpedition.active)return;
      if(studyAt.current!==null){if(e.key==='Escape'){e.preventDefault();finishStudy();}return;}
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea'))return;
      if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();if(panel==='home')closeHome();else setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
@@ -677,7 +733,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);};
  },[]);
  useGameplayGamepad('gakuro-island',pad=>{
-   if(phase!=='field'||panel||studyAt.current!==null||!pad.active){padVector.current={x:0,z:0};return;}
+   if(phase!=='field'||current.current?.bambooExpedition.active||panel||studyAt.current!==null||!pad.active){padVector.current={x:0,z:0};return;}
    padVector.current=stickMoveVector(pad.x,pad.y,.23);
    if(pad.pressed[PAD.RB]){if(diveRef.current)leaveSea();else enterSea();}
    if(pad.pressed[PAD.LB])scoopInsect();
@@ -730,7 +786,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      <button className="island-primary" onClick={begin}>{confirmReset?L('新しい島に置き換える','Replace with new island','あたらしい しまに おきかえる'):L('島へ出発','Travel to the island','しまへ しゅっぱつ')}</button>
     </div>
    </main>}
-   {phase==='field'&&state&&conditions&&<>
+   {phase==='field'&&bambooTrip&&<IslandBambooTravel trip={bambooTrip} lang={lang} lowQuality={lowQuality} notice={message} leftBehind={bambooOverflow}
+     onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
+   {phase==='field'&&!bambooTrip&&state&&conditions&&<>
       <IslandScene world={world} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
         continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
@@ -755,6 +813,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setConfirmHomeUpgrade(false);setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
         {canOpenMail&&<button data-island-mailbox-entry onClick={openMailbox}><Mail size={16}/>{L('郵便ポストを開く','Open mailbox','ゆうびんポストを ひらく')}{unreadMail>0&&<small> · {unreadMail}</small>}</button>}
         {canEnterHome&&<button data-island-enter-home onClick={openHome}><TentTree size={16}/>{houseBuilt?L('マイハウスに入る','Enter my cottage','マイハウスに はいる'):L('マイテントに入る','Enter my tent','マイテントに はいる')}</button>}
+        {nearSailingDock&&<button data-island-bamboo-depart onClick={sailToBamboo}><Ship size={16}/>{L('竹の小島へ行く','Sail to Bamboo Islet','たけの こじまへ いく')}</button>}
         {nearbyResident&&<button data-island-talk={nearbyResident.id} onClick={()=>openResident(nearbyResident.id)}>{L(nearbyResident.name+'と話す','Talk to '+nearbyResident.name,nearbyResident.name+'と はなす')}</button>}
         {nearbyFarm&&<button onClick={()=>openFarm(nearbyFarm.id)}><Sprout size={16}/>{L('畑をみる','Tend plot','はたけを みる')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
