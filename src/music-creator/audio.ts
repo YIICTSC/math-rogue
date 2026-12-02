@@ -1,8 +1,11 @@
+import {renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
+import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
-function renderNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
+export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
+  if (renderBuiltInVoice(ctx, out, track.instrument, note, at, step, end)) return;
   const {pitch, length: held = 1, velocity = 1, octave = 0} = note;
   const amp = ctx.createGain();
   const instrument = track.instrument;
@@ -58,25 +61,36 @@ function renderNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: N
 export function auditionNote(ctx: AudioContext, track: Track, note: Note, bpm: number) {
   const start = ctx.currentTime + 0.008;
   const gain = ctx.createGain();
-  gain.gain.value = track.gain;
+  gain.gain.value = Math.max(.55, track.gain);
   gain.connect(ctx.destination);
-  renderNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + 0.8);
+  scheduleSequenceNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + 0.8);
   window.setTimeout(() => gain.disconnect(), 950);
 }
-export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars): Promise<AudioBuffer> {
+export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars,
+  options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {
   const step = stepSeconds(project.bpm);
-  const start = fromBar * 16 * step;
+  const sampleRate = options.sampleRate ?? SAMPLE_RATE;
+  const skip = fromBar > 0 && audibleTracks(project.tracks).some(track =>
+    track.instrument === 'recording' && track.clips.length > 0 && hasRecordingEffects(track.effects))
+    ? fromBar * 16 * step : 0;
+  // Render the effects' lead-in before cropping a bar, so echoes and room
+  // tails from earlier bars sound the same as they do in the full song.
+  const start = skip ? 0 : fromBar * 16 * step;
   const end = toBar * 16 * step;
   const seconds = end - start;
-  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * SAMPLE_RATE)), SAMPLE_RATE);
-  const master = ctx.createDynamicsCompressor();
-  master.threshold.value = -8;
-  master.ratio.value = 7;
-  master.connect(ctx.destination);
+  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
+  let master: AudioNode = ctx.destination;
+  if (options.masterCompression !== false) {
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -8;
+    compressor.ratio.value = 7;
+    compressor.connect(ctx.destination);
+    master = compressor;
+  }
   await Promise.all(audibleTracks(project.tracks).map(async track => {
     const amp = ctx.createGain();
-    amp.gain.value = track.gain;
-    if (typeof ctx.createStereoPanner === 'function') {
+    amp.gain.value = options.trackMix === false ? 1 : track.gain;
+    if (options.trackMix !== false && typeof ctx.createStereoPanner === 'function') {
       const pan = ctx.createStereoPanner();
       pan.pan.value = track.pan;
       amp.connect(pan).connect(master);
@@ -84,31 +98,39 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
     if (track.instrument !== 'recording') {
       for (const note of track.notes) {
         const time = note.step * step;
-        if (time >= start - 1e-7 && time < end - 1e-7) renderNote(ctx, track, amp, note, Math.max(0, time - start), step, seconds);
+        if (time >= start - 1e-7 && time < end - 1e-7) scheduleSequenceNote(ctx, track, amp, note, Math.max(0, time - start), step, seconds);
       }
-    } else await Promise.all(track.clips.map(async clip => {
-      const at = clip.start * step * 4;
-      const to = Math.min(end, at + clip.trimEnd - clip.trimStart);
-      const from = Math.max(start, at);
-      if (to <= from) return;
-      const buffer = await ctx.decodeAudioData(await clip.audio.arrayBuffer());
-      const offset = clip.trimStart + from - at;
-      const length = Math.min(to - from, buffer.duration - offset);
-      if (length <= 0) return;
-      const source = ctx.createBufferSource();
-      const edge = ctx.createGain();
-      source.buffer = buffer;
-      source.connect(edge).connect(amp);
-      const time = Math.max(0, from - start);
-      const fade = Math.min(0.008, length / 3);
-      edge.gain.setValueAtTime(0, time);
-      edge.gain.linearRampToValueAtTime(1, time + fade);
-      edge.gain.setValueAtTime(1, time + length - fade);
-      edge.gain.linearRampToValueAtTime(0, time + length);
-      source.start(time, offset, length);
-    }));
+    } else if (track.clips.length) {
+      const effects = connectRecordingEffects(ctx, amp, track.effects, project.bpm);
+      await Promise.all(track.clips.map(async clip => {
+        const at = clip.start * step * 4;
+        const to = Math.min(end, at + clip.trimEnd - clip.trimStart);
+        const from = Math.max(start, at);
+        if (to <= from) return;
+        const buffer = await ctx.decodeAudioData(await clip.audio.arrayBuffer());
+        const offset = clip.trimStart + from - at;
+        const length = Math.min(to - from, buffer.duration - offset);
+        if (length <= 0) return;
+        const source = ctx.createBufferSource();
+        const edge = ctx.createGain();
+        source.buffer = buffer;
+        source.connect(edge).connect(effects.input);
+        const time = Math.max(0, from - start);
+        const fade = Math.min(0.008, length / 3);
+        edge.gain.setValueAtTime(0, time);
+        edge.gain.linearRampToValueAtTime(1, time + fade);
+        edge.gain.setValueAtTime(1, time + length - fade);
+        edge.gain.linearRampToValueAtTime(0, time + length);
+        source.start(time, offset, length);
+      }));
+    }
   }));
-  return ctx.startRendering();
+  const rendered = await ctx.startRendering();
+  if (!skip) return rendered;
+  const first = Math.min(rendered.length - 1, Math.round(skip * sampleRate));
+  const cropped = ctx.createBuffer(2, rendered.length - first, sampleRate);
+  for (let ch=0;ch<2;ch++) cropped.copyToChannel(rendered.getChannelData(ch).subarray(first),ch);
+  return cropped;
 }
 export function toWav(buffer: AudioBuffer): Blob {
   const channels = buffer.numberOfChannels;

@@ -1,8 +1,10 @@
-import React, {useEffect, useRef, type CSSProperties} from 'react';
-import {Bell, Drum, Guitar, Mic, Piano, VolumeX, Headphones, Plus} from 'lucide-react';
+import React, {useEffect, useRef, useState, type CSSProperties} from 'react';
+import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphones, Plus} from 'lucide-react';
 import {stepSeconds, type Instrument, type MusicProject} from './project';
 
-export const instrumentIcons = {keys:Piano, bell:Bell, bass:Guitar, drums:Drum, recording:Mic};
+import TrackQuickMixer, {type MixControl,type TrackMixEdit} from './TrackQuickMixer';
+import {instrumentFamily} from './instrumentVoices';
+export const instrumentIcons = {keys:Piano, mallets:Bell, strings:Guitar, bass:Guitar, winds:Radio, synth:AudioWaveform, drums:Drum, recording:Mic};
 type Copy = (ja: string, en: string, hi: string) => string;
 interface Props {
   project: MusicProject;
@@ -14,10 +16,16 @@ interface Props {
   trackName: (instrument: Instrument) => string;
   chooseTrack: (id: string, nextBar?: number) => void;
   chooseBar: (bar: number) => void;
+  changeTrackMix: (id:string, mix:TrackMixEdit)=>void;
 }
 
-export default function StudioTimeline({project, trackId, bar, playStep, working, L, trackName, chooseTrack, chooseBar}: Props) {
+export default function StudioTimeline({project, trackId, bar, playStep, working, L, trackName, chooseTrack, chooseBar, changeTrackMix}: Props) {
+  const [openMix,setOpenMix]=useState<{id:string; control:MixControl}>();
   const ruler = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(!openMix) return;
+    document.getElementById('ms-quick-mix-'+openMix.id)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  },[openMix]);
   const playingBar = Math.min(project.bars-1, Math.floor(playStep / 16));
   const cursor = Math.max(0, Math.min(project.bars * 16 - 1, playStep < 0 ? bar * 16 : playStep));
   const bars = Array.from({length: project.bars}, (_, i)=>i);
@@ -42,7 +50,7 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
       </div>
     </div>
     {project.tracks.map((track,i)=>{
-      const Icon=instrumentIcons[track.instrument];
+      const family=instrumentFamily(track.instrument), Icon=instrumentIcons[family];
       const scheduledNotes=new Map<number,typeof track.notes>();
       for(const note of track.notes) {
         const index=Math.floor(note.step/16);
@@ -50,14 +58,20 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
         const notes=scheduledNotes.get(index);
         if(notes) notes.push(note); else scheduledNotes.set(index,[note]);
       }
-      return <div className="ms-lane-row" data-instrument={track.instrument} data-selected={track.id===trackId}
+      return <div className="ms-lane-row" data-family={family} data-selected={track.id===trackId}
         data-muted={track.muted} key={track.id} style={{'--ms-bars':project.bars} as CSSProperties}>
-        <button type="button" className="ms-lane-label ms-track-label" aria-pressed={track.id===trackId} disabled={working}
-          title={track.name || trackName(track.instrument)} onClick={()=>chooseTrack(track.id)}>
-          <Icon size={16} aria-hidden="true"/><span><strong>{track.name || trackName(track.instrument)}</strong>
-            <small>{String(i+1).padStart(2,'0')} · {trackName(track.instrument)}</small></span>
-          {track.muted?<VolumeX size={13} aria-label={L('消音中','Muted','おとを けしています')}/>:track.solo?<Headphones size={13} aria-label={L('ソロ','Solo','ソロ')}/>:null}
-        </button>
+        <div className="ms-lane-label ms-track-card">
+          <button type="button" className="ms-track-label" aria-pressed={track.id===trackId} disabled={working}
+            title={track.name || trackName(track.instrument)} onClick={()=>chooseTrack(track.id)}>
+            <Icon size={16} aria-hidden="true"/><span><strong>{track.name || trackName(track.instrument)}</strong>
+              <small>{String(i+1).padStart(2,'0')} · {trackName(track.instrument)}</small></span>
+            {track.muted?<VolumeX size={13} aria-label={L('消音中','Muted','おとを けしています')}/>:track.solo?<Headphones size={13} aria-label={L('ソロ','Solo','ソロ')}/>:null}
+          </button>
+          <TrackQuickMixer track={track} label={track.name || trackName(track.instrument)} disabled={working}
+            open={openMix?.id===track.id?openMix.control:undefined}
+            onOpen={control=>setOpenMix(current=>current?.id===track.id&&current.control===control?undefined:{id:track.id,control})}
+            onChange={mix=>changeTrackMix(track.id,mix)} L={L}/>
+        </div>
         <div className="ms-lane-strip">
           <div className="ms-measures ms-lane-cells">
             {bars.map(index=>{

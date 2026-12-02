@@ -1,7 +1,7 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects']
     paths:
       - 'src/music-creator/**'
       - 'src/point-exchange/**'
@@ -49,5 +49,9 @@ jobs:
         run: |
           node scripts/test-unit-rotation-browser.mjs
           node scripts/test-music-creator-browser.mjs
+          node scripts/test-music-creator-effects-browser.mjs
+          node scripts/test-music-creator-quick-mixer-browser.mjs
+          node scripts/test-music-creator-bar-copy-browser.mjs
+          node scripts/test-music-creator-palette-browser.mjs
       - run: pnpm run server:build
       - run: pnpm run build
