@@ -1,0 +1,6 @@
+.ms-history { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
+.ms-history button { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:36px; white-space:nowrap; }
+@media (pointer:coarse) { .ms-history button { min-height:44px; } }
+
+.music-studio .ms-actions .ms-history { flex:none; }
+@media(max-width:740px) { .music-studio .ms-actions .ms-history button { width:29px; min-height:29px; padding:0; } .music-studio .ms-actions .ms-history button span { display:none; } }

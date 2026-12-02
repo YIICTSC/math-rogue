@@ -94,7 +94,7 @@
 .music-studio [data-family=drums] { --ms-color:#f0c16f; }
 .music-studio [data-family=recording] { --ms-color:#fa9cbd; }
 
-.music-studio .ms-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px 9px; background:#151b27; }
+.music-studio .ms-nav { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px 9px; background:#151b27; }
 .music-studio .ms-nav button { display:flex; align-items:center; justify-content:center; gap:5px; padding-inline:2px; border-color:transparent; background:transparent; color:#b5c4dc; white-space:nowrap; }
 .music-studio .ms-nav button[aria-pressed=true] { border-color:#447286; background:#203744; color:#a8f8ea; }
 .music-studio .ms-work { display:grid; grid-template: minmax(185px,37%) minmax(0,1fr)/minmax(0,1fr); min-height:0; min-width:0; padding:8px; gap:8px; }
@@ -156,7 +156,7 @@
 .music-studio .ms-add span { margin-inline-start:auto; color:var(--ms-muted); white-space:nowrap; font:650 11px/1 ui-monospace,monospace; }
 
 .music-studio .ms-detail { display:grid; grid-template-rows:auto minmax(0,1fr); }
-.music-studio .ms-detail[data-detail=mix],.music-studio .ms-detail[data-detail=song],.music-studio .ms-detail[data-detail=export] { grid-template-rows:minmax(0,1fr); }
+.music-studio .ms-detail[data-detail=mix],.music-studio .ms-detail[data-detail=song],.music-studio .ms-detail[data-detail=perform],.music-studio .ms-detail[data-detail=export] { grid-template-rows:minmax(0,1fr); }
 .music-studio .ms-detailbar { display:flex; gap:7px; align-items:center; padding:4px 7px; border-bottom:1px solid #384458; background:#202a3c; min-width:0; }
 .music-studio .ms-focus-track { display:flex; align-items:center; gap:6px; min-width:0; flex:1; color:var(--ms-color); }
 .music-studio .ms-focus-track svg { flex:none; }
@@ -214,7 +214,7 @@
 }
 @media (min-width:1000px) and (min-height:620px) {
   .music-studio .ms-form { padding:14px 20px; }
-  .music-studio .ms-nav { grid-template-columns:repeat(5,minmax(74px,150px)); }
+  .music-studio .ms-nav { grid-template-columns:repeat(6,minmax(74px,150px)); }
 }
 @media (max-width:740px) {
   .music-studio {

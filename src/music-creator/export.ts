@@ -7,20 +7,20 @@ const base64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
   reader.readAsDataURL(blob);
 });
 
-export async function exportWavFile(wav: Blob, rawName: string): Promise<'documents' | 'download'> {
+export async function exportStudioFile(data: Blob, rawName: string, extension: 'wav'|'mid'): Promise<'documents' | 'download'> {
   const name = (rawName.trim() || 'Learning Rogue').replace(/[\\/:*?"<>|]/g, '_').replace(/^\.+/, '_');
   if (Capacitor.isNativePlatform()) {
     const {Filesystem, Directory} = await import('@capacitor/filesystem');
     const folder = 'Learning Rogue Music';
     const suffix = new Date().toISOString().replace(/[:.]/g, '-');
-    const path = folder + '/' + name + '-' + suffix + '.wav';
+    const path = folder + '/' + name + '-' + suffix + '.' + extension;
     try {
       // Large recordings are transferred in bounded pieces rather than one
       // large JavaScript/native bridge message.
       const chunk = 512 * 1024;
-      await Filesystem.writeFile({path, directory: Directory.Documents, recursive: true, data: await base64(wav.slice(0, chunk))});
-      for (let start = chunk; start < wav.size; start += chunk) {
-        await Filesystem.appendFile({path, directory: Directory.Documents, data: await base64(wav.slice(start, start + chunk))});
+      await Filesystem.writeFile({path, directory: Directory.Documents, recursive: true, data: await base64(data.slice(0, chunk))});
+      for (let start = chunk; start < data.size; start += chunk) {
+        await Filesystem.appendFile({path, directory: Directory.Documents, data: await base64(data.slice(start, start + chunk))});
       }
       return 'documents';
     } catch (error) {
@@ -28,10 +28,12 @@ export async function exportWavFile(wav: Blob, rawName: string): Promise<'docume
       throw error;
     }
   }
-  const url = URL.createObjectURL(wav);
+  const url = URL.createObjectURL(data);
   const link = document.createElement('a');
-  link.href = url; link.download = name + '.wav';
+  link.href = url; link.download = name + '.' + extension;
   document.body.append(link); link.click(); link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   return 'download';
 }
+
+export const exportWavFile = (wav:Blob,name:string) => exportStudioFile(wav,name,'wav');

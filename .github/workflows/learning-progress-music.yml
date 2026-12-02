@@ -1,7 +1,7 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects', 'codex/music-daw-expansion']
     paths:
       - 'src/music-creator/**'
       - 'src/point-exchange/**'
@@ -15,6 +15,8 @@ on:
       - 'scripts/test-learning-progress.mjs'
       - 'scripts/test-unit-rotation-browser.mjs'
       - 'scripts/test-music-creator*.mjs'
+      - 'scripts/test-studio-history*.mjs'
+      - 'scripts/fixtures/music-*.tsx'
       - '.github/workflows/learning-progress-music.yml'
   workflow_dispatch:
 permissions:
@@ -45,6 +47,7 @@ jobs:
           pnpm run test:secret-mission
           node scripts/test-learning-progress.mjs
           node scripts/test-music-creator.mjs
+          node scripts/test-studio-history.mjs
       - name: Unit selection and mixing in Chromium
         run: |
           node scripts/test-unit-rotation-browser.mjs
@@ -53,5 +56,8 @@ jobs:
           node scripts/test-music-creator-quick-mixer-browser.mjs
           node scripts/test-music-creator-bar-copy-browser.mjs
           node scripts/test-music-creator-palette-browser.mjs
+          node scripts/test-studio-history-browser.mjs
+          node scripts/test-music-creator-performance-browser.mjs
+          node scripts/test-music-creator-daw-browser.mjs
       - run: pnpm run server:build
       - run: pnpm run build

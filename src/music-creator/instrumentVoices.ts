@@ -132,6 +132,11 @@ const presets = {
     cutoff:[16,2.3],layers:[layer(.999,.17,.11,15)]},
 } as const satisfies Partial<Record<Instrument,Voice>>;
 type PresetName=keyof typeof presets;
+export function instrumentRootMidi(name: Instrument) {
+  if(name==='bass')return 36;
+  if(name==='bell')return 72;
+  return 60+((presets as Partial<Record<Instrument,Voice>>)[name]?.transpose??0);
+}
 const SCALE = [0,2,4,5,7,9,11,12];
 const caches = new WeakMap<BaseAudioContext,{waves:Map<string,PeriodicWave>;noise:AudioBuffer}>();
 function wave(ctx:BaseAudioContext,name:string,partials:readonly number[]) {
