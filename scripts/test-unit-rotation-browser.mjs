@@ -12,7 +12,7 @@ let browser;
 try {
   await server.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--no-sandbox']});
-  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const page=await browser.newPage({locale:'ja-JP',viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error.message);});
   const url='http://127.0.0.1:'+server.httpServer.address().port+'/unit-rotation-test';
@@ -20,6 +20,7 @@ try {
   const seed=async(grade,a,b)=>page.evaluate(async ({grade,a,b})=>{
     const {storageService}=await import('/src/services/storageService.ts');
     const {changePoints}=await import('/src/point-exchange/store.ts');
+    storageService.saveProblemSetView('standard');
     storageService.saveStudentProfile({...storageService.getStudentProfile(),grade});
     await changePoints(s=>{s.unitCorrectCounts={ADD_1DIGIT:a,ADDITION:b};return true;});
   },{grade,a,b});
