@@ -87,6 +87,9 @@ export function seaSpots(state:IslandState,dive:DiveSession):SeaSpot[] {
   return spots;
 }
 
+export function canSwimAt(state:IslandState,dive:DiveSession,tile:IslandPoint):boolean {
+  return checkedRegion(state,dive)?.has(key(tile))??false;
+}
 export function moveDive(state:IslandState,dive:DiveSession,dx:number,dz:number):DiveSession {
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz)||dive.submergedAt!==null)return dive;
   const target={x:dive.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),

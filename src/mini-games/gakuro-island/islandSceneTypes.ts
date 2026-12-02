@@ -24,6 +24,7 @@ export interface IslandSceneProps {
   residents:readonly IslandSceneResident[];
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
+  continuousMovement?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   nearbyBug?:IslandScenePoint&{color:string;winged:boolean};
   fishingFloat?:IslandScenePoint&{biting:boolean};
