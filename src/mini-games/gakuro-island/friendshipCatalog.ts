@@ -1,0 +1,17 @@
+import type {Item} from './engine';
+
+export const RESIDENT_LIKES={
+  komugi:['flower','bouquet','carrot'],
+  yuzuha:['tomato','tomatoSalad','carrotSoup'],
+  mameta:['wood','bench','tomisatoWatermelon'],
+  shion:['shell','charm','watermelonSorbet'],
+} as const satisfies Record<string,readonly Item[]>;
+export type ResidentId=keyof typeof RESIDENT_LIKES;
+export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];
+export const RESIDENT_GIFT_ITEMS=[
+  'wood','stone','flower','shell','bouquet','bench','charm','tomato','carrot','tomisatoWatermelon',
+  'tomatoSalad','carrotSoup','watermelonSorbet',
+] as const satisfies readonly Item[];
+export type ResidentGift=typeof RESIDENT_GIFT_ITEMS[number];
+export interface FriendshipRecord {points:number; lastTalkDay:number; lastGiftDay:number}
+export const MAX_FRIENDSHIP=99;

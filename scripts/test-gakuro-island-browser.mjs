@@ -222,7 +222,7 @@ try{
  assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
  const walkTo=async target=>{
    const path=await page.evaluate(async target=>{
-     const {canWalk,getIsland,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {canWalk,getIsland,getResidents,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
@@ -234,6 +234,7 @@ try{
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
+       if(target==='resident'&&getResidents(simulated).some(e=>Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))return keys;
        if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
@@ -521,10 +522,31 @@ try{
  assert.equal(await energy(),energiesBeforeCook-1);
  await page.screenshot({path:join(output,'farm-kitchen-phone.png')});
  await button('閉じる').tap();
+ await walkTo('resident');
+ const talkButton=page.locator('[data-island-talk]'),person=await talkButton.getAttribute('data-island-talk');
+ assert(person);
+ const beforeTalk=await energy();
+ await talkButton.tap();
+ const friendDialog=page.getByRole('dialog',{name:'住民と話す'});
+ const bond=friendDialog.locator('[data-island-resident="'+person+'"]');
+ await friendDialog.locator('[data-resident-friendship="1"]').waitFor();
+ assert.equal(await energy(),beforeTalk,'Talking does not spend energy');
+ await button('閉じる').tap();await talkButton.tap();
+ assert.equal(await bond.getAttribute('data-resident-friendship'),'1','A second same-day conversation never increases friendship');
+ const gift=bond.locator('[data-resident-gift=watermelonSorbet]');
+ await gift.tap();await bond.locator('[data-resident-gifted]').waitFor();
+ const points=person==='shion'?'4':'3';
+ assert.equal(await bond.getAttribute('data-resident-friendship'),points);
+ assert.equal(await energy(),beforeTalk-1);
+ assert.equal(await gift.count(),0);
+ await page.screenshot({path:join(output,'friendship-gift-phone.png')});
+ await button('閉じる').tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();
- await inventory.getByRole('listitem').filter({hasText:/シャーベット/}).waitFor();
+ assert.equal(await inventory.getByRole('listitem').filter({hasText:/シャーベット/}).count(),0,'Gift item remains spent after reload');
+ await page.getByRole('button',{name:'住民の名簿',exact:true}).tap();
+ await page.getByRole('dialog',{name:'住民の名簿'}).getByText(new RegExp('なかよし度 '+points+'$')).waitFor();
  await button('閉じる').tap();
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
