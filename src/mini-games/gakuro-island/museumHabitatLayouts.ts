@@ -1,0 +1,37 @@
+import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
+import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
+import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
+import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
+import {MUSEUM_SLOTS} from './museumLayout';
+import type {MuseumHabitat} from './museum';
+export type MuseumRoom='fossil'|MuseumHabitat;
+export type ExhibitId=FossilId|FishId|InsectId|SeaId;
+export type LocalizedLabel=readonly [string,string,string];
+export type HallStation={id:string;x:number;z:number;span:number;label:LocalizedLabel;ids:readonly ExhibitId[]};
+export const MUSEUM_ROOMS:readonly MuseumRoom[]=['fossil','fish','insect','sea'];
+export const MUSEUM_ROOM_NAMES:Record<MuseumRoom,LocalizedLabel>={
+ fossil:['化石展示室','Fossil gallery','かせき てんじしつ'],
+ fish:['魚の水族館','Aquarium','さかなの すいぞくかん'],
+ insect:['昆虫展示室','Insect gallery','こんちゅう てんじしつ'],
+ sea:['海の幸展示室','Sea life gallery','うみの さち てんじしつ'],
+};
+export const EXHIBIT_INFO={...FOSSIL_CATALOG,...FISH_CATALOG,...INSECTS,...SEA_CATALOG};
+const build=(x:number,z:number,id:string,label:LocalizedLabel,ids:readonly ExhibitId[],span:number):HallStation=>({x,z,id,label,ids,span});
+const freshwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='river');
+const saltwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='sea');
+export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
+ fossil:MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,[s.id],.45)),
+ fish:[
+  build(2.05,2.2,'freshwater',['川の水槽','Freshwater tank','かわの すいそう'],freshwater,.91),
+  build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater,.91),
+ ],
+ insect:[
+  build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='rock'),.55),
+  build(4,2.25,'flowers',['花に集まる虫','Flower visitors','はなに あつまる むし'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='flower'),.55),
+  build(6.7,2.25,'trees',['木のそばの虫','Tree dwellers','きの そばの むし'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='tree'),.55),
+ ],
+ sea:[
+  build(2.05,2.2,'shore',['海辺の生きもの','Coastal life','うみべの いきもの'],SEA_IDS.slice(0,4),.91),
+  build(5.95,2.2,'sea-floor',['海底の生きもの','Seabed life','かいていの いきもの'],SEA_IDS.slice(4),.91),
+ ],
+};

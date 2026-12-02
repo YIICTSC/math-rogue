@@ -21,7 +21,8 @@ import {digFossil,fossilSites,identifyFossil} from './fossils';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {IslandFossilPreview} from './IslandFossilPreview';
 import {IslandMuseum} from './IslandMuseum';
-import {donateFossil} from './museum';
+import {donateFossil,donateHabitatSpecimen} from './museum';
+import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 import {canWalk,createIsland,getIsland,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
 import './island.css';
 
@@ -291,15 +292,15 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return ()=>clearTimeout(timer);
  },[dive,panel,phase,changeDive,study]);
  const openMuseum=()=>{clearControls();setMessage('');setPanel('museum');};
- const makeDonation=(id:FossilId)=>{
+ const makeDonation=(room:MuseumRoom,id:ExhibitId)=>{
    const base=current.current;if(!base||studyAt.current!==null)return;
-   const result=donateFossil(base,id);
+   const result=room==='fossil'?donateFossil(base,id):donateHabitatSpecimen(base,room,id);
    if(result.code==='donated'){
      if(!commitPaid(result.state))return;
      setMessage(L('寄贈しました。展示室で見られます。','Donated! You can see it in the gallery.','きぞうしたよ。てんじしつで みられるよ。'));
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='already-donated'?L('この種類はすでに寄贈済みです。','This type has already been donated.','この しゅるいは もう てんじしているよ。'):
-     L('この化石は今は寄贈できません。','This fossil cannot be donated right now.','この かせきは いまは わたせないよ。'));
+     L('この標本は今は寄贈できません。','This specimen cannot be donated right now.','この ひょうほんは いまは わたせないよ。'));
  };
  const openAppraisal=()=>{clearControls();setMessage('');setShownFossil(null);setPanel('appraisal');};
  const digAt=(id?:string)=>{
@@ -520,7 +521,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     <section className={panel==='museum'?'island-sheet island-museum-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
       {phase==='field'&&panel!=='museum'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
-      {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
+      {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
       {panel==='inventory'&&<>
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <ul className="island-list">{Object.entries(state?.inventory??{}).filter(([,n])=>Number(n)>0).map(([k,n])=><li key={k}>{item(k)}<b>{String(n)}</b></li>)}</ul>

@@ -1,8 +1,9 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {BookOpen,Landmark,Search} from 'lucide-react';
-import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
-import {museumExhibits} from './museum';
-import {MUSEUM_ENTRY,MUSEUM_SLOTS,museumDistance,museumStep} from './museumLayout';
+import {BookOpen,Bug,Fish,Landmark,Search,Waves} from 'lucide-react';
+import type {FossilId} from './fossilCatalog';
+import {museumExhibits,museumHabitatExhibits} from './museum';
+import {MUSEUM_ENTRY,museumDistance,museumStep} from './museumLayout';
+import {EXHIBIT_INFO,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom} from './museumHabitatLayouts';
 import {IslandFossilPreview} from './IslandFossilPreview';
 import {createIslandMuseum3d} from './islandMuseum3d';
 import {stickMoveVector,limitMoveVector} from './freeMovement';
@@ -21,28 +22,33 @@ const notes:Record<FossilId,readonly [string,string,string]>={
  'fossil-vertebra':['中央の穴と、その周りに出ている突起が目印です。','Look for the central opening and the projections around it.','まんなかの あなと、まわりに でっぱる かたちを みつけよう。']
 };
 
-export function IslandMuseum({state,lang,study,notice,onDonate,onStudy}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(id:FossilId)=>void;onStudy:()=>void}){
+export function IslandMuseum({state,lang,study,notice,onDonate,onStudy,lowQuality}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(room:MuseumRoom,id:ExhibitId)=>void;onStudy:()=>void;lowQuality:boolean}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
- const [mode,setMode]=useState<MuseumMode>('walk'),[selected,setSelected]=useState<FossilId|null>(null);
+ const [mode,setMode]=useState<MuseumMode>('walk'),[selected,setSelected]=useState<ExhibitId|null>(null);
+ const [room,setRoom]=useState<MuseumRoom>('fossil');
+ const [selectedStation,setSelectedStation]=useState<HallStation|null>(null);
+ const stations=MUSEUM_ROOM_STATIONS[room];
  const [position,setPosition]=useState<IslandPoint>(MUSEUM_ENTRY),current=useRef<IslandPoint>(MUSEUM_ENTRY);
  const [renderFallback,setRenderFallback]=useState(false);
  const live=setPosition,stick=useRef({x:0,z:0}),pad=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const canvas=useRef<HTMLDivElement>(null);
  const refMode=useRef(mode);refMode.current=mode;
- const exhibits=useMemo(()=>museumExhibits(state),[state.fossilDonations]);
+ const exhibits=useMemo(()=>room==='fossil'?museumExhibits(state):museumHabitatExhibits(state,room),[room,state.fossilDonations,state.fishDonations,state.insectDonations,state.seaDonations]);
  const donated=useMemo(()=>new Set(exhibits.filter(e=>e.donated).map(e=>e.id)),[exhibits]);
- const nearby=MUSEUM_SLOTS.filter(s=>donated.has(s.id)).sort((a,b)=>museumDistance(a,position)-museumDistance(b,position)).find(s=>museumDistance(s,position)<=1.27);
+ const findNearby=(pos:IslandPoint)=>stations.filter(s=>s.ids.some(id=>donated.has(id))).slice().sort((a,b)=>museumDistance(a,pos)-museumDistance(b,pos)).find(s=>museumDistance(s,pos)<=(room==='fossil'?1.27:1.64));
+ const nearby=findNearby(position);
  const update=(p:IslandPoint)=>{if(p!==current.current){current.current=p;live(p);}};
- const move=(dx:number,dz:number)=>{update(museumStep(current.current,dx,dz));};
+ const move=(dx:number,dz:number)=>{update(museumStep(current.current,dx,dz,stations));};
  const stop=()=>{held.current.clear();stick.current={x:0,z:0};pad.current={x:0,z:0};};
- const inspect=(id:FossilId)=>{if(!donated.has(id))return;stop();setSelected(id);setMode('inspect');};
+ const inspect=(station:HallStation)=>{const id=station.ids.find(x=>donated.has(x));if(!id)return;stop();setSelectedStation(station);setSelected(id);setMode('inspect');};
+ const switchRoom=(next:MuseumRoom)=>{if(next===room)return;stop();setSelected(null);setSelectedStation(null);setMode('walk');setRoom(next);update(MUSEUM_ENTRY);};
  const openCounter=()=>{stop();setMode('counter');};
  const back=()=>{stop();setMode('walk');};
  useEffect(()=>{
   if(!canvas.current||renderFallback)return;
-  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true));}
+  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality);}
   catch{setRenderFallback(true);}
- },[donated,renderFallback]);
+ },[donated,renderFallback,room,lowQuality]);
  useEffect(()=>{
   if(study||mode!=='walk'){stop();return;}
   let frame=0,lastT=performance.now();
@@ -58,8 +64,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy}:{state:I
    if(e.ctrlKey||e.altKey||e.metaKey||refMode.current!=='walk')return;
    if(e.target instanceof HTMLElement&&e.target.closest('input,textarea,select'))return;
    if(e.code==='KeyE'&&!e.repeat){
-    const spot=MUSEUM_SLOTS.filter(s=>donated.has(s.id)).sort((a,b)=>museumDistance(a,current.current)-museumDistance(b,current.current)).find(s=>museumDistance(s,current.current)<=1.27);
-    if(spot){e.preventDefault();inspect(spot.id);}return;
+    const spot=findNearby(current.current);
+    if(spot){e.preventDefault();inspect(spot);}return;
    }
    const direction=keys[e.code];if(!direction)return;
    e.preventDefault();
@@ -69,17 +75,21 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy}:{state:I
   const release=(e:KeyboardEvent)=>{held.current.delete(e.code);};
   window.addEventListener('keydown',press);window.addEventListener('keyup',release);window.addEventListener('blur',stop);frame=requestAnimationFrame(step);
   return()=>{window.removeEventListener('keydown',press);window.removeEventListener('keyup',release);window.removeEventListener('blur',stop);cancelAnimationFrame(frame);stop();};
- },[mode,study]);
+ },[mode,study,room,donated]);
  useGameplayGamepad('gakuro-island-museum',p=>{
    if(mode!=='walk'||study||!p.active){pad.current={x:0,z:0};return;}
    pad.current=stickMoveVector(p.x,p.y,.23);
-   if(p.pressed[PAD.A]&&nearby)inspect(nearby.id);
+   if(p.pressed[PAD.A]&&nearby)inspect(nearby);
  });
- const label=(id:FossilId)=>FOSSIL_CATALOG[id].names[lang];
+ const label=(id:ExhibitId)=>EXHIBIT_INFO[id].names[lang];
+ const categoryIcon=room==='fish'?<Fish size={36}/>:room==='insect'?<Bug size={36}/>:<Waves size={36}/>;
  const inBag=exhibits.filter(r=>!r.donated&&(state.inventory[r.id]??0)>0);
- return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-gamepad-live={mode==='walk'&&!study?'gakuro-island-museum':undefined}>
-  <div className="island-museum-toolbar"><strong><Landmark size={17}/>{L('化石展示室','Fossil gallery','かせき てんじしつ')}</strong>
-   <span data-museum-count={donated.size}>{donated.size} / {MUSEUM_SLOTS.length}</span>
+ return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-museum-room={room} data-gamepad-live={mode==='walk'&&!study?'gakuro-island-museum':undefined}>
+  <nav className="island-museum-rooms" aria-label={L('展示室を選ぶ','Choose a gallery','てんじしつを えらぶ')}>
+   {MUSEUM_ROOMS.map(key=><button key={key} aria-pressed={room===key} onClick={()=>switchRoom(key)}>{MUSEUM_ROOM_NAMES[key][lang]}</button>)}
+  </nav>
+  <div className="island-museum-toolbar"><strong><Landmark size={17}/>{MUSEUM_ROOM_NAMES[room][lang]}</strong>
+   <span data-museum-count={donated.size}>{donated.size} / {exhibits.length}</span>
    <button onClick={onStudy}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>
    {mode==='walk'?<button onClick={openCounter}>{L('寄贈カウンター','Donation desk','きぞう カウンター')}</button>:<button onClick={back}>{L('展示室に戻る','Back to gallery','てんじしつに もどる')}</button>}
   </div>
@@ -88,33 +98,36 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy}:{state:I
    {renderFallback&&<svg className="island-museum-map" viewBox="0 0 8 7" aria-label={L('展示室の地図','Gallery map','てんじしつの ちず')} role="img">
     <rect x=".08" y=".08" width="7.84" height="6.84" rx=".38" fill="#e7c699"/>
     <rect x="3.1" y="1.25" width="1.8" height="5.4" rx=".25" fill="#739c82"/>
-    {MUSEUM_SLOTS.map(s=><g key={s.id}><rect x={s.x-.35} y={s.z-.32} width=".7" height=".64" rx=".09" fill={donated.has(s.id)?'#32695b':'#ad856b'}/>
-    <text x={s.x} y={s.z+.57} fontSize=".20" textAnchor="middle" fill="#24221c">{donated.has(s.id)?label(s.id):'—'}</text></g>)}
+    {stations.map(s=><g key={s.id}><rect x={s.x-s.span} y={s.z-.32} width={s.span*2} height=".64" rx=".09" fill={s.ids.some(id=>donated.has(id))?'#32695b':'#ad856b'}/>
+    <text x={s.x} y={s.z+.57} fontSize=".20" textAnchor="middle" fill="#24221c">{room==='fossil'&&!s.ids.some(id=>donated.has(id))?'—':s.label[lang]}</text></g>)}
     <circle cx={position.x} cy={position.z} r=".22" fill="#eb8461" stroke="#fff6de" strokeWidth=".07"/>
    </svg>}
    {mode==='walk'&&<div className="island-museum-floor" data-gamepad-zone="museum-field">
      <IslandStick disabled={study} label={L('展示室の移動','Gallery movement','てんじしつの いどう')} onVector={(x,z)=>{stick.current={x,z};}}/>
      <div className="island-museum-direction">
-      {nearby?<button className="island-primary" onClick={()=>inspect(nearby.id)}><Search size={17}/>{L('展示を調べる','Inspect exhibit','てんじを しらべる')}</button>:
+      {nearby?<button className="island-primary" onClick={()=>inspect(nearby)}><Search size={17}/>{L('展示を調べる','Inspect exhibit','てんじを しらべる')}</button>:
         <small>{L('展示台の近くまで歩こう','Walk beside a display','てんじだいの そばを あるこう')}</small>}
      </div>
    </div>}
    {mode!=='walk'&&<div className="island-museum-detail">
     {mode==='counter'?<>
-     <h3>{L('化石を寄贈する','Donate a fossil','かせきを きぞうする')}</h3>
-     <p>{L('図鑑に登録した化石を1個寄贈すると、展示室に並びます。寄贈済みの種類は再寄贈できません。','Donate one identified fossil to display it. Each kind can be donated once.','ずかんに のせた かせきを ひとつ わたすと、てんじできます。おなじ しゅるいは いちどだけ。')}</p>
+     <h3>{L('標本を寄贈する','Donate a specimen','ひょうほんを きぞうする')}</h3>
+     <p>{L('持ち物から1つ寄贈すると、展示室に並びます。同じ種類は1度だけ寄贈できます。','Donate one specimen from your bag to display it. Each kind can be donated once.','もちものから ひとつ わたすと、てんじできます。おなじ しゅるいは いちどだけ。')}</p>
      <p role="status">{notice}</p>
-     <ul className="island-list">{inBag.map(r=><li key={r.id}><span>{label(r.id)} × {state.inventory[r.id]}</span><button data-museum-donate={r.id} onClick={()=>onDonate(r.id)}>{L('寄贈する','Donate','きぞうする')}</button></li>)}</ul>
-     {!inBag.length&&<p>{L('今は寄贈できる化石がありません。','No fossils are available to donate.','いまは わたせる かせきが ありません。')}</p>}
+     <ul className="island-list">{inBag.map(r=><li key={r.id}><span>{label(r.id)} × {state.inventory[r.id]}</span><button data-museum-donate={r.id} onClick={()=>onDonate(room,r.id)}>{L('寄贈する','Donate','きぞうする')}</button></li>)}</ul>
+     {!inBag.length&&<p>{L('今はこの展示室に寄贈できるものがありません。','Nothing in your bag can be donated to this gallery.','この てんじしつに わたせる ものは ありません。')}</p>}
     </>:selected&&<>
      <h3 data-museum-inspected={selected}>{label(selected)}</h3>
-     <IslandFossilPreview model={selected} label={label(selected)}/>
-     <p>{notes[selected][lang]}</p>
+     {room==='fossil'?<><IslandFossilPreview model={selected} label={label(selected)}/><p>{notes[selected as FossilId][lang]}</p></>:<>
+      <p className="island-museum-habitat-name">{categoryIcon}{selectedStation?.label[lang]}</p>
+      <p>{L('展示室に戻って、形や色、動きを見比べてみよう。','Return to the gallery and compare shape, color and movement.','てんじしつに もどって、かたち・いろ・うごきを くらべよう。')}</p>
+      <div className="island-museum-habitat-choices">{selectedStation?.ids.filter(id=>donated.has(id)).map(id=><button key={id} onClick={()=>setSelected(id)} aria-pressed={id===selected}>{label(id)}</button>)}</div>
+     </>}
     </>}
    </div>}
   </div>
   <ul className="island-museum-exhibits" aria-label={L('展示一覧','Exhibit list','てんじの いちらん')}>
-   {MUSEUM_SLOTS.map(s=><li key={s.id} data-museum-exhibit={s.id} data-placed={donated.has(s.id)} data-museum-slot={s.x+','+s.z}>{donated.has(s.id)?label(s.id):'—'}</li>)}
+   {stations.flatMap(s=>s.ids.map(id=><li key={id} data-museum-exhibit={id} data-placed={donated.has(id)} data-museum-slot={s.x+','+s.z}>{donated.has(id)?label(id):'—'}</li>))}
   </ul>
  </div>;
 }
