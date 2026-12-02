@@ -23,6 +23,11 @@ for(let i=0;i<24;i++){
  const session=m.enterHome(doorState);
  assert.deepEqual(session.position,m.HOME_DOOR);assert.deepEqual(session.outside,entrance);
  assert.equal(m.exitHome(doorState,session),doorState);
+ const diagonal=m.walkInHome(doorState,session,.27,-.42);
+ assert(Math.abs(diagonal.position.x-3.27)<1e-8&&Math.abs(diagonal.position.z-5.58)<1e-8);
+ const outside=m.walkInHome(doorState,session,0,1);
+ assert(outside.position.z>=6.19&&outside.position.z<=6.29,'door is not an exterior passage');
+ assert.equal(m.walkInHome(doorState,session,NaN,0),session);
  const fail=(state,code,operation)=>{const r=operation(state);assert.equal(r.code,code);assert.equal(r.state,state);};
  fail(doorState,'blocked-door',s=>m.placeHomeFurniture(s,session,'bench',2,5));
  fail(doorState,'outside',s=>m.placeHomeFurniture(s,session,'bench',6,0));
@@ -42,6 +47,10 @@ for(let i=0;i<24;i++){
  for(const [x,z] of [[0,-1],[0,-1],[0,-1],[0,-1],[-1,0]])walk=m.moveInHome(rotated.state,walk,x,z);
  assert.deepEqual(walk.position,{x:2,z:2});
  assert.equal(m.moveInHome(rotated.state,walk,-1,0),walk);
+ const stopped=m.walkInHome(rotated.state,walk,-1.6,0);
+ assert(stopped.position.x>=1.71&&stopped.position.x<1.82,'continuous capsule cannot enter a covered tile');
+ const edge={...session,position:{x:2.6,z:3}};
+ fail(doorState,'occupied-by-player',s=>m.placeHomeFurniture(s,edge,'lantern',2,3));
  fail(rotated.state,'occupied-by-player',s=>m.placeHomeFurniture(s,walk,'lantern',2,2));
  const removed=m.removeHomeFurniture(rotated.state,walk,1,2);
  assert.equal(removed.code,'removed');assert.equal(removed.state.inventory.bench,2);

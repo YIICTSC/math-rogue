@@ -576,9 +576,25 @@ try{
  const home=page.getByRole('dialog',{name:'マイテント'});
  await home.locator('[data-island-home-renderer=webgl] canvas').waitFor();
  const beforeFurniture=await energy();
- await home.getByRole('button',{name:'前',exact:true}).tap();
- await home.locator('[data-island-home-position="3,5"]').waitFor();
- await page.keyboard.press('KeyW');await home.locator('[data-island-home-position="3,4"]').waitFor();
+ const indoorWalk=home.locator('[data-home-mode=walk]');
+ await indoorWalk.waitFor();
+ // The pose is continuous; a slow polling runner can miss the single tile
+ // that the camera passes through while W is held.
+ const indoorStart=(await indoorWalk.getAttribute('data-island-home-pose')).split(',').map(Number);
+ await page.keyboard.down('KeyW');
+ try {
+   await page.waitForFunction(([startX,startZ])=>{
+     const pose=document.querySelector('[data-home-mode=walk]')?.getAttribute('data-island-home-pose');
+     if(!pose)return false;
+     const [x,z]=pose.split(',').map(Number);
+     return Math.abs(x-startX)<.015&&z<=startZ-.9;
+   },indoorStart,{timeout:6000});
+ } finally {await page.keyboard.up('KeyW');}
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const indoorStopped=await indoorWalk.getAttribute('data-island-home-pose');
+ await page.waitForTimeout(200);
+ assert.equal(await indoorWalk.getAttribute('data-island-home-pose'),indoorStopped,'Indoor movement should stop after W is released');
+ await home.getByRole('button',{name:'ビルド',exact:true}).tap();
  await home.locator('[data-home-tile="3,6"]').tap();await home.locator('[data-home-place=lantern]').tap();
  await home.getByText('出入口を空けておこう。').waitFor();assert.equal(await energy(),beforeFurniture);
  await home.locator('[data-home-tile="1,2"]').tap();await home.locator('[data-home-place=lantern]').tap();
@@ -589,6 +605,7 @@ try{
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  assert.equal(await pos(),outdoor);await openTent.tap();
+ await home.getByRole('button',{name:'ビルド',exact:true}).tap();
  await home.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').tap();
  await home.locator('[data-home-action=remove]').tap();
  await home.getByText('家具を持ち物に戻しました。').waitFor();assert.equal(await energy(),beforeFurniture-3);

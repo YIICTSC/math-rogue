@@ -7,11 +7,12 @@ import {ENERGY_PER_ANSWER} from './islandEnergy';
 const Selection=deferredScreen(()=>import('../../components/ModeSelectionScreen'));
 const Question=deferredScreen(()=>import('../../components/MiniGameProblemChallenge'));
 export interface IslandProblemChoice {mode:GameMode;modePool?:string[];answerMode?:AnswerMode}
-export function IslandProblemPicker({languageMode,assignment,onChoose,onBack}:{
- languageMode:LanguageMode;assignment?:AssignmentPayload|null;onChoose:(choice:IslandProblemChoice)=>void;onBack:()=>void;
+export function IslandProblemPicker({languageMode,assignment,modeCorrectCounts,modeMasteryMap,onChoose,onBack}:{
+ languageMode:LanguageMode;assignment?:AssignmentPayload|null;modeCorrectCounts?:Record<string,number>;modeMasteryMap?:Record<string,boolean>;onChoose:(choice:IslandProblemChoice)=>void;onBack:()=>void;
 }){
  return <div className="island-problem-entry" data-island-problem-entry><React.Suspense fallback={null}>
   <Selection languageMode={languageMode} onBack={onBack} bypassUnitRotation={Boolean(assignment)}
+    modeCorrectCounts={modeCorrectCounts} modeMasteryMap={modeMasteryMap}
     fixedAnswerMode={assignment?.answerMode} onSelectMode={(mode,modePool,answerMode)=>onChoose({mode,modePool,answerMode})}/>
  </React.Suspense></div>;
 }

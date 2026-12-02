@@ -84,6 +84,7 @@ try{
  await button('マイハウスに入る').tap();
  const house=page.getByRole('dialog',{name:'マイハウス'});
  await house.locator('[data-island-home-renderer=webgl] canvas').waitFor();
+ await house.getByRole('button',{name:'ビルド',exact:true}).tap();
  assert.equal(await house.locator('[data-home-tile]').count(),81);
  await house.locator('[data-island-home-position="3,8"]').waitFor();
  await house.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').waitFor();
@@ -94,6 +95,7 @@ try{
  assert.equal(await fieldPosition(),homeOutside);
  await button('島のタイトルへ').click();await page.reload();await start();
  assert.equal(await fieldPosition(),homeOutside);await button('マイハウスに入る').tap();
+ await house.getByRole('button',{name:'ビルド',exact:true}).tap();
  await house.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').waitFor();
  await house.locator('[data-home-tile="8,8"][data-home-tile-kind=lantern]').waitFor();
  assert.equal(await house.locator('[data-home-tile]').count(),81);

@@ -3,7 +3,7 @@ import * as T from 'three';
 import type {IslandPoint} from './engine';
 import {homeRoom,type HomeFurniture} from './home';
 
-type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;selected:IslandPoint;label:string;lowQuality:boolean};
+type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;selected:IslandPoint|null;label:string;lowQuality:boolean};
 export function IslandHomeView({room,furniture,position,selected,label,lowQuality}:Props){
  const host=useRef<HTMLDivElement>(null),world=useRef<null|{update:(props:Props)=>void}>(null);
  const [ready,setReady]=useState(false);
@@ -43,9 +43,19 @@ export function IslandHomeView({room,furniture,position,selected,label,lowQualit
    camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);renderer.render(scene,camera);
   };
+  const avatar=new T.Group();scene.add(avatar);
+  shape(avatar,sphere,'#386f6b',0,.21,0,.47,.43,.43);
+  shape(avatar,sphere,'#f0bd98',0,.52,0,.44,.46,.42);
+  shape(avatar,sphere,'#504143',0,.68,-.03,.48,.2,.44);
+  const cursor=tile(scene,'#76c597',0,.019,0,.91,.028,.91);
+  let previous:readonly HomeFurniture[]|undefined;
   const update=({furniture,position,selected}:Props)=>{
-   live.clear();tile(live,'#76c597',selected.x,.019,selected.z,.91,.028,.91);
-   for(const f of furniture){
+   avatar.position.set(position.x,0,position.z);
+   cursor.visible=Boolean(selected);
+   if(selected)cursor.position.set(selected.x,.019,selected.z);
+   if(previous!==furniture){
+    live.clear();previous=furniture;
+    for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
      root.position.set(f.x+(rotated?0:.5),0,f.z+(rotated ? .5 : 0));root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
@@ -61,16 +71,15 @@ export function IslandHomeView({room,furniture,position,selected,label,lowQualit
      tile(root,'#94662b',-.09,.17,.196,.09,.095,.055);
     }
    }
-   shape(live,sphere,'#386f6b',position.x,.21,position.z,.47,.43,.43);
-   shape(live,sphere,'#f0bd98',position.x,.52,position.z,.44,.46,.42);
-   shape(live,sphere,'#504143',position.x,.68,position.z-.03,.48,.2,.44);
+   }
    draw();
   };
   world.current={update};
   const resize=new ResizeObserver(draw);resize.observe(el);
-  const display=()=>setReady(false);
-  renderer.domElement.addEventListener('webglcontextlost',display);setReady(true);
-  return()=>{world.current=null;resize.disconnect();renderer.domElement.removeEventListener('webglcontextlost',display);box.dispose();sphere.dispose();for(const m of mat.values())m.dispose();renderer.dispose();renderer.domElement.remove();setReady(false);};
+  const display=(e:Event)=>{e.preventDefault();setReady(false);};
+  const restore=()=>{draw();setReady(true);};
+  renderer.domElement.addEventListener('webglcontextlost',display);renderer.domElement.addEventListener('webglcontextrestored',restore);setReady(true);
+  return()=>{world.current=null;resize.disconnect();renderer.domElement.removeEventListener('webglcontextlost',display);renderer.domElement.removeEventListener('webglcontextrestored',restore);box.dispose();sphere.dispose();for(const m of mat.values())m.dispose();renderer.dispose();renderer.domElement.remove();setReady(false);};
  },[room.width,room.depth,room.door.x,room.door.z,room.level,lowQuality]);
  useEffect(()=>{world.current?.update({room,furniture,position,selected,label,lowQuality});},[room,furniture,position,selected,label,lowQuality]);
  return <div ref={host} className="island-home-view" data-island-home-renderer={ready?'webgl':'grid'} role={ready?'img':undefined} aria-label={ready?label:undefined} hidden={!ready}/>;
