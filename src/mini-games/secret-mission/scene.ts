@@ -2,6 +2,7 @@ import * as T from 'three';
 import { AVATAR_COLORS, defaultAvatar } from '../gakuro-kart/avatar';
 import { createVrCharacter } from '../gakurogear/character';
 import type { Facility, MissionMap, Point, Rect } from './maps';
+import { missionDesign, ROUTE_COLORS } from './mapDesign';
 import type { Actor, View } from './rules';
 import { EMOTES } from './rules';
 
@@ -15,6 +16,7 @@ function release(root:T.Object3D){
   const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>();
   root.traverse(o=>{
     const mesh=o as T.Mesh;
+    if(o instanceof T.InstancedMesh)o.dispose();
     if(mesh.geometry)geometries.add(mesh.geometry);
     if(mesh.material)for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])materials.add(m);
   });
@@ -49,6 +51,17 @@ export function createMissionScene(host:HTMLElement,map:MissionMap,en:boolean,pr
   stage.add(flat(map.w,map.d,base,.01,map.w/2,map.d/2));
   for(let i=1;i<map.w/3;i++)stage.add(flat(.021,map.d-.8,nav,.013,i*3,map.d/2));
   for(let i=1;i<map.d/3;i++)stage.add(flat(map.w-.8,.021,nav,.013,map.w/2,i*3));
+  const design=missionDesign(map);
+  // Static floor markings and fixtures share batched geometry so the enhanced
+  // floor plan does not add a draw call per marking on classroom tablets.
+  const staticBatches=new Map<string,{material:T.Material;rects:(Rect&{y:number;h:number})[]}>();
+  const stamp=(rect:Rect,y:number,h:number,color:string,glow=false)=>{
+    const key=color+(glow?'*':'');
+    let batch=staticBatches.get(key);
+    if(!batch){batch={material:glow?new T.MeshBasicMaterial({color}):mat(color),rects:[]};staticBatches.set(key,batch);}
+    batch.rects.push({...rect,y,h});
+  };
+  for(const route of design.routes)stamp(route,.018,.006,ROUTE_COLORS[route.kind]);
   const wallNodes=map.walls.map((wall,i)=>({
     wall, mesh:solid(wall.w,i<4?1.52:wall.w===.66?1.56:1.47,wall.d,wall.x,i<4?.76:.73,wall.z,mat(i<4?'#23354a':wall.w===.66?'#563d41':map.light)),
   }));
@@ -95,7 +108,48 @@ export function createMissionScene(host:HTMLElement,map:MissionMap,en:boolean,pr
   };
   for(const f of map.facilities){
     stage.add(flat(f.w-.15,f.d-.15,floorMat,.025,f.x,f.z));
-    props(f);
+    const room=design.rooms[f.id];
+    const tone={accent:room.color,shade:'#4b6672',chalk:'#e1dac3'};
+    for(const mark of room.marks)stamp(mark,.052,.006,tone[mark.tone]);
+    for(const equipment of room.fixtures) {
+      stamp(equipment,equipment.h/2,equipment.h,tone[equipment.tone]);
+      const strips=['engine','oxygen','bridge','comms','grid','window','vault','science'].includes(room.detail);
+      const dx=Math.sign(f.x-equipment.x)*.099;
+      if(strips) {
+        stamp({...equipment,x:equipment.x+dx,w:.024,d:equipment.d*.7},equipment.h*.7,.07,room.color,true);
+        stamp({...equipment,x:equipment.x+dx,w:.024,d:equipment.d*.35},equipment.h*.48,.045,'#c9e9db',true);
+      } else if(room.detail==='cells'||room.detail==='shelves') {
+        for(const offset of [-.32,0,.32])
+          stamp({...equipment,x:equipment.x+dx,w:.027,z:equipment.z+equipment.d*offset,d:.045},equipment.h*.55,equipment.h*.69,'#9a9f9a');
+      } else {
+        stamp({...equipment,x:equipment.x+dx,w:.024,d:equipment.d*.73},equipment.h*.7,.11,'#e1dac3');
+      }
+    }
+    // Door markers label the true primary entries, and indicate the existing
+    // alternative exits without pretending a sealed wall is passable.
+    for(const gate of room.exits){
+      stamp({...gate,d:.52},.058,.015,room.color);
+      for(const side of [-1,1])stamp({...gate,x:gate.x+side*(gate.w/2+.07),w:.13,d:.35},.75,1.5,room.color);
+    }
+    if(room.detail==='canal') {
+      // A blue inset suggests flowing water at this model scale without
+      // introducing an invisible collision or a new gameplay hazard.
+      const canal={x:f.x-1.71,z:f.z,w:1.36,d:4.45};
+      stamp(canal,.062,.01,'#397f97');
+      for(let i=0;i<5;i++)stamp({x:canal.x+((i%2)-.5)*.35,z:f.z+(i-2)*.78,w:.36,d:.045},.069,.006,'#ace2dd');
+    } else if(room.detail==='music') {
+      const keys={x:f.x-f.w/2+.13,z:f.z,w:.19,d:3.88};
+      stamp(keys,.79,.07,'#202d37');
+      for(let i=0;i<14;i++)stamp({...keys,z:f.z+(i-6.5)*.259,d:.225},.84,.035,i%3===0?'#78949e':'#fff2d2');
+    } else if(room.detail==='cargo') {
+      for(const shift of [-1.85,1.85])for(let i=0;i<4;i++){
+        stamp({x:f.x+shift,z:f.z-2+i*1.3,w:1.36,d:.035},.054,.01,'#e5c080');
+      }
+    } else if(room.detail==='grid'||room.detail==='circulation') {
+      for(const dz of [-1.55,1.55]) {
+        stamp({x:f.x,z:f.z+dz,w:2.2,d:.085},.061,.008,room.color,true);
+      }
+    } else props(f);
     const post=solid(.48,.64,.43,f.x,.34,f.z-.17,dark);
     const screen=solid(.58,.22,.43,f.x,.7,f.z-.17,glass);screen.rotation.x=-.28;post.name='Terminal';
     terminalMarkers.set(f.id,ring(f.x,f.z,1.06,marker.clone()));
@@ -115,6 +169,15 @@ export function createMissionScene(host:HTMLElement,map:MissionMap,en:boolean,pr
     solid(.19,1.23,.19,p.x,.61,p.z,dark);solid(.46,.29,.27,p.x,1.3,p.z,nav);ring(p.x,p.z,.65,marker);
   }
 
+  const cube=new T.BoxGeometry(1,1,1), transform=new T.Object3D();
+  for(const {material,rects} of staticBatches.values()) {
+    const instances=new T.InstancedMesh(cube,material,rects.length);
+    rects.forEach((rect,i)=>{
+      transform.position.set(rect.x,rect.y,rect.z);transform.scale.set(rect.w,rect.h,rect.d);
+      transform.updateMatrix();instances.setMatrixAt(i,transform.matrix);
+    });
+    instances.instanceMatrix.needsUpdate=true;stage.add(instances);
+  }
   const people=new Map<string,Look>();
   const cameraPoint=new T.Vector3(map.meeting.x+(preview?3:0),0,map.meeting.z);
   const previewActors:Actor[]=preview?[[-1.5,-1.4],[1.15,1.4],[-1.4,1.75],[1.7,-1.1]].map(([x,z],i)=>({

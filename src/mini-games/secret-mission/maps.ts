@@ -4,7 +4,7 @@ export type Furniture = 'desk'|'lab'|'books'|'court'|'garden'|'control'|'forge'|
 type Room = readonly [ja: string, en: string, furniture: Furniture];
 export interface Facility extends Rect { id: number; ja: string; en: string; kind: Furniture }
 export interface MissionMap {
-  w:number; d:number; floor:string; hall:string; light:string; facilities:Facility[]; walls:Rect[]; doors:Rect[];
+  id:MapId; large:boolean; w:number; d:number; floor:string; hall:string; light:string; facilities:Facility[]; walls:Rect[]; doors:Rect[];
   meeting:Point; cameras:Point[]; tunnels:Point[]; repair:[number,number]; signal:number;
 }
 export const MAPS = {
@@ -79,7 +79,7 @@ export function missionMap(id:MapId, large=false):MissionMap {
     return {id:i,x,z,w:rw,d:rd,ja,en,kind};
   });
   const result:MissionMap={
-    w,d,floor:spec.floor,hall:spec.hall,light:spec.light,facilities,walls,doors,meeting:{x:step+1.5,z:step+1.5},
+    id,large,w,d,floor:spec.floor,hall:spec.hall,light:spec.light,facilities,walls,doors,meeting:{x:step+1.5,z:step+1.5},
     cameras:[1,Math.ceil(cols/2),cols-.36].map((c,i)=>({x:Math.min(w-1.25,c*step+1.5),z:step*(i===1?2:1)+1.5})),
     tunnels:[{x:1.35,z:step+1.5},{x:w-1.4,z:d-1.5},{x:1.35,z:d-1.5}],
     repair:[0,facilities.length-1],signal:facilities.filter(f=>f.kind==='control').at(-1)?.id??facilities.length-1,
