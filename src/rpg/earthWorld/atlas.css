@@ -91,3 +91,7 @@
   .earth-atlas-compare { grid-template-columns:1fr; }
   .earth-atlas-overview { height:clamp(13rem,40dvh,28rem); }
 }
+
+.earth-atlas-map-hint { margin:.35rem 0; font-size:.85rem; }
+.earth-atlas-pin-action { justify-content:space-between; align-items:center; margin-top:.35rem; }
+.earth-atlas-pin-action output { font-variant-numeric:tabular-nums; }

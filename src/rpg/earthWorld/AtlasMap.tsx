@@ -23,6 +23,7 @@ function coordinates(x: number, y: number, zoom: number): GeoPoint {
 type MapProps = {
   focus: GeoPoint;
   point: GeoPoint;
+  focusRevision?: number;
   area?: number;
   project?: EarthProject;
   player?: GeoPoint;
@@ -32,7 +33,7 @@ type MapProps = {
   labels: {map:string; zoomIn:string; zoomOut:string; recenter:string};
 };
 
-export default function AtlasMap({focus, point, area, project, player, layer, offline, onSelect, labels}: MapProps) {
+export default function AtlasMap({focus, point, focusRevision, area, project, player, layer, offline, onSelect, labels}: MapProps) {
   const [zoom,setZoom] = useState(14);
   const [center,setCenter] = useState(focus);
   const [bounds,setBounds] = useState({width:0,height:0});
@@ -40,7 +41,7 @@ export default function AtlasMap({focus, point, area, project, player, layer, of
   const [osmFallback,setOsmFallback] = useState(false);
   const element = useRef<HTMLDivElement>(null);
   const hand = useRef<{id:number; x:number; y:number; px:number; py:number; moved:boolean}|undefined>(undefined);
-  useEffect(()=>{setCenter(focus);},[focus.lat,focus.lon]);
+  useEffect(()=>{setCenter(focus);},[focus.lat,focus.lon,focusRevision]);
   useEffect(()=>{setLoadError(false);setOsmFallback(false);},[layer,zoom,offline,focus.lat,focus.lon]);
   useEffect(()=>{
     const host = element.current;
@@ -112,8 +113,10 @@ export default function AtlasMap({focus, point, area, project, player, layer, of
       onPointerUp={e=>{
         const start=hand.current;hand.current=undefined;
         if(start?.id!==e.pointerId||start.moved)return;
-        const rect=e.currentTarget.getBoundingClientRect();
-        choose(e.clientX-rect.left,e.clientY-rect.top);
+        const host=e.currentTarget,rect=host.getBoundingClientRect();
+        const x=(e.clientX-rect.left)*host.offsetWidth/rect.width-host.clientLeft;
+        const y=(e.clientY-rect.top)*host.offsetHeight/rect.height-host.clientTop;
+        if(x>=0&&y>=0&&x<host.clientWidth&&y<host.clientHeight)choose(x,y);
       }}
       onPointerCancel={()=>{hand.current=undefined;}}
       onKeyDown={e=>{

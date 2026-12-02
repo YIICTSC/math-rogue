@@ -5,7 +5,7 @@ import {assetUrl} from '../../utils/assetPaths';
 import {copy} from '../town/catalog';
 import {listEarthAtlasProjects, readWorldSave, type EarthAtlasSummary, type RpgWorldSave} from '../worldSave';
 import AtlasMap from './AtlasMap';
-import {EARTH_QUALITIES, EARTH_SIZES, makeEarthProject, type EarthDraft, type EarthQuality, type EarthSize, type GeoPoint} from './atlas';
+import {EARTH_QUALITIES, EARTH_SIZES, earthGeo, makeEarthProject, type EarthDraft, type EarthQuality, type EarthSize, type GeoPoint} from './atlas';
 import {atlasRasterStats, clearAtlasCache, EARTH_CACHE_PRESETS, earthCacheBudget, setEarthCacheBudget} from './atlasCache';
 import {closestVectorRegion, EARTH_DEMOS, EARTH_VECTOR_LIMIT, EARTH_VECTOR_PATH, readVectorManifest, type VectorManifest} from './vectorAtlas';
 import {pendingEarthTravel} from './regionTravel';
@@ -36,6 +36,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [legacy,setLegacy] = useState(() => !!pendingEarthTravel());
   const [point,setPoint] = useState<GeoPoint>(defaultPoint);
   const [focus,setFocus] = useState<GeoPoint>(defaultPoint);
+  const [focusRevision,setFocusRevision] = useState(0);
   const [lat,setLat] = useState(String(defaultPoint.lat));
   const [lon,setLon] = useState(String(defaultPoint.lon));
   const [name,setName] = useState(() => L(defaultPoint.ja,defaultPoint.en,defaultPoint.hi));
@@ -46,8 +47,10 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [offline,setOffline] = useState(!navigator.onLine);
   const [saved,setSaved] = useState<EarthAtlasSummary[]>();
   const [manifest,setManifest] = useState<VectorManifest>();
-  const [pending,setPending] = useState<EarthDraft>();
+  const [pending,setPending] = useState<{draft:EarthDraft;nearby?:string}>();
   const [busy,setBusy] = useState(false);
+  const [pinPreparing,setPinPreparing] = useState(false);
+  const [pinError,setPinError] = useState('');
   const [message,setMessage] = useState('');
   const [summary,setSummary] = useState<{ground:number; total:number; min:number; max:number; features:string; sources:string; bytes:number; buildings:number; transport:number}>();
   const [budget,setBudget] = useState(earthCacheBudget);
@@ -56,6 +59,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [build,setBuild] = useState<ImportBuild|null>(null);
   const [download,setDownload]=useState<{done:number;total:number}>();
   const downloadController=useRef<AbortController|undefined>(undefined);
+  const preparing = useRef(false);
   const preview = useRef<Awaited<ReturnType<typeof import('./atlasBrowser')['openBrowserEarth']>>|undefined>(undefined);
   const [lastProgress,setLastProgress] = useState({done:0,total:9});
   const alive = useRef(true);
@@ -78,10 +82,10 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   },[]);
   const select = (p:GeoPoint, label?:string, pan = true) => {
     setPoint(p);
-    if(pan)setFocus({...p});
+    if(pan){setFocus(p);setFocusRevision(n=>n+1);}
     setLat(p.lat.toFixed(7));setLon(p.lon.toFixed(7));
     if(label)setName(label);
-    setSummary(undefined);setPending(undefined);
+    setSummary(undefined);setPending(undefined);setMessage('');setPinError('');
   };
   const coordinates = () => lat.trim()&&lon.trim()?{lat:Number(lat),lon:Number(lon)}:undefined;
   const region = manifest && closestVectorRegion(manifest,point);
@@ -91,12 +95,14 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     L('高精細','High detail','こうせいさい'),
     L('都市モデル優先','Prefer city models','としモデルをゆうせん'),
   ];
-  const prepare = async () => {
-    const position=coordinates();
-    if(!position)return;
+  const prepare = async (startFromPin=false) => {
+    const position=startFromPin?point:coordinates();
+    if(!position||preparing.current||busy)return;
+    preparing.current=true;setPinPreparing(startFromPin);setPinError('');
     setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress({done:0,total:9});
     try {
       const project=makeEarthProject(name,position,size,quality,style);
+      if(!startFromPin&&(point.lat.toFixed(7)!==position.lat.toFixed(7)||point.lon.toFixed(7)!==position.lon.toFixed(7)))select(position);
       const {openBrowserEarth}=await import('./atlasBrowser');
       const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress({done:atlas.stream.chunks.size,total:(atlas.stream.startRadius*2+1)**2});},{offline,features:source?JSON.parse(source):undefined});
       if(!alive.current){atlas.close();return;}
@@ -114,12 +120,21 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       const transport=chunks.reduce((n,chunk)=>n+chunk.deck.filter(height=>height!==MISSING_HEIGHT).length,0);
       setSummary({ground:known.length,total:chunks.length*256,min:Math.min(...known),max:Math.max(...known),sources:sources.join(' / '),features,bytes:atlas.dataset.bytes,buildings,transport});
       if(!spawn)throw new Error('No walkable ground');
-      setPending({project,offline,source,build:style==='creative'?build?.blueprint.cells:undefined});void loadStorage().catch(()=>{});
+      const draft={project,offline,source,build:style==='creative'?build?.blueprint.cells:undefined};
+      const moved=Math.floor(spawn.x)!==0||Math.floor(spawn.z)!==0;
+      const geo=moved?earthGeo(project,spawn):undefined;
+      const offset=Math.max(1,Math.round(Math.hypot(spawn.x,spawn.z)));
+      const nearby=moved?L(`ピンの位置に立てないため、約 ${offset} m 離れた安全な地点から開始できます。`,
+        `The pin is not walkable. You can start on safe ground about ${offset} m away.`,
+        `ピンのばしょに たてないので、やく ${offset} m はなれた あんぜんな ばしょから はじめられます。`)+
+        (geo?` (${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)})`:''):undefined;
+      setPending({draft,nearby});void loadStorage().catch(()=>{});
+      if(startFromPin&&!moved)onStart(draft);
     } catch {
-      if(alive.current)setMessage(L('開始地点を生成できませんでした。座標、通信、標高の提供範囲を確認してください。','Could not prepare the start. Check coordinates, connectivity and elevation coverage.','はじめのばしょをつくれませんでした。ざひょう、つうしん、ひょうこうがあるはんいをたしかめてね。'));
+      if(alive.current)(startFromPin?setPinError:setMessage)(L('開始地点を生成できませんでした。座標、通信、標高の提供範囲を確認してください。','Could not prepare the start. Check coordinates, connectivity and elevation coverage.','はじめのばしょをつくれませんでした。ざひょう、つうしん、ひょうこうがあるはんいをたしかめてね。'));
     } finally {
-      preview.current?.close();preview.current=undefined;
-      if(alive.current)setBusy(false);
+      preview.current?.close();preview.current=undefined;preparing.current=false;
+      if(alive.current){setBusy(false);setPinPreparing(false);}
     }
   };
   const openSaved = async (row:EarthAtlasSummary, online=false) => {
@@ -183,13 +198,25 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     <div className="earth-atlas-layout">
       <section className="earth-atlas-map-panel" aria-label={L('開始地点と範囲','Starting point and area','はじめるばしょとはんい')}>
         <div className="earth-atlas-chips">{EARTH_DEMOS.map(demo=><button key={demo.id} disabled={busy} aria-pressed={Math.abs(demo.lat-point.lat)<.000001&&Math.abs(demo.lon-point.lon)<.000001} onClick={()=>select(demo,L(demo.ja,demo.en,demo.hi))}>{L(demo.ja,demo.en,demo.hi)}</button>)}</div>
-        <AtlasMap focus={focus} point={point} area={size} layer={layer} offline={offline} onSelect={p=>{if(!busy)select(p,undefined,false);}}
+        <p className="earth-atlas-map-hint">{L('地名を検索し、地図をクリックして開始地点を決めます。ドラッグで地図を移動できます。','Search for a place, then click the map to set your spawn. Drag to pan.','ちめいをけんさくして、ちずをおして はじめるばしょをえらびます。ドラッグすると ちずがうごきます。')}</p>
+        <AtlasMap focus={focus} focusRevision={focusRevision} point={point} area={size} layer={layer} offline={offline} onSelect={p=>{if(!busy)select(p,undefined,false);}}
           labels={{map:L('開始地点を選ぶ地図','Select a start on the map','はじめるばしょをえらぶちず'),zoomIn:L('拡大','Zoom in','おおきくする'),zoomOut:L('縮小','Zoom out','ちいさくする'),recenter:L('開始地点へ','Center on start','はじめのばしょへ')}}/>
         <div className="earth-atlas-chips">
           <button aria-pressed={layer==='map'} onClick={()=>setLayer('map')}>{L('一般地図','Map','ちず')}</button>
           <button aria-pressed={layer==='photo'} onClick={()=>setLayer('photo')}>{L('航空写真','Aerial imagery','こうくうしゃしん')}</button>
           <button aria-pressed={layer==='relief'} onClick={()=>setLayer('relief')}>{L('傾斜','Slope','さかのかたむき')}</button>
         </div>
+        <div className="earth-atlas-chips earth-atlas-pin-action">
+          <output aria-live="polite">{L('選択中の開始地点','Selected start','えらんだ はじめるばしょ')} · {point.lat.toFixed(6)}, {point.lon.toFixed(6)}</output>
+          <button className="earth-atlas-primary" disabled={busy||!name.trim()}
+            onClick={()=>{if(pending)onStart(pending.draft);else void prepare(true);}}>
+            {pending?.nearby
+              ? L('近くの安全な地点から始める','Start on nearby safe ground','ちかくの あんぜんな ばしょから はじめる')
+              : L('ピンの地点から始める','Start at the pin','ピンのばしょから はじめる')}
+          </button>
+        </div>
+        {pinPreparing&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+        {(pending?.nearby||pinError)&&<p role="alert">{pending?.nearby||pinError}</p>}
       </section>
       <section className="earth-atlas-controls">
         <h2><MapPin size={19}/>{L('開始地点を選ぶ','Choose a starting point','はじめるばしょをえらぶ')}</h2>
@@ -216,7 +243,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('周辺の地物を取得','Loads nearby map features','まわりのちぶつをよみこみます')}</span>
           <span>{L('ストレージ','Storage','ストレージ')} · {storage?storageText(storage.bytes):'—'}{storage?.free!==undefined?` · ${L('空き','Free','あき')} ${storageText(storage.free)}`:''}</span>
         </div>
-        {busy&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+        {busy&&!pinPreparing&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
         {summary&&<div className="earth-atlas-data" role="status">
           <strong>{summary.features}</strong>
           <span>{L('標高取得','Elevation coverage','ひょうこうがとれたかず')} {number(summary.ground)} / {number(summary.total)}{summary.ground>0?` · ${summary.min}–${summary.max} m`:''}</span>
@@ -225,8 +252,8 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         </div>}
         {message&&<p role="alert">{message}</p>}
         <div className="earth-atlas-chips"><button className={!pending?'earth-atlas-primary':''} disabled={busy||!name.trim()} onClick={()=>void prepare()}>{L('開始地点を生成','Prepare starting area','はじめのばしょをつくる')}</button>
-          {pending&&<button className="earth-atlas-primary" onClick={()=>onStart(pending)}>{L('ゲームを始める','Start world','ゲームをはじめる')}</button>}
-          {pending&&import.meta.env.VITE_ONLINE_SERVER_URL&&!offline&&!source&&!build&&<button disabled={busy} onClick={()=>void openServerWorld(pending)}>{L('サーバーで新規共同部屋','New shared world on server','サーバーにあたらしいへやをつくる')}</button>}</div>
+          {pending&&<button className="earth-atlas-primary" onClick={()=>onStart(pending.draft)}>{pending.nearby?L('近くの安全な地点でゲームを始める','Start the world on nearby safe ground','ちかくの あんぜんな ばしょで ゲームをはじめる'):L('ゲームを始める','Start world','ゲームをはじめる')}</button>}
+          {pending&&import.meta.env.VITE_ONLINE_SERVER_URL&&!offline&&!source&&!build&&<button disabled={busy} onClick={()=>void openServerWorld(pending.draft)}>{L('サーバーで新規共同部屋','New shared world on server','サーバーにあたらしいへやをつくる')}</button>}</div>
       </section>
     </div>
     {!!saved?.length&&<section className="earth-atlas-controls"><h2>{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>

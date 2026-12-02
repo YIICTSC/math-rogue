@@ -92,6 +92,7 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-earth-spawn-browser.mjs
       - run: node scripts/test-rpg-earth-browser.mjs
       - run: node scripts/test-rpg-camera-browser.mjs
       - run: node scripts/test-rpg-camera-desktop-controls.mjs
