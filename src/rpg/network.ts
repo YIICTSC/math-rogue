@@ -9,7 +9,7 @@ import type {CreatedResident} from './town/residents';
 import { fillCreativeStock, openCreativeWorld } from './creative';
 import { earthChunkAt, inEarthWorld, readEarthProject, type EarthProject } from './earthWorld/atlas';
 import { attachEarthChunks, EarthChunks } from './earthWorld/atlasRuntime';
-import {localRoadVehicleCommand,reconcileLocalRoadVehicle,restoreRoadVehicle,routeLocalRoadVehicleAction,type RoadVehicleCommand} from './earthWorld/roadVehicle';
+import {copyRoadVehiclePresentation,localRoadVehicleCommand,reconcileLocalRoadVehicle,restoreRoadVehicle,routeLocalRoadVehicleAction,stopRoadVehicleDrive,tickRoadVehicleDrive,type RoadVehicleCommand} from './earthWorld/roadVehicle';
 import { applyEarthChunks, EarthChunkWriter, type EarthChunkPacket } from './earthWorld/atlasWire';
 import type { openBrowserEarth } from './earthWorld/atlasBrowser';
 import type { P2PEvent } from "../services/p2pService";
@@ -353,6 +353,7 @@ export class RpgRoom {
   private emit() {
     if(!this.world||this.closed)return;
     const snapshot=structuredClone(this.world);
+    if(this.isLocalRoadVehicleWorld())copyRoadVehiclePresentation(this.world.roadVehicle,snapshot.roadVehicle);
     const terrain=this.atlas?.stream.chunks??this.receivedAtlas;
     if(terrain&&snapshot.earthProject?.id===terrain.project.id){
       attachEarthChunks(this.world,terrain);
@@ -937,6 +938,13 @@ export class RpgRoom {
     if(!localRoadVehicleCommand(w,p,command,now))return false;
     this.centerAtlas();this.emit();return true;
   }
+  tickRoadVehicleDrive(throttle:-1|0|1,steer:-1|0|1,brake:boolean,now=Date.now()){
+    const w=this.world,p=w?.players[this.selfId];
+    if(!w||!p||!this.isLocalRoadVehicleWorld())return false;
+    if(!tickRoadVehicleDrive(w,p,throttle,steer,brake,now))return false;
+    this.centerAtlas();this.emit();return true;
+  }
+  stopRoadVehicleDrive(){stopRoadVehicleDrive(this.world?.roadVehicle);}
   send(action: Action) {
     if (this.closed) return;
     if(this.serverConnection){this.serverSend({type:'action',action});return;}

@@ -32,6 +32,7 @@ import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRende
 import { TransportModels } from './transportRendering';
 import {RoadCarModel} from './earthWorld/roadCarRendering';
 import {roadCarHidesRider} from './earthWorld/roadCarModel';
+import {roadVehiclePose} from './earthWorld/roadVehicle';
 import { CAVERNS, cavernCache, cavernEntrance, cavernWater, currentCavern } from './subsurface';
 import { isSign } from './buildingPhysics';
 import {fullCube} from './voxelCatalog';
@@ -1095,6 +1096,8 @@ export default function WorldScene3D(props: SceneProps) {
         if(labTargets.instanceColor)labTargets.instanceColor.needsUpdate=true;
       }
       if (a) {
+        const roadNow=Date.now();
+        const roadRider=w.roadVehicle?.riderId===a.id?roadVehiclePose(w.roadVehicle,roadNow,options.current.reducedMotion):undefined;
         const focusPoint=new THREE.Vector3(a.position3D?.x??a.x,a.position3D?.y??0,a.position3D?.z??a.y);
         if(atlas){
           atlas.update(w,focusPoint.x,focusPoint.z);
@@ -1104,7 +1107,7 @@ export default function WorldScene3D(props: SceneProps) {
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
-        renderer.domElement.dataset.earthRoadCar=String(roadCarModel.update(w,focusPoint));
+        renderer.domElement.dataset.earthRoadCar=String(roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion));
         creatures.update(w,focusPoint,time/1000,dt,options.current.reducedMotion);
         renderer.domElement.dataset.creatureModels=String(creatures.count);
         gakuroids.update(w,focusPoint,dt,options.current.reducedMotion);
@@ -1184,7 +1187,7 @@ export default function WorldScene3D(props: SceneProps) {
         }
         const smooth = options.current.reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
         const third=thirdRef.current&&latest.current.presentation!=='conversation';
-        const focus=new THREE.Vector3(a.position3D?.x??a.x+.5,playerHeight(w,a)+EYE_HEIGHT+(third?.45:0),a.position3D?.z??a.y+.5);
+        const focus=new THREE.Vector3(roadRider?.x??a.position3D?.x??a.x+.5,(roadRider?.y??playerHeight(w,a))+EYE_HEIGHT+(third?.45:0),roadRider?.z??a.position3D?.z??a.y+.5);
         yaw += shortestTurn(yaw, compassAngle(latest.current.facing)) * smooth;
         viewPitch+=(buildRef.current.pitch-viewPitch)*smooth;
         const direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(viewPitch),Math.sin(viewPitch),-Math.cos(yaw)*Math.cos(viewPitch));
