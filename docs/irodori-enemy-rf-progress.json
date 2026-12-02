@@ -884,6 +884,194 @@
       },
       "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
       "sha256": "9ba17bfa0a066d7c0bd3ad1c1d4669599b7580565ed979773cc28d59f0a166c9"
+    },
+    "vacation-hs_02-attack": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/attack.ogg",
+      "text": "サンプル採取。抵抗は無意味よ。",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 702915982,
+      "seconds": 3.37,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "サンプル採取。抵抗は無意味よ。",
+      "raw": {
+        "passed": true,
+        "transcript": "サンプル採取 抵抗は無意味よ",
+        "reading": "さんぷるさいしゅていこうはむいみよ",
+        "expected_reading": "さんぷるさいしゅていこうはむいみよ",
+        "exact": true,
+        "duration": 3.37,
+        "rms": 0.13598030805587769,
+        "peak": 1.0038094520568848,
+        "clip_fraction": 7.41839762611276e-05,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.7720083594322205
+          },
+          {
+            "text": "ンプ",
+            "start": 0.28,
+            "end": 0.52,
+            "probability": 0.9936534762382507
+          },
+          {
+            "text": "ル",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.9986214637756348
+          },
+          {
+            "text": "採",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.7328017204999924
+          },
+          {
+            "text": "取",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.8140648007392883
+          },
+          {
+            "text": " 抵",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.990703672170639
+          },
+          {
+            "text": "抗",
+            "start": 1.88,
+            "end": 2.16,
+            "probability": 0.9778138995170593
+          },
+          {
+            "text": "は",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9927849769592285
+          },
+          {
+            "text": "無",
+            "start": 2.28,
+            "end": 2.48,
+            "probability": 0.9846251010894775
+          },
+          {
+            "text": "意",
+            "start": 2.48,
+            "end": 2.58,
+            "probability": 0.9441710710525513
+          },
+          {
+            "text": "味",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.991355836391449
+          },
+          {
+            "text": "よ",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9406081438064575
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.94,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "サンプル採取 抵抗は無意味よ",
+        "reading": "さんぷるさいしゅていこうはむいみよ",
+        "expected_reading": "さんぷるさいしゅていこうはむいみよ",
+        "exact": true,
+        "duration": 3.37,
+        "rms": 0.11789363622665405,
+        "peak": 0.8539094924926758,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.784321665763855
+          },
+          {
+            "text": "ンプ",
+            "start": 0.28,
+            "end": 0.52,
+            "probability": 0.9933065474033356
+          },
+          {
+            "text": "ル",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.998288094997406
+          },
+          {
+            "text": "採",
+            "start": 0.64,
+            "end": 0.92,
+            "probability": 0.7166262120008469
+          },
+          {
+            "text": "取",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.818827748298645
+          },
+          {
+            "text": " 抵",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9915035665035248
+          },
+          {
+            "text": "抗",
+            "start": 1.88,
+            "end": 2.16,
+            "probability": 0.9827725291252136
+          },
+          {
+            "text": "は",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9921393990516663
+          },
+          {
+            "text": "無",
+            "start": 2.28,
+            "end": 2.48,
+            "probability": 0.9866932034492493
+          },
+          {
+            "text": "意",
+            "start": 2.48,
+            "end": 2.58,
+            "probability": 0.9636467695236206
+          },
+          {
+            "text": "味",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.9914228320121765
+          },
+          {
+            "text": "よ",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9219121932983398
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.94,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "ea1ce4178697822eb540d375fba9e8d43d046bdf1ed292da9e4147335fa95694"
     }
   },
   "references": {
@@ -7337,7 +7525,1767 @@
       },
       "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
       "sha256": "0938d286d1f7a80f2c7904b07e398474660d64c2b4b95a27a00947387dd3422c"
+    },
+    "vacation-hs_02-spawn-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/spawn.ogg",
+      "text": "その珊瑚、採取許可は出てる？",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 1073790306,
+      "seconds": 3.21,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "その珊瑚、採取許可は出てる？",
+      "raw": {
+        "passed": false,
+        "transcript": "その産後最終許可は出てる",
+        "reading": "そのさんごさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.13633647561073303,
+        "peak": 1.0017529726028442,
+        "clip_fraction": 3.8940809968847354e-05,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9205762147903442
+          },
+          {
+            "text": "産",
+            "start": 0.44,
+            "end": 0.8,
+            "probability": 0.584335096180439
+          },
+          {
+            "text": "後",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.8603401184082031
+          },
+          {
+            "text": "最",
+            "start": 1.02,
+            "end": 1.56,
+            "probability": 0.3975258469581604
+          },
+          {
+            "text": "終",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.8775536417961121
+          },
+          {
+            "text": "許",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.9555230140686035
+          },
+          {
+            "text": "可",
+            "start": 1.96,
+            "end": 2.1,
+            "probability": 0.9891112446784973
+          },
+          {
+            "text": "は",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.978906512260437
+          },
+          {
+            "text": "出",
+            "start": 2.24,
+            "end": 2.4,
+            "probability": 0.9161018133163452
+          },
+          {
+            "text": "て",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.995837926864624
+          },
+          {
+            "text": "る",
+            "start": 2.52,
+            "end": 2.7,
+            "probability": 0.8934177160263062
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.8000000000000003,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "その3号最終許可は出てる",
+        "reading": "その3ごうさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.1197742149233818,
+        "peak": 0.8366457223892212,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8996983766555786
+          },
+          {
+            "text": "3",
+            "start": 0.44,
+            "end": 0.78,
+            "probability": 0.5645778775215149
+          },
+          {
+            "text": "号",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.6340896487236023
+          },
+          {
+            "text": "最",
+            "start": 1.02,
+            "end": 1.56,
+            "probability": 0.5663830041885376
+          },
+          {
+            "text": "終",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.7081754207611084
+          },
+          {
+            "text": "許",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.9507310390472412
+          },
+          {
+            "text": "可",
+            "start": 1.96,
+            "end": 2.1,
+            "probability": 0.9846603274345398
+          },
+          {
+            "text": "は",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.9748719334602356
+          },
+          {
+            "text": "出",
+            "start": 2.24,
+            "end": 2.4,
+            "probability": 0.8940266966819763
+          },
+          {
+            "text": "て",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.9966180920600891
+          },
+          {
+            "text": "る",
+            "start": 2.52,
+            "end": 2.7,
+            "probability": 0.8431307673454285
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.8000000000000003,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "c671d6aa30be61237f04cd4ed8ec01de59b171bf45c07f7cacc9c8a43b937793"
+    },
+    "vacation-hs_02-spawn-r3-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/spawn.ogg",
+      "text": "その珊瑚、採取許可は出てる？",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 1676112192,
+      "seconds": 2.82,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "そのサンゴ、採取許可は出てる？",
+      "raw": {
+        "passed": false,
+        "transcript": "その3号、最終許可は出てる?",
+        "reading": "その3ごうさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.14352701604366302,
+        "peak": 1.0015318393707275,
+        "clip_fraction": 2.2163120567375888e-05,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8642353415489197
+          },
+          {
+            "text": "3",
+            "start": 0.3,
+            "end": 0.62,
+            "probability": 0.67119961977005
+          },
+          {
+            "text": "号、",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.7975047826766968
+          },
+          {
+            "text": "最",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9236969351768494
+          },
+          {
+            "text": "終",
+            "start": 1.38,
+            "end": 1.58,
+            "probability": 0.9517304301261902
+          },
+          {
+            "text": "許",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9407885670661926
+          },
+          {
+            "text": "可",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9865158796310425
+          },
+          {
+            "text": "は",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9646571278572083
+          },
+          {
+            "text": "出",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9523094296455383
+          },
+          {
+            "text": "て",
+            "start": 2.18,
+            "end": 2.28,
+            "probability": 0.998310923576355
+          },
+          {
+            "text": "る?",
+            "start": 2.28,
+            "end": 2.46,
+            "probability": 0.856523871421814
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "その3号、最終許可は出てる?",
+        "reading": "その3ごうさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.12116003036499023,
+        "peak": 0.8354044556617737,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8583617210388184
+          },
+          {
+            "text": "3",
+            "start": 0.3,
+            "end": 0.6,
+            "probability": 0.6428182125091553
+          },
+          {
+            "text": "号、",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.725220263004303
+          },
+          {
+            "text": "最",
+            "start": 1.24,
+            "end": 1.38,
+            "probability": 0.9462605118751526
+          },
+          {
+            "text": "終",
+            "start": 1.38,
+            "end": 1.58,
+            "probability": 0.9311832189559937
+          },
+          {
+            "text": "許",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9438427090644836
+          },
+          {
+            "text": "可",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9869599938392639
+          },
+          {
+            "text": "は",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9622678160667419
+          },
+          {
+            "text": "出",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9527050256729126
+          },
+          {
+            "text": "て",
+            "start": 2.18,
+            "end": 2.28,
+            "probability": 0.9980695843696594
+          },
+          {
+            "text": "る?",
+            "start": 2.28,
+            "end": 2.46,
+            "probability": 0.8589292764663696
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "849626c993d8c3ef3c3f3d524a1342adf709e44ab13958139ee55d92b6fdea8d"
+    },
+    "vacation-hs_02-spawn-r3-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/spawn.ogg",
+      "text": "その珊瑚、採取許可は出てる？",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 1661852034,
+      "seconds": 3.59,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "その珊瑚、さいしゅ許可は出てる？",
+      "raw": {
+        "passed": false,
+        "transcript": "その3号、最終許可は出てる?",
+        "reading": "その3ごうさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 3.59,
+        "rms": 0.12484711408615112,
+        "peak": 1.0048682689666748,
+        "clip_fraction": 5.222841225626741e-05,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8870120644569397
+          },
+          {
+            "text": "3",
+            "start": 0.6,
+            "end": 0.92,
+            "probability": 0.568342387676239
+          },
+          {
+            "text": "号、",
+            "start": 0.92,
+            "end": 1.12,
+            "probability": 0.9790449738502502
+          },
+          {
+            "text": "最",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.7496185898780823
+          },
+          {
+            "text": "終",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.7562800049781799
+          },
+          {
+            "text": "許",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.9717982411384583
+          },
+          {
+            "text": "可",
+            "start": 2.22,
+            "end": 2.36,
+            "probability": 0.9863907098770142
+          },
+          {
+            "text": "は",
+            "start": 2.36,
+            "end": 2.5,
+            "probability": 0.9621257781982422
+          },
+          {
+            "text": "出",
+            "start": 2.5,
+            "end": 2.68,
+            "probability": 0.9186925292015076
+          },
+          {
+            "text": "て",
+            "start": 2.68,
+            "end": 2.8,
+            "probability": 0.9980764389038086
+          },
+          {
+            "text": "る?",
+            "start": 2.8,
+            "end": 2.98,
+            "probability": 0.7520856857299805
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "その3号、最終許可は出てる?",
+        "reading": "その3ごうさいしゅうきょかはでてる",
+        "expected_reading": "そのさんごさいしゅきょかはでてる",
+        "exact": false,
+        "duration": 3.59,
+        "rms": 0.11191463470458984,
+        "peak": 0.843407154083252,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8717639446258545
+          },
+          {
+            "text": "3",
+            "start": 0.6,
+            "end": 0.92,
+            "probability": 0.5739743113517761
+          },
+          {
+            "text": "号、",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.9797535538673401
+          },
+          {
+            "text": "最",
+            "start": 1.7,
+            "end": 1.9,
+            "probability": 0.7021417021751404
+          },
+          {
+            "text": "終",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.7183279395103455
+          },
+          {
+            "text": "許",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.973821222782135
+          },
+          {
+            "text": "可",
+            "start": 2.22,
+            "end": 2.36,
+            "probability": 0.985160231590271
+          },
+          {
+            "text": "は",
+            "start": 2.36,
+            "end": 2.52,
+            "probability": 0.964574933052063
+          },
+          {
+            "text": "出",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9107666611671448
+          },
+          {
+            "text": "て",
+            "start": 2.68,
+            "end": 2.8,
+            "probability": 0.9976418018341064
+          },
+          {
+            "text": "る?",
+            "start": 2.8,
+            "end": 2.98,
+            "probability": 0.6973305940628052
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "dc3880d0ad091710e6ae0717051eaf6d495fed6a1bee1d7ddea438d9f0cfef57"
+    },
+    "vacation-hs_02-attack-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/attack.ogg",
+      "text": "サンプル採取。抵抗は無意味よ。",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 702915982,
+      "seconds": 3.37,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "サンプル採取。抵抗は無意味よ。",
+      "raw": {
+        "passed": true,
+        "transcript": "サンプル採取 抵抗は無意味よ",
+        "reading": "さんぷるさいしゅていこうはむいみよ",
+        "expected_reading": "さんぷるさいしゅていこうはむいみよ",
+        "exact": true,
+        "duration": 3.37,
+        "rms": 0.13598030805587769,
+        "peak": 1.0038094520568848,
+        "clip_fraction": 7.41839762611276e-05,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.7720083594322205
+          },
+          {
+            "text": "ンプ",
+            "start": 0.28,
+            "end": 0.52,
+            "probability": 0.9936534762382507
+          },
+          {
+            "text": "ル",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.9986214637756348
+          },
+          {
+            "text": "採",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.7328017204999924
+          },
+          {
+            "text": "取",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.8140648007392883
+          },
+          {
+            "text": " 抵",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.990703672170639
+          },
+          {
+            "text": "抗",
+            "start": 1.88,
+            "end": 2.16,
+            "probability": 0.9778138995170593
+          },
+          {
+            "text": "は",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9927849769592285
+          },
+          {
+            "text": "無",
+            "start": 2.28,
+            "end": 2.48,
+            "probability": 0.9846251010894775
+          },
+          {
+            "text": "意",
+            "start": 2.48,
+            "end": 2.58,
+            "probability": 0.9441710710525513
+          },
+          {
+            "text": "味",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.991355836391449
+          },
+          {
+            "text": "よ",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9406081438064575
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.94,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "サンプル採取 抵抗は無意味よ",
+        "reading": "さんぷるさいしゅていこうはむいみよ",
+        "expected_reading": "さんぷるさいしゅていこうはむいみよ",
+        "exact": true,
+        "duration": 3.37,
+        "rms": 0.11789363622665405,
+        "peak": 0.8539094924926758,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.784321665763855
+          },
+          {
+            "text": "ンプ",
+            "start": 0.28,
+            "end": 0.52,
+            "probability": 0.9933065474033356
+          },
+          {
+            "text": "ル",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.998288094997406
+          },
+          {
+            "text": "採",
+            "start": 0.64,
+            "end": 0.92,
+            "probability": 0.7166262120008469
+          },
+          {
+            "text": "取",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.818827748298645
+          },
+          {
+            "text": " 抵",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9915035665035248
+          },
+          {
+            "text": "抗",
+            "start": 1.88,
+            "end": 2.16,
+            "probability": 0.9827725291252136
+          },
+          {
+            "text": "は",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9921393990516663
+          },
+          {
+            "text": "無",
+            "start": 2.28,
+            "end": 2.48,
+            "probability": 0.9866932034492493
+          },
+          {
+            "text": "意",
+            "start": 2.48,
+            "end": 2.58,
+            "probability": 0.9636467695236206
+          },
+          {
+            "text": "味",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.9914228320121765
+          },
+          {
+            "text": "よ",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9219121932983398
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.94,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "ea1ce4178697822eb540d375fba9e8d43d046bdf1ed292da9e4147335fa95694"
+    },
+    "vacation-hs_02-skill-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/skill.ogg",
+      "text": "珊瑚反応、危険域――隔離する！",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 345458298,
+      "seconds": 3.37,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "珊瑚反応、危険域――隔離する！",
+      "raw": {
+        "passed": false,
+        "transcript": "3.ご飯の危険域確立する",
+        "reading": "3ごめしのきけんいきかくりつする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 3.37,
+        "rms": 0.12018599361181259,
+        "peak": 1.0047411918640137,
+        "clip_fraction": 5.5637982195845695e-05,
+        "words": [
+          {
+            "text": "3.",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.39142876863479614
+          },
+          {
+            "text": "ご",
+            "start": 0.5,
+            "end": 0.6,
+            "probability": 0.4808976352214813
+          },
+          {
+            "text": "飯",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.7548236846923828
+          },
+          {
+            "text": "の",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.899763822555542
+          },
+          {
+            "text": "危",
+            "start": 1.06,
+            "end": 1.68,
+            "probability": 0.9058405756950378
+          },
+          {
+            "text": "険",
+            "start": 1.68,
+            "end": 1.96,
+            "probability": 0.9954847693443298
+          },
+          {
+            "text": "域",
+            "start": 1.96,
+            "end": 2.22,
+            "probability": 0.5873404741287231
+          },
+          {
+            "text": "確",
+            "start": 2.22,
+            "end": 2.38,
+            "probability": 0.2867170572280884
+          },
+          {
+            "text": "立",
+            "start": 2.38,
+            "end": 2.64,
+            "probability": 0.7955148816108704
+          },
+          {
+            "text": "する",
+            "start": 2.64,
+            "end": 2.92,
+            "probability": 0.9684253931045532
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.96,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "3.ご飯の危険域確立する",
+        "reading": "3ごめしのきけんいきかくりつする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 3.37,
+        "rms": 0.11316457390785217,
+        "peak": 0.8366026878356934,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "3.",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.3788951337337494
+          },
+          {
+            "text": "ご",
+            "start": 0.52,
+            "end": 0.6,
+            "probability": 0.5027692914009094
+          },
+          {
+            "text": "飯",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.7425123453140259
+          },
+          {
+            "text": "の",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9008400440216064
+          },
+          {
+            "text": "危",
+            "start": 1.06,
+            "end": 1.68,
+            "probability": 0.8736391663551331
+          },
+          {
+            "text": "険",
+            "start": 1.68,
+            "end": 1.96,
+            "probability": 0.9948880970478058
+          },
+          {
+            "text": "域",
+            "start": 1.96,
+            "end": 2.22,
+            "probability": 0.5705262124538422
+          },
+          {
+            "text": "確",
+            "start": 2.22,
+            "end": 2.38,
+            "probability": 0.27525991201400757
+          },
+          {
+            "text": "立",
+            "start": 2.38,
+            "end": 2.64,
+            "probability": 0.8360871076583862
+          },
+          {
+            "text": "する",
+            "start": 2.64,
+            "end": 2.9,
+            "probability": 0.9669520854949951
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.96,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "f25227620d6cbe3934c09ca6514d7c04a169c207bcc87d310f604c205cb2cc7a"
+    },
+    "vacation-hs_02-skill-r3-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/skill.ogg",
+      "text": "珊瑚反応、危険域――隔離する！",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 227766235,
+      "seconds": 2.97,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "サンゴ反応、危険域、隔離する！",
+      "raw": {
+        "passed": false,
+        "transcript": "3後半の危険域、確立する",
+        "reading": "3こうはんのきけんいきかくりつする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.13736550509929657,
+        "peak": 1.0040969848632812,
+        "clip_fraction": 2.1043771043771045e-05,
+        "words": [
+          {
+            "text": "3",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.43527230620384216
+          },
+          {
+            "text": "後",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.09449806064367294
+          },
+          {
+            "text": "半",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9963968396186829
+          },
+          {
+            "text": "の",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9970507621765137
+          },
+          {
+            "text": "危",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.9770870804786682
+          },
+          {
+            "text": "険",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9779915511608124
+          },
+          {
+            "text": "域、",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.8332267999649048
+          },
+          {
+            "text": "確",
+            "start": 2.02,
+            "end": 2.22,
+            "probability": 0.30811136960983276
+          },
+          {
+            "text": "立",
+            "start": 2.22,
+            "end": 2.44,
+            "probability": 0.5582600235939026
+          },
+          {
+            "text": "する",
+            "start": 2.44,
+            "end": 2.68,
+            "probability": 0.9848264455795288
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "3後半の危険域、確立する",
+        "reading": "3こうはんのきけんいきかくりつする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.11594453454017639,
+        "peak": 0.8443808555603027,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "3",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.4056258201599121
+          },
+          {
+            "text": "後",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.11540121585130692
+          },
+          {
+            "text": "半",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9964397549629211
+          },
+          {
+            "text": "の",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9967269897460938
+          },
+          {
+            "text": "危",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.977349579334259
+          },
+          {
+            "text": "険",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9770731627941132
+          },
+          {
+            "text": "域、",
+            "start": 1.44,
+            "end": 1.78,
+            "probability": 0.8324224054813385
+          },
+          {
+            "text": "確",
+            "start": 2.02,
+            "end": 2.22,
+            "probability": 0.3206508457660675
+          },
+          {
+            "text": "立",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.5694888830184937
+          },
+          {
+            "text": "する",
+            "start": 2.42,
+            "end": 2.68,
+            "probability": 0.9809526801109314
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "6faafea5c0b1c0d9e762481a056ffc21672c75e8c95347ec650eec25e84c4627"
+    },
+    "vacation-hs_02-skill-r3-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/skill.ogg",
+      "text": "珊瑚反応、危険域――隔離する！",
+      "speaker": "ENEMY_VACATION_HS_02",
+      "gender": "female",
+      "seed": 40235440,
+      "seconds": 3.77,
+      "caption": "成人女性の海洋研究者。知的で冷静な中音、余裕のある皮肉。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "珊瑚反応、危険域、かくりする！",
+      "raw": {
+        "passed": false,
+        "transcript": "3.ご飯の危険域 確立する",
+        "reading": "3ごめしのきけんいきかくりつする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 3.77,
+        "rms": 0.107770174741745,
+        "peak": 1.0028433799743652,
+        "clip_fraction": 1.6578249336870025e-05,
+        "words": [
+          {
+            "text": "3.",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.38231420516967773
+          },
+          {
+            "text": "ご",
+            "start": 0.5,
+            "end": 0.58,
+            "probability": 0.6241124272346497
+          },
+          {
+            "text": "飯",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.7411773800849915
+          },
+          {
+            "text": "の",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.9192705154418945
+          },
+          {
+            "text": "危",
+            "start": 1.02,
+            "end": 1.48,
+            "probability": 0.9182765483856201
+          },
+          {
+            "text": "険",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.9934062659740448
+          },
+          {
+            "text": "域",
+            "start": 1.72,
+            "end": 2.1,
+            "probability": 0.7414169758558273
+          },
+          {
+            "text": " 確",
+            "start": 2.6,
+            "end": 2.74,
+            "probability": 0.43148621916770935
+          },
+          {
+            "text": "立",
+            "start": 2.74,
+            "end": 3.0,
+            "probability": 0.6966298818588257
+          },
+          {
+            "text": "する",
+            "start": 3.0,
+            "end": 3.32,
+            "probability": 0.9726883172988892
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.38,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "3.ご飯の危険域 隔離する",
+        "reading": "3ごめしのきけんいきかくりする",
+        "expected_reading": "さんごはんのうきけんいきかくりする",
+        "exact": false,
+        "duration": 3.77,
+        "rms": 0.1146954745054245,
+        "peak": 0.83827143907547,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "3.",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.3569531738758087
+          },
+          {
+            "text": "ご",
+            "start": 0.5,
+            "end": 0.58,
+            "probability": 0.6367554068565369
+          },
+          {
+            "text": "飯",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.7575046420097351
+          },
+          {
+            "text": "の",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.899175226688385
+          },
+          {
+            "text": "危",
+            "start": 1.02,
+            "end": 1.48,
+            "probability": 0.9338613748550415
+          },
+          {
+            "text": "険",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.9927552938461304
+          },
+          {
+            "text": "域",
+            "start": 1.72,
+            "end": 2.14,
+            "probability": 0.7717629671096802
+          },
+          {
+            "text": " 隔",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.5732031539082527
+          },
+          {
+            "text": "離",
+            "start": 2.78,
+            "end": 3.0,
+            "probability": 0.9988676309585571
+          },
+          {
+            "text": "する",
+            "start": 3.0,
+            "end": 3.28,
+            "probability": 0.9807844161987305
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.38,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7a7190e4bf11eb247a4de1d71a16e3087f14529872140fc003e34815caa2ece9",
+      "sha256": "ae900404d8c46c325342164ff44f360386d9938a90aa44057702ef84da41c9b8"
+    },
+    "standard-mg_17-damage-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/damage.ogg",
+      "text": "火が揺らいだ。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1591578245,
+      "seconds": 1.6,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "火が揺らいだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "日が由来だ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.6,
+        "rms": 0.1309560090303421,
+        "peak": 1.0012638568878174,
+        "clip_fraction": 3.90625e-05,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4265618622303009
+          },
+          {
+            "text": "が",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9978861212730408
+          },
+          {
+            "text": "由",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.5818862318992615
+          },
+          {
+            "text": "来",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9819703102111816
+          },
+          {
+            "text": "だ",
+            "start": 0.92,
+            "end": 1.08,
+            "probability": 0.9817985892295837
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日が由来だ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.6,
+        "rms": 0.10948831588029861,
+        "peak": 0.829266369342804,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.47764578461647034
+          },
+          {
+            "text": "が",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9980249404907227
+          },
+          {
+            "text": "由",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.608461320400238
+          },
+          {
+            "text": "来",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9843878746032715
+          },
+          {
+            "text": "だ",
+            "start": 0.92,
+            "end": 1.08,
+            "probability": 0.9854269027709961
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "3b447a549914bc88942b61e6f1688f2d091409a8f5674fc76259e81b761b4745"
+    },
+    "standard-mg_17-damage-r3-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/damage.ogg",
+      "text": "火が揺らいだ。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1572320703,
+      "seconds": 1.41,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "ひが揺らいだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "日が揺らいだ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.41,
+        "rms": 0.1357886791229248,
+        "peak": 0.9599181413650513,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.38787466287612915
+          },
+          {
+            "text": "が",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9969047904014587
+          },
+          {
+            "text": "揺",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.6707116514444351
+          },
+          {
+            "text": "らい",
+            "start": 0.66,
+            "end": 0.82,
+            "probability": 0.9023547172546387
+          },
+          {
+            "text": "だ",
+            "start": 0.82,
+            "end": 0.96,
+            "probability": 0.9921811819076538
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日が揺らいだ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.41,
+        "rms": 0.10868440568447113,
+        "peak": 0.7544338703155518,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.37599849700927734
+          },
+          {
+            "text": "が",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9967378973960876
+          },
+          {
+            "text": "揺",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.6794329285621643
+          },
+          {
+            "text": "らい",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.8793470859527588
+          },
+          {
+            "text": "だ",
+            "start": 0.82,
+            "end": 0.96,
+            "probability": 0.9929420948028564
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0.44000000000000017
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "b183ef29553504e7e732c014f29a2f2321cea0725c315eab07f834933af5e2a9"
+    },
+    "standard-mg_17-damage-r3-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/damage.ogg",
+      "text": "火が揺らいだ。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1763390016,
+      "seconds": 1.79,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "火がゆらいだ。",
+      "raw": {
+        "passed": false,
+        "transcript": "日が由来だ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.79,
+        "rms": 0.13838239014148712,
+        "peak": 0.9962012767791748,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.34295809268951416
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.9976340532302856
+          },
+          {
+            "text": "由",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.755110502243042
+          },
+          {
+            "text": "来",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.9838088154792786
+          },
+          {
+            "text": "だ",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.97999507188797
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0.43999999999999995
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日が由来だ",
+        "reading": "にちがゆらいだ",
+        "expected_reading": "ひがゆらいだ",
+        "exact": false,
+        "duration": 1.79,
+        "rms": 0.11414853483438492,
+        "peak": 0.8093553781509399,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.38386932015419006
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.997610330581665
+          },
+          {
+            "text": "由",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.8077513575553894
+          },
+          {
+            "text": "来",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.9841550588607788
+          },
+          {
+            "text": "だ",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.980419933795929
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.26
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "4a1121ae6ae755a3a8e61b5097264111d3420d12cbe9e3575a4c00d2f3b9ed89"
+    },
+    "standard-mg_17-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 1212775036,
+      "seconds": 1.76,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "消灯です。",
+      "raw": {
+        "passed": false,
+        "transcript": "正当です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.1378495842218399,
+        "peak": 0.9071047306060791,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.30801835656166077
+          },
+          {
+            "text": "当",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.6645252704620361
+          },
+          {
+            "text": "です",
+            "start": 0.64,
+            "end": 0.88,
+            "probability": 0.9521920084953308
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.88
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "正当です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.11482027173042297,
+        "peak": 0.755306601524353,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.29977619647979736
+          },
+          {
+            "text": "当",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.6564150452613831
+          },
+          {
+            "text": "です",
+            "start": 0.64,
+            "end": 0.88,
+            "probability": 0.9545252919197083
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0.88
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "1d0a25ba92ffbf50b0932a7fdd94a003a7750caf1f9eb9e8d1484b0c927ccc83"
+    },
+    "standard-mg_17-defeat-r3-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 152470612,
+      "seconds": 1.55,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "しょうとうです。",
+      "raw": {
+        "passed": false,
+        "transcript": "正当です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.55,
+        "rms": 0.12472198903560638,
+        "peak": 0.9189047813415527,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.4514577090740204
+          },
+          {
+            "text": "当",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.8148846626281738
+          },
+          {
+            "text": "です",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9789095520973206
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.88,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "正当です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.55,
+        "rms": 0.09926292300224304,
+        "peak": 0.7247723937034607,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.40461376309394836
+          },
+          {
+            "text": "当",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.8250209093093872
+          },
+          {
+            "text": "です",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9804605841636658
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.88,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "2ed0c028652664188ce30821868017bb72094b2e42dccc823ea452458f2267c3"
+    },
+    "standard-mg_17-defeat-r3-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_17/defeat.ogg",
+      "text": "消灯です。",
+      "speaker": "ENEMY_MG_17",
+      "gender": "male",
+      "seed": 386995243,
+      "seconds": 1.97,
+      "caption": "若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "spoken_text": "消灯、です。",
+      "raw": {
+        "passed": false,
+        "transcript": "正当です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.97,
+        "rms": 0.12462391704320908,
+        "peak": 0.947834849357605,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.39759981632232666
+          },
+          {
+            "text": "当",
+            "start": 0.46,
+            "end": 0.78,
+            "probability": 0.6501671671867371
+          },
+          {
+            "text": "です",
+            "start": 0.78,
+            "end": 1.42,
+            "probability": 0.5274831056594849
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "正当 です",
+        "reading": "せいとうです",
+        "expected_reading": "しょうとうです",
+        "exact": false,
+        "duration": 1.97,
+        "rms": 0.11009031534194946,
+        "peak": 0.8401687145233154,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "正",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.3528697192668915
+          },
+          {
+            "text": "当",
+            "start": 0.46,
+            "end": 0.78,
+            "probability": 0.6274031400680542
+          },
+          {
+            "text": " です",
+            "start": 0.78,
+            "end": 1.44,
+            "probability": 0.4043060839176178
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "7669fb8fc676030f9e755e681bee2e0cc511bf66a06ebdf6bd193f742cabc59c",
+      "sha256": "9c9c755a43dbc064ccc3388c5c23593b7d7f6593e7591bc4a46fdab821a6a42a"
     }
   },
-  "remaining": 893
+  "remaining": 892
 }
