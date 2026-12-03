@@ -1,3 +1,4 @@
+import {normalizeSeaStarObservation,type SeaStarObservation} from './museumObservationCard';
 import {parseIslandSeasonalLedger,SEASONAL_PICKUP_ITEMS,type IslandSeasonalLedger} from './islandSeasonalLedger';
 import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIssue,makeIslandHighlandRamp,type IslandHighlandRamp} from './islandHighlandRamp';
 import {isIslandHighlandTile,islandHighlandReach,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
@@ -37,6 +38,7 @@ export interface IslandWorld {
 }
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
+  museumSeaStarObservation?:SeaStarObservation;
   seasonalPickups?:IslandSeasonalLedger;
   customPonds?:readonly IslandPoint[];
   raisedTerrain?:readonly IslandPoint[];
@@ -442,7 +444,8 @@ export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
 }
 
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,...rest}=state;
+  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,museumSeaStarObservation,...rest}=state;
+  const observation=normalizeSeaStarObservation(museumSeaStarObservation,state.seaDonations.seaStar===true);
   if(!wouldPreserveIslandHighlandRamp(state))throw new Error("Invalid island highland ramp");
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
   if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
@@ -450,7 +453,7 @@ export function writeIslandSave(state:IslandState):string {
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
   const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(observation?{museumSeaStarObservation:observation}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -570,6 +573,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const position=canWalk(getIslandTraversal({seed,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
       position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
+    const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);
+    if(observation)state.museumSeaStarObservation=observation;
     const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);
     if(ledger){
       const day=getConditions(state).day;
