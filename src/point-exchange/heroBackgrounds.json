@@ -691,5 +691,26 @@
       "Art Club and Momo draw the world",
       "びじゅつぶと ももの ふうけいが"
     ]
+  },
+  {
+    "heroId": "PL_SCIENCE",
+    "styleId": "experiment",
+    "name": [
+      "ちび理科研究会と光の観察",
+      "Little science explorer studies the light",
+      "ちびりかけんきゅうかいと ひかりの かんさつ"
+    ]
+  },
+  {
+    "heroId": "PL_GARDEN",
+    "styleId": "cast-8",
+    "guests": [
+      "kotoba-kohaku"
+    ],
+    "name": [
+      "園芸委員とこはくの花じかん",
+      "Garden Club and Kohaku tend to the flowers",
+      "えんげいいいんと こはくの はなじかん"
+    ]
   }
 ]
