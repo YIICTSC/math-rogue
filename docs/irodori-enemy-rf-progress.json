@@ -421765,6 +421765,2404 @@
       },
       "reference_sha256": "df77ca5282594da869d8ce74e2b08176fa5fe818d7eac1d070e4d14788e71250",
       "sha256": "f24a2dcdfa0b3ed7286857daacf65a6c56cfd83dce3dad81f0e8415f0a24b5ae"
+    },
+    "vacation-hs_15-attack-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/attack.ogg",
+      "text": "ラスト十メートル、加速して！",
+      "speaker": "ENEMY_VACATION_HS_15",
+      "gender": "female",
+      "seed": 1043035799,
+      "seconds": 2.65,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は青ジャージの救護コーチ。外見は青ジャージの救護コーチ。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラスト十メートル、加速して！",
+      "raw": {
+        "passed": false,
+        "transcript": "ラスト10メートル、加速して!",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.11943306773900986,
+        "peak": 1.0110406875610352,
+        "clip_fraction": 4.7169811320754715e-05,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7142040133476257
+          },
+          {
+            "text": "スト",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9933522939682007
+          },
+          {
+            "text": "10",
+            "start": 0.64,
+            "end": 0.88,
+            "probability": 0.9181433916091919
+          },
+          {
+            "text": "メ",
+            "start": 0.88,
+            "end": 1.04,
+            "probability": 0.5605223774909973
+          },
+          {
+            "text": "ート",
+            "start": 1.04,
+            "end": 1.18,
+            "probability": 0.9944499731063843
+          },
+          {
+            "text": "ル、",
+            "start": 1.18,
+            "end": 1.6,
+            "probability": 0.9979069232940674
+          },
+          {
+            "text": "加",
+            "start": 1.78,
+            "end": 1.86,
+            "probability": 0.9896014332771301
+          },
+          {
+            "text": "速",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.99981290102005
+          },
+          {
+            "text": "して!",
+            "start": 2.02,
+            "end": 2.24,
+            "probability": 0.9988044500350952
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ラスト10メートル 加速して",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.09325908124446869,
+        "peak": 0.7742809057235718,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7302592992782593
+          },
+          {
+            "text": "スト",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9932992458343506
+          },
+          {
+            "text": "10",
+            "start": 0.64,
+            "end": 0.88,
+            "probability": 0.9179553985595703
+          },
+          {
+            "text": "メ",
+            "start": 0.88,
+            "end": 1.04,
+            "probability": 0.5864487290382385
+          },
+          {
+            "text": "ート",
+            "start": 1.04,
+            "end": 1.18,
+            "probability": 0.9959048628807068
+          },
+          {
+            "text": "ル",
+            "start": 1.18,
+            "end": 1.62,
+            "probability": 0.9980397820472717
+          },
+          {
+            "text": " 加",
+            "start": 1.78,
+            "end": 1.86,
+            "probability": 0.9941897392272949
+          },
+          {
+            "text": "速",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.9998600482940674
+          },
+          {
+            "text": "して",
+            "start": 2.02,
+            "end": 2.24,
+            "probability": 0.9966562986373901
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f9ed4131c2135f635f276415a52641322c2875f19370e13063193ca48f696ea3",
+      "sha256": "7aa65979b414951d9f3abc1ddb763bbefea543864e2ba1b8c1e2bcfa4201ae58"
+    },
+    "vacation-hs_15-attack-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/attack.ogg",
+      "text": "ラスト十メートル、加速して！",
+      "speaker": "ENEMY_VACATION_HS_15",
+      "gender": "female",
+      "seed": 1440593366,
+      "seconds": 2.33,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は青ジャージの救護コーチ。外見は青ジャージの救護コーチ。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラスト十メートル、加速して！",
+      "raw": {
+        "passed": false,
+        "transcript": "ラスト10メートル、加速して!",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.12857972085475922,
+        "peak": 0.974085807800293,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6699220538139343
+          },
+          {
+            "text": "スト",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9947410821914673
+          },
+          {
+            "text": "10",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9341061115264893
+          },
+          {
+            "text": "メ",
+            "start": 0.76,
+            "end": 0.94,
+            "probability": 0.620579183101654
+          },
+          {
+            "text": "ート",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9922745823860168
+          },
+          {
+            "text": "ル、",
+            "start": 1.04,
+            "end": 1.3,
+            "probability": 0.9981182813644409
+          },
+          {
+            "text": "加",
+            "start": 1.44,
+            "end": 1.5,
+            "probability": 0.9913370609283447
+          },
+          {
+            "text": "速",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9998326301574707
+          },
+          {
+            "text": "して!",
+            "start": 1.64,
+            "end": 1.88,
+            "probability": 0.9990543723106384
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ラスト10メートル、加速して!",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.09206748008728027,
+        "peak": 0.6574347019195557,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.5772421956062317
+          },
+          {
+            "text": "スト",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9941152334213257
+          },
+          {
+            "text": "10",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9452045559883118
+          },
+          {
+            "text": "メ",
+            "start": 0.76,
+            "end": 0.94,
+            "probability": 0.5463356375694275
+          },
+          {
+            "text": "ート",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9880430698394775
+          },
+          {
+            "text": "ル、",
+            "start": 1.04,
+            "end": 1.3,
+            "probability": 0.9980505704879761
+          },
+          {
+            "text": "加",
+            "start": 1.44,
+            "end": 1.5,
+            "probability": 0.9916406869888306
+          },
+          {
+            "text": "速",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9998235106468201
+          },
+          {
+            "text": "して!",
+            "start": 1.64,
+            "end": 1.88,
+            "probability": 0.9991361498832703
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0.02000000000000024
+      },
+      "reference_sha256": "f9ed4131c2135f635f276415a52641322c2875f19370e13063193ca48f696ea3",
+      "sha256": "a558edda066e84ee5e71e05cb9469fb601ac9c34c1624c8bd89ac9e5405b9cb0"
+    },
+    "vacation-hs_15-attack-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/attack.ogg",
+      "text": "ラスト十メートル、加速して！",
+      "speaker": "ENEMY_VACATION_HS_15",
+      "gender": "female",
+      "seed": 147158142,
+      "seconds": 2.97,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は青ジャージの救護コーチ。外見は青ジャージの救護コーチ。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラスト十メートル、加速して！",
+      "raw": {
+        "passed": false,
+        "transcript": "ラスト10メートル、加速して!",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.11755350977182388,
+        "peak": 0.9564720392227173,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.7142322659492493
+          },
+          {
+            "text": "スト",
+            "start": 0.66,
+            "end": 0.9,
+            "probability": 0.9984791874885559
+          },
+          {
+            "text": "10",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.9268468618392944
+          },
+          {
+            "text": "メ",
+            "start": 1.16,
+            "end": 1.34,
+            "probability": 0.6940439343452454
+          },
+          {
+            "text": "ート",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9959315657615662
+          },
+          {
+            "text": "ル、",
+            "start": 1.46,
+            "end": 1.94,
+            "probability": 0.9989919066429138
+          },
+          {
+            "text": "加",
+            "start": 2.08,
+            "end": 2.16,
+            "probability": 0.9920135140419006
+          },
+          {
+            "text": "速",
+            "start": 2.16,
+            "end": 2.3,
+            "probability": 0.9998292922973633
+          },
+          {
+            "text": "して!",
+            "start": 2.3,
+            "end": 2.52,
+            "probability": 0.9991859793663025
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ラスト10メートル 加速して",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.08681171387434006,
+        "peak": 0.705602765083313,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.6401088833808899
+          },
+          {
+            "text": "スト",
+            "start": 0.68,
+            "end": 0.9,
+            "probability": 0.9976650476455688
+          },
+          {
+            "text": "10",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.9126071333885193
+          },
+          {
+            "text": "メ",
+            "start": 1.16,
+            "end": 1.34,
+            "probability": 0.6272111535072327
+          },
+          {
+            "text": "ート",
+            "start": 1.34,
+            "end": 1.48,
+            "probability": 0.9941844344139099
+          },
+          {
+            "text": "ル",
+            "start": 1.48,
+            "end": 1.94,
+            "probability": 0.9987082481384277
+          },
+          {
+            "text": " 加",
+            "start": 2.08,
+            "end": 2.14,
+            "probability": 0.9955182671546936
+          },
+          {
+            "text": "速",
+            "start": 2.14,
+            "end": 2.3,
+            "probability": 0.9998847246170044
+          },
+          {
+            "text": "して",
+            "start": 2.3,
+            "end": 2.54,
+            "probability": 0.9972781538963318
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f9ed4131c2135f635f276415a52641322c2875f19370e13063193ca48f696ea3",
+      "sha256": "44f6c16f1a157702a34a6ce87da7c770bc1f3ee351a53681490fbe1e874ba152"
+    },
+    "vacation-hs_16-skill-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/skill.ogg",
+      "text": "特別メニュー！砂浜百本勝負だ！",
+      "speaker": "ENEMY_VACATION_HS_16",
+      "gender": "male",
+      "seed": 649583440,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は縞シャツの体育教官。外見は縞シャツの体育教官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "特別メニュー！砂浜百本勝負だ！",
+      "raw": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.14508399367332458,
+        "peak": 0.9857891798019409,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9192308783531189
+          },
+          {
+            "text": "メ",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9843935370445251
+          },
+          {
+            "text": "ニ",
+            "start": 0.82,
+            "end": 0.92,
+            "probability": 0.9993991851806641
+          },
+          {
+            "text": "ュ",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9999562501907349
+          },
+          {
+            "text": "ー",
+            "start": 1.4,
+            "end": 1.72,
+            "probability": 0.9974598288536072
+          },
+          {
+            "text": " 砂",
+            "start": 1.86,
+            "end": 2.0,
+            "probability": 0.9920655786991119
+          },
+          {
+            "text": "浜",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9984665811061859
+          },
+          {
+            "text": "100",
+            "start": 2.28,
+            "end": 2.62,
+            "probability": 0.7074666619300842
+          },
+          {
+            "text": "本",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9943808913230896
+          },
+          {
+            "text": "勝",
+            "start": 2.82,
+            "end": 3.02,
+            "probability": 0.9775853157043457
+          },
+          {
+            "text": "負",
+            "start": 3.02,
+            "end": 3.12,
+            "probability": 0.9993388056755066
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.3,
+            "probability": 0.9663564562797546
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.949583,
+            "end": 1.580667
+          }
+        ],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.1254020482301712,
+        "peak": 0.8266924619674683,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9216539859771729
+          },
+          {
+            "text": "メ",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9851043820381165
+          },
+          {
+            "text": "ニ",
+            "start": 0.82,
+            "end": 0.92,
+            "probability": 0.9994742274284363
+          },
+          {
+            "text": "ュ",
+            "start": 0.92,
+            "end": 1.4,
+            "probability": 0.9999488592147827
+          },
+          {
+            "text": "ー",
+            "start": 1.4,
+            "end": 1.72,
+            "probability": 0.9970763921737671
+          },
+          {
+            "text": " 砂",
+            "start": 1.86,
+            "end": 2.0,
+            "probability": 0.993290901184082
+          },
+          {
+            "text": "浜",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9987519681453705
+          },
+          {
+            "text": "100",
+            "start": 2.28,
+            "end": 2.62,
+            "probability": 0.7263438701629639
+          },
+          {
+            "text": "本",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.995520830154419
+          },
+          {
+            "text": "勝",
+            "start": 2.82,
+            "end": 3.02,
+            "probability": 0.9807643294334412
+          },
+          {
+            "text": "負",
+            "start": 3.02,
+            "end": 3.12,
+            "probability": 0.9992373883724213
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.3,
+            "probability": 0.9675602316856384
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.950833,
+            "end": 1.587167
+          }
+        ],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
+      "sha256": "8f5b2c8d9bfd20b1ed4a3982d3c198afed1edd9980f620a128856892f72ccae4"
+    },
+    "vacation-hs_16-skill-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/skill.ogg",
+      "text": "特別メニュー！砂浜百本勝負だ！",
+      "speaker": "ENEMY_VACATION_HS_16",
+      "gender": "male",
+      "seed": 1885935643,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は縞シャツの体育教官。外見は縞シャツの体育教官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "特別メニュー！砂浜百本勝負だ！",
+      "raw": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.1439874768257141,
+        "peak": 0.999169111251831,
+        "clip_fraction": 2.0358306188925082e-05,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9068695902824402
+          },
+          {
+            "text": "メ",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9883013367652893
+          },
+          {
+            "text": "ニ",
+            "start": 0.82,
+            "end": 0.9,
+            "probability": 0.9993520379066467
+          },
+          {
+            "text": "ュ",
+            "start": 0.9,
+            "end": 1.32,
+            "probability": 0.9999527931213379
+          },
+          {
+            "text": "ー",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.9983518123626709
+          },
+          {
+            "text": " 砂",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9904446005821228
+          },
+          {
+            "text": "浜",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9992694854736328
+          },
+          {
+            "text": "100",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.8211663961410522
+          },
+          {
+            "text": "本",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9952411651611328
+          },
+          {
+            "text": "勝",
+            "start": 2.54,
+            "end": 2.76,
+            "probability": 0.9760730266571045
+          },
+          {
+            "text": "負",
+            "start": 2.76,
+            "end": 2.84,
+            "probability": 0.9994884729385376
+          },
+          {
+            "text": "だ",
+            "start": 2.84,
+            "end": 2.98,
+            "probability": 0.9597657322883606
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.98,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.1165148913860321,
+        "peak": 0.8222941756248474,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.9126419425010681
+          },
+          {
+            "text": "メ",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9885702729225159
+          },
+          {
+            "text": "ニ",
+            "start": 0.82,
+            "end": 0.9,
+            "probability": 0.9992746710777283
+          },
+          {
+            "text": "ュ",
+            "start": 0.9,
+            "end": 1.32,
+            "probability": 0.9999575614929199
+          },
+          {
+            "text": "ー",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.9982282519340515
+          },
+          {
+            "text": " 砂",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9916564524173737
+          },
+          {
+            "text": "浜",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9989468157291412
+          },
+          {
+            "text": "100",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.7870620489120483
+          },
+          {
+            "text": "本",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.995999813079834
+          },
+          {
+            "text": "勝",
+            "start": 2.54,
+            "end": 2.76,
+            "probability": 0.9835745096206665
+          },
+          {
+            "text": "負",
+            "start": 2.76,
+            "end": 2.84,
+            "probability": 0.9994335174560547
+          },
+          {
+            "text": "だ",
+            "start": 2.84,
+            "end": 2.98,
+            "probability": 0.9596813321113586
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
+      "sha256": "6f68638361a08c206e2241fabbc97a8ab17623469a0988cf4c485a693fed00ec"
+    },
+    "vacation-hs_16-skill-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/skill.ogg",
+      "text": "特別メニュー！砂浜百本勝負だ！",
+      "speaker": "ENEMY_VACATION_HS_16",
+      "gender": "male",
+      "seed": 1422985241,
+      "seconds": 3.91,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は縞シャツの体育教官。外見は縞シャツの体育教官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "特別メニュー！砂浜百本勝負だ！",
+      "raw": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.1335475891828537,
+        "peak": 0.9999616146087646,
+        "clip_fraction": 1.59846547314578e-05,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.93557208776474
+          },
+          {
+            "text": "メ",
+            "start": 0.5,
+            "end": 0.76,
+            "probability": 0.9832862615585327
+          },
+          {
+            "text": "ニ",
+            "start": 0.76,
+            "end": 0.86,
+            "probability": 0.9994319081306458
+          },
+          {
+            "text": "ュ",
+            "start": 0.86,
+            "end": 1.34,
+            "probability": 0.9999600648880005
+          },
+          {
+            "text": "ー",
+            "start": 1.34,
+            "end": 2.1,
+            "probability": 0.9981295466423035
+          },
+          {
+            "text": " 砂",
+            "start": 2.28,
+            "end": 2.42,
+            "probability": 0.9870104789733887
+          },
+          {
+            "text": "浜",
+            "start": 2.42,
+            "end": 2.7,
+            "probability": 0.9658686816692352
+          },
+          {
+            "text": "100",
+            "start": 2.7,
+            "end": 2.98,
+            "probability": 0.8646928071975708
+          },
+          {
+            "text": "本",
+            "start": 2.98,
+            "end": 3.22,
+            "probability": 0.9925635457038879
+          },
+          {
+            "text": "勝",
+            "start": 3.22,
+            "end": 3.44,
+            "probability": 0.9602723717689514
+          },
+          {
+            "text": "負",
+            "start": 3.44,
+            "end": 3.56,
+            "probability": 0.9994467794895172
+          },
+          {
+            "text": "だ",
+            "start": 3.56,
+            "end": 3.72,
+            "probability": 0.9363682866096497
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.893375,
+            "end": 1.984229
+          }
+        ],
+        "last_sound": 3.72,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃくほんしょうぶだ",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.13149617612361908,
+        "peak": 0.851786732673645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.9341551661491394
+          },
+          {
+            "text": "メ",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.9795274138450623
+          },
+          {
+            "text": "ニ",
+            "start": 0.76,
+            "end": 0.86,
+            "probability": 0.9994632601737976
+          },
+          {
+            "text": "ュ",
+            "start": 0.86,
+            "end": 1.38,
+            "probability": 0.9999557733535767
+          },
+          {
+            "text": "ー",
+            "start": 1.38,
+            "end": 2.1,
+            "probability": 0.9981312155723572
+          },
+          {
+            "text": " 砂",
+            "start": 2.28,
+            "end": 2.42,
+            "probability": 0.9819787740707397
+          },
+          {
+            "text": "浜",
+            "start": 2.42,
+            "end": 2.7,
+            "probability": 0.8225583136081696
+          },
+          {
+            "text": "100",
+            "start": 2.7,
+            "end": 2.98,
+            "probability": 0.8549477458000183
+          },
+          {
+            "text": "本",
+            "start": 2.98,
+            "end": 3.22,
+            "probability": 0.9921255707740784
+          },
+          {
+            "text": "勝",
+            "start": 3.22,
+            "end": 3.44,
+            "probability": 0.9579085111618042
+          },
+          {
+            "text": "負",
+            "start": 3.44,
+            "end": 3.56,
+            "probability": 0.9993276000022888
+          },
+          {
+            "text": "だ",
+            "start": 3.56,
+            "end": 3.7,
+            "probability": 0.9435708522796631
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.983375,
+            "end": 2.074458
+          }
+        ],
+        "last_sound": 3.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
+      "sha256": "ffb5809309bb6903daf28f78d21312c66811f6bb59db6611b03699d9d43ce9a9"
+    },
+    "vacation-hs_20-skill-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "text": "貝殻アンプ全開！浜を震わせろ！",
+      "speaker": "ENEMY_VACATION_HS_20",
+      "gender": "male",
+      "seed": 802392554,
+      "seconds": 3.21,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の浜辺ギタリスト。外見は仮面の浜辺ギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "貝殻アンプ全開！浜を震わせろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "カイガラアンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.1373533308506012,
+        "peak": 0.9033185243606567,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.16192607581615448
+          },
+          {
+            "text": "イ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9961802959442139
+          },
+          {
+            "text": "ガ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9931092262268066
+          },
+          {
+            "text": "ラ",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9932791590690613
+          },
+          {
+            "text": "ア",
+            "start": 0.7,
+            "end": 0.7,
+            "probability": 0.6165780425071716
+          },
+          {
+            "text": "ンプ",
+            "start": 0.7,
+            "end": 0.98,
+            "probability": 0.9875087738037109
+          },
+          {
+            "text": "全",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.8863363265991211
+          },
+          {
+            "text": "開!",
+            "start": 1.26,
+            "end": 1.76,
+            "probability": 0.9970253109931946
+          },
+          {
+            "text": "浜",
+            "start": 1.96,
+            "end": 2.26,
+            "probability": 0.7240974754095078
+          },
+          {
+            "text": "を",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.9985452890396118
+          },
+          {
+            "text": "ふ",
+            "start": 2.52,
+            "end": 2.6,
+            "probability": 0.5801324844360352
+          },
+          {
+            "text": "る",
+            "start": 2.6,
+            "end": 2.7,
+            "probability": 0.9982190728187561
+          },
+          {
+            "text": "わ",
+            "start": 2.7,
+            "end": 2.84,
+            "probability": 0.9953319430351257
+          },
+          {
+            "text": "せ",
+            "start": 2.84,
+            "end": 2.94,
+            "probability": 0.9987736344337463
+          },
+          {
+            "text": "ろ!",
+            "start": 2.94,
+            "end": 3.06,
+            "probability": 0.9814527034759521
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "カイガラアンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.11203457415103912,
+        "peak": 0.7404147386550903,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.1725488007068634
+          },
+          {
+            "text": "イ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9958376884460449
+          },
+          {
+            "text": "ガ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9925709366798401
+          },
+          {
+            "text": "ラ",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9929909706115723
+          },
+          {
+            "text": "ア",
+            "start": 0.7,
+            "end": 0.74,
+            "probability": 0.5985622406005859
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 0.98,
+            "probability": 0.9864071607589722
+          },
+          {
+            "text": "全",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.8698039054870605
+          },
+          {
+            "text": "開!",
+            "start": 1.26,
+            "end": 1.76,
+            "probability": 0.9959547519683838
+          },
+          {
+            "text": "浜",
+            "start": 1.98,
+            "end": 2.26,
+            "probability": 0.7146207690238953
+          },
+          {
+            "text": "を",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.998377799987793
+          },
+          {
+            "text": "ふ",
+            "start": 2.52,
+            "end": 2.6,
+            "probability": 0.6282851099967957
+          },
+          {
+            "text": "る",
+            "start": 2.6,
+            "end": 2.7,
+            "probability": 0.9985746145248413
+          },
+          {
+            "text": "わ",
+            "start": 2.7,
+            "end": 2.84,
+            "probability": 0.9956890940666199
+          },
+          {
+            "text": "せ",
+            "start": 2.84,
+            "end": 2.94,
+            "probability": 0.9989603757858276
+          },
+          {
+            "text": "ろ!",
+            "start": 2.94,
+            "end": 3.06,
+            "probability": 0.9842826724052429
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
+      "sha256": "8651bdd42527289a72941834449eab2fca3930d10145ee54eb7e48e895f30513"
+    },
+    "vacation-hs_20-skill-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "text": "貝殻アンプ全開！浜を震わせろ！",
+      "speaker": "ENEMY_VACATION_HS_20",
+      "gender": "male",
+      "seed": 469550918,
+      "seconds": 2.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の浜辺ギタリスト。外見は仮面の浜辺ギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "貝殻アンプ全開！浜を震わせろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "カイヤランプ全開!浜をふるわせろ!",
+        "reading": "かいやらんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.13624216616153717,
+        "peak": 0.9348557591438293,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.08253063261508942
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.9938994646072388
+          },
+          {
+            "text": "ヤ",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.4119654893875122
+          },
+          {
+            "text": "ラ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9795441031455994
+          },
+          {
+            "text": "ンプ",
+            "start": 0.58,
+            "end": 0.84,
+            "probability": 0.9892741441726685
+          },
+          {
+            "text": "全",
+            "start": 0.84,
+            "end": 1.04,
+            "probability": 0.8626791834831238
+          },
+          {
+            "text": "開!",
+            "start": 1.04,
+            "end": 1.48,
+            "probability": 0.9973752498626709
+          },
+          {
+            "text": "浜",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.6958057582378387
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.14,
+            "probability": 0.9985634684562683
+          },
+          {
+            "text": "ふ",
+            "start": 2.14,
+            "end": 2.2,
+            "probability": 0.520965039730072
+          },
+          {
+            "text": "る",
+            "start": 2.2,
+            "end": 2.3,
+            "probability": 0.9987624883651733
+          },
+          {
+            "text": "わ",
+            "start": 2.3,
+            "end": 2.4,
+            "probability": 0.9960924983024597
+          },
+          {
+            "text": "せ",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.9986680746078491
+          },
+          {
+            "text": "ろ!",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.984025776386261
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "カイガランプ全開!浜をふるわせろ!",
+        "reading": "かいがらんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.10515958070755005,
+        "peak": 0.7240477800369263,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.09250082820653915
+          },
+          {
+            "text": "イ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.9946322441101074
+          },
+          {
+            "text": "ガ",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.35064634680747986
+          },
+          {
+            "text": "ラ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9865295886993408
+          },
+          {
+            "text": "ンプ",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.8807674050331116
+          },
+          {
+            "text": "全",
+            "start": 0.86,
+            "end": 1.04,
+            "probability": 0.8701481819152832
+          },
+          {
+            "text": "開!",
+            "start": 1.04,
+            "end": 1.48,
+            "probability": 0.9974949359893799
+          },
+          {
+            "text": "浜",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.7395878881216049
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.14,
+            "probability": 0.9985268115997314
+          },
+          {
+            "text": "ふ",
+            "start": 2.14,
+            "end": 2.2,
+            "probability": 0.47550907731056213
+          },
+          {
+            "text": "る",
+            "start": 2.2,
+            "end": 2.32,
+            "probability": 0.9989057779312134
+          },
+          {
+            "text": "わ",
+            "start": 2.32,
+            "end": 2.4,
+            "probability": 0.9962712526321411
+          },
+          {
+            "text": "せ",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.9987905621528625
+          },
+          {
+            "text": "ろ!",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.983640730381012
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
+      "sha256": "6f0d134762622382af7b3c8f5ab427529790041483e7e9d84a6319ad7f765f7f"
+    },
+    "vacation-hs_20-skill-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "text": "貝殻アンプ全開！浜を震わせろ！",
+      "speaker": "ENEMY_VACATION_HS_20",
+      "gender": "male",
+      "seed": 1057605552,
+      "seconds": 3.6,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の浜辺ギタリスト。外見は仮面の浜辺ギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "貝殻アンプ全開！浜を震わせろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "貝殻アンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 3.6,
+        "rms": 0.1392529308795929,
+        "peak": 0.9020673036575317,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "貝",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5849433317780495
+          },
+          {
+            "text": "殻",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.9901406764984131
+          },
+          {
+            "text": "ア",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.9084084630012512
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9897573888301849
+          },
+          {
+            "text": "全",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.7796851396560669
+          },
+          {
+            "text": "開!",
+            "start": 1.4,
+            "end": 1.92,
+            "probability": 0.998344898223877
+          },
+          {
+            "text": "浜",
+            "start": 2.12,
+            "end": 2.46,
+            "probability": 0.6999224871397018
+          },
+          {
+            "text": "を",
+            "start": 2.46,
+            "end": 2.78,
+            "probability": 0.9981347322463989
+          },
+          {
+            "text": "ふ",
+            "start": 2.78,
+            "end": 2.84,
+            "probability": 0.6256589889526367
+          },
+          {
+            "text": "る",
+            "start": 2.84,
+            "end": 2.98,
+            "probability": 0.9982078075408936
+          },
+          {
+            "text": "わ",
+            "start": 2.98,
+            "end": 3.14,
+            "probability": 0.9776686429977417
+          },
+          {
+            "text": "せ",
+            "start": 3.14,
+            "end": 3.26,
+            "probability": 0.9985907673835754
+          },
+          {
+            "text": "ろ!",
+            "start": 3.26,
+            "end": 3.42,
+            "probability": 0.991591215133667
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "カイガラアンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをしんわせろ",
+        "exact": false,
+        "duration": 3.6,
+        "rms": 0.11749427765607834,
+        "peak": 0.7356927394866943,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.12785372138023376
+          },
+          {
+            "text": "イ",
+            "start": 0.34,
+            "end": 0.46,
+            "probability": 0.9950065612792969
+          },
+          {
+            "text": "ガ",
+            "start": 0.46,
+            "end": 0.56,
+            "probability": 0.9914621114730835
+          },
+          {
+            "text": "ラ",
+            "start": 0.56,
+            "end": 0.74,
+            "probability": 0.9874320030212402
+          },
+          {
+            "text": "ア",
+            "start": 0.74,
+            "end": 0.74,
+            "probability": 0.7348931431770325
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9911907613277435
+          },
+          {
+            "text": "全",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.7791615724563599
+          },
+          {
+            "text": "開!",
+            "start": 1.4,
+            "end": 1.92,
+            "probability": 0.9977867603302002
+          },
+          {
+            "text": "浜",
+            "start": 2.12,
+            "end": 2.46,
+            "probability": 0.6970970183610916
+          },
+          {
+            "text": "を",
+            "start": 2.46,
+            "end": 2.78,
+            "probability": 0.998104453086853
+          },
+          {
+            "text": "ふ",
+            "start": 2.78,
+            "end": 2.84,
+            "probability": 0.6055938005447388
+          },
+          {
+            "text": "る",
+            "start": 2.84,
+            "end": 2.98,
+            "probability": 0.9980155229568481
+          },
+          {
+            "text": "わ",
+            "start": 2.98,
+            "end": 3.14,
+            "probability": 0.9827592372894287
+          },
+          {
+            "text": "せ",
+            "start": 3.14,
+            "end": 3.28,
+            "probability": 0.9983291029930115
+          },
+          {
+            "text": "ろ!",
+            "start": 3.28,
+            "end": 3.42,
+            "probability": 0.9931314587593079
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
+      "sha256": "0aed9ec1a55257e607d2e10a4d693a6933b7ab192fd8c48186303c1f376f99f6"
+    },
+    "vacation-hs_22-skill-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 1509190385,
+      "seconds": 4.47,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破！珊瑚装備、最大出力！",
+      "raw": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.47,
+        "rms": 0.13059625029563904,
+        "peak": 0.886691689491272,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5016520023345947
+          },
+          {
+            "text": "度",
+            "start": 0.56,
+            "end": 0.7,
+            "probability": 0.9563021659851074
+          },
+          {
+            "text": "限",
+            "start": 0.7,
+            "end": 0.9,
+            "probability": 0.9826687574386597
+          },
+          {
+            "text": "界",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.9955369234085083
+          },
+          {
+            "text": "突",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9940019249916077
+          },
+          {
+            "text": "破",
+            "start": 1.32,
+            "end": 2.0,
+            "probability": 0.999580442905426
+          },
+          {
+            "text": " サ",
+            "start": 2.3,
+            "end": 2.34,
+            "probability": 0.16681845486164093
+          },
+          {
+            "text": "ン",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.986491858959198
+          },
+          {
+            "text": "ゴ",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.9798897504806519
+          },
+          {
+            "text": "装",
+            "start": 2.54,
+            "end": 2.72,
+            "probability": 0.9980067312717438
+          },
+          {
+            "text": "備",
+            "start": 2.72,
+            "end": 3.16,
+            "probability": 0.9992998838424683
+          },
+          {
+            "text": "最",
+            "start": 3.16,
+            "end": 3.48,
+            "probability": 0.5624020099639893
+          },
+          {
+            "text": "大",
+            "start": 3.48,
+            "end": 3.68,
+            "probability": 0.9992590546607971
+          },
+          {
+            "text": "出",
+            "start": 3.68,
+            "end": 3.86,
+            "probability": 0.9842685461044312
+          },
+          {
+            "text": "力",
+            "start": 3.86,
+            "end": 4.04,
+            "probability": 0.9997490048408508
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.407625,
+            "end": 2.091708
+          }
+        ],
+        "last_sound": 4.04,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.47,
+        "rms": 0.11831491440534592,
+        "peak": 0.7910197973251343,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5145305395126343
+          },
+          {
+            "text": "度",
+            "start": 0.56,
+            "end": 0.7,
+            "probability": 0.9461417198181152
+          },
+          {
+            "text": "限",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.9833269715309143
+          },
+          {
+            "text": "界",
+            "start": 0.92,
+            "end": 1.14,
+            "probability": 0.996802568435669
+          },
+          {
+            "text": "突",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.994927167892456
+          },
+          {
+            "text": "破",
+            "start": 1.32,
+            "end": 2.0,
+            "probability": 0.999599277973175
+          },
+          {
+            "text": " サ",
+            "start": 2.3,
+            "end": 2.34,
+            "probability": 0.15533293783664703
+          },
+          {
+            "text": "ン",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.9868712425231934
+          },
+          {
+            "text": "ゴ",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.9778393507003784
+          },
+          {
+            "text": "装",
+            "start": 2.54,
+            "end": 2.72,
+            "probability": 0.9980049431324005
+          },
+          {
+            "text": "備",
+            "start": 2.72,
+            "end": 3.16,
+            "probability": 0.9992992877960205
+          },
+          {
+            "text": "最",
+            "start": 3.16,
+            "end": 3.48,
+            "probability": 0.5771527886390686
+          },
+          {
+            "text": "大",
+            "start": 3.48,
+            "end": 3.68,
+            "probability": 0.9993026256561279
+          },
+          {
+            "text": "出",
+            "start": 3.68,
+            "end": 3.86,
+            "probability": 0.9879851937294006
+          },
+          {
+            "text": "力",
+            "start": 3.86,
+            "end": 4.04,
+            "probability": 0.999708354473114
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.437604,
+            "end": 2.121333
+          }
+        ],
+        "last_sound": 4.04,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "89a00cdbe129c7c94f9f1444f52e713613ccf542a241d566e64c44a1faa398d3"
+    },
+    "vacation-hs_22-skill-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 285821713,
+      "seconds": 3.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破！珊瑚装備、最大出力！",
+      "raw": {
+        "passed": false,
+        "transcript": "進度限界突破 産後装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 3.93,
+        "rms": 0.12870751321315765,
+        "peak": 0.9227697849273682,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5129407644271851
+          },
+          {
+            "text": "度",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.8831709027290344
+          },
+          {
+            "text": "限",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.9836283922195435
+          },
+          {
+            "text": "界",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9967742562294006
+          },
+          {
+            "text": "突",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9968795776367188
+          },
+          {
+            "text": "破",
+            "start": 1.22,
+            "end": 1.8,
+            "probability": 0.999663233757019
+          },
+          {
+            "text": " 産",
+            "start": 2.06,
+            "end": 2.1,
+            "probability": 0.5655824244022369
+          },
+          {
+            "text": "後",
+            "start": 2.1,
+            "end": 2.22,
+            "probability": 0.8941697478294373
+          },
+          {
+            "text": "装",
+            "start": 2.22,
+            "end": 2.38,
+            "probability": 0.9976396560668945
+          },
+          {
+            "text": "備",
+            "start": 2.38,
+            "end": 2.72,
+            "probability": 0.9994951486587524
+          },
+          {
+            "text": "最",
+            "start": 2.72,
+            "end": 3.02,
+            "probability": 0.6162670254707336
+          },
+          {
+            "text": "大",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9993922710418701
+          },
+          {
+            "text": "出",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9903045296669006
+          },
+          {
+            "text": "力",
+            "start": 3.36,
+            "end": 3.58,
+            "probability": 0.9997761845588684
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.284812,
+            "end": 1.852875
+          }
+        ],
+        "last_sound": 3.58,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進度限界突破 産後装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 3.93,
+        "rms": 0.11481772363185883,
+        "peak": 0.8296130299568176,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.52943354845047
+          },
+          {
+            "text": "度",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.8691702485084534
+          },
+          {
+            "text": "限",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.980881929397583
+          },
+          {
+            "text": "界",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9966501593589783
+          },
+          {
+            "text": "突",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9976446032524109
+          },
+          {
+            "text": "破",
+            "start": 1.22,
+            "end": 1.8,
+            "probability": 0.9996483325958252
+          },
+          {
+            "text": " 産",
+            "start": 2.06,
+            "end": 2.1,
+            "probability": 0.5590229444205761
+          },
+          {
+            "text": "後",
+            "start": 2.1,
+            "end": 2.22,
+            "probability": 0.9132445454597473
+          },
+          {
+            "text": "装",
+            "start": 2.22,
+            "end": 2.38,
+            "probability": 0.9977420270442963
+          },
+          {
+            "text": "備",
+            "start": 2.38,
+            "end": 2.72,
+            "probability": 0.9994478821754456
+          },
+          {
+            "text": "最",
+            "start": 2.72,
+            "end": 3.02,
+            "probability": 0.6154047250747681
+          },
+          {
+            "text": "大",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9993711113929749
+          },
+          {
+            "text": "出",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9920172691345215
+          },
+          {
+            "text": "力",
+            "start": 3.36,
+            "end": 3.58,
+            "probability": 0.9997288584709167
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.364146,
+            "end": 1.923062
+          }
+        ],
+        "last_sound": 3.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "daf3f7375cee7bc436cae5792a4fcbaf6913344ebfbdc8290352084bc7477951"
+    },
+    "vacation-hs_22-skill-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 1091300356,
+      "seconds": 5.01,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破！珊瑚装備、最大出力！",
+      "raw": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 5.01,
+        "rms": 0.12917359173297882,
+        "peak": 0.885341227054596,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.5932906866073608
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.78,
+            "probability": 0.7813082933425903
+          },
+          {
+            "text": "限",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9708515405654907
+          },
+          {
+            "text": "界",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9960463643074036
+          },
+          {
+            "text": "突",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9980868101119995
+          },
+          {
+            "text": "破",
+            "start": 1.48,
+            "end": 2.12,
+            "probability": 0.9994673132896423
+          },
+          {
+            "text": " サ",
+            "start": 2.44,
+            "end": 2.44,
+            "probability": 0.1314024180173874
+          },
+          {
+            "text": "ン",
+            "start": 2.44,
+            "end": 2.56,
+            "probability": 0.9867845177650452
+          },
+          {
+            "text": "ゴ",
+            "start": 2.56,
+            "end": 2.66,
+            "probability": 0.9749976992607117
+          },
+          {
+            "text": "装",
+            "start": 2.66,
+            "end": 2.84,
+            "probability": 0.9974564015865326
+          },
+          {
+            "text": "備",
+            "start": 2.84,
+            "end": 3.5,
+            "probability": 0.998955249786377
+          },
+          {
+            "text": " 最",
+            "start": 3.84,
+            "end": 4.0,
+            "probability": 0.9842156767845154
+          },
+          {
+            "text": "大",
+            "start": 4.0,
+            "end": 4.24,
+            "probability": 0.998930037021637
+          },
+          {
+            "text": "出",
+            "start": 4.24,
+            "end": 4.42,
+            "probability": 0.9738377332687378
+          },
+          {
+            "text": "力",
+            "start": 4.42,
+            "end": 4.62,
+            "probability": 0.9994545578956604
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.578812,
+            "end": 2.185479
+          },
+          {
+            "start": 2.946646,
+            "end": 3.599875
+          }
+        ],
+        "last_sound": 4.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 5.01,
+        "rms": 0.10649089515209198,
+        "peak": 0.7086228132247925,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.5979022979736328
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.78,
+            "probability": 0.8026679158210754
+          },
+          {
+            "text": "限",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9664372801780701
+          },
+          {
+            "text": "界",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9959958791732788
+          },
+          {
+            "text": "突",
+            "start": 1.28,
+            "end": 1.5,
+            "probability": 0.9975367784500122
+          },
+          {
+            "text": "破",
+            "start": 1.5,
+            "end": 2.12,
+            "probability": 0.9993428587913513
+          },
+          {
+            "text": " サ",
+            "start": 2.44,
+            "end": 2.44,
+            "probability": 0.1243983656167984
+          },
+          {
+            "text": "ン",
+            "start": 2.44,
+            "end": 2.56,
+            "probability": 0.9798952341079712
+          },
+          {
+            "text": "ゴ",
+            "start": 2.56,
+            "end": 2.66,
+            "probability": 0.9732388257980347
+          },
+          {
+            "text": "装",
+            "start": 2.66,
+            "end": 2.84,
+            "probability": 0.9975360929965973
+          },
+          {
+            "text": "備",
+            "start": 2.84,
+            "end": 3.56,
+            "probability": 0.9989413619041443
+          },
+          {
+            "text": " 最",
+            "start": 3.84,
+            "end": 4.0,
+            "probability": 0.9815049767494202
+          },
+          {
+            "text": "大",
+            "start": 4.0,
+            "end": 4.22,
+            "probability": 0.9989583492279053
+          },
+          {
+            "text": "出",
+            "start": 4.22,
+            "end": 4.42,
+            "probability": 0.9730106592178345
+          },
+          {
+            "text": "力",
+            "start": 4.42,
+            "end": 4.62,
+            "probability": 0.9994065761566162
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.660667,
+            "end": 2.275479
+          },
+          {
+            "start": 3.032062,
+            "end": 3.694854
+          }
+        ],
+        "last_sound": 4.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "5c54375adc28e39bdf77bad348702726e717e144ed5211d6035f6d8ea67c8195"
     }
   },
   "remaining": 367
