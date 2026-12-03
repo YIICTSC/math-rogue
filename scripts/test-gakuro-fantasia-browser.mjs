@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+
+const origin=process.env.APP_URL||'http://127.0.0.1:4197/';
+const output=process.env.QA_OUTPUT||'/tmp/gakuro-fantasia-qa';
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:[
+ '--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+ '--num-raster-threads=1','--renderer-process-limit=1','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+]});
+const errors=[],cases=[];
+const visible=loc=>loc.isVisible();
+const menu=page=>page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/}).first();
+const entry=page=>page.locator('button[data-mini-game-id=GAKURO_FANTASIA]');
+const keys='gakuro-fantasia:save:v1';
+async function profile(page,url){
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
+ const grade=page.getByRole('button',{name:/^小学1年|^Grade 1|^1年生/}).first();
+ if(await grade.waitFor({timeout:8500}).then(()=>true,()=>false))await grade.click();
+ for(const n of [/^(Decide Later|あとで決める)$/, /^(Do Not Join the Ranking|ランキングに参加しない)$/, /^(Later|あとで|後で)$/]){
+  const button=page.getByText(n,{exact:true}).first();
+  if(await visible(button))await button.click();
+ }
+ await menu(page).click({timeout:45000});
+ await page.locator('.mini-game-select-grid').waitFor({timeout:45000});
+}
+async function open(viewport,touch=false){
+ const context=await browser.newContext({viewport,hasTouch:touch,locale:'en-US',serviceWorkers:'block'});
+ await context.addInitScript(()=>localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH'));
+ const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(e.message));
+ return {context,page};
+}
+try{
+ const normal=await open({width:1280,height:800});
+ const requests=[];normal.page.on('request',req=>requests.push(req.url()));
+ await profile(normal.page,origin);
+ assert.equal(await entry(normal.page).count(),0);
+ assert.equal(requests.some(url=>/gakuro-fantasia\/(?:GakuroFantasia|fantasiaScene|FantasiaCardArt)/i.test(url)),false,'normal menu must not load the prototype');
+ cases.push('normal existing mini-game list hides the entry and does not load Fantasia');
+ await normal.context.close();
+
+ const debugUrl=new URL(origin);debugUrl.searchParams.set('adminDebug','1');
+ const desktop=await open({width:1280,height:800});const page=desktop.page;
+ await profile(page,debugUrl.href);
+ assert.equal(await entry(page).count(),1);
+ await entry(page).locator('img').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const img=document.querySelector('[data-mini-game-id=GAKURO_FANTASIA] img');return img?.complete&&img.naturalWidth>0;});
+ await entry(page).click();
+ await page.locator('[data-fantasia-title]').waitFor();
+ assert.equal(await page.locator('[data-fantasia-continue]').isEnabled(),false);
+ await page.locator('[data-fantasia-start]').click();
+ const field=page.locator('[data-fantasia-field]'),canvas=page.getByTestId('gakuro-fantasia-canvas');
+ await field.waitFor();await canvas.waitFor();
+ const xz=async()=>[Number(await field.locator('.gf-world').getAttribute('data-fantasia-x')),Number(await field.locator('.gf-world').getAttribute('data-fantasia-z'))];
+ const position=await xz();
+ await canvas.focus();
+ await page.keyboard.down('w');await page.waitForTimeout(530);await page.keyboard.up('w');
+ const walk=await xz();
+ assert(Math.hypot(walk[0]-position[0],walk[1]-position[1])>.6,'W moves the actual avatar');
+ const oldView=await field.getAttribute('data-fantasia-view');
+ await canvas.press('f');
+ await page.waitForFunction(v=>document.querySelector('[data-fantasia-field]')?.getAttribute('data-fantasia-view')!==v,oldView);
+ await canvas.press('f');
+ await page.screenshot({path:join(output,'01-fantasia-desktop.png')});
+ await page.locator('[data-fantasia-exit]').click();
+ await page.locator('[data-fantasia-title]').waitFor();
+ assert(await page.locator('[data-fantasia-continue]').isEnabled());
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),keys);
+ assert(saved,'location persisted into isolated save');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1')),null);
+ await page.locator('[data-fantasia-continue]').click();await field.waitFor();await canvas.waitFor();
+ const resumed=await xz();
+ assert(Math.hypot(walk[0]-resumed[0],walk[1]-resumed[1])<.35,'resume restores position');
+ cases.push('debug app menu/title, WebGL avatar motion, camera toggle, isolated save and resume');
+ await desktop.context.close();
+
+ const touch=await open({width:844,height:390},true);const phone=touch.page;
+ await profile(phone,debugUrl.href);await entry(phone).click();await phone.locator('[data-fantasia-start]').click();
+ await phone.getByTestId('gakuro-fantasia-canvas').waitFor();
+ const touchField=phone.locator('[data-fantasia-field]'),stick=phone.locator('.gf-stick');
+ const before=[await touchField.locator('.gf-world').getAttribute('data-fantasia-x'),await touchField.locator('.gf-world').getAttribute('data-fantasia-z')];
+ const box=await stick.boundingBox();assert(box&&box.width>=48&&box.height>=48);
+ const cdp=await touch.context.newCDPSession(phone);
+ const center={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:1};
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...center,y:center.y-Math.round(Math.min(30,box.height/3))}]});
+ await phone.waitForTimeout(650);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ const after=[await touchField.locator('.gf-world').getAttribute('data-fantasia-x'),await touchField.locator('.gf-world').getAttribute('data-fantasia-z')];
+ assert(Math.hypot(Number(before[0])-Number(after[0]),Number(before[1])-Number(after[1]))>.6,'touch stick moves in the real field');
+ await phone.screenshot({path:join(output,'02-fantasia-touch.png')});
+ cases.push('landscape tablet-like viewport real touch analog input');
+ await touch.context.close();
+ assert.deepEqual(errors,[]);
+ console.log(cases.join(' | '));
+} finally {await writeFile(join(output,'result.json'),JSON.stringify({cases,errors},null,2));await browser.close();}

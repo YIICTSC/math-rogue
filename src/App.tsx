@@ -1001,6 +1001,7 @@ const LAUNCH_LOCK_DEFERRED_SCREEN_SET = new Set<GameScreen>([
     GameScreen.MINI_GAME_LANTERN_WAR,
     GameScreen.MINI_GAME_KOTOBA_LIFE,
     GameScreen.MINI_GAME_GAKURO_ISLAND,
+    GameScreen.MINI_GAME_GAKURO_FANTASIA,
     GameScreen.MINI_GAME_DUNGEON,
     GameScreen.MINI_GAME_DUNGEON_2,
     GameScreen.MINI_GAME_KOCHO,
@@ -7440,6 +7441,7 @@ const App: React.FC = () => {
     };
 
     const handleMiniGameSelect = (screen: GameScreen) => {
+        if (screen === GameScreen.MINI_GAME_GAKURO_FANTASIA && !isDebugModeActive) return;
         if (redirectToAssignmentChallengeIfLocked()) return;
         if (isDailyLimitReached) {
             audioService.playSound('wrong');
@@ -7448,7 +7450,7 @@ const App: React.FC = () => {
         }
         audioService.playSound('select');
         setPendingMiniGameScreen(screen);
-        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND) {
+        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND || screen === GameScreen.MINI_GAME_GAKURO_FANTASIA) {
             setPendingMiniGameScreen(null);
             setGameState(prev => ({ ...prev, screen }));
             return;
@@ -19276,6 +19278,7 @@ const App: React.FC = () => {
     };
 
     const miniGame = MINI_GAMES.find(g => g.screen === gameState.screen);
+    const isFantasiaGameScreen = gameState.screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
     // The crane is event-only now, so it is intentionally absent from the
     // title-screen mini-game list. Keep its route renderable when the main
     // adventure opens the event directly.
@@ -19412,6 +19415,7 @@ const App: React.FC = () => {
         GameScreen.MINI_GAME_PIXEL_RPG,
         GameScreen.MINI_GAME_KOTOBA_LIFE,
         GameScreen.MINI_GAME_GAKURO_ISLAND,
+        GameScreen.MINI_GAME_GAKURO_FANTASIA,
         GameScreen.MINI_GAME_FLIGHT_SCHOOL,
     ].includes(gameState.screen);
 
@@ -21490,6 +21494,7 @@ const App: React.FC = () => {
                             totalMathCorrect={totalMathCorrect}
                             mainClearCount={mainClearCount}
                             isDebug={isDebugHpOne || isMiniGameDebugUnlocked}
+                            debugMode={isDebugModeActive}
                             languageMode={languageMode}
                         />
                     </div>
@@ -21513,11 +21518,12 @@ const App: React.FC = () => {
                 )}
 
                 {/* Generic Mini-Game Router */}
-                {(miniGame || isCraneGameScreen) && (
+                {(miniGame || isCraneGameScreen || isFantasiaGameScreen) && (
                     <div className="absolute inset-0">
                         <MiniGameRouter
                             key={`${gameState.screen}:${uiPreviewMiniGameOutcome ?? 'DEFAULT'}`}
                             screen={gameState.screen}
+                            debugMode={isDebugModeActive}
                             onBack={gameState.screen === GameScreen.MINI_GAME_TRADITIONAL ? () => {
                                 if (traditionalInviteOpen) {
                                     setTraditionalInviteOpen(false);
@@ -21526,7 +21532,7 @@ const App: React.FC = () => {
                                     window.history.replaceState(null, '', url.toString());
                                 }
                                 setGameState(prev => ({...prev, screen: GameScreen.MINI_GAME_SELECT}));
-                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND)
+                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND || isFantasiaGameScreen)
                                 ? () => setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }))
                                 : gameState.screen === GameScreen.MINI_GAME_CRANE ? handleCraneGameBack : ()=>{if(gameState.screen===GameScreen.MINI_GAME_CARD_CLUB){setCardClubInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(CARD_CLUB_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}if(gameState.screen===GameScreen.MINI_GAME_GAKUROGEAR){setVrInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(VR_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}returnToTitle();}}
                             inviteCode={vrInviteOpen?vrCode:''}

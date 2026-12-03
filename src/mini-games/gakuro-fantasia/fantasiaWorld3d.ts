@@ -1,0 +1,310 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import { FANTASIA_EXTENT,FANTASIA_ROADS,FANTASIA_RUIN,FANTASIA_TREES,FANTASIA_VILLAGE,roadDistance,terrainHeight } from './fantasiaEngine';
+
+const color=(value:string)=>new T.Color(value);
+const green=color('#697858'),dark=color('#465944'),dry=color('#9e9068'),rock=color('#6a7278'),snow=color('#d9e3df');
+const roadEdge=color('#948568'),roadCore=color('#ac9877');
+const terracotta='#7b463c',charcoal='#292f33',wood='#674b3a',stone='#797a6e';
+const rnd=(n:number)=>((Math.imul(n+31,0x45d9f3b)^(n*113))>>>0)/4294967296;
+
+function colorGeometry(geometry:T.BufferGeometry,shade:T.Color) {
+ geometry.deleteAttribute('uv');
+ const clean=geometry.index?geometry.toNonIndexed():geometry;
+ if(clean!==geometry)geometry.dispose();
+ const rgb=new Float32Array(clean.attributes.position.count*3);
+ for(let i=0;i<rgb.length;i+=3)shade.toArray(rgb,i);
+ clean.setAttribute('color',new T.BufferAttribute(rgb,3));
+ return clean;
+}
+
+type PropBatch={ parts:T.BufferGeometry[]; put:(g:T.BufferGeometry,c:string)=>void;
+ box:(w:number,h:number,d:number,x:number,y:number,z:number,c:string,ry?:number,rx?:number,rz?:number)=>void;
+ into:(parent:T.Object3D)=>void; };
+function batch():PropBatch {
+ const parts:T.BufferGeometry[]=[];
+ const put=(g:T.BufferGeometry,c:string)=>{parts.push(colorGeometry(g,color(c)));};
+ const box=(w:number,h:number,d:number,x:number,y:number,z:number,c:string,ry=0,rx=0,rz=0)=>{
+  const g=new T.BoxGeometry(w,h,d).rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z);put(g,c);
+ };
+ function into(parent:T.Object3D){
+  if(!parts.length)return;
+  const combined=mergeGeometries(parts);
+  for(const p of parts)p.dispose();
+  if(!combined)return;
+  const mesh=new T.Mesh(combined,new T.MeshLambertMaterial({vertexColors:true}));
+  mesh.name='fantasia-world-props';
+  parent.add(mesh);
+ }
+ return {parts,put,box,into};
+}
+
+function terrain(){
+ const inset=FANTASIA_EXTENT+12;
+ const g=new T.PlaneGeometry(inset*2,inset*2,112,112).rotateX(-Math.PI/2);
+ const p=g.attributes.position,c=new Float32Array(p.count*3),shade=new T.Color();
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getZ(i),y=terrainHeight(x,z);
+  p.setY(i,y);
+  const patch=.5+.23*Math.sin(x*.21+z*.21)+.14*Math.cos(x*.47-z*.35);
+  shade.copy(green).lerp(dark,patch);
+  if(y>11)shade.lerp(dry,Math.min(.57,(y-11)*.035));
+  if(y>19)shade.lerp(rock,Math.min(.84,(y-19)*.067));
+  if(y>29)shade.lerp(snow,Math.min(.96,(y-29)*.115));
+  shade.multiplyScalar(.92+rnd(i)*.14).toArray(c,i*3);
+ }
+ g.computeVertexNormals();g.setAttribute('color',new T.BufferAttribute(c,3));
+ const mesh=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));
+ mesh.name='fantasia-terrain';return mesh;
+}
+
+function trails(){
+ const points:number[]=[],colors:number[]=[];
+ const widths=[-1,-.64,.64,1];
+ const makeRow=(x:number,z:number,nx:number,nz:number,w:number,lift:number)=>{
+  return widths.map((f,i)=>{
+   const x1=x+nx*w*f,z1=z+nz*w*f;
+   return {pos:[x1,terrainHeight(x1,z1)+lift,z1],rgb:(i===0||i===3?roadEdge:roadCore).toArray()};
+  });
+ };
+ for(const [roadIndex,road] of FANTASIA_ROADS.entries()){
+  let last:ReturnType<typeof makeRow>|undefined;
+  for(let i=1;i<road.length;i++){
+   const [x1,z1]=road[i-1],[x2,z2]=road[i],dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+   const steps=Math.ceil(len/.8);
+   for(let k=0;k<=steps;k++){
+    if(k===0&&i>1)continue;
+    const t=k/steps,width=1.35+Math.cos((i+t)*1.6)*.14;
+    const row=makeRow(x1+dx*t,z1+dz*t,-dz/len,dx/len,width,.11+roadIndex*.012);
+    if(last)for(let j=1;j<row.length;j++){
+     for(const v of [last[j-1],row[j-1],last[j],last[j],row[j-1],row[j]]){
+      points.push(...v.pos);colors.push(...v.rgb);
+     }
+    }
+    last=row;
+   }
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ return new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+}
+
+function homes():T.Group {
+ const result=new T.Group(), b=batch();
+ for(let i=0;i<FANTASIA_VILLAGE.length;i++){
+  const node=FANTASIA_VILLAGE[i],dir=node.rotation===0?1:-1,ground=terrainHeight(node.x,node.z);
+  const w=node.large?6.1:4.8,d=node.large?5.3:3.9;
+  const plaster=['#a49370','#ac9b7c','#898e87','#a99277','#948676'][i];
+  const box=(bw:number,bh:number,bd:number,x:number,y:number,z:number,c:string)=>b.box(bw,bh,bd,node.x+x*dir,ground+y,node.z+z*dir,c);
+  // Foundation starts below ground; it cannot float over the elevation grid.
+  box(w+.23,1.03,d+.2,0,.18,0,stone);
+  box(w,2.36,d,0,1.55,0,plaster);
+  for(const x of [-w/2+.04,w/2-.04])for(const z of [-d/2+.02,d/2-.02])box(.18,2.45,.20,x,1.58,z,wood);
+  box(w+.10,.16,d+.08,0,2.57,0,wood);
+  const eave=2.69,ridge=node.large?4.5:3.98,gable=new T.Shape();
+  gable.moveTo(-w*.57,eave);gable.lineTo(0,ridge);gable.lineTo(w*.57,eave);gable.closePath();
+  b.put(new T.ExtrudeGeometry(gable,{depth:d+.36,bevelEnabled:false}).translate(node.x,ground,node.z-d/2-.18),i%2?charcoal:terracotta);
+  for(const x of [-1,1])b.box(Math.hypot(w*.56,ridge-eave),.12,d+.58,node.x+x*w*.28,ground+(ridge+eave)*.5,node.z,i%2?'#485357':'#985844',0,0,-x*Math.atan2(ridge-eave,w*.57));
+  box(.21,.19,d+.65,0,ridge-.01,0,'#5a4540');
+  box(.52,1.12,.51,w*.24,ridge-.24,-d*.26,'#6a655e');
+  box(.65,.15,.62,w*.24,ridge+.33,-d*.26,'#53514e');
+  box(.94,1.51,.12,0,.91,d/2+.05,'#402e2b');
+  box(.68,1.27,.06,0,.86,d/2+.11,'#725544');
+  box(.11,.12,.07,.21,.88,d/2+.15,'#c9a06a');
+  box(1.25,.18,.41,0,.24,d/2+.15,stone);
+  for(const x of [-w*.31,w*.31]){
+   for(const face of [-1,1]){
+    box(.78,.74,.11,x,1.84,(d/2+.035)*face,'#584637');
+    box(.58,.52,.12,x,1.85,(d/2+.045)*face,'#c3ab6d');
+    box(.065,.52,.135,x,1.85,(d/2+.05)*face,'#795d44');
+    box(.63,.06,.135,x,1.84,(d/2+.05)*face,'#795d44');
+    box(.9,.1,.24,x,1.43,(d/2+.115)*face,wood);
+   }
+  }
+ }
+ for(const dir of [-1,1])for(let i=0;i<8;i++){
+  const x=dir*(2.9+.17*i),z=13+i*1.06,base=terrainHeight(x,z);
+  b.box(.13,.7,.14,x,base+.33,z,'#645242');
+  if(i<7)b.box(.095,.10,1.08,x+dir*.086,base+.51,z+.53,'#896a4f',.16*dir);
+ }
+ for(const [x,z] of [[-2.4,10],[3.4,1],[-2.9,-12],[23,-4],[34,-8]]){
+  const y=terrainHeight(x,z);
+  b.box(.15,2.14,.15,x,y+1.05,z,'#594533');
+  b.box(.34,.43,.33,x,y+1.96,z,'#c5a25f');
+  b.box(.45,.13,.46,x,y+2.22,z,'#403d34');
+  b.box(.44,.15,.45,x,y+1.7,z,'#403d34');
+ }
+ b.into(result);return result;
+}
+function shrine():T.Group{
+ const result=new T.Group(),b=batch(),x=36,z=-12,g=terrainHeight(x,z);
+ b.box(10,.38,8,x,g+.08,z,'#706f67');
+ b.box(7,.17,4.5,x,g+.31,z,'#85877c',.06);
+ for(let i=0;i<FANTASIA_RUIN.length;i++){
+  const p=FANTASIA_RUIN[i],y=terrainHeight(p.x,p.z),h=i===4?5.25:i===2?2.7:3.4;
+  b.box(1.45,.35,1.44,p.x,y+.13,p.z,'#60675e');
+  b.put(new T.CylinderGeometry(.47,.57,h,7).translate(p.x,y+h*.5+.17,p.z),'#858579');
+  b.box(1.17,.29,1.12,p.x,y+h+.18,p.z,'#9e9c88',.08*i);
+  b.box(.93,.14,1.16,p.x,y+.44,p.z,'#757e65',.07*i);
+ }
+ b.box(8.15,.43,.8,36.5,g+3.90,-8,'#797c71');
+ b.put(new T.OctahedronGeometry(.66,0).scale(.51,1.55,.55).translate(37,g+5.42,-20),'#68afab');
+ for(let i=0;i<13;i++){
+  const px=x+(rnd(i+501)-.5)*13,pz=z+(rnd(i*8+41)-.5)*14;
+  b.box(.6+rnd(i+11)*.72,.25+rnd(i+66)*.37,.67,px,terrainHeight(px,pz)+.13,pz,i%3?'#7b8275':'#5c6759',i*.5,.13*i);
+ }
+ b.into(result);return result;
+}
+
+function foliage():T.Group {
+ const root=new T.Group(),obj=new T.Object3D();
+ const make=(g:T.BufferGeometry,n:number)=>{
+  const m=new T.InstancedMesh(g,new T.MeshLambertMaterial(),n);
+  root.add(m); return m;
+ };
+ const n=FANTASIA_TREES.length,trunk=make(new T.CylinderGeometry(.14,.31,4.5,6),n);
+ const leaves=[0,1,2].map(()=>make(new T.ConeGeometry(2.2,3.15,7),n));
+ const leafColors=[color('#324b3e'),color('#3f5e50'),color('#526b56')];
+ FANTASIA_TREES.forEach((t,i)=>{
+  const y=terrainHeight(t.x,t.z),s=t.size;
+  obj.rotation.set(0,i*.7,0);obj.scale.set(s,s,s);
+  obj.position.set(t.x,y+2.23*s,t.z);obj.updateMatrix();
+  trunk.setMatrixAt(i,obj.matrix);trunk.setColorAt(i,color(i%2?'#635344':'#4c493f'));
+  leaves.forEach((layer,n)=>{
+   const w=1-n*.19;
+   obj.position.set(t.x,y+(3.33+n*1.3)*s,t.z);
+   obj.rotation.y=i*.7+n*.13;obj.scale.set(w*s,(1-n*.11)*s,w*s);obj.updateMatrix();
+   layer.setMatrixAt(i,obj.matrix);
+   layer.setColorAt(i,leafColors[t.palette].clone().multiplyScalar(1+n*.12));
+  });
+ });
+ const rockCount=82,m=make(new T.DodecahedronGeometry(1,0),rockCount);
+ for(let i=0,j=0;i<900&&j<rockCount;i++){
+  const x=(rnd(i+99)*2-1)*84,z=(rnd(28*i+300)*2-1)*84;
+  if(roadDistance(x,z)<2.4||Math.hypot(x,z)<19||Math.hypot(x-36,z+13)<15)continue;
+  const s=.3+rnd(149*i+21)*.71;
+  obj.position.set(x,terrainHeight(x,z)+.13,z);obj.rotation.set(.2*i,.8*i,-.12*i);obj.scale.set(s*1.42,s*.56,s);
+  obj.updateMatrix();m.setMatrixAt(j,obj.matrix);m.setColorAt(j++,rock.clone().multiplyScalar(.82+rnd(i+10)*.32));
+ }
+ const meadowSize=480;
+ const tuftGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([
+   -.13,0,0, .02,.39,.05, .04,0,0, .01,0,0, .24,.29,.11, .14,0,0,
+   0,0,-.14, -.02,.36,-.03, 0,0,.05, 0,0,.02, -.12,.25,.22, 0,0,.14,
+  ],3));
+ tuftGeometry.computeVertexNormals();
+ const tufts=new T.InstancedMesh(tuftGeometry,new T.MeshLambertMaterial({side:T.DoubleSide}),meadowSize);
+ root.add(tufts);
+ let meadow=0;
+ for(let i=0;i<1400&&meadow<meadowSize;i++){
+  const x=(rnd(411+i)*2-1)*56,z=(rnd(39*i+173)*2-1)*58;
+  if(roadDistance(x,z)<1.58||terrainHeight(x,z)>18||
+   FANTASIA_VILLAGE.some(h=>Math.abs(h.x-x)<3.3&&Math.abs(h.z-z)<3)||
+   Math.hypot((x-36)*.8,z+13)<6.6)continue;
+  const scale=.62+rnd(107*i+11)*.93;
+  obj.position.set(x,terrainHeight(x,z)-.075,z);obj.rotation.set(0,i*.58,0);obj.scale.setScalar(scale);obj.updateMatrix();
+  tufts.setMatrixAt(meadow,obj.matrix);tufts.setColorAt(meadow++,color(i%4===0?'#a29a68':i%2?'#758b58':'#5b7753'));
+ }
+ tufts.count=meadow;
+ return root;
+}
+
+function atmosphere(){
+ const material=new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:color('#5b86a1')},edge:{value:color('#c6c4aa')},sunlight:{value:color('#f4d6a0')}},
+  vertexShader:`
+   varying vec3 vRay;
+   void main(){
+    vRay=position;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+    gl_Position.z=gl_Position.w;
+   }`,
+  fragmentShader:`
+   uniform vec3 top,edge,sunlight;
+   varying vec3 vRay;
+   void main(){
+    vec3 view=normalize(vRay);
+    float height=smoothstep(-.04,.65,view.y);
+    vec3 c=mix(edge,top,height);
+    float glow=pow(max(0.0,dot(view,normalize(vec3(-.53,.34,-.74)))),13.0);
+    c=mix(c,sunlight,glow*.46);
+    gl_FragColor=vec4(c,1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`,
+ });
+ const sky=new T.Mesh(new T.SphereGeometry(216,22,14),material);
+ sky.frustumCulled=false;sky.renderOrder=-100;return sky;
+}
+
+export function createFantasiaWorld(scene:T.Scene){
+ scene.background=color('#91adbb');scene.fog=new T.FogExp2('#a3bbc4',.0078);
+ const g=new T.Group();g.name='gakuro-fantasia-environment';
+ g.add(atmosphere(),terrain(),trails(),homes(),shrine(),foliage());
+ scene.add(g,new T.HemisphereLight('#fff0d5','#80938a',1.85));
+ const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
+ sunlight.position.set(-42,55,21);scene.add(sunlight);
+ return g;
+}
+
+export function createFantasiaAvatar(scene:T.Scene){
+ const group=new T.Group(); group.name='gakuro-fantasia-player';
+ const cloth=new T.MeshLambertMaterial({color:'#2d5660'});
+ const skin=new T.MeshLambertMaterial({color:'#cda584'});
+ const dark=new T.MeshLambertMaterial({color:'#34383c'});
+ const cape=new T.MeshLambertMaterial({color:'#753c43',side:T.DoubleSide});
+ const buckle=new T.MeshLambertMaterial({color:'#baa174'});
+ const place=(g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,parent=group)=>{
+  const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+ };
+ place(new T.CapsuleGeometry(.25,.37,3,9),cloth,0,1.07,0);
+ place(new T.SphereGeometry(.235,10,7),skin,0,1.63,-.02);
+ place(new T.SphereGeometry(.24,10,6,0,Math.PI*2,0,Math.PI*.52),dark,0,1.68,.016);
+ place(new T.BoxGeometry(.47,.105,.36),dark,0,.88,0);
+ place(new T.BoxGeometry(.15,.11,.045),buckle,0,.876,-.19);
+ const cloak=place(new T.PlaneGeometry(.43,.63),cape,0,1.025,.24);
+ cloak.rotation.x=-.18;
+ const limbs=[-1,1].flatMap(side=>{
+  const arm=new T.Group(),leg=new T.Group();group.add(arm,leg);
+  arm.position.set(side*.31,1.27,0);leg.position.set(side*.13,.82,0);
+  place(new T.CapsuleGeometry(.09,.32,3,7),cloth,0,-.18,0,arm);
+  place(new T.SphereGeometry(.085,7,5),skin,0,-.40,0,arm);
+  place(new T.CapsuleGeometry(.103,.54,3,7),dark,0,-.35,0,leg);
+  place(new T.BoxGeometry(.233,.18,.33),dark,0,-.73,-.055,leg);
+  return [arm,leg];
+ });
+ scene.add(group);
+ return {group,limbs,cloak};
+}
+
+export function createFantasiaFootprint(scene:T.Scene){
+ const material=new T.ShaderMaterial({
+  depthWrite:false,transparent:true,
+  vertexShader:`
+  varying vec2 footprint;
+  void main(){footprint=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+  `,
+  fragmentShader:`
+  varying vec2 footprint;
+  void main(){gl_FragColor=vec4(.033,.04,.035,.30*(1.0-smoothstep(.18,.51,length(footprint-.5))));}
+  `,
+ });
+ const footprint=new T.Mesh(new T.PlaneGeometry(1.34,1.09),material);
+ footprint.rotation.x=-Math.PI/2;scene.add(footprint);return footprint;
+}
+
+export function releaseFantasiaGpu(scene:T.Scene){
+ const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>();
+ scene.traverse(o=>{
+  if(!(o instanceof T.Mesh))return;
+  g.add(o.geometry);
+  if(Array.isArray(o.material))for(const material of o.material)m.add(material);
+  else m.add(o.material);
+  if(o instanceof T.InstancedMesh)o.dispose();
+ });
+ for(const t of g)t.dispose();for(const t of m)t.dispose();
+ scene.clear();
+}

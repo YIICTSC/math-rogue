@@ -2,12 +2,14 @@
 import React, { useState, useRef } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
-import { isMiniGameUnlocked, MINI_GAMES, MiniGameConfig } from '../miniGameConfig';
+import { isMiniGameUnlocked, MINI_GAMES, FANTASIA_DEBUG_GAME, MiniGameConfig } from '../miniGameConfig';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
 import '../mini-games/gakuro-island/miniGameCardLayout.css';
 import { trans } from '../utils/textUtils';
+
+const FantasiaCardArt = React.lazy(() => import('../mini-games/gakuro-fantasia/FantasiaCardArt'));
 
 interface MiniGameSelectScreenProps {
   onSelect: (screen: GameScreen) => void;
@@ -15,6 +17,7 @@ interface MiniGameSelectScreenProps {
   totalMathCorrect: number;
   mainClearCount: number;
   isDebug: boolean;
+  debugMode?: boolean;
   languageMode: LanguageMode;
 }
 
@@ -109,7 +112,7 @@ export const MiniGameSpriteIcon: React.FC<{
   );
 };
 
-const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, languageMode }) => {
+const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, debugMode, languageMode }) => {
   const [musicCreatorOpen, setMusicCreatorOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<MiniGameConfig | null>(null);
   const longPressTimer = useRef<any>(null);
@@ -119,10 +122,12 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   const TOUCH_SCROLL_THRESHOLD = 10;
 
   const isUnlocked = (game: MiniGameConfig) => {
+    if (game.id === FANTASIA_DEBUG_GAME.id) return debugMode === true;
     if (isDebug) return true;
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
+  if (debugMode === true) visibleGames.push(FANTASIA_DEBUG_GAME);
   const studio = musicCreatorCopy(languageMode);
 
   const handlePressStart = (game: MiniGameConfig) => {
@@ -302,8 +307,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               // The first slot is a tool, not a game with unlocks or a deletable save.
               const unlocked = !game || isUnlocked(game);
               const island = game?.id==='GAKURO_ISLAND';
-              const title = game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
-              const titleLines = island ? [title] : game
+              const fantasia = game?.id === FANTASIA_DEBUG_GAME.id;
+              const title = fantasia ? (languageMode==='ENGLISH'?'Gakuro Fantasia':languageMode==='HIRAGANA'?'がくロファンタジア':'学ロファンタジア') : game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
+              const titleLines = island || fantasia ? [title] : game
                 ? languageMode === 'ENGLISH' ? [title] : game.titleLines.map(line => trans(line, languageMode))
                 : studio.titleLines;
 
@@ -332,19 +338,19 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                   </div>
 
                   <div className="mini-game-select-card-icon p-2 md:p-3 rounded-full mb-2 md:mb-0 md:mr-3 group-hover:scale-110 transition-transform duration-300 border-2 border-white/10 shrink-0 bg-black/20">
-                    {game ? <MiniGameSpriteIcon game={game} /> : <SlidersHorizontal size={24} className="text-teal-200 max-w-full max-h-full" aria-hidden="true" />}
+                    {fantasia ? <React.Suspense fallback={<MiniGameSpriteIcon game={FANTASIA_DEBUG_GAME}/>}><FantasiaCardArt /></React.Suspense> : game ? <MiniGameSpriteIcon game={game} /> : <SlidersHorizontal size={24} className="text-teal-200 max-w-full max-h-full" aria-hidden="true" />}
                   </div>
 
                   <div className="mini-game-select-card-copy flex flex-col items-center md:items-start w-full">
                     <span
-                      data-wrap-title={(!game || island || game.id === 'FLIGHT_SCHOOL') || undefined}
+                      data-wrap-title={(!game || island || fantasia || game.id === 'FLIGHT_SCHOOL') || undefined}
                       className={`mini-game-title text-sm md:text-lg font-bold mb-1 text-white transition-colors ${languageMode === 'ENGLISH' ? 'mini-game-title-english' : ''}`}
                       aria-label={title}
                     >
                       {titleLines.map((line) => <span key={line} className="mini-game-title-line">{line}</span>)}
                     </span>
                     <span className="text-[9px] md:text-[10px] text-gray-400 group-hover:text-gray-200 leading-tight block">
-                      {game ? island ? (languageMode==='ENGLISH'?'A little island to learn and grow.':languageMode==='HIRAGANA'?'まなびが そだつ、ぼくだけの しま。':game.description) : trans(game.description, languageMode) : studio.description}
+                      {fantasia ? (languageMode==='ENGLISH'?'Ancient Dragon and the Forgotten Continent':languageMode==='HIRAGANA'?'こりゅうと わすれられた たいりく':'古竜と忘れられた大陸') : game ? island ? (languageMode==='ENGLISH'?'A little island to learn and grow.':languageMode==='HIRAGANA'?'まなびが そだつ、ぼくだけの しま。':game.description) : trans(game.description, languageMode) : studio.description}
                     </span>
                   </div>
                 </button>

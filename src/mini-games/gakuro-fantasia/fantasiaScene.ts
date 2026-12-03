@@ -1,0 +1,185 @@
+import * as T from 'three';
+import {
+ advanceFantasia,createFantasiaMotion,FANTASIA_SPAWN,fantasiaBlocked,fantasiaJump,
+ fantasiaLocation,fantasiaLook,terrainHeight,type FantasiaPosition,type FantasiaSnapshot,
+} from './fantasiaEngine';
+import {createFantasiaAvatar,createFantasiaFootprint,createFantasiaWorld,releaseFantasiaGpu} from './fantasiaWorld3d';
+export type {FantasiaPosition,FantasiaSnapshot,FantasiaLocation} from './fantasiaEngine';
+export {FANTASIA_SPAWN} from './fantasiaEngine';
+
+type Options={
+ initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
+ onState?:(state:FantasiaSnapshot)=>void;
+ onUnavailable?:()=>void;
+ reducedMotion?:boolean;
+};
+export type FantasiaRuntime={
+ setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
+ look:(dx:number,dy:number)=>void; jump:()=>void; toggleView:()=>void;
+ clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
+};
+const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
+const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight','Space','KeyQ','KeyE','KeyV','KeyF']);
+
+export function mountFantasiaScene(host:HTMLElement,options:Options={}):FantasiaRuntime{
+ const scene=new T.Scene();
+ const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
+ const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial);
+ let view:FantasiaSnapshot['view']=options.initialView==='first'?'first':'third';
+ const camera=new T.PerspectiveCamera(61,1,.06,242);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer.toneMapping=T.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.02;
+ canvas.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab;';
+ canvas.tabIndex=0;
+ canvas.dataset.testid='gakuro-fantasia-canvas';
+ canvas.setAttribute('aria-label','3D Exploration / 3D探索画面');
+ host.appendChild(canvas);
+ let avatar:ReturnType<typeof createFantasiaAvatar>,footprint:ReturnType<typeof createFantasiaFootprint>;
+ try{createFantasiaWorld(scene);avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
+ catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
+ const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const keys=new Set<string>();
+ let externalRight=0,externalForward=0,externalSprint=false;
+ let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
+ let lastReport=-Infinity,lastReportKey='';
+ const direction=new T.Vector3(),target=new T.Vector3(),desired=new T.Vector3(),cast=new T.Vector3(),cameraPoint=new T.Vector3();
+ const getSnapshot=():FantasiaSnapshot=>({
+  position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
+  location:fantasiaLocation(motion.x,motion.z),view,
+  moving:motion.moving,sprinting:motion.sprinting,grounded:motion.grounded,
+ });
+ const report=(now:number,force=false)=>{
+  if(!force&&now-lastReport<90)return;
+  const s=getSnapshot(),p=s.position;
+  const key=[s.location,s.view,s.moving,s.sprinting,s.grounded,p.x.toFixed(3),p.z.toFixed(3),p.yaw.toFixed(3),p.pitch.toFixed(3)].join(':');
+  if(force||lastReportKey!==key){lastReport=now;lastReportKey=key;options.onState?.(s);}
+ };
+ const capacity=()=>{
+  const bounds=host.getBoundingClientRect(),width=Math.max(1,Math.round(bounds.width)),height=Math.max(1,Math.round(bounds.height));
+  renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
+ };
+ capacity();
+ const resize=new ResizeObserver(capacity);resize.observe(host);
+ const focus=()=>host.contains(document.activeElement);
+ const toggleView=()=>{
+  view=view==='first'?'third':'first';
+  report(performance.now(),true);
+ };
+ const clearControls=()=>{
+  keys.clear();externalRight=0;externalForward=0;externalSprint=false;
+  const previousPointer=pointer;pointer=undefined;
+  if(previousPointer!==undefined&&canvas.hasPointerCapture(previousPointer))canvas.releasePointerCapture(previousPointer);
+  canvas.style.cursor='grab';
+ };
+ const keydown=(e:KeyboardEvent)=>{
+  if(!codes.has(e.code)||e.altKey||e.ctrlKey||e.metaKey||!focus()||document.hidden)return;
+  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||/^(?:INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)))return;
+  e.preventDefault();
+  if(e.code==='Space'){if(!e.repeat)fantasiaJump(motion);return;}
+  if(e.code==='KeyV'||e.code==='KeyF'){if(!e.repeat)toggleView();return;}
+  keys.add(e.code);
+ };
+ const keyup=(e:KeyboardEvent)=>{keys.delete(e.code);};
+ const release=()=>{clearControls();previous=0;};
+ const onBlur=()=>{release();};
+ const pointerdown=(e:PointerEvent)=>{
+  if(e.pointerType==='touch'||pointer!==undefined||e.button!==0)return;
+  canvas.focus({preventScroll:true});
+  pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
+  canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
+ };
+ const pointermove=(e:PointerEvent)=>{
+  if(pointer!==e.pointerId)return;
+  fantasiaLook(motion,e.clientX-lastX,e.clientY-lastY);
+  lastX=e.clientX;lastY=e.clientY;
+ };
+ const pointerend=(e:PointerEvent)=>{
+  if(pointer!==e.pointerId)return;
+  pointer=undefined;canvas.style.cursor='grab';
+ };
+ const contextlost=(e:Event)=>{e.preventDefault();lost=true;release();options.onUnavailable?.();};
+ const contextrestored=()=>{lost=false;};
+ const visibility=()=>{if(document.hidden)release();else previous=0;};
+ canvas.addEventListener('pointerdown',pointerdown);
+ canvas.addEventListener('pointermove',pointermove);
+ canvas.addEventListener('pointerup',pointerend);
+ canvas.addEventListener('pointercancel',pointerend);
+ canvas.addEventListener('lostpointercapture',pointerend);
+ canvas.addEventListener('webglcontextlost',contextlost);
+ canvas.addEventListener('webglcontextrestored',contextrestored);
+ canvas.addEventListener('blur',onBlur);
+ window.addEventListener('keydown',keydown);
+ window.addEventListener('keyup',keyup);
+ window.addEventListener('blur',onBlur);
+ document.addEventListener('visibilitychange',visibility);
+ const isDown=(...values:string[])=>values.some(v=>keys.has(v));
+ function frame(now:number){
+  if(disposed)return;
+  frameId=requestAnimationFrame(frame);
+  if(document.hidden||lost)return;
+  const dt=previous?Math.min(.05,(now-previous)/1000):1/60;previous=now;
+  // Q/E are optional accessible camera-only turns; arrows remain movement.
+  if(isDown('KeyQ','KeyE'))fantasiaLook(motion,(Number(isDown('KeyE'))-Number(isDown('KeyQ')))*325*dt,0);
+  const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
+  const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
+  advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
+  clock+=dt*(motion.sprinting?12:8);
+  const wave=motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
+  avatar.group.visible=view==='third';
+  footprint.visible=avatar.group.visible;
+  footprint.position.set(motion.x,terrainHeight(motion.x,motion.z)+.17,motion.z);
+  avatar.group.position.set(motion.x,motion.y,motion.z);
+  avatar.group.rotation.y=-motion.yaw;
+  avatar.limbs.forEach((limb,index)=>{limb.rotation.x=wave*(index<2?1:-1)*(index%2===0?-.39:.45);});
+  avatar.cloak.rotation.x=-.18-(motion.sprinting&&!reduced?.2:0);
+  const cp=Math.cos(motion.pitch);
+  direction.set(Math.sin(motion.yaw)*cp,Math.sin(motion.pitch),-Math.cos(motion.yaw)*cp);
+  target.set(motion.x,motion.y+1.49,motion.z);
+  if(view==='first'){
+   camera.position.copy(target).addScaledVector(direction,.10);
+   camera.lookAt(cast.copy(camera.position).add(direction));
+  } else {
+   desired.copy(target).addScaledVector(direction,-5.8);desired.y+=.95;
+   // Move the camera inward if a wall, terrain crest or tree would obscure the player.
+   cameraPoint.copy(target);
+   for(let i=1;i<=20;i++){
+    cast.copy(target).lerp(desired,i/20);
+    if(cast.y<terrainHeight(cast.x,cast.z)+.30||fantasiaBlocked(cast.x,cast.z,cast.y,.18))break;
+    cameraPoint.copy(cast);
+   }
+   if(cameraPoint.distanceToSquared(target)<.12)cameraPoint.copy(target).addScaledVector(direction,-.31);
+   cameraPoint.y=Math.max(cameraPoint.y,terrainHeight(cameraPoint.x,cameraPoint.z)+.32);
+   camera.position.copy(cameraPoint);
+   camera.lookAt(cast.copy(target).addScaledVector(direction,1.28));
+  }
+  renderer.render(scene,camera);
+  canvas.dataset.view=view;
+  report(now);
+ }
+ frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
+ return {
+  getSnapshot,clearControls,toggleView,
+  setMove(right,forward){externalRight=clampAxis(right);externalForward=clampAxis(forward);},
+  setSprint(sprint){externalSprint=!!sprint;},
+  look(dx,dy){fantasiaLook(motion,dx,dy);},
+  jump(){fantasiaJump(motion);},
+  dispose(){
+   if(disposed)return;disposed=true;release();cancelAnimationFrame(frameId);resize.disconnect();
+   canvas.removeEventListener('pointerdown',pointerdown);
+   canvas.removeEventListener('pointermove',pointermove);
+   canvas.removeEventListener('pointerup',pointerend);
+   canvas.removeEventListener('pointercancel',pointerend);
+   canvas.removeEventListener('lostpointercapture',pointerend);
+   canvas.removeEventListener('webglcontextlost',contextlost);
+   canvas.removeEventListener('webglcontextrestored',contextrestored);
+   canvas.removeEventListener('blur',onBlur);
+   window.removeEventListener('keydown',keydown);
+   window.removeEventListener('keyup',keyup);
+   window.removeEventListener('blur',onBlur);
+   document.removeEventListener('visibilitychange',visibility);
+   releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();
+  },
+ };
+}
