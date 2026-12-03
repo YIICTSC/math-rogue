@@ -63412,6 +63412,1080 @@
       },
       "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
       "sha256": "f1b3774ffccb265095d9269f68d3a89b17a26567550a1c97e28172fbf24d7553"
+    },
+    "vacation-mg_12-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/spawn.ogg",
+      "text": "海面も鏡。逃げ道は全部映ってる。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1813204243,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海面も鏡。逃げ道は全部映ってる。",
+      "raw": {
+        "passed": true,
+        "transcript": "海面も鏡、逃げ道は全部映ってる",
+        "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.1590437889099121,
+        "peak": 0.6403062343597412,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.3482208251953125
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9904682040214539
+          },
+          {
+            "text": "も",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.98887038230896
+          },
+          {
+            "text": "鏡、",
+            "start": 0.84,
+            "end": 1.56,
+            "probability": 0.9945035874843597
+          },
+          {
+            "text": "逃",
+            "start": 1.9,
+            "end": 1.96,
+            "probability": 0.974349319934845
+          },
+          {
+            "text": "げ",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.999871015548706
+          },
+          {
+            "text": "道",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9970556497573853
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9791734218597412
+          },
+          {
+            "text": "全部",
+            "start": 2.56,
+            "end": 2.86,
+            "probability": 0.9762794375419617
+          },
+          {
+            "text": "映",
+            "start": 2.86,
+            "end": 3.34,
+            "probability": 0.8333267569541931
+          },
+          {
+            "text": "ってる",
+            "start": 3.34,
+            "end": 3.52,
+            "probability": 0.8513027429580688
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "海面も鏡、逃げ道は全部映ってる",
+        "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.12245366722345352,
+        "peak": 0.4892047643661499,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.32658612728118896
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9892222881317139
+          },
+          {
+            "text": "も",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9876960515975952
+          },
+          {
+            "text": "鏡、",
+            "start": 0.84,
+            "end": 1.56,
+            "probability": 0.9953037202358246
+          },
+          {
+            "text": "逃",
+            "start": 1.88,
+            "end": 1.96,
+            "probability": 0.9763382375240326
+          },
+          {
+            "text": "げ",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.9998910427093506
+          },
+          {
+            "text": "道",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9964556694030762
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9709582328796387
+          },
+          {
+            "text": "全部",
+            "start": 2.56,
+            "end": 2.84,
+            "probability": 0.9797894954681396
+          },
+          {
+            "text": "映",
+            "start": 2.84,
+            "end": 3.34,
+            "probability": 0.8366844058036804
+          },
+          {
+            "text": "ってる",
+            "start": 3.34,
+            "end": 3.52,
+            "probability": 0.8485005497932434
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "75cc4875ced0c2e7a092460480933188af3607a62e95107281a4aaa56318b1e2"
+    },
+    "vacation-mg_12-attack": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/attack.ogg",
+      "text": "その影、鏡の中から斬る。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1363538098,
+      "seconds": 2.51,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "その影、鏡の中から斬る。",
+      "raw": {
+        "passed": true,
+        "transcript": "その影 鏡の中から切る",
+        "reading": "そのかげかがみのなかからきる",
+        "expected_reading": "そのかげかがみのなかからきる",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.14853407442569733,
+        "peak": 0.7182485461235046,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8999260663986206
+          },
+          {
+            "text": "影",
+            "start": 0.42,
+            "end": 0.86,
+            "probability": 0.954349160194397
+          },
+          {
+            "text": " 鏡",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9946688711643219
+          },
+          {
+            "text": "の",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9937059283256531
+          },
+          {
+            "text": "中",
+            "start": 1.76,
+            "end": 1.9,
+            "probability": 0.9515441060066223
+          },
+          {
+            "text": "から",
+            "start": 1.9,
+            "end": 2.16,
+            "probability": 0.9954738020896912
+          },
+          {
+            "text": "切",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.7867562770843506
+          },
+          {
+            "text": "る",
+            "start": 2.38,
+            "end": 2.48,
+            "probability": 0.9980970025062561
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "その影 鏡の中から切る",
+        "reading": "そのかげかがみのなかからきる",
+        "expected_reading": "そのかげかがみのなかからきる",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.11967463791370392,
+        "peak": 0.574339747428894,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9052998423576355
+          },
+          {
+            "text": "影",
+            "start": 0.42,
+            "end": 0.86,
+            "probability": 0.9457058906555176
+          },
+          {
+            "text": " 鏡",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9954086542129517
+          },
+          {
+            "text": "の",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9931617975234985
+          },
+          {
+            "text": "中",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9412425756454468
+          },
+          {
+            "text": "から",
+            "start": 1.9,
+            "end": 2.14,
+            "probability": 0.9944610595703125
+          },
+          {
+            "text": "切",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.7503088712692261
+          },
+          {
+            "text": "る",
+            "start": 2.38,
+            "end": 2.48,
+            "probability": 0.9973568916320801
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "c4beb75d1ad23767886eace3d091f9a822e3471ce842db7b1274cf5acaec1a2b"
+    },
+    "vacation-mg_12-defense": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defense.ogg",
+      "text": "本物を当てられたら褒めてやる。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 574754397,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "本物を当てられたら褒めてやる。",
+      "raw": {
+        "passed": true,
+        "transcript": "本物を当てられたら褒めてやる",
+        "reading": "ほんものをあてられたらほめてやる",
+        "expected_reading": "ほんものをあてられたらほめてやる",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1643797904253006,
+        "peak": 0.5154421329498291,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8672013878822327
+          },
+          {
+            "text": "物",
+            "start": 0.38,
+            "end": 0.66,
+            "probability": 0.9748632907867432
+          },
+          {
+            "text": "を",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9668977856636047
+          },
+          {
+            "text": "当",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.9625856876373291
+          },
+          {
+            "text": "て",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9991518259048462
+          },
+          {
+            "text": "ら",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.993882417678833
+          },
+          {
+            "text": "れた",
+            "start": 1.24,
+            "end": 1.42,
+            "probability": 0.996161699295044
+          },
+          {
+            "text": "ら",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9985224604606628
+          },
+          {
+            "text": "褒",
+            "start": 1.6,
+            "end": 1.88,
+            "probability": 0.9241295655568441
+          },
+          {
+            "text": "めて",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9969660639762878
+          },
+          {
+            "text": "や",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.9797892570495605
+          },
+          {
+            "text": "る",
+            "start": 2.26,
+            "end": 2.72,
+            "probability": 0.9989534616470337
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.33999999999999986
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "本物を当てられたら褒めてやる",
+        "reading": "ほんものをあてられたらほめてやる",
+        "expected_reading": "ほんものをあてられたらほめてやる",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1341925710439682,
+        "peak": 0.42907440662384033,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8095495104789734
+          },
+          {
+            "text": "物",
+            "start": 0.38,
+            "end": 0.66,
+            "probability": 0.9764420986175537
+          },
+          {
+            "text": "を",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.9685803651809692
+          },
+          {
+            "text": "当",
+            "start": 0.88,
+            "end": 1.0,
+            "probability": 0.9522470235824585
+          },
+          {
+            "text": "て",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.999278724193573
+          },
+          {
+            "text": "ら",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.9926645159721375
+          },
+          {
+            "text": "れた",
+            "start": 1.24,
+            "end": 1.42,
+            "probability": 0.9965134263038635
+          },
+          {
+            "text": "ら",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9987332224845886
+          },
+          {
+            "text": "褒",
+            "start": 1.6,
+            "end": 1.88,
+            "probability": 0.9401192665100098
+          },
+          {
+            "text": "めて",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9962548017501831
+          },
+          {
+            "text": "や",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.955284059047699
+          },
+          {
+            "text": "る",
+            "start": 2.26,
+            "end": 2.72,
+            "probability": 0.9986730813980103
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.33999999999999986
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "97a694b67a8e5d950ee5cc768685dc12e7ad51c2c55b26b126d2cdea77da83bf"
+    },
+    "vacation-mg_12-skill": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/skill.ogg",
+      "text": "ミラータイド！水平線まで複製する！",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 338292199,
+      "seconds": 3.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ミラータイド！水平線まで複製する！",
+      "raw": {
+        "passed": true,
+        "transcript": "ミラー態度 水平線まで複製する",
+        "reading": "みらーたいどすいへいせんまでふくせいする",
+        "expected_reading": "みらーたいどすいへいせんまでふくせいする",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.1469648778438568,
+        "peak": 0.7465124130249023,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ミ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4653231203556061
+          },
+          {
+            "text": "ラ",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9859707951545715
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9920521974563599
+          },
+          {
+            "text": "態",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.8324527740478516
+          },
+          {
+            "text": "度",
+            "start": 0.82,
+            "end": 1.48,
+            "probability": 0.999509334564209
+          },
+          {
+            "text": " 水",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9850584268569946
+          },
+          {
+            "text": "平",
+            "start": 1.96,
+            "end": 2.16,
+            "probability": 0.9968448877334595
+          },
+          {
+            "text": "線",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9874459505081177
+          },
+          {
+            "text": "まで",
+            "start": 2.34,
+            "end": 2.56,
+            "probability": 0.9949780106544495
+          },
+          {
+            "text": "複",
+            "start": 2.56,
+            "end": 2.88,
+            "probability": 0.977774461110433
+          },
+          {
+            "text": "製",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9415143132209778
+          },
+          {
+            "text": "する",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.9945079684257507
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ミラー態度 水平線まで複製する",
+        "reading": "みらーたいどすいへいせんまでふくせいする",
+        "expected_reading": "みらーたいどすいへいせんまでふくせいする",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.1306779682636261,
+        "peak": 0.655380368232727,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ミ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4838084578514099
+          },
+          {
+            "text": "ラ",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9849209189414978
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9901533722877502
+          },
+          {
+            "text": "態",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.8425403237342834
+          },
+          {
+            "text": "度",
+            "start": 0.82,
+            "end": 1.48,
+            "probability": 0.9995823502540588
+          },
+          {
+            "text": " 水",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9854674935340881
+          },
+          {
+            "text": "平",
+            "start": 1.96,
+            "end": 2.16,
+            "probability": 0.9974332451820374
+          },
+          {
+            "text": "線",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9888463616371155
+          },
+          {
+            "text": "まで",
+            "start": 2.34,
+            "end": 2.58,
+            "probability": 0.9950917959213257
+          },
+          {
+            "text": "複",
+            "start": 2.58,
+            "end": 2.88,
+            "probability": 0.9750646551450094
+          },
+          {
+            "text": "製",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9491609334945679
+          },
+          {
+            "text": "する",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.9951210618019104
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "26bd9badecdb20bcaabb534d501a76436733cfd2602ad6cf547b6bcea3dfa074"
+    },
+    "vacation-mg_12-damage": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/damage.ogg",
+      "text": "鏡面にひび……本体を見つけたか。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 20757490,
+      "seconds": 2.7,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鏡面にひび……本体を見つけたか。",
+      "raw": {
+        "passed": true,
+        "transcript": "鏡面にひび、本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.16130021214485168,
+        "peak": 0.6120195984840393,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8486672043800354
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9984985589981079
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9884294271469116
+          },
+          {
+            "text": "ひ",
+            "start": 0.78,
+            "end": 0.98,
+            "probability": 0.36329349875450134
+          },
+          {
+            "text": "び、",
+            "start": 0.98,
+            "end": 1.34,
+            "probability": 0.9951722025871277
+          },
+          {
+            "text": "本",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.9763674139976501
+          },
+          {
+            "text": "体",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9995260238647461
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9971606731414795
+          },
+          {
+            "text": "見",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.9604485034942627
+          },
+          {
+            "text": "つ",
+            "start": 2.24,
+            "end": 2.34,
+            "probability": 0.9968591928482056
+          },
+          {
+            "text": "け",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.9993308782577515
+          },
+          {
+            "text": "た",
+            "start": 2.42,
+            "end": 2.56,
+            "probability": 0.9974064230918884
+          },
+          {
+            "text": "か",
+            "start": 2.56,
+            "end": 2.64,
+            "probability": 0.9920420050621033
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鏡面にひび、本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.12967734038829803,
+        "peak": 0.4891583025455475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8407293856143951
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9979349374771118
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9864692687988281
+          },
+          {
+            "text": "ひ",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.34075939655303955
+          },
+          {
+            "text": "び、",
+            "start": 0.98,
+            "end": 1.32,
+            "probability": 0.9921993613243103
+          },
+          {
+            "text": "本",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.9841942191123962
+          },
+          {
+            "text": "体",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9994571805000305
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9968750476837158
+          },
+          {
+            "text": "見",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.954645037651062
+          },
+          {
+            "text": "つ",
+            "start": 2.26,
+            "end": 2.34,
+            "probability": 0.99647057056427
+          },
+          {
+            "text": "け",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.999186098575592
+          },
+          {
+            "text": "た",
+            "start": 2.42,
+            "end": 2.56,
+            "probability": 0.9939957857131958
+          },
+          {
+            "text": "か",
+            "start": 2.56,
+            "end": 2.64,
+            "probability": 0.9880520105361938
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "91615440082e65cc9ada38b473906ac20d2220b57a1a99f3e099d4d2e73c74e5"
+    },
+    "vacation-mg_12-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defeat.ogg",
+      "text": "鏡が割れた。残るのは本物だけだ。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1155737836,
+      "seconds": 3.21,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鏡が割れた。残るのは本物だけだ。",
+      "raw": {
+        "passed": true,
+        "transcript": "鏡が割れた 残るのは本物だけだ",
+        "reading": "かがみがわれたのこるのはほんものだけだ",
+        "expected_reading": "かがみがわれたのこるのはほんものだけだ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.1606878787279129,
+        "peak": 0.6354506015777588,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9375333189964294
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9926068782806396
+          },
+          {
+            "text": "割",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.986799567937851
+          },
+          {
+            "text": "れた",
+            "start": 0.9,
+            "end": 1.32,
+            "probability": 0.9930732846260071
+          },
+          {
+            "text": " 残",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9974496960639954
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.998699426651001
+          },
+          {
+            "text": "のは",
+            "start": 2.06,
+            "end": 2.26,
+            "probability": 0.9965898990631104
+          },
+          {
+            "text": "本",
+            "start": 2.26,
+            "end": 2.54,
+            "probability": 0.9745758175849915
+          },
+          {
+            "text": "物",
+            "start": 2.54,
+            "end": 2.78,
+            "probability": 0.9862536191940308
+          },
+          {
+            "text": "だけ",
+            "start": 2.78,
+            "end": 3.04,
+            "probability": 0.9811617136001587
+          },
+          {
+            "text": "だ",
+            "start": 3.04,
+            "end": 3.18,
+            "probability": 0.9984673857688904
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鏡が割れた 残るのは本物だけだ",
+        "reading": "かがみがわれたのこるのはほんものだけだ",
+        "expected_reading": "かがみがわれたのこるのはほんものだけだ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.13019441068172455,
+        "peak": 0.5108950734138489,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9358796775341034
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.76,
+            "probability": 0.9909062385559082
+          },
+          {
+            "text": "割",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9841229021549225
+          },
+          {
+            "text": "れた",
+            "start": 0.92,
+            "end": 1.32,
+            "probability": 0.9917126893997192
+          },
+          {
+            "text": " 残",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9967204332351685
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.998854398727417
+          },
+          {
+            "text": "のは",
+            "start": 2.06,
+            "end": 2.26,
+            "probability": 0.9956321120262146
+          },
+          {
+            "text": "本",
+            "start": 2.26,
+            "end": 2.54,
+            "probability": 0.9774981737136841
+          },
+          {
+            "text": "物",
+            "start": 2.54,
+            "end": 2.78,
+            "probability": 0.9830684661865234
+          },
+          {
+            "text": "だけ",
+            "start": 2.78,
+            "end": 3.04,
+            "probability": 0.9803457856178284
+          },
+          {
+            "text": "だ",
+            "start": 3.04,
+            "end": 3.18,
+            "probability": 0.9984482526779175
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "392514dff840f8571529fc035759878be4ec17d2d66f31db2c8550369f707243"
     }
   },
   "references": {
@@ -70950,6 +72024,94 @@
       },
       "seed": 901566455,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_VACATION_MG_12": {
+      "sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "text": "海面も鏡。逃げ道は全部映ってる。",
+      "qa": {
+        "passed": true,
+        "transcript": "海面も鏡、逃げ道は全部映ってる",
+        "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.15453985333442688,
+        "peak": 0.7375596761703491,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.36541232466697693
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9919536709785461
+          },
+          {
+            "text": "も",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9888683557510376
+          },
+          {
+            "text": "鏡、",
+            "start": 0.84,
+            "end": 1.52,
+            "probability": 0.9964273571968079
+          },
+          {
+            "text": "逃",
+            "start": 1.86,
+            "end": 1.94,
+            "probability": 0.9734290838241577
+          },
+          {
+            "text": "げ",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9998857975006104
+          },
+          {
+            "text": "道",
+            "start": 2.04,
+            "end": 2.24,
+            "probability": 0.9956628680229187
+          },
+          {
+            "text": "は",
+            "start": 2.24,
+            "end": 2.5,
+            "probability": 0.992729127407074
+          },
+          {
+            "text": "全部",
+            "start": 2.5,
+            "end": 2.8,
+            "probability": 0.981270432472229
+          },
+          {
+            "text": "映",
+            "start": 2.8,
+            "end": 3.32,
+            "probability": 0.8604646921157837
+          },
+          {
+            "text": "ってる",
+            "start": 3.32,
+            "end": 3.54,
+            "probability": 0.9058244824409485
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.58,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "seed": 685500499,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -288844,7 +290006,2790 @@
       },
       "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
       "sha256": "4bba9a1399ca84c659290dd9a6211187b49149e9e4145d741488d39cd2676338"
+    },
+    "ENEMY_VACATION_MG_12-ref-r0-0": {
+      "passed": true,
+      "transcript": "海面も鏡、逃げ道は全部映ってる",
+      "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+      "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+      "exact": true,
+      "duration": 3.63,
+      "rms": 0.15453985333442688,
+      "peak": 0.7375596761703491,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "海",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.36541232466697693
+        },
+        {
+          "text": "面",
+          "start": 0.4,
+          "end": 0.56,
+          "probability": 0.9919536709785461
+        },
+        {
+          "text": "も",
+          "start": 0.56,
+          "end": 0.84,
+          "probability": 0.9888683557510376
+        },
+        {
+          "text": "鏡、",
+          "start": 0.84,
+          "end": 1.52,
+          "probability": 0.9964273571968079
+        },
+        {
+          "text": "逃",
+          "start": 1.86,
+          "end": 1.94,
+          "probability": 0.9734290838241577
+        },
+        {
+          "text": "げ",
+          "start": 1.94,
+          "end": 2.04,
+          "probability": 0.9998857975006104
+        },
+        {
+          "text": "道",
+          "start": 2.04,
+          "end": 2.24,
+          "probability": 0.9956628680229187
+        },
+        {
+          "text": "は",
+          "start": 2.24,
+          "end": 2.5,
+          "probability": 0.992729127407074
+        },
+        {
+          "text": "全部",
+          "start": 2.5,
+          "end": 2.8,
+          "probability": 0.981270432472229
+        },
+        {
+          "text": "映",
+          "start": 2.8,
+          "end": 3.32,
+          "probability": 0.8604646921157837
+        },
+        {
+          "text": "ってる",
+          "start": 3.32,
+          "end": 3.54,
+          "probability": 0.9058244824409485
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.58,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "vacation-mg_12-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/spawn.ogg",
+      "text": "海面も鏡。逃げ道は全部映ってる。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1813204243,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海面も鏡。逃げ道は全部映ってる。",
+      "raw": {
+        "passed": true,
+        "transcript": "海面も鏡、逃げ道は全部映ってる",
+        "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.1590437889099121,
+        "peak": 0.6403062343597412,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.3482208251953125
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9904682040214539
+          },
+          {
+            "text": "も",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.98887038230896
+          },
+          {
+            "text": "鏡、",
+            "start": 0.84,
+            "end": 1.56,
+            "probability": 0.9945035874843597
+          },
+          {
+            "text": "逃",
+            "start": 1.9,
+            "end": 1.96,
+            "probability": 0.974349319934845
+          },
+          {
+            "text": "げ",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.999871015548706
+          },
+          {
+            "text": "道",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9970556497573853
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9791734218597412
+          },
+          {
+            "text": "全部",
+            "start": 2.56,
+            "end": 2.86,
+            "probability": 0.9762794375419617
+          },
+          {
+            "text": "映",
+            "start": 2.86,
+            "end": 3.34,
+            "probability": 0.8333267569541931
+          },
+          {
+            "text": "ってる",
+            "start": 3.34,
+            "end": 3.52,
+            "probability": 0.8513027429580688
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "海面も鏡、逃げ道は全部映ってる",
+        "reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "expected_reading": "かいめんもかがみにげみちはぜんぶうつってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.12245366722345352,
+        "peak": 0.4892047643661499,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.32658612728118896
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9892222881317139
+          },
+          {
+            "text": "も",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9876960515975952
+          },
+          {
+            "text": "鏡、",
+            "start": 0.84,
+            "end": 1.56,
+            "probability": 0.9953037202358246
+          },
+          {
+            "text": "逃",
+            "start": 1.88,
+            "end": 1.96,
+            "probability": 0.9763382375240326
+          },
+          {
+            "text": "げ",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.9998910427093506
+          },
+          {
+            "text": "道",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9964556694030762
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9709582328796387
+          },
+          {
+            "text": "全部",
+            "start": 2.56,
+            "end": 2.84,
+            "probability": 0.9797894954681396
+          },
+          {
+            "text": "映",
+            "start": 2.84,
+            "end": 3.34,
+            "probability": 0.8366844058036804
+          },
+          {
+            "text": "ってる",
+            "start": 3.34,
+            "end": 3.52,
+            "probability": 0.8485005497932434
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "75cc4875ced0c2e7a092460480933188af3607a62e95107281a4aaa56318b1e2"
+    },
+    "vacation-mg_12-attack-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/attack.ogg",
+      "text": "その影、鏡の中から斬る。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1363538098,
+      "seconds": 2.51,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "その影、鏡の中から斬る。",
+      "raw": {
+        "passed": true,
+        "transcript": "その影 鏡の中から切る",
+        "reading": "そのかげかがみのなかからきる",
+        "expected_reading": "そのかげかがみのなかからきる",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.14853407442569733,
+        "peak": 0.7182485461235046,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8999260663986206
+          },
+          {
+            "text": "影",
+            "start": 0.42,
+            "end": 0.86,
+            "probability": 0.954349160194397
+          },
+          {
+            "text": " 鏡",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9946688711643219
+          },
+          {
+            "text": "の",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9937059283256531
+          },
+          {
+            "text": "中",
+            "start": 1.76,
+            "end": 1.9,
+            "probability": 0.9515441060066223
+          },
+          {
+            "text": "から",
+            "start": 1.9,
+            "end": 2.16,
+            "probability": 0.9954738020896912
+          },
+          {
+            "text": "切",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.7867562770843506
+          },
+          {
+            "text": "る",
+            "start": 2.38,
+            "end": 2.48,
+            "probability": 0.9980970025062561
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "その影 鏡の中から切る",
+        "reading": "そのかげかがみのなかからきる",
+        "expected_reading": "そのかげかがみのなかからきる",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.11967463791370392,
+        "peak": 0.574339747428894,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9052998423576355
+          },
+          {
+            "text": "影",
+            "start": 0.42,
+            "end": 0.86,
+            "probability": 0.9457058906555176
+          },
+          {
+            "text": " 鏡",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9954086542129517
+          },
+          {
+            "text": "の",
+            "start": 1.54,
+            "end": 1.74,
+            "probability": 0.9931617975234985
+          },
+          {
+            "text": "中",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9412425756454468
+          },
+          {
+            "text": "から",
+            "start": 1.9,
+            "end": 2.14,
+            "probability": 0.9944610595703125
+          },
+          {
+            "text": "切",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.7503088712692261
+          },
+          {
+            "text": "る",
+            "start": 2.38,
+            "end": 2.48,
+            "probability": 0.9973568916320801
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "c4beb75d1ad23767886eace3d091f9a822e3471ce842db7b1274cf5acaec1a2b"
+    },
+    "vacation-mg_12-defense-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defense.ogg",
+      "text": "本物を当てられたら褒めてやる。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 574754397,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "本物を当てられたら褒めてやる。",
+      "raw": {
+        "passed": true,
+        "transcript": "本物を当てられたら褒めてやる",
+        "reading": "ほんものをあてられたらほめてやる",
+        "expected_reading": "ほんものをあてられたらほめてやる",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1643797904253006,
+        "peak": 0.5154421329498291,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8672013878822327
+          },
+          {
+            "text": "物",
+            "start": 0.38,
+            "end": 0.66,
+            "probability": 0.9748632907867432
+          },
+          {
+            "text": "を",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9668977856636047
+          },
+          {
+            "text": "当",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.9625856876373291
+          },
+          {
+            "text": "て",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9991518259048462
+          },
+          {
+            "text": "ら",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.993882417678833
+          },
+          {
+            "text": "れた",
+            "start": 1.24,
+            "end": 1.42,
+            "probability": 0.996161699295044
+          },
+          {
+            "text": "ら",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9985224604606628
+          },
+          {
+            "text": "褒",
+            "start": 1.6,
+            "end": 1.88,
+            "probability": 0.9241295655568441
+          },
+          {
+            "text": "めて",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9969660639762878
+          },
+          {
+            "text": "や",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.9797892570495605
+          },
+          {
+            "text": "る",
+            "start": 2.26,
+            "end": 2.72,
+            "probability": 0.9989534616470337
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.33999999999999986
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "本物を当てられたら褒めてやる",
+        "reading": "ほんものをあてられたらほめてやる",
+        "expected_reading": "ほんものをあてられたらほめてやる",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1341925710439682,
+        "peak": 0.42907440662384033,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8095495104789734
+          },
+          {
+            "text": "物",
+            "start": 0.38,
+            "end": 0.66,
+            "probability": 0.9764420986175537
+          },
+          {
+            "text": "を",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.9685803651809692
+          },
+          {
+            "text": "当",
+            "start": 0.88,
+            "end": 1.0,
+            "probability": 0.9522470235824585
+          },
+          {
+            "text": "て",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.999278724193573
+          },
+          {
+            "text": "ら",
+            "start": 1.12,
+            "end": 1.24,
+            "probability": 0.9926645159721375
+          },
+          {
+            "text": "れた",
+            "start": 1.24,
+            "end": 1.42,
+            "probability": 0.9965134263038635
+          },
+          {
+            "text": "ら",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9987332224845886
+          },
+          {
+            "text": "褒",
+            "start": 1.6,
+            "end": 1.88,
+            "probability": 0.9401192665100098
+          },
+          {
+            "text": "めて",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9962548017501831
+          },
+          {
+            "text": "や",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.955284059047699
+          },
+          {
+            "text": "る",
+            "start": 2.26,
+            "end": 2.72,
+            "probability": 0.9986730813980103
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.33999999999999986
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "97a694b67a8e5d950ee5cc768685dc12e7ad51c2c55b26b126d2cdea77da83bf"
+    },
+    "vacation-mg_12-skill-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/skill.ogg",
+      "text": "ミラータイド！水平線まで複製する！",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 338292199,
+      "seconds": 3.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ミラータイド！水平線まで複製する！",
+      "raw": {
+        "passed": true,
+        "transcript": "ミラー態度 水平線まで複製する",
+        "reading": "みらーたいどすいへいせんまでふくせいする",
+        "expected_reading": "みらーたいどすいへいせんまでふくせいする",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.1469648778438568,
+        "peak": 0.7465124130249023,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ミ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4653231203556061
+          },
+          {
+            "text": "ラ",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9859707951545715
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9920521974563599
+          },
+          {
+            "text": "態",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.8324527740478516
+          },
+          {
+            "text": "度",
+            "start": 0.82,
+            "end": 1.48,
+            "probability": 0.999509334564209
+          },
+          {
+            "text": " 水",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9850584268569946
+          },
+          {
+            "text": "平",
+            "start": 1.96,
+            "end": 2.16,
+            "probability": 0.9968448877334595
+          },
+          {
+            "text": "線",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9874459505081177
+          },
+          {
+            "text": "まで",
+            "start": 2.34,
+            "end": 2.56,
+            "probability": 0.9949780106544495
+          },
+          {
+            "text": "複",
+            "start": 2.56,
+            "end": 2.88,
+            "probability": 0.977774461110433
+          },
+          {
+            "text": "製",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9415143132209778
+          },
+          {
+            "text": "する",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.9945079684257507
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ミラー態度 水平線まで複製する",
+        "reading": "みらーたいどすいへいせんまでふくせいする",
+        "expected_reading": "みらーたいどすいへいせんまでふくせいする",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.1306779682636261,
+        "peak": 0.655380368232727,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ミ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.4838084578514099
+          },
+          {
+            "text": "ラ",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9849209189414978
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9901533722877502
+          },
+          {
+            "text": "態",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.8425403237342834
+          },
+          {
+            "text": "度",
+            "start": 0.82,
+            "end": 1.48,
+            "probability": 0.9995823502540588
+          },
+          {
+            "text": " 水",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9854674935340881
+          },
+          {
+            "text": "平",
+            "start": 1.96,
+            "end": 2.16,
+            "probability": 0.9974332451820374
+          },
+          {
+            "text": "線",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9888463616371155
+          },
+          {
+            "text": "まで",
+            "start": 2.34,
+            "end": 2.58,
+            "probability": 0.9950917959213257
+          },
+          {
+            "text": "複",
+            "start": 2.58,
+            "end": 2.88,
+            "probability": 0.9750646551450094
+          },
+          {
+            "text": "製",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9491609334945679
+          },
+          {
+            "text": "する",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.9951210618019104
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "26bd9badecdb20bcaabb534d501a76436733cfd2602ad6cf547b6bcea3dfa074"
+    },
+    "vacation-mg_12-damage-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/damage.ogg",
+      "text": "鏡面にひび……本体を見つけたか。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1737381096,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鏡面にひび……本体を見つけたか。",
+      "raw": {
+        "passed": false,
+        "transcript": "鏡面にひび 本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.15126848220825195,
+        "peak": 0.7312521934509277,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8342267274856567
+          },
+          {
+            "text": "面",
+            "start": 0.42,
+            "end": 0.58,
+            "probability": 0.9988359808921814
+          },
+          {
+            "text": "に",
+            "start": 0.58,
+            "end": 0.88,
+            "probability": 0.9874842762947083
+          },
+          {
+            "text": "ひ",
+            "start": 0.88,
+            "end": 1.08,
+            "probability": 0.37295883893966675
+          },
+          {
+            "text": "び",
+            "start": 1.08,
+            "end": 1.7,
+            "probability": 0.993420422077179
+          },
+          {
+            "text": " 本",
+            "start": 2.06,
+            "end": 2.14,
+            "probability": 0.9856231212615967
+          },
+          {
+            "text": "体",
+            "start": 2.14,
+            "end": 2.32,
+            "probability": 0.999395489692688
+          },
+          {
+            "text": "を",
+            "start": 2.32,
+            "end": 2.54,
+            "probability": 0.9952570796012878
+          },
+          {
+            "text": "見",
+            "start": 2.54,
+            "end": 2.7,
+            "probability": 0.9433938264846802
+          },
+          {
+            "text": "つ",
+            "start": 2.7,
+            "end": 2.78,
+            "probability": 0.9956322312355042
+          },
+          {
+            "text": "け",
+            "start": 2.78,
+            "end": 2.88,
+            "probability": 0.999184787273407
+          },
+          {
+            "text": "た",
+            "start": 2.88,
+            "end": 2.98,
+            "probability": 0.9980828762054443
+          },
+          {
+            "text": "か",
+            "start": 2.98,
+            "end": 3.04,
+            "probability": 0.9925002455711365
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.138375,
+            "end": 1.827187
+          }
+        ],
+        "last_sound": 3.02,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "鏡面にひび 本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.12914356589317322,
+        "peak": 0.6082360148429871,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8190703392028809
+          },
+          {
+            "text": "面",
+            "start": 0.42,
+            "end": 0.58,
+            "probability": 0.9986187219619751
+          },
+          {
+            "text": "に",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.9882994890213013
+          },
+          {
+            "text": "ひ",
+            "start": 0.86,
+            "end": 1.08,
+            "probability": 0.34355032444000244
+          },
+          {
+            "text": "び",
+            "start": 1.08,
+            "end": 1.7,
+            "probability": 0.9929707646369934
+          },
+          {
+            "text": " 本",
+            "start": 2.06,
+            "end": 2.14,
+            "probability": 0.9859158992767334
+          },
+          {
+            "text": "体",
+            "start": 2.14,
+            "end": 2.34,
+            "probability": 0.9993809461593628
+          },
+          {
+            "text": "を",
+            "start": 2.34,
+            "end": 2.56,
+            "probability": 0.9951565265655518
+          },
+          {
+            "text": "見",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.950866162776947
+          },
+          {
+            "text": "つ",
+            "start": 2.7,
+            "end": 2.78,
+            "probability": 0.9965987801551819
+          },
+          {
+            "text": "け",
+            "start": 2.78,
+            "end": 2.88,
+            "probability": 0.9992173910140991
+          },
+          {
+            "text": "た",
+            "start": 2.88,
+            "end": 2.98,
+            "probability": 0.998038113117218
+          },
+          {
+            "text": "か",
+            "start": 2.98,
+            "end": 3.04,
+            "probability": 0.9924004077911377
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.138792,
+            "end": 1.829875
+          }
+        ],
+        "last_sound": 3.02,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "7a64ba0681f92c8a4f771be43ff6fd7adef6b518838637d6c1606b03f337b38c"
+    },
+    "vacation-mg_12-damage-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/damage.ogg",
+      "text": "鏡面にひび……本体を見つけたか。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 20757490,
+      "seconds": 2.7,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鏡面にひび……本体を見つけたか。",
+      "raw": {
+        "passed": true,
+        "transcript": "鏡面にひび、本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.16130021214485168,
+        "peak": 0.6120195984840393,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8486672043800354
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9984985589981079
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.78,
+            "probability": 0.9884294271469116
+          },
+          {
+            "text": "ひ",
+            "start": 0.78,
+            "end": 0.98,
+            "probability": 0.36329349875450134
+          },
+          {
+            "text": "び、",
+            "start": 0.98,
+            "end": 1.34,
+            "probability": 0.9951722025871277
+          },
+          {
+            "text": "本",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.9763674139976501
+          },
+          {
+            "text": "体",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9995260238647461
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9971606731414795
+          },
+          {
+            "text": "見",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.9604485034942627
+          },
+          {
+            "text": "つ",
+            "start": 2.24,
+            "end": 2.34,
+            "probability": 0.9968591928482056
+          },
+          {
+            "text": "け",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.9993308782577515
+          },
+          {
+            "text": "た",
+            "start": 2.42,
+            "end": 2.56,
+            "probability": 0.9974064230918884
+          },
+          {
+            "text": "か",
+            "start": 2.56,
+            "end": 2.64,
+            "probability": 0.9920420050621033
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鏡面にひび、本体を見つけたか",
+        "reading": "きょうめんにひびほんたいをみつけたか",
+        "expected_reading": "きょうめんにひびほんたいをみつけたか",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.12967734038829803,
+        "peak": 0.4891583025455475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8407293856143951
+          },
+          {
+            "text": "面",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9979349374771118
+          },
+          {
+            "text": "に",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9864692687988281
+          },
+          {
+            "text": "ひ",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.34075939655303955
+          },
+          {
+            "text": "び、",
+            "start": 0.98,
+            "end": 1.32,
+            "probability": 0.9921993613243103
+          },
+          {
+            "text": "本",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.9841942191123962
+          },
+          {
+            "text": "体",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9994571805000305
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9968750476837158
+          },
+          {
+            "text": "見",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.954645037651062
+          },
+          {
+            "text": "つ",
+            "start": 2.26,
+            "end": 2.34,
+            "probability": 0.99647057056427
+          },
+          {
+            "text": "け",
+            "start": 2.34,
+            "end": 2.42,
+            "probability": 0.999186098575592
+          },
+          {
+            "text": "た",
+            "start": 2.42,
+            "end": 2.56,
+            "probability": 0.9939957857131958
+          },
+          {
+            "text": "か",
+            "start": 2.56,
+            "end": 2.64,
+            "probability": 0.9880520105361938
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "91615440082e65cc9ada38b473906ac20d2220b57a1a99f3e099d4d2e73c74e5"
+    },
+    "vacation-mg_12-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defeat.ogg",
+      "text": "鏡が割れた。残るのは本物だけだ。",
+      "speaker": "ENEMY_VACATION_MG_12",
+      "gender": "male",
+      "seed": 1155737836,
+      "seconds": 3.21,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鏡氷の海辺幻術師。外見は鏡氷の海辺幻術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鏡が割れた。残るのは本物だけだ。",
+      "raw": {
+        "passed": true,
+        "transcript": "鏡が割れた 残るのは本物だけだ",
+        "reading": "かがみがわれたのこるのはほんものだけだ",
+        "expected_reading": "かがみがわれたのこるのはほんものだけだ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.1606878787279129,
+        "peak": 0.6354506015777588,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9375333189964294
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9926068782806396
+          },
+          {
+            "text": "割",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.986799567937851
+          },
+          {
+            "text": "れた",
+            "start": 0.9,
+            "end": 1.32,
+            "probability": 0.9930732846260071
+          },
+          {
+            "text": " 残",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9974496960639954
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.998699426651001
+          },
+          {
+            "text": "のは",
+            "start": 2.06,
+            "end": 2.26,
+            "probability": 0.9965898990631104
+          },
+          {
+            "text": "本",
+            "start": 2.26,
+            "end": 2.54,
+            "probability": 0.9745758175849915
+          },
+          {
+            "text": "物",
+            "start": 2.54,
+            "end": 2.78,
+            "probability": 0.9862536191940308
+          },
+          {
+            "text": "だけ",
+            "start": 2.78,
+            "end": 3.04,
+            "probability": 0.9811617136001587
+          },
+          {
+            "text": "だ",
+            "start": 3.04,
+            "end": 3.18,
+            "probability": 0.9984673857688904
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鏡が割れた 残るのは本物だけだ",
+        "reading": "かがみがわれたのこるのはほんものだけだ",
+        "expected_reading": "かがみがわれたのこるのはほんものだけだ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.13019441068172455,
+        "peak": 0.5108950734138489,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鏡",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9358796775341034
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.76,
+            "probability": 0.9909062385559082
+          },
+          {
+            "text": "割",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9841229021549225
+          },
+          {
+            "text": "れた",
+            "start": 0.92,
+            "end": 1.32,
+            "probability": 0.9917126893997192
+          },
+          {
+            "text": " 残",
+            "start": 1.74,
+            "end": 1.92,
+            "probability": 0.9967204332351685
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.998854398727417
+          },
+          {
+            "text": "のは",
+            "start": 2.06,
+            "end": 2.26,
+            "probability": 0.9956321120262146
+          },
+          {
+            "text": "本",
+            "start": 2.26,
+            "end": 2.54,
+            "probability": 0.9774981737136841
+          },
+          {
+            "text": "物",
+            "start": 2.54,
+            "end": 2.78,
+            "probability": 0.9830684661865234
+          },
+          {
+            "text": "だけ",
+            "start": 2.78,
+            "end": 3.04,
+            "probability": 0.9803457856178284
+          },
+          {
+            "text": "だ",
+            "start": 3.04,
+            "end": 3.18,
+            "probability": 0.9984482526779175
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8bc665b81d75bb5e823e0607fa940754922b51c5f0e7bc5b1cdb9cd8abd25a3a",
+      "sha256": "392514dff840f8571529fc035759878be4ec17d2d66f31db2c8550369f707243"
+    },
+    "ENEMY_VACATION_MG_13-ref-r0-0": {
+      "passed": false,
+      "transcript": "来命は前奏だ 四季棒から目を離すな",
+      "reading": "らいいのちはぜんそうだしきぼうからめをはなすな",
+      "expected_reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+      "exact": false,
+      "duration": 4.05,
+      "rms": 0.13115960359573364,
+      "peak": 0.871697187423706,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "来",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.8287931084632874
+        },
+        {
+          "text": "命",
+          "start": 0.54,
+          "end": 0.7,
+          "probability": 0.6035822033882141
+        },
+        {
+          "text": "は",
+          "start": 0.7,
+          "end": 0.9,
+          "probability": 0.9892099499702454
+        },
+        {
+          "text": "前",
+          "start": 0.9,
+          "end": 1.1,
+          "probability": 0.625078022480011
+        },
+        {
+          "text": "奏",
+          "start": 1.1,
+          "end": 1.36,
+          "probability": 0.774233341217041
+        },
+        {
+          "text": "だ",
+          "start": 1.36,
+          "end": 2.04,
+          "probability": 0.9733004570007324
+        },
+        {
+          "text": " 四",
+          "start": 2.16,
+          "end": 2.26,
+          "probability": 0.37622272968292236
+        },
+        {
+          "text": "季",
+          "start": 2.26,
+          "end": 2.4,
+          "probability": 0.9070313274860382
+        },
+        {
+          "text": "棒",
+          "start": 2.4,
+          "end": 2.54,
+          "probability": 0.33560711145401
+        },
+        {
+          "text": "から",
+          "start": 2.54,
+          "end": 2.78,
+          "probability": 0.9952397346496582
+        },
+        {
+          "text": "目",
+          "start": 2.78,
+          "end": 2.98,
+          "probability": 0.9791895151138306
+        },
+        {
+          "text": "を",
+          "start": 2.98,
+          "end": 3.14,
+          "probability": 0.9986733198165894
+        },
+        {
+          "text": "離",
+          "start": 3.14,
+          "end": 3.3,
+          "probability": 0.7868227958679199
+        },
+        {
+          "text": "す",
+          "start": 3.3,
+          "end": 3.5,
+          "probability": 0.9869574308395386
+        },
+        {
+          "text": "な",
+          "start": 3.5,
+          "end": 3.6,
+          "probability": 0.9897366762161255
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.485187,
+          "end": 2.044021
+        }
+      ],
+      "last_sound": 3.62,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_VACATION_MG_13-ref-r0-1": {
+      "passed": false,
+      "transcript": "来命は前奏だ 四季帽から目を離すな",
+      "reading": "らいいのちはぜんそうだしきぼうからめをはなすな",
+      "expected_reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+      "exact": false,
+      "duration": 3.56,
+      "rms": 0.13696371018886566,
+      "peak": 0.9960767030715942,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "来",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.786645233631134
+        },
+        {
+          "text": "命",
+          "start": 0.44,
+          "end": 0.62,
+          "probability": 0.7288335561752319
+        },
+        {
+          "text": "は",
+          "start": 0.62,
+          "end": 0.78,
+          "probability": 0.9859141111373901
+        },
+        {
+          "text": "前",
+          "start": 0.78,
+          "end": 0.96,
+          "probability": 0.5236732363700867
+        },
+        {
+          "text": "奏",
+          "start": 0.96,
+          "end": 1.16,
+          "probability": 0.6840553730726242
+        },
+        {
+          "text": "だ",
+          "start": 1.16,
+          "end": 1.58,
+          "probability": 0.9886534810066223
+        },
+        {
+          "text": " 四",
+          "start": 1.76,
+          "end": 1.88,
+          "probability": 0.263910710811615
+        },
+        {
+          "text": "季",
+          "start": 1.88,
+          "end": 2.0,
+          "probability": 0.7617082893848419
+        },
+        {
+          "text": "帽",
+          "start": 2.0,
+          "end": 2.12,
+          "probability": 0.5429187566041946
+        },
+        {
+          "text": "から",
+          "start": 2.12,
+          "end": 2.3,
+          "probability": 0.9834097623825073
+        },
+        {
+          "text": "目",
+          "start": 2.3,
+          "end": 2.52,
+          "probability": 0.9294993281364441
+        },
+        {
+          "text": "を",
+          "start": 2.52,
+          "end": 2.7,
+          "probability": 0.9989675283432007
+        },
+        {
+          "text": "離",
+          "start": 2.7,
+          "end": 2.88,
+          "probability": 0.8885486125946045
+        },
+        {
+          "text": "す",
+          "start": 2.88,
+          "end": 3.06,
+          "probability": 0.9863646030426025
+        },
+        {
+          "text": "な",
+          "start": 3.06,
+          "end": 3.16,
+          "probability": 0.9642142653465271
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.14,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_13-ref-r0-2": {
+      "passed": false,
+      "transcript": "雷鳴は前奏だ 四季棒から目を離すな",
+      "reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+      "expected_reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+      "exact": true,
+      "duration": 4.54,
+      "rms": 0.11685189604759216,
+      "peak": 0.9401178359985352,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "雷",
+          "start": 0.0,
+          "end": 0.64,
+          "probability": 0.5904843583703041
+        },
+        {
+          "text": "鳴",
+          "start": 0.64,
+          "end": 0.78,
+          "probability": 0.9671368896961212
+        },
+        {
+          "text": "は",
+          "start": 0.78,
+          "end": 1.0,
+          "probability": 0.9684087038040161
+        },
+        {
+          "text": "前",
+          "start": 1.0,
+          "end": 1.28,
+          "probability": 0.6063321232795715
+        },
+        {
+          "text": "奏",
+          "start": 1.28,
+          "end": 1.54,
+          "probability": 0.8228933215141296
+        },
+        {
+          "text": "だ",
+          "start": 1.54,
+          "end": 2.34,
+          "probability": 0.979335606098175
+        },
+        {
+          "text": " 四",
+          "start": 2.5,
+          "end": 2.64,
+          "probability": 0.2711314558982849
+        },
+        {
+          "text": "季",
+          "start": 2.64,
+          "end": 2.78,
+          "probability": 0.8681275844573975
+        },
+        {
+          "text": "棒",
+          "start": 2.78,
+          "end": 2.92,
+          "probability": 0.3672437071800232
+        },
+        {
+          "text": "から",
+          "start": 2.92,
+          "end": 3.16,
+          "probability": 0.9844352602958679
+        },
+        {
+          "text": "目",
+          "start": 3.16,
+          "end": 3.38,
+          "probability": 0.9287360906600952
+        },
+        {
+          "text": "を",
+          "start": 3.38,
+          "end": 3.56,
+          "probability": 0.99777752161026
+        },
+        {
+          "text": "離",
+          "start": 3.56,
+          "end": 3.72,
+          "probability": 0.8029100894927979
+        },
+        {
+          "text": "す",
+          "start": 3.72,
+          "end": 3.94,
+          "probability": 0.9880751967430115
+        },
+        {
+          "text": "な",
+          "start": 3.94,
+          "end": 4.06,
+          "probability": 0.9747719764709473
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.798812,
+          "end": 2.374396
+        }
+      ],
+      "last_sound": 4.0600000000000005,
+      "tail_after_asr": 8.881784197001252e-16
+    },
+    "ENEMY_VACATION_MG_14-ref-r0-0": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷点火だ",
+      "reading": "まなつでもこのやりのさきだけはひょうてんひだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 3.77,
+      "rms": 0.14145046472549438,
+      "peak": 0.84089195728302,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.7709513306617737
+        },
+        {
+          "text": "夏",
+          "start": 0.44,
+          "end": 0.68,
+          "probability": 0.9863280057907104
+        },
+        {
+          "text": "でも",
+          "start": 0.68,
+          "end": 1.12,
+          "probability": 0.9894400238990784
+        },
+        {
+          "text": "この",
+          "start": 1.12,
+          "end": 1.54,
+          "probability": 0.6616246104240417
+        },
+        {
+          "text": "槍",
+          "start": 1.54,
+          "end": 1.78,
+          "probability": 0.9871508777141571
+        },
+        {
+          "text": "の",
+          "start": 1.78,
+          "end": 1.96,
+          "probability": 0.9939498901367188
+        },
+        {
+          "text": "先",
+          "start": 1.96,
+          "end": 2.08,
+          "probability": 0.9893508553504944
+        },
+        {
+          "text": "だけ",
+          "start": 2.08,
+          "end": 2.34,
+          "probability": 0.9873097538948059
+        },
+        {
+          "text": "は",
+          "start": 2.34,
+          "end": 2.54,
+          "probability": 0.9907186627388
+        },
+        {
+          "text": "氷",
+          "start": 2.54,
+          "end": 2.84,
+          "probability": 0.7774078249931335
+        },
+        {
+          "text": "点",
+          "start": 2.84,
+          "end": 3.04,
+          "probability": 0.5335424542427063
+        },
+        {
+          "text": "火",
+          "start": 3.04,
+          "end": 3.2,
+          "probability": 0.770411491394043
+        },
+        {
+          "text": "だ",
+          "start": 3.2,
+          "end": 3.44,
+          "probability": 0.9868316650390625
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.38,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_14-ref-r0-1": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷天下だ",
+      "reading": "まなつでもこのやりのさきだけはこおりてんかだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 3.32,
+      "rms": 0.15743479132652283,
+      "peak": 0.8172929286956787,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.8732820749282837
+        },
+        {
+          "text": "夏",
+          "start": 0.34,
+          "end": 0.52,
+          "probability": 0.985542893409729
+        },
+        {
+          "text": "でも",
+          "start": 0.52,
+          "end": 1.06,
+          "probability": 0.9937180280685425
+        },
+        {
+          "text": "この",
+          "start": 1.06,
+          "end": 1.48,
+          "probability": 0.8461788892745972
+        },
+        {
+          "text": "槍",
+          "start": 1.48,
+          "end": 1.74,
+          "probability": 0.9778127372264862
+        },
+        {
+          "text": "の",
+          "start": 1.74,
+          "end": 1.94,
+          "probability": 0.9949476718902588
+        },
+        {
+          "text": "先",
+          "start": 1.94,
+          "end": 2.04,
+          "probability": 0.9876789450645447
+        },
+        {
+          "text": "だけ",
+          "start": 2.04,
+          "end": 2.32,
+          "probability": 0.980797290802002
+        },
+        {
+          "text": "は",
+          "start": 2.32,
+          "end": 2.58,
+          "probability": 0.9923151135444641
+        },
+        {
+          "text": "氷",
+          "start": 2.58,
+          "end": 2.82,
+          "probability": 0.7415908128023148
+        },
+        {
+          "text": "天",
+          "start": 2.82,
+          "end": 2.96,
+          "probability": 0.41670843958854675
+        },
+        {
+          "text": "下",
+          "start": 2.96,
+          "end": 3.1,
+          "probability": 0.901308000087738
+        },
+        {
+          "text": "だ",
+          "start": 3.1,
+          "end": 3.3,
+          "probability": 0.927764356136322
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.2600000000000002,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_14-ref-r0-2": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷天下だ",
+      "reading": "まなつでもこのやりのさきだけはこおりてんかだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 4.22,
+      "rms": 0.14993400871753693,
+      "peak": 0.9748021960258484,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.9164246916770935
+        },
+        {
+          "text": "夏",
+          "start": 0.38,
+          "end": 0.58,
+          "probability": 0.9871212840080261
+        },
+        {
+          "text": "でも",
+          "start": 0.58,
+          "end": 1.24,
+          "probability": 0.9963524341583252
+        },
+        {
+          "text": "この",
+          "start": 1.24,
+          "end": 1.8,
+          "probability": 0.825185239315033
+        },
+        {
+          "text": "槍",
+          "start": 1.8,
+          "end": 2.12,
+          "probability": 0.9804633259773254
+        },
+        {
+          "text": "の",
+          "start": 2.12,
+          "end": 2.34,
+          "probability": 0.9918930530548096
+        },
+        {
+          "text": "先",
+          "start": 2.34,
+          "end": 2.46,
+          "probability": 0.9785633683204651
+        },
+        {
+          "text": "だけ",
+          "start": 2.46,
+          "end": 2.78,
+          "probability": 0.9890946745872498
+        },
+        {
+          "text": "は",
+          "start": 2.78,
+          "end": 3.04,
+          "probability": 0.9914387464523315
+        },
+        {
+          "text": "氷",
+          "start": 3.04,
+          "end": 3.32,
+          "probability": 0.7591955661773682
+        },
+        {
+          "text": "天",
+          "start": 3.32,
+          "end": 3.5,
+          "probability": 0.4363429546356201
+        },
+        {
+          "text": "下",
+          "start": 3.5,
+          "end": 3.62,
+          "probability": 0.9341108798980713
+        },
+        {
+          "text": "だ",
+          "start": 3.62,
+          "end": 3.9,
+          "probability": 0.9890196919441223
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.8200000000000003,
+      "tail_after_asr": 0
+    },
+    "standard-mg_03-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1857820751,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、透明場、せいせい!",
+        "reading": "てやとうめいばせいせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.37,
+        "rms": 0.13604633510112762,
+        "peak": 0.8504667282104492,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.45668408274650574
+          },
+          {
+            "text": "や、",
+            "start": 0.24,
+            "end": 0.86,
+            "probability": 0.9275139570236206
+          },
+          {
+            "text": "透",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.6034786701202393
+          },
+          {
+            "text": "明",
+            "start": 1.32,
+            "end": 1.46,
+            "probability": 0.9997084736824036
+          },
+          {
+            "text": "場、",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.4453839957714081
+          },
+          {
+            "text": "せ",
+            "start": 1.98,
+            "end": 2.1,
+            "probability": 0.320523738861084
+          },
+          {
+            "text": "い",
+            "start": 2.1,
+            "end": 2.14,
+            "probability": 0.7606984376907349
+          },
+          {
+            "text": "せ",
+            "start": 2.14,
+            "end": 2.2,
+            "probability": 0.9559111595153809
+          },
+          {
+            "text": "い!",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9752179384231567
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、透明場、せいせい!",
+        "reading": "てやとうめいばせいせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.37,
+        "rms": 0.10816690325737,
+        "peak": 0.668305516242981,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.46839484572410583
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.84,
+            "probability": 0.9380164742469788
+          },
+          {
+            "text": "透",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.6137383580207825
+          },
+          {
+            "text": "明",
+            "start": 1.32,
+            "end": 1.46,
+            "probability": 0.9996852874755859
+          },
+          {
+            "text": "場、",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.4343714416027069
+          },
+          {
+            "text": "せ",
+            "start": 1.96,
+            "end": 2.06,
+            "probability": 0.28655609488487244
+          },
+          {
+            "text": "い",
+            "start": 2.06,
+            "end": 2.14,
+            "probability": 0.6684712767601013
+          },
+          {
+            "text": "せ",
+            "start": 2.14,
+            "end": 2.2,
+            "probability": 0.9322697520256042
+          },
+          {
+            "text": "い!",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9771507978439331
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "cd67305a9743b84c567130d6fc8273c62f82a8c33b247bcead2c21818f014117"
+    },
+    "standard-mg_03-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 20771167,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てやっ 透明まっせい",
+        "reading": "てやっとうめいまっせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.13181297481060028,
+        "peak": 0.6343305110931396,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.25516277551651
+          },
+          {
+            "text": "や",
+            "start": 0.26,
+            "end": 1.02,
+            "probability": 0.8568364381790161
+          },
+          {
+            "text": "っ",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.606102705001831
+          },
+          {
+            "text": " 透",
+            "start": 1.38,
+            "end": 1.42,
+            "probability": 0.6833435297012329
+          },
+          {
+            "text": "明",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9912369251251221
+          },
+          {
+            "text": "ま",
+            "start": 1.6,
+            "end": 1.84,
+            "probability": 0.2755233943462372
+          },
+          {
+            "text": "っ",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9357574582099915
+          },
+          {
+            "text": "せ",
+            "start": 1.96,
+            "end": 1.98,
+            "probability": 0.9747330546379089
+          },
+          {
+            "text": "い",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.9425505995750427
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てやっ 透明まっせい",
+        "reading": "てやっとうめいまっせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10687562823295593,
+        "peak": 0.5164839625358582,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.24042533338069916
+          },
+          {
+            "text": "や",
+            "start": 0.26,
+            "end": 1.04,
+            "probability": 0.8596435189247131
+          },
+          {
+            "text": "っ",
+            "start": 1.04,
+            "end": 1.22,
+            "probability": 0.5366415977478027
+          },
+          {
+            "text": " 透",
+            "start": 1.36,
+            "end": 1.42,
+            "probability": 0.7307378053665161
+          },
+          {
+            "text": "明",
+            "start": 1.42,
+            "end": 1.6,
+            "probability": 0.9869018197059631
+          },
+          {
+            "text": "ま",
+            "start": 1.6,
+            "end": 1.84,
+            "probability": 0.2643652558326721
+          },
+          {
+            "text": "っ",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9238433837890625
+          },
+          {
+            "text": "せ",
+            "start": 1.96,
+            "end": 1.98,
+            "probability": 0.9784061908721924
+          },
+          {
+            "text": "い",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.9289807677268982
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "fa605fcc563f3e0d9a75ebffbaaa9bad4d7d11f34d1609773e3678f657ca5b4c"
+    },
+    "standard-mg_03-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/attack.ogg",
+      "text": "てやっ！透明刃、生成！",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 251457767,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！透明刃、生成！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや 透明場 先生",
+        "reading": "てやとうめいばせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.13317573070526123,
+        "peak": 0.6952491998672485,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.23780104517936707
+          },
+          {
+            "text": "や",
+            "start": 0.3,
+            "end": 0.94,
+            "probability": 0.9241709113121033
+          },
+          {
+            "text": " 透",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.8159525394439697
+          },
+          {
+            "text": "明",
+            "start": 1.44,
+            "end": 1.62,
+            "probability": 0.9990390539169312
+          },
+          {
+            "text": "場",
+            "start": 1.62,
+            "end": 2.0,
+            "probability": 0.29506874084472656
+          },
+          {
+            "text": " 先生",
+            "start": 2.3,
+            "end": 2.5,
+            "probability": 0.6708047986030579
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.406,
+            "end": 0.990021
+          }
+        ],
+        "last_sound": 2.6,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや 透明場 先生",
+        "reading": "てやとうめいばせんせい",
+        "expected_reading": "てやっとうめいはせいせい",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.11235392838716507,
+        "peak": 0.5602443218231201,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.22212505340576172
+          },
+          {
+            "text": "や",
+            "start": 0.32,
+            "end": 0.94,
+            "probability": 0.9063910245895386
+          },
+          {
+            "text": " 透",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.8247184753417969
+          },
+          {
+            "text": "明",
+            "start": 1.44,
+            "end": 1.62,
+            "probability": 0.998995840549469
+          },
+          {
+            "text": "場",
+            "start": 1.62,
+            "end": 2.0,
+            "probability": 0.26668986678123474
+          },
+          {
+            "text": " 先生",
+            "start": 2.28,
+            "end": 2.52,
+            "probability": 0.7014347910881042
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.402271,
+            "end": 0.990083
+          }
+        ],
+        "last_sound": 2.6,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "1b7de540996f0f8d5b8718cfb3c65bef72592ed1e99f7f9d643e5137fafae54c"
+    },
+    "standard-mg_03-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 788841756,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた!周面にしび!",
+        "reading": "いたしゅうめんにしび",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.12169907987117767,
+        "peak": 0.7499088048934937,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6837012767791748
+          },
+          {
+            "text": "周",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.12793923914432526
+          },
+          {
+            "text": "面",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.7779412865638733
+          },
+          {
+            "text": "に",
+            "start": 1.36,
+            "end": 1.6,
+            "probability": 0.9970197081565857
+          },
+          {
+            "text": "し",
+            "start": 1.6,
+            "end": 1.74,
+            "probability": 0.26176825165748596
+          },
+          {
+            "text": "び!",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9087803363800049
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.318229,
+            "end": 0.894521
+          }
+        ],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた、終面にしび",
+        "reading": "いたおわりめんにしび",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10189442336559296,
+        "peak": 0.6204396486282349,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた、",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5498870611190796
+          },
+          {
+            "text": "終",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.7556560635566711
+          },
+          {
+            "text": "面",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.3235396444797516
+          },
+          {
+            "text": "に",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.9954730868339539
+          },
+          {
+            "text": "し",
+            "start": 1.6,
+            "end": 1.74,
+            "probability": 0.38367030024528503
+          },
+          {
+            "text": "び",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.8832459449768066
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.317562,
+            "end": 0.894562
+          }
+        ],
+        "last_sound": 1.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "485015d9ad1f9525f321f97626721ec866f40d0bd3993c0f33e9a67057234179"
+    },
+    "standard-mg_03-damage-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1711899079,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "いた、中面に死に",
+        "reading": "いたなかめんにしに",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12755195796489716,
+        "peak": 0.9508680105209351,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた、",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.6984812617301941
+          },
+          {
+            "text": "中",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.552623987197876
+          },
+          {
+            "text": "面",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.4765239655971527
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9912303686141968
+          },
+          {
+            "text": "死",
+            "start": 1.5,
+            "end": 1.58,
+            "probability": 0.1560230702161789
+          },
+          {
+            "text": "に",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.4137822985649109
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた、中面にしり",
+        "reading": "いたなかめんにしり",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10358938574790955,
+        "peak": 0.7621980905532837,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた、",
+            "start": 0.2999999999999997,
+            "end": 0.58,
+            "probability": 0.6831268668174744
+          },
+          {
+            "text": "中",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.4541184604167938
+          },
+          {
+            "text": "面",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.5677212476730347
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.9925305247306824
+          },
+          {
+            "text": "し",
+            "start": 1.5,
+            "end": 1.58,
+            "probability": 0.12872202694416046
+          },
+          {
+            "text": "り",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.6623693108558655
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "d9463c27fb120499c45851888ef178078bc43238a1bf1b15baaebd37ec07bd89"
+    },
+    "standard-mg_03-damage-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_03/damage.ogg",
+      "text": "いたっ、球面にひび。",
+      "speaker": "ENEMY_MG_03",
+      "gender": "male",
+      "seed": 1837975453,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は水晶錬金術師。外見は水晶球、錬金瓶、透明な光をまとう術師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "いたっ、球面にひび。",
+      "raw": {
+        "passed": false,
+        "transcript": "痛っ!中面にシビー!",
+        "reading": "いたっなかめんにしびー",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.12726424634456635,
+        "peak": 0.552455484867096,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "痛",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.47820553183555603
+          },
+          {
+            "text": "っ!",
+            "start": 0.38,
+            "end": 0.94,
+            "probability": 0.4950070381164551
+          },
+          {
+            "text": "中",
+            "start": 1.18,
+            "end": 1.28,
+            "probability": 0.13536006212234497
+          },
+          {
+            "text": "面",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.49666476249694824
+          },
+          {
+            "text": "に",
+            "start": 1.44,
+            "end": 1.7,
+            "probability": 0.9961724877357483
+          },
+          {
+            "text": "シ",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.5137899518013
+          },
+          {
+            "text": "ビ",
+            "start": 1.88,
+            "end": 2.0,
+            "probability": 0.9297605156898499
+          },
+          {
+            "text": "ー!",
+            "start": 2.0,
+            "end": 2.16,
+            "probability": 0.09678588807582855
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いた!周辺にシビ!",
+        "reading": "いたしゅうへんにしび",
+        "expected_reading": "いたっきゅうめんにひび",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10915093868970871,
+        "peak": 0.4469316303730011,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いた!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.33130115270614624
+          },
+          {
+            "text": "周",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.13055309653282166
+          },
+          {
+            "text": "辺",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.6008951142430305
+          },
+          {
+            "text": "に",
+            "start": 1.44,
+            "end": 1.72,
+            "probability": 0.997056245803833
+          },
+          {
+            "text": "シ",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.5478402972221375
+          },
+          {
+            "text": "ビ!",
+            "start": 1.88,
+            "end": 2.0,
+            "probability": 0.9268091320991516
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "5b8d7b26576b15a6f862f8315bcbd6ccb11ed2170f2f225f808406fc3e5818b7",
+      "sha256": "21b54e68ab79a4b034233c55b0efead24b877498821a5ac0ceacc434055e20e9"
     }
   },
-  "remaining": 464
+  "remaining": 458
 }
