@@ -27,14 +27,17 @@ try {
  if(shots) await fs.mkdir(shots,{recursive:true});
  const shot=async(page,name)=>{if(shots) await page.screenshot({path:shots+'/'+name+'.png'});};
  const titleArt=page=>page.locator('[data-gakurodia-title-art]');
- const checkTitle=async(page)=>{
+ const checkTitle=async(page,{withArt=true}={})=>{
    await page.getByRole('heading',{name:'Gakurodia',exact:true}).waitFor();
-   await page.waitForFunction(()=>{const e=document.querySelector('[data-gakurodia-title-art]');return e?.complete&&e.naturalWidth>=1200;});
+   if(withArt)await page.waitForFunction(()=>{const e=document.querySelector('[data-gakurodia-title-art]');return e?.complete&&e.naturalWidth>=1200;});
+   else await titleArt(page).waitFor({state:'hidden'});
    assert.equal(await titleArt(page).getAttribute('alt'),'');
-   const boxes=await page.locator('.gf-title h1,.gf-title-menu button').evaluateAll(els=>els.map(e=>{
-     const b=e.getBoundingClientRect();return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,w:innerWidth,h:innerHeight};
+   assert.equal(await page.locator('[data-fantasia-open-training]').count(),1);
+   const boxes=await page.locator('.gf-title h1,.gf-title-menu > button,.gf-hero-menu > summary').evaluateAll(els=>els.map(e=>{
+     const b=e.getBoundingClientRect();return {title:e.tagName==='H1',text:e.textContent,left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height,w:innerWidth,h:innerHeight};
    }));
    assert(boxes.every(b=>b.left>=0&&b.top>=0&&b.right<=b.w+1&&b.bottom<=b.h+1),JSON.stringify(boxes));
+   assert(boxes.every(b=>b.title||(b.width>=44&&b.height>=44)),JSON.stringify(boxes));
  };
  const pc=await browser.newPage({viewport:{width:1280,height:800}});
  install(pc);
@@ -123,9 +126,25 @@ try {
  await noArt.route('**/*gakurodia-title-world.webp',route=>route.fulfill({status:404,body:''}));
  await noArt.goto(base);
  await noArt.getByRole('heading',{name:'Gakurodia',exact:true}).waitFor();
- await titleArt(noArt).waitFor({state:'hidden'});
+ await checkTitle(noArt,{withArt:false});
  assert(await button(noArt,'はじめから').isEnabled());
  await noArt.close();
+ for(const [locale,width,height] of [['JAPANESE',800,390],['ENGLISH',844,390],['HIRAGANA',800,390],['ENGLISH',390,844]]){
+   const compact=await browser.newPage({viewport:{width,height},hasTouch:true});
+   install(compact);
+   await compact.goto(base+'?locale='+locale);
+   await checkTitle(compact);
+   if(height===390){
+     const picker=compact.locator('.gf-hero-menu');
+     await picker.locator('summary').tap();
+     await picker.getByRole('radio').last().check();
+     assert(await picker.getByRole('radio').last().isChecked());
+     await picker.locator('summary').tap();
+     await checkTitle(compact);
+   }
+   await shot(compact,'title-'+locale.toLowerCase()+'-'+width+'x'+height);
+   await compact.close();
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS Fantasia title, versioned save/continue, mouse/keys, simultaneous diagonal touch/look, touch release, view, responsive controls and WebGL failure (Japanese, English, Hiragana)');
 } finally {
