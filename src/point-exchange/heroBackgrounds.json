@@ -607,5 +607,26 @@
       "The committee leader and map enthusiast after the rain",
       "いいんちょうと ちずマニアの あめあがり"
     ]
+  },
+  {
+    "heroId": "PL_SPORT",
+    "styleId": "notebook",
+    "name": [
+      "エースが風をつかむ日",
+      "The day the ace catches the wind",
+      "エースが かぜを つかむ ひ"
+    ]
+  },
+  {
+    "heroId": "PL_SENIOR",
+    "styleId": "chibi",
+    "guests": [
+      "PL_STUDENT_PRES"
+    ],
+    "name": [
+      "謎の上級生と生徒会長の星の航路",
+      "A starry flight path with the mysterious senior and student council president",
+      "なぞの じょうきゅうせいと せいとかいちょうの ほしの こうろ"
+    ]
   }
 ]
