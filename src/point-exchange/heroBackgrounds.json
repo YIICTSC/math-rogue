@@ -439,5 +439,26 @@
       "Sena and Ace take their paper gliders out",
       "セナと エースの かみひこうき びより"
     ]
+  },
+  {
+    "heroId": "end-vesper",
+    "styleId": "chibi",
+    "name": [
+      "ちびヴェスパーとひみつの灯り",
+      "Little Vesper and the secret lights",
+      "ちびヴェスパーと ひみつの あかり"
+    ]
+  },
+  {
+    "heroId": "end-sable",
+    "styleId": "cast-13",
+    "guests": [
+      "PL_LIBRARY"
+    ],
+    "name": [
+      "セーブルと図書委員の小さな星図",
+      "Sable and the library steward’s tiny star chart",
+      "セーブルと としょいいんの ちいさな せいず"
+    ]
   }
 ]
