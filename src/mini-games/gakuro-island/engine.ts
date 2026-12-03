@@ -1,3 +1,4 @@
+import {isIslandHighlandTile,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
 import {isIslandOutdoorOccupied,normalizeIslandOutdoorFixtures,type IslandOutdoorFixture} from './islandOutdoorTopology';
 import {getIslandPondTraversal,islandTerrainReservations,isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
@@ -35,6 +36,7 @@ export interface IslandWorld {
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   customPonds?:readonly IslandPoint[];
+  raisedTerrain?:readonly IslandPoint[];
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
@@ -284,7 +286,7 @@ export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return !isIslandOutdoorOccupied(state,position)&&!isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
+  return !isIslandHighlandTile(state,position)&&!isIslandOutdoorOccupied(state,position)&&!isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
 }
 
 const residents=[
@@ -384,7 +386,7 @@ const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isIntege
 export function islandOutdoorContext(state:IslandState) {
   const terrain=islandTerrainReservations(state,state.customPonds);
   return terrain?{base:terrain.base,walk:getIslandPondTraversal(state,state.customPonds),
-    protectedKeys:terrain.occupied,canWalk}:null;
+    protectedKeys:terrain.occupied,canWalk:(world:IslandWorld,p:IslandPoint)=>!isIslandHighlandTile(state,p)&&canWalk(world,p)}:null;
 }
 
 export function wouldPreserveIslandOutdoorFixtures(candidate:IslandState):boolean {
@@ -392,13 +394,28 @@ export function wouldPreserveIslandOutdoorFixtures(candidate:IslandState):boolea
   return !fixtures?.length||normalizeIslandOutdoorFixtures(fixtures,islandOutdoorContext(candidate),candidate.position).length===fixtures.length;
 }
 
+export function islandHighlandContext(state:IslandState):HighlandContext|null {
+  const terrain=islandTerrainReservations(state,[...(state.customPonds??[]),...(state.outdoorFixtures??[])]);
+  if(!terrain)return null;
+  const world=getIslandPondTraversal(state,state.customPonds);
+  return {base:terrain.base,world,protectedKeys:terrain.occupied,
+    canWalk:p=>!isIslandOutdoorOccupied(state,p)&&canWalk(world,p)};
+}
+
+export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
+  const placed=candidate.raisedTerrain;
+  return !placed?.length||normalizeIslandHighlands(placed,islandHighlandContext(candidate),candidate.position).length===placed.length;
+}
+
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,outdoorFixtures,...rest}=state;
+  const {customPonds,outdoorFixtures,raisedTerrain,...rest}=state;
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
   if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
   const fixtures=outdoorFixtures?.length?normalizeIslandOutdoorFixtures(outdoorFixtures,islandOutdoorContext(state),state.position):undefined;
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(ponds?.length?{customPonds:ponds}:{}),
+  const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),state.position):undefined;
+  if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -525,7 +542,10 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const withPonds=customPonds.length?{...finalState,customPonds}:finalState;
     const outdoorFixtures=Array.isArray(d.outdoorFixtures)&&d.outdoorFixtures.length
       ?normalizeIslandOutdoorFixtures(d.outdoorFixtures,islandOutdoorContext(withPonds),withPonds.position):[];
-    return outdoorFixtures.length?{...withPonds,outdoorFixtures}:withPonds;
+    const withOutdoor=outdoorFixtures.length?{...withPonds,outdoorFixtures}:withPonds;
+    const raisedTerrain=Array.isArray(d.raisedTerrain)&&d.raisedTerrain.length
+      ?normalizeIslandHighlands(d.raisedTerrain,islandHighlandContext(withOutdoor),withOutdoor.position):[];
+    return raisedTerrain.length?{...withOutdoor,raisedTerrain}:withOutdoor;
   } catch {return null;}
 }
 

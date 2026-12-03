@@ -1,3 +1,4 @@
+import {isIslandHighlandTile} from './islandHighlandTopology';
 import {canWalk,getConditions,getIsland,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {farmPlots} from './farm';
@@ -31,12 +32,12 @@ function candidates(world:IslandWorld) {
   const result=world.tiles.filter(t=>(t.terrain==='grass'||t.terrain==='sand')&&reach.has(key(t))&&!occupied.has(key(t)));
   candidatesByWorld.set(world,result);return result;
 }
-const dailyDesign=new WeakMap<IslandWorld,{day:number;ponds:IslandState['customPonds'];outdoor:IslandState['outdoorFixtures'];spots:readonly IslandPoint[]}>();
+const dailyDesign=new WeakMap<IslandWorld,{day:number;ponds:IslandState['customPonds'];outdoor:IslandState['outdoorFixtures'];highlands:IslandState['raisedTerrain'];spots:readonly IslandPoint[]}>();
 function dailySpots(state:IslandState,day:number) {
   const world=getIsland(state.seed),cached=dailyDesign.get(world);
-  if(cached?.day===day&&cached.ponds===state.customPonds&&cached.outdoor===state.outdoorFixtures)return cached.spots;
+  if(cached?.day===day&&cached.ponds===state.customPonds&&cached.outdoor===state.outdoorFixtures&&cached.highlands===state.raisedTerrain)return cached.spots;
   const farmland=new Set(farmPlots(state).map(key));
-  const rank=candidates(world).filter(p=>!farmland.has(key(p))&&!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p)).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
+  const rank=candidates(world).filter(p=>!farmland.has(key(p))&&!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandHighlandTile(state,p)).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
   const spots:IslandPoint[]=[];
   for(const {p} of rank){
     if(spots.every(other=>distance(other,p)>=4))spots.push(p);
@@ -46,7 +47,7 @@ function dailySpots(state:IslandState,day:number) {
     if(spots.length===FOSSILS_PER_DAY)break;
     if(!spots.includes(p))spots.push(p);
   }
-  dailyDesign.set(world,{day,ponds:state.customPonds,outdoor:state.outdoorFixtures,spots});return spots;
+  dailyDesign.set(world,{day,ponds:state.customPonds,outdoor:state.outdoorFixtures,highlands:state.raisedTerrain,spots});return spots;
 }
 export function fossilSites(state:IslandState):FossilSite[] {
   const {day}=getConditions(state);

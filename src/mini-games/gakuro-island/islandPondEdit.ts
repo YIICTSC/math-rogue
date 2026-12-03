@@ -1,4 +1,4 @@
-import {wouldPreserveIslandOutdoorFixtures,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
 import {editIslandPond,type IslandPondFailure} from './islandPondTopology';
 
@@ -20,7 +20,7 @@ export function applyIslandPondEdit(before:IslandState,point:IslandPoint,action:
   const paid=spendIslandEnergy(before)!;
   if(result.ponds.length){
     const state={...paid,customPonds:result.ponds};
-    if(!wouldPreserveIslandOutdoorFixtures(state))return {code:'would-block',state:before};
+    if(!wouldPreserveIslandOutdoorFixtures(state)||!wouldPreserveIslandHighlands(state))return {code:'would-block',state:before};
     return {code:result.code,state,world:result.world};
   }
   const {customPonds:_,...state}=paid;

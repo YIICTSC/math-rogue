@@ -8,6 +8,7 @@ import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from 
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {createOutdoorFixturesView} from './islandOutdoorScene3d';
+import {createIslandHighlandGeometry} from './islandHighlandGeometry3d';
 import {createIslandPondGeometry,ISLAND_POND_WATER_Y} from './islandPondGeometry3d';
 import {attachIslandBridgeRamps} from './islandBridgeRamps3d';
 import {createPathPatternGeometry} from './islandPathGeometry3d';
@@ -98,6 +99,26 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }catch{/* Leave the unchanged river-proxy tile visible. */}
   };
   syncPonds(initial.ponds);
+  let highlandMesh:T.Mesh|undefined,highlandReference:IslandSceneProps['highlands'],highlandKey='';
+  const clearHighlands=()=>{
+    if(highlandMesh){scene.remove(highlandMesh);highlandMesh.geometry.dispose();highlandMesh=undefined;}
+    delete host.dataset.islandHighlandTiles;delete host.dataset.islandHighlandDraws;delete host.dataset.islandHighlandWalls;
+  };
+  const syncHighlands=(items:IslandSceneProps['highlands'])=>{
+    if(highlandReference===items)return;highlandReference=items;
+    const key=items?.map(p=>p.x+','+p.z).sort().join(';')??'';
+    if(key===highlandKey)return;highlandKey=key;clearHighlands();
+    if(!items?.length)return;
+    try{
+      const g=createIslandHighlandGeometry(world,items,conditions.season,low);
+      if(!g)return;
+      highlandMesh=new T.Mesh(g,surface);scene.add(highlandMesh);
+      host.dataset.islandHighlandTiles=String(g.userData.highlandTiles);
+      host.dataset.islandHighlandWalls=String(g.userData.highlandWallEdges);
+      host.dataset.islandHighlandDraws='1';
+    }catch{/* Leave unmodified base terrain if the optional decoration cannot be generated. */}
+  };
+  syncHighlands(initial.highlands);
   let outdoorView:ReturnType<typeof createOutdoorFixturesView>|undefined;
   const syncOutdoor=(items:IslandSceneProps['outdoorFixtures'])=>{
     if(!outdoorView&&items?.length)outdoorView=createOutdoorFixturesView(scene,host,world,low);
@@ -395,7 +416,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncHighlands(props.highlands);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -515,7 +536,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    outdoorView?.dispose();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();

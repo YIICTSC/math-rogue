@@ -40,6 +40,7 @@ export interface IslandSceneProps {
   continuousMovement?:boolean;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
+  highlands?:readonly IslandPoint[];
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};

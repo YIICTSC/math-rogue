@@ -1,5 +1,6 @@
 import {pathPattern,pathRotation,patternBase} from './islandPathPatterns';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {drawHighlandMapCell,highlandVisualCells,highlandVisualEdges} from './islandHighlandVisual';
 import {drawOutdoorFixture2d,outdoorVisualFixtures} from './islandOutdoorVisual';
 import {islandPondVisualCells} from './islandPondGeometry3d';
 import {createIslandScene3d} from './islandScene3d';
@@ -11,10 +12,11 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,ponds,outdoorFixtures}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,ponds,outdoorFixtures,highlands}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
   const fixtures=useMemo(()=>outdoorFixtures?.length?outdoorVisualFixtures(world,outdoorFixtures):undefined,[world,outdoorFixtures]);
+  const heights=useMemo(()=>highlands?.length?highlandVisualCells(world,highlands):undefined,[world,highlands]);
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
   useEffect(()=>{
@@ -50,6 +52,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         pondCircle(.41,dark?'#826e60':'#ad9166');
         pondCircle(.33,dark?'#4f859b':ground.river);
       }
+      if(heights)for(const tile of heights.values())drawHighlandMapCell(ctx,x+tile.x*unit,z+tile.z*unit,unit,dark,highlandVisualEdges(heights,tile.x,tile.z));
       if(fixtures)for(const piece of fixtures)drawOutdoorFixture2d(ctx,piece,x,z,unit,dark);
       for(const path of laidPaths??[]){
         const a=x+(path.x+.05)*unit,b=z+(path.z+.05)*unit;
@@ -130,8 +133,8 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,pondTiles,fixtures]);
-  return <canvas className="gi-scene-canvas" data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,pondTiles,fixtures,heights]);
+  return <canvas className="gi-scene-canvas" data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
     const a=Math.floor((event.clientX-box.left-x)/unit),b=Math.floor((event.clientY-box.top-z)/unit);
