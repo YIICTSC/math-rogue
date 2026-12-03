@@ -418461,6 +418461,1546 @@
       },
       "reference_sha256": "1923dbd95f74439d2355944bac63491754ea8dd9d5e754a065f1fee2a12159b5",
       "sha256": "48e05f052c6289dbfbeb1fc1a66765539b4e6f3d31f6a813cdc2fb7b7802109b"
+    },
+    "standard-hs_39-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 1438294330,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、バイカバイカ",
+        "reading": "そこばいかばいか",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.14386193454265594,
+        "peak": 0.8096494674682617,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.2655644118785858
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.96,
+            "probability": 0.9982525706291199
+          },
+          {
+            "text": "バイ",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.8104268908500671
+          },
+          {
+            "text": "カ",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.9512823224067688
+          },
+          {
+            "text": "バイ",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.8529776930809021
+          },
+          {
+            "text": "カ",
+            "start": 1.78,
+            "end": 1.78,
+            "probability": 0.3293236196041107
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.454896,
+            "end": 1.022833
+          }
+        ],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、バイカバイカ",
+        "reading": "そこばいかばいか",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.10962051898241043,
+        "peak": 0.5902905464172363,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.22945460677146912
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.96,
+            "probability": 0.9984412789344788
+          },
+          {
+            "text": "バイ",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.822124183177948
+          },
+          {
+            "text": "カ",
+            "start": 1.34,
+            "end": 1.58,
+            "probability": 0.9647803902626038
+          },
+          {
+            "text": "バイ",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.8070732355117798
+          },
+          {
+            "text": "カ",
+            "start": 1.78,
+            "end": 1.78,
+            "probability": 0.43178707361221313
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.450562,
+            "end": 1.027333
+          }
+        ],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "45d1f5497456bf84258d1a08f9f22c53e80ac5b6ef4bac0551f155bf7d942b09"
+    },
+    "standard-hs_39-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 433008614,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "どこ バイカバイ",
+        "reading": "どこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.1470254510641098,
+        "peak": 0.9809280633926392,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ど",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6011326909065247
+          },
+          {
+            "text": "こ",
+            "start": 0.42,
+            "end": 0.92,
+            "probability": 0.9983647465705872
+          },
+          {
+            "text": " バ",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.5157797317951918
+          },
+          {
+            "text": "イ",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9933192729949951
+          },
+          {
+            "text": "カ",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.8048932552337646
+          },
+          {
+            "text": "バ",
+            "start": 1.42,
+            "end": 1.56,
+            "probability": 0.2568173408508301
+          },
+          {
+            "text": "イ",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.6551372408866882
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "どこ?バイカバイカ",
+        "reading": "どこばいかばいか",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.11764305084943771,
+        "peak": 0.7418026328086853,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ど",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5923750400543213
+          },
+          {
+            "text": "こ?",
+            "start": 0.42,
+            "end": 0.92,
+            "probability": 0.9982390403747559
+          },
+          {
+            "text": "バイ",
+            "start": 1.1,
+            "end": 1.18,
+            "probability": 0.8167955875396729
+          },
+          {
+            "text": "カ",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.9721593260765076
+          },
+          {
+            "text": "バイ",
+            "start": 1.4,
+            "end": 1.56,
+            "probability": 0.4570111036300659
+          },
+          {
+            "text": "カ",
+            "start": 1.56,
+            "end": 1.56,
+            "probability": 0.42844921350479126
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "4bbd0e713eb333e16fae778729016828cc5d8d61a3d783462293cb9f1eaedafe"
+    },
+    "standard-hs_39-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_39/attack.ogg",
+      "text": "そこっ！売価、倍！",
+      "speaker": "ENEMY_HS_39",
+      "gender": "female",
+      "seed": 1912069964,
+      "seconds": 2.03,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は購買部の番人。外見は売り切れ札、前掛け、カウンター越しに構える番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！売価、倍！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ!",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.13144084811210632,
+        "peak": 0.9975383877754211,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8248822093009949
+          },
+          {
+            "text": "こ、",
+            "start": 0.48,
+            "end": 0.88,
+            "probability": 0.9990416169166565
+          },
+          {
+            "text": "バイ",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.8386020064353943
+          },
+          {
+            "text": "カ",
+            "start": 1.16,
+            "end": 1.44,
+            "probability": 0.9378865361213684
+          },
+          {
+            "text": "バイ!",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.778557538986206
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、バイカバイ!",
+        "reading": "そこばいかばい",
+        "expected_reading": "そこっばいかばい",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.10305290669202805,
+        "peak": 0.7926804423332214,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7857576012611389
+          },
+          {
+            "text": "こ、",
+            "start": 0.48,
+            "end": 0.88,
+            "probability": 0.998819887638092
+          },
+          {
+            "text": "バイ",
+            "start": 1.06,
+            "end": 1.16,
+            "probability": 0.8959067463874817
+          },
+          {
+            "text": "カ",
+            "start": 1.16,
+            "end": 1.44,
+            "probability": 0.9382199048995972
+          },
+          {
+            "text": "バイ!",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.792768120765686
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8a6bc80bc127798a9c877de3b9d9d18dbde65f949b2f92603b7c7fd77ec27f2b",
+      "sha256": "7f05cb736d69df0e87d140157dab6b81173121e6c223839f942e0818f5307cad"
+    },
+    "standard-hs_42-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 855503980,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1466381847858429,
+        "peak": 0.9279441833496094,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.39471307396888733
+          },
+          {
+            "text": "や、",
+            "start": 0.26,
+            "end": 0.82,
+            "probability": 0.9635890126228333
+          },
+          {
+            "text": "フ",
+            "start": 1.14,
+            "end": 1.18,
+            "probability": 0.8114169239997864
+          },
+          {
+            "text": "ラ",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.9977368116378784
+          },
+          {
+            "text": "ス",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9429904222488403
+          },
+          {
+            "text": "コ",
+            "start": 1.42,
+            "end": 1.54,
+            "probability": 0.971621036529541
+          },
+          {
+            "text": "投",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.980941116809845
+          },
+          {
+            "text": "げ",
+            "start": 1.68,
+            "end": 1.82,
+            "probability": 0.9996055960655212
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.316917,
+            "end": 0.950271
+          }
+        ],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10289536416530609,
+        "peak": 0.6351567506790161,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.38462722301483154
+          },
+          {
+            "text": "や、",
+            "start": 0.26,
+            "end": 0.8,
+            "probability": 0.9654014706611633
+          },
+          {
+            "text": "フ",
+            "start": 1.12,
+            "end": 1.18,
+            "probability": 0.8038439750671387
+          },
+          {
+            "text": "ラ",
+            "start": 1.18,
+            "end": 1.3,
+            "probability": 0.9974767565727234
+          },
+          {
+            "text": "ス",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9393816590309143
+          },
+          {
+            "text": "コ",
+            "start": 1.42,
+            "end": 1.54,
+            "probability": 0.9771239161491394
+          },
+          {
+            "text": "投",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.980270504951477
+          },
+          {
+            "text": "げ",
+            "start": 1.68,
+            "end": 1.82,
+            "probability": 0.9996439218521118
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.316875,
+            "end": 0.956479
+          }
+        ],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "b15c50b8388a293ef94cb099e9f3a6ec38e341ad05ea967bb8e97821f5151d57"
+    },
+    "standard-hs_42-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 329177560,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.146995410323143,
+        "peak": 0.9386786222457886,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.16418907046318054
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.76,
+            "probability": 0.9436624646186829
+          },
+          {
+            "text": "フ",
+            "start": 1.1,
+            "end": 1.14,
+            "probability": 0.7915483117103577
+          },
+          {
+            "text": "ラ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9973251819610596
+          },
+          {
+            "text": "ス",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9543361663818359
+          },
+          {
+            "text": "コ",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9656908512115479
+          },
+          {
+            "text": "投",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.9847925901412964
+          },
+          {
+            "text": "げ",
+            "start": 1.56,
+            "end": 1.7,
+            "probability": 0.9991722106933594
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10904071480035782,
+        "peak": 0.6957918405532837,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.1867259442806244
+          },
+          {
+            "text": "や、",
+            "start": 0.22,
+            "end": 0.8,
+            "probability": 0.9510558247566223
+          },
+          {
+            "text": "フ",
+            "start": 1.1,
+            "end": 1.14,
+            "probability": 0.8110912442207336
+          },
+          {
+            "text": "ラ",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9974777102470398
+          },
+          {
+            "text": "ス",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9691556096076965
+          },
+          {
+            "text": "コ",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9682257175445557
+          },
+          {
+            "text": "投",
+            "start": 1.44,
+            "end": 1.56,
+            "probability": 0.986219584941864
+          },
+          {
+            "text": "げ",
+            "start": 1.56,
+            "end": 1.7,
+            "probability": 0.9994150400161743
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "7ac64a3d8e78ff37a0a299814378569415417792dd4f62c1593c0bf0a3e03a32"
+    },
+    "standard-hs_42-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_42/attack.ogg",
+      "text": "てやっ！フラスコ投げ！",
+      "speaker": "ENEMY_HS_42",
+      "gender": "female",
+      "seed": 444806027,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は化学部の白衣兵。外見は白衣、フラスコ、白煙をまとった化学部員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "てやっ！フラスコ投げ！",
+      "raw": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13316263258457184,
+        "peak": 0.9977868795394897,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.437188059091568
+          },
+          {
+            "text": "や、",
+            "start": 0.2,
+            "end": 0.7,
+            "probability": 0.9859293103218079
+          },
+          {
+            "text": "フ",
+            "start": 0.98,
+            "end": 1.02,
+            "probability": 0.8466848731040955
+          },
+          {
+            "text": "ラ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9968505501747131
+          },
+          {
+            "text": "ス",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9282577633857727
+          },
+          {
+            "text": "コ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9517146348953247
+          },
+          {
+            "text": "投",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9937340617179871
+          },
+          {
+            "text": "げ",
+            "start": 1.48,
+            "end": 1.62,
+            "probability": 0.9997361302375793
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "てや、フラスコ投げ",
+        "reading": "てやふらすこなげ",
+        "expected_reading": "てやっふらすこなげ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.09795517474412918,
+        "peak": 0.7256540060043335,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "て",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.36384910345077515
+          },
+          {
+            "text": "や、",
+            "start": 0.2,
+            "end": 0.7,
+            "probability": 0.9857034087181091
+          },
+          {
+            "text": "フ",
+            "start": 0.98,
+            "end": 1.02,
+            "probability": 0.8341240882873535
+          },
+          {
+            "text": "ラ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9968186616897583
+          },
+          {
+            "text": "ス",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9386163949966431
+          },
+          {
+            "text": "コ",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9399759769439697
+          },
+          {
+            "text": "投",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9945527911186218
+          },
+          {
+            "text": "げ",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9997078776359558
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "63feb7ecc41834f3ec2d14fe87bad74564fc6283e3ef7e5f99766bb97e2c4f0e",
+      "sha256": "a41168ed938f8fb58bee3cd6db1786026a03dc1888f993df47059a50e9d5236c"
+    },
+    "standard-hs_50-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 981369159,
+      "seconds": 2.09,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "や、流星落ちて",
+        "reading": "やりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12368610501289368,
+        "peak": 0.6748887896537781,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や、",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.3788851201534271
+          },
+          {
+            "text": "流",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.5076666474342346
+          },
+          {
+            "text": "星",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9963327646255493
+          },
+          {
+            "text": "落",
+            "start": 1.5,
+            "end": 1.82,
+            "probability": 0.927826464176178
+          },
+          {
+            "text": "ち",
+            "start": 1.82,
+            "end": 1.94,
+            "probability": 0.9951521158218384
+          },
+          {
+            "text": "て",
+            "start": 1.94,
+            "end": 2.06,
+            "probability": 0.9984599351882935
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "や、流星落ちて",
+        "reading": "やりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10358049720525742,
+        "peak": 0.5494482517242432,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や、",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.3723239600658417
+          },
+          {
+            "text": "流",
+            "start": 1.08,
+            "end": 1.32,
+            "probability": 0.5670812726020813
+          },
+          {
+            "text": "星",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9965330362319946
+          },
+          {
+            "text": "落",
+            "start": 1.5,
+            "end": 1.82,
+            "probability": 0.9114996790885925
+          },
+          {
+            "text": "ち",
+            "start": 1.82,
+            "end": 1.94,
+            "probability": 0.9941601753234863
+          },
+          {
+            "text": "て",
+            "start": 1.94,
+            "end": 2.06,
+            "probability": 0.997661828994751
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "385c1d22aadf0138833e238d56aba167a25ce68fde944a9575b90ddac5fc6227"
+    },
+    "standard-hs_50-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 1717755819,
+      "seconds": 1.84,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "や!流星落ちて!",
+        "reading": "やりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.11289404332637787,
+        "peak": 0.6681749820709229,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や!",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.3096155524253845
+          },
+          {
+            "text": "流",
+            "start": 0.92,
+            "end": 1.18,
+            "probability": 0.3581175208091736
+          },
+          {
+            "text": "星",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9950231313705444
+          },
+          {
+            "text": "落",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9721484780311584
+          },
+          {
+            "text": "ち",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.9971989393234253
+          },
+          {
+            "text": "て!",
+            "start": 1.68,
+            "end": 1.76,
+            "probability": 0.9967566132545471
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いや、流星落ちて!",
+        "reading": "いやりゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.09131740778684616,
+        "peak": 0.5368318557739258,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや、",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.1854626089334488
+          },
+          {
+            "text": "流",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.6331282258033752
+          },
+          {
+            "text": "星",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.9945112466812134
+          },
+          {
+            "text": "落",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9744861721992493
+          },
+          {
+            "text": "ち",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.9966123700141907
+          },
+          {
+            "text": "て!",
+            "start": 1.68,
+            "end": 1.76,
+            "probability": 0.9977988600730896
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.76,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "5c9df8b590ca08ee4decf8ea2f3c22054fe59df16f9c5ab26dc4ca45bd0a8fe4"
+    },
+    "standard-hs_50-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_50/attack.ogg",
+      "text": "やあっ！流星、落ちて！",
+      "speaker": "ENEMY_HS_50",
+      "gender": "female",
+      "seed": 1208094775,
+      "seconds": 2.34,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は天文部の予言者。外見は星図、望遠鏡パーツ、夜空色のケープをまとう予言者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！流星、落ちて！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ、流星、落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11456538736820221,
+        "peak": 0.6632308959960938,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.40303176641464233
+          },
+          {
+            "text": "あ、",
+            "start": 0.44,
+            "end": 1.18,
+            "probability": 0.38370949029922485
+          },
+          {
+            "text": "流",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.5067412853240967
+          },
+          {
+            "text": "星、",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9880399107933044
+          },
+          {
+            "text": "落",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9511829614639282
+          },
+          {
+            "text": "ち",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.9979379773139954
+          },
+          {
+            "text": "て!",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9969843029975891
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.483271,
+            "end": 1.15325
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、流星、落ちて!",
+        "reading": "やありゅうせいおちて",
+        "expected_reading": "やあっりゅうせいおちて",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09404934197664261,
+        "peak": 0.5270915031433105,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.3724796175956726
+          },
+          {
+            "text": "あ、",
+            "start": 0.44,
+            "end": 1.18,
+            "probability": 0.37841707468032837
+          },
+          {
+            "text": "流",
+            "start": 1.32,
+            "end": 1.46,
+            "probability": 0.5002502799034119
+          },
+          {
+            "text": "星、",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9884872436523438
+          },
+          {
+            "text": "落",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9492725729942322
+          },
+          {
+            "text": "ち",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.997868537902832
+          },
+          {
+            "text": "て!",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9963602423667908
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.48325,
+            "end": 1.154875
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "bab1a8f02c5159d9726bf8a603528b7ac0f6966dc031544b43df64f5caf9dcd8",
+      "sha256": "09177fba709ea554031b92960e3c297df8221bbea31662d216375f2c8d1c81cb"
+    },
+    "standard-mg_00-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 1453251523,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ!火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.13712427020072937,
+        "peak": 0.8570088148117065,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9291343688964844
+          },
+          {
+            "text": "こ!",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9893073439598083
+          },
+          {
+            "text": "火",
+            "start": 1.16,
+            "end": 1.22,
+            "probability": 0.586919903755188
+          },
+          {
+            "text": "花",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.9670630097389221
+          },
+          {
+            "text": "飛",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.5723387598991394
+          },
+          {
+            "text": "べ!",
+            "start": 1.74,
+            "end": 1.86,
+            "probability": 0.9964396357536316
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.465104,
+            "end": 1.015708
+          }
+        ],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ!火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10848401486873627,
+        "peak": 0.6620372533798218,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.89778071641922
+          },
+          {
+            "text": "こ!",
+            "start": 0.38,
+            "end": 0.98,
+            "probability": 0.9885578155517578
+          },
+          {
+            "text": "火",
+            "start": 1.16,
+            "end": 1.22,
+            "probability": 0.608457088470459
+          },
+          {
+            "text": "花",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.9716145396232605
+          },
+          {
+            "text": "飛",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.6038827896118164
+          },
+          {
+            "text": "べ!",
+            "start": 1.74,
+            "end": 1.86,
+            "probability": 0.9963366985321045
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.464708,
+            "end": 1.015833
+          }
+        ],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "25bad7e3c4998eff82bbb9b468454da5eba7038d363d2888b0ab769796e6bd9e"
+    },
+    "standard-mg_00-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 1757806180,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ ヒバナ飛べ",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.14201989769935608,
+        "peak": 0.6673826575279236,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.9499006867408752
+          },
+          {
+            "text": "こ",
+            "start": 0.36,
+            "end": 0.78,
+            "probability": 0.994224488735199
+          },
+          {
+            "text": " ヒ",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.45707565546035767
+          },
+          {
+            "text": "バ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9698744416236877
+          },
+          {
+            "text": "ナ",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9948558807373047
+          },
+          {
+            "text": "飛",
+            "start": 1.28,
+            "end": 1.52,
+            "probability": 0.9171428084373474
+          },
+          {
+            "text": "べ",
+            "start": 1.52,
+            "end": 1.6,
+            "probability": 0.9835178852081299
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ フィバナ飛べ",
+        "reading": "そこふぃばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1075696051120758,
+        "peak": 0.5057263374328613,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.9327498078346252
+          },
+          {
+            "text": "こ",
+            "start": 0.36,
+            "end": 0.78,
+            "probability": 0.9938448667526245
+          },
+          {
+            "text": " フ",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.4705356955528259
+          },
+          {
+            "text": "ィ",
+            "start": 1.0,
+            "end": 1.06,
+            "probability": 0.9976413249969482
+          },
+          {
+            "text": "バ",
+            "start": 1.06,
+            "end": 1.14,
+            "probability": 0.906528651714325
+          },
+          {
+            "text": "ナ",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9969950914382935
+          },
+          {
+            "text": "飛",
+            "start": 1.28,
+            "end": 1.5,
+            "probability": 0.8719592094421387
+          },
+          {
+            "text": "べ",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.9867842197418213
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "663d558180cbbf08427e4b687aaf7d30bf2fdc1d7ba8282b761c82fdbe9c3986"
+    },
+    "standard-mg_00-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 649554103,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、火花、飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13340981304645538,
+        "peak": 0.7496539354324341,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.9025886058807373
+          },
+          {
+            "text": "こ、",
+            "start": 0.36,
+            "end": 0.92,
+            "probability": 0.9903942942619324
+          },
+          {
+            "text": "火",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.4224693775177002
+          },
+          {
+            "text": "花、",
+            "start": 1.2,
+            "end": 1.48,
+            "probability": 0.9613623023033142
+          },
+          {
+            "text": "飛",
+            "start": 1.9,
+            "end": 1.96,
+            "probability": 0.9589001536369324
+          },
+          {
+            "text": "べ!",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.9905885457992554
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、火花、飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10586333274841309,
+        "peak": 0.6038488745689392,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8847950100898743
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.92,
+            "probability": 0.990718424320221
+          },
+          {
+            "text": "火",
+            "start": 1.1,
+            "end": 1.2,
+            "probability": 0.5415628552436829
+          },
+          {
+            "text": "花、",
+            "start": 1.2,
+            "end": 1.48,
+            "probability": 0.9675547480583191
+          },
+          {
+            "text": "飛",
+            "start": 1.9,
+            "end": 1.96,
+            "probability": 0.9525052309036255
+          },
+          {
+            "text": "べ!",
+            "start": 1.96,
+            "end": 2.08,
+            "probability": 0.9914467334747314
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "274c32a3ee435b038e0b713d5f0909af39c5bf9f7fd4f12cc9639e5310c2bd06"
     }
   },
   "remaining": 367
