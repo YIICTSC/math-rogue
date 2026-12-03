@@ -397,5 +397,26 @@
       "Orion and the science captain’s study of light",
       "オリオンと りかぶちょうの ひかりの じっけん"
     ]
+  },
+  {
+    "heroId": "dungeons2-leif",
+    "styleId": "experiment",
+    "name": [
+      "ちびリーフと森の木の葉",
+      "Little Leif and the woodland leaves",
+      "ちびリーフと もりの このは"
+    ]
+  },
+  {
+    "heroId": "nagi",
+    "styleId": "cast-8",
+    "guests": [
+      "PL_NERD"
+    ],
+    "name": [
+      "ナギとメカニックの海風グライダー",
+      "Nagi and the mechanic’s sea-breeze glider",
+      "ナギと メカニックの うみかぜグライダー"
+    ]
   }
 ]
