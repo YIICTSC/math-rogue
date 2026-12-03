@@ -74155,6 +74155,462 @@
       },
       "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
       "sha256": "d42de318d6c3aaedc9d238ce1d8e48fc3e9aa6d4450f1777ac8b165b19143c36"
+    },
+    "standard-mg_09-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/spawn.ogg",
+      "text": "火加減、強め。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1731150305,
+      "seconds": 1.59,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "火加減、強め。",
+      "raw": {
+        "passed": true,
+        "transcript": "ヒカゲン 強め",
+        "reading": "ひかげんつよめ",
+        "expected_reading": "ひかげんつよめ",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.13666707277297974,
+        "peak": 1.0048153400421143,
+        "clip_fraction": 0.00015723270440251572,
+        "words": [
+          {
+            "text": "ヒ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.1823827475309372
+          },
+          {
+            "text": "カ",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9889995455741882
+          },
+          {
+            "text": "ゲ",
+            "start": 0.38,
+            "end": 0.48,
+            "probability": 0.9261569976806641
+          },
+          {
+            "text": "ン",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9908004403114319
+          },
+          {
+            "text": " 強",
+            "start": 0.88,
+            "end": 1.02,
+            "probability": 0.6657283306121826
+          },
+          {
+            "text": "め",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9601184725761414
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ヒカゲン 強め",
+        "reading": "ひかげんつよめ",
+        "expected_reading": "ひかげんつよめ",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.10047584027051926,
+        "peak": 0.771064817905426,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヒ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.22578640282154083
+          },
+          {
+            "text": "カ",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9898478388786316
+          },
+          {
+            "text": "ゲ",
+            "start": 0.38,
+            "end": 0.48,
+            "probability": 0.9353264570236206
+          },
+          {
+            "text": "ン",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9935615062713623
+          },
+          {
+            "text": " 強",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.7145400047302246
+          },
+          {
+            "text": "め",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9592605829238892
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "396df0cf3fe630016cd35f2f0a1d72419ae39f49265a04e6bc1d73d4d7d74b26"
+    },
+    "standard-mg_09-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/skill.ogg",
+      "text": "焦熱レシピ。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 819208854,
+      "seconds": 1.71,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "焦熱レシピ。",
+      "raw": {
+        "passed": true,
+        "transcript": "焦熱レシピ",
+        "reading": "しょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.13154737651348114,
+        "peak": 0.8653745055198669,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焦",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.4752819687128067
+          },
+          {
+            "text": "熱",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9750687479972839
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9943485856056213
+          },
+          {
+            "text": "シ",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9957050681114197
+          },
+          {
+            "text": "ピ",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9954202175140381
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "焦熱レシピ",
+        "reading": "しょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.0963389053940773,
+        "peak": 0.6397395133972168,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焦",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5088082104921341
+          },
+          {
+            "text": "熱",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9766187071800232
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9936655163764954
+          },
+          {
+            "text": "シ",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.996451735496521
+          },
+          {
+            "text": "ピ",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9956979751586914
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "3fed654b0522f8301686e220531c22ab0617d5d6267ad1a962dc781c159ea093"
+    },
+    "standard-mg_09-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/damage.ogg",
+      "text": "エプロン焦げた。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1130837114,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "エプロン焦げた。",
+      "raw": {
+        "passed": true,
+        "transcript": "エプロン焦げた",
+        "reading": "えぷろんこげた",
+        "expected_reading": "えぷろんこげた",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1390436887741089,
+        "peak": 0.9423878192901611,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8792037963867188
+          },
+          {
+            "text": "プ",
+            "start": 0.44,
+            "end": 0.58,
+            "probability": 0.9538460969924927
+          },
+          {
+            "text": "ロ",
+            "start": 0.58,
+            "end": 0.66,
+            "probability": 0.9943792223930359
+          },
+          {
+            "text": "ン",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9979453682899475
+          },
+          {
+            "text": "焦",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.745021179318428
+          },
+          {
+            "text": "げ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9992634654045105
+          },
+          {
+            "text": "た",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9617310762405396
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "エプロン焦げた",
+        "reading": "えぷろんこげた",
+        "expected_reading": "えぷろんこげた",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10016777366399765,
+        "peak": 0.6660252213478088,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8106974959373474
+          },
+          {
+            "text": "プ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.93021160364151
+          },
+          {
+            "text": "ロ",
+            "start": 0.58,
+            "end": 0.66,
+            "probability": 0.9942597150802612
+          },
+          {
+            "text": "ン",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9977487921714783
+          },
+          {
+            "text": "焦",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.7820939421653748
+          },
+          {
+            "text": "げ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.998879611492157
+          },
+          {
+            "text": "た",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9494626522064209
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "314e5c3adf67178f0e60c554d033ccb98fcea574dfed4123cbf6180ece2c8723"
+    },
+    "standard-mg_09-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defeat.ogg",
+      "text": "火を止めます。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 411920770,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "火を止めます。",
+      "raw": {
+        "passed": true,
+        "transcript": "火を止めます",
+        "reading": "ひをとめます",
+        "expected_reading": "ひをとめます",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11478038877248764,
+        "peak": 0.9978257417678833,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9502201676368713
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.9873129725456238
+          },
+          {
+            "text": "止",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.9584311246871948
+          },
+          {
+            "text": "め",
+            "start": 0.84,
+            "end": 0.96,
+            "probability": 0.9996333122253418
+          },
+          {
+            "text": "ます",
+            "start": 0.96,
+            "end": 1.2,
+            "probability": 0.9835036993026733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "火を止めます",
+        "reading": "ひをとめます",
+        "expected_reading": "ひをとめます",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09409588575363159,
+        "peak": 0.7802073955535889,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9341201186180115
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.7,
+            "probability": 0.9896352887153625
+          },
+          {
+            "text": "止",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.9482661485671997
+          },
+          {
+            "text": "め",
+            "start": 0.84,
+            "end": 0.96,
+            "probability": 0.9995531439781189
+          },
+          {
+            "text": "ます",
+            "start": 0.96,
+            "end": 1.22,
+            "probability": 0.9819933176040649
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "44679ac2f93262492f8d9f5cd514f0e34f20f8ee0638c8340f3c398c5827451b"
     }
   },
   "references": {
@@ -82603,6 +83059,70 @@
       },
       "seed": 564358349,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_09": {
+      "sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "text": "火加減、強め。",
+      "qa": {
+        "passed": true,
+        "transcript": "ひかげん!つよめ!",
+        "reading": "ひかげんつよめ",
+        "expected_reading": "ひかげんつよめ",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.13124334812164307,
+        "peak": 1.0007352828979492,
+        "clip_fraction": 3.4530386740331494e-05,
+        "words": [
+          {
+            "text": "ひ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.12376046180725098
+          },
+          {
+            "text": "か",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9553884863853455
+          },
+          {
+            "text": "げ",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.9959821701049805
+          },
+          {
+            "text": "ん!",
+            "start": 0.66,
+            "end": 1.02,
+            "probability": 0.9970239996910095
+          },
+          {
+            "text": "つ",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.2777332365512848
+          },
+          {
+            "text": "よ",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.9769806861877441
+          },
+          {
+            "text": "め!",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9755575656890869
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "seed": 1385867186,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -384767,7 +385287,2074 @@
       },
       "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
       "sha256": "d42de318d6c3aaedc9d238ce1d8e48fc3e9aa6d4450f1777ac8b165b19143c36"
+    },
+    "ENEMY_MG_02-ref-r1-0": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.13731524348258972,
+      "peak": 0.8312447667121887,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.9055785238742828
+        },
+        {
+          "text": "し",
+          "start": 0.52,
+          "end": 0.64,
+          "probability": 0.7683089375495911
+        },
+        {
+          "text": "出",
+          "start": 0.64,
+          "end": 0.76,
+          "probability": 0.9844570755958557
+        },
+        {
+          "text": "し",
+          "start": 0.76,
+          "end": 1.0,
+          "probability": 0.9931535720825195
+        },
+        {
+          "text": "魔",
+          "start": 1.0,
+          "end": 1.28,
+          "probability": 0.9906178116798401
+        },
+        {
+          "text": "法",
+          "start": 1.28,
+          "end": 1.46,
+          "probability": 0.9974677562713623
+        },
+        {
+          "text": "です",
+          "start": 1.46,
+          "end": 1.78,
+          "probability": 0.9665120244026184
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.68,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_02-ref-r1-1": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.1026330441236496,
+      "peak": 0.9972366094589233,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.32000000000000006,
+          "end": 0.56,
+          "probability": 0.7734497785568237
+        },
+        {
+          "text": "し",
+          "start": 0.56,
+          "end": 0.66,
+          "probability": 0.6942094564437866
+        },
+        {
+          "text": "出",
+          "start": 0.66,
+          "end": 0.68,
+          "probability": 0.9803791046142578
+        },
+        {
+          "text": "し",
+          "start": 0.68,
+          "end": 0.82,
+          "probability": 0.9902909398078918
+        },
+        {
+          "text": "魔",
+          "start": 0.82,
+          "end": 0.94,
+          "probability": 0.9668566584587097
+        },
+        {
+          "text": "法",
+          "start": 0.94,
+          "end": 1.04,
+          "probability": 0.9992150068283081
+        },
+        {
+          "text": "です",
+          "start": 1.04,
+          "end": 1.36,
+          "probability": 0.978042721748352
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.3,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_02-ref-r1-2": {
+      "passed": false,
+      "transcript": "貸し出し魔法です",
+      "reading": "かしだしまほうです",
+      "expected_reading": "たいしゅつまほうです",
+      "exact": false,
+      "duration": 2.18,
+      "rms": 0.14703476428985596,
+      "peak": 1.0053192377090454,
+      "clip_fraction": 2.8669724770642203e-05,
+      "words": [
+        {
+          "text": "貸",
+          "start": 0.0,
+          "end": 0.62,
+          "probability": 0.8401848375797272
+        },
+        {
+          "text": "し",
+          "start": 0.62,
+          "end": 0.78,
+          "probability": 0.732521653175354
+        },
+        {
+          "text": "出",
+          "start": 0.78,
+          "end": 0.8,
+          "probability": 0.9862406849861145
+        },
+        {
+          "text": "し",
+          "start": 0.8,
+          "end": 0.98,
+          "probability": 0.9881234765052795
+        },
+        {
+          "text": "魔",
+          "start": 0.98,
+          "end": 1.2,
+          "probability": 0.9810276031494141
+        },
+        {
+          "text": "法",
+          "start": 1.2,
+          "end": 1.38,
+          "probability": 0.9983412027359009
+        },
+        {
+          "text": "です",
+          "start": 1.38,
+          "end": 1.82,
+          "probability": 0.8528536558151245
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.78,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_06-ref-r1-0": {
+      "passed": false,
+      "transcript": "いばらめぶけ",
+      "reading": "いばらめぶけ",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.12695972621440887,
+      "peak": 0.9493346214294434,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "い",
+          "start": 0.76,
+          "end": 1.04,
+          "probability": 0.2316390872001648
+        },
+        {
+          "text": "ば",
+          "start": 1.04,
+          "end": 1.14,
+          "probability": 0.9328038692474365
+        },
+        {
+          "text": "ら",
+          "start": 1.14,
+          "end": 1.46,
+          "probability": 0.9733649492263794
+        },
+        {
+          "text": "め",
+          "start": 1.46,
+          "end": 1.6,
+          "probability": 0.5580694675445557
+        },
+        {
+          "text": "ぶ",
+          "start": 1.6,
+          "end": 1.74,
+          "probability": 0.9312376379966736
+        },
+        {
+          "text": "け",
+          "start": 1.74,
+          "end": 1.86,
+          "probability": 0.9961471557617188
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.8,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_06-ref-r1-1": {
+      "passed": false,
+      "transcript": "ふふ、茨芽吹け",
+      "reading": "ふふいばらめふけ",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.14655445516109467,
+      "peak": 0.9222791194915771,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ふふ、",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.2046002596616745
+        },
+        {
+          "text": "茨",
+          "start": 0.82,
+          "end": 1.1,
+          "probability": 0.8864384591579437
+        },
+        {
+          "text": "芽",
+          "start": 1.1,
+          "end": 1.36,
+          "probability": 0.7313257604837418
+        },
+        {
+          "text": "吹",
+          "start": 1.36,
+          "end": 1.5,
+          "probability": 0.9618414640426636
+        },
+        {
+          "text": "け",
+          "start": 1.5,
+          "end": 1.62,
+          "probability": 0.8595977425575256
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.68,
+      "tail_after_asr": 0.05999999999999983
+    },
+    "ENEMY_MG_06-ref-r1-2": {
+      "passed": false,
+      "transcript": "いばらめぶけ",
+      "reading": "いばらめぶけ",
+      "expected_reading": "ふふっいばらめふけ",
+      "exact": false,
+      "duration": 2.18,
+      "rms": 0.1325463056564331,
+      "peak": 0.9795328974723816,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "い",
+          "start": 0.7800000000000002,
+          "end": 1.12,
+          "probability": 0.11574234813451767
+        },
+        {
+          "text": "ば",
+          "start": 1.12,
+          "end": 1.24,
+          "probability": 0.8528505563735962
+        },
+        {
+          "text": "ら",
+          "start": 1.24,
+          "end": 1.36,
+          "probability": 0.9592337012290955
+        },
+        {
+          "text": "め",
+          "start": 1.36,
+          "end": 1.54,
+          "probability": 0.7504708170890808
+        },
+        {
+          "text": "ぶ",
+          "start": 1.54,
+          "end": 1.74,
+          "probability": 0.9186989665031433
+        },
+        {
+          "text": "け",
+          "start": 1.74,
+          "end": 1.9,
+          "probability": 0.9970500469207764
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.18,
+      "tail_after_asr": 0.28000000000000025
+    },
+    "ENEMY_MG_07-ref-r1-0": {
+      "passed": false,
+      "transcript": "骨鎧、起立!",
+      "reading": "ほねよろいきりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.1283210813999176,
+      "peak": 0.7513659596443176,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.6349399089813232
+        },
+        {
+          "text": "鎧、",
+          "start": 0.4,
+          "end": 0.78,
+          "probability": 0.9122110605239868
+        },
+        {
+          "text": "起",
+          "start": 0.96,
+          "end": 1.04,
+          "probability": 0.8536131381988525
+        },
+        {
+          "text": "立!",
+          "start": 1.04,
+          "end": 1.28,
+          "probability": 0.9988735318183899
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_07-ref-r1-1": {
+      "passed": false,
+      "transcript": "骨鎧、比律",
+      "reading": "ほねよろいひりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.13754893839359283,
+      "peak": 0.7242302894592285,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.5775546878576279
+        },
+        {
+          "text": "鎧、",
+          "start": 0.32,
+          "end": 0.86,
+          "probability": 0.9150383671124777
+        },
+        {
+          "text": "比",
+          "start": 1.06,
+          "end": 1.12,
+          "probability": 0.3045603036880493
+        },
+        {
+          "text": "律",
+          "start": 1.12,
+          "end": 1.38,
+          "probability": 0.6605422049760818
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.16,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_07-ref-r1-2": {
+      "passed": false,
+      "transcript": "骨鎧、起立!",
+      "reading": "ほねよろいきりつ",
+      "expected_reading": "かねよろいきりつ",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.12606127560138702,
+      "peak": 0.7433777451515198,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "骨",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.3354133889079094
+        },
+        {
+          "text": "鎧、",
+          "start": 0.48,
+          "end": 1.04,
+          "probability": 0.8789510130882263
+        },
+        {
+          "text": "起",
+          "start": 1.24,
+          "end": 1.3,
+          "probability": 0.8902975916862488
+        },
+        {
+          "text": "立!",
+          "start": 1.3,
+          "end": 1.52,
+          "probability": 0.9993119239807129
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.36,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_09-ref-r1-0": {
+      "passed": true,
+      "transcript": "ひかげん!つよめ!",
+      "reading": "ひかげんつよめ",
+      "expected_reading": "ひかげんつよめ",
+      "exact": true,
+      "duration": 1.81,
+      "rms": 0.13124334812164307,
+      "peak": 1.0007352828979492,
+      "clip_fraction": 3.4530386740331494e-05,
+      "words": [
+        {
+          "text": "ひ",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.12376046180725098
+        },
+        {
+          "text": "か",
+          "start": 0.44,
+          "end": 0.54,
+          "probability": 0.9553884863853455
+        },
+        {
+          "text": "げ",
+          "start": 0.54,
+          "end": 0.66,
+          "probability": 0.9959821701049805
+        },
+        {
+          "text": "ん!",
+          "start": 0.66,
+          "end": 1.02,
+          "probability": 0.9970239996910095
+        },
+        {
+          "text": "つ",
+          "start": 1.14,
+          "end": 1.22,
+          "probability": 0.2777332365512848
+        },
+        {
+          "text": "よ",
+          "start": 1.22,
+          "end": 1.32,
+          "probability": 0.9769806861877441
+        },
+        {
+          "text": "め!",
+          "start": 1.32,
+          "end": 1.44,
+          "probability": 0.9755575656890869
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.8,
+      "tail_after_asr": 0.3600000000000001
+    },
+    "standard-mg_09-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/spawn.ogg",
+      "text": "火加減、強め。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1285579514,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "火加減、強め。",
+      "raw": {
+        "passed": false,
+        "transcript": "ひかげんつよめん",
+        "reading": "ひかげんつよめん",
+        "expected_reading": "ひかげんつよめ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.12774302065372467,
+        "peak": 0.9970324635505676,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ひ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.12560653686523438
+          },
+          {
+            "text": "か",
+            "start": 0.42,
+            "end": 0.54,
+            "probability": 0.9571536779403687
+          },
+          {
+            "text": "げ",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9974088072776794
+          },
+          {
+            "text": "ん",
+            "start": 0.62,
+            "end": 1.0,
+            "probability": 0.9970644116401672
+          },
+          {
+            "text": "つ",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.40989965200424194
+          },
+          {
+            "text": "よ",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.9623200297355652
+          },
+          {
+            "text": "め",
+            "start": 1.32,
+            "end": 1.42,
+            "probability": 0.990284264087677
+          },
+          {
+            "text": "ん",
+            "start": 1.42,
+            "end": 1.78,
+            "probability": 0.9927575588226318
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ひかげんつよめん",
+        "reading": "ひかげんつよめん",
+        "expected_reading": "ひかげんつよめ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.09834963828325272,
+        "peak": 0.8004542589187622,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ひ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.07489458471536636
+          },
+          {
+            "text": "か",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9527332782745361
+          },
+          {
+            "text": "げ",
+            "start": 0.52,
+            "end": 0.62,
+            "probability": 0.998097836971283
+          },
+          {
+            "text": "ん",
+            "start": 0.62,
+            "end": 0.98,
+            "probability": 0.9975342750549316
+          },
+          {
+            "text": "つ",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.45893794298171997
+          },
+          {
+            "text": "よ",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.961578369140625
+          },
+          {
+            "text": "め",
+            "start": 1.32,
+            "end": 1.42,
+            "probability": 0.9917471408843994
+          },
+          {
+            "text": "ん",
+            "start": 1.42,
+            "end": 1.78,
+            "probability": 0.9940541386604309
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "7cadffb9415a556f0ac35aef9b5a8e803693211ad432144e3be946dde45f1e28"
+    },
+    "standard-mg_09-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/spawn.ogg",
+      "text": "火加減、強め。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1731150305,
+      "seconds": 1.59,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "火加減、強め。",
+      "raw": {
+        "passed": true,
+        "transcript": "ヒカゲン 強め",
+        "reading": "ひかげんつよめ",
+        "expected_reading": "ひかげんつよめ",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.13666707277297974,
+        "peak": 1.0048153400421143,
+        "clip_fraction": 0.00015723270440251572,
+        "words": [
+          {
+            "text": "ヒ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.1823827475309372
+          },
+          {
+            "text": "カ",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9889995455741882
+          },
+          {
+            "text": "ゲ",
+            "start": 0.38,
+            "end": 0.48,
+            "probability": 0.9261569976806641
+          },
+          {
+            "text": "ン",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9908004403114319
+          },
+          {
+            "text": " 強",
+            "start": 0.88,
+            "end": 1.02,
+            "probability": 0.6657283306121826
+          },
+          {
+            "text": "め",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9601184725761414
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ヒカゲン 強め",
+        "reading": "ひかげんつよめ",
+        "expected_reading": "ひかげんつよめ",
+        "exact": true,
+        "duration": 1.59,
+        "rms": 0.10047584027051926,
+        "peak": 0.771064817905426,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ヒ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.22578640282154083
+          },
+          {
+            "text": "カ",
+            "start": 0.28,
+            "end": 0.38,
+            "probability": 0.9898478388786316
+          },
+          {
+            "text": "ゲ",
+            "start": 0.38,
+            "end": 0.48,
+            "probability": 0.9353264570236206
+          },
+          {
+            "text": "ン",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9935615062713623
+          },
+          {
+            "text": " 強",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.7145400047302246
+          },
+          {
+            "text": "め",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9592605829238892
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "396df0cf3fe630016cd35f2f0a1d72419ae39f49265a04e6bc1d73d4d7d74b26"
+    },
+    "standard-mg_09-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/attack.ogg",
+      "text": "えいっ！鍋炎、飛べ！",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 870411449,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "えいっ！鍋炎、飛べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "えい!たえい!とべ!",
+        "reading": "えいたえいとべ",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14178577065467834,
+        "peak": 1.0085605382919312,
+        "clip_fraction": 6.41025641025641e-05,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.46733102202415466
+          },
+          {
+            "text": "い!",
+            "start": 0.3,
+            "end": 0.82,
+            "probability": 0.8896801471710205
+          },
+          {
+            "text": "た",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.29094982147216797
+          },
+          {
+            "text": "え",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.8172839879989624
+          },
+          {
+            "text": "い!",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.857835054397583
+          },
+          {
+            "text": "と",
+            "start": 1.66,
+            "end": 1.76,
+            "probability": 0.5345467925071716
+          },
+          {
+            "text": "べ!",
+            "start": 1.76,
+            "end": 1.82,
+            "probability": 0.8326274156570435
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "えい!たえい!とべ!",
+        "reading": "えいたえいとべ",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10516078025102615,
+        "peak": 0.7458921670913696,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.4359442889690399
+          },
+          {
+            "text": "い!",
+            "start": 0.3,
+            "end": 0.82,
+            "probability": 0.8702439069747925
+          },
+          {
+            "text": "た",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.24263586103916168
+          },
+          {
+            "text": "え",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.8363233208656311
+          },
+          {
+            "text": "い!",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.8937091827392578
+          },
+          {
+            "text": "と",
+            "start": 1.66,
+            "end": 1.76,
+            "probability": 0.5698331594467163
+          },
+          {
+            "text": "べ!",
+            "start": 1.76,
+            "end": 1.82,
+            "probability": 0.8651495575904846
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.331979,
+            "end": 0.948333
+          }
+        ],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "d925d2d498b281487f9cbb1e995d4a5252fe2476ec1e01b5033917c908f46068"
+    },
+    "standard-mg_09-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/attack.ogg",
+      "text": "えいっ！鍋炎、飛べ！",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1373799379,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "えいっ！鍋炎、飛べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "えい!目ペン!飛べ!",
+        "reading": "えいめぺんとべ",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1479370892047882,
+        "peak": 1.0030303001403809,
+        "clip_fraction": 7.267441860465116e-05,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.34923744201660156
+          },
+          {
+            "text": "い!",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.8367550373077393
+          },
+          {
+            "text": "目",
+            "start": 0.86,
+            "end": 0.96,
+            "probability": 0.10419683903455734
+          },
+          {
+            "text": "ペ",
+            "start": 0.96,
+            "end": 1.2,
+            "probability": 0.5640134289860725
+          },
+          {
+            "text": "ン!",
+            "start": 1.2,
+            "end": 1.4,
+            "probability": 0.1991679072380066
+          },
+          {
+            "text": "飛",
+            "start": 1.46,
+            "end": 1.56,
+            "probability": 0.808258056640625
+          },
+          {
+            "text": "べ!",
+            "start": 1.56,
+            "end": 1.6,
+            "probability": 0.970551073551178
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0.07999999999999985
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "えい!ねぺい!とぺい!",
+        "reading": "えいねぺいとぺい",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.11523642390966415,
+        "peak": 0.7927213907241821,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.3204863965511322
+          },
+          {
+            "text": "い!",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.8975846767425537
+          },
+          {
+            "text": "ね",
+            "start": 0.86,
+            "end": 0.96,
+            "probability": 0.14727190136909485
+          },
+          {
+            "text": "ぺ",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.5667079985141754
+          },
+          {
+            "text": "い!",
+            "start": 1.14,
+            "end": 1.4,
+            "probability": 0.5840368866920471
+          },
+          {
+            "text": "と",
+            "start": 1.46,
+            "end": 1.56,
+            "probability": 0.5250660181045532
+          },
+          {
+            "text": "ぺ",
+            "start": 1.56,
+            "end": 1.6,
+            "probability": 0.8559670448303223
+          },
+          {
+            "text": "い!",
+            "start": 1.6,
+            "end": 1.7,
+            "probability": 0.9821011424064636
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "9b06b35908af1e591b0f70fc8bbc50126f40eb3dd59738b788c2a8ef81fdb88e"
+    },
+    "standard-mg_09-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/attack.ogg",
+      "text": "えいっ！鍋炎、飛べ！",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 353596370,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "えいっ！鍋炎、飛べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "えい!てい!とべ!",
+        "reading": "えいていとべ",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13531601428985596,
+        "peak": 1.0004777908325195,
+        "clip_fraction": 2.8669724770642203e-05,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.5006505846977234
+          },
+          {
+            "text": "い!",
+            "start": 0.36,
+            "end": 0.82,
+            "probability": 0.7298136353492737
+          },
+          {
+            "text": "て",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.7824648022651672
+          },
+          {
+            "text": "い!",
+            "start": 1.1,
+            "end": 1.52,
+            "probability": 0.8584973216056824
+          },
+          {
+            "text": "と",
+            "start": 1.82,
+            "end": 1.98,
+            "probability": 0.48288872838020325
+          },
+          {
+            "text": "べ!",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.9681826829910278
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.209083,
+            "end": 1.817708
+          }
+        ],
+        "last_sound": 2.14,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "えい!てい!とべ!",
+        "reading": "えいていとべ",
+        "expected_reading": "えいっなべほのおとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10525859892368317,
+        "peak": 0.7716313600540161,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "え",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.4917680621147156
+          },
+          {
+            "text": "い!",
+            "start": 0.36,
+            "end": 0.82,
+            "probability": 0.7458906173706055
+          },
+          {
+            "text": "て",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.7430769801139832
+          },
+          {
+            "text": "い!",
+            "start": 1.1,
+            "end": 1.68,
+            "probability": 0.8534748554229736
+          },
+          {
+            "text": "と",
+            "start": 1.82,
+            "end": 1.98,
+            "probability": 0.5511738061904907
+          },
+          {
+            "text": "べ!",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.9742527008056641
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.208438,
+            "end": 1.817708
+          }
+        ],
+        "last_sound": 2.12,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "49accbfb0d5fc3a8bd0169f405067e8240bbf0d72a61a463371576e66004e60f"
+    },
+    "standard-mg_09-defense-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defense.ogg",
+      "text": "甘いっ、蓋で守る。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1494905182,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、蓋で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!フタで守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.13542138040065765,
+        "peak": 0.9544121026992798,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8077504932880402
+          },
+          {
+            "text": "い!",
+            "start": 0.5,
+            "end": 0.86,
+            "probability": 0.9903077483177185
+          },
+          {
+            "text": "フ",
+            "start": 1.02,
+            "end": 1.06,
+            "probability": 0.18853218853473663
+          },
+          {
+            "text": "タ",
+            "start": 1.06,
+            "end": 1.14,
+            "probability": 0.9863883852958679
+          },
+          {
+            "text": "で",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.899153470993042
+          },
+          {
+            "text": "守",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9432851076126099
+          },
+          {
+            "text": "る!",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9982509016990662
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10571854561567307,
+        "peak": 0.7534546852111816,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8120276033878326
+          },
+          {
+            "text": "い!",
+            "start": 0.5,
+            "end": 0.86,
+            "probability": 0.988606870174408
+          },
+          {
+            "text": "蓋",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.6741562783718109
+          },
+          {
+            "text": "で",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9773995876312256
+          },
+          {
+            "text": "守",
+            "start": 1.32,
+            "end": 1.48,
+            "probability": 0.9448124170303345
+          },
+          {
+            "text": "る!",
+            "start": 1.48,
+            "end": 1.66,
+            "probability": 0.99861741065979
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "0b70e55634d4c30f5eec4d9c588d3716c246ea8115eb99a05e250f36bbed6c66"
+    },
+    "standard-mg_09-defense-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defense.ogg",
+      "text": "甘いっ、蓋で守る。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 250129489,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、蓋で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.14953204989433289,
+        "peak": 0.9823760986328125,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.9474594295024872
+          },
+          {
+            "text": "い!",
+            "start": 0.34,
+            "end": 0.92,
+            "probability": 0.9905023574829102
+          },
+          {
+            "text": "蓋",
+            "start": 1.08,
+            "end": 1.14,
+            "probability": 0.8464745283126831
+          },
+          {
+            "text": "で",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9806270003318787
+          },
+          {
+            "text": "守",
+            "start": 1.34,
+            "end": 1.54,
+            "probability": 0.9205164313316345
+          },
+          {
+            "text": "る!",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9982646107673645
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1080198585987091,
+        "peak": 0.7094085216522217,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.9434950053691864
+          },
+          {
+            "text": "い!",
+            "start": 0.34,
+            "end": 0.88,
+            "probability": 0.9887744188308716
+          },
+          {
+            "text": "蓋",
+            "start": 1.1,
+            "end": 1.14,
+            "probability": 0.8291800022125244
+          },
+          {
+            "text": "で",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9844205975532532
+          },
+          {
+            "text": "守",
+            "start": 1.34,
+            "end": 1.54,
+            "probability": 0.9235754609107971
+          },
+          {
+            "text": "る!",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9981632828712463
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "f93aeb482ad8371ea53852d0838c2d892cda742bff12ff1c06c47937e4c40355"
+    },
+    "standard-mg_09-defense-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defense.ogg",
+      "text": "甘いっ、蓋で守る。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 377158663,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、蓋で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13186350464820862,
+        "peak": 1.001647710800171,
+        "clip_fraction": 2.8669724770642203e-05,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8835784494876862
+          },
+          {
+            "text": "い!",
+            "start": 0.36,
+            "end": 1.1,
+            "probability": 0.9896397590637207
+          },
+          {
+            "text": "蓋",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.7929882407188416
+          },
+          {
+            "text": "で",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.9842785000801086
+          },
+          {
+            "text": "守",
+            "start": 1.52,
+            "end": 1.74,
+            "probability": 0.9380139112472534
+          },
+          {
+            "text": "る!",
+            "start": 1.74,
+            "end": 1.88,
+            "probability": 0.991183876991272
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8800000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.09964190423488617,
+        "peak": 0.7475193738937378,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8944707810878754
+          },
+          {
+            "text": "い!",
+            "start": 0.36,
+            "end": 1.08,
+            "probability": 0.9869129657745361
+          },
+          {
+            "text": "蓋",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.7785188257694244
+          },
+          {
+            "text": "で",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.9864631295204163
+          },
+          {
+            "text": "守",
+            "start": 1.52,
+            "end": 1.74,
+            "probability": 0.9387683868408203
+          },
+          {
+            "text": "る!",
+            "start": 1.74,
+            "end": 1.88,
+            "probability": 0.9873459935188293
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.452562,
+            "end": 1.139271
+          }
+        ],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "7b4483f93bc924b4735edcb6334514e14a0490f57a668b49e3d4132c6fed1494"
+    },
+    "standard-mg_09-skill-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/skill.ogg",
+      "text": "焦熱レシピ。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1879456140,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "焦熱レシピ。",
+      "raw": {
+        "passed": false,
+        "transcript": "超熱レシピ",
+        "reading": "ちょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.13707628846168518,
+        "peak": 0.8379590511322021,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "超",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.29582783579826355
+          },
+          {
+            "text": "熱",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.9940985441207886
+          },
+          {
+            "text": "レ",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9955030083656311
+          },
+          {
+            "text": "シ",
+            "start": 0.92,
+            "end": 1.04,
+            "probability": 0.9956794381141663
+          },
+          {
+            "text": "ピ",
+            "start": 1.04,
+            "end": 1.2,
+            "probability": 0.9967755675315857
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "焦熱レシピ",
+        "reading": "しょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10377641767263412,
+        "peak": 0.6251195073127747,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焦",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.521196112036705
+          },
+          {
+            "text": "熱",
+            "start": 0.5,
+            "end": 0.76,
+            "probability": 0.979472279548645
+          },
+          {
+            "text": "レ",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9950088262557983
+          },
+          {
+            "text": "シ",
+            "start": 0.92,
+            "end": 1.02,
+            "probability": 0.9965181350708008
+          },
+          {
+            "text": "ピ",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.996379554271698
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.2,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "26ffe93399bf759d28a939277010d9a73ca7c3a4241e201f63e990c95e75164f"
+    },
+    "standard-mg_09-skill-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/skill.ogg",
+      "text": "焦熱レシピ。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1759281784,
+      "seconds": 1.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "焦熱レシピ。",
+      "raw": {
+        "passed": false,
+        "transcript": "焼熱レシピ",
+        "reading": "やきねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.1279493123292923,
+        "peak": 0.8720065355300903,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焼",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.604567140340805
+          },
+          {
+            "text": "熱",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.9949657320976257
+          },
+          {
+            "text": "レ",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.9954429864883423
+          },
+          {
+            "text": "シ",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.99408358335495
+          },
+          {
+            "text": "ピ",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.9966437816619873
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "焼熱レシピ",
+        "reading": "やきねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.09843163937330246,
+        "peak": 0.6589616537094116,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焼",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.5509108006954193
+          },
+          {
+            "text": "熱",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.995093822479248
+          },
+          {
+            "text": "レ",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.9948988556861877
+          },
+          {
+            "text": "シ",
+            "start": 0.74,
+            "end": 0.84,
+            "probability": 0.9949774146080017
+          },
+          {
+            "text": "ピ",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.996769905090332
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "d716edca3189a4cac7710413c04975b670558e07f716bb10730f5995dd4324fd"
+    },
+    "standard-mg_09-skill-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/skill.ogg",
+      "text": "焦熱レシピ。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 819208854,
+      "seconds": 1.71,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "焦熱レシピ。",
+      "raw": {
+        "passed": true,
+        "transcript": "焦熱レシピ",
+        "reading": "しょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.13154737651348114,
+        "peak": 0.8653745055198669,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焦",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.4752819687128067
+          },
+          {
+            "text": "熱",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9750687479972839
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9943485856056213
+          },
+          {
+            "text": "シ",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9957050681114197
+          },
+          {
+            "text": "ピ",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9954202175140381
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "焦熱レシピ",
+        "reading": "しょうねつれしぴ",
+        "expected_reading": "しょうねつれしぴ",
+        "exact": true,
+        "duration": 1.71,
+        "rms": 0.0963389053940773,
+        "peak": 0.6397395133972168,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "焦",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.5088082104921341
+          },
+          {
+            "text": "熱",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9766187071800232
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9936655163764954
+          },
+          {
+            "text": "シ",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.996451735496521
+          },
+          {
+            "text": "ピ",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9956979751586914
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "3fed654b0522f8301686e220531c22ab0617d5d6267ad1a962dc781c159ea093"
+    },
+    "standard-mg_09-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/damage.ogg",
+      "text": "エプロン焦げた。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1130837114,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "エプロン焦げた。",
+      "raw": {
+        "passed": true,
+        "transcript": "エプロン焦げた",
+        "reading": "えぷろんこげた",
+        "expected_reading": "えぷろんこげた",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1390436887741089,
+        "peak": 0.9423878192901611,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8792037963867188
+          },
+          {
+            "text": "プ",
+            "start": 0.44,
+            "end": 0.58,
+            "probability": 0.9538460969924927
+          },
+          {
+            "text": "ロ",
+            "start": 0.58,
+            "end": 0.66,
+            "probability": 0.9943792223930359
+          },
+          {
+            "text": "ン",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9979453682899475
+          },
+          {
+            "text": "焦",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.745021179318428
+          },
+          {
+            "text": "げ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9992634654045105
+          },
+          {
+            "text": "た",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9617310762405396
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "エプロン焦げた",
+        "reading": "えぷろんこげた",
+        "expected_reading": "えぷろんこげた",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10016777366399765,
+        "peak": 0.6660252213478088,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8106974959373474
+          },
+          {
+            "text": "プ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.93021160364151
+          },
+          {
+            "text": "ロ",
+            "start": 0.58,
+            "end": 0.66,
+            "probability": 0.9942597150802612
+          },
+          {
+            "text": "ン",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9977487921714783
+          },
+          {
+            "text": "焦",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.7820939421653748
+          },
+          {
+            "text": "げ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.998879611492157
+          },
+          {
+            "text": "た",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9494626522064209
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "314e5c3adf67178f0e60c554d033ccb98fcea574dfed4123cbf6180ece2c8723"
+    },
+    "standard-mg_09-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defeat.ogg",
+      "text": "火を止めます。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 411920770,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "火を止めます。",
+      "raw": {
+        "passed": true,
+        "transcript": "火を止めます",
+        "reading": "ひをとめます",
+        "expected_reading": "ひをとめます",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11478038877248764,
+        "peak": 0.9978257417678833,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9502201676368713
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.9873129725456238
+          },
+          {
+            "text": "止",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.9584311246871948
+          },
+          {
+            "text": "め",
+            "start": 0.84,
+            "end": 0.96,
+            "probability": 0.9996333122253418
+          },
+          {
+            "text": "ます",
+            "start": 0.96,
+            "end": 1.2,
+            "probability": 0.9835036993026733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "火を止めます",
+        "reading": "ひをとめます",
+        "expected_reading": "ひをとめます",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09409588575363159,
+        "peak": 0.7802073955535889,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "火",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9341201186180115
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.7,
+            "probability": 0.9896352887153625
+          },
+          {
+            "text": "止",
+            "start": 0.7,
+            "end": 0.84,
+            "probability": 0.9482661485671997
+          },
+          {
+            "text": "め",
+            "start": 0.84,
+            "end": 0.96,
+            "probability": 0.9995531439781189
+          },
+          {
+            "text": "ます",
+            "start": 0.96,
+            "end": 1.22,
+            "probability": 0.9819933176040649
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "44679ac2f93262492f8d9f5cd514f0e34f20f8ee0638c8340f3c398c5827451b"
     }
   },
-  "remaining": 399
+  "remaining": 395
 }
