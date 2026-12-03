@@ -31,6 +31,7 @@ export interface IslandOutdoorFixture extends IslandScenePoint {
   fixture:'low-fence'|'flower-planter'|'wayfinding-sign';
   rotation:0|1|2|3;
 }
+export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
   state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
@@ -41,6 +42,7 @@ export interface IslandSceneProps {
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
   highlands?:readonly IslandPoint[];
+  highlandRamp?:IslandHighlandRampVisual;
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};

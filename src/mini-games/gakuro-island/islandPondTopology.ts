@@ -1,3 +1,4 @@
+import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {canWalk,getConditions,getIsland,getResidents,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {fossilSites} from './fossils';
@@ -106,7 +107,7 @@ export function editIslandPond(state:IslandState,ponds:readonly IslandPoint[],po
   if(action==='dig'){
     const issue=survey(ctx,safe,point);
     if(issue)return fail(issue);
-    if(isIslandHighlandTile(state,point)||state.outdoorFixtures?.some(site=>same(site,point))||fossilSites(state).some(site=>same(site,point)))return fail('occupied');
+    if(isIslandHighlandRampAccess(state,point)||isIslandHighlandTile(state,point)||state.outdoorFixtures?.some(site=>same(site,point))||fossilSites(state).some(site=>same(site,point)))return fail('occupied');
     const next=canonical([...safe,point]);
     return {code:'dug',ponds:next,world:project(ctx.walk,next)};
   }

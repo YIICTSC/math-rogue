@@ -42,7 +42,7 @@ export function IslandHighlandPanel({state,lang,direction,action,code,notice,blo
  const raised=state.raisedTerrain?.length??0;
  const kindLabel=(point:IslandPoint)=>isIslandHighlandTile(state,point)?L('平らに戻す','Lower','たいらに もどす'):L('一段上げる','Raise','いちだん あげる');
  return <div className="island-pond-panel" data-highland-panel>
-  <p>{L('隣の草地を一段高くします。高台にはまだ登れません。通り道や大切な場所は変更できません。','Raise the grass beside you by one level. You cannot climb highlands yet. Routes and important sites are protected.','となりの くさちを いちだん たかくしよう。まだ のぼれないよ。たいせつな ばしょは かえられないよ。')}</p>
+  <p>{L('隣の草地を一段高くします。坂をかけると高台に登れます。通り道や大切な場所は変更できません。','Raise the grass beside you by one level. Build a ramp to climb a highland. Routes and important sites are protected.','となりの くさちを いちだん たかくしよう。さかを かけると のぼれるよ。たいせつな ばしょは かえられないよ。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('隣の候補','Adjacent sites','となりの ばしょ')}>
    {HIGHLAND_DIRECTIONS.map(({dx,dz,label},i)=>{
     const point={x:state.position.x+dx,z:state.position.z+dz};

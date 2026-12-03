@@ -26,7 +26,7 @@ export function freePositionAllowed(point:IslandPoint,access:(tile:IslandPoint)=
  return true;
 }
 /** Sweep small steps and slide along obstacles; grid remains authoritative for saves and interactions. */
-export function sweepFreeMovement(start:IslandPoint,dx:number,dz:number,access:(tile:IslandPoint)=>boolean):IslandPoint{
+export function sweepFreeMovement(start:IslandPoint,dx:number,dz:number,access:(tile:IslandPoint)=>boolean,edge?:(from:IslandPoint,to:IslandPoint)=>boolean):IslandPoint{
  if(!Number.isFinite(dx)||!Number.isFinite(dz)||!Number.isFinite(start.x)||!Number.isFinite(start.z)||(!dx&&!dz))return start;
  const distance=Math.hypot(dx,dz);if(distance>2)return start;
  const steps=Math.max(1,Math.ceil(distance/.1));
@@ -34,10 +34,21 @@ export function sweepFreeMovement(start:IslandPoint,dx:number,dz:number,access:(
  let point=start;
  for(let i=0;i<steps;i++){
    const both={x:point.x+xStep,z:point.z+zStep};
-   if(freePositionAllowed(both,access)){point=both;continue;}
+   const allowed=(candidate:IslandPoint)=>{
+     if(!edge)return freePositionAllowed(candidate,access);
+     const center=movementCell(candidate),origin=movementCell(point);
+     const crosses=(a:IslandPoint,b:IslandPoint)=>{
+       if(sameMovementPoint(a,b))return true;
+       if(a.x===b.x||a.z===b.z)return edge(a,b);
+       const x={x:b.x,z:a.z},z={x:a.x,z:b.z};
+       return edge(a,x)&&edge(x,b)&&edge(a,z)&&edge(z,b);
+     };
+     return crosses(origin,center)&&freePositionAllowed(candidate,tile=>access(tile)&&crosses(center,tile));
+   };
+   if(allowed(both)){point=both;continue;}
    const xOnly={x:point.x+xStep,z:point.z},zOnly={x:point.x,z:point.z+zStep};
-   if(xStep&&freePositionAllowed(xOnly,access))point=xOnly;
-   else if(zStep&&freePositionAllowed(zOnly,access))point=zOnly;
+   if(xStep&&allowed(xOnly))point=xOnly;
+   else if(zStep&&allowed(zOnly))point=zOnly;
  }
  return point;
 }

@@ -1,4 +1,5 @@
-import {isIslandHighlandTile,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
+import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIssue,makeIslandHighlandRamp,type IslandHighlandRamp} from './islandHighlandRamp';
+import {isIslandHighlandTile,islandHighlandReach,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
 import {isIslandOutdoorOccupied,normalizeIslandOutdoorFixtures,type IslandOutdoorFixture} from './islandOutdoorTopology';
 import {getIslandPondTraversal,islandTerrainReservations,isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
@@ -37,6 +38,7 @@ export interface IslandSetup {seed:string;name:string;playerName:string;mode?:Is
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   customPonds?:readonly IslandPoint[];
   raisedTerrain?:readonly IslandPoint[];
+  highlandRamp?:IslandHighlandRamp;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
@@ -281,12 +283,19 @@ export function getConditions(state:IslandState):IslandConditions {
   return {day,hour,minute,season,weather};
 }
 
+/** Fast edge validation for discrete and swept movement; the caller must
+ * split diagonal boundary crossings into valid cardinal edges. */
+export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:IslandPoint):boolean {
+  const world=getIslandTraversal(state);
+  return canStepOnIslandSurface(state,from,to,p=>!isIslandOutdoorOccupied(state,p)&&!isIslandPondTile(state,p)&&canWalk(world,p));
+}
+
 export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
   if(state.bambooExpedition.active)return state;
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return !isIslandHighlandTile(state,position)&&!isIslandOutdoorOccupied(state,position)&&!isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
+  return canStepIslandSurface(state,state.position,position)?{...state,position}:state;
 }
 
 const residents=[
@@ -384,14 +393,19 @@ const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof va
 const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=max;
 /** Build context after roads, bridges and ponds have won load precedence. */
 export function islandOutdoorContext(state:IslandState) {
-  const terrain=islandTerrainReservations(state,state.customPonds);
+  const reserved=[...(state.customPonds??[])];
+  if(state.highlandRamp){
+    const r=state.highlandRamp;
+    reserved.push(r,{x:r.x-r.dx,z:r.z-r.dz});
+  }
+  const terrain=islandTerrainReservations(state,reserved);
   return terrain?{base:terrain.base,walk:getIslandPondTraversal(state,state.customPonds),
     protectedKeys:terrain.occupied,canWalk:(world:IslandWorld,p:IslandPoint)=>!isIslandHighlandTile(state,p)&&canWalk(world,p)}:null;
 }
 
 export function wouldPreserveIslandOutdoorFixtures(candidate:IslandState):boolean {
   const fixtures=candidate.outdoorFixtures;
-  return !fixtures?.length||normalizeIslandOutdoorFixtures(fixtures,islandOutdoorContext(candidate),candidate.position).length===fixtures.length;
+  return !fixtures?.length||normalizeIslandOutdoorFixtures(fixtures,islandOutdoorContext(candidate),terrainValidationPosition(candidate)).length===fixtures.length;
 }
 
 export function islandHighlandContext(state:IslandState):HighlandContext|null {
@@ -402,20 +416,31 @@ export function islandHighlandContext(state:IslandState):HighlandContext|null {
     canWalk:p=>!isIslandOutdoorOccupied(state,p)&&canWalk(world,p)};
 }
 
+const terrainValidationPosition=(state:IslandState)=>
+  state.highlandRamp&&isIslandHighlandUpperSurface(state,state.position)?getIsland(state.seed).spawn:state.position;
+
+export function wouldPreserveIslandHighlandRamp(candidate:IslandState):boolean {
+  if(!candidate.highlandRamp)return true;
+  const ramp=makeIslandHighlandRamp(candidate.highlandRamp),ctx=islandHighlandContext(candidate);
+  return !!ramp&&!!ctx&&!islandHighlandRampIssue(candidate,ctx,ramp,candidate.position);
+}
+
 export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
   const placed=candidate.raisedTerrain;
-  return !placed?.length||normalizeIslandHighlands(placed,islandHighlandContext(candidate),candidate.position).length===placed.length;
+  return (!placed?.length||normalizeIslandHighlands(placed,islandHighlandContext(candidate),terrainValidationPosition(candidate)).length===placed.length)
+    &&wouldPreserveIslandHighlandRamp(candidate);
 }
 
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,outdoorFixtures,raisedTerrain,...rest}=state;
+  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,...rest}=state;
+  if(!wouldPreserveIslandHighlandRamp(state))throw new Error("Invalid island highland ramp");
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
   if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
-  const fixtures=outdoorFixtures?.length?normalizeIslandOutdoorFixtures(outdoorFixtures,islandOutdoorContext(state),state.position):undefined;
+  const fixtures=outdoorFixtures?.length?normalizeIslandOutdoorFixtures(outdoorFixtures,islandOutdoorContext(state),terrainValidationPosition(state)):undefined;
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
-  const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),state.position):undefined;
+  const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -543,8 +568,24 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const outdoorFixtures=Array.isArray(d.outdoorFixtures)&&d.outdoorFixtures.length
       ?normalizeIslandOutdoorFixtures(d.outdoorFixtures,islandOutdoorContext(withPonds),withPonds.position):[];
     const withOutdoor=outdoorFixtures.length?{...withPonds,outdoorFixtures}:withPonds;
+    const ctx=islandHighlandContext(withOutdoor);
+    const ramp=makeIslandHighlandRamp(d.highlandRamp);
+    if(Object.hasOwn(d,'highlandRamp')&&ctx&&Array.isArray(d.raisedTerrain)&&d.raisedTerrain.length){
+      const raisedTerrain=normalizeIslandHighlands(d.raisedTerrain,ctx,world.spawn);
+      const high={...withOutdoor,raisedTerrain};
+      const safeRamp=ramp&&!islandHighlandRampIssue(high,ctx,ramp,world.spawn)?ramp:undefined;
+      if(safeRamp&&!islandHighlandRampIssue(high,ctx,safeRamp,high.position))return {...high,highlandRamp:safeRamp};
+      // Interrupted/invalid ramp save: keep legitimate earthworks and recover to
+      // the nearest ordinary reachable tile, not a disconnected summit.
+      const ground=islandHighlandReach(ctx,raisedTerrain);
+      const nearby=ctx.world.tiles.filter(tile=>ground.has(key(tile))).sort((a,b)=>
+        Math.abs(a.x-high.position.x)+Math.abs(a.z-high.position.z)-
+        Math.abs(b.x-high.position.x)-Math.abs(b.z-high.position.z)||a.z-b.z||a.x-b.x)[0]??world.spawn;
+      const position={x:nearby.x,z:nearby.z};
+      return {...withOutdoor,position,...(raisedTerrain.length?{raisedTerrain}:{}),...(safeRamp?{highlandRamp:safeRamp}:{})};
+    }
     const raisedTerrain=Array.isArray(d.raisedTerrain)&&d.raisedTerrain.length
-      ?normalizeIslandHighlands(d.raisedTerrain,islandHighlandContext(withOutdoor),withOutdoor.position):[];
+      ?normalizeIslandHighlands(d.raisedTerrain,ctx,withOutdoor.position):[];
     return raisedTerrain.length?{...withOutdoor,raisedTerrain}:withOutdoor;
   } catch {return null;}
 }

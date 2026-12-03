@@ -1,4 +1,5 @@
-import {islandHighlandContext,wouldPreserveIslandOutdoorFixtures,type IslandState,type IslandPoint} from './engine';
+import {isIslandHighlandUpperSurface} from './islandHighlandRamp';
+import {islandHighlandContext,wouldPreserveIslandOutdoorFixtures,wouldPreserveIslandHighlandRamp,type IslandState,type IslandPoint} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
 import {fossilSites} from './fossils';
 import {MAX_ISLAND_HIGHLANDS,canonicalIslandHighlands,isHighlandPoint,islandHighlandReach,islandHighlandSiteIssue,
@@ -13,6 +14,7 @@ export type HighlandEditResult={state:IslandState;code:HighlandEditCode};
 export function applyIslandHighlandEdit(before:IslandState,action:IslandHighlandAction):HighlandEditResult {
  const fail=(code:HighlandEditCode)=>({state:before,code});
  if(before.bambooExpedition.active)return fail('away');
+ if(before.highlandRamp&&isIslandHighlandUpperSurface(before,before.position))return fail('would-block');
  if(!action||(action.kind!=='raise'&&action.kind!=='lower')||!isHighlandPoint(action.point))return fail('invalid-tile');
  const {position}=before,{point}=action;
  if(Math.abs(position.x-point.x)+Math.abs(position.z-point.z)!==1)return fail('too-far');
@@ -37,6 +39,6 @@ export function applyIslandHighlandEdit(before:IslandState,action:IslandHighland
  if(!Number.isSafeInteger(before.energy)||before.energy<ISLAND_HIGHLAND_EDIT_ENERGY)return fail('need-energy');
  const {raisedTerrain:_,...paid}=spendIslandEnergy(before)!;
  const state=next.length?{...paid,raisedTerrain:canonicalIslandHighlands(next)}:paid;
- if(!wouldPreserveIslandOutdoorFixtures(state))return fail('would-block');
+ if(!wouldPreserveIslandOutdoorFixtures(state)||!wouldPreserveIslandHighlandRamp(state))return fail('would-block');
  return {code:action.kind==='raise'?'raised':'lowered',state};
 }

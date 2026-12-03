@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {ISLAND_HIGHLAND_HEIGHT} from './islandHighlandTopology';
-import {highlandVisualCells,highlandVisualEdges} from './islandHighlandVisual';
+import {highlandVisualCells,highlandVisualEdges,highlandVisualRamp} from './islandHighlandVisual';
 import {islandHash} from './islandSceneModels';
 import {tileHeight} from './islandTerrain3d';
-import type {IslandScenePoint,IslandSceneWorld} from './islandSceneTypes';
+import type {IslandHighlandRampVisual,IslandScenePoint,IslandSceneWorld} from './islandSceneTypes';
 
 type Edge='north'|'east'|'south'|'west';
 type Corner={x:number;z:number;previous:Edge;next:Edge;start:number};
@@ -16,9 +16,11 @@ const corners:readonly Corner[]=[
 interface EdgePoint{x:number;z:number;wall:boolean}
 
 /** A single, textured-by-vertex-colour batch. Obscured/internal walls are never generated. */
-export function createIslandHighlandGeometry(world:IslandSceneWorld,points:readonly IslandScenePoint[],season:string,low:boolean){
+export function createIslandHighlandGeometry(world:IslandSceneWorld,points:readonly IslandScenePoint[],season:string,low:boolean,requestedRamp?:IslandHighlandRampVisual){
  const cells=highlandVisualCells(world,points);
  if(!cells.size)return null;
+ const ramp=highlandVisualRamp(world,cells,requestedRamp);
+ const half=.29;
  const positions:number[]=[],colors:number[]=[];
  const topColor=new T.Color(/winter|冬/.test(season)?'#c9e1bc':/autumn|fall|秋/.test(season)?'#c4cb85':/spring|春/.test(season)?'#acd28d':'#a8c983');
  const grassLip=new T.Color('#759856'),ochre=new T.Color('#b99569'),darkOchre=new T.Color('#94765d');
@@ -47,20 +49,57 @@ export function createIslandHighlandGeometry(world:IslandSceneWorld,points:reado
    const a=outline[i],b=outline[(i+1)%outline.length];
    tri(centerTop,[b.x,top,b.z],[a.x,top,a.z],turf);
    if(!a.wall)continue;
-   wallEdges++;
-   const strip=(y1:number,y2:number,color:T.Color)=>{
-    tri([a.x,y1,a.z],[b.x,y1,b.z],[b.x,y2,b.z],color);
-    tri([a.x,y1,a.z],[b.x,y2,b.z],[a.x,y2,a.z],color);
+   const wall=(a:EdgePoint,b:EdgePoint)=>{
+    wallEdges++;
+    const strip=(y1:number,y2:number,color:T.Color)=>{
+     tri([a.x,y1,a.z],[b.x,y1,b.z],[b.x,y2,b.z],color);
+     tri([a.x,y1,a.z],[b.x,y2,b.z],[a.x,y2,a.z],color);
+    };
+    strip(top,top-.075,grassLip);
+    strip(top-.075,ground+.17,ochre);
+    strip(ground+.17,ground-.001,darkOchre);
    };
-   strip(top,top-.075,grassLip);
-   strip(top-.075,ground+.17,ochre);
-   strip(ground+.17,ground-.001,darkOchre);
+   if(ramp&&cell.x===ramp.x+ramp.dx&&cell.z===ramp.z+ramp.dz&&
+     [a,b].every(p=>Math.abs((p.x-cell.x)*ramp.dx+(p.z-cell.z)*ramp.dz+.5)<1e-7)){
+    const cx=cell.x-ramp.dx*.5,cz=cell.z-ramp.dz*.5;
+    const length=Math.hypot(b.x-a.x,b.z-a.z);
+    if(length>.58){
+     const x=(b.x-a.x)/length*half,z=(b.z-a.z)/length*half;
+     wall(a,{x:cx-x,z:cz-z,wall:true});wall({x:cx+x,z:cz+z,wall:true},b);continue;
+    }
+   }
+   wall(a,b);
+  }
+ }
+ if(ramp){
+  type V=[number,number,number];
+  const point=(side:number,t:number,y:number):V=>[ramp.x+side*ramp.dz+(t-.5)*ramp.dx,y,ramp.z-side*ramp.dx+(t-.5)*ramp.dz];
+  const wedgeColor=new T.Color('#aa855b'),wood=new T.Color('#a48861');
+  const rampTurf=topColor.clone().lerp(new T.Color('#d7ca8e'),.38);
+  const base=ground-.001;
+  const y=(t:number)=>ground+ISLAND_HIGHLAND_HEIGHT*t+.001*(1-t);
+  const quad=(a:V,b:V,c:V,d:V,color:T.Color)=>{tri(a,b,c,color);tri(a,c,d,color);};
+  // Narrow gently at the toe; the summit and aperture share the exact same endpoints.
+  const cuts=[[0,.19],[.11,.263],[.24,half],[1,half]] as const;
+  for(let i=1;i<cuts.length;i++){
+   const [t0,w0]=cuts[i-1],[t1,w1]=cuts[i];
+   quad(point(-w0,t0,y(t0)),point(-w1,t1,y(t1)),point(w1,t1,y(t1)),point(w0,t0,y(t0)),rampTurf);
+   quad(point(-w0,t0,base),point(-w1,t1,base),point(-w1,t1,y(t1)),point(-w0,t0,y(t0)),wedgeColor);
+   quad(point(w1,t1,base),point(w0,t0,base),point(w0,t0,y(t0)),point(w1,t1,y(t1)),wedgeColor);
+  }
+  for(const t of [.23,.45,.67]){
+   const t1=t+.035;
+   for(const s of [-1,1]){
+    const a=s*.18,b=s*(t<.24?.253:.276),lo=Math.min(a,b),hi=Math.max(a,b);
+    quad(point(lo,t,y(t)+.007),point(lo,t1,y(t1)+.007),point(hi,t1,y(t1)+.007),point(hi,t,y(t)+.007),wood);
+   }
   }
  }
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+ geometry.userData.highlandRamp=Boolean(ramp);
  geometry.userData.highlandTiles=cells.size;geometry.userData.highlandWallEdges=wallEdges;
  return geometry;
 }

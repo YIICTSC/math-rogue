@@ -130,5 +130,8 @@ jobs:
       - run: node scripts/test-island-highland-scene-browser.mjs
       - run: node scripts/test-gakuro-island-highland-browser.mjs
       - run: ISLAND_HIGHLAND_2D=1 node scripts/test-gakuro-island-highland-browser.mjs
+      - run: node scripts/test-gakuro-island-highland-ramp.mjs
+      - run: node scripts/test-gakuro-island-highland-ramp-browser.mjs
+      - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs

@@ -13,11 +13,14 @@ import {IslandOutdoorHistoryControls,IslandOutdoorPanel,OUTDOOR_DIRECTIONS,outdo
 import {canUndoIslandOutdoor,canRedoIslandOutdoor,createIslandOutdoorHistory,editIslandOutdoor,undoIslandOutdoor,redoIslandOutdoor} from './islandOutdoorHistory';
 import {applyIslandOutdoorEdit,type IslandOutdoorAction} from './islandOutdoorEdit';
 import {isIslandOutdoorOccupied,type IslandOutdoorFixture} from './islandOutdoorTopology';
+import {IslandHighlandRampPanel,rampFailure} from './IslandHighlandRampPanel';
+import {applyIslandHighlandRampEdit,type HighlandRampAction} from './islandHighlandRampEdit';
+import {canStepOnIslandSurface,islandSurfaceElevation,type IslandHighlandRamp} from './islandHighlandRamp';
 import {IslandHighlandHistoryControls,IslandHighlandPanel,HIGHLAND_DIRECTIONS,highlandFailure} from './IslandHighlandPanel';
 import {applyIslandHighlandEdit,type IslandHighlandAction} from './islandHighlandEdit';
 import {createIslandHighlandHistory,canUndoIslandHighland,canRedoIslandHighland,editIslandHighland,undoIslandHighland,redoIslandHighland} from './islandHighlandHistory';
 import {isIslandHighlandTile} from './islandHighlandTopology';
-import {drawHighlandMapCell,highlandVisualCells,highlandVisualEdges} from './islandHighlandVisual';
+import {drawHighlandMapRamp,drawHighlandMapCell,highlandVisualCells,highlandVisualEdges} from './islandHighlandVisual';
 import {IslandPondPanel,type PondChoice} from './IslandPondPanel';
 import {applyIslandPondEdit,ISLAND_POND_EDIT_ENERGY} from './islandPondEdit';
 import {editIslandPond,getIslandPondTraversal,isIslandPondTile,wouldPreserveIslandPonds} from './islandPondTopology';
@@ -118,6 +121,7 @@ function persistSlot(state:IslandState,expected?:IslandState) {
       if(JSON.stringify(existing.outdoorFixtures??[])!==JSON.stringify((expected??state).outdoorFixtures??[]))return false;
       if(JSON.stringify(existing.customPonds??[])!==JSON.stringify((expected??state).customPonds??[]))return false;
       if(JSON.stringify(existing.raisedTerrain??[])!==JSON.stringify((expected??state).raisedTerrain??[]))return false;
+      if(JSON.stringify(existing.highlandRamp??null)!==JSON.stringify((expected??state).highlandRamp??null))return false;
     }else if(expected&&existing)return false;
     if(existing&&current)localStorage.setItem(backup,current);
     localStorage.setItem(key,next);
@@ -125,7 +129,7 @@ function persistSlot(state:IslandState,expected?:IslandState) {
   } catch {return false;}
 }
 type World=ReturnType<typeof getIsland>;
-function IslandMap({world,position,title,sites,farm,home,preview,ponds,pondPreview,outdoor,outdoorPreview,highlands,highlandPreview}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[];home?:IslandPoint;ponds?:readonly IslandPoint[];pondPreview?:PondChoice;outdoor?:readonly IslandOutdoorFixture[];outdoorPreview?:IslandPoint;highlands?:readonly IslandPoint[];highlandPreview?:{point:IslandPoint;valid:boolean};preview?:{mode:'build'|'remove';water:readonly IslandPoint[]}}) {
+function IslandMap({world,position,title,sites,farm,home,preview,ponds,pondPreview,outdoor,outdoorPreview,highlands,highlandPreview,ramp}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[];home?:IslandPoint;ponds?:readonly IslandPoint[];pondPreview?:PondChoice;outdoor?:readonly IslandOutdoorFixture[];outdoorPreview?:IslandPoint;highlands?:readonly IslandPoint[];ramp?:IslandHighlandRamp;highlandPreview?:{point:IslandPoint;valid:boolean};preview?:{mode:'build'|'remove';water:readonly IslandPoint[]}}) {
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
    const target=canvas.current,ctx=target?.getContext('2d');if(!ctx||!target)return;
@@ -137,6 +141,7 @@ function IslandMap({world,position,title,sites,farm,home,preview,ponds,pondPrevi
    for(const p of ponds??[])ctx.fillRect(p.x*w,p.z*h,Math.ceil(w),Math.ceil(h));
    const hills=highlandVisualCells(world,highlands);
    for(const p of hills.values())drawHighlandMapCell(ctx,p.x*w,p.z*h,Math.min(w,h),false,highlandVisualEdges(hills,p.x,p.z));
+   if(ramp)drawHighlandMapRamp(ctx,ramp.x*w,ramp.z*h,Math.min(w,h),false,ramp);
    if(highlandPreview){
      const {point:p,valid}=highlandPreview;ctx.strokeStyle=valid?'#fff2ab':'#972b25';ctx.lineWidth=1.6;
      ctx.strokeRect(p.x*w,p.z*h,w,h);
@@ -167,7 +172,7 @@ function IslandMap({world,position,title,sites,farm,home,preview,ponds,pondPrevi
    const point=position??world.spawn;
    ctx.beginPath();ctx.arc((point.x+.5)*w,(point.z+.5)*h,Math.max(3,w*.75),0,Math.PI*2);
    ctx.fillStyle='#ff795c';ctx.fill();ctx.strokeStyle='#fff8dd';ctx.lineWidth=2;ctx.stroke();
- },[world,position,sites,farm,home,preview,ponds,pondPreview,outdoor,outdoorPreview,highlands,highlandPreview]);
+ },[world,position,sites,farm,home,preview,ponds,pondPreview,outdoor,outdoorPreview,highlands,highlandPreview,ramp]);
  return <canvas ref={canvas} width={180} height={140} className="island-map" role="img" aria-label={title}/>;
 }
 
@@ -210,6 +215,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [outdoorDirection,setOutdoorDirection]=useState<number|null>(null),[outdoorTool,setOutdoorTool]=useState<OutdoorTool>('low-fence');
  const [pondSelection,setPondSelection]=useState<PondChoice>();
  const [highlandDirection,setHighlandDirection]=useState<number|null>(null);
+ const [rampDirection,setRampDirection]=useState<number|null>(null);
  const highlandHistory=useRef(createIslandHighlandHistory());
  const bridgeHistory=useRef(createIslandBridgeHistory());
  const pathHistory=useRef(createIslandPathHistory());
@@ -250,6 +256,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const action:IslandHighlandAction={kind:isIslandHighlandTile(state,point)?'lower':'raise',point};
    return {action,code:applyIslandHighlandEdit(state,action).code};
  },[panel,highlandDirection,state]);
+ const rampPlan=useMemo(()=>{
+   if(!state||panel!=='highlands'||rampDirection===null)return undefined;
+   const d=HIGHLAND_DIRECTIONS[rampDirection],existing=state.highlandRamp;
+   const action:HighlandRampAction|undefined=rampDirection===4&&existing?{kind:'remove',point:existing}:d?
+     {kind:'place',point:{x:state.position.x+d.dx,z:state.position.z+d.dz},uphill:{dx:d.dx,dz:d.dz}}:undefined;
+   return action?{action,code:applyIslandHighlandRampEdit(state,action).code}:undefined;
+ },[state,panel,rampDirection]);
  const outdoorPoint=state&&panel==='outdoor'&&outdoorDirection!==null?{x:state.position.x+OUTDOOR_DIRECTIONS[outdoorDirection][0],z:state.position.z+OUTDOOR_DIRECTIONS[outdoorDirection][1]}:undefined;
  const outdoorExisting=outdoorPoint&&state?.outdoorFixtures?.find(p=>p.x===outdoorPoint.x&&p.z===outdoorPoint.z);
  const outdoorAction:IslandOutdoorAction|undefined=outdoorPoint?(outdoorTool==='rotate'||outdoorTool==='remove'?
@@ -294,7 +307,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const activeFarm=plots.find(p=>p.id===activeFarmId);
  const farmOptions:FarmPanelCrop[]=CROP_IDS.map(id=>({id,label:CROP_CATALOG[id].names,seeds:state?.inventory[CROP_CATALOG[id].seedItem]??0,color:CROP_CATALOG[id].color,required:CROP_CATALOG[id].wateringDays}));
 
- const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],[state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain]);
+ const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],[state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp]);
  const bambooTrip=state?.bambooExpedition.active;
  const [bambooOverflow,setBambooOverflow]=useState(0);
  const sailingDock=world.entities.find(e=>e.id==='dock');
@@ -615,7 +628,19 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const openHighlands=()=>{
    const base=current.current;
    if(phase!=='field'||panel!=='map'||!base||bridgeBlocked(base))return;
-   clearControls();resetPose();setHighlandDirection(null);setMessage('');setPanel('highlands');
+   clearControls();resetPose();setHighlandDirection(null);setRampDirection(null);setMessage('');setPanel('highlands');
+ };
+ const confirmHighlandRamp=()=>{
+   const base=current.current;
+   if(phase!=='field'||panel!=='highlands'||!base||!rampPlan||bridgeBlocked(base))return;
+   const result=applyIslandHighlandRampEdit(base,rampPlan.action);
+   if(result.state===base){setMessage(rampFailure(result.code,lang));return;}
+   if(!persistSlot(result.state,base)){
+     setSaveFailure(true);setMessage(L('保存できず、坂は変更していません。','The save failed. Your ramp did not change.','ほぞん できなかったから、さかは そのままだよ。'));return;
+   }
+   setRampDirection(null);resetPose();update(result.state);setSaveFailure(false);
+   setMessage(result.code==='placed'?L('高台へ登る坂をかけました。','A ramp now connects to the highland.','たかだいへ のぼる さかを かけたよ。'):
+    L('坂を撤去しました。','Ramp removed.','さかを とりのぞいたよ。'));
  };
  const changeHighlandHistory=(action:IslandHighlandAction|'undo'|'redo')=>{
    const base=current.current;
@@ -801,7 +826,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return 'done';
  };
  const resume=(next:IslandState)=>{
-   outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);setHighlandDirection(null);highlandHistory.current=createIslandHighlandHistory();
+   outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);setHighlandDirection(null);setRampDirection(null);highlandHistory.current=createIslandHighlandHistory();
    setPondSelection(undefined);
    pathHistory.current=createIslandPathHistory();
    bridgeHistory.current=createIslandBridgeHistory();setBridgeSelection(null);
@@ -854,8 +879,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        const point=movement.current&&sameMovementPoint(movementCell(movement.current),anchor)?movement.current:anchor;
        const world=getIslandTraversal(base);
        const speed=swimming?3.1:5.6;
+       const walk=(cell:IslandPoint)=>!isIslandPondTile(base,cell)&&!isIslandOutdoorOccupied(base,cell)&&canWalk(world,cell);
+       const useRamp=!swimming&&Boolean(base.highlandRamp);
        const next=sweepFreeMovement(point,input.x*dt*speed,input.z*dt*speed,
-        cell=>swimming?canSwimAt(base,swimming,cell):!isIslandPondTile(base,cell)&&!isIslandOutdoorOccupied(base,cell)&&!isIslandHighlandTile(base,cell)&&canWalk(world,cell));
+        cell=>swimming?canSwimAt(base,swimming,cell):walk(cell)&&(useRamp||!isIslandHighlandTile(base,cell)),
+        useRamp?(from,to)=>canStepOnIslandSurface(base,from,to,walk):undefined);
        if(!sameMovementPoint(point,next)){
          movement.current=next;setPose(next);
          const cell=movementCell(next);
@@ -922,7 +950,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const guideModel=stillKnown??FOSSIL_IDS.find(id=>Boolean(state?.fossilLog[id]));
  const insect=state&&!cast&&!dive?nearbyInsect(state,2):null;
  const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
- return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
+ return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-surface-rise={state&&renderPosition&&!dive?islandSurfaceElevation(state,renderPosition).toFixed(3):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
    {phase==='title'&&<main className="island-title">
     <button className="island-back" onClick={onBack}><ArrowLeft size={17}/>{L('ミニゲームへ戻る','Back to mini-games','ミニゲームへ もどる')}</button>
@@ -956,7 +984,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    {phase==='field'&&bambooTrip&&<IslandBambooTravel trip={bambooTrip} lang={lang} lowQuality={lowQuality} notice={message} leftBehind={bambooOverflow}
      onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
    {phase==='field'&&!bambooTrip&&state&&conditions&&<>
-      <IslandScene world={world} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
+      <IslandScene world={world} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
         continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
@@ -1015,11 +1043,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         canRedo={canRedoIslandHighland(highlandHistory.current)} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
         onUndo={()=>changeHighlandHistory('undo')} onRedo={()=>changeHighlandHistory('redo')}/>
        <IslandMap world={world} position={state.position} title={panelTitle('highlands')} ponds={state.customPonds} outdoor={state.outdoorFixtures}
-        highlands={state.raisedTerrain} highlandPreview={highlandPlan?{point:highlandPlan.action.point,valid:highlandPlan.code==='raised'||highlandPlan.code==='lowered'}:undefined}/>
+        ramp={state.highlandRamp} highlands={state.raisedTerrain} highlandPreview={rampPlan?{point:rampPlan.action.point,valid:rampPlan.code==='placed'||rampPlan.code==='removed'}:highlandPlan?{point:highlandPlan.action.point,valid:highlandPlan.code==='raised'||highlandPlan.code==='lowered'}:undefined}/>
        <IslandHighlandPanel state={state} lang={lang} direction={highlandDirection} action={highlandPlan?.action} code={highlandPlan?.code}
         notice={message} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
-        onTile={i=>{setHighlandDirection(i);setMessage('');}} onConfirm={()=>{if(highlandPlan)changeHighlandHistory(highlandPlan.action);}}
-        onBack={()=>{setHighlandDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
+        onTile={i=>{setHighlandDirection(i);setRampDirection(null);setMessage('');}} onConfirm={()=>{if(highlandPlan)changeHighlandHistory(highlandPlan.action);}}
+        onBack={()=>{setHighlandDirection(null);setRampDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
+       <IslandHighlandRampPanel lang={lang} placed={Boolean(state.highlandRamp)} selected={rampDirection} action={rampPlan?.action} code={rampPlan?.code}
+        blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
+        onSelect={i=>{setRampDirection(i);setHighlandDirection(null);setMessage('');}} onConfirm={confirmHighlandRamp}/>
       </>}
       {panel==='outdoor'&&state&&<>
        <IslandOutdoorHistoryControls lang={lang} canUndo={canUndoIslandOutdoor(outdoorHistory.current)} canRedo={canRedoIslandOutdoor(outdoorHistory.current)}
@@ -1118,7 +1149,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
-      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={homeAnchor} ponds={state?.customPonds} outdoor={state?.outdoorFixtures} highlands={state?.raisedTerrain}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は住まい、茶色の縁がある緑のマスは造成した高台です。','Orange marks your location, X marks dig spots, brown tiles are gardens, the green triangle is your home, and green tiles with brown edges are raised highlands.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは すまい、ちゃいろい ふちの みどりは たかだいだよ。')}</p>{state&&!cast&&!dive&&<><button data-open-island-paths onClick={openPaths}><Route size={16}/>{panelTitle('paths')}</button><button data-open-island-bridges onClick={openBridges}><Route size={16}/>{panelTitle('bridges')}</button><button data-open-island-ponds onClick={openPonds}><Route size={16}/>{panelTitle('ponds')}</button><button data-open-island-outdoor onClick={openOutdoors}><Route size={16}/>{panelTitle('outdoor')}</button><button data-open-island-highlands onClick={openHighlands}><Shovel size={16}/>{panelTitle('highlands')}</button></>}</>}
+      {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={homeAnchor} ponds={state?.customPonds} outdoor={state?.outdoorFixtures} highlands={state?.raisedTerrain} ramp={state?.highlandRamp}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は住まい、茶色の縁がある緑のマスは造成した高台です。','Orange marks your location, X marks dig spots, brown tiles are gardens, the green triangle is your home, and green tiles with brown edges are raised highlands.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは すまい、ちゃいろい ふちの みどりは たかだいだよ。')}</p>{state&&!cast&&!dive&&<><button data-open-island-paths onClick={openPaths}><Route size={16}/>{panelTitle('paths')}</button><button data-open-island-bridges onClick={openBridges}><Route size={16}/>{panelTitle('bridges')}</button><button data-open-island-ponds onClick={openPonds}><Route size={16}/>{panelTitle('ponds')}</button><button data-open-island-outdoor onClick={openOutdoors}><Route size={16}/>{panelTitle('outdoor')}</button><button data-open-island-highlands onClick={openHighlands}><Shovel size={16}/>{panelTitle('highlands')}</button></>}</>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}{state&&residentErrand(state,r.id)?.status==='accepted'?' · '+L('おつかい中','Errand active','おつかいちゅう'):''}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p><IslandCheckup state={known} lang={lang}/></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}
        {phase==='field'&&<button onClick={()=>{if(save())setMessage(L('島を保存しました。','Island saved.','しまを ほぞんしたよ。'));}}><Save size={16}/>{L('島を保存する','Save island','しまを ほぞん')}</button>}</>}
