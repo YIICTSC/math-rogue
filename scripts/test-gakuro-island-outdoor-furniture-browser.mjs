@@ -22,13 +22,25 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const context=await browser.newContext({viewport:twoD?{width:844,height:390}:{width:390,height:844},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await context.route('**/*',r=>r.request().url().startsWith(url.split('/island-test')[0])?r.continue():r.abort());
- const page=await context.newPage(),errors=[],responses=[];
- page.on('response',resp=>{if(/island-outdoor-(cedar-bench|round-lantern)\.glb$/.test(resp.url()))responses.push([resp.url().split('/').at(-1),resp.status()]);});
- page.on('pageerror',e=>errors.push(e.message));
- page.setDefaultTimeout(35000);
+ const errors=[],responses=[];
  const day=Date.UTC(2026,6,1,3),night=day+10*3600000;
- await page.clock.setFixedTime(day);
- await page.goto(url,{waitUntil:'domcontentloaded'});
+ let page,field,scene,editor,confirm,undo,redo,near;
+ const openPage=async time=>{
+  // Close the active renderer instead of reloading a live software-WebGL tab.
+  // The same context retains the real localStorage save across fresh documents.
+  await page?.close();
+  page=await context.newPage();
+  page.on('response',resp=>{if(/island-outdoor-(cedar-bench|round-lantern)\.glb$/.test(resp.url()))responses.push([resp.url().split('/').at(-1),resp.status()]);});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(35000);
+  await page.clock.setFixedTime(time);
+  await page.goto(url,{waitUntil:'commit'});
+  field=page.locator('[data-island-phase=field]');scene=page.locator('[data-island-scene]');
+  editor=page.getByRole('dialog',{name:'屋外設備'});
+  confirm=editor.locator('[data-outdoor-confirm]');undo=editor.locator('[data-outdoor-undo]');redo=editor.locator('[data-outdoor-redo]');
+  near=page.locator('[data-island-lantern-toggle]');
+ };
+ await openPage(day);
  const fixture=await page.evaluate(async t=>{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
   const {applyIslandOutdoorEdit:edit}=await import('/src/mini-games/gakuro-island/islandOutdoorEdit.ts');
@@ -72,7 +84,7 @@ try{
   return null;
  },day);
  assert(fixture);
- await page.reload({waitUntil:'commit'});
+ await openPage(day);
  const button=name=>page.getByRole('button',{name,exact:true});
  const choose=async()=>{
   await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
@@ -82,10 +94,6 @@ try{
   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
   await page.getByRole('button',{name:/つづきから/}).dispatchEvent('click');
  };
- const field=page.locator('[data-island-phase=field]'),scene=page.locator('[data-island-scene]');
- const editor=page.getByRole('dialog',{name:'屋外設備'});
- const confirm=editor.locator('[data-outdoor-confirm]'),undo=editor.locator('[data-outdoor-undo]'),redo=editor.locator('[data-outdoor-redo]');
- const near=page.locator('[data-island-lantern-toggle]');
  const open=async()=>{await button('島の地図').click();await page.locator('[data-open-island-outdoor]').click();};
  const selectTile=n=>editor.locator('[data-outdoor-tile="'+n+'"]').click();
  const tool=name=>editor.locator('[data-outdoor-tool="'+name+'"]');
@@ -168,8 +176,7 @@ try{
  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,true);
  await snap('restored');
 
- await page.clock.setFixedTime(night);
- await page.reload({waitUntil:'commit'});await choose();await field.waitFor();
+ await openPage(night);await choose();await field.waitFor();
  assert.equal(await near.getAttribute('data-island-lantern-toggle'),'on');
  await page.getByText(/22:00/).waitFor();
  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,true);
@@ -188,7 +195,7 @@ try{
    const key='gakuro-island-save-v1',envelope=JSON.parse(localStorage.getItem(key));
    envelope.state.energy=0;localStorage.setItem(key,JSON.stringify(envelope));
   });
-  await page.reload({waitUntil:'commit'});await choose();
+  await openPage(night);await choose();
   await open();await selectTile(fixture.b);await tool('toggle-light').click();
   assert.equal(await editor.getByRole('button',{name:'問題でエネルギーを回復',exact:true}).count(),0);
   assert(await editor.getByText(/エネルギー 0\/0/).count());
