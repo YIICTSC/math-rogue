@@ -733,5 +733,26 @@
       "The soccer captain and the traveler’s photograph",
       "サッカーぶしゅしょうと たびずきてんこうせいの いちまい"
     ]
+  },
+  {
+    "heroId": "PL_MUSIC",
+    "styleId": "chibi",
+    "name": [
+      "ちび吹奏楽部と金色のトランペット",
+      "Little brass player and the golden trumpet",
+      "ちびすいそうがくぶと きんいろの トランペット"
+    ]
+  },
+  {
+    "heroId": "PL_CHEM",
+    "styleId": "cast-13",
+    "guests": [
+      "lyra"
+    ],
+    "name": [
+      "薬品庫の番人とリュラの小さな葉",
+      "The keeper and Lyra find a little leaf",
+      "やくひんこの ばんにんと リュラの ちいさな は"
+    ]
   }
 ]
