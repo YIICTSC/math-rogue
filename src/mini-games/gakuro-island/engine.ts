@@ -1,3 +1,4 @@
+import {parseIslandSeasonalLedger,SEASONAL_PICKUP_ITEMS,type IslandSeasonalLedger} from './islandSeasonalLedger';
 import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIssue,makeIslandHighlandRamp,type IslandHighlandRamp} from './islandHighlandRamp';
 import {isIslandHighlandTile,islandHighlandReach,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
@@ -36,6 +37,7 @@ export interface IslandWorld {
 }
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
+  seasonalPickups?:IslandSeasonalLedger;
   customPonds?:readonly IslandPoint[];
   raisedTerrain?:readonly IslandPoint[];
   highlandRamp?:IslandHighlandRamp;
@@ -72,6 +74,7 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 })) as Record<CropId|CropSeed,{name:string;price:number}>;
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...SEASONAL_PICKUP_ITEMS,
   ...CROP_ITEMS,...DISH_ITEMS,lantern:{name:'ランタン',price:40},wateringCan:{name:'じょうろ',price:8},
   ...FOSSIL_ITEMS,shovel:{name:'シャベル',price:5},[UNASSESSED_FOSSIL]:{name:'未鑑定の化石',price:0},
   ...SEA_ITEMS,
@@ -268,7 +271,10 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
   const clockMinutes=state.mode==='real'&&Number.isFinite(now)?epochMinute(now):state.mode==='play'&&Number.isFinite(elapsedMs)
     ? clamp(state.clockMinutes+Math.max(0,elapsedMs)/PLAY_MINUTE_MS,0,100_000_000):state.clockMinutes;
-  return clockMinutes===state.clockMinutes?state:observeBambooDay({...state,clockMinutes});
+  if(clockMinutes===state.clockMinutes)return state;
+  const next=observeBambooDay({...state,clockMinutes});
+  const day=Math.max(getConditions(state).day,getConditions(next).day);
+  return day>(state.seasonalPickups?.day??0)?{...next,seasonalPickups:{day,collected:[]}}:next;
 }
 
 const localDay=(date:Date)=>Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
@@ -560,6 +566,11 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const position=canWalk(getIslandTraversal({seed,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
       position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
+    const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);
+    if(ledger){
+      const day=getConditions(state).day;
+      state.seasonalPickups=ledger.day>=day?ledger:{day,collected:[]};
+    }
     const bambooExpedition=parseBambooExpedition(d.bambooExpedition,state);
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;
     const finalState={...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};

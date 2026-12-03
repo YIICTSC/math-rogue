@@ -34,7 +34,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -71,6 +71,12 @@ jobs:
       - run: node scripts/test-bamboo-expedition.mjs
       - run: node scripts/test-gakuro-island-bamboo-save.mjs
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify seasonal pickups across the four renderer and weather modes
+        shell: bash
+        run: |
+          for mode in normal normal-night low 2d; do
+            ISLAND_SEASONAL_MODE="$mode" node scripts/test-gakuro-island-seasonal-browser.mjs
+          done
       - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
       - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
       - run: node scripts/test-island-museum-assets-wave3.mjs /tmp/island-museum-assets-wave3.png
@@ -133,5 +139,6 @@ jobs:
       - run: node scripts/test-gakuro-island-highland-ramp.mjs
       - run: node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
+      - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
