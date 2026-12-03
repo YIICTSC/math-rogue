@@ -1,6 +1,6 @@
 import React from 'react';
 import type {IslandPoint,IslandState} from './engine';
-import type {IslandOutdoorEditCode} from './islandOutdoorEdit';
+import type {IslandOutdoorHistoryCode} from './islandOutdoorHistory';
 import {ISLAND_OUTDOOR_EDIT_ENERGY} from './islandOutdoorEdit';
 import {OUTDOOR_FIXTURE_COSTS,type IslandOutdoorFixture,type IslandOutdoorFixtureId} from './islandOutdoorTopology';
 import './islandOutdoorPanel.css';
@@ -14,7 +14,7 @@ const DIRECTIONS=[['北','North','きた'],['東','East','ひがし'],['南','So
 export const OUTDOOR_DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 export type OutdoorTool=IslandOutdoorFixtureId|'rotate'|'remove';
 type Lang=0|1|2;
-export function outdoorFailure(code:IslandOutdoorEditCode,lang:Lang){
+export function outdoorFailure(code:IslandOutdoorHistoryCode,lang:Lang){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  switch(code){
   case 'occupied':return L('道・池・建物・住民の通り道などがあるため置けません。','An existing feature or walking route needs this tile.','みち・いけ・たてものや、じゅうみんの みちが あるよ。');
@@ -25,12 +25,26 @@ export function outdoorFailure(code:IslandOutdoorEditCode,lang:Lang){
   case 'limit':return L('屋外設備は12個まで置けます。','Your island can hold up to 12 fixtures.','そとに おけるのは 12こまでだよ。');
   case 'not-found':return L('このマスに設備はありません。','There is no fixture on this tile.','この マスには なにも ないよ。');
   case 'invalid-layout':return L('設備の配置が変わりました。再開して確認してください。','The layout changed. Reopen the island before editing.','ばしょが かわったよ。しまを ひらきなおしてね。');
+  case 'no-history':return L('このプレイ中に戻せる操作はありません。','There is no edit to replay in this session.','この プレイでは もどせる そうさが ないよ。');
+  case 'history-conflict':return L('設備の状態が変わったため操作できません。','The fixture changed, so this edit cannot be replayed.','どうぐの ようすが かわったから そうさ できないよ。');
+  case 'material-full':return L('返却する材料を入れる空きがありません。','Make space for the returned materials.','もどる ざいりょうが はいる あきが ないよ。');
+  case 'energy-full':return L('エネルギーの上限に達しているため戻せません。','Your energy is too full for the refund.','エネルギーが いっぱいで もどせないよ。');
   case 'away':return L('本島に戻ってから編集してください。','Return to the main island to edit.','しまに もどってから つくろう。');
   default:return L('空いている草地の隣で置けます。','Choose an open grass tile next to you.','あいている くさちの となりで おけるよ。');
  }
 }
+export function IslandOutdoorHistoryControls({lang,canUndo,canRedo,onUndo,onRedo,blocked}:{
+ lang:Lang;canUndo:boolean;canRedo:boolean;onUndo:()=>void;onRedo:()=>void;blocked:boolean;
+}){
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ return <div className="island-path-tools island-outdoor-history" role="group" aria-label={L('屋外設備の編集履歴','Outdoor edit history','そとの どうぐの りれき')}>
+  <button type="button" data-outdoor-undo disabled={blocked||!canUndo} onClick={onUndo}>{L('元に戻す','Undo','もとに もどす')}</button>
+  <button type="button" data-outdoor-redo disabled={blocked||!canRedo} onClick={onRedo}>{L('やり直す','Redo','やりなおす')}</button>
+  <small>{L('このプレイ中の編集のみ','This play session only','この プレイの あいだだけ')}</small>
+ </div>;
+}
 type Props={lang:Lang;state:IslandState;direction:number|null;tool:OutdoorTool;existing?:IslandOutdoorFixture;
- code?:IslandOutdoorEditCode;notice:string;blocked:boolean;onTile:(direction:number)=>void;onTool:(tool:OutdoorTool)=>void;
+ code?:IslandOutdoorHistoryCode;notice:string;blocked:boolean;onTile:(direction:number)=>void;onTool:(tool:OutdoorTool)=>void;
  onConfirm:()=>void;onCancel:()=>void;onBack:()=>void;onStudy:()=>void};
 export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,notice,blocked,onTile,onTool,onConfirm,onCancel,onBack,onStudy}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];

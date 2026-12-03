@@ -3,3 +3,6 @@
 .island-outdoor-panel button[aria-pressed=true]{background:#d8efde;border-color:#437c62}
 .island-outdoor-preview{display:grid;gap:.55rem;padding:.65rem;border-radius:.65rem;background:#e7f0dc}
 .island-outdoor-preview strong{align-self:center}
+.island-outdoor-history{align-items:center;margin:.1rem 0 .55rem}
+.island-outdoor-history small{color:#52675c}
+@media(max-height:560px){.island-outdoor-history{position:sticky;top:0;z-index:2;background:#fff8e9;padding:.2rem 0}}
