@@ -628,5 +628,26 @@
       "A starry flight path with the mysterious senior and student council president",
       "なぞの じょうきゅうせいと せいとかいちょうの ほしの こうろ"
     ]
+  },
+  {
+    "heroId": "PL_LIBRARY",
+    "styleId": "study",
+    "name": [
+      "図書委員とページの翼",
+      "The library aide and wings of paper",
+      "としょいいんと ページの つばさ"
+    ]
+  },
+  {
+    "heroId": "PL_BROADCAST",
+    "styleId": "ink",
+    "guests": [
+      "PL_BOXER"
+    ],
+    "name": [
+      "放送委員と放課後のマイク",
+      "The broadcasting aide’s after-school microphone",
+      "ほうそういいんと ほうかごの マイク"
+    ]
   }
 ]
