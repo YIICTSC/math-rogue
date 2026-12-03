@@ -34,9 +34,11 @@ export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFall
  const G=<TGeometry extends T.BufferGeometry>(value:TGeometry)=>{geos.add(value);return value;};
  const M=<TMaterial extends T.Material>(value:TMaterial)=>{mats.add(value);return value;};
  let ended=false,frame=0,observer:ResizeObserver|undefined,stands:T.InstancedMesh|undefined,stumps:T.InstancedMesh|undefined,patches:T.InstancedMesh|undefined;
+ const pierLoad=new AbortController();
  const lost=(e:Event)=>{e.preventDefault();dispose();onFallback();};
  const dispose=()=>{
   if(ended)return;ended=true;
+  pierLoad.abort();delete host.dataset.bambooPier;
   signal.removeEventListener('abort',dispose);cancelAnimationFrame(frame);observer?.disconnect();
   renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.remove();
   stands?.dispose();stumps?.dispose();patches?.dispose();
@@ -61,10 +63,12 @@ export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFall
   const sea=new T.Mesh(G(new T.PlaneGeometry(map.width+40,map.height+40)),M(makeIslandWater(true)));
   sea.rotation.x=-Math.PI/2;sea.position.set(map.dock.x,waterY,map.height/2);scene.add(sea);
   const factory=createIslandModelFactory(true),deckG=G(factory.plank()),dockG=G(factory.plank(true));factory.dispose();
+  const pierDecks:T.Mesh[]=[];
   map.tiles.forEach((tile,i)=>{
    if(tile!=='walkway')return;
    const x=i%map.width,z=Math.floor(i/map.width),deck=new T.Mesh(x===map.dock.x&&z===map.dock.z?dockG:deckG,terrainMaterial);
    deck.position.set(x,.056,z);scene.add(deck);
+   if(x===map.dock.x&&(z===map.dock.z-1||z===map.dock.z))pierDecks.push(deck);
   });
   const vessel=boat.value,waterline=vessel.getObjectByName('socket_ferry_waterline')?.position.y??.096;
   vessel.position.set(map.dock.x+.20,waterY-waterline,Math.min(map.height-1,map.dock.z+.72));
@@ -105,6 +109,25 @@ export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFall
    host.dataset.bambooDrawCalls=String(renderer.info.render.calls);
   };
   const schedule=()=>{if(!ended&&!frame)frame=requestAnimationFrame(draw);};
+  if(pierDecks.length===2){
+   host.dataset.bambooPier='planks';
+   // Optional scenery must never block the island or change its walk/return tiles.
+   void readModel('island-travel-south-pier',pierLoad.signal).then(model=>{
+    const mesh=model.getObjectByName('pier_wood_mesh');
+    if(ended||!(mesh instanceof T.Mesh)){disposeModel(model);return;}
+    // Both tiles share the original geometry/material; only the GLB owns them.
+    const replacements=pierDecks.map(deck=>{
+     const copy=mesh.clone(false);
+     copy.position.set(deck.position.x,.062,deck.position.z);
+     return copy;
+    });
+    models.push(model);
+    scene.add(...replacements);
+    for(const deck of pierDecks)deck.visible=false;
+    host.dataset.bambooPier='model';
+    schedule();
+   }).catch(()=>{/* Keep the original planks on unavailable/invalid/aborted art. */});
+  }
   observer=new ResizeObserver(schedule);
   renderer.domElement.addEventListener('webglcontextlost',lost);host.append(renderer.domElement);observer.observe(host);
   let lastHarvest='';
