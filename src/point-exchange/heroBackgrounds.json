@@ -565,5 +565,26 @@
       "The gardener and the flowerbed concert",
       "えんげいいいんと かだんの ちいさな えんそうかい"
     ]
+  },
+  {
+    "heroId": "elementary-mage",
+    "styleId": "cast-13",
+    "name": [
+      "理科クラブ部長と風の実験室",
+      "The science club leader’s wind laboratory",
+      "りかクラブぶちょうと かぜの じっけんしつ"
+    ]
+  },
+  {
+    "heroId": "PL_HERO",
+    "styleId": "experiment",
+    "guests": [
+      "PL_DISCIPLINE"
+    ],
+    "name": [
+      "元気な転校生と風紀委員の飛行実験",
+      "The transfer student and the hall monitor test their planes",
+      "げんきな てんこうせいと ふうきいいんの ひこうじっけん"
+    ]
   }
 ]
