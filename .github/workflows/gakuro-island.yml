@@ -134,6 +134,7 @@ jobs:
       - run: node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
+      - run: ISLAND_SEASONAL_MODE=low node scripts/test-gakuro-island-seasonal-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
   verify-seasonal-pickups:
@@ -142,7 +143,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [normal, normal-night, low, 2d]
+        mode: [normal, normal-night, 2d]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
