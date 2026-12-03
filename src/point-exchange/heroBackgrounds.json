@@ -775,5 +775,26 @@
       "A snack-time story from two school friends",
       "こうばいぶの じょうれんと せいぶつぶの せんぱいの おやつだより"
     ]
+  },
+  {
+    "heroId": "PL_MAP",
+    "styleId": "oil",
+    "name": [
+      "地図マニアと光の道しるべ",
+      "The map enthusiast and a trail of light",
+      "ちずマニアと ひかりの みちしるべ"
+    ]
+  },
+  {
+    "heroId": "PL_CRAFT",
+    "styleId": "notebook",
+    "guests": [
+      "high-school-mage"
+    ],
+    "name": [
+      "工作名人と化学研究会長の紙あそび",
+      "Paper crafts with the craft expert and chemistry club leader",
+      "こうさくめいじんと かがくけんきゅうかいちょうの かみあそび"
+    ]
   }
 ]
