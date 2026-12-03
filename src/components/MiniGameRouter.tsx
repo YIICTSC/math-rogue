@@ -79,7 +79,6 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_FLIGHT_SCHOOL]: FlightSchool,
     [GameScreen.MINI_GAME_KOTOBA_LIFE]: KotobaLife,
     [GameScreen.MINI_GAME_GAKURO_ISLAND]: GakuroIsland,
-    [GameScreen.MINI_GAME_GAKURO_FANTASIA]: GakuroFantasia,
     [GameScreen.MINI_GAME_GAKUROGEAR]: GakuroGear,
     [GameScreen.MINI_GAME_POKER]: PokerGameScreen,
     [GameScreen.MINI_GAME_CARD_CLUB]: CardClub,
@@ -113,6 +112,9 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
     }
+    if (isFantasia) {
+        return <React.Suspense fallback={null}><GakuroFantasia onBack={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;
+    }
     const Component = MINI_GAME_MAP[screen];
 
     if (!Component) {
@@ -127,7 +129,7 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
 
     return (
         <IllustratedMiniGameEntry key={screen} screen={screen} languageMode={languageMode} onBack={onBack}
-          bypass={isFantasia || !!debugPreview || isUiPreview || craneEventMode}>
+          bypass={!!debugPreview || isUiPreview || craneEventMode}>
         <React.Suspense fallback={null}><Component
             onBack={onBack}
             onFinish={onFinish}
