@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Armchair,BookOpen,Footprints,Hammer,Lamp,LogOut,RotateCw,Table2} from 'lucide-react';
+import {Armchair,BedSingle,BookOpen,Footprints,Hammer,Lamp,LogOut,RotateCw,Table2} from 'lucide-react';
 import type {IslandPoint,IslandState,Item} from './engine';
-import {HOME_ITEMS,homeRoom,homeFurniture,homeFurnitureAt,walkInHome,type HomeItem,type HomeSession} from './home';
+import {HOME_BED_ITEM,HOME_ITEMS,homeRoom,homeFurniture,homeFurnitureAt,walkInHome,type HomeItem,type HomeSession} from './home';
 import {limitMoveVector,movementCell} from './freeMovement';
 import IslandStick from './IslandStick';
 import {IslandHomeView} from './IslandHomeView';
@@ -47,7 +47,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
  },[mode,study]);
  const build=mode==='build',cell=movementCell(session.position);
  const roomLabel=L('室内','Room','へや');
- const furnitureIcon=(item:HomeItem)=>item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:<Table2 size={15}/>;
+ const furnitureIcon=(item:HomeItem)=>item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:item===HOME_BED_ITEM?<BedSingle size={15}/>:<Table2 size={15}/>;
  return <div className="island-home" data-home-mode={mode} data-island-home-position={cell.x+','+cell.z} data-island-home-pose={session.position.x.toFixed(4)+','+session.position.z.toFixed(4)} data-island-home-placed={objects.length} data-island-home-level={room.level}>
   <nav className="island-home-modes" aria-label={L('室内の操作モード','Room mode','へやの そうさ')}>
    <button type="button" aria-pressed={!build} onClick={()=>switchMode('walk')}><Footprints size={16}/>{L('室内を歩く','Walk','へやを あるく')}</button>

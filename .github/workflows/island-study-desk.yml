@@ -2,19 +2,22 @@ name: Island study desk checks
 
 on:
   push:
-    branches: [main, 'codex/gakuro-island-study-desk*']
+    branches: [main, 'codex/gakuro-island-study-desk*', 'codex/gakuro-island-home-bed*']
     paths:
       - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'src/mini-games/gakuro-island/IslandHome.tsx'
       - 'src/mini-games/gakuro-island/IslandHomeView.tsx'
       - 'src/mini-games/gakuro-island/engine.ts'
       - 'src/mini-games/gakuro-island/home.ts'
+      - 'src/mini-games/gakuro-island/islandHomeBed.ts'
       - 'src/mini-games/gakuro-island/homeLayout.ts'
       - 'src/mini-games/gakuro-island/islandHomeStudyDesk.ts'
       - 'src/mini-games/gakuro-island/islandHome.css'
       - 'public/models/gakuro-island/housing/island-home-study-desk.glb'
+      - 'public/models/gakuro-island/housing/island-home-round-bed.glb'
       - 'scripts/fixtures/gakuro-island.tsx'
       - 'scripts/test-gakuro-island-study-desk*.mjs'
+      - 'scripts/test-gakuro-island-home-bed*.mjs'
       - '.github/workflows/island-study-desk.yml'
   workflow_dispatch:
 
@@ -45,16 +48,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Verify the desk recipe, v1 save, and original model
         run: node scripts/test-gakuro-island-study-desk.mjs
+      - name: Verify two-tile bed occupancy, v1 saves and existing furniture
+        run: node scripts/test-gakuro-island-home-bed.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Play the tent and cottage on WebGL and fallback
         env:
           ISLAND_HOME_SCREENSHOTS: ${{ runner.temp }}/gakuro-island-study-desk
         run: node scripts/test-gakuro-island-study-desk-browser.mjs
+      - name: Play bed crafting and placement on normal, missing model and low graphics
+        env:
+          ISLAND_HOME_SCREENSHOTS: ${{ runner.temp }}/gakuro-island-study-desk/bed
+        run: node scripts/test-gakuro-island-home-bed-browser.mjs
       - name: Archive the room screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: island-study-desk-screenshots
-          path: ${{ runner.temp }}/gakuro-island-study-desk/*.png
+          path: ${{ runner.temp }}/gakuro-island-study-desk/**/*.png
           if-no-files-found: ignore
           retention-days: 7
