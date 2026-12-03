@@ -460,5 +460,26 @@
       "Sable and the library steward’s tiny star chart",
       "セーブルと としょいいんの ちいさな せいず"
     ]
+  },
+  {
+    "heroId": "end-hikari",
+    "styleId": "ink",
+    "name": [
+      "ミレアの灯りと潮騒",
+      "Mirea's lantern and the whispering sea",
+      "ミレアの あかりと しおさい"
+    ]
+  },
+  {
+    "heroId": "end-ren",
+    "styleId": "cast-20",
+    "guests": [
+      "PL_HEALTH"
+    ],
+    "name": [
+      "カイと保健委員の紙の鳥",
+      "Kai and the health steward's paper bird",
+      "カイと ほけんいいんの かみの とり"
+    ]
   }
 ]
