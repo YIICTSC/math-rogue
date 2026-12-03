@@ -481,5 +481,26 @@
       "Kai and the health steward's paper bird",
       "カイと ほけんいいんの かみの とり"
     ]
+  },
+  {
+    "heroId": "elementary-warrior",
+    "styleId": "oil",
+    "name": [
+      "わんぱく小学生と朝の谷",
+      "The spirited student and the valley at dawn",
+      "わんぱくしょうがくせいと あさの たに"
+    ]
+  },
+  {
+    "heroId": "elementary-caretaker",
+    "styleId": "notebook",
+    "guests": [
+      "PL_TRACK"
+    ],
+    "name": [
+      "飼育委員と陸上部のうさぎ当番",
+      "Rabbit duty with the animal caretaker and track runner",
+      "しいくいいんと りくじょうぶの うさぎとうばん"
+    ]
   }
 ]
