@@ -1,0 +1,44 @@
+import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
+import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
+import type {ResidentId} from './friendshipCatalog';
+
+const profile=(pitch:number,timbre:number,rate:number,style:ConversationVoice['style'],intonation:number):ConversationVoice=>
+ ({...DEFAULT_CONVERSATION_VOICE,pitch,timbre,rate,style,intonation});
+export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice>>={
+ komugi:profile(1.67,1,1.04,'warm',.73),
+ yuzuha:profile(1.26,2,.94,'smooth',.57),
+ mameta:profile(.84,3,.87,'calm',.35),
+ shion:profile(1.93,0,1.14,'bouncy',.86),
+};
+type Line=readonly [kana:string,english:string];
+/** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
+const lines=new Map<string,Line>([
+ ['おはよう！朝の花は香りがちがうんだ。',['おはよう！あさの はなは かおりが ちがうんだ。','Good morning! The flowers smell different in the morning.']],
+ ['こんど花を集めて、島の入り口に花束を飾りたいな。',['こんど はなを あつめて、しまの いりぐちに はなたばを かざりたいな。','I’d like to pick some flowers and decorate the island entrance with a bouquet.']],
+ ['川の向こうにも道が続いてるよ。橋を渡ってみた？',['かわの むこうにも みちが つづいてるよ。はしを わたって みた？','The path keeps going across the river. Have you tried crossing the bridge?']],
+ ['こもれび商店では、拾った材料を買い取ってくれるよ。',['こもれび しょうてんでは、ひろった ざいりょうを かいとって くれるよ。','The Sunbeam shop buys materials you find on the island.']],
+ ['木材と石は、島の案内所の工作に使えるんだ。',['もくざいと いしは、しまの あんないじょの こうさくに つかえるんだ。','You can use wood and stone for crafting at the island hall.']],
+ ['おなかがすいたなあ。ひと休みしてから、また橋を見回るよ。',['おなかが すいたなあ。ひとやすみしてから、また はしを みまわるよ。','I’m hungry. I’ll take a break and then go check on the bridge again.']],
+ ['貝がらは浜辺で見つかるよ。どれも少しずつ色がちがうんだ。',['かいがらは はまべで みつかるよ。どれも すこしずつ いろが ちがうんだ。','You can find shells on the beach. Each one is a slightly different color.']],
+ ['海の風って、季節が変わるたび違うにおいがするね。',['うみの かぜって、きせつが かわるたび ちがう においが するね。','The sea breeze smells a little different each season, doesn’t it?']],
+ ['今日もおつかれさま。明日も島で会おうね。',['きょうも おつかれさま。あしたも しまで あおうね。','Good work today. See you on the island tomorrow!']],
+ ['雪のあとは島がふんわり静かになるね。',['ゆきの あとは しまが ふんわり しずかに なるね。','The island feels softly quiet after it snows.']],
+ ['雨音を聞くのも好き。今日はここでひと休み。',['あまおとを きくのも すき。きょうは ここで ひとやすみ。','I like listening to the rain. I’m taking a break here today.']],
+ ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
+ ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
+]);
+type Speaker={id:string;dialogue:string};
+export function islandResidentVoiceLine(speaker:Speaker){
+ if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
+ const line=lines.get(speaker.dialogue);
+ if(line){
+  // Scripted reading corrections are local to the authored text; keep the real orthography in captions.
+  const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに)は/g,'$1わ').replace(/を/g,'お');
+  return {kana:line[0],reading,english:line[1],profile:ISLAND_RESIDENT_VOICES[speaker.id as ResidentId]};
+ }
+}
+/** The same original kana audio as Kotoba Biyori. English is provided in the subtitle, not native TTS. */
+export function speakIslandResident(speaker:Speaker,signal:AbortSignal){
+ const line=islandResidentVoiceLine(speaker);
+ return line?speakAuthoredConversation(line.reading,line.profile,signal):Promise.resolve(false);
+}

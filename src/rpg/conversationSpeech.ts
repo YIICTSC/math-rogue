@@ -32,8 +32,9 @@ export function conversationSpeechSupported() {
   return residentVoiceSupported() || deviceSpeechSupported();
 }
 
-function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>, config: ConversationVoice): Promise<boolean> {
+function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>, config: ConversationVoice, signal?: AbortSignal): Promise<boolean> {
   return new Promise(resolve => {
+    if (signal?.aborted) { resolve(false); return; }
     let source: AudioBufferSourceNode | undefined;
     let gain: GainNode | undefined;
     let ended = false;
@@ -42,6 +43,7 @@ function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>
     const finish = (completed = false) => {
       if (ended) return;
       ended = true;
+      signal?.removeEventListener('abort',cancel);
       clearInterval(guard); clearTimeout(timeout);
       if (source) { source.onended = null; try { source.stop(); } catch {} source.disconnect(); }
       gain?.disconnect();
@@ -50,6 +52,7 @@ function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>
     };
     const cancel = () => finish(false);
     stopCurrent = cancel;
+    signal?.addEventListener('abort',cancel,{once:true});
     try {
       const ctx = unlockResidentVoice();
       if (!ctx) { cancel(); return; }
@@ -173,6 +176,16 @@ function speakDevice(text: string, config: ConversationVoice, language: string):
     discovery = setTimeout(() => { if (!selected) finish('unavailable'); }, 900);
     discover();
   });
+}
+
+/** Authored kana, original synthesis only. An AbortSignal stops this caller's
+ * audio without interrupting a later utterance owned by another screen. */
+export function speakAuthoredConversation(reading: string, config: ConversationVoice, signal: AbortSignal): Promise<boolean> {
+  if (signal.aborted || !config.enabled || !residentVoiceSupported() || !audioService.canPlayConversationVoice()) return Promise.resolve(false);
+  const moras = residentVoiceMoras(reading);
+  if (!moras) return Promise.resolve(false);
+  stopConversationSpeech();
+  return speakOriginal(moras, config, signal);
 }
 
 export async function speakConversation(text: string, config: ConversationVoice, language: string): Promise<boolean> {
