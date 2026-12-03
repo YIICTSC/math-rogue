@@ -355,5 +355,26 @@
       "Noctia and the moonlit broadcast studio",
       "ノクティアと つきよの ほうそうしつ"
     ]
+  },
+  {
+    "heroId": "dungeons2-aurene",
+    "styleId": "sky",
+    "name": [
+      "オーレネと空に届く陽光",
+      "Aurene and the sunlit heights",
+      "オーレネと そらに とどく ようこう"
+    ]
+  },
+  {
+    "heroId": "dungeons2-ignis",
+    "styleId": "oil",
+    "guests": [
+      "elementary-chef"
+    ],
+    "name": [
+      "イグニスと給食当番の台所",
+      "Ignis and the lunch captain’s kitchen",
+      "イグニスと きゅうしょくとうばんの だいどころ"
+    ]
   }
 ]
