@@ -414229,6 +414229,1372 @@
       },
       "reference_sha256": "03c3376808b002df84b54a05334b02c4c3fb5bb90c057622071e6f89904f1b44",
       "sha256": "b9eddbdfd1cd39f864707b73a16f89c0482b9fb1fbbfef945372338da8723946"
+    },
+    "ENEMY_VACATION_MG_14-ref-r1-0": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷点火だ",
+      "reading": "まなつでもこのやりのさきだけはひょうてんひだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 3.77,
+      "rms": 0.14938627183437347,
+      "peak": 0.9722977876663208,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.838084876537323
+        },
+        {
+          "text": "夏",
+          "start": 0.48,
+          "end": 0.64,
+          "probability": 0.9809563755989075
+        },
+        {
+          "text": "でも",
+          "start": 0.64,
+          "end": 1.2,
+          "probability": 0.9908424615859985
+        },
+        {
+          "text": "この",
+          "start": 1.2,
+          "end": 1.66,
+          "probability": 0.6967291235923767
+        },
+        {
+          "text": "槍",
+          "start": 1.66,
+          "end": 1.92,
+          "probability": 0.9888899922370911
+        },
+        {
+          "text": "の",
+          "start": 1.92,
+          "end": 2.1,
+          "probability": 0.9951700568199158
+        },
+        {
+          "text": "先",
+          "start": 2.1,
+          "end": 2.2,
+          "probability": 0.9897749423980713
+        },
+        {
+          "text": "だけ",
+          "start": 2.2,
+          "end": 2.48,
+          "probability": 0.9861658811569214
+        },
+        {
+          "text": "は",
+          "start": 2.48,
+          "end": 2.72,
+          "probability": 0.9921007752418518
+        },
+        {
+          "text": "氷",
+          "start": 2.72,
+          "end": 2.96,
+          "probability": 0.5580680593848228
+        },
+        {
+          "text": "点",
+          "start": 2.96,
+          "end": 3.1,
+          "probability": 0.6017267107963562
+        },
+        {
+          "text": "火",
+          "start": 3.1,
+          "end": 3.2,
+          "probability": 0.684808075428009
+        },
+        {
+          "text": "だ",
+          "start": 3.2,
+          "end": 3.44,
+          "probability": 0.9833430051803589
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.38,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_14-ref-r1-1": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷天下だ",
+      "reading": "まなつでもこのやりのさきだけはこおりてんかだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 3.32,
+      "rms": 0.16527561843395233,
+      "peak": 0.7432682514190674,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.3,
+          "probability": 0.8604561686515808
+        },
+        {
+          "text": "夏",
+          "start": 0.3,
+          "end": 0.46,
+          "probability": 0.9840177893638611
+        },
+        {
+          "text": "でも",
+          "start": 0.46,
+          "end": 1.06,
+          "probability": 0.9878650307655334
+        },
+        {
+          "text": "この",
+          "start": 1.06,
+          "end": 1.48,
+          "probability": 0.834650993347168
+        },
+        {
+          "text": "槍",
+          "start": 1.48,
+          "end": 1.74,
+          "probability": 0.9833196401596069
+        },
+        {
+          "text": "の",
+          "start": 1.74,
+          "end": 1.9,
+          "probability": 0.9941965341567993
+        },
+        {
+          "text": "先",
+          "start": 1.9,
+          "end": 2.02,
+          "probability": 0.9847593903541565
+        },
+        {
+          "text": "だけ",
+          "start": 2.02,
+          "end": 2.32,
+          "probability": 0.9747967720031738
+        },
+        {
+          "text": "は",
+          "start": 2.32,
+          "end": 2.54,
+          "probability": 0.9902984499931335
+        },
+        {
+          "text": "氷",
+          "start": 2.54,
+          "end": 2.78,
+          "probability": 0.6797067672014236
+        },
+        {
+          "text": "天",
+          "start": 2.78,
+          "end": 2.92,
+          "probability": 0.49280333518981934
+        },
+        {
+          "text": "下",
+          "start": 2.92,
+          "end": 3.04,
+          "probability": 0.9084914922714233
+        },
+        {
+          "text": "だ",
+          "start": 3.04,
+          "end": 3.24,
+          "probability": 0.9492069482803345
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.22,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_14-ref-r1-2": {
+      "passed": false,
+      "transcript": "真夏でもこの槍の先だけは氷点火だ",
+      "reading": "まなつでもこのやりのさきだけはひょうてんひだ",
+      "expected_reading": "まなつでもこのやりのさきだけはひょうてんかだ",
+      "exact": false,
+      "duration": 4.22,
+      "rms": 0.10249435901641846,
+      "peak": 1.0041017532348633,
+      "clip_fraction": 2.962085308056872e-05,
+      "words": [
+        {
+          "text": "真",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.7149085998535156
+        },
+        {
+          "text": "夏",
+          "start": 0.5,
+          "end": 0.68,
+          "probability": 0.9824360609054565
+        },
+        {
+          "text": "でも",
+          "start": 0.68,
+          "end": 1.24,
+          "probability": 0.986676812171936
+        },
+        {
+          "text": "この",
+          "start": 1.24,
+          "end": 1.66,
+          "probability": 0.7426279783248901
+        },
+        {
+          "text": "槍",
+          "start": 1.66,
+          "end": 1.92,
+          "probability": 0.9764533340930939
+        },
+        {
+          "text": "の",
+          "start": 1.92,
+          "end": 2.14,
+          "probability": 0.9936688542366028
+        },
+        {
+          "text": "先",
+          "start": 2.14,
+          "end": 2.28,
+          "probability": 0.9829307198524475
+        },
+        {
+          "text": "だけ",
+          "start": 2.28,
+          "end": 2.62,
+          "probability": 0.9777135252952576
+        },
+        {
+          "text": "は",
+          "start": 2.62,
+          "end": 3.0,
+          "probability": 0.9878261685371399
+        },
+        {
+          "text": "氷",
+          "start": 3.0,
+          "end": 3.3,
+          "probability": 0.6155755892395973
+        },
+        {
+          "text": "点",
+          "start": 3.3,
+          "end": 3.5,
+          "probability": 0.46119096875190735
+        },
+        {
+          "text": "火",
+          "start": 3.5,
+          "end": 3.66,
+          "probability": 0.7624260783195496
+        },
+        {
+          "text": "だ",
+          "start": 3.66,
+          "end": 3.88,
+          "probability": 0.9733921885490417
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.8000000000000003,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_18-ref-r1-0": {
+      "passed": false,
+      "transcript": "星砂を狙いに変えて、必中の一試",
+      "reading": "ほしずなをねらいにかえてひっちゅうのいちし",
+      "expected_reading": "ほしずなをねらいにかえてひっちゅうのいっし",
+      "exact": false,
+      "duration": 3.63,
+      "rms": 0.13048362731933594,
+      "peak": 0.8622419238090515,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "星",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.6532715559005737
+        },
+        {
+          "text": "砂",
+          "start": 0.52,
+          "end": 0.76,
+          "probability": 0.5633106380701065
+        },
+        {
+          "text": "を",
+          "start": 0.76,
+          "end": 0.96,
+          "probability": 0.9896578192710876
+        },
+        {
+          "text": "狙",
+          "start": 0.96,
+          "end": 1.2,
+          "probability": 0.9845691919326782
+        },
+        {
+          "text": "い",
+          "start": 1.2,
+          "end": 1.32,
+          "probability": 0.9976196885108948
+        },
+        {
+          "text": "に",
+          "start": 1.32,
+          "end": 1.48,
+          "probability": 0.9967527985572815
+        },
+        {
+          "text": "変",
+          "start": 1.48,
+          "end": 1.56,
+          "probability": 0.7175856828689575
+        },
+        {
+          "text": "えて、",
+          "start": 1.56,
+          "end": 2.08,
+          "probability": 0.9940582513809204
+        },
+        {
+          "text": "必",
+          "start": 2.44,
+          "end": 2.52,
+          "probability": 0.8804075121879578
+        },
+        {
+          "text": "中",
+          "start": 2.52,
+          "end": 2.74,
+          "probability": 0.4581789970397949
+        },
+        {
+          "text": "の",
+          "start": 2.74,
+          "end": 2.92,
+          "probability": 0.9940542578697205
+        },
+        {
+          "text": "一",
+          "start": 2.92,
+          "end": 3.14,
+          "probability": 0.8623703718185425
+        },
+        {
+          "text": "試",
+          "start": 3.14,
+          "end": 3.32,
+          "probability": 0.2033233791589737
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.22,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_18-ref-r1-1": {
+      "passed": false,
+      "transcript": "ホシツナを狙いに変えて、必中の一試!",
+      "reading": "ほしつなをねらいにかえてひっちゅうのいちし",
+      "expected_reading": "ほしずなをねらいにかえてひっちゅうのいっし",
+      "exact": false,
+      "duration": 3.19,
+      "rms": 0.12000515311956406,
+      "peak": 0.659345269203186,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ホ",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.03813917934894562
+        },
+        {
+          "text": "シ",
+          "start": 0.44,
+          "end": 0.52,
+          "probability": 0.942757785320282
+        },
+        {
+          "text": "ツ",
+          "start": 0.52,
+          "end": 0.64,
+          "probability": 0.8960127234458923
+        },
+        {
+          "text": "ナ",
+          "start": 0.64,
+          "end": 0.7,
+          "probability": 0.9917033910751343
+        },
+        {
+          "text": "を",
+          "start": 0.7,
+          "end": 0.82,
+          "probability": 0.977950394153595
+        },
+        {
+          "text": "狙",
+          "start": 0.82,
+          "end": 1.02,
+          "probability": 0.9851734042167664
+        },
+        {
+          "text": "い",
+          "start": 1.02,
+          "end": 1.12,
+          "probability": 0.9960498213768005
+        },
+        {
+          "text": "に",
+          "start": 1.12,
+          "end": 1.24,
+          "probability": 0.9957647323608398
+        },
+        {
+          "text": "変",
+          "start": 1.24,
+          "end": 1.3,
+          "probability": 0.7592606544494629
+        },
+        {
+          "text": "えて、",
+          "start": 1.3,
+          "end": 1.8,
+          "probability": 0.9911385178565979
+        },
+        {
+          "text": "必",
+          "start": 2.14,
+          "end": 2.22,
+          "probability": 0.8194209933280945
+        },
+        {
+          "text": "中",
+          "start": 2.22,
+          "end": 2.4,
+          "probability": 0.37993136048316956
+        },
+        {
+          "text": "の",
+          "start": 2.4,
+          "end": 2.54,
+          "probability": 0.9905489087104797
+        },
+        {
+          "text": "一",
+          "start": 2.54,
+          "end": 2.74,
+          "probability": 0.7865796089172363
+        },
+        {
+          "text": "試!",
+          "start": 2.74,
+          "end": 2.86,
+          "probability": 0.2238548845052719
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.8000000000000003,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_18-ref-r1-2": {
+      "passed": false,
+      "transcript": "星綱を狙いに変えて、必中の一子!",
+      "reading": "ほしつなをねらいにかえてひっちゅうのいっし",
+      "expected_reading": "ほしずなをねらいにかえてひっちゅうのいっし",
+      "exact": false,
+      "duration": 4.07,
+      "rms": 0.1289490908384323,
+      "peak": 0.96699059009552,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "星",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.7670513391494751
+        },
+        {
+          "text": "綱",
+          "start": 0.54,
+          "end": 0.84,
+          "probability": 0.5952292233705521
+        },
+        {
+          "text": "を",
+          "start": 0.84,
+          "end": 1.08,
+          "probability": 0.9900007247924805
+        },
+        {
+          "text": "狙",
+          "start": 1.08,
+          "end": 1.32,
+          "probability": 0.982511043548584
+        },
+        {
+          "text": "い",
+          "start": 1.32,
+          "end": 1.46,
+          "probability": 0.9972661733627319
+        },
+        {
+          "text": "に",
+          "start": 1.46,
+          "end": 1.64,
+          "probability": 0.9982134103775024
+        },
+        {
+          "text": "変",
+          "start": 1.64,
+          "end": 1.76,
+          "probability": 0.7150062322616577
+        },
+        {
+          "text": "えて、",
+          "start": 1.76,
+          "end": 2.34,
+          "probability": 0.9917309880256653
+        },
+        {
+          "text": "必",
+          "start": 2.7,
+          "end": 2.76,
+          "probability": 0.6882793307304382
+        },
+        {
+          "text": "中",
+          "start": 2.76,
+          "end": 2.96,
+          "probability": 0.44375720620155334
+        },
+        {
+          "text": "の",
+          "start": 2.96,
+          "end": 3.26,
+          "probability": 0.9940235018730164
+        },
+        {
+          "text": "一",
+          "start": 3.26,
+          "end": 3.5,
+          "probability": 0.8438587188720703
+        },
+        {
+          "text": "子!",
+          "start": 3.5,
+          "end": 3.8,
+          "probability": 0.2142936736345291
+        }
+      ],
+      "gaps": [],
+      "last_sound": 4.0600000000000005,
+      "tail_after_asr": 0.2600000000000007
+    },
+    "standard-hs_02-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 1077214761,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い 軽手で暴語",
+        "reading": "あまいけいてでぼうご",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.1361897736787796,
+        "peak": 0.830897867679596,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9633287489414215
+          },
+          {
+            "text": "い",
+            "start": 0.54,
+            "end": 0.98,
+            "probability": 0.9954237341880798
+          },
+          {
+            "text": " 軽",
+            "start": 1.04,
+            "end": 1.18,
+            "probability": 0.9259573221206665
+          },
+          {
+            "text": "手",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.5923261046409607
+          },
+          {
+            "text": "で",
+            "start": 1.32,
+            "end": 1.52,
+            "probability": 0.986585259437561
+          },
+          {
+            "text": "暴",
+            "start": 1.52,
+            "end": 1.66,
+            "probability": 0.7185716032981873
+          },
+          {
+            "text": "語",
+            "start": 1.66,
+            "end": 1.84,
+            "probability": 0.4755539894104004
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い、軽手で暴語",
+        "reading": "あまいけいてでぼうご",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.11304103583097458,
+        "peak": 0.660054624080658,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9477118849754333
+          },
+          {
+            "text": "い、",
+            "start": 0.54,
+            "end": 0.98,
+            "probability": 0.9958140254020691
+          },
+          {
+            "text": "軽",
+            "start": 1.06,
+            "end": 1.18,
+            "probability": 0.9526756703853607
+          },
+          {
+            "text": "手",
+            "start": 1.18,
+            "end": 1.32,
+            "probability": 0.5182104706764221
+          },
+          {
+            "text": "で",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9971840977668762
+          },
+          {
+            "text": "暴",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.7182806134223938
+          },
+          {
+            "text": "語",
+            "start": 1.66,
+            "end": 1.84,
+            "probability": 0.44047442078590393
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "06e58c113ad15e13a6af03653fc8c37bcd94e95ed7c82f5f9200d7f165ca3352"
+    },
+    "standard-hs_02-defense-r2-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 377244044,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.14518913626670837,
+        "peak": 0.8396562337875366,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9709524512290955
+          },
+          {
+            "text": "い",
+            "start": 0.4,
+            "end": 1.04,
+            "probability": 0.995175838470459
+          },
+          {
+            "text": "カ",
+            "start": 1.04,
+            "end": 1.24,
+            "probability": 0.33087506890296936
+          },
+          {
+            "text": "ル",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9996503591537476
+          },
+          {
+            "text": "テ",
+            "start": 1.36,
+            "end": 1.44,
+            "probability": 0.9902348518371582
+          },
+          {
+            "text": "で",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.8150457143783569
+          },
+          {
+            "text": "暴",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.6896014958620071
+          },
+          {
+            "text": "徒",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.5140034109354019
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.424104,
+            "end": 1.017396
+          }
+        ],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 1.96,
+        "rms": 0.11907711625099182,
+        "peak": 0.6292368173599243,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9699414074420929
+          },
+          {
+            "text": "い",
+            "start": 0.4,
+            "end": 1.04,
+            "probability": 0.9958130717277527
+          },
+          {
+            "text": "カ",
+            "start": 1.04,
+            "end": 1.24,
+            "probability": 0.23907600343227386
+          },
+          {
+            "text": "ル",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.9995474219322205
+          },
+          {
+            "text": "テ",
+            "start": 1.36,
+            "end": 1.44,
+            "probability": 0.9893711805343628
+          },
+          {
+            "text": "で",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.8490303158760071
+          },
+          {
+            "text": "暴",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.6883284598588943
+          },
+          {
+            "text": "徒",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.4522022604942322
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.421375,
+            "end": 1.017417
+          }
+        ],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "6192bd5a62977ba36eb1a7f7de0fc143c94c32156b26338534b765ffe3b1cd0b"
+    },
+    "standard-hs_02-defense-r2-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defense.ogg",
+      "text": "甘いっ、カルテで防護。",
+      "speaker": "ENEMY_HS_02",
+      "gender": "male",
+      "seed": 393690335,
+      "seconds": 2.5,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白衣の査問官。外見は白衣、手袋、カルテ風の査問票を持つ理系審問役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、カルテで防護。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘いカルテで防御",
+        "reading": "あまいかるてでぼうぎょ",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.14188338816165924,
+        "peak": 0.7509375810623169,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9613356292247772
+          },
+          {
+            "text": "い",
+            "start": 0.5,
+            "end": 1.1,
+            "probability": 0.9958735108375549
+          },
+          {
+            "text": "カ",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.2993813157081604
+          },
+          {
+            "text": "ル",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9996597766876221
+          },
+          {
+            "text": "テ",
+            "start": 1.4,
+            "end": 1.5,
+            "probability": 0.9929156303405762
+          },
+          {
+            "text": "で",
+            "start": 1.5,
+            "end": 1.78,
+            "probability": 0.7187449336051941
+          },
+          {
+            "text": "防",
+            "start": 1.78,
+            "end": 1.96,
+            "probability": 0.35164132714271545
+          },
+          {
+            "text": "御",
+            "start": 1.96,
+            "end": 2.32,
+            "probability": 0.6503186821937561
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘いカルテで暴徒",
+        "reading": "あまいかるてでぼうと",
+        "expected_reading": "あまいっかるてでぼうご",
+        "exact": false,
+        "duration": 2.5,
+        "rms": 0.10994774848222733,
+        "peak": 0.5791953802108765,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9461150765419006
+          },
+          {
+            "text": "い",
+            "start": 0.5,
+            "end": 1.1,
+            "probability": 0.9961861968040466
+          },
+          {
+            "text": "カ",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.32409554719924927
+          },
+          {
+            "text": "ル",
+            "start": 1.26,
+            "end": 1.4,
+            "probability": 0.9996304512023926
+          },
+          {
+            "text": "テ",
+            "start": 1.4,
+            "end": 1.5,
+            "probability": 0.9913973808288574
+          },
+          {
+            "text": "で",
+            "start": 1.5,
+            "end": 1.78,
+            "probability": 0.6883423924446106
+          },
+          {
+            "text": "暴",
+            "start": 1.78,
+            "end": 1.92,
+            "probability": 0.6117951348423958
+          },
+          {
+            "text": "徒",
+            "start": 1.92,
+            "end": 2.3,
+            "probability": 0.4605656862258911
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "reference_sha256": "3de732f17f50badf3af6be5836013e21905db48de0ba32975021248e1d905751",
+      "sha256": "f7e7245e4b267932b1f7358aa87a6bfbb562c449780f1e7e5a5fce3d9a320aa8"
+    },
+    "standard-hs_09-damage-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_09/damage.ogg",
+      "text": "うわっ、紅が汚れた。",
+      "speaker": "ENEMY_HS_09",
+      "gender": "female",
+      "seed": 1522217319,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紅衣の監察官。外見は紅い外套、監察ファイル、鋭い視線の監察官。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、紅が汚れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ!ベレニが汚れた!",
+        "reading": "うわべれにがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.17399759590625763,
+        "peak": 0.9927188158035278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.47443684935569763
+          },
+          {
+            "text": "ベ",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.6421472430229187
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 0.86,
+            "probability": 0.49454689025878906
+          },
+          {
+            "text": "ニ",
+            "start": 0.86,
+            "end": 0.92,
+            "probability": 0.8817098736763
+          },
+          {
+            "text": "が",
+            "start": 0.92,
+            "end": 1.06,
+            "probability": 0.7454808354377747
+          },
+          {
+            "text": "汚",
+            "start": 1.06,
+            "end": 1.36,
+            "probability": 0.9891619384288788
+          },
+          {
+            "text": "れた!",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9963709115982056
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ!ベレニが汚れた!",
+        "reading": "うわべれにがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.12822960317134857,
+        "peak": 0.7318898439407349,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.4787936210632324
+          },
+          {
+            "text": "ベ",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.6373888850212097
+          },
+          {
+            "text": "レ",
+            "start": 0.82,
+            "end": 0.88,
+            "probability": 0.3723338544368744
+          },
+          {
+            "text": "ニ",
+            "start": 0.88,
+            "end": 0.92,
+            "probability": 0.8741374015808105
+          },
+          {
+            "text": "が",
+            "start": 0.92,
+            "end": 1.06,
+            "probability": 0.8096007704734802
+          },
+          {
+            "text": "汚",
+            "start": 1.06,
+            "end": 1.36,
+            "probability": 0.9865572452545166
+          },
+          {
+            "text": "れた!",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9967435002326965
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "1e6215605cef7491d324875d9b9b087d8034e95b22bc699e3702737314c71334",
+      "sha256": "5f9cf3b249c2c4eacecf4344e986fc747c1727388e593fd17bd6e208f379a655"
+    },
+    "standard-hs_09-damage-r2-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_09/damage.ogg",
+      "text": "うわっ、紅が汚れた。",
+      "speaker": "ENEMY_HS_09",
+      "gender": "female",
+      "seed": 1951711858,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紅衣の監察官。外見は紅い外套、監察ファイル、鋭い視線の監察官。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、紅が汚れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわっ!ベレニが汚れた!",
+        "reading": "うわっべれにがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.16624964773654938,
+        "peak": 0.8905055522918701,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.16888131201267242
+          },
+          {
+            "text": "っ!",
+            "start": 0.22,
+            "end": 0.76,
+            "probability": 0.2691734731197357
+          },
+          {
+            "text": "ベ",
+            "start": 0.88,
+            "end": 0.94,
+            "probability": 0.5739768743515015
+          },
+          {
+            "text": "レ",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9915026426315308
+          },
+          {
+            "text": "ニ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.928500771522522
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9366756081581116
+          },
+          {
+            "text": "汚",
+            "start": 1.26,
+            "end": 1.56,
+            "probability": 0.9675620198249817
+          },
+          {
+            "text": "れた!",
+            "start": 1.56,
+            "end": 1.7,
+            "probability": 0.9889993071556091
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ!ベレニが汚れた!",
+        "reading": "うわべれにがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12586234509944916,
+        "peak": 0.6704953908920288,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.14360074698925018
+          },
+          {
+            "text": "ベ",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.6465493440628052
+          },
+          {
+            "text": "レ",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9913108348846436
+          },
+          {
+            "text": "ニ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.9216892123222351
+          },
+          {
+            "text": "が",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9248211979866028
+          },
+          {
+            "text": "汚",
+            "start": 1.26,
+            "end": 1.56,
+            "probability": 0.9701748192310333
+          },
+          {
+            "text": "れた!",
+            "start": 1.56,
+            "end": 1.7,
+            "probability": 0.9896816611289978
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "1e6215605cef7491d324875d9b9b087d8034e95b22bc699e3702737314c71334",
+      "sha256": "6b20b600f20edf0b9b2b344220252643174f2aa61d8551f5afbe59cc14f50d78"
+    },
+    "standard-hs_09-damage-r2-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_09/damage.ogg",
+      "text": "うわっ、紅が汚れた。",
+      "speaker": "ENEMY_HS_09",
+      "gender": "female",
+      "seed": 1010703194,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紅衣の監察官。外見は紅い外套、監察ファイル、鋭い視線の監察官。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、紅が汚れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわ!紅が汚れた!",
+        "reading": "うわくれないがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.14663054049015045,
+        "peak": 0.8530266284942627,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7999441027641296
+          },
+          {
+            "text": "紅",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.4752280116081238
+          },
+          {
+            "text": "が",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.8582680225372314
+          },
+          {
+            "text": "汚",
+            "start": 1.12,
+            "end": 1.44,
+            "probability": 0.9807569980621338
+          },
+          {
+            "text": "れた!",
+            "start": 1.44,
+            "end": 1.66,
+            "probability": 0.9969767332077026
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわ!紅が汚れた!",
+        "reading": "うわくれないがよごれた",
+        "expected_reading": "うわっくれないがよごれた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10979500412940979,
+        "peak": 0.6372442245483398,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7890706062316895
+          },
+          {
+            "text": "紅",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.5273764729499817
+          },
+          {
+            "text": "が",
+            "start": 0.96,
+            "end": 1.12,
+            "probability": 0.8609079718589783
+          },
+          {
+            "text": "汚",
+            "start": 1.12,
+            "end": 1.44,
+            "probability": 0.9803736805915833
+          },
+          {
+            "text": "れた!",
+            "start": 1.44,
+            "end": 1.66,
+            "probability": 0.9974406957626343
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "1e6215605cef7491d324875d9b9b087d8034e95b22bc699e3702737314c71334",
+      "sha256": "8095502b7ffee0a64e15bd59bae7a06f97534ce40dfa4a5da8559e8e1ac5ac9a"
     }
   },
   "remaining": 368
