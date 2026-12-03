@@ -502,5 +502,26 @@
       "Rabbit duty with the animal caretaker and track runner",
       "しいくいいんと りくじょうぶの うさぎとうばん"
     ]
+  },
+  {
+    "heroId": "elementary-assassin",
+    "styleId": "cast-2",
+    "name": [
+      "転校生の帰り道",
+      "The transfer student’s way home",
+      "てんこうせいの かえりみち"
+    ]
+  },
+  {
+    "heroId": "elementary-dodgeball",
+    "styleId": "study",
+    "guests": [
+      "PL_SCIENCE"
+    ],
+    "name": [
+      "ドッジボールのエースと放課後の実験",
+      "The dodgeball ace’s after-school experiment",
+      "ドッジボールの エースと ほうかごの じっけん"
+    ]
   }
 ]
