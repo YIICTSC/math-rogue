@@ -586,5 +586,26 @@
       "The transfer student and the hall monitor test their planes",
       "げんきな てんこうせいと ふうきいいんの ひこうじっけん"
     ]
+  },
+  {
+    "heroId": "PL_NERD",
+    "styleId": "cast-20",
+    "name": [
+      "メカニックと風の調整日",
+      "The mechanic’s day of tuning the wind",
+      "メカニックと かぜの ちょうせいび"
+    ]
+  },
+  {
+    "heroId": "PL_GIRL",
+    "styleId": "rain",
+    "guests": [
+      "PL_MAP"
+    ],
+    "name": [
+      "委員長と地図マニアの雨あがり",
+      "The committee leader and map enthusiast after the rain",
+      "いいんちょうと ちずマニアの あめあがり"
+    ]
   }
 ]
