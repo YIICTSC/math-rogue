@@ -308,7 +308,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const unlocked = !game || isUnlocked(game);
               const island = game?.id==='GAKURO_ISLAND';
               const fantasia = game?.id === FANTASIA_DEBUG_GAME.id;
-              const title = fantasia ? (languageMode==='ENGLISH'?'Gakuro Fantasia':languageMode==='HIRAGANA'?'がくロファンタジア':'学ロファンタジア') : game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
+              const title = fantasia ? 'Gakurodia' : game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
               const titleLines = island || fantasia ? [title] : game
                 ? languageMode === 'ENGLISH' ? [title] : game.titleLines.map(line => trans(line, languageMode))
                 : studio.titleLines;

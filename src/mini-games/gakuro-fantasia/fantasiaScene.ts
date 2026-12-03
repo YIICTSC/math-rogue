@@ -4,6 +4,7 @@ import {
  fantasiaLocation,fantasiaLook,terrainHeight,type FantasiaPosition,type FantasiaSnapshot,
 } from './fantasiaEngine';
 import {createFantasiaAvatar,createFantasiaFootprint,createFantasiaWorld,releaseFantasiaGpu} from './fantasiaWorld3d';
+import {normalizeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 export type {FantasiaPosition,FantasiaSnapshot,FantasiaLocation} from './fantasiaEngine';
 export {FANTASIA_SPAWN} from './fantasiaEngine';
 
@@ -11,11 +12,12 @@ type Options={
  initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
  onState?:(state:FantasiaSnapshot)=>void;
  onUnavailable?:()=>void;
- reducedMotion?:boolean;
+ reducedMotion?:boolean; controls?:FantasiaControls;
 };
 export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
- look:(dx:number,dy:number)=>void; jump:()=>void; toggleView:()=>void;
+ look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
+ setPaused:(paused:boolean)=>void; setControls:(controls:FantasiaControls)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
 };
 const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
@@ -43,7 +45,8 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  const keys=new Set<string>();
  let externalRight=0,externalForward=0,externalSprint=false;
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
- let lastReport=-Infinity,lastReportKey='';
+ let lastReport=-Infinity,lastReportKey='',paused=false,repaint=true;
+ let controls=normalizeFantasiaControls(options.controls);
  const direction=new T.Vector3(),target=new T.Vector3(),desired=new T.Vector3(),cast=new T.Vector3(),cameraPoint=new T.Vector3();
  const getSnapshot=():FantasiaSnapshot=>({
   position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
@@ -58,12 +61,13 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  };
  const capacity=()=>{
   const bounds=host.getBoundingClientRect(),width=Math.max(1,Math.round(bounds.width)),height=Math.max(1,Math.round(bounds.height));
-  renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
+  renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();repaint=true;
  };
  capacity();
  const resize=new ResizeObserver(capacity);resize.observe(host);
  const focus=()=>host.contains(document.activeElement);
  const toggleView=()=>{
+  if(paused)return;
   view=view==='first'?'third':'first';
   report(performance.now(),true);
  };
@@ -74,25 +78,30 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   canvas.style.cursor='grab';
  };
  const keydown=(e:KeyboardEvent)=>{
-  if(!codes.has(e.code)||e.altKey||e.ctrlKey||e.metaKey||!focus()||document.hidden)return;
+  if(paused||!codes.has(e.code)||e.altKey||e.ctrlKey||e.metaKey||!focus()||document.hidden)return;
   if(e.target instanceof HTMLElement&&(e.target.isContentEditable||/^(?:INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)))return;
   e.preventDefault();
   if(e.code==='Space'){if(!e.repeat)fantasiaJump(motion);return;}
   if(e.code==='KeyV'||e.code==='KeyF'){if(!e.repeat)toggleView();return;}
-  keys.add(e.code);
+  if(!e.repeat||keys.has(e.code))keys.add(e.code);
  };
  const keyup=(e:KeyboardEvent)=>{keys.delete(e.code);};
  const release=()=>{clearControls();previous=0;};
  const onBlur=()=>{release();};
  const pointerdown=(e:PointerEvent)=>{
-  if(e.pointerType==='touch'||pointer!==undefined||e.button!==0)return;
+  if(paused||e.pointerType==='touch'||pointer!==undefined||e.button!==0)return;
   canvas.focus({preventScroll:true});
   pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
   canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
  };
+ const look:FantasiaRuntime['look']=(dx,dy,source='touch')=>{
+  if(paused)return;
+  const speed=controls[source]/100;
+  fantasiaLook(motion,dx*speed,dy*speed*(controls.invertY?-1:1));
+ };
  const pointermove=(e:PointerEvent)=>{
-  if(pointer!==e.pointerId)return;
-  fantasiaLook(motion,e.clientX-lastX,e.clientY-lastY);
+  if(paused||pointer!==e.pointerId)return;
+  look(e.clientX-lastX,e.clientY-lastY,'mouse');
   lastX=e.clientX;lastY=e.clientY;
  };
  const pointerend=(e:PointerEvent)=>{
@@ -100,7 +109,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   pointer=undefined;canvas.style.cursor='grab';
  };
  const contextlost=(e:Event)=>{e.preventDefault();lost=true;release();options.onUnavailable?.();};
- const contextrestored=()=>{lost=false;};
+ const contextrestored=()=>{lost=false;repaint=true;};
  const visibility=()=>{if(document.hidden)release();else previous=0;};
  canvas.addEventListener('pointerdown',pointerdown);
  canvas.addEventListener('pointermove',pointermove);
@@ -118,14 +127,17 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  function frame(now:number){
   if(disposed)return;
   frameId=requestAnimationFrame(frame);
-  if(document.hidden||lost)return;
-  const dt=previous?Math.min(.05,(now-previous)/1000):1/60;previous=now;
-  // Q/E are optional accessible camera-only turns; arrows remain movement.
-  if(isDown('KeyQ','KeyE'))fantasiaLook(motion,(Number(isDown('KeyE'))-Number(isDown('KeyQ')))*325*dt,0);
-  const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
-  const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
-  advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
-  clock+=dt*(motion.sprinting?12:8);
+  if(document.hidden||lost||paused&&!repaint)return;
+  repaint=false;
+  if(!paused){
+   const dt=previous?Math.min(.05,(now-previous)/1000):1/60;previous=now;
+   // Q/E are optional accessible camera-only turns; arrows remain movement.
+   if(isDown('KeyQ','KeyE'))fantasiaLook(motion,(Number(isDown('KeyE'))-Number(isDown('KeyQ')))*325*dt,0);
+   const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
+   const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
+   advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
+   clock+=dt*(motion.sprinting?12:8);
+  }
   const wave=motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
   avatar.group.visible=view==='third';
   footprint.visible=avatar.group.visible;
@@ -161,10 +173,17 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
-  setMove(right,forward){externalRight=clampAxis(right);externalForward=clampAxis(forward);},
-  setSprint(sprint){externalSprint=!!sprint;},
-  look(dx,dy){fantasiaLook(motion,dx,dy);},
-  jump(){fantasiaJump(motion);},
+  setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
+  setSprint(sprint){if(!paused)externalSprint=!!sprint;},
+  look,
+  jump(){if(!paused)fantasiaJump(motion);},
+  setControls(next){controls=normalizeFantasiaControls(next);},
+  setPaused(value){
+   if(paused===value)return;
+   paused=value;release();
+   if(paused){motion.moving=false;motion.sprinting=false;}
+   repaint=true;report(performance.now(),true);
+  },
   dispose(){
    if(disposed)return;disposed=true;release();cancelAnimationFrame(frameId);resize.disconnect();
    canvas.removeEventListener('pointerdown',pointerdown);

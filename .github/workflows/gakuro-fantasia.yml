@@ -36,6 +36,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-gakuro-fantasia-core-browser.mjs
       - run: node scripts/test-gakuro-fantasia-ui-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-settings-browser.mjs
       - name: Verify the full app debug gate and gameplay
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'

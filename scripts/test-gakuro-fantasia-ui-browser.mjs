@@ -26,10 +26,21 @@ try {
  const shots=process.env.FANTASIA_SHOTS;
  if(shots) await fs.mkdir(shots,{recursive:true});
  const shot=async(page,name)=>{if(shots) await page.screenshot({path:shots+'/'+name+'.png'});};
+ const titleArt=page=>page.locator('[data-gakurodia-title-art]');
+ const checkTitle=async(page)=>{
+   await page.getByRole('heading',{name:'Gakurodia',exact:true}).waitFor();
+   await page.waitForFunction(()=>{const e=document.querySelector('[data-gakurodia-title-art]');return e?.complete&&e.naturalWidth>=1200;});
+   assert.equal(await titleArt(page).getAttribute('alt'),'');
+   const boxes=await page.locator('.gf-title h1,.gf-title-menu button').evaluateAll(els=>els.map(e=>{
+     const b=e.getBoundingClientRect();return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,w:innerWidth,h:innerHeight};
+   }));
+   assert(boxes.every(b=>b.left>=0&&b.top>=0&&b.right<=b.w+1&&b.bottom<=b.h+1),JSON.stringify(boxes));
+ };
  const pc=await browser.newPage({viewport:{width:1280,height:800}});
  install(pc);
  await pc.goto(base);
  await button(pc,'はじめから').waitFor();
+ await checkTitle(pc);
  assert(await button(pc,'続きから').isDisabled());
  await shot(pc,'title');
  await button(pc,'はじめから').click(); await canvas(pc).waitFor(); await button(pc,'保存').click();
@@ -65,6 +76,7 @@ try {
  const phone=await browser.newPage({viewport:{width:800,height:390},hasTouch:true,isMobile:true});
  install(phone);
  await phone.goto(base+'?locale=ENGLISH');
+ await checkTitle(phone); await shot(phone,'title-landscape');
  await button(phone,'New game').click(); await canvas(phone).waitFor();
  await button(phone,'Save').tap();
  const touchStart=await save(phone);
@@ -99,11 +111,19 @@ try {
    HTMLCanvasElement.prototype.getContext=function(kind,...args){return String(kind).includes('webgl')?null:getContext.call(this,kind,...args);};
  },key);
  await fallback.goto(base+'?locale=HIRAGANA');
+ await checkTitle(fallback); await shot(fallback,'title-portrait');
  await button(fallback,'つづきから').click();
  await fallback.getByRole('heading',{name:'3Dがめんを ひらけませんでした'}).waitFor();
  assert.equal((await save(fallback)).position.z,2);
  await button(fallback,'タイトルへ もどる').click();
  assert(await button(fallback,'つづきから').isEnabled());
+ const noArt=await browser.newPage({viewport:{width:390,height:844}});
+ await noArt.route('**/*gakurodia-title-world.webp',route=>route.fulfill({status:404,body:''}));
+ await noArt.goto(base);
+ await noArt.getByRole('heading',{name:'Gakurodia',exact:true}).waitFor();
+ await titleArt(noArt).waitFor({state:'hidden'});
+ assert(await button(noArt,'はじめから').isEnabled());
+ await noArt.close();
  assert.deepEqual(errors,[]);
  console.log('PASS Fantasia title, versioned save/continue, mouse/keys, simultaneous diagonal touch/look, touch release, view, responsive controls and WebGL failure (Japanese, English, Hiragana)');
 } finally {

@@ -5,6 +5,9 @@ import {mountFantasiaScene} from './fantasiaScene';
 import type {FantasiaRuntime, FantasiaSnapshot} from './fantasiaScene';
 import {readFantasiaSave, writeFantasiaSave} from './fantasiaSave';
 import type {FantasiaSave} from './fantasiaSave';
+import titleArt from './gakurodia-title-world.webp';
+import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
+import FantasiaPauseMenu from './FantasiaPauseMenu';
 import './gakuroFantasia.css';
 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
@@ -17,6 +20,12 @@ function Player({languageMode, initial, onExit}: {
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<FantasiaRuntime | null>(null);
   const latest = useRef<FantasiaSnapshot | null>(null);
+  const playLayer = useRef<HTMLDivElement>(null);
+  const [settings,setSettings] = useState(readFantasiaControls);
+  const settingsRef = useRef(settings);
+  const [settingsSaved,setSettingsSaved] = useState(true);
+  const pauseRef = useRef(false);
+  const [paused,setPaused] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [snapshot, setSnapshot] = useState<Pick<FantasiaSnapshot, 'location' | 'view'> | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'failed' | null>(null);
@@ -28,7 +37,7 @@ function Player({languageMode, initial, onExit}: {
   const failureBack = useRef<HTMLButtonElement>(null);
 
   const save = () => {
-    const s = latest.current;
+    const s = runtime.current?.getSnapshot() ?? latest.current;
     if (!s) return null;
     const data: FantasiaSave = {version: 1, position: s.position, view: s.view};
     const key = JSON.stringify(data);
@@ -38,12 +47,35 @@ function Player({languageMode, initial, onExit}: {
     return ok;
   };
   const release = () => {
-    stick.current = null;
-    swipe.current = null;
-    sprint.current = null;
+    const captures=[['.gf-stick',stick.current],['.gf-look',swipe.current?.id??null],['.gf-actionpad button',sprint.current]] as const;
+    stick.current = null; swipe.current = null; sprint.current = null;
+    for(const [selector,id] of captures){
+      const target=playLayer.current?.querySelector(selector);
+      if(id!==null&&target?.hasPointerCapture(id)) target.releasePointerCapture(id);
+    }
     runtime.current?.clearControls();
     setKnob({x: 0, y: 0});
   };
+  const setPause = (value: boolean) => {
+    const mounted=runtime.current;
+    if (!mounted || pauseRef.current === value) return;
+    pauseRef.current=value;
+    mounted.setPaused(value);
+    release();
+    if(value){
+      save();
+      if (document.pointerLockElement === host.current?.querySelector('canvas')) document.exitPointerLock?.();
+    }
+    setPaused(value);
+  };
+  const updateControls = (input: FantasiaControls) => {
+    const next=normalizeFantasiaControls(input);
+    settingsRef.current=next;
+    setSettings(next);
+    setSettingsSaved(writeFantasiaControls(next));
+    runtime.current?.setControls(next);
+  };
+
   useEffect(() => {
     if (!host.current) return;
     const node = host.current;
@@ -54,6 +86,7 @@ function Player({languageMode, initial, onExit}: {
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
       node.dataset.fantasiaYaw = String(s.position.yaw);
+      node.dataset.fantasiaPitch = String(s.position.pitch);
       node.dataset.fantasiaGrounded = String(s.grounded);
       node.dataset.fantasiaSprinting = String(s.sprinting);
       setSnapshot(old => old?.location === s.location && old.view === s.view ? old : {location: s.location, view: s.view});
@@ -63,6 +96,7 @@ function Player({languageMode, initial, onExit}: {
       const mounted = mountFantasiaScene(node, {
         initial: initial?.position,
         initialView: initial?.view,
+        controls: settingsRef.current,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         onState,
       });
@@ -87,8 +121,32 @@ function Player({languageMode, initial, onExit}: {
       latest.current = null;
       runtime.current?.dispose();
       runtime.current = null;
+      pauseRef.current=false;
+      setPaused(false);
       setStatus('unavailable');
     };
+    const canvas=node.querySelector('canvas');
+    let lockOwned=!!canvas&&document.pointerLockElement===canvas,lockLostAt=-Infinity;
+    const keyboardPause = (event: KeyboardEvent) => {
+      if(event.key!=='Escape'||!runtime.current||event.isComposing)return;
+      event.preventDefault();
+      event.stopPropagation();
+      // Some browsers forward the Escape event used to release pointer lock.
+      // Treat that first key as pause, not as an immediate resume.
+      if(!event.repeat&&performance.now()-lockLostAt>200){
+        setPause(lockOwned||!pauseRef.current);
+      }
+    };
+    const pointerLockChanged=()=>{
+      const owned=!!canvas&&document.pointerLockElement===canvas;
+      if(lockOwned&&!owned){
+        lockLostAt=performance.now();
+        setPause(true);
+      }
+      lockOwned=owned;
+    };
+    document.addEventListener('keydown', keyboardPause, true);
+    document.addEventListener('pointerlockchange', pointerLockChanged);
     node.addEventListener('webglcontextlost', loseContext, true);
     window.addEventListener('blur', pause);
     window.addEventListener('pagehide', pause);
@@ -100,15 +158,17 @@ function Player({languageMode, initial, onExit}: {
       window.removeEventListener('blur', pause);
       window.removeEventListener('pagehide', pause);
       document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('keydown', keyboardPause, true);
+      document.removeEventListener('pointerlockchange', pointerLockChanged);
       node.removeEventListener('webglcontextlost', loseContext, true);
       runtime.current?.dispose();
       runtime.current = null;
     };
   }, [initial]);
   useEffect(() => {
-    if (status === 'ready') host.current?.querySelector('canvas')?.focus({preventScroll: true});
+    if (status === 'ready' && !paused) host.current?.querySelector('canvas')?.focus({preventScroll: true});
     else if (status === 'unavailable') failureBack.current?.focus();
-  }, [status]);
+  }, [status,paused]);
 
   useEffect(() => {
     if (saveStatus !== 'saved') return;
@@ -148,10 +208,11 @@ function Player({languageMode, initial, onExit}: {
   };
   const view = snapshot?.view === 'first' ? L('一人称','First person','じぶんの め') : L('三人称','Third person','うしろから');
   const back = L('タイトルへ戻る','Return to title','タイトルへ もどる');
-  const controls = L('WASD：移動　マウスをドラッグ：視点　Shift：ダッシュ　Space：ジャンプ　F：視点切替',
-    'WASD: Move · Drag: Look · Shift: Sprint · Space: Jump · F: Switch view',
-    'WASD：いどう　マウスをドラッグ：しせん　Shift：ダッシュ　Space：ジャンプ　F：してんきりかえ');
-  return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-view={snapshot?.view} aria-label={L('学ロファンタジアの探索','Gakuro Fantasia exploration','がくロファンタジアの たんけん')}>
+  const controls = L('WASD：移動　マウスをドラッグ：視点　Shift：ダッシュ　Space：ジャンプ　F：視点切替　Esc：一時停止',
+    'WASD: Move · Drag: Look · Shift: Sprint · Space: Jump · F: Switch view · Esc: Pause',
+    'WASD：いどう　マウスをドラッグ：しせん　Shift：ダッシュ　Space：ジャンプ　F：してんきりかえ　Esc：いちじていし');
+  return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-paused={String(paused)} data-fantasia-view={snapshot?.view} aria-label={L('Gakurodiaの探索','Gakurodia exploration','Gakurodiaの たんけん')}>
+    <div ref={playLayer} className="gf-play-layer" inert={paused}>
     <div ref={host} className="gf-world" />
     {status === 'loading' && <p className="gf-loading" role="status">{L('世界を開いています…','Opening the world…','せかいを ひらいています…')}</p>}
     {status === 'unavailable' && <div className="gf-failure">
@@ -167,6 +228,7 @@ function Player({languageMode, initial, onExit}: {
           setSaveStatus(save() ? 'saved' : 'failed');
           if (e.detail > 0 && matchMedia('(pointer:fine)').matches) host.current?.querySelector('canvas')?.focus({preventScroll:true});
         }}>{L('保存','Save','ほぞん')}</button>
+        <button type="button" onClick={()=>setPause(true)}>{L('一時停止','Pause','いちじていし')}</button>
         <button type="button" data-fantasia-exit="" onClick={returnToTitle}>{back}</button></div>
       </header>
       {saveStatus && <p className="gf-notice" role="status">{saveStatus === 'saved' ?
@@ -181,7 +243,7 @@ function Player({languageMode, initial, onExit}: {
         }} onPointerMove={e => {
           const p = swipe.current;
           if (!p || p.id !== e.pointerId) return;
-          runtime.current?.look(e.clientX-p.x,e.clientY-p.y);
+          runtime.current?.look(e.clientX-p.x,e.clientY-p.y,'touch');
           p.x=e.clientX; p.y=e.clientY;
         }} onPointerUp={endSwipe} onPointerCancel={endSwipe} onLostPointerCapture={endSwipe}>
           <span>{L('ここをスワイプして見回す','Swipe here to look','ここをなぞって みまわす')}</span>
@@ -206,6 +268,9 @@ function Player({languageMode, initial, onExit}: {
         </div>
       </div>
     </>}
+    </div>
+    {status === 'ready' && paused && <FantasiaPauseMenu languageMode={languageMode} settings={settings}
+      onChange={updateControls} onResume={()=>setPause(false)} saved={settingsSaved} />}
   </section>;
 }
 
@@ -225,9 +290,11 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
   }} />;
   const begin = () => { setConfirm(false); setSession({save:null}); };
   return <section className="gf-screen gf-title" data-fantasia-title="">
+    <img className="gf-title-art" data-gakurodia-title-art="" src={titleArt} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={e => { e.currentTarget.hidden = true; }} />
     <div className="gf-title-content">
       <span className="gf-kicker">{L('開発中 / 操作テスト','Development / controls preview','かいはつちゅう / そうさテスト')}</span>
-      <h1>{L('学ロファンタジア','Gakuro Fantasia','がくロファンタジア')}</h1>
+      <h1>Gakurodia</h1>
+      <p className="gf-title-subtitle">{L('古竜と忘れられた大陸','The Ancient Dragon and the Forgotten Continent','こりゅうと わすれられた たいりく')}</p>
       <p>{L('村を出て、森と稜線の先へ。','Beyond the village, woods and mountains await.','むらをでて、もりと やまの むこうへ。')}</p>
       {confirm ? <div className="gf-title-menu">
         <p role="alert">{L('はじめから遊ぶと、この端末に保存した位置が上書きされます。',
