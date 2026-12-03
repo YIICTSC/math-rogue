@@ -17,6 +17,7 @@ const {editIslandHighland:edit,undoIslandHighland:undo,redoIslandHighland:redo}=
 const rejected=(f,state,history,code)=>{
  const result=f(state,history);assert.equal(result.code,code);assert.strictEqual(result.state,state);assert.strictEqual(result.history,history);
 };
+const replayClock=5;
 let ponds=0,outdoor=0,fossils=0;
 for(let i=0;i<60;i++){
  const fresh=m.createIsland({seed:'bridge-save-'+i,name:'高台',playerName:'試験',mode:i%2?'play':'real'},0);
@@ -28,14 +29,20 @@ for(let i=0;i<60;i++){
   const anchor=near(point).find(p=>walk.has(key(p)));
   if(!anchor)continue;
   const before=at(base,anchor),action={kind:'raise',point},raised=edit(before,empty,action);
-  if(raised.code==='raised'){setup={point,anchor,before,action,raised};break;}
+  if(raised.code!=='raised')continue;
+  // For cross-feature replay, choose a real legal site at the same clock used
+  // after undo. Seasonal pickups vary with the runner's local time zone.
+  const replaySite={...before,clockMinutes:replayClock};
+  if(m.applyIslandPondEdit(replaySite,point,'dig').code!=='dug'||
+    m.applyIslandOutdoorEdit(replaySite,{kind:'place',point,fixture:'low-fence'}).code!=='placed')continue;
+  setup={point,anchor,before,action,raised};break;
  }
- assert(setup);
+ assert(setup,`bridge-save-${i}: expected a legal highland, pond and fence replay site`);
  const {point,anchor,before,action,raised}=setup,lower={kind:'lower',point};
  rejected(undo,before,empty,'no-history');
  assert.equal(raised.state.energy,79);
  assert(m.canUndoIslandHighland(raised.history)&&!m.canRedoIslandHighland(raised.history));
- const live={...raised.state,energy:18,coins:48,inventory:{...raised.state.inventory,pearl:3},fishLog:{suzuki:2},clockMinutes:5};
+ const live={...raised.state,energy:18,coins:48,inventory:{...raised.state.inventory,pearl:3},fishLog:{suzuki:2},clockMinutes:replayClock};
  rejected(undo,{...live,energy:Number.MAX_SAFE_INTEGER},raised.history,'energy-full');
  rejected(undo,at(live,ctx.base.spawn),raised.history,'too-far');
  rejected(undo,{...live,seed:'another'},raised.history,'history-conflict');
@@ -44,15 +51,15 @@ for(let i=0;i<60;i++){
  const undone=undo(live,raised.history);
  assert.equal(undone.code,'undone');assert.equal(undone.state.energy,19);assert.equal(undone.state.raisedTerrain,undefined);
  assert.strictEqual(undone.state.inventory,live.inventory);assert.strictEqual(undone.state.fishLog,live.fishLog);
- assert.equal(undone.state.coins,48);assert.equal(undone.state.clockMinutes,5);
+ assert.equal(undone.state.coins,48);assert.equal(undone.state.clockMinutes,replayClock);
  assert.equal(key(m.movePlayer(undone.state,point.x-anchor.x,point.z-anchor.z).position),key(point));
  rejected(redo,{...undone.state,energy:0},undone.history,'need-energy');
  rejected(redo,at(undone.state,point),undone.history,'too-far');
  rejected(redo,{...undone.state,customPaths:{[key(point)]:'stone'}},undone.history,'occupied');
  const pond=m.applyIslandPondEdit(undone.state,point,'dig');
- if(pond.code==='dug'){ponds++;rejected(redo,pond.state,undone.history,'occupied');}
+ assert.equal(pond.code,'dug');ponds++;rejected(redo,pond.state,undone.history,'occupied');
  const fixture=m.applyIslandOutdoorEdit(undone.state,{kind:'place',point,fixture:'low-fence'});
- if(fixture.code==='placed'){outdoor++;rejected(redo,fixture.state,undone.history,'occupied');}
+ assert.equal(fixture.code,'placed');outdoor++;rejected(redo,fixture.state,undone.history,'occupied');
  for(let day=1;day<150;day++){
   const shifted={...undone.state,clockMinutes:day*1440};
   if(m.fossilSites(shifted).some(p=>key(p)===key(point))){fossils++;rejected(redo,shifted,undone.history,'occupied');break;}
