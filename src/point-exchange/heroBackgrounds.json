@@ -649,5 +649,26 @@
       "The broadcasting aide’s after-school microphone",
       "ほうそういいんと ほうかごの マイク"
     ]
+  },
+  {
+    "heroId": "PL_HEALTH",
+    "styleId": "sky",
+    "name": [
+      "保健委員と風渡る空",
+      "The health aide and wind-swept skies",
+      "ほけんいいんと かぜわたる そら"
+    ]
+  },
+  {
+    "heroId": "PL_TREASURER",
+    "styleId": "oil",
+    "guests": [
+      "kocho-original"
+    ],
+    "name": [
+      "会計係と祭りの灯",
+      "The treasurer and the festival light",
+      "かいけいがかりと まつりの あかり"
+    ]
   }
 ]
