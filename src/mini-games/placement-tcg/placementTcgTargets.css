@@ -163,3 +163,94 @@
   .placement-tcg-battle-shell .placement-tcg-lane-choice,
   .placement-tcg-battle-shell .placement-tcg-lane.is-targetable { animation: none; transition: none; }
 }
+
+.placement-tcg-battle-shell .placement-tcg-log-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100vw - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
+  max-height: min(430px, calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))));
+  padding: 0;
+  border: 1px solid #548395;
+  border-radius: 10px;
+  background: #0a1a26;
+  color: #e8f7ff;
+  box-shadow: 0 12px 36px #000a;
+}
+.placement-tcg-battle-shell .placement-tcg-log-dialog[open] { display: flex; flex-direction: column; }
+.placement-tcg-battle-shell .placement-tcg-log-dialog::backdrop { background: #020810c4; }
+.placement-tcg-battle-shell .placement-tcg-log-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #496777;
+}
+.placement-tcg-battle-shell .placement-tcg-log-dialog-header h2 { margin: 0; font-weight: 850; font-size: 15px; }
+.placement-tcg-battle-shell .placement-tcg-log-dialog-header button,
+.placement-tcg-battle-shell .placement-tcg-mobile-actions .placement-tcg-log-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 3px 7px;
+  border: 1px solid #84c2d2;
+  border-radius: 5px;
+  background: #142b3c;
+  color: #e8f7ff;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.placement-tcg-battle-shell .placement-tcg-log-dialog-header button { font-size: 13px; }
+.placement-tcg-battle-shell .placement-tcg-mobile-actions .placement-tcg-log-trigger { flex: 0 0 auto; font-size: 10px; }
+.placement-tcg-battle-shell .placement-tcg-log-entries {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 5px 12px;
+  margin: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.placement-tcg-battle-shell .placement-tcg-log-entries li { padding: 6px 4px; }
+.placement-tcg-battle-shell .placement-tcg-log-entries li + li { border-top: 1px solid #365360; }
+.placement-tcg-battle-shell .placement-tcg-log-dialog button:focus-visible,
+.placement-tcg-battle-shell .placement-tcg-log-entries:focus-visible,
+.placement-tcg-battle-shell .placement-tcg-mobile-actions .placement-tcg-log-trigger:focus-visible {
+  outline: 2px solid #ffe095;
+  outline-offset: -3px;
+}
+
+/* A transient marker, not another log entry or a full-lane card overlay. */
+.placement-tcg-battle-shell .placement-tcg-lane-fx {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  inset: 2px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  animation: placement-tcg-lane-marker 730ms ease-out both;
+}
+.placement-tcg-battle-shell .placement-tcg-lane-fx::before,
+.placement-tcg-battle-shell .placement-tcg-lane-fx::after { content: none; }
+.placement-tcg-battle-shell .placement-tcg-lane-fx b {
+  padding: 2px 4px;
+  max-width: 100%;
+  border-radius: 0 0 3px 3px;
+  background: #09141eee;
+  color: inherit;
+  font-size: clamp(9px, 1.3vw, 12px);
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+.placement-tcg-battle-shell .placement-tcg-lane-fx.impact { color: #ff9c81; }
+.placement-tcg-battle-shell .placement-tcg-lane-fx.deploy { color: #9ceef5; }
+@keyframes placement-tcg-lane-marker {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .placement-tcg-battle-shell .placement-tcg-lane-fx { animation: none; }
+}
