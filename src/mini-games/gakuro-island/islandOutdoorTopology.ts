@@ -5,10 +5,12 @@ export const OUTDOOR_FIXTURE_COSTS={
  'low-fence':{wood:2,stone:0},
  'flower-planter':{wood:2,stone:1},
  'wayfinding-sign':{wood:1,stone:1},
+ 'outdoor-bench':{wood:3,stone:1},
+ 'outdoor-lantern':{wood:1,stone:2},
 } as const;
 export type IslandOutdoorFixtureId=keyof typeof OUTDOOR_FIXTURE_COSTS;
 export type IslandOutdoorRotation=0|1|2|3;
-export type IslandOutdoorFixture=Readonly<IslandPoint&{fixture:IslandOutdoorFixtureId;rotation:IslandOutdoorRotation}>;
+export type IslandOutdoorFixture=Readonly<IslandPoint&{fixture:IslandOutdoorFixtureId;rotation:IslandOutdoorRotation;lit?:true}>;
 export type IslandOutdoorContext={
  base:IslandWorld;walk:IslandWorld;protectedKeys:ReadonlySet<string>;
  canWalk:(w:IslandWorld,point:IslandPoint)=>boolean;
@@ -52,7 +54,7 @@ export function islandOutdoorSiteIssue(ctx:IslandOutdoorContext,p:IslandPoint,ot
  return null;
 }
 export function canonicalIslandOutdoorFixtures(raw:readonly IslandOutdoorFixture[]):readonly IslandOutdoorFixture[]{
- return Object.freeze([...raw].sort((a,b)=>a.z-b.z||a.x-b.x).map(({x,z,fixture,rotation})=>Object.freeze({x,z,fixture,rotation})));
+ return Object.freeze([...raw].sort((a,b)=>a.z-b.z||a.x-b.x).map(({x,z,fixture,rotation,lit})=>Object.freeze({x,z,fixture,rotation,...(fixture==='outdoor-lantern'&&lit===true?{lit:true as const}:{})})));
 }
 /** Pure ordered normalization; the engine passes geometry/schedule, never storage. */
 export function normalizeIslandOutdoorFixtures(raw:unknown,ctx:IslandOutdoorContext|null,player:IslandPoint){
@@ -60,10 +62,10 @@ export function normalizeIslandOutdoorFixtures(raw:unknown,ctx:IslandOutdoorCont
  const candidates:IslandOutdoorFixture[]=[];
  for(const value of raw.slice(0,96)){
   if(!object(value)||!isIslandOutdoorPoint(value)||!isIslandOutdoorFixtureId(value.fixture)||!validRotation(value.rotation))continue;
-  candidates.push({x:value.x,z:value.z,fixture:value.fixture,rotation:value.rotation});
+  candidates.push({x:value.x,z:value.z,fixture:value.fixture,rotation:value.rotation,...(value.fixture==='outdoor-lantern'&&value.lit===true?{lit:true}:{})});
  }
  // Make conflicting entries insensitive to JSON ordering, including duplicates of a cell.
- candidates.sort((a,b)=>a.z-b.z||a.x-b.x||(a.fixture<b.fixture?-1:a.fixture>b.fixture?1:0)||a.rotation-b.rotation);
+ candidates.sort((a,b)=>a.z-b.z||a.x-b.x||(a.fixture<b.fixture?-1:a.fixture>b.fixture?1:0)||a.rotation-b.rotation||Number(!!a.lit)-Number(!!b.lit));
  const before=reach(ctx,new Set()),safe:IslandOutdoorFixture[]=[];
  for(const candidate of candidates){
   if(safe.length>=MAX_ISLAND_OUTDOOR_FIXTURES)break;

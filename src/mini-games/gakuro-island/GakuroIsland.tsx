@@ -1,7 +1,7 @@
 import {collectIslandSeasonalPickup,getIslandSeasonalPickups,nearbyIslandSeasonalPickup,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalPickups';
 import {isStaleIslandSeasonalLedger} from './islandSeasonalLedger';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Ship,ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Mail,Map,Package,Route,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
+import {Ship,ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Lightbulb,Mail,Map,Package,Route,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
@@ -11,7 +11,7 @@ import {IslandPathPanel,type IslandPathTool} from './IslandPathPanel';
 import {IslandCheckup} from './IslandCheckup';
 import {IslandBambooTravel} from './IslandBambooTravel';
 import {abandonBambooExpedition,bambooTripReceipt,departBambooExpedition,gatherBambooExpedition,moveBambooExpedition,returnBambooExpedition} from './islandBambooLedger';
-import {IslandOutdoorHistoryControls,IslandOutdoorPanel,OUTDOOR_DIRECTIONS,outdoorFailure,type OutdoorTool} from './IslandOutdoorPanel';
+import {IslandOutdoorHistoryControls,IslandOutdoorPanel,OUTDOOR_DIRECTIONS,OUTDOOR_DIRECTION_LABELS,outdoorFailure,outdoorLightLabel,type OutdoorTool} from './IslandOutdoorPanel';
 import {canUndoIslandOutdoor,canRedoIslandOutdoor,createIslandOutdoorHistory,editIslandOutdoor,undoIslandOutdoor,redoIslandOutdoor} from './islandOutdoorHistory';
 import {applyIslandOutdoorEdit,type IslandOutdoorAction} from './islandOutdoorEdit';
 import {isIslandOutdoorOccupied,type IslandOutdoorFixture} from './islandOutdoorTopology';
@@ -284,10 +284,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  },[state,panel,rampDirection]);
  const outdoorPoint=state&&panel==='outdoor'&&outdoorDirection!==null?{x:state.position.x+OUTDOOR_DIRECTIONS[outdoorDirection][0],z:state.position.z+OUTDOOR_DIRECTIONS[outdoorDirection][1]}:undefined;
  const outdoorExisting=outdoorPoint&&state?.outdoorFixtures?.find(p=>p.x===outdoorPoint.x&&p.z===outdoorPoint.z);
- const outdoorAction:IslandOutdoorAction|undefined=outdoorPoint?(outdoorTool==='rotate'||outdoorTool==='remove'?
+ const outdoorAction:IslandOutdoorAction|undefined=outdoorPoint?(outdoorTool==='rotate'||outdoorTool==='remove'||outdoorTool==='toggle-light'?
    {kind:outdoorTool,point:outdoorPoint}:{kind:'place',point:outdoorPoint,fixture:outdoorTool}):undefined;
  const outdoorCode=useMemo(()=>state&&outdoorAction?applyIslandOutdoorEdit(state,outdoorAction).code:undefined,
-   [panel,outdoorDirection,outdoorTool,state?.position,state?.inventory,state?.energy,state?.seed,state?.outdoorFixtures,state?.customBridges,state?.customPaths,state?.customPonds,state?.raisedTerrain,state?getConditions(state).day:0]);
+   [panel,outdoorDirection,outdoorTool,state?.position,state?.inventory,state?.energy,state?.seed,state?.outdoorFixtures,state?.customBridges,state?.customPaths,state?.customPonds,state?.raisedTerrain,state?.highlandRamp,state?.bambooExpedition.active,state?.seasonalPickups,state?Math.floor(state.clockMinutes):0]);
  const builtBridges=useMemo(()=>state?islandBridges(state):[],[state?.customBridges]);
  const bridgeAxes=useMemo(()=>Object.fromEntries(builtBridges.flatMap(b=>b.water.map(p=>[p.x+','+p.z,b.start.x===b.end.x?'z':'x'] as const))),[builtBridges]);
  const bridgeDirections=[{direction:'north',dx:0,dz:-1},{direction:'east',dx:1,dz:0},{direction:'south',dx:0,dz:1},{direction:'west',dx:-1,dz:0}] as const;
@@ -694,7 +694,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const changeOutdoorHistory=(action:IslandOutdoorAction|'undo'|'redo')=>{
    const base=current.current;
-   if(phase!=='field'||panel!=='outdoor'||!base||bridgeBlocked(base))return;
+   const light=typeof action!=='string'&&action.kind==='toggle-light';
+   if(phase!=='field'||(panel!=='outdoor'&&!(light&&panel===null))||!base||bridgeBlocked(base))return;
    const history=outdoorHistory.current;
    const result=action==='undo'?undoIslandOutdoor(base,history):action==='redo'?redoIslandOutdoor(base,history):editIslandOutdoor(base,history,action);
    if(result.state===base){setMessage(outdoorFailure(result.code,lang));return;}
@@ -703,11 +704,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      setSaveFailure(true);setMessage(L('保存できなかったので設備は変更していません。','The save failed. Your fixtures did not change.','ほぞんできなかったから、そとの どうぐは そのままだよ。'));return;
    }
    outdoorHistory.current=result.history;
-   update(result.state);resetPose();setOutdoorDirection(null);setSaveFailure(false);
+   update(result.state);setSaveFailure(false);
+   if(!light){resetPose();setOutdoorDirection(null);}
    setMessage(result.code==='undone'?L('屋外設備の編集を1つ元に戻しました。','Undid one outdoor edit.','そとの どうぐの へんしゅうを ひとつ もどしたよ。'):
      result.code==='redone'?L('屋外設備の編集を1つやり直しました。','Redid one outdoor edit.','そとの どうぐの へんしゅうを ひとつ やりなおしたよ。'):
      result.code==='placed'?L('屋外設備を設置しました。','Fixture placed.','そとの どうぐを おいたよ。'):
      result.code==='rotated'?L('設備を90°回しました。','Fixture rotated 90°.','どうぐを 90° まわしたよ。'):
+     result.code==='lit'?L('ランタンをつけました。','Lantern turned on.','ランタンを つけたよ。'):
+     result.code==='unlit'?L('ランタンを消しました。','Lantern turned off.','ランタンを けしたよ。'):
      L('屋外設備を撤去しました。','Fixture removed.','そとの どうぐを とりのぞいたよ。'));
  };
  const openPaths=()=>{
@@ -1014,6 +1018,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    [state?.seed,state?.createdAt,state?.mode,seasonalMinute,state?.seasonalPickups,state?.bambooExpedition.active,
     state?.customPaths,state?.customBridges,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp]);
  const nearbySeasonal=state&&!panel&&!cast&&!dive&&!study?nearbyIslandSeasonalPickup(state,seasonalPickups):undefined;
+ const nearbyLanterns=state&&!panel&&!cast&&!dive&&!study&&!homeSession?OUTDOOR_DIRECTIONS.flatMap(([dx,dz],direction)=>{
+   const lamp=state.outdoorFixtures?.find(p=>p.fixture==='outdoor-lantern'&&p.x===state.position.x+dx&&p.z===state.position.z+dz);
+   return lamp?[{lamp,direction}]:[];
+ }):[];
  const nearbyFarm=state&&!cast&&!dive?plots.find(p=>Math.abs(p.x-state.position.x)+Math.abs(p.z-state.position.z)<=1):undefined;
  const nearbyDig=state&&!cast&&!dive?digSites.find(s=>Math.abs(s.x-state.position.x)+Math.abs(s.z-state.position.z)<=1):undefined;
  const unknownCount=state?.inventory[UNASSESSED_FOSSIL]??0;
@@ -1082,6 +1090,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {nearSailingDock&&<button data-island-bamboo-depart onClick={sailToBamboo}><Ship size={16}/>{L('竹の小島へ行く','Sail to Bamboo Islet','たけの こじまへ いく')}</button>}
         {nearbyResident&&<button data-island-talk={nearbyResident.id} onClick={()=>openResident(nearbyResident.id)}>{L(nearbyResident.name+'と話す','Talk to '+nearbyResident.name,nearbyResident.name+'と はなす')}</button>}
         {nearbyFarm&&<button onClick={()=>openFarm(nearbyFarm.id)}><Sprout size={16}/>{L('畑をみる','Tend plot','はたけを みる')}</button>}
+        {nearbyLanterns.map(({lamp,direction})=><button key={direction} data-island-lantern-toggle={lamp.lit?'on':'off'}
+          onClick={()=>changeOutdoorHistory({kind:'toggle-light',point:lamp})}>
+          <Lightbulb size={16}/>{outdoorLightLabel(Boolean(lamp.lit),lang)}{nearbyLanterns.length>1?' · '+OUTDOOR_DIRECTION_LABELS[direction][lang]:''}
+        </button>)}
         {nearbySeasonal&&<button data-island-seasonal-pickup={nearbySeasonal.kind} onClick={()=>takeSeasonalPickup(nearbySeasonal)}><Leaf size={16}/>{L(item(nearbySeasonal.kind)+'を拾う','Pick up '+item(nearbySeasonal.kind).toLowerCase(),item(nearbySeasonal.kind)+'を ひろう')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
@@ -1127,7 +1139,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='outdoor'&&state&&<>
        <IslandOutdoorHistoryControls lang={lang} canUndo={canUndoIslandOutdoor(outdoorHistory.current)} canRedo={canRedoIslandOutdoor(outdoorHistory.current)}
         onUndo={()=>changeOutdoorHistory('undo')} onRedo={()=>changeOutdoorHistory('redo')} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}/>
-       <IslandMap world={world} position={state.position} title={panelTitle('outdoor')} ponds={state.customPonds} outdoor={state.outdoorFixtures} outdoorPreview={outdoorPoint}/>
+       <div className="island-outdoor-map"><IslandMap world={world} position={state.position} title={panelTitle('outdoor')} ponds={state.customPonds} outdoor={state.outdoorFixtures} outdoorPreview={outdoorPoint}/></div>
        <IslandOutdoorPanel state={state} lang={lang} direction={outdoorDirection} tool={outdoorTool} existing={outdoorExisting}
         code={outdoorCode} notice={message} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
         onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={()=>{if(outdoorAction)changeOutdoorHistory(outdoorAction);}}

@@ -1,5 +1,8 @@
 import type {IslandSceneWorld,IslandOutdoorFixture} from './islandSceneTypes';
 
+import {drawOutdoorFurniture2d,isOutdoorFurniture} from './islandOutdoorFurnitureVisual';
+import {MAX_ISLAND_OUTDOOR_FIXTURES} from './islandOutdoorTopology';
+
 export const islandOutdoorKinds=['low-fence','flower-planter','wayfinding-sign'] as const;
 export const outdoorYaw=(rotation:IslandOutdoorFixture['rotation'])=>rotation*Math.PI/2;
 
@@ -7,9 +10,11 @@ export const outdoorYaw=(rotation:IslandOutdoorFixture['rotation'])=>rotation*Ma
 export function outdoorVisualFixtures(world:IslandSceneWorld,list:readonly IslandOutdoorFixture[]|undefined){
  if(!list?.length)return [];
  const cells=new Set<string>();
- return list.filter(({x,z,rotation,fixture})=>{
+ return list.filter(piece=>{
+  if(cells.size>=MAX_ISLAND_OUTDOOR_FIXTURES)return false;
+  const {x,z,rotation,fixture}=piece;
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<0||x>=world.width||z<0||z>=world.height||
-     !Number.isInteger(rotation)||rotation<0||rotation>3||!islandOutdoorKinds.includes(fixture))return false;
+     !Number.isInteger(rotation)||rotation<0||rotation>3||!(isOutdoorFurniture(piece)||fixture==='low-fence'||fixture==='flower-planter'||fixture==='wayfinding-sign'))return false;
   const key=x+','+z;
   if(cells.has(key)||world.tiles[z*world.width+x]?.terrain!=='grass')return false;
   cells.add(key);return true;
@@ -17,6 +22,7 @@ export function outdoorVisualFixtures(world:IslandSceneWorld,list:readonly Islan
 }
 
 export function drawOutdoorFixture2d(ctx:CanvasRenderingContext2D,p:IslandOutdoorFixture,x:number,z:number,unit:number,dark:boolean){
+ if(isOutdoorFurniture(p)){drawOutdoorFurniture2d(ctx,p,x,z,unit);return;}
  ctx.save();ctx.translate(x+(p.x+.5)*unit,z+(p.z+.5)*unit);ctx.scale(unit,unit);ctx.rotate(-outdoorYaw(p.rotation));
  ctx.fillStyle=dark?'#8d684b':'#a8764b';
  if(p.fixture==='low-fence'){

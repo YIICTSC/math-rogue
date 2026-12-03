@@ -9,10 +9,16 @@ const NAMES={
  'low-fence':['低い木柵','Low wooden fence','ひくい きの さく'],
  'flower-planter':['花壇','Flower planter','かだん'],
  'wayfinding-sign':['道しるべ','Wayfinding sign','みちしるべ'],
+ 'outdoor-bench':['屋外ベンチ','Outdoor bench','そとの ベンチ'],
+ 'outdoor-lantern':['屋外ランタン','Outdoor lantern','そとの ランタン'],
 } as const;
-const DIRECTIONS=[['北','North','きた'],['東','East','ひがし'],['南','South','みなみ'],['西','West','にし']] as const;
+export const OUTDOOR_DIRECTION_LABELS=[['北','North','きた'],['東','East','ひがし'],['南','South','みなみ'],['西','West','にし']] as const;
 export const OUTDOOR_DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
-export type OutdoorTool=IslandOutdoorFixtureId|'rotate'|'remove';
+export type OutdoorTool=IslandOutdoorFixtureId|'rotate'|'remove'|'toggle-light';
+export const outdoorLightLabel=(lit:boolean,lang:0|1|2)=>
+ (lit?['ランタンを消す','Turn lantern off','ランタンを けす']:['ランタンをつける','Turn lantern on','ランタンを つける'])[lang];
+const outdoorLightState=(lit:boolean,lang:0|1|2)=>
+ (lit?['点灯中','On','ついている']:['消灯中','Off','きえている'])[lang];
 type Lang=0|1|2;
 export function outdoorFailure(code:IslandOutdoorHistoryCode,lang:Lang){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
@@ -23,6 +29,7 @@ export function outdoorFailure(code:IslandOutdoorHistoryCode,lang:Lang){
   case 'need-material':return L('木材や石が足りません。','You need more wood or stone.','もくざいや いしが たりないよ。');
   case 'need-energy':return L('エネルギーが足りません。','You need more energy.','エネルギーが たりないよ。');
   case 'limit':return L('屋外設備は12個まで置けます。','Your island can hold up to 12 fixtures.','そとに おけるのは 12こまでだよ。');
+  case 'not-lantern':return L('ランタンだけ点灯・消灯できます。','Only lanterns can be switched on or off.','ランタンだけ つけたり けしたり できるよ。');
   case 'not-found':return L('このマスに設備はありません。','There is no fixture on this tile.','この マスには なにも ないよ。');
   case 'invalid-layout':return L('設備の配置が変わりました。再開して確認してください。','The layout changed. Reopen the island before editing.','ばしょが かわったよ。しまを ひらきなおしてね。');
   case 'no-history':return L('このプレイ中に戻せる操作はありません。','There is no edit to replay in this session.','この プレイでは もどせる そうさが ないよ。');
@@ -48,25 +55,32 @@ type Props={lang:Lang;state:IslandState;direction:number|null;tool:OutdoorTool;e
  onConfirm:()=>void;onCancel:()=>void;onBack:()=>void;onStudy:()=>void};
 export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,notice,blocked,onTile,onTool,onConfirm,onCancel,onBack,onStudy}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
- const confirmed=code==='placed'||code==='rotated'||code==='removed';
- const materials=tool==='rotate'||tool==='remove'?{wood:0,stone:0}:OUTDOOR_FIXTURE_COSTS[tool];
- const facing=DIRECTIONS[(6-(existing?.rotation??0)-(tool==='rotate'?1:0))%4][lang];
- const text=tool==='rotate'?L('90°回す','Rotate 90°','90° まわす'):tool==='remove'?L('撤去する','Remove','とりのぞく'):L('設置する','Place','おく');
+ const light=tool==='toggle-light';
+ const confirmed=code==='placed'||code==='rotated'||code==='removed'||code==='lit'||code==='unlit';
+ const materials=tool==='rotate'||tool==='remove'||light?{wood:0,stone:0}:OUTDOOR_FIXTURE_COSTS[tool];
+ const energy=light?0:ISLAND_OUTDOOR_EDIT_ENERGY;
+ const facing=OUTDOOR_DIRECTION_LABELS[(6-(existing?.rotation??0)-(tool==='rotate'?1:0))%4][lang];
+ const text=light?outdoorLightLabel(Boolean(existing?.lit),lang):tool==='rotate'?L('90°回す','Rotate 90°','90° まわす'):tool==='remove'?L('撤去する','Remove','とりのぞく'):L('設置する','Place','おく');
  const nearby=(id:number):IslandPoint=>({x:state.position.x+OUTDOOR_DIRECTIONS[id][0],z:state.position.z+OUTDOOR_DIRECTIONS[id][1]});
  return <div className="island-outdoor-panel">
   <p>{L('オレンジは現在地、茶色い四角は屋外設備。隣のマスを選んで確認します。','Orange marks you, brown squares mark fixtures. Preview a neighboring tile before editing.','オレンジは いまの ばしょ、ちゃいろは そとの どうぐ。となりの マスを えらんでね。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('隣のマス','Adjacent tiles','となりの マス')}>
-   {DIRECTIONS.map((names,i)=>{const p=nearby(i),fixture=state.outdoorFixtures?.find(o=>o.x===p.x&&o.z===p.z);return <button type="button" key={i} data-outdoor-tile={i} disabled={blocked} aria-pressed={direction===i} onClick={()=>onTile(i)}>{names[lang]} ({p.x}, {p.z}){fixture?' · '+NAMES[fixture.fixture][lang]:''}</button>;})}
+   {OUTDOOR_DIRECTION_LABELS.map((names,i)=>{const p=nearby(i),fixture=state.outdoorFixtures?.find(o=>o.x===p.x&&o.z===p.z);return <button type="button" key={i} data-outdoor-tile={i} disabled={blocked} aria-pressed={direction===i} onClick={()=>onTile(i)}>{names[lang]} ({p.x}, {p.z}){fixture?' · '+NAMES[fixture.fixture][lang]:''}</button>;})}
   </div>
   {direction!==null&&<div className="island-outdoor-preview">
    <div className="island-path-tools" role="group" aria-label={L('設備を選ぶ','Choose fixture','どうぐを えらぶ')}>
     {existing?<><strong>{NAMES[existing.fixture][lang]}</strong>
+     {existing.fixture==='outdoor-lantern'&&<button type="button" data-outdoor-tool="toggle-light" disabled={blocked} aria-pressed={light} onClick={()=>onTool('toggle-light')}>{outdoorLightLabel(Boolean(existing.lit),lang)}</button>}
      <button type="button" data-outdoor-tool="rotate" disabled={blocked} aria-pressed={tool==='rotate'} onClick={()=>onTool('rotate')}>{L('90°回す','Rotate 90°','90° まわす')}</button>
      <button type="button" data-outdoor-tool="remove" disabled={blocked} aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}>{L('撤去','Remove','とりのぞく')}</button></>:
      (Object.keys(NAMES) as IslandOutdoorFixtureId[]).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{NAMES[id][lang]}</button>)}
    </div>
-   {tool!=='remove'&&<p>{L('プレビューの向き','Preview facing','みほんの むき')}: <strong>{facing}</strong></p>}
-   <p>{L('木材','Wood','もくざい')} {state.inventory.wood}/{materials.wood} · {L('石','Stone','いし')} {state.inventory.stone}/{materials.stone} · {L('エネルギー','Energy','エネルギー')} {state.energy}/{ISLAND_OUTDOOR_EDIT_ENERGY}</p>
+   {existing?.fixture==='outdoor-lantern'&&<p data-outdoor-lantern-state={existing.lit?'on':'off'}>
+    {L('ランタン','Lantern','ランタン')}: <strong>{outdoorLightState(Boolean(existing.lit),lang)}</strong>
+    {light&&<> → <strong>{outdoorLightState(!existing.lit,lang)}</strong></>}
+   </p>}
+   {tool!=='remove'&&!light&&<p>{L('プレビューの向き','Preview facing','みほんの むき')}: <strong>{facing}</strong></p>}
+   <p>{L('木材','Wood','もくざい')} {state.inventory.wood}/{materials.wood} · {L('石','Stone','いし')} {state.inventory.stone}/{materials.stone} · {L('エネルギー','Energy','エネルギー')} {state.energy}/{energy}</p>
    {code&&!confirmed&&<p data-outdoor-failure={code}>{outdoorFailure(code,lang)}</p>}
    <div className="island-path-tools">
     <button type="button" data-outdoor-confirm onClick={onConfirm} disabled={blocked||!confirmed}>{text}</button>
@@ -74,7 +88,7 @@ export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,noti
    </div>
   </div>}
   <div className="island-path-tools">
-   {state.energy<ISLAND_OUTDOOR_EDIT_ENERGY&&<button type="button" disabled={blocked} onClick={onStudy}>{L('問題でエネルギーを回復','Study to gain energy','もんだいで エネルギーを ふやす')}</button>}
+   {!light&&state.energy<ISLAND_OUTDOOR_EDIT_ENERGY&&<button type="button" disabled={blocked} onClick={onStudy}>{L('問題でエネルギーを回復','Study to gain energy','もんだいで エネルギーを ふやす')}</button>}
    <button type="button" onClick={onBack}>{L('島の地図に戻る','Back to island map','しまの ちずに もどる')}</button>
   </div>
   {notice&&<p className="island-path-notice" role="status">{notice}</p>}

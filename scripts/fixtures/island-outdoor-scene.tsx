@@ -14,16 +14,25 @@ const items:readonly IslandOutdoorFixture[]=[
  {x:6,z:3,fixture:'wayfinding-sign',rotation:0},{x:3,z:4,fixture:'flower-planter',rotation:0},{x:5,z:2,fixture:'flower-planter',rotation:0},
  {x:6,z:4,fixture:'flower-planter',rotation:0},
 ];
+const furniture:readonly IslandOutdoorFixture[]=[
+ {x:4,z:2,fixture:'outdoor-bench',rotation:0},
+ {x:6,z:6,fixture:'outdoor-lantern',rotation:0,lit:true},
+ {x:7,z:5,fixture:'outdoor-lantern',rotation:1},
+ {x:6,z:3,fixture:'outdoor-bench',rotation:1},
+ {x:5,z:3,fixture:'outdoor-lantern',rotation:1,lit:true},
+];
 function Fixture(){
  const [active,show]=useState(false),[turn,setTurn]=useState(false),[open,showScene]=useState(true);
- const resolved=active?items.map(x=>({...x,rotation:((x.rotation+(turn?1:0))%4) as IslandOutdoorFixture['rotation']})):undefined;
+ const [dark,setDark]=useState(false);
+ const mixed=params.has('furniture');
+ const resolved=active?[...items,...(mixed?furniture:[])].map(({lit,...x})=>({...x,...(lit&&!dark?{lit}:{}),rotation:((x.rotation+(turn?1:0))%4) as IslandOutdoorFixture['rotation']})):undefined;
  return <main style={{padding:12}}><style>{'.gi-scene{position:relative;width:100%;height:min(58dvh,420px);overflow:hidden;border-radius:12px}.gi-scene-host{width:100%;height:100%}.gi-scene-canvas{display:block;width:100%;height:100%}'}</style>
   <h1 style={{margin:'0 0 .35rem'}}>屋外設備の表示検証</h1>
   <p style={{margin:'0 0 .65rem'}}>実シーンの独立表示。ゲーム内の配置操作ではありません。</p>
   {open&&<IslandScene world={world} ponds={[pond]} bridgeAxes={axes} outdoorFixtures={resolved} state={{position:world.spawn,avatar:'islander'}} residents={[]}
    conditions={{day:1,hour:12,minute:0,season:'summer',weather:'clear'}} lowQuality={params.has('low')} label="屋外設備のシーン"/>}
   <div style={{display:'flex',gap:8,flexWrap:'wrap',paddingTop:8}}><button onClick={()=>show(true)}>設備を表示</button><button onClick={()=>setTurn(!turn)}>設備を回す</button>
-   <button onClick={()=>show(false)}>設備を消す</button><button onClick={()=>showScene(false)}>シーンを閉じる</button></div>
+   {mixed&&<button onClick={()=>setDark(!dark)}>ランタンを切り替える</button>}<button onClick={()=>show(false)}>設備を消す</button><button onClick={()=>showScene(false)}>シーンを閉じる</button></div>
  </main>;
 }
 createRoot(document.getElementById('root')!).render(<Fixture/>);
