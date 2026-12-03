@@ -420001,6 +420001,1770 @@
       },
       "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
       "sha256": "274c32a3ee435b038e0b713d5f0909af39c5bf9f7fd4f12cc9639e5310c2bd06"
+    },
+    "standard-mg_01-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 213449463,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "と、負けん一戦",
+        "reading": "とまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.13237030804157257,
+        "peak": 0.9976071119308472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "と、",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.1084543839097023
+          },
+          {
+            "text": "負",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.7859621345996857
+          },
+          {
+            "text": "け",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9847177863121033
+          },
+          {
+            "text": "ん",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9821037650108337
+          },
+          {
+            "text": "一",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.8703460097312927
+          },
+          {
+            "text": "戦",
+            "start": 1.58,
+            "end": 1.82,
+            "probability": 0.8718352615833282
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "と、負けん一戦",
+        "reading": "とまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.10171640664339066,
+        "peak": 0.7941698431968689,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "と、",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.058384913951158524
+          },
+          {
+            "text": "負",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.8003171384334564
+          },
+          {
+            "text": "け",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9827150702476501
+          },
+          {
+            "text": "ん",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.9779356718063354
+          },
+          {
+            "text": "一",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.8743306398391724
+          },
+          {
+            "text": "戦",
+            "start": 1.56,
+            "end": 1.82,
+            "probability": 0.884952038526535
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "591554100ac552febab4108ece89178f351507285af96bb0c2d0684fb0f9659a"
+    },
+    "standard-mg_01-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 423151642,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、待てん、いっ",
+        "reading": "さあまてんいっ",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12859365344047546,
+        "peak": 0.9906833171844482,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.47105464339256287
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 1.1,
+            "probability": 0.652215838432312
+          },
+          {
+            "text": "待",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.4817556142807007
+          },
+          {
+            "text": "て",
+            "start": 1.36,
+            "end": 1.44,
+            "probability": 0.9253663420677185
+          },
+          {
+            "text": "ん、",
+            "start": 1.44,
+            "end": 1.74,
+            "probability": 0.6036219000816345
+          },
+          {
+            "text": "い",
+            "start": 1.78,
+            "end": 1.82,
+            "probability": 0.6683522462844849
+          },
+          {
+            "text": "っ",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.6059297919273376
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、負けんいっ…",
+        "reading": "さあまけんいっ",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.09913825243711472,
+        "peak": 0.7800866365432739,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5399723649024963
+          },
+          {
+            "text": "あ、",
+            "start": 0.5,
+            "end": 1.1,
+            "probability": 0.7146635055541992
+          },
+          {
+            "text": "負",
+            "start": 1.24,
+            "end": 1.36,
+            "probability": 0.8998626172542572
+          },
+          {
+            "text": "け",
+            "start": 1.36,
+            "end": 1.42,
+            "probability": 0.9625349044799805
+          },
+          {
+            "text": "ん",
+            "start": 1.42,
+            "end": 1.74,
+            "probability": 0.8245600461959839
+          },
+          {
+            "text": "い",
+            "start": 1.74,
+            "end": 1.82,
+            "probability": 0.22000175714492798
+          },
+          {
+            "text": "っ",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.4886378347873688
+          },
+          {
+            "text": "…",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.29387280344963074
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "b7cc7bb402c45e3714ca372ebfefb8eb0a515dd6493b20e0e928f14efbc4327c"
+    },
+    "standard-mg_01-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_01/attack.ogg",
+      "text": "たあっ！魔剣、一閃！",
+      "speaker": "ENEMY_MG_01",
+      "gender": "male",
+      "seed": 1733012947,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の魔法剣士。外見は仮面、細身の魔法剣、片肩だけのマント。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！魔剣、一閃！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、負けん一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.11791018396615982,
+        "peak": 1.0060725212097168,
+        "clip_fraction": 2.670940170940171e-05,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.2246239334344864
+          },
+          {
+            "text": "あ、",
+            "start": 0.52,
+            "end": 1.06,
+            "probability": 0.780510663986206
+          },
+          {
+            "text": "負",
+            "start": 1.2,
+            "end": 1.3,
+            "probability": 0.7026321142911911
+          },
+          {
+            "text": "け",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9851763248443604
+          },
+          {
+            "text": "ん",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.9563706517219543
+          },
+          {
+            "text": "一",
+            "start": 1.62,
+            "end": 1.84,
+            "probability": 0.9093486666679382
+          },
+          {
+            "text": "戦!",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.9126085638999939
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、負けん一戦!",
+        "reading": "さあまけんいっせん",
+        "expected_reading": "たあっまけんいっせん",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.09763780981302261,
+        "peak": 0.8019572496414185,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.39400461316108704
+          },
+          {
+            "text": "あ、",
+            "start": 0.5,
+            "end": 1.04,
+            "probability": 0.7718543410301208
+          },
+          {
+            "text": "負",
+            "start": 1.2,
+            "end": 1.3,
+            "probability": 0.7614197731018066
+          },
+          {
+            "text": "け",
+            "start": 1.3,
+            "end": 1.42,
+            "probability": 0.9855660796165466
+          },
+          {
+            "text": "ん",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.946911633014679
+          },
+          {
+            "text": "一",
+            "start": 1.62,
+            "end": 1.84,
+            "probability": 0.8960448503494263
+          },
+          {
+            "text": "戦!",
+            "start": 1.84,
+            "end": 2.02,
+            "probability": 0.9275022447109222
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "59d06c5c1e4f836b72df59021cdce7742336663144f182ebc75eb1fe4a149301",
+      "sha256": "c82b0f1c708c493a72bb8f3a96114015b4965bc069ba4e080f462f0253de439a"
+    },
+    "standard-mg_04-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 1876563062,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ黒札どうぞ",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14020703732967377,
+        "peak": 0.9972527027130127,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.46011874079704285
+          },
+          {
+            "text": "あ",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.5205338597297668
+          },
+          {
+            "text": "黒",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.7452221512794495
+          },
+          {
+            "text": "札",
+            "start": 0.92,
+            "end": 1.2,
+            "probability": 0.8866831362247467
+          },
+          {
+            "text": "どう",
+            "start": 1.2,
+            "end": 1.44,
+            "probability": 0.8926461338996887
+          },
+          {
+            "text": "ぞ",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9995712637901306
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "やあ、黒札、どうぞ",
+        "reading": "やあくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.11345385760068893,
+        "peak": 0.7968933582305908,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.4419199228286743
+          },
+          {
+            "text": "あ、",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.4778501093387604
+          },
+          {
+            "text": "黒",
+            "start": 0.82,
+            "end": 0.9,
+            "probability": 0.9729254841804504
+          },
+          {
+            "text": "札、",
+            "start": 0.9,
+            "end": 1.2,
+            "probability": 0.8993353545665741
+          },
+          {
+            "text": "どう",
+            "start": 1.36,
+            "end": 1.44,
+            "probability": 0.9779798984527588
+          },
+          {
+            "text": "ぞ",
+            "start": 1.44,
+            "end": 1.64,
+            "probability": 0.9998210072517395
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "b0a6e82e7d8493d17b4d514528fdeafa899cec6c2b7b683ec26dc32c8a865de2"
+    },
+    "standard-mg_04-attack-r2-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 696083210,
+      "seconds": 1.72,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "いや、どうぞ!",
+        "reading": "いやどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12714546918869019,
+        "peak": 0.8930620551109314,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや、",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.2515753507614136
+          },
+          {
+            "text": "どう",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.9612587690353394
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.9604084491729736
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.32,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "いや、どうぞ!",
+        "reading": "いやどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10324493795633316,
+        "peak": 0.7163688540458679,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや、",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.2355024665594101
+          },
+          {
+            "text": "どう",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.9661064743995667
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.9689712524414062
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "cfd61bc224b070ac3f89299fe303e340471072122858b3de0f03c9f5a783c1ec"
+    },
+    "standard-mg_04-attack-r2-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_04/attack.ogg",
+      "text": "やあっ！黒札、どうぞ！",
+      "speaker": "ENEMY_MG_04",
+      "gender": "male",
+      "seed": 656237131,
+      "seconds": 2.18,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は影舞台の奇術師。外見はシルクハット、影の幕、カードを操る舞台奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！黒札、どうぞ！",
+      "raw": {
+        "passed": false,
+        "transcript": "いや!黒札、どうぞ!",
+        "reading": "いやくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.130713552236557,
+        "peak": 0.9986544847488403,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "いや!",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.2041693478822708
+          },
+          {
+            "text": "黒",
+            "start": 0.94,
+            "end": 1.04,
+            "probability": 0.9467109441757202
+          },
+          {
+            "text": "札、",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.8910377621650696
+          },
+          {
+            "text": "どう",
+            "start": 1.6,
+            "end": 1.66,
+            "probability": 0.9835176467895508
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.9992433786392212
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "や!黒札、どうぞ!",
+        "reading": "やくろふだどうぞ",
+        "expected_reading": "やあっくろふだどうぞ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10892923921346664,
+        "peak": 0.842921793460846,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や!",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.35380786657333374
+          },
+          {
+            "text": "黒",
+            "start": 0.92,
+            "end": 1.04,
+            "probability": 0.962159276008606
+          },
+          {
+            "text": "札、",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.829070508480072
+          },
+          {
+            "text": "どう",
+            "start": 1.6,
+            "end": 1.66,
+            "probability": 0.9810922145843506
+          },
+          {
+            "text": "ぞ!",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.9993746876716614
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.78,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f8a70c2a8161affaa5992a22aa0f602087064519290b96b50dfc0c1002566601",
+      "sha256": "4c777b9e573492bd63293ea02ac69a89fa4d0365db8ccf9d7abb76830360edf5"
+    },
+    "vacation-hs_10-attack-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/attack.ogg",
+      "text": "黒傘の縁から逃げられると思うな。",
+      "speaker": "ENEMY_VACATION_HS_10",
+      "gender": "male",
+      "seed": 1839685799,
+      "seconds": 3.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は黒傘の番人。外見は黒傘の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "黒傘の縁から逃げられると思うな。",
+      "raw": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな!",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.1486911177635193,
+        "peak": 0.9874045252799988,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8920357525348663
+          },
+          {
+            "text": "傘",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.8782610595226288
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9893701076507568
+          },
+          {
+            "text": "淵",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.7473003715276718
+          },
+          {
+            "text": "から",
+            "start": 1.18,
+            "end": 1.42,
+            "probability": 0.9905063509941101
+          },
+          {
+            "text": "逃",
+            "start": 1.42,
+            "end": 1.68,
+            "probability": 0.9876254498958588
+          },
+          {
+            "text": "げ",
+            "start": 1.68,
+            "end": 1.82,
+            "probability": 0.9998494386672974
+          },
+          {
+            "text": "ら",
+            "start": 1.82,
+            "end": 1.94,
+            "probability": 0.9917296767234802
+          },
+          {
+            "text": "れる",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.9947056174278259
+          },
+          {
+            "text": "と思",
+            "start": 2.14,
+            "end": 2.6,
+            "probability": 0.9832194447517395
+          },
+          {
+            "text": "う",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.989983081817627
+          },
+          {
+            "text": "な!",
+            "start": 2.84,
+            "end": 3.0,
+            "probability": 0.9880878329277039
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな!",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.11530003696680069,
+        "peak": 0.7516928315162659,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8594691753387451
+          },
+          {
+            "text": "傘",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.8761115372180939
+          },
+          {
+            "text": "の",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9897174835205078
+          },
+          {
+            "text": "淵",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.7680490911006927
+          },
+          {
+            "text": "から",
+            "start": 1.18,
+            "end": 1.42,
+            "probability": 0.9916424751281738
+          },
+          {
+            "text": "逃",
+            "start": 1.42,
+            "end": 1.68,
+            "probability": 0.9879274070262909
+          },
+          {
+            "text": "げ",
+            "start": 1.68,
+            "end": 1.82,
+            "probability": 0.999849796295166
+          },
+          {
+            "text": "ら",
+            "start": 1.82,
+            "end": 1.94,
+            "probability": 0.9903593063354492
+          },
+          {
+            "text": "れる",
+            "start": 1.94,
+            "end": 2.16,
+            "probability": 0.9944888353347778
+          },
+          {
+            "text": "と思",
+            "start": 2.16,
+            "end": 2.6,
+            "probability": 0.9820355772972107
+          },
+          {
+            "text": "う",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.9893782734870911
+          },
+          {
+            "text": "な!",
+            "start": 2.84,
+            "end": 3.0,
+            "probability": 0.9835507273674011
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.94,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d8ea5497111cab6c6aca035296aac43ed6b34e14f685542cd15394adf063e2b3",
+      "sha256": "dd82e655b7c7d181f968306dc70dc82655b501f3ce4b3c49b3df36d4f4219d87"
+    },
+    "vacation-hs_10-attack-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/attack.ogg",
+      "text": "黒傘の縁から逃げられると思うな。",
+      "speaker": "ENEMY_VACATION_HS_10",
+      "gender": "male",
+      "seed": 1564594703,
+      "seconds": 2.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は黒傘の番人。外見は黒傘の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "黒傘の縁から逃げられると思うな。",
+      "raw": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな!",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.13748188316822052,
+        "peak": 1.0085341930389404,
+        "clip_fraction": 4.2372881355932206e-05,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8469391763210297
+          },
+          {
+            "text": "傘",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.8694686889648438
+          },
+          {
+            "text": "の",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.9941558837890625
+          },
+          {
+            "text": "淵",
+            "start": 0.88,
+            "end": 1.04,
+            "probability": 0.7330777496099472
+          },
+          {
+            "text": "から",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.99000483751297
+          },
+          {
+            "text": "逃",
+            "start": 1.26,
+            "end": 1.5,
+            "probability": 0.986533522605896
+          },
+          {
+            "text": "げ",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.999875545501709
+          },
+          {
+            "text": "ら",
+            "start": 1.6,
+            "end": 1.72,
+            "probability": 0.9968414306640625
+          },
+          {
+            "text": "れる",
+            "start": 1.72,
+            "end": 1.9,
+            "probability": 0.9931840300559998
+          },
+          {
+            "text": "と思",
+            "start": 1.9,
+            "end": 2.28,
+            "probability": 0.984675943851471
+          },
+          {
+            "text": "う",
+            "start": 2.28,
+            "end": 2.48,
+            "probability": 0.9893308877944946
+          },
+          {
+            "text": "な!",
+            "start": 2.48,
+            "end": 2.6,
+            "probability": 0.9888490438461304
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.11357598006725311,
+        "peak": 0.8390229344367981,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8614981770515442
+          },
+          {
+            "text": "傘",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.8690436482429504
+          },
+          {
+            "text": "の",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.9944630265235901
+          },
+          {
+            "text": "淵",
+            "start": 0.88,
+            "end": 1.04,
+            "probability": 0.7473801970481873
+          },
+          {
+            "text": "から",
+            "start": 1.04,
+            "end": 1.26,
+            "probability": 0.9934206604957581
+          },
+          {
+            "text": "逃",
+            "start": 1.26,
+            "end": 1.5,
+            "probability": 0.9888285398483276
+          },
+          {
+            "text": "げ",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.9999041557312012
+          },
+          {
+            "text": "ら",
+            "start": 1.6,
+            "end": 1.72,
+            "probability": 0.9963561296463013
+          },
+          {
+            "text": "れる",
+            "start": 1.72,
+            "end": 1.9,
+            "probability": 0.9948177933692932
+          },
+          {
+            "text": "と思",
+            "start": 1.9,
+            "end": 2.28,
+            "probability": 0.986500084400177
+          },
+          {
+            "text": "う",
+            "start": 2.28,
+            "end": 2.5,
+            "probability": 0.9903069734573364
+          },
+          {
+            "text": "な",
+            "start": 2.5,
+            "end": 2.6,
+            "probability": 0.9873429536819458
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d8ea5497111cab6c6aca035296aac43ed6b34e14f685542cd15394adf063e2b3",
+      "sha256": "0e63d814dc65abd327c28a75be19594b9e2696d60f59a75a0822a2a5b0dc994d"
+    },
+    "vacation-hs_10-attack-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/attack.ogg",
+      "text": "黒傘の縁から逃げられると思うな。",
+      "speaker": "ENEMY_VACATION_HS_10",
+      "gender": "male",
+      "seed": 1641898406,
+      "seconds": 3.75,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は黒傘の番人。外見は黒傘の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "黒傘の縁から逃げられると思うな。",
+      "raw": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.14598263800144196,
+        "peak": 1.004459261894226,
+        "clip_fraction": 5e-05,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.8576063215732574
+          },
+          {
+            "text": "傘",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8924497365951538
+          },
+          {
+            "text": "の",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9942277669906616
+          },
+          {
+            "text": "淵",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.8077244162559509
+          },
+          {
+            "text": "から",
+            "start": 1.24,
+            "end": 1.76,
+            "probability": 0.9912720322608948
+          },
+          {
+            "text": "逃",
+            "start": 1.76,
+            "end": 2.16,
+            "probability": 0.9178870022296906
+          },
+          {
+            "text": "げ",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9998700618743896
+          },
+          {
+            "text": "ら",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9909191131591797
+          },
+          {
+            "text": "れる",
+            "start": 2.4,
+            "end": 2.6,
+            "probability": 0.9944057464599609
+          },
+          {
+            "text": "と思",
+            "start": 2.6,
+            "end": 3.0,
+            "probability": 0.9840478301048279
+          },
+          {
+            "text": "う",
+            "start": 3.0,
+            "end": 3.26,
+            "probability": 0.9919098019599915
+          },
+          {
+            "text": "な",
+            "start": 3.26,
+            "end": 3.4,
+            "probability": 0.9866917133331299
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3200000000000003,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "黒傘の淵から逃げられると思うな",
+        "reading": "くろかさのふちからにげられるとおもうな",
+        "expected_reading": "くろかさのへりからにげられるとおもうな",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.12507522106170654,
+        "peak": 0.8485403060913086,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "黒",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.7999822199344635
+          },
+          {
+            "text": "傘",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8925908207893372
+          },
+          {
+            "text": "の",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9936384558677673
+          },
+          {
+            "text": "淵",
+            "start": 1.02,
+            "end": 1.24,
+            "probability": 0.8191952407360077
+          },
+          {
+            "text": "から",
+            "start": 1.24,
+            "end": 1.76,
+            "probability": 0.9919220209121704
+          },
+          {
+            "text": "逃",
+            "start": 1.76,
+            "end": 2.16,
+            "probability": 0.9330947697162628
+          },
+          {
+            "text": "げ",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.9998564720153809
+          },
+          {
+            "text": "ら",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9906427264213562
+          },
+          {
+            "text": "れる",
+            "start": 2.4,
+            "end": 2.6,
+            "probability": 0.9948825836181641
+          },
+          {
+            "text": "と思",
+            "start": 2.6,
+            "end": 3.0,
+            "probability": 0.9859308004379272
+          },
+          {
+            "text": "う",
+            "start": 3.0,
+            "end": 3.26,
+            "probability": 0.991034209728241
+          },
+          {
+            "text": "な",
+            "start": 3.26,
+            "end": 3.4,
+            "probability": 0.9859932661056519
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3200000000000003,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d8ea5497111cab6c6aca035296aac43ed6b34e14f685542cd15394adf063e2b3",
+      "sha256": "4b2ad5a138176fbe1232b144a1f41fcd14a5007eab7edd98600223c5bfbac343"
+    },
+    "vacation-hs_11-skill-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/skill.ogg",
+      "text": "全会一致――大波を可決する！",
+      "speaker": "ENEMY_VACATION_HS_11",
+      "gender": "male",
+      "seed": 702741038,
+      "seconds": 3.21,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫扇の浜辺評議員。外見は紫扇の浜辺評議員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "全会一致――大波を可決する！",
+      "raw": {
+        "passed": false,
+        "transcript": "全開一致、愛美を可決する",
+        "reading": "ぜんかいいっちまなみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.14503857493400574,
+        "peak": 0.9580287933349609,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6349005699157715
+          },
+          {
+            "text": "開",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.6117208003997803
+          },
+          {
+            "text": "一",
+            "start": 0.72,
+            "end": 1.06,
+            "probability": 0.9308345317840576
+          },
+          {
+            "text": "致、",
+            "start": 1.06,
+            "end": 1.44,
+            "probability": 0.9971420764923096
+          },
+          {
+            "text": "愛",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.3981917202472687
+          },
+          {
+            "text": "美",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.44871985912323
+          },
+          {
+            "text": "を",
+            "start": 1.96,
+            "end": 2.26,
+            "probability": 0.991531252861023
+          },
+          {
+            "text": "可",
+            "start": 2.26,
+            "end": 2.38,
+            "probability": 0.3468451499938965
+          },
+          {
+            "text": "決",
+            "start": 2.38,
+            "end": 2.58,
+            "probability": 0.97869873046875
+          },
+          {
+            "text": "する",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9974749684333801
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.82,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "全開一致、愛美を可決する。",
+        "reading": "ぜんかいいっちまなみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 3.21,
+        "rms": 0.11901871114969254,
+        "peak": 0.7855497598648071,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5741745233535767
+          },
+          {
+            "text": "開",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.6312409043312073
+          },
+          {
+            "text": "一",
+            "start": 0.72,
+            "end": 1.06,
+            "probability": 0.9106661081314087
+          },
+          {
+            "text": "致、",
+            "start": 1.06,
+            "end": 1.44,
+            "probability": 0.9961976706981659
+          },
+          {
+            "text": "愛",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.3433838188648224
+          },
+          {
+            "text": "美",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.41265904903411865
+          },
+          {
+            "text": "を",
+            "start": 1.96,
+            "end": 2.26,
+            "probability": 0.9899980425834656
+          },
+          {
+            "text": "可",
+            "start": 2.26,
+            "end": 2.38,
+            "probability": 0.34569838643074036
+          },
+          {
+            "text": "決",
+            "start": 2.38,
+            "end": 2.58,
+            "probability": 0.977523148059845
+          },
+          {
+            "text": "する。",
+            "start": 2.58,
+            "end": 2.84,
+            "probability": 0.9970834851264954
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.82,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "df77ca5282594da869d8ce74e2b08176fa5fe818d7eac1d070e4d14788e71250",
+      "sha256": "2748dbd367a01a5b1d479841dbf702e2bed19ed2b629193f9bb2d57560160dad"
+    },
+    "vacation-hs_11-skill-r2-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/skill.ogg",
+      "text": "全会一致――大波を可決する！",
+      "speaker": "ENEMY_VACATION_HS_11",
+      "gender": "male",
+      "seed": 1723365370,
+      "seconds": 2.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫扇の浜辺評議員。外見は紫扇の浜辺評議員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "全会一致――大波を可決する！",
+      "raw": {
+        "passed": false,
+        "transcript": "全開一致、おおみを可決する。",
+        "reading": "ぜんかいいっちおおみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.13748928904533386,
+        "peak": 0.9933242201805115,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5152505040168762
+          },
+          {
+            "text": "開",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.6473900675773621
+          },
+          {
+            "text": "一",
+            "start": 0.76,
+            "end": 1.1,
+            "probability": 0.825264573097229
+          },
+          {
+            "text": "致、",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9909583032131195
+          },
+          {
+            "text": "おお",
+            "start": 1.46,
+            "end": 1.52,
+            "probability": 0.0800783559679985
+          },
+          {
+            "text": "み",
+            "start": 1.52,
+            "end": 1.66,
+            "probability": 0.9452311396598816
+          },
+          {
+            "text": "を",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.9732913374900818
+          },
+          {
+            "text": "可",
+            "start": 1.78,
+            "end": 2.0,
+            "probability": 0.4080592095851898
+          },
+          {
+            "text": "決",
+            "start": 2.0,
+            "end": 2.18,
+            "probability": 0.9560530185699463
+          },
+          {
+            "text": "する。",
+            "start": 2.18,
+            "end": 2.44,
+            "probability": 0.9958991408348083
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "全開一致、おおみを可決する。",
+        "reading": "ぜんかいいっちおおみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 2.82,
+        "rms": 0.10910458862781525,
+        "peak": 0.7879229784011841,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5253283977508545
+          },
+          {
+            "text": "開",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.6758531928062439
+          },
+          {
+            "text": "一",
+            "start": 0.76,
+            "end": 1.1,
+            "probability": 0.8225353360176086
+          },
+          {
+            "text": "致、",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9903973639011383
+          },
+          {
+            "text": "おお",
+            "start": 1.46,
+            "end": 1.52,
+            "probability": 0.08558787405490875
+          },
+          {
+            "text": "み",
+            "start": 1.52,
+            "end": 1.66,
+            "probability": 0.9206804633140564
+          },
+          {
+            "text": "を",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.9706273674964905
+          },
+          {
+            "text": "可",
+            "start": 1.78,
+            "end": 2.0,
+            "probability": 0.39614009857177734
+          },
+          {
+            "text": "決",
+            "start": 2.0,
+            "end": 2.18,
+            "probability": 0.9633398056030273
+          },
+          {
+            "text": "する。",
+            "start": 2.18,
+            "end": 2.44,
+            "probability": 0.995969295501709
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "df77ca5282594da869d8ce74e2b08176fa5fe818d7eac1d070e4d14788e71250",
+      "sha256": "9cc1866135eb3e9cb0d526a6c442df234154c7bc8796aa7f1414e3b47784d0f1"
+    },
+    "vacation-hs_11-skill-r2-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/skill.ogg",
+      "text": "全会一致――大波を可決する！",
+      "speaker": "ENEMY_VACATION_HS_11",
+      "gender": "male",
+      "seed": 1755207527,
+      "seconds": 3.6,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫扇の浜辺評議員。外見は紫扇の浜辺評議員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "全会一致――大波を可決する！",
+      "raw": {
+        "passed": false,
+        "transcript": "全開一致、いたたみを可決する",
+        "reading": "ぜんかいいっちいたたみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 3.6,
+        "rms": 0.1332208812236786,
+        "peak": 0.9948225021362305,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.5938072204589844
+          },
+          {
+            "text": "開",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.6297363638877869
+          },
+          {
+            "text": "一",
+            "start": 0.88,
+            "end": 1.24,
+            "probability": 0.9143863916397095
+          },
+          {
+            "text": "致、",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9967081546783447
+          },
+          {
+            "text": "いた",
+            "start": 1.62,
+            "end": 1.72,
+            "probability": 0.22957557439804077
+          },
+          {
+            "text": "た",
+            "start": 1.72,
+            "end": 1.94,
+            "probability": 0.9570708274841309
+          },
+          {
+            "text": "み",
+            "start": 1.94,
+            "end": 2.08,
+            "probability": 0.9980049729347229
+          },
+          {
+            "text": "を",
+            "start": 2.08,
+            "end": 2.32,
+            "probability": 0.9893898367881775
+          },
+          {
+            "text": "可",
+            "start": 2.32,
+            "end": 2.56,
+            "probability": 0.35341396927833557
+          },
+          {
+            "text": "決",
+            "start": 2.56,
+            "end": 2.82,
+            "probability": 0.9515764713287354
+          },
+          {
+            "text": "する",
+            "start": 2.82,
+            "end": 3.18,
+            "probability": 0.99519944190979
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "全開一致、イタタミを可決する。",
+        "reading": "ぜんかいいっちいたたみをかけつする",
+        "expected_reading": "ぜんかいいっちおおなみをかけつする",
+        "exact": false,
+        "duration": 3.6,
+        "rms": 0.11225166916847229,
+        "peak": 0.805567741394043,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.6088306307792664
+          },
+          {
+            "text": "開",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.6706724762916565
+          },
+          {
+            "text": "一",
+            "start": 0.88,
+            "end": 1.24,
+            "probability": 0.9133527278900146
+          },
+          {
+            "text": "致、",
+            "start": 1.24,
+            "end": 1.44,
+            "probability": 0.9974366128444672
+          },
+          {
+            "text": "イ",
+            "start": 1.62,
+            "end": 1.64,
+            "probability": 0.15240482985973358
+          },
+          {
+            "text": "タ",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.995564341545105
+          },
+          {
+            "text": "タ",
+            "start": 1.76,
+            "end": 1.88,
+            "probability": 0.9902915358543396
+          },
+          {
+            "text": "ミ",
+            "start": 1.88,
+            "end": 2.02,
+            "probability": 0.9931499361991882
+          },
+          {
+            "text": "を",
+            "start": 2.02,
+            "end": 2.28,
+            "probability": 0.9498403072357178
+          },
+          {
+            "text": "可",
+            "start": 2.28,
+            "end": 2.58,
+            "probability": 0.41185688972473145
+          },
+          {
+            "text": "決",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9348811507225037
+          },
+          {
+            "text": "する。",
+            "start": 2.82,
+            "end": 3.2,
+            "probability": 0.9952019453048706
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "df77ca5282594da869d8ce74e2b08176fa5fe818d7eac1d070e4d14788e71250",
+      "sha256": "f24a2dcdfa0b3ed7286857daacf65a6c56cfd83dce3dad81f0e8415f0a24b5ae"
     }
   },
   "remaining": 367
