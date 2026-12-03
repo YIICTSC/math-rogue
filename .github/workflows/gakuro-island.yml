@@ -133,5 +133,12 @@ jobs:
       - run: node scripts/test-gakuro-island-highland-ramp.mjs
       - run: node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
+      - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
+      - name: Verify seasonal pickups in WebGL, low quality, and 2D
+        shell: bash
+        run: |
+          for mode in normal normal-night low 2d; do
+            ISLAND_SEASONAL_MODE="$mode" node scripts/test-gakuro-island-seasonal-browser.mjs
+          done
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs

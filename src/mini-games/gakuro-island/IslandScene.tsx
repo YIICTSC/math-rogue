@@ -1,3 +1,4 @@
+import {drawIslandSeasonalPickup2d} from './islandSeasonalPickupVisual';
 import {pathPattern,pathRotation,patternBase} from './islandPathPatterns';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {drawHighlandMapCell,drawHighlandMapRamp,highlandVisualCells,highlandVisualEdges,highlandVisualRamp} from './islandHighlandVisual';
@@ -12,7 +13,7 @@ import './islandScene.css';
 export type {IslandSceneProps} from './islandSceneTypes';
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,ponds,outdoorFixtures,highlands,highlandRamp}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,ponds,outdoorFixtures,highlands,highlandRamp,seasonalPickups}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
   const fixtures=useMemo(()=>outdoorFixtures?.length?outdoorVisualFixtures(world,outdoorFixtures):undefined,[world,outdoorFixtures]);
@@ -107,6 +108,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         ctx.beginPath();ctx.moveTo(a-d,b-d);ctx.lineTo(a+d,b+d);ctx.moveTo(a+d,b-d);ctx.lineTo(a-d,b+d);
         ctx.strokeStyle='#503422';ctx.lineWidth=Math.max(2,.09*unit);ctx.stroke();
       }
+      for(const p of seasonalPickups??[])drawIslandSeasonalPickup2d(ctx,x+p.x*unit,z+p.z*unit,unit,p.kind);
       if(homeSite){
         const px=x+(homeSite.x+.5)*unit,pz=z+(homeSite.z+.5)*unit;
         ctx.fillStyle='#317761';ctx.beginPath();ctx.arc(px,pz,.27*unit,0,Math.PI*2);ctx.fill();
@@ -135,8 +137,8 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,pondTiles,fixtures,heights,ramp]);
-  return <canvas className="gi-scene-canvas" data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,pondTiles,fixtures,heights,ramp,seasonalPickups]);
+  return <canvas className="gi-scene-canvas" data-island-seasonal-2d={seasonalPickups?.length??0} data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
     const a=Math.floor((event.clientX-box.left-x)/unit),b=Math.floor((event.clientY-box.top-z)/unit);
@@ -156,7 +158,7 @@ export default function IslandScene(props:IslandSceneProps){
     }
   },[props.world,props.lowQuality,props.conditions.season,fallback]);
   return <div className="gi-scene" data-island-scene data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
-    data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
+    data-island-seasonal-count={props.seasonalPickups?.length??0} data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
     {fallback?<IslandFallback {...props}/>:<>
       <div ref={host} className="gi-scene-host"/>
       <div ref={labels} className="gi-scene-labels" aria-hidden="true"/>
