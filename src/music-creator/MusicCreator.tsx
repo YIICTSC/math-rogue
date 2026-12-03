@@ -23,9 +23,12 @@ import {connectRecordingEffects} from './recordingEffects';
 import * as library from './library';
 import {INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMaterial, makeProject,
   makeTrack, newId, stepSeconds, toggleNote, type Note, type Clip, type Instrument, type MusicProject, type Scene, type Track} from './project';
+import {useHorizontalPinch} from './useHorizontalPinch';
+import NoteLengthOverlay, {lengthNoteKey, type LengthGesture} from './NoteLengthOverlay';
+import {CHROMATIC_PITCH_ORDER, MAX_NOTE_LENGTH, MIN_NOTE_LENGTH, quantizeNoteLength} from './project';
 import './musicCreator.css';
 
-const pitchJa = ['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑'];
+const pitchJa = ['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑','ド♯','レ♯','ファ♯','ソ♯','ラ♯'];
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
 interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; }
@@ -82,7 +85,12 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const context = useRef<AudioContext | undefined>(undefined);
   const source = useRef<AudioBufferSourceNode | undefined>(undefined);
   const live = useRef<LiveSequence | undefined>(undefined);
-  const gridScroll = useRef<HTMLDivElement>(null);
+  const [chromaticChoice,setChromaticChoice]=useState<Record<string,boolean>>({});
+  const [lengthDraft,setLengthDraft]=useState<{key:string;length:number;layout:string}|null>(null);
+  const lengthGesture=useRef<LengthGesture|null>(null);
+  const cancelLength=()=>{lengthGesture.current=null;setLengthDraft(null);};
+  const gridZoom=useHorizontalPinch({cellSelector:'[data-note-cell]',onMultiTouch:cancelLength,shouldPan:target=>!(target instanceof Element&&target.closest('.ms-note-end'))});
+  const gridScroll=gridZoom.ref;
   const latestProject = useRef(project);
   latestProject.current=project;
   const animation = useRef(0);
@@ -98,6 +106,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       grid.scrollLeft = 0;
     }
   }, [gridHalf,bar,trackId,panel]);
+  useEffect(()=>{cancelLength();},[gridHalf,bar,trackId,panel,sequenceLocked]);
   const trimMax = (c: Clip) => Math.floor(c.duration * 100) / 100;
 
   const refresh = async () => {
@@ -385,12 +394,47 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       if (alive.current && token===generation.current) auditionNote(ctx,voice,{...note,step:0},project.bpm);
     } catch { /* Editing remains available when audio output is not available. */ }
   };
+  const limitLength=(step:number,value:number)=>Math.min(project.bars*16-step,quantizeNoteLength(value));
+  const commitLength=(original:Note,value:number)=>{
+    if(sequenceLocked)return;
+    const current=track.notes.find(n=>n.step===original.step&&n.pitch===original.pitch);
+    if(!current)return;
+    const length=limitLength(current.step,value);
+    if(length===(current.length??1))return;
+    const next={...current,length};
+    live.current?.updateNote(track,next.step,next.pitch,next);
+    patchTrack(track.id,t=>({...t,notes:t.notes.map(n=>n.step===next.step&&n.pitch===next.pitch?next:n)}));
+  };
+  const beginLength=(e:React.PointerEvent<HTMLSpanElement>,note:Note,layout:string)=>{
+    if(sequenceLocked||e.button!==0||gridZoom.gestureActive()||lengthGesture.current)return;
+    const grid=e.currentTarget.closest('.ms-grid');
+    const cell=grid&&Array.from(grid.querySelectorAll<HTMLElement>('[data-note-cell]')).find(el=>el.offsetWidth>0);
+    if(!grid||!cell)return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const stepWidth=cell.getBoundingClientRect().width+parseFloat(getComputedStyle(grid).columnGap);
+    lengthGesture.current={pointerId:e.pointerId,note,x:e.clientX,stepWidth,layout};
+  };
+  const resizeValue=(e:React.PointerEvent<HTMLSpanElement>,drag:LengthGesture)=>
+    limitLength(drag.note.step,(drag.note.length??1)+(e.clientX-drag.x)/drag.stepWidth);
+  const moveLength=(e:React.PointerEvent<HTMLSpanElement>)=>{
+    const drag=lengthGesture.current;
+    if(!drag||drag.pointerId!==e.pointerId||gridZoom.gestureActive())return;
+    setLengthDraft({key:lengthNoteKey(drag.note),length:resizeValue(e,drag),layout:drag.layout});
+  };
+  const finishLength=(e:React.PointerEvent<HTMLSpanElement>,cancel=false)=>{
+    const drag=lengthGesture.current;
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    cancelLength();
+    if(!cancel&&!gridZoom.gestureActive())commitLength(drag.note,resizeValue(e,drag));
+  };
   const editNote = (step: number, pitch: number) => {
+    if(sequenceLocked)return;
     const existing=track.notes.some(n=>n.step===step&&n.pitch===pitch);
-    const note={step,pitch,length:noteLength,velocity:noteVelocity,octave:noteOctave};
+    const length=isDrumInstrument(track.instrument)?1:limitLength(step,noteLength);
+    const note={step,pitch,length,velocity:noteVelocity,octave:noteOctave};
     if(!existing) void audition(track,note);
     live.current?.updateNote(track,step,pitch,existing?undefined:note);
-    patchTrack(track.id,t=>({...t, notes:toggleNote(t.notes, step, pitch, noteLength, noteVelocity, noteOctave)}));
+    patchTrack(track.id,t=>({...t, notes:toggleNote(t.notes, step, pitch, length, noteVelocity, noteOctave)}));
   };
   const copySelectedBar = () => {
     const block=copyBarBlock(track,bar);
@@ -448,7 +492,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       perfCursor.current={step:step+1,previous:step,last:now};
       setPerformanceStep(step+1);
     }
-    const note={step:position,pitch,velocity,octave,length:noteLength};
+    const note={step:position,pitch,velocity,octave,length:isDrumInstrument(playableTrack.instrument)?1:limitLength(position,noteLength)};
     live.current?.updateNote(playableTrack,position,pitch);
     live.current?.updateNote(playableTrack,position,pitch,note);
     patchTrack(playableTrack.id,t=>({...t,notes:[...t.notes.filter(n=>n.step!==position||n.pitch!==pitch),note]}),'performance');
@@ -462,7 +506,15 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       if(sample)void loadRecordedSample(ctx,sample.path).catch(()=>{});
     }
   },[track.instrument]);
-  const pitches = drumTrack ? drumLabels(track.instrument,language) : (language === 1 ? PITCHES : pitchJa);
+  const chromatic=chromaticChoice[track.id]??track.notes.some(n=>n.pitch>=8);
+  const pitchNames=language===1?PITCHES:pitchJa;
+  const pitches=drumTrack?drumLabels(track.instrument,language).map((name,pitch)=>({name:String(name),pitch})):
+    (chromatic?CHROMATIC_PITCH_ORDER:CHROMATIC_PITCH_ORDER.filter(pitch=>pitch<8)).map(pitch=>({name:pitchNames[pitch],pitch}));
+  const rowByPitch=new Map(pitches.map(({pitch},index)=>[pitch,index]));
+  const labelsByPitch=new Map(pitches.map(({name,pitch})=>[pitch,name]));
+  const barNotes=track.notes.filter(n=>n.step<(bar+1)*16&&n.step+(n.length??1)>bar*16);
+  const overlayProps={notes:barNotes,rowByPitch,labelsByPitch,totalSteps:project.bars*16,draft:lengthDraft,
+    locked:sequenceLocked,L,onDown:beginLength,onMove:moveLength,onEnd:finishLength,onCommit:commitLength};
   const goBar = (next: number) => {
     setBar(Math.max(0, Math.min(project.bars-1, next))); setGridHalf(0);
   };
@@ -573,24 +625,37 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               <div className="ms-note-controls">
               {!drumTrack && <div className="ms-note-settings">
                 <label>{L('置く音の長さ','New note length','おく おとの ながさ')}<select aria-label={L('置く音の長さ','New note length','おく おとの ながさ')} disabled={sequenceLocked} value={noteLength} onChange={e=>setNoteLength(+e.currentTarget.value)}>
-                  <option value={1}>{L('短い（1マス）','Short (1 step)','みじかい（1マス）')}</option>
-                  <option value={2}>{L('ふつう（2マス）','Medium (2 steps)','ふつう（2マス）')}</option>
-                  <option value={4}>{L('長い（4マス）','Long (4 steps)','ながい（4マス）')}</option>
+                  {Array.from({length:MAX_NOTE_LENGTH/MIN_NOTE_LENGTH},(_,i)=>{
+                    const value=(i+1)*MIN_NOTE_LENGTH;
+                    return <option value={value} key={value}>{L(value+' マス',value+' steps',value+' マス')}</option>;
+                  })}
                 </select></label>
                 <label>{L('置く音の高さ','New note octave','おく おとの たかさ')}<select aria-label={L('置く音の高さ','New note octave','おく おとの たかさ')} disabled={sequenceLocked} value={noteOctave} onChange={e=>setNoteOctave(+e.currentTarget.value)}>
                   <option value={-1}>{L('低い','Low','ひくい')}</option><option value={0}>{L('ふつう','Normal','ふつう')}</option><option value={1}>{L('高い','High','たかい')}</option>
                 </select></label>
               </div>}
+              <div className="ms-editor-options">
+                {!drumTrack&&<button type="button" aria-label={L('半音を表示','Show semitones','はんおんを ひょうじ')} aria-pressed={chromatic}
+                  onClick={()=>setChromaticChoice(value=>({...value,[track.id]:!chromatic}))}>♯</button>}
+                <div className="ms-editor-zoom" role="group" aria-label={L('エディターの表示幅','Editor width','エディターの ひょうじはば')}>
+                  <button type="button" aria-label={L('エディターを縮小','Zoom editor out','エディターを ちいさく')} disabled={gridZoom.scale<=1} onClick={()=>gridZoom.zoomBy(.8)}>−</button>
+                  <button type="button" aria-label={L('エディターを拡大','Zoom editor in','エディターを おおきく')} disabled={gridZoom.scale>=3} onClick={()=>gridZoom.zoomBy(1.25)}>+</button>
+                </div>
+              </div>
               <label className="ms-note-velocity">{L('置く音の強さ','New note strength','おく おとの つよさ')}<input aria-label={L('置く音の強さ','New note strength','おく おとの つよさ')} type="range" min={0.15} max={1} step={0.05} disabled={sequenceLocked} value={noteVelocity} onChange={e=>setNoteVelocity(e.currentTarget.valueAsNumber)} /></label>
               </div>
-              <div className="ms-grid-scroll" ref={gridScroll}><div className="ms-grid" data-half={gridHalf}>
+              <div className="ms-grid-scroll" ref={gridScroll} {...gridZoom.handlers}><div className="ms-grid" data-half={gridHalf} data-length-blocks={!drumTrack||undefined} style={{width:`${gridZoom.scale*100}%`}}>
                 <span></span>{Array.from({length:16},(_,i)=><small data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} key={i}>{i%4===0 ? i/4+1 : '·'}</small>)}
-                {pitches.map((pitch,index)=><React.Fragment key={pitch}><span title={pitch}>{pitch}</span>{Array.from({length:16},(_,i) => {
+                {pitches.map(({name,pitch})=><React.Fragment key={pitch}><span data-note-label data-semitone={!drumTrack&&pitch>=8||undefined} title={name}>{name}</span>{Array.from({length:16},(_,i) => {
                   const step = bar * 16 + i;
-                  return <button type="button" key={i} disabled={sequenceLocked} data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
-                    aria-label={pitch+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===index)}
-                    onClick={()=>editNote(step,index)} />;
+                  return <button type="button" key={i} disabled={sequenceLocked} data-note-cell data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
+                    aria-label={name+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===pitch)}
+                    onClick={()=>editNote(step,pitch)} />;
                 })}</React.Fragment>)}
+                {!drumTrack&&<>
+                  <NoteLengthOverlay {...overlayProps} windowStart={bar*16} count={16} layout="full"/>
+                  <NoteLengthOverlay {...overlayProps} windowStart={bar*16+gridHalf*8} count={8} layout="half"/>
+                </>}
               </div></div>
             </> : <div className="ms-recording">
               <p>{L('この小節からマイクで歌声や楽器を録音します。録音は端末内に保存され、送信されません。重ね録りにはヘッドホンを使ってね。','Record vocals or instruments from this bar. Audio stays on this device. Use headphones when recording over the mix.','この しょうせつから うたや がっきを ろくおんするよ。おとは この たんまつだけに のこるよ。かさねどりには ヘッドホンを つかってね。')}</p>

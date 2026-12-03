@@ -1,7 +1,7 @@
 name: Learning progress and music checks
 on:
   push:
-    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects', 'codex/music-daw-expansion', 'codex/music-recorded-samples']
+    branches: [main, 'codex/learning-progress-music', 'codex/music-creator-free-entry', 'codex/music-studio-workspace', 'codex/music-creator-grid-card', 'codex/music-studio-live-effects', 'codex/music-daw-expansion', 'codex/music-recorded-samples', 'codex/music-chromatic-zoom']
     paths:
       - 'src/music-creator/**'
       - 'public/sfx/music-creator/**'
@@ -59,6 +59,8 @@ jobs:
           node scripts/test-music-creator-palette-browser.mjs
           node scripts/test-studio-history-browser.mjs
           node scripts/test-music-creator-performance-browser.mjs
+          node scripts/test-music-creator-editor-zoom-browser.mjs
           node scripts/test-music-creator-daw-browser.mjs
+      - run: pnpm run typecheck
       - run: pnpm run server:build
       - run: pnpm run build

@@ -1,3 +1,4 @@
+import {PITCH_SEMITONES} from './noteGrid';
 import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
 import {recordedInstrumentBase} from './recordedInstrumentSettings';
 // Built-in, original Web Audio voices. Stable IDs are part of the song format.
@@ -150,7 +151,6 @@ export function instrumentRootMidi(name: Instrument) {
   if(name==='bell')return 72;
   return 60+((presets as Partial<Record<Instrument,Voice>>)[name]?.transpose??0);
 }
-const SCALE = [0,2,4,5,7,9,11,12];
 const caches = new WeakMap<BaseAudioContext,{waves:Map<string,PeriodicWave>;noise:AudioBuffer}>();
 function wave(ctx:BaseAudioContext,name:string,partials:readonly number[]) {
   const cache = getCache(ctx);
@@ -204,7 +204,7 @@ function playPreset(ctx:BaseAudioContext,out:AudioNode,name:PresetName,at:number
   const releaseAt=Math.max(attack,Math.min(held,duration*.89));
   const reached=Math.min(1,(releaseAt-attack)/p.decay);
   const releasedLevel=Math.max(.0001,peak*Math.pow(p.sustain,reached));
-  const frequency=440*2**((60+(p.transpose??0)+(SCALE[note.pitch]??0)+12*(note.octave??0)-69)/12);
+  const frequency=440*2**((60+(p.transpose??0)+(PITCH_SEMITONES[note.pitch]??0)+12*(note.octave??0)-69)/12);
   const amp=ctx.createGain();
   amp.gain.setValueAtTime(.00008,at);
   amp.gain.exponentialRampToValueAtTime(peak,at+attack);
