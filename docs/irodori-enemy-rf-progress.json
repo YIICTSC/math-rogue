@@ -77491,6 +77491,1458 @@
       },
       "reference_sha256": "46647b861c8cfb0048a4fbec0b7733e1fb9a3385a9cfe033769ebb77facb7a9b",
       "sha256": "716873246a65efeb0a4085a7a2a0284d51037e33cde15f521096e757feb20d8d"
+    },
+    "vacation-hs_45-attack": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/attack.ogg",
+      "text": "一服どうぞ――熱いほうをね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1864122853,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "一服どうぞ――熱いほうをね。",
+      "raw": {
+        "passed": true,
+        "transcript": "一服どうぞ 暑い方をね",
+        "reading": "いっぷくどうぞあついほうをね",
+        "expected_reading": "いっぷくどうぞあついほうをね",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.1563565731048584,
+        "peak": 0.9619319438934326,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6408957839012146
+          },
+          {
+            "text": "服",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.5358899235725403
+          },
+          {
+            "text": "どう",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8695254921913147
+          },
+          {
+            "text": "ぞ",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9995792508125305
+          },
+          {
+            "text": " 暑",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.7432328462600708
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.94,
+            "probability": 0.9994112253189087
+          },
+          {
+            "text": "方",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.9143286943435669
+          },
+          {
+            "text": "を",
+            "start": 2.14,
+            "end": 2.3,
+            "probability": 0.9766659140586853
+          },
+          {
+            "text": "ね",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9884093999862671
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "一服どうぞ 暑い方をね",
+        "reading": "いっぷくどうぞあついほうをね",
+        "expected_reading": "いっぷくどうぞあついほうをね",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.11929351091384888,
+        "peak": 0.7151471376419067,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6916860342025757
+          },
+          {
+            "text": "服",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.4950254261493683
+          },
+          {
+            "text": "どう",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8932780623435974
+          },
+          {
+            "text": "ぞ",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9995741248130798
+          },
+          {
+            "text": " 暑",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.696378082036972
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.94,
+            "probability": 0.9993352293968201
+          },
+          {
+            "text": "方",
+            "start": 1.94,
+            "end": 2.12,
+            "probability": 0.9010096788406372
+          },
+          {
+            "text": "を",
+            "start": 2.12,
+            "end": 2.3,
+            "probability": 0.9752255082130432
+          },
+          {
+            "text": "ね",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9881299734115601
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "0e9aa8f6abe555b6501159894a248431e12631a85cb7ad7ab7dfdac8dc156ddc"
+    },
+    "vacation-hs_45-defense": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defense.ogg",
+      "text": "日傘の内側は私の間合いですわ。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1312083880,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日傘の内側は私の間合いですわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "日傘の内側は、私の間合いですわ",
+        "reading": "ひがさのうちがわはわたしのまあいですわ",
+        "expected_reading": "ひがさのうちがわはわたしのまあいですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.15409284830093384,
+        "peak": 0.9520560503005981,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7644547820091248
+          },
+          {
+            "text": "傘",
+            "start": 0.36,
+            "end": 0.62,
+            "probability": 0.9158174693584442
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9947808384895325
+          },
+          {
+            "text": "内",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.9885203242301941
+          },
+          {
+            "text": "側",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9992885887622833
+          },
+          {
+            "text": "は、",
+            "start": 1.36,
+            "end": 1.92,
+            "probability": 0.9838076233863831
+          },
+          {
+            "text": "私",
+            "start": 2.14,
+            "end": 2.36,
+            "probability": 0.8685402870178223
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.68,
+            "probability": 0.9962728023529053
+          },
+          {
+            "text": "間",
+            "start": 2.68,
+            "end": 2.88,
+            "probability": 0.39029836654663086
+          },
+          {
+            "text": "合",
+            "start": 2.88,
+            "end": 2.94,
+            "probability": 0.9882215857505798
+          },
+          {
+            "text": "い",
+            "start": 2.94,
+            "end": 3.08,
+            "probability": 0.9834016561508179
+          },
+          {
+            "text": "です",
+            "start": 3.08,
+            "end": 3.32,
+            "probability": 0.9955488443374634
+          },
+          {
+            "text": "わ",
+            "start": 3.32,
+            "end": 3.46,
+            "probability": 0.9618722200393677
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "日傘の内側は、私の間合いですわ",
+        "reading": "ひがさのうちがわはわたしのまあいですわ",
+        "expected_reading": "ひがさのうちがわはわたしのまあいですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.12192577123641968,
+        "peak": 0.7243219614028931,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6954972147941589
+          },
+          {
+            "text": "傘",
+            "start": 0.36,
+            "end": 0.62,
+            "probability": 0.9104004502296448
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9949225783348083
+          },
+          {
+            "text": "内",
+            "start": 0.88,
+            "end": 1.1,
+            "probability": 0.990679919719696
+          },
+          {
+            "text": "側",
+            "start": 1.1,
+            "end": 1.34,
+            "probability": 0.9994485974311829
+          },
+          {
+            "text": "は、",
+            "start": 1.34,
+            "end": 1.92,
+            "probability": 0.983868420124054
+          },
+          {
+            "text": "私",
+            "start": 2.14,
+            "end": 2.36,
+            "probability": 0.8659687638282776
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.66,
+            "probability": 0.9968344569206238
+          },
+          {
+            "text": "間",
+            "start": 2.66,
+            "end": 2.88,
+            "probability": 0.4147549569606781
+          },
+          {
+            "text": "合",
+            "start": 2.88,
+            "end": 2.94,
+            "probability": 0.9896424412727356
+          },
+          {
+            "text": "い",
+            "start": 2.94,
+            "end": 3.08,
+            "probability": 0.9817894101142883
+          },
+          {
+            "text": "です",
+            "start": 3.08,
+            "end": 3.32,
+            "probability": 0.9950096607208252
+          },
+          {
+            "text": "わ",
+            "start": 3.32,
+            "end": 3.46,
+            "probability": 0.9709857702255249
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "fd87dafe7fdce3d97604984546b541c19c384d19c261d6bbb1894bb0663f4f33"
+    },
+    "vacation-hs_45-damage": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/damage.ogg",
+      "text": "お茶をこぼすなんて、無作法ですわね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1739112095,
+      "seconds": 3.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "お茶をこぼすなんて、無作法ですわね。",
+      "raw": {
+        "passed": true,
+        "transcript": "お茶をこぼすなんて不作法ですわね",
+        "reading": "おちゃをこぼすなんてぶさほうですわね",
+        "expected_reading": "おちゃをこぼすなんてぶさほうですわね",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.15753421187400818,
+        "peak": 0.9547780156135559,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9280362725257874
+          },
+          {
+            "text": "茶",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9904583692550659
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9886614084243774
+          },
+          {
+            "text": "こ",
+            "start": 0.68,
+            "end": 0.78,
+            "probability": 0.9533687829971313
+          },
+          {
+            "text": "ぼ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9993842840194702
+          },
+          {
+            "text": "す",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9986503720283508
+          },
+          {
+            "text": "なん",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.9672524333000183
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 1.84,
+            "probability": 0.9990677237510681
+          },
+          {
+            "text": "不",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.14196151494979858
+          },
+          {
+            "text": "作",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.5099942088127136
+          },
+          {
+            "text": "法",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.9636124968528748
+          },
+          {
+            "text": "です",
+            "start": 2.52,
+            "end": 2.84,
+            "probability": 0.9740027189254761
+          },
+          {
+            "text": "わ",
+            "start": 2.84,
+            "end": 3.06,
+            "probability": 0.9631859660148621
+          },
+          {
+            "text": "ね",
+            "start": 3.06,
+            "end": 3.24,
+            "probability": 0.9605925679206848
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "お茶をこぼすなんて不作法ですわね",
+        "reading": "おちゃをこぼすなんてぶさほうですわね",
+        "expected_reading": "おちゃをこぼすなんてぶさほうですわね",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.12166013568639755,
+        "peak": 0.7440133094787598,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9452179670333862
+          },
+          {
+            "text": "茶",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9903550148010254
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9892979860305786
+          },
+          {
+            "text": "こ",
+            "start": 0.68,
+            "end": 0.78,
+            "probability": 0.9488720893859863
+          },
+          {
+            "text": "ぼ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9993802607059479
+          },
+          {
+            "text": "す",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.998656153678894
+          },
+          {
+            "text": "なん",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.9674701690673828
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 1.84,
+            "probability": 0.9991534948348999
+          },
+          {
+            "text": "不",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.1494266390800476
+          },
+          {
+            "text": "作",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.5051873326301575
+          },
+          {
+            "text": "法",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.9645244479179382
+          },
+          {
+            "text": "です",
+            "start": 2.52,
+            "end": 2.84,
+            "probability": 0.9615681171417236
+          },
+          {
+            "text": "わ",
+            "start": 2.84,
+            "end": 3.04,
+            "probability": 0.9643362760543823
+          },
+          {
+            "text": "ね",
+            "start": 3.04,
+            "end": 3.24,
+            "probability": 0.9578794240951538
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "604da4752b0df0bf54d02c6aaf536322ac093a647a8e41e8122e35dcda7b6b5b"
+    },
+    "vacation-hs_45-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defeat.ogg",
+      "text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1978101607,
+      "seconds": 3.07,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.16979682445526123,
+        "peak": 1.0020791292190552,
+        "clip_fraction": 2.0358306188925082e-05,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8997504115104675
+          },
+          {
+            "text": "ち",
+            "start": 0.26,
+            "end": 0.42,
+            "probability": 0.7650717496871948
+          },
+          {
+            "text": "そう",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.997614860534668
+          },
+          {
+            "text": "さ",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9256954789161682
+          },
+          {
+            "text": "ま",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9961919784545898
+          },
+          {
+            "text": " 今日は",
+            "start": 1.48,
+            "end": 1.76,
+            "probability": 0.9388548731803894
+          },
+          {
+            "text": "あ",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.965201735496521
+          },
+          {
+            "text": "なた",
+            "start": 2.0,
+            "end": 2.16,
+            "probability": 0.9994031190872192
+          },
+          {
+            "text": "の",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.9947153925895691
+          },
+          {
+            "text": "勝",
+            "start": 2.38,
+            "end": 2.52,
+            "probability": 0.9888620972633362
+          },
+          {
+            "text": "ち",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9932785630226135
+          },
+          {
+            "text": "です",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9879553318023682
+          },
+          {
+            "text": "わ",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9852075576782227
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.12539614737033844,
+        "peak": 0.7510213851928711,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.9173182845115662
+          },
+          {
+            "text": "ち",
+            "start": 0.28,
+            "end": 0.42,
+            "probability": 0.7909472584724426
+          },
+          {
+            "text": "そう",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9979579448699951
+          },
+          {
+            "text": "さ",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9266318082809448
+          },
+          {
+            "text": "ま",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9952720999717712
+          },
+          {
+            "text": " 今日は",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9523072838783264
+          },
+          {
+            "text": "あ",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.959449827671051
+          },
+          {
+            "text": "なた",
+            "start": 2.0,
+            "end": 2.16,
+            "probability": 0.9994643330574036
+          },
+          {
+            "text": "の",
+            "start": 2.16,
+            "end": 2.36,
+            "probability": 0.993939995765686
+          },
+          {
+            "text": "勝",
+            "start": 2.36,
+            "end": 2.52,
+            "probability": 0.989998996257782
+          },
+          {
+            "text": "ち",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9948286414146423
+          },
+          {
+            "text": "です",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9899869561195374
+          },
+          {
+            "text": "わ",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9834282994270325
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "004298087ef65da69ca2aee44dbf9323197848469bde3661ff094930ba9c8e6b"
+    },
+    "vacation-hs_46-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/spawn.ogg",
+      "text": "潮風くらい、矢筋の計算に入ってる。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 643034121,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "潮風くらい、矢筋の計算に入ってる。",
+      "raw": {
+        "passed": true,
+        "transcript": "潮風くらい、やすじの計算に入ってる!",
+        "reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.15857575833797455,
+        "peak": 0.7534777522087097,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7457759082317352
+          },
+          {
+            "text": "風",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9912837743759155
+          },
+          {
+            "text": "く",
+            "start": 0.76,
+            "end": 1.04,
+            "probability": 0.8841809034347534
+          },
+          {
+            "text": "らい、",
+            "start": 1.04,
+            "end": 1.52,
+            "probability": 0.9913104772567749
+          },
+          {
+            "text": "や",
+            "start": 1.78,
+            "end": 1.8,
+            "probability": 0.13626481592655182
+          },
+          {
+            "text": "す",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.9988499879837036
+          },
+          {
+            "text": "じ",
+            "start": 1.98,
+            "end": 2.08,
+            "probability": 0.9762929677963257
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9764752388000488
+          },
+          {
+            "text": "計",
+            "start": 2.28,
+            "end": 2.46,
+            "probability": 0.969420850276947
+          },
+          {
+            "text": "算",
+            "start": 2.46,
+            "end": 2.62,
+            "probability": 0.9994902610778809
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9670504927635193
+          },
+          {
+            "text": "入",
+            "start": 2.86,
+            "end": 3.18,
+            "probability": 0.9326769113540649
+          },
+          {
+            "text": "ってる!",
+            "start": 3.18,
+            "end": 3.4,
+            "probability": 0.9111441373825073
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "潮風くらい、やすじの計算に入ってる",
+        "reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.12874047458171844,
+        "peak": 0.6211183071136475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.748317763209343
+          },
+          {
+            "text": "風",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9919075965881348
+          },
+          {
+            "text": "く",
+            "start": 0.76,
+            "end": 1.04,
+            "probability": 0.858008086681366
+          },
+          {
+            "text": "らい、",
+            "start": 1.04,
+            "end": 1.52,
+            "probability": 0.9926024079322815
+          },
+          {
+            "text": "や",
+            "start": 1.78,
+            "end": 1.8,
+            "probability": 0.11844044923782349
+          },
+          {
+            "text": "す",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.9987127780914307
+          },
+          {
+            "text": "じ",
+            "start": 1.98,
+            "end": 2.08,
+            "probability": 0.978525698184967
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9829699993133545
+          },
+          {
+            "text": "計",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9676573276519775
+          },
+          {
+            "text": "算",
+            "start": 2.44,
+            "end": 2.62,
+            "probability": 0.999553382396698
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9733119606971741
+          },
+          {
+            "text": "入",
+            "start": 2.86,
+            "end": 3.16,
+            "probability": 0.9369775056838989
+          },
+          {
+            "text": "ってる",
+            "start": 3.16,
+            "end": 3.4,
+            "probability": 0.912685751914978
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "fe39baefbd2038ad3d126cb803bc61f628c6e9c049cc881e25a8fc2faf8142c0"
+    },
+    "vacation-hs_46-defense": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defense.ogg",
+      "text": "弓を引いたままでも、軸はぶれん。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 239967574,
+      "seconds": 2.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弓を引いたままでも、軸はぶれん。",
+      "raw": {
+        "passed": true,
+        "transcript": "弓を引いたままでも軸はぶれん",
+        "reading": "ゆみをひいたままでもじくはぶれん",
+        "expected_reading": "ゆみをひいたままでもじくはぶれん",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.16604089736938477,
+        "peak": 0.708082914352417,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9939160346984863
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.64,
+            "probability": 0.9868053197860718
+          },
+          {
+            "text": "引",
+            "start": 0.64,
+            "end": 0.84,
+            "probability": 0.5898850560188293
+          },
+          {
+            "text": "いた",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9927264451980591
+          },
+          {
+            "text": "ま",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9982051849365234
+          },
+          {
+            "text": "ま",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9941892623901367
+          },
+          {
+            "text": "でも",
+            "start": 1.3,
+            "end": 1.8,
+            "probability": 0.9959532022476196
+          },
+          {
+            "text": "軸",
+            "start": 1.8,
+            "end": 2.28,
+            "probability": 0.9331899285316467
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9891856908798218
+          },
+          {
+            "text": "ぶ",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.8156066536903381
+          },
+          {
+            "text": "れ",
+            "start": 2.7,
+            "end": 2.72,
+            "probability": 0.9342397451400757
+          },
+          {
+            "text": "ん",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.6988486647605896
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "弓を引いたままでも軸はぶれん",
+        "reading": "ゆみをひいたままでもじくはぶれん",
+        "expected_reading": "ゆみをひいたままでもじくはぶれん",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.12898145616054535,
+        "peak": 0.5555666089057922,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9923471808433533
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.9761512875556946
+          },
+          {
+            "text": "引",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.6454776525497437
+          },
+          {
+            "text": "いた",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9912320971488953
+          },
+          {
+            "text": "ま",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9975946545600891
+          },
+          {
+            "text": "ま",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9934371113777161
+          },
+          {
+            "text": "でも",
+            "start": 1.3,
+            "end": 1.8,
+            "probability": 0.997097373008728
+          },
+          {
+            "text": "軸",
+            "start": 1.8,
+            "end": 2.28,
+            "probability": 0.951910525560379
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9900273680686951
+          },
+          {
+            "text": "ぶ",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.7741185426712036
+          },
+          {
+            "text": "れ",
+            "start": 2.7,
+            "end": 2.74,
+            "probability": 0.876332700252533
+          },
+          {
+            "text": "ん",
+            "start": 2.74,
+            "end": 2.9,
+            "probability": 0.6796576976776123
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "2ac492ae1f4b49e038063ee6cb87ea6e6973315013ab3465d9dc4a404abc6519"
+    },
+    "vacation-hs_46-damage": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/damage.ogg",
+      "text": "風向きが変わったか……。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 266148119,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "風向きが変わったか……。",
+      "raw": {
+        "passed": true,
+        "transcript": "風向きが変わったか",
+        "reading": "かざむきがかわったか",
+        "expected_reading": "かざむきがかわったか",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.16923105716705322,
+        "peak": 0.6958407163619995,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7992696762084961
+          },
+          {
+            "text": "向",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9743207097053528
+          },
+          {
+            "text": "き",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9688971638679504
+          },
+          {
+            "text": "が",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9771637916564941
+          },
+          {
+            "text": "変",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9641120433807373
+          },
+          {
+            "text": "わ",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9948791265487671
+          },
+          {
+            "text": "った",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9967575669288635
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9938469529151917
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "風向きが変わったか",
+        "reading": "かざむきがかわったか",
+        "expected_reading": "かざむきがかわったか",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.12547893822193146,
+        "peak": 0.5083820223808289,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6954339146614075
+          },
+          {
+            "text": "向",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9645606279373169
+          },
+          {
+            "text": "き",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9389978647232056
+          },
+          {
+            "text": "が",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.977104902267456
+          },
+          {
+            "text": "変",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.9504714012145996
+          },
+          {
+            "text": "わ",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9909847974777222
+          },
+          {
+            "text": "った",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9959309697151184
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9897114038467407
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "a4462aecd167b0010ffa1d6f13642576e868273b03d4034ed22f13f025bbb02e"
+    },
+    "vacation-hs_46-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defeat.ogg",
+      "text": "的中したのは、そっちだったな。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 299636976,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "的中したのは、そっちだったな。",
+      "raw": {
+        "passed": true,
+        "transcript": "適中したのはそっちだったな",
+        "reading": "てきちゅうしたのはそっちだったな",
+        "expected_reading": "てきちゅうしたのはそっちだったな",
+        "exact": true,
+        "duration": 2.65,
+        "rms": 0.16003729403018951,
+        "peak": 0.7771250605583191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "適",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.687732070684433
+          },
+          {
+            "text": "中",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9317539930343628
+          },
+          {
+            "text": "した",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9744963645935059
+          },
+          {
+            "text": "のは",
+            "start": 0.78,
+            "end": 1.38,
+            "probability": 0.9968078136444092
+          },
+          {
+            "text": "そ",
+            "start": 1.38,
+            "end": 1.84,
+            "probability": 0.648129940032959
+          },
+          {
+            "text": "っち",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9965488314628601
+          },
+          {
+            "text": "だ",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9963854551315308
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.36,
+            "probability": 0.9981735944747925
+          },
+          {
+            "text": "な",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9985063672065735
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "適中したのはそっちだったな",
+        "reading": "てきちゅうしたのはそっちだったな",
+        "expected_reading": "てきちゅうしたのはそっちだったな",
+        "exact": true,
+        "duration": 2.65,
+        "rms": 0.12186118960380554,
+        "peak": 0.6035391688346863,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "適",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6671700179576874
+          },
+          {
+            "text": "中",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9279163479804993
+          },
+          {
+            "text": "した",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9703397154808044
+          },
+          {
+            "text": "のは",
+            "start": 0.78,
+            "end": 1.26,
+            "probability": 0.9961106181144714
+          },
+          {
+            "text": "そ",
+            "start": 1.26,
+            "end": 1.84,
+            "probability": 0.6444612741470337
+          },
+          {
+            "text": "っち",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9972901344299316
+          },
+          {
+            "text": "だ",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9967356324195862
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.36,
+            "probability": 0.9980334639549255
+          },
+          {
+            "text": "な",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9981194138526917
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "60f41d1144ceef9729ec766588647ebe816c9d1465a05383b20e9c9034353c7e"
     }
   },
   "references": {
@@ -86439,6 +87891,218 @@
       },
       "seed": 336847501,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は赤ペン試験官。外見は赤ペン試験官。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_VACATION_HS_45": {
+      "sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "qa": {
+        "passed": true,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.14919079840183258,
+        "peak": 0.8919011354446411,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8586102724075317
+          },
+          {
+            "text": "陰",
+            "start": 0.34,
+            "end": 0.5,
+            "probability": 0.9710841476917267
+          },
+          {
+            "text": "と",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9685227274894714
+          },
+          {
+            "text": "お",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.9904809594154358
+          },
+          {
+            "text": "茶",
+            "start": 0.86,
+            "end": 0.98,
+            "probability": 0.9974040389060974
+          },
+          {
+            "text": "は",
+            "start": 0.98,
+            "end": 1.18,
+            "probability": 0.9541506171226501
+          },
+          {
+            "text": "用",
+            "start": 1.18,
+            "end": 1.34,
+            "probability": 0.9906156659126282
+          },
+          {
+            "text": "意",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.9999362230300903
+          },
+          {
+            "text": "した",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9929795861244202
+          },
+          {
+            "text": "わ",
+            "start": 1.7,
+            "end": 2.26,
+            "probability": 0.9643052220344543
+          },
+          {
+            "text": " 降",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.47497496008872986
+          },
+          {
+            "text": "参",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.9620776176452637
+          },
+          {
+            "text": "する",
+            "start": 2.72,
+            "end": 2.96,
+            "probability": 0.9990440011024475
+          },
+          {
+            "text": "席",
+            "start": 2.96,
+            "end": 3.24,
+            "probability": 0.9772083163261414
+          },
+          {
+            "text": "も",
+            "start": 3.24,
+            "end": 3.5,
+            "probability": 0.9976465106010437
+          },
+          {
+            "text": "ね",
+            "start": 3.5,
+            "end": 3.66,
+            "probability": 0.9908514618873596
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.62,
+        "tail_after_asr": 0
+      },
+      "seed": 172152959,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_VACATION_HS_46": {
+      "sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "text": "潮風くらい、矢筋の計算に入ってる。",
+      "qa": {
+        "passed": true,
+        "transcript": "潮風くらい 矢筋の計算に入ってる",
+        "reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "exact": true,
+        "duration": 3.19,
+        "rms": 0.1498682051897049,
+        "peak": 0.8041882514953613,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8470609188079834
+          },
+          {
+            "text": "風",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9889277219772339
+          },
+          {
+            "text": "く",
+            "start": 0.72,
+            "end": 0.94,
+            "probability": 0.7594206929206848
+          },
+          {
+            "text": "らい",
+            "start": 0.94,
+            "end": 1.44,
+            "probability": 0.9839768409729004
+          },
+          {
+            "text": " 矢",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.5674863085150719
+          },
+          {
+            "text": "筋",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.959070473909378
+          },
+          {
+            "text": "の",
+            "start": 2.04,
+            "end": 2.28,
+            "probability": 0.9912973642349243
+          },
+          {
+            "text": "計",
+            "start": 2.28,
+            "end": 2.38,
+            "probability": 0.9853675961494446
+          },
+          {
+            "text": "算",
+            "start": 2.38,
+            "end": 2.5,
+            "probability": 0.9995610117912292
+          },
+          {
+            "text": "に",
+            "start": 2.5,
+            "end": 2.68,
+            "probability": 0.9771037697792053
+          },
+          {
+            "text": "入",
+            "start": 2.68,
+            "end": 2.84,
+            "probability": 0.9634389281272888
+          },
+          {
+            "text": "ってる",
+            "start": 2.84,
+            "end": 3.02,
+            "probability": 0.932106614112854
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.12,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "seed": 1078238214,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -403191,7 +404855,5184 @@
       ],
       "last_sound": 3.88,
       "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_44-ref-r1-0": {
+      "passed": false,
+      "transcript": "旗が3度ひるがえったら、包囲は完成だ!",
+      "reading": "はたが3どひるがえったらほういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 3.63,
+      "rms": 0.14518189430236816,
+      "peak": 0.8813748359680176,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.8909096717834473
+        },
+        {
+          "text": "が",
+          "start": 0.34,
+          "end": 0.62,
+          "probability": 0.9916532635688782
+        },
+        {
+          "text": "3",
+          "start": 0.62,
+          "end": 0.76,
+          "probability": 0.8227219581604004
+        },
+        {
+          "text": "度",
+          "start": 0.76,
+          "end": 0.96,
+          "probability": 0.976337194442749
+        },
+        {
+          "text": "ひ",
+          "start": 0.96,
+          "end": 1.16,
+          "probability": 0.6474557518959045
+        },
+        {
+          "text": "る",
+          "start": 1.16,
+          "end": 1.3,
+          "probability": 0.9863097667694092
+        },
+        {
+          "text": "が",
+          "start": 1.3,
+          "end": 1.4,
+          "probability": 0.8482374548912048
+        },
+        {
+          "text": "え",
+          "start": 1.4,
+          "end": 1.54,
+          "probability": 0.9937322735786438
+        },
+        {
+          "text": "った",
+          "start": 1.54,
+          "end": 1.66,
+          "probability": 0.9880538582801819
+        },
+        {
+          "text": "ら、",
+          "start": 1.66,
+          "end": 2.08,
+          "probability": 0.9972555041313171
+        },
+        {
+          "text": "包",
+          "start": 2.32,
+          "end": 2.32,
+          "probability": 0.4151255190372467
+        },
+        {
+          "text": "囲",
+          "start": 2.32,
+          "end": 2.48,
+          "probability": 0.9711089432239532
+        },
+        {
+          "text": "は",
+          "start": 2.48,
+          "end": 2.74,
+          "probability": 0.9939659237861633
+        },
+        {
+          "text": "完成",
+          "start": 2.74,
+          "end": 3.06,
+          "probability": 0.9490980505943298
+        },
+        {
+          "text": "だ!",
+          "start": 3.06,
+          "end": 3.32,
+          "probability": 0.9972696900367737
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.34,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_VACATION_HS_44-ref-r1-1": {
+      "passed": false,
+      "transcript": "旗が3度ひるがえったら包囲は完成だ",
+      "reading": "はたが3どひるがえったらほういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 3.19,
+      "rms": 0.15444904565811157,
+      "peak": 0.9047219753265381,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.9426179826259613
+        },
+        {
+          "text": "が",
+          "start": 0.34,
+          "end": 0.6,
+          "probability": 0.9817389845848083
+        },
+        {
+          "text": "3",
+          "start": 0.6,
+          "end": 0.78,
+          "probability": 0.7918065190315247
+        },
+        {
+          "text": "度",
+          "start": 0.78,
+          "end": 0.98,
+          "probability": 0.9979133009910583
+        },
+        {
+          "text": "ひ",
+          "start": 0.98,
+          "end": 1.14,
+          "probability": 0.6374053955078125
+        },
+        {
+          "text": "る",
+          "start": 1.14,
+          "end": 1.28,
+          "probability": 0.9816997647285461
+        },
+        {
+          "text": "が",
+          "start": 1.28,
+          "end": 1.38,
+          "probability": 0.9622195363044739
+        },
+        {
+          "text": "え",
+          "start": 1.38,
+          "end": 1.5,
+          "probability": 0.9901784658432007
+        },
+        {
+          "text": "った",
+          "start": 1.5,
+          "end": 1.64,
+          "probability": 0.9707995653152466
+        },
+        {
+          "text": "ら",
+          "start": 1.64,
+          "end": 2.04,
+          "probability": 0.9978185892105103
+        },
+        {
+          "text": "包",
+          "start": 2.04,
+          "end": 2.26,
+          "probability": 0.19751806557178497
+        },
+        {
+          "text": "囲",
+          "start": 2.26,
+          "end": 2.4,
+          "probability": 0.9725510776042938
+        },
+        {
+          "text": "は",
+          "start": 2.4,
+          "end": 2.6,
+          "probability": 0.9893872737884521
+        },
+        {
+          "text": "完成",
+          "start": 2.6,
+          "end": 2.88,
+          "probability": 0.9783174991607666
+        },
+        {
+          "text": "だ",
+          "start": 2.88,
+          "end": 3.1,
+          "probability": 0.9616390466690063
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.14,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_44-ref-r1-2": {
+      "passed": false,
+      "transcript": "旗が見たどひるがえったら包囲は完成だ",
+      "reading": "はたがみたどひるがえったらほういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 4.07,
+      "rms": 0.15640930831432343,
+      "peak": 0.828620433807373,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.939670741558075
+        },
+        {
+          "text": "が",
+          "start": 0.48,
+          "end": 0.76,
+          "probability": 0.9702430367469788
+        },
+        {
+          "text": "見",
+          "start": 0.76,
+          "end": 0.92,
+          "probability": 0.5659064054489136
+        },
+        {
+          "text": "た",
+          "start": 0.92,
+          "end": 1.06,
+          "probability": 0.9871856570243835
+        },
+        {
+          "text": "ど",
+          "start": 1.06,
+          "end": 1.24,
+          "probability": 0.57729172706604
+        },
+        {
+          "text": "ひ",
+          "start": 1.24,
+          "end": 1.42,
+          "probability": 0.38595807552337646
+        },
+        {
+          "text": "る",
+          "start": 1.42,
+          "end": 1.58,
+          "probability": 0.9827960133552551
+        },
+        {
+          "text": "が",
+          "start": 1.58,
+          "end": 1.7,
+          "probability": 0.9873459935188293
+        },
+        {
+          "text": "え",
+          "start": 1.7,
+          "end": 1.86,
+          "probability": 0.9931423664093018
+        },
+        {
+          "text": "った",
+          "start": 1.86,
+          "end": 2.0,
+          "probability": 0.9491138458251953
+        },
+        {
+          "text": "ら",
+          "start": 2.0,
+          "end": 2.54,
+          "probability": 0.9939743876457214
+        },
+        {
+          "text": "包",
+          "start": 2.54,
+          "end": 2.8,
+          "probability": 0.24181994795799255
+        },
+        {
+          "text": "囲",
+          "start": 2.8,
+          "end": 2.96,
+          "probability": 0.9648645222187042
+        },
+        {
+          "text": "は",
+          "start": 2.96,
+          "end": 3.22,
+          "probability": 0.9847761392593384
+        },
+        {
+          "text": "完成",
+          "start": 3.22,
+          "end": 3.68,
+          "probability": 0.9349747896194458
+        },
+        {
+          "text": "だ",
+          "start": 3.68,
+          "end": 3.96,
+          "probability": 0.9777001738548279
+        }
+      ],
+      "gaps": [],
+      "last_sound": 4.0,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_45-ref-r1-0": {
+      "passed": false,
+      "transcript": "日陰とお茶は用意したわ 降参する席もね",
+      "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "exact": true,
+      "duration": 4.19,
+      "rms": 0.14008089900016785,
+      "peak": 0.7012603878974915,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "日",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.8746845722198486
+        },
+        {
+          "text": "陰",
+          "start": 0.34,
+          "end": 0.5,
+          "probability": 0.9624015986919403
+        },
+        {
+          "text": "と",
+          "start": 0.5,
+          "end": 0.72,
+          "probability": 0.90638267993927
+        },
+        {
+          "text": "お",
+          "start": 0.72,
+          "end": 0.88,
+          "probability": 0.9845952987670898
+        },
+        {
+          "text": "茶",
+          "start": 0.88,
+          "end": 1.0,
+          "probability": 0.9975234866142273
+        },
+        {
+          "text": "は",
+          "start": 1.0,
+          "end": 1.2,
+          "probability": 0.9441444277763367
+        },
+        {
+          "text": "用",
+          "start": 1.2,
+          "end": 1.34,
+          "probability": 0.9894077181816101
+        },
+        {
+          "text": "意",
+          "start": 1.34,
+          "end": 1.48,
+          "probability": 0.9998993873596191
+        },
+        {
+          "text": "した",
+          "start": 1.48,
+          "end": 1.68,
+          "probability": 0.992202877998352
+        },
+        {
+          "text": "わ",
+          "start": 1.68,
+          "end": 2.4,
+          "probability": 0.9827954173088074
+        },
+        {
+          "text": " 降",
+          "start": 2.68,
+          "end": 2.86,
+          "probability": 0.47412675619125366
+        },
+        {
+          "text": "参",
+          "start": 2.86,
+          "end": 3.02,
+          "probability": 0.9165697395801544
+        },
+        {
+          "text": "する",
+          "start": 3.02,
+          "end": 3.26,
+          "probability": 0.9987143278121948
+        },
+        {
+          "text": "席",
+          "start": 3.26,
+          "end": 3.48,
+          "probability": 0.9829584360122681
+        },
+        {
+          "text": "も",
+          "start": 3.48,
+          "end": 3.7,
+          "probability": 0.9986086487770081
+        },
+        {
+          "text": "ね",
+          "start": 3.7,
+          "end": 3.9,
+          "probability": 0.9961267113685608
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.966604,
+          "end": 2.522729
+        }
+      ],
+      "last_sound": 3.7800000000000002,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_45-ref-r1-1": {
+      "passed": true,
+      "transcript": "日陰とお茶は用意したわ 降参する席もね",
+      "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "exact": true,
+      "duration": 3.69,
+      "rms": 0.14919079840183258,
+      "peak": 0.8919011354446411,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "日",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.8586102724075317
+        },
+        {
+          "text": "陰",
+          "start": 0.34,
+          "end": 0.5,
+          "probability": 0.9710841476917267
+        },
+        {
+          "text": "と",
+          "start": 0.5,
+          "end": 0.72,
+          "probability": 0.9685227274894714
+        },
+        {
+          "text": "お",
+          "start": 0.72,
+          "end": 0.86,
+          "probability": 0.9904809594154358
+        },
+        {
+          "text": "茶",
+          "start": 0.86,
+          "end": 0.98,
+          "probability": 0.9974040389060974
+        },
+        {
+          "text": "は",
+          "start": 0.98,
+          "end": 1.18,
+          "probability": 0.9541506171226501
+        },
+        {
+          "text": "用",
+          "start": 1.18,
+          "end": 1.34,
+          "probability": 0.9906156659126282
+        },
+        {
+          "text": "意",
+          "start": 1.34,
+          "end": 1.52,
+          "probability": 0.9999362230300903
+        },
+        {
+          "text": "した",
+          "start": 1.52,
+          "end": 1.7,
+          "probability": 0.9929795861244202
+        },
+        {
+          "text": "わ",
+          "start": 1.7,
+          "end": 2.26,
+          "probability": 0.9643052220344543
+        },
+        {
+          "text": " 降",
+          "start": 2.44,
+          "end": 2.58,
+          "probability": 0.47497496008872986
+        },
+        {
+          "text": "参",
+          "start": 2.58,
+          "end": 2.72,
+          "probability": 0.9620776176452637
+        },
+        {
+          "text": "する",
+          "start": 2.72,
+          "end": 2.96,
+          "probability": 0.9990440011024475
+        },
+        {
+          "text": "席",
+          "start": 2.96,
+          "end": 3.24,
+          "probability": 0.9772083163261414
+        },
+        {
+          "text": "も",
+          "start": 3.24,
+          "end": 3.5,
+          "probability": 0.9976465106010437
+        },
+        {
+          "text": "ね",
+          "start": 3.5,
+          "end": 3.66,
+          "probability": 0.9908514618873596
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.62,
+      "tail_after_asr": 0
+    },
+    "vacation-hs_45-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1765220811,
+      "seconds": 4.19,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ。降参する席もね。",
+      "raw": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.19,
+        "rms": 0.1640772521495819,
+        "peak": 1.0007495880126953,
+        "clip_fraction": 2.983293556085919e-05,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.8920587301254272
+          },
+          {
+            "text": "陰",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9811091125011444
+          },
+          {
+            "text": "と",
+            "start": 0.46,
+            "end": 0.7,
+            "probability": 0.980807363986969
+          },
+          {
+            "text": "お",
+            "start": 0.7,
+            "end": 0.86,
+            "probability": 0.9897201657295227
+          },
+          {
+            "text": "茶",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.997552216053009
+          },
+          {
+            "text": "は",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.9480081796646118
+          },
+          {
+            "text": "用",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9921248555183411
+          },
+          {
+            "text": "意",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9999325275421143
+          },
+          {
+            "text": "した",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9922562837600708
+          },
+          {
+            "text": "わ",
+            "start": 1.76,
+            "end": 2.54,
+            "probability": 0.9761248230934143
+          },
+          {
+            "text": " 降",
+            "start": 2.76,
+            "end": 2.94,
+            "probability": 0.48049426078796387
+          },
+          {
+            "text": "参",
+            "start": 2.94,
+            "end": 3.12,
+            "probability": 0.939176082611084
+          },
+          {
+            "text": "する",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9987465143203735
+          },
+          {
+            "text": "席",
+            "start": 3.4,
+            "end": 3.7,
+            "probability": 0.9773564040660858
+          },
+          {
+            "text": "も",
+            "start": 3.7,
+            "end": 3.96,
+            "probability": 0.9972146153450012
+          },
+          {
+            "text": "ね",
+            "start": 3.96,
+            "end": 4.16,
+            "probability": 0.9876143932342529
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.968,
+            "end": 2.588333
+          }
+        ],
+        "last_sound": 4.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.19,
+        "rms": 0.11509671807289124,
+        "peak": 0.6993447542190552,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9082857966423035
+          },
+          {
+            "text": "陰",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9772732555866241
+          },
+          {
+            "text": "と",
+            "start": 0.46,
+            "end": 0.7,
+            "probability": 0.978877604007721
+          },
+          {
+            "text": "お",
+            "start": 0.7,
+            "end": 0.86,
+            "probability": 0.9896385669708252
+          },
+          {
+            "text": "茶",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.997896671295166
+          },
+          {
+            "text": "は",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.947052538394928
+          },
+          {
+            "text": "用",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9913711547851562
+          },
+          {
+            "text": "意",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9999300241470337
+          },
+          {
+            "text": "した",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.991614580154419
+          },
+          {
+            "text": "わ",
+            "start": 1.76,
+            "end": 2.54,
+            "probability": 0.9818258285522461
+          },
+          {
+            "text": " 降",
+            "start": 2.76,
+            "end": 2.96,
+            "probability": 0.4798862934112549
+          },
+          {
+            "text": "参",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.9399572312831879
+          },
+          {
+            "text": "する",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9988766312599182
+          },
+          {
+            "text": "席",
+            "start": 3.4,
+            "end": 3.7,
+            "probability": 0.9794963598251343
+          },
+          {
+            "text": "も",
+            "start": 3.7,
+            "end": 3.94,
+            "probability": 0.9968035221099854
+          },
+          {
+            "text": "ね",
+            "start": 3.94,
+            "end": 4.16,
+            "probability": 0.989470362663269
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.966437,
+            "end": 2.598333
+          }
+        ],
+        "last_sound": 4.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "97732ec5dc0ed8a99ba6aef4e6d3473b01506cecfd776c00ecdf8b010db83ddf"
+    },
+    "vacation-hs_45-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 200793623,
+      "seconds": 3.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ。降参する席もね。",
+      "raw": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.16306230425834656,
+        "peak": 0.9943270683288574,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.7255658507347107
+          },
+          {
+            "text": "陰",
+            "start": 0.22,
+            "end": 0.38,
+            "probability": 0.9633861184120178
+          },
+          {
+            "text": "と",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.9482755064964294
+          },
+          {
+            "text": "お",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.9893497228622437
+          },
+          {
+            "text": "茶",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9973860383033752
+          },
+          {
+            "text": "は",
+            "start": 0.88,
+            "end": 1.08,
+            "probability": 0.9667794704437256
+          },
+          {
+            "text": "用",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9895976185798645
+          },
+          {
+            "text": "意",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.9999345541000366
+          },
+          {
+            "text": "した",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.9926841855049133
+          },
+          {
+            "text": "わ",
+            "start": 1.54,
+            "end": 2.3,
+            "probability": 0.9715449810028076
+          },
+          {
+            "text": " 降",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.18483440577983856
+          },
+          {
+            "text": "参",
+            "start": 2.64,
+            "end": 2.82,
+            "probability": 0.9683168530464172
+          },
+          {
+            "text": "する",
+            "start": 2.82,
+            "end": 3.04,
+            "probability": 0.9988235831260681
+          },
+          {
+            "text": "席",
+            "start": 3.04,
+            "end": 3.3,
+            "probability": 0.9821515679359436
+          },
+          {
+            "text": "も",
+            "start": 3.3,
+            "end": 3.5,
+            "probability": 0.997420072555542
+          },
+          {
+            "text": "ね",
+            "start": 3.5,
+            "end": 3.66,
+            "probability": 0.9911985993385315
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.709979,
+            "end": 2.337854
+          }
+        ],
+        "last_sound": 3.64,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.1193045899271965,
+        "peak": 0.7245171070098877,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.7558534741401672
+          },
+          {
+            "text": "陰",
+            "start": 0.24,
+            "end": 0.38,
+            "probability": 0.9550987482070923
+          },
+          {
+            "text": "と",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.939382016658783
+          },
+          {
+            "text": "お",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.9886089563369751
+          },
+          {
+            "text": "茶",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9975075721740723
+          },
+          {
+            "text": "は",
+            "start": 0.88,
+            "end": 1.08,
+            "probability": 0.9634320735931396
+          },
+          {
+            "text": "用",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.991175651550293
+          },
+          {
+            "text": "意",
+            "start": 1.22,
+            "end": 1.36,
+            "probability": 0.9999338388442993
+          },
+          {
+            "text": "した",
+            "start": 1.36,
+            "end": 1.54,
+            "probability": 0.992678165435791
+          },
+          {
+            "text": "わ",
+            "start": 1.54,
+            "end": 2.3,
+            "probability": 0.9578068256378174
+          },
+          {
+            "text": " 降",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.17017020285129547
+          },
+          {
+            "text": "参",
+            "start": 2.64,
+            "end": 2.82,
+            "probability": 0.9668304622173309
+          },
+          {
+            "text": "する",
+            "start": 2.82,
+            "end": 3.06,
+            "probability": 0.998779833316803
+          },
+          {
+            "text": "席",
+            "start": 3.06,
+            "end": 3.3,
+            "probability": 0.9876479208469391
+          },
+          {
+            "text": "も",
+            "start": 3.3,
+            "end": 3.5,
+            "probability": 0.9966541528701782
+          },
+          {
+            "text": "ね",
+            "start": 3.5,
+            "end": 3.66,
+            "probability": 0.9896408915519714
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.710417,
+            "end": 2.340854
+          }
+        ],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "86557eaa0ca4d936f8ebf14cc953329e0b1b0dfe23516ec9669bb8ff805e531e"
+    },
+    "vacation-hs_45-spawn-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1829201896,
+      "seconds": 4.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ。降参する席もね。",
+      "raw": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.69,
+        "rms": 0.15570814907550812,
+        "peak": 1.0015789270401,
+        "clip_fraction": 1.3326226012793176e-05,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.8230587840080261
+          },
+          {
+            "text": "陰",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9709186851978302
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.30534642934799194
+          },
+          {
+            "text": "お",
+            "start": 0.76,
+            "end": 0.9,
+            "probability": 0.9738484621047974
+          },
+          {
+            "text": "茶",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.9984694123268127
+          },
+          {
+            "text": "は",
+            "start": 1.02,
+            "end": 1.46,
+            "probability": 0.9402068257331848
+          },
+          {
+            "text": "用",
+            "start": 1.46,
+            "end": 1.68,
+            "probability": 0.9592233896255493
+          },
+          {
+            "text": "意",
+            "start": 1.68,
+            "end": 1.86,
+            "probability": 0.9999594688415527
+          },
+          {
+            "text": "した",
+            "start": 1.86,
+            "end": 2.1,
+            "probability": 0.9932343363761902
+          },
+          {
+            "text": "わ",
+            "start": 2.1,
+            "end": 3.14,
+            "probability": 0.9652125239372253
+          },
+          {
+            "text": " 降",
+            "start": 3.34,
+            "end": 3.54,
+            "probability": 0.20395635068416595
+          },
+          {
+            "text": "参",
+            "start": 3.54,
+            "end": 3.72,
+            "probability": 0.9590107202529907
+          },
+          {
+            "text": "する",
+            "start": 3.72,
+            "end": 4.0,
+            "probability": 0.9989117383956909
+          },
+          {
+            "text": "席",
+            "start": 4.0,
+            "end": 4.28,
+            "probability": 0.9664720296859741
+          },
+          {
+            "text": "も",
+            "start": 4.28,
+            "end": 4.5,
+            "probability": 0.9943367838859558
+          },
+          {
+            "text": "ね",
+            "start": 4.5,
+            "end": 4.66,
+            "probability": 0.9878580570220947
+          }
+        ],
+        "gaps": [
+          {
+            "start": 2.277979,
+            "end": 3.172917
+          }
+        ],
+        "last_sound": 4.66,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.69,
+        "rms": 0.12043899297714233,
+        "peak": 0.7832688093185425,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.8503460884094238
+          },
+          {
+            "text": "陰",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9671573638916016
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.3175967335700989
+          },
+          {
+            "text": "お",
+            "start": 0.76,
+            "end": 0.9,
+            "probability": 0.9764338731765747
+          },
+          {
+            "text": "茶",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.9986286163330078
+          },
+          {
+            "text": "は",
+            "start": 1.02,
+            "end": 1.46,
+            "probability": 0.9437299370765686
+          },
+          {
+            "text": "用",
+            "start": 1.46,
+            "end": 1.68,
+            "probability": 0.9536620378494263
+          },
+          {
+            "text": "意",
+            "start": 1.68,
+            "end": 1.86,
+            "probability": 0.9999569654464722
+          },
+          {
+            "text": "した",
+            "start": 1.86,
+            "end": 2.1,
+            "probability": 0.9925272464752197
+          },
+          {
+            "text": "わ",
+            "start": 2.1,
+            "end": 3.14,
+            "probability": 0.9705963730812073
+          },
+          {
+            "text": " 降",
+            "start": 3.36,
+            "end": 3.52,
+            "probability": 0.21422480046749115
+          },
+          {
+            "text": "参",
+            "start": 3.52,
+            "end": 3.72,
+            "probability": 0.9579968154430389
+          },
+          {
+            "text": "する",
+            "start": 3.72,
+            "end": 4.0,
+            "probability": 0.9988465309143066
+          },
+          {
+            "text": "席",
+            "start": 4.0,
+            "end": 4.28,
+            "probability": 0.9537509083747864
+          },
+          {
+            "text": "も",
+            "start": 4.28,
+            "end": 4.5,
+            "probability": 0.9944372177124023
+          },
+          {
+            "text": "ね",
+            "start": 4.5,
+            "end": 4.66,
+            "probability": 0.9852697253227234
+          }
+        ],
+        "gaps": [
+          {
+            "start": 2.272604,
+            "end": 3.182958
+          }
+        ],
+        "last_sound": 4.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "324a32d229f64b2f9f544d5b6d5df062134181194c70c3bcab2d71349a33353f"
+    },
+    "vacation-hs_45-attack-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/attack.ogg",
+      "text": "一服どうぞ――熱いほうをね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1864122853,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "一服どうぞ――熱いほうをね。",
+      "raw": {
+        "passed": true,
+        "transcript": "一服どうぞ 暑い方をね",
+        "reading": "いっぷくどうぞあついほうをね",
+        "expected_reading": "いっぷくどうぞあついほうをね",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.1563565731048584,
+        "peak": 0.9619319438934326,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6408957839012146
+          },
+          {
+            "text": "服",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.5358899235725403
+          },
+          {
+            "text": "どう",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8695254921913147
+          },
+          {
+            "text": "ぞ",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9995792508125305
+          },
+          {
+            "text": " 暑",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.7432328462600708
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.94,
+            "probability": 0.9994112253189087
+          },
+          {
+            "text": "方",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.9143286943435669
+          },
+          {
+            "text": "を",
+            "start": 2.14,
+            "end": 2.3,
+            "probability": 0.9766659140586853
+          },
+          {
+            "text": "ね",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9884093999862671
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "一服どうぞ 暑い方をね",
+        "reading": "いっぷくどうぞあついほうをね",
+        "expected_reading": "いっぷくどうぞあついほうをね",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.11929351091384888,
+        "peak": 0.7151471376419067,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "一",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6916860342025757
+          },
+          {
+            "text": "服",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.4950254261493683
+          },
+          {
+            "text": "どう",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.8932780623435974
+          },
+          {
+            "text": "ぞ",
+            "start": 0.82,
+            "end": 1.24,
+            "probability": 0.9995741248130798
+          },
+          {
+            "text": " 暑",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.696378082036972
+          },
+          {
+            "text": "い",
+            "start": 1.72,
+            "end": 1.94,
+            "probability": 0.9993352293968201
+          },
+          {
+            "text": "方",
+            "start": 1.94,
+            "end": 2.12,
+            "probability": 0.9010096788406372
+          },
+          {
+            "text": "を",
+            "start": 2.12,
+            "end": 2.3,
+            "probability": 0.9752255082130432
+          },
+          {
+            "text": "ね",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9881299734115601
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "0e9aa8f6abe555b6501159894a248431e12631a85cb7ad7ab7dfdac8dc156ddc"
+    },
+    "vacation-hs_45-defense-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defense.ogg",
+      "text": "日傘の内側は私の間合いですわ。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1312083880,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日傘の内側は私の間合いですわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "日傘の内側は、私の間合いですわ",
+        "reading": "ひがさのうちがわはわたしのまあいですわ",
+        "expected_reading": "ひがさのうちがわはわたしのまあいですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.15409284830093384,
+        "peak": 0.9520560503005981,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7644547820091248
+          },
+          {
+            "text": "傘",
+            "start": 0.36,
+            "end": 0.62,
+            "probability": 0.9158174693584442
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9947808384895325
+          },
+          {
+            "text": "内",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.9885203242301941
+          },
+          {
+            "text": "側",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9992885887622833
+          },
+          {
+            "text": "は、",
+            "start": 1.36,
+            "end": 1.92,
+            "probability": 0.9838076233863831
+          },
+          {
+            "text": "私",
+            "start": 2.14,
+            "end": 2.36,
+            "probability": 0.8685402870178223
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.68,
+            "probability": 0.9962728023529053
+          },
+          {
+            "text": "間",
+            "start": 2.68,
+            "end": 2.88,
+            "probability": 0.39029836654663086
+          },
+          {
+            "text": "合",
+            "start": 2.88,
+            "end": 2.94,
+            "probability": 0.9882215857505798
+          },
+          {
+            "text": "い",
+            "start": 2.94,
+            "end": 3.08,
+            "probability": 0.9834016561508179
+          },
+          {
+            "text": "です",
+            "start": 3.08,
+            "end": 3.32,
+            "probability": 0.9955488443374634
+          },
+          {
+            "text": "わ",
+            "start": 3.32,
+            "end": 3.46,
+            "probability": 0.9618722200393677
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "日傘の内側は、私の間合いですわ",
+        "reading": "ひがさのうちがわはわたしのまあいですわ",
+        "expected_reading": "ひがさのうちがわはわたしのまあいですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.12192577123641968,
+        "peak": 0.7243219614028931,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6954972147941589
+          },
+          {
+            "text": "傘",
+            "start": 0.36,
+            "end": 0.62,
+            "probability": 0.9104004502296448
+          },
+          {
+            "text": "の",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9949225783348083
+          },
+          {
+            "text": "内",
+            "start": 0.88,
+            "end": 1.1,
+            "probability": 0.990679919719696
+          },
+          {
+            "text": "側",
+            "start": 1.1,
+            "end": 1.34,
+            "probability": 0.9994485974311829
+          },
+          {
+            "text": "は、",
+            "start": 1.34,
+            "end": 1.92,
+            "probability": 0.983868420124054
+          },
+          {
+            "text": "私",
+            "start": 2.14,
+            "end": 2.36,
+            "probability": 0.8659687638282776
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.66,
+            "probability": 0.9968344569206238
+          },
+          {
+            "text": "間",
+            "start": 2.66,
+            "end": 2.88,
+            "probability": 0.4147549569606781
+          },
+          {
+            "text": "合",
+            "start": 2.88,
+            "end": 2.94,
+            "probability": 0.9896424412727356
+          },
+          {
+            "text": "い",
+            "start": 2.94,
+            "end": 3.08,
+            "probability": 0.9817894101142883
+          },
+          {
+            "text": "です",
+            "start": 3.08,
+            "end": 3.32,
+            "probability": 0.9950096607208252
+          },
+          {
+            "text": "わ",
+            "start": 3.32,
+            "end": 3.46,
+            "probability": 0.9709857702255249
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "fd87dafe7fdce3d97604984546b541c19c384d19c261d6bbb1894bb0663f4f33"
+    },
+    "vacation-hs_45-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/skill.ogg",
+      "text": "涼風点前。波音まで静めて差し上げます。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 666168152,
+      "seconds": 4.19,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "涼風点前。波音まで静めて差し上げます。",
+      "raw": {
+        "passed": false,
+        "transcript": "両封天前 波音まで沈めて差し上げます",
+        "reading": "りょうふうてんまえなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.14558880031108856,
+        "peak": 0.9990367889404297,
+        "clip_fraction": 1.4916467780429595e-05,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.7821126878261566
+          },
+          {
+            "text": "封",
+            "start": 0.38,
+            "end": 0.62,
+            "probability": 0.8498605489730835
+          },
+          {
+            "text": "天",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.3945706784725189
+          },
+          {
+            "text": "前",
+            "start": 0.88,
+            "end": 1.7,
+            "probability": 0.8655049204826355
+          },
+          {
+            "text": " 波",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.9339853525161743
+          },
+          {
+            "text": "音",
+            "start": 2.16,
+            "end": 2.4,
+            "probability": 0.9915485978126526
+          },
+          {
+            "text": "まで",
+            "start": 2.4,
+            "end": 2.7,
+            "probability": 0.987993597984314
+          },
+          {
+            "text": "沈",
+            "start": 2.7,
+            "end": 3.0,
+            "probability": 0.6862346082925797
+          },
+          {
+            "text": "めて",
+            "start": 3.0,
+            "end": 3.3,
+            "probability": 0.9921526312828064
+          },
+          {
+            "text": "差",
+            "start": 3.3,
+            "end": 3.56,
+            "probability": 0.8342939019203186
+          },
+          {
+            "text": "し",
+            "start": 3.56,
+            "end": 3.66,
+            "probability": 0.9952890872955322
+          },
+          {
+            "text": "上",
+            "start": 3.66,
+            "end": 3.78,
+            "probability": 0.9950926303863525
+          },
+          {
+            "text": "げ",
+            "start": 3.78,
+            "end": 3.94,
+            "probability": 0.9999268054962158
+          },
+          {
+            "text": "ます",
+            "start": 3.94,
+            "end": 4.1,
+            "probability": 0.985805094242096
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.139292,
+            "end": 1.831958
+          }
+        ],
+        "last_sound": 3.98,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "両封店前、波音まで静めて差し上げます",
+        "reading": "りょうふうみせまえなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.11862052977085114,
+        "peak": 0.7770174741744995,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8914677798748016
+          },
+          {
+            "text": "封",
+            "start": 0.38,
+            "end": 0.62,
+            "probability": 0.8165953755378723
+          },
+          {
+            "text": "店",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.21479782462120056
+          },
+          {
+            "text": "前、",
+            "start": 0.88,
+            "end": 1.7,
+            "probability": 0.9690398573875427
+          },
+          {
+            "text": "波",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.7696634531021118
+          },
+          {
+            "text": "音",
+            "start": 2.16,
+            "end": 2.4,
+            "probability": 0.9947448968887329
+          },
+          {
+            "text": "まで",
+            "start": 2.4,
+            "end": 2.7,
+            "probability": 0.9897528886795044
+          },
+          {
+            "text": "静",
+            "start": 2.7,
+            "end": 3.02,
+            "probability": 0.8497680127620697
+          },
+          {
+            "text": "めて",
+            "start": 3.02,
+            "end": 3.3,
+            "probability": 0.977554440498352
+          },
+          {
+            "text": "差",
+            "start": 3.3,
+            "end": 3.56,
+            "probability": 0.8201481103897095
+          },
+          {
+            "text": "し",
+            "start": 3.56,
+            "end": 3.66,
+            "probability": 0.9955816864967346
+          },
+          {
+            "text": "上",
+            "start": 3.66,
+            "end": 3.78,
+            "probability": 0.9952189326286316
+          },
+          {
+            "text": "げ",
+            "start": 3.78,
+            "end": 3.94,
+            "probability": 0.9998934268951416
+          },
+          {
+            "text": "ます",
+            "start": 3.94,
+            "end": 4.08,
+            "probability": 0.970371663570404
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.142896,
+            "end": 1.843562
+          }
+        ],
+        "last_sound": 3.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "b6cedda54fd8abd4cbc372c55b7d552aed06b6e73eb06f359ba44edd815932a3"
+    },
+    "vacation-hs_45-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/skill.ogg",
+      "text": "涼風点前。波音まで静めて差し上げます。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1238181599,
+      "seconds": 3.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "涼風点前。波音まで静めて差し上げます。",
+      "raw": {
+        "passed": false,
+        "transcript": "両封天前 波音まで沈めて差し上げます",
+        "reading": "りょうふうてんまえなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.14826267957687378,
+        "peak": 0.9567804336547852,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8815549314022064
+          },
+          {
+            "text": "封",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.6334229111671448
+          },
+          {
+            "text": "天",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.4228894114494324
+          },
+          {
+            "text": "前",
+            "start": 0.8,
+            "end": 1.4,
+            "probability": 0.8008082509040833
+          },
+          {
+            "text": " 波",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9491786956787109
+          },
+          {
+            "text": "音",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9890925884246826
+          },
+          {
+            "text": "まで",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.9854345321655273
+          },
+          {
+            "text": "沈",
+            "start": 2.36,
+            "end": 2.66,
+            "probability": 0.7847414314746857
+          },
+          {
+            "text": "めて",
+            "start": 2.66,
+            "end": 2.94,
+            "probability": 0.990400493144989
+          },
+          {
+            "text": "差",
+            "start": 2.94,
+            "end": 3.18,
+            "probability": 0.8919408917427063
+          },
+          {
+            "text": "し",
+            "start": 3.18,
+            "end": 3.28,
+            "probability": 0.9940853118896484
+          },
+          {
+            "text": "上",
+            "start": 3.28,
+            "end": 3.42,
+            "probability": 0.9953552484512329
+          },
+          {
+            "text": "げ",
+            "start": 3.42,
+            "end": 3.56,
+            "probability": 0.9999054670333862
+          },
+          {
+            "text": "ます",
+            "start": 3.56,
+            "end": 3.66,
+            "probability": 0.9748557209968567
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "両封天前 波音まで沈めて差し上げます",
+        "reading": "りょうふうてんまえなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.12211888283491135,
+        "peak": 0.7862427830696106,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8879387974739075
+          },
+          {
+            "text": "封",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.611563615500927
+          },
+          {
+            "text": "天",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.44860196113586426
+          },
+          {
+            "text": "前",
+            "start": 0.8,
+            "end": 1.4,
+            "probability": 0.7449864149093628
+          },
+          {
+            "text": " 波",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9571682214736938
+          },
+          {
+            "text": "音",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9886136054992676
+          },
+          {
+            "text": "まで",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.9849140048027039
+          },
+          {
+            "text": "沈",
+            "start": 2.36,
+            "end": 2.66,
+            "probability": 0.8188366591930389
+          },
+          {
+            "text": "めて",
+            "start": 2.66,
+            "end": 2.94,
+            "probability": 0.9875220656394958
+          },
+          {
+            "text": "差",
+            "start": 2.94,
+            "end": 3.18,
+            "probability": 0.9037237763404846
+          },
+          {
+            "text": "し",
+            "start": 3.18,
+            "end": 3.28,
+            "probability": 0.9949996471405029
+          },
+          {
+            "text": "上",
+            "start": 3.28,
+            "end": 3.42,
+            "probability": 0.9945188164710999
+          },
+          {
+            "text": "げ",
+            "start": 3.42,
+            "end": 3.56,
+            "probability": 0.9999135732650757
+          },
+          {
+            "text": "ます",
+            "start": 3.56,
+            "end": 3.66,
+            "probability": 0.9741257429122925
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "45c4e38570d3741329bb37518bd919a6bd4eca1c299f6e8021dbf1e23ecf416c"
+    },
+    "vacation-hs_45-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/skill.ogg",
+      "text": "涼風点前。波音まで静めて差し上げます。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1147397508,
+      "seconds": 4.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "涼風点前。波音まで静めて差し上げます。",
+      "raw": {
+        "passed": false,
+        "transcript": "両風点目 波音まで沈めて差し上げます",
+        "reading": "りょうかぜてんめなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 4.69,
+        "rms": 0.13386136293411255,
+        "peak": 0.9648842811584473,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.7911527454853058
+          },
+          {
+            "text": "風",
+            "start": 0.4,
+            "end": 0.66,
+            "probability": 0.889691174030304
+          },
+          {
+            "text": "点",
+            "start": 0.66,
+            "end": 0.88,
+            "probability": 0.6454774141311646
+          },
+          {
+            "text": "目",
+            "start": 0.88,
+            "end": 2.14,
+            "probability": 0.45152226090431213
+          },
+          {
+            "text": " 波",
+            "start": 2.5,
+            "end": 2.6,
+            "probability": 0.9477523565292358
+          },
+          {
+            "text": "音",
+            "start": 2.6,
+            "end": 2.86,
+            "probability": 0.9906253814697266
+          },
+          {
+            "text": "まで",
+            "start": 2.86,
+            "end": 3.2,
+            "probability": 0.9812491536140442
+          },
+          {
+            "text": "沈",
+            "start": 3.2,
+            "end": 3.56,
+            "probability": 0.6992345303297043
+          },
+          {
+            "text": "めて",
+            "start": 3.56,
+            "end": 3.86,
+            "probability": 0.9936432838439941
+          },
+          {
+            "text": "差",
+            "start": 3.86,
+            "end": 4.12,
+            "probability": 0.7351890206336975
+          },
+          {
+            "text": "し",
+            "start": 4.12,
+            "end": 4.24,
+            "probability": 0.9915981292724609
+          },
+          {
+            "text": "上",
+            "start": 4.24,
+            "end": 4.34,
+            "probability": 0.9964181184768677
+          },
+          {
+            "text": "げ",
+            "start": 4.34,
+            "end": 4.5,
+            "probability": 0.9999563694000244
+          },
+          {
+            "text": "ます",
+            "start": 4.5,
+            "end": 4.66,
+            "probability": 0.9843749403953552
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.128375,
+            "end": 2.239833
+          }
+        ],
+        "last_sound": 4.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "両風点目 波音まで静めて差し上げます",
+        "reading": "りょうかぜてんめなみおとまでしずめてさしあげます",
+        "expected_reading": "すずかぜてまえなみおとまでしずめてさしあげます",
+        "exact": false,
+        "duration": 4.69,
+        "rms": 0.11992154270410538,
+        "peak": 0.8366921544075012,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "両",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.7976758778095245
+          },
+          {
+            "text": "風",
+            "start": 0.4,
+            "end": 0.64,
+            "probability": 0.8897274136543274
+          },
+          {
+            "text": "点",
+            "start": 0.64,
+            "end": 0.88,
+            "probability": 0.6650009751319885
+          },
+          {
+            "text": "目",
+            "start": 0.88,
+            "end": 2.14,
+            "probability": 0.46949052810668945
+          },
+          {
+            "text": " 波",
+            "start": 2.5,
+            "end": 2.6,
+            "probability": 0.9433767795562744
+          },
+          {
+            "text": "音",
+            "start": 2.6,
+            "end": 2.86,
+            "probability": 0.991019070148468
+          },
+          {
+            "text": "まで",
+            "start": 2.86,
+            "end": 3.22,
+            "probability": 0.9805092811584473
+          },
+          {
+            "text": "静",
+            "start": 3.22,
+            "end": 3.6,
+            "probability": 0.7825490236282349
+          },
+          {
+            "text": "めて",
+            "start": 3.6,
+            "end": 3.86,
+            "probability": 0.9704018831253052
+          },
+          {
+            "text": "差",
+            "start": 3.86,
+            "end": 4.12,
+            "probability": 0.776384711265564
+          },
+          {
+            "text": "し",
+            "start": 4.12,
+            "end": 4.24,
+            "probability": 0.9918803572654724
+          },
+          {
+            "text": "上",
+            "start": 4.24,
+            "end": 4.34,
+            "probability": 0.996840238571167
+          },
+          {
+            "text": "げ",
+            "start": 4.34,
+            "end": 4.5,
+            "probability": 0.9999639987945557
+          },
+          {
+            "text": "ます",
+            "start": 4.5,
+            "end": 4.66,
+            "probability": 0.9793233871459961
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.137896,
+            "end": 2.250021
+          }
+        ],
+        "last_sound": 4.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "c28cb64f597e1bdf418353d308fd8ae330d27d6cb5d586daef7936309bb887d8"
+    },
+    "vacation-hs_45-damage-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/damage.ogg",
+      "text": "お茶をこぼすなんて、無作法ですわね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1739112095,
+      "seconds": 3.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "お茶をこぼすなんて、無作法ですわね。",
+      "raw": {
+        "passed": true,
+        "transcript": "お茶をこぼすなんて不作法ですわね",
+        "reading": "おちゃをこぼすなんてぶさほうですわね",
+        "expected_reading": "おちゃをこぼすなんてぶさほうですわね",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.15753421187400818,
+        "peak": 0.9547780156135559,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9280362725257874
+          },
+          {
+            "text": "茶",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9904583692550659
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9886614084243774
+          },
+          {
+            "text": "こ",
+            "start": 0.68,
+            "end": 0.78,
+            "probability": 0.9533687829971313
+          },
+          {
+            "text": "ぼ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9993842840194702
+          },
+          {
+            "text": "す",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9986503720283508
+          },
+          {
+            "text": "なん",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.9672524333000183
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 1.84,
+            "probability": 0.9990677237510681
+          },
+          {
+            "text": "不",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.14196151494979858
+          },
+          {
+            "text": "作",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.5099942088127136
+          },
+          {
+            "text": "法",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.9636124968528748
+          },
+          {
+            "text": "です",
+            "start": 2.52,
+            "end": 2.84,
+            "probability": 0.9740027189254761
+          },
+          {
+            "text": "わ",
+            "start": 2.84,
+            "end": 3.06,
+            "probability": 0.9631859660148621
+          },
+          {
+            "text": "ね",
+            "start": 3.06,
+            "end": 3.24,
+            "probability": 0.9605925679206848
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "お茶をこぼすなんて不作法ですわね",
+        "reading": "おちゃをこぼすなんてぶさほうですわね",
+        "expected_reading": "おちゃをこぼすなんてぶさほうですわね",
+        "exact": true,
+        "duration": 3.35,
+        "rms": 0.12166013568639755,
+        "peak": 0.7440133094787598,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "お",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9452179670333862
+          },
+          {
+            "text": "茶",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9903550148010254
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9892979860305786
+          },
+          {
+            "text": "こ",
+            "start": 0.68,
+            "end": 0.78,
+            "probability": 0.9488720893859863
+          },
+          {
+            "text": "ぼ",
+            "start": 0.78,
+            "end": 0.92,
+            "probability": 0.9993802607059479
+          },
+          {
+            "text": "す",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.998656153678894
+          },
+          {
+            "text": "なん",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.9674701690673828
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 1.84,
+            "probability": 0.9991534948348999
+          },
+          {
+            "text": "不",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.1494266390800476
+          },
+          {
+            "text": "作",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.5051873326301575
+          },
+          {
+            "text": "法",
+            "start": 2.26,
+            "end": 2.52,
+            "probability": 0.9645244479179382
+          },
+          {
+            "text": "です",
+            "start": 2.52,
+            "end": 2.84,
+            "probability": 0.9615681171417236
+          },
+          {
+            "text": "わ",
+            "start": 2.84,
+            "end": 3.04,
+            "probability": 0.9643362760543823
+          },
+          {
+            "text": "ね",
+            "start": 3.04,
+            "end": 3.24,
+            "probability": 0.9578794240951538
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "604da4752b0df0bf54d02c6aaf536322ac093a647a8e41e8122e35dcda7b6b5b"
+    },
+    "vacation-hs_45-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defeat.ogg",
+      "text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 303708033,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "raw": {
+        "passed": false,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.1584593653678894,
+        "peak": 0.9928368330001831,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.9322134852409363
+          },
+          {
+            "text": "ち",
+            "start": 0.28,
+            "end": 0.46,
+            "probability": 0.812716543674469
+          },
+          {
+            "text": "そう",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9976053237915039
+          },
+          {
+            "text": "さ",
+            "start": 0.64,
+            "end": 0.92,
+            "probability": 0.9449464678764343
+          },
+          {
+            "text": "ま",
+            "start": 0.92,
+            "end": 1.52,
+            "probability": 0.9949793219566345
+          },
+          {
+            "text": " 今日は",
+            "start": 1.86,
+            "end": 2.12,
+            "probability": 0.9357523322105408
+          },
+          {
+            "text": "あ",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9710082411766052
+          },
+          {
+            "text": "なた",
+            "start": 2.32,
+            "end": 2.5,
+            "probability": 0.9994851350784302
+          },
+          {
+            "text": "の",
+            "start": 2.5,
+            "end": 2.72,
+            "probability": 0.9955310225486755
+          },
+          {
+            "text": "勝",
+            "start": 2.72,
+            "end": 2.94,
+            "probability": 0.988153874874115
+          },
+          {
+            "text": "ち",
+            "start": 2.94,
+            "end": 3.06,
+            "probability": 0.9955779314041138
+          },
+          {
+            "text": "です",
+            "start": 3.06,
+            "end": 3.3,
+            "probability": 0.9845839738845825
+          },
+          {
+            "text": "わ",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9768826961517334
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.976896,
+            "end": 1.702208
+          }
+        ],
+        "last_sound": 3.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.12280625104904175,
+        "peak": 0.7631582021713257,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.9385727047920227
+          },
+          {
+            "text": "ち",
+            "start": 0.28,
+            "end": 0.48,
+            "probability": 0.8413026928901672
+          },
+          {
+            "text": "そう",
+            "start": 0.48,
+            "end": 0.64,
+            "probability": 0.9977201819419861
+          },
+          {
+            "text": "さ",
+            "start": 0.64,
+            "end": 0.92,
+            "probability": 0.9383804798126221
+          },
+          {
+            "text": "ま",
+            "start": 0.92,
+            "end": 1.52,
+            "probability": 0.9947547912597656
+          },
+          {
+            "text": " 今日は",
+            "start": 1.86,
+            "end": 2.12,
+            "probability": 0.9201425313949585
+          },
+          {
+            "text": "あ",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9686753153800964
+          },
+          {
+            "text": "なた",
+            "start": 2.32,
+            "end": 2.5,
+            "probability": 0.9995648264884949
+          },
+          {
+            "text": "の",
+            "start": 2.5,
+            "end": 2.72,
+            "probability": 0.9949727058410645
+          },
+          {
+            "text": "勝",
+            "start": 2.72,
+            "end": 2.94,
+            "probability": 0.9903351068496704
+          },
+          {
+            "text": "ち",
+            "start": 2.94,
+            "end": 3.06,
+            "probability": 0.9946892261505127
+          },
+          {
+            "text": "です",
+            "start": 3.06,
+            "end": 3.3,
+            "probability": 0.9845016598701477
+          },
+          {
+            "text": "わ",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9769242405891418
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.978646,
+            "end": 1.704896
+          }
+        ],
+        "last_sound": 3.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "65fbdfa1b20c46f2c6a8b7ba3ba2eb200bead2ac7dd95c09d726d91a515e77e3"
+    },
+    "vacation-hs_45-defeat-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defeat.ogg",
+      "text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1978101607,
+      "seconds": 3.07,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ごちそうさま。今日はあなたの勝ちですわ。",
+      "raw": {
+        "passed": true,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.16979682445526123,
+        "peak": 1.0020791292190552,
+        "clip_fraction": 2.0358306188925082e-05,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8997504115104675
+          },
+          {
+            "text": "ち",
+            "start": 0.26,
+            "end": 0.42,
+            "probability": 0.7650717496871948
+          },
+          {
+            "text": "そう",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.997614860534668
+          },
+          {
+            "text": "さ",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9256954789161682
+          },
+          {
+            "text": "ま",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9961919784545898
+          },
+          {
+            "text": " 今日は",
+            "start": 1.48,
+            "end": 1.76,
+            "probability": 0.9388548731803894
+          },
+          {
+            "text": "あ",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.965201735496521
+          },
+          {
+            "text": "なた",
+            "start": 2.0,
+            "end": 2.16,
+            "probability": 0.9994031190872192
+          },
+          {
+            "text": "の",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.9947153925895691
+          },
+          {
+            "text": "勝",
+            "start": 2.38,
+            "end": 2.52,
+            "probability": 0.9888620972633362
+          },
+          {
+            "text": "ち",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9932785630226135
+          },
+          {
+            "text": "です",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9879553318023682
+          },
+          {
+            "text": "わ",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9852075576782227
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ごちそうさま 今日はあなたの勝ちですわ",
+        "reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "expected_reading": "ごちそうさまこんにちはあなたのかちですわ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.12539614737033844,
+        "peak": 0.7510213851928711,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ご",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.9173182845115662
+          },
+          {
+            "text": "ち",
+            "start": 0.28,
+            "end": 0.42,
+            "probability": 0.7909472584724426
+          },
+          {
+            "text": "そう",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9979579448699951
+          },
+          {
+            "text": "さ",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9266318082809448
+          },
+          {
+            "text": "ま",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9952720999717712
+          },
+          {
+            "text": " 今日は",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.9523072838783264
+          },
+          {
+            "text": "あ",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.959449827671051
+          },
+          {
+            "text": "なた",
+            "start": 2.0,
+            "end": 2.16,
+            "probability": 0.9994643330574036
+          },
+          {
+            "text": "の",
+            "start": 2.16,
+            "end": 2.36,
+            "probability": 0.993939995765686
+          },
+          {
+            "text": "勝",
+            "start": 2.36,
+            "end": 2.52,
+            "probability": 0.989998996257782
+          },
+          {
+            "text": "ち",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9948286414146423
+          },
+          {
+            "text": "です",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9899869561195374
+          },
+          {
+            "text": "わ",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9834282994270325
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "004298087ef65da69ca2aee44dbf9323197848469bde3661ff094930ba9c8e6b"
+    },
+    "ENEMY_VACATION_HS_46-ref-r1-0": {
+      "passed": false,
+      "transcript": "潮風くらい安地の計算に入ってる",
+      "reading": "しおかぜくらいあんちのけいさんにいっってる",
+      "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "exact": false,
+      "duration": 3.63,
+      "rms": 0.13049937784671783,
+      "peak": 0.8733120560646057,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "潮",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.8014655113220215
+        },
+        {
+          "text": "風",
+          "start": 0.48,
+          "end": 0.7,
+          "probability": 0.9954524636268616
+        },
+        {
+          "text": "く",
+          "start": 0.7,
+          "end": 0.94,
+          "probability": 0.5503430366516113
+        },
+        {
+          "text": "らい",
+          "start": 0.94,
+          "end": 1.28,
+          "probability": 0.9933428168296814
+        },
+        {
+          "text": "安",
+          "start": 1.28,
+          "end": 1.62,
+          "probability": 0.4458763897418976
+        },
+        {
+          "text": "地",
+          "start": 1.62,
+          "end": 1.84,
+          "probability": 0.2227042019367218
+        },
+        {
+          "text": "の",
+          "start": 1.84,
+          "end": 2.04,
+          "probability": 0.9855489134788513
+        },
+        {
+          "text": "計",
+          "start": 2.04,
+          "end": 2.22,
+          "probability": 0.9526242613792419
+        },
+        {
+          "text": "算",
+          "start": 2.22,
+          "end": 2.38,
+          "probability": 0.9987483024597168
+        },
+        {
+          "text": "に",
+          "start": 2.38,
+          "end": 2.78,
+          "probability": 0.9293457865715027
+        },
+        {
+          "text": "入",
+          "start": 2.78,
+          "end": 3.0,
+          "probability": 0.9689273834228516
+        },
+        {
+          "text": "ってる",
+          "start": 3.0,
+          "end": 3.34,
+          "probability": 0.8878552913665771
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.56,
+      "tail_after_asr": 0.2200000000000002
+    },
+    "ENEMY_VACATION_HS_46-ref-r1-1": {
+      "passed": true,
+      "transcript": "潮風くらい 矢筋の計算に入ってる",
+      "reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "exact": true,
+      "duration": 3.19,
+      "rms": 0.1498682051897049,
+      "peak": 0.8041882514953613,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "潮",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.8470609188079834
+        },
+        {
+          "text": "風",
+          "start": 0.54,
+          "end": 0.72,
+          "probability": 0.9889277219772339
+        },
+        {
+          "text": "く",
+          "start": 0.72,
+          "end": 0.94,
+          "probability": 0.7594206929206848
+        },
+        {
+          "text": "らい",
+          "start": 0.94,
+          "end": 1.44,
+          "probability": 0.9839768409729004
+        },
+        {
+          "text": " 矢",
+          "start": 1.76,
+          "end": 1.86,
+          "probability": 0.5674863085150719
+        },
+        {
+          "text": "筋",
+          "start": 1.86,
+          "end": 2.04,
+          "probability": 0.959070473909378
+        },
+        {
+          "text": "の",
+          "start": 2.04,
+          "end": 2.28,
+          "probability": 0.9912973642349243
+        },
+        {
+          "text": "計",
+          "start": 2.28,
+          "end": 2.38,
+          "probability": 0.9853675961494446
+        },
+        {
+          "text": "算",
+          "start": 2.38,
+          "end": 2.5,
+          "probability": 0.9995610117912292
+        },
+        {
+          "text": "に",
+          "start": 2.5,
+          "end": 2.68,
+          "probability": 0.9771037697792053
+        },
+        {
+          "text": "入",
+          "start": 2.68,
+          "end": 2.84,
+          "probability": 0.9634389281272888
+        },
+        {
+          "text": "ってる",
+          "start": 2.84,
+          "end": 3.02,
+          "probability": 0.932106614112854
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.12,
+      "tail_after_asr": 0.10000000000000009
+    },
+    "vacation-hs_46-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/spawn.ogg",
+      "text": "潮風くらい、矢筋の計算に入ってる。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 643034121,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "潮風くらい、矢筋の計算に入ってる。",
+      "raw": {
+        "passed": true,
+        "transcript": "潮風くらい、やすじの計算に入ってる!",
+        "reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.15857575833797455,
+        "peak": 0.7534777522087097,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7457759082317352
+          },
+          {
+            "text": "風",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9912837743759155
+          },
+          {
+            "text": "く",
+            "start": 0.76,
+            "end": 1.04,
+            "probability": 0.8841809034347534
+          },
+          {
+            "text": "らい、",
+            "start": 1.04,
+            "end": 1.52,
+            "probability": 0.9913104772567749
+          },
+          {
+            "text": "や",
+            "start": 1.78,
+            "end": 1.8,
+            "probability": 0.13626481592655182
+          },
+          {
+            "text": "す",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.9988499879837036
+          },
+          {
+            "text": "じ",
+            "start": 1.98,
+            "end": 2.08,
+            "probability": 0.9762929677963257
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9764752388000488
+          },
+          {
+            "text": "計",
+            "start": 2.28,
+            "end": 2.46,
+            "probability": 0.969420850276947
+          },
+          {
+            "text": "算",
+            "start": 2.46,
+            "end": 2.62,
+            "probability": 0.9994902610778809
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9670504927635193
+          },
+          {
+            "text": "入",
+            "start": 2.86,
+            "end": 3.18,
+            "probability": 0.9326769113540649
+          },
+          {
+            "text": "ってる!",
+            "start": 3.18,
+            "end": 3.4,
+            "probability": 0.9111441373825073
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "潮風くらい、やすじの計算に入ってる",
+        "reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.12874047458171844,
+        "peak": 0.6211183071136475,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.748317763209343
+          },
+          {
+            "text": "風",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9919075965881348
+          },
+          {
+            "text": "く",
+            "start": 0.76,
+            "end": 1.04,
+            "probability": 0.858008086681366
+          },
+          {
+            "text": "らい、",
+            "start": 1.04,
+            "end": 1.52,
+            "probability": 0.9926024079322815
+          },
+          {
+            "text": "や",
+            "start": 1.78,
+            "end": 1.8,
+            "probability": 0.11844044923782349
+          },
+          {
+            "text": "す",
+            "start": 1.8,
+            "end": 1.98,
+            "probability": 0.9987127780914307
+          },
+          {
+            "text": "じ",
+            "start": 1.98,
+            "end": 2.08,
+            "probability": 0.978525698184967
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9829699993133545
+          },
+          {
+            "text": "計",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9676573276519775
+          },
+          {
+            "text": "算",
+            "start": 2.44,
+            "end": 2.62,
+            "probability": 0.999553382396698
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9733119606971741
+          },
+          {
+            "text": "入",
+            "start": 2.86,
+            "end": 3.16,
+            "probability": 0.9369775056838989
+          },
+          {
+            "text": "ってる",
+            "start": 3.16,
+            "end": 3.4,
+            "probability": 0.912685751914978
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "fe39baefbd2038ad3d126cb803bc61f628c6e9c049cc881e25a8fc2faf8142c0"
+    },
+    "vacation-hs_46-attack-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/attack.ogg",
+      "text": "潮上三度――射る！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 883716045,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "潮上三度――射る！",
+      "raw": {
+        "passed": false,
+        "transcript": "塩漿3度いる",
+        "reading": "しおしょう3どいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.16275370121002197,
+        "peak": 0.7794076204299927,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "塩",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6755822449922562
+          },
+          {
+            "text": "漿",
+            "start": 0.42,
+            "end": 1.1,
+            "probability": 0.5757775232195854
+          },
+          {
+            "text": "3",
+            "start": 1.1,
+            "end": 1.48,
+            "probability": 0.2033827006816864
+          },
+          {
+            "text": "度",
+            "start": 1.48,
+            "end": 1.72,
+            "probability": 0.8442400693893433
+          },
+          {
+            "text": "いる",
+            "start": 1.72,
+            "end": 1.92,
+            "probability": 0.4979632496833801
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "塩漿 サンドイル",
+        "reading": "しおしょうさんどいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.12715628743171692,
+        "peak": 0.5872085094451904,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "塩",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6883742213249207
+          },
+          {
+            "text": "漿",
+            "start": 0.4,
+            "end": 1.1,
+            "probability": 0.5740810409188271
+          },
+          {
+            "text": " サ",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.6223026514053345
+          },
+          {
+            "text": "ンド",
+            "start": 1.4,
+            "end": 1.64,
+            "probability": 0.9911490678787231
+          },
+          {
+            "text": "イ",
+            "start": 1.64,
+            "end": 1.86,
+            "probability": 0.8100357055664062
+          },
+          {
+            "text": "ル",
+            "start": 1.86,
+            "end": 1.96,
+            "probability": 0.37215662002563477
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "a077321532e61830f9603112d9d2ebc45c4c16166a543a686b63f2d8830893f0"
+    },
+    "vacation-hs_46-attack-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/attack.ogg",
+      "text": "潮上三度――射る！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 1404705260,
+      "seconds": 1.84,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "潮上三度――射る！",
+      "raw": {
+        "passed": false,
+        "transcript": "潮状未散飛びいる",
+        "reading": "しおじょうみちるとびいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.1679685413837433,
+        "peak": 0.6113503575325012,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6778882443904877
+          },
+          {
+            "text": "状",
+            "start": 0.4,
+            "end": 0.7,
+            "probability": 0.656485304236412
+          },
+          {
+            "text": "未",
+            "start": 0.7,
+            "end": 0.9,
+            "probability": 0.5564143061637878
+          },
+          {
+            "text": "散",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.7034175544977188
+          },
+          {
+            "text": "飛",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.7098517417907715
+          },
+          {
+            "text": "び",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9970923662185669
+          },
+          {
+            "text": "いる",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.7001745104789734
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "潮状未散飛びいる",
+        "reading": "しおじょうみちるとびいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 1.84,
+        "rms": 0.12703494727611542,
+        "peak": 0.46119844913482666,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "潮",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6984004825353622
+          },
+          {
+            "text": "状",
+            "start": 0.4,
+            "end": 0.68,
+            "probability": 0.6615339368581772
+          },
+          {
+            "text": "未",
+            "start": 0.68,
+            "end": 0.9,
+            "probability": 0.586198091506958
+          },
+          {
+            "text": "散",
+            "start": 0.9,
+            "end": 1.16,
+            "probability": 0.7018564790487289
+          },
+          {
+            "text": "飛",
+            "start": 1.16,
+            "end": 1.32,
+            "probability": 0.6783723831176758
+          },
+          {
+            "text": "び",
+            "start": 1.32,
+            "end": 1.52,
+            "probability": 0.9975271821022034
+          },
+          {
+            "text": "いる",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.6222856044769287
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "fed79105b503d1d47a6c3755d89b772d4bc177c83fa86e03923c50629f9fff7d"
+    },
+    "vacation-hs_46-attack-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/attack.ogg",
+      "text": "潮上三度――射る！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 641971495,
+      "seconds": 2.34,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "潮上三度――射る！",
+      "raw": {
+        "passed": false,
+        "transcript": "塩状 サンドイル",
+        "reading": "しおじょうさんどいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.14785268902778625,
+        "peak": 0.75859534740448,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "塩",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.7788062393665314
+          },
+          {
+            "text": "状",
+            "start": 0.38,
+            "end": 1.44,
+            "probability": 0.6562086939811707
+          },
+          {
+            "text": " サ",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.4989415109157562
+          },
+          {
+            "text": "ンド",
+            "start": 1.82,
+            "end": 1.98,
+            "probability": 0.9889504313468933
+          },
+          {
+            "text": "イ",
+            "start": 1.98,
+            "end": 2.14,
+            "probability": 0.7694420218467712
+          },
+          {
+            "text": "ル",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.9840704202651978
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.727,
+            "end": 1.482917
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "塩状 サンドイル",
+        "reading": "しおじょうさんどいる",
+        "expected_reading": "ちょうじょうさんどいる",
+        "exact": false,
+        "duration": 2.34,
+        "rms": 0.10942245274782181,
+        "peak": 0.5714095830917358,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "塩",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8410486876964569
+          },
+          {
+            "text": "状",
+            "start": 0.38,
+            "end": 1.44,
+            "probability": 0.6356277912855148
+          },
+          {
+            "text": " サ",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.48747724294662476
+          },
+          {
+            "text": "ンド",
+            "start": 1.82,
+            "end": 1.98,
+            "probability": 0.9909963607788086
+          },
+          {
+            "text": "イ",
+            "start": 1.98,
+            "end": 2.14,
+            "probability": 0.7712110280990601
+          },
+          {
+            "text": "ル",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.9835292100906372
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.724333,
+            "end": 1.488271
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "915cf6a14193f39441f6d45128616accc9c679ab620b62b2d93a2087f512f95c"
+    },
+    "vacation-hs_46-defense-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defense.ogg",
+      "text": "弓を引いたままでも、軸はぶれん。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 239967574,
+      "seconds": 2.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弓を引いたままでも、軸はぶれん。",
+      "raw": {
+        "passed": true,
+        "transcript": "弓を引いたままでも軸はぶれん",
+        "reading": "ゆみをひいたままでもじくはぶれん",
+        "expected_reading": "ゆみをひいたままでもじくはぶれん",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.16604089736938477,
+        "peak": 0.708082914352417,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9939160346984863
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.64,
+            "probability": 0.9868053197860718
+          },
+          {
+            "text": "引",
+            "start": 0.64,
+            "end": 0.84,
+            "probability": 0.5898850560188293
+          },
+          {
+            "text": "いた",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9927264451980591
+          },
+          {
+            "text": "ま",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9982051849365234
+          },
+          {
+            "text": "ま",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9941892623901367
+          },
+          {
+            "text": "でも",
+            "start": 1.3,
+            "end": 1.8,
+            "probability": 0.9959532022476196
+          },
+          {
+            "text": "軸",
+            "start": 1.8,
+            "end": 2.28,
+            "probability": 0.9331899285316467
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9891856908798218
+          },
+          {
+            "text": "ぶ",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.8156066536903381
+          },
+          {
+            "text": "れ",
+            "start": 2.7,
+            "end": 2.72,
+            "probability": 0.9342397451400757
+          },
+          {
+            "text": "ん",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.6988486647605896
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.84,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "弓を引いたままでも軸はぶれん",
+        "reading": "ゆみをひいたままでもじくはぶれん",
+        "expected_reading": "ゆみをひいたままでもじくはぶれん",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.12898145616054535,
+        "peak": 0.5555666089057922,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9923471808433533
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.9761512875556946
+          },
+          {
+            "text": "引",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.6454776525497437
+          },
+          {
+            "text": "いた",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.9912320971488953
+          },
+          {
+            "text": "ま",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9975946545600891
+          },
+          {
+            "text": "ま",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9934371113777161
+          },
+          {
+            "text": "でも",
+            "start": 1.3,
+            "end": 1.8,
+            "probability": 0.997097373008728
+          },
+          {
+            "text": "軸",
+            "start": 1.8,
+            "end": 2.28,
+            "probability": 0.951910525560379
+          },
+          {
+            "text": "は",
+            "start": 2.28,
+            "end": 2.56,
+            "probability": 0.9900273680686951
+          },
+          {
+            "text": "ぶ",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.7741185426712036
+          },
+          {
+            "text": "れ",
+            "start": 2.7,
+            "end": 2.74,
+            "probability": 0.876332700252533
+          },
+          {
+            "text": "ん",
+            "start": 2.74,
+            "end": 2.9,
+            "probability": 0.6796576976776123
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.84,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "2ac492ae1f4b49e038063ee6cb87ea6e6973315013ab3465d9dc4a404abc6519"
+    },
+    "vacation-hs_46-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/skill.ogg",
+      "text": "満潮必中！波頭を越えて貫け！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 660946518,
+      "seconds": 3.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満潮必中！波頭を越えて貫け！",
+      "raw": {
+        "passed": false,
+        "transcript": "漫長筆柱 波頭を越えて貫け",
+        "reading": "まんちょうふではしらはとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.15947505831718445,
+        "peak": 0.7474810481071472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "漫",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5500566363334656
+          },
+          {
+            "text": "長",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.9656332731246948
+          },
+          {
+            "text": "筆",
+            "start": 0.66,
+            "end": 0.98,
+            "probability": 0.9329375326633453
+          },
+          {
+            "text": "柱",
+            "start": 0.98,
+            "end": 1.62,
+            "probability": 0.7392383813858032
+          },
+          {
+            "text": " 波",
+            "start": 1.8,
+            "end": 1.9,
+            "probability": 0.6102828979492188
+          },
+          {
+            "text": "頭",
+            "start": 1.9,
+            "end": 2.18,
+            "probability": 0.9848857522010803
+          },
+          {
+            "text": "を",
+            "start": 2.18,
+            "end": 2.42,
+            "probability": 0.9848451614379883
+          },
+          {
+            "text": "越",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.548073410987854
+          },
+          {
+            "text": "えて",
+            "start": 2.52,
+            "end": 2.74,
+            "probability": 0.9835163950920105
+          },
+          {
+            "text": "貫",
+            "start": 2.74,
+            "end": 3.04,
+            "probability": 0.9726440012454987
+          },
+          {
+            "text": "け",
+            "start": 3.04,
+            "end": 3.22,
+            "probability": 0.9840107560157776
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2600000000000002,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "漫長筆柱 波頭を越えて貫け",
+        "reading": "まんちょうふではしらはとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.12811113893985748,
+        "peak": 0.5807355642318726,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "漫",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5504092872142792
+          },
+          {
+            "text": "長",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.9590908885002136
+          },
+          {
+            "text": "筆",
+            "start": 0.66,
+            "end": 0.98,
+            "probability": 0.9330035746097565
+          },
+          {
+            "text": "柱",
+            "start": 0.98,
+            "end": 1.62,
+            "probability": 0.7442724108695984
+          },
+          {
+            "text": " 波",
+            "start": 1.82,
+            "end": 1.9,
+            "probability": 0.6324002742767334
+          },
+          {
+            "text": "頭",
+            "start": 1.9,
+            "end": 2.18,
+            "probability": 0.9869019985198975
+          },
+          {
+            "text": "を",
+            "start": 2.18,
+            "end": 2.44,
+            "probability": 0.9856088757514954
+          },
+          {
+            "text": "越",
+            "start": 2.44,
+            "end": 2.52,
+            "probability": 0.5217769742012024
+          },
+          {
+            "text": "えて",
+            "start": 2.52,
+            "end": 2.72,
+            "probability": 0.9821369051933289
+          },
+          {
+            "text": "貫",
+            "start": 2.72,
+            "end": 3.04,
+            "probability": 0.9644221067428589
+          },
+          {
+            "text": "け",
+            "start": 3.04,
+            "end": 3.2,
+            "probability": 0.9817034602165222
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2600000000000002,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "714dcecaa565e24dac305b4494545264d39d87a34633baa1e8447a10ae57fa16"
+    },
+    "vacation-hs_46-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/skill.ogg",
+      "text": "満潮必中！波頭を越えて貫け！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 280903331,
+      "seconds": 2.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満潮必中！波頭を越えて貫け！",
+      "raw": {
+        "passed": false,
+        "transcript": "満潮筆柱 何頭を超えて貫け",
+        "reading": "まんちょうふではしらなんとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.1561436653137207,
+        "peak": 0.807273805141449,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6088110953569412
+          },
+          {
+            "text": "潮",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.6879888474941254
+          },
+          {
+            "text": "筆",
+            "start": 0.58,
+            "end": 0.84,
+            "probability": 0.8258143365383148
+          },
+          {
+            "text": "柱",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.6844575107097626
+          },
+          {
+            "text": " 何",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.5877429842948914
+          },
+          {
+            "text": "頭",
+            "start": 1.64,
+            "end": 1.86,
+            "probability": 0.9734476208686829
+          },
+          {
+            "text": "を",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9556964039802551
+          },
+          {
+            "text": "超",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.5537944436073303
+          },
+          {
+            "text": "えて",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.9905187487602234
+          },
+          {
+            "text": "貫",
+            "start": 2.38,
+            "end": 2.66,
+            "probability": 0.9862637221813202
+          },
+          {
+            "text": "け",
+            "start": 2.66,
+            "end": 2.82,
+            "probability": 0.9899847507476807
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.88,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "満潮筆柱 何頭を超えて貫け",
+        "reading": "まんちょうふではしらなんとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.1259501427412033,
+        "peak": 0.6392020583152771,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6291367709636688
+          },
+          {
+            "text": "潮",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.7167677879333496
+          },
+          {
+            "text": "筆",
+            "start": 0.58,
+            "end": 0.84,
+            "probability": 0.8373371958732605
+          },
+          {
+            "text": "柱",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.6944442093372345
+          },
+          {
+            "text": " 何",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.5623813271522522
+          },
+          {
+            "text": "頭",
+            "start": 1.64,
+            "end": 1.86,
+            "probability": 0.9719566702842712
+          },
+          {
+            "text": "を",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9704498052597046
+          },
+          {
+            "text": "超",
+            "start": 2.04,
+            "end": 2.16,
+            "probability": 0.5563292503356934
+          },
+          {
+            "text": "えて",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.9892908930778503
+          },
+          {
+            "text": "貫",
+            "start": 2.38,
+            "end": 2.66,
+            "probability": 0.9870460033416748
+          },
+          {
+            "text": "け",
+            "start": 2.66,
+            "end": 2.82,
+            "probability": 0.9886044263839722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.88,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "4f4a280f28c272cc8bfb4b5d4cabc10f1c628c24995742be234618feeeb9de5e"
+    },
+    "vacation-hs_46-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/skill.ogg",
+      "text": "満潮必中！波頭を越えて貫け！",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 297710015,
+      "seconds": 3.75,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "満潮必中！波頭を越えて貫け！",
+      "raw": {
+        "passed": false,
+        "transcript": "満潮筆柱 波頭を越えて貫け",
+        "reading": "まんちょうふではしらはとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.15482819080352783,
+        "peak": 0.748376727104187,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.5985400527715683
+          },
+          {
+            "text": "潮",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.7452399283647537
+          },
+          {
+            "text": "筆",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.9054309725761414
+          },
+          {
+            "text": "柱",
+            "start": 0.9,
+            "end": 1.78,
+            "probability": 0.7823580801486969
+          },
+          {
+            "text": " 波",
+            "start": 2.0,
+            "end": 2.08,
+            "probability": 0.4849598705768585
+          },
+          {
+            "text": "頭",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.9721202254295349
+          },
+          {
+            "text": "を",
+            "start": 2.36,
+            "end": 2.68,
+            "probability": 0.9868234395980835
+          },
+          {
+            "text": "越",
+            "start": 2.68,
+            "end": 2.78,
+            "probability": 0.6120627522468567
+          },
+          {
+            "text": "えて",
+            "start": 2.78,
+            "end": 3.08,
+            "probability": 0.985139787197113
+          },
+          {
+            "text": "貫",
+            "start": 3.08,
+            "end": 3.4,
+            "probability": 0.9650942087173462
+          },
+          {
+            "text": "け",
+            "start": 3.4,
+            "end": 3.6,
+            "probability": 0.9887506365776062
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.092792,
+            "end": 1.800042
+          }
+        ],
+        "last_sound": 3.68,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "満潮筆柱 波頭を越えて貫け",
+        "reading": "まんちょうふではしらはとうをこえてつらぬけ",
+        "expected_reading": "まんちょうひっちゅうはとうをこえてつらぬけ",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.1305839717388153,
+        "peak": 0.5946799516677856,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.5792088955640793
+          },
+          {
+            "text": "潮",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.7608360946178436
+          },
+          {
+            "text": "筆",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.8933356702327728
+          },
+          {
+            "text": "柱",
+            "start": 0.9,
+            "end": 1.78,
+            "probability": 0.7668061256408691
+          },
+          {
+            "text": " 波",
+            "start": 2.0,
+            "end": 2.08,
+            "probability": 0.47020843625068665
+          },
+          {
+            "text": "頭",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.9754580855369568
+          },
+          {
+            "text": "を",
+            "start": 2.36,
+            "end": 2.7,
+            "probability": 0.9891828894615173
+          },
+          {
+            "text": "越",
+            "start": 2.7,
+            "end": 2.78,
+            "probability": 0.6261944770812988
+          },
+          {
+            "text": "えて",
+            "start": 2.78,
+            "end": 3.08,
+            "probability": 0.9840023517608643
+          },
+          {
+            "text": "貫",
+            "start": 3.08,
+            "end": 3.4,
+            "probability": 0.9814034998416901
+          },
+          {
+            "text": "け",
+            "start": 3.4,
+            "end": 3.6,
+            "probability": 0.9892964959144592
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.094396,
+            "end": 1.80275
+          }
+        ],
+        "last_sound": 3.68,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "855378a97b760c4f08eecff384e4b51e236177447e21e3efc8a074e859021941"
+    },
+    "vacation-hs_46-damage-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/damage.ogg",
+      "text": "風向きが変わったか……。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 1084937254,
+      "seconds": 2.23,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "風向きが変わったか……。",
+      "raw": {
+        "passed": false,
+        "transcript": "風向きが変わったかー",
+        "reading": "かざむきがかわったかー",
+        "expected_reading": "かざむきがかわったか",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.17015382647514343,
+        "peak": 0.6093931198120117,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.7151228785514832
+          },
+          {
+            "text": "向",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.9640924334526062
+          },
+          {
+            "text": "き",
+            "start": 0.58,
+            "end": 0.76,
+            "probability": 0.9609476923942566
+          },
+          {
+            "text": "が",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9713219404220581
+          },
+          {
+            "text": "変",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.9553045034408569
+          },
+          {
+            "text": "わ",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.9921595454216003
+          },
+          {
+            "text": "った",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.994296133518219
+          },
+          {
+            "text": "か",
+            "start": 1.64,
+            "end": 1.94,
+            "probability": 0.988614559173584
+          },
+          {
+            "text": "ー",
+            "start": 1.94,
+            "end": 2.2,
+            "probability": 0.25585538148880005
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "風向きが変わったかー",
+        "reading": "かざむきがかわったかー",
+        "expected_reading": "かざむきがかわったか",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.12818709015846252,
+        "peak": 0.46248820424079895,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.7343140840530396
+          },
+          {
+            "text": "向",
+            "start": 0.38,
+            "end": 0.6,
+            "probability": 0.9654815793037415
+          },
+          {
+            "text": "き",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9522457718849182
+          },
+          {
+            "text": "が",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9751312136650085
+          },
+          {
+            "text": "変",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.9602882862091064
+          },
+          {
+            "text": "わ",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.9933626651763916
+          },
+          {
+            "text": "った",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.9951247572898865
+          },
+          {
+            "text": "か",
+            "start": 1.64,
+            "end": 1.96,
+            "probability": 0.9878937602043152
+          },
+          {
+            "text": "ー",
+            "start": 1.96,
+            "end": 2.2,
+            "probability": 0.20730958878993988
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "119b0e59091fee128ed354d5ab11e0744d4572f43b3380894ea0cdafbdaf9ed8"
+    },
+    "vacation-hs_46-damage-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/damage.ogg",
+      "text": "風向きが変わったか……。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 266148119,
+      "seconds": 1.96,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "風向きが変わったか……。",
+      "raw": {
+        "passed": true,
+        "transcript": "風向きが変わったか",
+        "reading": "かざむきがかわったか",
+        "expected_reading": "かざむきがかわったか",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.16923105716705322,
+        "peak": 0.6958407163619995,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7992696762084961
+          },
+          {
+            "text": "向",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9743207097053528
+          },
+          {
+            "text": "き",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9688971638679504
+          },
+          {
+            "text": "が",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9771637916564941
+          },
+          {
+            "text": "変",
+            "start": 1.0,
+            "end": 1.2,
+            "probability": 0.9641120433807373
+          },
+          {
+            "text": "わ",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9948791265487671
+          },
+          {
+            "text": "った",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9967575669288635
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9938469529151917
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "風向きが変わったか",
+        "reading": "かざむきがかわったか",
+        "expected_reading": "かざむきがかわったか",
+        "exact": true,
+        "duration": 1.96,
+        "rms": 0.12547893822193146,
+        "peak": 0.5083820223808289,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "風",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6954339146614075
+          },
+          {
+            "text": "向",
+            "start": 0.42,
+            "end": 0.64,
+            "probability": 0.9645606279373169
+          },
+          {
+            "text": "き",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9389978647232056
+          },
+          {
+            "text": "が",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.977104902267456
+          },
+          {
+            "text": "変",
+            "start": 0.98,
+            "end": 1.2,
+            "probability": 0.9504714012145996
+          },
+          {
+            "text": "わ",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9909847974777222
+          },
+          {
+            "text": "った",
+            "start": 1.36,
+            "end": 1.56,
+            "probability": 0.9959309697151184
+          },
+          {
+            "text": "か",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9897114038467407
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "a4462aecd167b0010ffa1d6f13642576e868273b03d4034ed22f13f025bbb02e"
+    },
+    "vacation-hs_46-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defeat.ogg",
+      "text": "的中したのは、そっちだったな。",
+      "speaker": "ENEMY_VACATION_HS_46",
+      "gender": "male",
+      "seed": 299636976,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺弓道の射手。外見は浜辺弓道の射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "的中したのは、そっちだったな。",
+      "raw": {
+        "passed": true,
+        "transcript": "適中したのはそっちだったな",
+        "reading": "てきちゅうしたのはそっちだったな",
+        "expected_reading": "てきちゅうしたのはそっちだったな",
+        "exact": true,
+        "duration": 2.65,
+        "rms": 0.16003729403018951,
+        "peak": 0.7771250605583191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "適",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.687732070684433
+          },
+          {
+            "text": "中",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9317539930343628
+          },
+          {
+            "text": "した",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9744963645935059
+          },
+          {
+            "text": "のは",
+            "start": 0.78,
+            "end": 1.38,
+            "probability": 0.9968078136444092
+          },
+          {
+            "text": "そ",
+            "start": 1.38,
+            "end": 1.84,
+            "probability": 0.648129940032959
+          },
+          {
+            "text": "っち",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9965488314628601
+          },
+          {
+            "text": "だ",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9963854551315308
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.36,
+            "probability": 0.9981735944747925
+          },
+          {
+            "text": "な",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9985063672065735
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "適中したのはそっちだったな",
+        "reading": "てきちゅうしたのはそっちだったな",
+        "expected_reading": "てきちゅうしたのはそっちだったな",
+        "exact": true,
+        "duration": 2.65,
+        "rms": 0.12186118960380554,
+        "peak": 0.6035391688346863,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "適",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.6671700179576874
+          },
+          {
+            "text": "中",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9279163479804993
+          },
+          {
+            "text": "した",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9703397154808044
+          },
+          {
+            "text": "のは",
+            "start": 0.78,
+            "end": 1.26,
+            "probability": 0.9961106181144714
+          },
+          {
+            "text": "そ",
+            "start": 1.26,
+            "end": 1.84,
+            "probability": 0.6444612741470337
+          },
+          {
+            "text": "っち",
+            "start": 1.84,
+            "end": 2.08,
+            "probability": 0.9972901344299316
+          },
+          {
+            "text": "だ",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9967356324195862
+          },
+          {
+            "text": "った",
+            "start": 2.2,
+            "end": 2.36,
+            "probability": 0.9980334639549255
+          },
+          {
+            "text": "な",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9981194138526917
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "3fe5934d1925a1619bcff847b9c047cf323aaba5838421cac5d3c85dc4f3a77c",
+      "sha256": "60f41d1144ceef9729ec766588647ebe816c9d1465a05383b20e9c9034353c7e"
+    },
+    "ENEMY_VACATION_MG_01-ref-r1-0": {
+      "passed": false,
+      "transcript": "仮面の下を見る前に潮火で沈める",
+      "reading": "かめんのしたをみるまえにしおひでしずめる",
+      "expected_reading": "かめんのしたをみるまえにしおはでしずめる",
+      "exact": false,
+      "duration": 3.77,
+      "rms": 0.13888496160507202,
+      "peak": 0.8811973333358765,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "仮",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.8077897429466248
+        },
+        {
+          "text": "面",
+          "start": 0.54,
+          "end": 0.7,
+          "probability": 0.9977040886878967
+        },
+        {
+          "text": "の",
+          "start": 0.7,
+          "end": 0.9,
+          "probability": 0.9439995288848877
+        },
+        {
+          "text": "下",
+          "start": 0.9,
+          "end": 1.06,
+          "probability": 0.9777914881706238
+        },
+        {
+          "text": "を",
+          "start": 1.06,
+          "end": 1.32,
+          "probability": 0.9934509992599487
+        },
+        {
+          "text": "見",
+          "start": 1.32,
+          "end": 1.4,
+          "probability": 0.9616015553474426
+        },
+        {
+          "text": "る",
+          "start": 1.4,
+          "end": 1.54,
+          "probability": 0.9976876974105835
+        },
+        {
+          "text": "前",
+          "start": 1.54,
+          "end": 1.74,
+          "probability": 0.9806038737297058
+        },
+        {
+          "text": "に",
+          "start": 1.74,
+          "end": 2.12,
+          "probability": 0.9976707100868225
+        },
+        {
+          "text": "潮",
+          "start": 2.12,
+          "end": 2.4,
+          "probability": 0.6608784347772598
+        },
+        {
+          "text": "火",
+          "start": 2.4,
+          "end": 2.6,
+          "probability": 0.3416576385498047
+        },
+        {
+          "text": "で",
+          "start": 2.6,
+          "end": 2.86,
+          "probability": 0.975115180015564
+        },
+        {
+          "text": "沈",
+          "start": 2.86,
+          "end": 3.12,
+          "probability": 0.9621033072471619
+        },
+        {
+          "text": "め",
+          "start": 3.12,
+          "end": 3.28,
+          "probability": 0.9934547543525696
+        },
+        {
+          "text": "る",
+          "start": 3.28,
+          "end": 3.5,
+          "probability": 0.9964884519577026
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.7600000000000002,
+      "tail_after_asr": 0.26000000000000023
+    },
+    "ENEMY_VACATION_MG_01-ref-r1-1": {
+      "passed": false,
+      "transcript": "仮面の下を見る前に潮背場で沈める",
+      "reading": "かめんのしたをみるまえにしおせばでしずめる",
+      "expected_reading": "かめんのしたをみるまえにしおはでしずめる",
+      "exact": false,
+      "duration": 3.32,
+      "rms": 0.13566403090953827,
+      "peak": 0.993849515914917,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "仮",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.8307349383831024
+        },
+        {
+          "text": "面",
+          "start": 0.48,
+          "end": 0.62,
+          "probability": 0.9980158805847168
+        },
+        {
+          "text": "の",
+          "start": 0.62,
+          "end": 0.78,
+          "probability": 0.9860292077064514
+        },
+        {
+          "text": "下",
+          "start": 0.78,
+          "end": 0.92,
+          "probability": 0.9836254715919495
+        },
+        {
+          "text": "を",
+          "start": 0.92,
+          "end": 1.14,
+          "probability": 0.9963902831077576
+        },
+        {
+          "text": "見",
+          "start": 1.14,
+          "end": 1.24,
+          "probability": 0.9749006628990173
+        },
+        {
+          "text": "る",
+          "start": 1.24,
+          "end": 1.4,
+          "probability": 0.9983506202697754
+        },
+        {
+          "text": "前",
+          "start": 1.4,
+          "end": 1.6,
+          "probability": 0.9923324584960938
+        },
+        {
+          "text": "に",
+          "start": 1.6,
+          "end": 1.96,
+          "probability": 0.9959783554077148
+        },
+        {
+          "text": "潮",
+          "start": 1.96,
+          "end": 2.12,
+          "probability": 0.9411239922046661
+        },
+        {
+          "text": "背",
+          "start": 2.12,
+          "end": 2.24,
+          "probability": 0.11761355400085449
+        },
+        {
+          "text": "場",
+          "start": 2.24,
+          "end": 2.32,
+          "probability": 0.3808591961860657
+        },
+        {
+          "text": "で",
+          "start": 2.32,
+          "end": 2.52,
+          "probability": 0.9828725457191467
+        },
+        {
+          "text": "沈",
+          "start": 2.52,
+          "end": 2.72,
+          "probability": 0.9412291944026947
+        },
+        {
+          "text": "め",
+          "start": 2.72,
+          "end": 2.84,
+          "probability": 0.9935200810432434
+        },
+        {
+          "text": "る",
+          "start": 2.84,
+          "end": 2.98,
+          "probability": 0.9973512887954712
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.88,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_MG_01-ref-r1-2": {
+      "passed": false,
+      "transcript": "仮面の下を見る前に、潮幅で沈める",
+      "reading": "かめんのしたをみるまえにしおはばでしずめる",
+      "expected_reading": "かめんのしたをみるまえにしおはでしずめる",
+      "exact": false,
+      "duration": 4.22,
+      "rms": 0.14585697650909424,
+      "peak": 0.8496328592300415,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "仮",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.8521097004413605
+        },
+        {
+          "text": "面",
+          "start": 0.5,
+          "end": 0.66,
+          "probability": 0.9988172650337219
+        },
+        {
+          "text": "の",
+          "start": 0.66,
+          "end": 0.84,
+          "probability": 0.9784506559371948
+        },
+        {
+          "text": "下",
+          "start": 0.84,
+          "end": 0.98,
+          "probability": 0.9861215949058533
+        },
+        {
+          "text": "を",
+          "start": 0.98,
+          "end": 1.26,
+          "probability": 0.9962661862373352
+        },
+        {
+          "text": "見",
+          "start": 1.26,
+          "end": 1.36,
+          "probability": 0.9633493423461914
+        },
+        {
+          "text": "る",
+          "start": 1.36,
+          "end": 1.52,
+          "probability": 0.9988498687744141
+        },
+        {
+          "text": "前",
+          "start": 1.52,
+          "end": 1.76,
+          "probability": 0.9938076138496399
+        },
+        {
+          "text": "に、",
+          "start": 1.76,
+          "end": 2.28,
+          "probability": 0.995339035987854
+        },
+        {
+          "text": "潮",
+          "start": 2.46,
+          "end": 2.58,
+          "probability": 0.9466506242752075
+        },
+        {
+          "text": "幅",
+          "start": 2.58,
+          "end": 2.82,
+          "probability": 0.9611000120639801
+        },
+        {
+          "text": "で",
+          "start": 2.82,
+          "end": 3.12,
+          "probability": 0.9862832427024841
+        },
+        {
+          "text": "沈",
+          "start": 3.12,
+          "end": 3.44,
+          "probability": 0.959021121263504
+        },
+        {
+          "text": "め",
+          "start": 3.44,
+          "end": 3.62,
+          "probability": 0.9939926266670227
+        },
+        {
+          "text": "る",
+          "start": 3.62,
+          "end": 3.76,
+          "probability": 0.9981867671012878
+        }
+      ],
+      "gaps": [],
+      "last_sound": 4.22,
+      "tail_after_asr": 0.45999999999999996
     }
   },
-  "remaining": 379
+  "remaining": 371
 }
