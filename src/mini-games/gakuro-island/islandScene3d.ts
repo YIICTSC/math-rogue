@@ -8,6 +8,7 @@ import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from 
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {createOutdoorFixturesView} from './islandOutdoorScene3d';
+import {islandSurfaceElevation} from './islandHighlandRamp';
 import {createIslandHighlandGeometry} from './islandHighlandGeometry3d';
 import {createIslandPondGeometry,ISLAND_POND_WATER_Y} from './islandPondGeometry3d';
 import {attachIslandBridgeRamps} from './islandBridgeRamps3d';
@@ -99,26 +100,29 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }catch{/* Leave the unchanged river-proxy tile visible. */}
   };
   syncPonds(initial.ponds);
-  let highlandMesh:T.Mesh|undefined,highlandReference:IslandSceneProps['highlands'],highlandKey='';
+  let highlandMesh:T.Mesh|undefined,highlandReference:IslandSceneProps['highlands'],rampReference:IslandSceneProps['highlandRamp'],highlandKey='';
   const clearHighlands=()=>{
     if(highlandMesh){scene.remove(highlandMesh);highlandMesh.geometry.dispose();highlandMesh=undefined;}
-    delete host.dataset.islandHighlandTiles;delete host.dataset.islandHighlandDraws;delete host.dataset.islandHighlandWalls;
+    delete host.dataset.islandHighlandRamp;delete host.dataset.islandHighlandTiles;delete host.dataset.islandHighlandDraws;delete host.dataset.islandHighlandWalls;
   };
-  const syncHighlands=(items:IslandSceneProps['highlands'])=>{
-    if(highlandReference===items)return;highlandReference=items;
-    const key=items?.map(p=>p.x+','+p.z).sort().join(';')??'';
+  const syncHighlands=(items:IslandSceneProps['highlands'],ramp:IslandSceneProps['highlandRamp'])=>{
+    if(highlandReference===items&&rampReference===ramp)return;
+    highlandReference=items;rampReference=ramp;
+    const cells=items?.map(p=>p.x+','+p.z).sort().join(';')??'';
+    const key=cells&&ramp?cells+'|'+[ramp.x,ramp.z,ramp.dx,ramp.dz].join(','):cells;
     if(key===highlandKey)return;highlandKey=key;clearHighlands();
     if(!items?.length)return;
     try{
-      const g=createIslandHighlandGeometry(world,items,conditions.season,low);
+      const g=createIslandHighlandGeometry(world,items,conditions.season,low,ramp);
       if(!g)return;
       highlandMesh=new T.Mesh(g,surface);scene.add(highlandMesh);
       host.dataset.islandHighlandTiles=String(g.userData.highlandTiles);
       host.dataset.islandHighlandWalls=String(g.userData.highlandWallEdges);
       host.dataset.islandHighlandDraws='1';
+      if(ramp&&g.userData.highlandRamp)host.dataset.islandHighlandRamp=[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',');
     }catch{/* Leave unmodified base terrain if the optional decoration cannot be generated. */}
   };
-  syncHighlands(initial.highlands);
+  syncHighlands(initial.highlands,initial.highlandRamp);
   let outdoorView:ReturnType<typeof createOutdoorFixturesView>|undefined;
   const syncOutdoor=(items:IslandSceneProps['outdoorFixtures'])=>{
     if(!outdoorView&&items?.length)outdoorView=createOutdoorFixturesView(scene,host,world,low);
@@ -347,7 +351,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     scene.add(mesh,shade);
     return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};
   }
-  function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1,direct=false){
+  function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1,direct=false,surface?:Pick<IslandSceneProps,'highlands'|'highlandRamp'>){
     const x=position.x,z=position.z;
     if(actor.dstX!==x||actor.dstZ!==z){
       actor.goal=Math.atan2(x-actor.dstX,z-actor.dstZ);
@@ -357,7 +361,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(direct||distance>7){actor.x=x;actor.z=z;}
     else {actor.x+=ease*(x-actor.x);actor.z+=ease*(z-actor.z);}
     const walking=distance>(direct?.003:.075);actor.walking=walking;
-    const y=tileHeight(get(Math.round(actor.x),Math.round(actor.z)))+(get(Math.round(actor.x),Math.round(actor.z))==='bridge'?.22:0);
+    const y=tileHeight(get(Math.round(actor.x),Math.round(actor.z)))+(get(Math.round(actor.x),Math.round(actor.z))==='bridge'?.22:0)+
+      (surface?.highlandRamp?islandSurfaceElevation({raisedTerrain:surface.highlands,highlandRamp:surface.highlandRamp},{x:actor.x,z:actor.z}):0);
     actor.groundY=y;
     actor.mesh.position.set(actor.x,y+(walking?Math.abs(Math.sin(clock*14))*.067*bob:Math.sin(clock*2.6+actor.x)*.017),actor.z);
     face(actor,actor.goal,dt);
@@ -416,7 +421,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncHighlands(props.highlands);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncHighlands(props.highlands,props.highlandRamp);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -436,7 +441,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       player.labelHeight=Math.max(1.12,Math.min(2.6,heroSize.y+.17));
       readyId=selected;host.dataset.islandHeroReady=selected;
     }
-    updateActor(player,pos,props.state.playerName??'',dt,clock,1,props.continuousMovement);
+    updateActor(player,pos,props.state.playerName??'',dt,clock,1,props.continuousMovement,props);
     const ocean=props.oceanDive;
     player.mesh.visible=!showHero&&!ocean?.submerged;hero.root.visible=showHero&&!ocean?.submerged;
     if(ocean)player.mesh.position.y-=.38;

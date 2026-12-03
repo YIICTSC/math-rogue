@@ -24,7 +24,7 @@ try{
     const get=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.startsWith('webgl')?null:get.call(this,kind,...args);};
    });
-   await page.goto(url+((mode==='low'||mode==='2d')?'?low':''));
+   await page.goto(url+'?ramp'+((mode==='low'||mode==='2d')?'&low':''));
    const scene=page.locator('[data-island-scene]'),canvas=scene.locator('canvas'),ramp=scene.locator('[data-island-bridge-ramps="2"]');
    const phase=n=>scene.locator('['+(mode==='2d'?'data-island-highland-2d':'data-island-highland-tiles')+'="'+n+'"]');
    const pond=scene.locator(mode==='2d'?'[data-island-pond-discs="1"]':'[data-island-pond-triangles]');
@@ -36,11 +36,13 @@ try{
    const original=await canvas.elementHandle();
    const colors=()=>canvas.evaluate(el=>{
     const ctx=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight,u=Math.max(10,Math.min(w/13,h/12));
-    const x=w/2-6.5*u,z=h/2-4.5*u,ratio=el.width/w;
+    const x=w/2-6.5*u,z=h/2-3.5*u,ratio=el.width/w;
     const sample=(a,b)=>Array.from(ctx.getImageData(Math.round((x+a*u)*ratio),Math.round((z+b*u)*ratio),1,1).data);
-    return {raised:sample(7.5,4.45),pond:sample(9.5,2.5),river:sample(3.5,5.5),bridge:sample(3.5,4.5),path:sample(5.5,4.5),grass:sample(9.5,7.5)};
+    return {raised:sample(7.5,4.45),pond:sample(9.5,2.5),river:sample(3.5,5.5),bridge:sample(3.5,4.5),path:sample(5.5,5.5),grass:sample(9.5,7.5),xSlope:sample(6.5,4.5),zSlope:sample(7.5,5.5)};
    });
    const before=mode==='2d'?await colors():null;
+   const slopeAttribute=mode==='2d'?'data-island-highland-ramp-2d':'data-island-highland-ramp';
+   const slope=scene.locator('['+slopeAttribute+']');
    const walls=()=>phase(1).getAttribute('data-island-highland-walls').then(Number);
    await button('高台1マス').click();await phase(1).waitFor();
    const outer=mode==='2d'?0:await walls();
@@ -49,6 +51,19 @@ try{
     const withOne=await colors();assert.notDeepEqual(withOne.raised,before.raised);
     for(const k of ['pond','river','bridge','path','grass'])assert.deepEqual(withOne[k],before[k],k+' unaffected');
    }
+   for(const axis of ['x','z']){
+    await button(axis==='x'?'東向きの坂':'北向きの坂').click();await scene.locator('['+slopeAttribute+'="'+(axis==='x'?'6,4,1,0':'7,5,0,-1')+'"]').waitFor();
+    if(before){const rendered=await colors();assert.notDeepEqual(rendered[axis+'Slope'],before[axis+'Slope']);}
+    if(mode!=='2d'){
+     assert.equal(await walls(),outer+1,'opening replaces one wall segment with two');
+     assert.equal(await phase(1).getAttribute('data-island-highland-draws'),'1','ramp remains in same draw');
+    }
+    await page.screenshot({path:join(output,'gakuro-highland-ramp-'+mode+'-'+axis+'.png')});
+   }
+   await button('坂なし').click();await slope.waitFor({state:'detached'});
+   if(mode!=='2d')assert.equal(await walls(),outer);
+   else {const next=await colors();assert.notDeepEqual(next.raised,before.raised);
+    assert.deepEqual(next.xSlope,before.xSlope);assert.deepEqual(next.zSlope,before.zSlope);}
    await button('高台2マス').click();await phase(2).waitFor();
    assert.equal(await canvas.evaluate((n,m)=>n===m,original),true);
    if(mode!=='2d')assert.ok(Number(await phase(2).getAttribute('data-island-highland-walls'))<outer*2,'joined tiles omit buried walls');
@@ -62,7 +77,7 @@ try{
    if(before)assert.deepEqual(await colors(),before);
    await button('シーンを閉じる').click();await scene.waitFor({state:'detached'});
    assert.equal(await page.locator('canvas').count(),0);
-   assert.deepEqual(errors,[]);console.log('PASS '+mode+' 0→1→2 connected→12→0→closed, unaffected water, bridge and path, no new GLB');
+   assert.deepEqual(errors,[]);console.log('PASS '+mode+' 0→1→2 connected→12→0→closed, ramp X / Z / removal, one draw, unaffected water, bridge and path, no new GLB');
   }finally{await page.close();}
  }
 }finally{await browser?.close();await server?.close();}

@@ -1,4 +1,4 @@
-import {islandOutdoorContext,wouldPreserveIslandOutdoorFixtures,type IslandPoint,type IslandState} from './engine';
+import {islandOutdoorContext,wouldPreserveIslandOutdoorFixtures,wouldPreserveIslandHighlandRamp,type IslandPoint,type IslandState} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
 import {fossilSites} from './fossils';
 import {canonicalIslandOutdoorFixtures,isIslandOutdoorFixtureId,isIslandOutdoorPoint,islandOutdoorSiteIssue,
@@ -42,5 +42,7 @@ export function applyIslandOutdoorEdit(before:IslandState,action:IslandOutdoorAc
  if(!Number.isSafeInteger(before.energy)||before.energy<ISLAND_OUTDOOR_EDIT_ENERGY)return fail('need-energy');
  const {outdoorFixtures:_,...paid}=spendIslandEnergy(before)!;
  const inventory=wood||stone?{...paid.inventory,wood:paid.inventory.wood-wood,stone:paid.inventory.stone-stone}:paid.inventory;
- return {code,state:{...paid,inventory,...(next.length?{outdoorFixtures:canonicalIslandOutdoorFixtures(next)}:{})}};
+ const state={...paid,inventory,...(next.length?{outdoorFixtures:canonicalIslandOutdoorFixtures(next)}:{})};
+ if(!wouldPreserveIslandHighlandRamp(state))return fail('would-block');
+ return {code,state};
 }

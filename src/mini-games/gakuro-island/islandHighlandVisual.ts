@@ -1,5 +1,5 @@
 import {MAX_ISLAND_HIGHLANDS} from './islandHighlandTopology';
-import type {IslandScenePoint,IslandSceneWorld} from './islandSceneTypes';
+import type {IslandHighlandRampVisual,IslandScenePoint,IslandSceneWorld} from './islandSceneTypes';
 
 export const highlandVisualKey=(x:number,z:number)=>x+','+z;
 export type HighlandEdges={north:boolean;east:boolean;south:boolean;west:boolean};
@@ -49,4 +49,24 @@ export function drawHighlandMapCell(ctx:CanvasRenderingContext2D,left:number,top
  ctx.fillStyle=dark?'#698969':'#c0d592';
  ctx.fillRect(x1+(edges.west?0:.14*unit),z1+.05*unit,Math.max(unit*.2,x2-x1-(edges.west?0:.14*unit)-(edges.east?0:.14*unit)),.045*unit);
  ctx.restore();
+}
+
+/** Read-only validation: do not draw a standalone ramp into water or without a summit. */
+export function highlandVisualRamp(world:IslandSceneWorld,cells:ReadonlyMap<string,IslandScenePoint>,r:IslandHighlandRampVisual|undefined){
+ if(!r||!Number.isInteger(r.x)||!Number.isInteger(r.z)||
+  !Number.isInteger(r.dx)||!Number.isInteger(r.dz)||Math.abs(r.dx)+Math.abs(r.dz)!==1)return undefined;
+ const grass=(x:number,z:number)=>x>=0&&z>=0&&x<world.width&&z<world.height&&world.tiles[z*world.width+x]?.terrain==='grass';
+ if(!grass(r.x,r.z)||!grass(r.x-r.dx,r.z-r.dz)||cells.has(highlandVisualKey(r.x,r.z))||
+  cells.has(highlandVisualKey(r.x-r.dx,r.z-r.dz))||!cells.has(highlandVisualKey(r.x+r.dx,r.z+r.dz)))return undefined;
+ return r;
+}
+export function drawHighlandMapRamp(ctx:CanvasRenderingContext2D,left:number,top:number,unit:number,dark:boolean,r:IslandHighlandRampVisual){
+ ctx.save();ctx.translate(left+.5*unit,top+.5*unit);ctx.scale(unit,unit);
+ ctx.rotate(Math.atan2(r.dx,-r.dz));
+ ctx.fillStyle=dark?'#826858':'#b68e60';
+ ctx.beginPath();ctx.moveTo(-.29,-.57);ctx.lineTo(.29,-.57);ctx.lineTo(.29,.30);
+ ctx.quadraticCurveTo(.29,.45,.14,.48);ctx.lineTo(-.14,.48);ctx.quadraticCurveTo(-.29,.45,-.29,.30);ctx.closePath();ctx.fill();
+ ctx.fillStyle=dark?'#93a976':'#c9d394';ctx.fillRect(-.19,-.57,.38,.83);
+ ctx.strokeStyle=dark?'#dfd4a7':'#715932';ctx.lineWidth=.052;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-.13,-.02);ctx.lineTo(0,-.2);ctx.lineTo(.13,-.02);ctx.stroke();ctx.restore();
 }
