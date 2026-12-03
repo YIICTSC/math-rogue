@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+
+const origin = process.env.APP_URL || 'http://127.0.0.1:4197/';
+const output = process.env.QA_OUTPUT || '/tmp/mini-game-launcher-qa';
+await mkdir(output,{recursive:true});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: [
+ '--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-software-rasterizer',
+ '--num-raster-threads=1','--renderer-process-limit=1',
+] });
+const list = '.mini-game-select-grid';
+const tiles = 'button[data-mini-game-id]';
+const game = (p,id) => p.locator(`button[data-mini-game-id=${id}]`);
+const root = '.mini-launcher';
+const results = [];
+const errors = [];
+const requests = [];
+
+async function openApp(viewport, language, debug = false) {
+  const context = await browser.newContext({ viewport, isMobile: viewport.width < 900, hasTouch: viewport.width < 900, locale:'ja-JP',serviceWorkers:'block' });
+  await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin===new URL(origin).origin ? route.continue() : route.abort());
+  await context.addInitScript(language => {
+    localStorage.setItem('pixel_spire_language_mode_v1',language);
+    localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({ grade:'小学5年生',name:'',schoolYear:2026 }));
+    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    // Stand-in for a physical controller, consumed by the production navigation hook.
+    window.__launcherTestPad = [null];
+    navigator.getGamepads = () => window.__launcherTestPad;
+  },language);
+  const p = await context.newPage();
+  p.setDefaultTimeout(18_000);
+  p.on('pageerror', error => errors.push(error.message));
+  p.on('request', request => requests.push({debug,url:request.url()}));
+  const url = new URL(origin);
+  if (debug) url.searchParams.set('adminDebug','1');
+  await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:90_000});
+  const menu = p.getByRole('button',{name:/^(ミニゲーム|Mini-games|みにげーむ)$/i}).first();
+  await menu.waitFor({ timeout:75_000 });
+  for(let tries=0;tries<8;tries++) {
+    for (const label of [/^(あとで|後で|Later)$/, /^(あとで決める|Decide Later)$/, /^(ランキングに参加しない|Do Not Join the Ranking)$/]) {
+      const b=p.getByText(label,{exact:true}).filter({visible:true}).first();
+      if (await b.isVisible()) await b.click({timeout:1200}).catch(()=>{});
+    }
+    if (await menu.click({timeout:2500}).then(()=>true,()=>false)) break;
+  }
+  await p.locator(list).waitFor();
+  return { context, p };
+}
+
+async function layout(p, [width,height,cols]) {
+  await p.setViewportSize({width,height});
+  await p.locator(root).evaluate(el => el.querySelector('[data-mini-launch-scroll]').scrollTop=0);
+  const seen = await p.locator(root).evaluate(el => {
+    const b = node => node.getBoundingClientRect();
+    const grid = el.querySelector('.mini-launch-grid');
+    const content = el.querySelector('.mini-launch-scroll');
+    const footer = b(el.querySelector('.mini-launch-footer'));
+    const back = b(el.querySelector('.mini-launch-back'));
+    const all = [...grid.querySelectorAll('button')];
+    const first = b(all[0]);
+    const last = b(all.at(-1));
+    const icons = all.map(x => { const node = b(x.querySelector('.mini-launch-tile'));return [node.width,node.height]; });
+    const labels = all.map(x => {
+      const node=x.querySelector('.mini-launch-caption'),css=getComputedStyle(node);
+      return [parseFloat(css.fontSize),node.clientHeight,node.scrollHeight];
+    });
+    return {
+      cols: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      firstRow: all.filter(x=>Math.abs(b(x).top-first.top)<1).length,
+      widths: all.map(x=>b(x).width), heights: all.map(x=>b(x).height),
+      minTouch: Math.min(...all.map(x=>Math.min(b(x).width,b(x).height)),back.width,back.height),
+      icons, labels,
+      noHOverflow: content.scrollWidth<=content.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1,
+      backInView: back.top>=0 && back.bottom<=innerHeight+1,
+      scrollH: content.scrollHeight,
+      viewportH: content.clientHeight,
+      lastInViewport: last.bottom<=footer.top+1,
+    };
+  });
+  assert.equal(seen.cols,cols);
+  assert.equal(seen.firstRow,cols);
+  assert(seen.noHOverflow && seen.backInView);
+  assert(seen.minTouch>=44, `${width}: touch target ${seen.minTouch}`);
+  assert(seen.widths.every(n=>Math.abs(n-seen.widths[0])<1));
+  assert(seen.heights.every(n=>Math.abs(n-seen.heights[0])<1));
+  assert(seen.icons.every(([w,h])=>w>=44 && Math.abs(w-h)<1),JSON.stringify(seen.icons));
+  assert(seen.labels.every(([f,h,s])=>f>=11 && s<=h+2),JSON.stringify(seen.labels));
+  if(width===844) assert(seen.lastInViewport,'all 24 cards can be seen in an 844×390 landscape viewport');
+  results.push({width,height,cols,minTouch:seen.minTouch,scroll:[seen.scrollH,seen.viewportH]});
+  const initial = await p.locator(list).evaluate(el => [...el.querySelectorAll('img')].filter(img => img.loading==='eager').map(img=>img.src));
+  assert.equal(initial.length,8);
+  await p.evaluate(() => document.fonts.ready);
+  // Use the visible leading tile as the image readiness check before the evidence frame.
+  await game(p,'MUSIC_CREATOR').locator('img').evaluate(img=>img.decode());
+  await p.screenshot({path:join(output,`jp-${width}x${height}.png`)});
+}
+
+try {
+  const { context, p } = await openApp({width:390,height:844},'JAPANESE');
+  const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
+  assert.equal(ids.length,24);
+  assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
+  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA'));
+  assert.equal(new Set(ids).size,24);
+  assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
+  assert(!requests.some(record => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(record.url)));
+  for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
+
+  await p.setViewportSize({width:320,height:568});
+  const scroll = p.locator('[data-mini-launch-scroll]');
+  await scroll.evaluate(el=>el.scrollTop=0);
+  const tile = game(p,'GAKURO_ISLAND');
+  const bb = await tile.boundingBox();
+  assert(bb);
+  const cdp = await context.newCDPSession(p);
+  const x=bb.x+bb.width/2, y=bb.y+bb.height/2;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for (let i=1;i<=9;i++) {
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*15}]});
+    await p.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await p.waitForFunction(()=>document.querySelector('[data-mini-launch-scroll]').scrollTop>20);
+  await p.waitForTimeout(850);
+  assert(await p.locator(root).isVisible());
+  assert.equal(await p.getByRole('dialog').count(),0,'native scrolling neither opens a game nor shows save deletion');
+  results.push('touch scroll stays native');
+
+  await scroll.evaluate(el=>el.scrollTop=0);
+  const locked = game(p,'GO_HOME');
+  assert.equal(await locked.getAttribute('aria-disabled'),'true');
+  const lockedDetails = await locked.getAttribute('aria-describedby');
+  assert.match(await p.locator(`[id="${lockedDetails}"]`).innerText(),/500/);
+  await locked.evaluate(el=>el.click());
+  assert(await p.locator(root).isVisible());
+  const studio=game(p,'MUSIC_CREATOR');
+  await studio.focus();
+  await studio.press('Tab');
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='CARD_CLUB');
+
+  // The production gamepad shortcut maps Y to contextmenu on the focused tile.
+  const pressGamepad = n => p.evaluate(n => {
+    window.__launcherTestPad=[{connected:true,id:'launcher-test',mapping:'standard',index:0,axes:[0,0,0,0],
+      buttons:Array.from({length:17},(_,i)=>({pressed:i===n,touched:i===n,value:i===n?1:0}))}];
+  },n);
+  await pressGamepad(-1);
+  await p.waitForFunction(()=>document.body.classList.contains('gamepad-connected'));
+  await studio.focus();
+  await pressGamepad(13);
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='GAKURO_ISLAND');
+  await pressGamepad(-1);
+  await game(p,'CARD_CLUB').focus();
+  await pressGamepad(3);
+  const cancel=p.getByRole('button',{name:'キャンセル',exact:true});
+  try { await cancel.waitFor({ timeout:3500 }); }
+  catch(e) { throw new Error('The actual gamepad Y shortcut must open the focused game’s save options', {cause:e}); }
+  await pressGamepad(-1);
+  await cancel.click();
+  assert(await p.locator(list).isVisible());
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='CARD_CLUB');
+  results.push('gamepad D-pad and Y, keyboard order, locked game blocked, and modal focus return');
+
+  await p.evaluate(()=>{window.__launcherTestPad=[null];});
+  await p.waitForFunction(()=>!document.body.classList.contains('gamepad-connected'));
+  await studio.press('Enter');
+  const dialog = p.getByRole('dialog',{name:'学習ローグ ミュージッククリエイター',exact:true});
+  await dialog.waitFor();
+  await p.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='MUSIC_CREATOR');
+  await game(p,'GAKURO_ISLAND').tap();
+  await p.locator('[data-island-problem-entry]').waitFor();
+  results.push('music keyboard launch and island touch route');
+  await context.close();
+
+  for (const [language,debug,label] of [
+    ['HIRAGANA',false,'がくしゅうローグ ミュージッククリエイター'],
+    ['ENGLISH',true,'Learning Rogue Music Creator'],
+  ]) {
+    const f = await openApp({width:1280,height:800},language,debug);
+    const studio = f.p.getByRole('button',{name:label,exact:true});
+    await studio.waitFor();
+    assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?25:24);
+    if (debug) {
+      const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
+      assert.equal(await secret.count(),1);
+      assert.equal(await f.p.locator(list+' '+tiles).last().getAttribute('data-mini-game-id'),'GAKURO_FANTASIA');
+      await secret.locator('img').evaluate(img=>img.decode());
+      await f.p.screenshot({path:join(output,'debug-pc.png')});
+      await secret.click();
+      await f.p.locator('[data-fantasia-title]').waitFor();
+    }
+    await f.context.close();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS actual app mini-game launcher layout, native touch, keyboard/gamepad, language, routing and debug restrictions',results);
+} finally {
+  await writeFile(join(output,'results.json'),JSON.stringify({results,errors},null,2));
+  await browser.close();
+}

@@ -1,12 +1,13 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
 import { isMiniGameUnlocked, MINI_GAMES, FANTASIA_DEBUG_GAME, MiniGameConfig } from '../miniGameConfig';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
-import '../mini-games/gakuro-island/miniGameCardLayout.css';
+import './miniGameLauncher.css';
+import { MINI_GAME_LAUNCHER_ICONS } from './miniGameLauncherIcons';
 import { trans } from '../utils/textUtils';
 
 const FantasiaCardArt = React.lazy(() => import('../mini-games/gakuro-fantasia/FantasiaCardArt'));
@@ -112,14 +113,61 @@ export const MiniGameSpriteIcon: React.FC<{
   );
 };
 
+// Keep the full official names as the accessible labels. These two-line captions
+// are intentionally shorter so no game needs a wider tile than its neighbor.
+const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
+  MUSIC_CREATOR: ['音楽\nクリエイト', 'Music\nCreator', 'おんがく\nすたじお'],
+  CARD_CLUB: ['トランプ集', 'Card Club', 'とらんぷしゅう'],
+  TRADITIONAL: ['伝統ゲーム集', 'Traditional\nGames', 'でんとう\nあそび'],
+  KOTOBA_LIFE: ['ことば日和', 'Kotoba Life', 'ことばびより'],
+  GAKURO_ISLAND: ['学ロ\nアイランド', 'Gakuro Island', 'がくろ\nあいらんど'],
+  AFTER_SCHOOL_RUSH: ['放課後\nラッシュ', 'After-school\nRush', 'ほうかご\nらっしゅ'],
+  GO_HOME: ['帰宅ダッシュ', 'Home Dash', 'きたく\nだっしゅ'],
+  SURVIVOR: ['校庭\nサバイバー', 'Schoolyard\nSurvivor', 'こうてい\nさばいばー'],
+  POKER: ['放課後\nポーカー', 'After-school\nPoker', 'ほうかご\nぽーかー'],
+  DUNGEON: ['ダンジョンズ', 'Dungeons', 'だんじょんず'],
+  KOCHO: ['校長対決', 'Principal\nDuel', 'こうちょう\nたいけつ'],
+  PAPER_PLANE: ['紙飛行機\nバトル', 'Paper Plane\nBattle', 'かみひこうき\nばとる'],
+  DUNGEON_2: ['ダンジョン2', 'Dungeons 2', 'だんじょんず2'],
+  STAR_TIDE: ['星潮の航路', 'Star Tide', 'ほししおの\nこうろ'],
+  LANTERN_WAR: ['継界戦記', 'Lantern War', 'けいかい\nせんき'],
+  FLIGHT_SCHOOL: ['フライト\nスクール', 'Flight School', 'ふらいと\nすくーる'],
+  PIXEL_RPG: ['知識の旅人', 'Knowledge\nTravelers', 'ちしきの\nたびびと'],
+  SHOGI: ['ミニ将棋', 'Mini Shogi', 'みにしょうぎ'],
+  GO: ['九路盤 囲碁', '9×9 Go', '9ろばん\nいご'],
+  CHESS: ['スクール\nチェス', 'School Chess', 'すくーる\nちぇす'],
+  MAHJONG: ['まなび麻雀', 'Mahjong', 'まなび\nまーじゃん'],
+  STONE_GLOW: ['石ころの\n煌めき', 'Stone Glow', 'いしころの\nきらめき'],
+  SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
+  LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
+  GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
+};
+
+const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
+const loadIcon = (id: string) => MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
+const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; priority: boolean }> = ({ id, game, priority }) => {
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const iconUrl = loadIcon(id);
+  if (iconUrl && failedUrl !== iconUrl) {
+    return <img className="mini-launch-art" src={iconUrl} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" onError={() => setFailedUrl(iconUrl)} />;
+  }
+  // Keep the existing debug art lazy and never mount it in the ordinary list.
+  if (game?.id === FANTASIA_DEBUG_GAME.id) {
+    return <React.Suspense fallback={<game.icon size={28} />}><FantasiaCardArt /></React.Suspense>;
+  }
+  if (game) return <MiniGameSpriteIcon game={game} className="mini-launch-legacy-sprite" />;
+  return <SlidersHorizontal size={27} aria-hidden="true" />;
+};
+
 const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, debugMode, languageMode }) => {
   const [musicCreatorOpen, setMusicCreatorOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<MiniGameConfig | null>(null);
-  const longPressTimer = useRef<any>(null);
-  const isLongPress = useRef(false);
-  const touchStartPoint = useRef<{ x: number; y: number } | null>(null);
-  const isTouchScroll = useRef(false);
-  const TOUCH_SCROLL_THRESHOLD = 10;
+  const localId = useId();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const lang = launchLanguage(languageMode);
 
   const isUnlocked = (game: MiniGameConfig) => {
     if (game.id === FANTASIA_DEBUG_GAME.id) return debugMode === true;
@@ -130,142 +178,92 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   if (debugMode === true) visibleGames.push(FANTASIA_DEBUG_GAME);
   const studio = musicCreatorCopy(languageMode);
 
-  const handlePressStart = (game: MiniGameConfig) => {
-    if (!isUnlocked(game)) return;
-    isLongPress.current = false;
-    longPressTimer.current = setTimeout(() => {
-      isLongPress.current = true;
-      setDeleteTarget(game);
-      audioService.playSound('wrong');
-    }, 800); // 0.8s long press
-  };
-
-  const handlePressEnd = (e: React.MouseEvent | React.TouchEvent, game: MiniGameConfig) => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
+  const clearPress = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; } };
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    if (!musicCreatorOpen && !deleteTarget && returnFocus.current) {
+      const button = returnFocus.current;
+      returnFocus.current = null;
+      // Native <dialog> may still be removing its modal focus layer this commit.
+      const frame = requestAnimationFrame(() => button.focus({ preventScroll: true }));
+      return () => cancelAnimationFrame(frame);
     }
-    
-    if (!isUnlocked(game)) {
-      audioService.playSound('wrong');
-      return;
-    }
+  }, [musicCreatorOpen, deleteTarget]);
 
-    if (isLongPress.current) {
-      e.preventDefault();
-      return;
-    }
-    if ('button' in e && e.button !== 0) return;
-
-    // Normal click
-    onSelect(game.screen);
+  const askDelete = (game: MiniGameConfig, button: HTMLButtonElement) => {
+    clearPress();
+    returnFocus.current = button;
+    setDeleteTarget(game);
+    audioService.playSound('wrong');
   };
 
-  const handleCancelPress = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-  };
-
-  const handleTouchStart = (event: React.TouchEvent, game: MiniGameConfig) => {
-    const touch = event.touches[0];
-    touchStartPoint.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    isTouchScroll.current = false;
-    handlePressStart(game);
-  };
-
-  const handleTouchMove = (event: React.TouchEvent) => {
-    const touch = event.touches[0];
-    const start = touchStartPoint.current;
-    if (!touch || !start) return;
-    const movedX = Math.abs(touch.clientX - start.x);
-    const movedY = Math.abs(touch.clientY - start.y);
-    if (movedX < TOUCH_SCROLL_THRESHOLD && movedY < TOUCH_SCROLL_THRESHOLD) return;
-    // A swipe belongs to the scroll container, never to a game card.  Keep
-    // the scroll native and only cancel the card's long-press timer here.
-    isTouchScroll.current = true;
-    handleCancelPress();
-  };
-
-  const handleTouchEnd = (event: React.TouchEvent, game: MiniGameConfig) => {
-    const wasScroll = isTouchScroll.current;
-    touchStartPoint.current = null;
-    isTouchScroll.current = false;
-    if (wasScroll) {
-      handleCancelPress();
-      return;
-    }
-    handlePressEnd(event, game);
-  };
+  const bindPress = (game: MiniGameConfig) => ({
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (event.detail !== 0 && suppressClick.current) { suppressClick.current = false; return; }
+      if (isUnlocked(game)) onSelect(game.screen);
+      else audioService.playSound('wrong');
+    },
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      clearPress();
+      const { pointerId, clientX, clientY, currentTarget } = event;
+      pointer.current = { id: pointerId, x: clientX, y: clientY };
+      suppressClick.current = false;
+      if (isUnlocked(game)) {
+        timer.current = setTimeout(() => {
+          suppressClick.current = true;
+          askDelete(game, currentTarget);
+        }, 800);
+      }
+    },
+    onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
+      const point = pointer.current;
+      if (point?.id !== event.pointerId || Math.hypot(event.clientX - point.x, event.clientY - point.y) < 10) return;
+      suppressClick.current = true;
+      clearPress();
+    },
+    onPointerUp: () => { clearPress(); pointer.current = null; },
+    onPointerCancel: () => { clearPress(); pointer.current = null; suppressClick.current = true; },
+    onPointerLeave: () => { clearPress(); pointer.current = null; },
+    onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (event.key.toLowerCase() !== 'y' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || !isUnlocked(game)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      askDelete(game, event.currentTarget);
+    },
+    onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      if (pointer.current && event.button !== 2) return;
+      suppressClick.current = true;
+      if (isUnlocked(game)) askDelete(game, event.currentTarget);
+      else audioService.playSound('wrong');
+    },
+  });
 
   const confirmDelete = () => {
     if (!deleteTarget) return;
-    
     deleteTarget.clearAction();
     audioService.playSound('buff');
     setDeleteTarget(null);
   };
 
-  const bindPress = (game: MiniGameConfig) => ({
-    onClick: (event: React.MouseEvent) => {
-      // HTMLElement.click() and keyboard activation use detail=0. Pointer and
-      // touch launches are already handled by their release events below.
-      if (event.detail !== 0 || !isUnlocked(game)) return;
-      onSelect(game.screen);
-    },
-    onMouseDown: () => handlePressStart(game),
-    onMouseUp: (e: React.MouseEvent) => handlePressEnd(e, game),
-    onMouseLeave: handleCancelPress,
-    onTouchStart: (event: React.TouchEvent) => handleTouchStart(event, game),
-    onTouchEnd: (event: React.TouchEvent) => handleTouchEnd(event, game),
-    onTouchMove: handleTouchMove,
-    onContextMenu: (event: React.MouseEvent) => {
-      event.preventDefault();
-      if (!isUnlocked(game)) {
-        audioService.playSound('wrong');
-        return;
-      }
-      setDeleteTarget(game);
-      audioService.playSound('wrong');
-    }
-  });
-
-  const LockedOverlay: React.FC<{ game: MiniGameConfig }> = ({ game }) => {
-    const remainingClears = Math.max(0, (game.mainClearRequired ?? 0) - mainClearCount);
-    const remainingAnswers = Math.max(0, game.threshold - totalMathCorrect);
-    const needsMainClear = remainingClears > 0;
-    return (
-      <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center rounded-xl z-20 pointer-events-none">
-        <Lock className="text-gray-500 mb-2" size={32} />
-        <div className="text-gray-400 font-bold text-xs">{trans('LOCKED', languageMode)}</div>
-        {needsMainClear ? (
-          <div className="text-yellow-500 font-bold text-[10px] mt-1 text-center">
-            {languageMode === 'ENGLISH' ? 'Main clears remaining' : languageMode === 'HIRAGANA' ? 'ほんぺんくりあまであと' : '本編クリアまであと'} {remainingClears} {languageMode === 'ENGLISH' ? 'clears' : languageMode === 'HIRAGANA' ? 'かい' : '回'}
-          </div>
-        ) : (
-          <div className="text-yellow-500 font-bold text-[10px] mt-1">{trans('あと', languageMode)} {remainingAnswers} {trans('問', languageMode)}</div>
-        )}
-      </div>
-    );
-  };
+  const screenTitle = trans('ミニゲーム選択', languageMode);
+  const tips = [
+    '長押し／ゲームパッドY：セーブ削除',
+    'Save options: hold a game, or focus it and press gamepad Y.',
+    'せーぶの さくじょ：げーむを ながおし、または Y',
+  ][lang];
 
   return (
-    <div
-      data-gamepad-initial-scope="mini-game-selection"
-      className="main-mini-game-select-screen flex flex-col h-full w-full bg-gray-900 bg-cover bg-center text-white relative"
-      style={{ backgroundImage: `url(${assetUrl('sprites/backgrounds/learning-rogue/selection-entrance.webp')})` }}
-    >
-      <div className="absolute inset-0 bg-slate-950/64 pointer-events-none" />
-      <div className="absolute inset-0 texture-dark-matter opacity-30 pointer-events-none"></div>
-      
+    <div data-gamepad-initial-scope="mini-game-selection" className="mini-launcher" aria-labelledby={`${localId}-heading`}>
       {musicCreatorOpen && <MusicCreatorDialog languageMode={languageMode} onClose={() => setMusicCreatorOpen(false)}/>}
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div className="app-modal-overlay fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 animate-in fade-in duration-200" data-gamepad-initial-scope="mini-game-delete-confirm">
-          <div className="app-modal-panel app-delete-confirm-modal bg-gray-800 border-2 border-red-500 p-6 rounded-lg max-w-sm w-full shadow-2xl text-center" data-gamepad-navigation-root>
+          <div className="app-modal-panel app-delete-confirm-modal bg-gray-800 border-2 border-red-500 p-6 rounded-lg max-w-sm w-full shadow-2xl text-center" role="dialog" aria-modal="true" aria-labelledby={`${localId}-delete-heading`} data-gamepad-navigation-root
+            onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setDeleteTarget(null); } }}>
             <AlertTriangle size={48} className="text-red-500 mx-auto mb-4 animate-bounce" />
-            <h3 className="text-xl font-bold text-white mb-2">{trans('セーブデータを削除しますか？', languageMode)}</h3>
+            <h3 id={`${localId}-delete-heading`} className="text-xl font-bold text-white mb-2">{trans('セーブデータを削除しますか？', languageMode)}</h3>
             <p className="text-sm text-gray-300 mb-6">
               {languageMode === 'ENGLISH'
                 ? `"${trans(deleteTarget.name, languageMode)}" save data will be deleted and restarted from the beginning.`
@@ -273,14 +271,16 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               <br/><span className="text-red-400 text-xs">{trans('(この操作は取り消せません)', languageMode)}</span>
             </p>
             <div className="flex gap-4 justify-center">
-              <button 
-                onClick={confirmDelete} 
+              <button
+                onClick={confirmDelete}
                 className="bg-red-600 hover:bg-red-500 text-white px-6 py-2 rounded font-bold flex items-center transition-colors shadow-lg"
               >
                 <Trash2 size={16} className="mr-2"/> {trans('削除する', languageMode)}
               </button>
               <button
                 data-gamepad-initial-choice
+                data-gamepad-back
+                autoFocus
                 onClick={() => setDeleteTarget(null)}
                 className="bg-gray-600 hover:bg-gray-500 text-white px-6 py-2 rounded font-bold transition-colors"
               >
@@ -291,80 +291,73 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
         </div>
       )}
 
-      <div className="mini-game-select-scroll ios-safe-ui-x z-10 w-full h-full flex flex-col items-center p-4 overflow-y-auto custom-scrollbar">
-        <div className="mini-game-select-panel w-full max-w-5xl flex flex-col items-center min-h-full justify-start md:justify-center py-8 md:py-4">
-          <h2 className="mini-game-select-title text-2xl md:text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 animate-pulse flex items-center shrink-0">
-            <Gamepad2 className="mr-2 md:mr-3 text-yellow-400" size={28} /> {trans('ミニゲーム選択', languageMode)}
-          </h2>
-          <p className="mini-game-select-hint text-xs text-gray-500 mb-6 animate-pulse text-center">
-            {languageMode === 'ENGLISH'
-              ? 'Hold the button, or focus a game and press Y, to delete its save data.'
-              : '※ボタン長押し、またはゲームに合わせてYボタンでセーブデータを削除できます'}
-          </p>
-          
-          <div className="mini-game-select-grid grid grid-cols-2 md:grid-cols-3 gap-3 w-full mb-8 shrink-0 px-1 md:px-2">
-            {[null, ...visibleGames].map((game) => {
-              // The first slot is a tool, not a game with unlocks or a deletable save.
-              const unlocked = !game || isUnlocked(game);
-              const island = game?.id==='GAKURO_ISLAND';
-              const fantasia = game?.id === FANTASIA_DEBUG_GAME.id;
-              const title = fantasia ? 'Gakurodia' : game ? island ? (languageMode==='ENGLISH'?'Gakuro Island':languageMode==='HIRAGANA'?'ひろがれ がくロアイランド':game.name) : trans(game.name, languageMode) : studio.title;
-              const titleLines = island || fantasia ? [title] : game
-                ? languageMode === 'ENGLISH' ? [title] : game.titleLines.map(line => trans(line, languageMode))
-                : studio.titleLines;
+      <div className="mini-launch-shell" inert={musicCreatorOpen || Boolean(deleteTarget)}>
+        <header className="mini-launch-header">
+          <Gamepad2 size={25} aria-hidden="true" />
+          <h2 id={`${localId}-heading`}>{screenTitle}</h2>
+        </header>
 
+        <div className="mini-game-select-scroll mini-launch-scroll" data-mini-launch-scroll>
+          <div className="mini-game-select-grid mini-launch-grid">
+            {[null, ...visibleGames].map((game, index) => {
+              const id = game?.id ?? 'MUSIC_CREATOR';
+              const unlocked = !game || isUnlocked(game);
+              const fantasia = id === FANTASIA_DEBUG_GAME.id;
+              const island = id === 'GAKURO_ISLAND';
+              const title = fantasia ? 'Gakurodia' : game ? island
+                ? ['ひろがれ学ロアイランド', 'Gakuro Island', 'ひろがれ がくロアイランド'][lang]
+                : trans(game.name, languageMode)
+                : studio.title;
+              const caption = LAUNCHER_CAPTIONS[id]?.[lang] || title;
+              const genre = game ? trans(game.typeLabel, languageMode) : studio.badge;
+              const summary = fantasia
+                ? ['古竜と忘れられた大陸', 'Ancient Dragon and the Forgotten Continent', 'こりゅうと わすれられた たいりく'][lang]
+                : island && game ? [game.description, 'A little island to learn and grow.', 'まなびが そだつ、ぼくだけの しま。'][lang]
+                : game ? trans(game.description, languageMode) : studio.description;
+              const clears = Math.max(0, (game?.mainClearRequired ?? 0) - mainClearCount);
+              const answers = Math.max(0, (game?.threshold ?? 0) - totalMathCorrect);
+              const requirement = unlocked ? '' : clears > 0
+                ? [`本編クリアまであと ${clears} 回`, `${clears} main clears remaining`, `ほんぺん くりあまで あと ${clears} かい`][lang]
+                : [`あと ${answers} 問`, `${answers} answers remaining`, `あと ${answers} もん`][lang];
+              const detailsId = `${localId}-mini-${id}`;
               return (
                 <button
-                  key={game?.id ?? 'MUSIC_CREATOR'}
-                  aria-keyshortcuts={game && unlocked ? 'Y' : undefined}
+                  key={id}
+                  type="button"
+                  data-mini-game-id={id}
+                  data-mini-game-locked={!unlocked || undefined}
                   data-gamepad-delete-target={game && unlocked ? true : undefined}
+                  aria-keyshortcuts={game && unlocked ? 'Y' : undefined}
+                  aria-label={title}
+                  aria-describedby={detailsId}
+                  aria-disabled={!unlocked || undefined}
+                  title={[title, genre, requirement, summary].filter(Boolean).join(' · ')}
                   {...(game ? bindPress(game) : {
-                    type: 'button' as const,
                     'data-gamepad-initial-choice': true,
-                    'aria-label': title,
                     'aria-haspopup': 'dialog' as const,
-                    onClick: () => setMusicCreatorOpen(true),
+                    onClick: (event: React.MouseEvent<HTMLButtonElement>) => { returnFocus.current = event.currentTarget; setMusicCreatorOpen(true); },
                   })}
-                  data-mini-game-id={game?.id ?? 'MUSIC_CREATOR'}
-                  className={`mini-game-select-card group relative bg-slate-800 border-4 border-slate-600 hover:border-white p-2 md:p-4 rounded-xl flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left transition-all shadow-xl overflow-hidden h-36 md:h-32 ${!unlocked ? 'grayscale opacity-60' : 'hover:bg-slate-700'}`}
-                  style={{
-                    borderColor: unlocked ? undefined : '#475569',
-                    boxShadow: unlocked ? `0 0 20px ${game?.glowColor ?? 'rgba(94,234,212,0.35)'}` : undefined
-                  }}
+                  className="mini-game-select-card mini-launch-card"
                 >
-                  {game && !unlocked && <LockedOverlay game={game} />}
-                  <div className={`absolute top-0 right-0 ${game?.typeColor ?? 'bg-teal-800'} text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-bl-lg shadow-md z-10`}>
-                    {game ? trans(game.typeLabel, languageMode) : studio.badge}
-                  </div>
-
-                  <div className="mini-game-select-card-icon p-2 md:p-3 rounded-full mb-2 md:mb-0 md:mr-3 group-hover:scale-110 transition-transform duration-300 border-2 border-white/10 shrink-0 bg-black/20">
-                    {fantasia ? <React.Suspense fallback={<MiniGameSpriteIcon game={FANTASIA_DEBUG_GAME}/>}><FantasiaCardArt /></React.Suspense> : game ? <MiniGameSpriteIcon game={game} /> : <SlidersHorizontal size={24} className="text-teal-200 max-w-full max-h-full" aria-hidden="true" />}
-                  </div>
-
-                  <div className="mini-game-select-card-copy flex flex-col items-center md:items-start w-full">
-                    <span
-                      data-wrap-title={(!game || island || fantasia || game.id === 'FLIGHT_SCHOOL') || undefined}
-                      className={`mini-game-title text-sm md:text-lg font-bold mb-1 text-white transition-colors ${languageMode === 'ENGLISH' ? 'mini-game-title-english' : ''}`}
-                      aria-label={title}
-                    >
-                      {titleLines.map((line) => <span key={line} className="mini-game-title-line">{line}</span>)}
-                    </span>
-                    <span className="text-[9px] md:text-[10px] text-gray-400 group-hover:text-gray-200 leading-tight block">
-                      {fantasia ? (languageMode==='ENGLISH'?'Ancient Dragon and the Forgotten Continent':languageMode==='HIRAGANA'?'こりゅうと わすれられた たいりく':'古竜と忘れられた大陸') : game ? island ? (languageMode==='ENGLISH'?'A little island to learn and grow.':languageMode==='HIRAGANA'?'まなびが そだつ、ぼくだけの しま。':game.description) : trans(game.description, languageMode) : studio.description}
-                    </span>
-                  </div>
+                  <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
+                    <LauncherTileArt id={id} game={game} priority={index < 8} />
+                    {fantasia && <span className="mini-launch-debug">DEV</span>}
+                    {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{clears || answers}{clears > 0 ? ['回', '×', 'かい'][lang] : ''}</span></span>}
+                  </span>
+                  <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>
+                  <span className="sr-only" aria-hidden="true">{title}</span>
+                  <span id={detailsId} className="sr-only"><span>{genre}</span>{' '}{requirement && <span>{requirement}. </span>}<span>{summary}</span></span>
                 </button>
               );
             })}
           </div>
-
-          <button 
-            onClick={onBack} 
-            className="mini-game-select-back text-gray-400 hover:text-white flex items-center border-b border-transparent hover:border-white transition-colors text-base py-2 mt-auto shrink-0"
-          >
-            <ArrowLeft className="mr-2" size={20} /> {trans('タイトルへ戻る', languageMode)}
-          </button>
         </div>
+        <footer className="mini-launch-footer">
+          <button type="button" onClick={onBack} aria-describedby={`${localId}-tip`} className="mini-game-select-back mini-launch-back">
+            <ArrowLeft size={17} aria-hidden="true" />{trans('タイトルへ戻る', languageMode)}
+          </button>
+          <p id={`${localId}-tip`} className="mini-launch-tip">{tips}</p>
+        </footer>
       </div>
     </div>
   );

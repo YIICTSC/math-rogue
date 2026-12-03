@@ -108,9 +108,7 @@ try {
   await page.locator('.card-club.cc-page-title').getByRole('button', { name: 'Play with CPU' }).waitFor();
   await page.locator('.card-club').getByRole('button', { name: 'Back', exact: true }).click();
 
-  await page.locator('.mini-game-select-card')
-    .filter({ has: page.locator('[style*="sprites/traditional-games"]') })
-    .click();
+  await page.locator('button[data-mini-game-id=TRADITIONAL]').click();
   const families = page.getByRole('group', { name: 'Game families' });
   const list = page.getByRole('group', { name: 'Domino rulesets' });
   const dominoHeading = page.getByRole('heading', { name: 'Choose domino rules' });

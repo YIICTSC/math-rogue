@@ -38,10 +38,9 @@ try{
  assert.equal(await card.isEnabled(),true,'No points or clears are required');
  assert.equal(await card.evaluate(el=>el.previousElementSibling?.dataset.miniGameId),'KOTOBA_LIFE','Island follows Kotoba Biyori');
  assert.equal(await page.locator('.mini-game-select-grid button').first().getAttribute('data-mini-game-id'),'MUSIC_CREATOR');
- await card.locator('.mini-game-select-card-icon>div').evaluate(async el=>{
-  const css=getComputedStyle(el).backgroundImage;
-  if(!css.includes('gakuro-island-menu-icon.webp'))throw Error('Island needs its own small icon');
-  const img=new Image();img.src=css.slice(5,-2);await img.decode();
+ await card.locator('.mini-game-select-card-icon img').evaluate(async img=>{
+  if(!img.currentSrc.includes('/mini-game-launcher/gakuro-island.webp'))throw Error('Island needs its own small icon');
+  await img.decode();
   if(img.naturalWidth!==img.naturalHeight)throw Error('Expected square menu artwork');
  });
  for(const [width,height,file] of [[1280,800,'menu-desktop.png'],[390,844,'menu-phone.png'],[844,390,'menu-landscape.png']]){

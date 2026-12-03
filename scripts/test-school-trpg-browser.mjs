@@ -98,10 +98,8 @@ try {
       () => JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0],
     );
   async function open() {
-    const card = view
-      .locator('.mini-game-select-card')
-      .filter({ has: view.locator('[style*="badges/school-trpg.png"]') });
-    await card.getByLabel('Learning Rogue Frontier', { exact: true }).waitFor();
+    const card = view.getByRole('button', { name: 'Learning Rogue Frontier', exact: true });
+    await card.waitFor();
     await card.click();
     await view.getByRole('heading', { name: 'Learning Rogue Frontier', exact: true }).waitFor();
     assert.equal(await view.locator('.illustrated-mini-entry').count(), 0, 'The game opens directly on the Frontier title');
@@ -733,10 +731,7 @@ try {
 
   const jp = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await jp.goto(url + '?jp=1');
-  await jp
-    .locator('.mini-game-select-card')
-    .filter({ has: jp.locator('[style*="badges/school-trpg.png"]') })
-    .click();
+  await jp.locator('button[data-mini-game-id=SCHOOL_TRPG]').click();
   await jp.getByRole('heading', { name: '学習ローグフロンティア', exact: true }).waitFor();
   await jp.screenshot({ path: out + '/title-ja-small.png' });
   await jp.getByRole('button', { name: /^物語キャンペーン/ }).click();
