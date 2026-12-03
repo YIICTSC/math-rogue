@@ -754,5 +754,26 @@
       "The keeper and Lyra find a little leaf",
       "やくひんこの ばんにんと リュラの ちいさな は"
     ]
+  },
+  {
+    "heroId": "PL_DISCIPLINE",
+    "styleId": "ink",
+    "name": [
+      "風紀委員と静かな校舎",
+      "The discipline officer and the quiet school",
+      "ふうきいいんと しずかな こうしゃ"
+    ]
+  },
+  {
+    "heroId": "PL_SWEETS",
+    "styleId": "cast-20",
+    "guests": [
+      "high-school-caretaker"
+    ],
+    "name": [
+      "購買部の常連と生物部の先輩のおやつ便り",
+      "A snack-time story from two school friends",
+      "こうばいぶの じょうれんと せいぶつぶの せんぱいの おやつだより"
+    ]
   }
 ]
