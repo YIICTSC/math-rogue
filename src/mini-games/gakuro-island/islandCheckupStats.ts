@@ -24,5 +24,7 @@ export function islandCheckup(state: IslandState) {
     planted:plots.filter(plot=>Object.hasOwn(state.farmPlants,plot.id)).length,
     plotTotal:plots.length,
     furnishings:state.homeFurnishings.length,
+    outdoorFixtures:state.outdoorFixtures?.length??0,
+    outdoorFixtureTypes:new Set(state.outdoorFixtures?.map(item=>item.fixture)).size,
   };
 }

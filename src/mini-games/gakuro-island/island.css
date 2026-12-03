@@ -134,3 +134,8 @@
 .island-checkup li span{font-size:.88rem;font-weight:700}
 .island-checkup li small{display:block;color:#3f574b;font-size:.76rem;line-height:1.35}
 .island-checkup strong{font-variant-numeric:tabular-nums;background:#ddedcf;padding:.17rem .4rem;border-radius:8px;font-size:.85rem;white-space:nowrap}
+
+/* Keep the notebook exit visible when the records list scrolls on phones. */
+.island-records-sheet > header{position:sticky;top:-.8rem;z-index:1;padding:.32rem 0;background:#fff8e9}
+.island-records-sheet > header button{min-height:44px;font-size:.9rem;white-space:nowrap}
+.island-checkup li small span{font-size:inherit}

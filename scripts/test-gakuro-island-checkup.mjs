@@ -15,11 +15,17 @@ for(let i=0;i<24;i++){
  const empty=m.islandCheckup(s);
  assert.equal(empty.paths,0);assert.equal(empty.pathStyles,0);assert.equal(empty.neighbors,0);assert.equal(empty.neighborTotal,4);
  assert.equal(empty.donations,0);assert.equal(empty.donationTotal,m.FISH_IDS.length+m.INSECT_IDS.length+m.SEA_IDS.length+m.FOSSIL_IDS.length);
- assert.equal(empty.planted,0);assert.equal(empty.plotTotal,6);assert.equal(empty.furnishings,0);
+ assert.equal(empty.planted,0);assert.equal(empty.plotTotal,6);assert.equal(empty.furnishings,0);assert.equal(empty.outdoorFixtures,0);assert.equal(empty.outdoorFixtureTypes,0);
  const world=m.getIsland(s.seed),[plot]=m.islandFarmSoil(world);
  const paths=world.tiles.filter(p=>m.previewIslandPath({...s,position:p},p,'dirt').code==='placeable').slice(0,2);
  assert.equal(paths.length,2);
  const active={...s,
+  outdoorFixtures:Object.freeze([
+   Object.freeze({x:0,z:0,fixture:'outdoor-lantern',rotation:0}),
+   Object.freeze({x:1,z:0,fixture:'outdoor-lantern',rotation:1,lit:true}),
+   Object.freeze({x:2,z:0,fixture:'outdoor-bench',rotation:0}),
+  ]),
+  homeFurnishings:[{item:'studyDesk',x:3,z:3,rotation:0}],
   customPaths:{[paths[0].x+','+paths[0].z]:'dirt',[paths[1].x+','+paths[1].z]:'brick'},
   fishDonations:{[m.FISH_IDS[0]]:true,ignored:true},insectDonations:{[m.INSECT_IDS[0]]:true},
   friendships:{komugi:{points:1,lastTalkDay:0,lastGiftDay:0},shion:{points:0,lastTalkDay:-1,lastGiftDay:-1}},
@@ -27,11 +33,16 @@ for(let i=0;i<24;i++){
  };
  const raw=JSON.stringify(active);
  const filled=m.islandCheckup(active);
- assert.deepEqual(filled,{...empty,paths:2,pathStyles:2,neighbors:1,donations:2,planted:1});
+ assert.deepEqual(filled,{...empty,paths:2,pathStyles:2,neighbors:1,donations:2,planted:1,furnishings:1,outdoorFixtures:3,outdoorFixtureTypes:2});
+ const weatherOnly={...active,clockMinutes:23*60,energy:0,
+  outdoorFixtures:active.outdoorFixtures.map(({lit,...fixture})=>fixture)};
+ assert.deepEqual(m.islandCheckup(weatherOnly),filled);
+ assert.deepEqual(m.islandCheckup({...active,outdoorFixtures:active.outdoorFixtures.slice(0,2)}),
+  {...filled,outdoorFixtures:2,outdoorFixtureTypes:1});
  assert.equal(JSON.stringify(active),raw);
  assert.deepEqual(m.islandCheckup(s),empty);
  const legacy=JSON.parse(m.writeIslandSave(s));
- for(const k of ['customPaths','friendships','fishDonations','insectDonations','seaDonations','fossilDonations','farmPlants','homeFurnishings'])delete legacy[k],delete legacy.state?.[k];
+ for(const k of ['customPaths','friendships','fishDonations','insectDonations','seaDonations','fossilDonations','farmPlants','homeFurnishings','outdoorFixtures'])delete legacy[k],delete legacy.state?.[k];
  const loaded=m.readIslandSave(JSON.stringify(legacy));assert(loaded);assert.deepEqual(m.islandCheckup(loaded),empty);
 }
 console.log('PASS 24 seeds: five read-only notebook measurements, current changes and old saves.');
