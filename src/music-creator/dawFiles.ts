@@ -1,10 +1,10 @@
+import {PITCH_SEMITONES,quantizeNoteLength} from './noteGrid';
 import {recordedInstrumentProgram} from './recordedInstrumentSettings';
 import {drumMidiNote} from './recordedDrums';
 import {isDrumInstrument,instrumentFamily,instrumentRootMidi} from './instrumentVoices';
 import {audibleTracks, stepSeconds, MAX_BARS, type MusicProject, type Track} from './project';
 
 const PPQ=480, TICKS_PER_STEP=PPQ/4;
-const NOTES=[0,2,4,5,7,9,11,12];
 const safe=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const word=(v:number)=>[(v>>>8)&255,v&255];
 const uint=(v:number)=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
@@ -23,7 +23,7 @@ export function hasMidiMaterial(project:MusicProject){
 function noteNumber(track:Track,pitch:number,octave:number){
   if(isDrumInstrument(track.instrument))return drumMidiNote(track.instrument,pitch);
   const base=instrumentRootMidi(track.instrument);
-  return NOTES[pitch]===undefined ? undefined : safe(base+NOTES[pitch]+12*octave,0,127);
+  return PITCH_SEMITONES[pitch]===undefined ? undefined : safe(base+PITCH_SEMITONES[pitch]+12*octave,0,127);
 }
 export function exportMidiData(project:MusicProject) {
   const valid=audibleTracks(project.tracks).filter(t=>t.instrument!=='recording'&&t.notes.some(n=>n.step>=0&&n.step<project.bars*16));
@@ -44,7 +44,7 @@ export function exportMidiData(project:MusicProject) {
       const pitch=noteNumber(t,note.pitch,note.octave??0);
       if(pitch===undefined)continue;
       const velocity=safe(Math.round((note.velocity??1)*100),1,127);
-      const end=Math.min(project.bars*16,note.step+(isDrums?1:safe(note.length??1,1,4)));
+      const end=Math.min(project.bars*16,note.step+(isDrums?1:quantizeNoteLength(note.length??1)));
       const spans=periods.get(pitch)??[];
       spans.push({start:note.step,end,velocity});periods.set(pitch,spans);
     }

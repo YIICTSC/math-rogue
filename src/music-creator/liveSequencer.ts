@@ -98,8 +98,8 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
     if(stopped) return;
     const now=ctx.currentTime;
     for(const [id,gates] of pending) {
-      // Long recorded cymbal tails may ring for up to 2.25s.
-      for(const [ordinal,{at,gate}] of gates) if(at+2.6<now){gate.disconnect();gates.delete(ordinal);}
+      // Sixteen steps at 60 BPM plus an instrument release.
+      for(const [ordinal,{at,gate}] of gates) if(at+4.8<now){gate.disconnect();gates.delete(ordinal);}
       if(!gates.size) pending.delete(id);
     }
     next=Math.max(next,Math.ceil((now-start-.018)/stepDuration));
@@ -139,6 +139,11 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
         pending.delete(id);
       }
       return;
+    }
+    // Replace future attacks only; an already-triggered tail is not restarted.
+    const gates=pending.get(key(track.id,step,pitch));
+    if(gates)for(const [ordinal,{at,gate}] of gates)if(at>=now+.003){
+      gate.disconnect();gates.delete(ordinal);
     }
     if(!audibleTracks(readProject().tracks).some(t=>t.id===track.id))return;
     // A user can place a note after its slot entered the lookahead, but before

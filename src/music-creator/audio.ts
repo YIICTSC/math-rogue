@@ -1,3 +1,4 @@
+import {PITCH_SEMITONES} from './noteGrid';
 import {loadRecordedSample,playRecordedSample,recordedVoice} from './recordedSamplePlayer';
 import {drumPitchCount} from './recordedDrums';
 import {isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
@@ -5,7 +6,6 @@ import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} fr
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
-const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
   if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
   const recorded=recordedVoice(track.instrument,note.pitch);
@@ -49,7 +49,7 @@ export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: A
     osc.frequency.setValueAtTime(146, at);
     osc.frequency.exponentialRampToValueAtTime(44, at + length);
   } else {
-    const midi = (instrument === 'bass' ? 36 : instrument === 'bell' ? 72 : 60) + (SCALE[pitch] ?? 0) + octave * 12;
+    const midi = (instrument === 'bass' ? 36 : instrument === 'bell' ? 72 : 60) + (PITCH_SEMITONES[pitch] ?? 0) + octave * 12;
     osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     osc.type = instrument === 'keys' ? 'triangle' : 'sine';
   }

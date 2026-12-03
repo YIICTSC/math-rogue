@@ -3,7 +3,8 @@ import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphone
 import {stepSeconds, type Instrument, type MusicProject} from './project';
 
 import TrackQuickMixer, {type MixControl,type TrackMixEdit} from './TrackQuickMixer';
-import {instrumentFamily} from './instrumentVoices';
+import {PITCH_SEMITONES} from './noteGrid';
+import {instrumentFamily,isDrumInstrument} from './instrumentVoices';
 export const instrumentIcons = {keys:Piano, mallets:Bell, strings:Guitar, bass:Guitar, winds:Radio, synth:AudioWaveform, drums:Drum, recording:Mic};
 type Copy = (ja: string, en: string, hi: string) => string;
 interface Props {
@@ -80,7 +81,7 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
                 aria-label={L(`${track.name} · 小節 ${index+1}`,`${track.name} · bar ${index+1}`,`${track.name} · しょうせつ ${index+1}`)}
                 onClick={()=>chooseTrack(track.id,index)}>
                 {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={note.step+':'+note.pitch}
-                  style={{left:`${(note.step%16)*6}%`,bottom:`${note.pitch*10}%`,width:`${Math.min(24,(note.length??1)*5)}%`}}/>)}</span>
+                  style={{left:`${(note.step%16)*6}%`,bottom:`${(isDrumInstrument(track.instrument)?note.pitch*10:(PITCH_SEMITONES[note.pitch]??0)*5.83)}%`,width:`${Math.min(24,(note.length??1)*5)}%`}}/>)}</span>
                 : track.id===trackId&&index===bar ? <Plus size={12} aria-hidden="true"/>:null}
               </button>;
             })}

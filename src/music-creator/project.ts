@@ -5,7 +5,7 @@ export {INSTRUMENTS, type Instrument} from './instrumentVoices';
 export const MAX_BARS = 24;
 export const MAX_TRACKS = 12;
 export const MAX_PROJECTS = 12;
-export const PITCHES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', "C'"] as const;
+export {PITCHES,PITCH_SOLFEGE,CHROMATIC_PITCH_ORDER,MIN_NOTE_LENGTH,MAX_NOTE_LENGTH,quantizeNoteLength} from './noteGrid';
 export const DRUMS = ['Kick', 'Snare', 'Hi-hat', 'Clap'] as const;
 export interface Clip { id: string; audio: Blob; start: number; duration: number; trimStart: number; trimEnd: number; }
 export interface Note { step: number; pitch: number; length?: number; velocity?: number; octave?: number; }

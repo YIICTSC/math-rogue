@@ -1,3 +1,4 @@
+import {PITCH_SEMITONES} from './noteGrid';
 import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
 import {recordedInstrumentBase} from './recordedInstrumentSettings';
 import {drumSamplePath} from './recordedDrums';
@@ -38,8 +39,7 @@ export function recordedVoice(instrument:string,pitch:number):SampleVoice|undefi
 export function playRecordedSample(ctx:BaseAudioContext,out:AudioNode,voice:SampleVoice,note:{pitch:number;length?:number;velocity?:number;octave?:number},at:number,step:number,end:number){
  const data=banks.get(ctx)?.get(voice.path);if(!data)return false;
  const {rootMidi,baseMidi,level}=voice;
- const major=[0,2,4,5,7,9,11,12];
- const rate=rootMidi===undefined?1:2**(((baseMidi??60)+(major[note.pitch]??0)+(note.octave??0)*12-rootMidi)/12);
+ const rate=rootMidi===undefined?1:2**(((baseMidi??60)+(PITCH_SEMITONES[note.pitch]??0)+(note.octave??0)*12-rootMidi)/12);
  const length=Math.min(end-at,data.duration/rate,rootMidi===undefined?Infinity:Math.max(.07,(note.length??1)*step+.10));
  if(length<.004)return true;
  const gain=ctx.createGain(),src=ctx.createBufferSource();
