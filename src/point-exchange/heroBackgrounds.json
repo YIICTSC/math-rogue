@@ -544,5 +544,26 @@
       "The librarian and the festival above the clouds",
       "としょいいんと うんじょうの ぶんかさい"
     ]
+  },
+  {
+    "heroId": "elementary-chef",
+    "styleId": "cast-10",
+    "name": [
+      "給食当番リーダーと雨あがりの食堂",
+      "The lunch helper and the dining room after rain",
+      "きゅうしょくとうばんリーダーと あめあがりの しょくどう"
+    ]
+  },
+  {
+    "heroId": "elementary-gardener",
+    "styleId": "pudding",
+    "guests": [
+      "PL_MUSIC"
+    ],
+    "name": [
+      "園芸委員と花だんの小さな演奏会",
+      "The gardener and the flowerbed concert",
+      "えんげいいいんと かだんの ちいさな えんそうかい"
+    ]
   }
 ]
