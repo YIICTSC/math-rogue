@@ -117,3 +117,9 @@
  .gf-hud-actions button { padding-inline:.32rem; }
  .gf-pause-menu footer button { flex:1; padding-inline:.42rem; }
 }
+
+.gf-world-clock {
+ display:flex; align-items:baseline; gap:.18em .45em; flex-wrap:wrap; margin-top:.24rem;
+ color:#ece1c7; font-size:.72em; line-height:1.18;
+}
+.gf-world-clock time { font-weight:760; font-variant-numeric:tabular-nums; letter-spacing:.015em; }

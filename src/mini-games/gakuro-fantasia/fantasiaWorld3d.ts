@@ -2,6 +2,8 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import { FANTASIA_EXTENT,FANTASIA_ROADS,FANTASIA_RUIN,FANTASIA_TREES,FANTASIA_VILLAGE,roadDistance,terrainHeight } from './fantasiaEngine';
 
+import {FANTASIA_TIME_CYCLE,type FantasiaSky} from './fantasiaTime';
+
 const color=(value:string)=>new T.Color(value);
 const green=color('#697858'),dark=color('#465944'),dry=color('#9e9068'),rock=color('#6a7278'),snow=color('#d9e3df');
 const roadEdge=color('#948568'),roadCore=color('#ac9877');
@@ -211,10 +213,27 @@ function foliage():T.Group {
  return root;
 }
 
+const atmosphereStops=[
+ // Minute, zenith, horizon/fog, ambient sky, bounce, sun, ambient and direct power, stars.
+ [0,'#142849','#334d6c','#a7c4e6','#a5b0ca','#aac2ed',1.48,.47,1],
+ [300,'#162c50','#3b5576','#aabedb','#a2b0c3','#b3caed',1.48,.46,.95],
+ [365,'#414e78','#d79789','#e7c0bb','#a78b8d','#f6a985',1.51,.79,.26],
+ [470,'#568aa8','#dacdad','#fff0d5','#8a9b82','#ffd9a0',1.72,1.65,0],
+ [735,'#508cb2','#b9d0ce','#f5f1dc','#90a18c','#fff1ca',1.89,1.95,0],
+ [1035,'#758eab','#d9c5a8','#f3e2c9','#91a08b','#f8d3a1',1.74,1.60,0],
+ [1130,'#676787','#ed9f76','#f2cbb2','#ab9191','#f9a87a',1.53,1.06,.10],
+ [1200,'#3f537e','#927f9b','#c2bfdd','#ab9fb5','#b8c6e9',1.42,.64,.66],
+ [1280,'#162a4b','#395373','#a9bbdc','#a4b0c6','#a4bde9',1.49,.48,.98],
+ [1440,'#142849','#334d6c','#a7c4e6','#a5b0ca','#aac2ed',1.48,.47,1],
+].map(([time,...params])=>({time:Number(time), colors:params.slice(0,5).map(v=>color(String(v))),
+ values:params.slice(5).map(Number)}));
+const mistTint=color('#b3bcc5');
+
 function atmosphere(){
  const material=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:color('#5b86a1')},edge:{value:color('#c6c4aa')},sunlight:{value:color('#f4d6a0')}},
+  uniforms:{top:{value:color('#5b86a1')},edge:{value:color('#c6c4aa')},sunlight:{value:color('#f4d6a0')},
+   sunDir:{value:new T.Vector3(-.53,.34,-.74)},stars:{value:0},clouds:{value:.27},drift:{value:0}},
   vertexShader:`
    varying vec3 vRay;
    void main(){
@@ -223,14 +242,30 @@ function atmosphere(){
     gl_Position.z=gl_Position.w;
    }`,
   fragmentShader:`
-   uniform vec3 top,edge,sunlight;
+   uniform vec3 top,edge,sunlight,sunDir;
+   uniform float stars,clouds,drift;
    varying vec3 vRay;
    void main(){
     vec3 view=normalize(vRay);
     float height=smoothstep(-.04,.65,view.y);
     vec3 c=mix(edge,top,height);
-    float glow=pow(max(0.0,dot(view,normalize(vec3(-.53,.34,-.74)))),13.0);
-    c=mix(c,sunlight,glow*.46);
+    float ray=max(0.0,dot(view,sunDir));
+    float glow=pow(ray,13.0);
+    c=mix(c,sunlight,glow*.44*(1.0-stars));
+    // Loop-free sky: a drifting cloud field with a softly lit rim.
+    vec2 p=vec2(view.x+view.z*.33,view.y*1.68+view.z*.18);
+    p.x+=drift;
+    float h=sin(p.x*10.5+p.y*7.2)+sin(p.x*13.7-p.y*15.6)*.47
+     +sin(p.x*24.1+p.y*13.4)*.25+sin(p.x*41.2-p.y*32.6)*.14;
+    float cloud=smoothstep(1.24-clouds,1.55-clouds,h)*smoothstep(.09,.26,view.y);
+    c=mix(c,mix(edge,vec3(.82,.83,.83),.56*(1.0-stars)),cloud*(.2+.58*clouds));
+    if(stars>.015&&view.y>.08){
+     vec2 uv=vec2(atan(view.z,view.x)*53.0,view.y*97.0);
+     float seed=fract(sin(dot(floor(uv),vec2(128.9,238.1)))*43858.5);
+     float sparkle=(1.0-smoothstep(.013,.135,length(fract(uv)-.5)))*step(.963,seed);
+     c+=sparkle*stars*(1.0-cloud*.8)*vec3(.48,.58,.79);
+    }
+    c+=smoothstep(.9994,.9998,dot(view,normalize(vec3(.38,.53,-.58))))*stars*vec3(.45,.53,.73)*(1.0-cloud*.67);
     gl_FragColor=vec4(c,1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -241,13 +276,37 @@ function atmosphere(){
 }
 
 export function createFantasiaWorld(scene:T.Scene){
- scene.background=color('#91adbb');scene.fog=new T.FogExp2('#a3bbc4',.0078);
+ scene.background=color('#91adbb');
+ const fog=new T.FogExp2('#a3bbc4',.0078);scene.fog=fog;
  const g=new T.Group();g.name='gakuro-fantasia-environment';
- g.add(atmosphere(),terrain(),trails(),homes(),shrine(),foliage());
- scene.add(g,new T.HemisphereLight('#fff0d5','#80938a',1.85));
+ const sky=atmosphere(), u=sky.material.uniforms;
+ g.add(sky,terrain(),trails(),homes(),shrine(),foliage());
+ const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
- sunlight.position.set(-42,55,21);scene.add(sunlight);
- return g;
+ scene.add(g,ambient,sunlight);
+ let previousMinute=-1;
+ return {update(state:FantasiaSky,reducedMotion:boolean){
+  const rounded=Math.floor(state.minute);
+  if(rounded===previousMinute)return;
+  previousMinute=rounded;
+  const minute=state.minuteOfDay,index=atmosphereStops.findIndex((p,i)=>i>0&&p.time>minute);
+  const before=atmosphereStops[index-1],after=atmosphereStops[index];
+  const t=(minute-before.time)/(after.time-before.time),smooth=t*t*(3-2*t);
+  const blend=(target:T.Color,i:number)=>target.copy(before.colors[i]).lerp(after.colors[i],smooth);
+  const n=(i:number)=>before.values[i]+(after.values[i]-before.values[i])*smooth;
+  blend(u.top.value,0);blend(u.edge.value,1);blend(ambient.color,2);blend(ambient.groundColor,3);blend(sunlight.color,4);
+  u.edge.value.lerp(mistTint,state.mist*.20);
+  u.sunlight.value.copy(sunlight.color);
+  u.stars.value=n(2);u.clouds.value=state.clouds;
+  u.drift.value=reducedMotion?0:Math.sin(state.minute/FANTASIA_TIME_CYCLE*Math.PI*2)*.65;
+  const angle=(minute/1440-.24)*Math.PI*2;
+  u.sunDir.value.set(Math.cos(angle)*-.70,Math.sin(angle)*.63,-.61).normalize();
+  sunlight.position.copy(u.sunDir.value).multiplyScalar(60);
+  sunlight.position.y=Math.max(sunlight.position.y,12);
+  ambient.intensity=n(0);sunlight.intensity=n(1)*(1-state.mist*.30);
+  // Haze moves distant silhouettes into the sky without obscuring the path.
+  fog.color.copy(u.edge.value);fog.density=.0063+state.mist*.0054;
+ }};
 }
 
 export function createFantasiaAvatar(scene:T.Scene){

@@ -62,9 +62,11 @@ try {
  await shot(pc,'desktop-first-person');
  await button(pc,'タイトルへ戻る').click();
  assert(await button(pc,'続きから').isEnabled());
+ const beforeCancel=await save(pc);
+ assert.deepEqual(beforeCancel.position,moved.position);
  await button(pc,'はじめから').click();
  await button(pc,'キャンセル').click();
- assert.deepEqual(await save(pc),moved);
+ assert.deepEqual(await save(pc),beforeCancel);
  await pc.reload();
  await button(pc,'続きから').click();
  await pc.getByText('一人称',{exact:true}).waitFor();

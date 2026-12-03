@@ -8,6 +8,7 @@ import type {FantasiaSave} from './fantasiaSave';
 import titleArt from './gakurodia-title-world.webp';
 import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 import FantasiaPauseMenu from './FantasiaPauseMenu';
+import {fantasiaClockText} from './fantasiaTime';
 import './gakuroFantasia.css';
 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
@@ -27,7 +28,7 @@ function Player({languageMode, initial, onExit}: {
   const pauseRef = useRef(false);
   const [paused,setPaused] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
-  const [snapshot, setSnapshot] = useState<Pick<FantasiaSnapshot, 'location' | 'view'> | null>(null);
+  const [snapshot, setSnapshot] = useState<Pick<FantasiaSnapshot, 'location' | 'view' | 'worldMinute' | 'phase' | 'weather'> | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'failed' | null>(null);
   const [knob, setKnob] = useState({x: 0, y: 0});
   const stick = useRef<number | null>(null);
@@ -39,7 +40,7 @@ function Player({languageMode, initial, onExit}: {
   const save = () => {
     const s = runtime.current?.getSnapshot() ?? latest.current;
     if (!s) return null;
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view};
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(s.worldMinute)};
     const key = JSON.stringify(data);
     if (key === lastSave.current) return true;
     const ok = writeFantasiaSave(data);
@@ -86,16 +87,23 @@ function Player({languageMode, initial, onExit}: {
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
       node.dataset.fantasiaYaw = String(s.position.yaw);
+      node.dataset.fantasiaTime = String(s.worldMinute);
+      node.dataset.fantasiaWeather = s.weather;
+      node.dataset.fantasiaPhase = s.phase;
       node.dataset.fantasiaPitch = String(s.position.pitch);
       node.dataset.fantasiaGrounded = String(s.grounded);
       node.dataset.fantasiaSprinting = String(s.sprinting);
-      setSnapshot(old => old?.location === s.location && old.view === s.view ? old : {location: s.location, view: s.view});
+      const displayMinute=Math.floor(s.worldMinute/5)*5;
+      setSnapshot(old => old?.location===s.location&&old.view===s.view&&old.worldMinute===displayMinute&&
+        old.phase===s.phase&&old.weather===s.weather ? old :
+        {location:s.location,view:s.view,worldMinute:displayMinute,phase:s.phase,weather:s.weather});
     };
     latest.current = null;
     try {
       const mounted = mountFantasiaScene(node, {
         initial: initial?.position,
         initialView: initial?.view,
+        initialWorldMinute: initial?.worldMinute,
         controls: settingsRef.current,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         onState,
@@ -206,6 +214,12 @@ function Player({languageMode, initial, onExit}: {
     ridge: L('風渡りの稜線','Windpass ridge','かぜわたりの おね'), ruin: L('古い遺跡','Ancient ruins','ふるい いせき'),
     field: L('はじまりの野','Firstlight fields','はじまりの のはら'),
   };
+  const phaseNames={
+    dawn:L('朝','Dawn','あさ'),day:L('昼','Day','ひる'),dusk:L('夕','Dusk','ゆうがた'),night:L('夜','Night','よる'),
+  };
+  const weatherNames={
+    clear:L('晴れ','Clear','はれ'),cloudy:L('曇り','Cloudy','くもり'),mist:L('薄霧','Mist','うすぎり'),
+  };
   const view = snapshot?.view === 'first' ? L('一人称','First person','じぶんの め') : L('三人称','Third person','うしろから');
   const back = L('タイトルへ戻る','Return to title','タイトルへ もどる');
   const controls = L('WASD：移動　マウスをドラッグ：視点　Shift：ダッシュ　Space：ジャンプ　F：視点切替　Esc：一時停止',
@@ -223,7 +237,12 @@ function Player({languageMode, initial, onExit}: {
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
     {status === 'ready' && <>
-      <header className="gf-hud"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small></div>
+      <header className="gf-hud"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small>
+        {snapshot && <div className="gf-world-clock" data-fantasia-clock="" aria-label={L('ゲーム内時刻と天気','In-game time and weather','ゲームの じかんと てんき')}>
+          <time dateTime={fantasiaClockText(snapshot.worldMinute)}>{fantasiaClockText(snapshot.worldMinute)}</time>
+          <span>{phaseNames[snapshot.phase]} · {weatherNames[snapshot.weather]}</span>
+        </div>}
+        </div>
         <div className="gf-hud-actions"><button type="button" onClick={e => {
           setSaveStatus(save() ? 'saved' : 'failed');
           if (e.detail > 0 && matchMedia('(pointer:fine)').matches) host.current?.querySelector('canvas')?.focus({preventScroll:true});

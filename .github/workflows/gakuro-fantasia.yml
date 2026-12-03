@@ -37,6 +37,7 @@ jobs:
       - run: node scripts/test-gakuro-fantasia-core-browser.mjs
       - run: node scripts/test-gakuro-fantasia-ui-browser.mjs
       - run: node scripts/test-gakuro-fantasia-settings-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-time-browser.mjs
       - name: Verify the full app debug gate and gameplay
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'

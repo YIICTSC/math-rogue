@@ -5,6 +5,7 @@ import {
 } from './fantasiaEngine';
 import {createFantasiaAvatar,createFantasiaFootprint,createFantasiaWorld,releaseFantasiaGpu} from './fantasiaWorld3d';
 import {normalizeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
+import {advanceFantasiaTime,FANTASIA_START_MINUTE,fantasiaSky,validFantasiaMinute} from './fantasiaTime';
 export type {FantasiaPosition,FantasiaSnapshot,FantasiaLocation} from './fantasiaEngine';
 export {FANTASIA_SPAWN} from './fantasiaEngine';
 
@@ -12,7 +13,7 @@ type Options={
  initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
  onState?:(state:FantasiaSnapshot)=>void;
  onUnavailable?:()=>void;
- reducedMotion?:boolean; controls?:FantasiaControls;
+ reducedMotion?:boolean; controls?:FantasiaControls; initialWorldMinute?:number;
 };
 export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
@@ -39,7 +40,9 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  canvas.setAttribute('aria-label','3D Exploration / 3D探索画面');
  host.appendChild(canvas);
  let avatar:ReturnType<typeof createFantasiaAvatar>,footprint:ReturnType<typeof createFantasiaFootprint>;
- try{createFantasiaWorld(scene);avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
+ let environment:ReturnType<typeof createFantasiaWorld>;
+ let world=fantasiaSky(validFantasiaMinute(options.initialWorldMinute)?options.initialWorldMinute:FANTASIA_START_MINUTE);
+ try{environment=createFantasiaWorld(scene);avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const keys=new Set<string>();
@@ -52,11 +55,12 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
   location:fantasiaLocation(motion.x,motion.z),view,
   moving:motion.moving,sprinting:motion.sprinting,grounded:motion.grounded,
+  worldMinute:world.minute,phase:world.phase,weather:world.weather,
  });
  const report=(now:number,force=false)=>{
   if(!force&&now-lastReport<90)return;
   const s=getSnapshot(),p=s.position;
-  const key=[s.location,s.view,s.moving,s.sprinting,s.grounded,p.x.toFixed(3),p.z.toFixed(3),p.yaw.toFixed(3),p.pitch.toFixed(3)].join(':');
+  const key=[s.location,s.view,s.moving,s.sprinting,s.grounded,p.x.toFixed(3),p.z.toFixed(3),p.yaw.toFixed(3),p.pitch.toFixed(3),Math.floor(s.worldMinute/5),s.phase,s.weather].join(':');
   if(force||lastReportKey!==key){lastReport=now;lastReportKey=key;options.onState?.(s);}
  };
  const capacity=()=>{
@@ -137,6 +141,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
    advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
    clock+=dt*(motion.sprinting?12:8);
+   world=fantasiaSky(advanceFantasiaTime(world.minute,dt));
   }
   const wave=motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
   avatar.group.visible=view==='third';
@@ -166,6 +171,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    camera.position.copy(cameraPoint);
    camera.lookAt(cast.copy(target).addScaledVector(direction,1.28));
   }
+  environment.update(world,reduced);
   renderer.render(scene,camera);
   canvas.dataset.view=view;
   report(now);
