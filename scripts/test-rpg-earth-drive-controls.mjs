@@ -21,6 +21,7 @@ try {
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(45000);
+  await page.clock.install();
   await page.goto('http://127.0.0.1:'+server.httpServer.address().port+fixture,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.driveRoom?.world?.started);
   await page.locator('[data-testid="rpg-world-3d"]').waitFor();
@@ -28,27 +29,34 @@ try {
   await page.getByRole('button',{name:'自動車を出す',exact:true}).click();
   await page.getByRole('button',{name:'自動車に乗る',exact:true}).click();
   assert.equal((await car()).heading,1,'Vehicle starts facing down the east–west road');
+  // Control simulation time for the coast/brake measurements. A busy CI
+  // worker can deliver RAF and Playwright RPCs late, or pause for longer
+  // than the real background guard, neither of which is a coast distance.
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+150));
   await page.keyboard.down('w');
-  await page.waitForFunction(()=>window.driveRoom.world.roadVehicle.x>=9.5,undefined,{timeout:8000});
+  await page.clock.runFor(1050);
   const forward=(await car()).x;
+  assert(forward>=9.5,`Holding W must accelerate (x=${forward})`);
   await page.keyboard.up('w');
-  await page.waitForTimeout(1150);
+  await page.clock.runFor(1150);
   const coast=(await car()).x;
-  assert(coast>forward && coast-forward<=5,'Releasing W coasts briefly then stops');
-  await page.waitForTimeout(500);
+  assert(coast>forward && coast-forward<=5,`Releasing W coasts briefly then stops (released=${forward}, stopped=${coast})`);
+  await page.clock.runFor(500);
   assert.equal((await car()).x,coast);
   await page.keyboard.down('s');
-  await page.waitForFunction(x=>window.driveRoom.world.roadVehicle.x<=x-2,coast,{timeout:8000});
-  await page.keyboard.down('Space');
+  await page.clock.runFor(750);
   const brake=(await car()).x;
-  await page.waitForTimeout(320);
+  assert(brake<coast-2,`Holding S must reverse (brake=${brake}, start=${coast})`);
+  await page.keyboard.down('Space');
+  await page.clock.runFor(320);
   const braked=(await car()).x;
-  assert(brake>=braked&&brake-braked<1,'Space applies short progressive braking');
-  await page.waitForTimeout(400);
+  assert(brake>braked&&brake-braked<1,`Space applies short progressive braking (brake=${brake}, stopped=${braked})`);
+  await page.clock.runFor(400);
   assert.equal((await car()).x,braked,'Space holds even while throttle is held');
   assert.equal((await car()).heading,1,'Reverse does not flip the car');
   await page.keyboard.up('s');
   await page.keyboard.up('Space');
+  await page.clock.resume();
   const old=await car();
   await page.keyboard.down('w');
   await page.waitForFunction(x=>window.driveRoom.world.roadVehicle.x>x,old.x,{timeout:8000});
