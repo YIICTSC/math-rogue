@@ -1,3 +1,4 @@
+import type {IslandPoint} from './engine';
 import type {PathStyle} from './islandPathCatalog';
 
 /** Structural view contract: rendering is read-only and independent of the save format. */
@@ -33,6 +34,7 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  ponds?:readonly IslandPoint[];
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};

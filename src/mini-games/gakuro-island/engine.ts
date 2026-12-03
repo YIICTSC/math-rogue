@@ -1,4 +1,5 @@
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
+import {isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
 import {parseIslandBridges} from './islandBridgePreview';
 import {getIslandTraversal,type IslandBridgePlacement} from './islandBridgeTopology';
 import {isPathStyle,type PathStyle} from './islandPathCatalog';
@@ -32,6 +33,7 @@ export interface IslandWorld {
 }
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
+  customPonds?:readonly IslandPoint[];
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
@@ -280,7 +282,7 @@ export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return canWalk(getIslandTraversal(state),position)?{...state,position}:state;
+  return !isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
 }
 
 const residents=[
@@ -377,7 +379,10 @@ export function craftItem(state:IslandState,recipeId:RecipeId):IslandResult {
 const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=max;
 export function writeIslandSave(state:IslandState):string {
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state});
+  const {customPonds,...rest}=state;
+  const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
+  if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:ponds?.length?{...rest,customPonds:ponds}:rest});
 }
 
 export function readIslandSave(raw:string|null):IslandState|null {
@@ -498,7 +503,9 @@ export function readIslandSave(raw:string|null):IslandState|null {
       position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
     const bambooExpedition=parseBambooExpedition(d.bambooExpedition,state);
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;
-    return {...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};
+    const finalState={...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};
+    const customPonds=normalizeIslandPonds(finalState,d.customPonds);
+    return customPonds.length?{...finalState,customPonds}:finalState;
   } catch {return null;}
 }
 
