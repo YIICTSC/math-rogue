@@ -201,7 +201,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
    const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
  };
- const item=(value:string)=>Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
+ const item=(value:string)=>value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  const [mode,setMode]=useState<Mode>('real');
@@ -1197,7 +1197,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <h3>{L('種を買う','Buy seeds','たねを かう')}</h3>
        <ul className="island-list">{CROP_IDS.map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}<button data-farm-buy={id} onClick={()=>useFarm(s=>buyCropSeed(s,id))}>{L('種を買う','Buy seed','たねを かう')} · {CROP_CATALOG[id].seedPrice}</button></li>)}</ul>
        <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
-        const count=state?.inventory[id as Item]??0;if(count<=0||id===UNASSESSED_FOSSIL)return null;
+        const count=state?.inventory[id as Item]??0;if(count<=0||id===UNASSESSED_FOSSIL||id==='studyDesk')return null;
         return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
        })}</ul>
       </>}
