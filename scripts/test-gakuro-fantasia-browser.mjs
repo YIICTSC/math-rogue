@@ -17,14 +17,38 @@ const entry=page=>page.locator('button[data-mini-game-id=GAKURO_FANTASIA]');
 const keys='gakuro-fantasia:save:v1';
 async function profile(page,url){
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
- const grade=page.getByRole('button',{name:/^小学1年|^Grade 1|^1年生/}).first();
- if(await grade.waitFor({timeout:8500}).then(()=>true,()=>false))await grade.click();
- for(const n of [/^(Decide Later|あとで決める)$/, /^(Do Not Join the Ranking|ランキングに参加しない)$/, /^(Later|あとで|後で)$/]){
-  const button=page.getByText(n,{exact:true}).first();
-  if(await visible(button))await button.click();
+ // App hydration and first-run prompts are asynchronous, especially from a cold Vite cache.
+ const startup=page.locator('#startup-status');
+ const student=page.locator('[data-gamepad-initial-scope="student-grade"]');
+ const deadline=Date.now()+85000;
+ let lastError;
+ while(Date.now()<deadline){
+  if(await visible(startup)){
+   await startup.waitFor({state:'hidden',timeout:2000}).catch(()=>{});
+   continue;
+  }
+  if(await visible(student)){
+   const grade=student.locator('[data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]');
+   await grade.click({timeout:5000});
+   await student.waitFor({state:'hidden',timeout:5000});
+   continue;
+  }
+  let handled=false;
+  // Never opt into ranking or enter any personal information.
+  for(const label of [/^(Do Not Join the Ranking|ランキングに参加しない)$/, /^(Decide Later|あとで決める)$/, /^(Later|あとで|後で)$/]){
+   const candidate=page.getByText(label,{exact:true}).filter({visible:true}).first();
+   if(await visible(candidate)){
+    if(await candidate.click({timeout:1200}).then(()=>true,()=>false)){handled=true;break;}
+   }
+  }
+  if(handled)continue;
+  try{
+   await menu(page).click({timeout:2200});
+   await page.locator('.mini-game-select-grid').waitFor({timeout:45000});
+   return;
+  }catch(e){lastError=e;}
  }
- await menu(page).click({timeout:45000});
- await page.locator('.mini-game-select-grid').waitFor({timeout:45000});
+ throw new Error('Normal first-run prompts did not clear before the mini-game menu', {cause:lastError});
 }
 async function open(viewport,touch=false){
  const context=await browser.newContext({viewport,hasTouch:touch,locale:'en-US',serviceWorkers:'block'});
@@ -67,6 +91,12 @@ try{
  await canvas.press('f');
  await page.waitForFunction(v=>document.querySelector('[data-fantasia-field]')?.getAttribute('data-fantasia-view')!==v,oldView);
  await canvas.press('f');
+ await page.getByRole('button',{name:/^(Pause|一時停止)$/,exact:true}).click();
+ await field.locator('.gf-pause-menu[open]').waitFor();
+ assert.equal(await field.getAttribute('data-fantasia-paused'),'true');
+ await page.getByRole('button',{name:/^(Resume exploration|探索を再開)$/,exact:true}).click();
+ await field.locator('.gf-pause-menu').waitFor({state:'hidden'});
+ assert.equal(await field.getAttribute('data-fantasia-paused'),'false');
  await page.screenshot({path:join(output,'01-fantasia-desktop.png')});
  await page.locator('[data-fantasia-exit]').click();
  await page.locator('[data-fantasia-title]').waitFor();
