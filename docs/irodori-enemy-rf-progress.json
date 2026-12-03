@@ -69970,6 +69970,621 @@
       },
       "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
       "sha256": "d42ed850859c6be258b6abc4337e1a04c169cb5e5e4f1b04efe3fd997fc0909a"
+    },
+    "vacation-mg_03-skill": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/skill.ogg",
+      "text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "speaker": "ENEMY_VACATION_MG_03",
+      "gender": "female",
+      "seed": 7449182,
+      "seconds": 3.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は珊瑚の水晶錬金術師。外見は珊瑚の水晶錬金術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "raw": {
+        "passed": true,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 3.81,
+        "rms": 0.13753560185432434,
+        "peak": 0.7352702617645264,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4853764474391937
+          },
+          {
+            "text": "消",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9610145092010498
+          },
+          {
+            "text": "練",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.18627750873565674
+          },
+          {
+            "text": "成!",
+            "start": 0.84,
+            "end": 1.4,
+            "probability": 0.8839472532272339
+          },
+          {
+            "text": "七",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.6184709072113037
+          },
+          {
+            "text": "色",
+            "start": 1.82,
+            "end": 2.0,
+            "probability": 0.9813345670700073
+          },
+          {
+            "text": "の",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9976084232330322
+          },
+          {
+            "text": "三",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.6272866725921631
+          },
+          {
+            "text": "五",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.8776246905326843
+          },
+          {
+            "text": "角",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9877927899360657
+          },
+          {
+            "text": "を",
+            "start": 2.68,
+            "end": 2.94,
+            "probability": 0.9916554689407349
+          },
+          {
+            "text": "完成",
+            "start": 2.94,
+            "end": 3.26,
+            "probability": 0.8959084749221802
+          },
+          {
+            "text": "さ",
+            "start": 3.26,
+            "end": 3.5,
+            "probability": 0.9985570311546326
+          },
+          {
+            "text": "せ",
+            "start": 3.5,
+            "end": 3.6,
+            "probability": 0.9997102618217468
+          },
+          {
+            "text": "る!",
+            "start": 3.6,
+            "end": 3.78,
+            "probability": 0.9984002709388733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 3.81,
+        "rms": 0.10716467350721359,
+        "peak": 0.5635095834732056,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4921591579914093
+          },
+          {
+            "text": "消",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9713048338890076
+          },
+          {
+            "text": "練",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.17521324753761292
+          },
+          {
+            "text": "成!",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9114236235618591
+          },
+          {
+            "text": "七",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.6330536603927612
+          },
+          {
+            "text": "色",
+            "start": 1.82,
+            "end": 2.0,
+            "probability": 0.9854953289031982
+          },
+          {
+            "text": "の",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9976951479911804
+          },
+          {
+            "text": "三",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.6119368076324463
+          },
+          {
+            "text": "五",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.8641945123672485
+          },
+          {
+            "text": "角",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9872065782546997
+          },
+          {
+            "text": "を",
+            "start": 2.68,
+            "end": 2.96,
+            "probability": 0.9920388460159302
+          },
+          {
+            "text": "完成",
+            "start": 2.96,
+            "end": 3.26,
+            "probability": 0.9218793511390686
+          },
+          {
+            "text": "さ",
+            "start": 3.26,
+            "end": 3.5,
+            "probability": 0.9988429546356201
+          },
+          {
+            "text": "せ",
+            "start": 3.5,
+            "end": 3.6,
+            "probability": 0.9995715022087097
+          },
+          {
+            "text": "る!",
+            "start": 3.6,
+            "end": 3.78,
+            "probability": 0.9978653788566589
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "601e47cb75050433876546cfaf70967f86fb72d049c2ed6ac92613f92d979d46",
+      "sha256": "23d9ea274c457c67a737588ea9e6b1b288b4e7559828c3a541c2a8f6742f8f3b"
+    },
+    "vacation-mg_03-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/defeat.ogg",
+      "text": "錬成失敗。材料から集め直しね。",
+      "speaker": "ENEMY_VACATION_MG_03",
+      "gender": "female",
+      "seed": 242288292,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は珊瑚の水晶錬金術師。外見は珊瑚の水晶錬金術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "錬成失敗。材料から集め直しね。",
+      "raw": {
+        "passed": true,
+        "transcript": "練成失敗!材料から集め直しね!",
+        "reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "expected_reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.1269749253988266,
+        "peak": 0.7896167039871216,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "練",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.36815372109413147
+          },
+          {
+            "text": "成",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.6714861392974854
+          },
+          {
+            "text": "失",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.9758795499801636
+          },
+          {
+            "text": "敗!",
+            "start": 0.9,
+            "end": 1.6,
+            "probability": 0.9990496635437012
+          },
+          {
+            "text": "材",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.8856826424598694
+          },
+          {
+            "text": "料",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9993875026702881
+          },
+          {
+            "text": "から",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9921482801437378
+          },
+          {
+            "text": "集",
+            "start": 2.4,
+            "end": 2.68,
+            "probability": 0.9791984558105469
+          },
+          {
+            "text": "め",
+            "start": 2.68,
+            "end": 2.84,
+            "probability": 0.9998072981834412
+          },
+          {
+            "text": "直",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.8824215531349182
+          },
+          {
+            "text": "し",
+            "start": 2.96,
+            "end": 3.16,
+            "probability": 0.9979617595672607
+          },
+          {
+            "text": "ね!",
+            "start": 3.16,
+            "end": 3.34,
+            "probability": 0.9928387999534607
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.4,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "練成失敗!材料から集め直しね!",
+        "reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "expected_reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.10532877594232559,
+        "peak": 0.6337690353393555,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "練",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.30464813113212585
+          },
+          {
+            "text": "成",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.6961851119995117
+          },
+          {
+            "text": "失",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.97561115026474
+          },
+          {
+            "text": "敗!",
+            "start": 0.9,
+            "end": 1.6,
+            "probability": 0.9991306364536285
+          },
+          {
+            "text": "材",
+            "start": 1.76,
+            "end": 2.02,
+            "probability": 0.8956832885742188
+          },
+          {
+            "text": "料",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.999323844909668
+          },
+          {
+            "text": "から",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9929819107055664
+          },
+          {
+            "text": "集",
+            "start": 2.4,
+            "end": 2.66,
+            "probability": 0.9832456111907959
+          },
+          {
+            "text": "め",
+            "start": 2.66,
+            "end": 2.84,
+            "probability": 0.9997358918190002
+          },
+          {
+            "text": "直",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.8970043659210205
+          },
+          {
+            "text": "し",
+            "start": 2.96,
+            "end": 3.18,
+            "probability": 0.9970868229866028
+          },
+          {
+            "text": "ね!",
+            "start": 3.18,
+            "end": 3.34,
+            "probability": 0.9918213486671448
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.4,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "601e47cb75050433876546cfaf70967f86fb72d049c2ed6ac92613f92d979d46",
+      "sha256": "d1efa08de723e3400d00a71aed57aab1b9ae67e2e3d7d611f9097b3c7776f5a0"
+    },
+    "vacation-mg_04-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/defeat.ogg",
+      "text": "種明かしは敗者の義務……参ったよ。",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 190705854,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "種明かしは敗者の義務……参ったよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "種明かしは敗者の義務、参ったよ",
+        "reading": "たねあきかしははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1250317394733429,
+        "peak": 0.9783726334571838,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.4756826162338257
+          },
+          {
+            "text": "明",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9177078008651733
+          },
+          {
+            "text": "か",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.7257828116416931
+          },
+          {
+            "text": "し",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9918924570083618
+          },
+          {
+            "text": "は",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9770405292510986
+          },
+          {
+            "text": "敗",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.7023297697305679
+          },
+          {
+            "text": "者",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9866693019866943
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9977253079414368
+          },
+          {
+            "text": "義",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9974350333213806
+          },
+          {
+            "text": "務、",
+            "start": 1.54,
+            "end": 2.08,
+            "probability": 0.9997033476829529
+          },
+          {
+            "text": "参",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9596286416053772
+          },
+          {
+            "text": "った",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.9982050657272339
+          },
+          {
+            "text": "よ",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9951297044754028
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "種明かしは敗者の義務、参ったよ",
+        "reading": "たねあきかしははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.10046778619289398,
+        "peak": 0.8230071663856506,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.409038782119751
+          },
+          {
+            "text": "明",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9189481139183044
+          },
+          {
+            "text": "か",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.7738961577415466
+          },
+          {
+            "text": "し",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9907450675964355
+          },
+          {
+            "text": "は",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9764674305915833
+          },
+          {
+            "text": "敗",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.6800455302000046
+          },
+          {
+            "text": "者",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9855180978775024
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9979838132858276
+          },
+          {
+            "text": "義",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.997514009475708
+          },
+          {
+            "text": "務、",
+            "start": 1.54,
+            "end": 2.08,
+            "probability": 0.9996778964996338
+          },
+          {
+            "text": "参",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9547524750232697
+          },
+          {
+            "text": "った",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.9980997443199158
+          },
+          {
+            "text": "よ",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9946940541267395
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "5f3fdb1afb85986ccae09bb9f82145c4b3fb65480a14892ce63fceb3ade646f7"
     }
   },
   "references": {
@@ -330591,7 +331206,4089 @@
       },
       "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
       "sha256": "b49eda3cd93507fa1ed1a634fb46e967061cf4f7f33b1c3a1ff3cbbfabf9a377"
+    },
+    "vacation-mg_03-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/skill.ogg",
+      "text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "speaker": "ENEMY_VACATION_MG_03",
+      "gender": "female",
+      "seed": 1773834727,
+      "seconds": 4.33,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は珊瑚の水晶錬金術師。外見は珊瑚の水晶錬金術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "raw": {
+        "passed": false,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 4.33,
+        "rms": 0.13808119297027588,
+        "peak": 0.7699669003486633,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.5687408447265625
+          },
+          {
+            "text": "消",
+            "start": 0.36,
+            "end": 0.64,
+            "probability": 0.97240149974823
+          },
+          {
+            "text": "練",
+            "start": 0.64,
+            "end": 0.96,
+            "probability": 0.5035816431045532
+          },
+          {
+            "text": "成!",
+            "start": 0.96,
+            "end": 1.76,
+            "probability": 0.9327372312545776
+          },
+          {
+            "text": "七",
+            "start": 2.2,
+            "end": 2.22,
+            "probability": 0.6018680930137634
+          },
+          {
+            "text": "色",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9940465688705444
+          },
+          {
+            "text": "の",
+            "start": 2.42,
+            "end": 2.74,
+            "probability": 0.997434675693512
+          },
+          {
+            "text": "三",
+            "start": 2.74,
+            "end": 2.86,
+            "probability": 0.5011236667633057
+          },
+          {
+            "text": "五",
+            "start": 2.86,
+            "end": 2.98,
+            "probability": 0.8682000637054443
+          },
+          {
+            "text": "角",
+            "start": 2.98,
+            "end": 3.16,
+            "probability": 0.9927692413330078
+          },
+          {
+            "text": "を",
+            "start": 3.16,
+            "end": 3.4,
+            "probability": 0.9895132184028625
+          },
+          {
+            "text": "完成",
+            "start": 3.4,
+            "end": 3.78,
+            "probability": 0.9532071352005005
+          },
+          {
+            "text": "さ",
+            "start": 3.78,
+            "end": 4.02,
+            "probability": 0.9987512826919556
+          },
+          {
+            "text": "せ",
+            "start": 4.02,
+            "end": 4.14,
+            "probability": 0.9997146725654602
+          },
+          {
+            "text": "る!",
+            "start": 4.14,
+            "end": 4.26,
+            "probability": 0.9945465326309204
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.172875,
+            "end": 1.918542
+          }
+        ],
+        "last_sound": 4.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 4.33,
+        "rms": 0.10606317967176437,
+        "peak": 0.582929253578186,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7179502844810486
+          },
+          {
+            "text": "消",
+            "start": 0.36,
+            "end": 0.64,
+            "probability": 0.9733182787895203
+          },
+          {
+            "text": "練",
+            "start": 0.64,
+            "end": 0.96,
+            "probability": 0.44290268421173096
+          },
+          {
+            "text": "成!",
+            "start": 0.96,
+            "end": 1.78,
+            "probability": 0.936069667339325
+          },
+          {
+            "text": "七",
+            "start": 2.2,
+            "end": 2.24,
+            "probability": 0.563867449760437
+          },
+          {
+            "text": "色",
+            "start": 2.24,
+            "end": 2.42,
+            "probability": 0.9928045868873596
+          },
+          {
+            "text": "の",
+            "start": 2.42,
+            "end": 2.74,
+            "probability": 0.9975396394729614
+          },
+          {
+            "text": "三",
+            "start": 2.74,
+            "end": 2.86,
+            "probability": 0.5036473274230957
+          },
+          {
+            "text": "五",
+            "start": 2.86,
+            "end": 2.98,
+            "probability": 0.8748780488967896
+          },
+          {
+            "text": "角",
+            "start": 2.98,
+            "end": 3.16,
+            "probability": 0.9939006567001343
+          },
+          {
+            "text": "を",
+            "start": 3.16,
+            "end": 3.4,
+            "probability": 0.9885181784629822
+          },
+          {
+            "text": "完成",
+            "start": 3.4,
+            "end": 3.78,
+            "probability": 0.9644688963890076
+          },
+          {
+            "text": "さ",
+            "start": 3.78,
+            "end": 4.02,
+            "probability": 0.998276948928833
+          },
+          {
+            "text": "せ",
+            "start": 4.02,
+            "end": 4.14,
+            "probability": 0.9996825456619263
+          },
+          {
+            "text": "る!",
+            "start": 4.14,
+            "end": 4.3,
+            "probability": 0.9958283305168152
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.232458,
+            "end": 1.989521
+          }
+        ],
+        "last_sound": 4.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "601e47cb75050433876546cfaf70967f86fb72d049c2ed6ac92613f92d979d46",
+      "sha256": "33bed7d61b3738664acc9a460413cee66a07de5a1ef9dfe17d5c2857e7e3d581"
+    },
+    "vacation-mg_03-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/skill.ogg",
+      "text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "speaker": "ENEMY_VACATION_MG_03",
+      "gender": "female",
+      "seed": 7449182,
+      "seconds": 3.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は珊瑚の水晶錬金術師。外見は珊瑚の水晶錬金術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海晶錬成！七色の珊瑚核を完成させる！",
+      "raw": {
+        "passed": true,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 3.81,
+        "rms": 0.13753560185432434,
+        "peak": 0.7352702617645264,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4853764474391937
+          },
+          {
+            "text": "消",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9610145092010498
+          },
+          {
+            "text": "練",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.18627750873565674
+          },
+          {
+            "text": "成!",
+            "start": 0.84,
+            "end": 1.4,
+            "probability": 0.8839472532272339
+          },
+          {
+            "text": "七",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.6184709072113037
+          },
+          {
+            "text": "色",
+            "start": 1.82,
+            "end": 2.0,
+            "probability": 0.9813345670700073
+          },
+          {
+            "text": "の",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9976084232330322
+          },
+          {
+            "text": "三",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.6272866725921631
+          },
+          {
+            "text": "五",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.8776246905326843
+          },
+          {
+            "text": "角",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9877927899360657
+          },
+          {
+            "text": "を",
+            "start": 2.68,
+            "end": 2.94,
+            "probability": 0.9916554689407349
+          },
+          {
+            "text": "完成",
+            "start": 2.94,
+            "end": 3.26,
+            "probability": 0.8959084749221802
+          },
+          {
+            "text": "さ",
+            "start": 3.26,
+            "end": 3.5,
+            "probability": 0.9985570311546326
+          },
+          {
+            "text": "せ",
+            "start": 3.5,
+            "end": 3.6,
+            "probability": 0.9997102618217468
+          },
+          {
+            "text": "る!",
+            "start": 3.6,
+            "end": 3.78,
+            "probability": 0.9984002709388733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "解消練成!七色の三五角を完成させる!",
+        "reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "expected_reading": "かいしょうれんせいなないろのさんごかくをかんせいさせる",
+        "exact": true,
+        "duration": 3.81,
+        "rms": 0.10716467350721359,
+        "peak": 0.5635095834732056,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "解",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.4921591579914093
+          },
+          {
+            "text": "消",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9713048338890076
+          },
+          {
+            "text": "練",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.17521324753761292
+          },
+          {
+            "text": "成!",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9114236235618591
+          },
+          {
+            "text": "七",
+            "start": 1.82,
+            "end": 1.82,
+            "probability": 0.6330536603927612
+          },
+          {
+            "text": "色",
+            "start": 1.82,
+            "end": 2.0,
+            "probability": 0.9854953289031982
+          },
+          {
+            "text": "の",
+            "start": 2.0,
+            "end": 2.28,
+            "probability": 0.9976951479911804
+          },
+          {
+            "text": "三",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.6119368076324463
+          },
+          {
+            "text": "五",
+            "start": 2.4,
+            "end": 2.52,
+            "probability": 0.8641945123672485
+          },
+          {
+            "text": "角",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9872065782546997
+          },
+          {
+            "text": "を",
+            "start": 2.68,
+            "end": 2.96,
+            "probability": 0.9920388460159302
+          },
+          {
+            "text": "完成",
+            "start": 2.96,
+            "end": 3.26,
+            "probability": 0.9218793511390686
+          },
+          {
+            "text": "さ",
+            "start": 3.26,
+            "end": 3.5,
+            "probability": 0.9988429546356201
+          },
+          {
+            "text": "せ",
+            "start": 3.5,
+            "end": 3.6,
+            "probability": 0.9995715022087097
+          },
+          {
+            "text": "る!",
+            "start": 3.6,
+            "end": 3.78,
+            "probability": 0.9978653788566589
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "601e47cb75050433876546cfaf70967f86fb72d049c2ed6ac92613f92d979d46",
+      "sha256": "23d9ea274c457c67a737588ea9e6b1b288b4e7559828c3a541c2a8f6742f8f3b"
+    },
+    "vacation-mg_03-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/defeat.ogg",
+      "text": "錬成失敗。材料から集め直しね。",
+      "speaker": "ENEMY_VACATION_MG_03",
+      "gender": "female",
+      "seed": 242288292,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は珊瑚の水晶錬金術師。外見は珊瑚の水晶錬金術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "錬成失敗。材料から集め直しね。",
+      "raw": {
+        "passed": true,
+        "transcript": "練成失敗!材料から集め直しね!",
+        "reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "expected_reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.1269749253988266,
+        "peak": 0.7896167039871216,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "練",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.36815372109413147
+          },
+          {
+            "text": "成",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.6714861392974854
+          },
+          {
+            "text": "失",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.9758795499801636
+          },
+          {
+            "text": "敗!",
+            "start": 0.9,
+            "end": 1.6,
+            "probability": 0.9990496635437012
+          },
+          {
+            "text": "材",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.8856826424598694
+          },
+          {
+            "text": "料",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9993875026702881
+          },
+          {
+            "text": "から",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9921482801437378
+          },
+          {
+            "text": "集",
+            "start": 2.4,
+            "end": 2.68,
+            "probability": 0.9791984558105469
+          },
+          {
+            "text": "め",
+            "start": 2.68,
+            "end": 2.84,
+            "probability": 0.9998072981834412
+          },
+          {
+            "text": "直",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.8824215531349182
+          },
+          {
+            "text": "し",
+            "start": 2.96,
+            "end": 3.16,
+            "probability": 0.9979617595672607
+          },
+          {
+            "text": "ね!",
+            "start": 3.16,
+            "end": 3.34,
+            "probability": 0.9928387999534607
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.4,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "練成失敗!材料から集め直しね!",
+        "reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "expected_reading": "れんせいしっぱいざいりょうからあつめなおしね",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.10532877594232559,
+        "peak": 0.6337690353393555,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "練",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.30464813113212585
+          },
+          {
+            "text": "成",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.6961851119995117
+          },
+          {
+            "text": "失",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.97561115026474
+          },
+          {
+            "text": "敗!",
+            "start": 0.9,
+            "end": 1.6,
+            "probability": 0.9991306364536285
+          },
+          {
+            "text": "材",
+            "start": 1.76,
+            "end": 2.02,
+            "probability": 0.8956832885742188
+          },
+          {
+            "text": "料",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.999323844909668
+          },
+          {
+            "text": "から",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9929819107055664
+          },
+          {
+            "text": "集",
+            "start": 2.4,
+            "end": 2.66,
+            "probability": 0.9832456111907959
+          },
+          {
+            "text": "め",
+            "start": 2.66,
+            "end": 2.84,
+            "probability": 0.9997358918190002
+          },
+          {
+            "text": "直",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.8970043659210205
+          },
+          {
+            "text": "し",
+            "start": 2.96,
+            "end": 3.18,
+            "probability": 0.9970868229866028
+          },
+          {
+            "text": "ね!",
+            "start": 3.18,
+            "end": 3.34,
+            "probability": 0.9918213486671448
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.4,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "601e47cb75050433876546cfaf70967f86fb72d049c2ed6ac92613f92d979d46",
+      "sha256": "d1efa08de723e3400d00a71aed57aab1b9ae67e2e3d7d611f9097b3c7776f5a0"
+    },
+    "vacation-mg_04-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/skill.ogg",
+      "text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 65796671,
+      "seconds": 4.05,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 4.05,
+        "rms": 0.10987729579210281,
+        "peak": 0.8310731649398804,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.07153409719467163
+          },
+          {
+            "text": "援",
+            "start": 0.48,
+            "end": 0.66,
+            "probability": 0.9814751744270325
+          },
+          {
+            "text": "大",
+            "start": 0.66,
+            "end": 0.82,
+            "probability": 0.8561890125274658
+          },
+          {
+            "text": "技",
+            "start": 0.82,
+            "end": 0.98,
+            "probability": 0.6429116129875183
+          },
+          {
+            "text": "術",
+            "start": 0.98,
+            "end": 1.84,
+            "probability": 0.9998711049556732
+          },
+          {
+            "text": " 浜",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.970806747674942
+          },
+          {
+            "text": "辺",
+            "start": 2.2,
+            "end": 2.3,
+            "probability": 0.879750669002533
+          },
+          {
+            "text": "ご",
+            "start": 2.3,
+            "end": 2.4,
+            "probability": 0.32512903213500977
+          },
+          {
+            "text": "と",
+            "start": 2.4,
+            "end": 2.5,
+            "probability": 0.9985547661781311
+          },
+          {
+            "text": "舞",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.7206392288208008
+          },
+          {
+            "text": "台",
+            "start": 2.7,
+            "end": 2.8,
+            "probability": 0.9979268312454224
+          },
+          {
+            "text": "に",
+            "start": 2.8,
+            "end": 2.96,
+            "probability": 0.9964014291763306
+          },
+          {
+            "text": "変",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.8238605260848999
+          },
+          {
+            "text": "える",
+            "start": 3.1,
+            "end": 3.28,
+            "probability": 0.9822558164596558
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.153437,
+            "end": 1.927312
+          }
+        ],
+        "last_sound": 3.22,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 4.05,
+        "rms": 0.0934017226099968,
+        "peak": 0.7224363088607788,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.08664528280496597
+          },
+          {
+            "text": "援",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.984059602022171
+          },
+          {
+            "text": "大",
+            "start": 0.66,
+            "end": 0.82,
+            "probability": 0.8540274500846863
+          },
+          {
+            "text": "技",
+            "start": 0.82,
+            "end": 0.98,
+            "probability": 0.5870254039764404
+          },
+          {
+            "text": "術",
+            "start": 0.98,
+            "end": 1.84,
+            "probability": 0.9998619258403778
+          },
+          {
+            "text": " 浜",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.9740676581859589
+          },
+          {
+            "text": "辺",
+            "start": 2.18,
+            "end": 2.3,
+            "probability": 0.8973839581012726
+          },
+          {
+            "text": "ご",
+            "start": 2.3,
+            "end": 2.4,
+            "probability": 0.33963271975517273
+          },
+          {
+            "text": "と",
+            "start": 2.4,
+            "end": 2.5,
+            "probability": 0.9986053109169006
+          },
+          {
+            "text": "舞",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.7054402828216553
+          },
+          {
+            "text": "台",
+            "start": 2.7,
+            "end": 2.78,
+            "probability": 0.9973556995391846
+          },
+          {
+            "text": "に",
+            "start": 2.78,
+            "end": 2.94,
+            "probability": 0.9953122138977051
+          },
+          {
+            "text": "変",
+            "start": 2.94,
+            "end": 3.1,
+            "probability": 0.8272679448127747
+          },
+          {
+            "text": "える",
+            "start": 3.1,
+            "end": 3.28,
+            "probability": 0.9770529270172119
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.199604,
+            "end": 1.979146
+          }
+        ],
+        "last_sound": 3.22,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "2538a673333ab09ca5e6dbe3ebbbc68cdbfcae5f39944478d0cc2f7a9b728632"
+    },
+    "vacation-mg_04-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/skill.ogg",
+      "text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 1074516709,
+      "seconds": 3.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 3.56,
+        "rms": 0.11481061577796936,
+        "peak": 0.8109177350997925,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.08912578225135803
+          },
+          {
+            "text": "援",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9858899116516113
+          },
+          {
+            "text": "大",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.8396739959716797
+          },
+          {
+            "text": "技",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.7297413945198059
+          },
+          {
+            "text": "術",
+            "start": 0.92,
+            "end": 1.74,
+            "probability": 0.9913889169692993
+          },
+          {
+            "text": " 浜",
+            "start": 1.92,
+            "end": 2.1,
+            "probability": 0.9747779667377472
+          },
+          {
+            "text": "辺",
+            "start": 2.1,
+            "end": 2.18,
+            "probability": 0.966732382774353
+          },
+          {
+            "text": "ご",
+            "start": 2.18,
+            "end": 2.32,
+            "probability": 0.46835848689079285
+          },
+          {
+            "text": "と",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.9986139535903931
+          },
+          {
+            "text": "舞",
+            "start": 2.46,
+            "end": 2.68,
+            "probability": 0.9074898958206177
+          },
+          {
+            "text": "台",
+            "start": 2.68,
+            "end": 2.78,
+            "probability": 0.9976657629013062
+          },
+          {
+            "text": "に",
+            "start": 2.78,
+            "end": 2.96,
+            "probability": 0.996377170085907
+          },
+          {
+            "text": "変",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.8408819437026978
+          },
+          {
+            "text": "える",
+            "start": 3.12,
+            "end": 3.28,
+            "probability": 0.9855393171310425
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.092375,
+            "end": 1.774417
+          }
+        ],
+        "last_sound": 3.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 3.56,
+        "rms": 0.10159175843000412,
+        "peak": 0.7201446294784546,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.08696409314870834
+          },
+          {
+            "text": "援",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9851816892623901
+          },
+          {
+            "text": "大",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.8033626675605774
+          },
+          {
+            "text": "技",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.7251630425453186
+          },
+          {
+            "text": "術",
+            "start": 0.92,
+            "end": 1.72,
+            "probability": 0.9935117363929749
+          },
+          {
+            "text": " 浜",
+            "start": 1.92,
+            "end": 2.1,
+            "probability": 0.9696654081344604
+          },
+          {
+            "text": "辺",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.963180273771286
+          },
+          {
+            "text": "ご",
+            "start": 2.2,
+            "end": 2.3,
+            "probability": 0.42505213618278503
+          },
+          {
+            "text": "と",
+            "start": 2.3,
+            "end": 2.46,
+            "probability": 0.9983646273612976
+          },
+          {
+            "text": "舞",
+            "start": 2.46,
+            "end": 2.68,
+            "probability": 0.8677910566329956
+          },
+          {
+            "text": "台",
+            "start": 2.68,
+            "end": 2.8,
+            "probability": 0.9970138072967529
+          },
+          {
+            "text": "に",
+            "start": 2.8,
+            "end": 2.96,
+            "probability": 0.9960734844207764
+          },
+          {
+            "text": "変",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.8085131645202637
+          },
+          {
+            "text": "える",
+            "start": 3.12,
+            "end": 3.28,
+            "probability": 0.9837244749069214
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.094875,
+            "end": 1.777521
+          }
+        ],
+        "last_sound": 3.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "676839e0c4b00bac2bc002ebc5a88596cc7172e236b205e2865fd3bfcf21b65f"
+    },
+    "vacation-mg_04-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/skill.ogg",
+      "text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 103674151,
+      "seconds": 4.54,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "紫影大奇術！浜辺ごと舞台に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 4.54,
+        "rms": 0.11458387225866318,
+        "peak": 0.7769825458526611,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.09246152639389038
+          },
+          {
+            "text": "援",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.9755960702896118
+          },
+          {
+            "text": "大",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.8175402283668518
+          },
+          {
+            "text": "技",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.5678294897079468
+          },
+          {
+            "text": "術",
+            "start": 1.2,
+            "end": 2.18,
+            "probability": 0.9991620779037476
+          },
+          {
+            "text": " 浜",
+            "start": 2.4,
+            "end": 2.58,
+            "probability": 0.9687255620956421
+          },
+          {
+            "text": "辺",
+            "start": 2.58,
+            "end": 2.72,
+            "probability": 0.9642359614372253
+          },
+          {
+            "text": "ご",
+            "start": 2.72,
+            "end": 2.84,
+            "probability": 0.585010290145874
+          },
+          {
+            "text": "と",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.9984320998191833
+          },
+          {
+            "text": "舞",
+            "start": 2.96,
+            "end": 3.18,
+            "probability": 0.8406155109405518
+          },
+          {
+            "text": "台",
+            "start": 3.18,
+            "end": 3.3,
+            "probability": 0.9973588585853577
+          },
+          {
+            "text": "に",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9956414699554443
+          },
+          {
+            "text": "変",
+            "start": 3.46,
+            "end": 3.64,
+            "probability": 0.7812624573707581
+          },
+          {
+            "text": "える",
+            "start": 3.64,
+            "end": 3.88,
+            "probability": 0.9815225601196289
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.393917,
+            "end": 2.262229
+          }
+        ],
+        "last_sound": 3.8000000000000003,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "支援大技術 浜辺ごと舞台に変える",
+        "reading": "しえんおおわざじゅつはまべごとぶたいにかえる",
+        "expected_reading": "しえいだいきじゅつはまべごとぶたいにかえる",
+        "exact": false,
+        "duration": 4.54,
+        "rms": 0.096392422914505,
+        "peak": 0.6560797095298767,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "支",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.09982024133205414
+          },
+          {
+            "text": "援",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.9764037430286407
+          },
+          {
+            "text": "大",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.7719091176986694
+          },
+          {
+            "text": "技",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.5017510056495667
+          },
+          {
+            "text": "術",
+            "start": 1.2,
+            "end": 2.18,
+            "probability": 0.9994863569736481
+          },
+          {
+            "text": " 浜",
+            "start": 2.4,
+            "end": 2.6,
+            "probability": 0.965427964925766
+          },
+          {
+            "text": "辺",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.9635904133319855
+          },
+          {
+            "text": "ご",
+            "start": 2.72,
+            "end": 2.84,
+            "probability": 0.569924533367157
+          },
+          {
+            "text": "と",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.9987591505050659
+          },
+          {
+            "text": "舞",
+            "start": 2.96,
+            "end": 3.18,
+            "probability": 0.8038488626480103
+          },
+          {
+            "text": "台",
+            "start": 3.18,
+            "end": 3.3,
+            "probability": 0.9978117346763611
+          },
+          {
+            "text": "に",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9963797926902771
+          },
+          {
+            "text": "変",
+            "start": 3.46,
+            "end": 3.64,
+            "probability": 0.7678558826446533
+          },
+          {
+            "text": "える",
+            "start": 3.64,
+            "end": 3.9,
+            "probability": 0.9826738238334656
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.453896,
+            "end": 2.32225
+          }
+        ],
+        "last_sound": 3.8000000000000003,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "812643684a29dec0691aa3ad015511349c0ca65cd1e9d4767a0175c1aef827e3"
+    },
+    "vacation-mg_04-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/defeat.ogg",
+      "text": "種明かしは敗者の義務……参ったよ。",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 1133022389,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "種明かしは敗者の義務……参ったよ。",
+      "raw": {
+        "passed": false,
+        "transcript": "タネアカスは敗者の義務 参ったよ",
+        "reading": "たねあかすははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.1206316128373146,
+        "peak": 0.9802563190460205,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.4901809096336365
+          },
+          {
+            "text": "ネ",
+            "start": 0.24,
+            "end": 0.38,
+            "probability": 0.9943920969963074
+          },
+          {
+            "text": "ア",
+            "start": 0.38,
+            "end": 0.5,
+            "probability": 0.8497783541679382
+          },
+          {
+            "text": "カ",
+            "start": 0.5,
+            "end": 0.6,
+            "probability": 0.981888473033905
+          },
+          {
+            "text": "ス",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.9975422620773315
+          },
+          {
+            "text": "は",
+            "start": 0.72,
+            "end": 0.84,
+            "probability": 0.9801525473594666
+          },
+          {
+            "text": "敗",
+            "start": 0.84,
+            "end": 1.08,
+            "probability": 0.617958627641201
+          },
+          {
+            "text": "者",
+            "start": 1.08,
+            "end": 1.18,
+            "probability": 0.77996426820755
+          },
+          {
+            "text": "の",
+            "start": 1.18,
+            "end": 1.36,
+            "probability": 0.9973133206367493
+          },
+          {
+            "text": "義",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.997646152973175
+          },
+          {
+            "text": "務",
+            "start": 1.48,
+            "end": 2.38,
+            "probability": 0.9993799924850464
+          },
+          {
+            "text": " 参",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9602795839309692
+          },
+          {
+            "text": "った",
+            "start": 2.82,
+            "end": 3.04,
+            "probability": 0.9978947043418884
+          },
+          {
+            "text": "よ",
+            "start": 3.04,
+            "end": 3.28,
+            "probability": 0.9947745203971863
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.556333,
+            "end": 2.359854
+          }
+        ],
+        "last_sound": 3.14,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "タネアカスは敗者の義務、参ったよ",
+        "reading": "たねあかすははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.09587455540895462,
+        "peak": 0.7886123657226562,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.41694843769073486
+          },
+          {
+            "text": "ネ",
+            "start": 0.26,
+            "end": 0.38,
+            "probability": 0.9942536652088165
+          },
+          {
+            "text": "ア",
+            "start": 0.38,
+            "end": 0.5,
+            "probability": 0.8267353773117065
+          },
+          {
+            "text": "カ",
+            "start": 0.5,
+            "end": 0.6,
+            "probability": 0.9856744408607483
+          },
+          {
+            "text": "ス",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.9978356957435608
+          },
+          {
+            "text": "は",
+            "start": 0.72,
+            "end": 0.84,
+            "probability": 0.9758363962173462
+          },
+          {
+            "text": "敗",
+            "start": 0.84,
+            "end": 1.08,
+            "probability": 0.6244918182492256
+          },
+          {
+            "text": "者",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.819995641708374
+          },
+          {
+            "text": "の",
+            "start": 1.2,
+            "end": 1.36,
+            "probability": 0.9969881176948547
+          },
+          {
+            "text": "義",
+            "start": 1.36,
+            "end": 1.48,
+            "probability": 0.9973307847976685
+          },
+          {
+            "text": "務、",
+            "start": 1.48,
+            "end": 2.38,
+            "probability": 0.9995123147964478
+          },
+          {
+            "text": "参",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9461406767368317
+          },
+          {
+            "text": "った",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9978784322738647
+          },
+          {
+            "text": "よ",
+            "start": 3.04,
+            "end": 3.26,
+            "probability": 0.9940154552459717
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.551458,
+            "end": 2.362625
+          }
+        ],
+        "last_sound": 3.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "b8d7430d7548961395a9e7d3d9c5d55920f2b8cb70e48114b7f130f66473e21e"
+    },
+    "vacation-mg_04-defeat-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/defeat.ogg",
+      "text": "種明かしは敗者の義務……参ったよ。",
+      "speaker": "ENEMY_VACATION_MG_04",
+      "gender": "male",
+      "seed": 190705854,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "種明かしは敗者の義務……参ったよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "種明かしは敗者の義務、参ったよ",
+        "reading": "たねあきかしははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.1250317394733429,
+        "peak": 0.9783726334571838,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.4756826162338257
+          },
+          {
+            "text": "明",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9177078008651733
+          },
+          {
+            "text": "か",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.7257828116416931
+          },
+          {
+            "text": "し",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9918924570083618
+          },
+          {
+            "text": "は",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9770405292510986
+          },
+          {
+            "text": "敗",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.7023297697305679
+          },
+          {
+            "text": "者",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9866693019866943
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9977253079414368
+          },
+          {
+            "text": "義",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9974350333213806
+          },
+          {
+            "text": "務、",
+            "start": 1.54,
+            "end": 2.08,
+            "probability": 0.9997033476829529
+          },
+          {
+            "text": "参",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9596286416053772
+          },
+          {
+            "text": "った",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.9982050657272339
+          },
+          {
+            "text": "よ",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9951297044754028
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "種明かしは敗者の義務、参ったよ",
+        "reading": "たねあきかしははいしゃのぎむまいったよ",
+        "expected_reading": "たねあきかしははいしゃのぎむまいったよ",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.10046778619289398,
+        "peak": 0.8230071663856506,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "種",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.409038782119751
+          },
+          {
+            "text": "明",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9189481139183044
+          },
+          {
+            "text": "か",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.7738961577415466
+          },
+          {
+            "text": "し",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9907450675964355
+          },
+          {
+            "text": "は",
+            "start": 0.74,
+            "end": 0.88,
+            "probability": 0.9764674305915833
+          },
+          {
+            "text": "敗",
+            "start": 0.88,
+            "end": 1.12,
+            "probability": 0.6800455302000046
+          },
+          {
+            "text": "者",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9855180978775024
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.44,
+            "probability": 0.9979838132858276
+          },
+          {
+            "text": "義",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.997514009475708
+          },
+          {
+            "text": "務、",
+            "start": 1.54,
+            "end": 2.08,
+            "probability": 0.9996778964996338
+          },
+          {
+            "text": "参",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9547524750232697
+          },
+          {
+            "text": "った",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.9980997443199158
+          },
+          {
+            "text": "よ",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9946940541267395
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.66,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
+      "sha256": "5f3fdb1afb85986ccae09bb9f82145c4b3fb65480a14892ce63fceb3ade646f7"
+    },
+    "vacation-mg_09-defense-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defense.ogg",
+      "text": "厚手の鍋なら魔法だって受けられる！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 646253962,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "厚手の鍋なら魔法だって受けられる！",
+      "raw": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.63,
+        "rms": 0.12130555510520935,
+        "peak": 0.922743558883667,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5600888133049011
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.6417611837387085
+          },
+          {
+            "text": "の",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9735087156295776
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9753761291503906
+          },
+          {
+            "text": "なら",
+            "start": 0.98,
+            "end": 1.68,
+            "probability": 0.974406361579895
+          },
+          {
+            "text": "魔",
+            "start": 1.68,
+            "end": 2.14,
+            "probability": 0.7460857629776001
+          },
+          {
+            "text": "法",
+            "start": 2.14,
+            "end": 2.32,
+            "probability": 0.9949623346328735
+          },
+          {
+            "text": "だ",
+            "start": 2.32,
+            "end": 2.48,
+            "probability": 0.9549036622047424
+          },
+          {
+            "text": "って",
+            "start": 2.48,
+            "end": 2.66,
+            "probability": 0.9698838591575623
+          },
+          {
+            "text": "受",
+            "start": 2.66,
+            "end": 2.86,
+            "probability": 0.9591578841209412
+          },
+          {
+            "text": "け",
+            "start": 2.86,
+            "end": 2.96,
+            "probability": 0.9987786412239075
+          },
+          {
+            "text": "ら",
+            "start": 2.96,
+            "end": 3.08,
+            "probability": 0.988021731376648
+          },
+          {
+            "text": "れる",
+            "start": 3.08,
+            "end": 3.24,
+            "probability": 0.9899303913116455
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.63,
+        "rms": 0.10495976358652115,
+        "peak": 0.7937347888946533,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5100570917129517
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.6572539806365967
+          },
+          {
+            "text": "の",
+            "start": 0.66,
+            "end": 0.8,
+            "probability": 0.9737749695777893
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9661490321159363
+          },
+          {
+            "text": "なら",
+            "start": 0.98,
+            "end": 1.68,
+            "probability": 0.9709357023239136
+          },
+          {
+            "text": "魔",
+            "start": 1.68,
+            "end": 2.14,
+            "probability": 0.7527799010276794
+          },
+          {
+            "text": "法",
+            "start": 2.14,
+            "end": 2.32,
+            "probability": 0.9945130348205566
+          },
+          {
+            "text": "だ",
+            "start": 2.32,
+            "end": 2.48,
+            "probability": 0.9505727887153625
+          },
+          {
+            "text": "って",
+            "start": 2.48,
+            "end": 2.64,
+            "probability": 0.9633580446243286
+          },
+          {
+            "text": "受",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9491329789161682
+          },
+          {
+            "text": "け",
+            "start": 2.86,
+            "end": 2.96,
+            "probability": 0.9988539218902588
+          },
+          {
+            "text": "ら",
+            "start": 2.96,
+            "end": 3.08,
+            "probability": 0.9780410528182983
+          },
+          {
+            "text": "れる",
+            "start": 3.08,
+            "end": 3.24,
+            "probability": 0.9880349040031433
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "6cd6075462828b833a4fe5a536ebaeca31f83b233cc128ae47c8eea50857dfb0"
+    },
+    "vacation-mg_09-defense-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defense.ogg",
+      "text": "厚手の鍋なら魔法だって受けられる！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 569122510,
+      "seconds": 3.19,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "厚手の鍋なら魔法だって受けられる！",
+      "raw": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.19,
+        "rms": 0.12733113765716553,
+        "peak": 0.9563776254653931,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5052908658981323
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.68,
+            "probability": 0.5785806179046631
+          },
+          {
+            "text": "の",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9739842414855957
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.987138569355011
+          },
+          {
+            "text": "なら",
+            "start": 0.98,
+            "end": 1.4,
+            "probability": 0.9792544841766357
+          },
+          {
+            "text": "魔",
+            "start": 1.4,
+            "end": 1.78,
+            "probability": 0.8906920552253723
+          },
+          {
+            "text": "法",
+            "start": 1.78,
+            "end": 1.92,
+            "probability": 0.997675359249115
+          },
+          {
+            "text": "だ",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9526512622833252
+          },
+          {
+            "text": "って",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.9712970852851868
+          },
+          {
+            "text": "受",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9379038214683533
+          },
+          {
+            "text": "け",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.9988288283348083
+          },
+          {
+            "text": "ら",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9870611429214478
+          },
+          {
+            "text": "れる",
+            "start": 2.62,
+            "end": 2.76,
+            "probability": 0.989133894443512
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.72,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.19,
+        "rms": 0.10442344844341278,
+        "peak": 0.78664231300354,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.49710771441459656
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.68,
+            "probability": 0.6458669900894165
+          },
+          {
+            "text": "の",
+            "start": 0.68,
+            "end": 0.8,
+            "probability": 0.9736520051956177
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9818130731582642
+          },
+          {
+            "text": "なら",
+            "start": 0.98,
+            "end": 1.38,
+            "probability": 0.9781555533409119
+          },
+          {
+            "text": "魔",
+            "start": 1.38,
+            "end": 1.78,
+            "probability": 0.8629637956619263
+          },
+          {
+            "text": "法",
+            "start": 1.78,
+            "end": 1.92,
+            "probability": 0.9973536729812622
+          },
+          {
+            "text": "だ",
+            "start": 1.92,
+            "end": 2.06,
+            "probability": 0.957230269908905
+          },
+          {
+            "text": "って",
+            "start": 2.06,
+            "end": 2.22,
+            "probability": 0.9729754328727722
+          },
+          {
+            "text": "受",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9163874387741089
+          },
+          {
+            "text": "け",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.9988111257553101
+          },
+          {
+            "text": "ら",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9855765700340271
+          },
+          {
+            "text": "れる",
+            "start": 2.62,
+            "end": 2.76,
+            "probability": 0.9907506108283997
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.72,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "717a7a9917cbd9e1e6d1c328ad1318506454dfea9221cc515fddc4b439b2f4f4"
+    },
+    "vacation-mg_09-defense-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defense.ogg",
+      "text": "厚手の鍋なら魔法だって受けられる！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 1972858719,
+      "seconds": 4.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "厚手の鍋なら魔法だって受けられる！",
+      "raw": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 4.07,
+        "rms": 0.12908919155597687,
+        "peak": 0.8732262849807739,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5778881907463074
+          },
+          {
+            "text": "で",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.655601441860199
+          },
+          {
+            "text": "の",
+            "start": 0.72,
+            "end": 0.86,
+            "probability": 0.9818679094314575
+          },
+          {
+            "text": "鍋",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9823791682720184
+          },
+          {
+            "text": "なら",
+            "start": 1.06,
+            "end": 1.66,
+            "probability": 0.973625659942627
+          },
+          {
+            "text": "魔",
+            "start": 1.66,
+            "end": 2.18,
+            "probability": 0.7673004865646362
+          },
+          {
+            "text": "法",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.996460497379303
+          },
+          {
+            "text": "だ",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.9658764600753784
+          },
+          {
+            "text": "って",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9757286906242371
+          },
+          {
+            "text": "受",
+            "start": 2.86,
+            "end": 3.14,
+            "probability": 0.9337727427482605
+          },
+          {
+            "text": "け",
+            "start": 3.14,
+            "end": 3.26,
+            "probability": 0.9991865754127502
+          },
+          {
+            "text": "ら",
+            "start": 3.26,
+            "end": 3.42,
+            "probability": 0.9849207997322083
+          },
+          {
+            "text": "れる",
+            "start": 3.42,
+            "end": 3.62,
+            "probability": 0.990868330001831
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 4.07,
+        "rms": 0.11720167845487595,
+        "peak": 0.7872825264930725,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5615543127059937
+          },
+          {
+            "text": "で",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.5902456045150757
+          },
+          {
+            "text": "の",
+            "start": 0.72,
+            "end": 0.84,
+            "probability": 0.9713053703308105
+          },
+          {
+            "text": "鍋",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9766365885734558
+          },
+          {
+            "text": "なら",
+            "start": 1.06,
+            "end": 1.66,
+            "probability": 0.9733625650405884
+          },
+          {
+            "text": "魔",
+            "start": 1.66,
+            "end": 2.18,
+            "probability": 0.7977530360221863
+          },
+          {
+            "text": "法",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9963085055351257
+          },
+          {
+            "text": "だ",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.9573332667350769
+          },
+          {
+            "text": "って",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9714204668998718
+          },
+          {
+            "text": "受",
+            "start": 2.86,
+            "end": 3.14,
+            "probability": 0.9285168051719666
+          },
+          {
+            "text": "け",
+            "start": 3.14,
+            "end": 3.26,
+            "probability": 0.9991375207901001
+          },
+          {
+            "text": "ら",
+            "start": 3.26,
+            "end": 3.42,
+            "probability": 0.9812096953392029
+          },
+          {
+            "text": "れる",
+            "start": 3.42,
+            "end": 3.62,
+            "probability": 0.98879075050354
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "dbc058a753a9fa96116408546c8182631a003cbda8dd3b99482e7f5928fe133d"
+    },
+    "vacation-mg_09-damage-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/damage.ogg",
+      "text": "熱っ！料理人を焼くなよ！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 1907451728,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "熱っ！料理人を焼くなよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "スッ!料理人を焼くなよ!",
+        "reading": "すっりょうりにんをやくなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.11204438656568527,
+        "peak": 0.7595735788345337,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ス",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.19246548414230347
+          },
+          {
+            "text": "ッ!",
+            "start": 0.44,
+            "end": 0.98,
+            "probability": 0.8144168257713318
+          },
+          {
+            "text": "料",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.5750154256820679
+          },
+          {
+            "text": "理",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9999417066574097
+          },
+          {
+            "text": "人",
+            "start": 1.44,
+            "end": 1.52,
+            "probability": 0.9776174426078796
+          },
+          {
+            "text": "を",
+            "start": 1.52,
+            "end": 1.66,
+            "probability": 0.9832575917243958
+          },
+          {
+            "text": "焼",
+            "start": 1.66,
+            "end": 1.84,
+            "probability": 0.7862848043441772
+          },
+          {
+            "text": "く",
+            "start": 1.84,
+            "end": 1.94,
+            "probability": 0.9947957396507263
+          },
+          {
+            "text": "な",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9903458952903748
+          },
+          {
+            "text": "よ!",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.9978662133216858
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "スッ!料理人を焼くなよ!",
+        "reading": "すっりょうりにんをやくなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.09033419191837311,
+        "peak": 0.6208742260932922,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ス",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.2139708399772644
+          },
+          {
+            "text": "ッ!",
+            "start": 0.44,
+            "end": 0.98,
+            "probability": 0.8020868301391602
+          },
+          {
+            "text": "料",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.53926020860672
+          },
+          {
+            "text": "理",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9999499320983887
+          },
+          {
+            "text": "人",
+            "start": 1.44,
+            "end": 1.52,
+            "probability": 0.9734159111976624
+          },
+          {
+            "text": "を",
+            "start": 1.52,
+            "end": 1.66,
+            "probability": 0.9811462163925171
+          },
+          {
+            "text": "焼",
+            "start": 1.66,
+            "end": 1.84,
+            "probability": 0.7750119566917419
+          },
+          {
+            "text": "く",
+            "start": 1.84,
+            "end": 1.94,
+            "probability": 0.9939894676208496
+          },
+          {
+            "text": "な",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9892347455024719
+          },
+          {
+            "text": "よ!",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.9975072741508484
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "65268529b9b1e04bfec46badf818a6ba46fc88055567868ff6255b48b775a302"
+    },
+    "vacation-mg_09-damage-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/damage.ogg",
+      "text": "熱っ！料理人を焼くなよ！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 415129283,
+      "seconds": 2.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "熱っ！料理人を焼くなよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "あっつ!料理人を焼くなよ!",
+        "reading": "あっつりょうりにんをやくなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.11967425793409348,
+        "peak": 0.8236910104751587,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あっ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.05475347861647606
+          },
+          {
+            "text": "つ!",
+            "start": 0.36,
+            "end": 0.78,
+            "probability": 0.9924972057342529
+          },
+          {
+            "text": "料",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.5930665135383606
+          },
+          {
+            "text": "理",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.999954342842102
+          },
+          {
+            "text": "人",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.9628244638442993
+          },
+          {
+            "text": "を",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9739476442337036
+          },
+          {
+            "text": "焼",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.6133501827716827
+          },
+          {
+            "text": "く",
+            "start": 1.66,
+            "end": 1.76,
+            "probability": 0.9921360015869141
+          },
+          {
+            "text": "な",
+            "start": 1.76,
+            "end": 1.84,
+            "probability": 0.9943439960479736
+          },
+          {
+            "text": "よ!",
+            "start": 1.84,
+            "end": 1.96,
+            "probability": 0.9988293051719666
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "パッツ!料理人を訳なよ!",
+        "reading": "ぱっつりょうりにんをわけなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.09629671275615692,
+        "peak": 0.6193504929542542,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "パ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.07826980948448181
+          },
+          {
+            "text": "ッ",
+            "start": 0.32,
+            "end": 0.42,
+            "probability": 0.8192836046218872
+          },
+          {
+            "text": "ツ!",
+            "start": 0.42,
+            "end": 0.78,
+            "probability": 0.9361423850059509
+          },
+          {
+            "text": "料",
+            "start": 0.94,
+            "end": 1.16,
+            "probability": 0.6568459868431091
+          },
+          {
+            "text": "理",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.9999560117721558
+          },
+          {
+            "text": "人",
+            "start": 1.28,
+            "end": 1.36,
+            "probability": 0.9650338888168335
+          },
+          {
+            "text": "を",
+            "start": 1.36,
+            "end": 1.5,
+            "probability": 0.9624669551849365
+          },
+          {
+            "text": "訳",
+            "start": 1.5,
+            "end": 1.72,
+            "probability": 0.6585451513528824
+          },
+          {
+            "text": "な",
+            "start": 1.72,
+            "end": 1.84,
+            "probability": 0.8928737044334412
+          },
+          {
+            "text": "よ!",
+            "start": 1.84,
+            "end": 1.98,
+            "probability": 0.9953920841217041
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "526f209fa688a6fb771f901435795bbe0facd4fde8f92543f11ea69095533de5"
+    },
+    "vacation-mg_09-damage-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/damage.ogg",
+      "text": "熱っ！料理人を焼くなよ！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 1102914106,
+      "seconds": 2.97,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "熱っ！料理人を焼くなよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "熱い!料理人を焼くなよ!",
+        "reading": "あついりょうりにんをやくなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.11491692066192627,
+        "peak": 0.7439019680023193,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5489425659179688
+          },
+          {
+            "text": "い!",
+            "start": 0.52,
+            "end": 1.24,
+            "probability": 0.8248288035392761
+          },
+          {
+            "text": "料",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.5224733352661133
+          },
+          {
+            "text": "理",
+            "start": 1.6,
+            "end": 1.72,
+            "probability": 0.9999735355377197
+          },
+          {
+            "text": "人",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.9432864785194397
+          },
+          {
+            "text": "を",
+            "start": 1.82,
+            "end": 1.96,
+            "probability": 0.9511067271232605
+          },
+          {
+            "text": "焼",
+            "start": 1.96,
+            "end": 2.14,
+            "probability": 0.721331775188446
+          },
+          {
+            "text": "く",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.9757275581359863
+          },
+          {
+            "text": "な",
+            "start": 2.26,
+            "end": 2.36,
+            "probability": 0.9855028390884399
+          },
+          {
+            "text": "よ!",
+            "start": 2.36,
+            "end": 2.56,
+            "probability": 0.9975899457931519
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "熱い!料理人を焼くなよ!",
+        "reading": "あついりょうりにんをやくなよ",
+        "expected_reading": "あつっりょうりにんをやくなよ",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.09133438766002655,
+        "peak": 0.5297291874885559,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.509716272354126
+          },
+          {
+            "text": "い!",
+            "start": 0.52,
+            "end": 1.24,
+            "probability": 0.7862619757652283
+          },
+          {
+            "text": "料",
+            "start": 1.4,
+            "end": 1.6,
+            "probability": 0.533215343952179
+          },
+          {
+            "text": "理",
+            "start": 1.6,
+            "end": 1.72,
+            "probability": 0.9999740123748779
+          },
+          {
+            "text": "人",
+            "start": 1.72,
+            "end": 1.82,
+            "probability": 0.9309457540512085
+          },
+          {
+            "text": "を",
+            "start": 1.82,
+            "end": 1.96,
+            "probability": 0.9534655213356018
+          },
+          {
+            "text": "焼",
+            "start": 1.96,
+            "end": 2.14,
+            "probability": 0.7554888129234314
+          },
+          {
+            "text": "く",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.9759963750839233
+          },
+          {
+            "text": "な",
+            "start": 2.26,
+            "end": 2.36,
+            "probability": 0.9837861657142639
+          },
+          {
+            "text": "よ!",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9974621534347534
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.706083,
+            "end": 1.265667
+          }
+        ],
+        "last_sound": 2.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "a4ac6423ba0f9677a4204fca3a7e1b66e5ce6c8005707c0822c2f90bd6582189"
+    },
+    "vacation-mg_10-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/skill.ogg",
+      "text": "白金日輪盾！真昼の光を全部受ける！",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 650332437,
+      "seconds": 4.19,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白金日輪盾！真昼の光を全部受ける！",
+      "raw": {
+        "passed": false,
+        "transcript": "ハッキン日輪たて真昼の光を全部受ける",
+        "reading": "はっきんにちりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.12440535426139832,
+        "peak": 1.0044662952423096,
+        "clip_fraction": 1.4916467780429595e-05,
+        "words": [
+          {
+            "text": "ハ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.22915877401828766
+          },
+          {
+            "text": "ッ",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9891908168792725
+          },
+          {
+            "text": "キ",
+            "start": 0.62,
+            "end": 0.68,
+            "probability": 0.9962510466575623
+          },
+          {
+            "text": "ン",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.7061007022857666
+          },
+          {
+            "text": "日",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.6761813759803772
+          },
+          {
+            "text": "輪",
+            "start": 1.02,
+            "end": 1.26,
+            "probability": 0.9734114110469818
+          },
+          {
+            "text": "た",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.3427847623825073
+          },
+          {
+            "text": "て",
+            "start": 1.36,
+            "end": 1.94,
+            "probability": 0.9752492308616638
+          },
+          {
+            "text": "真",
+            "start": 1.94,
+            "end": 2.18,
+            "probability": 0.6062497496604919
+          },
+          {
+            "text": "昼",
+            "start": 2.18,
+            "end": 2.36,
+            "probability": 0.9958970546722412
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.9933912754058838
+          },
+          {
+            "text": "光",
+            "start": 2.54,
+            "end": 2.74,
+            "probability": 0.9729362726211548
+          },
+          {
+            "text": "を",
+            "start": 2.74,
+            "end": 3.04,
+            "probability": 0.985451877117157
+          },
+          {
+            "text": "全部",
+            "start": 3.04,
+            "end": 3.32,
+            "probability": 0.9275590181350708
+          },
+          {
+            "text": "受",
+            "start": 3.32,
+            "end": 3.56,
+            "probability": 0.934892475605011
+          },
+          {
+            "text": "ける",
+            "start": 3.56,
+            "end": 3.76,
+            "probability": 0.9827630519866943
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ハッキン日輪たて真昼の光を全部受ける",
+        "reading": "はっきんにちりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.11129523813724518,
+        "peak": 0.8467687368392944,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ハ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.16159687936306
+          },
+          {
+            "text": "ッ",
+            "start": 0.54,
+            "end": 0.62,
+            "probability": 0.9877486824989319
+          },
+          {
+            "text": "キ",
+            "start": 0.62,
+            "end": 0.68,
+            "probability": 0.9953829646110535
+          },
+          {
+            "text": "ン",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.6834908127784729
+          },
+          {
+            "text": "日",
+            "start": 0.86,
+            "end": 1.02,
+            "probability": 0.7376570105552673
+          },
+          {
+            "text": "輪",
+            "start": 1.02,
+            "end": 1.26,
+            "probability": 0.9746972918510437
+          },
+          {
+            "text": "た",
+            "start": 1.26,
+            "end": 1.36,
+            "probability": 0.32755011320114136
+          },
+          {
+            "text": "て",
+            "start": 1.36,
+            "end": 1.94,
+            "probability": 0.9796997904777527
+          },
+          {
+            "text": "真",
+            "start": 1.94,
+            "end": 2.16,
+            "probability": 0.6430310010910034
+          },
+          {
+            "text": "昼",
+            "start": 2.16,
+            "end": 2.36,
+            "probability": 0.9967370331287384
+          },
+          {
+            "text": "の",
+            "start": 2.36,
+            "end": 2.54,
+            "probability": 0.992402195930481
+          },
+          {
+            "text": "光",
+            "start": 2.54,
+            "end": 2.74,
+            "probability": 0.9704588055610657
+          },
+          {
+            "text": "を",
+            "start": 2.74,
+            "end": 3.04,
+            "probability": 0.987527072429657
+          },
+          {
+            "text": "全部",
+            "start": 3.04,
+            "end": 3.32,
+            "probability": 0.926662027835846
+          },
+          {
+            "text": "受",
+            "start": 3.32,
+            "end": 3.56,
+            "probability": 0.9242578744888306
+          },
+          {
+            "text": "ける",
+            "start": 3.56,
+            "end": 3.72,
+            "probability": 0.9750949144363403
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "a46bc28055a8929b965686b5aabc8199d98a157c6eb41ae85fca2c885a0338f7"
+    },
+    "vacation-mg_10-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/skill.ogg",
+      "text": "白金日輪盾！真昼の光を全部受ける！",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 432399410,
+      "seconds": 3.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白金日輪盾！真昼の光を全部受ける！",
+      "raw": {
+        "passed": false,
+        "transcript": "ショッコンニジリンタテ 真昼の光を全部受ける",
+        "reading": "しょっこんにじりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.13245539367198944,
+        "peak": 0.9880630970001221,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ショ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.13660381734371185
+          },
+          {
+            "text": "ッ",
+            "start": 0.42,
+            "end": 0.48,
+            "probability": 0.8324769735336304
+          },
+          {
+            "text": "コ",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9859794974327087
+          },
+          {
+            "text": "ンニ",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.5953516513109207
+          },
+          {
+            "text": "ジ",
+            "start": 0.76,
+            "end": 0.9,
+            "probability": 0.952521562576294
+          },
+          {
+            "text": "リ",
+            "start": 0.9,
+            "end": 0.96,
+            "probability": 0.9769206047058105
+          },
+          {
+            "text": "ンタ",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.8541254997253418
+          },
+          {
+            "text": "テ",
+            "start": 1.1,
+            "end": 1.76,
+            "probability": 0.9609336853027344
+          },
+          {
+            "text": " 真",
+            "start": 2.04,
+            "end": 2.1,
+            "probability": 0.9594734311103821
+          },
+          {
+            "text": "昼",
+            "start": 2.1,
+            "end": 2.28,
+            "probability": 0.9966294169425964
+          },
+          {
+            "text": "の",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9907259941101074
+          },
+          {
+            "text": "光",
+            "start": 2.44,
+            "end": 2.64,
+            "probability": 0.9574344754219055
+          },
+          {
+            "text": "を",
+            "start": 2.64,
+            "end": 2.92,
+            "probability": 0.9939355254173279
+          },
+          {
+            "text": "全部",
+            "start": 2.92,
+            "end": 3.16,
+            "probability": 0.9574285745620728
+          },
+          {
+            "text": "受",
+            "start": 3.16,
+            "end": 3.44,
+            "probability": 0.9243922233581543
+          },
+          {
+            "text": "ける",
+            "start": 3.44,
+            "end": 3.58,
+            "probability": 0.99167799949646
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.62,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ショッコンニジリンタテ 真昼の光を全部受ける",
+        "reading": "しょっこんにじりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.11349289864301682,
+        "peak": 0.8285375237464905,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ショ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.15500229597091675
+          },
+          {
+            "text": "ッ",
+            "start": 0.42,
+            "end": 0.48,
+            "probability": 0.8044948577880859
+          },
+          {
+            "text": "コ",
+            "start": 0.48,
+            "end": 0.54,
+            "probability": 0.9842490553855896
+          },
+          {
+            "text": "ンニ",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.6102032959461212
+          },
+          {
+            "text": "ジ",
+            "start": 0.76,
+            "end": 0.9,
+            "probability": 0.9468881487846375
+          },
+          {
+            "text": "リ",
+            "start": 0.9,
+            "end": 0.96,
+            "probability": 0.9755508899688721
+          },
+          {
+            "text": "ンタ",
+            "start": 0.96,
+            "end": 1.1,
+            "probability": 0.842138409614563
+          },
+          {
+            "text": "テ",
+            "start": 1.1,
+            "end": 1.76,
+            "probability": 0.9560970067977905
+          },
+          {
+            "text": " 真",
+            "start": 2.04,
+            "end": 2.1,
+            "probability": 0.9565622210502625
+          },
+          {
+            "text": "昼",
+            "start": 2.1,
+            "end": 2.28,
+            "probability": 0.996684193611145
+          },
+          {
+            "text": "の",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9921348094940186
+          },
+          {
+            "text": "光",
+            "start": 2.44,
+            "end": 2.64,
+            "probability": 0.9657232165336609
+          },
+          {
+            "text": "を",
+            "start": 2.64,
+            "end": 2.92,
+            "probability": 0.9939889907836914
+          },
+          {
+            "text": "全部",
+            "start": 2.92,
+            "end": 3.16,
+            "probability": 0.9677698612213135
+          },
+          {
+            "text": "受",
+            "start": 3.16,
+            "end": 3.44,
+            "probability": 0.9166780710220337
+          },
+          {
+            "text": "ける",
+            "start": 3.44,
+            "end": 3.58,
+            "probability": 0.9914048910140991
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.326937,
+            "end": 1.877125
+          }
+        ],
+        "last_sound": 3.62,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "5c7fcded0ae23822a684a8e5502827ce1931798b5a4483cc284dcd455794e035"
+    },
+    "vacation-mg_10-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/skill.ogg",
+      "text": "白金日輪盾！真昼の光を全部受ける！",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 878231386,
+      "seconds": 4.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "白金日輪盾！真昼の光を全部受ける！",
+      "raw": {
+        "passed": false,
+        "transcript": "しっこぎんにじりんたて 真昼の光を全部受ける",
+        "reading": "しっこぎんにじりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 4.69,
+        "rms": 0.12092284858226776,
+        "peak": 1.0005370378494263,
+        "clip_fraction": 1.3326226012793176e-05,
+        "words": [
+          {
+            "text": "し",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6413432359695435
+          },
+          {
+            "text": "っ",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.9961285591125488
+          },
+          {
+            "text": "こ",
+            "start": 0.62,
+            "end": 0.72,
+            "probability": 0.8906713128089905
+          },
+          {
+            "text": "ぎ",
+            "start": 0.72,
+            "end": 0.8,
+            "probability": 0.7908501625061035
+          },
+          {
+            "text": "ん",
+            "start": 0.8,
+            "end": 0.94,
+            "probability": 0.8182761073112488
+          },
+          {
+            "text": "に",
+            "start": 0.94,
+            "end": 1.02,
+            "probability": 0.5578299760818481
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9325894117355347
+          },
+          {
+            "text": "り",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.9730983376502991
+          },
+          {
+            "text": "ん",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.8271104693412781
+          },
+          {
+            "text": "た",
+            "start": 1.32,
+            "end": 1.4,
+            "probability": 0.9179036617279053
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 2.34,
+            "probability": 0.9153931736946106
+          },
+          {
+            "text": " 真",
+            "start": 2.66,
+            "end": 2.72,
+            "probability": 0.9778361320495605
+          },
+          {
+            "text": "昼",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9957696199417114
+          },
+          {
+            "text": "の",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9944913387298584
+          },
+          {
+            "text": "光",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.969137966632843
+          },
+          {
+            "text": "を",
+            "start": 3.26,
+            "end": 3.58,
+            "probability": 0.9959413409233093
+          },
+          {
+            "text": "全部",
+            "start": 3.58,
+            "end": 3.84,
+            "probability": 0.945996105670929
+          },
+          {
+            "text": "受",
+            "start": 3.84,
+            "end": 4.1,
+            "probability": 0.9246622323989868
+          },
+          {
+            "text": "ける",
+            "start": 4.1,
+            "end": 4.3,
+            "probability": 0.9808593988418579
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.553937,
+            "end": 2.485187
+          }
+        ],
+        "last_sound": 4.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "しっこぎんにじりんたて 真昼の光を全部受ける",
+        "reading": "しっこぎんにじりんたてまひるのひかりをぜんぶうける",
+        "expected_reading": "しろがねにちりんたてまひるのひかりをぜんぶうける",
+        "exact": false,
+        "duration": 4.69,
+        "rms": 0.1132698729634285,
+        "peak": 0.8328633904457092,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "し",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6379464268684387
+          },
+          {
+            "text": "っ",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.9966476559638977
+          },
+          {
+            "text": "こ",
+            "start": 0.62,
+            "end": 0.72,
+            "probability": 0.9154104590415955
+          },
+          {
+            "text": "ぎ",
+            "start": 0.72,
+            "end": 0.78,
+            "probability": 0.7368941903114319
+          },
+          {
+            "text": "ん",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.7888633012771606
+          },
+          {
+            "text": "に",
+            "start": 0.94,
+            "end": 1.02,
+            "probability": 0.6055054068565369
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.960357666015625
+          },
+          {
+            "text": "り",
+            "start": 1.14,
+            "end": 1.24,
+            "probability": 0.9748014211654663
+          },
+          {
+            "text": "ん",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.7705700993537903
+          },
+          {
+            "text": "た",
+            "start": 1.32,
+            "end": 1.4,
+            "probability": 0.8934816718101501
+          },
+          {
+            "text": "て",
+            "start": 1.4,
+            "end": 2.32,
+            "probability": 0.9374976754188538
+          },
+          {
+            "text": " 真",
+            "start": 2.66,
+            "end": 2.72,
+            "probability": 0.981904923915863
+          },
+          {
+            "text": "昼",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9960778951644897
+          },
+          {
+            "text": "の",
+            "start": 2.88,
+            "end": 3.06,
+            "probability": 0.9943197965621948
+          },
+          {
+            "text": "光",
+            "start": 3.06,
+            "end": 3.26,
+            "probability": 0.9617183804512024
+          },
+          {
+            "text": "を",
+            "start": 3.26,
+            "end": 3.58,
+            "probability": 0.9967244267463684
+          },
+          {
+            "text": "全部",
+            "start": 3.58,
+            "end": 3.84,
+            "probability": 0.9544517993927002
+          },
+          {
+            "text": "受",
+            "start": 3.84,
+            "end": 4.1,
+            "probability": 0.9246280193328857
+          },
+          {
+            "text": "ける",
+            "start": 4.1,
+            "end": 4.3,
+            "probability": 0.9802935123443604
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.563958,
+            "end": 2.495208
+          }
+        ],
+        "last_sound": 4.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "cdec3edff1957af5a4a21f36a216c9ba8476e3bd64e5b4d7fbcb9fb7888a1299"
+    },
+    "vacation-mg_10-damage-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/damage.ogg",
+      "text": "盾面に傷……あなた、重いわね。",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 1095253698,
+      "seconds": 2.65,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盾面に傷……あなた、重いわね。",
+      "raw": {
+        "passed": false,
+        "transcript": "縦面に傷、あなた、思いは",
+        "reading": "たてめんにきずあなたおもいは",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.13982701301574707,
+        "peak": 0.9977690577507019,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "縦",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.640922948718071
+          },
+          {
+            "text": "面",
+            "start": 0.28,
+            "end": 0.46,
+            "probability": 0.7430840730667114
+          },
+          {
+            "text": "に",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9831095337867737
+          },
+          {
+            "text": "傷、",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.9517280459403992
+          },
+          {
+            "text": "あ",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.9330137372016907
+          },
+          {
+            "text": "なた、",
+            "start": 1.78,
+            "end": 2.1,
+            "probability": 0.9993112087249756
+          },
+          {
+            "text": "思",
+            "start": 2.46,
+            "end": 2.5,
+            "probability": 0.6164352297782898
+          },
+          {
+            "text": "い",
+            "start": 2.5,
+            "end": 2.62,
+            "probability": 0.9905490279197693
+          },
+          {
+            "text": "は",
+            "start": 2.62,
+            "end": 2.62,
+            "probability": 0.8328244090080261
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.64,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "縦面に傷、あなた、思いは…",
+        "reading": "たてめんにきずあなたおもいは",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.11136745661497116,
+        "peak": 0.7962867617607117,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "縦",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.6631693691015244
+          },
+          {
+            "text": "面",
+            "start": 0.28,
+            "end": 0.46,
+            "probability": 0.7381171584129333
+          },
+          {
+            "text": "に",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.9847667813301086
+          },
+          {
+            "text": "傷、",
+            "start": 0.66,
+            "end": 0.94,
+            "probability": 0.9487224817276001
+          },
+          {
+            "text": "あ",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.944532573223114
+          },
+          {
+            "text": "なた、",
+            "start": 1.78,
+            "end": 2.08,
+            "probability": 0.9993318915367126
+          },
+          {
+            "text": "思",
+            "start": 2.44,
+            "end": 2.5,
+            "probability": 0.6058293581008911
+          },
+          {
+            "text": "い",
+            "start": 2.5,
+            "end": 2.62,
+            "probability": 0.9917339086532593
+          },
+          {
+            "text": "は",
+            "start": 2.62,
+            "end": 2.62,
+            "probability": 0.7941302061080933
+          },
+          {
+            "text": "…",
+            "start": 2.62,
+            "end": 2.62,
+            "probability": 0.23235419392585754
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.64,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "a43f9bc05d2c711c88f03cb49bb30c40cabda60215be944423ee036da597b690"
+    },
+    "vacation-mg_10-damage-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/damage.ogg",
+      "text": "盾面に傷……あなた、重いわね。",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 379013818,
+      "seconds": 2.33,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盾面に傷……あなた、重いわね。",
+      "raw": {
+        "passed": false,
+        "transcript": "立てずに傷、あなたを",
+        "reading": "たてずにきずあなたを",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.1498958021402359,
+        "peak": 0.9850389957427979,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "立",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6198561191558838
+          },
+          {
+            "text": "て",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9842398166656494
+          },
+          {
+            "text": "ず",
+            "start": 0.52,
+            "end": 0.6,
+            "probability": 0.9441198706626892
+          },
+          {
+            "text": "に",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9875433444976807
+          },
+          {
+            "text": "傷、",
+            "start": 0.84,
+            "end": 1.16,
+            "probability": 0.9228457808494568
+          },
+          {
+            "text": "あ",
+            "start": 1.7,
+            "end": 1.76,
+            "probability": 0.9575199484825134
+          },
+          {
+            "text": "なた",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.9995602965354919
+          },
+          {
+            "text": "を",
+            "start": 2.0,
+            "end": 2.3,
+            "probability": 0.626357913017273
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.32,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "立てずに傷、あなたを",
+        "reading": "たてずにきずあなたを",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.12045864015817642,
+        "peak": 0.7637628316879272,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "立",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.5923668146133423
+          },
+          {
+            "text": "て",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.975965142250061
+          },
+          {
+            "text": "ず",
+            "start": 0.52,
+            "end": 0.6,
+            "probability": 0.942699134349823
+          },
+          {
+            "text": "に",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9905751943588257
+          },
+          {
+            "text": "傷、",
+            "start": 0.84,
+            "end": 1.14,
+            "probability": 0.9312017560005188
+          },
+          {
+            "text": "あ",
+            "start": 1.7,
+            "end": 1.76,
+            "probability": 0.9547100067138672
+          },
+          {
+            "text": "なた",
+            "start": 1.76,
+            "end": 2.0,
+            "probability": 0.9995573163032532
+          },
+          {
+            "text": "を",
+            "start": 2.0,
+            "end": 2.3,
+            "probability": 0.5496169924736023
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.32,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "5580603c5cc0a5ca5c351ddb8e91ecd2eb7ee7a9015f9311b82bbf0aac071c59"
+    },
+    "vacation-mg_10-damage-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/damage.ogg",
+      "text": "盾面に傷……あなた、重いわね。",
+      "speaker": "ENEMY_VACATION_MG_10",
+      "gender": "female",
+      "seed": 1788287278,
+      "seconds": 2.97,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白金の貝殻騎士。外見は白金の貝殻騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盾面に傷……あなた、重いわね。",
+      "raw": {
+        "passed": false,
+        "transcript": "縦線に傷、あなた重いわね",
+        "reading": "たてせんにきずあなたおもいわね",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.13587939739227295,
+        "peak": 0.9288120269775391,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "縦",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7855630218982697
+          },
+          {
+            "text": "線",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.6978706121444702
+          },
+          {
+            "text": "に",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9914965629577637
+          },
+          {
+            "text": "傷、",
+            "start": 0.72,
+            "end": 0.98,
+            "probability": 0.9203447103500366
+          },
+          {
+            "text": "あ",
+            "start": 1.88,
+            "end": 1.98,
+            "probability": 0.9173086881637573
+          },
+          {
+            "text": "なた",
+            "start": 1.98,
+            "end": 2.28,
+            "probability": 0.9990484118461609
+          },
+          {
+            "text": "重",
+            "start": 2.28,
+            "end": 2.68,
+            "probability": 0.8033686876296997
+          },
+          {
+            "text": "い",
+            "start": 2.68,
+            "end": 2.82,
+            "probability": 0.9974658489227295
+          },
+          {
+            "text": "わ",
+            "start": 2.82,
+            "end": 2.9,
+            "probability": 0.9910355806350708
+          },
+          {
+            "text": "ね",
+            "start": 2.9,
+            "end": 2.94,
+            "probability": 0.967709481716156
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.040333,
+            "end": 1.769021
+          }
+        ],
+        "last_sound": 2.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "縦線に傷、あなた重いわね",
+        "reading": "たてせんにきずあなたおもいわね",
+        "expected_reading": "たてめんにきずあなたおもいわね",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.10905855149030685,
+        "peak": 0.7361538410186768,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "縦",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7766366600990295
+          },
+          {
+            "text": "線",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.5389155745506287
+          },
+          {
+            "text": "に",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.991465151309967
+          },
+          {
+            "text": "傷、",
+            "start": 0.72,
+            "end": 0.98,
+            "probability": 0.8967108726501465
+          },
+          {
+            "text": "あ",
+            "start": 1.88,
+            "end": 1.98,
+            "probability": 0.9203967452049255
+          },
+          {
+            "text": "なた",
+            "start": 1.98,
+            "end": 2.28,
+            "probability": 0.9992238283157349
+          },
+          {
+            "text": "重",
+            "start": 2.28,
+            "end": 2.68,
+            "probability": 0.7977609634399414
+          },
+          {
+            "text": "い",
+            "start": 2.68,
+            "end": 2.82,
+            "probability": 0.9973906874656677
+          },
+          {
+            "text": "わ",
+            "start": 2.82,
+            "end": 2.9,
+            "probability": 0.9907038807868958
+          },
+          {
+            "text": "ね",
+            "start": 2.9,
+            "end": 2.94,
+            "probability": 0.962551474571228
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.038563,
+            "end": 1.769042
+          }
+        ],
+        "last_sound": 2.96,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "f741223bc23884fc25948fd35f4ce4b63d40c755eded00bd0a9a69673accaafc",
+      "sha256": "c3a1adc36ecc5c4560681ea327eef933ea6652e9ec5a6a73e8c37586b71db0a8"
     }
   },
-  "remaining": 430
+  "remaining": 427
 }
