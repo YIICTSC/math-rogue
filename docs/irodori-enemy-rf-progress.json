@@ -69829,6 +69829,147 @@
       },
       "reference_sha256": "d334aac92f6f8996183f2427066b205bf5163fd7058f8ea0f4a36d3e36f6ca15",
       "sha256": "39484bcfbf897cc77047be4f8d6c2d6f1fc9abf1e2efe7d24b229e6577f0c09a"
+    },
+    "vacation-hs_31-damage": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/damage.ogg",
+      "text": "方位が狂った……修正する。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 1308622196,
+      "seconds": 2.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "方位が狂った……修正する。",
+      "raw": {
+        "passed": true,
+        "transcript": "胞胃が狂った 修正する",
+        "reading": "ほういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": true,
+        "duration": 2.33,
+        "rms": 0.1164393350481987,
+        "peak": 0.6723401546478271,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "胞",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.33058025874197483
+          },
+          {
+            "text": "胃",
+            "start": 0.28,
+            "end": 0.44,
+            "probability": 0.8876676559448242
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9846982359886169
+          },
+          {
+            "text": "狂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9102065563201904
+          },
+          {
+            "text": "った",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.9965134263038635
+          },
+          {
+            "text": " 修",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9284900426864624
+          },
+          {
+            "text": "正",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.9987402558326721
+          },
+          {
+            "text": "する",
+            "start": 2.02,
+            "end": 2.24,
+            "probability": 0.9888402819633484
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "包囲が狂った!修正する!",
+        "reading": "ほういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": true,
+        "duration": 2.33,
+        "rms": 0.09100575000047684,
+        "peak": 0.5190808773040771,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "包",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.038574911653995514
+          },
+          {
+            "text": "囲",
+            "start": 0.28,
+            "end": 0.44,
+            "probability": 0.9848078489303589
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.9872035384178162
+          },
+          {
+            "text": "狂",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.8731923997402191
+          },
+          {
+            "text": "った!",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.9964371919631958
+          },
+          {
+            "text": "修",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9079245328903198
+          },
+          {
+            "text": "正",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.9995812773704529
+          },
+          {
+            "text": "する!",
+            "start": 2.02,
+            "end": 2.22,
+            "probability": 0.9936085939407349
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "d42ed850859c6be258b6abc4337e1a04c169cb5e5e4f1b04efe3fd997fc0909a"
     }
   },
   "references": {
@@ -325996,7 +326137,4461 @@
       },
       "reference_sha256": "d334aac92f6f8996183f2427066b205bf5163fd7058f8ea0f4a36d3e36f6ca15",
       "sha256": "9e5bc8b6046950249f015221a746f557d3dc79f09a49fbde28c97d9e51f375dd"
+    },
+    "vacation-hs_31-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/spawn.ogg",
+      "text": "進路相談？なら、この航路しかない。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 175893236,
+      "seconds": 3.35,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路相談？なら、この航路しかない。",
+      "raw": {
+        "passed": false,
+        "transcript": "シンド相談?なら、このコーロしかない!",
+        "reading": "しんどそうだんならこのこーろしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.11902639269828796,
+        "peak": 0.818411111831665,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.241059347987175
+          },
+          {
+            "text": "ンド",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.5272976756095886
+          },
+          {
+            "text": "相",
+            "start": 0.46,
+            "end": 0.78,
+            "probability": 0.8707762360572815
+          },
+          {
+            "text": "談?",
+            "start": 0.78,
+            "end": 1.08,
+            "probability": 0.9976087808609009
+          },
+          {
+            "text": "なら、",
+            "start": 1.54,
+            "end": 1.92,
+            "probability": 0.47749486565589905
+          },
+          {
+            "text": "この",
+            "start": 2.18,
+            "end": 2.42,
+            "probability": 0.9737465977668762
+          },
+          {
+            "text": "コ",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.4838511645793915
+          },
+          {
+            "text": "ーロ",
+            "start": 2.6,
+            "end": 2.76,
+            "probability": 0.6467050313949585
+          },
+          {
+            "text": "しか",
+            "start": 2.76,
+            "end": 3.0,
+            "probability": 0.9561310410499573
+          },
+          {
+            "text": "ない!",
+            "start": 3.0,
+            "end": 3.26,
+            "probability": 0.899528980255127
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.04000000000000048
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "シンド相談?ララ、このコーロしかない!",
+        "reading": "しんどそうだんららこのこーろしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 3.35,
+        "rms": 0.12000197917222977,
+        "peak": 0.7820100784301758,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.1657460778951645
+          },
+          {
+            "text": "ンド",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.6252198815345764
+          },
+          {
+            "text": "相",
+            "start": 0.46,
+            "end": 0.78,
+            "probability": 0.914627730846405
+          },
+          {
+            "text": "談?",
+            "start": 0.78,
+            "end": 1.08,
+            "probability": 0.9978333115577698
+          },
+          {
+            "text": "ラ",
+            "start": 1.56,
+            "end": 1.68,
+            "probability": 0.2894861102104187
+          },
+          {
+            "text": "ラ、",
+            "start": 1.68,
+            "end": 1.94,
+            "probability": 0.9081812500953674
+          },
+          {
+            "text": "この",
+            "start": 2.26,
+            "end": 2.42,
+            "probability": 0.9747542142868042
+          },
+          {
+            "text": "コ",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.3649560213088989
+          },
+          {
+            "text": "ーロ",
+            "start": 2.6,
+            "end": 2.76,
+            "probability": 0.6540365815162659
+          },
+          {
+            "text": "しか",
+            "start": 2.76,
+            "end": 3.02,
+            "probability": 0.9651634097099304
+          },
+          {
+            "text": "ない!",
+            "start": 3.02,
+            "end": 3.26,
+            "probability": 0.9048149585723877
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0.04000000000000048
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "8dff3545b31a610fdaa55fed8510861d7d53c16f7c5a4d4b1b3fec4145c9b91e"
+    },
+    "vacation-hs_31-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/spawn.ogg",
+      "text": "進路相談？なら、この航路しかない。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 1806398298,
+      "seconds": 2.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路相談？なら、この航路しかない。",
+      "raw": {
+        "passed": false,
+        "transcript": "シンル相談?ならこの頃しかない!",
+        "reading": "しんるそうだんならこのごろしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.11610674113035202,
+        "peak": 0.823267936706543,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.13406303524971008
+          },
+          {
+            "text": "ン",
+            "start": 0.24,
+            "end": 0.36,
+            "probability": 0.39686816930770874
+          },
+          {
+            "text": "ル",
+            "start": 0.36,
+            "end": 0.44,
+            "probability": 0.8904433846473694
+          },
+          {
+            "text": "相",
+            "start": 0.44,
+            "end": 0.7,
+            "probability": 0.8959172964096069
+          },
+          {
+            "text": "談?",
+            "start": 0.7,
+            "end": 1.02,
+            "probability": 0.96482253074646
+          },
+          {
+            "text": "なら",
+            "start": 1.44,
+            "end": 1.76,
+            "probability": 0.5385603308677673
+          },
+          {
+            "text": "この",
+            "start": 1.76,
+            "end": 2.14,
+            "probability": 0.6547559499740601
+          },
+          {
+            "text": "頃",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.6803189963102341
+          },
+          {
+            "text": "しか",
+            "start": 2.38,
+            "end": 2.64,
+            "probability": 0.9897556900978088
+          },
+          {
+            "text": "ない!",
+            "start": 2.64,
+            "end": 2.84,
+            "probability": 0.9083455801010132
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.88,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "シンル相談?ならこのコーナーしかない",
+        "reading": "しんるそうだんならこのこーなーしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 2.95,
+        "rms": 0.09405642002820969,
+        "peak": 0.6607675552368164,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.17439617216587067
+          },
+          {
+            "text": "ン",
+            "start": 0.24,
+            "end": 0.36,
+            "probability": 0.40817710757255554
+          },
+          {
+            "text": "ル",
+            "start": 0.36,
+            "end": 0.44,
+            "probability": 0.8888645172119141
+          },
+          {
+            "text": "相",
+            "start": 0.44,
+            "end": 0.72,
+            "probability": 0.8761426210403442
+          },
+          {
+            "text": "談?",
+            "start": 0.72,
+            "end": 1.02,
+            "probability": 0.9636618494987488
+          },
+          {
+            "text": "なら",
+            "start": 1.4,
+            "end": 1.76,
+            "probability": 0.48751044273376465
+          },
+          {
+            "text": "この",
+            "start": 1.76,
+            "end": 2.16,
+            "probability": 0.7066606879234314
+          },
+          {
+            "text": "コ",
+            "start": 2.16,
+            "end": 2.28,
+            "probability": 0.3077002167701721
+          },
+          {
+            "text": "ーナ",
+            "start": 2.28,
+            "end": 2.34,
+            "probability": 0.7105188369750977
+          },
+          {
+            "text": "ー",
+            "start": 2.34,
+            "end": 2.44,
+            "probability": 0.9915424585342407
+          },
+          {
+            "text": "しか",
+            "start": 2.44,
+            "end": 2.58,
+            "probability": 0.9525362849235535
+          },
+          {
+            "text": "ない",
+            "start": 2.58,
+            "end": 2.86,
+            "probability": 0.8813998699188232
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.88,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "8048c205a29585b3e48ff65808158858053b7a650216d6f5ddbd5ff5248812ab"
+    },
+    "vacation-hs_31-spawn-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/spawn.ogg",
+      "text": "進路相談？なら、この航路しかない。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 1424976236,
+      "seconds": 3.75,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "進路相談？なら、この航路しかない。",
+      "raw": {
+        "passed": false,
+        "transcript": "進路相談?なら、このコーロしかない!",
+        "reading": "しんろそうだんならこのこーろしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.10746122896671295,
+        "peak": 0.7013614177703857,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.34373006224632263
+          },
+          {
+            "text": "路",
+            "start": 0.38,
+            "end": 0.5,
+            "probability": 0.9975119829177856
+          },
+          {
+            "text": "相",
+            "start": 0.5,
+            "end": 0.8,
+            "probability": 0.9783987402915955
+          },
+          {
+            "text": "談?",
+            "start": 0.8,
+            "end": 1.34,
+            "probability": 0.9978213310241699
+          },
+          {
+            "text": "なら、",
+            "start": 1.88,
+            "end": 2.2,
+            "probability": 0.5799981355667114
+          },
+          {
+            "text": "この",
+            "start": 2.48,
+            "end": 2.7,
+            "probability": 0.9744646549224854
+          },
+          {
+            "text": "コ",
+            "start": 2.7,
+            "end": 2.94,
+            "probability": 0.36804065108299255
+          },
+          {
+            "text": "ーロ",
+            "start": 2.94,
+            "end": 3.1,
+            "probability": 0.8386180400848389
+          },
+          {
+            "text": "しか",
+            "start": 3.1,
+            "end": 3.38,
+            "probability": 0.9619909524917603
+          },
+          {
+            "text": "ない!",
+            "start": 3.38,
+            "end": 3.64,
+            "probability": 0.897916316986084
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.015625,
+            "end": 1.569792
+          }
+        ],
+        "last_sound": 3.68,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進路相談?なら、このコーロしかない!",
+        "reading": "しんろそうだんならこのこーろしかない",
+        "expected_reading": "しんろそうだんならこのこうろしかない",
+        "exact": false,
+        "duration": 3.75,
+        "rms": 0.12329039722681046,
+        "peak": 0.8233901262283325,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.23677033185958862
+          },
+          {
+            "text": "路",
+            "start": 0.38,
+            "end": 0.5,
+            "probability": 0.9944289922714233
+          },
+          {
+            "text": "相",
+            "start": 0.5,
+            "end": 0.82,
+            "probability": 0.9751628041267395
+          },
+          {
+            "text": "談?",
+            "start": 0.82,
+            "end": 1.34,
+            "probability": 0.9979608058929443
+          },
+          {
+            "text": "なら、",
+            "start": 1.88,
+            "end": 2.24,
+            "probability": 0.5570924282073975
+          },
+          {
+            "text": "この",
+            "start": 2.5,
+            "end": 2.72,
+            "probability": 0.9643268585205078
+          },
+          {
+            "text": "コ",
+            "start": 2.72,
+            "end": 2.94,
+            "probability": 0.3740345239639282
+          },
+          {
+            "text": "ーロ",
+            "start": 2.94,
+            "end": 3.1,
+            "probability": 0.8734654784202576
+          },
+          {
+            "text": "しか",
+            "start": 3.1,
+            "end": 3.38,
+            "probability": 0.9572761654853821
+          },
+          {
+            "text": "ない!",
+            "start": 3.38,
+            "end": 3.66,
+            "probability": 0.9059966802597046
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.68,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "ac968bffff819d76223004e90c25cb7eeb2875b7113f508b781361e1d68537f4"
+    },
+    "vacation-hs_31-damage-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/damage.ogg",
+      "text": "方位が狂った……修正する。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 1592165286,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "方位が狂った……修正する。",
+      "raw": {
+        "passed": false,
+        "transcript": "行為が狂った!修正する!",
+        "reading": "こういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.10839750617742538,
+        "peak": 1.0015544891357422,
+        "clip_fraction": 7.075471698113208e-05,
+        "words": [
+          {
+            "text": "行",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.3497507870197296
+          },
+          {
+            "text": "為",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9899212121963501
+          },
+          {
+            "text": "が",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.9883032441139221
+          },
+          {
+            "text": "狂",
+            "start": 0.8,
+            "end": 1.08,
+            "probability": 0.9154232442378998
+          },
+          {
+            "text": "った!",
+            "start": 1.08,
+            "end": 1.58,
+            "probability": 0.9970924854278564
+          },
+          {
+            "text": "修",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9212496876716614
+          },
+          {
+            "text": "正",
+            "start": 2.28,
+            "end": 2.38,
+            "probability": 0.9994261264801025
+          },
+          {
+            "text": "する!",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9936037659645081
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.384667,
+            "end": 1.941229
+          }
+        ],
+        "last_sound": 2.62,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "行為が狂った!修正する!",
+        "reading": "こういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.09012290090322495,
+        "peak": 0.8392782211303711,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "行",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.34395772218704224
+          },
+          {
+            "text": "為",
+            "start": 0.36,
+            "end": 0.54,
+            "probability": 0.9912200570106506
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9858653545379639
+          },
+          {
+            "text": "狂",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.8868342041969299
+          },
+          {
+            "text": "った!",
+            "start": 1.1,
+            "end": 1.6,
+            "probability": 0.9973908066749573
+          },
+          {
+            "text": "修",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9162213802337646
+          },
+          {
+            "text": "正",
+            "start": 2.28,
+            "end": 2.38,
+            "probability": 0.9994636178016663
+          },
+          {
+            "text": "する!",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9937724471092224
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.381771,
+            "end": 1.962979
+          }
+        ],
+        "last_sound": 2.62,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "78bc498a528b3243ddaca9e54d07d341f153cdafe609af04b1444ba8be22e930"
+    },
+    "vacation-hs_31-damage-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/damage.ogg",
+      "text": "方位が狂った……修正する。",
+      "speaker": "ENEMY_VACATION_HS_31",
+      "gender": "male",
+      "seed": 1308622196,
+      "seconds": 2.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は白服の進路ガイド。外見は白服の進路ガイド。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "方位が狂った……修正する。",
+      "raw": {
+        "passed": true,
+        "transcript": "胞胃が狂った 修正する",
+        "reading": "ほういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": true,
+        "duration": 2.33,
+        "rms": 0.1164393350481987,
+        "peak": 0.6723401546478271,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "胞",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.33058025874197483
+          },
+          {
+            "text": "胃",
+            "start": 0.28,
+            "end": 0.44,
+            "probability": 0.8876676559448242
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9846982359886169
+          },
+          {
+            "text": "狂",
+            "start": 0.6,
+            "end": 0.84,
+            "probability": 0.9102065563201904
+          },
+          {
+            "text": "った",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.9965134263038635
+          },
+          {
+            "text": " 修",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9284900426864624
+          },
+          {
+            "text": "正",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.9987402558326721
+          },
+          {
+            "text": "する",
+            "start": 2.02,
+            "end": 2.24,
+            "probability": 0.9888402819633484
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "包囲が狂った!修正する!",
+        "reading": "ほういがくるったしゅうせいする",
+        "expected_reading": "ほういがくるったしゅうせいする",
+        "exact": true,
+        "duration": 2.33,
+        "rms": 0.09100575000047684,
+        "peak": 0.5190808773040771,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "包",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.038574911653995514
+          },
+          {
+            "text": "囲",
+            "start": 0.28,
+            "end": 0.44,
+            "probability": 0.9848078489303589
+          },
+          {
+            "text": "が",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.9872035384178162
+          },
+          {
+            "text": "狂",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.8731923997402191
+          },
+          {
+            "text": "った!",
+            "start": 0.84,
+            "end": 1.36,
+            "probability": 0.9964371919631958
+          },
+          {
+            "text": "修",
+            "start": 1.66,
+            "end": 1.86,
+            "probability": 0.9079245328903198
+          },
+          {
+            "text": "正",
+            "start": 1.86,
+            "end": 2.02,
+            "probability": 0.9995812773704529
+          },
+          {
+            "text": "する!",
+            "start": 2.02,
+            "end": 2.22,
+            "probability": 0.9936085939407349
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "5d63d013839164d739e04799c9d18baf139c6d9edc20dd37fb7a587343a2307d",
+      "sha256": "d42ed850859c6be258b6abc4337e1a04c169cb5e5e4f1b04efe3fd997fc0909a"
+    },
+    "vacation-hs_38-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/spawn.ogg",
+      "text": "この灯りが消えるまで、禁書は渡さない。",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 916186945,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "この灯りが消えるまで、禁書は渡さない。",
+      "raw": {
+        "passed": true,
+        "transcript": "この明かりが消えるまで 禁書は渡さない",
+        "reading": "このあかりがきえるまできんしょはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.13891392946243286,
+        "peak": 0.8369529247283936,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9284948110580444
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.33301717042922974
+          },
+          {
+            "text": "か",
+            "start": 0.74,
+            "end": 0.84,
+            "probability": 0.9857510328292847
+          },
+          {
+            "text": "り",
+            "start": 0.84,
+            "end": 0.92,
+            "probability": 0.9993159770965576
+          },
+          {
+            "text": "が",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.993442177772522
+          },
+          {
+            "text": "消",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9830649495124817
+          },
+          {
+            "text": "える",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.9961751699447632
+          },
+          {
+            "text": "まで",
+            "start": 1.34,
+            "end": 1.84,
+            "probability": 0.9930249452590942
+          },
+          {
+            "text": " 禁",
+            "start": 1.84,
+            "end": 2.28,
+            "probability": 0.6205671280622482
+          },
+          {
+            "text": "書",
+            "start": 2.28,
+            "end": 2.46,
+            "probability": 0.6494700312614441
+          },
+          {
+            "text": "は",
+            "start": 2.46,
+            "end": 2.7,
+            "probability": 0.9908373355865479
+          },
+          {
+            "text": "渡",
+            "start": 2.7,
+            "end": 2.96,
+            "probability": 0.9944706857204437
+          },
+          {
+            "text": "さ",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.9970353841781616
+          },
+          {
+            "text": "ない",
+            "start": 3.14,
+            "end": 3.26,
+            "probability": 0.9985803365707397
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "この明かりが消えるまで金書は渡さない",
+        "reading": "このあかりがきえるまできんかきはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": false,
+        "duration": 3.63,
+        "rms": 0.11178740859031677,
+        "peak": 0.6533695459365845,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9143162965774536
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.38771000504493713
+          },
+          {
+            "text": "か",
+            "start": 0.74,
+            "end": 0.84,
+            "probability": 0.984003484249115
+          },
+          {
+            "text": "り",
+            "start": 0.84,
+            "end": 0.92,
+            "probability": 0.9990760087966919
+          },
+          {
+            "text": "が",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9912108182907104
+          },
+          {
+            "text": "消",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9815535545349121
+          },
+          {
+            "text": "える",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.9959259033203125
+          },
+          {
+            "text": "まで",
+            "start": 1.34,
+            "end": 1.92,
+            "probability": 0.993684709072113
+          },
+          {
+            "text": "金",
+            "start": 1.92,
+            "end": 2.26,
+            "probability": 0.30579352378845215
+          },
+          {
+            "text": "書",
+            "start": 2.26,
+            "end": 2.46,
+            "probability": 0.2746526002883911
+          },
+          {
+            "text": "は",
+            "start": 2.46,
+            "end": 2.68,
+            "probability": 0.8315460085868835
+          },
+          {
+            "text": "渡",
+            "start": 2.68,
+            "end": 2.96,
+            "probability": 0.9750261604785919
+          },
+          {
+            "text": "さ",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.976180374622345
+          },
+          {
+            "text": "ない",
+            "start": 3.14,
+            "end": 3.26,
+            "probability": 0.9811121821403503
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "eb1c6026dc35a5179e524aff7c17f35314cf06f556697f62ecaa30e4974914fb"
+    },
+    "vacation-hs_38-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/spawn.ogg",
+      "text": "この灯りが消えるまで、禁書は渡さない。",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 1237318703,
+      "seconds": 3.19,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "この灯りが消えるまで、禁書は渡さない。",
+      "raw": {
+        "passed": false,
+        "transcript": "この明かりが消えるまで、真相は渡さない。",
+        "reading": "このあかりがきえるまでしんそうはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": false,
+        "duration": 3.19,
+        "rms": 0.1420954018831253,
+        "peak": 0.7763936519622803,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9461974501609802
+          },
+          {
+            "text": "明",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.3336978554725647
+          },
+          {
+            "text": "か",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.9840487241744995
+          },
+          {
+            "text": "り",
+            "start": 0.76,
+            "end": 0.84,
+            "probability": 0.9989936947822571
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.0,
+            "probability": 0.9939299821853638
+          },
+          {
+            "text": "消",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9851012229919434
+          },
+          {
+            "text": "える",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9920554757118225
+          },
+          {
+            "text": "まで、",
+            "start": 1.22,
+            "end": 1.66,
+            "probability": 0.992222011089325
+          },
+          {
+            "text": "真",
+            "start": 1.96,
+            "end": 2.04,
+            "probability": 0.11765371263027191
+          },
+          {
+            "text": "相",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9594892263412476
+          },
+          {
+            "text": "は",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.9893703460693359
+          },
+          {
+            "text": "渡",
+            "start": 2.38,
+            "end": 2.58,
+            "probability": 0.9914945662021637
+          },
+          {
+            "text": "さ",
+            "start": 2.58,
+            "end": 2.74,
+            "probability": 0.9955028891563416
+          },
+          {
+            "text": "ない。",
+            "start": 2.74,
+            "end": 2.84,
+            "probability": 0.9988958835601807
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "この明かりが消えるまで金属は渡さない",
+        "reading": "このあかりがきえるまできんぞくはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": false,
+        "duration": 3.19,
+        "rms": 0.11439228057861328,
+        "peak": 0.6019216775894165,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9297093749046326
+          },
+          {
+            "text": "明",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.40037816762924194
+          },
+          {
+            "text": "か",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.9821548461914062
+          },
+          {
+            "text": "り",
+            "start": 0.76,
+            "end": 0.86,
+            "probability": 0.9987481832504272
+          },
+          {
+            "text": "が",
+            "start": 0.86,
+            "end": 1.0,
+            "probability": 0.9923608899116516
+          },
+          {
+            "text": "消",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9804571270942688
+          },
+          {
+            "text": "える",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9927440881729126
+          },
+          {
+            "text": "まで",
+            "start": 1.22,
+            "end": 1.66,
+            "probability": 0.9934108853340149
+          },
+          {
+            "text": "金",
+            "start": 1.66,
+            "end": 2.04,
+            "probability": 0.12419875711202621
+          },
+          {
+            "text": "属",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9320087134838104
+          },
+          {
+            "text": "は",
+            "start": 2.2,
+            "end": 2.4,
+            "probability": 0.9576618075370789
+          },
+          {
+            "text": "渡",
+            "start": 2.4,
+            "end": 2.58,
+            "probability": 0.9907544553279877
+          },
+          {
+            "text": "さ",
+            "start": 2.58,
+            "end": 2.74,
+            "probability": 0.9848309755325317
+          },
+          {
+            "text": "ない",
+            "start": 2.74,
+            "end": 2.84,
+            "probability": 0.9940508008003235
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "725bbdcaa9e540856498595b9d4aa0ecf9139b50b503e20ce1402997d075128a"
+    },
+    "vacation-hs_38-spawn-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/spawn.ogg",
+      "text": "この灯りが消えるまで、禁書は渡さない。",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 565781609,
+      "seconds": 4.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "この灯りが消えるまで、禁書は渡さない。",
+      "raw": {
+        "passed": false,
+        "transcript": "この灯が消えるまで金属は渡さない",
+        "reading": "このともしびがきえるまできんぞくはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": false,
+        "duration": 4.07,
+        "rms": 0.1328742355108261,
+        "peak": 0.8690226078033447,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.896012008190155
+          },
+          {
+            "text": "灯",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.7962172329425812
+          },
+          {
+            "text": "が",
+            "start": 0.76,
+            "end": 1.06,
+            "probability": 0.6817811727523804
+          },
+          {
+            "text": "消",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9776991605758667
+          },
+          {
+            "text": "える",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9938232898712158
+          },
+          {
+            "text": "まで",
+            "start": 1.4,
+            "end": 2.14,
+            "probability": 0.9971778392791748
+          },
+          {
+            "text": "金",
+            "start": 2.14,
+            "end": 2.62,
+            "probability": 0.21420599520206451
+          },
+          {
+            "text": "属",
+            "start": 2.62,
+            "end": 2.8,
+            "probability": 0.9505504369735718
+          },
+          {
+            "text": "は",
+            "start": 2.8,
+            "end": 3.12,
+            "probability": 0.9795987606048584
+          },
+          {
+            "text": "渡",
+            "start": 3.12,
+            "end": 3.34,
+            "probability": 0.9849137365818024
+          },
+          {
+            "text": "さ",
+            "start": 3.34,
+            "end": 3.56,
+            "probability": 0.9902918934822083
+          },
+          {
+            "text": "ない",
+            "start": 3.56,
+            "end": 3.7,
+            "probability": 0.9951140880584717
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.595542,
+            "end": 2.270271
+          }
+        ],
+        "last_sound": 3.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "この明かりが消えるまで金属は渡さない",
+        "reading": "このあかりがきえるまできんぞくはわたさない",
+        "expected_reading": "このあかりがきえるまできんしょはわたさない",
+        "exact": false,
+        "duration": 4.07,
+        "rms": 0.11233310401439667,
+        "peak": 0.6933196187019348,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8750402331352234
+          },
+          {
+            "text": "明",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.3200374245643616
+          },
+          {
+            "text": "か",
+            "start": 0.74,
+            "end": 0.86,
+            "probability": 0.986519455909729
+          },
+          {
+            "text": "り",
+            "start": 0.86,
+            "end": 0.96,
+            "probability": 0.9989670515060425
+          },
+          {
+            "text": "が",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.9901745319366455
+          },
+          {
+            "text": "消",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9805774688720703
+          },
+          {
+            "text": "える",
+            "start": 1.28,
+            "end": 1.4,
+            "probability": 0.9948105812072754
+          },
+          {
+            "text": "まで",
+            "start": 1.4,
+            "end": 2.14,
+            "probability": 0.995328426361084
+          },
+          {
+            "text": "金",
+            "start": 2.14,
+            "end": 2.6,
+            "probability": 0.24314047396183014
+          },
+          {
+            "text": "属",
+            "start": 2.6,
+            "end": 2.8,
+            "probability": 0.9300711452960968
+          },
+          {
+            "text": "は",
+            "start": 2.8,
+            "end": 3.12,
+            "probability": 0.9409211277961731
+          },
+          {
+            "text": "渡",
+            "start": 3.12,
+            "end": 3.36,
+            "probability": 0.9799683094024658
+          },
+          {
+            "text": "さ",
+            "start": 3.36,
+            "end": 3.56,
+            "probability": 0.9884588122367859
+          },
+          {
+            "text": "ない",
+            "start": 3.56,
+            "end": 3.7,
+            "probability": 0.9834262132644653
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.625604,
+            "end": 2.300917
+          }
+        ],
+        "last_sound": 3.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "8a4acb43218a6fba8863571f1edc9e2785e62f943cef6264f0ffc8398b63797d"
+    },
+    "vacation-hs_38-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/skill.ogg",
+      "text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 1295287999,
+      "seconds": 4.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "raw": {
+        "passed": false,
+        "transcript": "封印等添加 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 4.33,
+        "rms": 0.1349285989999771,
+        "peak": 0.8988012075424194,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8545745015144348
+          },
+          {
+            "text": "印",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9943536520004272
+          },
+          {
+            "text": "等",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.62696373462677
+          },
+          {
+            "text": "添",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.7685614228248596
+          },
+          {
+            "text": "加",
+            "start": 1.28,
+            "end": 2.08,
+            "probability": 0.9918225407600403
+          },
+          {
+            "text": " 禁",
+            "start": 2.32,
+            "end": 2.42,
+            "probability": 0.8117782771587372
+          },
+          {
+            "text": "書",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.2828350067138672
+          },
+          {
+            "text": "庫",
+            "start": 2.54,
+            "end": 2.76,
+            "probability": 0.9300704896450043
+          },
+          {
+            "text": "を",
+            "start": 2.76,
+            "end": 3.02,
+            "probability": 0.9679332375526428
+          },
+          {
+            "text": "完全",
+            "start": 3.02,
+            "end": 3.28,
+            "probability": 0.9877985119819641
+          },
+          {
+            "text": "閉",
+            "start": 3.28,
+            "end": 3.58,
+            "probability": 0.9985187351703644
+          },
+          {
+            "text": "鎖",
+            "start": 3.58,
+            "end": 3.72,
+            "probability": 0.9868424932161967
+          },
+          {
+            "text": "する",
+            "start": 3.72,
+            "end": 3.94,
+            "probability": 0.9875027537345886
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.413437,
+            "end": 2.130417
+          }
+        ],
+        "last_sound": 3.92,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "封印等添加 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 4.33,
+        "rms": 0.12175145745277405,
+        "peak": 0.7924954891204834,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.8380174040794373
+          },
+          {
+            "text": "印",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.9929921627044678
+          },
+          {
+            "text": "等",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.6106577515602112
+          },
+          {
+            "text": "添",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.773960292339325
+          },
+          {
+            "text": "加",
+            "start": 1.28,
+            "end": 2.1,
+            "probability": 0.9936509728431702
+          },
+          {
+            "text": " 禁",
+            "start": 2.32,
+            "end": 2.42,
+            "probability": 0.8025639057159424
+          },
+          {
+            "text": "書",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.3108583092689514
+          },
+          {
+            "text": "庫",
+            "start": 2.54,
+            "end": 2.76,
+            "probability": 0.9322019219398499
+          },
+          {
+            "text": "を",
+            "start": 2.76,
+            "end": 3.02,
+            "probability": 0.9676417112350464
+          },
+          {
+            "text": "完全",
+            "start": 3.02,
+            "end": 3.28,
+            "probability": 0.985858142375946
+          },
+          {
+            "text": "閉",
+            "start": 3.28,
+            "end": 3.6,
+            "probability": 0.9982258677482605
+          },
+          {
+            "text": "鎖",
+            "start": 3.6,
+            "end": 3.72,
+            "probability": 0.9881566762924194
+          },
+          {
+            "text": "する",
+            "start": 3.72,
+            "end": 3.94,
+            "probability": 0.9858520030975342
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.483167,
+            "end": 2.201771
+          }
+        ],
+        "last_sound": 3.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "2855703b166db560a9597d721cb31cb9cceb5741dcad36158540d2b87b02d1a8"
+    },
+    "vacation-hs_38-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/skill.ogg",
+      "text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 68551011,
+      "seconds": 3.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "raw": {
+        "passed": false,
+        "transcript": "封印等添加 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 3.81,
+        "rms": 0.1369151473045349,
+        "peak": 0.9921796321868896,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8983263671398163
+          },
+          {
+            "text": "印",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9940186738967896
+          },
+          {
+            "text": "等",
+            "start": 0.68,
+            "end": 0.9,
+            "probability": 0.7106897830963135
+          },
+          {
+            "text": "添",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.7467897981405258
+          },
+          {
+            "text": "加",
+            "start": 1.12,
+            "end": 1.76,
+            "probability": 0.9933070540428162
+          },
+          {
+            "text": " 禁",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.7005518227815628
+          },
+          {
+            "text": "書",
+            "start": 2.06,
+            "end": 2.18,
+            "probability": 0.5687110424041748
+          },
+          {
+            "text": "庫",
+            "start": 2.18,
+            "end": 2.36,
+            "probability": 0.8914363086223602
+          },
+          {
+            "text": "を",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9845849871635437
+          },
+          {
+            "text": "完全",
+            "start": 2.6,
+            "end": 2.88,
+            "probability": 0.9847114086151123
+          },
+          {
+            "text": "閉",
+            "start": 2.88,
+            "end": 3.1,
+            "probability": 0.9985470175743103
+          },
+          {
+            "text": "鎖",
+            "start": 3.1,
+            "end": 3.24,
+            "probability": 0.9926312963167826
+          },
+          {
+            "text": "する",
+            "start": 3.24,
+            "end": 3.42,
+            "probability": 0.9916648268699646
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.226271,
+            "end": 1.810917
+          }
+        ],
+        "last_sound": 3.4,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "封印等添加 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 3.81,
+        "rms": 0.1164412572979927,
+        "peak": 0.8147967457771301,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8850490152835846
+          },
+          {
+            "text": "印",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9938376545906067
+          },
+          {
+            "text": "等",
+            "start": 0.68,
+            "end": 0.9,
+            "probability": 0.7053017616271973
+          },
+          {
+            "text": "添",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.7363249659538269
+          },
+          {
+            "text": "加",
+            "start": 1.12,
+            "end": 1.76,
+            "probability": 0.9919312596321106
+          },
+          {
+            "text": " 禁",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.7773961126804352
+          },
+          {
+            "text": "書",
+            "start": 2.06,
+            "end": 2.18,
+            "probability": 0.5760752558708191
+          },
+          {
+            "text": "庫",
+            "start": 2.18,
+            "end": 2.36,
+            "probability": 0.8852698504924774
+          },
+          {
+            "text": "を",
+            "start": 2.36,
+            "end": 2.62,
+            "probability": 0.9723968505859375
+          },
+          {
+            "text": "完全",
+            "start": 2.62,
+            "end": 2.88,
+            "probability": 0.9869168996810913
+          },
+          {
+            "text": "閉",
+            "start": 2.88,
+            "end": 3.1,
+            "probability": 0.998187392950058
+          },
+          {
+            "text": "鎖",
+            "start": 3.1,
+            "end": 3.24,
+            "probability": 0.991569717725118
+          },
+          {
+            "text": "する",
+            "start": 3.24,
+            "end": 3.42,
+            "probability": 0.9919254183769226
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.226958,
+            "end": 1.81425
+          }
+        ],
+        "last_sound": 3.4,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "b8e4541d93153759d1c6fae7c5ed8fa5d2ebcb8f36e9431eee851732dd62b4f2"
+    },
+    "vacation-hs_38-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/skill.ogg",
+      "text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "speaker": "ENEMY_VACATION_HS_38",
+      "gender": "male",
+      "seed": 539332548,
+      "seconds": 4.85,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は灯台書庫の番人。外見は灯台書庫の番人。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "封印灯点火！禁書庫を完全閉鎖する！",
+      "raw": {
+        "passed": false,
+        "transcript": "封印等点火 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 4.85,
+        "rms": 0.13039256632328033,
+        "peak": 0.9509917497634888,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.8409554362297058
+          },
+          {
+            "text": "印",
+            "start": 0.52,
+            "end": 0.82,
+            "probability": 0.9924196600914001
+          },
+          {
+            "text": "等",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.8282910585403442
+          },
+          {
+            "text": "点",
+            "start": 1.12,
+            "end": 1.38,
+            "probability": 0.3930283188819885
+          },
+          {
+            "text": "火",
+            "start": 1.38,
+            "end": 2.22,
+            "probability": 0.9894621968269348
+          },
+          {
+            "text": " 禁",
+            "start": 2.48,
+            "end": 2.56,
+            "probability": 0.7545242607593536
+          },
+          {
+            "text": "書",
+            "start": 2.56,
+            "end": 2.7,
+            "probability": 0.47583460807800293
+          },
+          {
+            "text": "庫",
+            "start": 2.7,
+            "end": 3.06,
+            "probability": 0.8595093190670013
+          },
+          {
+            "text": "を",
+            "start": 3.06,
+            "end": 3.46,
+            "probability": 0.9268893599510193
+          },
+          {
+            "text": "完全",
+            "start": 3.46,
+            "end": 3.76,
+            "probability": 0.9888050556182861
+          },
+          {
+            "text": "閉",
+            "start": 3.76,
+            "end": 4.08,
+            "probability": 0.9981434941291809
+          },
+          {
+            "text": "鎖",
+            "start": 4.08,
+            "end": 4.24,
+            "probability": 0.9922465284665426
+          },
+          {
+            "text": "する",
+            "start": 4.24,
+            "end": 4.46,
+            "probability": 0.9899352192878723
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.501729,
+            "end": 2.296812
+          }
+        ],
+        "last_sound": 4.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "封印等添加 禁書庫を完全閉鎖する",
+        "reading": "ふういんなどてんかきんしょこをかんぜんへいさする",
+        "expected_reading": "ふういんともしびてんかきんしょこをかんぜんへいさする",
+        "exact": false,
+        "duration": 4.85,
+        "rms": 0.1180548220872879,
+        "peak": 0.8003371953964233,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "封",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.8367211222648621
+          },
+          {
+            "text": "印",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.9918463826179504
+          },
+          {
+            "text": "等",
+            "start": 0.8,
+            "end": 1.12,
+            "probability": 0.8339067101478577
+          },
+          {
+            "text": "添",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.686179980635643
+          },
+          {
+            "text": "加",
+            "start": 1.36,
+            "end": 2.24,
+            "probability": 0.9927582740783691
+          },
+          {
+            "text": " 禁",
+            "start": 2.48,
+            "end": 2.58,
+            "probability": 0.7192925065755844
+          },
+          {
+            "text": "書",
+            "start": 2.58,
+            "end": 2.7,
+            "probability": 0.42454466223716736
+          },
+          {
+            "text": "庫",
+            "start": 2.7,
+            "end": 3.08,
+            "probability": 0.8326170444488525
+          },
+          {
+            "text": "を",
+            "start": 3.08,
+            "end": 3.46,
+            "probability": 0.8954733610153198
+          },
+          {
+            "text": "完全",
+            "start": 3.46,
+            "end": 3.76,
+            "probability": 0.9831469655036926
+          },
+          {
+            "text": "閉",
+            "start": 3.76,
+            "end": 4.08,
+            "probability": 0.9982700645923615
+          },
+          {
+            "text": "鎖",
+            "start": 4.08,
+            "end": 4.24,
+            "probability": 0.9910726745923361
+          },
+          {
+            "text": "する",
+            "start": 4.24,
+            "end": 4.48,
+            "probability": 0.9898148775100708
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.548062,
+            "end": 2.346854
+          }
+        ],
+        "last_sound": 4.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b1a4dd011b1bf65d673d943da782aa3ed6b350794c5bb6716134e0fa4af94abc",
+      "sha256": "8f034d634d38b315b3b658b681411c477dafbe2dddd25a608f6843493898e930"
+    },
+    "vacation-hs_48-attack-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/attack.ogg",
+      "text": "第一幕、決闘の場面！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1076721987,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "第一幕、決闘の場面！",
+      "raw": {
+        "passed": false,
+        "transcript": "第1幕、決闘の場面!",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.1379196047782898,
+        "peak": 0.9613956212997437,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7356958389282227
+          },
+          {
+            "text": "1",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9611479640007019
+          },
+          {
+            "text": "幕、",
+            "start": 0.74,
+            "end": 1.38,
+            "probability": 0.9838905930519104
+          },
+          {
+            "text": "決",
+            "start": 1.86,
+            "end": 1.9,
+            "probability": 0.8875341415405273
+          },
+          {
+            "text": "闘",
+            "start": 1.9,
+            "end": 2.06,
+            "probability": 0.9901772439479828
+          },
+          {
+            "text": "の",
+            "start": 2.06,
+            "end": 2.3,
+            "probability": 0.9985138773918152
+          },
+          {
+            "text": "場",
+            "start": 2.3,
+            "end": 2.42,
+            "probability": 0.9934678673744202
+          },
+          {
+            "text": "面!",
+            "start": 2.42,
+            "end": 2.62,
+            "probability": 0.9998080134391785
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "第1幕、決闘の場面!",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.10838207602500916,
+        "peak": 0.7643510699272156,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.724786102771759
+          },
+          {
+            "text": "1",
+            "start": 0.48,
+            "end": 0.76,
+            "probability": 0.957369863986969
+          },
+          {
+            "text": "幕、",
+            "start": 0.76,
+            "end": 1.38,
+            "probability": 0.9850364923477173
+          },
+          {
+            "text": "決",
+            "start": 1.86,
+            "end": 1.9,
+            "probability": 0.901889443397522
+          },
+          {
+            "text": "闘",
+            "start": 1.9,
+            "end": 2.06,
+            "probability": 0.9910269379615784
+          },
+          {
+            "text": "の",
+            "start": 2.06,
+            "end": 2.3,
+            "probability": 0.9985448122024536
+          },
+          {
+            "text": "場",
+            "start": 2.3,
+            "end": 2.42,
+            "probability": 0.9940225481987
+          },
+          {
+            "text": "面!",
+            "start": 2.42,
+            "end": 2.62,
+            "probability": 0.9998268485069275
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "854777afae5f46ee2394a95b24c17b110f5a2bbce7782ebc4703cdc7d1913c98"
+    },
+    "vacation-hs_48-attack-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/attack.ogg",
+      "text": "第一幕、決闘の場面！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 590127158,
+      "seconds": 2.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "第一幕、決闘の場面！",
+      "raw": {
+        "passed": false,
+        "transcript": "第1幕決闘の場面",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.1508016437292099,
+        "peak": 0.9468677043914795,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7432408332824707
+          },
+          {
+            "text": "1",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.9596095085144043
+          },
+          {
+            "text": "幕",
+            "start": 0.68,
+            "end": 1.26,
+            "probability": 0.9918447136878967
+          },
+          {
+            "text": "決",
+            "start": 1.26,
+            "end": 1.68,
+            "probability": 0.42510896921157837
+          },
+          {
+            "text": "闘",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.985735148191452
+          },
+          {
+            "text": "の",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9954695701599121
+          },
+          {
+            "text": "場",
+            "start": 2.06,
+            "end": 2.16,
+            "probability": 0.9924793243408203
+          },
+          {
+            "text": "面",
+            "start": 2.16,
+            "end": 2.3,
+            "probability": 0.9997001886367798
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "第1幕決闘の場面",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.10901044309139252,
+        "peak": 0.6726356744766235,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7328045964241028
+          },
+          {
+            "text": "1",
+            "start": 0.46,
+            "end": 0.68,
+            "probability": 0.9630860090255737
+          },
+          {
+            "text": "幕",
+            "start": 0.68,
+            "end": 1.26,
+            "probability": 0.9914981722831726
+          },
+          {
+            "text": "決",
+            "start": 1.26,
+            "end": 1.68,
+            "probability": 0.38084957003593445
+          },
+          {
+            "text": "闘",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9845158755779266
+          },
+          {
+            "text": "の",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9966855645179749
+          },
+          {
+            "text": "場",
+            "start": 2.06,
+            "end": 2.16,
+            "probability": 0.9913724660873413
+          },
+          {
+            "text": "面",
+            "start": 2.16,
+            "end": 2.3,
+            "probability": 0.9995442032814026
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "14ae35a84689ee1fd25003541ff3f8d8acd4749ddae5f8eeab1ab7bafa3fdfa9"
+    },
+    "vacation-hs_48-attack-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/attack.ogg",
+      "text": "第一幕、決闘の場面！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 17341764,
+      "seconds": 2.97,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "第一幕、決闘の場面！",
+      "raw": {
+        "passed": false,
+        "transcript": "第1幕 決闘の場面",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.13357384502887726,
+        "peak": 0.9984831809997559,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7778704166412354
+          },
+          {
+            "text": "1",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9624846577644348
+          },
+          {
+            "text": "幕",
+            "start": 0.74,
+            "end": 1.6,
+            "probability": 0.992874264717102
+          },
+          {
+            "text": " 決",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.9141050577163696
+          },
+          {
+            "text": "闘",
+            "start": 2.14,
+            "end": 2.32,
+            "probability": 0.9864765703678131
+          },
+          {
+            "text": "の",
+            "start": 2.32,
+            "end": 2.6,
+            "probability": 0.9962748289108276
+          },
+          {
+            "text": "場",
+            "start": 2.6,
+            "end": 2.76,
+            "probability": 0.9937604069709778
+          },
+          {
+            "text": "面",
+            "start": 2.76,
+            "end": 2.94,
+            "probability": 0.9998082518577576
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.012854,
+            "end": 1.744479
+          }
+        ],
+        "last_sound": 2.94,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "第1幕 決闘の場面",
+        "reading": "だい1まくけっとうのばめん",
+        "expected_reading": "だいいちまくけっとうのばめん",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.10660777986049652,
+        "peak": 0.7805925011634827,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "第",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7504163384437561
+          },
+          {
+            "text": "1",
+            "start": 0.48,
+            "end": 0.74,
+            "probability": 0.9562069773674011
+          },
+          {
+            "text": "幕",
+            "start": 0.74,
+            "end": 1.56,
+            "probability": 0.9933880567550659
+          },
+          {
+            "text": " 決",
+            "start": 2.08,
+            "end": 2.14,
+            "probability": 0.9229169487953186
+          },
+          {
+            "text": "闘",
+            "start": 2.14,
+            "end": 2.32,
+            "probability": 0.9880779683589935
+          },
+          {
+            "text": "の",
+            "start": 2.32,
+            "end": 2.62,
+            "probability": 0.995703399181366
+          },
+          {
+            "text": "場",
+            "start": 2.62,
+            "end": 2.76,
+            "probability": 0.9940603375434875
+          },
+          {
+            "text": "面",
+            "start": 2.76,
+            "end": 2.94,
+            "probability": 0.9998151659965515
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.012333,
+            "end": 1.7445
+          }
+        ],
+        "last_sound": 2.94,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "364091cb07b6a720056dc99df15881204cbd4687e5b476dde5c23ba975c33466"
+    },
+    "vacation-hs_48-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 915567603,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス！仮面の主役はここにいる！",
+      "raw": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.13058002293109894,
+        "peak": 0.9668644666671753,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.8639103770256042
+          },
+          {
+            "text": "ライ",
+            "start": 0.24,
+            "end": 0.46,
+            "probability": 0.99506014585495
+          },
+          {
+            "text": "マ",
+            "start": 0.46,
+            "end": 0.7,
+            "probability": 0.9963356256484985
+          },
+          {
+            "text": "ック",
+            "start": 0.7,
+            "end": 0.86,
+            "probability": 0.9996137022972107
+          },
+          {
+            "text": "ス",
+            "start": 0.86,
+            "end": 1.64,
+            "probability": 0.9872797727584839
+          },
+          {
+            "text": " 仮",
+            "start": 1.86,
+            "end": 1.94,
+            "probability": 0.7638655006885529
+          },
+          {
+            "text": "面",
+            "start": 1.94,
+            "end": 2.1,
+            "probability": 0.999729335308075
+          },
+          {
+            "text": "の",
+            "start": 2.1,
+            "end": 2.34,
+            "probability": 0.9885116815567017
+          },
+          {
+            "text": "主",
+            "start": 2.34,
+            "end": 2.46,
+            "probability": 0.9994192123413086
+          },
+          {
+            "text": "役",
+            "start": 2.46,
+            "end": 2.66,
+            "probability": 0.9994305670261383
+          },
+          {
+            "text": "は",
+            "start": 2.66,
+            "end": 2.94,
+            "probability": 0.9950329065322876
+          },
+          {
+            "text": "ここ",
+            "start": 2.94,
+            "end": 3.2,
+            "probability": 0.9375866055488586
+          },
+          {
+            "text": "に",
+            "start": 3.2,
+            "end": 3.42,
+            "probability": 0.9986825585365295
+          },
+          {
+            "text": "いる",
+            "start": 3.42,
+            "end": 3.6,
+            "probability": 0.9678034782409668
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.922687,
+            "end": 1.647458
+          }
+        ],
+        "last_sound": 3.62,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.11473597586154938,
+        "peak": 0.8586897850036621,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.8598014116287231
+          },
+          {
+            "text": "ライ",
+            "start": 0.24,
+            "end": 0.46,
+            "probability": 0.9951576590538025
+          },
+          {
+            "text": "マ",
+            "start": 0.46,
+            "end": 0.66,
+            "probability": 0.9961400628089905
+          },
+          {
+            "text": "ック",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9997007846832275
+          },
+          {
+            "text": "ス",
+            "start": 0.86,
+            "end": 1.64,
+            "probability": 0.9866263270378113
+          },
+          {
+            "text": " 仮",
+            "start": 1.88,
+            "end": 1.94,
+            "probability": 0.8050165474414825
+          },
+          {
+            "text": "面",
+            "start": 1.94,
+            "end": 2.1,
+            "probability": 0.9997383952140808
+          },
+          {
+            "text": "の",
+            "start": 2.1,
+            "end": 2.34,
+            "probability": 0.987304151058197
+          },
+          {
+            "text": "主",
+            "start": 2.34,
+            "end": 2.44,
+            "probability": 0.9993788003921509
+          },
+          {
+            "text": "役",
+            "start": 2.44,
+            "end": 2.66,
+            "probability": 0.9994882047176361
+          },
+          {
+            "text": "は",
+            "start": 2.66,
+            "end": 2.9,
+            "probability": 0.9951064586639404
+          },
+          {
+            "text": "ここ",
+            "start": 2.9,
+            "end": 3.22,
+            "probability": 0.9307549595832825
+          },
+          {
+            "text": "に",
+            "start": 3.22,
+            "end": 3.42,
+            "probability": 0.9988710284233093
+          },
+          {
+            "text": "いる",
+            "start": 3.42,
+            "end": 3.56,
+            "probability": 0.9766863584518433
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.925104,
+            "end": 1.650146
+          }
+        ],
+        "last_sound": 3.62,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "c4caf288bc830fb39b40260452f317362966c593c880ba3a139df7b3c8a61783"
+    },
+    "vacation-hs_48-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1698684861,
+      "seconds": 3.19,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス！仮面の主役はここにいる！",
+      "raw": {
+        "passed": false,
+        "transcript": "クライマックス仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.19,
+        "rms": 0.1305382251739502,
+        "peak": 0.9701583385467529,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.8975536227226257
+          },
+          {
+            "text": "ライ",
+            "start": 0.22,
+            "end": 0.4,
+            "probability": 0.9975118637084961
+          },
+          {
+            "text": "マ",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9969766139984131
+          },
+          {
+            "text": "ック",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.9997449517250061
+          },
+          {
+            "text": "ス",
+            "start": 0.74,
+            "end": 1.44,
+            "probability": 0.9849003553390503
+          },
+          {
+            "text": "仮",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.6351298838853836
+          },
+          {
+            "text": "面",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.9994650483131409
+          },
+          {
+            "text": "の",
+            "start": 1.8,
+            "end": 2.04,
+            "probability": 0.9773050546646118
+          },
+          {
+            "text": "主",
+            "start": 2.04,
+            "end": 2.12,
+            "probability": 0.9935535192489624
+          },
+          {
+            "text": "役",
+            "start": 2.12,
+            "end": 2.3,
+            "probability": 0.9996093213558197
+          },
+          {
+            "text": "は",
+            "start": 2.3,
+            "end": 2.56,
+            "probability": 0.990971565246582
+          },
+          {
+            "text": "ここ",
+            "start": 2.56,
+            "end": 2.8,
+            "probability": 0.9380220174789429
+          },
+          {
+            "text": "に",
+            "start": 2.8,
+            "end": 2.98,
+            "probability": 0.9943289160728455
+          },
+          {
+            "text": "いる",
+            "start": 2.98,
+            "end": 3.12,
+            "probability": 0.9649556279182434
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.748708,
+            "end": 1.402042
+          }
+        ],
+        "last_sound": 3.16,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.19,
+        "rms": 0.11392980068922043,
+        "peak": 0.8192125558853149,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.22,
+            "probability": 0.894191563129425
+          },
+          {
+            "text": "ライ",
+            "start": 0.22,
+            "end": 0.4,
+            "probability": 0.99619460105896
+          },
+          {
+            "text": "マ",
+            "start": 0.4,
+            "end": 0.56,
+            "probability": 0.9970563650131226
+          },
+          {
+            "text": "ック",
+            "start": 0.56,
+            "end": 0.72,
+            "probability": 0.9996854066848755
+          },
+          {
+            "text": "ス",
+            "start": 0.72,
+            "end": 1.44,
+            "probability": 0.982921302318573
+          },
+          {
+            "text": " 仮",
+            "start": 1.64,
+            "end": 1.68,
+            "probability": 0.961317390203476
+          },
+          {
+            "text": "面",
+            "start": 1.68,
+            "end": 1.8,
+            "probability": 0.9994984865188599
+          },
+          {
+            "text": "の",
+            "start": 1.8,
+            "end": 2.04,
+            "probability": 0.981539785861969
+          },
+          {
+            "text": "主",
+            "start": 2.04,
+            "end": 2.12,
+            "probability": 0.9950280785560608
+          },
+          {
+            "text": "役",
+            "start": 2.12,
+            "end": 2.3,
+            "probability": 0.9996085166931152
+          },
+          {
+            "text": "は",
+            "start": 2.3,
+            "end": 2.56,
+            "probability": 0.9949489831924438
+          },
+          {
+            "text": "ここ",
+            "start": 2.56,
+            "end": 2.8,
+            "probability": 0.9224494695663452
+          },
+          {
+            "text": "に",
+            "start": 2.8,
+            "end": 2.98,
+            "probability": 0.9981117248535156
+          },
+          {
+            "text": "いる",
+            "start": 2.98,
+            "end": 3.12,
+            "probability": 0.9740540385246277
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.744354,
+            "end": 1.404729
+          }
+        ],
+        "last_sound": 3.16,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "8403254c99c3ed96d185ded81f68073312cb6501cac1ad1dea3a113ab036571e"
+    },
+    "vacation-hs_48-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1864330938,
+      "seconds": 4.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス！仮面の主役はここにいる！",
+      "raw": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 4.07,
+        "rms": 0.12892501056194305,
+        "peak": 0.9051769375801086,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.8992058038711548
+          },
+          {
+            "text": "ライ",
+            "start": 0.32,
+            "end": 0.62,
+            "probability": 0.9967573285102844
+          },
+          {
+            "text": "マ",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.997844934463501
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9994354844093323
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.8,
+            "probability": 0.9763151407241821
+          },
+          {
+            "text": " 仮",
+            "start": 2.02,
+            "end": 2.1,
+            "probability": 0.9747290015220642
+          },
+          {
+            "text": "面",
+            "start": 2.1,
+            "end": 2.3,
+            "probability": 0.9992111921310425
+          },
+          {
+            "text": "の",
+            "start": 2.3,
+            "end": 2.54,
+            "probability": 0.9829013347625732
+          },
+          {
+            "text": "主",
+            "start": 2.54,
+            "end": 2.66,
+            "probability": 0.9994708895683289
+          },
+          {
+            "text": "役",
+            "start": 2.66,
+            "end": 2.88,
+            "probability": 0.9994520843029022
+          },
+          {
+            "text": "は",
+            "start": 2.88,
+            "end": 3.14,
+            "probability": 0.9903995394706726
+          },
+          {
+            "text": "ここ",
+            "start": 3.14,
+            "end": 3.48,
+            "probability": 0.9358564019203186
+          },
+          {
+            "text": "に",
+            "start": 3.48,
+            "end": 3.72,
+            "probability": 0.9978893399238586
+          },
+          {
+            "text": "いる",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9729793667793274
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.052375,
+            "end": 1.784396
+          }
+        ],
+        "last_sound": 4.0200000000000005,
+        "tail_after_asr": 0.10000000000000053
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 4.07,
+        "rms": 0.11677013337612152,
+        "peak": 0.7838166952133179,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9172637462615967
+          },
+          {
+            "text": "ライ",
+            "start": 0.32,
+            "end": 0.62,
+            "probability": 0.9974544644355774
+          },
+          {
+            "text": "マ",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9976015686988831
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.9993250370025635
+          },
+          {
+            "text": "ス",
+            "start": 1.06,
+            "end": 1.8,
+            "probability": 0.9745659828186035
+          },
+          {
+            "text": " 仮",
+            "start": 2.02,
+            "end": 2.12,
+            "probability": 0.9737696945667267
+          },
+          {
+            "text": "面",
+            "start": 2.12,
+            "end": 2.3,
+            "probability": 0.9994223117828369
+          },
+          {
+            "text": "の",
+            "start": 2.3,
+            "end": 2.54,
+            "probability": 0.9870727062225342
+          },
+          {
+            "text": "主",
+            "start": 2.54,
+            "end": 2.68,
+            "probability": 0.9994062185287476
+          },
+          {
+            "text": "役",
+            "start": 2.68,
+            "end": 2.88,
+            "probability": 0.9995634257793427
+          },
+          {
+            "text": "は",
+            "start": 2.88,
+            "end": 3.14,
+            "probability": 0.9904763698577881
+          },
+          {
+            "text": "ここ",
+            "start": 3.14,
+            "end": 3.48,
+            "probability": 0.9345721006393433
+          },
+          {
+            "text": "に",
+            "start": 3.48,
+            "end": 3.72,
+            "probability": 0.9980219602584839
+          },
+          {
+            "text": "いる",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9757928252220154
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.082375,
+            "end": 1.814417
+          }
+        ],
+        "last_sound": 4.0200000000000005,
+        "tail_after_asr": 0.10000000000000053
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "24eb5158d9476515d680af8b3e57d06e2effaed8b0455f415c52c879492c4bab"
+    },
+    "vacation-hs_49-attack-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "text": "接続完了。お前の隙に侵入する。",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 1402448087,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "接続完了。お前の隙に侵入する。",
+      "raw": {
+        "passed": false,
+        "transcript": "接続完了 お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.14066004753112793,
+        "peak": 0.9991061687469482,
+        "clip_fraction": 1.790830945558739e-05,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9250163435935974
+          },
+          {
+            "text": "続",
+            "start": 0.42,
+            "end": 0.66,
+            "probability": 0.9993775486946106
+          },
+          {
+            "text": "完了",
+            "start": 0.66,
+            "end": 1.42,
+            "probability": 0.9780694246292114
+          },
+          {
+            "text": " お",
+            "start": 1.42,
+            "end": 2.0,
+            "probability": 0.23451341688632965
+          },
+          {
+            "text": "前",
+            "start": 2.0,
+            "end": 2.12,
+            "probability": 0.9559294581413269
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9943716526031494
+          },
+          {
+            "text": "好",
+            "start": 2.32,
+            "end": 2.42,
+            "probability": 0.793925940990448
+          },
+          {
+            "text": "き",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.9991360306739807
+          },
+          {
+            "text": "に",
+            "start": 2.54,
+            "end": 2.7,
+            "probability": 0.9923405647277832
+          },
+          {
+            "text": "侵",
+            "start": 2.7,
+            "end": 2.96,
+            "probability": 0.9505100548267365
+          },
+          {
+            "text": "入",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.9997588992118835
+          },
+          {
+            "text": "する",
+            "start": 3.14,
+            "end": 3.38,
+            "probability": 0.990964412689209
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "接続完了!お前の好きに侵入する!",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.10724443942308426,
+        "peak": 0.7740831971168518,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.9236392378807068
+          },
+          {
+            "text": "続",
+            "start": 0.42,
+            "end": 0.66,
+            "probability": 0.9994377493858337
+          },
+          {
+            "text": "完了!",
+            "start": 0.66,
+            "end": 1.42,
+            "probability": 0.9766218066215515
+          },
+          {
+            "text": "お",
+            "start": 1.94,
+            "end": 2.02,
+            "probability": 0.8083977699279785
+          },
+          {
+            "text": "前",
+            "start": 2.02,
+            "end": 2.12,
+            "probability": 0.9590955972671509
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9946186542510986
+          },
+          {
+            "text": "好",
+            "start": 2.32,
+            "end": 2.42,
+            "probability": 0.5712438225746155
+          },
+          {
+            "text": "き",
+            "start": 2.42,
+            "end": 2.54,
+            "probability": 0.9992548823356628
+          },
+          {
+            "text": "に",
+            "start": 2.54,
+            "end": 2.7,
+            "probability": 0.9905136823654175
+          },
+          {
+            "text": "侵",
+            "start": 2.7,
+            "end": 2.96,
+            "probability": 0.9663881659507751
+          },
+          {
+            "text": "入",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.9996904134750366
+          },
+          {
+            "text": "する!",
+            "start": 3.14,
+            "end": 3.36,
+            "probability": 0.9902530908584595
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "a797784484026b46c7d0e9298cff612b575a7a991dd7e452cb4abb345ac64478"
+    },
+    "vacation-hs_49-attack-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "text": "接続完了。お前の隙に侵入する。",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 155355163,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "接続完了。お前の隙に侵入する。",
+      "raw": {
+        "passed": false,
+        "transcript": "接続完了!お前の好きに侵入する!",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.14681476354599,
+        "peak": 1.002249002456665,
+        "clip_fraction": 2.0358306188925082e-05,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.895000696182251
+          },
+          {
+            "text": "続",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9994619488716125
+          },
+          {
+            "text": "完了!",
+            "start": 0.54,
+            "end": 1.16,
+            "probability": 0.9843742251396179
+          },
+          {
+            "text": "お",
+            "start": 1.64,
+            "end": 1.66,
+            "probability": 0.825325608253479
+          },
+          {
+            "text": "前",
+            "start": 1.66,
+            "end": 1.76,
+            "probability": 0.9057304263114929
+          },
+          {
+            "text": "の",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9924485683441162
+          },
+          {
+            "text": "好",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.629356861114502
+          },
+          {
+            "text": "き",
+            "start": 2.04,
+            "end": 2.14,
+            "probability": 0.9995001554489136
+          },
+          {
+            "text": "に",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9852156639099121
+          },
+          {
+            "text": "侵",
+            "start": 2.28,
+            "end": 2.52,
+            "probability": 0.9065633118152618
+          },
+          {
+            "text": "入",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.999646782875061
+          },
+          {
+            "text": "する!",
+            "start": 2.68,
+            "end": 2.88,
+            "probability": 0.9889608025550842
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "接続完了お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.11174758523702621,
+        "peak": 0.750602126121521,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9171425700187683
+          },
+          {
+            "text": "続",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9994101524353027
+          },
+          {
+            "text": "完了",
+            "start": 0.54,
+            "end": 1.12,
+            "probability": 0.986747145652771
+          },
+          {
+            "text": "お",
+            "start": 1.12,
+            "end": 1.64,
+            "probability": 0.29923275113105774
+          },
+          {
+            "text": "前",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.9395941495895386
+          },
+          {
+            "text": "の",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9892184138298035
+          },
+          {
+            "text": "好",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.6106795072555542
+          },
+          {
+            "text": "き",
+            "start": 2.04,
+            "end": 2.14,
+            "probability": 0.9991552829742432
+          },
+          {
+            "text": "に",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9882351160049438
+          },
+          {
+            "text": "侵",
+            "start": 2.28,
+            "end": 2.52,
+            "probability": 0.872974157333374
+          },
+          {
+            "text": "入",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9997052550315857
+          },
+          {
+            "text": "する",
+            "start": 2.68,
+            "end": 2.92,
+            "probability": 0.9710402488708496
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.98,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "bb9235e9c747106da13d9d37dc1665133a8298f804951feb4096862d0ed41341"
+    },
+    "vacation-hs_49-attack-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "text": "接続完了。お前の隙に侵入する。",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 334577802,
+      "seconds": 3.91,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "接続完了。お前の隙に侵入する。",
+      "raw": {
+        "passed": false,
+        "transcript": "接続完了!お前の好きに侵入する!",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.14646369218826294,
+        "peak": 0.9639846682548523,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8972236514091492
+          },
+          {
+            "text": "続",
+            "start": 0.46,
+            "end": 0.74,
+            "probability": 0.9993935823440552
+          },
+          {
+            "text": "完了!",
+            "start": 0.74,
+            "end": 1.54,
+            "probability": 0.9701277017593384
+          },
+          {
+            "text": "お",
+            "start": 2.26,
+            "end": 2.3,
+            "probability": 0.8160208463668823
+          },
+          {
+            "text": "前",
+            "start": 2.3,
+            "end": 2.44,
+            "probability": 0.9441769123077393
+          },
+          {
+            "text": "の",
+            "start": 2.44,
+            "end": 2.62,
+            "probability": 0.9924179315567017
+          },
+          {
+            "text": "好",
+            "start": 2.62,
+            "end": 2.74,
+            "probability": 0.8557642698287964
+          },
+          {
+            "text": "き",
+            "start": 2.74,
+            "end": 2.86,
+            "probability": 0.9993221759796143
+          },
+          {
+            "text": "に",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9845596551895142
+          },
+          {
+            "text": "侵",
+            "start": 3.02,
+            "end": 3.28,
+            "probability": 0.934416264295578
+          },
+          {
+            "text": "入",
+            "start": 3.28,
+            "end": 3.44,
+            "probability": 0.9996335506439209
+          },
+          {
+            "text": "する!",
+            "start": 3.44,
+            "end": 3.7,
+            "probability": 0.9859739542007446
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "接続完了!お前の好きに侵入する!",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのげきにしんにゅうする",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.10886769741773605,
+        "peak": 0.7073476910591125,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8682239651679993
+          },
+          {
+            "text": "続",
+            "start": 0.46,
+            "end": 0.74,
+            "probability": 0.9993608593940735
+          },
+          {
+            "text": "完了!",
+            "start": 0.74,
+            "end": 1.54,
+            "probability": 0.9716376066207886
+          },
+          {
+            "text": "お",
+            "start": 2.28,
+            "end": 2.3,
+            "probability": 0.8084306716918945
+          },
+          {
+            "text": "前",
+            "start": 2.3,
+            "end": 2.42,
+            "probability": 0.9268898367881775
+          },
+          {
+            "text": "の",
+            "start": 2.42,
+            "end": 2.62,
+            "probability": 0.9919860363006592
+          },
+          {
+            "text": "好",
+            "start": 2.62,
+            "end": 2.74,
+            "probability": 0.8679817914962769
+          },
+          {
+            "text": "き",
+            "start": 2.74,
+            "end": 2.86,
+            "probability": 0.9994969367980957
+          },
+          {
+            "text": "に",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9857472777366638
+          },
+          {
+            "text": "侵",
+            "start": 3.02,
+            "end": 3.26,
+            "probability": 0.9303820133209229
+          },
+          {
+            "text": "入",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.999729573726654
+          },
+          {
+            "text": "する!",
+            "start": 3.44,
+            "end": 3.7,
+            "probability": 0.9881730675697327
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "081cba1646696d460e38326101053cc8c216d0b812768861f718854283398218"
+    },
+    "vacation-hs_49-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "text": "管理者権限取得！ビーチネットを掌握する！",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 593734686,
+      "seconds": 4.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "管理者権限取得！ビーチネットを掌握する！",
+      "raw": {
+        "passed": false,
+        "transcript": "管理者権限取得ビーチネットを掌握する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": true,
+        "duration": 4.33,
+        "rms": 0.14169549942016602,
+        "peak": 0.9905225038528442,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8550794124603271
+          },
+          {
+            "text": "理",
+            "start": 0.4,
+            "end": 0.52,
+            "probability": 0.9999494552612305
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.9961329698562622
+          },
+          {
+            "text": "権",
+            "start": 0.66,
+            "end": 0.9,
+            "probability": 0.9942456781864166
+          },
+          {
+            "text": "限",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.9992572665214539
+          },
+          {
+            "text": "取",
+            "start": 1.12,
+            "end": 1.32,
+            "probability": 0.959102213382721
+          },
+          {
+            "text": "得",
+            "start": 1.32,
+            "end": 2.3,
+            "probability": 0.999690055847168
+          },
+          {
+            "text": "ビ",
+            "start": 2.3,
+            "end": 2.78,
+            "probability": 0.2789169251918793
+          },
+          {
+            "text": "ーチ",
+            "start": 2.78,
+            "end": 2.96,
+            "probability": 0.9948263764381409
+          },
+          {
+            "text": "ネ",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9824671149253845
+          },
+          {
+            "text": "ット",
+            "start": 3.1,
+            "end": 3.3,
+            "probability": 0.9995150566101074
+          },
+          {
+            "text": "を",
+            "start": 3.3,
+            "end": 3.64,
+            "probability": 0.9725448489189148
+          },
+          {
+            "text": "掌",
+            "start": 3.64,
+            "end": 3.78,
+            "probability": 0.4901360608637333
+          },
+          {
+            "text": "握",
+            "start": 3.78,
+            "end": 4.0,
+            "probability": 0.9825967848300934
+          },
+          {
+            "text": "する",
+            "start": 4.0,
+            "end": 4.3,
+            "probability": 0.905614972114563
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.619354,
+            "end": 2.450583
+          }
+        ],
+        "last_sound": 4.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "管理者権限取得ビーチネットを昇悪する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをのぼるわるする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": false,
+        "duration": 4.33,
+        "rms": 0.12396421283483505,
+        "peak": 0.8564059138298035,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8342351913452148
+          },
+          {
+            "text": "理",
+            "start": 0.4,
+            "end": 0.52,
+            "probability": 0.9999383687973022
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.9969744682312012
+          },
+          {
+            "text": "権",
+            "start": 0.66,
+            "end": 0.9,
+            "probability": 0.9942057728767395
+          },
+          {
+            "text": "限",
+            "start": 0.9,
+            "end": 1.14,
+            "probability": 0.9992833733558655
+          },
+          {
+            "text": "取",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.9566724300384521
+          },
+          {
+            "text": "得",
+            "start": 1.32,
+            "end": 2.3,
+            "probability": 0.9997101426124573
+          },
+          {
+            "text": "ビ",
+            "start": 2.3,
+            "end": 2.76,
+            "probability": 0.180634543299675
+          },
+          {
+            "text": "ーチ",
+            "start": 2.76,
+            "end": 2.96,
+            "probability": 0.9947603940963745
+          },
+          {
+            "text": "ネ",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9848256409168243
+          },
+          {
+            "text": "ット",
+            "start": 3.1,
+            "end": 3.3,
+            "probability": 0.9994181394577026
+          },
+          {
+            "text": "を",
+            "start": 3.3,
+            "end": 3.64,
+            "probability": 0.9732426404953003
+          },
+          {
+            "text": "昇",
+            "start": 3.64,
+            "end": 3.8,
+            "probability": 0.47219787910580635
+          },
+          {
+            "text": "悪",
+            "start": 3.8,
+            "end": 4.02,
+            "probability": 0.7541613578796387
+          },
+          {
+            "text": "する",
+            "start": 4.02,
+            "end": 4.28,
+            "probability": 0.955371618270874
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.687083,
+            "end": 2.520625
+          }
+        ],
+        "last_sound": 4.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "0bf732974bd047f05efe08fe71d0dd68a1fcfa59b7ca982496e671d611af7738"
+    },
+    "vacation-hs_49-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "text": "管理者権限取得！ビーチネットを掌握する！",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 1625897860,
+      "seconds": 3.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "管理者権限取得！ビーチネットを掌握する！",
+      "raw": {
+        "passed": false,
+        "transcript": "監理者権限取得 ビーチネットを掌握する",
+        "reading": "かんりものけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": false,
+        "duration": 3.81,
+        "rms": 0.15205365419387817,
+        "peak": 0.9893589019775391,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "監",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6739778816699982
+          },
+          {
+            "text": "理",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.9844896793365479
+          },
+          {
+            "text": "者",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9898842573165894
+          },
+          {
+            "text": "権",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9962140023708344
+          },
+          {
+            "text": "限",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.999319314956665
+          },
+          {
+            "text": "取",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.954616904258728
+          },
+          {
+            "text": "得",
+            "start": 1.18,
+            "end": 1.96,
+            "probability": 0.9996459484100342
+          },
+          {
+            "text": " ビ",
+            "start": 1.96,
+            "end": 2.34,
+            "probability": 0.27971193939447403
+          },
+          {
+            "text": "ーチ",
+            "start": 2.34,
+            "end": 2.52,
+            "probability": 0.9606130421161652
+          },
+          {
+            "text": "ネ",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.9937965571880341
+          },
+          {
+            "text": "ット",
+            "start": 2.68,
+            "end": 2.86,
+            "probability": 0.9995617270469666
+          },
+          {
+            "text": "を",
+            "start": 2.86,
+            "end": 3.12,
+            "probability": 0.9949264526367188
+          },
+          {
+            "text": "掌",
+            "start": 3.12,
+            "end": 3.28,
+            "probability": 0.5344800353050232
+          },
+          {
+            "text": "握",
+            "start": 3.28,
+            "end": 3.46,
+            "probability": 0.9883771538734436
+          },
+          {
+            "text": "する",
+            "start": 3.46,
+            "end": 3.68,
+            "probability": 0.9864500164985657
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.424771,
+            "end": 2.078104
+          }
+        ],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "監理者権限取得 ビーチネットを掌握する",
+        "reading": "かんりものけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": false,
+        "duration": 3.81,
+        "rms": 0.13564226031303406,
+        "peak": 0.8561023473739624,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "監",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6592367142438889
+          },
+          {
+            "text": "理",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.98514324426651
+          },
+          {
+            "text": "者",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9923364520072937
+          },
+          {
+            "text": "権",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9966545701026917
+          },
+          {
+            "text": "限",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.999251663684845
+          },
+          {
+            "text": "取",
+            "start": 1.0,
+            "end": 1.18,
+            "probability": 0.953622579574585
+          },
+          {
+            "text": "得",
+            "start": 1.18,
+            "end": 1.94,
+            "probability": 0.9996339082717896
+          },
+          {
+            "text": " ビ",
+            "start": 1.94,
+            "end": 2.34,
+            "probability": 0.2938312515616417
+          },
+          {
+            "text": "ーチ",
+            "start": 2.34,
+            "end": 2.52,
+            "probability": 0.9451881051063538
+          },
+          {
+            "text": "ネ",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.994898647069931
+          },
+          {
+            "text": "ット",
+            "start": 2.68,
+            "end": 2.86,
+            "probability": 0.9996026158332825
+          },
+          {
+            "text": "を",
+            "start": 2.86,
+            "end": 3.1,
+            "probability": 0.9945895671844482
+          },
+          {
+            "text": "掌",
+            "start": 3.1,
+            "end": 3.28,
+            "probability": 0.5498508960008621
+          },
+          {
+            "text": "握",
+            "start": 3.28,
+            "end": 3.46,
+            "probability": 0.9903919696807861
+          },
+          {
+            "text": "する",
+            "start": 3.46,
+            "end": 3.68,
+            "probability": 0.9892783164978027
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.427417,
+            "end": 2.080792
+          }
+        ],
+        "last_sound": 3.7600000000000002,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "fee495cb4a11c0f297b6d607c9f5b0da40ca895d82fa0b536f8662547925ded0"
+    },
+    "vacation-hs_49-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "text": "管理者権限取得！ビーチネットを掌握する！",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 1965824419,
+      "seconds": 4.85,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "管理者権限取得！ビーチネットを掌握する！",
+      "raw": {
+        "passed": false,
+        "transcript": "管理者権限取得!ビーチネットを昇悪する!",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをのぼるわるする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": false,
+        "duration": 4.85,
+        "rms": 0.1434057652950287,
+        "peak": 0.9247186779975891,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.7810078859329224
+          },
+          {
+            "text": "理",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.999967098236084
+          },
+          {
+            "text": "者",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.992223858833313
+          },
+          {
+            "text": "権",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.99603670835495
+          },
+          {
+            "text": "限",
+            "start": 1.04,
+            "end": 1.34,
+            "probability": 0.998769223690033
+          },
+          {
+            "text": "取",
+            "start": 1.34,
+            "end": 1.58,
+            "probability": 0.8975414037704468
+          },
+          {
+            "text": "得!",
+            "start": 1.58,
+            "end": 2.36,
+            "probability": 0.9996373653411865
+          },
+          {
+            "text": "ビ",
+            "start": 2.78,
+            "end": 2.78,
+            "probability": 0.5777952075004578
+          },
+          {
+            "text": "ーチ",
+            "start": 2.78,
+            "end": 3.12,
+            "probability": 0.9917935132980347
+          },
+          {
+            "text": "ネ",
+            "start": 3.12,
+            "end": 3.28,
+            "probability": 0.9885468184947968
+          },
+          {
+            "text": "ット",
+            "start": 3.28,
+            "end": 3.54,
+            "probability": 0.9997156262397766
+          },
+          {
+            "text": "を",
+            "start": 3.54,
+            "end": 3.86,
+            "probability": 0.9902029037475586
+          },
+          {
+            "text": "昇",
+            "start": 3.86,
+            "end": 4.14,
+            "probability": 0.5926773101091385
+          },
+          {
+            "text": "悪",
+            "start": 4.14,
+            "end": 4.42,
+            "probability": 0.7711596190929413
+          },
+          {
+            "text": "する!",
+            "start": 4.42,
+            "end": 4.7,
+            "probability": 0.9818930625915527
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.835354,
+            "end": 2.497562
+          }
+        ],
+        "last_sound": 4.82,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "管理者権限取得 ビーチネットを昇悪する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをのぼるわるする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": false,
+        "duration": 4.85,
+        "rms": 0.12593026459217072,
+        "peak": 0.8378114700317383,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.777895987033844
+          },
+          {
+            "text": "理",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9999693632125854
+          },
+          {
+            "text": "者",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.9922147393226624
+          },
+          {
+            "text": "権",
+            "start": 0.74,
+            "end": 1.04,
+            "probability": 0.9952198565006256
+          },
+          {
+            "text": "限",
+            "start": 1.04,
+            "end": 1.34,
+            "probability": 0.9987782835960388
+          },
+          {
+            "text": "取",
+            "start": 1.34,
+            "end": 1.58,
+            "probability": 0.9022206664085388
+          },
+          {
+            "text": "得",
+            "start": 1.58,
+            "end": 2.36,
+            "probability": 0.9996575117111206
+          },
+          {
+            "text": " ビ",
+            "start": 2.36,
+            "end": 2.88,
+            "probability": 0.5160992629826069
+          },
+          {
+            "text": "ーチ",
+            "start": 2.88,
+            "end": 3.1,
+            "probability": 0.9923862814903259
+          },
+          {
+            "text": "ネ",
+            "start": 3.1,
+            "end": 3.3,
+            "probability": 0.9939095079898834
+          },
+          {
+            "text": "ット",
+            "start": 3.3,
+            "end": 3.56,
+            "probability": 0.9995439648628235
+          },
+          {
+            "text": "を",
+            "start": 3.56,
+            "end": 3.86,
+            "probability": 0.9909152388572693
+          },
+          {
+            "text": "昇",
+            "start": 3.86,
+            "end": 4.14,
+            "probability": 0.557798221707344
+          },
+          {
+            "text": "悪",
+            "start": 4.14,
+            "end": 4.42,
+            "probability": 0.7414780557155609
+          },
+          {
+            "text": "する",
+            "start": 4.42,
+            "end": 4.72,
+            "probability": 0.9868417978286743
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.884917,
+            "end": 2.552375
+          }
+        ],
+        "last_sound": 4.82,
+        "tail_after_asr": 0.10000000000000053
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "b49eda3cd93507fa1ed1a634fb46e967061cf4f7f33b1c3a1ff3cbbfabf9a377"
     }
   },
-  "remaining": 431
+  "remaining": 430
 }
