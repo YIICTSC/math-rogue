@@ -43,6 +43,21 @@ export const isMiniGameUnlocked = (
   && progress.mainClearCount >= (game.mainClearRequired ?? 0)
 );
 
+/** Kept out of the normal progression/assignment catalogue. */
+export const FANTASIA_DEBUG_GAME: MiniGameConfig = {
+  id: 'GAKURO_FANTASIA',
+  name: '学ロファンタジア',
+  titleLines: ['学ロファンタジア'],
+  description: '古竜と忘れられた大陸',
+  screen: GameScreen.MINI_GAME_GAKURO_FANTASIA,
+  threshold: 0,
+  typeLabel: 'DEBUG · ARPG',
+  typeColor: 'bg-violet-900',
+  glowColor: 'rgba(196,153,247,0.48)',
+  icon: Mountain,
+  clearAction: () => localStorage.removeItem('gakuro-fantasia:save:v1'),
+};
+
 export const MINI_GAMES: MiniGameConfig[] = [
   {
     id: 'CARD_CLUB',

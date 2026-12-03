@@ -6,6 +6,7 @@ import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameSc
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
+const GakuroFantasia = deferredScreen(() => import('../mini-games/gakuro-fantasia/GakuroFantasia'));
 const GakuroIsland = deferredScreen(() => import('../mini-games/gakuro-island/GakuroIsland'));
 const KotobaLife = deferredScreen(() => import('../mini-games/kotoba-life/KotobaLife'));
 const PokerGameScreen = deferredScreen(() => import('./PokerGameScreen'));
@@ -42,6 +43,7 @@ interface MiniGameRouterProps {
     inviteCode?: string;
     debugPreview?: MiniGameDebugPreview;
     isUiPreview?: boolean;
+    debugMode?: boolean;
     onCraneComplete?: (result: CraneGameResult) => void;
     onCraneReplay?: () => boolean;
     craneGold?: number;
@@ -77,6 +79,7 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_FLIGHT_SCHOOL]: FlightSchool,
     [GameScreen.MINI_GAME_KOTOBA_LIFE]: KotobaLife,
     [GameScreen.MINI_GAME_GAKURO_ISLAND]: GakuroIsland,
+    [GameScreen.MINI_GAME_GAKURO_FANTASIA]: GakuroFantasia,
     [GameScreen.MINI_GAME_GAKUROGEAR]: GakuroGear,
     [GameScreen.MINI_GAME_POKER]: PokerGameScreen,
     [GameScreen.MINI_GAME_CARD_CLUB]: CardClub,
@@ -101,7 +104,15 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_CRANE]: CraneGame,
 };
 
-const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
+const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
+    const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
+    if (isFantasia && debugMode !== true) {
+        const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
+        return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable>
+            <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
+            <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
+        </section>;
+    }
     const Component = MINI_GAME_MAP[screen];
 
     if (!Component) {
@@ -116,7 +127,7 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
 
     return (
         <IllustratedMiniGameEntry key={screen} screen={screen} languageMode={languageMode} onBack={onBack}
-          bypass={!!debugPreview || isUiPreview || craneEventMode}>
+          bypass={isFantasia || !!debugPreview || isUiPreview || craneEventMode}>
         <React.Suspense fallback={null}><Component
             onBack={onBack}
             onFinish={onFinish}
