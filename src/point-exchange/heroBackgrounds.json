@@ -418,5 +418,26 @@
       "Nagi and the mechanic’s sea-breeze glider",
       "ナギと メカニックの うみかぜグライダー"
     ]
+  },
+  {
+    "heroId": "mio",
+    "styleId": "rain",
+    "name": [
+      "ミオと雨が残した宝石",
+      "Mio and the jewels left by the rain",
+      "ミオと あめが のこした ほうせき"
+    ]
+  },
+  {
+    "heroId": "sena",
+    "styleId": "cast-10",
+    "guests": [
+      "PL_SPORT"
+    ],
+    "name": [
+      "セナとエースの紙ひこうき日和",
+      "Sena and Ace take their paper gliders out",
+      "セナと エースの かみひこうき びより"
+    ]
   }
 ]
