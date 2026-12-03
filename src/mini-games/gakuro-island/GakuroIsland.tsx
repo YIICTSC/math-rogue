@@ -13,8 +13,9 @@ import {IslandOutdoorHistoryControls,IslandOutdoorPanel,OUTDOOR_DIRECTIONS,outdo
 import {canUndoIslandOutdoor,canRedoIslandOutdoor,createIslandOutdoorHistory,editIslandOutdoor,undoIslandOutdoor,redoIslandOutdoor} from './islandOutdoorHistory';
 import {applyIslandOutdoorEdit,type IslandOutdoorAction} from './islandOutdoorEdit';
 import {isIslandOutdoorOccupied,type IslandOutdoorFixture} from './islandOutdoorTopology';
-import {IslandHighlandPanel,HIGHLAND_DIRECTIONS,highlandFailure} from './IslandHighlandPanel';
+import {IslandHighlandHistoryControls,IslandHighlandPanel,HIGHLAND_DIRECTIONS,highlandFailure} from './IslandHighlandPanel';
 import {applyIslandHighlandEdit,type IslandHighlandAction} from './islandHighlandEdit';
+import {createIslandHighlandHistory,canUndoIslandHighland,canRedoIslandHighland,editIslandHighland,undoIslandHighland,redoIslandHighland} from './islandHighlandHistory';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {drawHighlandMapCell,highlandVisualCells,highlandVisualEdges} from './islandHighlandVisual';
 import {IslandPondPanel,type PondChoice} from './IslandPondPanel';
@@ -209,6 +210,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [outdoorDirection,setOutdoorDirection]=useState<number|null>(null),[outdoorTool,setOutdoorTool]=useState<OutdoorTool>('low-fence');
  const [pondSelection,setPondSelection]=useState<PondChoice>();
  const [highlandDirection,setHighlandDirection]=useState<number|null>(null);
+ const highlandHistory=useRef(createIslandHighlandHistory());
  const bridgeHistory=useRef(createIslandBridgeHistory());
  const pathHistory=useRef(createIslandPathHistory());
  const [pathTarget,setPathTarget]=useState<IslandPoint|null>(null),[pathTool,setPathTool]=useState<IslandPathTool>('stone');
@@ -615,16 +617,21 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(phase!=='field'||panel!=='map'||!base||bridgeBlocked(base))return;
    clearControls();resetPose();setHighlandDirection(null);setMessage('');setPanel('highlands');
  };
- const confirmHighland=()=>{
+ const changeHighlandHistory=(action:IslandHighlandAction|'undo'|'redo')=>{
    const base=current.current;
-   if(phase!=='field'||panel!=='highlands'||!base||!highlandPlan||bridgeBlocked(base))return;
-   const result=applyIslandHighlandEdit(base,highlandPlan.action);
+   if(phase!=='field'||panel!=='highlands'||!base||bridgeBlocked(base))return;
+   const history=highlandHistory.current;
+   const result=action==='undo'?undoIslandHighland(base,history):action==='redo'?
+     redoIslandHighland(base,history):editIslandHighland(base,history,action);
    if(result.state===base){setMessage(highlandFailure(result.code,lang));return;}
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できず、高台は変更していません。','The save failed. Your highlands did not change.','ほぞん できなかったから、たかだいは そのままだよ。'));return;
    }
+   highlandHistory.current=result.history;
    update(result.state);resetPose();setHighlandDirection(null);setSaveFailure(false);
-   setMessage(result.code==='raised'?L('土地を一段高くしました。','Terrain raised one level.','とちを いちだん たかく したよ。'):
+   setMessage(result.code==='undone'?L('高台づくりを1つ元に戻しました。','Undid one highland edit.','たかだいづくりを ひとつ もどしたよ。'):
+     result.code==='redone'?L('高台づくりを1つやり直しました。','Redid one highland edit.','たかだいづくりを ひとつ やりなおしたよ。'):
+     result.code==='raised'?L('土地を一段高くしました。','Terrain raised one level.','とちを いちだん たかく したよ。'):
      L('元の草地に戻しました。','The original grassland is restored.','もとの くさちに もどしたよ。'));
  };
  const outdoorConflict=()=>L('屋外設備があるため、この場所は変更できません。','An outdoor fixture prevents this change.','そとの どうぐが あるから、ここは かえられないよ。');
@@ -794,7 +801,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return 'done';
  };
  const resume=(next:IslandState)=>{
-   outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);setHighlandDirection(null);
+   outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);setHighlandDirection(null);highlandHistory.current=createIslandHighlandHistory();
    setPondSelection(undefined);
    pathHistory.current=createIslandPathHistory();
    bridgeHistory.current=createIslandBridgeHistory();setBridgeSelection(null);
@@ -1004,11 +1011,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         onSelect={choice=>{setPondSelection(choice);setMessage('');}} onConfirm={confirmPond} onStudy={openStudy}/>
       </>}
       {panel==='highlands'&&state&&<>
+       <IslandHighlandHistoryControls lang={lang} canUndo={canUndoIslandHighland(highlandHistory.current)}
+        canRedo={canRedoIslandHighland(highlandHistory.current)} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
+        onUndo={()=>changeHighlandHistory('undo')} onRedo={()=>changeHighlandHistory('redo')}/>
        <IslandMap world={world} position={state.position} title={panelTitle('highlands')} ponds={state.customPonds} outdoor={state.outdoorFixtures}
         highlands={state.raisedTerrain} highlandPreview={highlandPlan?{point:highlandPlan.action.point,valid:highlandPlan.code==='raised'||highlandPlan.code==='lowered'}:undefined}/>
        <IslandHighlandPanel state={state} lang={lang} direction={highlandDirection} action={highlandPlan?.action} code={highlandPlan?.code}
         notice={message} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
-        onTile={i=>{setHighlandDirection(i);setMessage('');}} onConfirm={confirmHighland}
+        onTile={i=>{setHighlandDirection(i);setMessage('');}} onConfirm={()=>{if(highlandPlan)changeHighlandHistory(highlandPlan.action);}}
         onBack={()=>{setHighlandDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
       </>}
       {panel==='outdoor'&&state&&<>

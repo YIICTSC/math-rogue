@@ -73,6 +73,8 @@ try{
  const close=()=>button('閉じる').click();
  const adjacent=i=>editor.locator('[data-highland-choice="'+i+'"]');
  const confirm=editor.locator('[data-highland-confirm]');
+ const undo=editor.locator('[data-highland-undo]'),redo=editor.locator('[data-highland-redo]');
+ const verifyHistory=async(u,r)=>{assert.equal(await undo.isEnabled(),u);assert.equal(await redo.isEnabled(),r);};
  const status=label=>editor.getByRole('status').filter({hasText:label}).waitFor();
  const key=p=>p.x+','+p.z;
  const out=path=>page.screenshot({path:join(output,path)});
@@ -82,7 +84,7 @@ try{
  await page.waitForFunction(mode=>document.querySelector('[data-island-scene]')?.getAttribute('data-island-renderer')===mode,fallback?'2d':'webgl',{timeout:12000});
  assert.equal(await scene.getAttribute('data-island-renderer'),fallback?'2d':'webgl');
  assert.equal(await position(),key(fixture.bank));
- await open();await adjacent(fixture.bad).click();assert.equal(await confirm.isEnabled(),false);await assertSave([],20);
+ await open();await verifyHistory(false,false);await adjacent(fixture.bad).click();assert.equal(await confirm.isEnabled(),false);await assertSave([],20);
  await adjacent(fixture.direction).click();assert(await confirm.isEnabled());await out('highland-preview.png');
  await editor.getByRole('button',{name:'キャンセル',exact:true}).click();assert.equal(await confirm.count(),0);await assertSave([],20);
  await adjacent(fixture.direction).click();
@@ -97,6 +99,24 @@ try{
  await confirm.click();await status('高台は変更していません');await assertSave([],20);
  await page.evaluate(()=>window.restoreHighlandSave());
  await confirm.click();await status('土地を一段高くしました');await assertSave([fixture.target],19);
+ await verifyHistory(true,false);
+ await undo.click();await status('高台づくりを1つ元に戻しました');await assertSave([],20);await verifyHistory(false,true);
+ await close();await page.keyboard.press(onward);assert.equal(await position(),key(fixture.target));
+ await open();await redo.click();await status('対象のマスの隣に立ってください');await assertSave([],20);await verifyHistory(false,true);
+ await close();await page.keyboard.press(['ArrowDown','ArrowLeft','ArrowUp','ArrowRight'][fixture.direction]);assert.equal(await position(),key(fixture.bank));
+ await open();
+ await page.evaluate(()=>{
+  const orig=Storage.prototype.setItem;
+  window.restoreHighlandReplaySave=()=>{Storage.prototype.setItem=orig;};
+  Storage.prototype.setItem=function(k,v){
+   if(k==='gakuro-island-save-v1'&&JSON.parse(v).state.raisedTerrain?.length)throw new DOMException('QA quota','QuotaExceededError');
+   return orig.call(this,k,v);
+  };
+ });
+ await redo.click();await status('高台は変更していません');await assertSave([],20);await verifyHistory(false,true);
+ await page.evaluate(()=>window.restoreHighlandReplaySave());
+ await redo.click();await status('高台づくりを1つやり直しました');await assertSave([fixture.target],19);await verifyHistory(true,false);
+ await out('highland-history-redone.png');
  assert.equal(await editor.locator('[data-island-highland-count]').innerText(),'1');
  await close();
  await page.keyboard.press(onward);assert.equal(await position(),key(fixture.bank));
@@ -105,10 +125,10 @@ try{
  assert.equal(fallback?await scene.locator('canvas').getAttribute('data-island-highland-2d'):await scene.locator('.gi-scene-host').getAttribute('data-island-highland-tiles'),'1');
  await out('highland-world.png');
  await page.reload();await choose();await field.waitFor();await assertSave([fixture.target],19);
- await open();await adjacent(fixture.direction).click();assert.equal(await confirm.innerText(),'平らに戻す');await confirm.click();
+ await open();await verifyHistory(false,false);await adjacent(fixture.direction).click();assert.equal(await confirm.innerText(),'平らに戻す');await confirm.click();
  await status('元の草地に戻しました');await assertSave([],18);await close();await page.keyboard.press(onward);
  assert.equal(await position(),key(fixture.target));
  assert.equal(fallback?await scene.locator('canvas').getAttribute('data-island-highland-2d'):await scene.locator('.gi-scene-host').getAttribute('data-island-highland-tiles'),null);
  assert.deepEqual(errors,[]);
- console.log('PASS real Island highlands: occupied rejection, preview/cancel, failed save, raise with one energy, saved reload, discrete + continuous collisions, lower + walk; renderer '+await scene.getAttribute('data-island-renderer')+'; evidence '+output);
+ console.log('PASS real Island highlands: occupied rejection, preview/cancel, failed save, raise with one energy, undo/refund/redo, foot safety, replay save refusal, saved reload with empty history, discrete + continuous collisions, lower + walk; renderer '+await scene.getAttribute('data-island-renderer')+'; evidence '+output);
 }finally{await browser?.close();await vite?.close();}
