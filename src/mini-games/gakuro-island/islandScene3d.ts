@@ -7,6 +7,7 @@ import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
+import {createIslandPondGeometry,ISLAND_POND_WATER_Y} from './islandPondGeometry3d';
 import {attachIslandBridgeRamps} from './islandBridgeRamps3d';
 import {createPathPatternGeometry} from './islandPathGeometry3d';
 import {pathRotation,patternStyles} from './islandPathPatterns';
@@ -73,7 +74,29 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const seaMaterial=paint(makeIslandWater(low));
   const sea=new T.Mesh(own(new T.PlaneGeometry(world.width+110,world.height+110)),seaMaterial);
   sea.rotation.x=-Math.PI/2;
-  sea.position.set((world.width-1)/2,-.131,(world.height-1)/2);scene.add(sea);
+  sea.position.set((world.width-1)/2,ISLAND_POND_WATER_Y,(world.height-1)/2);scene.add(sea);
+
+  let pondReference:IslandSceneProps['ponds'],pondKey='',pondMesh:T.Mesh|undefined;
+  const clearPond=()=>{
+    if(pondMesh){scene.remove(pondMesh);pondMesh.geometry.dispose();pondMesh=undefined;}
+    delete host.dataset.islandPondTriangles;
+  };
+  const syncPonds=(ponds:IslandSceneProps['ponds'])=>{
+    if(ponds===pondReference)return;
+    pondReference=ponds;
+    const key=ponds?.slice(0,6).map(p=>p.x+','+p.z).sort().join(';')??'';
+    if(key===pondKey)return;
+    pondKey=key;clearPond();
+    if(!ponds?.length)return;
+    // A display error must not tear down the walking scene or its existing water proxy.
+    try{
+      const geometry=createIslandPondGeometry(world,ponds,conditions.season,low);
+      if(!geometry)return;
+      pondMesh=new T.Mesh(geometry,surface);scene.add(pondMesh);
+      host.dataset.islandPondTriangles=String(geometry.getAttribute('position').count/3);
+    }catch{/* Leave the unchanged river-proxy tile visible. */}
+  };
+  syncPonds(initial.ponds);
 
   const shadowGeo=own(new T.CircleGeometry(1,low?10:16));shadowGeo.rotateX(-Math.PI/2);
   const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
@@ -365,7 +388,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -485,7 +508,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();

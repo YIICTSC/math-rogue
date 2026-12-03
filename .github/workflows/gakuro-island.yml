@@ -16,6 +16,8 @@ on:
       - 'scripts/test-island-museum-assets*.mjs'
       - 'scripts/test-island-fossil-assets*.mjs'
       - 'scripts/test-island-bamboo-display-browser.mjs'
+      - 'scripts/test-island-pond-*-browser.mjs'
+      - 'scripts/fixtures/island-pond-scene.tsx'
       - 'scripts/fixtures/island-bamboo-display.tsx'
       - 'scripts/test-bamboo-expedition.mjs'
       - 'scripts/test-island-kitchen-visual-browser.mjs'
@@ -64,6 +66,8 @@ jobs:
       - run: node scripts/test-gakuro-island-bridge-topology.mjs
       - run: node scripts/test-gakuro-island-bridge-save.mjs
       - run: node scripts/test-gakuro-island-bridge-history.mjs
+      - run: node scripts/test-gakuro-island-pond-topology.mjs
+      - run: node scripts/test-gakuro-island-pond-save.mjs
       - run: node scripts/test-bamboo-expedition.mjs
       - run: node scripts/test-gakuro-island-bamboo-save.mjs
       - run: pnpm exec playwright install --with-deps chromium
@@ -110,5 +114,9 @@ jobs:
       - run: node scripts/test-island-bamboo-display-browser.mjs /tmp/island-bamboo-display
       - run: node scripts/test-gakuro-island-bamboo-travel-browser.mjs
       - run: ISLAND_BAMBOO_2D=1 node scripts/test-gakuro-island-bamboo-travel-browser.mjs
+      - run: node scripts/test-island-pond-visual-browser.mjs
+      - run: node scripts/test-island-pond-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-pond-browser.mjs
+      - run: ISLAND_POND_2D=1 node scripts/test-gakuro-island-pond-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
