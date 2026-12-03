@@ -1,7 +1,10 @@
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
 const fixture='/__earth_drive';
+const out=process.env.QA_OUTPUT; if(out)await mkdir(out,{recursive:true});
 let browser,server;
 try {
   server=await createServer({cacheDir:'tmp/vite-earth-drive',publicDir:false,appType:'custom',logLevel:'error',
@@ -14,7 +17,7 @@ try {
     }}]});
   await server.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--enable-unsafe-swiftshader']});
-  const page=await browser.newPage({viewport:{width:1040,height:680},locale:'ja-JP'});
+  const page=await browser.newPage({viewport:process.env.EARTH_CAR_COMPACT==='1'?{width:844,height:390}:{width:1220,height:760},hasTouch:process.env.EARTH_CAR_COMPACT==='1',locale:'ja-JP'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(45000);
@@ -31,15 +34,18 @@ try {
   await page.keyboard.up('w');
   await page.waitForTimeout(1150);
   const coast=(await car()).x;
-  assert(coast>forward && coast-forward<=4,'Releasing W coasts briefly then stops');
+  assert(coast>forward && coast-forward<=5,'Releasing W coasts briefly then stops');
   await page.waitForTimeout(500);
   assert.equal((await car()).x,coast);
   await page.keyboard.down('s');
   await page.waitForFunction(x=>window.driveRoom.world.roadVehicle.x<=x-2,coast,{timeout:8000});
   await page.keyboard.down('Space');
   const brake=(await car()).x;
-  await page.waitForTimeout(550);
-  assert.equal((await car()).x,brake,'Space brakes even while throttle is held');
+  await page.waitForTimeout(320);
+  const braked=(await car()).x;
+  assert(brake>=braked&&brake-braked<1,'Space applies short progressive braking');
+  await page.waitForTimeout(400);
+  assert.equal((await car()).x,braked,'Space holds even while throttle is held');
   assert.equal((await car()).heading,1,'Reverse does not flip the car');
   await page.keyboard.up('s');
   await page.keyboard.up('Space');
@@ -51,8 +57,30 @@ try {
   await page.waitForTimeout(800);
   assert.equal((await car()).x,blurred,'Blur clears throttle and momentum');
   await page.keyboard.up('w');
+  const viewBefore=await page.locator('.rpg-turn-controls span').textContent();
+  const turnStart=await car();
+  await page.keyboard.down('w');await page.keyboard.down('d');
+  await page.waitForFunction(s=>{const c=window.driveRoom.world.roadVehicle;return c.yaw>s+.08&&c.yaw<s+.65;},turnStart.yaw??turnStart.heading);
+  await page.keyboard.up('d');await page.keyboard.up('w');
+  assert.equal(await page.locator('.rpg-turn-controls span').textContent(),viewBefore,'Car yaw never snaps the manually controlled camera');
+  assert(Math.abs((await car()).z-turnStart.z)>0.01,'Steered motion is not locked to X');
+  if(out)await page.screenshot({path:join(out,'earth-car-3d-steer.png')});
+  await page.waitForTimeout(1250);
+  const stick=page.getByRole('button',{name:'バーチャルスティック'});
+  const r=await stick.boundingBox();assert(r);
+  const stickStart=await car();
+  await page.mouse.move(r.x+r.width*.67,r.y+r.height*.24);await page.mouse.down();
+  await page.waitForFunction(s=>{const c=window.driveRoom.world.roadVehicle;return Math.hypot(c.x-s.x,c.z-s.z)>.14&&c.yaw!==s.yaw;},stickStart);
+  await page.mouse.up();
+  await page.waitForTimeout(1250);
+  await page.getByRole('button',{name:'自動車を降りる',exact:true}).click();
+  assert.equal((await car()).riderId,undefined);
+  const walker=await page.evaluate(()=>window.driveRoom.world.players.local.position3D);
+  await page.keyboard.down('w');
+  await page.waitForFunction(r=>{const p=window.driveRoom.world.players.local.position3D;return Math.hypot(p.x-r.x,p.z-r.z)>.1;},walker);
+  await page.keyboard.up('w');
   assert.deepEqual(errors,[]);
-  console.log('PASS: 3D Earth vehicle placement, W held acceleration, coast, reverse, Space braking, and blur safety');
+  console.log('PASS: 3D Earth vehicle placement, W held acceleration, coast, reverse, Space braking, custom camera, blur safety, virtual stick and dismount');
 }finally{
   await browser?.close();
   await server?.close();

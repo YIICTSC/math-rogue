@@ -50,3 +50,33 @@ export function earthRoadParkingPoint(w:World,point:RoadDrivePoint):RoadDrivePoi
  if(machineCarts(w).some(c=>c.x===cell.x&&c.z===cell.z&&Math.abs(c.y-cell.y)<1))return undefined;
  return {x:cell.x+.5,y:cell.y,z:cell.z+.5};
 }
+
+/** Sweep-sized 3D travel. Cardinal road checks remain authoritative, including
+ * grade, traffic and loaded terrain. A simultaneous corner crossing must be
+ * clear along both cardinal routes; it may not cut across a blocked corner. */
+export function earthRoadDriveSlice(w:World,from:RoadDrivePoint,dx:number,dz:number):RoadDriveResult{
+ if(!w.earthProject||w.dimensionId||![from.x,from.y,from.z,dx,dz].every(Number.isFinite)||
+  Math.hypot(dx,dz)>.15)return {ok:false,reason:'invalid'};
+ const x=Math.floor(from.x),z=Math.floor(from.z),nextX=from.x+dx,nextZ=from.z+dz;
+ const ix=Math.floor(nextX)-x,iz=Math.floor(nextZ)-z;
+ const centered={x:x+.5,y:from.y,z:z+.5};
+ const fail=(reason:'road'|'obstacle'):RoadDriveResult=>({ok:false,reason});
+ if(!ix&&!iz){
+  const lookup=(cx:number,cz:number)=>voxelWorldReady(w,cx,cz)?earthColumn(w,cx,cz):undefined;
+  const c=earthRoadCell(x,z,lookup);
+  if(!c||Math.abs(c.y-from.y)>.001)return fail('road');
+  if(!roadCellClear(w,c))return fail('obstacle');
+  return {ok:true,point:{x:nextX,y:from.y,z:nextZ}};
+ }
+ const first=earthRoadDriveStep(w,centered,ix,ix?0:iz);
+ if(!first.ok)return first;
+ if(!ix||!iz)return {ok:true,point:{x:nextX,y:first.point.y,z:nextZ}};
+ const cross=earthRoadDriveStep(w,centered,0,iz);
+ if(!cross.ok)return cross;
+ const a=earthRoadDriveStep(w,first.point,0,iz);
+ if(!a.ok)return a;
+ const b=earthRoadDriveStep(w,cross.point,ix,0);
+ if(!b.ok)return b;
+ if(a.point.y!==b.point.y)return fail('road');
+ return {ok:true,point:{x:nextX,y:a.point.y,z:nextZ}};
+}
