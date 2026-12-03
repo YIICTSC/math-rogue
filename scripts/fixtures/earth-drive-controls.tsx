@@ -9,13 +9,13 @@ import {createEarthWorld} from '../../src/rpg/earthWorld/atlasWorld';
 import {generateEarthChunk} from '../../src/rpg/earthWorld/atlasChunk';
 import {attachEarthChunks,EarthChunks} from '../../src/rpg/earthWorld/atlasRuntime';
 
-localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'3D',mapQuality:'low'}));
+localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'3D',mapQuality:'low',control:'stick'}));
 const project=makeEarthProject('Test drive',{lat:35.72,lon:140.34});
 RpgRoom.prototype.practiceAtlas=async function(name) {
   const world=createEarthWorld(project,undefined,Date.now());
   const chunks=new EarthChunks(project);
   const source={heights:new Int16Array(256).fill(42),sources:new Uint8Array(256).fill(2),failures:0};
-  const road={type:'line',kind:'road',id:9001,a:{x:-20,z:8.5},b:{x:48,z:8.5},bounds:[-20,8.5,48,8.5],tags:{highway:'residential',width:2}} as const;
+  const road={type:'line',kind:'road',id:9001,a:{x:-20,z:8.5},b:{x:48,z:8.5},bounds:[-20,8.5,48,8.5],tags:{highway:'residential',width:14}} as const;
   for(let cx=0;cx<=2;cx++)chunks.put(await generateEarthChunk(project,cx,0,source,[road] as any,'ready',async()=>42));
   attachEarthChunks(world,chunks);
   addPlayer(world,'local',name);

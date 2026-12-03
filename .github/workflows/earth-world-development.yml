@@ -98,6 +98,7 @@ jobs:
       - run: node scripts/test-rpg-camera-browser.mjs
       - run: node scripts/test-rpg-camera-desktop-controls.mjs
       - run: node scripts/test-rpg-earth-drive-controls.mjs
+      - run: node scripts/test-rpg-earth-car-visual.mjs
 
   creative-flight-browser:
     runs-on: ubuntu-latest
