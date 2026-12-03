@@ -60721,6 +60721,1149 @@
       },
       "reference_sha256": "9bc41e2a3ce4295219b50304caaf01b4d253b4f0397767f93b6105bb4b11b63c",
       "sha256": "8a541f3a58e2567248a3eee9386cf890129429a04007f762fca230bb7e43ca29"
+    },
+    "vacation-mg_06-defense": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defense.ogg",
+      "text": "蔓を重ねれば盾になる。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 980062333,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "蔓を重ねれば盾になる。",
+      "raw": {
+        "passed": true,
+        "transcript": "鶴を重ねれば縦になる",
+        "reading": "つるをかさねればたてになる",
+        "expected_reading": "つるをかさねればたてになる",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.1364208608865738,
+        "peak": 0.7039628624916077,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鶴",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7242940266927084
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9910551309585571
+          },
+          {
+            "text": "重",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9760404825210571
+          },
+          {
+            "text": "ね",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9995934367179871
+          },
+          {
+            "text": "れ",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.9817690849304199
+          },
+          {
+            "text": "ば",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9990873336791992
+          },
+          {
+            "text": "縦",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.7930226027965546
+          },
+          {
+            "text": "にな",
+            "start": 1.64,
+            "end": 1.92,
+            "probability": 0.9880615472793579
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9985463619232178
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鶴を重ねれば縦になる",
+        "reading": "つるをかさねればたてになる",
+        "expected_reading": "つるをかさねればたてになる",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.10769900679588318,
+        "peak": 0.5678092837333679,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鶴",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7051892777283987
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.991472065448761
+          },
+          {
+            "text": "重",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9800962805747986
+          },
+          {
+            "text": "ね",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9995785355567932
+          },
+          {
+            "text": "れ",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9812170267105103
+          },
+          {
+            "text": "ば",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9991644620895386
+          },
+          {
+            "text": "縦",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.8424126207828522
+          },
+          {
+            "text": "にな",
+            "start": 1.64,
+            "end": 1.92,
+            "probability": 0.9863362312316895
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9986138343811035
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "b977101f1f97bbe3899f8f829f4b5ffc5b633392ae48783a77679570a0298234"
+    },
+    "vacation-mg_06-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defeat.ogg",
+      "text": "庭が枯れた……潮を替えるとしよう。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 278091691,
+      "seconds": 2.7,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "庭が枯れた……潮を替えるとしよう。",
+      "raw": {
+        "passed": true,
+        "transcript": "庭が枯れた、潮を変えるとしよう",
+        "reading": "にわがかれたしおをかえるとしよう",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.13068708777427673,
+        "peak": 0.7103866338729858,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.799032986164093
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9861206412315369
+          },
+          {
+            "text": "枯",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9615428447723389
+          },
+          {
+            "text": "れた、",
+            "start": 0.74,
+            "end": 1.08,
+            "probability": 0.9896118640899658
+          },
+          {
+            "text": "潮",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.7010237723588943
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.912395179271698
+          },
+          {
+            "text": "変",
+            "start": 1.74,
+            "end": 1.8,
+            "probability": 0.7938664555549622
+          },
+          {
+            "text": "える",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9911447167396545
+          },
+          {
+            "text": "と",
+            "start": 1.94,
+            "end": 2.08,
+            "probability": 0.9926738142967224
+          },
+          {
+            "text": "し",
+            "start": 2.08,
+            "end": 2.18,
+            "probability": 0.9941410422325134
+          },
+          {
+            "text": "よう",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9951123595237732
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "庭が枯れた、潮を変えるとしよう",
+        "reading": "にわがかれたしおをかえるとしよう",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.1034296452999115,
+        "peak": 0.5575404167175293,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7610364258289337
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.985511064529419
+          },
+          {
+            "text": "枯",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9511776268482208
+          },
+          {
+            "text": "れた、",
+            "start": 0.74,
+            "end": 1.1,
+            "probability": 0.9891559481620789
+          },
+          {
+            "text": "潮",
+            "start": 1.44,
+            "end": 1.62,
+            "probability": 0.6998195499181747
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.9079424142837524
+          },
+          {
+            "text": "変",
+            "start": 1.74,
+            "end": 1.8,
+            "probability": 0.7479962110519409
+          },
+          {
+            "text": "える",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.991000235080719
+          },
+          {
+            "text": "と",
+            "start": 1.94,
+            "end": 2.1,
+            "probability": 0.9931727051734924
+          },
+          {
+            "text": "し",
+            "start": 2.1,
+            "end": 2.18,
+            "probability": 0.9953456521034241
+          },
+          {
+            "text": "よう",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9937708973884583
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "adf0b91683e676ae21d0f9abbb2f06a53681ea136fa0a14ef424096eacdddbf3"
+    },
+    "vacation-mg_08-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/spawn.ogg",
+      "text": "この子、砂遊びより君で遊びたいって。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1134896992,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "この子、砂遊びより君で遊びたいって。",
+      "raw": {
+        "passed": true,
+        "transcript": "この子、砂遊びより君で遊びたいって!",
+        "reading": "このこすなあそびよりくんであそびたいって",
+        "expected_reading": "このこすなあそびよりくんであそびたいって",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.14234277606010437,
+        "peak": 0.9717361927032471,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8676349520683289
+          },
+          {
+            "text": "子、",
+            "start": 0.3,
+            "end": 0.92,
+            "probability": 0.9806174039840698
+          },
+          {
+            "text": "砂",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.9436656534671783
+          },
+          {
+            "text": "遊",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9833842515945435
+          },
+          {
+            "text": "び",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.999004065990448
+          },
+          {
+            "text": "よ",
+            "start": 1.7,
+            "end": 1.86,
+            "probability": 0.9933763146400452
+          },
+          {
+            "text": "り",
+            "start": 1.86,
+            "end": 2.14,
+            "probability": 0.9998857975006104
+          },
+          {
+            "text": "君",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.6086629033088684
+          },
+          {
+            "text": "で",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.9924112558364868
+          },
+          {
+            "text": "遊",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9692493677139282
+          },
+          {
+            "text": "び",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9979848861694336
+          },
+          {
+            "text": "たい",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9520857930183411
+          },
+          {
+            "text": "って!",
+            "start": 3.2,
+            "end": 3.46,
+            "probability": 0.9323626756668091
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "この子、砂遊びより君で遊びたいって!",
+        "reading": "このこすなあそびよりくんであそびたいって",
+        "expected_reading": "このこすなあそびよりくんであそびたいって",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.11019739508628845,
+        "peak": 0.7678568363189697,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8395318388938904
+          },
+          {
+            "text": "子、",
+            "start": 0.3,
+            "end": 0.9,
+            "probability": 0.9779039621353149
+          },
+          {
+            "text": "砂",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.9424196183681488
+          },
+          {
+            "text": "遊",
+            "start": 1.32,
+            "end": 1.6,
+            "probability": 0.9839866161346436
+          },
+          {
+            "text": "び",
+            "start": 1.6,
+            "end": 1.7,
+            "probability": 0.999019980430603
+          },
+          {
+            "text": "よ",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.9937964677810669
+          },
+          {
+            "text": "り",
+            "start": 1.84,
+            "end": 2.14,
+            "probability": 0.9998952150344849
+          },
+          {
+            "text": "君",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.6297439932823181
+          },
+          {
+            "text": "で",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.9923399686813354
+          },
+          {
+            "text": "遊",
+            "start": 2.62,
+            "end": 2.84,
+            "probability": 0.965427041053772
+          },
+          {
+            "text": "び",
+            "start": 2.84,
+            "end": 3.02,
+            "probability": 0.9984209537506104
+          },
+          {
+            "text": "たい",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9676358103752136
+          },
+          {
+            "text": "って!",
+            "start": 3.2,
+            "end": 3.46,
+            "probability": 0.9379340410232544
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "6f5aabdbf29b52bdf2e6f80288bde3ac3c724e71c592188701b149cea19ce7d1"
+    },
+    "vacation-mg_08-attack": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/attack.ogg",
+      "text": "人形ちゃん、糸を引いて！",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1102298156,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "人形ちゃん、糸を引いて！",
+      "raw": {
+        "passed": true,
+        "transcript": "人形ちゃん糸を引いて",
+        "reading": "にんぎょうちゃんいとをひいて",
+        "expected_reading": "にんぎょうちゃんいとをひいて",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.1328076273202896,
+        "peak": 0.9351090788841248,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6349486112594604
+          },
+          {
+            "text": "形",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.6006855368614197
+          },
+          {
+            "text": "ちゃん",
+            "start": 0.58,
+            "end": 1.08,
+            "probability": 0.9307071566581726
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.64,
+            "probability": 0.7594428658485413
+          },
+          {
+            "text": "を",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.8798500299453735
+          },
+          {
+            "text": "引",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.7285357713699341
+          },
+          {
+            "text": "いて",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9952206015586853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "人形ちゃん糸を引いて",
+        "reading": "にんぎょうちゃんいとをひいて",
+        "expected_reading": "にんぎょうちゃんいとをひいて",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.10525031387805939,
+        "peak": 0.7222133278846741,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6046729683876038
+          },
+          {
+            "text": "形",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.5860108137130737
+          },
+          {
+            "text": "ちゃん",
+            "start": 0.58,
+            "end": 1.08,
+            "probability": 0.9270174503326416
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.64,
+            "probability": 0.775994747877121
+          },
+          {
+            "text": "を",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.8822774887084961
+          },
+          {
+            "text": "引",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.7370775938034058
+          },
+          {
+            "text": "いて",
+            "start": 2.08,
+            "end": 2.32,
+            "probability": 0.9955654740333557
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "e417f3588537c8174dd6cae81515db0da8da6ec68ec3e2781fd133a1ceed99de"
+    },
+    "vacation-mg_08-defense": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defense.ogg",
+      "text": "糸を切っても、この子は離れないよ。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 929898512,
+      "seconds": 2.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸を切っても、この子は離れないよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 2.82,
+        "rms": 0.145231693983078,
+        "peak": 0.8898019790649414,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9853719770908356
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.9919114708900452
+          },
+          {
+            "text": "切",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9642167091369629
+          },
+          {
+            "text": "って",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9979920387268066
+          },
+          {
+            "text": "も",
+            "start": 0.92,
+            "end": 1.44,
+            "probability": 0.998890221118927
+          },
+          {
+            "text": "この",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.6519737839698792
+          },
+          {
+            "text": "子",
+            "start": 1.68,
+            "end": 1.86,
+            "probability": 0.9674291610717773
+          },
+          {
+            "text": "は",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9882340431213379
+          },
+          {
+            "text": "離",
+            "start": 2.04,
+            "end": 2.26,
+            "probability": 0.9860911965370178
+          },
+          {
+            "text": "れない",
+            "start": 2.26,
+            "end": 2.5,
+            "probability": 0.9981783628463745
+          },
+          {
+            "text": "よ",
+            "start": 2.5,
+            "end": 2.8,
+            "probability": 0.9759232997894287
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 2.82,
+        "rms": 0.10864751040935516,
+        "peak": 0.6612985134124756,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9850246608257294
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.991890549659729
+          },
+          {
+            "text": "切",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9540252685546875
+          },
+          {
+            "text": "って",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9971204996109009
+          },
+          {
+            "text": "も",
+            "start": 0.92,
+            "end": 1.44,
+            "probability": 0.998412013053894
+          },
+          {
+            "text": "この",
+            "start": 1.44,
+            "end": 1.7,
+            "probability": 0.6510837078094482
+          },
+          {
+            "text": "子",
+            "start": 1.7,
+            "end": 1.86,
+            "probability": 0.9705947637557983
+          },
+          {
+            "text": "は",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9831686019897461
+          },
+          {
+            "text": "離",
+            "start": 2.04,
+            "end": 2.26,
+            "probability": 0.9899835586547852
+          },
+          {
+            "text": "れない",
+            "start": 2.26,
+            "end": 2.5,
+            "probability": 0.9980230331420898
+          },
+          {
+            "text": "よ",
+            "start": 2.5,
+            "end": 2.8,
+            "probability": 0.9594589471817017
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "26f48bcb3f1b10fbbaa9c07be033a923e2c36021e77c75177a237add65ea0f22"
+    },
+    "vacation-mg_08-damage": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/damage.ogg",
+      "text": "その子を叩くなんてひどい！",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 691486783,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "その子を叩くなんてひどい！",
+      "raw": {
+        "passed": true,
+        "transcript": "その子を叩くなんて、ひどい!",
+        "reading": "そのこをたたくなんてひどい",
+        "expected_reading": "そのこをたたくなんてひどい",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.13932828605175018,
+        "peak": 0.9187968373298645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8166433572769165
+          },
+          {
+            "text": "子",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9673237204551697
+          },
+          {
+            "text": "を",
+            "start": 0.64,
+            "end": 0.78,
+            "probability": 0.995265007019043
+          },
+          {
+            "text": "叩",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9612143635749817
+          },
+          {
+            "text": "く",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.998532772064209
+          },
+          {
+            "text": "なん",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9895312786102295
+          },
+          {
+            "text": "て、",
+            "start": 1.38,
+            "end": 1.86,
+            "probability": 0.9993839263916016
+          },
+          {
+            "text": "ひ",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.8042727112770081
+          },
+          {
+            "text": "ど",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9978815913200378
+          },
+          {
+            "text": "い!",
+            "start": 2.34,
+            "end": 2.48,
+            "probability": 0.991004228591919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "その子を叩くなんて、ひどい!",
+        "reading": "そのこをたたくなんてひどい",
+        "expected_reading": "そのこをたたくなんてひどい",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.10326126962900162,
+        "peak": 0.6431158781051636,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.803309977054596
+          },
+          {
+            "text": "子",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9707678556442261
+          },
+          {
+            "text": "を",
+            "start": 0.64,
+            "end": 0.78,
+            "probability": 0.9944291114807129
+          },
+          {
+            "text": "叩",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9633360207080841
+          },
+          {
+            "text": "く",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9986091256141663
+          },
+          {
+            "text": "なん",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9913282990455627
+          },
+          {
+            "text": "て、",
+            "start": 1.38,
+            "end": 1.86,
+            "probability": 0.9994162321090698
+          },
+          {
+            "text": "ひ",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.7679844498634338
+          },
+          {
+            "text": "ど",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9979254007339478
+          },
+          {
+            "text": "い!",
+            "start": 2.34,
+            "end": 2.48,
+            "probability": 0.9944072961807251
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "1c791556dfe5d49c5572b970ff41b84786a5e8cb6b91b27d2356d528ad883669"
+    },
+    "vacation-mg_08-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defeat.ogg",
+      "text": "あれ……糸が全部ほどけちゃった。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1292611846,
+      "seconds": 2.79,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "あれ……糸が全部ほどけちゃった。",
+      "raw": {
+        "passed": true,
+        "transcript": "あれ、糸が全部ほどけちゃった",
+        "reading": "あれいとがぜんぶほどけちゃった",
+        "expected_reading": "あれいとがぜんぶほどけちゃった",
+        "exact": true,
+        "duration": 2.79,
+        "rms": 0.13876374065876007,
+        "peak": 0.9568500518798828,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.9128496646881104
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.9939807057380676
+          },
+          {
+            "text": "が",
+            "start": 1.2,
+            "end": 1.42,
+            "probability": 0.9967024922370911
+          },
+          {
+            "text": "全部",
+            "start": 1.42,
+            "end": 1.72,
+            "probability": 0.9764348268508911
+          },
+          {
+            "text": "ほど",
+            "start": 1.72,
+            "end": 2.08,
+            "probability": 0.5864501595497131
+          },
+          {
+            "text": "け",
+            "start": 2.08,
+            "end": 2.3,
+            "probability": 0.9976723790168762
+          },
+          {
+            "text": "ちゃ",
+            "start": 2.3,
+            "end": 2.52,
+            "probability": 0.9964543581008911
+          },
+          {
+            "text": "った",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.997383177280426
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "あれ、糸が全部ほどけちゃった",
+        "reading": "あれいとがぜんぶほどけちゃった",
+        "expected_reading": "あれいとがぜんぶほどけちゃった",
+        "exact": true,
+        "duration": 2.79,
+        "rms": 0.10832581669092178,
+        "peak": 0.7660121917724609,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.9045072197914124
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9942541718482971
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.996227502822876
+          },
+          {
+            "text": "全部",
+            "start": 1.42,
+            "end": 1.72,
+            "probability": 0.976929783821106
+          },
+          {
+            "text": "ほど",
+            "start": 1.72,
+            "end": 2.08,
+            "probability": 0.6369482278823853
+          },
+          {
+            "text": "け",
+            "start": 2.08,
+            "end": 2.3,
+            "probability": 0.9971006512641907
+          },
+          {
+            "text": "ちゃ",
+            "start": 2.3,
+            "end": 2.5,
+            "probability": 0.9966963529586792
+          },
+          {
+            "text": "った",
+            "start": 2.5,
+            "end": 2.68,
+            "probability": 0.9973914623260498
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "9df76b90515417d7c29df41b51fbed333a2cfaa8e6826f8becaa197c943b536d"
     }
   },
   "references": {
@@ -67883,6 +69026,182 @@
       },
       "seed": 1532902480,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は紫影の浜辺奇術師。外見は紫影の浜辺奇術師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_VACATION_MG_06": {
+      "sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "text": "棘は陸だけに生えると思った？",
+      "qa": {
+        "passed": true,
+        "transcript": "棘は陸だけに生えると思った?",
+        "reading": "なつめはりくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": true,
+        "duration": 3.28,
+        "rms": 0.1356271207332611,
+        "peak": 0.7131389379501343,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "棘",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5826695561408997
+          },
+          {
+            "text": "は",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9787321090698242
+          },
+          {
+            "text": "陸",
+            "start": 0.8,
+            "end": 1.18,
+            "probability": 0.958773672580719
+          },
+          {
+            "text": "だけ",
+            "start": 1.18,
+            "end": 1.48,
+            "probability": 0.9899771213531494
+          },
+          {
+            "text": "に",
+            "start": 1.48,
+            "end": 1.6,
+            "probability": 0.9749895334243774
+          },
+          {
+            "text": "生",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.9423390626907349
+          },
+          {
+            "text": "える",
+            "start": 1.8,
+            "end": 1.96,
+            "probability": 0.9958279728889465
+          },
+          {
+            "text": "と思",
+            "start": 1.96,
+            "end": 2.34,
+            "probability": 0.988079845905304
+          },
+          {
+            "text": "った?",
+            "start": 2.34,
+            "end": 2.78,
+            "probability": 0.9928207993507385
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.86,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "seed": 1572150601,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_VACATION_MG_08": {
+      "sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "text": "この子、砂遊びより君で遊びたいって。",
+      "qa": {
+        "passed": true,
+        "transcript": "この子、砂遊びより君で遊びたいって",
+        "reading": "このこすなあそびよりくんであそびたいって",
+        "expected_reading": "このこすなあそびよりくんであそびたいって",
+        "exact": true,
+        "duration": 3.07,
+        "rms": 0.14160969853401184,
+        "peak": 0.9801754951477051,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.718960165977478
+          },
+          {
+            "text": "子、",
+            "start": 0.34,
+            "end": 0.74,
+            "probability": 0.9653707146644592
+          },
+          {
+            "text": "砂",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9437007009983063
+          },
+          {
+            "text": "遊",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9830190539360046
+          },
+          {
+            "text": "び",
+            "start": 1.34,
+            "end": 1.44,
+            "probability": 0.9987572431564331
+          },
+          {
+            "text": "よ",
+            "start": 1.44,
+            "end": 1.54,
+            "probability": 0.9957465529441833
+          },
+          {
+            "text": "り",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.9998445510864258
+          },
+          {
+            "text": "君",
+            "start": 1.68,
+            "end": 1.9,
+            "probability": 0.88642418384552
+          },
+          {
+            "text": "で",
+            "start": 1.9,
+            "end": 2.12,
+            "probability": 0.9888484477996826
+          },
+          {
+            "text": "遊",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9832533001899719
+          },
+          {
+            "text": "び",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.9961436986923218
+          },
+          {
+            "text": "たい",
+            "start": 2.46,
+            "end": 2.68,
+            "probability": 0.9800567030906677
+          },
+          {
+            "text": "って",
+            "start": 2.68,
+            "end": 2.98,
+            "probability": 0.74611896276474
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.0,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "seed": 101172208,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -274619,7 +275938,5648 @@
       },
       "reference_sha256": "d66a29e6685509bd91c113dd7a2c70523f137bc68ee1dee0dc59c6a609116cd2",
       "sha256": "8770f76bbfe0485fda6df2ab1bac5f7fdda094e5fd02757c30ee43e763786634"
+    },
+    "ENEMY_VACATION_MG_06-ref-r0-0": {
+      "passed": false,
+      "transcript": "トゲは陸だけに生えると思った?",
+      "reading": "とげはりくだけにはえるとおもった",
+      "expected_reading": "なつめはりくだけにはえるとおもった",
+      "exact": false,
+      "duration": 2.93,
+      "rms": 0.13828134536743164,
+      "peak": 0.8077844977378845,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ト",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.30250537395477295
+        },
+        {
+          "text": "ゲ",
+          "start": 0.44,
+          "end": 0.54,
+          "probability": 0.9900962114334106
+        },
+        {
+          "text": "は",
+          "start": 0.54,
+          "end": 0.7,
+          "probability": 0.9772306084632874
+        },
+        {
+          "text": "陸",
+          "start": 0.7,
+          "end": 0.98,
+          "probability": 0.713681161403656
+        },
+        {
+          "text": "だけ",
+          "start": 0.98,
+          "end": 1.28,
+          "probability": 0.9895764589309692
+        },
+        {
+          "text": "に",
+          "start": 1.28,
+          "end": 1.42,
+          "probability": 0.9522947072982788
+        },
+        {
+          "text": "生",
+          "start": 1.42,
+          "end": 1.56,
+          "probability": 0.9213939309120178
+        },
+        {
+          "text": "える",
+          "start": 1.56,
+          "end": 1.72,
+          "probability": 0.9970603585243225
+        },
+        {
+          "text": "と思",
+          "start": 1.72,
+          "end": 1.98,
+          "probability": 0.9920592308044434
+        },
+        {
+          "text": "った?",
+          "start": 1.98,
+          "end": 2.4,
+          "probability": 0.9934275150299072
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.52,
+      "tail_after_asr": 0.1200000000000001
+    },
+    "ENEMY_VACATION_MG_06-ref-r0-1": {
+      "passed": false,
+      "transcript": "トゲはリクだけに生えると思った?",
+      "reading": "とげはりくだけにはえるとおもった",
+      "expected_reading": "なつめはりくだけにはえるとおもった",
+      "exact": false,
+      "duration": 2.58,
+      "rms": 0.11719547212123871,
+      "peak": 0.9416396021842957,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ト",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.3598600924015045
+        },
+        {
+          "text": "ゲ",
+          "start": 0.4,
+          "end": 0.52,
+          "probability": 0.9873170256614685
+        },
+        {
+          "text": "は",
+          "start": 0.52,
+          "end": 0.68,
+          "probability": 0.9871411323547363
+        },
+        {
+          "text": "リ",
+          "start": 0.68,
+          "end": 0.84,
+          "probability": 0.6530517935752869
+        },
+        {
+          "text": "ク",
+          "start": 0.84,
+          "end": 0.94,
+          "probability": 0.9928699135780334
+        },
+        {
+          "text": "だけ",
+          "start": 0.94,
+          "end": 1.16,
+          "probability": 0.9923548698425293
+        },
+        {
+          "text": "に",
+          "start": 1.16,
+          "end": 1.3,
+          "probability": 0.9278753995895386
+        },
+        {
+          "text": "生",
+          "start": 1.3,
+          "end": 1.44,
+          "probability": 0.8440972566604614
+        },
+        {
+          "text": "える",
+          "start": 1.44,
+          "end": 1.58,
+          "probability": 0.9951500296592712
+        },
+        {
+          "text": "と思",
+          "start": 1.58,
+          "end": 1.84,
+          "probability": 0.9888999462127686
+        },
+        {
+          "text": "った?",
+          "start": 1.84,
+          "end": 2.1,
+          "probability": 0.9947018027305603
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.18,
+      "tail_after_asr": 0.08000000000000007
+    },
+    "ENEMY_VACATION_MG_06-ref-r0-2": {
+      "passed": true,
+      "transcript": "棘は陸だけに生えると思った?",
+      "reading": "なつめはりくだけにはえるとおもった",
+      "expected_reading": "なつめはりくだけにはえるとおもった",
+      "exact": true,
+      "duration": 3.28,
+      "rms": 0.1356271207332611,
+      "peak": 0.7131389379501343,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "棘",
+          "start": 0.0,
+          "end": 0.58,
+          "probability": 0.5826695561408997
+        },
+        {
+          "text": "は",
+          "start": 0.58,
+          "end": 0.8,
+          "probability": 0.9787321090698242
+        },
+        {
+          "text": "陸",
+          "start": 0.8,
+          "end": 1.18,
+          "probability": 0.958773672580719
+        },
+        {
+          "text": "だけ",
+          "start": 1.18,
+          "end": 1.48,
+          "probability": 0.9899771213531494
+        },
+        {
+          "text": "に",
+          "start": 1.48,
+          "end": 1.6,
+          "probability": 0.9749895334243774
+        },
+        {
+          "text": "生",
+          "start": 1.6,
+          "end": 1.8,
+          "probability": 0.9423390626907349
+        },
+        {
+          "text": "える",
+          "start": 1.8,
+          "end": 1.96,
+          "probability": 0.9958279728889465
+        },
+        {
+          "text": "と思",
+          "start": 1.96,
+          "end": 2.34,
+          "probability": 0.988079845905304
+        },
+        {
+          "text": "った?",
+          "start": 2.34,
+          "end": 2.78,
+          "probability": 0.9928207993507385
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.86,
+      "tail_after_asr": 0.08000000000000007
+    },
+    "vacation-mg_06-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "text": "棘は陸だけに生えると思った？",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 211250411,
+      "seconds": 2.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘は陸だけに生えると思った？",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 2.93,
+        "rms": 0.14250074326992035,
+        "peak": 0.8393220901489258,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.3727166950702667
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.56,
+            "probability": 0.9955904483795166
+          },
+          {
+            "text": "は",
+            "start": 0.56,
+            "end": 0.72,
+            "probability": 0.981702446937561
+          },
+          {
+            "text": "陸",
+            "start": 0.72,
+            "end": 1.08,
+            "probability": 0.8601446449756622
+          },
+          {
+            "text": "だけ",
+            "start": 1.08,
+            "end": 1.34,
+            "probability": 0.9882137775421143
+          },
+          {
+            "text": "に",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9346429109573364
+          },
+          {
+            "text": "生",
+            "start": 1.46,
+            "end": 1.64,
+            "probability": 0.9144865274429321
+          },
+          {
+            "text": "える",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.9946733117103577
+          },
+          {
+            "text": "と思",
+            "start": 1.8,
+            "end": 2.14,
+            "probability": 0.9861462712287903
+          },
+          {
+            "text": "った?",
+            "start": 2.14,
+            "end": 2.5,
+            "probability": 0.9935250282287598
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 2.93,
+        "rms": 0.10814035683870316,
+        "peak": 0.6409182548522949,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.4062561094760895
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.56,
+            "probability": 0.9941072463989258
+          },
+          {
+            "text": "は",
+            "start": 0.56,
+            "end": 0.72,
+            "probability": 0.9842766523361206
+          },
+          {
+            "text": "陸",
+            "start": 0.72,
+            "end": 1.08,
+            "probability": 0.8567818403244019
+          },
+          {
+            "text": "だけ",
+            "start": 1.08,
+            "end": 1.34,
+            "probability": 0.9853193759918213
+          },
+          {
+            "text": "に",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9409512877464294
+          },
+          {
+            "text": "生",
+            "start": 1.46,
+            "end": 1.64,
+            "probability": 0.9351621270179749
+          },
+          {
+            "text": "える",
+            "start": 1.64,
+            "end": 1.8,
+            "probability": 0.9947457313537598
+          },
+          {
+            "text": "と思",
+            "start": 1.8,
+            "end": 2.16,
+            "probability": 0.9864342212677002
+          },
+          {
+            "text": "った?",
+            "start": 2.16,
+            "end": 2.5,
+            "probability": 0.9929760694503784
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "3fd3389425894143b3490fbf83c5914c1b3255f8338a1d7b941af9b118104417"
+    },
+    "vacation-mg_06-spawn-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "text": "棘は陸だけに生えると思った？",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1564582043,
+      "seconds": 2.58,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘は陸だけに生えると思った？",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲは肉だけに生えると思った?",
+        "reading": "とげはにくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 2.58,
+        "rms": 0.1464616060256958,
+        "peak": 0.7954651117324829,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.2915942370891571
+          },
+          {
+            "text": "ゲ",
+            "start": 0.3,
+            "end": 0.4,
+            "probability": 0.9817191958427429
+          },
+          {
+            "text": "は",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.9840551018714905
+          },
+          {
+            "text": "肉",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.5246520042419434
+          },
+          {
+            "text": "だけ",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9901044964790344
+          },
+          {
+            "text": "に",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9577832818031311
+          },
+          {
+            "text": "生",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.8858567476272583
+          },
+          {
+            "text": "える",
+            "start": 1.44,
+            "end": 1.58,
+            "probability": 0.9952675104141235
+          },
+          {
+            "text": "と思",
+            "start": 1.58,
+            "end": 1.9,
+            "probability": 0.985345184803009
+          },
+          {
+            "text": "った?",
+            "start": 1.9,
+            "end": 2.22,
+            "probability": 0.9919539093971252
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲは肉だけに生えると思った?",
+        "reading": "とげはにくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 2.58,
+        "rms": 0.11255700886249542,
+        "peak": 0.6107053160667419,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.29408523440361023
+          },
+          {
+            "text": "ゲ",
+            "start": 0.3,
+            "end": 0.4,
+            "probability": 0.9710591435432434
+          },
+          {
+            "text": "は",
+            "start": 0.4,
+            "end": 0.6,
+            "probability": 0.9826960563659668
+          },
+          {
+            "text": "肉",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.5000599026679993
+          },
+          {
+            "text": "だけ",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9901056885719299
+          },
+          {
+            "text": "に",
+            "start": 1.16,
+            "end": 1.3,
+            "probability": 0.9565373659133911
+          },
+          {
+            "text": "生",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.8844485282897949
+          },
+          {
+            "text": "える",
+            "start": 1.44,
+            "end": 1.58,
+            "probability": 0.9959909319877625
+          },
+          {
+            "text": "と思",
+            "start": 1.58,
+            "end": 1.9,
+            "probability": 0.9839525818824768
+          },
+          {
+            "text": "った?",
+            "start": 1.9,
+            "end": 2.22,
+            "probability": 0.9927115440368652
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "2e8cf069933026f2067b802781b807ec718880a033589ed8fb53cc5370362f2b"
+    },
+    "vacation-mg_06-spawn-r0-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "text": "棘は陸だけに生えると思った？",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 296508149,
+      "seconds": 3.28,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘は陸だけに生えると思った？",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 3.28,
+        "rms": 0.14030307531356812,
+        "peak": 0.816784143447876,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.24503858387470245
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9930938482284546
+          },
+          {
+            "text": "は",
+            "start": 0.58,
+            "end": 0.76,
+            "probability": 0.9820159673690796
+          },
+          {
+            "text": "陸",
+            "start": 0.76,
+            "end": 1.12,
+            "probability": 0.8586053848266602
+          },
+          {
+            "text": "だけ",
+            "start": 1.12,
+            "end": 1.44,
+            "probability": 0.9883192777633667
+          },
+          {
+            "text": "に",
+            "start": 1.44,
+            "end": 1.58,
+            "probability": 0.962346613407135
+          },
+          {
+            "text": "生",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.9173563122749329
+          },
+          {
+            "text": "える",
+            "start": 1.78,
+            "end": 1.94,
+            "probability": 0.9928943514823914
+          },
+          {
+            "text": "と思",
+            "start": 1.94,
+            "end": 2.34,
+            "probability": 0.979145884513855
+          },
+          {
+            "text": "った?",
+            "start": 2.34,
+            "end": 2.76,
+            "probability": 0.9917449355125427
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.82,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲは陸だけに生えると思った",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "なつめはりくだけにはえるとおもった",
+        "exact": false,
+        "duration": 3.28,
+        "rms": 0.11205073446035385,
+        "peak": 0.6578760147094727,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.2795593738555908
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9892981052398682
+          },
+          {
+            "text": "は",
+            "start": 0.58,
+            "end": 0.76,
+            "probability": 0.9816535115242004
+          },
+          {
+            "text": "陸",
+            "start": 0.76,
+            "end": 1.12,
+            "probability": 0.8461159467697144
+          },
+          {
+            "text": "だけ",
+            "start": 1.12,
+            "end": 1.44,
+            "probability": 0.9896228313446045
+          },
+          {
+            "text": "に",
+            "start": 1.44,
+            "end": 1.58,
+            "probability": 0.9676164984703064
+          },
+          {
+            "text": "生",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.9020670056343079
+          },
+          {
+            "text": "える",
+            "start": 1.78,
+            "end": 1.96,
+            "probability": 0.9930040240287781
+          },
+          {
+            "text": "と思",
+            "start": 1.96,
+            "end": 2.34,
+            "probability": 0.9754689931869507
+          },
+          {
+            "text": "った",
+            "start": 2.34,
+            "end": 2.76,
+            "probability": 0.9919635057449341
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.82,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "4bd955bce98b1998a0e556a47b067948bd8a2068671521442596aeb7ae32abb9"
+    },
+    "vacation-mg_06-attack-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/attack.ogg",
+      "text": "海茨よ、足首を捕らえろ！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 891639339,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海茨よ、足首を捕らえろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "海原よ足首を捉えろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.13830892741680145,
+        "peak": 0.6511417031288147,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.691839337348938
+          },
+          {
+            "text": "原",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.9630681872367859
+          },
+          {
+            "text": "よ",
+            "start": 0.68,
+            "end": 1.04,
+            "probability": 0.9798266887664795
+          },
+          {
+            "text": "足",
+            "start": 1.04,
+            "end": 1.44,
+            "probability": 0.7239367365837097
+          },
+          {
+            "text": "首",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9990904331207275
+          },
+          {
+            "text": "を",
+            "start": 1.6,
+            "end": 1.86,
+            "probability": 0.9968956708908081
+          },
+          {
+            "text": "捉",
+            "start": 1.86,
+            "end": 2.06,
+            "probability": 0.5610085278749466
+          },
+          {
+            "text": "え",
+            "start": 2.06,
+            "end": 2.2,
+            "probability": 0.8984225988388062
+          },
+          {
+            "text": "ろ",
+            "start": 2.2,
+            "end": 2.32,
+            "probability": 0.9913727045059204
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "海原よ足首を捉えろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.10445302724838257,
+        "peak": 0.46563172340393066,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7546438574790955
+          },
+          {
+            "text": "原",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.9513227343559265
+          },
+          {
+            "text": "よ",
+            "start": 0.68,
+            "end": 1.06,
+            "probability": 0.9735551476478577
+          },
+          {
+            "text": "足",
+            "start": 1.06,
+            "end": 1.44,
+            "probability": 0.7320950031280518
+          },
+          {
+            "text": "首",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9991932511329651
+          },
+          {
+            "text": "を",
+            "start": 1.6,
+            "end": 1.84,
+            "probability": 0.9955704808235168
+          },
+          {
+            "text": "捉",
+            "start": 1.84,
+            "end": 2.06,
+            "probability": 0.5267287641763687
+          },
+          {
+            "text": "え",
+            "start": 2.06,
+            "end": 2.2,
+            "probability": 0.9195072650909424
+          },
+          {
+            "text": "ろ",
+            "start": 2.2,
+            "end": 2.32,
+            "probability": 0.989844799041748
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "f6f4011431d7031c6f292ee4535392240526c45a33c15d4ee9e369a1527b6989"
+    },
+    "vacation-mg_06-attack-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/attack.ogg",
+      "text": "海茨よ、足首を捕らえろ！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1280276350,
+      "seconds": 2.33,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海茨よ、足首を捕らえろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "海原よ足首を捉えろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.13534368574619293,
+        "peak": 0.5996226668357849,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.563036322593689
+          },
+          {
+            "text": "原",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9830144643783569
+          },
+          {
+            "text": "よ",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9723379015922546
+          },
+          {
+            "text": "足",
+            "start": 0.86,
+            "end": 1.2,
+            "probability": 0.7209863066673279
+          },
+          {
+            "text": "首",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.9991994500160217
+          },
+          {
+            "text": "を",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.9962199330329895
+          },
+          {
+            "text": "捉",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.6192970871925354
+          },
+          {
+            "text": "え",
+            "start": 1.78,
+            "end": 1.9,
+            "probability": 0.9543063044548035
+          },
+          {
+            "text": "ろ",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9963721036911011
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "海原よ足首を捉えろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.33,
+        "rms": 0.10467883944511414,
+        "peak": 0.46955224871635437,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.49416807293891907
+          },
+          {
+            "text": "原",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.9819865226745605
+          },
+          {
+            "text": "よ",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9666035771369934
+          },
+          {
+            "text": "足",
+            "start": 0.86,
+            "end": 1.2,
+            "probability": 0.7620726227760315
+          },
+          {
+            "text": "首",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.9992547631263733
+          },
+          {
+            "text": "を",
+            "start": 1.34,
+            "end": 1.6,
+            "probability": 0.9958926439285278
+          },
+          {
+            "text": "捉",
+            "start": 1.6,
+            "end": 1.78,
+            "probability": 0.6180261969566345
+          },
+          {
+            "text": "え",
+            "start": 1.78,
+            "end": 1.9,
+            "probability": 0.9542065262794495
+          },
+          {
+            "text": "ろ",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9958556294441223
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "9585a5c784b18cea8d143b0abb244fe334ca70a608b91c9d52d279dfa9180537"
+    },
+    "vacation-mg_06-attack-r0-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/attack.ogg",
+      "text": "海茨よ、足首を捕らえろ！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 511170142,
+      "seconds": 2.97,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "海茨よ、足首を捕らえろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "海原よ足首を捉えろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.13344302773475647,
+        "peak": 0.7577007412910461,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.7317538857460022
+          },
+          {
+            "text": "原",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.9021573066711426
+          },
+          {
+            "text": "よ",
+            "start": 0.8,
+            "end": 1.32,
+            "probability": 0.9542481899261475
+          },
+          {
+            "text": "足",
+            "start": 1.32,
+            "end": 1.74,
+            "probability": 0.7170724868774414
+          },
+          {
+            "text": "首",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9992031455039978
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.16,
+            "probability": 0.9968234300613403
+          },
+          {
+            "text": "捉",
+            "start": 2.16,
+            "end": 2.4,
+            "probability": 0.5414287745952606
+          },
+          {
+            "text": "え",
+            "start": 2.4,
+            "end": 2.54,
+            "probability": 0.9149599671363831
+          },
+          {
+            "text": "ろ",
+            "start": 2.54,
+            "end": 2.68,
+            "probability": 0.9957616925239563
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "海原よ足首をとらえろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.97,
+        "rms": 0.10151801258325577,
+        "peak": 0.5773782730102539,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.7186206579208374
+          },
+          {
+            "text": "原",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.8978170156478882
+          },
+          {
+            "text": "よ",
+            "start": 0.8,
+            "end": 1.32,
+            "probability": 0.959317147731781
+          },
+          {
+            "text": "足",
+            "start": 1.32,
+            "end": 1.74,
+            "probability": 0.6571753621101379
+          },
+          {
+            "text": "首",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9989620447158813
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.16,
+            "probability": 0.99687260389328
+          },
+          {
+            "text": "と",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.294074684381485
+          },
+          {
+            "text": "ら",
+            "start": 2.34,
+            "end": 2.46,
+            "probability": 0.9956541061401367
+          },
+          {
+            "text": "え",
+            "start": 2.46,
+            "end": 2.54,
+            "probability": 0.9810683131217957
+          },
+          {
+            "text": "ろ",
+            "start": 2.54,
+            "end": 2.68,
+            "probability": 0.9856396913528442
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "0080328945654fe02b10d00295ac11f0eca7637c0921f33a3d6b7ce06448e9a0"
+    },
+    "vacation-mg_06-defense-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defense.ogg",
+      "text": "蔓を重ねれば盾になる。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 980062333,
+      "seconds": 2.37,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "蔓を重ねれば盾になる。",
+      "raw": {
+        "passed": true,
+        "transcript": "鶴を重ねれば縦になる",
+        "reading": "つるをかさねればたてになる",
+        "expected_reading": "つるをかさねればたてになる",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.1364208608865738,
+        "peak": 0.7039628624916077,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鶴",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7242940266927084
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9910551309585571
+          },
+          {
+            "text": "重",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9760404825210571
+          },
+          {
+            "text": "ね",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9995934367179871
+          },
+          {
+            "text": "れ",
+            "start": 1.12,
+            "end": 1.2,
+            "probability": 0.9817690849304199
+          },
+          {
+            "text": "ば",
+            "start": 1.2,
+            "end": 1.38,
+            "probability": 0.9990873336791992
+          },
+          {
+            "text": "縦",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.7930226027965546
+          },
+          {
+            "text": "にな",
+            "start": 1.64,
+            "end": 1.92,
+            "probability": 0.9880615472793579
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9985463619232178
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "鶴を重ねれば縦になる",
+        "reading": "つるをかさねればたてになる",
+        "expected_reading": "つるをかさねればたてになる",
+        "exact": true,
+        "duration": 2.37,
+        "rms": 0.10769900679588318,
+        "peak": 0.5678092837333679,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "鶴",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7051892777283987
+          },
+          {
+            "text": "を",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.991472065448761
+          },
+          {
+            "text": "重",
+            "start": 0.74,
+            "end": 1.0,
+            "probability": 0.9800962805747986
+          },
+          {
+            "text": "ね",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.9995785355567932
+          },
+          {
+            "text": "れ",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9812170267105103
+          },
+          {
+            "text": "ば",
+            "start": 1.22,
+            "end": 1.38,
+            "probability": 0.9991644620895386
+          },
+          {
+            "text": "縦",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.8424126207828522
+          },
+          {
+            "text": "にな",
+            "start": 1.64,
+            "end": 1.92,
+            "probability": 0.9863362312316895
+          },
+          {
+            "text": "る",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9986138343811035
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.0,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "b977101f1f97bbe3899f8f829f4b5ffc5b633392ae48783a77679570a0298234"
+    },
+    "vacation-mg_06-skill-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/skill.ogg",
+      "text": "シーソーン・バインド！浜を茨庭に変える！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 216086258,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "シーソーン・バインド！浜を茨庭に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "シーソン・バインド 浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.13153183460235596,
+        "peak": 0.777086079120636,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7006010413169861
+          },
+          {
+            "text": "ー",
+            "start": 0.44,
+            "end": 0.58,
+            "probability": 0.9920388460159302
+          },
+          {
+            "text": "ソ",
+            "start": 0.58,
+            "end": 0.68,
+            "probability": 0.980562150478363
+          },
+          {
+            "text": "ン",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.6909319162368774
+          },
+          {
+            "text": "・",
+            "start": 0.86,
+            "end": 0.9,
+            "probability": 0.27451348304748535
+          },
+          {
+            "text": "バイ",
+            "start": 0.9,
+            "end": 1.0,
+            "probability": 0.8812042474746704
+          },
+          {
+            "text": "ンド",
+            "start": 1.0,
+            "end": 1.44,
+            "probability": 0.9883508682250977
+          },
+          {
+            "text": " 浜",
+            "start": 1.72,
+            "end": 1.9,
+            "probability": 0.9598063230514526
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9942587614059448
+          },
+          {
+            "text": "茨",
+            "start": 2.04,
+            "end": 2.3,
+            "probability": 0.884844183921814
+          },
+          {
+            "text": "庭",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9670057892799377
+          },
+          {
+            "text": "に",
+            "start": 2.48,
+            "end": 2.64,
+            "probability": 0.9466386437416077
+          },
+          {
+            "text": "変",
+            "start": 2.64,
+            "end": 2.92,
+            "probability": 0.5079178810119629
+          },
+          {
+            "text": "える",
+            "start": 2.92,
+            "end": 3.1,
+            "probability": 0.9927893280982971
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "シーソン バインド 浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.49,
+        "rms": 0.10461593419313431,
+        "peak": 0.6189906597137451,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7007766962051392
+          },
+          {
+            "text": "ー",
+            "start": 0.44,
+            "end": 0.58,
+            "probability": 0.9909462928771973
+          },
+          {
+            "text": "ソ",
+            "start": 0.58,
+            "end": 0.68,
+            "probability": 0.9789647459983826
+          },
+          {
+            "text": "ン",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.7031846046447754
+          },
+          {
+            "text": " バ",
+            "start": 0.86,
+            "end": 0.96,
+            "probability": 0.5738512426614761
+          },
+          {
+            "text": "イ",
+            "start": 0.96,
+            "end": 1.08,
+            "probability": 0.9919341802597046
+          },
+          {
+            "text": "ンド",
+            "start": 1.08,
+            "end": 1.46,
+            "probability": 0.9855624437332153
+          },
+          {
+            "text": " 浜",
+            "start": 1.72,
+            "end": 1.9,
+            "probability": 0.9406010508537292
+          },
+          {
+            "text": "を",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9657241106033325
+          },
+          {
+            "text": "茨",
+            "start": 2.04,
+            "end": 2.3,
+            "probability": 0.8063903152942657
+          },
+          {
+            "text": "庭",
+            "start": 2.3,
+            "end": 2.48,
+            "probability": 0.9716975390911102
+          },
+          {
+            "text": "に",
+            "start": 2.48,
+            "end": 2.64,
+            "probability": 0.9218971133232117
+          },
+          {
+            "text": "変",
+            "start": 2.64,
+            "end": 2.92,
+            "probability": 0.47975075244903564
+          },
+          {
+            "text": "える",
+            "start": 2.92,
+            "end": 3.08,
+            "probability": 0.9940144419670105
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "1055a19cb6e7dd6a4573a5b11cc491c4a1adf4da94b24146c406734c06a8dfde"
+    },
+    "vacation-mg_06-skill-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/skill.ogg",
+      "text": "シーソーン・バインド！浜を茨庭に変える！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 301235889,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "シーソーン・バインド！浜を茨庭に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "シーソンバインド浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.13675861060619354,
+        "peak": 0.6402522325515747,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.6689053177833557
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.68,
+            "probability": 0.9957830905914307
+          },
+          {
+            "text": "ソ",
+            "start": 0.68,
+            "end": 0.78,
+            "probability": 0.9760849475860596
+          },
+          {
+            "text": "ンバ",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.6576978415250778
+          },
+          {
+            "text": "イ",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.9954681396484375
+          },
+          {
+            "text": "ンド",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9689327478408813
+          },
+          {
+            "text": "浜",
+            "start": 1.22,
+            "end": 1.58,
+            "probability": 0.6932855397462845
+          },
+          {
+            "text": "を",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9888991713523865
+          },
+          {
+            "text": "茨",
+            "start": 1.74,
+            "end": 2.0,
+            "probability": 0.8165055513381958
+          },
+          {
+            "text": "庭",
+            "start": 2.0,
+            "end": 2.2,
+            "probability": 0.9447350800037384
+          },
+          {
+            "text": "に",
+            "start": 2.2,
+            "end": 2.4,
+            "probability": 0.9120150804519653
+          },
+          {
+            "text": "変",
+            "start": 2.4,
+            "end": 2.72,
+            "probability": 0.6631835699081421
+          },
+          {
+            "text": "える",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9923283457756042
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.9,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "シーソンバインド浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.11231362819671631,
+        "peak": 0.5106304883956909,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.6764739751815796
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9958273768424988
+          },
+          {
+            "text": "ソ",
+            "start": 0.7,
+            "end": 0.78,
+            "probability": 0.9754319190979004
+          },
+          {
+            "text": "ンバ",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.6511414796113968
+          },
+          {
+            "text": "イ",
+            "start": 1.0,
+            "end": 1.1,
+            "probability": 0.9952499866485596
+          },
+          {
+            "text": "ンド",
+            "start": 1.1,
+            "end": 1.22,
+            "probability": 0.9717026352882385
+          },
+          {
+            "text": "浜",
+            "start": 1.22,
+            "end": 1.58,
+            "probability": 0.7087706625461578
+          },
+          {
+            "text": "を",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9874736070632935
+          },
+          {
+            "text": "茨",
+            "start": 1.74,
+            "end": 2.0,
+            "probability": 0.8134186267852783
+          },
+          {
+            "text": "庭",
+            "start": 2.0,
+            "end": 2.2,
+            "probability": 0.9366317093372345
+          },
+          {
+            "text": "に",
+            "start": 2.2,
+            "end": 2.4,
+            "probability": 0.8843845129013062
+          },
+          {
+            "text": "変",
+            "start": 2.4,
+            "end": 2.72,
+            "probability": 0.6421731114387512
+          },
+          {
+            "text": "える",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9897828698158264
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.9,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "1d32ad96658c2bebf118618345c1c8cb25d0ab1a137db8e72dba30bbdbbf49d0"
+    },
+    "vacation-mg_06-skill-r0-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/skill.ogg",
+      "text": "シーソーン・バインド！浜を茨庭に変える！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1690016763,
+      "seconds": 3.91,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "シーソーン・バインド！浜を茨庭に変える！",
+      "raw": {
+        "passed": false,
+        "transcript": "シーソンバインド 浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.13111591339111328,
+        "peak": 0.7407973408699036,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7776595950126648
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.68,
+            "probability": 0.9933196306228638
+          },
+          {
+            "text": "ソ",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.9787769913673401
+          },
+          {
+            "text": "ンバ",
+            "start": 0.76,
+            "end": 1.08,
+            "probability": 0.7625552415847778
+          },
+          {
+            "text": "イ",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9863132238388062
+          },
+          {
+            "text": "ンド",
+            "start": 1.22,
+            "end": 1.68,
+            "probability": 0.995361864566803
+          },
+          {
+            "text": " 浜",
+            "start": 1.96,
+            "end": 2.18,
+            "probability": 0.942052572965622
+          },
+          {
+            "text": "を",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9945207834243774
+          },
+          {
+            "text": "茨",
+            "start": 2.34,
+            "end": 2.62,
+            "probability": 0.8490445017814636
+          },
+          {
+            "text": "庭",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.966172844171524
+          },
+          {
+            "text": "に",
+            "start": 2.82,
+            "end": 3.0,
+            "probability": 0.9829185009002686
+          },
+          {
+            "text": "変",
+            "start": 3.0,
+            "end": 3.32,
+            "probability": 0.6320465207099915
+          },
+          {
+            "text": "える",
+            "start": 3.32,
+            "end": 3.5,
+            "probability": 0.9946503043174744
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "シーソンバインド 浜を茨庭に変える",
+        "reading": "しーそんばいんどはまをいばらにわにかえる",
+        "expected_reading": "しーそーんばいんどはまをいばらにわにかえる",
+        "exact": false,
+        "duration": 3.91,
+        "rms": 0.10537277162075043,
+        "peak": 0.5845170021057129,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7544882893562317
+          },
+          {
+            "text": "ー",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9939275979995728
+          },
+          {
+            "text": "ソ",
+            "start": 0.7,
+            "end": 0.76,
+            "probability": 0.9766287207603455
+          },
+          {
+            "text": "ンバ",
+            "start": 0.76,
+            "end": 1.06,
+            "probability": 0.7273283153772354
+          },
+          {
+            "text": "イ",
+            "start": 1.06,
+            "end": 1.22,
+            "probability": 0.9780846834182739
+          },
+          {
+            "text": "ンド",
+            "start": 1.22,
+            "end": 1.68,
+            "probability": 0.9954921007156372
+          },
+          {
+            "text": " 浜",
+            "start": 1.96,
+            "end": 2.18,
+            "probability": 0.9464488625526428
+          },
+          {
+            "text": "を",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9937530159950256
+          },
+          {
+            "text": "茨",
+            "start": 2.34,
+            "end": 2.62,
+            "probability": 0.8516839444637299
+          },
+          {
+            "text": "庭",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9635917842388153
+          },
+          {
+            "text": "に",
+            "start": 2.82,
+            "end": 3.0,
+            "probability": 0.972873866558075
+          },
+          {
+            "text": "変",
+            "start": 3.0,
+            "end": 3.32,
+            "probability": 0.6274372339248657
+          },
+          {
+            "text": "える",
+            "start": 3.32,
+            "end": 3.52,
+            "probability": 0.9948583841323853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "6ffa0dcef2584a7520c970de21561be2099f06c9a6c53399b261d3d721c458df"
+    },
+    "vacation-mg_06-damage-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/damage.ogg",
+      "text": "棘を断ったか……成長が早すぎる。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1001622503,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘を断ったか……成長が早すぎる。",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲをたったか、成長が早すぎる",
+        "reading": "とげをたったかせいちょうがはやすぎる",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.13759419322013855,
+        "peak": 0.9013860821723938,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.3765825033187866
+          },
+          {
+            "text": "ゲ",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.9979363679885864
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.7,
+            "probability": 0.9796445369720459
+          },
+          {
+            "text": "た",
+            "start": 0.7,
+            "end": 0.78,
+            "probability": 0.38743749260902405
+          },
+          {
+            "text": "った",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.9692959785461426
+          },
+          {
+            "text": "か、",
+            "start": 1.02,
+            "end": 1.46,
+            "probability": 0.9925058484077454
+          },
+          {
+            "text": "成",
+            "start": 1.8,
+            "end": 1.92,
+            "probability": 0.9499994516372681
+          },
+          {
+            "text": "長",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9997249245643616
+          },
+          {
+            "text": "が",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.9940816760063171
+          },
+          {
+            "text": "早",
+            "start": 2.26,
+            "end": 2.48,
+            "probability": 0.818252682685852
+          },
+          {
+            "text": "す",
+            "start": 2.48,
+            "end": 2.64,
+            "probability": 0.8948244452476501
+          },
+          {
+            "text": "ぎ",
+            "start": 2.64,
+            "end": 2.72,
+            "probability": 0.9998421669006348
+          },
+          {
+            "text": "る",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9995536208152771
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲをたったか、成長が早すぎる",
+        "reading": "とげをたったかせいちょうがはやすぎる",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.1117505133152008,
+        "peak": 0.7519181966781616,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.35897064208984375
+          },
+          {
+            "text": "ゲ",
+            "start": 0.36,
+            "end": 0.46,
+            "probability": 0.9976528286933899
+          },
+          {
+            "text": "を",
+            "start": 0.46,
+            "end": 0.7,
+            "probability": 0.9824181199073792
+          },
+          {
+            "text": "た",
+            "start": 0.7,
+            "end": 0.78,
+            "probability": 0.3522479236125946
+          },
+          {
+            "text": "った",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.9607905745506287
+          },
+          {
+            "text": "か、",
+            "start": 1.02,
+            "end": 1.46,
+            "probability": 0.990670919418335
+          },
+          {
+            "text": "成",
+            "start": 1.8,
+            "end": 1.92,
+            "probability": 0.9614103436470032
+          },
+          {
+            "text": "長",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9996438026428223
+          },
+          {
+            "text": "が",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.993385374546051
+          },
+          {
+            "text": "早",
+            "start": 2.26,
+            "end": 2.48,
+            "probability": 0.7683883905410767
+          },
+          {
+            "text": "す",
+            "start": 2.48,
+            "end": 2.64,
+            "probability": 0.9043605327606201
+          },
+          {
+            "text": "ぎ",
+            "start": 2.64,
+            "end": 2.72,
+            "probability": 0.9998316764831543
+          },
+          {
+            "text": "る",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.999661922454834
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "df5bd06c8abd432b4c4049ff6faa6252a4419f7ec40db0076d20cc33f877a53c"
+    },
+    "vacation-mg_06-damage-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/damage.ogg",
+      "text": "棘を断ったか……成長が早すぎる。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 171938429,
+      "seconds": 2.7,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘を断ったか……成長が早すぎる。",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲをたったか、成長が早すぎた",
+        "reading": "とげをたったかせいちょうがはやすぎた",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 2.7,
+        "rms": 0.14213941991329193,
+        "peak": 0.6282508373260498,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.2897483706474304
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9949512481689453
+          },
+          {
+            "text": "を",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9791019558906555
+          },
+          {
+            "text": "た",
+            "start": 0.8,
+            "end": 0.9,
+            "probability": 0.43650221824645996
+          },
+          {
+            "text": "った",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.9695399403572083
+          },
+          {
+            "text": "か、",
+            "start": 1.18,
+            "end": 1.6,
+            "probability": 0.9809752702713013
+          },
+          {
+            "text": "成",
+            "start": 1.92,
+            "end": 2.04,
+            "probability": 0.9658595323562622
+          },
+          {
+            "text": "長",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9995213747024536
+          },
+          {
+            "text": "が",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.9927858114242554
+          },
+          {
+            "text": "早",
+            "start": 2.38,
+            "end": 2.6,
+            "probability": 0.4300170838832855
+          },
+          {
+            "text": "す",
+            "start": 2.6,
+            "end": 2.68,
+            "probability": 0.8596189618110657
+          },
+          {
+            "text": "ぎ",
+            "start": 2.68,
+            "end": 2.68,
+            "probability": 0.7051197290420532
+          },
+          {
+            "text": "た",
+            "start": 2.68,
+            "end": 2.68,
+            "probability": 0.21942830085754395
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲをたったか、成長が早すぎた",
+        "reading": "とげをたったかせいちょうがはやすぎた",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 2.7,
+        "rms": 0.11537400633096695,
+        "peak": 0.5102589130401611,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.2863728702068329
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.58,
+            "probability": 0.9952621459960938
+          },
+          {
+            "text": "を",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.980276346206665
+          },
+          {
+            "text": "た",
+            "start": 0.8,
+            "end": 0.9,
+            "probability": 0.4041093587875366
+          },
+          {
+            "text": "った",
+            "start": 0.9,
+            "end": 1.18,
+            "probability": 0.968367338180542
+          },
+          {
+            "text": "か、",
+            "start": 1.18,
+            "end": 1.58,
+            "probability": 0.9739295244216919
+          },
+          {
+            "text": "成",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9695339202880859
+          },
+          {
+            "text": "長",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.999504566192627
+          },
+          {
+            "text": "が",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.9929821491241455
+          },
+          {
+            "text": "早",
+            "start": 2.38,
+            "end": 2.6,
+            "probability": 0.4650684893131256
+          },
+          {
+            "text": "す",
+            "start": 2.6,
+            "end": 2.68,
+            "probability": 0.8989666104316711
+          },
+          {
+            "text": "ぎ",
+            "start": 2.68,
+            "end": 2.68,
+            "probability": 0.7147361636161804
+          },
+          {
+            "text": "た",
+            "start": 2.68,
+            "end": 2.68,
+            "probability": 0.18128702044487
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "be9fe8944163a71dc93b20e79907dd500a40b30f9356dce073da4a6d01594f2f"
+    },
+    "vacation-mg_06-damage-r0-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/damage.ogg",
+      "text": "棘を断ったか……成長が早すぎる。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 203906683,
+      "seconds": 3.44,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘を断ったか……成長が早すぎる。",
+      "raw": {
+        "passed": false,
+        "transcript": "トゲを立ったか、成長が早すぎる",
+        "reading": "とげをたったかせいちょうがはやすぎる",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 3.44,
+        "rms": 0.13682657480239868,
+        "peak": 0.7707791924476624,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.34730589389801025
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.56,
+            "probability": 0.9966188669204712
+          },
+          {
+            "text": "を",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.9840010404586792
+          },
+          {
+            "text": "立",
+            "start": 0.78,
+            "end": 0.86,
+            "probability": 0.3915974497795105
+          },
+          {
+            "text": "った",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9819827079772949
+          },
+          {
+            "text": "か、",
+            "start": 1.06,
+            "end": 1.54,
+            "probability": 0.9788838624954224
+          },
+          {
+            "text": "成",
+            "start": 1.92,
+            "end": 2.04,
+            "probability": 0.9754519462585449
+          },
+          {
+            "text": "長",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9997923970222473
+          },
+          {
+            "text": "が",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9929310083389282
+          },
+          {
+            "text": "早",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.8507735729217529
+          },
+          {
+            "text": "す",
+            "start": 2.64,
+            "end": 2.88,
+            "probability": 0.8927797675132751
+          },
+          {
+            "text": "ぎ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9998936653137207
+          },
+          {
+            "text": "る",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.9992675185203552
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.02,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "トゲを立ったか、成長が早すぎる",
+        "reading": "とげをたったかせいちょうがはやすぎる",
+        "expected_reading": "なつめをたったかせいちょうがはやすぎる",
+        "exact": false,
+        "duration": 3.44,
+        "rms": 0.10719340294599533,
+        "peak": 0.6156673431396484,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.30800163745880127
+          },
+          {
+            "text": "ゲ",
+            "start": 0.46,
+            "end": 0.56,
+            "probability": 0.9956722259521484
+          },
+          {
+            "text": "を",
+            "start": 0.56,
+            "end": 0.78,
+            "probability": 0.987559974193573
+          },
+          {
+            "text": "立",
+            "start": 0.78,
+            "end": 0.86,
+            "probability": 0.41805145144462585
+          },
+          {
+            "text": "った",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9837304353713989
+          },
+          {
+            "text": "か、",
+            "start": 1.06,
+            "end": 1.54,
+            "probability": 0.9669348001480103
+          },
+          {
+            "text": "成",
+            "start": 1.92,
+            "end": 2.04,
+            "probability": 0.9799395799636841
+          },
+          {
+            "text": "長",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9997949004173279
+          },
+          {
+            "text": "が",
+            "start": 2.18,
+            "end": 2.4,
+            "probability": 0.9934291243553162
+          },
+          {
+            "text": "早",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.841804563999176
+          },
+          {
+            "text": "す",
+            "start": 2.64,
+            "end": 2.88,
+            "probability": 0.9073150157928467
+          },
+          {
+            "text": "ぎ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9998891353607178
+          },
+          {
+            "text": "る",
+            "start": 2.96,
+            "end": 3.14,
+            "probability": 0.9992055296897888
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.02,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "133f393d964c2ce40c7f1ab7871775853381e8ddee8798ed59b99f8cf748f1a1"
+    },
+    "vacation-mg_06-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defeat.ogg",
+      "text": "庭が枯れた……潮を替えるとしよう。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 384690761,
+      "seconds": 3.07,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "庭が枯れた……潮を替えるとしよう。",
+      "raw": {
+        "passed": false,
+        "transcript": "庭が枯れた、塩を変えると塩!",
+        "reading": "にわがかれたしおをかえるとしお",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.13207125663757324,
+        "peak": 0.7561743259429932,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7752581536769867
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9889689683914185
+          },
+          {
+            "text": "枯",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.9682257175445557
+          },
+          {
+            "text": "れた、",
+            "start": 0.82,
+            "end": 1.32,
+            "probability": 0.9903647303581238
+          },
+          {
+            "text": "塩",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.7968666553497314
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.04,
+            "probability": 0.9766913056373596
+          },
+          {
+            "text": "変",
+            "start": 2.04,
+            "end": 2.1,
+            "probability": 0.5080966949462891
+          },
+          {
+            "text": "える",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.994541347026825
+          },
+          {
+            "text": "と",
+            "start": 2.24,
+            "end": 2.4,
+            "probability": 0.994619607925415
+          },
+          {
+            "text": "塩!",
+            "start": 2.4,
+            "end": 2.7,
+            "probability": 0.7260313034057617
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.3599999999999999
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "庭が枯れた!塩を変えると塩!",
+        "reading": "にわがかれたしおをかえるとしお",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": false,
+        "duration": 3.07,
+        "rms": 0.11327908933162689,
+        "peak": 0.6054517030715942,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7945326268672943
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9886656999588013
+          },
+          {
+            "text": "枯",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.9686660468578339
+          },
+          {
+            "text": "れた!",
+            "start": 0.82,
+            "end": 1.34,
+            "probability": 0.9880732893943787
+          },
+          {
+            "text": "塩",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.8323477208614349
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9659331440925598
+          },
+          {
+            "text": "変",
+            "start": 2.06,
+            "end": 2.1,
+            "probability": 0.5220610499382019
+          },
+          {
+            "text": "える",
+            "start": 2.1,
+            "end": 2.24,
+            "probability": 0.994852602481842
+          },
+          {
+            "text": "と",
+            "start": 2.24,
+            "end": 2.38,
+            "probability": 0.9952671527862549
+          },
+          {
+            "text": "塩!",
+            "start": 2.38,
+            "end": 2.68,
+            "probability": 0.8755916953086853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.06,
+        "tail_after_asr": 0.3799999999999999
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "5c087d9d72c5267901b850425a6caf12c0dbec9a008e2ffa20d2cc88aadc97c4"
+    },
+    "vacation-mg_06-defeat-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defeat.ogg",
+      "text": "庭が枯れた……潮を替えるとしよう。",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 278091691,
+      "seconds": 2.7,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "庭が枯れた……潮を替えるとしよう。",
+      "raw": {
+        "passed": true,
+        "transcript": "庭が枯れた、潮を変えるとしよう",
+        "reading": "にわがかれたしおをかえるとしよう",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.13068708777427673,
+        "peak": 0.7103866338729858,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.799032986164093
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9861206412315369
+          },
+          {
+            "text": "枯",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9615428447723389
+          },
+          {
+            "text": "れた、",
+            "start": 0.74,
+            "end": 1.08,
+            "probability": 0.9896118640899658
+          },
+          {
+            "text": "潮",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.7010237723588943
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.912395179271698
+          },
+          {
+            "text": "変",
+            "start": 1.74,
+            "end": 1.8,
+            "probability": 0.7938664555549622
+          },
+          {
+            "text": "える",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9911447167396545
+          },
+          {
+            "text": "と",
+            "start": 1.94,
+            "end": 2.08,
+            "probability": 0.9926738142967224
+          },
+          {
+            "text": "し",
+            "start": 2.08,
+            "end": 2.18,
+            "probability": 0.9941410422325134
+          },
+          {
+            "text": "よう",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9951123595237732
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.3000000000000003,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "庭が枯れた、潮を変えるとしよう",
+        "reading": "にわがかれたしおをかえるとしよう",
+        "expected_reading": "にわがかれたしおをかえるとしよう",
+        "exact": true,
+        "duration": 2.7,
+        "rms": 0.1034296452999115,
+        "peak": 0.5575404167175293,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7610364258289337
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.985511064529419
+          },
+          {
+            "text": "枯",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9511776268482208
+          },
+          {
+            "text": "れた、",
+            "start": 0.74,
+            "end": 1.1,
+            "probability": 0.9891559481620789
+          },
+          {
+            "text": "潮",
+            "start": 1.44,
+            "end": 1.62,
+            "probability": 0.6998195499181747
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.74,
+            "probability": 0.9079424142837524
+          },
+          {
+            "text": "変",
+            "start": 1.74,
+            "end": 1.8,
+            "probability": 0.7479962110519409
+          },
+          {
+            "text": "える",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.991000235080719
+          },
+          {
+            "text": "と",
+            "start": 1.94,
+            "end": 2.1,
+            "probability": 0.9931727051734924
+          },
+          {
+            "text": "し",
+            "start": 2.1,
+            "end": 2.18,
+            "probability": 0.9953456521034241
+          },
+          {
+            "text": "よう",
+            "start": 2.18,
+            "end": 2.34,
+            "probability": 0.9937708973884583
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "adf0b91683e676ae21d0f9abbb2f06a53681ea136fa0a14ef424096eacdddbf3"
+    },
+    "ENEMY_VACATION_MG_07-ref-r0-0": {
+      "passed": false,
+      "transcript": "貝殻は縦、塩菜は召喚の鐘!",
+      "reading": "かいがらはたてしおなはしょうかんのかね",
+      "expected_reading": "かいがらはたてしおさいはしょうかんのかね",
+      "exact": false,
+      "duration": 3.21,
+      "rms": 0.12565980851650238,
+      "peak": 0.6018041968345642,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.38,
+          "probability": 0.7808578014373779
+        },
+        {
+          "text": "殻",
+          "start": 0.38,
+          "end": 0.58,
+          "probability": 0.9682816863059998
+        },
+        {
+          "text": "は",
+          "start": 0.58,
+          "end": 0.74,
+          "probability": 0.989116370677948
+        },
+        {
+          "text": "縦、",
+          "start": 0.74,
+          "end": 1.32,
+          "probability": 0.705965593457222
+        },
+        {
+          "text": "塩",
+          "start": 1.68,
+          "end": 1.78,
+          "probability": 0.9030229151248932
+        },
+        {
+          "text": "菜",
+          "start": 1.78,
+          "end": 1.96,
+          "probability": 0.8715646862983704
+        },
+        {
+          "text": "は",
+          "start": 1.96,
+          "end": 2.2,
+          "probability": 0.9987486600875854
+        },
+        {
+          "text": "召",
+          "start": 2.2,
+          "end": 2.46,
+          "probability": 0.8106424808502197
+        },
+        {
+          "text": "喚",
+          "start": 2.46,
+          "end": 2.66,
+          "probability": 0.9976434707641602
+        },
+        {
+          "text": "の",
+          "start": 2.66,
+          "end": 2.84,
+          "probability": 0.9887204766273499
+        },
+        {
+          "text": "鐘!",
+          "start": 2.84,
+          "end": 2.98,
+          "probability": 0.7951554656028748
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.1,
+      "tail_after_asr": 0.1200000000000001
+    },
+    "ENEMY_VACATION_MG_07-ref-r0-1": {
+      "passed": false,
+      "transcript": "貝殻は縦、塩菜は召喚の鐘",
+      "reading": "かいがらはたてしおなはしょうかんのかね",
+      "expected_reading": "かいがらはたてしおさいはしょうかんのかね",
+      "exact": false,
+      "duration": 2.82,
+      "rms": 0.14780594408512115,
+      "peak": 0.7502901554107666,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.8172083497047424
+        },
+        {
+          "text": "殻",
+          "start": 0.32,
+          "end": 0.52,
+          "probability": 0.9828171730041504
+        },
+        {
+          "text": "は",
+          "start": 0.52,
+          "end": 0.68,
+          "probability": 0.992784857749939
+        },
+        {
+          "text": "縦、",
+          "start": 0.68,
+          "end": 1.1,
+          "probability": 0.7145406156778336
+        },
+        {
+          "text": "塩",
+          "start": 1.38,
+          "end": 1.48,
+          "probability": 0.8491113185882568
+        },
+        {
+          "text": "菜",
+          "start": 1.48,
+          "end": 1.64,
+          "probability": 0.9335898160934448
+        },
+        {
+          "text": "は",
+          "start": 1.64,
+          "end": 1.9,
+          "probability": 0.9990888833999634
+        },
+        {
+          "text": "召",
+          "start": 1.9,
+          "end": 2.18,
+          "probability": 0.9011217057704926
+        },
+        {
+          "text": "喚",
+          "start": 2.18,
+          "end": 2.38,
+          "probability": 0.99812251329422
+        },
+        {
+          "text": "の",
+          "start": 2.38,
+          "end": 2.58,
+          "probability": 0.9895590543746948
+        },
+        {
+          "text": "鐘",
+          "start": 2.58,
+          "end": 2.72,
+          "probability": 0.9367761015892029
+        }
+      ],
+      "gaps": [],
+      "last_sound": 2.7800000000000002,
+      "tail_after_asr": 0.06000000000000005
+    },
+    "ENEMY_VACATION_MG_07-ref-r0-2": {
+      "passed": false,
+      "transcript": "貝殻は縦、塩菜は召喚の鐘",
+      "reading": "かいがらはたてしおなはしょうかんのかね",
+      "expected_reading": "かいがらはたてしおさいはしょうかんのかね",
+      "exact": false,
+      "duration": 3.6,
+      "rms": 0.12698538601398468,
+      "peak": 0.9748200178146362,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "貝",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.9142884016036987
+        },
+        {
+          "text": "殻",
+          "start": 0.52,
+          "end": 0.74,
+          "probability": 0.9705217480659485
+        },
+        {
+          "text": "は",
+          "start": 0.74,
+          "end": 0.92,
+          "probability": 0.9900403618812561
+        },
+        {
+          "text": "縦、",
+          "start": 0.92,
+          "end": 1.54,
+          "probability": 0.815956711769104
+        },
+        {
+          "text": "塩",
+          "start": 1.84,
+          "end": 1.94,
+          "probability": 0.851766973733902
+        },
+        {
+          "text": "菜",
+          "start": 1.94,
+          "end": 2.12,
+          "probability": 0.9421567916870117
+        },
+        {
+          "text": "は",
+          "start": 2.12,
+          "end": 2.34,
+          "probability": 0.9990567564964294
+        },
+        {
+          "text": "召",
+          "start": 2.34,
+          "end": 2.6,
+          "probability": 0.8864504098892212
+        },
+        {
+          "text": "喚",
+          "start": 2.6,
+          "end": 2.76,
+          "probability": 0.9972167313098907
+        },
+        {
+          "text": "の",
+          "start": 2.76,
+          "end": 2.98,
+          "probability": 0.9907038807868958
+        },
+        {
+          "text": "鐘",
+          "start": 2.98,
+          "end": 3.14,
+          "probability": 0.8932393193244934
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.18,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_MG_08-ref-r0-0": {
+      "passed": false,
+      "transcript": "この子 砂遊びより気にで遊びたいって",
+      "reading": "このこすなあそびよりきにであそびたいって",
+      "expected_reading": "このこすなあそびよりくんであそびたいって",
+      "exact": false,
+      "duration": 3.49,
+      "rms": 0.1547846794128418,
+      "peak": 0.7096332907676697,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "この",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.7391273379325867
+        },
+        {
+          "text": "子",
+          "start": 0.34,
+          "end": 0.8,
+          "probability": 0.9605527520179749
+        },
+        {
+          "text": " 砂",
+          "start": 1.08,
+          "end": 1.22,
+          "probability": 0.9665359258651733
+        },
+        {
+          "text": "遊",
+          "start": 1.22,
+          "end": 1.5,
+          "probability": 0.974042534828186
+        },
+        {
+          "text": "び",
+          "start": 1.5,
+          "end": 1.62,
+          "probability": 0.9990861415863037
+        },
+        {
+          "text": "よ",
+          "start": 1.62,
+          "end": 1.74,
+          "probability": 0.9878365397453308
+        },
+        {
+          "text": "り",
+          "start": 1.74,
+          "end": 1.9,
+          "probability": 0.9998418092727661
+        },
+        {
+          "text": "気",
+          "start": 1.9,
+          "end": 2.1,
+          "probability": 0.3520796597003937
+        },
+        {
+          "text": "に",
+          "start": 2.1,
+          "end": 2.2,
+          "probability": 0.8896449208259583
+        },
+        {
+          "text": "で",
+          "start": 2.2,
+          "end": 2.4,
+          "probability": 0.5548802614212036
+        },
+        {
+          "text": "遊",
+          "start": 2.4,
+          "end": 2.64,
+          "probability": 0.9498729109764099
+        },
+        {
+          "text": "び",
+          "start": 2.64,
+          "end": 2.8,
+          "probability": 0.9965606331825256
+        },
+        {
+          "text": "たい",
+          "start": 2.8,
+          "end": 3.04,
+          "probability": 0.9870283603668213
+        },
+        {
+          "text": "って",
+          "start": 3.04,
+          "end": 3.4,
+          "probability": 0.6826110482215881
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.42,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_VACATION_MG_08-ref-r0-1": {
+      "passed": true,
+      "transcript": "この子、砂遊びより君で遊びたいって",
+      "reading": "このこすなあそびよりくんであそびたいって",
+      "expected_reading": "このこすなあそびよりくんであそびたいって",
+      "exact": true,
+      "duration": 3.07,
+      "rms": 0.14160969853401184,
+      "peak": 0.9801754951477051,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "この",
+          "start": 0.0,
+          "end": 0.34,
+          "probability": 0.718960165977478
+        },
+        {
+          "text": "子、",
+          "start": 0.34,
+          "end": 0.74,
+          "probability": 0.9653707146644592
+        },
+        {
+          "text": "砂",
+          "start": 1.0,
+          "end": 1.12,
+          "probability": 0.9437007009983063
+        },
+        {
+          "text": "遊",
+          "start": 1.12,
+          "end": 1.34,
+          "probability": 0.9830190539360046
+        },
+        {
+          "text": "び",
+          "start": 1.34,
+          "end": 1.44,
+          "probability": 0.9987572431564331
+        },
+        {
+          "text": "よ",
+          "start": 1.44,
+          "end": 1.54,
+          "probability": 0.9957465529441833
+        },
+        {
+          "text": "り",
+          "start": 1.54,
+          "end": 1.68,
+          "probability": 0.9998445510864258
+        },
+        {
+          "text": "君",
+          "start": 1.68,
+          "end": 1.9,
+          "probability": 0.88642418384552
+        },
+        {
+          "text": "で",
+          "start": 1.9,
+          "end": 2.12,
+          "probability": 0.9888484477996826
+        },
+        {
+          "text": "遊",
+          "start": 2.12,
+          "end": 2.32,
+          "probability": 0.9832533001899719
+        },
+        {
+          "text": "び",
+          "start": 2.32,
+          "end": 2.46,
+          "probability": 0.9961436986923218
+        },
+        {
+          "text": "たい",
+          "start": 2.46,
+          "end": 2.68,
+          "probability": 0.9800567030906677
+        },
+        {
+          "text": "って",
+          "start": 2.68,
+          "end": 2.98,
+          "probability": 0.74611896276474
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.0,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "vacation-mg_08-spawn-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/spawn.ogg",
+      "text": "この子、砂遊びより君で遊びたいって。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1134896992,
+      "seconds": 3.49,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "この子、砂遊びより君で遊びたいって。",
+      "raw": {
+        "passed": true,
+        "transcript": "この子、砂遊びより君で遊びたいって!",
+        "reading": "このこすなあそびよりくんであそびたいって",
+        "expected_reading": "このこすなあそびよりくんであそびたいって",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.14234277606010437,
+        "peak": 0.9717361927032471,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8676349520683289
+          },
+          {
+            "text": "子、",
+            "start": 0.3,
+            "end": 0.92,
+            "probability": 0.9806174039840698
+          },
+          {
+            "text": "砂",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.9436656534671783
+          },
+          {
+            "text": "遊",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9833842515945435
+          },
+          {
+            "text": "び",
+            "start": 1.58,
+            "end": 1.7,
+            "probability": 0.999004065990448
+          },
+          {
+            "text": "よ",
+            "start": 1.7,
+            "end": 1.86,
+            "probability": 0.9933763146400452
+          },
+          {
+            "text": "り",
+            "start": 1.86,
+            "end": 2.14,
+            "probability": 0.9998857975006104
+          },
+          {
+            "text": "君",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.6086629033088684
+          },
+          {
+            "text": "で",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.9924112558364868
+          },
+          {
+            "text": "遊",
+            "start": 2.62,
+            "end": 2.86,
+            "probability": 0.9692493677139282
+          },
+          {
+            "text": "び",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9979848861694336
+          },
+          {
+            "text": "たい",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9520857930183411
+          },
+          {
+            "text": "って!",
+            "start": 3.2,
+            "end": 3.46,
+            "probability": 0.9323626756668091
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "この子、砂遊びより君で遊びたいって!",
+        "reading": "このこすなあそびよりくんであそびたいって",
+        "expected_reading": "このこすなあそびよりくんであそびたいって",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.11019739508628845,
+        "peak": 0.7678568363189697,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "この",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.8395318388938904
+          },
+          {
+            "text": "子、",
+            "start": 0.3,
+            "end": 0.9,
+            "probability": 0.9779039621353149
+          },
+          {
+            "text": "砂",
+            "start": 1.22,
+            "end": 1.32,
+            "probability": 0.9424196183681488
+          },
+          {
+            "text": "遊",
+            "start": 1.32,
+            "end": 1.6,
+            "probability": 0.9839866161346436
+          },
+          {
+            "text": "び",
+            "start": 1.6,
+            "end": 1.7,
+            "probability": 0.999019980430603
+          },
+          {
+            "text": "よ",
+            "start": 1.7,
+            "end": 1.84,
+            "probability": 0.9937964677810669
+          },
+          {
+            "text": "り",
+            "start": 1.84,
+            "end": 2.14,
+            "probability": 0.9998952150344849
+          },
+          {
+            "text": "君",
+            "start": 2.14,
+            "end": 2.38,
+            "probability": 0.6297439932823181
+          },
+          {
+            "text": "で",
+            "start": 2.38,
+            "end": 2.62,
+            "probability": 0.9923399686813354
+          },
+          {
+            "text": "遊",
+            "start": 2.62,
+            "end": 2.84,
+            "probability": 0.965427041053772
+          },
+          {
+            "text": "び",
+            "start": 2.84,
+            "end": 3.02,
+            "probability": 0.9984209537506104
+          },
+          {
+            "text": "たい",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.9676358103752136
+          },
+          {
+            "text": "って!",
+            "start": 3.2,
+            "end": 3.46,
+            "probability": 0.9379340410232544
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "6f5aabdbf29b52bdf2e6f80288bde3ac3c724e71c592188701b149cea19ce7d1"
+    },
+    "vacation-mg_08-attack-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/attack.ogg",
+      "text": "人形ちゃん、糸を引いて！",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1102298156,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "人形ちゃん、糸を引いて！",
+      "raw": {
+        "passed": true,
+        "transcript": "人形ちゃん糸を引いて",
+        "reading": "にんぎょうちゃんいとをひいて",
+        "expected_reading": "にんぎょうちゃんいとをひいて",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.1328076273202896,
+        "peak": 0.9351090788841248,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6349486112594604
+          },
+          {
+            "text": "形",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.6006855368614197
+          },
+          {
+            "text": "ちゃん",
+            "start": 0.58,
+            "end": 1.08,
+            "probability": 0.9307071566581726
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.64,
+            "probability": 0.7594428658485413
+          },
+          {
+            "text": "を",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.8798500299453735
+          },
+          {
+            "text": "引",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.7285357713699341
+          },
+          {
+            "text": "いて",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.9952206015586853
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "人形ちゃん糸を引いて",
+        "reading": "にんぎょうちゃんいとをひいて",
+        "expected_reading": "にんぎょうちゃんいとをひいて",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.10525031387805939,
+        "peak": 0.7222133278846741,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "人",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6046729683876038
+          },
+          {
+            "text": "形",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.5860108137130737
+          },
+          {
+            "text": "ちゃん",
+            "start": 0.58,
+            "end": 1.08,
+            "probability": 0.9270174503326416
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.64,
+            "probability": 0.775994747877121
+          },
+          {
+            "text": "を",
+            "start": 1.64,
+            "end": 1.9,
+            "probability": 0.8822774887084961
+          },
+          {
+            "text": "引",
+            "start": 1.9,
+            "end": 2.08,
+            "probability": 0.7370775938034058
+          },
+          {
+            "text": "いて",
+            "start": 2.08,
+            "end": 2.32,
+            "probability": 0.9955654740333557
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.38,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "e417f3588537c8174dd6cae81515db0da8da6ec68ec3e2781fd133a1ceed99de"
+    },
+    "vacation-mg_08-defense-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defense.ogg",
+      "text": "糸を切っても、この子は離れないよ。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 539459133,
+      "seconds": 3.21,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸を切っても、この子は離れないよ。",
+      "raw": {
+        "passed": false,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.14313557744026184,
+        "peak": 0.8889724612236023,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.9850907921791077
+          },
+          {
+            "text": "を",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.9952527284622192
+          },
+          {
+            "text": "切",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.958239734172821
+          },
+          {
+            "text": "って",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.997098445892334
+          },
+          {
+            "text": "も",
+            "start": 0.88,
+            "end": 1.24,
+            "probability": 0.9972798824310303
+          },
+          {
+            "text": "この",
+            "start": 1.24,
+            "end": 1.5,
+            "probability": 0.8634530901908875
+          },
+          {
+            "text": "子",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9670569896697998
+          },
+          {
+            "text": "は",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.9891701340675354
+          },
+          {
+            "text": "離",
+            "start": 1.84,
+            "end": 2.06,
+            "probability": 0.9824028015136719
+          },
+          {
+            "text": "れない",
+            "start": 2.06,
+            "end": 2.3,
+            "probability": 0.9957923889160156
+          },
+          {
+            "text": "よ",
+            "start": 2.3,
+            "end": 2.64,
+            "probability": 0.866766095161438
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2,
+        "tail_after_asr": 0.56
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 3.21,
+        "rms": 0.11133775115013123,
+        "peak": 0.7266812920570374,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.9888033866882324
+          },
+          {
+            "text": "を",
+            "start": 0.36,
+            "end": 0.58,
+            "probability": 0.994906485080719
+          },
+          {
+            "text": "切",
+            "start": 0.58,
+            "end": 0.72,
+            "probability": 0.9534514546394348
+          },
+          {
+            "text": "って",
+            "start": 0.72,
+            "end": 0.88,
+            "probability": 0.9950039982795715
+          },
+          {
+            "text": "も",
+            "start": 0.88,
+            "end": 1.24,
+            "probability": 0.9973214268684387
+          },
+          {
+            "text": "この",
+            "start": 1.24,
+            "end": 1.5,
+            "probability": 0.8827682137489319
+          },
+          {
+            "text": "子",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9650862812995911
+          },
+          {
+            "text": "は",
+            "start": 1.68,
+            "end": 1.84,
+            "probability": 0.9891691207885742
+          },
+          {
+            "text": "離",
+            "start": 1.84,
+            "end": 2.06,
+            "probability": 0.9843661785125732
+          },
+          {
+            "text": "れない",
+            "start": 2.06,
+            "end": 2.3,
+            "probability": 0.9964675903320312
+          },
+          {
+            "text": "よ",
+            "start": 2.3,
+            "end": 2.92,
+            "probability": 0.8465684652328491
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2,
+        "tail_after_asr": 0.28000000000000025
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "cc8d1d76c76f4d2e8871e907280093f2adcb74dbc634e5dff9e121a41ade8b85"
+    },
+    "vacation-mg_08-defense-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defense.ogg",
+      "text": "糸を切っても、この子は離れないよ。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 929898512,
+      "seconds": 2.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "糸を切っても、この子は離れないよ。",
+      "raw": {
+        "passed": true,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 2.82,
+        "rms": 0.145231693983078,
+        "peak": 0.8898019790649414,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9853719770908356
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.9919114708900452
+          },
+          {
+            "text": "切",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9642167091369629
+          },
+          {
+            "text": "って",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9979920387268066
+          },
+          {
+            "text": "も",
+            "start": 0.92,
+            "end": 1.44,
+            "probability": 0.998890221118927
+          },
+          {
+            "text": "この",
+            "start": 1.44,
+            "end": 1.68,
+            "probability": 0.6519737839698792
+          },
+          {
+            "text": "子",
+            "start": 1.68,
+            "end": 1.86,
+            "probability": 0.9674291610717773
+          },
+          {
+            "text": "は",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9882340431213379
+          },
+          {
+            "text": "離",
+            "start": 2.04,
+            "end": 2.26,
+            "probability": 0.9860911965370178
+          },
+          {
+            "text": "れない",
+            "start": 2.26,
+            "end": 2.5,
+            "probability": 0.9981783628463745
+          },
+          {
+            "text": "よ",
+            "start": 2.5,
+            "end": 2.8,
+            "probability": 0.9759232997894287
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "糸を切ってもこの子は離れないよ",
+        "reading": "いとをきってもこのこははなれないよ",
+        "expected_reading": "いとをきってもこのこははなれないよ",
+        "exact": true,
+        "duration": 2.82,
+        "rms": 0.10864751040935516,
+        "peak": 0.6612985134124756,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "糸",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9850246608257294
+          },
+          {
+            "text": "を",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.991890549659729
+          },
+          {
+            "text": "切",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9540252685546875
+          },
+          {
+            "text": "って",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9971204996109009
+          },
+          {
+            "text": "も",
+            "start": 0.92,
+            "end": 1.44,
+            "probability": 0.998412013053894
+          },
+          {
+            "text": "この",
+            "start": 1.44,
+            "end": 1.7,
+            "probability": 0.6510837078094482
+          },
+          {
+            "text": "子",
+            "start": 1.7,
+            "end": 1.86,
+            "probability": 0.9705947637557983
+          },
+          {
+            "text": "は",
+            "start": 1.86,
+            "end": 2.04,
+            "probability": 0.9831686019897461
+          },
+          {
+            "text": "離",
+            "start": 2.04,
+            "end": 2.26,
+            "probability": 0.9899835586547852
+          },
+          {
+            "text": "れない",
+            "start": 2.26,
+            "end": 2.5,
+            "probability": 0.9980230331420898
+          },
+          {
+            "text": "よ",
+            "start": 2.5,
+            "end": 2.8,
+            "probability": 0.9594589471817017
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "26f48bcb3f1b10fbbaa9c07be033a923e2c36021e77c75177a237add65ea0f22"
+    },
+    "vacation-mg_08-skill-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 133092374,
+      "seconds": 3.63,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "raw": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.1325386017560959,
+        "peak": 0.8787213563919067,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6459073424339294
+          },
+          {
+            "text": "リ",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9977685213088989
+          },
+          {
+            "text": "ンド",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.34349822998046875
+          },
+          {
+            "text": "ール",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.9287323951721191
+          },
+          {
+            "text": "劇",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.9947316348552704
+          },
+          {
+            "text": "場",
+            "start": 1.1,
+            "end": 1.72,
+            "probability": 0.9990782737731934
+          },
+          {
+            "text": " み",
+            "start": 1.72,
+            "end": 2.42,
+            "probability": 0.6512201130390167
+          },
+          {
+            "text": "んな",
+            "start": 2.42,
+            "end": 2.68,
+            "probability": 0.9888460040092468
+          },
+          {
+            "text": "一",
+            "start": 2.68,
+            "end": 2.98,
+            "probability": 0.89363032579422
+          },
+          {
+            "text": "緒",
+            "start": 2.98,
+            "end": 3.12,
+            "probability": 0.9999075531959534
+          },
+          {
+            "text": "に",
+            "start": 3.12,
+            "end": 3.26,
+            "probability": 0.9997115731239319
+          },
+          {
+            "text": "踊",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.9636781513690948
+          },
+          {
+            "text": "ろう",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.9071887135505676
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.297792,
+            "end": 2.195917
+          }
+        ],
+        "last_sound": 3.58,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.63,
+        "rms": 0.11896386742591858,
+        "peak": 0.7981864809989929,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.6648563146591187
+          },
+          {
+            "text": "リ",
+            "start": 0.32,
+            "end": 0.42,
+            "probability": 0.9973835349082947
+          },
+          {
+            "text": "ンド",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.3200201094150543
+          },
+          {
+            "text": "ール",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.9408420324325562
+          },
+          {
+            "text": "劇",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.9949849545955658
+          },
+          {
+            "text": "場",
+            "start": 1.1,
+            "end": 1.92,
+            "probability": 0.9992396831512451
+          },
+          {
+            "text": " み",
+            "start": 1.92,
+            "end": 2.42,
+            "probability": 0.6440780311822891
+          },
+          {
+            "text": "んな",
+            "start": 2.42,
+            "end": 2.68,
+            "probability": 0.9898937344551086
+          },
+          {
+            "text": "一",
+            "start": 2.68,
+            "end": 2.98,
+            "probability": 0.9007493257522583
+          },
+          {
+            "text": "緒",
+            "start": 2.98,
+            "end": 3.12,
+            "probability": 0.9998891949653625
+          },
+          {
+            "text": "に",
+            "start": 3.12,
+            "end": 3.28,
+            "probability": 0.9997369647026062
+          },
+          {
+            "text": "踊",
+            "start": 3.28,
+            "end": 3.44,
+            "probability": 0.9587714076042175
+          },
+          {
+            "text": "ろう",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.8977323770523071
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.300104,
+            "end": 2.198667
+          }
+        ],
+        "last_sound": 3.58,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "b71cf5f1a5d4eb580dc9085d517242d050c8db6ac24e0b774adf971e82e58917"
+    },
+    "vacation-mg_08-skill-r0-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 923658210,
+      "seconds": 3.19,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "raw": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.19,
+        "rms": 0.14556969702243805,
+        "peak": 0.9391611814498901,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6666035652160645
+          },
+          {
+            "text": "リ",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9986234903335571
+          },
+          {
+            "text": "ンド",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.726068913936615
+          },
+          {
+            "text": "ール",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9604987502098083
+          },
+          {
+            "text": "劇",
+            "start": 0.82,
+            "end": 1.08,
+            "probability": 0.9939416348934174
+          },
+          {
+            "text": "場",
+            "start": 1.08,
+            "end": 1.76,
+            "probability": 0.9987340569496155
+          },
+          {
+            "text": " み",
+            "start": 1.76,
+            "end": 2.12,
+            "probability": 0.7057464420795441
+          },
+          {
+            "text": "んな",
+            "start": 2.12,
+            "end": 2.28,
+            "probability": 0.9167020916938782
+          },
+          {
+            "text": "一",
+            "start": 2.28,
+            "end": 2.52,
+            "probability": 0.9190260767936707
+          },
+          {
+            "text": "緒",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9997987747192383
+          },
+          {
+            "text": "に",
+            "start": 2.64,
+            "end": 2.8,
+            "probability": 0.9996289014816284
+          },
+          {
+            "text": "踊",
+            "start": 2.8,
+            "end": 2.94,
+            "probability": 0.9662780165672302
+          },
+          {
+            "text": "ろう",
+            "start": 2.94,
+            "end": 3.16,
+            "probability": 0.9539944529533386
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.291042,
+            "end": 1.889083
+          }
+        ],
+        "last_sound": 3.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.19,
+        "rms": 0.11321113258600235,
+        "peak": 0.7106198072433472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6442253589630127
+          },
+          {
+            "text": "リ",
+            "start": 0.3,
+            "end": 0.42,
+            "probability": 0.9985339641571045
+          },
+          {
+            "text": "ンド",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.776390790939331
+          },
+          {
+            "text": "ール",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.959733784198761
+          },
+          {
+            "text": "劇",
+            "start": 0.82,
+            "end": 1.08,
+            "probability": 0.9956009685993195
+          },
+          {
+            "text": "場",
+            "start": 1.08,
+            "end": 1.72,
+            "probability": 0.9985939860343933
+          },
+          {
+            "text": " み",
+            "start": 1.72,
+            "end": 2.14,
+            "probability": 0.6999448537826538
+          },
+          {
+            "text": "んな",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9044118523597717
+          },
+          {
+            "text": "一",
+            "start": 2.28,
+            "end": 2.52,
+            "probability": 0.9368974566459656
+          },
+          {
+            "text": "緒",
+            "start": 2.52,
+            "end": 2.64,
+            "probability": 0.9998242855072021
+          },
+          {
+            "text": "に",
+            "start": 2.64,
+            "end": 2.78,
+            "probability": 0.9996440410614014
+          },
+          {
+            "text": "踊",
+            "start": 2.78,
+            "end": 2.94,
+            "probability": 0.9679446518421173
+          },
+          {
+            "text": "ろう",
+            "start": 2.94,
+            "end": 3.16,
+            "probability": 0.9538909792900085
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.291646,
+            "end": 1.893687
+          }
+        ],
+        "last_sound": 3.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "0984ea0e0d27db915d910d045bf1fd6bdfa13c651c45e558427e930fd07beaf3"
+    },
+    "vacation-mg_08-skill-r0-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 59983684,
+      "seconds": 4.07,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "raw": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 4.07,
+        "rms": 0.13480959832668304,
+        "peak": 0.7391700744628906,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7049335837364197
+          },
+          {
+            "text": "リ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9883041381835938
+          },
+          {
+            "text": "ンド",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.8000417351722717
+          },
+          {
+            "text": "ール",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.970283031463623
+          },
+          {
+            "text": "劇",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.9960029721260071
+          },
+          {
+            "text": "場",
+            "start": 1.12,
+            "end": 1.82,
+            "probability": 0.998806357383728
+          },
+          {
+            "text": " み",
+            "start": 1.82,
+            "end": 2.18,
+            "probability": 0.6763138025999069
+          },
+          {
+            "text": "んな",
+            "start": 2.18,
+            "end": 2.78,
+            "probability": 0.9943041205406189
+          },
+          {
+            "text": "一",
+            "start": 2.78,
+            "end": 3.22,
+            "probability": 0.4935111701488495
+          },
+          {
+            "text": "緒",
+            "start": 3.22,
+            "end": 3.36,
+            "probability": 0.9999005794525146
+          },
+          {
+            "text": "に",
+            "start": 3.36,
+            "end": 3.52,
+            "probability": 0.9996938705444336
+          },
+          {
+            "text": "踊",
+            "start": 3.52,
+            "end": 3.72,
+            "probability": 0.9589656889438629
+          },
+          {
+            "text": "ろう",
+            "start": 3.72,
+            "end": 3.98,
+            "probability": 0.9691619873046875
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.344917,
+            "end": 1.969417
+          }
+        ],
+        "last_sound": 3.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 4.07,
+        "rms": 0.1178269237279892,
+        "peak": 0.6574828624725342,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7229202389717102
+          },
+          {
+            "text": "リ",
+            "start": 0.32,
+            "end": 0.44,
+            "probability": 0.9768797159194946
+          },
+          {
+            "text": "ンド",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.8100100159645081
+          },
+          {
+            "text": "ール",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.9729781746864319
+          },
+          {
+            "text": "劇",
+            "start": 0.82,
+            "end": 1.14,
+            "probability": 0.9964315593242645
+          },
+          {
+            "text": "場",
+            "start": 1.14,
+            "end": 1.76,
+            "probability": 0.9988226294517517
+          },
+          {
+            "text": " み",
+            "start": 1.76,
+            "end": 2.18,
+            "probability": 0.6653252989053726
+          },
+          {
+            "text": "んな",
+            "start": 2.18,
+            "end": 2.8,
+            "probability": 0.9943055510520935
+          },
+          {
+            "text": "一",
+            "start": 2.8,
+            "end": 3.22,
+            "probability": 0.5728635191917419
+          },
+          {
+            "text": "緒",
+            "start": 3.22,
+            "end": 3.36,
+            "probability": 0.9998944997787476
+          },
+          {
+            "text": "に",
+            "start": 3.36,
+            "end": 3.52,
+            "probability": 0.9997279047966003
+          },
+          {
+            "text": "踊",
+            "start": 3.52,
+            "end": 3.72,
+            "probability": 0.9689049124717712
+          },
+          {
+            "text": "ろう",
+            "start": 3.72,
+            "end": 3.98,
+            "probability": 0.9780864119529724
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.374604,
+            "end": 2.010146
+          }
+        ],
+        "last_sound": 3.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "f211dd56178b8d27b80a584a0983de5d0152c74d4b64be5dff72c7b21402cde1"
+    },
+    "vacation-mg_08-damage-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/damage.ogg",
+      "text": "その子を叩くなんてひどい！",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 691486783,
+      "seconds": 2.51,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "その子を叩くなんてひどい！",
+      "raw": {
+        "passed": true,
+        "transcript": "その子を叩くなんて、ひどい!",
+        "reading": "そのこをたたくなんてひどい",
+        "expected_reading": "そのこをたたくなんてひどい",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.13932828605175018,
+        "peak": 0.9187968373298645,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8166433572769165
+          },
+          {
+            "text": "子",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9673237204551697
+          },
+          {
+            "text": "を",
+            "start": 0.64,
+            "end": 0.78,
+            "probability": 0.995265007019043
+          },
+          {
+            "text": "叩",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9612143635749817
+          },
+          {
+            "text": "く",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.998532772064209
+          },
+          {
+            "text": "なん",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9895312786102295
+          },
+          {
+            "text": "て、",
+            "start": 1.38,
+            "end": 1.86,
+            "probability": 0.9993839263916016
+          },
+          {
+            "text": "ひ",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.8042727112770081
+          },
+          {
+            "text": "ど",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9978815913200378
+          },
+          {
+            "text": "い!",
+            "start": 2.34,
+            "end": 2.48,
+            "probability": 0.991004228591919
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "その子を叩くなんて、ひどい!",
+        "reading": "そのこをたたくなんてひどい",
+        "expected_reading": "そのこをたたくなんてひどい",
+        "exact": true,
+        "duration": 2.51,
+        "rms": 0.10326126962900162,
+        "peak": 0.6431158781051636,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "その",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.803309977054596
+          },
+          {
+            "text": "子",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9707678556442261
+          },
+          {
+            "text": "を",
+            "start": 0.64,
+            "end": 0.78,
+            "probability": 0.9944291114807129
+          },
+          {
+            "text": "叩",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9633360207080841
+          },
+          {
+            "text": "く",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9986091256141663
+          },
+          {
+            "text": "なん",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9913282990455627
+          },
+          {
+            "text": "て、",
+            "start": 1.38,
+            "end": 1.86,
+            "probability": 0.9994162321090698
+          },
+          {
+            "text": "ひ",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.7679844498634338
+          },
+          {
+            "text": "ど",
+            "start": 2.2,
+            "end": 2.34,
+            "probability": 0.9979254007339478
+          },
+          {
+            "text": "い!",
+            "start": 2.34,
+            "end": 2.48,
+            "probability": 0.9944072961807251
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "1c791556dfe5d49c5572b970ff41b84786a5e8cb6b91b27d2356d528ad883669"
+    },
+    "vacation-mg_08-defeat-r0-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defeat.ogg",
+      "text": "あれ……糸が全部ほどけちゃった。",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 1292611846,
+      "seconds": 2.79,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "あれ……糸が全部ほどけちゃった。",
+      "raw": {
+        "passed": true,
+        "transcript": "あれ、糸が全部ほどけちゃった",
+        "reading": "あれいとがぜんぶほどけちゃった",
+        "expected_reading": "あれいとがぜんぶほどけちゃった",
+        "exact": true,
+        "duration": 2.79,
+        "rms": 0.13876374065876007,
+        "peak": 0.9568500518798828,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.9128496646881104
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.2,
+            "probability": 0.9939807057380676
+          },
+          {
+            "text": "が",
+            "start": 1.2,
+            "end": 1.42,
+            "probability": 0.9967024922370911
+          },
+          {
+            "text": "全部",
+            "start": 1.42,
+            "end": 1.72,
+            "probability": 0.9764348268508911
+          },
+          {
+            "text": "ほど",
+            "start": 1.72,
+            "end": 2.08,
+            "probability": 0.5864501595497131
+          },
+          {
+            "text": "け",
+            "start": 2.08,
+            "end": 2.3,
+            "probability": 0.9976723790168762
+          },
+          {
+            "text": "ちゃ",
+            "start": 2.3,
+            "end": 2.52,
+            "probability": 0.9964543581008911
+          },
+          {
+            "text": "った",
+            "start": 2.52,
+            "end": 2.68,
+            "probability": 0.997383177280426
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "あれ、糸が全部ほどけちゃった",
+        "reading": "あれいとがぜんぶほどけちゃった",
+        "expected_reading": "あれいとがぜんぶほどけちゃった",
+        "exact": true,
+        "duration": 2.79,
+        "rms": 0.10832581669092178,
+        "peak": 0.7660121917724609,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.66,
+            "probability": 0.9045072197914124
+          },
+          {
+            "text": "糸",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9942541718482971
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.996227502822876
+          },
+          {
+            "text": "全部",
+            "start": 1.42,
+            "end": 1.72,
+            "probability": 0.976929783821106
+          },
+          {
+            "text": "ほど",
+            "start": 1.72,
+            "end": 2.08,
+            "probability": 0.6369482278823853
+          },
+          {
+            "text": "け",
+            "start": 2.08,
+            "end": 2.3,
+            "probability": 0.9971006512641907
+          },
+          {
+            "text": "ちゃ",
+            "start": 2.3,
+            "end": 2.5,
+            "probability": 0.9966963529586792
+          },
+          {
+            "text": "った",
+            "start": 2.5,
+            "end": 2.68,
+            "probability": 0.9973914623260498
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.74,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "9df76b90515417d7c29df41b51fbed333a2cfaa8e6826f8becaa197c943b536d"
+    },
+    "vacation-mg_00-skill-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/skill.ogg",
+      "text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "speaker": "ENEMY_VACATION_MG_00",
+      "gender": "female",
+      "seed": 1022697109,
+      "seconds": 4.19,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の見習い魔女。外見は浜辺の見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "太陽尺よ 今日だけ大魔女級で行くよ",
+        "reading": "たいようしゃくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.13894662261009216,
+        "peak": 0.9472959637641907,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.7976382970809937
+          },
+          {
+            "text": "陽",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.9990365505218506
+          },
+          {
+            "text": "尺",
+            "start": 0.8,
+            "end": 1.1,
+            "probability": 0.423458069562912
+          },
+          {
+            "text": "よ",
+            "start": 1.1,
+            "end": 1.9,
+            "probability": 0.6659185290336609
+          },
+          {
+            "text": " 今日",
+            "start": 2.16,
+            "end": 2.38,
+            "probability": 0.973086953163147
+          },
+          {
+            "text": "だけ",
+            "start": 2.38,
+            "end": 2.68,
+            "probability": 0.9317065477371216
+          },
+          {
+            "text": "大",
+            "start": 2.68,
+            "end": 2.96,
+            "probability": 0.6199127435684204
+          },
+          {
+            "text": "魔",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9663760662078857
+          },
+          {
+            "text": "女",
+            "start": 3.1,
+            "end": 3.2,
+            "probability": 0.9854909181594849
+          },
+          {
+            "text": "級",
+            "start": 3.2,
+            "end": 3.34,
+            "probability": 0.8870067000389099
+          },
+          {
+            "text": "で",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9879652261734009
+          },
+          {
+            "text": "行",
+            "start": 3.5,
+            "end": 3.58,
+            "probability": 0.6004912257194519
+          },
+          {
+            "text": "く",
+            "start": 3.58,
+            "end": 3.7,
+            "probability": 0.9995540976524353
+          },
+          {
+            "text": "よ",
+            "start": 3.7,
+            "end": 3.86,
+            "probability": 0.9952510595321655
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.310875,
+            "end": 2.046396
+          }
+        ],
+        "last_sound": 3.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "太陽灼くよ 今日だけ大魔女級で行くよ",
+        "reading": "たいようやくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 4.19,
+        "rms": 0.12785480916500092,
+        "peak": 0.8268553018569946,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.7637736201286316
+          },
+          {
+            "text": "陽",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9990944862365723
+          },
+          {
+            "text": "灼",
+            "start": 0.82,
+            "end": 1.06,
+            "probability": 0.4489520825445652
+          },
+          {
+            "text": "く",
+            "start": 1.06,
+            "end": 1.2,
+            "probability": 0.9148948788642883
+          },
+          {
+            "text": "よ",
+            "start": 1.2,
+            "end": 1.9,
+            "probability": 0.9280922412872314
+          },
+          {
+            "text": " 今日",
+            "start": 2.18,
+            "end": 2.38,
+            "probability": 0.9785857200622559
+          },
+          {
+            "text": "だけ",
+            "start": 2.38,
+            "end": 2.68,
+            "probability": 0.9562512636184692
+          },
+          {
+            "text": "大",
+            "start": 2.68,
+            "end": 2.96,
+            "probability": 0.5993108749389648
+          },
+          {
+            "text": "魔",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9713382124900818
+          },
+          {
+            "text": "女",
+            "start": 3.1,
+            "end": 3.2,
+            "probability": 0.9779233336448669
+          },
+          {
+            "text": "級",
+            "start": 3.2,
+            "end": 3.34,
+            "probability": 0.8531150817871094
+          },
+          {
+            "text": "で",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9901360869407654
+          },
+          {
+            "text": "行",
+            "start": 3.5,
+            "end": 3.58,
+            "probability": 0.6156018972396851
+          },
+          {
+            "text": "く",
+            "start": 3.58,
+            "end": 3.7,
+            "probability": 0.9996199607849121
+          },
+          {
+            "text": "よ",
+            "start": 3.7,
+            "end": 3.86,
+            "probability": 0.9974883794784546
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.325729,
+            "end": 2.056396
+          }
+        ],
+        "last_sound": 3.7800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "4cd914914590d317188b176ee729f12d3c7422770747cf8ce6040cca6c5251c1",
+      "sha256": "7e427684b98b8a5de29806153cf242f09d545e74b3f3bcbb8be4633d9e3e8af4"
+    },
+    "vacation-mg_00-skill-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/skill.ogg",
+      "text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "speaker": "ENEMY_VACATION_MG_00",
+      "gender": "female",
+      "seed": 1805909984,
+      "seconds": 3.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の見習い魔女。外見は浜辺の見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "太陽灼くよ 今日だけ大魔女級で行くよ",
+        "reading": "たいようやくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.14444008469581604,
+        "peak": 0.9823120832443237,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6488310694694519
+          },
+          {
+            "text": "陽",
+            "start": 0.52,
+            "end": 0.7,
+            "probability": 0.9983077049255371
+          },
+          {
+            "text": "灼",
+            "start": 0.7,
+            "end": 0.88,
+            "probability": 0.4671444036066532
+          },
+          {
+            "text": "く",
+            "start": 0.88,
+            "end": 1.04,
+            "probability": 0.8153162002563477
+          },
+          {
+            "text": "よ",
+            "start": 1.04,
+            "end": 1.5,
+            "probability": 0.7346376180648804
+          },
+          {
+            "text": " 今日",
+            "start": 1.72,
+            "end": 1.84,
+            "probability": 0.9322183728218079
+          },
+          {
+            "text": "だけ",
+            "start": 1.84,
+            "end": 2.16,
+            "probability": 0.9342263340950012
+          },
+          {
+            "text": "大",
+            "start": 2.16,
+            "end": 2.4,
+            "probability": 0.8184162974357605
+          },
+          {
+            "text": "魔",
+            "start": 2.4,
+            "end": 2.54,
+            "probability": 0.9886186122894287
+          },
+          {
+            "text": "女",
+            "start": 2.54,
+            "end": 2.64,
+            "probability": 0.9778435826301575
+          },
+          {
+            "text": "級",
+            "start": 2.64,
+            "end": 2.78,
+            "probability": 0.8624008297920227
+          },
+          {
+            "text": "で",
+            "start": 2.78,
+            "end": 2.98,
+            "probability": 0.989094078540802
+          },
+          {
+            "text": "行",
+            "start": 2.98,
+            "end": 3.08,
+            "probability": 0.5365680456161499
+          },
+          {
+            "text": "く",
+            "start": 3.08,
+            "end": 3.2,
+            "probability": 0.9993224143981934
+          },
+          {
+            "text": "よ",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.996118426322937
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "太陽咲くよ 今日だけ大魔女級で行くよ",
+        "reading": "たいようさくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 3.69,
+        "rms": 0.125869482755661,
+        "peak": 0.8357530832290649,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5765352249145508
+          },
+          {
+            "text": "陽",
+            "start": 0.52,
+            "end": 0.7,
+            "probability": 0.9980736970901489
+          },
+          {
+            "text": "咲",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.5609522014856339
+          },
+          {
+            "text": "く",
+            "start": 0.92,
+            "end": 1.04,
+            "probability": 0.9721917510032654
+          },
+          {
+            "text": "よ",
+            "start": 1.04,
+            "end": 1.5,
+            "probability": 0.8520311713218689
+          },
+          {
+            "text": " 今日",
+            "start": 1.72,
+            "end": 1.86,
+            "probability": 0.9452182650566101
+          },
+          {
+            "text": "だけ",
+            "start": 1.86,
+            "end": 2.16,
+            "probability": 0.9648710489273071
+          },
+          {
+            "text": "大",
+            "start": 2.16,
+            "end": 2.4,
+            "probability": 0.8401253819465637
+          },
+          {
+            "text": "魔",
+            "start": 2.4,
+            "end": 2.54,
+            "probability": 0.9892893433570862
+          },
+          {
+            "text": "女",
+            "start": 2.54,
+            "end": 2.64,
+            "probability": 0.9797257781028748
+          },
+          {
+            "text": "級",
+            "start": 2.64,
+            "end": 2.78,
+            "probability": 0.8655129075050354
+          },
+          {
+            "text": "で",
+            "start": 2.78,
+            "end": 2.98,
+            "probability": 0.9887085556983948
+          },
+          {
+            "text": "行",
+            "start": 2.98,
+            "end": 3.08,
+            "probability": 0.6055826544761658
+          },
+          {
+            "text": "く",
+            "start": 3.08,
+            "end": 3.2,
+            "probability": 0.9994450211524963
+          },
+          {
+            "text": "よ",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9975852966308594
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.3000000000000003,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "4cd914914590d317188b176ee729f12d3c7422770747cf8ce6040cca6c5251c1",
+      "sha256": "64e04ef3ac7c894dfe9eb5aad3968240dc700797b9fd35287dd841c9ce8f2f00"
+    },
+    "vacation-mg_00-skill-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/skill.ogg",
+      "text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "speaker": "ENEMY_VACATION_MG_00",
+      "gender": "female",
+      "seed": 77949173,
+      "seconds": 4.69,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の見習い魔女。外見は浜辺の見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "太陽灼陽 今日だけ大魔女級で行くよ",
+        "reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": true,
+        "duration": 4.69,
+        "rms": 0.13887225091457367,
+        "peak": 0.9940758943557739,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.6407103538513184
+          },
+          {
+            "text": "陽",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.9976990818977356
+          },
+          {
+            "text": "灼",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.4700414687395096
+          },
+          {
+            "text": "陽",
+            "start": 1.16,
+            "end": 1.86,
+            "probability": 0.505870521068573
+          },
+          {
+            "text": " 今日",
+            "start": 2.18,
+            "end": 2.3,
+            "probability": 0.9873288869857788
+          },
+          {
+            "text": "だけ",
+            "start": 2.3,
+            "end": 2.92,
+            "probability": 0.9737261533737183
+          },
+          {
+            "text": "大",
+            "start": 2.92,
+            "end": 3.3,
+            "probability": 0.7294361591339111
+          },
+          {
+            "text": "魔",
+            "start": 3.3,
+            "end": 3.48,
+            "probability": 0.992434024810791
+          },
+          {
+            "text": "女",
+            "start": 3.48,
+            "end": 3.6,
+            "probability": 0.9732620716094971
+          },
+          {
+            "text": "級",
+            "start": 3.6,
+            "end": 3.72,
+            "probability": 0.917309045791626
+          },
+          {
+            "text": "で",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9857491254806519
+          },
+          {
+            "text": "行",
+            "start": 3.92,
+            "end": 4.02,
+            "probability": 0.5076991319656372
+          },
+          {
+            "text": "く",
+            "start": 4.02,
+            "end": 4.16,
+            "probability": 0.9993058443069458
+          },
+          {
+            "text": "よ",
+            "start": 4.16,
+            "end": 4.34,
+            "probability": 0.9919360876083374
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.430458,
+            "end": 2.031583
+          }
+        ],
+        "last_sound": 4.3,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "太陽灼陽 今日だけ大魔女級で行くよ",
+        "reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": true,
+        "duration": 4.69,
+        "rms": 0.12147583067417145,
+        "peak": 0.8210692405700684,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.6186965703964233
+          },
+          {
+            "text": "陽",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.9975200295448303
+          },
+          {
+            "text": "灼",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.4468989968299866
+          },
+          {
+            "text": "陽",
+            "start": 1.16,
+            "end": 1.9,
+            "probability": 0.6170098781585693
+          },
+          {
+            "text": " 今日",
+            "start": 2.18,
+            "end": 2.3,
+            "probability": 0.9851668477058411
+          },
+          {
+            "text": "だけ",
+            "start": 2.3,
+            "end": 2.92,
+            "probability": 0.9761838912963867
+          },
+          {
+            "text": "大",
+            "start": 2.92,
+            "end": 3.3,
+            "probability": 0.7171821594238281
+          },
+          {
+            "text": "魔",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9926990866661072
+          },
+          {
+            "text": "女",
+            "start": 3.46,
+            "end": 3.6,
+            "probability": 0.9690051674842834
+          },
+          {
+            "text": "級",
+            "start": 3.6,
+            "end": 3.72,
+            "probability": 0.9280993342399597
+          },
+          {
+            "text": "で",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9872525334358215
+          },
+          {
+            "text": "行",
+            "start": 3.92,
+            "end": 4.02,
+            "probability": 0.5064005255699158
+          },
+          {
+            "text": "く",
+            "start": 4.02,
+            "end": 4.16,
+            "probability": 0.9994625449180603
+          },
+          {
+            "text": "よ",
+            "start": 4.16,
+            "end": 4.34,
+            "probability": 0.992901086807251
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.438937,
+            "end": 2.038604
+          }
+        ],
+        "last_sound": 4.3,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "4cd914914590d317188b176ee729f12d3c7422770747cf8ce6040cca6c5251c1",
+      "sha256": "316a18dfa85ca9a88faf5d11a5586c359135a4ed37237252494de393afaf1435"
     }
   },
-  "remaining": 479
+  "remaining": 472
 }
