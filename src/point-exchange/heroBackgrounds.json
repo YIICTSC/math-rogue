@@ -712,5 +712,26 @@
       "Garden Club and Kohaku tend to the flowers",
       "えんげいいいんと こはくの はなじかん"
     ]
+  },
+  {
+    "heroId": "PL_FESTIVAL",
+    "styleId": "rain",
+    "name": [
+      "文化祭実行委員と雨の日の支度",
+      "Festival Committee on a rainy day",
+      "ぶんかさいじっこういいんと あめのひの したく"
+    ]
+  },
+  {
+    "heroId": "PL_SOCCER",
+    "styleId": "cast-10",
+    "guests": [
+      "PL_TRANSFER2"
+    ],
+    "name": [
+      "サッカー部主将と旅好き転校生の一枚",
+      "The soccer captain and the traveler’s photograph",
+      "サッカーぶしゅしょうと たびずきてんこうせいの いちまい"
+    ]
   }
 ]
