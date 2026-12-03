@@ -2,7 +2,7 @@ name: Island study desk checks
 
 on:
   push:
-    branches: [main, 'codex/gakuro-island-study-desk*', 'codex/gakuro-island-home-bed*']
+    branches: [main, 'codex/gakuro-island-study-desk*', 'codex/gakuro-island-home-bed*', 'codex/gakuro-island-home-mint-bench*']
     paths:
       - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'src/mini-games/gakuro-island/IslandHome.tsx'
@@ -10,14 +10,17 @@ on:
       - 'src/mini-games/gakuro-island/engine.ts'
       - 'src/mini-games/gakuro-island/home.ts'
       - 'src/mini-games/gakuro-island/islandHomeBed.ts'
+      - 'src/mini-games/gakuro-island/islandHomeMintBench.ts'
       - 'src/mini-games/gakuro-island/homeLayout.ts'
       - 'src/mini-games/gakuro-island/islandHomeStudyDesk.ts'
       - 'src/mini-games/gakuro-island/islandHome.css'
       - 'public/models/gakuro-island/housing/island-home-study-desk.glb'
       - 'public/models/gakuro-island/housing/island-home-round-bed.glb'
+      - 'public/models/gakuro-island/housing/island-home-mint-bench.glb'
       - 'scripts/fixtures/gakuro-island.tsx'
       - 'scripts/test-gakuro-island-study-desk*.mjs'
       - 'scripts/test-gakuro-island-home-bed*.mjs'
+      - 'scripts/test-gakuro-island-home-mint-bench*.mjs'
       - '.github/workflows/island-study-desk.yml'
   workflow_dispatch:
 
@@ -59,6 +62,10 @@ jobs:
         env:
           ISLAND_HOME_SCREENSHOTS: ${{ runner.temp }}/gakuro-island-study-desk/bed
         run: node scripts/test-gakuro-island-home-bed-browser.mjs
+      - name: Play mint bench with the original room layout and model fallbacks
+        env:
+          ISLAND_HOME_SCREENSHOTS: ${{ runner.temp }}/gakuro-island-study-desk/mint-bench
+        run: node scripts/test-gakuro-island-home-mint-bench-browser.mjs
       - name: Archive the room screenshots
         if: always()
         uses: actions/upload-artifact@v7
