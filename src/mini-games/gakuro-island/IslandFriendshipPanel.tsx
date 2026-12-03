@@ -5,8 +5,8 @@ import {RESIDENT_GIFT_ITEMS,residentFriendship} from './friendship';
 import {residentErrand} from './residentErrands';
 import './islandFriendship.css';
 
-type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void;onAccept:()=>void;onDeliver:()=>void;onStudy:()=>void};
-export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift,onAccept,onDeliver,onStudy}:Props){
+type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void;onAccept:()=>void;onDeliver:()=>void;onStudy:()=>void;onReplay?:()=>void};
+export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift,onAccept,onDeliver,onStudy,onReplay}:Props){
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
  const info=residentFriendship(state,id),choices=RESIDENT_GIFT_ITEMS.filter(item=>state.inventory[item]>0);
  const errand=residentErrand(state,id);
@@ -17,6 +17,7 @@ export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,la
    <div className="island-friendship-level"><Heart size={14} aria-hidden/><strong>{levels[info.level]}</strong><span aria-label={L('なかよし度','Friendship points','なかよしど')}>{info.points}</span></div>
   </div>
   <blockquote>{dialogue}</blockquote>
+  {onReplay&&<button type="button" data-island-resident-replay onClick={onReplay}>{L('もう一度聞く','Replay voice (Japanese)','もういちど きく')}</button>}
   <p className="island-friendship-notice" role="status">{notice}</p>
   {errand&&<section className="island-errand" data-resident-errand={errand.status} data-resident-errand-item={errand.item}>
    <h3><ClipboardList size={17} aria-hidden/>{L('きょうのおつかい','Today’s errand','きょうの おつかい')}</h3>
