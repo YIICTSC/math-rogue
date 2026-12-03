@@ -73309,6 +73309,852 @@
       },
       "reference_sha256": "385e73b01774d35d4363225e655e876d89dbf2dd998d07e1da70f002803e308b",
       "sha256": "8e49f8393bbd4756820472cf327cf69e425ccc91e02d535aead6d20b31ebaf4a"
+    },
+    "standard-hs_46-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/attack.ogg",
+      "text": "離れ、今。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1083474625,
+      "seconds": 1.4,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "離れ、今。",
+      "raw": {
+        "passed": true,
+        "transcript": "離れ、今",
+        "reading": "はなれいま",
+        "expected_reading": "はなれいま",
+        "exact": true,
+        "duration": 1.4,
+        "rms": 0.15691056847572327,
+        "peak": 0.7760164737701416,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.84208744764328
+          },
+          {
+            "text": "れ、",
+            "start": 0.24,
+            "end": 0.7,
+            "probability": 0.9953439831733704
+          },
+          {
+            "text": "今",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.8854013681411743
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0.3400000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "離れ、今!",
+        "reading": "はなれいま",
+        "expected_reading": "はなれいま",
+        "exact": true,
+        "duration": 1.4,
+        "rms": 0.12575194239616394,
+        "peak": 0.6137836575508118,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.8475837707519531
+          },
+          {
+            "text": "れ、",
+            "start": 0.24,
+            "end": 0.72,
+            "probability": 0.9961285591125488
+          },
+          {
+            "text": "今!",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.8758015036582947
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.08,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "8861c4a0087f7c7021e467b6b4fb9ccd10c8871a574d951b98c0b36216b5098b"
+    },
+    "standard-hs_46-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defense.ogg",
+      "text": "弓で受ける。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 853296769,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弓で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "弓で受ける",
+        "reading": "ゆみでうける",
+        "expected_reading": "ゆみでうける",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.13178740441799164,
+        "peak": 0.6870284676551819,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9641498029232025
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9905469417572021
+          },
+          {
+            "text": "受",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9423621296882629
+          },
+          {
+            "text": "ける",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.9933331608772278
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "弓で受ける",
+        "reading": "ゆみでうける",
+        "expected_reading": "ゆみでうける",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10311543196439743,
+        "peak": 0.5260669589042664,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9515686333179474
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.988171398639679
+          },
+          {
+            "text": "受",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9552317261695862
+          },
+          {
+            "text": "ける",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.9917477369308472
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "31123819e1f6622c42e0143789e4b048e49183fcc7ff303f118acf83d8fa6754"
+    },
+    "standard-hs_46-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/skill.ogg",
+      "text": "会、満ちた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1082946891,
+      "seconds": 1.56,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "会、満ちた。",
+      "raw": {
+        "passed": true,
+        "transcript": "カイ、満ちた",
+        "reading": "かいみちた",
+        "expected_reading": "かいみちた",
+        "exact": true,
+        "duration": 1.56,
+        "rms": 0.14792944490909576,
+        "peak": 0.7597383856773376,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.10581782460212708
+          },
+          {
+            "text": "イ、",
+            "start": 0.36,
+            "end": 0.98,
+            "probability": 0.978611409664154
+          },
+          {
+            "text": "満",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.663060188293457
+          },
+          {
+            "text": "ち",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9936663508415222
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.54,
+            "probability": 0.9929880499839783
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "カイ・ミチタ",
+        "reading": "かいみちた",
+        "expected_reading": "かいみちた",
+        "exact": true,
+        "duration": 1.56,
+        "rms": 0.11552856862545013,
+        "peak": 0.5812059640884399,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.14043128490447998
+          },
+          {
+            "text": "イ",
+            "start": 0.36,
+            "end": 0.96,
+            "probability": 0.9764388799667358
+          },
+          {
+            "text": "・",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.11313876509666443
+          },
+          {
+            "text": "ミ",
+            "start": 1.02,
+            "end": 1.22,
+            "probability": 0.5613716244697571
+          },
+          {
+            "text": "チ",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.7919231057167053
+          },
+          {
+            "text": "タ",
+            "start": 1.46,
+            "end": 1.54,
+            "probability": 0.8215025067329407
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "e8536d2b8d21a757b54185656ee0d0cd187199e4f62622a61181b2359e6b2709"
+    },
+    "standard-mg_00-spawn": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/spawn.ogg",
+      "text": "反逆、点火。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 420358003,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反逆、点火。",
+      "raw": {
+        "passed": true,
+        "transcript": "反逆点火",
+        "reading": "はんぎゃくてんか",
+        "expected_reading": "はんぎゃくてんか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1450440138578415,
+        "peak": 0.8752524852752686,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6846919655799866
+          },
+          {
+            "text": "逆",
+            "start": 0.36,
+            "end": 1.1,
+            "probability": 0.9885658025741577
+          },
+          {
+            "text": "点",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.23882637917995453
+          },
+          {
+            "text": "火",
+            "start": 1.4,
+            "end": 1.64,
+            "probability": 0.9935300946235657
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "反逆点火",
+        "reading": "はんぎゃくてんか",
+        "expected_reading": "はんぎゃくてんか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11528517305850983,
+        "peak": 0.7097724676132202,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6541526317596436
+          },
+          {
+            "text": "逆",
+            "start": 0.36,
+            "end": 1.1,
+            "probability": 0.9865833818912506
+          },
+          {
+            "text": "点",
+            "start": 1.1,
+            "end": 1.42,
+            "probability": 0.23524616658687592
+          },
+          {
+            "text": "火",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.9928855299949646
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "dbebe332f7da224c5e537029d42890dc7d51b12e994723d917543c7287afbf64"
+    },
+    "standard-mg_00-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/defense.ogg",
+      "text": "マントで受ける。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 157511200,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マントで受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "マントで受ける",
+        "reading": "まんとでうける",
+        "expected_reading": "まんとでうける",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1419447809457779,
+        "peak": 0.8254131078720093,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7336812615394592
+          },
+          {
+            "text": "ント",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9946050047874451
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.96,
+            "probability": 0.9733388423919678
+          },
+          {
+            "text": "受",
+            "start": 0.96,
+            "end": 1.3,
+            "probability": 0.7523348927497864
+          },
+          {
+            "text": "ける",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9953120946884155
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マントで受ける",
+        "reading": "まんとでうける",
+        "expected_reading": "まんとでうける",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10534017533063889,
+        "peak": 0.5794398784637451,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7051170468330383
+          },
+          {
+            "text": "ント",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.993055522441864
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.96,
+            "probability": 0.9650266170501709
+          },
+          {
+            "text": "受",
+            "start": 0.96,
+            "end": 1.3,
+            "probability": 0.8383712768554688
+          },
+          {
+            "text": "ける",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9948439598083496
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "2b1976d14d6add6bf6164c72a48444f85ffd6abfd4ab7290551d47b42a9d923f"
+    },
+    "standard-mg_00-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/skill.ogg",
+      "text": "校則、燃えろ。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 868358108,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "校則、燃えろ。",
+      "raw": {
+        "passed": true,
+        "transcript": "高速、燃えろ!",
+        "reading": "こうそくもえろ",
+        "expected_reading": "こうそくもえろ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1469985693693161,
+        "peak": 0.6903209090232849,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "高",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7129186987876892
+          },
+          {
+            "text": "速、",
+            "start": 0.36,
+            "end": 0.88,
+            "probability": 0.9994953870773315
+          },
+          {
+            "text": "燃",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9378069043159485
+          },
+          {
+            "text": "え",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9581689238548279
+          },
+          {
+            "text": "ろ!",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9990679621696472
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "高速、燃えろ!",
+        "reading": "こうそくもえろ",
+        "expected_reading": "こうそくもえろ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10457846522331238,
+        "peak": 0.48773622512817383,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "高",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7397938966751099
+          },
+          {
+            "text": "速、",
+            "start": 0.36,
+            "end": 0.94,
+            "probability": 0.9993665814399719
+          },
+          {
+            "text": "燃",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.961140364408493
+          },
+          {
+            "text": "え",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9519631862640381
+          },
+          {
+            "text": "ろ!",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9989482760429382
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "9b9fd8ead87ead15a355604f056d84b6dc98c8559d251211b5c1976bb08e24cf"
+    },
+    "standard-mg_00-damage": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/damage.ogg",
+      "text": "きゃっ、帽子が焦げた。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 1796048574,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "きゃっ、帽子が焦げた。",
+      "raw": {
+        "passed": true,
+        "transcript": "きゃっ!帽子が焦げた!",
+        "reading": "きゃっぼうしがこげた",
+        "expected_reading": "きゃっぼうしがこげた",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.13288022577762604,
+        "peak": 0.7305024862289429,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.3032037019729614
+          },
+          {
+            "text": "ゃ",
+            "start": 0.12,
+            "end": 0.64,
+            "probability": 0.9684975743293762
+          },
+          {
+            "text": "っ!",
+            "start": 0.64,
+            "end": 1.04,
+            "probability": 0.5214702486991882
+          },
+          {
+            "text": "帽",
+            "start": 1.1,
+            "end": 1.34,
+            "probability": 0.8377199769020081
+          },
+          {
+            "text": "子",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9997730851173401
+          },
+          {
+            "text": "が",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9936293959617615
+          },
+          {
+            "text": "焦",
+            "start": 1.68,
+            "end": 1.9,
+            "probability": 0.9617629051208496
+          },
+          {
+            "text": "げ",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9994150400161743
+          },
+          {
+            "text": "た!",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9979677796363831
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "きゃっ、帽子が焦げた",
+        "reading": "きゃっぼうしがこげた",
+        "expected_reading": "きゃっぼうしがこげた",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.10242632776498795,
+        "peak": 0.5684880614280701,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.3079584538936615
+          },
+          {
+            "text": "ゃ",
+            "start": 0.12,
+            "end": 0.66,
+            "probability": 0.9719929099082947
+          },
+          {
+            "text": "っ、",
+            "start": 0.66,
+            "end": 1.04,
+            "probability": 0.47034117579460144
+          },
+          {
+            "text": "帽",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.9910001754760742
+          },
+          {
+            "text": "子",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9997658133506775
+          },
+          {
+            "text": "が",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9925850033760071
+          },
+          {
+            "text": "焦",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9599427878856659
+          },
+          {
+            "text": "げ",
+            "start": 1.88,
+            "end": 2.04,
+            "probability": 0.9994852542877197
+          },
+          {
+            "text": "た",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9975893497467041
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "c2f0faa26a47c7682af9d6fbd4d39e24b500977858d859139f4f477e84eaa11a"
+    },
+    "standard-mg_00-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/defeat.ogg",
+      "text": "まだ見習いか。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 385195617,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "まだ見習いか。",
+      "raw": {
+        "passed": true,
+        "transcript": "まだ見習いか",
+        "reading": "まだみならいか",
+        "expected_reading": "まだみならいか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1524699628353119,
+        "peak": 0.7260403037071228,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "まだ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8868803977966309
+          },
+          {
+            "text": "見",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9404729604721069
+          },
+          {
+            "text": "習",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9566570520401001
+          },
+          {
+            "text": "い",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9968045949935913
+          },
+          {
+            "text": "か",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9851727485656738
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "まだ見習いか",
+        "reading": "まだみならいか",
+        "expected_reading": "まだみならいか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11207161843776703,
+        "peak": 0.5376406908035278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "まだ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8566130995750427
+          },
+          {
+            "text": "見",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9334707856178284
+          },
+          {
+            "text": "習",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9464453458786011
+          },
+          {
+            "text": "い",
+            "start": 1.06,
+            "end": 1.3,
+            "probability": 0.9962239265441895
+          },
+          {
+            "text": "か",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9833012819290161
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "d42de318d6c3aaedc9d238ce1d8e48fc3e9aa6d4450f1777ac8b165b19143c36"
     }
   },
   "references": {
@@ -81665,6 +82511,98 @@
       },
       "seed": 698701893,
       "caption": "女性の架空のアニメRPGキャラクター。役柄は剣道部の風紀委員。外見は剣道防具、竹刀、きっちり結んだ制服の風紀委員。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_46": {
+      "sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "text": "的を見ます。",
+      "qa": {
+        "passed": true,
+        "transcript": "的を見ます",
+        "reading": "てきをみます",
+        "expected_reading": "てきをみます",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.13138054311275482,
+        "peak": 0.8266459703445435,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "的",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.09955976903438568
+          },
+          {
+            "text": "を",
+            "start": 0.54,
+            "end": 0.72,
+            "probability": 0.9570261836051941
+          },
+          {
+            "text": "見",
+            "start": 0.72,
+            "end": 0.82,
+            "probability": 0.7470860481262207
+          },
+          {
+            "text": "ます",
+            "start": 0.82,
+            "end": 1.08,
+            "probability": 0.9449554085731506
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "seed": 994896375,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_00": {
+      "sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "text": "反逆、点火。",
+      "qa": {
+        "passed": true,
+        "transcript": "反逆 転嫁",
+        "reading": "はんぎゃくてんか",
+        "expected_reading": "はんぎゃくてんか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.15558800101280212,
+        "peak": 0.8821029663085938,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8581238985061646
+          },
+          {
+            "text": "逆",
+            "start": 0.42,
+            "end": 1.08,
+            "probability": 0.9941805303096771
+          },
+          {
+            "text": " 転",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.8140662312507629
+          },
+          {
+            "text": "嫁",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.5898250564932823
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "seed": 564358349,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -380943,7 +381881,2893 @@
       "gaps": [],
       "last_sound": 1.86,
       "tail_after_asr": 0.24
+    },
+    "ENEMY_HS_27-ref-r1-0": {
+      "passed": false,
+      "transcript": "ふっふっ、承知しまーす",
+      "reading": "ふっふっしょうちしまーす",
+      "expected_reading": "ふふっしょちします",
+      "exact": false,
+      "duration": 1.95,
+      "rms": 0.1407618224620819,
+      "peak": 0.7835530042648315,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "ふ",
+          "start": 0.0,
+          "end": 0.0,
+          "probability": 0.03615656867623329
+        },
+        {
+          "text": "っ",
+          "start": 0.0,
+          "end": 0.68,
+          "probability": 0.6664175391197205
+        },
+        {
+          "text": "ふ",
+          "start": 0.68,
+          "end": 0.98,
+          "probability": 0.9273029565811157
+        },
+        {
+          "text": "っ、",
+          "start": 0.98,
+          "end": 0.98,
+          "probability": 0.6501817107200623
+        },
+        {
+          "text": "承",
+          "start": 1.14,
+          "end": 1.24,
+          "probability": 0.8871889412403107
+        },
+        {
+          "text": "知",
+          "start": 1.24,
+          "end": 1.36,
+          "probability": 0.9954133629798889
+        },
+        {
+          "text": "しま",
+          "start": 1.36,
+          "end": 1.56,
+          "probability": 0.3659009635448456
+        },
+        {
+          "text": "ー",
+          "start": 1.56,
+          "end": 1.86,
+          "probability": 0.8806294202804565
+        },
+        {
+          "text": "す",
+          "start": 1.86,
+          "end": 1.92,
+          "probability": 0.989936351776123
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.92,
+      "tail_after_asr": 0
+    },
+    "ENEMY_HS_27-ref-r1-1": {
+      "passed": false,
+      "transcript": "承知します",
+      "reading": "しょうちします",
+      "expected_reading": "ふふっしょちします",
+      "exact": false,
+      "duration": 1.72,
+      "rms": 0.1271395981311798,
+      "peak": 0.9901483058929443,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "承",
+          "start": 0.0,
+          "end": 0.8,
+          "probability": 0.6062521487474442
+        },
+        {
+          "text": "知",
+          "start": 0.8,
+          "end": 0.94,
+          "probability": 0.9986716508865356
+        },
+        {
+          "text": "します",
+          "start": 0.94,
+          "end": 1.28,
+          "probability": 0.9789707064628601
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.3,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_27-ref-r1-2": {
+      "passed": false,
+      "transcript": "承知します",
+      "reading": "しょうちします",
+      "expected_reading": "ふふっしょちします",
+      "exact": false,
+      "duration": 2.18,
+      "rms": 0.08479893207550049,
+      "peak": 0.724342405796051,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "承",
+          "start": 0.0,
+          "end": 1.14,
+          "probability": 0.5750314891338348
+        },
+        {
+          "text": "知",
+          "start": 1.14,
+          "end": 1.3,
+          "probability": 0.9972499012947083
+        },
+        {
+          "text": "します",
+          "start": 1.3,
+          "end": 1.66,
+          "probability": 0.9799050092697144
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.9000000000000001,
+      "tail_after_asr": 0.2400000000000002
+    },
+    "ENEMY_HS_43-ref-r1-0": {
+      "passed": false,
+      "transcript": "フフ、フラッシュ準備",
+      "reading": "ふふふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 2.23,
+      "rms": 0.126922145485878,
+      "peak": 1.0026459693908691,
+      "clip_fraction": 2.8026905829596413e-05,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.6628260016441345
+        },
+        {
+          "text": "フ、",
+          "start": 0.44,
+          "end": 0.72,
+          "probability": 0.3816242516040802
+        },
+        {
+          "text": "フ",
+          "start": 1.12,
+          "end": 1.18,
+          "probability": 0.8457682132720947
+        },
+        {
+          "text": "ラ",
+          "start": 1.18,
+          "end": 1.3,
+          "probability": 0.9986898303031921
+        },
+        {
+          "text": "ッ",
+          "start": 1.3,
+          "end": 1.36,
+          "probability": 0.999468982219696
+        },
+        {
+          "text": "シ",
+          "start": 1.36,
+          "end": 1.46,
+          "probability": 0.9991251826286316
+        },
+        {
+          "text": "ュ",
+          "start": 1.46,
+          "end": 1.56,
+          "probability": 0.999790370464325
+        },
+        {
+          "text": "準備",
+          "start": 1.56,
+          "end": 1.76,
+          "probability": 0.9843524098396301
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.78,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_HS_43-ref-r1-1": {
+      "passed": false,
+      "transcript": "フフ、フラッシュ準備",
+      "reading": "ふふふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 1.96,
+      "rms": 0.1311565339565277,
+      "peak": 1.010140061378479,
+      "clip_fraction": 3.188775510204082e-05,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.3999999999999997,
+          "end": 0.5999999999999999,
+          "probability": 0.5474392175674438
+        },
+        {
+          "text": "フ、",
+          "start": 0.5999999999999999,
+          "end": 0.8,
+          "probability": 0.7136143445968628
+        },
+        {
+          "text": "フ",
+          "start": 1.06,
+          "end": 1.14,
+          "probability": 0.7355725765228271
+        },
+        {
+          "text": "ラ",
+          "start": 1.14,
+          "end": 1.24,
+          "probability": 0.9949337840080261
+        },
+        {
+          "text": "ッ",
+          "start": 1.24,
+          "end": 1.28,
+          "probability": 0.999038815498352
+        },
+        {
+          "text": "シ",
+          "start": 1.28,
+          "end": 1.36,
+          "probability": 0.9995319843292236
+        },
+        {
+          "text": "ュ",
+          "start": 1.36,
+          "end": 1.46,
+          "probability": 0.9998264908790588
+        },
+        {
+          "text": "準備",
+          "start": 1.46,
+          "end": 1.68,
+          "probability": 0.9702430367469788
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.72,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_HS_43-ref-r1-2": {
+      "passed": false,
+      "transcript": "フラッシュ準備",
+      "reading": "ふらっしゅじゅんび",
+      "expected_reading": "ふふっふらっしゅじゅんび",
+      "exact": false,
+      "duration": 2.5,
+      "rms": 0.1369846761226654,
+      "peak": 0.939638078212738,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "フ",
+          "start": 0.6000000000000001,
+          "end": 0.84,
+          "probability": 0.6446472406387329
+        },
+        {
+          "text": "ラ",
+          "start": 0.84,
+          "end": 0.98,
+          "probability": 0.9955970644950867
+        },
+        {
+          "text": "ッ",
+          "start": 0.98,
+          "end": 1.02,
+          "probability": 0.9990779161453247
+        },
+        {
+          "text": "シ",
+          "start": 1.02,
+          "end": 1.1,
+          "probability": 0.9996144771575928
+        },
+        {
+          "text": "ュ",
+          "start": 1.1,
+          "end": 1.2,
+          "probability": 0.9994074106216431
+        },
+        {
+          "text": "準備",
+          "start": 1.2,
+          "end": 1.66,
+          "probability": 0.9773563146591187
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.416167,
+          "end": 2.142812
+        }
+      ],
+      "last_sound": 2.5,
+      "tail_after_asr": 0.8400000000000001
+    },
+    "ENEMY_HS_46-ref-r1-0": {
+      "passed": true,
+      "transcript": "的を見ます",
+      "reading": "てきをみます",
+      "expected_reading": "てきをみます",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.13138054311275482,
+      "peak": 0.8266459703445435,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "的",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.09955976903438568
+        },
+        {
+          "text": "を",
+          "start": 0.54,
+          "end": 0.72,
+          "probability": 0.9570261836051941
+        },
+        {
+          "text": "見",
+          "start": 0.72,
+          "end": 0.82,
+          "probability": 0.7470860481262207
+        },
+        {
+          "text": "ます",
+          "start": 0.82,
+          "end": 1.08,
+          "probability": 0.9449554085731506
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.1,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "standard-hs_46-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/spawn.ogg",
+      "text": "的を見ます。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 363942678,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "的を見ます。",
+      "raw": {
+        "passed": false,
+        "transcript": "まとうみます",
+        "reading": "まとうみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.13723288476467133,
+        "peak": 0.6886552572250366,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.36087992787361145
+          },
+          {
+            "text": "とう",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.49578067660331726
+          },
+          {
+            "text": "み",
+            "start": 0.68,
+            "end": 0.88,
+            "probability": 0.8141160011291504
+          },
+          {
+            "text": "ます",
+            "start": 0.88,
+            "end": 1.08,
+            "probability": 0.9844573140144348
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "まとをみます",
+        "reading": "まとをみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10467711836099625,
+        "peak": 0.5252275466918945,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ま",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.32303136587142944
+          },
+          {
+            "text": "と",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.5007504820823669
+          },
+          {
+            "text": "を",
+            "start": 0.64,
+            "end": 0.78,
+            "probability": 0.4092056453227997
+          },
+          {
+            "text": "み",
+            "start": 0.78,
+            "end": 0.88,
+            "probability": 0.8173163533210754
+          },
+          {
+            "text": "ます",
+            "start": 0.88,
+            "end": 1.08,
+            "probability": 0.9953740239143372
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "b2fd7135a4469d8c553643c2c16c8733504c502fb2fab367d52216bbf6afe1cb"
+    },
+    "standard-hs_46-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/spawn.ogg",
+      "text": "的を見ます。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 462321638,
+      "seconds": 1.35,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "的を見ます。",
+      "raw": {
+        "passed": false,
+        "transcript": "またお見ます",
+        "reading": "またおみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.14111973345279694,
+        "peak": 0.8249056935310364,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "また",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.24452653527259827
+          },
+          {
+            "text": "お",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.7856128215789795
+          },
+          {
+            "text": "見",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.5861607789993286
+          },
+          {
+            "text": "ます",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.7412048578262329
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.08,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "またお見ます",
+        "reading": "またおみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.35,
+        "rms": 0.11083262413740158,
+        "peak": 0.6480572819709778,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "また",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.21896415948867798
+          },
+          {
+            "text": "お",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.7821623682975769
+          },
+          {
+            "text": "見",
+            "start": 0.68,
+            "end": 0.76,
+            "probability": 0.6136451363563538
+          },
+          {
+            "text": "ます",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.6862053871154785
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.08,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "09d6446bd2c0c3842a04d921a3692e42ca74d41c3886d05e376d58a3757b5f08"
+    },
+    "standard-hs_46-spawn-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/spawn.ogg",
+      "text": "的を見ます。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 452156579,
+      "seconds": 1.71,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "的を見ます。",
+      "raw": {
+        "passed": false,
+        "transcript": "窓を見ます",
+        "reading": "まどをみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.13182543218135834,
+        "peak": 0.7740195989608765,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "窓",
+            "start": 0.0,
+            "end": 0.74,
+            "probability": 0.5379442684352398
+          },
+          {
+            "text": "を",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.9932214021682739
+          },
+          {
+            "text": "見",
+            "start": 0.9,
+            "end": 1.0,
+            "probability": 0.8358824849128723
+          },
+          {
+            "text": "ます",
+            "start": 1.0,
+            "end": 1.26,
+            "probability": 0.9740203619003296
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "またお見ます",
+        "reading": "またおみます",
+        "expected_reading": "てきをみます",
+        "exact": false,
+        "duration": 1.71,
+        "rms": 0.0990622341632843,
+        "peak": 0.5918749570846558,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "また",
+            "start": 0.0,
+            "end": 0.7,
+            "probability": 0.22822612524032593
+          },
+          {
+            "text": "お",
+            "start": 0.7,
+            "end": 0.88,
+            "probability": 0.8000962734222412
+          },
+          {
+            "text": "見",
+            "start": 0.88,
+            "end": 0.98,
+            "probability": 0.5630325078964233
+          },
+          {
+            "text": "ます",
+            "start": 0.98,
+            "end": 1.24,
+            "probability": 0.735191285610199
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "d00ed009db537f37de041e986d7160f18174f081cd1ce204f8dc4f4b2ca72068"
+    },
+    "standard-hs_46-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/attack.ogg",
+      "text": "離れ、今。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1808162039,
+      "seconds": 1.25,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "離れ、今。",
+      "raw": {
+        "passed": false,
+        "transcript": "あれ、今",
+        "reading": "あれいま",
+        "expected_reading": "はなれいま",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.15063583850860596,
+        "peak": 0.9170887470245361,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9131377935409546
+          },
+          {
+            "text": "今",
+            "start": 0.62,
+            "end": 0.78,
+            "probability": 0.8192650675773621
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.92,
+        "tail_after_asr": 0.14
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "あれ、今",
+        "reading": "あれいま",
+        "expected_reading": "はなれいま",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.11757825314998627,
+        "peak": 0.7321157455444336,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "あれ、",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9084059000015259
+          },
+          {
+            "text": "今",
+            "start": 0.62,
+            "end": 0.78,
+            "probability": 0.8408268094062805
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.88,
+        "tail_after_asr": 0.09999999999999998
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "846cb2ff29d4d0a1869ba0985379b739dcc6008917a82a1378fd1f07fd80b129"
+    },
+    "standard-hs_46-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/attack.ogg",
+      "text": "離れ、今。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 150168940,
+      "seconds": 1.25,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "離れ、今。",
+      "raw": {
+        "passed": false,
+        "transcript": "離れ",
+        "reading": "はなれ",
+        "expected_reading": "はなれいま",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.16959872841835022,
+        "peak": 0.9188774824142456,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8453400731086731
+          },
+          {
+            "text": "れ",
+            "start": 0.36,
+            "end": 0.74,
+            "probability": 0.9972637891769409
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.5
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "離れ",
+        "reading": "はなれ",
+        "expected_reading": "はなれいま",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.1263582408428192,
+        "peak": 0.6813572645187378,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8447980284690857
+          },
+          {
+            "text": "れ",
+            "start": 0.36,
+            "end": 0.62,
+            "probability": 0.9960864782333374
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0.62
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "8a07676ca166ba8d40cc4683cd0abcdf40925e749694964118edcd1af2f1db24"
+    },
+    "standard-hs_46-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/attack.ogg",
+      "text": "離れ、今。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1083474625,
+      "seconds": 1.4,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "離れ、今。",
+      "raw": {
+        "passed": true,
+        "transcript": "離れ、今",
+        "reading": "はなれいま",
+        "expected_reading": "はなれいま",
+        "exact": true,
+        "duration": 1.4,
+        "rms": 0.15691056847572327,
+        "peak": 0.7760164737701416,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.84208744764328
+          },
+          {
+            "text": "れ、",
+            "start": 0.24,
+            "end": 0.7,
+            "probability": 0.9953439831733704
+          },
+          {
+            "text": "今",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.8854013681411743
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.36,
+        "tail_after_asr": 0.3400000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "離れ、今!",
+        "reading": "はなれいま",
+        "expected_reading": "はなれいま",
+        "exact": true,
+        "duration": 1.4,
+        "rms": 0.12575194239616394,
+        "peak": 0.6137836575508118,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "離",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.8475837707519531
+          },
+          {
+            "text": "れ、",
+            "start": 0.24,
+            "end": 0.72,
+            "probability": 0.9961285591125488
+          },
+          {
+            "text": "今!",
+            "start": 0.9,
+            "end": 1.02,
+            "probability": 0.8758015036582947
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.08,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "8861c4a0087f7c7021e467b6b4fb9ccd10c8871a574d951b98c0b36216b5098b"
+    },
+    "standard-hs_46-defense-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defense.ogg",
+      "text": "弓で受ける。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 853296769,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弓で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "弓で受ける",
+        "reading": "ゆみでうける",
+        "expected_reading": "ゆみでうける",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.13178740441799164,
+        "peak": 0.6870284676551819,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9641498029232025
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.9905469417572021
+          },
+          {
+            "text": "受",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9423621296882629
+          },
+          {
+            "text": "ける",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.9933331608772278
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "弓で受ける",
+        "reading": "ゆみでうける",
+        "expected_reading": "ゆみでうける",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.10311543196439743,
+        "peak": 0.5260669589042664,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "弓",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9515686333179474
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.988171398639679
+          },
+          {
+            "text": "受",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.9552317261695862
+          },
+          {
+            "text": "ける",
+            "start": 0.92,
+            "end": 1.16,
+            "probability": 0.9917477369308472
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "31123819e1f6622c42e0143789e4b048e49183fcc7ff303f118acf83d8fa6754"
+    },
+    "standard-hs_46-skill-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/skill.ogg",
+      "text": "会、満ちた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 342650558,
+      "seconds": 1.39,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "会、満ちた。",
+      "raw": {
+        "passed": false,
+        "transcript": "満ちた",
+        "reading": "みちた",
+        "expected_reading": "かいみちた",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.1491232067346573,
+        "peak": 0.9346376657485962,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "満",
+            "start": 0.44000000000000017,
+            "end": 0.8,
+            "probability": 0.5280410405248404
+          },
+          {
+            "text": "ち",
+            "start": 0.8,
+            "end": 0.96,
+            "probability": 0.9799548983573914
+          },
+          {
+            "text": "た",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.9791210889816284
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "みちた",
+        "reading": "みちた",
+        "expected_reading": "かいみちた",
+        "exact": false,
+        "duration": 1.39,
+        "rms": 0.12962281703948975,
+        "peak": 0.8039227724075317,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "み",
+            "start": 0.0,
+            "end": 0.7,
+            "probability": 0.07281605154275894
+          },
+          {
+            "text": "ち",
+            "start": 0.7,
+            "end": 0.94,
+            "probability": 0.7913951873779297
+          },
+          {
+            "text": "た",
+            "start": 0.94,
+            "end": 1.1,
+            "probability": 0.8389942049980164
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "e91afa47680f4e9ec74b43169891284d78992f16219ce761f2afb2907670ac33"
+    },
+    "standard-hs_46-skill-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/skill.ogg",
+      "text": "会、満ちた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1749459794,
+      "seconds": 1.25,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "会、満ちた。",
+      "raw": {
+        "passed": false,
+        "transcript": "深い満ちた",
+        "reading": "ふかいみちた",
+        "expected_reading": "かいみちた",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.1571137011051178,
+        "peak": 0.872404932975769,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "深",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.26426902413368225
+          },
+          {
+            "text": "い",
+            "start": 0.26,
+            "end": 0.46,
+            "probability": 0.9889004230499268
+          },
+          {
+            "text": "満",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.91631218791008
+          },
+          {
+            "text": "ち",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9886410236358643
+          },
+          {
+            "text": "た",
+            "start": 0.8,
+            "end": 0.94,
+            "probability": 0.9664504528045654
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0.24
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "深い満ちた",
+        "reading": "ふかいみちた",
+        "expected_reading": "かいみちた",
+        "exact": false,
+        "duration": 1.25,
+        "rms": 0.11567017436027527,
+        "peak": 0.619333028793335,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "深",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.24156740307807922
+          },
+          {
+            "text": "い",
+            "start": 0.24,
+            "end": 0.46,
+            "probability": 0.9879559874534607
+          },
+          {
+            "text": "満",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.903614729642868
+          },
+          {
+            "text": "ち",
+            "start": 0.64,
+            "end": 0.8,
+            "probability": 0.9898484349250793
+          },
+          {
+            "text": "た",
+            "start": 0.8,
+            "end": 0.94,
+            "probability": 0.9638587236404419
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.88,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "00c54b20923a0a760f5774e178fefe1e4e381e30148af8b8cba22dec6aa75ffe"
+    },
+    "standard-hs_46-skill-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/skill.ogg",
+      "text": "会、満ちた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1082946891,
+      "seconds": 1.56,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "会、満ちた。",
+      "raw": {
+        "passed": true,
+        "transcript": "カイ、満ちた",
+        "reading": "かいみちた",
+        "expected_reading": "かいみちた",
+        "exact": true,
+        "duration": 1.56,
+        "rms": 0.14792944490909576,
+        "peak": 0.7597383856773376,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.10581782460212708
+          },
+          {
+            "text": "イ、",
+            "start": 0.36,
+            "end": 0.98,
+            "probability": 0.978611409664154
+          },
+          {
+            "text": "満",
+            "start": 1.14,
+            "end": 1.3,
+            "probability": 0.663060188293457
+          },
+          {
+            "text": "ち",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9936663508415222
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.54,
+            "probability": 0.9929880499839783
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "カイ・ミチタ",
+        "reading": "かいみちた",
+        "expected_reading": "かいみちた",
+        "exact": true,
+        "duration": 1.56,
+        "rms": 0.11552856862545013,
+        "peak": 0.5812059640884399,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "カ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.14043128490447998
+          },
+          {
+            "text": "イ",
+            "start": 0.36,
+            "end": 0.96,
+            "probability": 0.9764388799667358
+          },
+          {
+            "text": "・",
+            "start": 0.96,
+            "end": 1.02,
+            "probability": 0.11313876509666443
+          },
+          {
+            "text": "ミ",
+            "start": 1.02,
+            "end": 1.22,
+            "probability": 0.5613716244697571
+          },
+          {
+            "text": "チ",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.7919231057167053
+          },
+          {
+            "text": "タ",
+            "start": 1.46,
+            "end": 1.54,
+            "probability": 0.8215025067329407
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "e8536d2b8d21a757b54185656ee0d0cd187199e4f62622a61181b2359e6b2709"
+    },
+    "standard-hs_46-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/damage.ogg",
+      "text": "弦音が乱れた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1868461212,
+      "seconds": 1.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弦音が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "全音が乱れた",
+        "reading": "ぜんおんがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.13541807234287262,
+        "peak": 0.6908144950866699,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.43526625633239746
+          },
+          {
+            "text": "音",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9623401165008545
+          },
+          {
+            "text": "が",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9917463064193726
+          },
+          {
+            "text": "乱",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.996390163898468
+          },
+          {
+            "text": "れた",
+            "start": 0.82,
+            "end": 1.16,
+            "probability": 0.9751076102256775
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0.26
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "全音が乱れた",
+        "reading": "ぜんおんがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.09860432893037796,
+        "peak": 0.4966074824333191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.463723748922348
+          },
+          {
+            "text": "音",
+            "start": 0.32,
+            "end": 0.46,
+            "probability": 0.9647903442382812
+          },
+          {
+            "text": "が",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9890163540840149
+          },
+          {
+            "text": "乱",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.9971584379673004
+          },
+          {
+            "text": "れた",
+            "start": 0.82,
+            "end": 1.16,
+            "probability": 0.9515821933746338
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0.2400000000000002
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "4eb6f691c29c1a96b3cd30f63c1c50c438c8142458d3fab791e3ea5ca2454468"
+    },
+    "standard-hs_46-damage-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/damage.ogg",
+      "text": "弦音が乱れた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 76782236,
+      "seconds": 1.59,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弦音が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "下音が乱れた",
+        "reading": "したおとがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.13917869329452515,
+        "peak": 0.7329320907592773,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.13465608656406403
+          },
+          {
+            "text": "音",
+            "start": 0.38,
+            "end": 0.48,
+            "probability": 0.9598225355148315
+          },
+          {
+            "text": "が",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.9885984659194946
+          },
+          {
+            "text": "乱",
+            "start": 0.68,
+            "end": 0.86,
+            "probability": 0.9965104460716248
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9907587766647339
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0.07999999999999985
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ゲオンが乱れた",
+        "reading": "げおんがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 1.59,
+        "rms": 0.10747258365154266,
+        "peak": 0.5820865035057068,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ゲ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.1518925428390503
+          },
+          {
+            "text": "オ",
+            "start": 0.38,
+            "end": 0.46,
+            "probability": 0.7875504493713379
+          },
+          {
+            "text": "ン",
+            "start": 0.46,
+            "end": 0.56,
+            "probability": 0.9783533215522766
+          },
+          {
+            "text": "が",
+            "start": 0.56,
+            "end": 0.66,
+            "probability": 0.969934344291687
+          },
+          {
+            "text": "乱",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9850378334522247
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.08,
+            "probability": 0.9886166453361511
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0.07999999999999985
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "56cd08441de33ea1c514440b1f5e75bf56547c4d9fd10e29e2b2d2ab1d8496a6"
+    },
+    "standard-hs_46-damage-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/damage.ogg",
+      "text": "弦音が乱れた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 795031240,
+      "seconds": 2.03,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弦音が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "言音が乱れた",
+        "reading": "げんおとがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.1573045253753662,
+        "peak": 0.9105306267738342,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.22525940835475922
+          },
+          {
+            "text": "音",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.9774671196937561
+          },
+          {
+            "text": "が",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9926348328590393
+          },
+          {
+            "text": "乱",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9934548139572144
+          },
+          {
+            "text": "れた",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9841551780700684
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0.72
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "言音が乱れた",
+        "reading": "げんおとがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 2.03,
+        "rms": 0.1194588840007782,
+        "peak": 0.6971908211708069,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "言",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.19407980144023895
+          },
+          {
+            "text": "音",
+            "start": 0.5,
+            "end": 0.62,
+            "probability": 0.9830045700073242
+          },
+          {
+            "text": "が",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9905417561531067
+          },
+          {
+            "text": "乱",
+            "start": 0.82,
+            "end": 0.98,
+            "probability": 0.994251549243927
+          },
+          {
+            "text": "れた",
+            "start": 0.98,
+            "end": 1.26,
+            "probability": 0.9772539138793945
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.02,
+        "tail_after_asr": 0.76
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "1d5ed6875620dc2f03d009f2ca6a5c56df5bce03b5ba93d778876e69b3795ea7"
+    },
+    "standard-hs_46-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defeat.ogg",
+      "text": "くうっ、矢が尽きた…",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1443842568,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、矢が尽きた…",
+      "raw": {
+        "passed": false,
+        "transcript": "くっ、矢が尽きた",
+        "reading": "くっやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.16167674958705902,
+        "peak": 1.0060089826583862,
+        "clip_fraction": 9.615384615384615e-05,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8338112235069275
+          },
+          {
+            "text": "っ、",
+            "start": 0.26,
+            "end": 1.0,
+            "probability": 0.4456925690174103
+          },
+          {
+            "text": "矢",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9704070389270782
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9733709096908569
+          },
+          {
+            "text": "尽",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.8433966636657715
+          },
+          {
+            "text": "きた",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.9769948720932007
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.1399999999999999
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぅ、矢が尽きた",
+        "reading": "くぅやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1141074001789093,
+        "peak": 0.7132460474967957,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.24,
+            "probability": 0.8206064105033875
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.24,
+            "end": 1.0,
+            "probability": 0.6200566813349724
+          },
+          {
+            "text": "矢",
+            "start": 1.16,
+            "end": 1.26,
+            "probability": 0.9479842782020569
+          },
+          {
+            "text": "が",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.9785933494567871
+          },
+          {
+            "text": "尽",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.8678357005119324
+          },
+          {
+            "text": "きた",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.978486955165863
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0.11999999999999988
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "24f47137cc76b612fe7cb56b1d1f7d0ec0002700ebb9453893f4c2633c016fcd"
+    },
+    "standard-hs_46-defeat-r1-1": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defeat.ogg",
+      "text": "くうっ、矢が尽きた…",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 747804579,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、矢が尽きた…",
+      "raw": {
+        "passed": false,
+        "transcript": "くぅ、矢が尽きた",
+        "reading": "くぅやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.1608564555644989,
+        "peak": 0.7664569616317749,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6509482264518738
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.36,
+            "end": 0.76,
+            "probability": 0.7255550771951675
+          },
+          {
+            "text": "矢",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9671299159526825
+          },
+          {
+            "text": "が",
+            "start": 1.24,
+            "end": 1.4,
+            "probability": 0.978480339050293
+          },
+          {
+            "text": "尽",
+            "start": 1.4,
+            "end": 1.52,
+            "probability": 0.7808135747909546
+          },
+          {
+            "text": "きた",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9646252393722534
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "くぅ、矢が尽きた",
+        "reading": "くぅやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.12341581284999847,
+        "peak": 0.6062363386154175,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "く",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6141287088394165
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.34,
+            "end": 0.78,
+            "probability": 0.7113492637872696
+          },
+          {
+            "text": "矢",
+            "start": 1.06,
+            "end": 1.24,
+            "probability": 0.9629521667957306
+          },
+          {
+            "text": "が",
+            "start": 1.24,
+            "end": 1.42,
+            "probability": 0.981674313545227
+          },
+          {
+            "text": "尽",
+            "start": 1.42,
+            "end": 1.52,
+            "probability": 0.810323029756546
+          },
+          {
+            "text": "きた",
+            "start": 1.52,
+            "end": 1.7,
+            "probability": 0.9425342082977295
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "0e969cf054f87a670fc91e28fd41d58c3fe41929238d74bfdbc6e2aa880d4e4b"
+    },
+    "standard-hs_46-defeat-r1-2": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defeat.ogg",
+      "text": "くうっ、矢が尽きた…",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1234176619,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くうっ、矢が尽きた…",
+      "raw": {
+        "passed": false,
+        "transcript": "ふぅ、矢が尽きた",
+        "reading": "ふぅやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.17995543777942657,
+        "peak": 0.8359686136245728,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.0892258957028389
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.16,
+            "end": 0.76,
+            "probability": 0.734771654009819
+          },
+          {
+            "text": "矢",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.9740929305553436
+          },
+          {
+            "text": "が",
+            "start": 1.08,
+            "end": 1.3,
+            "probability": 0.9936819076538086
+          },
+          {
+            "text": "尽",
+            "start": 1.3,
+            "end": 1.46,
+            "probability": 0.6938831359148026
+          },
+          {
+            "text": "きた",
+            "start": 1.46,
+            "end": 1.7,
+            "probability": 0.9777812361717224
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0.4800000000000002
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ふぅ、矢が尽きた",
+        "reading": "ふぅやがことごときた",
+        "expected_reading": "くうっやがことごときた",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.1345023363828659,
+        "peak": 0.6267149448394775,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ふ",
+            "start": 0.0,
+            "end": 0.14,
+            "probability": 0.07438988983631134
+          },
+          {
+            "text": "ぅ、",
+            "start": 0.14,
+            "end": 0.76,
+            "probability": 0.7564161419868469
+          },
+          {
+            "text": "矢",
+            "start": 0.9,
+            "end": 1.08,
+            "probability": 0.969380646944046
+          },
+          {
+            "text": "が",
+            "start": 1.08,
+            "end": 1.3,
+            "probability": 0.9941376447677612
+          },
+          {
+            "text": "尽",
+            "start": 1.3,
+            "end": 1.46,
+            "probability": 0.7245175093412399
+          },
+          {
+            "text": "きた",
+            "start": 1.46,
+            "end": 1.72,
+            "probability": 0.9780716896057129
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0.4600000000000002
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "44d4dca4e4dd0ed64b436f64b1ae8fd33b12cc6b5e824b831b1230b03fd91e5f"
+    },
+    "ENEMY_MG_00-ref-r1-0": {
+      "passed": true,
+      "transcript": "反逆 転嫁",
+      "reading": "はんぎゃくてんか",
+      "expected_reading": "はんぎゃくてんか",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.15558800101280212,
+      "peak": 0.8821029663085938,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "反",
+          "start": 0.0,
+          "end": 0.42,
+          "probability": 0.8581238985061646
+        },
+        {
+          "text": "逆",
+          "start": 0.42,
+          "end": 1.08,
+          "probability": 0.9941805303096771
+        },
+        {
+          "text": " 転",
+          "start": 1.26,
+          "end": 1.42,
+          "probability": 0.8140662312507629
+        },
+        {
+          "text": "嫁",
+          "start": 1.42,
+          "end": 1.64,
+          "probability": 0.5898250564932823
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.56,
+      "tail_after_asr": 0
+    },
+    "standard-mg_00-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/spawn.ogg",
+      "text": "反逆、点火。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 420358003,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "反逆、点火。",
+      "raw": {
+        "passed": true,
+        "transcript": "反逆点火",
+        "reading": "はんぎゃくてんか",
+        "expected_reading": "はんぎゃくてんか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1450440138578415,
+        "peak": 0.8752524852752686,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6846919655799866
+          },
+          {
+            "text": "逆",
+            "start": 0.36,
+            "end": 1.1,
+            "probability": 0.9885658025741577
+          },
+          {
+            "text": "点",
+            "start": 1.1,
+            "end": 1.4,
+            "probability": 0.23882637917995453
+          },
+          {
+            "text": "火",
+            "start": 1.4,
+            "end": 1.64,
+            "probability": 0.9935300946235657
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "反逆点火",
+        "reading": "はんぎゃくてんか",
+        "expected_reading": "はんぎゃくてんか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11528517305850983,
+        "peak": 0.7097724676132202,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "反",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6541526317596436
+          },
+          {
+            "text": "逆",
+            "start": 0.36,
+            "end": 1.1,
+            "probability": 0.9865833818912506
+          },
+          {
+            "text": "点",
+            "start": 1.1,
+            "end": 1.42,
+            "probability": 0.23524616658687592
+          },
+          {
+            "text": "火",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.9928855299949646
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "dbebe332f7da224c5e537029d42890dc7d51b12e994723d917543c7287afbf64"
+    },
+    "standard-mg_00-attack-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 1363090314,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ!火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.1357220560312271,
+        "peak": 0.7105927467346191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.9294708371162415
+          },
+          {
+            "text": "こ!",
+            "start": 0.38,
+            "end": 0.92,
+            "probability": 0.9886149168014526
+          },
+          {
+            "text": "火",
+            "start": 1.14,
+            "end": 1.22,
+            "probability": 0.8168643712997437
+          },
+          {
+            "text": "花",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.9632229208946228
+          },
+          {
+            "text": "飛",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.8595179319381714
+          },
+          {
+            "text": "べ!",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9934002161026001
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10816716402769089,
+        "peak": 0.5620809197425842,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.8990719318389893
+          },
+          {
+            "text": "こ、",
+            "start": 0.38,
+            "end": 0.92,
+            "probability": 0.9883840084075928
+          },
+          {
+            "text": "火",
+            "start": 1.12,
+            "end": 1.22,
+            "probability": 0.9220482707023621
+          },
+          {
+            "text": "花",
+            "start": 1.22,
+            "end": 1.46,
+            "probability": 0.9705499410629272
+          },
+          {
+            "text": "飛",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9005292057991028
+          },
+          {
+            "text": "べ!",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9928537011146545
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "f6ac80e309be375b0212a9f2c498a9071b3040d436ff19137854a0e5143246d4"
+    },
+    "standard-mg_00-attack-r1-1": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 905542086,
+      "seconds": 1.72,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.13892877101898193,
+        "peak": 0.7014901638031006,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8956680297851562
+          },
+          {
+            "text": "こ、",
+            "start": 0.36,
+            "end": 0.82,
+            "probability": 0.9920557141304016
+          },
+          {
+            "text": "火",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.8013994097709656
+          },
+          {
+            "text": "花",
+            "start": 1.08,
+            "end": 1.26,
+            "probability": 0.9838536977767944
+          },
+          {
+            "text": "飛",
+            "start": 1.26,
+            "end": 1.52,
+            "probability": 0.9203839898109436
+          },
+          {
+            "text": "べ!",
+            "start": 1.52,
+            "end": 1.62,
+            "probability": 0.9945908784866333
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、火花飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 1.72,
+        "rms": 0.10695057362318039,
+        "peak": 0.5464755296707153,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8689327239990234
+          },
+          {
+            "text": "こ、",
+            "start": 0.36,
+            "end": 0.82,
+            "probability": 0.9929230213165283
+          },
+          {
+            "text": "火",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.6834618449211121
+          },
+          {
+            "text": "花",
+            "start": 1.08,
+            "end": 1.26,
+            "probability": 0.9841136336326599
+          },
+          {
+            "text": "飛",
+            "start": 1.26,
+            "end": 1.52,
+            "probability": 0.8949794173240662
+          },
+          {
+            "text": "べ!",
+            "start": 1.52,
+            "end": 1.62,
+            "probability": 0.995546817779541
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "2dee19bbeed72bdd47771779aa2aec944bce5a4ff400fdc2a99faf424a722e3c"
+    },
+    "standard-mg_00-attack-r1-2": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/attack.ogg",
+      "text": "そこっ！火花、跳べ！",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 778377856,
+      "seconds": 2.18,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！火花、跳べ！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ!火花、飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.13410690426826477,
+        "peak": 0.7086812257766724,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.9332711696624756
+          },
+          {
+            "text": "こ!",
+            "start": 0.38,
+            "end": 0.98,
+            "probability": 0.9775282740592957
+          },
+          {
+            "text": "火",
+            "start": 1.18,
+            "end": 1.24,
+            "probability": 0.4294373691082001
+          },
+          {
+            "text": "花、",
+            "start": 1.24,
+            "end": 1.56,
+            "probability": 0.9723429679870605
+          },
+          {
+            "text": "飛",
+            "start": 1.92,
+            "end": 2.0,
+            "probability": 0.935474157333374
+          },
+          {
+            "text": "べ!",
+            "start": 2.0,
+            "end": 2.1,
+            "probability": 0.9954555034637451
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、火花、飛べ!",
+        "reading": "そこひばなとべ",
+        "expected_reading": "そこっひばなとべ",
+        "exact": false,
+        "duration": 2.18,
+        "rms": 0.10906068235635757,
+        "peak": 0.5728365778923035,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.9073865413665771
+          },
+          {
+            "text": "こ、",
+            "start": 0.4,
+            "end": 0.98,
+            "probability": 0.9812635183334351
+          },
+          {
+            "text": "火",
+            "start": 1.18,
+            "end": 1.26,
+            "probability": 0.49456945061683655
+          },
+          {
+            "text": "花、",
+            "start": 1.26,
+            "end": 1.58,
+            "probability": 0.9718709588050842
+          },
+          {
+            "text": "飛",
+            "start": 1.92,
+            "end": 2.0,
+            "probability": 0.9401218891143799
+          },
+          {
+            "text": "べ!",
+            "start": 2.0,
+            "end": 2.1,
+            "probability": 0.9948221445083618
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.489937,
+            "end": 1.041396
+          }
+        ],
+        "last_sound": 2.14,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "940610a9fd351a04bb3a882694725b2d38651f1550d624679c2a7cae68b12ed5"
+    },
+    "standard-mg_00-defense-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/defense.ogg",
+      "text": "マントで受ける。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 157511200,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マントで受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "マントで受ける",
+        "reading": "まんとでうける",
+        "expected_reading": "まんとでうける",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1419447809457779,
+        "peak": 0.8254131078720093,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7336812615394592
+          },
+          {
+            "text": "ント",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.9946050047874451
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.96,
+            "probability": 0.9733388423919678
+          },
+          {
+            "text": "受",
+            "start": 0.96,
+            "end": 1.3,
+            "probability": 0.7523348927497864
+          },
+          {
+            "text": "ける",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9953120946884155
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マントで受ける",
+        "reading": "まんとでうける",
+        "expected_reading": "まんとでうける",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10534017533063889,
+        "peak": 0.5794398784637451,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.7051170468330383
+          },
+          {
+            "text": "ント",
+            "start": 0.32,
+            "end": 0.54,
+            "probability": 0.993055522441864
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.96,
+            "probability": 0.9650266170501709
+          },
+          {
+            "text": "受",
+            "start": 0.96,
+            "end": 1.3,
+            "probability": 0.8383712768554688
+          },
+          {
+            "text": "ける",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.9948439598083496
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "2b1976d14d6add6bf6164c72a48444f85ffd6abfd4ab7290551d47b42a9d923f"
+    },
+    "standard-mg_00-skill-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/skill.ogg",
+      "text": "校則、燃えろ。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 868358108,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "校則、燃えろ。",
+      "raw": {
+        "passed": true,
+        "transcript": "高速、燃えろ!",
+        "reading": "こうそくもえろ",
+        "expected_reading": "こうそくもえろ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1469985693693161,
+        "peak": 0.6903209090232849,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "高",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7129186987876892
+          },
+          {
+            "text": "速、",
+            "start": 0.36,
+            "end": 0.88,
+            "probability": 0.9994953870773315
+          },
+          {
+            "text": "燃",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.9378069043159485
+          },
+          {
+            "text": "え",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9581689238548279
+          },
+          {
+            "text": "ろ!",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9990679621696472
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "高速、燃えろ!",
+        "reading": "こうそくもえろ",
+        "expected_reading": "こうそくもえろ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10457846522331238,
+        "peak": 0.48773622512817383,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "高",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7397938966751099
+          },
+          {
+            "text": "速、",
+            "start": 0.36,
+            "end": 0.94,
+            "probability": 0.9993665814399719
+          },
+          {
+            "text": "燃",
+            "start": 1.24,
+            "end": 1.34,
+            "probability": 0.961140364408493
+          },
+          {
+            "text": "え",
+            "start": 1.34,
+            "end": 1.46,
+            "probability": 0.9519631862640381
+          },
+          {
+            "text": "ろ!",
+            "start": 1.46,
+            "end": 1.6,
+            "probability": 0.9989482760429382
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "9b9fd8ead87ead15a355604f056d84b6dc98c8559d251211b5c1976bb08e24cf"
+    },
+    "standard-mg_00-damage-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/damage.ogg",
+      "text": "きゃっ、帽子が焦げた。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 1796048574,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "きゃっ、帽子が焦げた。",
+      "raw": {
+        "passed": true,
+        "transcript": "きゃっ!帽子が焦げた!",
+        "reading": "きゃっぼうしがこげた",
+        "expected_reading": "きゃっぼうしがこげた",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.13288022577762604,
+        "peak": 0.7305024862289429,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.3032037019729614
+          },
+          {
+            "text": "ゃ",
+            "start": 0.12,
+            "end": 0.64,
+            "probability": 0.9684975743293762
+          },
+          {
+            "text": "っ!",
+            "start": 0.64,
+            "end": 1.04,
+            "probability": 0.5214702486991882
+          },
+          {
+            "text": "帽",
+            "start": 1.1,
+            "end": 1.34,
+            "probability": 0.8377199769020081
+          },
+          {
+            "text": "子",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9997730851173401
+          },
+          {
+            "text": "が",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9936293959617615
+          },
+          {
+            "text": "焦",
+            "start": 1.68,
+            "end": 1.9,
+            "probability": 0.9617629051208496
+          },
+          {
+            "text": "げ",
+            "start": 1.9,
+            "end": 2.04,
+            "probability": 0.9994150400161743
+          },
+          {
+            "text": "た!",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9979677796363831
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "きゃっ、帽子が焦げた",
+        "reading": "きゃっぼうしがこげた",
+        "expected_reading": "きゃっぼうしがこげた",
+        "exact": true,
+        "duration": 2.23,
+        "rms": 0.10242632776498795,
+        "peak": 0.5684880614280701,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "き",
+            "start": 0.0,
+            "end": 0.12,
+            "probability": 0.3079584538936615
+          },
+          {
+            "text": "ゃ",
+            "start": 0.12,
+            "end": 0.66,
+            "probability": 0.9719929099082947
+          },
+          {
+            "text": "っ、",
+            "start": 0.66,
+            "end": 1.04,
+            "probability": 0.47034117579460144
+          },
+          {
+            "text": "帽",
+            "start": 1.2,
+            "end": 1.34,
+            "probability": 0.9910001754760742
+          },
+          {
+            "text": "子",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9997658133506775
+          },
+          {
+            "text": "が",
+            "start": 1.5,
+            "end": 1.68,
+            "probability": 0.9925850033760071
+          },
+          {
+            "text": "焦",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9599427878856659
+          },
+          {
+            "text": "げ",
+            "start": 1.88,
+            "end": 2.04,
+            "probability": 0.9994852542877197
+          },
+          {
+            "text": "た",
+            "start": 2.04,
+            "end": 2.2,
+            "probability": 0.9975893497467041
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "c2f0faa26a47c7682af9d6fbd4d39e24b500977858d859139f4f477e84eaa11a"
+    },
+    "standard-mg_00-defeat-r1-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_00/defeat.ogg",
+      "text": "まだ見習いか。",
+      "speaker": "ENEMY_MG_00",
+      "gender": "female",
+      "seed": 385195617,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は見習い魔女の反逆者。外見は大きな帽子、短いマント、火花を散らす見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "まだ見習いか。",
+      "raw": {
+        "passed": true,
+        "transcript": "まだ見習いか",
+        "reading": "まだみならいか",
+        "expected_reading": "まだみならいか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1524699628353119,
+        "peak": 0.7260403037071228,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "まだ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8868803977966309
+          },
+          {
+            "text": "見",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9404729604721069
+          },
+          {
+            "text": "習",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9566570520401001
+          },
+          {
+            "text": "い",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9968045949935913
+          },
+          {
+            "text": "か",
+            "start": 1.28,
+            "end": 1.48,
+            "probability": 0.9851727485656738
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "まだ見習いか",
+        "reading": "まだみならいか",
+        "expected_reading": "まだみならいか",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11207161843776703,
+        "peak": 0.5376406908035278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "まだ",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8566130995750427
+          },
+          {
+            "text": "見",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9334707856178284
+          },
+          {
+            "text": "習",
+            "start": 0.86,
+            "end": 1.06,
+            "probability": 0.9464453458786011
+          },
+          {
+            "text": "い",
+            "start": 1.06,
+            "end": 1.3,
+            "probability": 0.9962239265441895
+          },
+          {
+            "text": "か",
+            "start": 1.3,
+            "end": 1.48,
+            "probability": 0.9833012819290161
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "3cb6ef791d8c32b39e993c81c1b6eb99100a699bba49417b95c2fa5ad86fcc2e",
+      "sha256": "d42de318d6c3aaedc9d238ce1d8e48fc3e9aa6d4450f1777ac8b165b19143c36"
     }
   },
-  "remaining": 407
+  "remaining": 399
 }
