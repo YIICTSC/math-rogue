@@ -387354,6 +387354,594 @@
       },
       "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
       "sha256": "44679ac2f93262492f8d9f5cd514f0e34f20f8ee0638c8340f3c398c5827451b"
+    },
+    "ENEMY_MG_11-ref-r1-0": {
+      "passed": false,
+      "transcript": "紙札3回",
+      "reading": "かみふだ3かい",
+      "expected_reading": "かみふださんかい",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.11954562366008759,
+      "peak": 0.9599626660346985,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "紙",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.8789223432540894
+        },
+        {
+          "text": "札",
+          "start": 0.48,
+          "end": 0.7,
+          "probability": 0.9634373486042023
+        },
+        {
+          "text": "3",
+          "start": 0.7,
+          "end": 1.0,
+          "probability": 0.6418555378913879
+        },
+        {
+          "text": "回",
+          "start": 1.0,
+          "end": 1.14,
+          "probability": 0.8636051416397095
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.1400000000000001,
+      "tail_after_asr": 2.220446049250313e-16
+    },
+    "ENEMY_MG_11-ref-r1-1": {
+      "passed": false,
+      "transcript": "カニフタ3回!",
+      "reading": "かにふた3かい",
+      "expected_reading": "かみふださんかい",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.1095552071928978,
+      "peak": 0.981824517250061,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "カ",
+          "start": 0.0,
+          "end": 0.08,
+          "probability": 0.059375520795583725
+        },
+        {
+          "text": "ニ",
+          "start": 0.08,
+          "end": 0.2,
+          "probability": 0.9769889712333679
+        },
+        {
+          "text": "フ",
+          "start": 0.2,
+          "end": 0.3,
+          "probability": 0.8114137649536133
+        },
+        {
+          "text": "タ",
+          "start": 0.3,
+          "end": 0.62,
+          "probability": 0.5082599520683289
+        },
+        {
+          "text": "3",
+          "start": 0.62,
+          "end": 1.04,
+          "probability": 0.37491312623023987
+        },
+        {
+          "text": "回!",
+          "start": 1.04,
+          "end": 1.2,
+          "probability": 0.9081671237945557
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.32,
+      "tail_after_asr": 0.1200000000000001
+    },
+    "ENEMY_MG_11-ref-r1-2": {
+      "passed": false,
+      "transcript": "紙札3回",
+      "reading": "かみふだ3かい",
+      "expected_reading": "かみふださんかい",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.12590423226356506,
+      "peak": 0.9961763620376587,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "紙",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.9140074253082275
+        },
+        {
+          "text": "札",
+          "start": 0.54,
+          "end": 0.96,
+          "probability": 0.9646905362606049
+        },
+        {
+          "text": "3",
+          "start": 0.96,
+          "end": 1.3,
+          "probability": 0.49042391777038574
+        },
+        {
+          "text": "回",
+          "start": 1.3,
+          "end": 1.42,
+          "probability": 0.9094541668891907
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.42,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_13-ref-r1-0": {
+      "passed": false,
+      "transcript": "第一以外、構え!",
+      "reading": "だいいちいがいかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 1.81,
+      "rms": 0.13369329273700714,
+      "peak": 0.799431562423706,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第一",
+          "start": 0.0,
+          "end": 0.66,
+          "probability": 0.45663022994995117
+        },
+        {
+          "text": "以",
+          "start": 0.66,
+          "end": 0.84,
+          "probability": 0.8542003631591797
+        },
+        {
+          "text": "外、",
+          "start": 0.84,
+          "end": 1.12,
+          "probability": 0.9994027614593506
+        },
+        {
+          "text": "構",
+          "start": 1.38,
+          "end": 1.42,
+          "probability": 0.9431084394454956
+        },
+        {
+          "text": "え!",
+          "start": 1.42,
+          "end": 1.6,
+          "probability": 0.9877524375915527
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.56,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_13-ref-r1-1": {
+      "passed": false,
+      "transcript": "第1世位 構え",
+      "reading": "だい1よくらいかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 1.59,
+      "rms": 0.13543710112571716,
+      "peak": 0.8837468028068542,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.26554766297340393
+        },
+        {
+          "text": "1",
+          "start": 0.4,
+          "end": 0.68,
+          "probability": 0.9635317921638489
+        },
+        {
+          "text": "世",
+          "start": 0.68,
+          "end": 0.78,
+          "probability": 0.2559783160686493
+        },
+        {
+          "text": "位",
+          "start": 0.78,
+          "end": 1.22,
+          "probability": 0.79509437084198
+        },
+        {
+          "text": " 構",
+          "start": 1.38,
+          "end": 1.5,
+          "probability": 0.5495391488075256
+        },
+        {
+          "text": "え",
+          "start": 1.5,
+          "end": 1.56,
+          "probability": 0.7916372418403625
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.58,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_MG_13-ref-r1-2": {
+      "passed": false,
+      "transcript": "第1回 構え",
+      "reading": "だい1かいかまえ",
+      "expected_reading": "だいいちかみなりかまえ",
+      "exact": false,
+      "duration": 2.03,
+      "rms": 0.13263335824012756,
+      "peak": 0.9176989793777466,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "第",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.400838166475296
+        },
+        {
+          "text": "1",
+          "start": 0.46,
+          "end": 0.68,
+          "probability": 0.9817008376121521
+        },
+        {
+          "text": "回",
+          "start": 0.68,
+          "end": 1.08,
+          "probability": 0.999489426612854
+        },
+        {
+          "text": " 構",
+          "start": 1.38,
+          "end": 1.44,
+          "probability": 0.7500084042549133
+        },
+        {
+          "text": "え",
+          "start": 1.44,
+          "end": 1.68,
+          "probability": 0.9878738522529602
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.56,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_15-ref-r1-0": {
+      "passed": false,
+      "transcript": "しみゃくおこす",
+      "reading": "しみゃくおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.15581963956356049,
+      "peak": 0.7790985107421875,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "し",
+          "start": 0.0,
+          "end": 0.2,
+          "probability": 0.049276165664196014
+        },
+        {
+          "text": "み",
+          "start": 0.2,
+          "end": 0.34,
+          "probability": 0.5454683899879456
+        },
+        {
+          "text": "ゃ",
+          "start": 0.34,
+          "end": 0.4,
+          "probability": 0.9399914741516113
+        },
+        {
+          "text": "く",
+          "start": 0.4,
+          "end": 0.86,
+          "probability": 0.9965032339096069
+        },
+        {
+          "text": "お",
+          "start": 0.86,
+          "end": 1.06,
+          "probability": 0.3757043480873108
+        },
+        {
+          "text": "こ",
+          "start": 1.06,
+          "end": 1.18,
+          "probability": 0.9751180410385132
+        },
+        {
+          "text": "す",
+          "start": 1.18,
+          "end": 1.38,
+          "probability": 0.9917058944702148
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.28000000000000025
+    },
+    "ENEMY_MG_15-ref-r1-1": {
+      "passed": false,
+      "transcript": "血脈を起こす",
+      "reading": "けつみゃくをおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.47,
+      "rms": 0.10397864133119583,
+      "peak": 0.7482633590698242,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "血",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.3840144872665405
+        },
+        {
+          "text": "脈",
+          "start": 0.36,
+          "end": 0.66,
+          "probability": 0.7964324355125427
+        },
+        {
+          "text": "を",
+          "start": 0.66,
+          "end": 0.86,
+          "probability": 0.6363208889961243
+        },
+        {
+          "text": "起",
+          "start": 0.86,
+          "end": 0.98,
+          "probability": 0.9234982132911682
+        },
+        {
+          "text": "こ",
+          "start": 0.98,
+          "end": 1.12,
+          "probability": 0.9845044612884521
+        },
+        {
+          "text": "す",
+          "start": 1.12,
+          "end": 1.28,
+          "probability": 0.9964367151260376
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.16,
+      "tail_after_asr": 0
+    },
+    "ENEMY_MG_15-ref-r1-2": {
+      "passed": false,
+      "transcript": "みちにゃくおこす",
+      "reading": "みちにゃくおこす",
+      "expected_reading": "ちみゃくおこす",
+      "exact": false,
+      "duration": 1.87,
+      "rms": 0.12563960254192352,
+      "peak": 0.9008326530456543,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "み",
+          "start": 0.0,
+          "end": 0.3,
+          "probability": 0.012702451087534428
+        },
+        {
+          "text": "ち",
+          "start": 0.3,
+          "end": 0.44,
+          "probability": 0.355974018573761
+        },
+        {
+          "text": "に",
+          "start": 0.44,
+          "end": 0.64,
+          "probability": 0.860000491142273
+        },
+        {
+          "text": "ゃ",
+          "start": 0.64,
+          "end": 0.78,
+          "probability": 0.8996961116790771
+        },
+        {
+          "text": "く",
+          "start": 0.78,
+          "end": 1.34,
+          "probability": 0.9120942950248718
+        },
+        {
+          "text": "お",
+          "start": 1.34,
+          "end": 1.68,
+          "probability": 0.32350704073905945
+        },
+        {
+          "text": "こ",
+          "start": 1.68,
+          "end": 1.8,
+          "probability": 0.970195472240448
+        },
+        {
+          "text": "す",
+          "start": 1.8,
+          "end": 1.84,
+          "probability": 0.9437095522880554
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.86,
+      "tail_after_asr": 0.020000000000000018
+    },
+    "ENEMY_MG_18-ref-r1-0": {
+      "passed": false,
+      "transcript": "星を継がえる",
+      "reading": "ほしをつがえる",
+      "expected_reading": "ほしをばんえる",
+      "exact": false,
+      "duration": 1.53,
+      "rms": 0.13376428186893463,
+      "peak": 0.9757128953933716,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "星",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.9333543181419373
+        },
+        {
+          "text": "を",
+          "start": 0.5,
+          "end": 0.74,
+          "probability": 0.965711236000061
+        },
+        {
+          "text": "継",
+          "start": 0.74,
+          "end": 0.94,
+          "probability": 0.6215675473213196
+        },
+        {
+          "text": "が",
+          "start": 0.94,
+          "end": 1.06,
+          "probability": 0.9121376276016235
+        },
+        {
+          "text": "える",
+          "start": 1.06,
+          "end": 1.24,
+          "probability": 0.9832921624183655
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.52,
+      "tail_after_asr": 0.28
+    },
+    "ENEMY_MG_18-ref-r1-1": {
+      "passed": false,
+      "transcript": "星をつがえる",
+      "reading": "ほしをつがえる",
+      "expected_reading": "ほしをばんえる",
+      "exact": false,
+      "duration": 1.35,
+      "rms": 0.13357675075531006,
+      "peak": 0.8477102518081665,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "星",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.8201035261154175
+        },
+        {
+          "text": "を",
+          "start": 0.5,
+          "end": 0.7,
+          "probability": 0.9811974167823792
+        },
+        {
+          "text": "つ",
+          "start": 0.7,
+          "end": 0.82,
+          "probability": 0.2590096890926361
+        },
+        {
+          "text": "が",
+          "start": 0.82,
+          "end": 0.92,
+          "probability": 0.9543996453285217
+        },
+        {
+          "text": "える",
+          "start": 0.92,
+          "end": 1.06,
+          "probability": 0.9848323464393616
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.34,
+      "tail_after_asr": 0.28
+    },
+    "ENEMY_MG_18-ref-r1-2": {
+      "passed": false,
+      "transcript": "星を継がえる",
+      "reading": "ほしをつがえる",
+      "expected_reading": "ほしをばんえる",
+      "exact": false,
+      "duration": 1.71,
+      "rms": 0.14290893077850342,
+      "peak": 0.9957708716392517,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "星",
+          "start": 0.0,
+          "end": 0.5,
+          "probability": 0.6693246364593506
+        },
+        {
+          "text": "を",
+          "start": 0.5,
+          "end": 0.74,
+          "probability": 0.9765477776527405
+        },
+        {
+          "text": "継",
+          "start": 0.74,
+          "end": 0.96,
+          "probability": 0.6424628347158432
+        },
+        {
+          "text": "が",
+          "start": 0.96,
+          "end": 1.12,
+          "probability": 0.8835563659667969
+        },
+        {
+          "text": "える",
+          "start": 1.12,
+          "end": 1.38,
+          "probability": 0.9838314056396484
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.7,
+      "tail_after_asr": 0.32000000000000006
     }
   },
   "remaining": 395
