@@ -670,5 +670,26 @@
       "The treasurer and the festival light",
       "かいけいがかりと まつりの あかり"
     ]
+  },
+  {
+    "heroId": "PL_TRACK",
+    "styleId": "pudding",
+    "name": [
+      "ちび陸上部と追い風",
+      "Little track runner and a tailwind",
+      "ちびりくじょうぶと おいかぜ"
+    ]
+  },
+  {
+    "heroId": "PL_ART",
+    "styleId": "cast-2",
+    "guests": [
+      "kotoba-momo"
+    ],
+    "name": [
+      "美術部とももの風景画",
+      "Art Club and Momo draw the world",
+      "びじゅつぶと ももの ふうけいが"
+    ]
   }
 ]
