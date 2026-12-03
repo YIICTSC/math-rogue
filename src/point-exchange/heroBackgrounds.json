@@ -523,5 +523,26 @@
       "The dodgeball ace’s after-school experiment",
       "ドッジボールの エースと ほうかごの じっけん"
     ]
+  },
+  {
+    "heroId": "elementary-bard",
+    "styleId": "cast-8",
+    "name": [
+      "放送委員と時を告げるマイク",
+      "The broadcaster and the timekeeper’s microphone",
+      "ほうそういいんと ときを つげる まいく"
+    ]
+  },
+  {
+    "heroId": "elementary-librarian",
+    "styleId": "sky",
+    "guests": [
+      "PL_FESTIVAL"
+    ],
+    "name": [
+      "図書委員と雲上の文化祭",
+      "The librarian and the festival above the clouds",
+      "としょいいんと うんじょうの ぶんかさい"
+    ]
   }
 ]
