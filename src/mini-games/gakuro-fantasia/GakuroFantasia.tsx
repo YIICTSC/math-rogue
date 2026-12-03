@@ -9,13 +9,14 @@ import titleArt from './gakurodia-title-world.webp';
 import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 import FantasiaPauseMenu from './FantasiaPauseMenu';
 import {fantasiaClockText} from './fantasiaTime';
+import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
 import './gakuroFantasia.css';
 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
-function Player({languageMode, initial, onExit}: {
-  languageMode: LanguageMode; initial: FantasiaSave | null; onExit: () => void;
+function Player({languageMode, initial, hero, onExit}: {
+  languageMode: LanguageMode; initial: FantasiaSave | null; hero: FantasiaHero; onExit: () => void;
 }) {
   const L = choose(languageMode);
   const host = useRef<HTMLDivElement>(null);
@@ -40,7 +41,7 @@ function Player({languageMode, initial, onExit}: {
   const save = () => {
     const s = runtime.current?.getSnapshot() ?? latest.current;
     if (!s) return null;
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(s.worldMinute)};
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(s.worldMinute), ...(hero === 'traveler' ? {} : {hero})};
     const key = JSON.stringify(data);
     if (key === lastSave.current) return true;
     const ok = writeFantasiaSave(data);
@@ -104,6 +105,7 @@ function Player({languageMode, initial, onExit}: {
         initial: initial?.position,
         initialView: initial?.view,
         initialWorldMinute: initial?.worldMinute,
+        hero,
         controls: settingsRef.current,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         onState,
@@ -172,7 +174,7 @@ function Player({languageMode, initial, onExit}: {
       runtime.current?.dispose();
       runtime.current = null;
     };
-  }, [initial]);
+  }, [initial,hero]);
   useEffect(() => {
     if (status === 'ready' && !paused) host.current?.querySelector('canvas')?.focus({preventScroll: true});
     else if (status === 'unavailable') failureBack.current?.focus();
@@ -225,7 +227,7 @@ function Player({languageMode, initial, onExit}: {
   const controls = L('WASD：移動　マウスをドラッグ：視点　Shift：ダッシュ　Space：ジャンプ　F：視点切替　Esc：一時停止',
     'WASD: Move · Drag: Look · Shift: Sprint · Space: Jump · F: Switch view · Esc: Pause',
     'WASD：いどう　マウスをドラッグ：しせん　Shift：ダッシュ　Space：ジャンプ　F：してんきりかえ　Esc：いちじていし');
-  return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-paused={String(paused)} data-fantasia-view={snapshot?.view} aria-label={L('Gakurodiaの探索','Gakurodia exploration','Gakurodiaの たんけん')}>
+  return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-hero={hero} data-fantasia-paused={String(paused)} data-fantasia-view={snapshot?.view} aria-label={L('Gakurodiaの探索','Gakurodia exploration','Gakurodiaの たんけん')}>
     <div ref={playLayer} className="gf-play-layer" inert={paused}>
     <div ref={host} className="gf-world" />
     {status === 'loading' && <p className="gf-loading" role="status">{L('世界を開いています…','Opening the world…','せかいを ひらいています…')}</p>}
@@ -296,7 +298,8 @@ function Player({languageMode, initial, onExit}: {
 export default function GakuroFantasia({languageMode, onBack}: {languageMode: LanguageMode; onBack: () => void}) {
   const L = choose(languageMode);
   const [previous, setPrevious] = useState(readFantasiaSave);
-  const [session, setSession] = useState<{save: FantasiaSave | null} | null>(null);
+  const [session, setSession] = useState<{save: FantasiaSave | null; hero: FantasiaHero} | null>(null);
+  const [hero, setHero] = useState<FantasiaHero>('traveler');
   const [confirm, setConfirm] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   const start = useRef<HTMLButtonElement>(null);
@@ -304,10 +307,10 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
     if (confirm) cancel.current?.focus();
     else if (!session) start.current?.focus();
   }, [confirm,session]);
-  if (session) return <Player languageMode={languageMode} initial={session.save} onExit={() => {
+  if (session) return <Player languageMode={languageMode} initial={session.save} hero={session.hero} onExit={() => {
     setPrevious(readFantasiaSave()); setSession(null);
   }} />;
-  const begin = () => { setConfirm(false); setSession({save:null}); };
+  const begin = () => { setConfirm(false); setSession({save:null,hero}); };
   return <section className="gf-screen gf-title" data-fantasia-title="">
     <img className="gf-title-art" data-gakurodia-title-art="" src={titleArt} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={e => { e.currentTarget.hidden = true; }} />
     <div className="gf-title-content">
@@ -322,7 +325,17 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
         <button type="button" onClick={begin}>{L('新しく始める','Start over','あたらしく はじめる')}</button>
       </div> : <div className="gf-title-menu">
         <button type="button" ref={start} data-fantasia-start="" onClick={() => previous ? setConfirm(true) : begin()}>{L('はじめから','New game','はじめから')}</button>
-        <button type="button" disabled={!previous} data-fantasia-continue="" onClick={() => previous && setSession({save:previous})}>{L('続きから','Continue','つづきから')}</button>
+        <button type="button" disabled={!previous} data-fantasia-continue="" onClick={() => previous && setSession({save:previous,hero:normalizeFantasiaHero(previous.hero)})}>{L('続きから','Continue','つづきから')}</button>
+        <details className="gf-hero-menu">
+          <summary>{L('主人公を選ぶ','Choose a hero','しゅじんこうを えらぶ')}</summary>
+          <fieldset>
+            <legend>{L('新しい冒険の主人公','Hero for a new game','あたらしい ぼうけんの しゅじんこう')}</legend>
+            {FANTASIA_HEROES.map(option => <label key={option.id}>
+              <input type="radio" name="gakurodia-hero" value={option.id} checked={hero === option.id}
+                onChange={() => setHero(option.id)} />{L(option.name[0],option.name[1],option.name[2])}
+            </label>)}
+          </fieldset>
+        </details>
         <button type="button" onClick={onBack}>{L('戻る','Back','もどる')}</button>
       </div>}
     </div>

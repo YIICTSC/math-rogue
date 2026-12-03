@@ -6,6 +6,8 @@ import {
 import {createFantasiaAvatar,createFantasiaFootprint,createFantasiaWorld,releaseFantasiaGpu} from './fantasiaWorld3d';
 import {normalizeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 import {advanceFantasiaTime,FANTASIA_START_MINUTE,fantasiaSky,validFantasiaMinute} from './fantasiaTime';
+import type {FantasiaHero} from './fantasiaHeroes';
+import type {ProtagonistModel} from '../../three/protagonistModel';
 export type {FantasiaPosition,FantasiaSnapshot,FantasiaLocation} from './fantasiaEngine';
 export {FANTASIA_SPAWN} from './fantasiaEngine';
 
@@ -13,7 +15,7 @@ type Options={
  initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
  onState?:(state:FantasiaSnapshot)=>void;
  onUnavailable?:()=>void;
- reducedMotion?:boolean; controls?:FantasiaControls; initialWorldMinute?:number;
+ reducedMotion?:boolean; controls?:FantasiaControls; initialWorldMinute?:number; hero?:FantasiaHero;
 };
 export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
@@ -50,6 +52,30 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
  let lastReport=-Infinity,lastReportKey='',paused=false,repaint=true;
  let controls=normalizeFantasiaControls(options.controls);
+ let chosen:ProtagonistModel|undefined;
+ const hero=options.hero;
+ if(hero&&hero!=='traveler'){
+  // The title/default explorer never loads the shared GLB module or any hero model.
+  void import('../../three/protagonistModel').then(async ({ProtagonistModel})=>{
+   if(disposed)return;
+   const model=new ProtagonistModel();chosen=model;
+   await model.set(hero,hero==='magic-akari');
+   if(disposed||!model.ready)return;
+   model.root.updateMatrixWorld(true);
+   const bounds=new T.Box3().setFromObject(model.root,true);
+   const height=bounds.max.y-bounds.min.y;
+   if(!Number.isFinite(height)||height<.35||height>5||!Number.isFinite(bounds.min.y))return;
+   const scale=1.74/height;
+   model.root.scale.setScalar(scale);
+   model.root.position.y=-bounds.min.y*scale;
+   // Existing character assets face +Z; the explorer uses -Z for forward.
+   model.root.rotation.y=Math.PI;
+   avatar.group.children.forEach(child=>{child.visible=false;});
+   avatar.group.add(model.root);
+   canvas.dataset.fantasiaModel=hero;
+   repaint=true;
+  }).catch(()=>{/* Keep the original traveler visible if a shared module/model is unavailable. */});
+ }
  const direction=new T.Vector3(),target=new T.Vector3(),desired=new T.Vector3(),cast=new T.Vector3(),cameraPoint=new T.Vector3();
  const getSnapshot=():FantasiaSnapshot=>({
   position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
@@ -133,6 +159,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   frameId=requestAnimationFrame(frame);
   if(document.hidden||lost||paused&&!repaint)return;
   repaint=false;
+  let modelDt=0;
   if(!paused){
    const dt=previous?Math.min(.05,(now-previous)/1000):1/60;previous=now;
    // Q/E are optional accessible camera-only turns; arrows remain movement.
@@ -140,11 +167,14 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
    const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
    advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
+   modelDt=dt;
    clock+=dt*(motion.sprinting?12:8);
    world=fantasiaSky(advanceFantasiaTime(world.minute,dt));
   }
   const wave=motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
   avatar.group.visible=view==='third';
+  if(chosen?.root.parent&&avatar.group.visible)
+   chosen.update(modelDt,!motion.grounded?'Jump':motion.moving?'Walk':'Idle',reduced);
   footprint.visible=avatar.group.visible;
   footprint.position.set(motion.x,terrainHeight(motion.x,motion.z)+.17,motion.z);
   avatar.group.position.set(motion.x,motion.y,motion.z);
@@ -204,6 +234,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    window.removeEventListener('keyup',keyup);
    window.removeEventListener('blur',onBlur);
    document.removeEventListener('visibilitychange',visibility);
+   if(chosen){chosen.root.removeFromParent();chosen.dispose();}
    releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();
   },
  };

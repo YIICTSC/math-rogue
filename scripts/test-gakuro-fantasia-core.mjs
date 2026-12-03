@@ -4,6 +4,18 @@ import {build} from 'esbuild';
 const source=`import assert from 'node:assert/strict';
  import {advanceFantasia,createFantasiaMotion,fantasiaBlocked,fantasiaJump,fantasiaLook,terrainHeight,FANTASIA_EXTENT,FANTASIA_SPAWN,FANTASIA_VILLAGE,FANTASIA_TREES,FANTASIA_ROADS,roadDistance,makeFantasiaTrees,fantasiaLocation} from './src/mini-games/gakuro-fantasia/fantasiaEngine';
  import {advanceFantasiaTime,fantasiaSky,validFantasiaMinute,FANTASIA_START_MINUTE,FANTASIA_TIME_CYCLE} from './src/mini-games/gakuro-fantasia/fantasiaTime';
+ import {parseFantasiaSave} from './src/mini-games/gakuro-fantasia/fantasiaSave';
+ import {normalizeFantasiaHero} from './src/mini-games/gakuro-fantasia/fantasiaHeroes';
+ const legacy={version:1,position:{x:1,z:2,yaw:0,pitch:0},view:'third',worldMinute:900};
+ assert.deepEqual(parseFantasiaSave(JSON.stringify(legacy)),legacy);
+ for(const hero of ['high-school-warrior','magic-akari']){
+  assert.equal(normalizeFantasiaHero(hero),hero);
+  assert.deepEqual(parseFantasiaSave(JSON.stringify({...legacy,hero})),{...legacy,hero});
+ }
+ for(const invalid of ['traveler','../models/anything','magic-shizuku','__proto__',null,1,[]]){
+  assert.equal(normalizeFantasiaHero(invalid),'traveler');
+  assert.deepEqual(parseFantasiaSave(JSON.stringify({...legacy,hero:invalid})),legacy);
+ }
  const wrap=advanceFantasiaTime(FANTASIA_TIME_CYCLE-.15,.05);
  assert(wrap>.24&&wrap<.26);
  assert.equal(advanceFantasiaTime(FANTASIA_START_MINUTE,-500),FANTASIA_START_MINUTE);

@@ -78,9 +78,17 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-gakurodia-title-art]')?.naturalWidth>=1200);
  await page.screenshot({path:join(output,'00-gakurodia-public-style-title.png')});
  assert.equal(await page.locator('[data-fantasia-continue]').isEnabled(),false);
+ const picker=page.locator('.gf-hero-menu');
+ const heroRequests=[];
+ page.on('request',request=>{if(request.url().includes('/models/protagonists/'))heroRequests.push(request.url());});
+ await picker.locator('summary').click();
+ await picker.locator('input[value="high-school-warrior"]').check();
+ assert.equal(heroRequests.length,0);
+ await page.screenshot({path:join(output,'00-gakurodia-hero-selection.png')});
  await page.locator('[data-fantasia-start]').click();
  const field=page.locator('[data-fantasia-field]'),canvas=page.getByTestId('gakuro-fantasia-canvas');
- await field.waitFor();await canvas.waitFor();
+ await field.waitFor();await page.locator('canvas[data-fantasia-model="high-school-warrior"]').waitFor();
+ assert(heroRequests.some(url=>url.endsWith('/high-school-warrior.glb')));
  const xz=async()=>[Number(await field.locator('.gf-world').getAttribute('data-fantasia-x')),Number(await field.locator('.gf-world').getAttribute('data-fantasia-z'))];
  const position=await xz();
  await canvas.focus();
@@ -104,9 +112,12 @@ try{
  assert(await page.locator('[data-fantasia-continue]').isEnabled());
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),keys);
  assert(saved&&Number.isFinite(saved.position?.x)&&Number.isFinite(saved.position?.z),'location persisted into isolated save');
+ assert.equal(saved.hero,'high-school-warrior');
  assert(Math.hypot(atExit[0]-saved.position.x,atExit[1]-saved.position.z)<.35,'exit persists the actual settled position');
  assert.equal(await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1')),null);
- await page.locator('[data-fantasia-continue]').click();await field.waitFor();await canvas.waitFor();
+ await profile(page,debugUrl.href);await entry(page).click();
+ await page.locator('[data-fantasia-continue]').click();await field.waitFor();
+ await page.locator('canvas[data-fantasia-model="high-school-warrior"]').waitFor();
  await page.waitForFunction(({x,z})=>{
   const world=document.querySelector('[data-fantasia-field] .gf-world');
   const sx=world?.getAttribute('data-fantasia-x'),sz=world?.getAttribute('data-fantasia-z');
@@ -118,7 +129,11 @@ try{
  await desktop.context.close();
 
  const touch=await open({width:844,height:390},true);const phone=touch.page;
- await profile(phone,debugUrl.href);await entry(phone).click();await phone.locator('[data-fantasia-start]').click();
+ await profile(phone,debugUrl.href);await entry(phone).click();
+ await phone.locator('.gf-hero-menu summary').tap();
+ await phone.locator('.gf-hero-menu label').filter({has:phone.locator('input[value="magic-akari"]')}).tap();
+ await phone.locator('[data-fantasia-start]').tap();
+ await phone.locator('canvas[data-fantasia-model="magic-akari"]').waitFor();
  await phone.getByTestId('gakuro-fantasia-canvas').waitFor();
  const touchField=phone.locator('[data-fantasia-field]'),stick=phone.locator('.gf-stick');
  const before=[await touchField.locator('.gf-world').getAttribute('data-fantasia-x'),await touchField.locator('.gf-world').getAttribute('data-fantasia-z')];
@@ -133,7 +148,20 @@ try{
  assert(Math.hypot(Number(before[0])-Number(after[0]),Number(before[1])-Number(after[1]))>.6,'touch stick moves in the real field');
  await phone.screenshot({path:join(output,'02-fantasia-touch.png')});
  cases.push('landscape tablet-like viewport real touch analog input');
+ await phone.locator('[data-fantasia-exit]').tap();
+ await phone.route('**/models/protagonists/magic-akari-transformed.glb',route=>route.fulfill({status:404}));
+ // A fresh page removes the prior successful GLB from the in-memory model cache.
+ await profile(phone,debugUrl.href);await entry(phone).click();
+ const failed=phone.waitForResponse(response=>response.url().endsWith('/magic-akari-transformed.glb')&&response.status()===404);
+ await phone.locator('[data-fantasia-continue]').tap();
+ await failed;
+ await phone.locator('[data-fantasia-field][data-fantasia-hero="magic-akari"]').waitFor();
+ assert.equal(await phone.locator('canvas[data-fantasia-model]').count(),0);
+ await phone.getByRole('button',{name:'Save',exact:true}).tap();
+ assert.equal(await phone.evaluate(k=>JSON.parse(localStorage.getItem(k)).hero,keys),'magic-akari');
+ await phone.screenshot({path:join(output,'03-fantasia-missing-hero-fallback.png')});
  await touch.context.close();
+ cases.push('lazy PC and touch protagonists, persisted choice on reload and traveler fallback on missing GLB');
  assert.deepEqual(errors,[]);
  console.log(cases.join(' | '));
 } finally {await writeFile(join(output,'result.json'),JSON.stringify({cases,errors},null,2));await browser.close();}
