@@ -27,6 +27,10 @@ export interface IslandFarmMarker extends IslandScenePoint {
 export interface IslandScenePath extends IslandScenePoint {style:PathStyle}
 export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:PathStyle|'remove'}
 export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
+export interface IslandOutdoorFixture extends IslandScenePoint {
+  fixture:'low-fence'|'flower-planter'|'wayfinding-sign';
+  rotation:0|1|2|3;
+}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
   state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
@@ -34,6 +38,7 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;

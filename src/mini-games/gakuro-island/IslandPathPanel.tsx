@@ -2,6 +2,7 @@ import React from 'react';
 import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,BookOpen,Footprints,Pickaxe,Redo2,Undo2} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
 import {PATH_STYLES,PATH_STYLE_IDS,previewIslandPath,type PathStyle} from './islandPaths';
+import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
 import {isIslandPondTile} from './islandPondTopology';
 import './islandPathPanel.css';
 
@@ -12,9 +13,9 @@ const directions=[{x:0,z:-1,place:2,Icon:ArrowUp,names:['上','North','うえ']}
  {x:0,z:1,place:8,Icon:ArrowDown,names:['下','South','した']}];
 export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,onConfirm,onStudy,canUndo,canRedo,onUndo,onRedo}:Props){
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
- const pond=isIslandPondTile(state,target);
- const shape=tool==='remove'?null:tool,preview=previewIslandPath(state,target,shape),ready=!pond&&(preview.code==='placeable'||preview.code==='removable');
- const label=pond?L('池には道を敷けません。','You cannot lay a path in a pond.','いけには みちを つくれないよ。'):preview.code==='placeable'?L('この場所に道を敷けます。','You can lay a path here.','ここに みちを つくれるよ。'):
+ const pond=isIslandPondTile(state,target),outdoor=isIslandOutdoorOccupied(state,target);
+ const shape=tool==='remove'?null:tool,preview=previewIslandPath(state,target,shape),ready=!pond&&!outdoor&&(preview.code==='placeable'||preview.code==='removable');
+ const label=outdoor?L('屋外設備には道を敷けません。','A fixture occupies this tile.','そとの どうぐが ある マスには みちを つくれないよ。'):pond?L('池には道を敷けません。','You cannot lay a path in a pond.','いけには みちを つくれないよ。'):preview.code==='placeable'?L('この場所に道を敷けます。','You can lay a path here.','ここに みちを つくれるよ。'):
   preview.code==='removable'?L('ここの道をはがせます。','You can remove this path.','ここの みちを はがせるよ。'):
   preview.code==='no-material'?L('材料が1個必要です。','You need one material.','ざいりょうが ひとつ いるよ。'):
   preview.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):
@@ -22,7 +23,7 @@ export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,o
   preview.code==='no-path'?L('ここに道はありません。','There is no path here.','ここに みちは ないよ。'):
   L('この場所の地面は変えられません。','You can’t change this spot.','この ばしょは かえられないよ。');
  const material=tool==='remove'?null:PATH_STYLES[tool].material;
- return <div className="island-path-panel" data-path-preview={pond?'pond':preview.code}>
+ return <div className="island-path-panel" data-path-preview={outdoor?'outdoor':pond?'pond':preview.code}>
   <p>{L('近くの空いた草地・広場を選びます。道を敷いても通り方は変わりません。','Choose an empty nearby grass or plaza tile. Paths don’t change where you can walk.','ちかくの あいている くさちや ひろばを えらぼう。みちを おいても あるきかたは おなじ。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('道の種類','Path tools','みちの しゅるい')}>
    {PATH_STYLE_IDS.map(t=><button type="button" key={t} data-path-tool={t} aria-pressed={t===tool} onClick={()=>onTool(t)}>{PATH_STYLES[t].names[lang]}</button>)}
@@ -32,7 +33,7 @@ export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,o
    <div className="island-path-dirs" role="group" aria-label={L('場所を選ぶ','Choose a tile','ばしょを えらぶ')}>
     {directions.map(d=>{
      const p={x:state.position.x+d.x,z:state.position.z+d.z},c=previewIslandPath(state,p,shape).code;
-     return <button type="button" style={{gridArea:`${Math.floor((d.place-1)/3)+1} / ${(d.place-1)%3+1}`}} key={d.place} data-path-target={p.x+','+p.z} data-path-position-ok={!isIslandPondTile(state,p)&&(c==='placeable'||c==='removable')} aria-pressed={target.x===p.x&&target.z===p.z} onClick={()=>onTarget(p)}><d.Icon size={17}/><small>{d.names[lang]}</small></button>;
+     return <button type="button" style={{gridArea:`${Math.floor((d.place-1)/3)+1} / ${(d.place-1)%3+1}`}} key={d.place} data-path-target={p.x+','+p.z} data-path-position-ok={!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&(c==='placeable'||c==='removable')} aria-pressed={target.x===p.x&&target.z===p.z} onClick={()=>onTarget(p)}><d.Icon size={17}/><small>{d.names[lang]}</small></button>;
     })}
    </div>
    <div className="island-path-detail"><p>{label}</p>

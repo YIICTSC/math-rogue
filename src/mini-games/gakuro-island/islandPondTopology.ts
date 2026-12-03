@@ -37,7 +37,7 @@ function scheduledTiles(state:IslandState,world:IslandWorld):ReadonlySet<string>
   routesByWorld.set(world,routes);return routes;
 }
 
-function context(state:IslandState,extraReserved:readonly IslandPoint[]){
+export function islandTerrainReservations(state:IslandState,extraReserved:readonly IslandPoint[]=EMPTY){
   const base=getIsland(state.seed),walk=getIslandTraversal(state);
   const routes=scheduledTiles(state,base);if(!routes)return null;
   const occupied=new Set([...routes,...Object.keys(state.customPaths)]);
@@ -47,7 +47,7 @@ function context(state:IslandState,extraReserved:readonly IslandPoint[]){
   for(const b of islandBridges(state))for(const p of [b.start,b.end,...b.water])occupied.add(key(p));
   return {base,walk,occupied,reachable:bridgeReachable(walk,walk.spawn)};
 }
-type Context=NonNullable<ReturnType<typeof context>>;
+type Context=NonNullable<ReturnType<typeof islandTerrainReservations>>;
 
 /** Generic wet collision proxy only: retain the coordinate list as pond identity.
  * Never hand this view to natural river/sea resource or bridge surveying code.
@@ -80,7 +80,7 @@ function survey(ctx:Context,ponds:readonly IslandPoint[],point:IslandPoint):Isla
  */
 export function normalizeIslandPonds(state:IslandState,raw:unknown,extraReserved:readonly IslandPoint[]=EMPTY):readonly IslandPoint[] {
   if(!Array.isArray(raw)||!raw.length)return EMPTY;
-  const ctx=context(state,extraReserved);if(!ctx)return EMPTY;
+  const ctx=islandTerrainReservations(state,extraReserved);if(!ctx)return EMPTY;
   const ponds:IslandPoint[]=[];
   for(const p of canonical(raw.slice(0,64).filter(valid))){
     if(!same(state.position,p)&&!survey(ctx,ponds,p))ponds.push(p);
@@ -96,7 +96,7 @@ export function editIslandPond(state:IslandState,ponds:readonly IslandPoint[],po
   const fail=(code:IslandPondFailure):IslandPondResult=>({code,ponds});
   if(state.bambooExpedition.active)return fail('away');
   if(!valid(point)||(action!=='dig'&&action!=='fill'))return fail('invalid-tile');
-  const ctx=context(state,extraReserved);if(!ctx)return fail('invalid-overlay');
+  const ctx=islandTerrainReservations(state,extraReserved);if(!ctx)return fail('invalid-overlay');
   const safe=normalizeIslandPonds(state,ponds,extraReserved);
   if(safe.length!==ponds.length)return fail('invalid-overlay');
   const before=project(ctx.walk,safe);
@@ -105,7 +105,7 @@ export function editIslandPond(state:IslandState,ponds:readonly IslandPoint[],po
   if(action==='dig'){
     const issue=survey(ctx,safe,point);
     if(issue)return fail(issue);
-    if(fossilSites(state).some(site=>same(site,point)))return fail('occupied');
+    if(state.outdoorFixtures?.some(site=>same(site,point))||fossilSites(state).some(site=>same(site,point)))return fail('occupied');
     const next=canonical([...safe,point]);
     return {code:'dug',ponds:next,world:project(ctx.walk,next)};
   }

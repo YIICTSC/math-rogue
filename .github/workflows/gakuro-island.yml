@@ -118,5 +118,9 @@ jobs:
       - run: node scripts/test-island-pond-scene-browser.mjs
       - run: node scripts/test-gakuro-island-pond-browser.mjs
       - run: ISLAND_POND_2D=1 node scripts/test-gakuro-island-pond-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor.mjs
+      - run: node scripts/test-island-outdoor-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-browser.mjs
+      - run: ISLAND_OUTDOOR_2D=1 node scripts/test-gakuro-island-outdoor-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
