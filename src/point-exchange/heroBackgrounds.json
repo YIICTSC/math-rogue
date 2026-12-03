@@ -376,5 +376,26 @@
       "Ignis and the lunch captain’s kitchen",
       "イグニスと きゅうしょくとうばんの だいどころ"
     ]
+  },
+  {
+    "heroId": "dungeons2-leon",
+    "styleId": "pudding",
+    "name": [
+      "ちびレオンの風と水たまり",
+      "Little Leon and the wind and puddles",
+      "ちびレオンの かぜと みずたまり"
+    ]
+  },
+  {
+    "heroId": "dungeons2-orion",
+    "styleId": "cast-2",
+    "guests": [
+      "elementary-mage"
+    ],
+    "name": [
+      "オリオンと理科部長の光の実験",
+      "Orion and the science captain’s study of light",
+      "オリオンと りかぶちょうの ひかりの じっけん"
+    ]
   }
 ]
