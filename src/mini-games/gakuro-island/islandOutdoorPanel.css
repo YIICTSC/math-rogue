@@ -1,0 +1,5 @@
+.island-outdoor-panel{display:grid;gap:.65rem;color:#23413a}
+.island-outdoor-panel p{margin:0}
+.island-outdoor-panel button[aria-pressed=true]{background:#d8efde;border-color:#437c62}
+.island-outdoor-preview{display:grid;gap:.55rem;padding:.65rem;border-radius:.65rem;background:#e7f0dc}
+.island-outdoor-preview strong{align-self:center}

@@ -7,6 +7,7 @@ import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
+import {createOutdoorFixturesView} from './islandOutdoorScene3d';
 import {createIslandPondGeometry,ISLAND_POND_WATER_Y} from './islandPondGeometry3d';
 import {attachIslandBridgeRamps} from './islandBridgeRamps3d';
 import {createPathPatternGeometry} from './islandPathGeometry3d';
@@ -97,6 +98,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }catch{/* Leave the unchanged river-proxy tile visible. */}
   };
   syncPonds(initial.ponds);
+  let outdoorView:ReturnType<typeof createOutdoorFixturesView>|undefined;
+  const syncOutdoor=(items:IslandSceneProps['outdoorFixtures'])=>{
+    if(!outdoorView&&items?.length)outdoorView=createOutdoorFixturesView(scene,host,world,low);
+    outdoorView?.update(items);
+  };
+  syncOutdoor(initial.outdoorFixtures);
 
   const shadowGeo=own(new T.CircleGeometry(1,low?10:16));shadowGeo.rotateX(-Math.PI/2);
   const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
@@ -388,7 +395,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -508,7 +515,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    outdoorView?.dispose();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();

@@ -1,5 +1,6 @@
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
-import {isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
+import {isIslandOutdoorOccupied,normalizeIslandOutdoorFixtures,type IslandOutdoorFixture} from './islandOutdoorTopology';
+import {getIslandPondTraversal,islandTerrainReservations,isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
 import {parseIslandBridges} from './islandBridgePreview';
 import {getIslandTraversal,type IslandBridgePlacement} from './islandBridgeTopology';
 import {isPathStyle,type PathStyle} from './islandPathCatalog';
@@ -34,6 +35,7 @@ export interface IslandWorld {
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   customPonds?:readonly IslandPoint[];
+  outdoorFixtures?:readonly IslandOutdoorFixture[];
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
@@ -282,7 +284,7 @@ export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return !isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
+  return !isIslandOutdoorOccupied(state,position)&&!isIslandPondTile(state,position)&&canWalk(getIslandTraversal(state),position)?{...state,position}:state;
 }
 
 const residents=[
@@ -378,11 +380,26 @@ export function craftItem(state:IslandState,recipeId:RecipeId):IslandResult {
 
 const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=max;
+/** Build context after roads, bridges and ponds have won load precedence. */
+export function islandOutdoorContext(state:IslandState) {
+  const terrain=islandTerrainReservations(state,state.customPonds);
+  return terrain?{base:terrain.base,walk:getIslandPondTraversal(state,state.customPonds),
+    protectedKeys:terrain.occupied,canWalk}:null;
+}
+
+export function wouldPreserveIslandOutdoorFixtures(candidate:IslandState):boolean {
+  const fixtures=candidate.outdoorFixtures;
+  return !fixtures?.length||normalizeIslandOutdoorFixtures(fixtures,islandOutdoorContext(candidate),candidate.position).length===fixtures.length;
+}
+
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,...rest}=state;
+  const {customPonds,outdoorFixtures,...rest}=state;
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
   if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:ponds?.length?{...rest,customPonds:ponds}:rest});
+  const fixtures=outdoorFixtures?.length?normalizeIslandOutdoorFixtures(outdoorFixtures,islandOutdoorContext(state),state.position):undefined;
+  if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(ponds?.length?{customPonds:ponds}:{}),
+    ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
 export function readIslandSave(raw:string|null):IslandState|null {
@@ -505,7 +522,10 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;
     const finalState={...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};
     const customPonds=normalizeIslandPonds(finalState,d.customPonds);
-    return customPonds.length?{...finalState,customPonds}:finalState;
+    const withPonds=customPonds.length?{...finalState,customPonds}:finalState;
+    const outdoorFixtures=Array.isArray(d.outdoorFixtures)&&d.outdoorFixtures.length
+      ?normalizeIslandOutdoorFixtures(d.outdoorFixtures,islandOutdoorContext(withPonds),withPonds.position):[];
+    return outdoorFixtures.length?{...withPonds,outdoorFixtures}:withPonds;
   } catch {return null;}
 }
 
