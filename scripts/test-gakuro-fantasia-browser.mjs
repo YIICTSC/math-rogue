@@ -98,15 +98,22 @@ try{
  await field.locator('.gf-pause-menu').waitFor({state:'hidden'});
  assert.equal(await field.getAttribute('data-fantasia-paused'),'false');
  await page.screenshot({path:join(output,'01-fantasia-desktop.png')});
+ const atExit=await xz();
  await page.locator('[data-fantasia-exit]').click();
  await page.locator('[data-fantasia-title]').waitFor();
  assert(await page.locator('[data-fantasia-continue]').isEnabled());
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),keys);
- assert(saved,'location persisted into isolated save');
+ assert(saved&&Number.isFinite(saved.position?.x)&&Number.isFinite(saved.position?.z),'location persisted into isolated save');
+ assert(Math.hypot(atExit[0]-saved.position.x,atExit[1]-saved.position.z)<.35,'exit persists the actual settled position');
  assert.equal(await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1')),null);
  await page.locator('[data-fantasia-continue]').click();await field.waitFor();await canvas.waitFor();
+ await page.waitForFunction(({x,z})=>{
+  const world=document.querySelector('[data-fantasia-field] .gf-world');
+  const sx=world?.getAttribute('data-fantasia-x'),sz=world?.getAttribute('data-fantasia-z');
+  return sx!==null&&sx!==undefined&&sz!==null&&sz!==undefined&&Math.hypot(Number(sx)-x,Number(sz)-z)<.35;
+ },saved.position,{timeout:8000});
  const resumed=await xz();
- assert(Math.hypot(walk[0]-resumed[0],walk[1]-resumed[1])<.35,'resume restores position');
+ assert(Math.hypot(saved.position.x-resumed[0],saved.position.z-resumed[1])<.35,'resume restores the persisted position');
  cases.push('debug app menu/title, WebGL avatar motion, camera toggle, isolated save and resume');
  await desktop.context.close();
 
