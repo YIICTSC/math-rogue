@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import type {LanguageMode} from '../../types';
 import {mountFantasiaScene} from './fantasiaScene';
@@ -11,6 +11,12 @@ import FantasiaPauseMenu from './FantasiaPauseMenu';
 import {fantasiaClockText} from './fantasiaTime';
 import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
 import './gakuroFantasia.css';
+
+const Training = lazy(() => import('./FantasiaTraining').catch(() => ({default: ({languageMode,onExit}:{languageMode:LanguageMode;onExit:()=>void}) => {
+  const L=choose(languageMode);
+  return <section className="gf-screen gf-title"><p role="status">{L('訓練場を開けませんでした。','Training could not open.','くんれんじょうを ひらけませんでした。')}</p>
+    <button type="button" onClick={onExit}>{L('タイトルへ戻る','Return to title','タイトルへ もどる')}</button></section>;
+}})));
 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
@@ -301,12 +307,16 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
   const [session, setSession] = useState<{save: FantasiaSave | null; hero: FantasiaHero} | null>(null);
   const [hero, setHero] = useState<FantasiaHero>('traveler');
   const [confirm, setConfirm] = useState(false);
+  const [training, setTraining] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (confirm) cancel.current?.focus();
-    else if (!session) start.current?.focus();
-  }, [confirm,session]);
+    else if (!session&&!training) start.current?.focus();
+  }, [confirm,session,training]);
+  if (training) return <Suspense fallback={<section className="gf-screen gf-title"><p role="status">{L('訓練場を開いています…','Opening training…','くんれんじょうを ひらいています…')}</p><button type="button" onClick={()=>setTraining(false)}>{L('タイトルへ戻る','Return to title','タイトルへ もどる')}</button></section>}>
+    <Training languageMode={languageMode} onExit={()=>setTraining(false)} />
+  </Suspense>;
   if (session) return <Player languageMode={languageMode} initial={session.save} hero={session.hero} onExit={() => {
     setPrevious(readFantasiaSave()); setSession(null);
   }} />;
@@ -336,6 +346,7 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
             </label>)}
           </fieldset>
         </details>
+        <button type="button" data-fantasia-open-training="" onClick={()=>setTraining(true)}>{L('訓練','Training','くんれん')}</button>
         <button type="button" onClick={onBack}>{L('戻る','Back','もどる')}</button>
       </div>}
     </div>

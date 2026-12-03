@@ -162,6 +162,60 @@ try{
  await phone.screenshot({path:join(output,'03-fantasia-missing-hero-fallback.png')});
  await touch.context.close();
  cases.push('lazy PC and touch protagonists, persisted choice on reload and traveler fallback on missing GLB');
+ // Training is entered from the same debug-only title, never from the normal menu.
+ for(const [viewport,touchInput] of [[{width:1280,height:800},false],[{width:844,height:390},true],[{width:390,height:844},true]]){
+  const test=await open(viewport,touchInput);
+  const p=test.page;
+  if(touchInput)await p.emulateMedia({reducedMotion:'reduce'});
+  await profile(p,debugUrl.href);
+  const saveBefore=await p.evaluate(k=>localStorage.getItem(k),keys);
+  await entry(p).click();
+  await p.locator('[data-fantasia-open-training]').click();
+  const training=p.locator('[data-fantasia-training]');
+  await training.waitFor();
+  assert.equal(await training.getAttribute('data-training-mode'),'brief');
+  assert.equal(await training.getAttribute('data-training-tick'),'0');
+  await p.getByRole('button',{name:'Begin training',exact:true}).click();
+  const fits=await p.locator('.gf-training-arena,.gf-training-menu button,.gf-training-actions button').evaluateAll(nodes=>
+    nodes.every(node=>{
+     const r=node.getBoundingClientRect();
+     return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;
+    }));
+  assert(fits,'training and controls fit '+JSON.stringify(viewport));
+  if(touchInput){
+   const pad=await p.locator('[data-training-stick]').boundingBox();assert(pad);
+   const start={x:Math.round(pad.x+pad.width/2),y:Math.round(pad.y+pad.height/2),id:1};
+   const cdp=await test.context.newCDPSession(p);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+26}]});
+   await p.waitForFunction(()=>Number(document.querySelector('[data-fantasia-training]').dataset.trainingX)>.18);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+   await p.locator('[data-training-action="spark"]').tap();
+   await p.locator('[data-training-cast="true"]').waitFor();
+  }else{
+   await p.keyboard.down('l');
+   await p.locator('[data-guardian-phase="tell"] [data-training-warning]').waitFor();
+   await p.screenshot({path:join(output,'04-fantasia-training-warning.png')});
+   await p.locator('[data-training-guarded="true"]').waitFor();
+   assert.equal(await training.getAttribute('data-training-resolve'),'3');
+   await p.keyboard.up('l');
+   await p.keyboard.press('Space');
+   await p.locator('[data-training-player-phase="dodge"]').waitFor({state:'attached'});
+  }
+  await p.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  await p.locator('[data-training-mode="paused"]').waitFor();
+  const pausedAt=await training.getAttribute('data-training-tick');
+  await p.waitForTimeout(180);
+  assert.equal(await training.getAttribute('data-training-tick'),pausedAt);
+  await p.getByRole('button',{name:'Resume training',exact:true}).click();
+  await p.waitForFunction(before=>Number(document.querySelector('[data-fantasia-training]').dataset.trainingTick)>Number(before),pausedAt);
+  if(touchInput)await p.screenshot({path:join(output,'05-fantasia-training-'+viewport.width+'.png')});
+  await p.getByRole('button',{name:'Return to title',exact:true}).click();
+  await p.locator('[data-fantasia-title]').waitFor();
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),keys),saveBefore);
+  await test.context.close();
+ }
+ cases.push('training route enters safely; PC guard/dodge, touch-stick cancel, blur freeze and no exploration writes');
  assert.deepEqual(errors,[]);
  console.log(cases.join(' | '));
 } finally {await writeFile(join(output,'result.json'),JSON.stringify({cases,errors},null,2));await browser.close();}
