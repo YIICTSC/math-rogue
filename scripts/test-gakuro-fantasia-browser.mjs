@@ -37,7 +37,7 @@ try{
  const requests=[];normal.page.on('request',req=>requests.push(req.url()));
  await profile(normal.page,origin);
  assert.equal(await entry(normal.page).count(),0);
- assert.equal(requests.some(url=>/gakuro-fantasia\/(?:GakuroFantasia|fantasiaScene|FantasiaCardArt)/i.test(url)),false,'normal menu must not load the prototype');
+ assert.equal(requests.some(url=>/gakuro-fantasia\/(?:GakuroFantasia|fantasiaScene|FantasiaCardArt|gakurodia-title-world)/i.test(url)),false,'normal menu must not load the prototype');
  cases.push('normal existing mini-game list hides the entry and does not load Fantasia');
  await normal.context.close();
 
@@ -46,9 +46,13 @@ try{
  await profile(page,debugUrl.href);
  assert.equal(await entry(page).count(),1);
  await entry(page).locator('img').scrollIntoViewIfNeeded();
+ assert.match(await entry(page).innerText(),/Gakurodia/);
  await page.waitForFunction(()=>{const img=document.querySelector('[data-mini-game-id=GAKURO_FANTASIA] img');return img?.complete&&img.naturalWidth>0;});
  await entry(page).click();
  await page.locator('[data-fantasia-title]').waitFor();
+ assert.equal(await page.locator('[data-fantasia-title] h1').innerText(),'Gakurodia');
+ await page.waitForFunction(()=>document.querySelector('[data-gakurodia-title-art]')?.naturalWidth>=1200);
+ await page.screenshot({path:join(output,'00-gakurodia-public-style-title.png')});
  assert.equal(await page.locator('[data-fantasia-continue]').isEnabled(),false);
  await page.locator('[data-fantasia-start]').click();
  const field=page.locator('[data-fantasia-field]'),canvas=page.getByTestId('gakuro-fantasia-canvas');
