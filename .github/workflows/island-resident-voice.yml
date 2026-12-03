@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/mini-games/gakuro-island/islandResidentVoice.ts'
       - 'src/mini-games/gakuro-island/IslandFriendshipPanel.tsx'
+      - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'src/rpg/conversationSpeech.ts'
       - 'src/rpg/residentVoiceSynth.ts'
       - 'scripts/test-gakuro-island-resident-voice*.mjs'
