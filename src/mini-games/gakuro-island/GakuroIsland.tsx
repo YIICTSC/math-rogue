@@ -1,3 +1,5 @@
+import {collectIslandSeasonalPickup,getIslandSeasonalPickups,nearbyIslandSeasonalPickup,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalPickups';
+import {isStaleIslandSeasonalLedger} from './islandSeasonalLedger';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Ship,ArrowLeft,BookOpen,Bone,Bug,Compass,CookingPot,Fish,Landmark,Leaf,Mail,Map,Package,Route,Save,Settings2,Shovel,Sprout,Sun,TentTree,Waves,Zap} from 'lucide-react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
@@ -115,15 +117,17 @@ function persistSlot(state:IslandState,expected?:IslandState) {
   try {
     const next=writeIslandSave(state);
     const current=localStorage.getItem(key);
-    if(current===next)return true;
+    if(current===next&&!expected)return true;
     const existing=readIslandSave(current);
     if(existing&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
       if(voyageKey(existing)!==voyageKey(expected??state))return false;
+      if(isStaleIslandSeasonalLedger(existing.seasonalPickups,(expected??state).seasonalPickups))return false;
       if(JSON.stringify(existing.outdoorFixtures??[])!==JSON.stringify((expected??state).outdoorFixtures??[]))return false;
       if(JSON.stringify(existing.customPonds??[])!==JSON.stringify((expected??state).customPonds??[]))return false;
       if(JSON.stringify(existing.raisedTerrain??[])!==JSON.stringify((expected??state).raisedTerrain??[]))return false;
       if(JSON.stringify(existing.highlandRamp??null)!==JSON.stringify((expected??state).highlandRamp??null))return false;
     }else if(expected&&existing)return false;
+    if(current===next)return true;
     if(existing&&current)localStorage.setItem(backup,current);
     localStorage.setItem(key,next);
     return true;
@@ -197,7 +201,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
    const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
  };
- const item=(value:string)=>farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
+ const item=(value:string)=>Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  const [mode,setMode]=useState<Mode>('real');
@@ -783,11 +787,43 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(result.state!==base){if(!commitPaid(result.state))return;if(sound)audioService.playSound('select');}
    setMessage(checks[result.code]?.[lang]??L('そこには置けません。','That action is unavailable.','そこには おけないよ。'));
  };
+ const takeSeasonalPickup=(point:IslandPoint)=>{
+   const original=current.current;
+   if(!original||panel||castRef.current||diveRef.current||studyAt.current!==null)return;
+   const action=()=>{
+     const base=current.current;
+     if(!base||base.seed!==original.seed||base.createdAt!==original.createdAt||base.mode!==original.mode
+       ||base.position.x!==original.position.x||base.position.z!==original.position.z||castRef.current||diveRef.current||studyAt.current!==null)return;
+     const result=collectIslandSeasonalPickup(base,point);
+     if(result.code!=='collected'){
+       setMessage(result.code==='need-energy'?L('エネルギーが足りません。問題を解くと回復します。','Not enough energy. Answer a question to recharge.','エネルギーが たりないよ。もんだいを とくと かいふくするよ。'):
+         result.code==='full'?L('これ以上は持てません。','Your bag is full.','これいじょうは もてないよ。'):
+         L('ここでは拾えません。','You cannot pick it up from here.','ここでは ひろえないよ。'));
+       return;
+     }
+     if(!persistSlot(result.state,base)){
+       setSaveFailure(true);
+       setMessage(L('保存できなかったため拾っていません。別のタブで拾った場合は島を開き直してください。','Nothing was collected because the save failed. If you picked it up in another tab, reopen the island.','ほぞん できなかったので、ひろっていないよ。べつの タブで ひろったときは、しまを ひらきなおしてね。'));
+       return;
+     }
+     setSaveFailure(false);update(result.state);
+     const name=item(result.pickup.kind);
+     setMessage(L(name+'を拾いました！','Picked up a '+name.toLowerCase()+'!',name+'を ひろったよ！'));
+     if(sound)audioService.playSound('select');
+   };
+   if(navigator.locks)void navigator.locks.request('gakuro-island-seasonal:'+original.mode,action).catch(()=>{
+     setSaveFailure(true);
+     setMessage(L('保存できなかったため拾っていません。','Nothing was collected because the save failed.','ほぞん できなかったので、ひろっていないよ。'));
+   });
+   else action();
+ };
  const useNearby=()=>{
    if(studyAt.current!==null)return;
    if(diveRef.current){diveAction();return;}
    if(castRef.current){reelFishing();return;}
    const base=current.current;if(!base)return;
+   const seasonal=nearbyIslandSeasonalPickup(base);
+   if(seasonal){takeSeasonalPickup(seasonal);return;}
    const result=interact(base);
    if(result.code==='talk'){
      const person=getResidents(base).filter(r=>residentDistance(r,base.position)<=1).sort((a,b)=>residentDistance(a,base.position)-residentDistance(b,base.position))[0];
@@ -973,6 +1009,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const renderPosition=pose&&scenePosition&&sameMovementPoint(movementCell(pose),scenePosition)?pose:scenePosition;
  const bubbles=state&&dive?seaSpots(state,dive).filter(spot=>spot.available):[];
  const besideHall=state&&world.entities.some(e=>e.id==='hall'&&Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)<=1);
+ const seasonalMinute=state?Math.floor(state.clockMinutes):null;
+ const seasonalPickups=useMemo(()=>state?getIslandSeasonalPickups(state):undefined,
+   [state?.seed,state?.createdAt,state?.mode,seasonalMinute,state?.seasonalPickups,state?.bambooExpedition.active,
+    state?.customPaths,state?.customBridges,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp]);
+ const nearbySeasonal=state&&!panel&&!cast&&!dive&&!study?nearbyIslandSeasonalPickup(state,seasonalPickups):undefined;
  const nearbyFarm=state&&!cast&&!dive?plots.find(p=>Math.abs(p.x-state.position.x)+Math.abs(p.z-state.position.z)<=1):undefined;
  const nearbyDig=state&&!cast&&!dive?digSites.find(s=>Math.abs(s.x-state.position.x)+Math.abs(s.z-state.position.z)<=1):undefined;
  const unknownCount=state?.inventory[UNASSESSED_FOSSIL]??0;
@@ -1014,7 +1055,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    {phase==='field'&&bambooTrip&&<IslandBambooTravel trip={bambooTrip} lang={lang} lowQuality={lowQuality} notice={message} leftBehind={bambooOverflow}
      onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
    {phase==='field'&&!bambooTrip&&state&&conditions&&<>
-      <IslandScene world={world} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
+      <IslandScene world={world} seasonalPickups={seasonalPickups} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
         continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
@@ -1041,6 +1082,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {nearSailingDock&&<button data-island-bamboo-depart onClick={sailToBamboo}><Ship size={16}/>{L('竹の小島へ行く','Sail to Bamboo Islet','たけの こじまへ いく')}</button>}
         {nearbyResident&&<button data-island-talk={nearbyResident.id} onClick={()=>openResident(nearbyResident.id)}>{L(nearbyResident.name+'と話す','Talk to '+nearbyResident.name,nearbyResident.name+'と はなす')}</button>}
         {nearbyFarm&&<button onClick={()=>openFarm(nearbyFarm.id)}><Sprout size={16}/>{L('畑をみる','Tend plot','はたけを みる')}</button>}
+        {nearbySeasonal&&<button data-island-seasonal-pickup={nearbySeasonal.kind} onClick={()=>takeSeasonalPickup(nearbySeasonal)}><Leaf size={16}/>{L(item(nearbySeasonal.kind)+'を拾う','Pick up '+item(nearbySeasonal.kind).toLowerCase(),item(nearbySeasonal.kind)+'を ひろう')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
         <div className="island-core-actions"><button className="island-study-start" ref={studyButton} onClick={openStudy}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
@@ -1048,7 +1090,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        </div>
       </div>
    </>}
-   {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。空き容量を確認してください。','Island save failed. Check device storage.','しまを ほぞんできなかったよ。あきようりょうを かくにんしてね。')}</p>}
+   {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。別のタブでの更新や空き容量を確認してください。','Island save failed. Check for changes in another tab or available storage.','しまを ほぞんできなかったよ。べつの タブや あきようりょうを かくにんしてね。')}</p>}
    {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget){if(panel==='home')closeHome();else setPanel(null);}}}>
     <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':panel==='home'?'island-sheet island-home-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):L('閉じる','Close','とじる')}>×</button></header>
