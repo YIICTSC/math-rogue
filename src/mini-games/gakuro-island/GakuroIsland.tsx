@@ -9,7 +9,8 @@ import {IslandPathPanel,type IslandPathTool} from './IslandPathPanel';
 import {IslandCheckup} from './IslandCheckup';
 import {IslandBambooTravel} from './IslandBambooTravel';
 import {abandonBambooExpedition,bambooTripReceipt,departBambooExpedition,gatherBambooExpedition,moveBambooExpedition,returnBambooExpedition} from './islandBambooLedger';
-import {IslandOutdoorPanel,OUTDOOR_DIRECTIONS,outdoorFailure,type OutdoorTool} from './IslandOutdoorPanel';
+import {IslandOutdoorHistoryControls,IslandOutdoorPanel,OUTDOOR_DIRECTIONS,outdoorFailure,type OutdoorTool} from './IslandOutdoorPanel';
+import {canUndoIslandOutdoor,canRedoIslandOutdoor,createIslandOutdoorHistory,editIslandOutdoor,undoIslandOutdoor,redoIslandOutdoor} from './islandOutdoorHistory';
 import {applyIslandOutdoorEdit,type IslandOutdoorAction} from './islandOutdoorEdit';
 import {isIslandOutdoorOccupied,type IslandOutdoorFixture} from './islandOutdoorTopology';
 import {IslandPondPanel,type PondChoice} from './IslandPondPanel';
@@ -193,6 +194,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [panel,setPanel]=useState<Panel|null>(null);
  const [message,setMessage]=useState('');
  const [bridgeSelection,setBridgeSelection]=useState<{id:string;mode:'build'|'remove'}|null>(null);
+ const outdoorHistory=useRef(createIslandOutdoorHistory());
  const [outdoorDirection,setOutdoorDirection]=useState<number|null>(null),[outdoorTool,setOutdoorTool]=useState<OutdoorTool>('low-fence');
  const [pondSelection,setPondSelection]=useState<PondChoice>();
  const bridgeHistory=useRef(createIslandBridgeHistory());
@@ -599,16 +601,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const [dx,dz]=OUTDOOR_DIRECTIONS[i];
    setOutdoorDirection(i);setOutdoorTool(isIslandOutdoorOccupied(base,{x:base.position.x+dx,z:base.position.z+dz})?'rotate':'low-fence');setMessage('');
  };
- const confirmOutdoor=()=>{
+ const changeOutdoorHistory=(action:IslandOutdoorAction|'undo'|'redo')=>{
    const base=current.current;
-   if(phase!=='field'||panel!=='outdoor'||!base||!outdoorAction||bridgeBlocked(base))return;
-   const result=applyIslandOutdoorEdit(base,outdoorAction);
+   if(phase!=='field'||panel!=='outdoor'||!base||bridgeBlocked(base))return;
+   const history=outdoorHistory.current;
+   const result=action==='undo'?undoIslandOutdoor(base,history):action==='redo'?redoIslandOutdoor(base,history):editIslandOutdoor(base,history,action);
    if(result.state===base){setMessage(outdoorFailure(result.code,lang));return;}
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できなかったので設備は変更していません。','The save failed. Your fixtures did not change.','ほぞんできなかったから、そとの どうぐは そのままだよ。'));return;
    }
+   outdoorHistory.current=result.history;
    update(result.state);resetPose();setOutdoorDirection(null);setSaveFailure(false);
-   setMessage(result.code==='placed'?L('屋外設備を設置しました。','Fixture placed.','そとの どうぐを おいたよ。'):
+   setMessage(result.code==='undone'?L('屋外設備の編集を1つ元に戻しました。','Undid one outdoor edit.','そとの どうぐの へんしゅうを ひとつ もどしたよ。'):
+     result.code==='redone'?L('屋外設備の編集を1つやり直しました。','Redid one outdoor edit.','そとの どうぐの へんしゅうを ひとつ やりなおしたよ。'):
+     result.code==='placed'?L('屋外設備を設置しました。','Fixture placed.','そとの どうぐを おいたよ。'):
      result.code==='rotated'?L('設備を90°回しました。','Fixture rotated 90°.','どうぐを 90° まわしたよ。'):
      L('屋外設備を撤去しました。','Fixture removed.','そとの どうぐを とりのぞいたよ。'));
  };
@@ -748,7 +754,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return 'done';
  };
  const resume=(next:IslandState)=>{
-   setOutdoorDirection(null);
+   outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);
    setPondSelection(undefined);
    pathHistory.current=createIslandPathHistory();
    bridgeHistory.current=createIslandBridgeHistory();setBridgeSelection(null);
@@ -958,10 +964,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         onSelect={choice=>{setPondSelection(choice);setMessage('');}} onConfirm={confirmPond} onStudy={openStudy}/>
       </>}
       {panel==='outdoor'&&state&&<>
+       <IslandOutdoorHistoryControls lang={lang} canUndo={canUndoIslandOutdoor(outdoorHistory.current)} canRedo={canRedoIslandOutdoor(outdoorHistory.current)}
+        onUndo={()=>changeOutdoorHistory('undo')} onRedo={()=>changeOutdoorHistory('redo')} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}/>
        <IslandMap world={world} position={state.position} title={panelTitle('outdoor')} ponds={state.customPonds} outdoor={state.outdoorFixtures} outdoorPreview={outdoorPoint}/>
        <IslandOutdoorPanel state={state} lang={lang} direction={outdoorDirection} tool={outdoorTool} existing={outdoorExisting}
         code={outdoorCode} notice={message} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
-        onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={confirmOutdoor}
+        onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={()=>{if(outdoorAction)changeOutdoorHistory(outdoorAction);}}
         onCancel={()=>{setOutdoorDirection(null);setMessage('');}} onBack={()=>{setOutdoorDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
       </>}
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}

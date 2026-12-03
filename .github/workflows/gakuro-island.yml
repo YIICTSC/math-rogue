@@ -122,5 +122,8 @@ jobs:
       - run: node scripts/test-island-outdoor-scene-browser.mjs
       - run: node scripts/test-gakuro-island-outdoor-browser.mjs
       - run: ISLAND_OUTDOOR_2D=1 node scripts/test-gakuro-island-outdoor-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-history.mjs
+      - run: node scripts/test-gakuro-island-outdoor-history-browser.mjs
+      - run: ISLAND_OUTDOOR_HISTORY_2D=1 node scripts/test-gakuro-island-outdoor-history-browser.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
