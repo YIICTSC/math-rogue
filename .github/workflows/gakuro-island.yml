@@ -142,3 +142,23 @@ jobs:
       - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
       - run: pnpm run typecheck
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
+  verify-outdoor-furniture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-outdoor-furniture.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: OUTDOOR_SCENE_FURNITURE=1 node scripts/test-island-outdoor-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+      - run: ISLAND_FURNITURE_2D=1 node scripts/test-gakuro-island-outdoor-furniture-browser.mjs

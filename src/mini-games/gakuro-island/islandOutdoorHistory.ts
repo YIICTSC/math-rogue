@@ -37,7 +37,7 @@ const validBalances=({energy,inventory}:IslandState)=>count(energy,Number.MAX_SA
 export function editIslandOutdoor(state:IslandState,history:IslandOutdoorHistory,action:IslandOutdoorAction):IslandOutdoorHistoryResult {
  if(!ownerMatches(state,history.owner)||!validBalances(state))return {state,history,code:'history-conflict'};
  const result=applyIslandOutdoorEdit(state,action);
- if(result.state===state)return {...result,history};
+ if(result.state===state||action.kind==='toggle-light')return {...result,history};
  const point=Object.freeze({x:action.point.x,z:action.point.z});
  const entry:Entry=Object.freeze({point,before:snapshot(fixtureAt(state,point)),after:snapshot(fixtureAt(result.state,point)),
   paid:Object.freeze({wood:state.inventory.wood-result.state.inventory.wood,
@@ -51,7 +51,9 @@ function replay(state:IslandState,history:IslandOutdoorHistory,undo:boolean):Isl
  const entry=(undo?history.past:history.future).at(-1);
  if(!entry)return reject('no-history');
  const {point,paid}=entry,expected=undo?entry.after:entry.before,desired=undo?entry.before:entry.after;
- if(!sameFixture(fixtureAt(state,point),expected))return reject('history-conflict');
+ const actual=fixtureAt(state,point);
+ // Lighting is a live cosmetic control, not a structural edit.
+ if(!sameFixture(actual,expected))return reject('history-conflict');
 
  // Consult the live edit rules again. The temporary balances are used only
  // for geometry/occupation validation; undoing removal is not a new purchase.
@@ -72,13 +74,18 @@ function replay(state:IslandState,history:IslandOutdoorHistory,undo:boolean):Isl
  if(!count(wood,INVENTORY_LIMIT)||!count(stone,INVENTORY_LIMIT))return reject('material-full');
  // Restored placement and undo-rotation use the recorded quarter-turn,
  // never the normal placement heading or the newly validated forward turn.
- const accepted=(vetted.state.outdoorFixtures??[]).map(row=>desired&&samePoint(row,point)?desired:row);
+ const target=actual&&desired?{...desired,lit:actual.lit}:desired;
+ const accepted=(vetted.state.outdoorFixtures??[]).map(row=>target&&samePoint(row,point)?target:row);
+ // If replay removes a fixture, remember its latest lighting for the next
+ // reappearance. Rotating a fixture never rolls back a later light switch.
+ const replayed=actual&&!desired?
+  Object.freeze({...entry,...(undo?{after:snapshot(actual)}:{before:snapshot(actual)})}):entry;
  const {outdoorFixtures:_,...rest}=state;
  const next={...rest,energy,inventory:paid.wood||paid.stone?{...state.inventory,wood,stone}:state.inventory,
   ...(accepted.length?{outdoorFixtures:canonicalIslandOutdoorFixtures(accepted)}:{})};
  return {code:undo?'undone':'redone',state:next,history:undo?
-  {owner:history.owner,past:history.past.slice(0,-1),future:[...history.future,entry]}:
-  {owner:history.owner,past:[...history.past,entry],future:history.future.slice(0,-1)}};
+  {owner:history.owner,past:history.past.slice(0,-1),future:[...history.future,replayed]}:
+  {owner:history.owner,past:[...history.past,replayed],future:history.future.slice(0,-1)}};
 }
 
 /** History is session-only. Reset on every save load/replace/slot switch. */

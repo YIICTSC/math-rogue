@@ -6,3 +6,5 @@
 .island-outdoor-history{align-items:center;margin:.1rem 0 .55rem}
 .island-outdoor-history small{color:#52675c}
 @media(max-height:560px){.island-outdoor-history{position:sticky;top:0;z-index:2;background:#fff8e9;padding:.2rem 0}}
+
+@media(max-height:560px){.island-outdoor-map .island-map{max-height:96px}}

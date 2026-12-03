@@ -1,3 +1,5 @@
+import type {IslandOutdoorFixture} from './islandOutdoorTopology';
+export type {IslandOutdoorFixture} from './islandOutdoorTopology';
 import type {IslandSeasonalPickup} from './islandSeasonalPickupVisual';
 import type {IslandPoint} from './engine';
 import type {PathStyle} from './islandPathCatalog';
@@ -28,10 +30,6 @@ export interface IslandFarmMarker extends IslandScenePoint {
 export interface IslandScenePath extends IslandScenePoint {style:PathStyle}
 export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:PathStyle|'remove'}
 export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
-export interface IslandOutdoorFixture extends IslandScenePoint {
-  fixture:'low-fence'|'flower-planter'|'wayfinding-sign';
-  rotation:0|1|2|3;
-}
 export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number}
 export interface IslandSceneProps {
   world:IslandSceneWorld;

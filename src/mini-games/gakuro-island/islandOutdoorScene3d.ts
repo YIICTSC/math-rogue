@@ -4,7 +4,9 @@ import {assetUrl} from '../../utils/assetPaths';
 import {islandOutdoorKinds,outdoorVisualFixtures,outdoorYaw} from './islandOutdoorVisual';
 import {tileHeight} from './islandTerrain3d';
 import type {IslandOutdoorFixture,IslandSceneWorld} from './islandSceneTypes';
-type Kind=IslandOutdoorFixture['fixture'];
+import {isOutdoorFurniture} from './islandOutdoorFurnitureVisual';
+import {createOutdoorFurnitureVisual3d} from './islandOutdoorFurnitureVisual3d';
+type Kind=(typeof islandOutdoorKinds)[number];
 type Part={geometry:T.BufferGeometry;material:T.Material;pose:T.Matrix4};
 type Transfer={bytes:Promise<ArrayBuffer>;signal:AbortController;count:number;pending:boolean};
 const cache=new Map<Kind,Transfer>();
@@ -64,6 +66,8 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
  const slots=new Map<Kind,Slot>(),loader=low?null:new GLTFLoader();
  let disposed=false,last:readonly IslandOutdoorFixture[]|undefined,key='';
  let shadows:T.InstancedMesh|undefined;
+ let furniture:ReturnType<typeof createOutdoorFurnitureVisual3d>|undefined;
+ let furnitureCount=0;
  const pos=new T.Vector3(),angle=new T.Quaternion(),scale=new T.Vector3(1,1,1),up=new T.Vector3(0,1,0),m=new T.Matrix4();
  const clearSlot=(slot:Slot)=>{
   for(const o of slot.instances){scene.remove(o);o.dispose();}
@@ -75,10 +79,11 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
   slot.fallback.geometry.dispose();slot.fallback.material.dispose();
  };
  const syncStatus=()=>{
-  if(!slots.size){delete host.dataset.islandOutdoorFixtures;delete host.dataset.islandOutdoorReady;delete host.dataset.islandOutdoorDraws;return;}
-  host.dataset.islandOutdoorFixtures=String([...slots.values()].reduce((n,slot)=>n+slot.items.length,0));
-  host.dataset.islandOutdoorReady=[...slots.entries()].filter(([,slot])=>slot.parts).map(([kind])=>kind).sort().join(',');
-  host.dataset.islandOutdoorDraws=String([...slots.values()].reduce((n,slot)=>n+slot.instances.length,0)+(shadows?1:0));
+  if(!slots.size&&!furnitureCount){delete host.dataset.islandOutdoorFixtures;delete host.dataset.islandOutdoorReady;delete host.dataset.islandOutdoorDraws;return;}
+  host.dataset.islandOutdoorFixtures=String([...slots.values()].reduce((n,slot)=>n+slot.items.length,furnitureCount));
+  const extra=furniture?.summary();
+  host.dataset.islandOutdoorReady=[...[...slots.entries()].filter(([,slot])=>slot.parts).map(([kind])=>kind),...(extra?.ready??[])].sort().join(',');
+  host.dataset.islandOutdoorDraws=String([...slots.values()].reduce((n,slot)=>n+slot.instances.length,0)+(shadows?1:0)+(extra?.draws??0));
  };
  const stamp=(slot:Slot)=>{
   clearSlot(slot);
@@ -108,9 +113,13 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
  return {
   update(next:readonly IslandOutdoorFixture[]|undefined){
    if(last===next||disposed)return;last=next;
-   const items=outdoorVisualFixtures(world,next);
+   const accepted=outdoorVisualFixtures(world,next);
+   const fresh=accepted.filter(isOutdoorFurniture);furnitureCount=fresh.length;
+   if(furnitureCount&&!furniture)furniture=createOutdoorFurnitureVisual3d(scene,{lowQuality:low,surfaceY:()=>groundY,onChange:syncStatus});
+   furniture?.update(fresh);
+   const items=accepted.filter(p=>!isOutdoorFurniture(p));
    const signature=items.map(i=>[i.x,i.z,i.fixture,i.rotation].join(',')).sort().join(';');
-   if(key===signature)return;key=signature;
+   if(key===signature){syncStatus();return;}key=signature;
    for(const kind of islandOutdoorKinds){
     const subset=items.filter(i=>i.fixture===kind),prior=slots.get(kind);
     if(!subset.length){if(prior)erase(kind,prior);continue;}
@@ -131,6 +140,6 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
    }
    syncStatus();
   },
-  dispose(){if(disposed)return;disposed=true;for(const [kind,slot] of slots)erase(kind,slot);clearShadow();syncStatus();},
+  dispose(){if(disposed)return;disposed=true;for(const [kind,slot] of slots)erase(kind,slot);clearShadow();furniture?.dispose();furniture=undefined;furnitureCount=0;syncStatus();},
  };
 }
