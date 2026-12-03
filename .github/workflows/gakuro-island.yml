@@ -126,6 +126,7 @@ jobs:
       - run: node scripts/test-gakuro-island-outdoor-history-browser.mjs
       - run: ISLAND_OUTDOOR_HISTORY_2D=1 node scripts/test-gakuro-island-outdoor-history-browser.mjs
       - run: node scripts/test-gakuro-island-highland.mjs
+      - run: node scripts/test-gakuro-island-highland-history.mjs
       - run: node scripts/test-island-highland-scene-browser.mjs
       - run: node scripts/test-gakuro-island-highland-browser.mjs
       - run: ISLAND_HIGHLAND_2D=1 node scripts/test-gakuro-island-highland-browser.mjs

@@ -1,6 +1,8 @@
 import React from 'react';
+import {Undo2,Redo2} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
 import {ISLAND_HIGHLAND_EDIT_ENERGY,type HighlandEditCode,type IslandHighlandAction} from './islandHighlandEdit';
+import type {HighlandHistoryCode} from './islandHighlandHistory';
 import {isIslandHighlandTile,MAX_ISLAND_HIGHLANDS} from './islandHighlandTopology';
 import './islandPondPanel.css';
 
@@ -11,15 +13,27 @@ export const HIGHLAND_DIRECTIONS=[
  {dx:-1,dz:0,label:['西','West','にし']},
 ] as const;
 type Lang=0|1|2;
-const copy:Partial<Record<HighlandEditCode,readonly [string,string,string]>>={
+const copy:Partial<Record<HighlandHistoryCode,readonly [string,string,string]>>={
  'occupied':['道や設備、住民などがいるマスは造成できません。','A path, object, resident or other site uses this tile.','みちや どうぐ、じゅうみんが いる マスは かえられないよ。'],
  'would-block':['島の通り道をふさぐため、ここは変更できません。','This edit would block an island route.','しまの とおりみちが ふさがるから、ここは かえられないよ。'],
  limit:['これ以上は高台を広げられません。','Your island has reached the highland limit.','これいじょう たかだいを ひろげられないよ。'],
  'need-energy':['エネルギーが足りません。','You need more energy.','エネルギーが たりないよ。'],
+ 'energy-full':['エネルギーを返せないため、元に戻せません。','There is no room to refund the energy.','エネルギーを かえせないから、もどせないよ。'],
+ 'history-conflict':['地形が変わったため、操作をやり直せません。','The terrain has changed. This edit cannot be replayed.','じめんが かわったから、その そうさは できないよ。'],
+ 'no-history':['この操作の履歴はありません。','There is no edit to replay.','この そうさの りれきは ないよ。'],
  'too-far':['対象のマスの隣に立ってください。','Stand next to the selected tile.','その マスの となりに たとう。'],
 };
-export const highlandFailure=(code:HighlandEditCode,lang:Lang)=>
+export const highlandFailure=(code:HighlandHistoryCode,lang:Lang)=>
  (copy[code]??['この場所は造成できません。','This tile cannot be edited.','この ばしょは かえられないよ。'])[lang];
+type HistoryProps={lang:Lang;canUndo:boolean;canRedo:boolean;blocked:boolean;onUndo:()=>void;onRedo:()=>void};
+export function IslandHighlandHistoryControls({lang,canUndo,canRedo,blocked,onUndo,onRedo}:HistoryProps){
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ return <div className="island-path-tools island-outdoor-history" role="group" aria-label={L('高台づくりの履歴','Highland edit history','たかだいづくりの りれき')}>
+  <button type="button" data-highland-undo disabled={blocked||!canUndo} onClick={onUndo}><Undo2 size={18}/>{L('元に戻す','Undo','もとに もどす')}</button>
+  <button type="button" data-highland-redo disabled={blocked||!canRedo} onClick={onRedo}><Redo2 size={18}/>{L('やり直す','Redo','やりなおす')}</button>
+  <small>{L('今回のプレイ中だけ','This play session only','いまの プレイの あいだだけ')}</small>
+ </div>;
+}
 type Props={state:IslandState;lang:Lang;direction:number|null;action?:IslandHighlandAction;code?:HighlandEditCode;notice:string;blocked:boolean;
  onTile:(i:number|null)=>void;onConfirm:()=>void;onBack:()=>void;onStudy:()=>void};
 export function IslandHighlandPanel({state,lang,direction,action,code,notice,blocked,onTile,onConfirm,onBack,onStudy}:Props){
