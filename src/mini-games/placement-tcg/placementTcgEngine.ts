@@ -1043,40 +1043,63 @@ export const attackPlacementLane = (
   return { battle, ok: true };
 };
 
+// Capture the boundary's unit order before any effects move or remove units.
+// Resolve an existing UID at its live position, not whichever unit later
+// enters its old slot. Supports retain their original left-to-right order.
+const turnBoundaryUnitOrder = (side: PlacementSide): (string | null)[] => {
+  const seen = new Set<string>();
+  return side.lanes.map(lane => {
+    const uid = lane.unit?.uid;
+    if (!uid || seen.has(uid)) return null;
+    seen.add(uid);
+    return uid;
+  });
+};
+
+const liveTurnBoundaryLane = (side: PlacementSide, uid: string | null): number =>
+  uid === null ? -1 : side.lanes.findIndex(lane => lane.unit?.uid === uid);
+
 const prepareTurn = (battle: PlacementBattle, sideKey: PlacementSideKey) => {
   const side = battle[sideKey];
   side.maxSp = Math.min(8, side.maxSp + 1);
   side.sp = side.maxSp;
-  side.lanes.forEach((lane, laneIndex) => {
-    if (lane.unit) {
-      lane.unit.timedAttackBonuses = (lane.unit.timedAttackBonuses || [])
+  turnBoundaryUnitOrder(side).forEach((uid, supportLaneIndex) => {
+    const unitLaneIndex = liveTurnBoundaryLane(side, uid);
+    const unitLane = side.lanes[unitLaneIndex];
+    const unit = unitLane?.unit;
+    if (unit) {
+      unit.timedAttackBonuses = (unit.timedAttackBonuses || [])
         .filter(bonus => bonus.expiresAtTurn > battle.turnNumber);
-      lane.unit.timedHealthBonuses = (lane.unit.timedHealthBonuses || [])
+      unit.timedHealthBonuses = (unit.timedHealthBonuses || [])
         .filter(bonus => bonus.expiresAtTurn > battle.turnNumber);
-      lane.unit.health = Math.min(lane.unit.health, getUnitMaxHealth(lane, laneIndex));
-      if (lane.unit.stunned) {
-        lane.unit.stunned = false;
-        lane.unit.ready = false;
+      unit.health = Math.min(unit.health, getUnitMaxHealth(unitLane, unitLaneIndex));
+      if (unit.stunned) {
+        unit.stunned = false;
+        unit.ready = false;
       } else {
-        lane.unit.ready = true;
+        unit.ready = true;
       }
     }
-    const support = supportCard(lane.support);
-    if (support?.effect === 'TURN_HEAL') healUnit(lane, laneIndex, support.amount);
-    const activeUnit = unitCard(lane.unit);
-    if (activeUnit) runEffectProgram(battle, sideKey, laneIndex, activeUnit, 'TURN_START');
-    if (support) runEffectProgram(battle, sideKey, laneIndex, support, 'TURN_START');
+    const supportLane = side.lanes[supportLaneIndex];
+    const support = supportCard(supportLane.support);
+    if (support?.effect === 'TURN_HEAL') healUnit(supportLane, supportLaneIndex, support.amount);
+    const activeUnit = unitCard(unit ?? null);
+    if (activeUnit) runEffectProgram(battle, sideKey, unitLaneIndex, activeUnit, 'TURN_START');
+    if (support) runEffectProgram(battle, sideKey, supportLaneIndex, support, 'TURN_START');
   });
   drawOne(battle, sideKey);
 };
 
 const finishTurnEffects = (battle: PlacementBattle, sideKey: PlacementSideKey) => {
-  battle[sideKey].lanes.forEach((lane, laneIndex) => {
-    const card = unitCard(lane.unit);
-    if (card?.effect === 'REGEN') healUnit(lane, laneIndex, card.amount);
-    if (card) runEffectProgram(battle, sideKey, laneIndex, card, 'TURN_END');
-    const support = supportCard(lane.support);
-    if (support) runEffectProgram(battle, sideKey, laneIndex, support, 'TURN_END');
+  const side = battle[sideKey];
+  turnBoundaryUnitOrder(side).forEach((uid, supportLaneIndex) => {
+    const unitLaneIndex = liveTurnBoundaryLane(side, uid);
+    const unitLane = side.lanes[unitLaneIndex];
+    const card = unitCard(unitLane?.unit ?? null);
+    if (card?.effect === 'REGEN') healUnit(unitLane, unitLaneIndex, card.amount);
+    if (card) runEffectProgram(battle, sideKey, unitLaneIndex, card, 'TURN_END');
+    const support = supportCard(side.lanes[supportLaneIndex].support);
+    if (support) runEffectProgram(battle, sideKey, supportLaneIndex, support, 'TURN_END');
   });
 };
 

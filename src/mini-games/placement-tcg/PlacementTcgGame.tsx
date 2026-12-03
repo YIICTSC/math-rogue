@@ -7,6 +7,8 @@ import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge'
 import { assetUrl } from '../../utils/assetPaths';
 import { getCardIllustrationPaths } from '../../utils/cardIllustration';
 import { trans } from '../../utils/textUtils';
+import { getPlacementDestinations, type PlacementDestination } from './placementTcgTargets';
+import './placementTcgTargets.css';
 import { audioService } from '../../services/audioService';
 import { storageService } from '../../services/storageService';
 import {
@@ -84,6 +86,21 @@ const LANE_NAMES = ['LEFT', 'CENTER', 'RIGHT'];
 
 const copy = (languageMode: LanguageMode | undefined, jp: string, hira: string, en: string) =>
   languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hira : jp;
+
+const placementReason = (message: string | undefined, languageMode?: LanguageMode) => {
+  switch (message) {
+    case 'ユニット枠が埋まっています。': return copy(languageMode, 'ユニット枠が満員', 'ユニットわくが まんいん', 'Unit slot full');
+    case 'サポート枠が埋まっています。': return copy(languageMode, 'サポート枠が満員', 'サポートわくが まんいん', 'Support slot full');
+    case 'この効果の対象がいません。': return copy(languageMode, '対象がいません', 'たいしょうが いません', 'No valid target');
+    case 'SPが足りません。': return copy(languageMode, 'SP不足', 'SPぶそく', 'Not enough SP');
+    case '相手のターンです。': return copy(languageMode, '相手のターン', 'あいてのターン', "Opponent's turn");
+    case '勝敗が決まっています。': return copy(languageMode, '対戦終了', 'たいせんしゅうりょう', 'Duel complete');
+    default: return copy(languageMode, '配置できません', 'はいちできません', 'Unavailable');
+  }
+};
+
+const laneTitle = (index: number, languageMode?: LanguageMode) =>
+  copy(languageMode, ['左レーン', '中央レーン', '右レーン'][index], ['ひだりレーン', 'まんなかレーン', 'みぎレーン'][index], ['Left lane', 'Center lane', 'Right lane'][index]);
 
 const localizedTcgText = (value: string, languageMode?: LanguageMode) => {
   if (!languageMode || languageMode === 'JAPANESE') return value;
@@ -219,7 +236,7 @@ const CardFace: React.FC<{
   selected?: boolean;
   disabled?: boolean;
   languageMode?: LanguageMode;
-  onSelect?: () => void;
+  onSelect?: (element: HTMLDivElement, keyboardLike: boolean) => void;
   onInspect?: () => void;
   reward?: boolean;
 }> = ({ card, selected, disabled, languageMode, onSelect, onInspect, reward }) => {
@@ -236,9 +253,13 @@ const CardFace: React.FC<{
     ].join(' ')}
     role={onSelect ? 'button' : undefined}
     tabIndex={onSelect ? 0 : undefined}
-    onClick={onSelect}
+    aria-pressed={onSelect ? Boolean(selected) : undefined}
+    data-tcg-hand-card={onSelect ? '' : undefined}
+    onClick={event => onSelect?.(event.currentTarget, event.detail === 0)}
     onKeyDown={event => {
-      if (onSelect && (event.key === 'Enter' || event.key === ' ')) onSelect();
+      if (!onSelect || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      onSelect(event.currentTarget, true);
     }}
   >
     <div className="placement-tcg-card-topline">
@@ -470,11 +491,12 @@ const DuelBoard: React.FC<{
   battle: PlacementBattle;
   languageMode?: LanguageMode;
   selectedCard: PlacementCardDefinition | null;
+  destinations: readonly PlacementDestination[];
   activeCue: PlacementActionCue | null;
   onLane: (laneIndex: number) => void;
   onAttack: (laneIndex: number) => void;
   onInspect: (card: PlacementCardDefinition) => void;
-}> = ({ battle, languageMode, selectedCard, activeCue, onLane, onAttack, onInspect }) => (
+}> = ({ battle, languageMode, selectedCard, destinations, activeCue, onLane, onAttack, onInspect }) => (
   <div className="placement-tcg-board">
     <div className="placement-tcg-lane-labels">
       {LANE_NAMES.map((name, index) => <span key={name}>0{index + 1} // {name}</span>)}
@@ -491,17 +513,23 @@ const DuelBoard: React.FC<{
     <div className="placement-tcg-midline">
       <span>ENEMY TERRITORY</span><i /><b>TACTICAL LINK</b><i /><span>YOUR TERRITORY</span>
     </div>
-    <div className="placement-tcg-board-half player">
+    <div className="placement-tcg-board-half player"
+      role={selectedCard ? 'group' : undefined}
+      aria-label={selectedCard ? copy(languageMode, '配置先', 'はいちさき', 'Placement destinations') : undefined}>
       {battle.player.lanes.map((lane, laneIndex) => {
-        const canAttack = battle.turn === 'PLAYER' && Boolean(lane.unit?.ready && !lane.unit?.stunned);
+        const canAttack = !selectedCard && battle.turn === 'PLAYER' && Boolean(lane.unit?.ready && !lane.unit?.stunned);
+        const destination = selectedCard ? destinations[laneIndex] : undefined;
+        const label = laneTitle(laneIndex, languageMode);
+        const action = selectedCard?.kind === 'EVENT'
+          ? copy(languageMode, '使う', 'つかう', 'Use')
+          : copy(languageMode, '置く', 'おく', 'Place');
+        const reason = destination && !destination.ok ? placementReason(destination.message, languageMode) : undefined;
         return (
           <div
-            className={'placement-tcg-lane ' + (selectedCard ? 'is-targetable' : '')}
+            className={'placement-tcg-lane' + (destination ? (destination.ok ? ' is-targetable' : ' is-unavailable') : '')}
             key={'player-' + laneIndex}
-            onClick={() => {
-              if (selectedCard) onLane(laneIndex);
-            }}
           >
+            <div className="placement-tcg-lane-contents" inert={Boolean(destination)}>
               <UnitChip
                 lane={lane}
                 laneIndex={laneIndex}
@@ -514,7 +542,14 @@ const DuelBoard: React.FC<{
               onInspect={onInspect}
             />
             <SupportChip lane={lane} languageMode={languageMode} onInspect={onInspect} />
-            {selectedCard && <div className="placement-tcg-target-overlay">DEPLOY 0{laneIndex + 1}</div>}
+            </div>
+            {destination && <button type="button" className="placement-tcg-lane-choice"
+              data-tcg-placement-lane={laneIndex} aria-disabled={!destination.ok}
+              aria-label={`${label}：${reason || action}`}
+              onClick={() => { if (destination.ok) onLane(laneIndex); }}>
+              <span className="placement-tcg-lane-choice-label">{label}</span>
+              <span className="placement-tcg-lane-choice-action"><i aria-hidden="true">{destination.ok ? '+' : '×'}</i>{reason || action}</span>
+            </button>}
             <LaneFxOverlay cue={activeCue} owner="player" laneIndex={laneIndex} languageMode={languageMode} />
           </div>
         );
@@ -968,6 +1003,9 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     if (!isUiPreview) recordMiniGameScore('tcg_endless_wins', completedFloor);
   }, [completedFloor, isUiPreview]);
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
+  const placementRootRef = useRef<HTMLElement | null>(null);
+  const placementOriginRef = useRef<HTMLDivElement | null>(null);
+  const placementFocusIntent = useRef<'TARGET' | 'RETURN' | 'NEXT' | null>(null);
   const [inspectCard, setInspectCard] = useState<PlacementCardDefinition | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [notice, setNotice] = useState('');
@@ -1026,9 +1064,58 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     [run],
   );
 
-  const selectedCard = battle && selectedHandIndex !== null
+  const selectedCard = battle && selectedHandIndex !== null && battle.turn === 'PLAYER' && !battle.winner
     ? getCard(battle.player.hand[selectedHandIndex])
     : null;
+  const destinations = useMemo(() =>
+    battle && selectedHandIndex !== null && selectedCard
+      ? getPlacementDestinations(battle, selectedHandIndex)
+      : [],
+  [battle, selectedHandIndex, selectedCard]);
+  const hasDestination = destinations.some(destination => destination.ok);
+
+  useEffect(() => {
+    const root = placementRootRef.current;
+    const intent = placementFocusIntent.current;
+    if (!root || !intent) return;
+    const shown = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector))
+      .find(element => element.getClientRects().length > 0);
+    if (intent === 'TARGET' && selectedCard) {
+      placementFocusIntent.current = null;
+      const next = shown('[data-tcg-placement-lane][aria-disabled="false"]') || shown('[data-tcg-placement-cancel]');
+      next?.focus({ preventScroll: true });
+    } else if (intent !== 'TARGET' && !selectedCard) {
+      placementFocusIntent.current = null;
+      const previous = placementOriginRef.current;
+      placementOriginRef.current = null;
+      if (battle?.winner) return;
+      const next = intent === 'RETURN' && previous?.isConnected
+        ? previous
+        : shown('[data-tcg-hand-card]:not(.is-disabled)') || shown('[data-tcg-end-turn]:not(:disabled)');
+      next?.focus({ preventScroll: true });
+    }
+  }, [selectedCard, destinations, battle?.winner]);
+
+  const cancelPlacement = () => {
+    if (!selectedCard) return;
+    placementFocusIntent.current = 'RETURN';
+    setSelectedHandIndex(null);
+    setNotice('');
+  };
+  const endCurrentTurn = () => {
+    if (!battle) return;
+    placementOriginRef.current = null;
+    placementFocusIntent.current = null;
+    setSelectedHandIndex(null);
+    setNotice('');
+    setBattle(endPlayerTurn(battle));
+  };
+  const renderCancel = () => selectedCard && <button type="button"
+    className="placement-tcg-placement-cancel"
+    data-tcg-placement-cancel
+    data-gamepad-back
+    onClick={cancelPlacement}
+  >{copy(languageMode, '配置をやめる', 'はいちを やめる', 'Cancel placement')}</button>;
 
   const showCue = (cue: PlacementActionCue) => {
     if (cueTimerRef.current !== null) window.clearTimeout(cueTimerRef.current);
@@ -1135,6 +1222,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
       setNotice(result.message || copy(languageMode, '配置できません。', 'はいちできません。', 'Cannot deploy that card.'));
       return;
     }
+    placementFocusIntent.current = 'NEXT';
     setBattle(result.battle);
     setSelectedHandIndex(null);
     setNotice('');
@@ -1186,7 +1274,15 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
   const expression: 0 | 1 | 2 = battle.winner === 'player' ? 2 : battle.cpu.life <= 8 ? 1 : 0;
 
   return (
-    <main className="placement-tcg-shell">
+    <main ref={placementRootRef} className="placement-tcg-shell placement-tcg-battle-shell" onKeyDown={event => {
+      if (event.key !== 'Escape' || !selectedCard || inspectCard || showRules || rewardChoices.length > 0 || showMissionQuiz) return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelPlacement();
+    }}>
+      <div className="sr-only" role="status">{selectedCard ? `${localizedCardName(selectedCard, languageMode)}。 ${hasDestination
+        ? copy(languageMode, '配置先を選択してください。', 'はいちさきを えらんでください。', 'Choose a placement destination.')
+        : copy(languageMode, '使えるレーンがありません。', 'つかえるレーンが ありません。', 'No legal lane.')}` : ''}</div>
       <div className="placement-tcg-bg" style={{ backgroundImage: 'url("' + assetUrl('sprites/backgrounds/mini-games/learning-tcg.png') + '")' }} />
       <header className="placement-tcg-header">
         <button type="button" className="placement-tcg-back" onClick={onBack}>← EXIT</button>
@@ -1232,25 +1328,12 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
             battle={battle}
             languageMode={languageMode}
             selectedCard={selectedCard}
+            destinations={destinations}
             activeCue={activeCue}
             onLane={deploySelected}
             onAttack={attack}
             onInspect={setInspectCard}
           />
-          <div className="placement-tcg-mobile-actions">
-            <span>LIFE <b>{battle.player.life}</b></span>
-            <span>SP <b>{battle.player.sp}</b> / {battle.player.maxSp}</span>
-            <button
-              type="button"
-              disabled={battle.turn !== 'PLAYER' || Boolean(battle.winner)}
-              onClick={() => {
-                setSelectedHandIndex(null);
-                setBattle(endPlayerTurn(battle));
-              }}
-            >
-              END TURN →
-            </button>
-          </div>
           {notice && <button type="button" className="placement-tcg-notice" onClick={() => setNotice('')}>{notice}</button>}
         </section>
 
@@ -1267,15 +1350,13 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
           </div>
           <button
             type="button"
-            className="placement-tcg-end-button"
+            className="placement-tcg-end-button" data-tcg-end-turn
             disabled={battle.turn !== 'PLAYER' || Boolean(battle.winner)}
-            onClick={() => {
-              setSelectedHandIndex(null);
-              setBattle(endPlayerTurn(battle));
-            }}
+            onClick={endCurrentTurn}
           >
             END TURN <span>→</span>
           </button>
+          {renderCancel()}
           <div className="placement-tcg-log">
             <b>ACTION LOG</b>
             {battle.log.map((entry, index) => <p key={index}>{localizedTcgText(entry, languageMode)}</p>)}
@@ -1299,10 +1380,13 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
                 languageMode={languageMode}
                 selected={selectedHandIndex === index}
                 disabled={battle.turn !== 'PLAYER' || card.spCost > battle.player.sp}
-                onSelect={() => {
-                  if (battle.turn !== 'PLAYER') return;
+                onSelect={(element, keyboardLike) => {
+                  if (battle.turn !== 'PLAYER' || battle.winner || card.spCost > battle.player.sp) return;
+                  if (selectedHandIndex === index) { cancelPlacement(); return; }
                   audioService.playBattleSound('select');
-                  setSelectedHandIndex(current => current === index ? null : index);
+                  placementOriginRef.current = element;
+                  placementFocusIntent.current = keyboardLike ? 'TARGET' : null;
+                  setSelectedHandIndex(index);
                   setNotice('');
                 }}
                 onInspect={() => setInspectCard(card)}
@@ -1311,6 +1395,15 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
           })}
         </div>
       </section>
+
+      <footer className="placement-tcg-mobile-actions" data-tcg-action-footer>
+        <span>LIFE <b>{battle.player.life}</b></span>
+        <span>SP <b>{battle.player.sp}</b> / {battle.player.maxSp}</span>
+        {renderCancel()}
+        <button type="button" data-tcg-end-turn disabled={battle.turn !== 'PLAYER' || Boolean(battle.winner)} onClick={endCurrentTurn}>
+          {copy(languageMode, 'ターン終了', 'ターンしゅうりょう', 'End turn')} →
+        </button>
+      </footer>
 
       {battle.winner === 'cpu' && (
         <div className="placement-tcg-modal-backdrop" role="dialog" aria-modal="true">
