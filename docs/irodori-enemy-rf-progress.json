@@ -237466,6 +237466,1593 @@
       },
       "reference_sha256": "24d5b5669ae4f71ca72f3d2ef6b3600515ffa1a37eb7532562f1b3db9dd3b3fd",
       "sha256": "379e422b0bb7bb6763091d0ab74011dd5352a3b78884d900b4247025c63e83af"
+    },
+    "ENEMY_VACATION_HS_44-ref-r0-0": {
+      "passed": false,
+      "transcript": "旗が3度ひるがえったら、包囲は完成だ!",
+      "reading": "はたが3どひるがえったらほういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 3.63,
+      "rms": 0.14064455032348633,
+      "peak": 0.9875155091285706,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.46,
+          "probability": 0.9386114776134491
+        },
+        {
+          "text": "が",
+          "start": 0.46,
+          "end": 0.74,
+          "probability": 0.9921431541442871
+        },
+        {
+          "text": "3",
+          "start": 0.74,
+          "end": 0.88,
+          "probability": 0.7399425506591797
+        },
+        {
+          "text": "度",
+          "start": 0.88,
+          "end": 1.06,
+          "probability": 0.9972018003463745
+        },
+        {
+          "text": "ひ",
+          "start": 1.06,
+          "end": 1.22,
+          "probability": 0.5030926465988159
+        },
+        {
+          "text": "る",
+          "start": 1.22,
+          "end": 1.36,
+          "probability": 0.9848698377609253
+        },
+        {
+          "text": "が",
+          "start": 1.36,
+          "end": 1.46,
+          "probability": 0.9868367910385132
+        },
+        {
+          "text": "え",
+          "start": 1.46,
+          "end": 1.6,
+          "probability": 0.9948486089706421
+        },
+        {
+          "text": "った",
+          "start": 1.6,
+          "end": 1.74,
+          "probability": 0.9838400483131409
+        },
+        {
+          "text": "ら、",
+          "start": 1.74,
+          "end": 2.1,
+          "probability": 0.9969072937965393
+        },
+        {
+          "text": "包",
+          "start": 2.34,
+          "end": 2.36,
+          "probability": 0.35955095291137695
+        },
+        {
+          "text": "囲",
+          "start": 2.36,
+          "end": 2.5,
+          "probability": 0.9682912826538086
+        },
+        {
+          "text": "は",
+          "start": 2.5,
+          "end": 2.78,
+          "probability": 0.9944660067558289
+        },
+        {
+          "text": "完成",
+          "start": 2.78,
+          "end": 3.16,
+          "probability": 0.951644241809845
+        },
+        {
+          "text": "だ!",
+          "start": 3.16,
+          "end": 3.44,
+          "probability": 0.9970081448554993
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.48,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_44-ref-r0-1": {
+      "passed": false,
+      "transcript": "旗が3度ひるがえったら包囲は完成だ",
+      "reading": "はたが3どひるがえったらほういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 3.19,
+      "rms": 0.15939736366271973,
+      "peak": 0.980191707611084,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.9561319053173065
+        },
+        {
+          "text": "が",
+          "start": 0.32,
+          "end": 0.58,
+          "probability": 0.9941490888595581
+        },
+        {
+          "text": "3",
+          "start": 0.58,
+          "end": 0.76,
+          "probability": 0.8043891787528992
+        },
+        {
+          "text": "度",
+          "start": 0.76,
+          "end": 0.96,
+          "probability": 0.9976270794868469
+        },
+        {
+          "text": "ひ",
+          "start": 0.96,
+          "end": 1.1,
+          "probability": 0.6563911437988281
+        },
+        {
+          "text": "る",
+          "start": 1.1,
+          "end": 1.24,
+          "probability": 0.9869521856307983
+        },
+        {
+          "text": "が",
+          "start": 1.24,
+          "end": 1.32,
+          "probability": 0.9751622676849365
+        },
+        {
+          "text": "え",
+          "start": 1.32,
+          "end": 1.44,
+          "probability": 0.9927616715431213
+        },
+        {
+          "text": "った",
+          "start": 1.44,
+          "end": 1.62,
+          "probability": 0.9901752471923828
+        },
+        {
+          "text": "ら",
+          "start": 1.62,
+          "end": 2.06,
+          "probability": 0.996619701385498
+        },
+        {
+          "text": "包",
+          "start": 2.06,
+          "end": 2.26,
+          "probability": 0.17699171602725983
+        },
+        {
+          "text": "囲",
+          "start": 2.26,
+          "end": 2.42,
+          "probability": 0.9728290140628815
+        },
+        {
+          "text": "は",
+          "start": 2.42,
+          "end": 2.62,
+          "probability": 0.9881579279899597
+        },
+        {
+          "text": "完成",
+          "start": 2.62,
+          "end": 2.96,
+          "probability": 0.9450550079345703
+        },
+        {
+          "text": "だ",
+          "start": 2.96,
+          "end": 3.16,
+          "probability": 0.9484952688217163
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.14,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_44-ref-r0-2": {
+      "passed": false,
+      "transcript": "旗が3度ひるがえったら、行為は完成だ!",
+      "reading": "はたが3どひるがえったらこういはかんせいだ",
+      "expected_reading": "はたがさんどひるがえったらほういはかんせいだ",
+      "exact": false,
+      "duration": 4.07,
+      "rms": 0.1414714753627777,
+      "peak": 0.6564756631851196,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "旗",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.9057446718215942
+        },
+        {
+          "text": "が",
+          "start": 0.4,
+          "end": 0.66,
+          "probability": 0.9902132153511047
+        },
+        {
+          "text": "3",
+          "start": 0.66,
+          "end": 0.86,
+          "probability": 0.720403790473938
+        },
+        {
+          "text": "度",
+          "start": 0.86,
+          "end": 1.08,
+          "probability": 0.9944658875465393
+        },
+        {
+          "text": "ひ",
+          "start": 1.08,
+          "end": 1.3,
+          "probability": 0.5113393068313599
+        },
+        {
+          "text": "る",
+          "start": 1.3,
+          "end": 1.44,
+          "probability": 0.9908121228218079
+        },
+        {
+          "text": "が",
+          "start": 1.44,
+          "end": 1.56,
+          "probability": 0.9677639603614807
+        },
+        {
+          "text": "え",
+          "start": 1.56,
+          "end": 1.74,
+          "probability": 0.9925644993782043
+        },
+        {
+          "text": "った",
+          "start": 1.74,
+          "end": 1.88,
+          "probability": 0.9874269962310791
+        },
+        {
+          "text": "ら、",
+          "start": 1.88,
+          "end": 2.36,
+          "probability": 0.9964640736579895
+        },
+        {
+          "text": "行",
+          "start": 2.64,
+          "end": 2.64,
+          "probability": 0.22707641124725342
+        },
+        {
+          "text": "為",
+          "start": 2.64,
+          "end": 2.86,
+          "probability": 0.9806696772575378
+        },
+        {
+          "text": "は",
+          "start": 2.86,
+          "end": 3.14,
+          "probability": 0.9920159578323364
+        },
+        {
+          "text": "完成",
+          "start": 3.14,
+          "end": 3.54,
+          "probability": 0.9561540484428406
+        },
+        {
+          "text": "だ!",
+          "start": 3.54,
+          "end": 3.86,
+          "probability": 0.9972385168075562
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.9,
+      "tail_after_asr": 0.040000000000000036
+    },
+    "ENEMY_VACATION_HS_45-ref-r0-0": {
+      "passed": false,
+      "transcript": "日陰とお茶は用意したわ 降参する席もね",
+      "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "exact": true,
+      "duration": 4.19,
+      "rms": 0.13891832530498505,
+      "peak": 0.9201920032501221,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "日",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.8626401424407959
+        },
+        {
+          "text": "陰",
+          "start": 0.36,
+          "end": 0.52,
+          "probability": 0.97612264752388
+        },
+        {
+          "text": "と",
+          "start": 0.52,
+          "end": 0.72,
+          "probability": 0.984931230545044
+        },
+        {
+          "text": "お",
+          "start": 0.72,
+          "end": 0.88,
+          "probability": 0.9861606359481812
+        },
+        {
+          "text": "茶",
+          "start": 0.88,
+          "end": 1.02,
+          "probability": 0.9975155591964722
+        },
+        {
+          "text": "は",
+          "start": 1.02,
+          "end": 1.18,
+          "probability": 0.9437456727027893
+        },
+        {
+          "text": "用",
+          "start": 1.18,
+          "end": 1.36,
+          "probability": 0.9873887300491333
+        },
+        {
+          "text": "意",
+          "start": 1.36,
+          "end": 1.5,
+          "probability": 0.9999123811721802
+        },
+        {
+          "text": "した",
+          "start": 1.5,
+          "end": 1.68,
+          "probability": 0.9895827770233154
+        },
+        {
+          "text": "わ",
+          "start": 1.68,
+          "end": 2.36,
+          "probability": 0.9661808013916016
+        },
+        {
+          "text": " 降",
+          "start": 2.66,
+          "end": 2.84,
+          "probability": 0.5683383941650391
+        },
+        {
+          "text": "参",
+          "start": 2.84,
+          "end": 2.96,
+          "probability": 0.9471161663532257
+        },
+        {
+          "text": "する",
+          "start": 2.96,
+          "end": 3.2,
+          "probability": 0.9986658096313477
+        },
+        {
+          "text": "席",
+          "start": 3.2,
+          "end": 3.46,
+          "probability": 0.969545990228653
+        },
+        {
+          "text": "も",
+          "start": 3.46,
+          "end": 3.66,
+          "probability": 0.9972561001777649
+        },
+        {
+          "text": "ね",
+          "start": 3.66,
+          "end": 3.84,
+          "probability": 0.9937090873718262
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.933771,
+          "end": 2.496188
+        }
+      ],
+      "last_sound": 3.8000000000000003,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_45-ref-r0-1": {
+      "passed": false,
+      "transcript": "日陰とお茶は用意したわ 降参する席もね",
+      "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "exact": true,
+      "duration": 3.69,
+      "rms": 0.13352635502815247,
+      "peak": 0.9817203283309937,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "日",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.9081839323043823
+        },
+        {
+          "text": "陰",
+          "start": 0.32,
+          "end": 0.44,
+          "probability": 0.9741279780864716
+        },
+        {
+          "text": "と",
+          "start": 0.44,
+          "end": 0.62,
+          "probability": 0.982591450214386
+        },
+        {
+          "text": "お",
+          "start": 0.62,
+          "end": 0.76,
+          "probability": 0.9878040552139282
+        },
+        {
+          "text": "茶",
+          "start": 0.76,
+          "end": 0.86,
+          "probability": 0.9977326393127441
+        },
+        {
+          "text": "は",
+          "start": 0.86,
+          "end": 1.02,
+          "probability": 0.904154896736145
+        },
+        {
+          "text": "用",
+          "start": 1.02,
+          "end": 1.14,
+          "probability": 0.992401123046875
+        },
+        {
+          "text": "意",
+          "start": 1.14,
+          "end": 1.26,
+          "probability": 0.9999135732650757
+        },
+        {
+          "text": "した",
+          "start": 1.26,
+          "end": 1.44,
+          "probability": 0.9853829145431519
+        },
+        {
+          "text": "わ",
+          "start": 1.44,
+          "end": 2.16,
+          "probability": 0.9801220893859863
+        },
+        {
+          "text": " 降",
+          "start": 2.36,
+          "end": 2.5,
+          "probability": 0.5896958708763123
+        },
+        {
+          "text": "参",
+          "start": 2.5,
+          "end": 2.62,
+          "probability": 0.9482927918434143
+        },
+        {
+          "text": "する",
+          "start": 2.62,
+          "end": 2.82,
+          "probability": 0.9989323019981384
+        },
+        {
+          "text": "席",
+          "start": 2.82,
+          "end": 3.04,
+          "probability": 0.9718904793262482
+        },
+        {
+          "text": "も",
+          "start": 3.04,
+          "end": 3.22,
+          "probability": 0.9975414276123047
+        },
+        {
+          "text": "ね",
+          "start": 3.22,
+          "end": 3.4,
+          "probability": 0.9944480657577515
+        }
+      ],
+      "gaps": [
+        {
+          "start": 1.640833,
+          "end": 2.215313
+        }
+      ],
+      "last_sound": 3.36,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_45-ref-r0-2": {
+      "passed": false,
+      "transcript": "日陰とお茶は用意したわ 降参する席もね",
+      "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+      "exact": true,
+      "duration": 4.69,
+      "rms": 0.1377500295639038,
+      "peak": 1.0065102577209473,
+      "clip_fraction": 2.6652452025586353e-05,
+      "words": [
+        {
+          "text": "日",
+          "start": 0.0,
+          "end": 0.4,
+          "probability": 0.846388041973114
+        },
+        {
+          "text": "陰",
+          "start": 0.4,
+          "end": 0.56,
+          "probability": 0.958200603723526
+        },
+        {
+          "text": "と",
+          "start": 0.56,
+          "end": 0.78,
+          "probability": 0.9884089231491089
+        },
+        {
+          "text": "お",
+          "start": 0.78,
+          "end": 0.96,
+          "probability": 0.9858711361885071
+        },
+        {
+          "text": "茶",
+          "start": 0.96,
+          "end": 1.08,
+          "probability": 0.996667206287384
+        },
+        {
+          "text": "は",
+          "start": 1.08,
+          "end": 1.26,
+          "probability": 0.9194296598434448
+        },
+        {
+          "text": "用",
+          "start": 1.26,
+          "end": 1.42,
+          "probability": 0.9912790656089783
+        },
+        {
+          "text": "意",
+          "start": 1.42,
+          "end": 1.56,
+          "probability": 0.9999195337295532
+        },
+        {
+          "text": "した",
+          "start": 1.56,
+          "end": 1.78,
+          "probability": 0.9842607378959656
+        },
+        {
+          "text": "わ",
+          "start": 1.78,
+          "end": 2.58,
+          "probability": 0.8765331506729126
+        },
+        {
+          "text": " 降",
+          "start": 2.76,
+          "end": 2.92,
+          "probability": 0.40260380506515503
+        },
+        {
+          "text": "参",
+          "start": 2.92,
+          "end": 3.02,
+          "probability": 0.9589816927909851
+        },
+        {
+          "text": "する",
+          "start": 3.02,
+          "end": 3.24,
+          "probability": 0.9990062117576599
+        },
+        {
+          "text": "席",
+          "start": 3.24,
+          "end": 3.46,
+          "probability": 0.9795109331607819
+        },
+        {
+          "text": "も",
+          "start": 3.46,
+          "end": 3.68,
+          "probability": 0.9967052340507507
+        },
+        {
+          "text": "ね",
+          "start": 3.68,
+          "end": 3.86,
+          "probability": 0.9849993586540222
+        }
+      ],
+      "gaps": [],
+      "last_sound": 4.68,
+      "tail_after_asr": 0.8199999999999998
+    },
+    "ENEMY_VACATION_HS_46-ref-r0-0": {
+      "passed": false,
+      "transcript": "潮風くらい安地の計算に入ってる",
+      "reading": "しおかぜくらいあんちのけいさんにいっってる",
+      "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "exact": false,
+      "duration": 3.63,
+      "rms": 0.13560937345027924,
+      "peak": 0.649161159992218,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "潮",
+          "start": 0.0,
+          "end": 0.68,
+          "probability": 0.7208105474710464
+        },
+        {
+          "text": "風",
+          "start": 0.68,
+          "end": 0.92,
+          "probability": 0.9891232848167419
+        },
+        {
+          "text": "く",
+          "start": 0.92,
+          "end": 1.22,
+          "probability": 0.6650679111480713
+        },
+        {
+          "text": "らい",
+          "start": 1.22,
+          "end": 1.5,
+          "probability": 0.9820758104324341
+        },
+        {
+          "text": "安",
+          "start": 1.5,
+          "end": 1.8,
+          "probability": 0.5445379614830017
+        },
+        {
+          "text": "地",
+          "start": 1.8,
+          "end": 2.0,
+          "probability": 0.3548641800880432
+        },
+        {
+          "text": "の",
+          "start": 2.0,
+          "end": 2.24,
+          "probability": 0.9919551014900208
+        },
+        {
+          "text": "計",
+          "start": 2.24,
+          "end": 2.46,
+          "probability": 0.9409914016723633
+        },
+        {
+          "text": "算",
+          "start": 2.46,
+          "end": 2.62,
+          "probability": 0.9986124038696289
+        },
+        {
+          "text": "に",
+          "start": 2.62,
+          "end": 2.86,
+          "probability": 0.9771125316619873
+        },
+        {
+          "text": "入",
+          "start": 2.86,
+          "end": 3.16,
+          "probability": 0.9730140566825867
+        },
+        {
+          "text": "ってる",
+          "start": 3.16,
+          "end": 3.44,
+          "probability": 0.9150561690330505
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.54,
+      "tail_after_asr": 0.10000000000000009
+    },
+    "ENEMY_VACATION_HS_46-ref-r0-1": {
+      "passed": false,
+      "transcript": "潮風暗い安地の計算に入ってる",
+      "reading": "しおかぜくらいあんちのけいさんにいっってる",
+      "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "exact": false,
+      "duration": 3.19,
+      "rms": 0.13242052495479584,
+      "peak": 0.8238719701766968,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "潮",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.8749899566173553
+        },
+        {
+          "text": "風",
+          "start": 0.52,
+          "end": 0.7,
+          "probability": 0.99189293384552
+        },
+        {
+          "text": "暗",
+          "start": 0.7,
+          "end": 1.0,
+          "probability": 0.6092311516404152
+        },
+        {
+          "text": "い",
+          "start": 1.0,
+          "end": 1.48,
+          "probability": 0.9948150515556335
+        },
+        {
+          "text": "安",
+          "start": 1.48,
+          "end": 1.74,
+          "probability": 0.5296841263771057
+        },
+        {
+          "text": "地",
+          "start": 1.74,
+          "end": 1.92,
+          "probability": 0.3083806335926056
+        },
+        {
+          "text": "の",
+          "start": 1.92,
+          "end": 2.14,
+          "probability": 0.9876111149787903
+        },
+        {
+          "text": "計",
+          "start": 2.14,
+          "end": 2.32,
+          "probability": 0.9057521224021912
+        },
+        {
+          "text": "算",
+          "start": 2.32,
+          "end": 2.44,
+          "probability": 0.9991828799247742
+        },
+        {
+          "text": "に",
+          "start": 2.44,
+          "end": 2.62,
+          "probability": 0.9728158712387085
+        },
+        {
+          "text": "入",
+          "start": 2.62,
+          "end": 2.82,
+          "probability": 0.9696512222290039
+        },
+        {
+          "text": "ってる",
+          "start": 2.82,
+          "end": 3.06,
+          "probability": 0.7453933954238892
+        }
+      ],
+      "gaps": [],
+      "last_sound": 3.06,
+      "tail_after_asr": 0
+    },
+    "ENEMY_VACATION_HS_46-ref-r0-2": {
+      "passed": false,
+      "transcript": "潮風くらい 安地の計算に入ってる",
+      "reading": "しおかぜくらいあんちのけいさんにいっってる",
+      "expected_reading": "しおかぜくらいやすじのけいさんにいっってる",
+      "exact": false,
+      "duration": 4.07,
+      "rms": 0.13542748987674713,
+      "peak": 0.6784765720367432,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "潮",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.7267157584428787
+        },
+        {
+          "text": "風",
+          "start": 0.56,
+          "end": 0.82,
+          "probability": 0.9959944486618042
+        },
+        {
+          "text": "く",
+          "start": 0.82,
+          "end": 1.04,
+          "probability": 0.758965015411377
+        },
+        {
+          "text": "らい",
+          "start": 1.04,
+          "end": 1.54,
+          "probability": 0.9939019680023193
+        },
+        {
+          "text": " 安",
+          "start": 1.74,
+          "end": 1.9,
+          "probability": 0.878257155418396
+        },
+        {
+          "text": "地",
+          "start": 1.9,
+          "end": 2.1,
+          "probability": 0.2799529731273651
+        },
+        {
+          "text": "の",
+          "start": 2.1,
+          "end": 2.48,
+          "probability": 0.9888014793395996
+        },
+        {
+          "text": "計",
+          "start": 2.48,
+          "end": 2.78,
+          "probability": 0.7842233180999756
+        },
+        {
+          "text": "算",
+          "start": 2.78,
+          "end": 2.94,
+          "probability": 0.9951578974723816
+        },
+        {
+          "text": "に",
+          "start": 2.94,
+          "end": 3.24,
+          "probability": 0.9694514274597168
+        },
+        {
+          "text": "入",
+          "start": 3.24,
+          "end": 3.58,
+          "probability": 0.9623234272003174
+        },
+        {
+          "text": "ってる",
+          "start": 3.58,
+          "end": 3.82,
+          "probability": 0.9309371113777161
+        }
+      ],
+      "gaps": [],
+      "last_sound": 4.0200000000000005,
+      "tail_after_asr": 0.20000000000000062
+    },
+    "vacation-hs_42-spawn-r1-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "text": "珊瑚反応、確認。次の実験台は君だ。",
+      "speaker": "ENEMY_VACATION_HS_42",
+      "gender": "male",
+      "seed": 287466476,
+      "seconds": 4.05,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の珊瑚化学兵。外見は仮面の珊瑚化学兵。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "珊瑚反応、確認。次の実験台は君だ。",
+      "raw": {
+        "passed": false,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 4.05,
+        "rms": 0.12842796742916107,
+        "peak": 0.9298433661460876,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5966310799121857
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.8357617259025574
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9281191229820251
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9965547919273376
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.7861405611038208
+          },
+          {
+            "text": "認",
+            "start": 1.42,
+            "end": 2.06,
+            "probability": 0.9997020363807678
+          },
+          {
+            "text": " 次",
+            "start": 2.46,
+            "end": 2.48,
+            "probability": 0.9949748516082764
+          },
+          {
+            "text": "の",
+            "start": 2.48,
+            "end": 2.68,
+            "probability": 0.9985200762748718
+          },
+          {
+            "text": "実",
+            "start": 2.68,
+            "end": 2.82,
+            "probability": 0.9808059930801392
+          },
+          {
+            "text": "験",
+            "start": 2.82,
+            "end": 3.0,
+            "probability": 0.9949755370616913
+          },
+          {
+            "text": "台",
+            "start": 3.0,
+            "end": 3.1,
+            "probability": 0.6423705816268921
+          },
+          {
+            "text": "は",
+            "start": 3.1,
+            "end": 3.32,
+            "probability": 0.9891814589500427
+          },
+          {
+            "text": "君",
+            "start": 3.32,
+            "end": 3.48,
+            "probability": 0.9054909944534302
+          },
+          {
+            "text": "だ",
+            "start": 3.48,
+            "end": 3.7,
+            "probability": 0.9785086512565613
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.546542,
+            "end": 2.235104
+          }
+        ],
+        "last_sound": 3.64,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 4.05,
+        "rms": 0.1139669418334961,
+        "peak": 0.826382040977478,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6118923351168633
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.851931631565094
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9254298806190491
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9970602095127106
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.7268965244293213
+          },
+          {
+            "text": "認",
+            "start": 1.42,
+            "end": 1.98,
+            "probability": 0.9997316002845764
+          },
+          {
+            "text": " 次",
+            "start": 2.46,
+            "end": 2.48,
+            "probability": 0.9935857653617859
+          },
+          {
+            "text": "の",
+            "start": 2.48,
+            "end": 2.66,
+            "probability": 0.9987009763717651
+          },
+          {
+            "text": "実",
+            "start": 2.66,
+            "end": 2.82,
+            "probability": 0.9804302453994751
+          },
+          {
+            "text": "験",
+            "start": 2.82,
+            "end": 3.0,
+            "probability": 0.9946809411048889
+          },
+          {
+            "text": "台",
+            "start": 3.0,
+            "end": 3.1,
+            "probability": 0.5809099078178406
+          },
+          {
+            "text": "は",
+            "start": 3.1,
+            "end": 3.32,
+            "probability": 0.9888717532157898
+          },
+          {
+            "text": "君",
+            "start": 3.32,
+            "end": 3.48,
+            "probability": 0.8971700072288513
+          },
+          {
+            "text": "だ",
+            "start": 3.48,
+            "end": 3.7,
+            "probability": 0.9737368822097778
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.5965,
+            "end": 2.281917
+          }
+        ],
+        "last_sound": 3.64,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "698844a7bae9d2ec5e08fc42e816285dbbf00d2a8df45f361f6202175fa748af",
+      "sha256": "fae99848c6a8446538c5e15bdf3d7bba7a353f16397a4e23a73c3818ddfe7c46"
+    },
+    "vacation-hs_42-spawn-r1-1": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "text": "珊瑚反応、確認。次の実験台は君だ。",
+      "speaker": "ENEMY_VACATION_HS_42",
+      "gender": "male",
+      "seed": 991105213,
+      "seconds": 3.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の珊瑚化学兵。外見は仮面の珊瑚化学兵。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "珊瑚反応、確認。次の実験台は君だ。",
+      "raw": {
+        "passed": false,
+        "transcript": "酸後反応確認 次の実験台は君だ",
+        "reading": "さんのちはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": false,
+        "duration": 3.56,
+        "rms": 0.13324521481990814,
+        "peak": 0.970089852809906,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "酸",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.7673565447330475
+          },
+          {
+            "text": "後",
+            "start": 0.48,
+            "end": 0.62,
+            "probability": 0.25388389825820923
+          },
+          {
+            "text": "反",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.8688534498214722
+          },
+          {
+            "text": "応",
+            "start": 0.74,
+            "end": 1.02,
+            "probability": 0.9959146082401276
+          },
+          {
+            "text": "確",
+            "start": 1.02,
+            "end": 1.26,
+            "probability": 0.7776104211807251
+          },
+          {
+            "text": "認",
+            "start": 1.26,
+            "end": 1.7,
+            "probability": 0.9994180202484131
+          },
+          {
+            "text": " 次",
+            "start": 2.02,
+            "end": 2.04,
+            "probability": 0.9944722056388855
+          },
+          {
+            "text": "の",
+            "start": 2.04,
+            "end": 2.24,
+            "probability": 0.9985210299491882
+          },
+          {
+            "text": "実",
+            "start": 2.24,
+            "end": 2.42,
+            "probability": 0.9828202724456787
+          },
+          {
+            "text": "験",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.9945401251316071
+          },
+          {
+            "text": "台",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.7670020461082458
+          },
+          {
+            "text": "は",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9902244210243225
+          },
+          {
+            "text": "君",
+            "start": 2.88,
+            "end": 3.04,
+            "probability": 0.8461958765983582
+          },
+          {
+            "text": "だ",
+            "start": 3.04,
+            "end": 3.28,
+            "probability": 0.9915703535079956
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "産後反応確認。次の実験台は君だ!",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 3.56,
+        "rms": 0.10912144929170609,
+        "peak": 0.7644316554069519,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5882338508963585
+          },
+          {
+            "text": "後",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.8127787113189697
+          },
+          {
+            "text": "反",
+            "start": 0.6,
+            "end": 0.74,
+            "probability": 0.9447482824325562
+          },
+          {
+            "text": "応",
+            "start": 0.74,
+            "end": 1.02,
+            "probability": 0.9974156320095062
+          },
+          {
+            "text": "確",
+            "start": 1.02,
+            "end": 1.28,
+            "probability": 0.6834862232208252
+          },
+          {
+            "text": "認。",
+            "start": 1.28,
+            "end": 1.7,
+            "probability": 0.9995588660240173
+          },
+          {
+            "text": "次",
+            "start": 2.02,
+            "end": 2.04,
+            "probability": 0.8959583640098572
+          },
+          {
+            "text": "の",
+            "start": 2.04,
+            "end": 2.24,
+            "probability": 0.9992775321006775
+          },
+          {
+            "text": "実",
+            "start": 2.24,
+            "end": 2.42,
+            "probability": 0.9853390455245972
+          },
+          {
+            "text": "験",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.9953694045543671
+          },
+          {
+            "text": "台",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.886728823184967
+          },
+          {
+            "text": "は",
+            "start": 2.72,
+            "end": 2.88,
+            "probability": 0.9897261261940002
+          },
+          {
+            "text": "君",
+            "start": 2.88,
+            "end": 3.04,
+            "probability": 0.7973146438598633
+          },
+          {
+            "text": "だ!",
+            "start": 3.04,
+            "end": 3.28,
+            "probability": 0.9924101829528809
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "698844a7bae9d2ec5e08fc42e816285dbbf00d2a8df45f361f6202175fa748af",
+      "sha256": "85b5feae03347fc5ed6a23d7d6c44e324b775f8ac392e9bf544415f80b38e8b2"
+    },
+    "vacation-hs_42-spawn-r1-2": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "text": "珊瑚反応、確認。次の実験台は君だ。",
+      "speaker": "ENEMY_VACATION_HS_42",
+      "gender": "male",
+      "seed": 1769946947,
+      "seconds": 4.54,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の珊瑚化学兵。外見は仮面の珊瑚化学兵。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "珊瑚反応、確認。次の実験台は君だ。",
+      "raw": {
+        "passed": false,
+        "transcript": "酸後反応確認次の実験台は君だ",
+        "reading": "さんのちはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": false,
+        "duration": 4.54,
+        "rms": 0.12784059345722198,
+        "peak": 0.9661511182785034,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "酸",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6515533328056335
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.24539399147033691
+          },
+          {
+            "text": "反",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.8597211837768555
+          },
+          {
+            "text": "応",
+            "start": 0.82,
+            "end": 1.16,
+            "probability": 0.9915478527545929
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.46,
+            "probability": 0.7159082293510437
+          },
+          {
+            "text": "認",
+            "start": 1.46,
+            "end": 2.24,
+            "probability": 0.9995384216308594
+          },
+          {
+            "text": "次",
+            "start": 2.24,
+            "end": 2.76,
+            "probability": 0.5936160683631897
+          },
+          {
+            "text": "の",
+            "start": 2.76,
+            "end": 2.9,
+            "probability": 0.998274564743042
+          },
+          {
+            "text": "実",
+            "start": 2.9,
+            "end": 3.06,
+            "probability": 0.9745039343833923
+          },
+          {
+            "text": "験",
+            "start": 3.06,
+            "end": 3.24,
+            "probability": 0.9956246614456177
+          },
+          {
+            "text": "台",
+            "start": 3.24,
+            "end": 3.32,
+            "probability": 0.685914158821106
+          },
+          {
+            "text": "は",
+            "start": 3.32,
+            "end": 3.78,
+            "probability": 0.9886431097984314
+          },
+          {
+            "text": "君",
+            "start": 3.78,
+            "end": 3.98,
+            "probability": 0.8402200937271118
+          },
+          {
+            "text": "だ",
+            "start": 3.98,
+            "end": 4.24,
+            "probability": 0.9944173097610474
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.562208,
+            "end": 2.531875
+          }
+        ],
+        "last_sound": 4.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 4.54,
+        "rms": 0.12038513273000717,
+        "peak": 0.8550257086753845,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5440694727003574
+          },
+          {
+            "text": "後",
+            "start": 0.48,
+            "end": 0.64,
+            "probability": 0.7155933976173401
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.82,
+            "probability": 0.9033911824226379
+          },
+          {
+            "text": "応",
+            "start": 0.82,
+            "end": 1.16,
+            "probability": 0.9940387904644012
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.46,
+            "probability": 0.6849740147590637
+          },
+          {
+            "text": "認",
+            "start": 1.46,
+            "end": 2.24,
+            "probability": 0.9996078610420227
+          },
+          {
+            "text": " 次",
+            "start": 2.72,
+            "end": 2.76,
+            "probability": 0.9914965629577637
+          },
+          {
+            "text": "の",
+            "start": 2.76,
+            "end": 2.92,
+            "probability": 0.9965253472328186
+          },
+          {
+            "text": "実",
+            "start": 2.92,
+            "end": 3.06,
+            "probability": 0.9804614782333374
+          },
+          {
+            "text": "験",
+            "start": 3.06,
+            "end": 3.24,
+            "probability": 0.9928006827831268
+          },
+          {
+            "text": "台",
+            "start": 3.24,
+            "end": 3.34,
+            "probability": 0.6605238318443298
+          },
+          {
+            "text": "は",
+            "start": 3.34,
+            "end": 3.78,
+            "probability": 0.9877623319625854
+          },
+          {
+            "text": "君",
+            "start": 3.78,
+            "end": 3.98,
+            "probability": 0.934720516204834
+          },
+          {
+            "text": "だ",
+            "start": 3.98,
+            "end": 4.22,
+            "probability": 0.9903593063354492
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.622146,
+            "end": 2.592125
+          }
+        ],
+        "last_sound": 4.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "698844a7bae9d2ec5e08fc42e816285dbbf00d2a8df45f361f6202175fa748af",
+      "sha256": "0458620b0df0e0e178e30b64d4f92cf1423a5e86095b09441e0deaf851dd02b8"
     }
   },
   "remaining": 522
