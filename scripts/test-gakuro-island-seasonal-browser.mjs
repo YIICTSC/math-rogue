@@ -29,7 +29,7 @@ try{
   p.on('response',r=>{if(r.url().endsWith('.glb')&&r.url().includes('/winter-night/'))assetResponses.push([r.url().split('/').at(-1),r.status()]);});
   p.setDefaultTimeout(35000);return p;
  }
- const page=await pageFor();
+ let page=await pageFor();
  await page.goto(url);
  const fixture=await page.evaluate(async({kind,low})=>{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
@@ -120,7 +120,6 @@ try{
   await loser.waitForTimeout(3800);
   assert.equal((await read(loser)).energy,19);assert.equal((await read(loser)).inventory[kind],1);
   await stale.close();
-  await page.reload({waitUntil:'commit'});await choose(page);
   console.log('verified concurrent collection: one accepted, one rejected; stale autosave preserved winner');
  }else{
   await page.keyboard.press('e');
@@ -131,9 +130,15 @@ try{
   await page.screenshot({path:join(output,'seasonal-'+mode+'-collected.png')});
  }
  console.log('verified collected '+mode);
+ if(twoD){
+  await page.close();page=await pageFor();
+  await page.clock.setFixedTime(fixture.t);await page.goto(url,{waitUntil:'domcontentloaded'});await choose(page);
+ }
  await page.getByRole('button',{name:'アイランドノート',exact:true}).click();
  assert.equal(await page.getByRole('dialog').locator('li').filter({hasText:item}).locator('b').textContent(),'1');
- await page.reload({waitUntil:'commit'});await choose(page);assert.equal(await energy(),19);
+ // A new document in the same context preserves saved storage but retires the live WebGL renderer.
+ await page.close();page=await pageFor();
+ await page.clock.setFixedTime(fixture.t);await page.goto(url,{waitUntil:'domcontentloaded'});await choose(page);assert.equal(await energy(),19);
  await page.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
  assert.equal((await read()).inventory[kind],1);
  assert.deepEqual(errors,[]);
