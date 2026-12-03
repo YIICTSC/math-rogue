@@ -1,11 +1,11 @@
 import {freePositionAllowed,movementCell,sweepFreeMovement} from './freeMovement';
 import {spendIslandEnergy} from './islandEnergy';
-import {canWalk,getIsland,islandHomeEntrance,type IslandMode,type IslandPoint,type IslandState} from './engine';
+import {canWalk,getIsland,islandHomeEntrance,INVENTORY_LIMIT,type IslandMode,type IslandPoint,type IslandState} from './engine';
 import {homeFurnitureCells,homeLayoutIssue,inHome,isHomeItem,isHomeRotation,roomForHomeLevel,type HomeFurniture,type HomeLevel,type HomeRotation} from './homeLayout';
-export {HOME_WIDTH,HOME_DEPTH,HOME_DOOR,HOME_ITEMS,homeFurnitureCells,type HomeFurniture,type HomeRotation,type HomeItem,type HomeLevel,type HomeRoom} from './homeLayout';
+export {HOME_WIDTH,HOME_DEPTH,HOME_DOOR,HOME_ITEMS,HOME_BED_ITEM,homeFurnitureCells,type HomeFurniture,type HomeRotation,type HomeItem,type HomeLevel,type HomeRoom} from './homeLayout';
 
 export interface HomeSession {seed:string;mode:IslandMode;level:HomeLevel;outside:IslandPoint;position:IslandPoint}
-export type HomeCode='placed'|'rotated'|'removed'|'not-home'|'invalid-item'|'invalid-rotation'|
+export type HomeCode='placed'|'rotated'|'moved'|'removed'|'not-home'|'invalid-item'|'invalid-rotation'|
   'no-item'|'empty'|'full'|'outside'|'overlap'|'blocked-door'|'blocked-route'|'occupied-by-player';
 export type HomeResult={state:IslandState;code:HomeCode;furniture?:HomeFurniture};
 const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
@@ -73,11 +73,12 @@ export function placeHomeFurniture(state:IslandState,session:HomeSession,item:st
   if(!validSession(state,session))return {state,code:'not-home'};
   if(!isHomeItem(item))return {state,code:'invalid-item'};
   if(!isHomeRotation(rotation))return {state,code:'invalid-rotation'};
-  if(!state.inventory[item])return {state,code:'no-item'};
+  const count=state.inventory[item];
+  if(!Number.isSafeInteger(count)||count<1)return {state,code:'no-item'};
   const furniture={item,x,z,rotation},homeFurnishings=[...state.homeFurnishings,furniture];
   const code=checkPlacement(state,session,homeFurnishings);
   if(code)return {state,code};
-  return {state:{...state,homeFurnishings,inventory:{...state.inventory,[item]:state.inventory[item]-1}},code:'placed',furniture};
+  return {state:{...state,homeFurnishings,inventory:{...state.inventory,[item]:count-1}},code:'placed',furniture};
 }
 export function rotateHomeFurniture(state:IslandState,session:HomeSession,x:number,z:number):HomeResult {
   if(!validSession(state,session))return {state,code:'not-home'};
@@ -89,11 +90,28 @@ export function rotateHomeFurniture(state:IslandState,session:HomeSession,x:numb
   if(code)return {state,code};
   return {state:{...state,homeFurnishings},code:'rotated',furniture};
 }
+/**
+ * Move a placed object from either occupied tile to a new anchor. Validate
+ * the full candidate after replacing (not removing and re-buying) the object.
+ */
+export function moveHomeFurniture(state:IslandState,session:HomeSession,from:IslandPoint,to:IslandPoint,rotation?:HomeRotation):HomeResult {
+  if(!validSession(state,session))return {state,code:'not-home'};
+  if(rotation!==undefined&&!isHomeRotation(rotation))return {state,code:'invalid-rotation'};
+  const piece=homeFurnitureAt(state,from.x,from.z);
+  if(!piece)return {state,code:'empty'};
+  const angle=rotation??piece.rotation;
+  if(same(piece,to)&&piece.rotation===angle)return {state,code:'moved',furniture:{...piece}};
+  const furniture={item:piece.item,x:to.x,z:to.z,rotation:angle};
+  const homeFurnishings=state.homeFurnishings.map(f=>f===piece?furniture:f);
+  const code=checkPlacement(state,session,homeFurnishings);
+  if(code)return {state,code};
+  return {state:{...state,homeFurnishings},code:'moved',furniture};
+}
 export function removeHomeFurniture(state:IslandState,session:HomeSession,x:number,z:number):HomeResult {
   if(!validSession(state,session))return {state,code:'not-home'};
   const piece=homeFurnitureAt(state,x,z);
   if(!piece)return {state,code:'empty'};
-  if(state.inventory[piece.item]>=999)return {state,code:'full'};
+  if(state.inventory[piece.item]>=INVENTORY_LIMIT)return {state,code:'full'};
   const homeFurnishings=state.homeFurnishings.filter(f=>f!==piece);
   const issue=homeLayoutIssue(homeFurnishings,homeRoom(state));
   if(issue)return {state,code:issue};

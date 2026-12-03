@@ -35,7 +35,7 @@ import {canRedoIslandPath,canUndoIslandPath,createIslandPathHistory,editIslandPa
 import {IslandMailBox} from './IslandMailBox';
 import {mailboxAvailable,readResidentReply,residentMailbox,sendResidentMail,type MailTemplate} from './residentMail';
 import {IslandHome} from './IslandHome';
-import {HOME_UPGRADE_COST,homeUpgrade,homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
+import {HOME_BED_ITEM,HOME_UPGRADE_COST,homeUpgrade,homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
 import {islandResidentVoiceLine,speakIslandResident} from './islandResidentVoice';
@@ -201,7 +201,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
    const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
  };
- const item=(value:string)=>value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
+ const item=(value:string)=>value===HOME_BED_ITEM?L('まるい島のベッド','Round island bed','まるい しまの ベッド'):value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  const [mode,setMode]=useState<Mode>('real');
@@ -367,6 +367,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(!paid){setMessage(L('エネルギーが足りません。問題に正解すると回復します。','Solve a question to gain energy.','エネルギーが たりません。もんだいに せいかいすると ふえるよ。'));openStudy();return false;}
    update(paid);setSaveFailure(!persistSlot(paid));return true;
  };
+ const commitMaterialOnly=(next:IslandState)=>{
+   if(!current.current||!persistSlot(next,current.current)){
+     setSaveFailure(true);
+     setMessage(L('保存できなかったため変更していません。','Nothing changed because saving failed.','ほぞんできなかったので へんこうしていないよ。'));
+     return false;
+   }
+   update(next);setSaveFailure(false);return true;
+ };
  const earnEnergy=()=>{
    const base=current.current;if(!base)return;
    const next=refillIslandEnergy(base);
@@ -423,8 +431,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    window.addEventListener('blur',cancel);window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',visibility);
    return()=>{clearTimeout(wait);clearTimeout(expire);window.removeEventListener('blur',cancel);window.removeEventListener('pagehide',cancel);document.removeEventListener('visibilitychange',visibility);};
  },[cast,phase,panel,lang,study]);
- const useResult=(result:ReturnType<typeof interact>)=>{
-   if(['talk','gathered','crafted','sold'].includes(result.code)){if(!commitPaid(result.state))return;}else update(result.state);
+ const useResult=(result:ReturnType<typeof interact>,withoutEnergy=false)=>{
+   if(withoutEnergy&&result.code==='crafted'){
+     if(!commitMaterialOnly(result.state))return;
+   }else if(['talk','gathered','crafted','sold'].includes(result.code)){if(!commitPaid(result.state))return;}else update(result.state);
    const copy=RESULTS[result.code];
    setMessage(lang===0||!copy?result.message:copy[lang-1]);
  };
@@ -784,7 +794,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     'blocked-route':['部屋を歩けるように通路を空けよう。','Leave a path to every open tile.','へやを あるけるように みちを あけよう。'],
     'occupied-by-player':['立っているマスには置けません。','Move away from that tile first.','たっている マスには おけないよ。'],
    };
-   if(result.state!==base){if(!commitPaid(result.state))return;if(sound)audioService.playSound('select');}
+   if(result.state!==base){
+     if(!(result.furniture?.item===HOME_BED_ITEM?commitMaterialOnly(result.state):commitPaid(result.state)))return;
+     if(sound)audioService.playSound('select');
+   }
    setMessage(checks[result.code]?.[lang]??L('そこには置けません。','That action is unavailable.','そこには おけないよ。'));
  };
  const takeSeasonalPickup=(point:IslandPoint)=>{
@@ -1197,7 +1210,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <h3>{L('種を買う','Buy seeds','たねを かう')}</h3>
        <ul className="island-list">{CROP_IDS.map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}<button data-farm-buy={id} onClick={()=>useFarm(s=>buyCropSeed(s,id))}>{L('種を買う','Buy seed','たねを かう')} · {CROP_CATALOG[id].seedPrice}</button></li>)}</ul>
        <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
-        const count=state?.inventory[id as Item]??0;if(count<=0||id===UNASSESSED_FOSSIL||id==='studyDesk')return null;
+        const count=state?.inventory[id as Item]??0;if(count<=0||id===UNASSESSED_FOSSIL||id==='studyDesk'||id===HOME_BED_ITEM)return null;
         return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
        })}</ul>
       </>}
@@ -1220,7 +1233,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <button onClick={openMuseum}><Landmark size={16}/>{L('博物館に入る','Enter museum','はくぶつかんに はいる')}</button>
        <button onClick={openAppraisal}>{panelTitle('appraisal')}{unknownCount>0?' · '+unknownCount:''}</button>
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
-        <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]));}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
+        <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]),id===HOME_BED_ITEM);}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
       </>}
       {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={homeAnchor} ponds={state?.customPonds} outdoor={state?.outdoorFixtures} highlands={state?.raisedTerrain} ramp={state?.highlandRamp}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は住まい、茶色の縁がある緑のマスは造成した高台です。','Orange marks your location, X marks dig spots, brown tiles are gardens, the green triangle is your home, and green tiles with brown edges are raised highlands.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは すまい、ちゃいろい ふちの みどりは たかだいだよ。')}</p>{state&&!cast&&!dive&&<><button data-open-island-paths onClick={openPaths}><Route size={16}/>{panelTitle('paths')}</button><button data-open-island-bridges onClick={openBridges}><Route size={16}/>{panelTitle('bridges')}</button><button data-open-island-ponds onClick={openPonds}><Route size={16}/>{panelTitle('ponds')}</button><button data-open-island-outdoor onClick={openOutdoors}><Route size={16}/>{panelTitle('outdoor')}</button><button data-open-island-highlands onClick={openHighlands}><Shovel size={16}/>{panelTitle('highlands')}</button></>}</>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}{state&&residentErrand(state,r.id)?.status==='accepted'?' · '+L('おつかい中','Errand active','おつかいちゅう'):''}</small></li>)}</ul>}
