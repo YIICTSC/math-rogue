@@ -1,3 +1,4 @@
+import type {IslandSeasonalPickup} from './islandSeasonalPickupVisual';
 import type {IslandPoint} from './engine';
 import type {PathStyle} from './islandPathCatalog';
 
@@ -39,6 +40,7 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  seasonalPickups?:readonly IslandSeasonalPickup[];
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
   highlands?:readonly IslandPoint[];

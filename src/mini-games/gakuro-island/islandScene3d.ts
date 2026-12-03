@@ -1,3 +1,4 @@
+import {createIslandSeasonalPickupView} from './islandSeasonalPickupVisual3d';
 import {ProtagonistModel} from '../../three/protagonistModel';
 import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import * as T from 'three';
@@ -421,6 +422,10 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
     lastDraw=now;resize();
     const props=read(), pos=props.state.position;
+    syncSeasonal(props);
+    const seasonal=seasonalView.displayed();
+    const stamp=seasonal.models+','+seasonal.shapes;
+    if(host.dataset.islandSeasonalDrawn!==stamp)host.dataset.islandSeasonalDrawn=stamp;
     syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncHighlands(props.highlands,props.highlandRamp);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
@@ -529,6 +534,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.render(scene,camera);
     if(!bakedStats){host.dataset.islandDrawCalls=String(renderer.info.render.calls);bakedStats=true;}
   }
+  const seasonalView=createIslandSeasonalPickupView(scene,{lowQuality:low,groundY:(x,z)=>{
+    const tile=get(x,z);
+    return tile==='grass'?tileHeight(tile):undefined;
+  }});
+  seasonalView.update(initial.seasonalPickups??[]);
+  let seasonalReference=initial.seasonalPickups;
+  const syncSeasonal=(props:IslandSceneProps)=>{
+    if(seasonalReference===props.seasonalPickups)return;
+    seasonalReference=props.seasonalPickups;seasonalView.update(seasonalReference??[]);
+  };
   const disposeBridgeRamps=attachIslandBridgeRamps(scene,host,initial.bridgeAxes,get,low);
   frame=requestAnimationFrame(run);
   return ()=> {
@@ -541,7 +556,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     hero.dispose();delete host.dataset.islandHeroReady;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
     scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
