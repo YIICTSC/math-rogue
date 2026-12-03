@@ -7,12 +7,12 @@ export interface HomeRoom {readonly level:HomeLevel;readonly width:number;readon
 const TENT:HomeRoom=Object.freeze({level:0,width:HOME_WIDTH,depth:HOME_DEPTH,door:HOME_DOOR});
 const HOUSE:HomeRoom=Object.freeze({level:1,width:9,depth:9,door:Object.freeze({x:3,z:8})});
 export const roomForHomeLevel=(level:HomeLevel):HomeRoom=>level===1?HOUSE:TENT;
-export const HOME_ITEMS=['bench','lantern'] as const;
+export const HOME_ITEMS=['bench','lantern','studyDesk'] as const;
 export type HomeItem=typeof HOME_ITEMS[number];
 export type HomeRotation=0|1|2|3;
 export interface HomeFurniture extends IslandPoint {item:HomeItem;rotation:HomeRotation}
 const id=({x,z}:IslandPoint)=>x+','+z;
-export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern';
+export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern'||item==='studyDesk';
 export const isHomeRotation=(rotation:unknown):rotation is HomeRotation=>rotation===0||rotation===1||rotation===2||rotation===3;
 export const inHome=(p:IslandPoint,room:HomeRoom=TENT)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<room.width&&p.z<room.depth;
 export function homeFurnitureCells(f:HomeFurniture):IslandPoint[] {

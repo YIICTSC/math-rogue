@@ -79,6 +79,7 @@ export const ISLAND_ITEMS={
   ...FISH_ITEMS,rod:{name:'つりざお',price:5},
   wood:{name:'木材',price:12},stone:{name:'石',price:9},flower:{name:'花',price:15},shell:{name:'貝がら',price:18},
   bouquet:{name:'花束',price:60},bench:{name:'木のベンチ',price:75},charm:{name:'海のチャーム',price:55},
+  studyDesk:{name:'学習机',price:0},
 } as const;
 export type Item=keyof typeof ISLAND_ITEMS;
 const BASE_ITEMS=new Set<Item>(['wood','stone','flower','shell','bouquet','bench','charm']);
@@ -90,6 +91,7 @@ export const ISLAND_RECIPES={
   rod:{name:'つりざお',cost:{wood:1},output:'rod'},
   bouquet:{name:'花束',cost:{flower:3},output:'bouquet'},
   bench:{name:'木のベンチ',cost:{wood:4,stone:1},output:'bench'},
+  studyDesk:{name:'学習机',cost:{wood:3,stone:1},output:'studyDesk'},
   charm:{name:'海のチャーム',cost:{shell:2,flower:1},output:'charm'},
 } as const satisfies Record<string,{name:string;cost:Partial<Record<Item,number>>;output:Item}>;
 export type RecipeId=keyof typeof ISLAND_RECIPES;
@@ -370,7 +372,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
 const nearEntity=(state:IslandState,id:string)=>getIsland(state.seed).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
 export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
   if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
-  if(item===UNASSESSED_FOSSIL||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
+  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
     return result(state,'not-enough-items','売る品物が足りません。');
   const earned=ISLAND_ITEMS[item].price*amount;
   if(state.coins+earned>MAX_COINS)return result(state,'full','コインをこれ以上持てません。');
