@@ -1,3 +1,4 @@
+import { cannedTrace } from '../../src/mini-games/after-school-rush/action/rocketTrace';
 import { cloudReading, cloudRate, type ReleaseEdge } from '../../src/mini-games/after-school-rush/action/cloudRelease';
 import type { Active } from '../../src/mini-games/after-school-rush/engine';
 import { actionWorld, courseRallyPhase, duelPhase, meleeReach, fishX, fishingWindow, golfMeter, nextBeat, noteLane, parryPhase, parryWindow, pitchBall, pitchPeriod, S, timingGoal, timingX } from '../../src/mini-games/after-school-rush/action/physics';
@@ -5,7 +6,8 @@ export function actionDriver(stage: Active) {
   const s = stage.round.state, spec = stage.round.entry.game.action!, world = actionWorld(spec, s), t = s[S.T];
   let x = 0, y = 0, a = false, b = false, edge: ReleaseEdge | undefined;
   const drop=spec.notebookRoute ? {piece:s[S.SCORE],slot:s[S.SCORE]} : undefined;
-  if (drop) return {x,y,a,b,edge,drop};
+  const trace=spec.rocketTrace?cannedTrace(spec.tier??0,s[S.SEED]):undefined;
+  if (drop||trace) return {x,y,a,b,edge,drop,trace};
   const dx = (to: number, from: number, margin = 15) => Math.abs(to - from) < margin ? 0 : Math.sign(to - from);
   const toward = (tx: number, ty: number) => {
     const vx = tx - s[S.X], vy = ty - (s[S.Y] - 35), len = Math.hypot(vx, vy);
@@ -131,5 +133,5 @@ export function actionDriver(stage: Active) {
       break;
     }
   }
-  return { x, y, edge, drop, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
+  return { x, y, edge, drop, trace, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
 }

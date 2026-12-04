@@ -14,7 +14,7 @@ function Ball({ p, kind }: { p: Point; kind: string }) { return <div className="
 export function CrossoverScene({ spec, state: s, world: w, mode }: { spec: ActionSpec; state: State; world: World; mode: LanguageMode }) {
  const f=spec.family,t=s[S.T],l=(ja:string,en:string,hira?:string)=>gameText(mode,[ja,en,hira]);
  const kartFinishTop=-8+Math.max(0,Math.min(1,s[S.PROGRESS]/(1500*spec.goal)))*92;
- if (spec.notebookRoute) return null;
+ if (spec.notebookRoute || spec.rocketTrace) return null;
  if (spec.cloudRelease) return <CloudReleaseBoard spec={spec} state={s} mode={mode} />;
  if (spec.courseChoice) return <CourseRallyScene spec={spec} state={s} mode={mode} />;
  const sport=f==='bat'?'baseball':f==='soccer'?'soccer':f==='volley'?'volleyball':null;

@@ -14,6 +14,7 @@ export type ActionSpec = {
   courseChoice?: true;
   cloudRelease?: true;
   notebookRoute?: true;
+  rocketTrace?: true;
 };
 export type Point = { x: number; y: number };
 export type Platform = { x: number; y: number; w: number };

@@ -1,4 +1,5 @@
 import { clamp, type Clock, type Mechanic, type State } from '../originals/model';
+import { replayTrace, rocketTrace, type TracePoint } from './rocketTrace';
 import { notebookRoute, routeCompletion, ROUTE_START } from './notebookRoute';
 import { cloudSpec, judgeCloud, type ReleaseEdge } from './cloudRelease';
 import { readCourseRally, pickCourse } from './courseRally';
@@ -205,7 +206,7 @@ function contact(s: number[], enemy: Point, now: number, kind: 1 | 2) {
 }
 export function actionInput(spec: ActionSpec, state: State, event: ActionControl, clock: Clock): State {
   const s = [...state], t = clock.now, level = tierOf(spec);
-  if (s[S.RESULT] || spec.notebookRoute || cloudSpec(spec)) return s;
+  if (s[S.RESULT] || spec.notebookRoute || spec.rocketTrace || cloudSpec(spec)) return s;
   if (spec.courseChoice) {
     if (event.kind === 'stick') return s;
     const shot = courseRallyPhase(spec, s, t);
@@ -512,6 +513,13 @@ function integrate(spec: ActionSpec, s: number[], dt: number, t: number) {
   s[S.MOVED] += Math.hypot(s[S.X] - oldX, s[S.Y] - oldY) + (spec.family === 'balance' ? Math.abs(s[S.AX]) * dt * 100 : 0);
 }
 
+export function rocketTraceComplete(spec:ActionSpec,state:State,points:readonly TracePoint[]):State{
+  if(!spec.rocketTrace||state[S.RESULT])return state;
+  const c=rocketTrace(tierOf(spec),state[S.SEED]), trace=replayTrace(c,points);
+  if(trace.error||trace.next!==c.gates.length)return state;
+  const next=[...state];next[S.SCORE]=1;win(next);return next;
+}
+
 export function routeActionDrop(spec:ActionSpec,state:State,piece:number,slot:number):State {
   if(!spec.notebookRoute || state[S.RESULT])return state;
   const next=[...state], route=notebookRoute(tierOf(spec),state[S.SEED]);
@@ -539,7 +547,7 @@ export function cloudActionEdge(spec: ActionSpec, state: State, edge: ReleaseEdg
 
 export function actionTick(spec: ActionSpec, state: State, clock: Clock): State {
   const s = [...state];
-  if (spec.courseChoice || spec.notebookRoute || cloudSpec(spec)) {
+  if (spec.courseChoice || spec.notebookRoute || spec.rocketTrace || cloudSpec(spec)) {
     if (!s[S.RESULT]) s[S.T] = Math.max(s[S.T], clock.now);
     return s;
   }

@@ -149,7 +149,7 @@ const EXPANSIONS: readonly (readonly Expansion[])[] = [
     ["実験室の反発ボール","Lab rebound ball","じっけんしつのはんぱつボール","volley"],
     ["泡の空中散歩","Bubble air walk","あわのくうちゅうさんぽ","flap"],
     ["化石を掘り出せ","Unearth the fossil","かせきをほりだせ","mining"],
-    ["ロケット便フック","Rocket hook express","ロケットびんフック","grapple"],
+    ["ロケットの航跡","Rocket trail","ロケットの こうせき","grapple","crystal"],
     ["電撃の切り返し","Spark riposte","でんげきのきりかえし","parry"],
   ],
   [
@@ -234,7 +234,11 @@ function makeGame(row: Design, id: string, variant: number, boss = false, readin
   if (cloudRelease) { spec.cloudRelease = true; spec.axis = 'none'; }
   const notebookRoute = family === 'grapple' && id === 'cross-13' && variant === 126;
   if (notebookRoute) { spec.notebookRoute=true; spec.axis='none'; spec.seconds=12; spec.goal=2; }
-  return { id, title:L(ja,en,reading), cue: notebookRoute
+  const rocketTrace = family==='grapple' && id==='cross-13' && variant===182;
+  if(rocketTrace){spec.rocketTrace=true;spec.axis='none';spec.seconds=12;}
+  return { id, title:L(ja,en,reading), cue: rocketTrace
+    ? L('★から出発。番号順に一筆でなぞろう！','Draw one line from ★, following the numbers!','★から しゅっぱつ。ばんごうじゅんに ひとふでで なぞろう！')
+    : notebookRoute
     ? L('橋の部品をつかみ、左から道をつなごう！','Drag bridge pieces to build a path from left to right!','はしの ぶひんを つかみ、ひだりから みちを つなごう！')
     : cloudRelease
     ? L('押し続けて気球を上げ、指定の雲で離そう！', 'Hold to raise the balloon. Release at the marked cloud!', 'おしつづけて ききゅうを あげ、しるしの くもで はなそう！')

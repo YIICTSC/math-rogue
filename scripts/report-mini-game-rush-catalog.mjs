@@ -57,14 +57,14 @@ const rows = [['ID','名称','状態','章','担当キャラID','エンジン族
 
 for (const entry of [...CATALOG, ...RUSH_ORIGINAL_ENTRIES]) {
   const { game, chapter, key } = entry, a = game.action;
-  const r = a?.notebookRoute ? ['端の形・出口へのつながり・低いアーチ', 'notebook-route-drag', '部品をドラッグし、左から枠をつないで出口へ'] : a?.cloudRelease ? ['指定雲の高さと観測口の状態', 'cloud-hold-release', '長押しで上げ、指定雲の範囲かつ開いている観測口で離す'] : a ? families[a.family] : specials[game.id];
+  const r = a?.rocketTrace ? ['通過順と線分が横切る×枠', 'rocket-continuous-trace', '★から番号順に連続線を通し、×枠に触れず旗へ'] : a?.notebookRoute ? ['端の形・出口へのつながり・低いアーチ', 'notebook-route-drag', '部品をドラッグし、左から枠をつないで出口へ'] : a?.cloudRelease ? ['指定雲の高さと観測口の状態', 'cloud-hold-release', '長押しで上げ、指定雲の範囲かつ開いている観測口で離す'] : a ? families[a.family] : specials[game.id];
   assert(r, 'Missing individual catalog rule for ' + key);
   rows.push([
     key, game.title[0], game.boss ? '既存ボス' : rotation.has(key) ? a ? '既存物理・ミックス対象' : '既存選抜・ミックス専用' : '既存物理',
-    THEMES[chapter].name[0], castFor(entry).id, a?.family ?? rushCategory(entry), (a?.cloudRelease||a?.notebookRoute) ? r[1] : a ? rushActionRuleGroup(a.family) : game.id,
-    a?.notebookRoute ? 'ドラッグして枠へ／Tab＋Enter' : a?.cloudRelease ? 'Z/Space または画面を長押し→離す' : a ? [a.axis === 'none' ? '' : a.stick[0], a.a[0], a.b[0]].filter(Boolean).join('＋') : '画面選択／キー',
+    THEMES[chapter].name[0], castFor(entry).id, a?.family ?? rushCategory(entry), (a?.cloudRelease||a?.notebookRoute||a?.rocketTrace) ? r[1] : a ? rushActionRuleGroup(a.family) : game.id,
+    a?.rocketTrace ? '一筆なぞり／Enter＋矢印' : a?.notebookRoute ? 'ドラッグして枠へ／Tab＋Enter' : a?.cloudRelease ? 'Z/Space または画面を長押し→離す' : a ? [a.axis === 'none' ? '' : a.stick[0], a.a[0], a.b[0]].filter(Boolean).join('＋') : '画面選択／キー',
     r[0], a ? r[2] + '（設定目標 ' + a.goal + '）' : r[1], a ? '制限時間・該当ルールの失敗／体力消失' : r[2],
-    game.seconds ?? 10, a?.notebookRoute ? '個別3段階: 型見本、入口出口の形、低いアーチの制約' : a?.cloudRelease ? '個別3段階: 指定高さ、雲2つから★、観測口の開閉' : game.id === 'lens-focus' ? '個別3段階: 通常、予告フェイント、逆ルール。種で本番の順番変化' : a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
+    game.seconds ?? 10, a?.rocketTrace ? '個別3段階: 経路ガイド、番号順、禁止枠と迂回' : a?.notebookRoute ? '個別3段階: 型見本、入口出口の形、低いアーチの制約' : a?.cloudRelease ? '個別3段階: 指定高さ、雲2つから★、観測口の開閉' : game.id === 'lens-focus' ? '個別3段階: 通常、予告フェイント、逆ルール。種で本番の順番変化' : a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
       'ミックス全体の加速。選択・記憶の選択肢順は種で変化。個別3段階は要設計',
     a ? [THEMES[chapter].art, a.item, a.hazard].join(' / ') : game.mechanic.layout + ' / ' + game.icon,
     ['BGM: 共通管理', ...new Set(['start','action','score','hurt','clear']
