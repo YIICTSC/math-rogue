@@ -130,6 +130,31 @@ try {
     const world=fixture(lesson.fixture), result=play(world,lesson.solution);
     if(!C.lessonPassed(lesson,world,'lab',result))failed.push(`${lesson.id} ${lesson.name[1]} ${JSON.stringify(result.error??result.variables)}`);
   }
+  const movementCases=[
+    [[], {x:30,y:0,z:28},0],
+    [[step('turnRight')], {x:31,y:0,z:29},1],
+    [[step('stepForward'),step('turnRight'),step('turnRight')], {x:30,y:0,z:29},2],
+    [[step('turnLeft')], {x:29,y:0,z:29},3],
+    [[step('faceDirection','up')], {x:30,y:0,z:28},0],
+  ];
+  for(const [turns,expected,facing] of movementCases){
+    const world=fixture('flat');
+    const report=play(world,document(step('summon'),...turns,step('stepForward')));
+    assert.equal(report.status,'done',JSON.stringify({turns,error:report.error}));
+    assert.deepEqual(world.players.lab.codeLabAgent.cell,expected);
+    assert.equal(world.players.lab.codeLabAgent.facing,facing);
+  }
+  const vertical=fixture('flat');
+  assert.equal(play(vertical,document(step('summon'),step('stepUp'))).status,'done');
+  assert.deepEqual(vertical.players.lab.codeLabAgent.cell,{x:30,y:1,z:29});
+  const beginner=lessons.filter(l=>l.level===2).slice(0,4);
+  assert.deepEqual(beginner.map(l=>l.name[1]),['Workshop floor','Square flower bed','Timber tower','Workshop floor: world XYZ']);
+  assert.deepEqual(beginner[0].objective,beginner[3].objective);
+  assert.deepEqual(beginner.map(l=>l.objective.cells.length),[8,8,4,8]);
+  const oldBed=fixture('flat');
+  const oldBedResult=play(oldBed,document(step('summon'),step('go',{x:30,y:0,z:25}),step('shape','square',{x:28,y:0,z:26},{x:3,y:1,z:3},'dirt',true)));
+  assert(C.lessonPassed(beginner[1],oldBed,'lab',oldBedResult),'An old flower-bed project must still clear');
+  console.log('PASS robot-relative axes, yaw-independent XYZ bridge, and legacy flower-bed lesson');
   const examples=C.LAB_SAMPLES;
   assert(examples.length>=30);
   const sampleFailures=[];

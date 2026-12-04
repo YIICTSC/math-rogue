@@ -13,6 +13,11 @@ const op = (label: LabWords, inputs: readonly LabType[], output?: LabType): LabO
 export const LAB_CATALOG = {
   agent: {
     summon: op(['ガクロイドを呼ぶ', 'Call Gakuroid', 'ガクロイドを よぶ'], []),
+    stepForward: op(['まえに1マス','Forward 1 tile','まえに 1 マス'], []),
+    turnRight: op(['右をむく','Turn right','みぎを むく'], []),
+    turnLeft: op(['左をむく','Turn left','ひだりを むく'], []),
+    stepUp: op(['上に1段','Up 1 level','うえに 1 だん'], []),
+    layForward: op(['足元に敷きながら前に1マス','Build under the next tile','あしもとに しきながら まえに 1 マス'], []),
     moveDirection: op(['方向に移動する（方向・歩数）','Move (direction, steps)','うごく（ほうこう・かず）'], ['text','number']),
     faceDirection: op(['向きを変える','Face direction','むきを かえる'], ['text']),
     jumpDirection: op(['方向に跳ぶ','Jump in direction','えらんだ ほうこうに とぶ'], ['text']),
