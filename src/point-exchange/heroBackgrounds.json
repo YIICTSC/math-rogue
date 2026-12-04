@@ -403,5 +403,29 @@
       "Ignis and the basketball ace on the sunlit court",
       "イグニスと バスケぶエースの ひかりの コート"
     ]
+  },
+  {
+    "heroId": "dungeons2-orion",
+    "styleId": "cast-2",
+    "guests": [
+      "high-school-librarian"
+    ],
+    "name": [
+      "オリオンと文芸部書記の物語の灯",
+      "Orion and the literary secretary keep a story alight",
+      "オリオンと ぶんげいぶしょきの ものがたりの あかり"
+    ]
+  },
+  {
+    "heroId": "nagi",
+    "styleId": "cast-8",
+    "guests": [
+      "high-school-gardener"
+    ],
+    "name": [
+      "ナギと園芸部部長の海辺の花",
+      "Nagi and the gardening captain’s seaside flowers",
+      "ナギと えんげいぶぶちょうの うみべの はな"
+    ]
   }
 ]
