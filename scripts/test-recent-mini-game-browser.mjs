@@ -73,7 +73,10 @@ async function validateBounds(p){
     const box=bounds(control);
     const other=[...document.querySelectorAll('.start-menu-root button, .start-menu-root a[href], .start-menu-playtime')].filter(e=>e!==control&&e.getClientRects().length);
     const actionable=(e,b)=>{const x=Math.max(box.x,b.x)+2,y=Math.max(box.y,b.y)+2;return document.elementsFromPoint(x,y).some(hit=>hit===e||e.contains(hit));};
-    return {viewport:[innerWidth,innerHeight],box, overlaps:other.filter(e=>{const b=bounds(e);return intersects(box,b)&&actionable(e,b);}).map(e=>e.textContent.trim().slice(0,80))};
+    const hit = document.elementFromPoint(box.x+box.w/2,box.y+box.h/2);
+    const controlHit = hit===control || control.contains(hit);
+    const panel=document.querySelector('.start-menu-button-panel');
+    return {viewport:[innerWidth,innerHeight],box,controlHit,panel:bounds(panel), overlaps:other.filter(e=>{const b=bounds(e);return intersects(box,b)&&actionable(e,b);}).map(e=>e.textContent.trim().slice(0,80))};
   });
 }
 try{
@@ -107,6 +110,28 @@ try{
     }
     await recent(p).locator('img').evaluate(async img=>{ await img.decode(); });
     await p.screenshot({path:join(out,`recent-title-${w}.png`)});
+    if(w===1280){
+      for(const [width,height] of [[1920,1080],[1280,480],[1101,500],[320,568]]){
+        await p.setViewportSize({width,height});
+        const adaptive=await validateBounds(p);
+        assert(adaptive.controlHit,'Shortcut should be the visible hit target');
+        assert.deepEqual(adaptive.overlaps,[]);
+        assert(adaptive.box.right<=width && adaptive.box.bottom<=height);
+        if(width>=1101){
+          assert(adaptive.box.w>=178 && adaptive.box.h>=56,'Desktop shortcut remains readable');
+          assert(adaptive.panel.y>=48,'Desktop action panel starts below the toolbar');
+          assert(adaptive.panel.bottom<=adaptive.box.y,'Action panel stops before the shortcut');
+        }
+        await p.screenshot({path:join(out,`recent-title-${width}x${height}.png`)});
+        report.views.push({width,height,adaptive,status:'PASS adaptive title'});
+      }
+      await p.setViewportSize({width:w,height:h});
+      await p.reload({waitUntil:'domcontentloaded'});
+      await recent(p).waitFor();
+      assert.equal(await getId(p),'LEARNING_TCG','Shortcut persists across reload after play');
+      await dismiss(p);
+    }
+
     if(w>=961){await recent(p).focus();await p.keyboard.press('Enter');}
     else await recent(p).tap();
     await setupGame(p);
