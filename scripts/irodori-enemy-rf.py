@@ -13,6 +13,8 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+from irodori_rf_number_diagnostics import numeric_orthography_review
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/irodori-enemy-rf-manifest.json"
 BATCH = ROOT / "docs/irodori-enemy-rf-batch.json"
@@ -161,8 +163,10 @@ def worker():
             word_end=max((w["end"] for w in words),default=0)
             tail=max(0,last_sound-word_end)
             passed=exact and bool(words) and not gaps and 0.25<=dur<=q["max_seconds"] and rms>0.001 and clip<0.001 and tail<=0.55
+            diagnostic = numeric_orthography_review(q.get("line_id"), q["text"], txt, expected, actual) if not exact else None
+            review = {"number_diagnostic": diagnostic} if diagnostic is not None else {}
             print(json.dumps(dict(passed=bool(passed),transcript=txt,reading=actual,expected_reading=expected,exact=exact,
-                duration=dur,rms=rms,peak=peak,clip_fraction=clip,words=words,gaps=gaps,last_sound=last_sound,tail_after_asr=tail),ensure_ascii=False),flush=True)
+                duration=dur,rms=rms,peak=peak,clip_fraction=clip,words=words,gaps=gaps,last_sound=last_sound,tail_after_asr=tail,**review),ensure_ascii=False),flush=True)
         except Exception as exc:
             print(json.dumps({"passed":False,"error":str(exc)},ensure_ascii=False),flush=True)
 
@@ -197,8 +201,8 @@ def main():
     checkpoint=Path(snapshot_download(repo_id=MODEL,revision=REVISION,allow_patterns=["model.safetensors","tokenizer/*","README.md"]))/"model.safetensors"
     runtime=InferenceRuntime.from_key(RuntimeKey(checkpoint=str(checkpoint),model_device="cpu",codec_device="cpu",model_precision="fp32",codec_precision="fp32"))
     qa=subprocess.Popen([str(a.asr_python),str(Path(__file__).resolve()),"--qa-worker"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
-    def inspect(path,text,seconds,expected_reading=None):
-        qa.stdin.write(json.dumps({"path":str(path),"text":text,"max_seconds":seconds+0.35,"expected_reading":expected_reading or text},ensure_ascii=False)+"\n");qa.stdin.flush()
+    def inspect(path,text,seconds,expected_reading=None,*,line_id=None):
+        qa.stdin.write(json.dumps({"path":str(path),"text":text,"max_seconds":seconds+0.35,"expected_reading":expected_reading or text,"line_id":line_id},ensure_ascii=False)+"\n");qa.stdin.flush()
         line=qa.stdout.readline()
         if not line: raise RuntimeError("ASR worker exited")
         return json.loads(line)
@@ -272,10 +276,10 @@ def main():
                         }
                         spoken=READING_OVERRIDES[rid] if round_index >= 4 and i == 0 and rid in READING_OVERRIDES else variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
                         wav=synth(spoken,cap,key,secs,refwav)
-                        raw=inspect(wav,row["text"],secs,READING_OVERRIDES.get(rid))
+                        raw=inspect(wav,row["text"],secs,READING_OVERRIDES.get(rid),line_id=rid)
                         ogg=out/(key+".ogg")
                         run(["ffmpeg","-v","error","-y","-i",str(wav),"-af","loudnorm=I=-18:TP=-1.5:LRA=7","-ac","1","-ar","48000","-c:a","libvorbis","-q:a","5",str(ogg)])
-                        encoded=inspect(ogg,row["text"],secs,READING_OVERRIDES.get(rid))
+                        encoded=inspect(ogg,row["text"],secs,READING_OVERRIDES.get(rid),line_id=rid)
                         entry={"path":row["path"],"text":row["text"],"speaker":speaker,"gender":row["gender"],
                             "seed":seed(key),"seconds":secs,"caption":cap,"asr_model":"medium","spoken_text":spoken,"raw":raw,"encoded":encoded,
                             "reference_sha256":ledger["references"][speaker]["sha256"],"sha256":sha(ogg)}
