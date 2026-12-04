@@ -493,5 +493,26 @@
       "The Basketball Ace and Riku’s Practice Day",
       "バスケぶエースと あまねりくの れんしゅうび"
     ]
+  },
+  {
+    "heroId": "high-school-bard",
+    "styleId": "garden",
+    "name": [
+      "放送部ディレクターと雨の音",
+      "The Broadcasting Director and the Sound of Rain",
+      "ほうそうぶディレクターと あめの おと"
+    ]
+  },
+  {
+    "heroId": "high-school-librarian",
+    "styleId": "cast-6",
+    "guests": [
+      "magic-leon"
+    ],
+    "name": [
+      "文芸部書記と神代レオンの物語のしおり",
+      "The Literary Secretary and Leon’s Bookmark",
+      "ぶんげいぶしょきと かみしろレオンの ものがたりの しおり"
+    ]
   }
 ]
