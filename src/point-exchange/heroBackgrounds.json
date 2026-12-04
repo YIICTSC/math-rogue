@@ -451,5 +451,26 @@
       "After the Rain with the Rebellious Student and Sera",
       "はんぎゃくの こうこうせいと しらみねセラの あめあがり"
     ]
+  },
+  {
+    "heroId": "high-school-caretaker",
+    "styleId": "stars",
+    "name": [
+      "生物部の先輩と星の庭",
+      "The Biology Club Senior and the Garden of Stars",
+      "せいぶつぶの せんぱいと ほしの にわ"
+    ]
+  },
+  {
+    "heroId": "high-school-assassin",
+    "styleId": "paper",
+    "guests": [
+      "magic-soma"
+    ],
+    "name": [
+      "謎めく転入生と御影颯真の紙の星",
+      "The Transfer Student and Soma’s Paper Stars",
+      "なぞめく てんにゅうせいと みかげそうまの かみの ほし"
+    ]
   }
 ]
