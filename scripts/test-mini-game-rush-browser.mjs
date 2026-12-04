@@ -36,7 +36,6 @@ const plans = {
   'after-class-roll': [[2750,'2']],
   'memory-cover': [[1800,'gem']],
   'high-five': [[475,null],[1325,null]],
-  'lens-focus': [[525,null]],
   'quiet-zone': [[900,1],[1750,2],[2500,1]],
   'bar-count': [[900,0],[1750,2]],
 };
@@ -54,7 +53,7 @@ try {
       const b=await loc.boundingBox(); assert(b && b.x>=0 && b.y>=0 && b.x+b.width<=width+1 && b.y+b.height<=height+1, JSON.stringify({ width,height,selector:String(loc),b })); return b;
     };
     try {
-      await p.addInitScript(()=>{window.__rushClock=1000;window.__answers=[];});
+      await p.addInitScript(()=>{window.__rushClock=1000;window.__answers=[];Math.random=()=>19/2**32;});
       await p.goto(base);
       await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor();
       const art = await p.locator('.asr-title-key-art').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
@@ -96,6 +95,30 @@ try {
       await step(1800);await step(1800);
       await p.locator('[data-asr-presentation=decision]').waitFor();
       assert.equal(await p.locator('.asr-action-stage').count(),0,'The next round is not an action reskin');
+      assert.equal((await state()).entry,'lens-focus','Seeded regular Mix rotation reaches the lens through ordinary gameplay');
+      const signal= p.locator('.asr-signal-lens-display');
+      await signal.waitFor();
+      await layout(signal);
+      assert.match(await p.locator('.asr-signal-lens-rule').innerText(),/● で押す.*▲ では待つ/);
+      // From actual play, use relative time (the regular route enters at its own READY boundary).
+      let logical = await p.evaluate(()=>__mixQA.stage.now-__mixQA.stage.since);
+      const toTime=async time=>{await step(time-logical);logical=time;};
+      for(const [index,start] of [1350,3400].entries()){
+        await toTime(start+100);
+        const tells=await signal.innerText();
+        assert.match(tells,/本番 [●▲]/);
+        const target=buttons.first();const size=await layout(target);
+        if(touch)assert(size.width>=44&&size.height>=44,'Signal touch target');
+        const note=await p.locator('.asr-signal-lens-rule').boundingBox(), screen=await signal.boundingBox();
+        assert(note.y+note.height<=screen.y || note.x+note.width<=screen.x || screen.x+screen.width<=note.x,'Rule and signal cannot cover each other');
+        if(output)await p.screenshot({path:join(output,`signal-lens-${tells.includes('●')?'go':'wait'}-${width}.png`)});
+        if(tells.includes('●')){
+          if(touch) await action(target); else await p.keyboard.press('1');
+        }
+        await toTime(start+1251);
+        if(index===0)assert.equal((await state()).tag,'play','One press or one wait alone never clears');
+      }
+      assert.equal((await state()).outcome,'clear');
       for (const [id,plan] of Object.entries(plans)) {
         await p.evaluate(id=>__mixQA.startOriginal(id),id);
         await p.locator('.asr-cabinet[data-asr-phase=ready]').waitFor();

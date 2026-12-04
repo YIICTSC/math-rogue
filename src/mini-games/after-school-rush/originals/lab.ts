@@ -1,3 +1,4 @@
+import { signalLensMechanic } from './signalLens';
 import { CYLINDER_CAPACITY } from '../sceneSignals';
 import {
   boss,
@@ -13,7 +14,6 @@ import {
   set,
   sprite,
   sum,
-  timed,
   triangle,
 } from './model';
 
@@ -81,23 +81,12 @@ export const lab = [
   ),
   O(
     'lens-focus',
-    'レンズの焦点',
-    'Lens Focus',
-    L('像が最も小さくなる位置で止めろ！', 'Stop where the image is smallest!'),
+    '合図レンズ',
+    'Signal Lens',
+    L('本番だけ！ ルールを見て押すか待つ', 'Real signals only! Read the rule, then press or wait', 'ほんばんだけ！ ルールを みて おすか まつ'),
     'reflex',
     'target',
-    timed(
-      'machine',
-      L('中心から離れるほど像が大きい', 'The image grows away from focus'),
-      [L('固定', 'Lock')],
-      2100,
-      (x) => ({
-        marker: x,
-        zone: [0.44, 0.56],
-        props: [piece(n('◉'.repeat(1 + Math.round(Math.abs(x - 0.5) * 7))))],
-      }),
-      (_, x) => Math.abs(x - 0.5) <= 0.06,
-    ),
+    signalLensMechanic,
   ),
   O(
     'parallel-lamps',

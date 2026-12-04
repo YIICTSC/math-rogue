@@ -157,3 +157,12 @@
 .asr-depth-booths[data-place="3"] .asr-booth-gate { left: 50%; opacity: 1; scale: 1.6; z-index: 1; }
 .asr-depth-booths[data-place="0"] .asr-booth-stage, .asr-depth-booths[data-place="3"] .asr-booth-stage { left: 21%; }
 .asr-depth-booths[data-place="3"] .asr-booth-gate { filter: drop-shadow(0 0 7px #ffe19a); }
+
+.asr-signal-lens{--asr-lens:45%}
+.asr-signal-lens-legend{position:absolute;z-index:4;inset:8% 7% auto;display:grid;justify-items:stretch;gap:4px;text-align:center}
+.asr-signal-lens-rule{justify-self:center;padding:.25em .6em;border-radius:7px;background:#232747;color:#fff8dc;font-size:clamp(.7rem,3.6cqh,1.05rem);line-height:1.2}
+.asr-signal-lens-display{display:grid;place-items:center;min-height:46px;padding:.3em .5em;border:2px solid #c4ccfa;border-radius:8px;background:#222640;color:#fff9da;text-align:center;font-size:clamp(.85rem,4.4cqh,1.45rem);line-height:1.15;font-weight:900}
+.asr-signal-lens[data-signal=good] .asr-signal-lens-display{background:#f8e16e;border-color:#fff9da;color:#302146}
+.asr-signal-lens[data-signal=warn] .asr-signal-lens-display{background:#622742;border-color:#ffd5da}
+.asr-original[data-game="lab/lens-focus"] .asr-original-note{display:none}
+.asr-cabinet[data-asr-presentation=decision] .asr-original[data-game="lab/lens-focus"] .asr-original-controls button{min-height:44px}

@@ -13,7 +13,7 @@ const picks:readonly Picked[]=[
  {category:'memory',chapter:1,id:'after-class-roll',seconds:8,hira:['おやすみの ひとの せき','でて こなかった ばんごうは？']},
  {category:'memory',chapter:4,id:'memory-cover',seconds:7,hira:['とじた ほんの ひょうし','まんなかの ほんの しるしを おぼえて！']},
  {category:'timing',chapter:3,id:'high-five',seconds:8,hira:['すれちがいの ハイタッチ','まんなかで であったら、ハイタッチ！ 2かい。']},
- {category:'timing',chapter:5,id:'lens-focus',seconds:7,hira:['レンズの しょうてん','しるしが まんなかの はんいに きたら おして！']},
+ {category:'timing',chapter:5,id:'lens-focus',seconds:7,hira:['あいずレンズ','ほんばんだけ！ ルールを みて おすか まつ']},
  {category:'planning',chapter:0,id:'quiet-zone',seconds:9,hira:['しずかな ぬけみち','ふめない ばしょを よけて、あしおと3いかで 3ほ！']},
  {category:'planning',chapter:7,id:'bar-count',seconds:8,hira:['しょうせつを みたせ','ちがう ながさを 2まい えらんで、ごうけい4に して！']},
 ];

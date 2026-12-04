@@ -42,7 +42,7 @@ const specials = {
   'after-class-roll': ['見なかった数字を保持', '出なかった番号を選ぶ', '番号違い・時間切れ'],
   'memory-cover': ['中央の記号を保持', '閉じる前に見た中央の記号を選ぶ', '記号違い・時間切れ'],
   'high-five': ['二者の合流予測', '合流したタイミングを2回とらえる', '判定窓外の入力・時間切れ'],
-  'lens-focus': ['可動マーカーの位置', 'マーカーが中央の窓内のとき押す', '判定窓外の入力・時間切れ'],
+  'lens-focus': ['本番と予告を区別し、図形とルールから押すか待つか判断', '押す合図に1回入力し、待つ合図は入力なしで通過', '早押し・待つ合図への入力・押す合図の見送り'],
   'quiet-zone': ['足音の合計と禁足セル', '禁足を避け、足音の予算内で3歩', '禁足・音量超過・時間切れ'],
   'bar-count': ['異なる長さの組合せ', '異なる2枚を選び長さの和を4にする', '同じ長さ・和の不一致・時間切れ'],
 };
@@ -64,7 +64,7 @@ for (const entry of [...CATALOG, ...RUSH_ORIGINAL_ENTRIES]) {
     THEMES[chapter].name[0], castFor(entry).id, a?.family ?? rushCategory(entry), a ? rushActionRuleGroup(a.family) : game.id,
     a ? [a.axis === 'none' ? '' : a.stick[0], a.a[0], a.b[0]].filter(Boolean).join('＋') : '画面選択／キー',
     r[0], a ? r[2] + '（設定目標 ' + a.goal + '）' : r[1], a ? '制限時間・該当ルールの失敗／体力消失' : r[2],
-    game.seconds ?? 10, a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
+    game.seconds ?? 10, game.id === 'lens-focus' ? '個別3段階: 通常、予告フェイント、逆ルール。種で本番の順番変化' : a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
       'ミックス全体の加速。選択・記憶の選択肢順は種で変化。個別3段階は要設計',
     a ? [THEMES[chapter].art, a.item, a.hazard].join(' / ') : game.mechanic.layout + ' / ' + game.icon,
     ['BGM: 共通管理', ...new Set(['start','action','score','hurt','clear']

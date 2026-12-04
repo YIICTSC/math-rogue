@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const contents="export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/rushRotation';";
+const contents="export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/rushRotation';export * from './src/mini-games/after-school-rush/originals/signalLens';";
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
@@ -61,11 +61,11 @@ const winning=(id,state,display)=>{
 };
 const casePlans={
  keyhole:[600], 'lost-name':[600], 'after-class-roll':[2750], 'memory-cover':[1800],
- 'high-five':[475,1325], 'lens-focus':[525], 'quiet-zone':[900,1750,2500], 'bar-count':[900,1750],
+ 'high-five':[475,1325], 'quiet-zone':[900,1750,2500], 'bar-count':[900,1750],
 };
 const wrongPlans={
  keyhole:[600,0], 'lost-name':[600,0], 'after-class-roll':[2750,0], 'memory-cover':[1800,0],
- 'high-five':[120,0], 'lens-focus':[120,0], 'quiet-zone':[700,0], 'bar-count':[1600,0],
+ 'high-five':[120,0], 'quiet-zone':[700,0], 'bar-count':[1600,0],
 };
 const display=(s,now)=>s.round.entry.game.mechanic.display(s.round.state,{now,before:now,dt:0});
 for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
@@ -77,6 +77,20 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
   assert.equal(playing.tag,'play');
   assert.equal(tick(playing,ready.round.duration+1).outcome,'time','No-input never wins: '+id);
   const end=Math.min(5000,ready.round.duration);
+  if(id==='lens-focus'){
+   assert.equal(tick(playing,4651).outcome,'mistake','No input must miss one real press, even after correctly waiting');
+   assert.equal(E.control(tick(playing,120),playing.since+120/playing.round.speed,'a').outcome,'mistake');
+   let s=playing;
+   for(let round=0;round<2;round++){
+    const w=E.signalLensWindow(s.round.state);
+    s=tick(s,w.start+100);
+    if(w.requiresPress)s=E.control(s,s.now,'a');
+    s=tick(s,w.end+1);
+   }
+   assert.equal(s.outcome,'clear');assert.equal(s.run.wins,playing.run.wins+1);
+   assert(s.run.score>playing.run.score&&s.points>0);
+   continue;
+  }
   let p=playing;for(let i=50;i<end;i+=50){p=tick(p,i);assert.equal(p.tag,'play');}
   if(E.rushCategory(e)==='memory'){
    assert(display(playing,100).buttons.every(b=>b.disabled));

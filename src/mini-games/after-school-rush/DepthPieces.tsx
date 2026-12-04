@@ -1,3 +1,4 @@
+import { gameText } from './copy';
 import type { CSSProperties } from 'react';
 import { Sprite } from './art';
 import { clamp } from './originals/model';
@@ -54,11 +55,16 @@ function Librarian({ scene, state, outcome }: SceneProps) {
   </div>;
 }
 
-function Focus({ scene }: SceneProps) {
-  const marker = scene.marker ?? .5;
-  const size = 12 + Math.abs(marker - .5) * 140;
-  return <div className="asr-depth-focus" style={{ '--asr-lens': `${12 + marker * 56}%`, '--asr-projection': `${size}px` } as CSSProperties}>
-    <Sprite name="ship-lantern" /><div className="asr-light-beam" /><div className="asr-optical-lens" /><div className="asr-optical-image" />
+function Focus({ scene, mode, outcome }: SceneProps) {
+  const signal = scene.props?.[0];
+  return <div className="asr-depth-focus asr-signal-lens" data-signal={signal?.mark} data-outcome={outcome}>
+    <Sprite name="ship-lantern" /><div className="asr-light-beam" /><div className="asr-optical-lens" />
+    <div className="asr-signal-lens-legend">
+      {scene.note && <strong className="asr-signal-lens-rule">{gameText(mode, scene.note)}</strong>}
+      <output className="asr-signal-lens-display" role="status" aria-live="polite">
+        {signal?.text && gameText(mode, signal.text)}
+      </output>
+    </div>
   </div>;
 }
 
