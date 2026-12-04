@@ -1,3 +1,4 @@
+import {normalizeWayforkRequest,type StoredWayforkRequest} from './fantasiaWayforkRequest';
 import {normalizeSluiceCompletion,type FantasiaSluiceCompletion} from './fantasiaSluice';
 import {normalizeRuinVictory,type RuinVictory} from './fantasiaRuinEncounter';
 import {normalizeFantasiaDiscoveries,type FantasiaDiscovery} from './fantasiaDiscoveryIds';
@@ -7,7 +8,7 @@ import {validFantasiaMinute} from './fantasiaTime';
 
 export const FANTASIA_SAVE_KEY = 'gakuro-fantasia:save:v1';
 export type FantasiaSavePosition = {x: number; z: number; yaw: number; pitch: number};
-export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion};
+export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; wayforkRequest?:StoredWayforkRequest; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion};
 
 export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
   if (!raw || raw.length > 2048) return null;
@@ -18,6 +19,7 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     if (![x,z,yaw,pitch].every((v) => typeof v === 'number' && Number.isFinite(v)) ||
         Math.abs(x) > 10_000 || Math.abs(z) > 10_000 || Math.abs(yaw) > 10_000 || Math.abs(pitch) > Math.PI / 2) return null;
     const hero = normalizeFantasiaHero(p.hero);
+    const wayforkRequest=normalizeWayforkRequest(p.wayforkRequest);
     const villageRequest=normalizeStoredRequestStage(p.villageRequest);
     const ruinVictory=normalizeRuinVictory(p.ruinVictory);
     const discoveries=normalizeFantasiaDiscoveries(p.discoveries,Boolean(ruinVictory));
@@ -27,6 +29,7 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
       ...(sluiceCompletion ? {sluiceCompletion} : {}),
       ...(discoveries.length ? {discoveries} : {}),
       ...(villageRequest ? {villageRequest} : {}),
+      ...(wayforkRequest ? {wayforkRequest} : {}),
       ...(hero !== 'traveler' ? {hero} : {}),
       ...(validFantasiaMinute(p.worldMinute) ? {worldMinute:p.worldMinute} : {})};
   } catch {

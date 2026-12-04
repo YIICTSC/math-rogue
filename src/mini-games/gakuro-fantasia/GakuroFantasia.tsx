@@ -1,3 +1,5 @@
+import FantasiaWayforkDialog from './FantasiaWayforkDialog';
+import {advanceWayforkRequest,nearbyWayforkTarget,WAYFORK_REQUEST_ID,wayforkWords,type WayforkStage,type WayforkAction,type WayforkTarget} from './fantasiaWayforkRequest';
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import type {LanguageMode} from '../../types';
@@ -35,10 +37,11 @@ const Training = lazy(() => import('./FantasiaTraining').catch(() => ({default: 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
-type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
+const isWayforkTarget=(target:unknown):target is WayforkTarget=>target==='wayfork-resident'||target==='wayfork-landmark';
+type ExploreTarget=RequestTarget|WayforkTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
 type ExploreDialog=ExploreTarget|'journal'|'sluice';
-const exploreTarget=(stage:RequestStage,snapshot:FantasiaSnapshot|null,allowCourt:boolean,allowDivider:boolean):ExploreTarget|null=>
-  nearbyRequestTarget(stage,snapshot)??nearbyDiscovery(snapshot,allowCourt,allowDivider)??(canUseFantasiaInn(snapshot)?'inn':canOpenFieldTraining(snapshot)?'training-entry':canOpenRuinEncounter(snapshot)?'ruin-entry':null);
+const exploreTarget=(stage:RequestStage,snapshot:FantasiaSnapshot|null,allowCourt:boolean,allowDivider:boolean,wayfork:WayforkStage):ExploreTarget|null=>
+  nearbyRequestTarget(stage,snapshot)??nearbyDiscovery(snapshot,allowCourt,allowDivider)??(canUseFantasiaInn(snapshot)?'inn':canOpenFieldTraining(snapshot)?'training-entry':canOpenRuinEncounter(snapshot)?'ruin-entry':null)??nearbyWayforkTarget(wayfork,snapshot);
 
 function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   languageMode: LanguageMode; initial: FantasiaSave | null; hero: FantasiaHero; expectedSlot:string|null|undefined; onExit: () => void;
@@ -54,6 +57,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const pauseRef = useRef(false);
   const [paused,setPaused] = useState(false);
   const requestStage = useRef<RequestStage>(initial?.villageRequest??'offered');
+  const ongoingWayfork=useRef<WayforkStage>(initial?.wayforkRequest?.stage??'offered');
+  const [wayfork,setWayfork]=useState<WayforkStage>(ongoingWayfork.current);
+  const [wayforkFailed,setWayforkFailed]=useState(false);
   const conversation = useRef<ExploreDialog|null>(null);
   const [discoveries,setDiscoveries]=useState<readonly FantasiaDiscovery[]>(initial?.discoveries??[]);
   const discoveryRef=useRef(discoveries);
@@ -83,8 +89,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current) => {
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{})};
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current,wayforkProgress:WayforkStage=ongoingWayfork.current) => {
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(wayforkProgress==='offered'?{}:{wayforkRequest:{id:WAYFORK_REQUEST_ID,stage:wayforkProgress}})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -138,7 +144,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const closingSluice=conversation.current==='sluice';
     if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
     const restoreCanvasFocus=closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
-    conversation.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
+    conversation.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);setWayforkFailed(false);
     release();runtime.current?.setPaused(false);
     if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
     if(restoreCanvasFocus)requestAnimationFrame(()=>host.current?.querySelector('canvas')?.focus({preventScroll:true}));
@@ -181,7 +187,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const openRequest = () => {
     const mounted=runtime.current;
     if(!mounted)return;
-    const target=exploreTarget(requestStage.current,mounted.getSnapshot(),Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)));
+    const target=exploreTarget(requestStage.current,mounted.getSnapshot(),Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)),ongoingWayfork.current);
     if(target)openExploreDialog(target);
   };
   const startFieldTraining = () => {
@@ -203,8 +209,19 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     if(!fieldTraining.current)return;
     fieldTraining.current=false;setInTraining(false);closeRequest();
   };
+  const applyWayfork=(action:WayforkAction)=>{
+    const target=conversation.current,current=runtime.current?.getSnapshot();
+    if(!isWayforkTarget(target)||!current||document.hidden)return;
+    const next=advanceWayforkRequest(ongoingWayfork.current,target,action,current);
+    if(next===ongoingWayfork.current)return;
+    if(persist(current,current.worldMinute,requestStage.current,discoveryRef.current,true,ruinVictory.current,sluiceCompletion.current,next)!=='saved'){
+      setWayforkFailed(true);return;
+    }
+    setWayforkFailed(false);ongoingWayfork.current=next;setWayfork(next);
+    if(action==='accept'||action==='abandon')closeRequest();
+  };
   const applyRequest = (action:RequestAction) => {
-    if (!conversation.current||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry'||conversation.current==='sluice') return;
+    if (!conversation.current||isWayforkTarget(conversation.current)||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry'||conversation.current==='sluice') return;
     const current=runtime.current?.getSnapshot()??null;
     if (nearbyRequestTarget(requestStage.current,current)!==conversation.current) return;
     const next=advanceVillageRequest(requestStage.current,action,current);
@@ -230,7 +247,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active) return;
       latest.current = s;
-      setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
+      setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)),ongoingWayfork.current));
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
       node.dataset.fantasiaYaw = String(s.position.yaw);
@@ -414,8 +431,12 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         L('この端末に保存しました','Saved on this device','このたんまつに ほぞんしました') :
         L('保存できません。この端末の保存設定を確認してください。','Could not save. Check this device’s storage settings.','ほぞんできません。たんまつの ほぞんせっていを たしかめてください。')}</p>}
       <p className="gf-keyboard">{controls}</p>
-      {(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
-        {stage!=='offered'&&<aside className="gf-request-note" data-fantasia-objective={stage}
+      {(nearby||stage!=='offered'||wayfork==='accepted'||wayfork==='observed')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
+        {(wayfork==='accepted'||wayfork==='observed')&&(stage==='offered'||stage==='completed')&&<aside className="gf-request-note" data-wayfork-stage={wayfork}>
+          <strong>{requestWords(wayforkWords.title,languageMode)}</strong>
+          <span>{requestWords(wayforkWords[wayfork==='accepted'?'accepted':'return'],languageMode)}</span>
+        </aside>}
+        {stage!=='offered'&&(stage!=='completed'||(wayfork!=='accepted'&&wayfork!=='observed'))&&<aside className="gf-request-note" data-fantasia-objective={stage}
           aria-label={L('依頼の目標','Request objective','おねがいの めあて')}>
           <strong>{stage==='completed'?L('依頼完了','Request complete','おねがいを たっせいしたよ'):requestWords(villageRequest.title,languageMode)}</strong>
           <span>{requestWords(villageRequest.notes[stage],languageMode)}</span>
@@ -423,7 +444,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         {nearby==='waterDivider'&&discoveries.includes('waterDivider')&&
           <button type="button" data-fantasia-open-sluice="" onClick={openSluice}>{requestWords(sluiceWords.enter,languageMode)}</button>}
         {nearby&&<button type="button" data-fantasia-interact={nearby} onClick={openRequest}>
-          {isFantasiaDiscovery(nearby)?requestWords(discoveryCopy(nearby).interact,languageMode):nearby==='inn'?requestWords(fantasiaInnWords.interact,languageMode):nearby==='training-entry'?requestWords(fieldTrainingWords.enter,languageMode):nearby==='ruin-entry'?requestWords(ruinEncounterWords.enter,languageMode):nearby==='resident'?L('ミナと話す','Talk to Mina','ミナと はなす'):L('灯りを調べる','Inspect lantern','あかりを しらべる')}<kbd aria-hidden="true">R</kbd>
+          {isWayforkTarget(nearby)?requestWords(wayforkWords[nearby==='wayfork-resident'?'talk':'check'],languageMode):isFantasiaDiscovery(nearby)?requestWords(discoveryCopy(nearby).interact,languageMode):nearby==='inn'?requestWords(fantasiaInnWords.interact,languageMode):nearby==='training-entry'?requestWords(fieldTrainingWords.enter,languageMode):nearby==='ruin-entry'?requestWords(ruinEncounterWords.enter,languageMode):nearby==='resident'?L('ミナと話す','Talk to Mina','ミナと はなす'):L('灯りを調べる','Inspect lantern','あかりを しらべる')}<kbd aria-hidden="true">R</kbd>
         </button>}
       </div>}
       <div className="gf-touch">
@@ -462,7 +483,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     </div>
     {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
     {status==='ready'&&talk==='sluice'&&<FantasiaSluiceDialog trial={trial} feedback={sluiceFeedback} lang={languageMode} onChoose={answerSluice} onClose={closeRequest}/>}
-    {status === 'ready' && talk && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
+    {status === 'ready' && isWayforkTarget(talk) && <FantasiaWayforkDialog stage={wayfork} target={talk} lang={languageMode} failed={wayforkFailed} onAction={applyWayfork} onClose={closeRequest} />}
+    {status === 'ready' && talk && !isWayforkTarget(talk) && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
     {status === 'ready' && (talk==='training-entry'||talk==='ruin-entry') && !inTraining &&
       <FantasiaTrainingEntryDialog ruin={talk==='ruin-entry'} lang={languageMode} onConfirm={startFieldTraining} onClose={closeRequest} />}
     {status === 'ready' && inTraining && <div data-fantasia-field-training={talk==='ruin-entry'?undefined:''} data-fantasia-field-encounter={talk==='ruin-entry'?RUIN_SENTINEL_ID:undefined}>

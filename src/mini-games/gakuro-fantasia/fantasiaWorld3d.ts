@@ -1,3 +1,4 @@
+import {WAYFORK_RESIDENT} from './fantasiaWayforkRequest';
 import type {SluiceFlow} from './fantasiaSluice';
 import {WATER_DIVIDER} from './fantasiaWaterDivider';
 import {RUIN_COURT_RELIEF} from './fantasiaRuinCourt';
@@ -146,19 +147,19 @@ function homes():T.Group {
  }
  b.into(result);return result;
 }
-function resident():T.Group{
- const group=new T.Group(),b=batch(),{x,z}=villageRequest.resident,y=terrainHeight(x,z);
- group.name='village-resident-mina';
+function resident(position:Readonly<{x:number;z:number}>,name:string,shirt:string,accent:string):T.Group{
+ const group=new T.Group(),b=batch(),{x,z}=position,y=terrainHeight(x,z);
+ group.name=name;
  // Static cloth silhouette and hair, using the same inexpensive batched geometry as nearby houses.
  for(const side of [-1,1]){
   b.box(.19,.29,.31,x+side*.16,y+.145,z,'#403a37');
   b.box(.16,.47,.18,x+side*.36,y+.77,z,'#96613f',0,0,side*.14);
  }
- b.put(new T.CylinderGeometry(.29,.39,.73,6).translate(x,y+.6,z),'#477b70');
+ b.put(new T.CylinderGeometry(.29,.39,.73,6).translate(x,y+.6,z),shirt);
  b.box(.5,.12,.42,x,y+.93,z,'#e1b67c');
  b.put(new T.SphereGeometry(.26,8,5).translate(x,y+1.20,z),'#daa37b');
  b.put(new T.SphereGeometry(.276,8,5,0,Math.PI*2,0,Math.PI*.63).translate(x,y+1.24,z),'#684537');
- b.put(new T.OctahedronGeometry(.17,0).scale(1,1.38,1).translate(x,y+1.82,z),'#f0c278');
+ b.put(new T.OctahedronGeometry(.17,0).scale(1,1.38,1).translate(x,y+1.82,z),accent);
  b.into(group);return group;
 }
 function shrine():T.Group{
@@ -334,7 +335,10 @@ export function createFantasiaWorld(scene:T.Scene){
  const g=new T.Group();g.name='gakuro-fantasia-environment';
  const sky=atmosphere(), u=sky.material.uniforms;
  const water=sluiceWater();
- g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage(),water.streams);
+ g.add(sky,terrain(),trails(),homes(),
+  resident(villageRequest.resident,'village-resident-mina','#477b70','#f0c278'),
+  resident(WAYFORK_RESIDENT,'village-resident-towa','#74518b','#9edcc9'),
+  shrine(),foliage(),water.streams);
  const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
  scene.add(g,ambient,sunlight);
