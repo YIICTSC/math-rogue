@@ -629,4 +629,56 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、左から最初にいる敵ユニットに1ダメージ。中央レーンから攻撃した場合、同じレーンの敵サポートの耐久を1減らす。",
     en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, deal 1 damage to the leftmost enemy unit. If you attacked from the center lane, reduce the Durability of the enemy Support in this lane by 1.",
   },
+  MTCG_MAGIC_HERO_AKARI_BEFORE: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードが直接攻撃するたび）：自分のSPが相手より多ければ、この個体に星の刻印を付ける。この個体に刻印があれば、残っている敵ユニットすべてに2ダメージ。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (whenever this unit attacks directly): If you have more SP than your opponent, mark this unit with a star. If this unit is marked, deal 2 damage to all remaining enemy units. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
+  MTCG_MAGIC_HERO_MADOKA_BEFORE: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：奇数ターンなら、このユニットにシールド2を付ける。別のレーンに敵ユニットがいれば、敵サポートすべての耐久を1減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): On odd turns, give this unit 2 Shield. If an opposing unit is in another lane, reduce the Durability of every enemy Support by 1.",
+  },
+  MTCG_MAGIC_HERO_SOMA_BEFORE: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：残っている敵ユニットすべてに2ダメージ。このカード以外の味方ユニットは不要。中央レーンから攻撃した場合、左から最初にある敵サポートの耐久を2減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): Deal 2 damage to all remaining enemy units. No other allied unit is required. If this unit attacked from the center, reduce the Durability of the leftmost enemy Support by 2.",
+  },
+  MTCG_MAGIC_HERO_ELLIOT_BEFORE: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードが直接攻撃するたび）：自分のSPが相手より多ければ、この個体に刻印を付ける。この個体に刻印があれば、敵サポートすべての耐久を1減らす。敵ユニットは不要。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (whenever this unit attacks directly): If you have more SP than your opponent, mark this unit. If this unit is marked, reduce the Durability of every enemy Support by 1. No opposing unit is required. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
+  MTCG_MAGIC_ENEMY_005: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：奇数ターンなら、残っている敵ユニットすべてに1ダメージ。その後、別のレーンに敵ユニットがまだいれば、このユニットの体力を1回復する。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): On odd turns, deal 1 damage to all remaining enemy units. Then, if any opposing unit remains in another lane, heal this unit by 1 Health.",
+  },
+  MTCG_MAGIC_ENEMY_015: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードが直接攻撃するたび）：自分のSPが相手より多ければ、この個体に刻印を付ける。この個体に刻印があれば、残っている敵ユニットをすべて気絶させる。気絶したユニットは、相手の次のターン開始時に攻撃可能へ戻らない。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (whenever this unit attacks directly): If you have more SP than your opponent, mark this unit. If this unit is marked, stun all remaining enemy units. Stunned units do not ready at the start of their next turn. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
+  MTCG_MAGIC_ENEMY_025: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：通常効果のライフ回復後、自分のライフが半分以下なら、相手のライフをさらに1減らし自分のライフを1回復する。味方ユニットの空きレーンがあれば、敵サポートすべての耐久を1減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): After the base Life heal, if your Life is half or lower, reduce your opponent’s Life by 1 more and restore 1 of your Life. If you have an empty allied unit lane, reduce the Durability of every enemy Support by 1.",
+  },
+  MTCG_MAGIC_ENEMY_035: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：別のレーンに敵ユニットがいれば、相手のライフをさらに1減らし自分のライフを1回復する。自分のSPが相手より多ければ、左から最初にある敵サポートの耐久を2減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If an opposing unit is in another lane, reduce your opponent’s Life by 1 more and restore 1 of your Life. If you have more SP than your opponent, reduce the Durability of the leftmost enemy Support by 2.",
+  },
+  MTCG_MAGIC_ENEMY_045: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードが直接攻撃するたび）：自分のSPが相手より多ければ、この個体に刻印を付ける。この個体に刻印があれば、相手のライフをさらに1減らし自分のライフを1回復する。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (whenever this unit attacks directly): If you have more SP than your opponent, mark this unit. If this unit is marked, reduce your opponent’s Life by 1 more and restore 1 of your Life. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
+  MTCG_MAGIC_ENEMY_055: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：味方ユニットの空きレーンがあれば、このカードを含む味方ユニットすべての攻撃力を、次の自分のターン開始時まで+1する。残っている敵ユニットすべてに2ダメージ。このカード以外の味方ユニットは不要。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If you have an empty allied unit lane, give all allied units, including this one, +1 Attack until the start of your next turn. Deal 2 damage to all remaining enemy units; no other allied unit is required.",
+  },
+  MTCG_MAGIC_ENEMY_065: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、残っている敵ユニットすべてに1ダメージ。通常効果のライフ回復後、自分のライフが半分以下なら、敵サポートすべての耐久を1減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, deal 1 damage to all remaining enemy units. After the base Life heal, if your Life is half or lower, reduce the Durability of every enemy Support by 1.",
+  },
+  MTCG_MAGIC_HERO_MADOKA_VACATION: {
+    jp: "このカードが敵ユニットを退場させた時、カードを1枚引く（各ターン1回）。 固有効果（このカードの直接攻撃時、各ターン1回）：奇数ターンなら、この個体に刻印を付ける。この個体に刻印があれば、カードを1枚引く。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "When this unit defeats an enemy unit, draw 1 card (once per turn). Unique (once per turn when this unit attacks directly): On odd turns, mark this unit. If this unit is marked, draw 1 card. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
+  MTCG_MAGIC_HERO_LEON_VACATION: {
+    jp: "中央レーンにいる間、このユニットの攻撃力と最大体力を+1する。 固有効果（このカードが直接攻撃するたび）：中央レーンから攻撃した場合、この個体に刻印を付ける。この個体に刻印があれば、このユニットの攻撃力を次の自分のターン開始時まで+1する。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "While in the center lane, this unit has +1 Attack and +1 maximum Health. Unique (whenever this unit attacks directly): If this unit attacked from the center, mark it. If this unit is marked, give it +1 Attack until the start of your next turn. The mark stays with this individual unit for the battle and does not carry over to another copy.",
+  },
 };

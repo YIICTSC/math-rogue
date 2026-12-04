@@ -35,6 +35,7 @@ jobs:
       - run: node scripts/audit-placement-tcg-unique-effects.mjs --strict
       - run: node scripts/verify-gakuro-tcg-card-review.mjs
       - run: node scripts/verify-placement-tcg-starter-review.mjs
+      - run: node scripts/verify-placement-tcg-review-wave19.mjs
       - run: node scripts/test-placement-tcg-illustration-paths.mjs
       - run: node scripts/test-placement-tcg-turn-boundary.mjs
       - run: node scripts/test-placement-tcg-targets.mjs
