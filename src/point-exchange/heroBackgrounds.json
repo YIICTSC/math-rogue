@@ -535,5 +535,26 @@
       "The Gardening Captain and Sakuya’s Flower Letter",
       "えんげいぶぶちょうと くじょうさくやの はなの たより"
     ]
+  },
+  {
+    "heroId": "magic-akari",
+    "styleId": "snow",
+    "name": [
+      "星宮あかりの雪の日の星",
+      "Akari’s Snow-Day Star",
+      "ほしみやあかりの ゆきの ひの ほし"
+    ]
+  },
+  {
+    "heroId": "magic-shizuku",
+    "styleId": "cast-12",
+    "guests": [
+      "dungeons2-celis"
+    ],
+    "name": [
+      "水城しずくとセリスの青いひかり",
+      "Shizuku and Celis’s Blue Light",
+      "みずきしずくと セリスの あおい ひかり"
+    ]
   }
 ]
