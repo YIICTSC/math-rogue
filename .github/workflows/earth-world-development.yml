@@ -224,6 +224,7 @@ jobs:
           for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
           node scripts/test-rpg-code-lab-modal.mjs
+      - run: node scripts/test-rpg-code-lab-preview-camera.mjs
 
   earth-peer-network:
     runs-on: ubuntu-latest

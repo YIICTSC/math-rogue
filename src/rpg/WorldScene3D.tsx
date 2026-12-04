@@ -19,6 +19,7 @@ import {ProtagonistModel} from '../three/protagonistModel';
 import {rpgProtagonist} from '../three/protagonistCatalog';
 import {AdventureNature} from './adventureNature';
 import {adventureSurface,adventureAvatar,adventureMasonry,adventureWater} from './adventureStyle';
+import {LabPreviewOrbit,bindLabPreviewOrbit,frameLabPreview} from './codeLab/previewCamera';
 import {cameraBoom,AdventureQuality} from './adventureCamera';
 import CameraControls from './CameraControls';
 import {cameraDelta} from './cameraInput';
@@ -100,6 +101,8 @@ export default function WorldScene3D(props: SceneProps) {
   const [mouseLook, setMouseLook] = useState(false);
   const [pointerLockAvailable, setPointerLockAvailable] = useState(false);
   const lockTarget = useRef<HTMLCanvasElement | null>(null);
+  const labOrbit=useRef<LabPreviewOrbit|null>(null);
+  labOrbit.current??=new LabPreviewOrbit();
   const thirdRef=useRef(thirdPerson);thirdRef.current=thirdPerson;
   const selected=slots[selectedSlot],building=!!props.onVoxelAction&&props.presentation!=='conversation';
   useEffect(()=>{try{localStorage.setItem('rpg-voxel-slots-v1',JSON.stringify(slots));}catch{}},[slots]);
@@ -909,7 +912,10 @@ export default function WorldScene3D(props: SceneProps) {
       camera.updateProjectionMatrix();
     };
     const wheelZoom=(e:WheelEvent)=>{if(!thirdRef.current||buildRef.current.panel)return;e.preventDefault();orbitZoom=Math.max(.65,Math.min(1.6,orbitZoom*Math.exp(-e.deltaY*.001)));};
-    renderer.domElement.addEventListener('wheel',wheelZoom,{passive:false});
+    const trialCamera=props.presentation==='codeLab'?labOrbit.current!:undefined;
+    const removeTrialCamera=trialCamera?bindLabPreviewOrbit(renderer.domElement,trialCamera):undefined;
+    let trialKey='',trialView:ReturnType<typeof frameLabPreview>|undefined;
+    if(!trialCamera)renderer.domElement.addEventListener('wheel',wheelZoom,{passive:false});
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
@@ -988,7 +994,7 @@ export default function WorldScene3D(props: SceneProps) {
       if(x)latest.current.onFacing(latest.current.facing+delta.yaw);
       if(y||reset)setPitch(p=>reset?-.18:Math.max(-1.45,Math.min(1.45,p+delta.pitch)));
     };
-    window.addEventListener('learning-rogue:rpg-controller-look',controllerLook);
+    if(!trialCamera)window.addEventListener('learning-rogue:rpg-controller-look',controllerLook);
     let down: { id:number; x: number; y: number } | null = null;
     const canvas = renderer.domElement;
     const locked = () => document.pointerLockElement === canvas;
@@ -1054,11 +1060,11 @@ export default function WorldScene3D(props: SceneProps) {
       latest.current.onUnavailable();
     };
     renderer.domElement.addEventListener("webglcontextlost", lost);
-    renderer.domElement.addEventListener("pointerdown", start);
-    renderer.domElement.addEventListener("pointerup", end);
-    renderer.domElement.addEventListener("pointermove", moveLook);
-    renderer.domElement.addEventListener("pointercancel", end);
-    renderer.domElement.addEventListener("lostpointercapture", end);
+    if(!trialCamera)renderer.domElement.addEventListener("pointerdown", start);
+    if(!trialCamera)renderer.domElement.addEventListener("pointerup", end);
+    if(!trialCamera)renderer.domElement.addEventListener("pointermove", moveLook);
+    if(!trialCamera)renderer.domElement.addEventListener("pointercancel", end);
+    if(!trialCamera)renderer.domElement.addEventListener("lostpointercapture", end);
     let lastTarget="";
     const draw = (time: number) => {
       if (disposed) return;
@@ -1215,12 +1221,21 @@ export default function WorldScene3D(props: SceneProps) {
         const swept=camera.position.clone().sub(focus),length=swept.length();
         if(length>.001){swept.divideScalar(length);camera.position.copy(focus).addScaledVector(swept,cameraBoom(w,focus,swept,length,buildingColliders));}
         camera.lookAt(camera.position.clone().add(direction));
-        const robot=latest.current.presentation==='codeLab'&&a.codeLabAgent?.realm===w.dimensionId?a.codeLabAgent:undefined;
-        if(robot){
-          const subject=new THREE.Vector3(robot.cell.x+.5,robot.cell.y+.63,robot.cell.z+.5);
-          const orbit=new THREE.Vector3(.62,.47,.80).normalize();
-          camera.position.copy(subject).addScaledVector(orbit,cameraBoom(w,subject,orbit,3.6,buildingColliders));
-          camera.lookAt(subject);
+        if(trialCamera){
+          const robot=a.codeLabAgent?.realm===w.dimensionId?a.codeLabAgent:undefined;
+          const subject=robot?{x:robot.cell.x+.5,y:robot.cell.y,z:robot.cell.z+.5}:
+            {x:focus.x,y:playerHeight(w,a),z:focus.z};
+          const nextTrialKey=[robot?'robot':'player',subject.x,subject.y,subject.z,trialCamera.key,key].join(':');
+          if(nextTrialKey!==trialKey||!trialView){
+            trialKey=nextTrialKey;
+            trialView=frameLabPreview(w,subject,trialCamera,buildingColliders);
+          }
+          const {position,aim}=trialView;
+          camera.position.set(position.x,position.y,position.z);
+          camera.lookAt(aim.x,aim.y,aim.z);
+          renderer.domElement.dataset.labCamera=trialCamera.key;
+          renderer.domElement.dataset.labCameraDistance=camera.position.distanceTo(new THREE.Vector3(aim.x,aim.y,aim.z)).toFixed(2);
+          renderer.domElement.dataset.labCameraTarget=robot?'robot':'player';
         }
         const stepX=focus.x-previousActor.x,stepZ=focus.z-previousActor.z;
         const distance=Math.hypot(stepX,stepZ);
@@ -1345,7 +1360,7 @@ export default function WorldScene3D(props: SceneProps) {
       sun.intensity = underground?.08:phase === 3 ? .35 : phase===2?1.6:2.1;
       sun.color.set(phase===3?"#a7bce8":phase===2?"#ffc58e":"#fff0cc");
       hemisphere.intensity=underground?.18:phase===3?.55:1.65;
-      camera.fov = 72 / options.current.zoom;
+      camera.fov = trialCamera?65:72 / options.current.zoom;
       camera.updateProjectionMatrix();
       models.update(Math.min(.1,(time-last)/1000||.016),options.current.reducedMotion);animatedWater.update(options.current.reducedMotion?0:time/1000);
       renderer.domElement.dataset.workshopModels=String(construction.readyShapes);renderer.domElement.dataset.eyeHeight=String(EYE_HEIGHT);renderer.domElement.dataset.pitch=String(buildRef.current.pitch);renderer.domElement.dataset.facing=String(latest.current.facing);renderer.domElement.dataset.cameraY=String(camera.position.y);renderer.domElement.dataset.artStyle='storybook-fantasy';renderer.domElement.dataset.blenderModels=String(models.ready?models.group.userData.models:0);renderer.domElement.dataset.blenderAnimations=String(models.group.userData.animations||0);
@@ -1368,7 +1383,7 @@ export default function WorldScene3D(props: SceneProps) {
     raf = requestAnimationFrame(draw);
     return () => {
       disposed = true;window.removeEventListener('learning-rogue:rpg-controller-look',controllerLook);window.removeEventListener('keydown',vertical);clearInterval(physicsTimer);
-      unlock();
+      unlock();removeTrialCamera?.();
       window.removeEventListener('keydown', inspectKey);
       machineryEffects.dispose();
       transportModels.dispose();
@@ -1425,7 +1440,13 @@ export default function WorldScene3D(props: SceneProps) {
   const blockIcon=(block:Block)=><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[block]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg>;
   return <div className="rpg-world-3d" ref={host}>
   <div className={building?'rpg-world-controls':undefined}>
-  {props.presentation!=='conversation'&&<CameraControls
+  {labPreview&&<div className="code-lab-camera-controls" aria-label={L('試運転のカメラ','Preview camera','ためす せかいの カメラ')}>
+    <span aria-hidden="true">3P</span>
+    <button type="button" data-lab-camera-zoom="in" aria-label={L('近づく','Zoom in','ちかづく')} onClick={()=>labOrbit.current?.zoom(.8)}>＋</button>
+    <button type="button" data-lab-camera-zoom="out" aria-label={L('離れる','Zoom out','はなれる')} onClick={()=>labOrbit.current?.zoom(1.25)}>−</button>
+    <button type="button" data-lab-camera-reset onClick={()=>labOrbit.current?.reset()}>{L('視点を戻す','Reset view','してんを もどす')}</button>
+  </div>}
+  {props.presentation!=='conversation'&&!labPreview&&<CameraControls
     languageMode={props.languageMode} building={building} disabled={editSlot||!!deviceTarget||(!labPreview&&props.inputBlocked)}
     thirdPerson={thirdPerson} mouseLook={mouseLook} onMouseLook={pointerLockAvailable&&!labPreview?toggleMouseLook:undefined}
     onView={()=>setThirdPerson(v=>!v)} onReset={()=>setPitch(0)} onLook={(x,y,dt)=>{
