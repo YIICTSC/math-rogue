@@ -122,6 +122,8 @@ export function createFantasiaTraining() {
   }
   return {
     snapshot,
+    // Pointer cancellation can arrive after an edge was queued but before a fixed tick.
+    cancelQueuedAction(action:Action){if(pending===action)pending=undefined;},
     pause(value:boolean){if(paused===value)return; paused=value; accumulator=0; pending=undefined;},
     leave():TrainingEvent[]{
       if(outcome!=='active')return [];

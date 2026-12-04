@@ -36,3 +36,19 @@
  .gf-training-control > :is(.gf-training-stick,.gf-training-actions) { pointer-events:auto; }
  .gf-training-keys { display:none; }
 }
+.gf-training-hands-setup { display:grid; gap:.55rem; }
+.gf-training-hands-setup p { margin:0; }
+.gf-training-hands-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+.gf-training-hands-options label { display:grid; gap:.16rem; align-content:start; min-width:0; }
+.gf-training-hands-options select { box-sizing:border-box; width:100%; min-height:44px; font:inherit; color:#fff1d5;
+  background:#172f34; border:1px solid #b49861; border-radius:.4rem; padding:.25rem; }
+.gf-training-hands-options small,.gf-training-hand-buttons small { display:block; color:#e4d8bf; font-size:.72rem; }
+.gf-training-hands-decide { display:flex; flex-wrap:wrap; gap:.4rem; }
+.gf-training-hands-decide button,[data-training-hands-open] { min-height:44px; }
+[data-training-hands-open] { margin-inline-start:.3rem; }
+.gf-training-hand-buttons { width:min(100%,19rem); }
+.gf-training-hand-buttons button:first-child,.gf-training-hand-buttons button:nth-child(2) { padding:.25rem .4rem; }
+.gf-training-hand-buttons button:last-child { grid-column:1/-1; }
+@media (orientation:landscape) and (max-height:500px){
+ .gf-training-hand-buttons { width:min(100%,12rem); }
+}
