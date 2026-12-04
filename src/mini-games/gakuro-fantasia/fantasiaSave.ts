@@ -1,3 +1,4 @@
+import {normalizeSluiceCompletion,type FantasiaSluiceCompletion} from './fantasiaSluice';
 import {normalizeRuinVictory,type RuinVictory} from './fantasiaRuinEncounter';
 import {normalizeFantasiaDiscoveries,type FantasiaDiscovery} from './fantasiaDiscoveryIds';
 import {normalizeStoredRequestStage,type StoredRequestStage} from './fantasiaVillageRequestData';
@@ -6,7 +7,7 @@ import {validFantasiaMinute} from './fantasiaTime';
 
 export const FANTASIA_SAVE_KEY = 'gakuro-fantasia:save:v1';
 export type FantasiaSavePosition = {x: number; z: number; yaw: number; pitch: number};
-export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory};
+export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion};
 
 export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
   if (!raw || raw.length > 2048) return null;
@@ -20,8 +21,10 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     const villageRequest=normalizeStoredRequestStage(p.villageRequest);
     const ruinVictory=normalizeRuinVictory(p.ruinVictory);
     const discoveries=normalizeFantasiaDiscoveries(p.discoveries,Boolean(ruinVictory));
+    const sluiceCompletion=normalizeSluiceCompletion(p.sluiceCompletion,discoveries,Boolean(ruinVictory));
     return {version: 1, position: {x,z,yaw,pitch}, view: p.view,
       ...(ruinVictory ? {ruinVictory} : {}),
+      ...(sluiceCompletion ? {sluiceCompletion} : {}),
       ...(discoveries.length ? {discoveries} : {}),
       ...(villageRequest ? {villageRequest} : {}),
       ...(hero !== 'traveler' ? {hero} : {}),

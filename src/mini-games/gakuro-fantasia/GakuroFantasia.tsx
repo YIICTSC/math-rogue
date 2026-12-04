@@ -20,6 +20,9 @@ import {FantasiaFieldJournal,fieldJournalTitle} from './FantasiaFieldJournal';
 import {canUnlockWaterDivider,fantasiaDiscoveryTotal,isFantasiaDiscovery,normalizeFantasiaDiscoveries,type FantasiaDiscovery} from './fantasiaDiscoveryIds';
 import {FantasiaVillageRequest} from './FantasiaVillageRequest';
 import {discoveryCopy,nearbyDiscovery} from './fantasiaDiscoveryPoints';
+import {FantasiaSluiceDialog,type SluiceFeedback} from './FantasiaSluiceDialog';
+import {canReadWaterDivider} from './fantasiaWaterDivider';
+import {canTrySluice,checkSluiceFlow,SLUICE_COMPLETE,sluiceWords,type SluiceChoice,type SluiceTrial} from './fantasiaSluice';
 import {FantasiaRuinInscriptionDialog} from './FantasiaRuinInscriptionDialog';
 import {advanceVillageRequest,nearbyRequestTarget,requestWords,villageRequest,type RequestAction,type RequestStage,type RequestTarget} from './fantasiaVillageRequestData';
 
@@ -33,7 +36,7 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
-type ExploreDialog=ExploreTarget|'journal';
+type ExploreDialog=ExploreTarget|'journal'|'sluice';
 const exploreTarget=(stage:RequestStage,snapshot:FantasiaSnapshot|null,allowCourt:boolean,allowDivider:boolean):ExploreTarget|null=>
   nearbyRequestTarget(stage,snapshot)??nearbyDiscovery(snapshot,allowCourt,allowDivider)??(canUseFantasiaInn(snapshot)?'inn':canOpenFieldTraining(snapshot)?'training-entry':canOpenRuinEncounter(snapshot)?'ruin-entry':null);
 
@@ -62,6 +65,10 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [talk,setTalk] = useState<ExploreDialog|null>(null);
   const fieldTraining=useRef(false);
   const ruinVictory=useRef(initial?.ruinVictory);
+  const sluiceCompletion=useRef(initial?.sluiceCompletion);
+  const sluiceTrial=useRef<SluiceTrial>('light');
+  const [trial,setTrial]=useState<SluiceTrial>('light');
+  const [sluiceFeedback,setSluiceFeedback]=useState<SluiceFeedback>(null);
   const [inTraining,setInTraining]=useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [snapshot, setSnapshot] = useState<Pick<FantasiaSnapshot, 'location' | 'view' | 'worldMinute' | 'phase' | 'weather'> | null>(null);
@@ -76,8 +83,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current) => {
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{})};
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current) => {
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -128,7 +135,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const closeRequest = () => {
     if (!conversation.current) return;
     const restoreJournalFocus=conversation.current==='journal';
-    const restoreCanvasFocus=(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
+    const closingSluice=conversation.current==='sluice';
+    if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
+    const restoreCanvasFocus=closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
     conversation.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
     release();runtime.current?.setPaused(false);
     if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
@@ -146,6 +155,28 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         discoveryRef.current=next;setDiscoveries(next);
       }else setDiscoverySaveFailed(true);
     }
+  };
+  const openSluice=()=>{
+    if(document.hidden||!canReadWaterDivider(runtime.current?.getSnapshot()??null)||!canTrySluice(discoveryRef.current,Boolean(ruinVictory.current)))return;
+    sluiceTrial.current='light';setTrial('light');
+    setSluiceFeedback(sluiceCompletion.current?'done':null);
+    openExploreDialog('sluice');
+  };
+  const answerSluice=(choice:SluiceChoice)=>{
+    const mounted=runtime.current,s=mounted?.getSnapshot();
+    if(!mounted||!s||conversation.current!=='sluice'||document.hidden||sluiceCompletion.current||
+      !canReadWaterDivider(s)||!canTrySluice(discoveryRef.current,Boolean(ruinVictory.current)))return;
+    const current=sluiceTrial.current;
+    if(!checkSluiceFlow(current,choice)){setSluiceFeedback(current==='light'?'lightWrong':'heavyWrong');return;}
+    if(current==='light'){
+      sluiceTrial.current='heavy';setTrial('heavy');setSluiceFeedback('lightOk');
+      mounted.setSluiceFlow('deep');
+      return;
+    }
+    const result=persist(s,s.worldMinute,requestStage.current,discoveryRef.current,true,ruinVictory.current,SLUICE_COMPLETE);
+    if(result!=='saved'){setSluiceFeedback('saveError');return;}
+    sluiceCompletion.current=SLUICE_COMPLETE;setSluiceFeedback('done');
+    mounted.setSluiceFlow('both');
   };
   const openRequest = () => {
     const mounted=runtime.current;
@@ -173,7 +204,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     fieldTraining.current=false;setInTraining(false);closeRequest();
   };
   const applyRequest = (action:RequestAction) => {
-    if (!conversation.current||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry') return;
+    if (!conversation.current||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry'||conversation.current==='sluice') return;
     const current=runtime.current?.getSnapshot()??null;
     if (nearbyRequestTarget(requestStage.current,current)!==conversation.current) return;
     const next=advanceVillageRequest(requestStage.current,action,current);
@@ -226,6 +257,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         onState,
       });
       runtime.current = mounted;
+      mounted.setSluiceFlow(sluiceCompletion.current?'both':'dry');
       onState(mounted.getSnapshot());
       setStatus('ready');
     } catch {
@@ -388,6 +420,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
           <strong>{stage==='completed'?L('依頼完了','Request complete','おねがいを たっせいしたよ'):requestWords(villageRequest.title,languageMode)}</strong>
           <span>{requestWords(villageRequest.notes[stage],languageMode)}</span>
         </aside>}
+        {nearby==='waterDivider'&&discoveries.includes('waterDivider')&&
+          <button type="button" data-fantasia-open-sluice="" onClick={openSluice}>{requestWords(sluiceWords.enter,languageMode)}</button>}
         {nearby&&<button type="button" data-fantasia-interact={nearby} onClick={openRequest}>
           {isFantasiaDiscovery(nearby)?requestWords(discoveryCopy(nearby).interact,languageMode):nearby==='inn'?requestWords(fantasiaInnWords.interact,languageMode):nearby==='training-entry'?requestWords(fieldTrainingWords.enter,languageMode):nearby==='ruin-entry'?requestWords(ruinEncounterWords.enter,languageMode):nearby==='resident'?L('ミナと話す','Talk to Mina','ミナと はなす'):L('灯りを調べる','Inspect lantern','あかりを しらべる')}<kbd aria-hidden="true">R</kbd>
         </button>}
@@ -427,7 +461,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     </>}
     </div>
     {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
-    {status === 'ready' && talk && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
+    {status==='ready'&&talk==='sluice'&&<FantasiaSluiceDialog trial={trial} feedback={sluiceFeedback} lang={languageMode} onChoose={answerSluice} onClose={closeRequest}/>}
+    {status === 'ready' && talk && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
     {status === 'ready' && (talk==='training-entry'||talk==='ruin-entry') && !inTraining &&
       <FantasiaTrainingEntryDialog ruin={talk==='ruin-entry'} lang={languageMode} onConfirm={startFieldTraining} onClose={closeRequest} />}
     {status === 'ready' && inTraining && <div data-fantasia-field-training={talk==='ruin-entry'?undefined:''} data-fantasia-field-encounter={talk==='ruin-entry'?RUIN_SENTINEL_ID:undefined}>

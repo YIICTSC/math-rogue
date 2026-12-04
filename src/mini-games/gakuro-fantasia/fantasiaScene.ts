@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type {SluiceFlow} from './fantasiaSluice';
 import {
  advanceFantasia,createFantasiaMotion,FANTASIA_SPAWN,fantasiaBlocked,fantasiaJump,
  fantasiaLocation,fantasiaLook,terrainHeight,type FantasiaPosition,type FantasiaSnapshot,
@@ -21,6 +22,7 @@ export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setControls:(controls:FantasiaControls)=>void;
+ setSluiceFlow:(flow:SluiceFlow)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
 };
 const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
@@ -209,6 +211,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
+  setSluiceFlow(flow){if(!disposed&&!lost){environment.setSluiceFlow(flow);canvas.dataset.fantasiaSluiceFlow=flow;repaint=true;}},
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
   setSprint(sprint){if(!paused)externalSprint=!!sprint;},
   look,
