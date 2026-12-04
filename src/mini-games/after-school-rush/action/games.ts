@@ -223,7 +223,15 @@ function makeGame(row: Design, id: string, variant: number, boss = false, readin
   const spec: ActionSpec = { ...settings, item: item ?? settings.item, hazard: hazard ?? settings.hazard, family, variant, boss,
     goal: boss ? family === 'rhythm' ? 6 : ['aim', 'catch', 'duel', 'collect', 'sweep'].includes(family) ? 4 : family === 'throw' || family === 'chase' ? 2 : 1 : settings.goal,
     seconds: boss ? 12 : settings.seconds };
-  return { id, title: L(ja, en, reading), cue: settings.cue, genre: boss ? 'boss' : family === 'rhythm' ? 'rhythm' : 'motion',
+  const courseChoice = family === 'rally' && id === 'cross-2' && variant === 101;
+  if (courseChoice) Object.assign(spec, {
+    courseChoice: true, axis: 'none',
+    a: L('→ 右へ返す', '→ Return right', '→ みぎへ かえす'),
+    b: L('← 左へ返す', '← Return left', '← ひだりへ かえす'),
+    stick: L('守備がいない側へ', 'Return away from the defender', 'まもりが いない ほうへ'),
+  });
+  return { id, title: L(ja, en, reading), cue: courseChoice
+    ? L('「返せ！」で守備がいない側へ', 'On “Return!”, choose the open side', '「かえせ！」で まもりが いない ほうへ') : settings.cue, genre: boss ? 'boss' : family === 'rhythm' ? 'rhythm' : 'motion',
     icon: settings.icon, seconds: spec.seconds, boss: boss || undefined, quick: true,
     action: spec, mechanic: makeActionMechanic(spec) };
 }

@@ -87,7 +87,8 @@ export function VirtualControls({ entry, state, elapsed, mode, cursor, canUndo, 
       <span>{entry.game.action ? gameText(mode, entry.game.action.stick) : profile.scheme === 'select' ? local('えらんで A', 'Choose, then A', 'えらんで A')
         : profile.scheme === 'direction' ? local('方向で操作', 'Move with the stick', 'ほうこうでそうさ') : local('タイミングよく！', 'Time your action!', 'タイミングよく！')}</span>
       <small>{profile.scheme === 'select' ? local('B でひとつ戻す', 'B undoes a step', 'B でひとつもどす')
-        : local('矢印キー ／ Z・X', 'Arrow keys / Z · X', 'やじるしキー ／ Z・X')}</small>
+        : entry.game.action?.courseChoice ? local('左 X ／ 右 Z', 'Left X / Right Z', 'ひだり X ／ みぎ Z')
+          : local('矢印キー ／ Z・X', 'Arrow keys / Z · X', 'やじるしキー ／ Z・X')}</small>
     </div>
     <div className="asr-ab-buttons">
       {(['b', 'a'] as const).map(command => {

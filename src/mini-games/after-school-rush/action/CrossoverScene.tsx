@@ -1,3 +1,4 @@
+import { CourseRallyScene } from './CourseRallyScene';
 import type { CSSProperties } from 'react';
 import { Sprite } from '../art';
 import { assetUrl } from '../../../utils/assetPaths';
@@ -12,6 +13,7 @@ function Ball({ p, kind }: { p: Point; kind: string }) { return <div className="
 export function CrossoverScene({ spec, state: s, world: w, mode }: { spec: ActionSpec; state: State; world: World; mode: LanguageMode }) {
  const f=spec.family,t=s[S.T],l=(ja:string,en:string,hira?:string)=>gameText(mode,[ja,en,hira]);
  const kartFinishTop=-8+Math.max(0,Math.min(1,s[S.PROGRESS]/(1500*spec.goal)))*92;
+ if (spec.courseChoice) return <CourseRallyScene spec={spec} state={s} mode={mode} />;
  const sport=f==='bat'?'baseball':f==='soccer'?'soccer':f==='volley'?'volleyball':null;
  return <>
   {sport&&<span className="asr-crossover-action-art" style={{backgroundImage:`url(${assetUrl(`sprites/academy-sports/${sport}-actions-v1.webp`)})`}}/>}

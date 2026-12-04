@@ -10,6 +10,8 @@ export type ActionSpec = {
   item: ArtName; hazard: ArtName;
   /** Round-specific tier. Catalog entries keep their original, untuned settings. */
   tier?: number;
+  /** Gate rally makes a tactical return; other rally entries still use the pitch mechanic. */
+  courseChoice?: true;
 };
 export type Point = { x: number; y: number };
 export type Platform = { x: number; y: number; w: number };

@@ -1,4 +1,5 @@
 import { clamp, type Clock, type Mechanic, type State } from '../originals/model';
+import { readCourseRally, pickCourse } from './courseRally';
 import type { ActionControl, ActionSpec, Point, World } from './types';
 
 export const S = {
@@ -31,6 +32,9 @@ export const parryWindow = (spec: ActionSpec) => [420 + tierOf(spec) * 22, 1000 
 export const fishingWindow = (spec: ActionSpec) => 150 - tierOf(spec) * 15;
 export const soccerGoalHalfHeight = (spec: ActionSpec) => 105 - tierOf(spec) * 10;
 export const parkingHalfWidth = (spec: ActionSpec) => 100 - tierOf(spec) * 10;
+export const courseRallyPhase = (spec: ActionSpec, s: State, now = s[S.T]) =>
+  readCourseRally(spec.tier ?? s[S.LEVEL], s[S.SCORE], s[S.LAST_HIT], s[S.RESULT],
+    (s[S.SEED] ^ spec.variant) >>> 0, s[S.TARGET], now);
 export const pitchPeriod = (s: State) => 1600 - s[S.LEVEL] * 80;
 const offset = (spec: ActionSpec, s: State, salt: number, range: number) => {
   const hash = (Math.imul(s[S.SEED] ^ spec.variant ^ salt, 1103515245) + 12345) >>> 0;
@@ -140,7 +144,9 @@ export function actionWorld(spec: ActionSpec, s: State): World {
       world.hazards = [{ x: 490, y: 310 + Math.sin(t / (900 - level * 55) + v) * 110, radius: 48 + level * 2 }];
       if (spec.boss || level >= 3) world.hazards.push({ x: 680, y: 300 + Math.cos(t / 850) * 95, radius: 42 + level * 2 }); break;
     case 'rhythm': world.targets = [{ x: 650 - level * 12, y: 470 }, { x: 350 + level * 12, y: 470 }]; break;
-    case 'bat': case 'rally': world.targets = [pitchBall(s, spec)]; world.goal = { x: s[S.X], y: 465 }; break;
+    case 'rally': if (spec.courseChoice) break;
+      // Standard rallies share baseball's pitch and hit-zone geometry.
+    case 'bat': world.targets = [pitchBall(s, spec)]; world.goal = { x: s[S.X], y: 465 }; break;
     case 'soccer':
       world.goal = { x: 935, y: 220 + v % 3 * 80 + shift(14, 25) };
       world.enemy = { x: 850, y: world.goal.y + Math.sin(t / (650 - level * 45) + v) * 95 };
@@ -197,6 +203,18 @@ function contact(s: number[], enemy: Point, now: number, kind: 1 | 2) {
 export function actionInput(spec: ActionSpec, state: State, event: ActionControl, clock: Clock): State {
   const s = [...state], t = clock.now, level = tierOf(spec);
   if (s[S.RESULT]) return s;
+  if (spec.courseChoice) {
+    if (event.kind === 'stick') return s;
+    const shot = courseRallyPhase(spec, s, t);
+    if (shot.phase !== 'choose') return s;
+    const lane = event.button === 'a' ? 1 : 0;
+    s[S.TARGET] = lane;
+    s[S.LAST_HIT] = t;
+    s[event.button === 'a' ? S.A : S.B] = t + 400;
+    if (!pickCourse(shot, lane)) s[S.RESULT] = -1;
+    else if (++s[S.SCORE] >= spec.goal) win(s);
+    return s;
+  }
   if (event.kind === 'stick') {
     const length = Math.max(1, Math.hypot(event.x, event.y));
     s[S.AX] = clamp(event.x / length, -1, 1); s[S.AY] = clamp(event.y / length, -1, 1);
@@ -493,6 +511,10 @@ function integrate(spec: ActionSpec, s: number[], dt: number, t: number) {
 
 export function actionTick(spec: ActionSpec, state: State, clock: Clock): State {
   const s = [...state];
+  if (spec.courseChoice) {
+    if (!s[S.RESULT]) s[S.T] = Math.max(s[S.T], clock.now);
+    return s;
+  }
   let from = clock.before;
   // Fixed maximum steps keep platform and projectile collisions reliable after a slow frame.
   while (from < clock.now && !s[S.RESULT]) { const end = Math.min(clock.now, from + 12); integrate(spec, s, (end - from) / 1000, end); from = end; }
