@@ -261,36 +261,12 @@
     ]
   },
   {
-    "heroId": "magic-riku",
-    "styleId": "pudding",
-    "guests": [
-      "end-vesper"
-    ],
-    "name": [
-      "天音 理玖とねじ巻き列車",
-      "Riku Amane and the wind-up train",
-      "あまね りくと ねじまきれっしゃ"
-    ]
-  },
-  {
     "heroId": "magic-yamato",
     "styleId": "cast-13",
     "name": [
       "黒瀬 大和と冬のランタン工房",
       "Yamato Kurose and the winter lantern workshop",
       "くろせ やまとと ふゆの ランタンこうぼう"
-    ]
-  },
-  {
-    "heroId": "magic-leon",
-    "styleId": "experiment",
-    "guests": [
-      "end-hikari"
-    ],
-    "name": [
-      "神代 レオンと潮風の紙帆船",
-      "Leon Kamishiro and the sea-breeze paper sailboat",
-      "かみしろ レオンと しおかぜの かみはんせん"
     ]
   },
   {
@@ -303,36 +279,12 @@
     ]
   },
   {
-    "heroId": "magic-sakuya",
-    "styleId": "rain",
-    "guests": [
-      "elementary-warrior"
-    ],
-    "name": [
-      "九条 朔夜と雨の風車",
-      "Sakuya Kujo and the pinwheel in the rain",
-      "くじょう さくやと あめの かざぐるま"
-    ]
-  },
-  {
     "heroId": "dungeons2-lyria",
     "styleId": "notebook",
     "name": [
       "リリアと港の星の羅針盤",
       "Lyria and the harbor star compass",
       "リリアと みなとの ほしの らしんばん"
-    ]
-  },
-  {
-    "heroId": "dungeons2-celis",
-    "styleId": "chibi",
-    "guests": [
-      "elementary-assassin"
-    ],
-    "name": [
-      "セリスと風に舞う折り鶴",
-      "Celis and the origami cranes in the wind",
-      "セリスと かぜに まう おりづる"
     ]
   },
   {
@@ -345,36 +297,12 @@
     ]
   },
   {
-    "heroId": "dungeons2-noctia",
-    "styleId": "ink",
-    "guests": [
-      "elementary-bard"
-    ],
-    "name": [
-      "ノクティアと月夜の放送室",
-      "Noctia and the moonlit broadcast studio",
-      "ノクティアと つきよの ほうそうしつ"
-    ]
-  },
-  {
     "heroId": "dungeons2-aurene",
     "styleId": "sky",
     "name": [
       "オーレネと空に届く陽光",
       "Aurene and the sunlit heights",
       "オーレネと そらに とどく ようこう"
-    ]
-  },
-  {
-    "heroId": "dungeons2-ignis",
-    "styleId": "oil",
-    "guests": [
-      "elementary-chef"
-    ],
-    "name": [
-      "イグニスと給食当番の台所",
-      "Ignis and the lunch captain’s kitchen",
-      "イグニスと きゅうしょくとうばんの だいどころ"
     ]
   },
   {
@@ -387,18 +315,6 @@
     ]
   },
   {
-    "heroId": "dungeons2-orion",
-    "styleId": "cast-2",
-    "guests": [
-      "elementary-mage"
-    ],
-    "name": [
-      "オリオンと理科部長の光の実験",
-      "Orion and the science captain’s study of light",
-      "オリオンと りかぶちょうの ひかりの じっけん"
-    ]
-  },
-  {
     "heroId": "dungeons2-leif",
     "styleId": "experiment",
     "name": [
@@ -408,414 +324,12 @@
     ]
   },
   {
-    "heroId": "nagi",
-    "styleId": "cast-8",
-    "guests": [
-      "PL_NERD"
-    ],
-    "name": [
-      "ナギとメカニックの海風グライダー",
-      "Nagi and the mechanic’s sea-breeze glider",
-      "ナギと メカニックの うみかぜグライダー"
-    ]
-  },
-  {
     "heroId": "mio",
     "styleId": "rain",
     "name": [
       "ミオと雨が残した宝石",
       "Mio and the jewels left by the rain",
       "ミオと あめが のこした ほうせき"
-    ]
-  },
-  {
-    "heroId": "sena",
-    "styleId": "cast-10",
-    "guests": [
-      "PL_SPORT"
-    ],
-    "name": [
-      "セナとエースの紙ひこうき日和",
-      "Sena and Ace take their paper gliders out",
-      "セナと エースの かみひこうき びより"
-    ]
-  },
-  {
-    "heroId": "end-vesper",
-    "styleId": "chibi",
-    "name": [
-      "ちびヴェスパーとひみつの灯り",
-      "Little Vesper and the secret lights",
-      "ちびヴェスパーと ひみつの あかり"
-    ]
-  },
-  {
-    "heroId": "end-sable",
-    "styleId": "cast-13",
-    "guests": [
-      "PL_LIBRARY"
-    ],
-    "name": [
-      "セーブルと図書委員の小さな星図",
-      "Sable and the library steward’s tiny star chart",
-      "セーブルと としょいいんの ちいさな せいず"
-    ]
-  },
-  {
-    "heroId": "end-hikari",
-    "styleId": "ink",
-    "name": [
-      "ミレアの灯りと潮騒",
-      "Mirea's lantern and the whispering sea",
-      "ミレアの あかりと しおさい"
-    ]
-  },
-  {
-    "heroId": "end-ren",
-    "styleId": "cast-20",
-    "guests": [
-      "PL_HEALTH"
-    ],
-    "name": [
-      "カイと保健委員の紙の鳥",
-      "Kai and the health steward's paper bird",
-      "カイと ほけんいいんの かみの とり"
-    ]
-  },
-  {
-    "heroId": "elementary-warrior",
-    "styleId": "oil",
-    "name": [
-      "わんぱく小学生と朝の谷",
-      "The spirited student and the valley at dawn",
-      "わんぱくしょうがくせいと あさの たに"
-    ]
-  },
-  {
-    "heroId": "elementary-caretaker",
-    "styleId": "notebook",
-    "guests": [
-      "PL_TRACK"
-    ],
-    "name": [
-      "飼育委員と陸上部のうさぎ当番",
-      "Rabbit duty with the animal caretaker and track runner",
-      "しいくいいんと りくじょうぶの うさぎとうばん"
-    ]
-  },
-  {
-    "heroId": "elementary-assassin",
-    "styleId": "cast-2",
-    "name": [
-      "転校生の帰り道",
-      "The transfer student’s way home",
-      "てんこうせいの かえりみち"
-    ]
-  },
-  {
-    "heroId": "elementary-dodgeball",
-    "styleId": "study",
-    "guests": [
-      "PL_SCIENCE"
-    ],
-    "name": [
-      "ドッジボールのエースと放課後の実験",
-      "The dodgeball ace’s after-school experiment",
-      "ドッジボールの エースと ほうかごの じっけん"
-    ]
-  },
-  {
-    "heroId": "elementary-bard",
-    "styleId": "cast-8",
-    "name": [
-      "放送委員と時を告げるマイク",
-      "The broadcaster and the timekeeper’s microphone",
-      "ほうそういいんと ときを つげる まいく"
-    ]
-  },
-  {
-    "heroId": "elementary-librarian",
-    "styleId": "sky",
-    "guests": [
-      "PL_FESTIVAL"
-    ],
-    "name": [
-      "図書委員と雲上の文化祭",
-      "The librarian and the festival above the clouds",
-      "としょいいんと うんじょうの ぶんかさい"
-    ]
-  },
-  {
-    "heroId": "elementary-chef",
-    "styleId": "cast-10",
-    "name": [
-      "給食当番リーダーと雨あがりの食堂",
-      "The lunch helper and the dining room after rain",
-      "きゅうしょくとうばんリーダーと あめあがりの しょくどう"
-    ]
-  },
-  {
-    "heroId": "elementary-gardener",
-    "styleId": "pudding",
-    "guests": [
-      "PL_MUSIC"
-    ],
-    "name": [
-      "園芸委員と花だんの小さな演奏会",
-      "The gardener and the flowerbed concert",
-      "えんげいいいんと かだんの ちいさな えんそうかい"
-    ]
-  },
-  {
-    "heroId": "elementary-mage",
-    "styleId": "cast-13",
-    "name": [
-      "理科クラブ部長と風の実験室",
-      "The science club leader’s wind laboratory",
-      "りかクラブぶちょうと かぜの じっけんしつ"
-    ]
-  },
-  {
-    "heroId": "PL_HERO",
-    "styleId": "experiment",
-    "guests": [
-      "PL_DISCIPLINE"
-    ],
-    "name": [
-      "元気な転校生と風紀委員の飛行実験",
-      "The transfer student and the hall monitor test their planes",
-      "げんきな てんこうせいと ふうきいいんの ひこうじっけん"
-    ]
-  },
-  {
-    "heroId": "PL_NERD",
-    "styleId": "cast-20",
-    "name": [
-      "メカニックと風の調整日",
-      "The mechanic’s day of tuning the wind",
-      "メカニックと かぜの ちょうせいび"
-    ]
-  },
-  {
-    "heroId": "PL_GIRL",
-    "styleId": "rain",
-    "guests": [
-      "PL_MAP"
-    ],
-    "name": [
-      "委員長と地図マニアの雨あがり",
-      "The committee leader and map enthusiast after the rain",
-      "いいんちょうと ちずマニアの あめあがり"
-    ]
-  },
-  {
-    "heroId": "PL_SPORT",
-    "styleId": "notebook",
-    "name": [
-      "エースが風をつかむ日",
-      "The day the ace catches the wind",
-      "エースが かぜを つかむ ひ"
-    ]
-  },
-  {
-    "heroId": "PL_SENIOR",
-    "styleId": "chibi",
-    "guests": [
-      "PL_STUDENT_PRES"
-    ],
-    "name": [
-      "謎の上級生と生徒会長の星の航路",
-      "A starry flight path with the mysterious senior and student council president",
-      "なぞの じょうきゅうせいと せいとかいちょうの ほしの こうろ"
-    ]
-  },
-  {
-    "heroId": "PL_LIBRARY",
-    "styleId": "study",
-    "name": [
-      "図書委員とページの翼",
-      "The library aide and wings of paper",
-      "としょいいんと ページの つばさ"
-    ]
-  },
-  {
-    "heroId": "PL_BROADCAST",
-    "styleId": "ink",
-    "guests": [
-      "PL_BOXER"
-    ],
-    "name": [
-      "放送委員と放課後のマイク",
-      "The broadcasting aide’s after-school microphone",
-      "ほうそういいんと ほうかごの マイク"
-    ]
-  },
-  {
-    "heroId": "PL_HEALTH",
-    "styleId": "sky",
-    "name": [
-      "保健委員と風渡る空",
-      "The health aide and wind-swept skies",
-      "ほけんいいんと かぜわたる そら"
-    ]
-  },
-  {
-    "heroId": "PL_TREASURER",
-    "styleId": "oil",
-    "guests": [
-      "kocho-original"
-    ],
-    "name": [
-      "会計係と祭りの灯",
-      "The treasurer and the festival light",
-      "かいけいがかりと まつりの あかり"
-    ]
-  },
-  {
-    "heroId": "PL_TRACK",
-    "styleId": "pudding",
-    "name": [
-      "ちび陸上部と追い風",
-      "Little track runner and a tailwind",
-      "ちびりくじょうぶと おいかぜ"
-    ]
-  },
-  {
-    "heroId": "PL_ART",
-    "styleId": "cast-2",
-    "guests": [
-      "kotoba-momo"
-    ],
-    "name": [
-      "美術部とももの風景画",
-      "Art Club and Momo draw the world",
-      "びじゅつぶと ももの ふうけいが"
-    ]
-  },
-  {
-    "heroId": "PL_SCIENCE",
-    "styleId": "experiment",
-    "name": [
-      "ちび理科研究会と光の観察",
-      "Little science explorer studies the light",
-      "ちびりかけんきゅうかいと ひかりの かんさつ"
-    ]
-  },
-  {
-    "heroId": "PL_GARDEN",
-    "styleId": "cast-8",
-    "guests": [
-      "kotoba-kohaku"
-    ],
-    "name": [
-      "園芸委員とこはくの花じかん",
-      "Garden Club and Kohaku tend to the flowers",
-      "えんげいいいんと こはくの はなじかん"
-    ]
-  },
-  {
-    "heroId": "PL_FESTIVAL",
-    "styleId": "rain",
-    "name": [
-      "文化祭実行委員と雨の日の支度",
-      "Festival Committee on a rainy day",
-      "ぶんかさいじっこういいんと あめのひの したく"
-    ]
-  },
-  {
-    "heroId": "PL_SOCCER",
-    "styleId": "cast-10",
-    "guests": [
-      "PL_TRANSFER2"
-    ],
-    "name": [
-      "サッカー部主将と旅好き転校生の一枚",
-      "The soccer captain and the traveler’s photograph",
-      "サッカーぶしゅしょうと たびずきてんこうせいの いちまい"
-    ]
-  },
-  {
-    "heroId": "PL_MUSIC",
-    "styleId": "chibi",
-    "name": [
-      "ちび吹奏楽部と金色のトランペット",
-      "Little brass player and the golden trumpet",
-      "ちびすいそうがくぶと きんいろの トランペット"
-    ]
-  },
-  {
-    "heroId": "PL_CHEM",
-    "styleId": "cast-13",
-    "guests": [
-      "lyra"
-    ],
-    "name": [
-      "薬品庫の番人とリュラの小さな葉",
-      "The keeper and Lyra find a little leaf",
-      "やくひんこの ばんにんと リュラの ちいさな は"
-    ]
-  },
-  {
-    "heroId": "PL_DISCIPLINE",
-    "styleId": "ink",
-    "name": [
-      "風紀委員と静かな校舎",
-      "The discipline officer and the quiet school",
-      "ふうきいいんと しずかな こうしゃ"
-    ]
-  },
-  {
-    "heroId": "PL_SWEETS",
-    "styleId": "cast-20",
-    "guests": [
-      "high-school-caretaker"
-    ],
-    "name": [
-      "購買部の常連と生物部の先輩のおやつ便り",
-      "A snack-time story from two school friends",
-      "こうばいぶの じょうれんと せいぶつぶの せんぱいの おやつだより"
-    ]
-  },
-  {
-    "heroId": "PL_MAP",
-    "styleId": "oil",
-    "name": [
-      "地図マニアと光の道しるべ",
-      "The map enthusiast and a trail of light",
-      "ちずマニアと ひかりの みちしるべ"
-    ]
-  },
-  {
-    "heroId": "PL_CRAFT",
-    "styleId": "notebook",
-    "guests": [
-      "high-school-mage"
-    ],
-    "name": [
-      "工作名人と化学研究会長の紙あそび",
-      "Paper crafts with the craft expert and chemistry club leader",
-      "こうさくめいじんと かがくけんきゅうかいちょうの かみあそび"
-    ]
-  },
-  {
-    "heroId": "PL_STUDENT_PRES",
-    "styleId": "cast-2",
-    "name": [
-      "生徒会長と静かな朝の支度",
-      "The student president opens the quiet school",
-      "せいとかいちょうと しずかな あさの したく"
-    ]
-  },
-  {
-    "heroId": "PL_CAFE",
-    "styleId": "study",
-    "guests": [
-      "high-school-bard"
-    ],
-    "name": [
-      "喫茶部の看板娘と放送部のおやつ便り",
-      "Café Club and the broadcaster’s teatime story",
-      "きっさぶの かんばんむすめと ほうそうぶの おやつだより"
     ]
   }
 ]
