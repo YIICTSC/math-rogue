@@ -556,5 +556,26 @@
       "Shizuku and Celis’s Blue Light",
       "みずきしずくと セリスの あおい ひかり"
     ]
+  },
+  {
+    "heroId": "magic-hiyori",
+    "styleId": "film",
+    "name": [
+      "花咲ひよりの春の贈りもの",
+      "Hiyori’s Spring Gift",
+      "はなさきひよりの はるの おくりもの"
+    ]
+  },
+  {
+    "heroId": "magic-tsubasa",
+    "styleId": "cast-19",
+    "guests": [
+      "dungeons2-noctia"
+    ],
+    "name": [
+      "火神つばさとノクティアの小さな灯り",
+      "Tsubasa and Noctia’s Little Light",
+      "かがみつばさと ノクティアの ちいさな あかり"
+    ]
   }
 ]
