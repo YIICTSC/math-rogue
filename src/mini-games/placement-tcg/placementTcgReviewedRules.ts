@@ -681,4 +681,52 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "中央レーンにいる間、このユニットの攻撃力と最大体力を+1する。 固有効果（このカードが直接攻撃するたび）：中央レーンから攻撃した場合、この個体に刻印を付ける。この個体に刻印があれば、このユニットの攻撃力を次の自分のターン開始時まで+1する。 刻印はこの対戦中同じ個体に残り、別の同名カードには引き継がれない。",
     en: "While in the center lane, this unit has +1 Attack and +1 maximum Health. Unique (whenever this unit attacks directly): If this unit attacked from the center, mark it. If this unit is marked, give it +1 Attack until the start of your next turn. The mark stays with this individual unit for the battle and does not carry over to another copy.",
   },
+  MTCG_ELEMENTARY_HERO_BARD: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、左から最初の敵ユニットを気絶させる。奇数ターンなら、カードを1枚引く。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and Health. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun the leftmost enemy unit. On odd turns, draw 1 card. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_006: {
+    jp: "貫通2。超過戦闘ダメージを相手ライフへ与える。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら、左から最初の敵ユニットを気絶させる。味方ユニットの空きレーンがあれば、SPを1回復する（上限8）。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Pierce 2: excess combat damage hits enemy Life. Unique (at the start of your turn, once per turn for this copy): On odd turns, stun the leftmost enemy unit. If you have an empty allied unit lane, gain 1 SP (maximum 8). Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_021: {
+    jp: "再生1。自分のターン終了時、体力を1回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、左から最初の敵ユニットを気絶させる。味方ユニットの空きレーンがあれば、このユニットにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Regenerate 1 at the end of your turn. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun the leftmost enemy unit. If you have an empty allied unit lane, give this unit 1 Shield. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_029: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、敵ユニットすべてを気絶させる。その後、奇数ターンなら、SPを1回復する（上限8）。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): After refilling SP at the start of your turn, if you have more SP than your opponent, stun all enemy units. Then, on odd turns, gain 1 SP (maximum 8). Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_039: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、敵ユニットすべてに1ダメージ。その後、ターン開始のSP補充後の自分のSPが相手より多ければ、残った敵ユニットのうち左から最初の1体を気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, deal 1 damage to all enemy units. Then, if you have more SP than your opponent after the turn-start refill, stun the leftmost surviving enemy unit. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_066: {
+    jp: "貫通2。超過戦闘ダメージを相手ライフへ与える。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、正面の敵ユニットを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、このカードを含む味方ユニットすべてにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Pierce 2: excess combat damage hits enemy Life. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun the opposing unit in its lane. If you have more SP than your opponent after the turn-start refill, give 1 Shield to all allied units, including this one. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_074: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く。各ターン1回。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら、正面の敵ユニットを気絶させる。また、正面に敵がいなくても相手のライフを1減らし、減らせた場合は自分のライフを1回復する。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Once each turn, draw a card after defeating an enemy unit. Unique (at the start of your turn, once per turn for this copy): On odd turns, stun the enemy unit in this lane. Also reduce your opponent’s Life by 1 even if that lane is empty; if their Life decreased, restore 1 of your Life. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_077: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、このユニットにシールド2を付ける。レーンの位置に関わらず、正面に敵ユニットがいれば気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "After a direct attack, restore 1 Life. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, give it 2 Shield. Wherever this unit is, stun the enemy unit directly opposite it, if present. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_091: {
+    jp: "再生1。自分のターン終了時、体力を1回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら、敵ユニットすべてを気絶させる。味方ユニットの空きレーンがあれば、相手のライフを1減らし、減らせた場合は自分のライフを1回復する。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Regenerate 1 at the end of your turn. Unique (at the start of your turn, once per turn for this copy): On odd turns, stun all enemy units. If you have an empty allied unit lane, reduce your opponent’s Life by 1; if their Life decreased, restore 1 of your Life. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_098: {
+    jp: "登場時：味方ユニット1体の体力を2回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら、左から最初の敵ユニットを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、SPを1回復する（上限8）。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Restore 2 Health to an allied unit. Unique (at the start of your turn, once per turn for this copy): On odd turns, stun the leftmost enemy unit. If you have more SP than your opponent after the turn-start refill, gain 1 SP (maximum 8). Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_110: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン開始時、この個体につき各ターン1回）：敵ユニットがいれば、敵ユニットすべてを気絶させる。奇数ターンなら、敵ユニットがいなくても相手のライフに1ダメージ。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Rush. This unit can attack on the turn it is deployed. Unique (at the start of your turn, once per turn for this copy): If any enemy unit is present, stun all enemy units. On odd turns, deal 1 damage to your opponent’s Life even when no enemy units are present. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_119: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが半分以下（10以下）なら、敵ユニットすべてを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、このカードを含む味方ユニットすべてにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): If your Life is half or lower (10 or less), stun all enemy units. If you have more SP than your opponent after the turn-start refill, give 1 Shield to all allied units, including this one. Stunned enemies do not ready at the start of their own next turn.",
+  },
 };
