@@ -1,10 +1,12 @@
 /** Bounded exploration prototype. The initial region is deliberately local to
  * Fantasia: movement, terrain and save coordinates do not touch the RPG world. */
+import type {FantasiaPhase,FantasiaWeather} from './fantasiaTime';
 export type FantasiaPosition = { x:number; z:number; yaw:number; pitch:number };
 export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
  moving:boolean; sprinting:boolean; grounded:boolean;
+ worldMinute:number; phase:FantasiaPhase; weather:FantasiaWeather;
 };
 export type FantasiaMotion = FantasiaPosition & {
  y:number; vertical:number; grounded:boolean; moving:boolean; sprinting:boolean;

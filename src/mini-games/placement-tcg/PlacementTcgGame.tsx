@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {debugRewardsUnlocked} from '../../point-exchange/debug';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LanguageMode } from '../../types';
@@ -5,7 +6,7 @@ import type { AnswerMode, AssignmentAnswerResult, AssignmentPayload, AttackEffec
 import ResilientAssetImage from '../../components/ResilientAssetImage';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import { assetUrl } from '../../utils/assetPaths';
-import { getCardIllustrationPaths } from '../../utils/cardIllustration';
+import { getPlacementTcgIllustrationPaths } from './placementTcgIllustrationPaths';
 import { trans } from '../../utils/textUtils';
 import { getPlacementDestinations, type PlacementDestination } from './placementTcgTargets';
 import './placementTcgTargets.css';
@@ -20,9 +21,9 @@ import {
   type PlacementTcgEdition,
 } from './placementTcgCards';
 import {
-  getPlacementEffectTerms,
-  type PlacementEffectTermDefinition,
-} from './placementTcgEffectDsl';
+  getPlacementInspectTerms,
+  type PlacementInspectTerm,
+} from './placementTcgInspectTerms';
 import {
   addRewardsAndAdvance,
   attackPlacementLane,
@@ -220,7 +221,7 @@ export const CardArt: React.FC<{ card: PlacementCardDefinition; compact?: boolea
       sources={[
         combat && card.attackArtAsset ? cardAssetSource(card.attackArtAsset) : null,
         card.artAsset ? cardAssetSource(card.artAsset) : null,
-        ...getCardIllustrationPaths(card.sourceCardId, card.name, [card.name]),
+        ...getPlacementTcgIllustrationPaths(card.sourceCardId, card.name),
       ]}
       alt={localizedCardName(card, languageMode)}
       className="placement-tcg-card-sprite"
@@ -388,15 +389,15 @@ const InspectPanel: React.FC<{
   languageMode?: LanguageMode;
   onClose: () => void;
 }> = ({ card, languageMode, onClose }) => {
-  const [activeTerm, setActiveTerm] = useState<PlacementEffectTermDefinition | null>(null);
-  const terms = useMemo(() => getPlacementEffectTerms(card.effectProgram), [card.effectProgram]);
-  const termText = (term: PlacementEffectTermDefinition, field: 'label' | 'description') => {
+  const [activeTerm, setActiveTerm] = useState<PlacementInspectTerm | null>(null);
+  const terms = useMemo(() => getPlacementInspectTerms(card.effectProgram), [card.effectProgram]);
+  const termText = (term: PlacementInspectTerm, field: 'label' | 'description') => {
     const value = term[field];
     if (languageMode === 'ENGLISH') return value.en;
-    if (languageMode === 'HIRAGANA') return trans(value.jp, 'HIRAGANA');
+    if (languageMode === 'HIRAGANA') return term.hiragana?.[field] ?? trans(value.jp, 'HIRAGANA');
     return value.jp;
   };
-  const categoryLabel = (category: PlacementEffectTermDefinition['category']) => {
+  const categoryLabel = (category: PlacementInspectTerm['category']) => {
     const labels = {
       TRIGGER: { jp: '発動タイミング', hira: 'はつどうタイミング', en: 'TRIGGER' },
       ACTION: { jp: '処理', hira: 'しょり', en: 'ACTION' },
@@ -465,24 +466,26 @@ const LaneFxOverlay: React.FC<{
 }> = ({ cue, owner, laneIndex, languageMode }) => {
   if (!cue || cue.laneIndex !== laneIndex) return null;
   const card = getCard(cue.cardId);
-  const isActor = cue.side === owner;
   const isAttack = cue.type === 'ATTACK';
+  const isActor = cue.side === owner;
+  // A cue records the action and chosen lane, not every effect target or
+  // net damage. An event marker denotes use on the acting side only.
+  if (!isAttack && (!isActor || !card)) return null;
   const tone = isAttack ? (isActor ? 'attack' : 'impact') : 'deploy';
   const label = isAttack
     ? isActor
-      ? copy(languageMode, '攻撃', 'こうげき', 'ATTACK')
+      ? `⚔ ${copy(languageMode, '攻撃値', 'こうげきち', 'ATK')} ${cue.amount}`
       : cue.direct
-        ? copy(languageMode, '直撃', 'ちょくげき', 'DIRECT HIT')
-        : copy(languageMode, '被ダメージ', 'ひダメージ', 'IMPACT')
-    : copy(languageMode, '効果発動', 'こうかはつどう', 'EFFECT');
-  const amount = isAttack
-    ? (isActor ? String(cue.amount) : `−${cue.amount}`)
-    : (card ? localizedCardName(card, languageMode) : '');
+        ? copy(languageMode, 'ライフへ攻撃', 'ライフへ こうげき', 'ATTACK ON LIFE')
+        : copy(languageMode, 'ユニットへ攻撃', 'ユニットへ こうげき', 'ATTACK ON UNIT')
+    : card?.kind === 'EVENT'
+      ? copy(languageMode, 'イベント使用', 'イベント しよう', 'EVENT PLAYED')
+      : card?.kind === 'SUPPORT'
+        ? copy(languageMode, 'サポート配置', 'サポート はいち', 'SUPPORT PLACED')
+        : copy(languageMode, 'ユニット配置', 'ユニット はいち', 'UNIT PLACED');
   return (
-    <div className={'placement-tcg-lane-fx ' + tone} aria-hidden="true">
-      <i />
+    <div key={cue.id} className={'placement-tcg-lane-fx ' + tone} aria-hidden="true">
       <b>{label}</b>
-      <span>{amount}</span>
     </div>
   );
 };
@@ -995,6 +998,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
   const [savedRunAtOpen] = useState<PlacementRun | null>(() => loadPlacementRun());
   const [run, setRun] = useState<PlacementRun | null>(null);
   const [battle, setBattle] = useState<PlacementBattle | null>(null);
+  useRecentMiniGameGameplay(Boolean(battle));
   const endless = run ?? savedRunAtOpen;
   const completedFloor = endless?.mode === 'ENDLESS'
     ? endless.endlessFloor - (battle?.winner === 'player' || endless.pendingRewardStage === 'QUIZ' || endless.pendingRewardStage === 'PACK' ? 0 : 1)
@@ -1003,6 +1007,34 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     if (!isUiPreview) recordMiniGameScore('tcg_endless_wins', completedFloor);
   }, [completedFloor, isUiPreview]);
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
+  const battleLogRef = useRef<HTMLDialogElement>(null);
+  const battleLogTriggerRef = useRef<HTMLButtonElement>(null);
+  const battleLogEntriesRef = useRef<HTMLOListElement>(null);
+  const battleLogTitle = copy(languageMode, '対戦ログ', 'たいせんログ', 'Battle log');
+  const closeBattleLog = () => battleLogRef.current?.close();
+  const openBattleLog = () => {
+    const dialog = battleLogRef.current;
+    if (!dialog || dialog.open) return;
+    // Touch browsers need an explicit return point as a tap need not focus a button.
+    battleLogTriggerRef.current?.focus({ preventScroll: true });
+    dialog.showModal();
+    if (battleLogEntriesRef.current) battleLogEntriesRef.current.scrollTop = 0;
+  };
+
+  useEffect(() => {
+    const compact = window.matchMedia('(max-width: 960px), (orientation: landscape) and (max-height: 600px)');
+    const closeOnWideLayout = () => {
+      if (!compact.matches) battleLogRef.current?.close();
+    };
+    compact.addEventListener('change', closeOnWideLayout);
+    return () => compact.removeEventListener('change', closeOnWideLayout);
+  }, []);
+
+  useEffect(() => {
+    // A CPU turn may end the match while the log is open; the result takes precedence.
+    if (battle?.winner) battleLogRef.current?.close();
+  }, [battle?.winner]);
+
   const placementRootRef = useRef<HTMLElement | null>(null);
   const placementOriginRef = useRef<HTMLDivElement | null>(null);
   const placementFocusIntent = useRef<'TARGET' | 'RETURN' | 'NEXT' | null>(null);
@@ -1275,7 +1307,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
 
   return (
     <main ref={placementRootRef} className="placement-tcg-shell placement-tcg-battle-shell" onKeyDown={event => {
-      if (event.key !== 'Escape' || !selectedCard || inspectCard || showRules || rewardChoices.length > 0 || showMissionQuiz) return;
+      if (event.key !== 'Escape' || battleLogRef.current?.open || !selectedCard || inspectCard || showRules || rewardChoices.length > 0 || showMissionQuiz) return;
       event.preventDefault();
       event.stopPropagation();
       cancelPlacement();
@@ -1399,11 +1431,46 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
       <footer className="placement-tcg-mobile-actions" data-tcg-action-footer>
         <span>LIFE <b>{battle.player.life}</b></span>
         <span>SP <b>{battle.player.sp}</b> / {battle.player.maxSp}</span>
+        <button
+          ref={battleLogTriggerRef}
+          type="button"
+          className="placement-tcg-log-trigger"
+          aria-haspopup="dialog"
+          aria-controls="placement-tcg-mobile-log"
+          disabled={Boolean(battle.winner)}
+          onClick={openBattleLog}
+        >{battleLogTitle}</button>
         {renderCancel()}
         <button type="button" data-tcg-end-turn disabled={battle.turn !== 'PLAYER' || Boolean(battle.winner)} onClick={endCurrentTurn}>
           {copy(languageMode, 'ターン終了', 'ターンしゅうりょう', 'End turn')} →
         </button>
       </footer>
+
+      <dialog
+        ref={battleLogRef}
+        id="placement-tcg-mobile-log"
+        className="placement-tcg-log-dialog"
+        aria-labelledby="placement-tcg-mobile-log-title"
+        data-gamepad-modal
+        data-gamepad-initial-scope="placement-tcg-mobile-log"
+        onKeyDown={event => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeBattleLog();
+        }}
+      >
+        <header className="placement-tcg-log-dialog-header">
+          <h2 id="placement-tcg-mobile-log-title">{battleLogTitle}</h2>
+          <button type="button" autoFocus data-gamepad-back data-gamepad-initial-choice onClick={closeBattleLog}>
+            {copy(languageMode, '閉じる', 'とじる', 'Close')}
+          </button>
+        </header>
+        <ol ref={battleLogEntriesRef} className="placement-tcg-log-entries" tabIndex={0}
+          aria-label={copy(languageMode, '最近の対戦記録（新しい順）', 'さいきんの たいせんきろく（あたらしい じゅん）', 'Recent battle events (newest first)')}>
+          {battle.log.map((entry, index) => <li key={index}>{localizedTcgText(entry, languageMode)}</li>)}
+        </ol>
+      </dialog>
 
       {battle.winner === 'cpu' && (
         <div className="placement-tcg-modal-backdrop" role="dialog" aria-modal="true">

@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import UpgradeScreen from '../mini-games/go-home-dash/UpgradeScreen';
 import {DASH_UPGRADES,rollUpgrades,gainUpgrade,upgradeLevel,upgradeStats,upgradeHealth,type DashUpgrade,type UpgradeLevels} from '../mini-games/go-home-dash/upgrades';
 import {AIR_ENEMIES,emitAirWeapons,nearestAirTarget,resolveAirHits,downAirEnemy,damageAirBoss,type AirKind,type AirProjectile} from '../mini-games/go-home-dash/airCombat';
@@ -235,6 +236,7 @@ const GoHomeDash: React.FC<{
     const enemySpriteSheetRef = useRef<HTMLImageElement | null>(null);
     const projectileSpriteSheetRef = useRef<HTMLImageElement | null>(null);
     const [gameState, setGameState] = useState<DashGameState>('START');
+    useRecentMiniGameGameplay(gameState === 'PLAYING');
     const gameStateRef = useRef<DashGameState>('START');
     
     useEffect(() => {

@@ -63,7 +63,7 @@ try{
  await pc.keyboard.press('Escape');await modal(pc).waitFor();
  assert(await button(pc,'探索を再開').evaluate(b=>document.activeElement===b));
  assert.equal(await pc.locator('.gf-play-layer').evaluate(e=>e.inert),true);
- const stopped=await getPosition(pc),saved=await read(pc,saveKey);
+ const stopped=await getPosition(pc);
  await pc.waitForTimeout(780);
  assert.equal(await field(pc).getAttribute('data-fantasia-grounded'),'false','the airborne state is frozen while paused');
  assert.deepEqual(await getPosition(pc),stopped);
@@ -74,6 +74,7 @@ try{
  await pc.locator('[data-fantasia-grounded="true"]').waitFor();
  assert.deepEqual(await getPosition(pc),stopped);
  await button(pc,'一時停止').click();await modal(pc).waitFor();
+ const saved=await read(pc,saveKey);
  await value(pc,/マウス感度/,'End');await value(pc,/タッチ視点感度/,'Home');
  await modal(pc).getByRole('checkbox',{name:'視点の上下を反転'}).check();
  assert.equal(await control(pc,/マウス感度/),'250');
@@ -158,7 +159,8 @@ try{
  await modal(restricted).getByRole('checkbox').check();
  await restricted.getByRole('status').filter({hasText:'こんかいの そうさにだけ'}).waitFor();
  assert(await modal(restricted).getByRole('checkbox').isChecked());
- assert.deepEqual(await read(restricted,saveKey),startup);
+ const restored=await read(restricted,saveKey);
+ assert.deepEqual({version:restored.version,position:restored.position,view:restored.view},startup);
  await restricted.close();
  assert.deepEqual(errors,[]);
  console.log('PASS Fantasia pause, Escape, native locked-canvas release, keyboard freeze/jump/resume, independent mouse+touch look, invert/reset, setup reload, legacy save, failed storage, all locales and responsive dialog.');

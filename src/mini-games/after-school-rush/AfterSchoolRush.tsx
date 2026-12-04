@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import React, { useEffect, useRef, useState } from 'react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
@@ -49,6 +50,7 @@ export default function AfterSchoolRush({
   languageMode = 'JAPANESE',
 }: MiniGameComponentProps) {
   const [stage, setStage] = useState<Stage>({ tag: 'lobby' });
+  useRecentMiniGameGameplay(stage.tag === 'play');
   const stageRef = useRef(stage);
   const mounted = useRef(true);
   const rootRef = useRef<HTMLElement>(null);

@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CircleHelp, Trophy } from 'lucide-react';
 import { CARDS_LIBRARY } from '../constants';
@@ -56,6 +57,7 @@ const GameShell: React.FC<{
     if (!gameRules || typeof window === 'undefined') return false;
     return window.localStorage.getItem(rulesStorageKey) !== 'seen';
   });
+  useRecentMiniGameGameplay(!showRules);
   const closeRules = () => {
     if (typeof window !== 'undefined') window.localStorage.setItem(rulesStorageKey, 'seen');
     setShowRules(false);

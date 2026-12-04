@@ -1,6 +1,12 @@
+import {WATER_DIVIDER} from './fantasiaWaterDivider';
+import {RUIN_COURT_RELIEF} from './fantasiaRuinCourt';
+import {RUIN_INSCRIPTION} from './fantasiaRuinInscription';
+import {villageRequest} from './fantasiaVillageRequestData';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import { FANTASIA_EXTENT,FANTASIA_ROADS,FANTASIA_RUIN,FANTASIA_TREES,FANTASIA_VILLAGE,roadDistance,terrainHeight } from './fantasiaEngine';
+
+import {FANTASIA_TIME_CYCLE,type FantasiaSky} from './fantasiaTime';
 
 const color=(value:string)=>new T.Color(value);
 const green=color('#697858'),dark=color('#465944'),dry=color('#9e9068'),rock=color('#6a7278'),snow=color('#d9e3df');
@@ -130,7 +136,7 @@ function homes():T.Group {
   b.box(.13,.7,.14,x,base+.33,z,'#645242');
   if(i<7)b.box(.095,.10,1.08,x+dir*.086,base+.51,z+.53,'#896a4f',.16*dir);
  }
- for(const [x,z] of [[-2.4,10],[3.4,1],[-2.9,-12],[23,-4],[34,-8]]){
+ for(const [x,z] of [[villageRequest.lantern.x,villageRequest.lantern.z],[3.4,1],[-2.9,-12],[23,-4],[34,-8]]){
   const y=terrainHeight(x,z);
   b.box(.15,2.14,.15,x,y+1.05,z,'#594533');
   b.box(.34,.43,.33,x,y+1.96,z,'#c5a25f');
@@ -138,6 +144,21 @@ function homes():T.Group {
   b.box(.44,.15,.45,x,y+1.7,z,'#403d34');
  }
  b.into(result);return result;
+}
+function resident():T.Group{
+ const group=new T.Group(),b=batch(),{x,z}=villageRequest.resident,y=terrainHeight(x,z);
+ group.name='village-resident-mina';
+ // Static cloth silhouette and hair, using the same inexpensive batched geometry as nearby houses.
+ for(const side of [-1,1]){
+  b.box(.19,.29,.31,x+side*.16,y+.145,z,'#403a37');
+  b.box(.16,.47,.18,x+side*.36,y+.77,z,'#96613f',0,0,side*.14);
+ }
+ b.put(new T.CylinderGeometry(.29,.39,.73,6).translate(x,y+.6,z),'#477b70');
+ b.box(.5,.12,.42,x,y+.93,z,'#e1b67c');
+ b.put(new T.SphereGeometry(.26,8,5).translate(x,y+1.20,z),'#daa37b');
+ b.put(new T.SphereGeometry(.276,8,5,0,Math.PI*2,0,Math.PI*.63).translate(x,y+1.24,z),'#684537');
+ b.put(new T.OctahedronGeometry(.17,0).scale(1,1.38,1).translate(x,y+1.82,z),'#f0c278');
+ b.into(group);return group;
 }
 function shrine():T.Group{
  const result=new T.Group(),b=batch(),x=36,z=-12,g=terrainHeight(x,z);
@@ -152,6 +173,25 @@ function shrine():T.Group{
  }
  b.box(8.15,.43,.8,36.5,g+3.90,-8,'#797c71');
  b.put(new T.OctahedronGeometry(.66,0).scale(.51,1.55,.55).translate(37,g+5.42,-20),'#68afab');
+ // A low marker in the south court; outside the ruin platform and all colliders.
+ // Recess-looking inlay above the existing courtyard slab; this adds no collider.
+ const court=RUIN_COURT_RELIEF,top=g+.405;
+ b.box(1.54,.026,.98,court.x,top,court.z,'#484f4c');
+ b.put(new T.CylinderGeometry(.25,.25,.027,10).translate(court.x,top+.016,court.z),'#91bcb0');
+ for(const side of [-1,1]){
+  b.box(.61,.027,.065,court.x+.42*side,top+.018,court.z-.17,'#98c9b9',.47*side);
+ }
+ // Low exposed branching channels, purely cosmetic; they do not change terrain or collision.
+ const fork=WATER_DIVIDER,base=terrainHeight(fork.x,fork.z);
+ b.box(1.76,.10,1.16,fork.x,base+.035,fork.z,'#4c514d',.06);
+ b.box(.18,.018,.51,fork.x,base+.093,fork.z+.25,'#a7c3ba');
+ b.box(.16,.020,.69,fork.x-.31,base+.094,fork.z-.14,'#95bbb0',-.68);
+ b.box(.11,.017,.48,fork.x+.32,base+.091,fork.z-.15,'#7d9f96',.87);
+ const stone=RUIN_INSCRIPTION,y=terrainHeight(stone.x,stone.z);
+ b.box(.92,.15,.64,stone.x,y+.04,stone.z,'#646a62');
+ b.box(.71,.35,.21,stone.x,y+.17,stone.z,'#8e9583');
+ for(let line=0;line<3;line++)
+  b.box(.46-line*.055,.024,.018,stone.x,y+.14+line*.066,stone.z+.106,'#595f55');
  for(let i=0;i<13;i++){
   const px=x+(rnd(i+501)-.5)*13,pz=z+(rnd(i*8+41)-.5)*14;
   b.box(.6+rnd(i+11)*.72,.25+rnd(i+66)*.37,.67,px,terrainHeight(px,pz)+.13,pz,i%3?'#7b8275':'#5c6759',i*.5,.13*i);
@@ -211,10 +251,27 @@ function foliage():T.Group {
  return root;
 }
 
+const atmosphereStops=[
+ // Minute, zenith, horizon/fog, ambient sky, bounce, sun, ambient and direct power, stars.
+ [0,'#142849','#334d6c','#a7c4e6','#a5b0ca','#aac2ed',1.48,.47,1],
+ [300,'#162c50','#3b5576','#aabedb','#a2b0c3','#b3caed',1.48,.46,.95],
+ [365,'#414e78','#d79789','#e7c0bb','#a78b8d','#f6a985',1.51,.79,.26],
+ [470,'#568aa8','#dacdad','#fff0d5','#8a9b82','#ffd9a0',1.72,1.65,0],
+ [735,'#508cb2','#b9d0ce','#f5f1dc','#90a18c','#fff1ca',1.89,1.95,0],
+ [1035,'#758eab','#d9c5a8','#f3e2c9','#91a08b','#f8d3a1',1.74,1.60,0],
+ [1130,'#676787','#ed9f76','#f2cbb2','#ab9191','#f9a87a',1.53,1.06,.10],
+ [1200,'#3f537e','#927f9b','#c2bfdd','#ab9fb5','#b8c6e9',1.42,.64,.66],
+ [1280,'#162a4b','#395373','#a9bbdc','#a4b0c6','#a4bde9',1.49,.48,.98],
+ [1440,'#142849','#334d6c','#a7c4e6','#a5b0ca','#aac2ed',1.48,.47,1],
+].map(([time,...params])=>({time:Number(time), colors:params.slice(0,5).map(v=>color(String(v))),
+ values:params.slice(5).map(Number)}));
+const mistTint=color('#b3bcc5');
+
 function atmosphere(){
  const material=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:color('#5b86a1')},edge:{value:color('#c6c4aa')},sunlight:{value:color('#f4d6a0')}},
+  uniforms:{top:{value:color('#5b86a1')},edge:{value:color('#c6c4aa')},sunlight:{value:color('#f4d6a0')},
+   sunDir:{value:new T.Vector3(-.53,.34,-.74)},stars:{value:0},clouds:{value:.27},drift:{value:0}},
   vertexShader:`
    varying vec3 vRay;
    void main(){
@@ -223,14 +280,30 @@ function atmosphere(){
     gl_Position.z=gl_Position.w;
    }`,
   fragmentShader:`
-   uniform vec3 top,edge,sunlight;
+   uniform vec3 top,edge,sunlight,sunDir;
+   uniform float stars,clouds,drift;
    varying vec3 vRay;
    void main(){
     vec3 view=normalize(vRay);
     float height=smoothstep(-.04,.65,view.y);
     vec3 c=mix(edge,top,height);
-    float glow=pow(max(0.0,dot(view,normalize(vec3(-.53,.34,-.74)))),13.0);
-    c=mix(c,sunlight,glow*.46);
+    float ray=max(0.0,dot(view,sunDir));
+    float glow=pow(ray,13.0);
+    c=mix(c,sunlight,glow*.44*(1.0-stars));
+    // Loop-free sky: a drifting cloud field with a softly lit rim.
+    vec2 p=vec2(view.x+view.z*.33,view.y*1.68+view.z*.18);
+    p.x+=drift;
+    float h=sin(p.x*10.5+p.y*7.2)+sin(p.x*13.7-p.y*15.6)*.47
+     +sin(p.x*24.1+p.y*13.4)*.25+sin(p.x*41.2-p.y*32.6)*.14;
+    float cloud=smoothstep(1.24-clouds,1.55-clouds,h)*smoothstep(.09,.26,view.y);
+    c=mix(c,mix(edge,vec3(.82,.83,.83),.56*(1.0-stars)),cloud*(.2+.58*clouds));
+    if(stars>.015&&view.y>.08){
+     vec2 uv=vec2(atan(view.z,view.x)*53.0,view.y*97.0);
+     float seed=fract(sin(dot(floor(uv),vec2(128.9,238.1)))*43858.5);
+     float sparkle=(1.0-smoothstep(.013,.135,length(fract(uv)-.5)))*step(.963,seed);
+     c+=sparkle*stars*(1.0-cloud*.8)*vec3(.48,.58,.79);
+    }
+    c+=smoothstep(.9994,.9998,dot(view,normalize(vec3(.38,.53,-.58))))*stars*vec3(.45,.53,.73)*(1.0-cloud*.67);
     gl_FragColor=vec4(c,1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -241,13 +314,37 @@ function atmosphere(){
 }
 
 export function createFantasiaWorld(scene:T.Scene){
- scene.background=color('#91adbb');scene.fog=new T.FogExp2('#a3bbc4',.0078);
+ scene.background=color('#91adbb');
+ const fog=new T.FogExp2('#a3bbc4',.0078);scene.fog=fog;
  const g=new T.Group();g.name='gakuro-fantasia-environment';
- g.add(atmosphere(),terrain(),trails(),homes(),shrine(),foliage());
- scene.add(g,new T.HemisphereLight('#fff0d5','#80938a',1.85));
+ const sky=atmosphere(), u=sky.material.uniforms;
+ g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage());
+ const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
- sunlight.position.set(-42,55,21);scene.add(sunlight);
- return g;
+ scene.add(g,ambient,sunlight);
+ let previousMinute=-1;
+ return {update(state:FantasiaSky,reducedMotion:boolean){
+  const rounded=Math.floor(state.minute);
+  if(rounded===previousMinute)return;
+  previousMinute=rounded;
+  const minute=state.minuteOfDay,index=atmosphereStops.findIndex((p,i)=>i>0&&p.time>minute);
+  const before=atmosphereStops[index-1],after=atmosphereStops[index];
+  const t=(minute-before.time)/(after.time-before.time),smooth=t*t*(3-2*t);
+  const blend=(target:T.Color,i:number)=>target.copy(before.colors[i]).lerp(after.colors[i],smooth);
+  const n=(i:number)=>before.values[i]+(after.values[i]-before.values[i])*smooth;
+  blend(u.top.value,0);blend(u.edge.value,1);blend(ambient.color,2);blend(ambient.groundColor,3);blend(sunlight.color,4);
+  u.edge.value.lerp(mistTint,state.mist*.20);
+  u.sunlight.value.copy(sunlight.color);
+  u.stars.value=n(2);u.clouds.value=state.clouds;
+  u.drift.value=reducedMotion?0:Math.sin(state.minute/FANTASIA_TIME_CYCLE*Math.PI*2)*.65;
+  const angle=(minute/1440-.24)*Math.PI*2;
+  u.sunDir.value.set(Math.cos(angle)*-.70,Math.sin(angle)*.63,-.61).normalize();
+  sunlight.position.copy(u.sunDir.value).multiplyScalar(60);
+  sunlight.position.y=Math.max(sunlight.position.y,12);
+  ambient.intensity=n(0);sunlight.intensity=n(1)*(1-state.mist*.30);
+  // Haze moves distant silhouettes into the sky without obscuring the path.
+  fog.color.copy(u.edge.value);fog.density=.0063+state.mist*.0054;
+ }};
 }
 
 export function createFantasiaAvatar(scene:T.Scene){

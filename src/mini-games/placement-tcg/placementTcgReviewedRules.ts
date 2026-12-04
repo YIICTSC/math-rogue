@@ -1,0 +1,632 @@
+// Individual card copy, checked against seeded engine tests. Never used for
+// targeting or resolution. Cards not yet reviewed keep the generated wording.
+export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp: string; en: string }>>> = {
+  MTCG_ELEMENTARY_HERO_CARETAKER: {
+    jp: '速攻。自分のターン終了時：左端の味方ユニットの体力を2回復し、このユニットにシールド1を付ける（各ターン1回）。',
+    en: 'Rush. At the end of your turn, restore 2 Health to your leftmost unit and give this unit 1 Shield (once per turn).',
+  },
+  MTCG_MAGIC_HERO_SHIZUKU_BEFORE: {
+    jp: '配置時：同じレーンの敵ユニットに1ダメージ。固有効果：自分のライフが半分以下なら、敵ユニット全体を気絶させる。自分の場にユニットの空きレーンがあれば、敵サポートすべての耐久を1減らす（固有効果はこのユニットにつき1戦1回）。',
+    en: 'Deploy: Deal 1 damage to the enemy unit here. Unique: If your Life is half or lower, stun all enemy units. If you have an empty unit lane, reduce every enemy Support’s Durability by 1 (unique effect once per battle for this unit).',
+  },
+  MTCG_MAGIC_HERO_AKARI_AFTER: {
+    jp: '配置時：このユニット以外の左端の味方の体力を2回復。ほかに味方ユニットがいなければ、自身の体力を2回復。中央レーンに配置した場合は、敵ユニット全体を気絶させる（このユニットにつき1戦1回）。',
+    en: 'Deploy: Restore 2 Health to the leftmost other allied unit. If there are no other allied units, restore 2 Health to this unit. If you deploy this unit in the center lane, stun all enemy units (once per battle for this unit).',
+  },
+  MTCG_HIGH_SCHOOL_HERO_CARETAKER: {
+    jp: '配置時：同じレーンの敵ユニットに1ダメージ。自分のターン終了時：左端の味方ユニットの体力を1回復。自分のSPが相手より多ければ、カードを1枚引く（各ターン1回）。',
+    en: 'Deploy: Deal 1 damage to the enemy unit here. At the end of your turn, restore 1 Health to your leftmost allied unit. If you have more SP than your opponent, draw 1 card (once per turn).',
+  },
+  MTCG_MAGIC_HERO_SHIZUKU_AFTER: {
+    jp: '速攻。敵ユニットへの攻撃時：このユニットが奇数ターンに一度でも敵ユニットを攻撃したなら、その攻撃を含め、以後このユニットが敵ユニットを攻撃するたびに味方ユニット全体にシールド1を付ける。',
+    en: 'Rush. Once this unit has attacked an enemy unit on an odd-numbered turn, give all allied units 1 Shield every time it attacks an enemy unit, including that first attack.',
+  },
+  MTCG_MAGIC_HERO_HIYORI_BEFORE: {
+    jp: '自分のターン終了時：自身の体力を1回復。固有効果：自分の場にユニットの空きレーンがあれば、味方ユニット全体の体力と最大体力を1ターンの間+1する。左端の敵サポートの耐久を2減らす（固有効果は各ターン1回）。',
+    en: 'At the end of your turn, restore 1 Health to this unit. Unique: If you have an empty unit lane, give all allied units +1 current and maximum Health for 1 turn. Reduce the leftmost enemy Support’s Durability by 2 (unique effect once per turn).',
+  },
+  MTCG_EVENT_KOKUGO_RODOKU: {
+    jp: '選んだ敵ユニット1体を気絶させる。固有効果：代わりに敵ユニット全体を気絶させる（同名カードを通じて1戦1回）。',
+    en: 'Stun one enemy unit of your choice. Unique: Stun all enemy units instead (once per battle across copies of this event).',
+  },
+  MTCG_SUPPORT_KAGAMI_HOSHI: {
+    jp: '同じレーンの味方ユニットの攻撃力+2。配置時：支払い後の自分のSPが相手より多ければ、左端の味方ユニットの攻撃力を1ターンの間+2する。中央に配置した場合は、左端の敵サポートの耐久を1減らす（固有効果はこのサポートにつき1戦1回）。',
+    en: 'Your unit in this lane has +2 Attack. Deploy: If you have more SP than your opponent after paying, give your leftmost unit +2 Attack for 1 turn. If deployed in the center, reduce the leftmost enemy Support’s Durability by 1 (unique effect once per battle for this Support).',
+  },
+  MTCG_SUPPORT_EXPLOSIVE_PEPPER: {
+    jp: '相手のターン：同じレーンの味方への最初のダメージを2減らし、このサポートの耐久を1減らす。シールドで防いだ一撃も数える。配置時：ユニットの空きレーンがあれば、左端の敵サポートの耐久を2減らす。支払い後の自分のSPが相手より多ければ、左端の味方ユニットにシールド1を付ける。',
+    en: 'On the opponent’s turn, reduce the first damage to your unit in this lane by 2 and lose 1 Durability, even if Shield blocked the hit. Deploy: If you have an empty unit lane, reduce the leftmost enemy Support’s Durability by 2. If you have more SP than your opponent after paying, give your leftmost unit 1 Shield.',
+  },
+  MTCG_EVENT_SANSU_GEOMETRY: {
+    jp: '選んだ味方ユニットの体力を3回復。固有効果：中央を選んだなら味方ユニット全体の体力を1回復。自分の場にユニットの空きレーンがあれば、左端の敵ユニットに1ダメージ（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Restore 3 Health to the allied unit you choose. Unique: If you choose the center lane, restore 1 Health to all allied units. If you have an empty unit lane, deal 1 damage to the leftmost enemy unit (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_RIKA_MICROSCOPE: {
+    jp: '選んだ味方ユニットの体力を3回復。自分のライフが半分以下なら、さらに味方ユニット全体の体力を1回復（追加回復は同名カードを通じて1戦1回）。',
+    en: 'Restore 3 Health to the allied unit you choose. If your Life is half or lower, also restore 1 Health to all allied units (extra effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_PE_VAULTING: {
+    jp: '選んだ味方ユニットの体力を3回復。固有効果：中央を選んだなら味方ユニット全体の体力を1回復。敵ユニットがいるなら、左端の味方ユニットの体力をさらに1回復（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Restore 3 Health to the allied unit you choose. Unique: If you choose the center lane, restore 1 Health to all allied units. If an enemy unit is in play, also restore 1 Health to your leftmost allied unit (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_KOKUGO_KOTONOHA: {
+    jp: 'カードを2枚引く。固有効果：敵ユニットがいれば、さらに1枚引く。支払い後の自分のSPが相手より多ければ、指定レーンの味方ユニットを隣の空きレーン（左優先）へ移し、攻撃可能にする（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Draw 2 cards. Unique: If any enemy unit is in play, draw 1 more card. If you have more SP than your opponent after paying, move the allied unit in the chosen lane to an adjacent empty unit lane (left first) and ready it (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_SANSU_LOGIC: {
+    jp: 'SPを1回復。固有効果：中央レーンを指定したら、さらにSPを1回復。自分の場にユニットの空きレーンがあれば、左端の味方ユニットの体力を1回復（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Restore 1 SP. Unique: If you choose the center lane, restore 1 more SP. If you have an empty unit lane, restore 1 Health to the leftmost allied unit (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_SYAKAI_GEOGRAPHY: {
+    jp: 'カードを2枚引く。固有効果：さらに1枚引く。指定レーンに味方ユニットがいれば、そのユニットにシールド1を付ける（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Draw 2 cards. Unique: Draw 1 more card. If an allied unit is in the chosen lane, give it 1 Shield (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_SYAKAI_VOTE: {
+    jp: 'SPを1回復。固有効果：中央レーンを指定したら、さらにSPを1回復。自分の場にユニットの空きレーンがあれば、左端の敵ユニットに1ダメージ（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Restore 1 SP. Unique: If you choose the center lane, restore 1 more SP. If you have an empty unit lane, deal 1 damage to the leftmost enemy unit (unique effect once per battle across copies of this event).',
+  },
+  MTCG_EVENT_SANSU_DIVISION: {
+    jp: '指定レーンのSP3以下の敵ユニットを、相手の手札に空きがあれば戻す。固有効果：中央指定で、このレーンの味方ユニットを隣の空きレーン（左優先）へ移して再行動状態にする（気絶はそのまま）（同名カードで最初の中央解決時。移動できなくても固有効果を消費）。',
+    en: 'Return the enemy unit in the chosen lane to their hand if its cost is 3 SP or less and the hand has room. Unique: In the center lane, move your unit here to an adjacent empty unit lane (left first) and ready it without clearing Stun. Across copies, this is used on the first successful center-lane return, even if no unit can move.',
+  },
+  MTCG_EVENT_SANSU_GRID: {
+    jp: '指定レーンのSP3以下の敵ユニットを、相手の手札に空きがあれば戻す。固有効果：指定レーンの味方ユニットを隣の空きレーン（左優先）へ移して再行動状態にする（気絶はそのまま）。場に味方ユニットがいれば、移動できなくてもカードを1枚引く（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Return the enemy unit in the chosen lane to their hand if its cost is 3 SP or less and the hand has room. Unique: Move your allied unit in the chosen lane to an adjacent empty unit lane (left first) and ready it without clearing Stun. Draw 1 card if you control a unit, whether or not it moved (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_SYAKAI_TRADE: {
+    jp: '指定レーンのSP3以下の敵ユニットを、相手の手札に空きがあれば戻す。固有効果：指定レーンの味方ユニットを隣の空きレーン（左優先）へ移して再行動状態にする（気絶はそのまま）。場に味方ユニットがいれば、敵の全サポートの耐久を1減らす（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Return the enemy unit in the chosen lane to their hand if its cost is 3 SP or less and the hand has room. Unique: Move your allied unit in the chosen lane to an adjacent empty unit lane (left first) and ready it without clearing Stun. If you control a unit, reduce every enemy Support’s Durability by 1 (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_KOKUGO_SAKUBUN: {
+    jp: '指定レーンのSP3以下の敵ユニットを、相手の手札に空きがあれば戻す。固有効果：戻したあとも敵ユニットがいるなら、指定レーンの味方を隣の空きレーン（左優先）へ移して再行動状態にする（気絶はそのまま）。支払い後の自分のSPが相手より多ければ、相手ライフを1減らし自分のライフを1回復する（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Return the enemy unit in the chosen lane to their hand if its cost is 3 SP or less and the hand has room. Unique: If an enemy unit remains after the return, move your unit in the chosen lane to an adjacent empty unit lane (left first) and ready it without clearing Stun. If you have more SP than your opponent after paying, drain 1 enemy Life and restore 1 of your Life (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_KOKUGO_TENREI: {
+    jp: '選んだ敵ユニットに2ダメージ。固有効果：中央を選んだら、残っている敵ユニット全体に1ダメージ。自分の場にユニットの空きレーンがあれば、味方の左端のユニットの体力を1回復（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. Unique: If you choose the center lane, deal 1 damage to all remaining enemy units. If you have an empty unit lane, restore 1 Health to the leftmost allied unit (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_SANSU_INFINITY: {
+    jp: '選んだ敵ユニットに2ダメージ。そのあと敵ユニットが残っていれば、残っている敵ユニット全体に1ダメージ（追加効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. If an enemy unit remains after that damage, deal 1 damage to all remaining enemy units (extra effect once per battle across copies).',
+  },
+  MTCG_EVENT_SANSU_ABACUS_MASTER: {
+    jp: '選んだ敵ユニットに2ダメージ。固有効果：自分の場にユニットの空きレーンがあれば、残っている左端の敵ユニットに1ダメージ。奇数ターンなら、SPを1回復（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. Unique: If you have an empty unit lane, deal 1 damage to the leftmost remaining enemy unit. On odd-numbered turns, restore 1 SP (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_RIKA_EVOLUTION: {
+    jp: '選んだ敵ユニットに2ダメージ。固有効果：中央を選んだら敵ユニット全体に1ダメージ。次に、自分の場にユニットの空きレーンがあれば、その時点で残っている左端の敵ユニットに1ダメージ（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. Unique: If you choose the center lane, deal 1 damage to each enemy unit. Then, if you have an empty unit lane, deal 1 damage to the leftmost enemy unit still in play (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_SYAKAI_TEMPLE: {
+    jp: '選んだ敵ユニットに2ダメージ。固有効果：自分の場にユニットの空きレーンがあれば、残っている左端の敵ユニットに1ダメージ。奇数ターンなら、相手のライフに1ダメージ（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. Unique: If you have an empty unit lane, deal 1 damage to the leftmost remaining enemy unit. On odd-numbered turns, deal 1 damage to your opponent’s Life (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_PE_CHAMPION: {
+    jp: '選んだ敵ユニットに2ダメージ。固有効果：自分の場にユニットの空きレーンがあれば、残っている左端の敵ユニットに1ダメージ。その後、残っている敵ユニット全体を気絶させる（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Deal 2 damage to the chosen enemy unit. Unique: If you have an empty unit lane, deal 1 damage to the leftmost remaining enemy unit. Then stun all remaining enemy units (unique effect once per battle across copies).',
+  },
+  MTCG_EVENT_KOKUGO_GOKO: {
+    jp: '選んだ敵サポートの耐久を1減らす。固有効果：自分の場にユニットの空きレーンがあれば、左端に残っている敵サポートの耐久を1減らす。奇数ターンなら、相手のライフに1ダメージ（固有効果は同名カードを通じて1戦1回）。',
+    en: 'Reduce the chosen enemy Support’s Durability by 1. Unique: If you have an empty unit lane, reduce the leftmost remaining enemy Support’s Durability by 1. On odd-numbered turns, deal 1 damage to your opponent’s Life (unique effect once per battle across copies).',
+  },
+  MTCG_SUPPORT_KASA_JIZO: {
+    jp: "同じレーンの味方ユニットの最大体力+1。 固有効果：同じレーンの味方が退場した時：最初にライフが半分以下でこの条件を満たして以降、退場するたびに残っている味方全体の体力と最大体力を1ターンの間+1する。（このサポートにつき各ターン1回）。",
+    en: "Your unit in this lane has +1 maximum Health. Unique — When your unit in this lane is defeated: Once this first happens at half Life or lower, on that and each later qualifying defeat, give all surviving allies +1 current and maximum Health for 1 turn. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_ISSUN_BOSHI: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果：同じレーンの味方が退場した時：左端に残っている味方の体力を2回復する。ライフが半分以下なら、その味方にシールド1を付ける。（このサポートにつき各ターン1回）。",
+    en: "At the start of your turn, restore 2 Health to your unit in this lane. Unique — When your unit in this lane is defeated: Restore 2 Health to your leftmost surviving unit. If your Life is half or lower, also give that unit 1 Shield. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_TSURU_ONGAESHI: {
+    jp: "相手の各ターン、同じレーンの味方が最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果：同じレーンの味方が退場した時：このサポートが残っていれば、自分のSPが相手より多い場合は左端の敵サポートの耐久を1減らす。ライフが半分以下なら、残っている味方全体にシールド1を付ける。（このサポートにつき各ターン1回）。",
+    en: "On each opponent turn, reduce the first hit to your unit in this lane by 1 and lose 1 Durability. Unique — When your unit in this lane is defeated: If this Support survives, reduce the leftmost enemy Support’s Durability by 1 if you have more SP than your opponent. At half Life or lower, give all surviving allies 1 Shield. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_OMUSUBI_KORORIN: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果：同じレーンの味方が退場した時：最初にライフが半分以下でこの条件を満たして以降、退場するたびに基本効果の前にカードを追加で2枚引く。（このサポートにつき各ターン1回）。",
+    en: "When your unit in this lane is defeated, draw 1 card and lose 1 Durability. Unique — When your unit in this lane is defeated: Once this first happens at half Life or lower, on that and each later qualifying defeat, draw 2 additional cards before the base effect. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_NEZUMI_NO_YOMEIRI: {
+    jp: "同じレーンの味方ユニットの攻撃力+1。 固有効果：同じレーンの味方が退場した時：残っている味方全体の攻撃力を1ターンの間+1する。ライフが半分以下なら、左端に残っている味方にシールド1を付ける。（このサポートにつき各ターン1回）。",
+    en: "Your unit in this lane has +1 Attack. Unique — When your unit in this lane is defeated: Give all surviving allies +1 Attack for 1 turn. At half Life or lower, give your leftmost surviving unit 1 Shield. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_SUNFLOWER: {
+    jp: "同じレーンの味方ユニットの最大体力+2。 固有効果：同じレーンの味方が退場した時：自分のSPが相手より多ければ、残っている味方全体の体力と最大体力を1ターンの間+2する。ライフが半分以下なら、カードを1枚引く。（このサポートにつき各ターン1回）。",
+    en: "Your unit in this lane has +2 maximum Health. Unique — When your unit in this lane is defeated: If you have more SP than your opponent, give all surviving allies +2 current and maximum Health for 1 turn. At half Life or lower, draw 1 card. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_CACTUS: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果：同じレーンの味方が退場した時：最初にライフが半分以下でこの条件を満たして以降、退場するたびに残っている味方全体の体力を1回復する。（このサポートにつき各ターン1回）。",
+    en: "At the start of your turn, restore 1 Health to your unit in this lane. Unique — When your unit in this lane is defeated: Once this first happens at half Life or lower, on that and each later qualifying defeat, restore 1 Health to all surviving allies. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_ROSE: {
+    jp: "相手の各ターン、同じレーンの味方が最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果：同じレーンの味方が退場した時：このサポートが残っていれば、残っている味方全体にシールド2を付ける。ライフが半分以下なら、左端の敵ユニットに1ダメージを与える。（このサポートにつき各ターン1回）。",
+    en: "On each opponent turn, reduce the first hit to your unit in this lane by 2 and lose 1 Durability. Unique — When your unit in this lane is defeated: If this Support survives, give all surviving allies 2 Shield. At half Life or lower, deal 1 damage to the leftmost enemy unit. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_GIANT_VINE: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果：同じレーンの味方が退場した時：自分のSPが相手より多ければ、まずカードを1枚引く。ライフが半分以下なら、そのあと手札の末尾のカードを1枚捨てる。基本効果のドローは最後に行う。（このサポートにつき各ターン1回）。",
+    en: "When your unit in this lane is defeated, draw 1 card and lose 1 Durability. Unique — When your unit in this lane is defeated: If you have more SP than your opponent, draw 1 card first. At half Life or lower, then discard the last card in your hand. Perform the base draw afterward. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_MANDRAKE_ROOT: {
+    jp: "同じレーンの味方ユニットの攻撃力+2。 固有効果：同じレーンの味方が退場した時：最初にライフが半分以下でこの条件を満たして以降、退場するたびに残っている味方全体の攻撃力を1ターンの間+2する。（このサポートにつき各ターン1回）。",
+    en: "Your unit in this lane has +2 Attack. Unique — When your unit in this lane is defeated: Once this first happens at half Life or lower, on that and each later qualifying defeat, give all surviving allies +2 Attack for 1 turn. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_PEA_SHOOTER: {
+    jp: "同じレーンの味方ユニットの最大体力+1。 固有効果：同じレーンの味方が退場した時：残っている味方全体の体力と最大体力を1ターンの間+1する。ライフが半分以下なら、そのあと左端に残っている味方の体力を1回復する。（このサポートにつき各ターン1回）。",
+    en: "Your unit in this lane has +1 maximum Health. Unique — When your unit in this lane is defeated: Give all surviving allies +1 current and maximum Health for 1 turn. At half Life or lower, then restore 1 Health to your leftmost surviving ally. (once per turn for this Support).",
+  },
+  MTCG_SUPPORT_RIPE_TOMATO: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果：同じレーンの味方が退場した時：自分のSPが相手より多ければ、残っている味方全体の体力を2回復する。ライフが半分以下なら、SPを1回復する。（このサポートにつき各ターン1回）。",
+    en: "At the start of your turn, restore 2 Health to your unit in this lane. Unique — When your unit in this lane is defeated: If you have more SP than your opponent, restore 2 Health to all surviving allies. At half Life or lower, gain 1 SP. (once per turn for this Support).",
+  },
+  MTCG_EVENT_KOKUGO_KANJI_TEST: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：奇数ターンならSPを1回復する。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): On odd turns, gain 1 SP.",
+  },
+  MTCG_EVENT_KOKUGO_BUNPO: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：左端にいる敵ユニットに1ダメージを与える。敵がいない場合やシールドなどで体力にダメージが届かなかった場合は、発動回数を消費しない。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): Deal 1 damage to the leftmost enemy unit. This use is not spent if there is no enemy or if no damage reaches Health, such as when Shield absorbs it.",
+  },
+  MTCG_EVENT_SANSU_CHART: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：奇数ターンなら相手のライフを1減らす。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): On odd turns, reduce your opponent’s Life by 1.",
+  },
+  MTCG_EVENT_RIKA_PHOTOSYNTHESIS: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：移動したユニットを含む味方ユニット全体にシールド1を付ける。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): Give all allied units 1 Shield, including the unit that just moved.",
+  },
+  MTCG_EVENT_SYAKAI_LAW: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：奇数ターンなら敵ユニット全体を気絶させる。敵がいなければ発動回数を消費しない。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): On odd turns, stun all enemy units. If there are no enemies, this use is not spent.",
+  },
+  MTCG_EVENT_SYAKAI_NEWS: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：移動後、左端にいる味方ユニットの体力を1回復する。その味方が全快なら発動回数を消費しない。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): After the move, restore 1 Health to your leftmost allied unit. If that unit is already at full Health, this use is not spent.",
+  },
+  MTCG_EVENT_PE_MARATHON: {
+    jp: "選んだ味方ユニットを空いている隣のレーンへ1回だけ移動する（左優先）。移動したユニットを再行動状態にするが、気絶は解除しない。 固有効果（同じ側の同名カードで1戦1回）：SPを1回復する。",
+    en: "Move the chosen allied unit one lane into an adjacent empty lane (left first). Ready the moved unit without clearing Stun. Unique (once per battle across copies on your side): Gain 1 SP.",
+  },
+  MTCG_EVENT_KOKUGO_MANYO: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：敵ユニット全体を気絶させる。支払い後の自分のSPが相手より多ければ、手札の末尾を1枚捨てる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Stun all enemy units instead. Then discard the last card in your hand if you have more SP than your opponent after paying.",
+  },
+  MTCG_EVENT_SANSU_KUKU: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：左端の敵ユニットも気絶させる。選んだレーンに味方ユニットがいれば、そこにシールド1を付ける。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Also stun the leftmost enemy unit. If you have an allied unit in the chosen lane, give it 1 Shield.",
+  },
+  MTCG_EVENT_SANSU_UNIT: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：敵ユニット全体を気絶させる。中央レーンを選んだ場合は、手札の末尾も1枚捨てる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Stun all enemy units instead. If you chose the center lane, also discard the last card in your hand.",
+  },
+  MTCG_EVENT_RIKA_PLANETS: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：支払い後の自分のSPが相手より多ければ、選んだ1体ではなく敵ユニット全体を気絶させる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): If you have more SP than your opponent after paying, stun all enemy units instead of just the chosen one.",
+  },
+  MTCG_EVENT_RIKA_ANATOMY: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：左端の敵ユニットも気絶させる。味方ユニットが場に1体でもいれば、カードを1枚引く。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Also stun the leftmost enemy unit. If you have any allied unit in play, draw 1 card.",
+  },
+  MTCG_EVENT_SYAKAI_MARKET: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：敵ユニット全体を気絶させる。自分のライフが半分以下なら、手札の末尾を1枚捨てる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Stun all enemy units instead. If your Life is half or lower, discard the last card in your hand.",
+  },
+  MTCG_EVENT_SYAKAI_BANK: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの敵を選んだ場合は、選んだ1体ではなく敵ユニット全体を気絶させる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): If you chose an enemy in the center lane, stun all enemy units instead of just the chosen one.",
+  },
+  MTCG_EVENT_PE_TEAM: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：左端の敵ユニットも気絶させる。味方ユニットが場に1体でもいれば、敵サポートすべての耐久を1減らす。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Also stun the leftmost enemy unit. If you have any allied unit in play, reduce every enemy Support’s Durability by 1.",
+  },
+  MTCG_EVENT_PE_DANCE: {
+    jp: "選んだレーンの敵ユニット1体を気絶させる。そのユニットは次の手番に攻撃できない。 固有効果（同じ側の同名カードで1戦1回）：敵ユニット全体を気絶させる。味方ユニットの空きレーンがあれば、手札の末尾を1枚捨てる。",
+    en: "Stun the enemy unit in the chosen lane so it cannot attack on its next turn. Unique (once per battle across copies on your side): Stun all enemy units instead. If you have an empty allied unit lane, discard the last card in your hand.",
+  },
+  MTCG_EVENT_RIKA_ECLIPSE: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：選んだ味方を含む味方ユニット全体にシールド1を追加し、敵サポートすべての耐久を1減らす。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): Give all allied units, including the chosen unit, 1 extra Shield and reduce every enemy Support’s Durability by 1.",
+  },
+  MTCG_EVENT_SYAKAI_COIN_BAG: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：味方ユニット全体にシールド1を追加し、選んだ味方にはさらにシールド1を追加する（選んだ味方は合計5）。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): Give all allied units 1 extra Shield, then give the chosen unit 1 more Shield (5 total for that unit).",
+  },
+  MTCG_EVENT_PE_BASKET: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの味方を選んだ場合は、その味方を含む味方ユニット全体にシールド1を追加する。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): If you chose an ally in the center lane, give all allied units, including that unit, 1 extra Shield.",
+  },
+  MTCG_EVENT_KOKUGO_GOKAN: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：自分のライフが半分以下なら、今と次の自分の手番に、味方ユニット全体の攻撃力を+1する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): If your Life is half or lower, give all allies +1 Attack through your next turn.",
+  },
+  MTCG_EVENT_KOKUGO_RITOKU: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：今の自分の手番中、味方ユニット全体の攻撃力を+1し、敵サポートすべての耐久を1減らす。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): Give all allies +1 Attack for the rest of this turn and reduce each enemy Support’s Durability by 1.",
+  },
+  MTCG_EVENT_SANSU_COMPASS: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、今の自分の手番中、味方ユニット全体の攻撃力を+1する。支払い後の自分のSPが相手より多ければ、同じ期間さらに+1する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): If an enemy unit is in play, give all allies +1 Attack for the rest of this turn. If you have more SP than your opponent after paying, give them another +1 Attack for the same duration.",
+  },
+  MTCG_EVENT_SANSU_AREA: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：奇数ターンなら、今と次の自分の手番に、味方ユニット全体の攻撃力を+2する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): On odd turns, give all allies +2 Attack through your next turn.",
+  },
+  MTCG_EVENT_RIKA_MAGNET: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：今の自分の手番中、味方ユニット全体の攻撃力を+1する。選んだ味方にシールド1を付ける。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): Give all allies +1 Attack for the rest of this turn. Give the chosen ally 1 Shield.",
+  },
+  MTCG_EVENT_RIKA_GRAVITY: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、今の自分の手番中、味方ユニット全体の攻撃力を+2する。支払い後の自分のSPが相手より多ければ、相手ライフを1減らし、自分のライフを1回復する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): If an enemy unit is in play, give all allies +2 Attack for the rest of this turn. If you have more SP than your opponent after paying, reduce their Life by 1 and restore 1 of your Life.",
+  },
+  MTCG_EVENT_SYAKAI_COIN: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、今と次の自分の手番に、味方ユニット全体の攻撃力を+1する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): If an enemy unit is in play, give all allies +1 Attack through your next turn.",
+  },
+  MTCG_EVENT_SYAKAI_CASTLE: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：今の自分の手番中、味方ユニット全体の攻撃力を+1し、カードを1枚引く。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): Give all allies +1 Attack for the rest of this turn and draw 1 card.",
+  },
+  MTCG_EVENT_PE_SOCCER: {
+    jp: "選んだ味方ユニットの攻撃力と最大体力を+2し、体力も2増やす。 固有効果（同じ側の同名カードで1戦1回）：支払い後の自分のSPが相手より多ければ、今と次の自分の手番に、味方ユニット全体の攻撃力を+2する。",
+    en: "Give the chosen ally +2 Attack and +2 maximum Health, and increase its current Health by 2. Unique (once per battle across copies on your side): If you have more SP than your opponent after paying, give all allies +2 Attack through your next turn.",
+  },
+  MTCG_EVENT_RIKA_BACTERIA: {
+    jp: "カードを2枚引く。 固有効果（同じ側の同名カードで1戦1回）：中央レーンを選んだ場合、カードを追加で1枚引く（合計最大3枚）。",
+    en: "Draw 2 cards. Unique (once per battle across copies on your side): If you chose the center lane, draw 1 extra card (up to 3 total).",
+  },
+  MTCG_EVENT_PE_DASH: {
+    jp: "カードを2枚引く。 固有効果（同じ側の同名カードで1戦1回）：自分のライフが半分以下なら、カードを追加で2枚引く（合計最大4枚）。",
+    en: "Draw 2 cards. Unique (once per battle across copies on your side): If your Life is half or lower, draw 2 extra cards (up to 4 total).",
+  },
+  MTCG_EVENT_PE_HORIZONTAL_BAR: {
+    jp: "カードを2枚引く。 固有効果（同じ側の同名カードで1戦1回）：カードを追加で1枚引く。味方ユニットの空きレーンがあれば、さらに1枚引く（合計最大4枚）。",
+    en: "Draw 2 cards. Unique (once per battle across copies on your side): Draw 1 extra card. If you have an empty allied unit lane, draw 1 more (up to 4 total).",
+  },
+  MTCG_EVENT_RIKA_VOLCANO: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：味方ユニットの空きレーンがあれば、左から最初に残っている敵サポートの耐久をさらに1減らす。奇数ターンなら、敵ユニット全体を気絶させる。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you have an empty allied unit lane, reduce the Durability of the leftmost remaining enemy Support by 1. On odd turns, stun all enemy units.",
+  },
+  MTCG_EVENT_RIKA_SPRING: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの敵サポートを選んだ場合、残っている敵サポートすべての耐久をさらに1減らす。味方ユニットの空きレーンがあれば、左から最初にいる味方ユニットの体力を1回復する。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you chose the enemy Support in the center lane, reduce the Durability of every remaining enemy Support by 1. If you have an empty allied unit lane, heal the leftmost allied unit by 1.",
+  },
+  MTCG_EVENT_SYAKAI_CITY: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの敵サポートを選んだ場合、左から最初に残っている敵サポートの耐久をさらに1減らす（残っていなくても固有効果の回数は消費する）。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you chose the enemy Support in the center lane, reduce the Durability of the leftmost remaining enemy Support by 1 (the unique use is spent even if none remains).",
+  },
+  MTCG_EVENT_SYAKAI_REVOLUTION: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：味方ユニットの空きレーンがあれば、左から最初に残っている敵サポートの耐久をさらに1減らす。奇数ターンなら、SPを1回復する（上限8）。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you have an empty allied unit lane, reduce the Durability of the leftmost remaining enemy Support by 1. On odd turns, gain 1 SP (maximum 8).",
+  },
+  MTCG_EVENT_PE_CHEER: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの敵サポートを選んだ場合、残っている敵サポートすべての耐久をさらに1減らす。味方ユニットの空きレーンがあれば、左から最初にいる敵ユニットに1ダメージ。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you chose the enemy Support in the center lane, reduce the Durability of every remaining enemy Support by 1. If you have an empty allied unit lane, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_EVENT_EVENT_MORNING: {
+    jp: "選んだ敵サポートの耐久を1減らす。 固有効果（同じ側の同名カードで1戦1回）：中央レーンの敵サポートを選んだ場合、残っている敵サポートすべての耐久をさらに1減らす（残っていなくても固有効果の回数は消費する）。",
+    en: "Reduce the chosen enemy Support’s Durability by 1. Unique (once per battle across copies on your side): If you chose the enemy Support in the center lane, reduce the Durability of every remaining enemy Support by 1 (the unique use is spent even if none remains).",
+  },
+  MTCG_EVENT_RIKA_ALCOHOL: {
+    jp: "自分のSPを1回復する（上限8）。 固有効果（同じ側の同名カードで1戦1回）：味方ユニットの空きレーンがあれば、SPをさらに1回復する。奇数ターンなら、SPをさらに1回復する。",
+    en: "Gain 1 SP (maximum 8). Unique (once per battle across copies on your side): If you have an empty allied unit lane, gain 1 extra SP. On odd turns, gain 1 extra SP.",
+  },
+  MTCG_EVENT_SYAKAI_CULTURE: {
+    jp: "自分のSPを1回復する（上限8）。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、SPをさらに1回復する。",
+    en: "Gain 1 SP (maximum 8). Unique (once per battle across copies on your side): If an enemy unit is in play, gain 1 extra SP.",
+  },
+  MTCG_EVENT_EVENT_CLEANING: {
+    jp: "自分のSPを1回復する（上限8）。 固有効果（同じ側の同名カードで1戦1回）：味方ユニットの空きレーンがあれば、SPをさらに1回復する。奇数ターンなら、相手のライフを1減らす。",
+    en: "Gain 1 SP (maximum 8). Unique (once per battle across copies on your side): If you have an empty allied unit lane, gain 1 extra SP. On odd turns, reduce your opponent’s Life by 1.",
+  },
+  MTCG_EVENT_SANSU_FRACTION: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、選んだ味方を含む味方ユニット全体にシールド1を追加する。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): If an enemy unit is in play, give all allies, including the chosen one, 1 extra Shield.",
+  },
+  MTCG_EVENT_SYAKAI_FACTORY: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：支払い後の自分のSPが相手より多ければ、選んだ味方を含む味方ユニット全体にシールド2を追加する。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): If you have more SP than your opponent after paying, give all allies, including the chosen one, 2 extra Shield.",
+  },
+  MTCG_EVENT_EVENT_LUNCH: {
+    jp: "選んだ味方ユニットにシールド3を付ける。 固有効果（同じ側の同名カードで1戦1回）：敵ユニットがいれば、選んだ味方を含む味方ユニット全体にシールド2を追加する。支払い後の自分のSPが相手より多ければ、相手のライフを1減らし、自分のライフを1回復する（上限20）。",
+    en: "Give the chosen allied unit 3 Shield. Unique (once per battle across copies on your side): If an enemy unit is in play, give all allies, including the chosen one, 2 extra Shield. If you have more SP than your opponent after paying, reduce your opponent’s Life by 1 and restore 1 of your Life (maximum 20).",
+  },
+  MTCG_SUPPORT_YOSEI_HOSHI: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、味方ユニット全体の最大体力と体力を+1する。最大体力の増加は次の自分のターン開始まで。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, increase each ally’s maximum and current Health by 1. The maximum-Health bonus lasts until the start of your next turn.",
+  },
+  MTCG_SUPPORT_LIFE_MAINTENANCE: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、同じレーンの味方の体力をさらに2回復する。味方ユニットがいれば、左から最初にいる味方ユニットにシールド1を付ける。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, heal the ally in this lane by 2 more. If an allied unit is in play, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_SPACE_GREETING: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：ターン開始時のSP補充後、自分のSPが相手より多ければ、残っている敵サポートのうち左端の1枚の耐久を1減らす。味方ユニットがいれば、左から最初にいる味方ユニットにシールド1を付ける。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If you have more SP than your opponent after refilling at the start of your turn, reduce the leftmost enemy Support’s Durability by 1. If an allied unit is in play, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_KAIKETSU_ZORORI: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、通常のターンドローの前に、カードを追加で最大2枚引く。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, draw up to 2 extra cards before your normal turn draw.",
+  },
+  MTCG_SUPPORT_ZENITEN_DO: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、次の自分のターン開始まで、このレーンの味方の攻撃力をさらに+1する。味方ユニットがいれば、左から最初にいる味方ユニットにシールド1を付ける。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, give the ally in this lane +1 extra Attack until the start of your next turn. If an allied unit is in play, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_HOSHI_NO_OJI: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：ターン開始時のSP補充後、自分のSPが相手より多ければ、左から最初にいる味方ユニットの最大体力と体力を+2する。最大体力の増加は次の自分のターン開始まで。味方ユニットがいれば、通常のターンドローの前にカードを追加で1枚引く。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the start of your turn, once per copy of this Support): If you have more SP than your opponent after refilling at the start of your turn, increase the maximum and current Health of the leftmost allied unit by 2. The maximum-Health bonus lasts until the start of your next turn. If an allied unit is in play, draw 1 extra card before your normal turn draw.",
+  },
+  MTCG_SUPPORT_MOMO_TIME: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、味方ユニット全体の体力を1回復する。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, heal all allied units by 1.",
+  },
+  MTCG_SUPPORT_TIME_THIEF: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、同じレーンの味方にシールド2を付ける。味方ユニットがいれば、左から最初にいる敵ユニットに1ダメージ。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, give the ally in this lane 2 Shield. If an allied unit is in play, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_NEVERENDING_STORY: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：ターン開始時のSP補充後、自分のSPが相手より多ければ、カードを1枚引く。味方ユニットがいれば、手札の最後のカード1枚を捨てる。両方の条件を満たせば、引いた後に捨てる（通常のターンドローより前）。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If you have more SP than your opponent after refilling at the start of your turn, draw 1 card. If an allied unit is in play, discard the last card in your hand. If both conditions are met, draw then discard, before your normal turn draw.",
+  },
+  MTCG_SUPPORT_TOTTO_CHAN: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、次の自分のターン開始まで、味方ユニット全体の攻撃力を+2する。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, give all allied units +2 Attack until the start of your next turn.",
+  },
+  MTCG_SUPPORT_GALAXY_EXPRESS: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、同じレーンの味方の最大体力と体力をさらに+1する。最大体力の増加は次の自分のターン開始まで。味方ユニットがいれば、左から最初にいる味方ユニットの体力を1回復する（満タンなら別の味方には移らない）。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, increase the maximum and current Health of the ally in this lane by 1 more. The maximum-Health bonus lasts until the start of your next turn. If an allied unit is in play, heal the leftmost allied unit by 1 (does not retarget if that ally is at full Health).",
+  },
+  MTCG_SUPPORT_YODAKA_NO_HOSHI: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：ターン開始時のSP補充後、自分のSPが相手より多ければ、左から最初にいる味方ユニットの体力を2回復する。味方ユニットがいれば、自分のSPを1回復する（上限8）。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the start of your turn, once per copy of this Support): If you have more SP than your opponent after refilling at the start of your turn, heal the leftmost allied unit by 2. If an allied unit is in play, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_MANY_ORDERS: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、味方ユニット全体にシールド1を付ける。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, give all allied units 1 Shield.",
+  },
+  MTCG_SUPPORT_BUY_GLOVES: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時、このサポート1枚につき1回）：このサポートを中央レーンに置いていれば、通常のターンドローの前に、カードを追加で最大2枚引く。味方ユニットがいれば、左から最初にいる味方ユニットの体力を1回復する。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn, once per copy of this Support): If this Support is in the center lane, draw up to 2 extra cards before your normal turn draw. If an allied unit is in play, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_GAUCHE_CELLO: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン開始時、このサポート1枚につき1回）：ターン開始時のSP補充後、自分のSPが相手より多ければ、次の自分のターン開始まで、左から最初にいる味方ユニットの攻撃力を+1する。味方ユニットがいれば、残っている敵サポートのうち左端の1枚の耐久を1減らす。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the start of your turn, once per copy of this Support): If you have more SP than your opponent after refilling at the start of your turn, give the leftmost allied unit +1 Attack until the start of your next turn. If an allied unit is in play, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_SUPPORT_SACRED_LOTUS: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあればこのサポートに記録を付ける。以降、記録があるこのサポートは、レーンが埋まっても自分のターン開始時に味方ユニット全体の最大体力と体力を+2する。最大体力の増加は次の自分のターン開始まで。置き直した別のカードには記録を引き継がない。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the start of your turn): If you have an empty allied unit lane, mark this Support. At the start of your turn, if this Support is marked, increase each allied unit’s maximum and current Health by 2, even with all lanes full. The maximum-Health bonus lasts until the start of your next turn. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_LUCKY_CLOVER: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあれば、同じレーンの味方の体力をさらに1回復する。このサポートを中央レーンに置いていれば、左から最初にいる味方にシールド1を付ける。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the start of your turn): If you have an empty allied unit lane, heal the allied unit in this lane by 1 more. If this Support is in the center lane, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_POISON_IVY: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：このサポートを中央レーンに置いていれば、左端の敵サポートの耐久を2減らす。ターン開始時のSP補充後、自分のSPが相手より多ければ、左から最初にいる味方にシールド1を付ける。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the start of your turn): If this Support is in the center lane, reduce the leftmost enemy Support’s Durability by 2. If you have more SP than your opponent after refilling at the start of your turn, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_TULIP_DRAW: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあればこのサポートに記録を付ける。以降、記録があるこのサポートは、レーンが埋まっても自分のターン開始時に通常ドローの前に、カードを追加で1枚引く。置き直した別のカードには記録を引き継がない。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn): If you have an empty allied unit lane, mark this Support. At the start of your turn, if this Support is marked, draw 1 extra card before your normal turn draw, even with all lanes full. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_STURDY_BAMBOO: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあれば、次の自分のターン開始まで、同じレーンの味方の攻撃力をさらに+2する。このサポートを中央レーンに置いていれば、左から最初にいる味方にシールド1を付ける。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the start of your turn): If you have an empty allied unit lane, give the allied unit in this lane +2 extra Attack until the start of your next turn. If this Support is in the center lane, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_SAKURA_STORM: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン開始時）：このサポートを中央レーンに置いていれば、左から最初にいる味方の最大体力と体力を+1する。最大体力の増加は次の自分のターン開始まで。ターン開始時のSP補充後、自分のSPが相手より多ければ、通常ドローの前に、カードを追加で1枚引く。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the start of your turn): If this Support is in the center lane, increase the leftmost allied unit’s maximum and current Health by 1. The maximum-Health bonus lasts until the start of your next turn. If you have more SP than your opponent after refilling at the start of your turn, draw 1 extra card before your normal turn draw.",
+  },
+  MTCG_SUPPORT_ETERNAL_PINE: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあればこのサポートに記録を付ける。以降、記録があるこのサポートは、レーンが埋まっても自分のターン開始時に味方ユニット全体の体力を2回復する。置き直した別のカードには記録を引き継がない。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the start of your turn): If you have an empty allied unit lane, mark this Support. At the start of your turn, if this Support is marked, heal all allied units by 2, even with all lanes full. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_CRIMSON_MAPLE: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあれば、同じレーンの味方にシールド1を付ける。このサポートを中央レーンに置いていれば、左から最初にいる敵ユニットに1ダメージ。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the start of your turn): If you have an empty allied unit lane, give the allied unit in this lane 1 Shield. If this Support is in the center lane, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_HOLY_GARLIC: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：このサポートを中央レーンに置いていれば、通常ドローの前に、カードを追加で最大2枚引く。ターン開始時のSP補充後、自分のSPが相手より多ければ、SPを1回復する（上限8）。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn): If this Support is in the center lane, draw up to 2 extra cards before your normal turn draw. If you have more SP than your opponent after refilling at the start of your turn, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_HEALING_GINGER: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあればこのサポートに記録を付ける。以降、記録があるこのサポートは、レーンが埋まっても自分のターン開始時に次の自分のターン開始まで、味方ユニット全体の攻撃力を+1する。置き直した別のカードには記録を引き継がない。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the start of your turn): If you have an empty allied unit lane, mark this Support. At the start of your turn, if this Support is marked, give all allied units +1 Attack until the start of your next turn, even with all lanes full. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_CALM_LAVENDER: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあれば、同じレーンの味方の最大体力と体力を+2する。最大体力の増加は次の自分のターン開始まで。このサポートを中央レーンに置いていれば、左から最初にいる味方の体力を1回復する。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the start of your turn): If you have an empty allied unit lane, increase the maximum and current Health of the allied unit in this lane by 2. The maximum-Health bonus lasts until the start of your next turn. If this Support is in the center lane, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_GREAT_OAK: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン開始時）：このサポートを中央レーンに置いていれば、左から最初にいる味方の体力を1回復する。ターン開始時のSP補充後、自分のSPが相手より多ければ、SPを1回復する（上限8）。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the start of your turn): If this Support is in the center lane, heal the leftmost allied unit by 1. If you have more SP than your opponent after refilling at the start of your turn, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_MORNING_GLORY: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあればこのサポートに記録を付ける。以降、記録があるこのサポートは、レーンが埋まっても自分のターン開始時に敵ユニット全体に2ダメージ。置き直した別のカードには記録を引き継がない。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the start of your turn): If you have an empty allied unit lane, mark this Support. At the start of your turn, if this Support is marked, deal 2 damage to all enemy units, even with all allied lanes full. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_RAINBOW_HYDRANGEA: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン開始時）：味方ユニットの空きレーンがあれば、通常ドローの前に、カードを追加で1枚引く。このサポートを中央レーンに置いていれば、左から最初にいる味方の体力を1回復する。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the start of your turn): If you have an empty allied unit lane, draw 1 extra card before your normal turn draw. If this Support is in the center lane, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_ECHO_BLUEBELL: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン開始時）：このサポートを中央レーンに置いていれば、次の自分のターン開始まで、左から最初にいる味方の攻撃力を+2する。ターン開始時のSP補充後、自分のSPが相手より多ければ、左端の敵サポートの耐久を1減らす。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the start of your turn): If this Support is in the center lane, give the leftmost allied unit +2 Attack until the start of your next turn. If you have more SP than your opponent after refilling at the start of your turn, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_SUPPORT_MINE_BLAST_G: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンならこのサポートに記録を付ける。記録があるこのサポートは、偶数ターンでも自分のターン終了時に味方ユニット全体の最大体力と体力を+2する。最大体力の増加は、次の自分のターンを含め、その次の自分のターン開始時まで。置き直した別のカードには記録を引き継がない。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the end of your turn, once per copy of this Support): On odd turns, mark this Support. At the end of your turn, if this Support is marked, increase each allied unit’s maximum and current Health by 2, including on even turns. The maximum-Health bonus remains through your next turn and ends at the start of the following turn. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_RASHOMON: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンなら、同じレーンの味方の体力を1回復する。味方ユニットがいれば、左から最初にいる味方にシールド1を付ける。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the end of your turn, once per copy of this Support): On odd turns, heal the allied unit in this lane by 1. If an allied unit is in play, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_KUMO_NO_ITO_D: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：自分の残りSPが相手の残りSPより多ければ、左端の敵サポートの耐久を2減らす。味方ユニットの空きレーンがあれば、左から最初にいる味方にシールド1を付ける。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): If you have more remaining SP than your opponent, reduce the leftmost enemy Support’s Durability by 2. If you have an empty allied unit lane, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_OSAMU_NIGHT: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンならこのサポートに記録を付ける。記録があるこのサポートは、偶数ターンでも自分のターン終了時にカードを1枚引く。置き直した別のカードには記録を引き継がない。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): On odd turns, mark this Support. At the end of your turn, if this Support is marked, draw 1 card, including on even turns. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_GOSHI_REVENGE: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンなら、同じレーンの味方の攻撃力をさらに+2する。その強化は次の自分のターンを含め、その次の自分のターン開始時まで。味方ユニットがいれば、左から最初にいる味方にシールド1を付ける。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the end of your turn, once per copy of this Support): On odd turns, give the allied unit in this lane +2 extra Attack. The bonus remains through your next turn and ends at the start of the following turn. If an allied unit is in play, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_KOKORO_SOSEKI: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：自分の残りSPが相手の残りSPより多ければ、左から最初にいる味方の最大体力と体力を+1する。最大体力の増加は、次の自分のターンを含め、その次の自分のターン開始時まで。味方ユニットの空きレーンがあれば、カードを1枚引く。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the end of your turn, once per copy of this Support): If you have more remaining SP than your opponent, increase the maximum and current Health of the leftmost allied unit by 1. The maximum-Health bonus remains through your next turn and ends at the start of the following turn. If you have an empty allied unit lane, draw 1 card.",
+  },
+  MTCG_SUPPORT_BOTCHAN: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンならこのサポートに記録を付ける。記録があるこのサポートは、偶数ターンでも自分のターン終了時に味方ユニット全体の体力を2回復する。置き直した別のカードには記録を引き継がない。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the end of your turn, once per copy of this Support): On odd turns, mark this Support. At the end of your turn, if this Support is marked, heal all allied units by 2, including on even turns. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_WAGAHAI_NEKO: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンなら、同じレーンの味方にシールド1を付ける。味方ユニットがいれば、左から最初にいる敵ユニットに1ダメージ。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): On odd turns, give the allied unit in this lane 1 Shield. If an allied unit is in play, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_DOKKO_CHAN: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：自分の残りSPが相手の残りSPより多ければ、カードを最大2枚引く。味方ユニットの空きレーンがあれば、SPを1回復する（上限8）。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): If you have more remaining SP than your opponent, draw up to 2 cards. If you have an empty allied unit lane, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_KITSUNE_NO_MADO: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンならこのサポートに記録を付ける。記録があるこのサポートは、偶数ターンでも自分のターン終了時に味方ユニット全体の攻撃力を+1する。その強化は次の自分のターンを含め、その次の自分のターン開始時まで。置き直した別のカードには記録を引き継がない。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the end of your turn, once per copy of this Support): On odd turns, mark this Support. At the end of your turn, if this Support is marked, give all allied units +1 Attack, including on even turns. The bonus remains through your next turn and ends at the start of the following turn. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_KACHIKACHI_YAMA: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンなら、同じレーンの味方の最大体力と体力をさらに+2する。最大体力の増加は、次の自分のターンを含め、その次の自分のターン開始時まで。味方ユニットがいれば、左から最初にいる味方の体力を1回復する。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the end of your turn, once per copy of this Support): On odd turns, increase the maximum and current Health of the allied unit in this lane by 2 more. The maximum-Health bonus remains through your next turn and ends at the start of the following turn. If an allied unit is in play, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_URASHIMA_TARO: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：自分の残りSPが相手の残りSPより多ければ、左から最初にいる味方の体力を1回復する。味方ユニットの空きレーンがあれば、SPを1回復する（上限8）。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the end of your turn, once per copy of this Support): If you have more remaining SP than your opponent, heal the leftmost allied unit by 1. If you have an empty allied unit lane, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_MOMOTARO: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンならこのサポートに記録を付ける。記録があるこのサポートは、偶数ターンでも自分のターン終了時に敵ユニット全体に2ダメージ。置き直した別のカードには記録を引き継がない。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): On odd turns, mark this Support. At the end of your turn, if this Support is marked, deal 2 damage to all enemy units, including on even turns. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_KAGUYA_HIME: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時、このサポート1枚につき1回）：奇数ターンなら、カードを1枚引く。味方ユニットがいれば、左から最初にいる味方の体力を1回復する。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn, once per copy of this Support): On odd turns, draw 1 card. If an allied unit is in play, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_HANASAKA_JIISAN: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン終了時、このサポート1枚につき1回）：自分の残りSPが相手の残りSPより多ければ、左から最初にいる味方の攻撃力を+2する。その強化は次の自分のターンを含め、その次の自分のターン開始時まで。味方ユニットの空きレーンがあれば、左端の敵サポートの耐久を1減らす。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the end of your turn, once per copy of this Support): If you have more remaining SP than your opponent, give the leftmost allied unit +2 Attack. The bonus remains through your next turn and ends at the start of the following turn. If you have an empty allied unit lane, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_SUPPORT_FORBIDDEN_APPLE: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン終了時）：味方ユニットがいればこのサポートに記録を付ける。記録があるこのサポートは自分のターン終了時に味方ユニット全体の最大体力と体力を+1する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。置き直した別のカードに記録は引き継がれない。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the end of your turn): If an allied unit is in play, mark this Support. If this Support is marked, increase each ally’s maximum and current Health by 1. The bonus remains through your next turn and expires at the start of the following turn. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_SOLAR_ORANGE: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、同じレーンの味方の体力をさらに2回復する。奇数ターンなら、左から最初にいる味方にシールド1を付ける。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the end of your turn): If your Life is half or lower, heal the ally in this lane by 2 more. On odd turns, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_RICH_GRAPE: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、左端の敵サポートの耐久を1減らす。自分の残りSPが相手より多ければ、左から最初にいる味方にシールド1を付ける。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the end of your turn): If your Life is half or lower, reduce the leftmost enemy Support’s Durability by 1. If you have more remaining SP than your opponent, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_LAYERED_CABBAGE: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：味方ユニットがいればこのサポートに記録を付ける。記録があるこのサポートは自分のターン終了時にカードを最大2枚引く。味方がいなくなっても、記録があればドローする。置き直した別のカードに記録は引き継がれない。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn): If an allied unit is in play, mark this Support. If this Support is marked, draw up to 2 cards, even if no allied units remain. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_SWORD_DAIKON: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、同じレーンの味方の攻撃力をさらに+1する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。奇数ターンなら、左から最初にいる味方にシールド1を付ける。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the end of your turn): If your Life is half or lower, give the ally in this lane +1 extra Attack. The bonus remains through your next turn and expires at the start of the following turn. On odd turns, give the leftmost allied unit 1 Shield.",
+  },
+  MTCG_SUPPORT_MYSTIC_MUSHROOM: {
+    jp: "同じレーンの味方の最大体力を+2する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、左から最初にいる味方の最大体力と体力を+2する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。自分の残りSPが相手より多ければ、カードを1枚引く。",
+    en: "Allied unit in this lane has +2 maximum Health. Unique (at the end of your turn): If your Life is half or lower, increase the maximum and current Health of the leftmost allied unit by 2. The bonus remains through your next turn and expires at the start of the following turn. If you have more remaining SP than your opponent, draw 1 card.",
+  },
+  MTCG_SUPPORT_SACRED_LILY: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を1回復する。 固有効果（自分のターン終了時）：味方ユニットがいればこのサポートに記録を付ける。記録があるこのサポートは自分のターン終了時に味方ユニット全体の体力を1回復する。置き直した別のカードに記録は引き継がれない。",
+    en: "At the start of your turn, heal the ally in this lane by 1. Unique (at the end of your turn): If an allied unit is in play, mark this Support. If this Support is marked, heal all allied units by 1. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_WINTER_CAMELLIA: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを2減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、同じレーンの味方にシールド2を付ける。奇数ターンなら、左から最初にいる敵ユニットに1ダメージ。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 2, then reduce this Support’s Durability by 1. Unique (at the end of your turn): If your Life is half or lower, give the ally in this lane 2 Shield. On odd turns, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_AUTUMN_COSMOS: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、カードを1枚引く。自分の残りSPが相手より多ければ、手札の最後のカードを1枚捨てる。両方の条件を満たした場合、先に引いてから捨てる。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn): If your Life is half or lower, draw 1 card. If you have more remaining SP than your opponent, discard the last card in your hand. If both conditions are met, draw before discarding.",
+  },
+  MTCG_SUPPORT_FLUFFY_DANDELION: {
+    jp: "同じレーンの味方の攻撃力を+2する。 固有効果（自分のターン終了時）：味方ユニットがいればこのサポートに記録を付ける。記録があるこのサポートは自分のターン終了時に味方ユニット全体の攻撃力を+2する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。置き直した別のカードに記録は引き継がれない。",
+    en: "Allied unit in this lane has +2 Attack. Unique (at the end of your turn): If an allied unit is in play, mark this Support. If this Support is marked, give all allied units +2 Attack. The bonus remains through your next turn and expires at the start of the following turn. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_WISDOM_GINKGO: {
+    jp: "同じレーンの味方の最大体力を+1する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、同じレーンの味方の最大体力と体力をさらに+1する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。奇数ターンなら、左から最初にいる味方の体力を1回復する。",
+    en: "Allied unit in this lane has +1 maximum Health. Unique (at the end of your turn): If your Life is half or lower, increase the maximum and current Health of the ally in this lane by 1 more. The bonus remains through your next turn and expires at the start of the following turn. On odd turns, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_CAUSTIC_WASABI: {
+    jp: "自分のターン開始時、同じレーンの味方の体力を2回復する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、左から最初にいる味方の体力を2回復する。自分の残りSPが相手より多ければ、SPを1回復する（上限8）。",
+    en: "At the start of your turn, heal the ally in this lane by 2. Unique (at the end of your turn): If your Life is half or lower, heal the leftmost allied unit by 2. If you have more remaining SP than your opponent, gain 1 SP (maximum 8).",
+  },
+  MTCG_SUPPORT_POWER_SHIITAKE: {
+    jp: "相手ターン中、同じレーンの味方が相手から最初に受けるダメージを1減らし、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：味方ユニットがいればこのサポートに記録を付ける。記録があるこのサポートは自分のターン終了時に味方ユニット全体にシールド1を付ける。置き直した別のカードに記録は引き継がれない。",
+    en: "On each opposing turn, reduce the first incoming damage from the opponent to the allied unit in this lane by 1, then reduce this Support’s Durability by 1. Unique (at the end of your turn): If an allied unit is in play, mark this Support. If this Support is marked, give all allied units 1 Shield. A newly placed copy does not inherit the mark.",
+  },
+  MTCG_SUPPORT_BOUNTY_PERSIMMON: {
+    jp: "同じレーンの味方が退場した時、カードを1枚引き、このサポートの耐久を1減らす。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、カードを最大2枚引く。奇数ターンなら、左から最初にいる味方の体力を1回復する。",
+    en: "When an allied unit in this lane is defeated, draw 1 card and reduce this Support’s Durability by 1. Unique (at the end of your turn): If your Life is half or lower, draw up to 2 cards. On odd turns, heal the leftmost allied unit by 1.",
+  },
+  MTCG_SUPPORT_EARLY_PLUM: {
+    jp: "同じレーンの味方の攻撃力を+1する。 固有効果（自分のターン終了時）：自分のライフが半分以下なら、左から最初にいる味方の攻撃力を+1する。次の自分のターンを含め、その次の自分のターン開始時に強化は切れる。自分の残りSPが相手より多ければ、左端の敵サポートの耐久を1減らす。",
+    en: "Allied unit in this lane has +1 Attack. Unique (at the end of your turn): If your Life is half or lower, give the leftmost allied unit +1 Attack. The bonus remains through your next turn and expires at the start of the following turn. If you have more remaining SP than your opponent, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_ELEMENTARY_ENEMY_001: {
+    jp: "自分のターン終了時、このカードの体力を1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：相手のライフをさらに1減らし、自分のライフを1回復する。回復した後に、自分のライフが半分以下なら、SPを1回復する（上限8）。",
+    en: "Heal this unit by 1 at the end of your turn. Unique (once per turn when this unit attacks directly): reduce your opponent’s Life by 1 more and restore 1 of your Life. After healing, if your Life is half or lower, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_019: {
+    jp: "登場時、同じレーンの敵ユニットに1ダメージ。 固有効果（このカードの直接攻撃時、各ターン1回）：別のレーンに敵ユニットがいれば、残っている敵ユニットすべてを気絶させる。中央レーンから攻撃した場合、カードを1枚引く。",
+    en: "On deployment, deal 1 damage to the enemy unit in this lane. Unique (once per turn when this unit attacks directly): If an enemy unit is in another lane, stun all remaining enemy units. If you attacked from the center lane, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_025: {
+    jp: "同じレーンに味方サポートがある間、このカードの攻撃力を+1する。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のライフが半分以下なら、次の自分のターン開始時まで、このカードの攻撃力を+1する。中央レーンから攻撃した場合、SPを1回復する（上限8）。",
+    en: "This unit has +1 Attack while an allied Support is in its lane. Unique (once per turn when this unit attacks directly): If your Life is half or lower, give this unit +1 Attack until the start of your next turn. If you attacked from the center lane, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_040: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のライフが半分以下なら、相手のライフをさらに1減らし、自分のライフを1回復する。自分のSPが相手より多ければ、カードを1枚引く。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (once per turn when this unit attacks directly): If your Life is half or lower, reduce your opponent’s Life by 1 more and restore 1 of your Life. If you have more SP than your opponent, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_060: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（このカードの直接攻撃時、各ターン1回）：中央レーンから攻撃した場合、残っている敵ユニットすべてを気絶させる。自分のライフが半分以下なら、カードを1枚引く。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (once per turn when this unit attacks directly): If you attacked from the center lane, stun all remaining enemy units. If your Life is half or lower, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_109: {
+    jp: "登場時、同じレーンの敵ユニットに1ダメージ。 固有効果（このカードの直接攻撃時、各ターン1回）：中央レーンから攻撃した場合、今のターン、このカードの最大体力と体力を+1する。最大体力の増加は次の自分のターン開始時に切れる。別のレーンに敵ユニットがいれば、カードを1枚引く。",
+    en: "On deployment, deal 1 damage to the enemy unit in this lane. Unique (once per turn when this unit attacks directly): If you attacked from the center lane, increase this unit’s maximum and current Health by 1. The maximum-Health bonus ends at the start of your next turn. If an enemy unit is in another lane, draw 1 card.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_004: {
+    jp: "中央レーンにいる間、このカードの攻撃力と最大体力を+1する。 固有効果（このカードの直接攻撃時、各ターン1回）：別のレーンに敵ユニットがいれば、カードを1枚引く。奇数ターンなら、左から最初にいる敵ユニットに1ダメージ。",
+    en: "While in the center lane, this unit has +1 Attack and +1 maximum Health. Unique (once per turn when this unit attacks directly): If an enemy unit is in another lane, draw 1 card. On odd turns, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_008: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、相手のライフをさらに2減らし、自分のライフを2回復する。通常効果と吸収の回復を終えた時点で、自分のライフが半分以下なら、次の自分のターン開始時まで、このカードの攻撃力を+2する。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, reduce your opponent’s Life by 2 more and restore 2 of your Life. After the base heal and any drain, if your Life is half or lower, give this unit +2 Attack until the start of your next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_020: {
+    jp: "登場時、同じレーンの敵ユニットに1ダメージ。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、カードを最大2枚引く。味方ユニットの空きレーンがあれば、手札の最後のカードを1枚捨てる。両方なら引いた後に捨てる。",
+    en: "On deployment, deal 1 damage to the enemy unit in this lane. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, draw up to 2 cards. If you have an empty allied unit lane, discard the last card in your hand. If both apply, draw first.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_031: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（このカードの直接攻撃時、各ターン1回）：中央レーンから攻撃した場合、相手のライフをさらに2減らし、自分のライフを2回復する。自分のSPが相手より多ければ、カードを最大2枚引く。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (once per turn when this unit attacks directly): If you attacked from the center lane, reduce your opponent’s Life by 2 more and restore 2 of your Life. If you have more SP than your opponent, draw up to 2 cards.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_045: {
+    jp: "このカードが敵ユニットを退場させた時、カードを1枚引く（各ターン1回）。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、カードを1枚引く。味方ユニットの空きレーンがあれば、SPを1回復する（上限8）。SP回復後に、最初のドロー条件を再判定しない。",
+    en: "When this unit defeats an enemy unit, draw 1 card (once per turn). Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, draw 1 card. If you have an empty allied unit lane, gain 1 SP (maximum 8). This SP gain does not recheck the draw condition.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_061: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、残っている敵ユニットすべてを気絶させる。自分のライフが半分以下なら、カードを1枚引く。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, stun all remaining enemy units. If your Life is half or lower, draw 1 card.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_068: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：別のレーンに敵ユニットがいれば、左端の敵サポートの耐久を1減らす。中央レーンから攻撃した場合、カードを1枚引く。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If an enemy unit is in another lane, reduce the leftmost enemy Support’s Durability by 1. If you attacked from the center lane, draw 1 card.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_075: {
+    jp: "このカードが敵ユニットを退場させた時、カードを1枚引く（各ターン1回）。 固有効果（このカードの直接攻撃時、各ターン1回）：味方ユニットの空きレーンがあれば、SPを1回復する（上限8）。そのSP回復後に、自分のSPが相手より多ければ、左端の敵サポートの耐久を1減らす。",
+    en: "When this unit defeats an enemy unit, draw 1 card (once per turn). Unique (once per turn when this unit attacks directly): If you have an empty allied unit lane, gain 1 SP (maximum 8). Then, if you have more SP than your opponent, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_088: {
+    jp: "正面に敵ユニットがいないレーンから直接攻撃すると、自分のライフを1回復する。 固有効果（このカードの直接攻撃時、各ターン1回）：自分のSPが相手より多ければ、左から最初にいる敵ユニットに1ダメージ。中央レーンから攻撃した場合、同じレーンの敵サポートの耐久を1減らす。",
+    en: "When this unit attacks directly from a lane with no opposing unit, restore 1 of your Life. Unique (once per turn when this unit attacks directly): If you have more SP than your opponent, deal 1 damage to the leftmost enemy unit. If you attacked from the center lane, reduce the Durability of the enemy Support in this lane by 1.",
+  },
+};

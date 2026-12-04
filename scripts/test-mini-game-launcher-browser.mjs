@@ -130,10 +130,15 @@ try {
 
   await scroll.evaluate(el=>el.scrollTop=0);
   const locked = game(p,'GO_HOME');
-  assert.equal(await locked.getAttribute('aria-disabled'),'true');
-  const lockedDetails = await locked.getAttribute('aria-describedby');
-  assert.match(await p.locator(`[id="${lockedDetails}"]`).innerText(),/500/);
-  await locked.evaluate(el=>el.click());
+  assert.equal(await locked.getAttribute('aria-disabled'),null);
+  assert.equal(await locked.getAttribute('aria-haspopup'),'dialog');
+  await locked.click();
+  const lockDialog = p.locator('dialog.minigame-lock-dialog[open]');
+  await lockDialog.waitFor();
+  assert.match(await lockDialog.innerText(),/500/);
+  await p.keyboard.press('Escape');
+  await lockDialog.waitFor({state:'detached'});
+  await p.waitForFunction(()=>document.activeElement?.getAttribute('data-mini-game-id')==='GO_HOME');
   assert(await p.locator(root).isVisible());
   const studio=game(p,'MUSIC_CREATOR');
   await studio.focus();

@@ -1,3 +1,20 @@
+import {verifyReviewWave18} from './verify-placement-tcg-review-wave18.mjs';
+import {verifyReviewWave17} from './verify-placement-tcg-review-wave17.mjs';
+import {verifyReviewWave16} from './verify-placement-tcg-review-wave16.mjs';
+import {verifyReviewWave15} from './verify-placement-tcg-review-wave15.mjs';
+import {verifyReviewWave14} from './verify-placement-tcg-review-wave14.mjs';
+import {verifyReviewWave13} from './verify-placement-tcg-review-wave13.mjs';
+import {verifyReviewWave12} from './verify-placement-tcg-review-wave12.mjs';
+import {verifyReviewWave11} from './verify-placement-tcg-review-wave11.mjs';
+import {verifyReviewWave10} from './verify-placement-tcg-review-wave10.mjs';
+import { verifyReviewWave9 } from './verify-placement-tcg-review-wave9.mjs';
+import { verifyReviewWave8 } from './verify-placement-tcg-review-wave8.mjs';
+import { verifyReviewWave7 } from './verify-placement-tcg-review-wave7.mjs';
+import { verifyReviewWave6 } from './verify-placement-tcg-review-wave6.mjs';
+import { verifyReviewWave5 } from './verify-placement-tcg-review-wave5.mjs';
+import { verifyReviewWave4 } from './verify-placement-tcg-review-wave4.mjs';
+import { verifyReviewWave3 } from './verify-placement-tcg-review-wave3.mjs';
+import { verifyStarterReview } from './verify-placement-tcg-starter-review.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -43,11 +60,82 @@ try {
   const cards = await vite.ssrLoadModule(ownModule('placementTcgCards'));
   const effects = await vite.ssrLoadModule(ownModule('placementTcgUniqueEffects'));
   const engine = await vite.ssrLoadModule(ownModule('placementTcgEngine'));
+  const { PLACEMENT_TCG_REVIEWED_RULES: reviewedRules } = await vite.ssrLoadModule(ownModule('placementTcgReviewedRules'));
   const { getCardIllustrationPaths } = await vite.ssrLoadModule('/src/utils/cardIllustration.ts');
   const { PLACEMENT_TCG_CARDS: catalog, PLACEMENT_TCG_CARD_MAP: byId, PLACEMENT_TCG_EDITION_DECKS: starters,
     PLACEMENT_TCG_LEGACY_CARD_ID_MAP: aliases, PLACEMENT_TCG_REWARD_POOL: rewards } = cards;
   const { PLACEMENT_TCG_UNIQUE_EFFECT_PROGRAMS: programs } = effects;
   const checkpoints = new Set(individual.map(r => r.cardId));
+  const starterEvidence = new Map([
+    ...verifyStarterReview(engine, byId, starters, reviewedRules),
+    ...verifyReviewWave3(engine, byId, starters, reviewedRules),
+  ]);
+  const wave4Evidence = verifyReviewWave4(engine, byId, starters, reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row => row.testId.startsWith('WAVE4_')).map(row => [row.testId, row.cardId])), wave4Evidence);
+  const wave5Evidence = verifyReviewWave5(engine, byId, starters, reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row => row.testId.startsWith('WAVE5_')).map(row => [row.testId, row.cardId])), wave5Evidence);
+  const wave6Evidence = verifyReviewWave6(engine, byId, starters, reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row => row.testId.startsWith('WAVE6_')).map(row => [row.testId, row.cardId])), wave6Evidence);
+  const { reviewed: wave7Evidence, pending: wave7Pending, repro: wave7Repro } = verifyReviewWave7(engine, byId, starters, reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row => row.testId.startsWith('WAVE7_')).map(row => [row.testId, row.cardId])), wave7Evidence);
+  const {result:wave10Evidence,observations:wave10Observations}=verifyReviewWave10(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE10_')).map(row=>[row.testId,row.cardId])),wave10Evidence);
+  const reconciledMovement=new Set(wave10Evidence.values());
+  assert.equal(reconciledMovement.size,7);
+  assert([...reconciledMovement].every(id=>[...wave7Pending.values()].includes(id)));
+  const pendingWave7 = JSON.parse(await readFile(new URL('../docs/gakuro-tcg-card-wave7-open.json', import.meta.url), 'utf8'));
+  assert.deepEqual(new Map(pendingWave7.map(row => [row.testId,row.cardId])),
+    new Map([...wave7Pending].filter(([,id])=>!reconciledMovement.has(id))));
+  assert(pendingWave7.every(row => !checkpoints.has(row.cardId) && row.status === 'PENDING_RULE_DECISION'));
+  assert.deepEqual(pendingWave7.map(r=>[r.cardId,r.testId,r.seed]),
+    wave7Repro.filter(r=>!reconciledMovement.has(r.cardId)).map(r=>[r.cardId,r.testId,r.seed]));
+  const wave10Output=process.argv.find(value=>value.startsWith('--export-wave10-repro='));
+  if(wave10Output)await writeFile(wave10Output.slice('--export-wave10-repro='.length),JSON.stringify(wave10Observations,null,2)+'\n',{flag:'wx'});
+  const wave7Output = process.argv.find(value => value.startsWith('--export-wave7-repro='));
+  if (wave7Output) await writeFile(wave7Output.slice('--export-wave7-repro='.length), JSON.stringify(wave7Repro, null, 2)+'\n', {flag:'wx'});
+  const {result:wave8Evidence, observation:wave8Observation} = verifyReviewWave8(engine, byId, starters, reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row => row.testId.startsWith('WAVE8_')).map(row => [row.testId, row.cardId])), wave8Evidence);
+  const wave8Output = process.argv.find(value => value.startsWith('--export-wave8-repro='));
+  if (wave8Output) await writeFile(wave8Output.slice('--export-wave8-repro='.length), JSON.stringify(wave8Observation, null, 2)+'\n', {flag:'wx'});
+  const {result:wave9Evidence,observations:wave9Observations}=verifyReviewWave9(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE9_')).map(row=>[row.testId,row.cardId])),wave9Evidence);
+  const wave9Output=process.argv.find(value=>value.startsWith('--export-wave9-repro='));
+  if(wave9Output) await writeFile(wave9Output.slice('--export-wave9-repro='.length),JSON.stringify(wave9Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave11Evidence,observations:wave11Observations}=verifyReviewWave11(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE11_')).map(row=>[row.testId,row.cardId])),wave11Evidence);
+  const wave11Output=process.argv.find(value=>value.startsWith('--export-wave11-repro='));
+  if(wave11Output)await writeFile(wave11Output.slice('--export-wave11-repro='.length),JSON.stringify(wave11Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave18Evidence,observations:wave18Observations}=verifyReviewWave18(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE18_')).map(row=>[row.testId,row.cardId])),wave18Evidence);
+  const wave18Output=process.argv.find(value=>value.startsWith('--export-wave18-repro='));
+  if(wave18Output)await writeFile(wave18Output.slice('--export-wave18-repro='.length),JSON.stringify(wave18Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave17Evidence,observations:wave17Observations}=verifyReviewWave17(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE17_')).map(row=>[row.testId,row.cardId])),wave17Evidence);
+  const wave17Output=process.argv.find(value=>value.startsWith('--export-wave17-repro='));
+  if(wave17Output)await writeFile(wave17Output.slice('--export-wave17-repro='.length),JSON.stringify(wave17Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave16Evidence,observations:wave16Observations}=verifyReviewWave16(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE16_')).map(row=>[row.testId,row.cardId])),wave16Evidence);
+  const wave16Output=process.argv.find(value=>value.startsWith('--export-wave16-repro='));
+  if(wave16Output)await writeFile(wave16Output.slice('--export-wave16-repro='.length),JSON.stringify(wave16Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave15Evidence,observations:wave15Observations}=verifyReviewWave15(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE15_')).map(row=>[row.testId,row.cardId])),wave15Evidence);
+  const wave15Output=process.argv.find(value=>value.startsWith('--export-wave15-repro='));
+  if(wave15Output)await writeFile(wave15Output.slice('--export-wave15-repro='.length),JSON.stringify(wave15Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave14Evidence,observations:wave14Observations}=verifyReviewWave14(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE14_')).map(row=>[row.testId,row.cardId])),wave14Evidence);
+  const wave14Output=process.argv.find(value=>value.startsWith('--export-wave14-repro='));
+  if(wave14Output)await writeFile(wave14Output.slice('--export-wave14-repro='.length),JSON.stringify(wave14Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave13Evidence,observations:wave13Observations}=verifyReviewWave13(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE13_')).map(row=>[row.testId,row.cardId])),wave13Evidence);
+  const wave13Output=process.argv.find(value=>value.startsWith('--export-wave13-repro='));
+  if(wave13Output)await writeFile(wave13Output.slice('--export-wave13-repro='.length),JSON.stringify(wave13Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave12Evidence,observations:wave12Observations}=verifyReviewWave12(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE12_')).map(row=>[row.testId,row.cardId])),wave12Evidence);
+  const wave12Output=process.argv.find(value=>value.startsWith('--export-wave12-repro='));
+  if(wave12Output)await writeFile(wave12Output.slice('--export-wave12-repro='.length),JSON.stringify(wave12Observations,null,2)+'\n',{flag:'wx'});
+  const curatedCopyIds = new Set(Object.keys(reviewedRules));
+  assert.deepEqual(new Set(individual.filter(row => row.implementation === 'RULES_COPY_VERIFIED').map(row => row.cardId)), curatedCopyIds);
+  const allStarterIds = new Set(Object.values(starters).flat());
   assert.equal(checkpoints.size, individual.length, 'review IDs must be unique');
   assert.equal(catalog.length, 584);
   assert.equal(byId.size, 584);
@@ -60,7 +148,11 @@ try {
       assert.equal(typeof row[field], 'string', row.cardId + ' ' + field);
       assert(row[field].length, row.cardId + ' ' + field);
     }
-    assert.equal(row.implementation, /^(START|END)_TURN_MOVE_DOUBLE_ACTIVATION$/.test(row.testId) ? 'S5_ENGINE_FIX_VERIFIED' : 'NOT_CHANGED');
+    if (starterEvidence.has(row.testId)) {
+      assert.equal(row.cardId, starterEvidence.get(row.testId), 'starter review cites another card’s runtime test');
+      assert(allStarterIds.has(row.cardId), row.cardId + ' is not a base starter');
+    }
+    assert.equal(row.implementation, curatedCopyIds.has(row.cardId) ? 'RULES_COPY_VERIFIED' : /^(START|END)_TURN_MOVE_DOUBLE_ACTIVATION$/.test(row.testId) ? 'S5_ENGINE_FIX_VERIFIED' : 'NOT_CHANGED');
     assert.equal(row.main, 'NOT_APPLIED');
   }
   for (const [legacy, current] of aliases) {
@@ -113,7 +205,7 @@ try {
   // One complete card per line makes future individual review diffs easy to spot.
   const exportText = JSON.stringify(header, null, 2).slice(0, -2) + ',\n  "cards": [\n'
     + rows.map(row => '    ' + JSON.stringify(row)).join(',\n') + '\n  ]\n}\n';
-  await verifyRuntime(engine, byId, starters, aliases, individual);
+  await verifyRuntime(engine, byId, starters, aliases, individual, new Map([...starterEvidence, ...wave4Evidence, ...wave5Evidence, ...wave6Evidence, ...wave7Evidence, ...wave8Evidence, ...wave9Evidence, ...wave10Evidence, ...wave11Evidence, ...wave12Evidence, ...wave13Evidence, ...wave14Evidence, ...wave15Evidence, ...wave16Evidence, ...wave17Evidence, ...wave18Evidence]));
   const plainSnapshot = async () => gunzipSync(await readFile(fixturePath)).toString('utf8');
   const exportArg = process.argv.find(value => value.startsWith('--export='));
   if (exportArg) await writeFile(exportArg.slice('--export='.length), exportText, { flag: 'wx' });
@@ -139,7 +231,7 @@ try {
   await vite.close();
 }
 
-async function verifyRuntime(engine, byId, starters, aliases, reviewed) {
+async function verifyRuntime(engine, byId, starters, aliases, reviewed, starterEvidence) {
   const c = id => { const card=byId.get('MTCG_'+id); assert(card, id); return card; };
   const makeUnit = (card, uid, extra = {}) => ({
     uid, cardId: card.id, health: card.health ?? 1, attackBonus: 0, healthBonus: 0,
@@ -166,7 +258,7 @@ async function verifyRuntime(engine, byId, starters, aliases, reviewed) {
     return result.battle;
   };
   const standard=c('ELEMENTARY_HERO_WARRIOR'), defender=c('ELEMENTARY_HERO_CARETAKER');
-  const evidence=new Set();
+  const evidence=new Set(starterEvidence.keys());
   {
     const b=blank(1601);
     b.player.hand=[standard.id];b.player.deck=[defender.id];b.cpu.lanes[0].unit=makeUnit(defender,'target',{health:12});

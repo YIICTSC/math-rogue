@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {markBanterRead} from './banter';
 import {LanternVacation} from './vacationArt';
 import {EndlessHub} from './EndlessHub';
@@ -29,6 +30,7 @@ export default function LanternWar({onBack,onFinish,languageMode='JAPANESE',prob
  const [setupOpen,setSetupOpen]=useState(false),setupDialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(!setupOpen)return;const dialog=setupDialog.current,previous=document.activeElement;dialog?.showModal();return()=>{dialog?.close();if(previous instanceof HTMLElement)previous.focus();};},[setupOpen]);
  const [s,setS]=useState<Campaign|null>(()=>loadCampaign()),[entered,setEntered]=useState(false),[hero,setHero]=useState<'aster'|'lyra'>('aster'),[difficulty,setDifficulty]=useState<Campaign['difficulty']>('story'),[saveError,setSaveError]=useState(false),[confirmNew,setConfirmNew]=useState(false);
+ useRecentMiniGameGameplay(entered && Boolean(s));
  useLanternMusic(entered,s);
  const update:Update=f=>setS(prev=>{if(!prev)return prev;const next=clone(prev);f(next);return next;});
  useEffect(()=>{if(!s)return;const timer=setTimeout(()=>setSaveError(!saveCampaign(s)),200);return()=>clearTimeout(timer);},[s]);

@@ -221,6 +221,10 @@ const getHumanoidEnemyVoiceActionForIntent = (intent: EnemyIntent): HumanoidEnem
     return 'skill';
 };
 import MiniGameSelectScreen, { MiniGameSpriteIcon } from './components/MiniGameSelectScreen';
+import { MINI_GAME_LAUNCHER_ICONS, type MiniGameId } from './components/miniGameLauncherIcons';
+import { RecentMiniGameLaunch } from './components/recentMiniGameLaunch';
+import { getRecentMiniGame, getRecentMiniGameIdForScreen, readRecentMiniGame, writeRecentMiniGame } from './services/recentMiniGame';
+import './components/recentMiniGameTitle.css';
 const MiniGameRouter = deferredScreen(() => import('./components/MiniGameRouter'));
 import { isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
 import type { CraneGameResult } from './mini-games/crane-game/CraneGame';
@@ -7440,6 +7444,20 @@ const App: React.FC = () => {
         }));
     };
 
+    const [recentMiniGameId, setRecentMiniGameId] = useState(readRecentMiniGame);
+    const rememberRecentMiniGame = useCallback((id: string) => {
+        const progress = { totalMathCorrect, mainClearCount };
+        if (isUiPreviewMode || id === recentMiniGameId || !getRecentMiniGame(id, progress)) return;
+        writeRecentMiniGame(id, progress);
+        setRecentMiniGameId(id);
+    }, [isUiPreviewMode, recentMiniGameId, totalMathCorrect, mainClearCount]);
+    const recentLaunchId = getRecentMiniGameIdForScreen(gameState.screen);
+    const rememberActiveMiniGame = useCallback(() => {
+        if (recentLaunchId) rememberRecentMiniGame(recentLaunchId);
+    }, [recentLaunchId, rememberRecentMiniGame]);
+    const recentMiniGame = isAssignmentChallengeOnlyLocked || isDailyLimitReached || isUiPreviewMode
+        ? null : getRecentMiniGame(recentMiniGameId, { totalMathCorrect, mainClearCount });
+
     const handleMiniGameSelect = (screen: GameScreen) => {
         if (screen === GameScreen.MINI_GAME_GAKURO_FANTASIA && !isDebugModeActive) return;
         if (redirectToAssignmentChallengeIfLocked()) return;
@@ -7479,6 +7497,11 @@ const App: React.FC = () => {
             return;
         }
         setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_MODE_SELECTION }));
+    };
+
+    const openRecentMiniGame = () => {
+        if (gameState.screen !== GameScreen.START_MENU || !recentMiniGame) return;
+        handleMiniGameSelect(recentMiniGame.game.screen);
     };
 
     const handleMiniGameModeSelect = async (mode: GameMode, modePool?: string[], answerMode: AnswerMode = 'CHOICE') => {
@@ -19278,6 +19301,9 @@ const App: React.FC = () => {
     };
 
     const miniGame = MINI_GAMES.find(g => g.screen === gameState.screen);
+    const recentMiniGameName = recentMiniGame && trans(recentMiniGame.game.name, languageMode);
+    const recentMiniGameArt = recentMiniGame && MINI_GAME_LAUNCHER_ICONS[recentMiniGame.id as MiniGameId];
+    const recentMiniGameLabel = languageMode === 'ENGLISH' ? 'Recently played' : languageMode === 'HIRAGANA' ? 'さいきん あそんだ' : '最近遊んだ';
     const isFantasiaGameScreen = gameState.screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
     // The crane is event-only now, so it is intentionally absent from the
     // title-screen mini-game list. Keep its route renderable when the main
@@ -19612,7 +19638,8 @@ const App: React.FC = () => {
                 )}
 
                 {isPreloadingGameAssets && gameState.screen !== GameScreen.ENDING && gameState.screen !== GameScreen.MAGIC_ROMANCE_ENDING && (
-                    <div className="pointer-events-none fixed bottom-3 right-3 z-[10030] text-white">
+                    <div data-game-asset-preload-notice role="status" className={`pointer-events-none fixed bottom-3 right-3 z-[10030] text-white ${gameState.screen === GameScreen.START_MENU && recentMiniGame
+                        ? 'recent-mini-game-preload-notice' : ''}`}>
                         <div className="rounded border border-cyan-300/60 bg-slate-950/85 px-3 py-2 text-center shadow-[0_0_18px_rgba(34,211,238,0.2)]">
                             <div className="text-[10px] font-black text-cyan-100">{trans("素材をバックグラウンド読み込み中", languageMode)}</div>
                         </div>
@@ -19679,7 +19706,7 @@ const App: React.FC = () => {
 
                 <QuestionExperience languageMode={languageMode}/>
                 {gameState.screen === GameScreen.START_MENU && (
-                    <div data-gamepad-initial-scope="start-menu" className={`start-menu-root w-full h-full bg-gray-900 flex items-center justify-center relative overflow-hidden ${visualTheme === 'high-school' ? 'start-menu-high-school' : visualTheme === 'magic' ? 'start-menu-magic' : ''}`}>
+                    <div data-gamepad-initial-scope="start-menu" className={`start-menu-root ${recentMiniGame ? 'has-recent-mini-game' : ''} w-full h-full bg-gray-900 flex items-center justify-center relative overflow-hidden ${visualTheme === 'high-school' ? 'start-menu-high-school' : visualTheme === 'magic' ? 'start-menu-magic' : ''}`}>
                         <div className="points-title-corner"><PointExchangeEntry languageMode={languageMode} disabled={isAssignmentChallengeOnlyLocked || isDailyLimitReached}/><button
                             type="button"
                             onClick={() => setShowCreditsModal(true)}
@@ -19950,6 +19977,26 @@ const App: React.FC = () => {
                         </div>
 
 
+                        {recentMiniGame && (
+                            <button
+                                type="button"
+                                data-recent-mini-game-id={recentMiniGame.id}
+                                className="recent-mini-game-title"
+                                aria-label={`${recentMiniGameLabel}: ${recentMiniGameName}`}
+                                title={recentMiniGameName}
+                                onClick={openRecentMiniGame}
+                            >
+                                <span className="recent-mini-game-title-art" aria-hidden="true">
+                                    <Gamepad2 size={19} />
+                                    {recentMiniGameArt && <img src={recentMiniGameArt} alt="" draggable={false}
+                                        className="col-start-1 row-start-1" onError={event => { event.currentTarget.hidden = true; }}/>}
+                                </span>
+                                <span className="recent-mini-game-title-copy">
+                                    <small>{recentMiniGameLabel}</small>
+                                    <strong>{recentMiniGameName}</strong>
+                                </span>
+                            </button>
+                        )}
                         {showCreditsModal && (
                             <div
                                 className="fixed inset-0 z-[10040] flex items-center justify-center bg-black/86 p-3 text-white"
@@ -21520,6 +21567,11 @@ const App: React.FC = () => {
                 {/* Generic Mini-Game Router */}
                 {(miniGame || isCraneGameScreen || isFantasiaGameScreen) && (
                     <div className="absolute inset-0">
+                        <RecentMiniGameLaunch.Provider value={
+                            recentLaunchId && !vrInviteOpen && !traditionalInviteOpen && !cardClubInviteOpen
+                                && !isUiPreviewMode && !uiPreviewMiniGameOutcome && !assignmentProblemSource
+                                ? rememberActiveMiniGame : undefined
+                        }>
                         <MiniGameRouter
                             key={`${gameState.screen}:${uiPreviewMiniGameOutcome ?? 'DEFAULT'}`}
                             screen={gameState.screen}
@@ -21551,6 +21603,7 @@ const App: React.FC = () => {
                             craneGold={gameState.player.gold}
                             craneEventMode={gameState.craneGameContext === 'EVENT'}
                         />
+                        </RecentMiniGameLaunch.Provider>
                     </div>
                 )}
 

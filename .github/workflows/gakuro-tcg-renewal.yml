@@ -1,7 +1,7 @@
 name: Learning Rogue TCG checks
 on:
   push:
-    branches: [main, 'codex/gakuro-tcg-renewal']
+    branches: [main, 'codex/gakuro-tcg-renewal*']
     paths:
       - 'src/mini-games/placement-tcg/**'
       - 'docs/gakuro-tcg-**'
@@ -34,6 +34,8 @@ jobs:
       - run: pnpm run typecheck
       - run: node scripts/audit-placement-tcg-unique-effects.mjs --strict
       - run: node scripts/verify-gakuro-tcg-card-review.mjs
+      - run: node scripts/verify-placement-tcg-starter-review.mjs
+      - run: node scripts/test-placement-tcg-illustration-paths.mjs
       - run: node scripts/test-placement-tcg-turn-boundary.mjs
       - run: node scripts/test-placement-tcg-targets.mjs
       - run: node scripts/test-placement-tcg-complete.mjs
@@ -51,3 +53,4 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4197/ >/dev/null
           APP_URL=http://127.0.0.1:4197/ node scripts/test-placement-tcg-targets-browser.mjs
+          APP_URL=http://127.0.0.1:4197/ node scripts/test-placement-tcg-mobile-log-browser.mjs

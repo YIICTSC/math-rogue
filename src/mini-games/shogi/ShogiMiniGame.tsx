@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode } from '../../types';
 import { audioService } from '../../services/audioService';
@@ -397,6 +398,7 @@ const ShogiMiniGame: React.FC<ShogiMiniGameProps> = ({ onBack, onFinish, languag
     if (!isUiPreview) recordMiniGameScore('shogi_advance_stages', clearedStages);
   }, [clearedStages, isUiPreview]);
   const [game, setGame] = useState<ShogiGameState | null>(null);
+  useRecentMiniGameGameplay(Boolean(game));
   const [startMode, setStartMode] = useState<ShogiMode>('STANDARD');
   const [startPlayMode, setStartPlayMode] = useState<ShogiPlayMode>('CPU');
   const [startStage, setStartStage] = useState(1);

@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {StarActionControls} from './StarActionControls';
 import {StarActionIcon} from './StarActionIcon';
 import {WeaponControls,type WeaponSlot} from './weaponControls';
@@ -35,6 +36,7 @@ export default function StarTide(props:MiniGameComponentProps){
  const padInput=useRef({x:0,y:0});
  const canvas=useRef<HTMLCanvasElement>(null),input=useRef({x:0,y:0,keys:new Set<string>()});
  const [page,setPage]=useState<'title'|'play'|'journal'|'story'|'talk'|'ending'|'glider'|'opening'>('title'),[attempt,setAttempt]=useState(0),[question,setQuestion]=useState(Boolean(w.s.gate)),[revision,refresh]=useState(0),[warning,setWarning]=useState(''),[hint,setHint]=useState(''),[stick,setStick]=useState({x:0,y:0});
+ useRecentMiniGameGameplay(page === 'play');
  const [journalTab,setJournalTab]=useState<'gear'|'food'|'map'|'quests'|'voyage'|'build'>('gear'),[journalDetail,setJournalDetail]=useState('');
  const [openingLine,setOpeningLine]=useState(w.s.openingLine||0);
  const choiceVoice=useRef<string|null>(null);

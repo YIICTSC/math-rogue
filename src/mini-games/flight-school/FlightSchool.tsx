@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import { LicensePage } from './LicensePage';
 import { multiTouchAction } from '../../utils/multiTouchAction';
 import { titleArtPath } from '../shared/ResponsiveTitleArt';
@@ -107,6 +108,7 @@ export default function FlightSchool({
   const [stage, setStage] = useState<
     'hangar' | 'log' | 'quiz' | 'flight' | 'result' | 'combat' | 'routes'
   >('hangar');
+  useRecentMiniGameGameplay(stage === 'quiz' || stage === 'flight' || stage === 'combat' || stage === 'routes');
   const crew = useFlightCrew();
   const hangar = () => {
     crew.stop();

@@ -78,9 +78,17 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-gakurodia-title-art]')?.naturalWidth>=1200);
  await page.screenshot({path:join(output,'00-gakurodia-public-style-title.png')});
  assert.equal(await page.locator('[data-fantasia-continue]').isEnabled(),false);
+ const picker=page.locator('.gf-hero-menu');
+ const heroRequests=[];
+ page.on('request',request=>{if(request.url().includes('/models/protagonists/'))heroRequests.push(request.url());});
+ await picker.locator('summary').click();
+ await picker.locator('input[value="high-school-warrior"]').check();
+ assert.equal(heroRequests.length,0);
+ await page.screenshot({path:join(output,'00-gakurodia-hero-selection.png')});
  await page.locator('[data-fantasia-start]').click();
  const field=page.locator('[data-fantasia-field]'),canvas=page.getByTestId('gakuro-fantasia-canvas');
- await field.waitFor();await canvas.waitFor();
+ await field.waitFor();await page.locator('canvas[data-fantasia-model="high-school-warrior"]').waitFor();
+ assert(heroRequests.some(url=>url.endsWith('/high-school-warrior.glb')));
  const xz=async()=>[Number(await field.locator('.gf-world').getAttribute('data-fantasia-x')),Number(await field.locator('.gf-world').getAttribute('data-fantasia-z'))];
  const position=await xz();
  await canvas.focus();
@@ -98,20 +106,34 @@ try{
  await field.locator('.gf-pause-menu').waitFor({state:'hidden'});
  assert.equal(await field.getAttribute('data-fantasia-paused'),'false');
  await page.screenshot({path:join(output,'01-fantasia-desktop.png')});
+ const atExit=await xz();
  await page.locator('[data-fantasia-exit]').click();
  await page.locator('[data-fantasia-title]').waitFor();
  assert(await page.locator('[data-fantasia-continue]').isEnabled());
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),keys);
- assert(saved,'location persisted into isolated save');
+ assert(saved&&Number.isFinite(saved.position?.x)&&Number.isFinite(saved.position?.z),'location persisted into isolated save');
+ assert.equal(saved.hero,'high-school-warrior');
+ assert(Math.hypot(atExit[0]-saved.position.x,atExit[1]-saved.position.z)<.35,'exit persists the actual settled position');
  assert.equal(await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1')),null);
- await page.locator('[data-fantasia-continue]').click();await field.waitFor();await canvas.waitFor();
+ await profile(page,debugUrl.href);await entry(page).click();
+ await page.locator('[data-fantasia-continue]').click();await field.waitFor();
+ await page.locator('canvas[data-fantasia-model="high-school-warrior"]').waitFor();
+ await page.waitForFunction(({x,z})=>{
+  const world=document.querySelector('[data-fantasia-field] .gf-world');
+  const sx=world?.getAttribute('data-fantasia-x'),sz=world?.getAttribute('data-fantasia-z');
+  return sx!==null&&sx!==undefined&&sz!==null&&sz!==undefined&&Math.hypot(Number(sx)-x,Number(sz)-z)<.35;
+ },saved.position,{timeout:8000});
  const resumed=await xz();
- assert(Math.hypot(walk[0]-resumed[0],walk[1]-resumed[1])<.35,'resume restores position');
+ assert(Math.hypot(saved.position.x-resumed[0],saved.position.z-resumed[1])<.35,'resume restores the persisted position');
  cases.push('debug app menu/title, WebGL avatar motion, camera toggle, isolated save and resume');
  await desktop.context.close();
 
  const touch=await open({width:844,height:390},true);const phone=touch.page;
- await profile(phone,debugUrl.href);await entry(phone).click();await phone.locator('[data-fantasia-start]').click();
+ await profile(phone,debugUrl.href);await entry(phone).click();
+ await phone.locator('.gf-hero-menu summary').tap();
+ await phone.locator('.gf-hero-menu label').filter({has:phone.locator('input[value="magic-akari"]')}).tap();
+ await phone.locator('[data-fantasia-start]').tap();
+ await phone.locator('canvas[data-fantasia-model="magic-akari"]').waitFor();
  await phone.getByTestId('gakuro-fantasia-canvas').waitFor();
  const touchField=phone.locator('[data-fantasia-field]'),stick=phone.locator('.gf-stick');
  const before=[await touchField.locator('.gf-world').getAttribute('data-fantasia-x'),await touchField.locator('.gf-world').getAttribute('data-fantasia-z')];
@@ -126,7 +148,74 @@ try{
  assert(Math.hypot(Number(before[0])-Number(after[0]),Number(before[1])-Number(after[1]))>.6,'touch stick moves in the real field');
  await phone.screenshot({path:join(output,'02-fantasia-touch.png')});
  cases.push('landscape tablet-like viewport real touch analog input');
+ await phone.locator('[data-fantasia-exit]').tap();
+ await phone.route('**/models/protagonists/magic-akari-transformed.glb',route=>route.fulfill({status:404}));
+ // A fresh page removes the prior successful GLB from the in-memory model cache.
+ await profile(phone,debugUrl.href);await entry(phone).click();
+ const failed=phone.waitForResponse(response=>response.url().endsWith('/magic-akari-transformed.glb')&&response.status()===404);
+ await phone.locator('[data-fantasia-continue]').tap();
+ await failed;
+ await phone.locator('[data-fantasia-field][data-fantasia-hero="magic-akari"]').waitFor();
+ assert.equal(await phone.locator('canvas[data-fantasia-model]').count(),0);
+ await phone.getByRole('button',{name:'Save',exact:true}).tap();
+ assert.equal(await phone.evaluate(k=>JSON.parse(localStorage.getItem(k)).hero,keys),'magic-akari');
+ await phone.screenshot({path:join(output,'03-fantasia-missing-hero-fallback.png')});
  await touch.context.close();
+ cases.push('lazy PC and touch protagonists, persisted choice on reload and traveler fallback on missing GLB');
+ // Training is entered from the same debug-only title, never from the normal menu.
+ for(const [viewport,touchInput] of [[{width:1280,height:800},false],[{width:844,height:390},true],[{width:390,height:844},true]]){
+  const test=await open(viewport,touchInput);
+  const p=test.page;
+  if(touchInput)await p.emulateMedia({reducedMotion:'reduce'});
+  await profile(p,debugUrl.href);
+  const saveBefore=await p.evaluate(k=>localStorage.getItem(k),keys);
+  await entry(p).click();
+  await p.locator('[data-fantasia-open-training]').click();
+  const training=p.locator('[data-fantasia-training]');
+  await training.waitFor();
+  assert.equal(await training.getAttribute('data-training-mode'),'brief');
+  assert.equal(await training.getAttribute('data-training-tick'),'0');
+  await p.getByRole('button',{name:'Begin training',exact:true}).click();
+  const fits=await p.locator('.gf-training-arena,.gf-training-menu button,.gf-training-actions button').evaluateAll(nodes=>
+    nodes.every(node=>{
+     const r=node.getBoundingClientRect();
+     return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;
+    }));
+  assert(fits,'training and controls fit '+JSON.stringify(viewport));
+  if(touchInput){
+   const pad=await p.locator('[data-training-stick]').boundingBox();assert(pad);
+   const start={x:Math.round(pad.x+pad.width/2),y:Math.round(pad.y+pad.height/2),id:1};
+   const cdp=await test.context.newCDPSession(p);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+26}]});
+   await p.waitForFunction(()=>Number(document.querySelector('[data-fantasia-training]').dataset.trainingX)>.18);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+   await p.locator('[data-training-action="spark"]').tap();
+   await p.locator('[data-training-cast="true"]').waitFor();
+  }else{
+   await p.keyboard.down('l');
+   await p.locator('[data-guardian-phase="tell"] [data-training-warning]').waitFor();
+   await p.screenshot({path:join(output,'04-fantasia-training-warning.png')});
+   await p.locator('[data-training-guarded="true"]').waitFor();
+   assert.equal(await training.getAttribute('data-training-resolve'),'3');
+   await p.keyboard.up('l');
+   await p.keyboard.press('Space');
+   await p.locator('[data-training-player-phase="dodge"]').waitFor({state:'attached'});
+  }
+  await p.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  await p.locator('[data-training-mode="paused"]').waitFor();
+  const pausedAt=await training.getAttribute('data-training-tick');
+  await p.waitForTimeout(180);
+  assert.equal(await training.getAttribute('data-training-tick'),pausedAt);
+  await p.getByRole('button',{name:'Resume training',exact:true}).click();
+  await p.waitForFunction(before=>Number(document.querySelector('[data-fantasia-training]').dataset.trainingTick)>Number(before),pausedAt);
+  if(touchInput)await p.screenshot({path:join(output,'05-fantasia-training-'+viewport.width+'.png')});
+  await p.getByRole('button',{name:'Return to title',exact:true}).click();
+  await p.locator('[data-fantasia-title]').waitFor();
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),keys),saveBefore);
+  await test.context.close();
+ }
+ cases.push('training route enters safely; PC guard/dodge, touch-stick cancel, blur freeze and no exploration writes');
  assert.deepEqual(errors,[]);
  console.log(cases.join(' | '));
 } finally {await writeFile(join(output,'result.json'),JSON.stringify({cases,errors},null,2));await browser.close();}

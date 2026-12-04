@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import {debugRewardsUnlocked} from '../point-exchange/debug';
 import {PaperBattleTitle,PaperCaptainPicker,PaperBridgeHud,PaperBridgeReport,PAPER_CAPTAINS,usePaperBridge} from './PaperPlaneBridge';
 import {PAPER_RIVALS,PAPER_DEPUTY_ENGLISH} from '../data/paperPlaneBridge';
@@ -1824,6 +1825,7 @@ const PaperPlaneBattle: React.FC<{ onBack: () => void; languageMode?: LanguageMo
     
     // --- SETUP PHASE STATES ---
     const [showTitle,setShowTitle]=useState(!debugPreview);
+    useRecentMiniGameGameplay(!showTitle && phase === 'BATTLE');
     const [captainId,setCaptainId]=useState<string>(PAPER_CAPTAINS.some(h=>h.id===savedData?.captainId)?savedData.captainId:'high-school-warrior');
     const [deputyId,setDeputyId]=useState<string>(PILOTS.some(p=>p.id===savedData?.deputyId)?savedData.deputyId:(PILOTS.find(p=>savedData?.player?.talents?.some((t:Talent)=>t.id===p.intrinsicTalent.id))?.id||'PL_HERO'));
     const rival=PAPER_RIVALS[(Math.max(1,stage)-1)%PAPER_RIVALS.length];

@@ -1,0 +1,9 @@
+# Gakurodia: rest at the village inn
+
+The entrance is the existing house at `(-7,10)`, opening toward its front at `(-7,13.25)`. Nothing is added to terrain, collisions or character position. A stationary grounded player within reach may open reception with R or tap. Cancel/Escape keeps the current clock. “Rest until morning” uses the existing simulated clock: its next strictly future 05:30 dawn, including the existing 12-day cycle rollover, unrelated to the device clock.
+
+The single offline v1 save schema is unchanged. Confirmation saves the new minute and existing position/view/hero/journal/request first, then updates the paused scene. The user can look at the exact dawn before closing the completed dialog. Failed storage never moves the clock; retry is available. A hidden document cannot confirm, and one open dialog can commit at most once. The existing game needs WebGL; this does not introduce a fallback world.
+
+A play session carries the raw save slot it opened from (or the known empty slot). Local writes compare that exact value before replacing it, and advance their expectation only after successful storage. An observed other-tab replacement stops both the inn action and stale autosaves/exit writes until the player reopens. This is best-effort conflict detection using the existing localStorage API; it does not promise atomic cross-document compare-and-swap or introduce a lock/server.
+
+Checks: `node scripts/test-gakuro-fantasia-inn.mjs` and `CHROMIUM_PATH=... node scripts/test-gakuro-fantasia-inn-browser.mjs`. The latter uses the actual mini-game selection/router fixture, a new desktop journey via keyboard, and genuine Chromium touch from a valid old v1 outdoors. It covers cancellation, explicit save/reload, quota and hidden input, repeat suppression, and writes from a second same-origin local browser tab. There is no public, remote or Full App test implied.

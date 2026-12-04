@@ -15,6 +15,7 @@ import {
   type PlacementEffectProgram,
 } from './placementTcgEffectDsl';
 import { getPlacementTcgUniqueEffectProgram } from './placementTcgUniqueEffects';
+import { PLACEMENT_TCG_REVIEWED_RULES } from './placementTcgReviewedRules';
 
 export type PlacementCardKind = 'UNIT' | 'SUPPORT' | 'EVENT';
 export type PlacementCardTier = 'STARTER' | 'COMMON' | 'UNCOMMON' | 'RARE';
@@ -596,7 +597,7 @@ const createDefinition = (
     amount,
     effectId,
     effectProgram,
-    rulesText: renderPlacementEffectProgram(effectProgram, baseRules),
+    rulesText: PLACEMENT_TCG_REVIEWED_RULES[cardId] ?? renderPlacementEffectProgram(effectProgram, baseRules),
     edition,
     artAsset: blueprint?.artAsset,
     attackArtAsset: blueprint?.attackArtAsset,

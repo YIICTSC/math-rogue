@@ -3,6 +3,29 @@ import {build} from 'esbuild';
 
 const source=`import assert from 'node:assert/strict';
  import {advanceFantasia,createFantasiaMotion,fantasiaBlocked,fantasiaJump,fantasiaLook,terrainHeight,FANTASIA_EXTENT,FANTASIA_SPAWN,FANTASIA_VILLAGE,FANTASIA_TREES,FANTASIA_ROADS,roadDistance,makeFantasiaTrees,fantasiaLocation} from './src/mini-games/gakuro-fantasia/fantasiaEngine';
+ import {advanceFantasiaTime,fantasiaSky,validFantasiaMinute,FANTASIA_START_MINUTE,FANTASIA_TIME_CYCLE} from './src/mini-games/gakuro-fantasia/fantasiaTime';
+ import {parseFantasiaSave} from './src/mini-games/gakuro-fantasia/fantasiaSave';
+ import {normalizeFantasiaHero} from './src/mini-games/gakuro-fantasia/fantasiaHeroes';
+ const legacy={version:1,position:{x:1,z:2,yaw:0,pitch:0},view:'third',worldMinute:900};
+ assert.deepEqual(parseFantasiaSave(JSON.stringify(legacy)),legacy);
+ for(const hero of ['high-school-warrior','magic-akari']){
+  assert.equal(normalizeFantasiaHero(hero),hero);
+  assert.deepEqual(parseFantasiaSave(JSON.stringify({...legacy,hero})),{...legacy,hero});
+ }
+ for(const invalid of ['traveler','../models/anything','magic-shizuku','__proto__',null,1,[]]){
+  assert.equal(normalizeFantasiaHero(invalid),'traveler');
+  assert.deepEqual(parseFantasiaSave(JSON.stringify({...legacy,hero:invalid})),legacy);
+ }
+ const wrap=advanceFantasiaTime(FANTASIA_TIME_CYCLE-.15,.05);
+ assert(wrap>.24&&wrap<.26);
+ assert.equal(advanceFantasiaTime(FANTASIA_START_MINUTE,-500),FANTASIA_START_MINUTE);
+ assert.equal(advanceFantasiaTime(FANTASIA_START_MINUTE,1e9),FANTASIA_START_MINUTE+.4);
+ assert(!validFantasiaMinute(-1)&&!validFantasiaMinute('600')&&!validFantasiaMinute(FANTASIA_TIME_CYCLE));
+ assert.deepEqual(fantasiaSky(1500),fantasiaSky(1500));
+ assert.equal(fantasiaSky(1500).weather,'mist');
+ assert.equal(fantasiaSky(FANTASIA_START_MINUTE).phase,'day');
+ assert.equal(fantasiaSky(1130).phase,'dusk');
+ assert.equal(fantasiaSky(1320).phase,'night');
  const move=(p,dx,dz,run=false,n=120,dt=1/120)=>{for(let i=0;i<n;i++)advanceFantasia(p,dx,dz,run,dt);return p;};
  const initial=createFantasiaMotion(),walk=move(createFantasiaMotion(),0,1),run=move(createFantasiaMotion(),0,1,true);
  assert(walk.z<initial.z-5);assert(run.z<walk.z-3);
