@@ -1,4 +1,5 @@
 import type {IslandPoint} from './engine';
+import {DISH_CATALOG,type DishId} from './farmCatalog';
 
 export const HOME_WIDTH=7,HOME_DEPTH=7;
 export const HOME_DOOR:Readonly<IslandPoint>=Object.freeze({x:3,z:6});
@@ -8,12 +9,24 @@ const TENT:HomeRoom=Object.freeze({level:0,width:HOME_WIDTH,depth:HOME_DEPTH,doo
 const HOUSE:HomeRoom=Object.freeze({level:1,width:9,depth:9,door:Object.freeze({x:3,z:8})});
 export const roomForHomeLevel=(level:HomeLevel):HomeRoom=>level===1?HOUSE:TENT;
 export const HOME_BED_ITEM='bed' as const;
-export const HOME_ITEMS=['bench','lantern','studyDesk',HOME_BED_ITEM] as const;
+export const HOME_DINING_TABLE='diningTable' as const;
+export const HOME_MEAL_MAX=3;
+export const HOME_ITEMS=['bench','lantern','studyDesk',HOME_BED_ITEM,HOME_DINING_TABLE] as const;
 export type HomeItem=typeof HOME_ITEMS[number];
 export type HomeRotation=0|1|2|3;
-export interface HomeFurniture extends IslandPoint {item:HomeItem;rotation:HomeRotation}
+export interface TableMeal {dish:DishId;servings:number}
+export interface HomeFurniture extends IslandPoint {item:HomeItem;rotation:HomeRotation;meal?:TableMeal}
+export function readTableMeal(input:unknown):TableMeal|undefined{
+ if(!input||typeof input!=='object')return;
+ const {dish,servings}=input as Partial<TableMeal>;
+ if(typeof dish==='string'&&Object.hasOwn(DISH_CATALOG,dish)&&typeof servings==='number'&&Number.isInteger(servings)&&servings>=1&&servings<=HOME_MEAL_MAX)return {dish,servings};
+}
+export function sameHomeDining(a:readonly HomeFurniture[],b:readonly HomeFurniture[]){
+ const key=(xs:readonly HomeFurniture[])=>JSON.stringify(xs.filter(f=>f.item===HOME_DINING_TABLE).sort((a,b)=>a.z-b.z||a.x-b.x).map(f=>[f.x,f.z,f.rotation,f.meal?.dish,f.meal?.servings]));
+ return a===b||key(a)===key(b);
+}
 const id=({x,z}:IslandPoint)=>x+','+z;
-export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern'||item==='studyDesk'||item===HOME_BED_ITEM;
+export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern'||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE;
 export const isHomeRotation=(rotation:unknown):rotation is HomeRotation=>rotation===0||rotation===1||rotation===2||rotation===3;
 export const inHome=(p:IslandPoint,room:HomeRoom=TENT)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<room.width&&p.z<room.depth;
 const BED_FOOT=[[0,1],[-1,0],[0,-1],[1,0]] as const;
@@ -52,7 +65,8 @@ export function parseHomeFurnishings(input:unknown,level:HomeLevel=0) {
   for(const record of input.slice(0,room.width*room.depth)) {
     if(!record||typeof record!=='object'||!isHomeItem(record.item)||!isHomeRotation(record.rotation))continue;
     const piece:HomeFurniture={item:record.item,rotation:record.rotation,x:record.x,z:record.z};
-    result.push(piece);
+    const meal=piece.item===HOME_DINING_TABLE?readTableMeal(record.meal):undefined;
+    result.push(meal?{...piece,meal}:piece);
   }
   if(!homeLayoutIssue(result,room))return result;
   const valid:HomeFurniture[]=[];

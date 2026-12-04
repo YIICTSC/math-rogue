@@ -1,3 +1,4 @@
+import {isNearIslandChannel} from './islandChannel';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {canWalk,getConditions,getIslandForState,getResidents,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
@@ -105,6 +106,7 @@ export function editIslandPond(state:IslandState,ponds:readonly IslandPoint[],po
   if(!canWalk(before,state.position)||!bridgeReachable(before,before.spawn).has(key(state.position)))return fail('would-block');
   if(distance(state.position,point)!==1)return fail('too-far');
   if(action==='dig'){
+    if(isNearIslandChannel(state,point))return fail('near-water');
     const issue=survey(ctx,safe,point);
     if(issue)return fail(issue);
     if(isIslandHighlandRampAccess(state,point)||isIslandHighlandTile(state,point)||state.outdoorFixtures?.some(site=>same(site,point))||fossilSites(state).some(site=>same(site,point)))return fail('occupied');

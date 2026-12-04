@@ -30,6 +30,7 @@ try{
    workshop:'こうさくだいを ひらく',museum:'はくぶつかんに はいる',sea:'うみの さち てんじしつ',inspect:'てんじを しらべる',leave:'しまへ でる',observed:'かんさつしたよ',choice:'gaps',width:844,height:390,donated:true},
  ];
  for(const spec of specs){
+  if(process.env.MUSEUM_CASE&&spec.lang!==process.env.MUSEUM_CASE)continue;
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja',locale:spec.lang==='en'?'en-US':'ja-JP'});
   const errors=[];let page;
   try{
@@ -62,8 +63,29 @@ try{
    const inspect=async()=>{
     await b(spec.workshop).click();await b(spec.museum).click();
     const hall=page.locator('[data-island-museum]');await hall.waitFor();
-    await hall.getByRole('button',{name:spec.sea,exact:true}).click();
+    const savedContent=()=>page.evaluate(key=>{
+     const {state}=JSON.parse(localStorage.getItem(key));
+     // Wall clock autosave and canonicalizing the fixture's position may run while the guide is open.
+     const {clockMinutes,seasonalPickups,position,...stable}=state;
+     return {...stable,position:{x:position.x,z:position.z}};
+    },saveKey);
+    const startSave=await savedContent();
+    const opener=hall.locator('[data-museum-guide-open]');
+    await (spec.lang==='ja'?opener.click():opener.tap());
+    const guide=hall.locator('[data-museum-guide]');
+    await guide.waitFor();await guide.getByRole('heading').evaluate(el=>{if(el!==document.activeElement)throw Error('Guide heading did not receive focus');});
+    assert.equal(await guide.locator('[data-museum-guide-room]').count(),4);
+    const seaGuide=guide.locator('[data-museum-guide-room=sea]');
+    assert.equal(await seaGuide.locator('[data-museum-guide-displayed]').textContent(),'1');
+    assert.equal(await seaGuide.locator('[data-museum-guide-donatable]').textContent(),spec.donated?'0':'1');
+    const visit=seaGuide.locator('[data-museum-guide-visit]');
+    const hit=await visit.boundingBox();assert(hit&&hit.height>=44);
+    if(process.env.QA_OUTPUT){await visit.scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'phase4-museum-guide-'+spec.lang+'.png')});}
+    await (spec.lang==='ja'?visit.click():visit.tap());
+    await guide.waitFor({state:'detached'});
     await hall.and(page.locator('[data-museum-room=sea]')).waitFor();
+    await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-guide-open'));
+    assert.deepEqual(await savedContent(),startSave);
     assert.equal(await b(spec.inspect).count(),0,'walk beside the actual display first');
     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
     for(const key of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(key);

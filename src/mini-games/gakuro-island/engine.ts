@@ -1,3 +1,9 @@
+import {BAKING_SUPPLIES,parseBakery,type BakeryLedger} from './islandBakeryData';
+import {parseConsultation,type Consultation} from './islandConsultationData';
+import {parseFlowerGarden,type FlowerGarden} from './flowerGardenData';
+import {FRUIT,FRUITS,parseOrchard,type Fruit,type Sapling,type Orchard} from './orchardData';
+import {parseIslandCafe,type IslandCafeLedger} from './islandCafeData';
+import {parseIslandBank,type IslandBankLedger} from './islandBankData';
 import {normalizeSeaStarObservation,type SeaStarObservation} from './museumObservationCard';
 import {parseProduceParcel,type ProduceParcel} from './islandProduceShippingData';
 import {parseWinterResidentLedger,type WinterResidentLedger} from './islandWinterResidentLedger';
@@ -10,14 +16,17 @@ import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIs
 import {isIslandHighlandTile,islandHighlandReach,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
 import {emptyBambooExpedition,observeBambooDay,parseBambooExpedition,type BambooExpeditionSave} from './islandBambooLedger';
 import {isIslandOutdoorOccupied,normalizeIslandOutdoorFixtures,type IslandOutdoorFixture} from './islandOutdoorTopology';
+import {normalizeIslandWaterfall} from './islandWaterfall';
+import {isIslandChannelTile,normalizeIslandChannel,projectIslandChannel} from './islandChannel';
 import {getIslandPondTraversal,islandTerrainReservations,isIslandPondTile,normalizeIslandPonds} from './islandPondTopology';
 import {parseIslandBridges} from './islandBridgePreview';
 import {getIslandTraversal,type IslandBridgePlacement} from './islandBridgeTopology';
 import {isPathStyle,type PathStyle} from './islandPathCatalog';
 import {isMailTemplate,MAIL_LIMIT_PER_RESIDENT,type ResidentMailRecord} from './residentMailCatalog';
 import type {ResidentErrandRecord} from './residentErrands';
-import {HOME_BED_ITEM,parseHomeFurnishings,type HomeFurniture,type HomeLevel} from './homeLayout';
+import {HOME_DINING_TABLE,HOME_BED_ITEM,parseHomeFurnishings,type HomeFurniture,type HomeLevel} from './homeLayout';
 import {MAX_FRIENDSHIP,RESIDENT_IDS,type FriendshipRecord,type ResidentId} from './friendshipCatalog';
+import {parseIslandGreenhouse,type IslandGreenhouse} from './islandGreenhouseData';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type CropSeed,type DishId,type FarmPlant} from './farmCatalog';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {readIslandEnergy,STARTING_ISLAND_ENERGY} from './islandEnergy';
@@ -54,11 +63,13 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   lodgeStayHistory?:readonly IslandLodgeStay[];
   lodgeSouvenir?:LodgeSouvenir;
   customPonds?:readonly IslandPoint[];
+  customChannel?:readonly IslandPoint[];
+  customWaterfall?:IslandPoint;
   raisedTerrain?:readonly IslandPoint[];
   highlandRamp?:IslandHighlandRamp;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   shopLayout?:IslandShopLayout;
-  mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
+  mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number; bank?:IslandBankLedger; cafe?:IslandCafeLedger; orchard?:Orchard; flowerGarden?:FlowerGarden; consultation?:Consultation; bakery?:BakeryLedger;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
   seaLog:Partial<Record<SeaId,number>>; seaDays:Record<string,number>;
@@ -70,7 +81,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
   friendships:Partial<Record<ResidentId,FriendshipRecord>>; friendshipDay:number;
-  farmStarterClaimed:boolean; farmPlants:Record<string,FarmPlant>; farmWatered:Record<string,number>; farmDay:number;
+  farmStarterClaimed:boolean; farmPlants:Record<string,FarmPlant>; farmWatered:Record<string,number>; farmDay:number; greenhouse?:IslandGreenhouse;
   fossilLog:Partial<Record<FossilId,number>>; fossilDays:Record<string,number>; fossilQueue:FossilId[]; fossilDonations:Partial<Record<FossilId,true>>;
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
@@ -91,6 +102,8 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
   ...SEASONAL_PICKUP_ITEMS,
+  wheatFlour:{name:BAKING_SUPPLIES.wheatFlour.names[0],price:4},islandMilk:{name:BAKING_SUPPLIES.islandMilk.names[0],price:5},proofedDough:{name:BAKING_SUPPLIES.proofedDough.names[0],price:0},
+  ...Object.fromEntries(FRUITS.flatMap(id=>[[id,{name:FRUIT[id].names[0],price:FRUIT[id].price}],[FRUIT[id].sapling,{name:FRUIT[id].names[0]+'の苗',price:Math.floor(FRUIT[id].cost/2)}]])) as Record<Fruit|Sapling,{name:string;price:number}>,
   ...CROP_ITEMS,...DISH_ITEMS,lantern:{name:'ランタン',price:40},wateringCan:{name:'じょうろ',price:8},
   ...FOSSIL_ITEMS,shovel:{name:'シャベル',price:5},[UNASSESSED_FOSSIL]:{name:'未鑑定の化石',price:0},
   ...SEA_ITEMS,
@@ -100,6 +113,7 @@ export const ISLAND_ITEMS={
   bouquet:{name:'花束',price:60},bench:{name:'木のベンチ',price:75},charm:{name:'海のチャーム',price:55},
   studyDesk:{name:'学習机',price:0},
   [HOME_BED_ITEM]:{name:'まるい島のベッド',price:0},
+  [HOME_DINING_TABLE]:{name:'島の食卓',price:0},
 } as const;
 export type Item=keyof typeof ISLAND_ITEMS;
 const BASE_ITEMS=new Set<Item>(['wood','stone','flower','shell','bouquet','bench','charm']);
@@ -113,6 +127,7 @@ export const ISLAND_RECIPES={
   bench:{name:'木のベンチ',cost:{wood:4,stone:1},output:'bench'},
   studyDesk:{name:'学習机',cost:{wood:3,stone:1},output:'studyDesk'},
   [HOME_BED_ITEM]:{name:'まるい島のベッド',cost:{wood:4,stone:1},output:HOME_BED_ITEM},
+  [HOME_DINING_TABLE]:{name:'島の食卓',cost:{wood:4,stone:1},output:HOME_DINING_TABLE},
   charm:{name:'海のチャーム',cost:{shell:2,flower:1},output:'charm'},
 } as const satisfies Record<string,{name:string;cost:Partial<Record<Item,number>>;output:Item}>;
 export type RecipeId=keyof typeof ISLAND_RECIPES;
@@ -319,7 +334,7 @@ function chooseSavedShopLayout(seed:string,saved:Record<string,unknown>):IslandS
   const base=getLegacyIsland(seed),candidate=southMarketWorld(base),shop=candidate.entities.find(entity=>entity.id==='shop');
   // Old slots with any player-authored world geometry keep the entire old layout.
   // Make the exception once; later removing an edit must not move the shop unexpectedly.
-  const authored=['customPaths','customBridges','customPonds','outdoorFixtures','raisedTerrain','highlandRamp','lodgeBookmark','lodgeConstruction'];
+  const authored=['customPaths','customBridges','customPonds','customChannel','outdoorFixtures','raisedTerrain','highlandRamp','lodgeBookmark','lodgeConstruction'];
   const occupied=shop&&object(saved.position)&&saved.position.x===shop.x&&saved.position.z===shop.z;
   const hasGeometry=authored.some(field=>{
     const value=saved[field];
@@ -365,7 +380,7 @@ export type IslandTraversalBlock=(point:Readonly<IslandPoint>)=>boolean;
  * split diagonal boundary crossings into valid cardinal edges. */
 export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:IslandPoint,blocks?:IslandTraversalBlock):boolean {
   const world=getIslandTraversal(state);
-  return canStepOnIslandSurface(state,from,to,p=>!blocks?.(p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandPondTile(state,p)&&canWalk(world,p));
+  return canStepOnIslandSurface(state,from,to,p=>!blocks?.(p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandPondTile(state,p)&&!isIslandChannelTile(state,p)&&canWalk(world,p));
 }
 
 export function movePlayer(state:IslandState,dx:number,dz:number,blocks?:IslandTraversalBlock):IslandState {
@@ -448,7 +463,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
 const nearEntity=(state:IslandState,id:string)=>getIslandForState(state).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
 export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
   if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
-  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
+  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
     return result(state,'not-enough-items','売る品物が足りません。');
   const earned=ISLAND_ITEMS[item].price*amount;
   if(state.coins+earned>MAX_COINS)return result(state,'full','コインをこれ以上持てません。');
@@ -471,13 +486,13 @@ const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof va
 const count=(value:unknown,max:number)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=max;
 /** Build context after roads, bridges and ponds have won load precedence. */
 export function islandOutdoorContext(state:IslandState) {
-  const reserved=[...(state.customPonds??[])];
+  const reserved=[...(state.customPonds??[]),...(state.customChannel??[])];
   if(state.highlandRamp){
     const r=state.highlandRamp;
     reserved.push(r,{x:r.x-r.dx,z:r.z-r.dz});
   }
   const terrain=islandTerrainReservations(state,reserved);
-  return terrain?{base:terrain.base,walk:getIslandPondTraversal(state,state.customPonds),
+  return terrain?{base:terrain.base,walk:projectIslandChannel(getIslandPondTraversal(state,state.customPonds),state.customChannel),
     protectedKeys:terrain.occupied,canWalk:(world:IslandWorld,p:IslandPoint)=>!isIslandHighlandTile(state,p)&&canWalk(world,p)}:null;
 }
 
@@ -487,9 +502,9 @@ export function wouldPreserveIslandOutdoorFixtures(candidate:IslandState):boolea
 }
 
 export function islandHighlandContext(state:IslandState):HighlandContext|null {
-  const terrain=islandTerrainReservations(state,[...(state.customPonds??[]),...(state.outdoorFixtures??[])]);
+  const terrain=islandTerrainReservations(state,[...(state.customPonds??[]),...(state.customChannel??[]),...(state.outdoorFixtures??[])]);
   if(!terrain)return null;
-  const world=getIslandPondTraversal(state,state.customPonds);
+  const world=projectIslandChannel(getIslandPondTraversal(state,state.customPonds),state.customChannel);
   return {base:terrain.base,world,protectedKeys:terrain.occupied,
     canWalk:p=>!isIslandOutdoorOccupied(state,p)&&canWalk(world,p)};
 }
@@ -510,7 +525,7 @@ export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
 }
 
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,produceParcel,museumSeaStarObservation,...rest}=state;
+  const {customPonds,customChannel,customWaterfall,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,produceParcel,museumSeaStarObservation,greenhouse,bank,cafe,orchard,flowerGarden,consultation,bakery,...rest}=state;
   const bookmark=parseIslandLodgeBookmark(lodgeBookmark,WIDTH,HEIGHT);
   const construction=parseIslandLodgeConstruction(lodgeConstruction,WIDTH,HEIGHT);
   const stay=construction?parseIslandLodgeStay(lodgeStay):undefined;
@@ -518,7 +533,25 @@ export function writeIslandSave(state:IslandState):string {
   const souvenir=construction?parseLodgeSouvenir(lodgeSouvenir):undefined;
   const winter=parseWinterResidentLedger(winterResidentEvent,state.mode);
   const parcel=parseProduceParcel(produceParcel);
+  const baking=parseBakery(bakery);
+  if(bakery!==undefined&&!baking)throw new Error('Invalid island bakery ledger');
+  const guidance=parseConsultation(consultation);
+  if(consultation!==undefined&&!guidance)throw new Error('Invalid island consultation');
+  const garden=parseFlowerGarden(flowerGarden);
+  if(flowerGarden!==undefined&&!garden)throw new Error('Invalid island flower garden');
+  const grove=parseOrchard(orchard);
+  if(orchard!==undefined&&!grove)throw new Error('Invalid island orchard');
+  const cafeLedger=parseIslandCafe(cafe);
+  if(cafe!==undefined&&!cafeLedger)throw new Error('Invalid island café ledger');
+  const bankLedger=parseIslandBank(bank);
+  if(bank!==undefined&&!bankLedger)throw new Error('Invalid island bank ledger');
+  const indoor=parseIslandGreenhouse(greenhouse);
+  if(greenhouse!==undefined&&!indoor)throw new Error('Invalid island greenhouse');
   const observation=normalizeSeaStarObservation(museumSeaStarObservation,state.seaDonations.seaStar===true);
+  const channel=customChannel===undefined?undefined:normalizeIslandChannel(state,customChannel);
+  if(customChannel!==undefined&&!channel)throw new Error("Invalid island channel");
+  const waterfall=normalizeIslandWaterfall(channel,customWaterfall);
+  if(customWaterfall!==undefined&&!waterfall)throw new Error("Invalid island waterfall");
   if(!wouldPreserveIslandHighlandRamp(state))throw new Error("Invalid island highland ramp");
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
   if((customPonds?.length??0)!==(ponds?.length??0))throw new Error('Invalid island pond occupancy');
@@ -526,8 +559,8 @@ export function writeIslandSave(state:IslandState):string {
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
   const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
-    ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(baking?{bakery:baking}:{}),...(guidance?{consultation:guidance}:{}),...(garden?{flowerGarden:garden}:{}),...(grove?{orchard:grove}:{}),...(cafeLedger?{cafe:cafeLedger}:{}),...(bankLedger?{bank:bankLedger}:{}),...(indoor?{greenhouse:indoor}:{}),...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+    ...(channel?{customChannel:channel}:{}),...(waterfall?{customWaterfall:waterfall}:{}),...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
 export function readIslandSave(raw:string|null):IslandState|null {
@@ -582,6 +615,19 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const insectDonations=donationFlags(d.insectDonations,INSECT_IDS);
     const seaDonations=donationFlags(d.seaDonations,SEA_IDS);
     const farmStarterClaimed=d.farmStarterClaimed===true;
+    const bakery=parseBakery(d.bakery);
+    if(d.bakery!==undefined&&!bakery)return null;
+    const consultation=parseConsultation(d.consultation);
+    if(d.consultation!==undefined&&!consultation)return null;
+    const flowerGarden=parseFlowerGarden(d.flowerGarden);
+    if(d.flowerGarden!==undefined&&!flowerGarden)return null;
+    const orchard=parseOrchard(d.orchard);
+    if(d.orchard!==undefined&&!orchard)return null;
+    const cafe=parseIslandCafe(d.cafe);
+    if(d.cafe!==undefined&&!cafe)return null;
+    const bank=parseIslandBank(d.bank);
+    if(d.bank!==undefined&&!bank)return null;
+    const greenhouse=parseIslandGreenhouse(d.greenhouse);
     let farmDay=count(d.farmDay,100_000)?d.farmDay as number:0;
     const farmPlants:Record<string,FarmPlant>={};
     if(object(d.farmPlants))for(const {id} of islandFarmSoil(world)){
@@ -646,7 +692,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
     const position=canWalk(getIslandTraversal({seed,shopLayout,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
+      position,...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
     const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);
     if(observation)state.museumSeaStarObservation=observation;
     const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);
@@ -681,11 +727,16 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const withOutdoor=outdoorFixtures.length?{...withPonds,outdoorFixtures}:withPonds;
     const ctx=islandHighlandContext(withOutdoor);
     const ramp=makeIslandHighlandRamp(d.highlandRamp);
+    const attachChannel=(terrain:IslandState)=>{
+      const customChannel=normalizeIslandChannel(terrain,d.customChannel);
+      const customWaterfall=normalizeIslandWaterfall(customChannel,d.customWaterfall);
+      return customChannel?{...terrain,customChannel,...(customWaterfall?{customWaterfall}:{})}:terrain;
+    };
     if(Object.hasOwn(d,'highlandRamp')&&ctx&&Array.isArray(d.raisedTerrain)&&d.raisedTerrain.length){
       const raisedTerrain=normalizeIslandHighlands(d.raisedTerrain,ctx,world.spawn);
       const high={...withOutdoor,raisedTerrain};
       const safeRamp=ramp&&!islandHighlandRampIssue(high,ctx,ramp,world.spawn)?ramp:undefined;
-      if(safeRamp&&!islandHighlandRampIssue(high,ctx,safeRamp,high.position))return {...high,highlandRamp:safeRamp};
+      if(safeRamp&&!islandHighlandRampIssue(high,ctx,safeRamp,high.position))return attachChannel({...high,highlandRamp:safeRamp});
       // Interrupted/invalid ramp save: keep legitimate earthworks and recover to
       // the nearest ordinary reachable tile, not a disconnected summit.
       const ground=islandHighlandReach(ctx,raisedTerrain);
@@ -693,11 +744,11 @@ export function readIslandSave(raw:string|null):IslandState|null {
         Math.abs(a.x-high.position.x)+Math.abs(a.z-high.position.z)-
         Math.abs(b.x-high.position.x)-Math.abs(b.z-high.position.z)||a.z-b.z||a.x-b.x)[0]??world.spawn;
       const position={x:nearby.x,z:nearby.z};
-      return {...withOutdoor,position,...(raisedTerrain.length?{raisedTerrain}:{}),...(safeRamp?{highlandRamp:safeRamp}:{})};
+      return attachChannel({...withOutdoor,position,...(raisedTerrain.length?{raisedTerrain}:{}),...(safeRamp?{highlandRamp:safeRamp}:{})});
     }
     const raisedTerrain=Array.isArray(d.raisedTerrain)&&d.raisedTerrain.length
       ?normalizeIslandHighlands(d.raisedTerrain,ctx,withOutdoor.position):[];
-    return raisedTerrain.length?{...withOutdoor,raisedTerrain}:withOutdoor;
+    return attachChannel(raisedTerrain.length?{...withOutdoor,raisedTerrain}:withOutdoor);
   } catch {return null;}
 }
 

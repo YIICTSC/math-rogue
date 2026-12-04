@@ -53,6 +53,10 @@ try{
    for(const [p,keys] of queue){
     const trial={...state,position:p};
     if(mode==='stone'&&e.interact(trial).state.inventory.stone>state.inventory.stone)return {keys};
+    if(mode==='batch'){
+     const targets=[[0,0],...steps].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).filter(q=>paths.previewIslandPath(trial,q,'dirt').code==='placeable');
+     if(targets.length>=2)return {keys,target:targets.slice(0,2).map(t=>t.x+','+t.z)};
+    }
     if(mode==='path'||mode==='dirt'){
      const target=[[0,0],...steps].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).find(q=>paths.previewIslandPath(trial,q,mode==='dirt'?'dirt':'stone').code==='placeable');
      if(target)return {keys,target:target.x+','+target.z};
@@ -147,6 +151,48 @@ try{
  assert(pigments.brick>0&&pigments.dirt>0,JSON.stringify(pigments));
  await page.screenshot({path:join(output,'brick-dirt-2d-field.png')});
 
+ const batchTiles=await walk('batch');
+ const waitForPaths=count=>page.waitForFunction(n=>Object.keys(JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.customPaths).length===n,count);
+ const initialPaths=(await read()).customPaths;
+ const batchEnergy=await energy(),initialInventory=(await read()).inventory;
+ await page.setViewportSize({width:390,height:844});
+ await open();await editor.locator('[data-path-tool=dirt]').tap();await editor.locator('[data-path-batch]').tap();
+ const batchConfirm=editor.locator('[data-path-batch-confirm]');
+ assert.equal(await batchConfirm.isDisabled(),true);
+ for(const id of batchTiles)await editor.locator('[data-path-target="'+id+'"]').tap();
+ assert.equal(await editor.locator('[data-path-target][aria-pressed=true]').count(),2);
+ assert.equal(await batchConfirm.isEnabled(),true);
+ assert.deepEqual((await read()).customPaths,initialPaths);
+ assert.equal(await energy(),batchEnergy);
+ await page.screenshot({path:join(output,'phase4-batch-road-selected-phone.png')});
+ await page.evaluate(()=>{
+   const original=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+     if(key==='gakuro-island-save-v1'){
+       Storage.prototype.setItem=original;
+       throw new DOMException('test quota failure','QuotaExceededError');
+     }
+     return original.call(this,key,value);
+   };
+ });
+ await batchConfirm.tap();
+ assert.deepEqual((await read()).customPaths,initialPaths);
+ assert.equal(await energy(),batchEnergy);
+ assert.equal(await undo.isDisabled(),true);
+ assert.equal(await editor.locator('[data-path-target][aria-pressed=true]').count(),2);
+ await batchConfirm.tap();
+ await waitForPaths(4);
+ const expected={...initialPaths,[batchTiles[0]]:'dirt',[batchTiles[1]]:'dirt'};
+ assert.deepEqual((await read()).customPaths,expected);
+ assert.deepEqual((await read()).inventory,initialInventory);
+ assert.equal(await energy(),batchEnergy-2);
+ await undo.tap();await waitForPaths(2);assert.equal(await energy(),batchEnergy);
+ await redo.tap();await waitForPaths(4);assert.deepEqual((await read()).customPaths,expected);
+ await button('閉じる').tap();await button('島のタイトルへ').tap();await page.reload();await chooseIsland();
+ await page.getByRole('button',{name:/つづきから/}).click();await waitForPaths(4);
+ assert.deepEqual((await read()).customPaths,expected);
+ await open();assert.equal(await undo.isDisabled(),true);
+ console.log('PASS 2D batch UI: preview, save rejection without debit, double-cell commit, single undo/redo, reload');
  assert.deepEqual(errors,[]);
  console.log('PASS actual path UI: gather stone, preview without cost, confirm, display, reload, remove with energy only, per-session undo/redo with exact refunds; red brick and dirt render in two batches, keep exact cost, and reload in normal and light modes');console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

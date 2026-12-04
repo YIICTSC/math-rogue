@@ -35,7 +35,7 @@ for(let i=0;i<20;i++){
  const crafted=m.craftItem(starter.state,'wateringCan');
  assert.equal(crafted.code,'crafted');
  let prepared=m.readIslandSave(m.writeIslandSave(crafted.state));
- for(const [index,crop] of m.CROP_IDS.entries()){
+ for(const [index,crop] of m.STARTER_CROP_IDS.entries()){
    const spot=plots[index],config=m.CROP_CATALOG[crop],position={x:spot.x,z:spot.z};
    const atPlot={...prepared,position};
    const seed=config.seedItem;
@@ -67,7 +67,7 @@ for(let i=0;i<20;i++){
    assert.equal(buy.code,'bought');assert.equal(buy.state.coins,100-config.seedPrice);
    const replanted=m.sowCrop({...buy.state,position},spot.id,crop);
    reject(replanted.state,s=>m.waterCrop(s,spot.id),'already-watered');
-   const dish=m.DISH_IDS.find(id=>m.DISH_CATALOG[id].ingredient===crop);
+   const dish=m.DISH_IDS.find(id=>m.DISH_CATALOG[id].ingredients.length===1&&m.DISH_CATALOG[id].ingredients[0][0]===crop&&m.DISH_CATALOG[id].ingredients[0][1]===1);
    const cooked=m.cookIslandDish({...replanted.state,position:hall},dish);
    assert.equal(cooked.code,'cooked');assert.equal(cooked.state.inventory[dish],1);assert.equal(cooked.state.inventory[crop],0);
    assert.equal(cooked.state.energy,fresh.energy);
@@ -83,4 +83,4 @@ for(let i=0;i<20;i++){
  assert.deepEqual(m.readIslandSave(JSON.stringify(bad)).farmPlants,{});
  assert.deepEqual(m.readIslandSaveWithBackup('bad',raw),prepared);
 }
-console.log('PASS 20 islands: six reachable plots, starter, seed shop, all crops and recipes, day guard, backup/migration');
+console.log('PASS 20 islands: six reachable plots, starter, seed shop, original starter crops and recipes, day guard, backup/migration');

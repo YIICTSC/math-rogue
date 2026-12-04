@@ -72,6 +72,37 @@ export function createFarmMarkerFactory(
       for(const i of [-.10,0,.10])make(root,round,'#83a96a',.045+i,.325,-.015,.035,.014,.12);
      }else if(plot.crop==='carrot'){
       make(root,round,'#e28f53',.03,.205,.07,.079,.126,.078);
+     }else if(plot.crop==='potato'){
+      for(const [x,z] of [[-.16,.11],[0,-.12],[.17,.12]])make(root,round,'#b88a59',x,.208,z,.094,.059,.081);
+     }else if(plot.crop==='pumpkin'){
+      for(let i=0;i<6;i++){
+       const theta=i*Math.PI/3;
+       make(root,round,i%2?'#ed9745':'#f6ad58',Math.cos(theta)*.09,.257,Math.sin(theta)*.09,.121,.103,.122);
+      }
+      make(root,stripe,'#60844b',0,.367,0,.024,.068,.023).rotation.z=.34;
+     }else if(plot.crop==='sweetCorn'){
+      make(root,stripe,'#518c5d',0,.37,0,.026,.42,.026);
+      for(const x of [-.085,.085]){
+       make(root,round,'#82ad62',x,.374,.02,.058,.153,.054).rotation.z=x>0?-.37:.37;
+       make(root,round,'#f4cd59',x*.69,.483,.059,.049,.136,.050).rotation.z=x>0?-.26:.26;
+      }
+     }else if(plot.crop==='cabbage'){
+      for(let i=0;i<7;i++){
+       const theta=i*Math.PI*2/7;
+       make(root,round,i%2?'#88ba71':'#629c5d',Math.cos(theta)*.112,.227,Math.sin(theta)*.112,.106,.085,.106);
+      }
+      make(root,round,'#c6d990',0,.293,0,.122,.103,.122);
+     }else if(plot.crop==='strawberry'){
+      for(const [x,z] of [[-.12,.07],[.12,.09],[0,-.16]]){
+       make(root,round,'#e35c68',x,.226,z,.060,.073,.060);
+       make(root,round,'#7cac65',x,.284,z,.051,.023,.049);
+       for(const dx of [-.022,.022])make(root,round,'#f9dc92',x+dx,.220,z+.054,.008,.009,.006);
+      }
+     }else if(plot.crop==='eggplant'){
+      for(const x of [-.12,.12]){
+       make(root,round,'#805d9c',x,.281,.07,.075,.126,.070).rotation.z=x>0?.34:-.34;
+       make(root,round,'#79ab70',x*.76,.372,.075,.061,.045,.057);
+      }
      }else for(const x of [-.10,.10])make(root,round,'#d87b65',x,.232,.07,.067,.074,.069);
     }
    }

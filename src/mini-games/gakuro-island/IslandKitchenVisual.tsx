@@ -2,10 +2,10 @@ import {useEffect,useRef,useState} from 'react';
 import {CookingPot} from 'lucide-react';
 import type {BufferGeometry,Material,Object3D,Texture} from 'three';
 import {assetUrl} from '../../utils/assetPaths';
-import {DISH_CATALOG,DISH_IDS,type CropId,type DishId} from './farmCatalog';
+import {DISH_BATCHES,DISH_CATALOG,DISH_GROUPS,KITCHEN_DISH_IDS,type DishIngredient,type DishId,type DishGroup} from './farmCatalog';
 import './islandKitchenVisual.css';
 
-const DISH_MODELS:Record<DishId,string>={
+const DISH_MODELS:Partial<Record<DishId,string>>={
  tomatoSalad:'dish-tomato-salad',carrotSoup:'dish-carrot-soup',watermelonSorbet:'dish-watermelon-sorbet',
 };
 type Status='loading'|'ready'|'fallback';
@@ -79,7 +79,12 @@ async function createStage(host:HTMLDivElement,lost:()=>void,signal:AbortSignal)
   // are reused while the preview is on screen. Rapid switches abort stale requests.
   station??=get('island-kitchen-station',stationAbort.signal).then(root=>{scene.add(ownModel(root));return root;});
   const dish=dishes.get(id);
-  const selected=dish?Promise.resolve(dish):get(DISH_MODELS[id],request.signal).then(root=>{dishes.set(id,ownModel(root));return root;});
+  const model=DISH_MODELS[id];
+  const selected=dish?Promise.resolve(dish):(model?get(model,request.signal):
+   import('./islandKitchenDish3d').then(({makeIslandKitchenDish})=>{
+    if(request.signal.aborted||disposed)throw Error('Preview no longer needed');
+    return makeIslandKitchenDish(id);
+   })).then(root=>{dishes.set(id,ownModel(root));return root;});
   void Promise.all([station,selected]).then(([counter,meal])=>{
    if(request.signal.aborted||disposed)return;
    const dock=counter.getObjectByName('socket_kitchen_plate');
@@ -99,7 +104,7 @@ async function createStage(host:HTMLDivElement,lost:()=>void,signal:AbortSignal)
  }};
 }
 
-function Preview({dish,label,lang,lowQuality}:{dish:DishId;label:string;lang:0|1|2;lowQuality:boolean}){
+export function Preview({dish,label,lang,lowQuality}:{dish:DishId;label:string;lang:0|1|2;lowQuality:boolean}){
  const host=useRef<HTMLDivElement>(null);
  const [visible,setVisible]=useState(false),[failed,setFailed]=useState(false),[api,setApi]=useState<Stage|null>(null);
  const [display,setDisplay]=useState<{dish:DishId;status:Status}>({dish,status:'loading'});
@@ -135,25 +140,52 @@ function Preview({dish,label,lang,lowQuality}:{dish:DishId;label:string;lang:0|1
 }
 
 interface KitchenProps {
- lang:0|1|2;lowQuality:boolean;notice:string;inventory:Readonly<Partial<Record<CropId,number>>>;
- itemName(id:CropId):string;
- onCook(id:DishId):boolean;
+ lang:0|1|2;lowQuality:boolean;notice:string;inventory:Readonly<Partial<Record<DishIngredient[0]|DishId,number>>>;
+ itemName(id:DishIngredient[0]):string;
+ onCook(id:DishId,quantity:number):boolean;
 }
+const groups:Record<DishGroup|'all',readonly [string,string,string]>={
+ all:['すべて','All','すべて'],fresh:['サラダ','Salads','サラダ'],soup:['スープ','Soups','スープ'],
+ hot:['温かい料理','Hot dishes','あたたかい りょうり'],sweet:['おやつ','Desserts','おやつ'],
+};
 export function IslandKitchenVisual({lang,lowQuality,notice,inventory,itemName,onCook}:KitchenProps){
- const [selected,setSelected]=useState<DishId|null>(null);
+ const [selected,setSelected]=useState<DishId|null>(null),[group,setGroup]=useState<DishGroup|'all'>('all');
+ const [quantity,setQuantity]=useState<number>(1),[onlyReady,setOnlyReady]=useState(false);
+ const previewAnchor=useRef<HTMLDivElement>(null),filterButton=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{if(selected)previewAnchor.current?.scrollIntoView({block:'nearest',inline:'nearest'});},[selected]);
  const speak=['3Dで見る','Show in 3D','3Dで みる'][lang];
+ const ready=(id:DishId)=>DISH_CATALOG[id].ingredients.every(([ingredient,n])=>(inventory[ingredient]??0)>=n*quantity)&&
+  (inventory[id]??0)+quantity<=999;
+ const ids=KITCHEN_DISH_IDS.filter(id=>(group==='all'||DISH_CATALOG[id].group===group)&&(!onlyReady||ready(id)));
  return <>
-  <p className="island-kitchen-help">{['畑の作物で料理を作れます。できた料理は商店で売れます。','Cook with your garden crops and sell the dishes at the market.','はたけで とれた やさいや くだもので りょうりを つくろう。おみせで うれるよ。'][lang]}</p>
+  <p className="island-kitchen-help">{['畑の作物で料理を作り、商店で売れます。料理は1皿につきエネルギー1。','Cook with garden crops and sell dishes at the market. Each serving costs one energy.','はたけの やさいや くだもので りょうりを つくろう。1さら エネルギー1で、おみせで うれるよ。'][lang]}</p>
+  <div className="island-kitchen-filters" data-kitchen-filters>
+   <div role="group" aria-label={['料理の種類','Recipe category','りょうりの しゅるい'][lang]}>
+    {(['all',...DISH_GROUPS] as const).map(category=><button type="button" key={category} data-kitchen-group={category} aria-pressed={group===category}
+     onClick={()=>{setGroup(category);setSelected(null);}}>{groups[category][lang]}</button>)}
+   </div>
+   <div role="group" aria-label={['作る皿数','Number of servings','つくる さらの かず'][lang]}>
+    {DISH_BATCHES.map(n=><button type="button" key={n} data-kitchen-batch={n} aria-pressed={n===quantity} onClick={()=>setQuantity(n)}>
+     {lang===1?n+(n===1?' serving':' servings'):n+(lang===2?' さら':'皿')}</button>)}
+    <button type="button" ref={filterButton} data-kitchen-ready aria-pressed={onlyReady} onClick={()=>{setOnlyReady(old=>!old);setSelected(null);}}>
+     {['材料がそろった料理だけ','Only recipes with ingredients','ざいりょうが そろった もの'][lang]}</button>
+   </div>
+   <small data-kitchen-display-count>{ids.length} / {KITCHEN_DISH_IDS.length} {['件','recipes','しゅるい'][lang]}</small>
+  </div>
   <p role="status" className="island-kitchen-notice">{notice}</p>
   <div className="island-kitchen-body">
-  {selected&&<Preview dish={selected} label={DISH_CATALOG[selected].names[lang]} lang={lang} lowQuality={lowQuality}/>}
-  <ul className="island-list island-kitchen-recipes">{DISH_IDS.map(id=>{
-   const recipe=DISH_CATALOG[id],count=inventory[recipe.ingredient]??0,name=recipe.names[lang];
+  {selected&&<div ref={previewAnchor}><Preview dish={selected} label={DISH_CATALOG[selected].names[lang]} lang={lang} lowQuality={lowQuality}/></div>}
+  {!ids.length&&<p>{['表示できる料理がありません。条件を変えてください。','No matching recipes. Try a different filter.','この じょうけんでは みつからないよ。さがしかたを かえよう。'][lang]}</p>}
+  <ul className="island-list island-kitchen-recipes">{ids.map(id=>{
+   const recipe=DISH_CATALOG[id],name=recipe.names[lang];
    return <li key={id}>
-    <span className="island-kitchen-name"><CookingPot size={17} aria-hidden="true"/><strong>{name}</strong><small>{itemName(recipe.ingredient)} × 1（{count}）</small></span>
+    <span className="island-kitchen-name"><CookingPot size={17} aria-hidden="true"/><strong>{name}</strong>
+     {recipe.ingredients.map(([ingredient,count])=><small key={ingredient} data-kitchen-ingredient={ingredient}>
+      {itemName(ingredient)} × {count*quantity}（{['所持','Have','もちもの'][lang]} {inventory[ingredient]??0}）</small>)}
+    </span>
     <span className="island-kitchen-controls">
      <button type="button" data-kitchen-preview={id} aria-pressed={selected===id} aria-label={speak+'：'+name} onClick={()=>setSelected(id)}>{['見る','View','みる'][lang]}</button>
-     <button type="button" data-farm-cook={id} disabled={count===0} onClick={()=>{if(onCook(id))setSelected(id);}}>{['料理する','Cook','りょうり する'][lang]}</button>
+     <button type="button" data-farm-cook={id} disabled={!ready(id)} onClick={()=>{if(onCook(id,quantity)){setSelected(id);if(onlyReady)requestAnimationFrame(()=>filterButton.current?.focus({preventScroll:true}));}}}>{['料理する','Cook','りょうり する'][lang]}</button>
     </span>
    </li>;
   })}</ul>

@@ -58,3 +58,20 @@
  .island-home-sheet .island-home-grid button{min-height:17px}
  .island-home-sheet .island-home-grid button svg{width:13px;height:13px}
 }
+
+.island-dining{color:#382b25;background:#fff1df;border:1px solid #d9b394;border-radius:14px;padding:10px;display:grid;gap:8px}
+.island-dining-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.island-dining-heading h3,.island-dining p{margin:0}
+.island-dining-heading h3,.island-dining button{display:flex;align-items:center;gap:.35rem}
+.island-dining-heading div>span{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#7b4c3c}
+.island-dining-tray{display:flex;align-items:center;justify-content:center;gap:4px;min-width:66px;min-height:36px;background:#bd8163;border-radius:22px;border:2px solid #966040;padding:4px 7px}
+.island-dining-tray:empty::before{content:'';width:18px;height:2px;border-radius:4px;background:#d9ad89}
+.island-dining-plate{display:grid;grid-template-columns:5px 5px;grid-template-rows:5px 5px;gap:2px;padding:5px;background:#fffaf0;border:1px solid #977f69;border-radius:50%;box-shadow:0 2px #875c48}
+.island-dining-plate span{border-radius:50%;border:.5px solid #847441}
+.island-dining-controls,.island-dining-quantity{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.island-dining-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+.island-dining-controls select{max-width:100%;min-height:44px;border-radius:8px;border:1px solid #a68268;background:#fffaf0;color:#382b25;padding:4px 8px;font:inherit}
+.island-dining :is(button,select){min-height:44px}
+.island-dining :is(button,select):focus-visible{outline:3px solid #245e4b;outline-offset:2px}
+.island-dining-quantity output{min-width:1.7rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.island-home-map>span[data-home-tile-kind=diningTable],.island-home-grid button[data-home-tile-kind=diningTable]{background:#ffcfa7;color:#5f3523}

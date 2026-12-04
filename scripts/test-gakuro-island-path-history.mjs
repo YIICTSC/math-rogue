@@ -30,6 +30,33 @@ for(let i=0;i<24;i++){
   const relaid=m.undoIslandPath(lifted.state,lifted.history);
   assert.equal(relaid.code,'undone');assert.deepEqual(relaid.state,forward.state);
  }
+ const candidates=[{x:0,z:0},{x:0,z:1},{x:1,z:0},{x:0,z:-1},{x:-1,z:0}];
+ const at=p=>candidates.map(d=>({x:p.x+d.x,z:p.z+d.z}))
+   .filter(q=>m.previewIslandPath({...base,position:p},q,'wood').code==='placeable');
+ const origin=world.tiles.find(p=>at(p).length>=2);
+ assert(origin);
+ const batchBase={...base,position:{x:origin.x,z:origin.z}};
+ const batchPoints=at(batchBase.position).slice(0,2);
+ const low={...batchBase,energy:1};
+ const scarce={...batchBase,inventory:{...batchBase.inventory,wood:1}};
+ reject(m.editIslandPathBatch(low,empty,batchPoints,'wood'),low,empty,'need-energy');
+ reject(m.editIslandPathBatch(scarce,empty,batchPoints,'wood'),scarce,empty,'no-material');
+ reject(m.editIslandPathBatch(batchBase,empty,[batchPoints[0],batchPoints[0]],'wood'),batchBase,empty,'invalid-batch');
+ const built=m.editIslandPathBatch(batchBase,empty,batchPoints,'wood');
+ assert.equal(built.count,2);assert.equal(built.history.past.length,1);
+ assert.equal(built.state.energy,batchBase.energy-2);assert.equal(built.state.inventory.wood,48);
+ assert.deepEqual(m.readIslandSave(m.writeIslandSave(built.state)),built.state);
+ const second=batchPoints[1],secondId=second.x+','+second.z;
+ const different={...built.state,customPaths:{...built.state.customPaths,[secondId]:'dirt'}};
+ reject(m.undoIslandPath(different,built.history),different,built.history,'history-conflict');
+ const paid={...built.state,inventory:{...built.state.inventory,wood:998},coins:12};
+ reject(m.undoIslandPath(paid,built.history),paid,built.history,'material-full');
+ const reverted=m.undoIslandPath(built.state,built.history);
+ assert.equal(reverted.count,2);assert.deepEqual(reverted.state,batchBase);
+ assert.deepEqual(m.redoIslandPath(reverted.state,reverted.history).state,built.state);
+ const erased=m.editIslandPathBatch(built.state,built.history,batchPoints,null);
+ assert.equal(erased.code,'removed');assert.equal(erased.state.inventory.wood,48);
+ assert.deepEqual(m.undoIslandPath(erased.state,erased.history).state,built.state);
  const edit=m.editIslandPath(base,empty,position,'wood');
   assert.equal(edit.code,'placed');assert(m.canUndoIslandPath(edit.history));assert(!m.canRedoIslandPath(edit.history));
   const other={...edit.state,coins:100,friendshipDay:1,energy:edit.state.energy+3,inventory:{...edit.state.inventory,stone:53},friendships:{komugi:{points:5,lastGiftDay:1,lastTalkDay:1}}};

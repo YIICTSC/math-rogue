@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {ISLAND_STAIR_TREADS,islandHighlandAccessRise} from './islandHighlandRamp';
 import {ISLAND_HIGHLAND_HEIGHT} from './islandHighlandTopology';
 import {highlandVisualCells,highlandVisualEdges,highlandVisualRamp} from './islandHighlandVisual';
 import {islandHash} from './islandSceneModels';
@@ -79,6 +80,18 @@ export function createIslandHighlandGeometry(world:IslandSceneWorld,points:reado
   const base=ground-.001;
   const y=(t:number)=>ground+ISLAND_HIGHLAND_HEIGHT*t+.001*(1-t);
   const quad=(a:V,b:V,c:V,d:V,color:T.Color)=>{tri(a,b,c,color);tri(a,c,d,color);};
+  if(ramp.style==='stairs'){
+   const stone=new T.Color('#c8b8a8'),riser=new T.Color('#a28e83');
+   for(let i=0;i<ISLAND_STAIR_TREADS;i++){
+    const t0=i/ISLAND_STAIR_TREADS,t1=(i+1)/ISLAND_STAIR_TREADS;
+    const y=ground+Math.max(.002,islandHighlandAccessRise((t0+t1)/2,'stairs'));
+    const lower=i===0?base:ground+islandHighlandAccessRise(t0-.01,'stairs');
+    quad(point(-half,t0,y),point(-half,t1,y),point(half,t1,y),point(half,t0,y),stone);
+    quad(point(-half,t0,lower),point(-half,t0,y),point(half,t0,y),point(half,t0,lower),riser);
+    quad(point(-half,t0,base),point(-half,t1,base),point(-half,t1,y),point(-half,t0,y),riser);
+    quad(point(half,t1,base),point(half,t0,base),point(half,t0,y),point(half,t1,y),riser);
+   }
+  }else{
   // Narrow gently at the toe; the summit and aperture share the exact same endpoints.
   const cuts=[[0,.19],[.11,.263],[.24,half],[1,half]] as const;
   for(let i=1;i<cuts.length;i++){
@@ -93,6 +106,7 @@ export function createIslandHighlandGeometry(world:IslandSceneWorld,points:reado
     const a=s*.18,b=s*(t<.24?.253:.276),lo=Math.min(a,b),hi=Math.max(a,b);
     quad(point(lo,t,y(t)+.007),point(lo,t1,y(t1)+.007),point(hi,t1,y(t1)+.007),point(hi,t,y(t)+.007),wood);
    }
+  }
   }
  }
  const geometry=new T.BufferGeometry();

@@ -11,13 +11,34 @@ export interface ResidentMailLetter {
 export interface ResidentMailView {
   residentId:ResidentId;letters:ResidentMailLetter[];unread:number;canSend:boolean;
 }
-export type ResidentMailCode='sent'|'read'|'need-mailbox'|'unknown-resident'|'unknown-template'|'clock-rollback'|
+export type ResidentMailCode='post-closed'|'sent'|'read'|'need-mailbox'|'unknown-resident'|'unknown-template'|'clock-rollback'|
   'already-sent'|'need-energy'|'mailbox-full'|'already-read'|'not-arrived'|'no-letter';
 export interface ResidentMailResult {state:IslandState;code:ResidentMailCode;letter?:ResidentMailLetter}
 const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
 export function mailboxAvailable(state:IslandState):boolean {
   const {x,z}=homeEntrance(state),p=state.position;
   return canWalk(getIslandForState(state),p)&&Math.abs(p.x-x)+Math.abs(p.z-z)<=1;
+}
+export const POST_OFFICE_HOURS={open:9,close:18} as const;
+export type MailLocation='home'|'post';
+export function postOfficeAvailable(state:IslandState){
+ const world=getIslandForState(state);
+ return !state.bambooExpedition.active&&canWalk(world,state.position)&&world.entities.some(e=>e.id==='hall'&&
+  Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)===1);
+}
+export function postOfficeOpen(state:IslandState){
+ const {hour}=getConditions(state);
+ return hour>=POST_OFFICE_HOURS.open&&hour<POST_OFFICE_HOURS.close;
+}
+function mailAccess(state:IslandState,origin:MailLocation):'need-mailbox'|'post-closed'|undefined{
+ if(origin==='post')return !postOfficeAvailable(state)?'need-mailbox':!postOfficeOpen(state)?'post-closed':undefined;
+ return !mailboxAvailable(state)?'need-mailbox':undefined;
+}
+export function sameResidentMail(a:IslandState,b:IslandState){
+ return a.residentMailDay===b.residentMailDay&&RESIDENT_IDS.every(id=>{
+  const first=a.residentMail[id]??[],second=b.residentMail[id]??[];
+  return first.length===second.length&&first.every((letter,i)=>letter.sentDay===second[i].sentDay&&letter.read===second[i].read&&letter.template===second[i].template);
+ });
 }
 function variantFor(id:ResidentId,record:ResidentMailRecord):0|1 {
   return (record.sentDay+RESIDENT_IDS.indexOf(id)+MAIL_TEMPLATE_IDS.indexOf(record.template))%2===0?0:1;
@@ -37,8 +58,8 @@ export function residentMailbox(state:IslandState):ResidentMailView[] {
         (records.length<MAIL_LIMIT_PER_RESIDENT||records.some(record=>record.read))};
   });
 }
-export function sendResidentMail(state:IslandState,id:string,template:string):ResidentMailResult {
-  if(!mailboxAvailable(state))return {state,code:'need-mailbox'};
+export function sendResidentMail(state:IslandState,id:string,template:string,origin:MailLocation='home'):ResidentMailResult {
+  const blocked=mailAccess(state,origin);if(blocked)return {state,code:blocked};
   if(!known(id))return {state,code:'unknown-resident'};
   if(!isMailTemplate(template))return {state,code:'unknown-template'};
   const {day}=getConditions(state),records=state.residentMail[id]??[];
@@ -52,8 +73,8 @@ export function sendResidentMail(state:IslandState,id:string,template:string):Re
   return {state:{...paid,residentMailDay:day,residentMail:{...state.residentMail,
     [id]:[...records.filter((_,index)=>index!==trim),record]}},code:'sent',letter:view(id,record,day)};
 }
-export function readResidentReply(state:IslandState,id:string,sentDay?:number):ResidentMailResult {
-  if(!mailboxAvailable(state))return {state,code:'need-mailbox'};
+export function readResidentReply(state:IslandState,id:string,sentDay?:number,origin:MailLocation='home'):ResidentMailResult {
+  const blocked=mailAccess(state,origin);if(blocked)return {state,code:blocked};
   if(!known(id))return {state,code:'unknown-resident'};
   const {day}=getConditions(state),records=state.residentMail[id]??[];
   if(day<state.residentMailDay)return {state,code:'clock-rollback'};

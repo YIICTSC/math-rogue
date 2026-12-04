@@ -1,7 +1,14 @@
 import type {IslandPoint,IslandState} from './engine';
 import {ISLAND_HIGHLAND_HEIGHT,isHighlandPoint,isIslandHighlandTile,islandHighlandReach,type HighlandContext} from './islandHighlandTopology';
 
-export type IslandHighlandRamp=Readonly<IslandPoint&{dx:number;dz:number}>;
+export type HighlandAccessStyle='slope'|'stairs';
+export type IslandHighlandRamp=Readonly<IslandPoint&{dx:number;dz:number;style?:'stairs'}>;
+export const ISLAND_STAIR_TREADS=5;
+/** One shared profile for the raised treads and the actor's actual elevation. */
+export function islandHighlandAccessRise(progress:number,style?:'stairs'){
+ const fraction=Math.max(0,Math.min(1,progress));
+ return (style==='stairs'?Math.min(ISLAND_STAIR_TREADS-1,Math.floor(fraction*ISLAND_STAIR_TREADS))/(ISLAND_STAIR_TREADS-1):fraction)*ISLAND_HIGHLAND_HEIGHT;
+}
 type SurfaceState=Pick<IslandState,'raisedTerrain'|'highlandRamp'>;
 const key=({x,z}:IslandPoint)=>x+','+z;
 const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
@@ -21,7 +28,7 @@ export function islandSurfaceElevation(state:SurfaceState,point:IslandPoint){
  const center={x:Math.round(point.x),z:Math.round(point.z)},r=state.highlandRamp;
  if(r&&same(r,center)){
   const fraction=.5+(point.x-r.x)*r.dx+(point.z-r.z)*r.dz;
-  return Math.max(0,Math.min(1,fraction))*ISLAND_HIGHLAND_HEIGHT;
+  return islandHighlandAccessRise(fraction,r.style);
  }
  return isIslandHighlandTile(state,center)?ISLAND_HIGHLAND_HEIGHT:0;
 }
@@ -50,9 +57,10 @@ export function islandHighlandRampReach(state:SurfaceState,ctx:HighlandContext){
 export type HighlandRampIssue='invalid-tile'|'occupied'|'needs-highland'|'would-block';
 export function makeIslandHighlandRamp(raw:unknown):IslandHighlandRamp|undefined{
  if(!isHighlandPoint(raw))return;
- const {x,z,dx,dz}=raw as IslandHighlandRamp;
+ const {x,z,dx,dz,style}=raw as IslandHighlandRamp;
+ if(style!==undefined&&style!=='stairs')return;
  if(!Number.isSafeInteger(dx)||!Number.isSafeInteger(dz)||Math.abs(dx)+Math.abs(dz)!==1)return;
- return Object.freeze({x,z,dx,dz});
+ return Object.freeze({x,z,dx,dz,...(style==='stairs'?{style}: {})});
 }
 export function islandHighlandRampIssue(state:SurfaceState,ctx:HighlandContext,r:IslandHighlandRamp,position:IslandPoint):HighlandRampIssue|null {
  const {low,high}=rampLandings(r);

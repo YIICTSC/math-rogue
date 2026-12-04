@@ -140,3 +140,10 @@
 .island-records-sheet > header button{min-height:44px;font-size:.9rem;white-space:nowrap}
 .island-checkup li small span{font-size:inherit}
 .island-design-sheet.island-sheet{box-sizing:border-box;width:min(660px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));min-width:0;}
+
+.island-checkup-works{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .55rem;margin:.25rem 0;font-size:.76rem;color:#3f574b}
+.island-checkup-works dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.island-checkup-ideas{margin-top:.65rem}
+.island-checkup-ideas h4{margin:0 0 .3rem;font-size:.9rem}
+.island-checkup-ideas li{grid-template-columns:minmax(0,1fr) auto}
+.island-checkup-ideas li[data-has-example=true]>small{background:#ddedcf;padding:.15rem .3rem;border-radius:6px}

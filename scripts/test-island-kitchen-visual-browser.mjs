@@ -16,7 +16,7 @@ try{
    res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
   });}}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=1']});
  const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
@@ -37,7 +37,7 @@ try{
  page.on('request',r=>{if(r.url().includes('/models/gakuro-island/cooking/'))requested.push(r.url().split('/').at(-1));});
  await page.evaluate(async()=>{
    const {createIsland,getIsland,canWalk,writeIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
-   const state=createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'play'});
+   const state=createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'real'});
    const world=getIsland(state.seed),hall=world.entities.find(e=>e.id==='hall');
    const goal=[[0,1],[-1,0],[1,0],[0,-1]].map(([x,z])=>({x:hall.x+x,z:hall.z+z})).find(p=>canWalk(world,p));
    if(!goal)throw Error('No workshop approach');
@@ -79,8 +79,10 @@ try{
  await page.screenshot({path:join(output,'island-kitchen-sorbet-phone.png')});
  await page.setViewportSize({width:760,height:420});
  await page.screenshot({path:join(output,'island-kitchen-sorbet-landscape.png')});
- const landscapeButtons=await kitchen.locator('[data-farm-cook]').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().bottom));
- assert(landscapeButtons.every(b=>b<=420),'All three cook controls fit in the short landscape viewport');
+ const categories=kitchen.locator('[data-kitchen-filters]');
+ await categories.scrollIntoViewIfNeeded();
+ const category=await kitchen.locator('[data-kitchen-group=sweet]').boundingBox();
+ assert(category&&category.height>=44&&category.y+category.height<=420,'Category controls are reachable in the short landscape viewport');
  await selection('tomatoSalad').click();await stage('tomatoSalad','ready').waitFor();
  assert.equal(requested.length,3,'Selected dish and station are reused, not refetched');
  await page.route('**/models/gakuro-island/cooking/dish-carrot-soup.glb',route=>route.abort());

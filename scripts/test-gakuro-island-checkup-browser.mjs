@@ -49,6 +49,8 @@ try{
  assert.equal(await region.locator('[data-island-checkup=paths]').textContent(),'0');
  assert.equal(await region.locator('[data-island-checkup=farming]').textContent(),'0 / 6');
  const count=(id)=>region.locator('[data-island-checkup='+id+']').textContent();
+ for(const id of ['bridges','ponds','highlands','ramps'])assert.equal(await count(id),'0');
+ assert.equal(await region.locator('[data-island-landscape-idea][data-has-example=false]').count(),3);
  assert.equal(await count('landscape'),'0');assert.equal(await count('outdoor-types'),'0');
  await region.getByText(/地図の「屋外設備」から/).waitFor();
  const back=button('戻る');

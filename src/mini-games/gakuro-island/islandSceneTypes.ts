@@ -3,6 +3,7 @@ import type {IslandOutdoorFixture} from './islandOutdoorTopology';
 export type {IslandOutdoorFixture} from './islandOutdoorTopology';
 import type {IslandSeasonalPickup} from './islandSeasonalPickupVisual';
 import type {IslandPoint} from './engine';
+import type {IslandWaterfallView} from './islandWaterfall';
 import type {PathStyle} from './islandPathCatalog';
 
 /** Structural view contract: rendering is read-only and independent of the save format. */
@@ -31,7 +32,7 @@ export interface IslandFarmMarker extends IslandScenePoint {
 export interface IslandScenePath extends IslandScenePoint {style:PathStyle}
 export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:PathStyle|'remove'}
 export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
-export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number}
+export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number;style?:'stairs'}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
   state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
@@ -48,6 +49,8 @@ export interface IslandSceneProps {
   islandFlagPixels?:string;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
+  channel?:readonly IslandPoint[];
+  waterfall?:IslandWaterfallView;
   highlands?:readonly IslandPoint[];
   highlandRamp?:IslandHighlandRampVisual;
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;

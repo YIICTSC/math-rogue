@@ -1,3 +1,4 @@
+import {isIslandChannelTile} from './islandChannel';
 import {canStepIslandSurface,canWalk,getConditions,getIslandForState,getResidents,getTile,type IslandPoint,type IslandState} from './engine';
 import {fossilSites} from './fossils';
 import {isIslandHighlandRampAccess,rampLandings} from './islandHighlandRamp';
@@ -38,7 +39,7 @@ export function planIslandLodgeVisitorRoute(state:IslandState,view:LodgeConstruc
  const allowed=(p:Readonly<IslandPoint>)=>{
   const tile=getTile(terrain.walk,p.x,p.z),id=key(p);
   return tile&&allowedFloor.has(tile.terrain)&&terrain.reachable.has(id)&&!terrain.occupied.has(id)&&
-   canWalk(terrain.walk,p)&&!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandHighlandTile(state,p)&&
+   canWalk(terrain.walk,p)&&!isIslandPondTile(state,p)&&!isIslandChannelTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandHighlandTile(state,p)&&
    !rampKeys.has(id)&&!isIslandHighlandRampAccess(state,p)&&lodgeConstructionZone(view,p)===null;
  };
  const edges=(a:IslandPoint,b:IslandPoint)=>allowed(b)&&canStepIslandSurface(state,a,b);

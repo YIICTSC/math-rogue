@@ -6,10 +6,13 @@ import {limitMoveVector,movementCell} from './freeMovement';
 import IslandStick from './IslandStick';
 import {IslandHomeView} from './IslandHomeView';
 import './islandHome.css';
+import {HOME_DINING_TABLE} from './homeLayout';
+import {adjacentDiningTables,type DiningAction} from './islandHomeDiningActions';
+import {IslandHomeDining} from './IslandHomeDining';
 
 const steps:Record<string,readonly [number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
-type Props={state:IslandState;session:HomeSession;lang:0|1|2;lowQuality:boolean;study:boolean;notice:string;itemName:(item:Item)=>string;onMove:(session:HomeSession)=>void;onPlace:(item:HomeItem,p:IslandPoint)=>void;onRotate:(p:IslandPoint)=>void;onRemove:(p:IslandPoint)=>void;onExit:()=>void;onStudy:()=>void};
-export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,onMove,onPlace,onRotate,onRemove,onExit,onStudy}:Props){
+type Props={state:IslandState;session:HomeSession;lang:0|1|2;lowQuality:boolean;study:boolean;notice:string;itemName:(item:Item)=>string;onMove:(session:HomeSession)=>void;onPlace:(item:HomeItem,p:IslandPoint)=>void;onRotate:(p:IslandPoint)=>void;onRemove:(p:IslandPoint)=>void;onExit:()=>void;onStudy:()=>void;onDining:(p:IslandPoint,action:DiningAction)=>boolean};
+export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,onMove,onPlace,onRotate,onRemove,onExit,onStudy,onDining}:Props){
  const [selected,setSelected]=useState<IslandPoint>({x:1,z:2});
  const [mode,setMode]=useState<'walk'|'build'>('walk');
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
@@ -46,6 +49,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
   return()=>{cancelAnimationFrame(frame);stop();window.removeEventListener('keydown',key);window.removeEventListener('keyup',release);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);};
  },[mode,study]);
  const build=mode==='build',cell=movementCell(session.position);
+ const nearby=build||study||!objects.some(f=>f.item===HOME_DINING_TABLE)?[]:adjacentDiningTables(state,session);
  const roomLabel=L('室内','Room','へや');
  const furnitureIcon=(item:HomeItem)=>item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:item===HOME_BED_ITEM?<BedSingle size={15}/>:<Table2 size={15}/>;
  return <div className="island-home" data-home-mode={mode} data-island-home-position={cell.x+','+cell.z} data-island-home-pose={session.position.x.toFixed(4)+','+session.position.z.toFixed(4)} data-island-home-placed={objects.length} data-island-home-level={room.level}>
@@ -61,7 +65,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
      const x=i%room.width,z=Math.floor(i/room.width),door=x===room.door.x&&z===room.door.z,here=x===cell.x&&z===cell.z;
      const piece=homeFurnitureAt(state,x,z);
      const kind=piece?.item??(door?'door':'empty');
-     const icon=piece?furnitureIcon(piece.item):door?<LogOut size={14}/>:'·';
+     const icon=piece?.meal?<span title={itemName(piece.meal.dish)} aria-hidden="true">🍽</span>:piece?furnitureIcon(piece.item):door?<LogOut size={14}/>:'·';
      if(!build)return <span key={i} data-home-tile-kind={kind}>{icon}</span>;
      const label=here?L('現在地','Your location','いまの ばしょ'):piece?itemName(piece.item):door?L('出入口','Door','でいりぐち'):L('空き','Empty','あき');
      return <button type="button" key={i} data-home-tile={x+','+z} aria-pressed={x===selected.x&&z===selected.z} data-home-tile-kind={here?'player':kind}
@@ -76,6 +80,8 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
    {focused?<><button type="button" onClick={()=>onRotate(selected)} data-home-action="rotate"><RotateCw size={16}/>{L('回す','Rotate','まわす')}</button><button type="button" onClick={()=>onRemove(selected)} data-home-action="remove">{L('片づける','Put away','かたづける')}</button></>:
     HOME_ITEMS.map(item=><button type="button" data-home-place={item} key={item} disabled={state.inventory[item]<1} onClick={()=>onPlace(item,selected)}>{furnitureIcon(item)} {itemName(item)} × {state.inventory[item]} · {L('置く','Place','おく')}</button>)}
   </div>}
+  {nearby.map(table=><IslandHomeDining key={table.x+','+table.z} state={state} table={table} lang={lang}
+    onAction={action=>{stop();return onDining(table,action);}}/>)}
   <div className="island-home-actions">
    <button type="button" onClick={()=>{stop();onStudy();}}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
    <button type="button" className="island-home-exit" onClick={()=>{stop();onExit();}}><LogOut size={16}/>{L('島へ出る','Go outside','しまへ でる')}</button>

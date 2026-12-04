@@ -1,3 +1,4 @@
+import {ISLAND_STAIR_TREADS} from './islandHighlandRamp';
 import {MAX_ISLAND_HIGHLANDS} from './islandHighlandTopology';
 import type {IslandHighlandRampVisual,IslandScenePoint,IslandSceneWorld} from './islandSceneTypes';
 
@@ -63,6 +64,15 @@ export function highlandVisualRamp(world:IslandSceneWorld,cells:ReadonlyMap<stri
 export function drawHighlandMapRamp(ctx:CanvasRenderingContext2D,left:number,top:number,unit:number,dark:boolean,r:IslandHighlandRampVisual){
  ctx.save();ctx.translate(left+.5*unit,top+.5*unit);ctx.scale(unit,unit);
  ctx.rotate(Math.atan2(r.dx,-r.dz));
+ if(r.style==='stairs'){
+  ctx.fillStyle=dark?'#525d6a':'#776e79';ctx.fillRect(-.29,-.5,.58,1);
+  for(let i=0;i<ISLAND_STAIR_TREADS;i++){
+   const tone=i%2===0;
+   ctx.fillStyle=dark?(tone?'#adb1bb':'#898e9e'):(tone?'#ecdcca':'#c6b8aa');
+   ctx.fillRect(-.25,.5-(i+1)/ISLAND_STAIR_TREADS,.5,.155);
+  }
+  ctx.restore();return;
+ }
  ctx.fillStyle=dark?'#826858':'#b68e60';
  ctx.beginPath();ctx.moveTo(-.29,-.57);ctx.lineTo(.29,-.57);ctx.lineTo(.29,.30);
  ctx.quadraticCurveTo(.29,.45,.14,.48);ctx.lineTo(-.14,.48);ctx.quadraticCurveTo(-.29,.45,-.29,.30);ctx.closePath();ctx.fill();

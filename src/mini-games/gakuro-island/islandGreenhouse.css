@@ -1,0 +1,20 @@
+.island-greenhouse-sheet.island-sheet{width:min(730px,100%);padding:clamp(.5rem,1.5vw,.85rem)}
+.island-greenhouse{display:grid;gap:.4rem}
+.island-greenhouse-top{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.island-greenhouse-top h3{margin-inline-end:auto}
+.gakuro-island .island-greenhouse-top button{display:inline-flex;align-items:center;gap:.22rem;padding:.3rem .48rem;min-height:44px}
+.island-greenhouse-scene{width:100%;height:clamp(170px,40vh,340px);border-radius:1rem;overflow:hidden;background:#d9eee2;border:1px solid #9ec3ad}
+.island-greenhouse-scene svg,.island-greenhouse-webgl,.island-greenhouse-webgl canvas{width:100%;height:100%;display:block}
+.island-greenhouse-webgl[hidden]{display:none}
+.island-greenhouse-beds,.island-greenhouse-cost{display:flex;flex-wrap:wrap;gap:.28rem;margin:.15rem 0}
+.island-greenhouse-beds span,.island-greenhouse-cost div{display:inline-flex;align-items:center;gap:.2rem;background:#e8efdc;border:1px solid #c9d8ba;padding:.2rem .4rem;border-radius:.44rem;font-size:.79rem}
+.island-greenhouse-beds span[data-growth-stage=ripe]{background:#d4ebb1;color:#254d36}
+.island-greenhouse-floor{display:flex;align-items:center;gap:.58rem}
+.island-greenhouse-floor p{line-height:1.32;font-size:.82rem}
+.gakuro-island .island-greenhouse-floor button,.gakuro-island .island-greenhouse-back{min-height:44px;margin:.25rem .25rem .05rem 0;padding:.25rem .5rem}
+@media(max-height:520px){.island-greenhouse-scene{height:clamp(128px,38vh,180px)}.island-greenhouse{gap:.26rem}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:620px){
+ .island-greenhouse:has(.island-greenhouse-floor){grid-template-columns:minmax(0,1fr) minmax(11rem,.52fr)}
+ .island-greenhouse:has(.island-greenhouse-floor) .island-greenhouse-top,.island-greenhouse:has(.island-greenhouse-floor) .island-greenhouse-beds{grid-column:1/-1}
+ .island-greenhouse-floor{grid-column:2;grid-row:2;flex-direction:column;align-items:start;gap:.3rem}
+}

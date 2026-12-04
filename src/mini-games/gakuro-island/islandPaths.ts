@@ -1,3 +1,5 @@
+import {hasConsultationPath} from './islandConsultationData';
+import {isIslandChannelTile} from './islandChannel';
 import {getIslandTraversal} from './islandBridgeTopology';
 import {canWalk,getIslandForState,islandPathTileIssue,type IslandPoint,type IslandState} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
@@ -5,7 +7,7 @@ import {PATH_STYLES,isPathStyle,type PathStyle} from './islandPathCatalog';
 export {PATH_STYLES,PATH_STYLE_IDS,type PathStyle} from './islandPathCatalog';
 
 export interface IslandPath extends IslandPoint {id:string;style:PathStyle}
-export type PathCode='placeable'|'removable'|'placed'|'removed'|'unknown-style'|'too-far'|'invalid-tile'|'occupied'|
+export type PathCode='placeable'|'removable'|'placed'|'removed'|'unknown-style'|'locked-style'|'too-far'|'invalid-tile'|'occupied'|
   'already-paved'|'no-path'|'no-material'|'need-energy';
 export interface PathPreview {code:PathCode;path?:IslandPath}
 export interface PathResult extends PathPreview {state:IslandState}
@@ -25,11 +27,13 @@ export function islandPathTargetIssue(state:IslandState,position:IslandPoint):'t
   if(!Number.isInteger(position.x)||!Number.isInteger(position.z)||
     !canWalk(getIslandTraversal(state),state.position)||Math.abs(position.x-state.position.x)+Math.abs(position.z-state.position.z)>1)
     return 'too-far';
+  if(isIslandChannelTile(state,position))return 'occupied';
   if(state.customBridges.some(({start,end})=>idOf(start)===idOf(position)||idOf(end)===idOf(position)))return 'occupied';
   return islandPathTileIssue(world,position);
 }
 export function previewIslandPath(state:IslandState,position:IslandPoint,style:string|null):PathPreview {
   if(style!==null&&!isPathStyle(style))return {code:'unknown-style'};
+  if(style!==null&&!hasConsultationPath(state.consultation,style))return {code:'locked-style'};
   const issue=islandPathTargetIssue(state,position),id=idOf(position);
   if(issue)return {code:issue};
   const existing=state.customPaths[id];

@@ -21,14 +21,14 @@ const replies={
  thanks:[['お礼の手紙、うれしかったよ。こちらこそありがとう。','Your thank-you made me smile. Thank you, too.','おれいの てがみ、うれしかったよ。こちらこそ ありがとう。'],['温かい手紙を読んで元気が出ました。ありがとう！','Your kind note brightened my day. Thanks!','やさしい てがみで げんきが でたよ。ありがとう！']],
  islandNews:[['島の便りをありがとう。わたしも新しい場所を探してみます。','Thanks for the island news. I’ll look for a new spot, too.','しまの たより ありがとう。わたしも あたらしい ばしょを さがすね。'],['楽しそうな発見だね。次はどこを探検しようかな？','What a nice discovery. Where should we explore next?','たのしそうな はっけんだね。つぎは どこへ いこうかな？']],
 } satisfies Record<Template,[[string,string,string],[string,string,string]]>;
-type Props={state:IslandState;lang:Lang;names:Readonly<Record<string,string>>;notice:string;onSend:(resident:string,template:Template)=>void;onRead:(resident:string,sentDay:number)=>void;onStudy:()=>void};
+type Props={state:IslandState;lang:Lang;names:Readonly<Record<string,string>>;notice:string;onSend:(resident:string,template:Template)=>void;onRead:(resident:string,sentDay:number)=>boolean;onStudy:()=>void};
 export function IslandMailBox({state,lang,names,notice,onSend,onRead,onStudy}:Props){
  const records=residentMailbox(state),[selected,select]=useState(records[0]?.residentId??''),[template,setTemplate]=useState<Template>('greeting');
  const [open,setOpen]=useState<number|null>(null);
  const entry=records.find(r=>r.residentId===selected)??records[0];
  if(!entry)return null;
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
- const openLetter=(letter:ResidentMailLetter)=>{if(letter.status==='unread')onRead(entry.residentId,letter.sentDay);setOpen(old=>old===letter.sentDay?null:letter.sentDay);};
+ const openLetter=(letter:ResidentMailLetter)=>{if(letter.status==='unread'&&!onRead(entry.residentId,letter.sentDay))return;setOpen(old=>old===letter.sentDay?null:letter.sentDay);};
  return <div className="island-mailbox">
   <div className="island-mailbox-intro"><div aria-hidden><Mail size={23}/></div><p>{L('島の住民に定型の手紙を送れます。返事は翌日から。手紙はゲームの外には送られません。','Send preset letters to island residents. Replies arrive from the next day. Nothing is sent outside the game.','しまの じゅうみんに おてがみを おくれるよ。おへんじは あしたから。ゲームの そとには おくられないよ。')}</p></div>
   <div role="group" aria-label={L('手紙を送る相手','Letter recipient','てがみを おくる あいて')} className="island-mailbox-recipients">

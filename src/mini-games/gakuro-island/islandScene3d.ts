@@ -1,3 +1,4 @@
+import {makeIslandWaterfall} from './islandWaterfall3d';
 import {createIslandSeasonalPickupView} from './islandSeasonalPickupVisual3d';
 import {createIslandDesignFlag3d,islandDesignFlagAnchor} from './islandDesignFlagVisual';
 import {ProtagonistModel} from '../../three/protagonistModel';
@@ -80,6 +81,18 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const sea=new T.Mesh(own(new T.PlaneGeometry(world.width+110,world.height+110)),seaMaterial);
   sea.rotation.x=-Math.PI/2;
   sea.position.set((world.width-1)/2,ISLAND_POND_WATER_Y,(world.height-1)/2);scene.add(sea);
+  // The world already contains the cut banks. Add a shallow turquoise tint
+  // only to those water squares, not the natural river or sea surface.
+  const channel=initial.channel?.filter(p=>get(p.x,p.z)==='river')??[];
+  if(channel.length){
+    const tint=paint(new T.MeshBasicMaterial({color:'#39aca5',transparent:true,opacity:.24,depthWrite:false}));
+    const patch=own(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2));
+    for(const p of channel){
+      const mesh=new T.Mesh(patch,tint);mesh.position.set(p.x,ISLAND_POND_WATER_Y+.005,p.z);mesh.renderOrder=2;scene.add(mesh);
+    }
+    renderer.domElement.dataset.islandChannelWebgl=String(channel.length);
+  }
+
 
   let pondReference:IslandSceneProps['ponds'],pondKey='',pondMesh:T.Mesh|undefined;
   const clearPond=()=>{
@@ -102,16 +115,23 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }catch{/* Leave the unchanged river-proxy tile visible. */}
   };
   syncPonds(initial.ponds);
+  const waterfall=initial.waterfall&&channel.some(p=>p.x===initial.waterfall!.x&&p.z===initial.waterfall!.z)?
+    makeIslandWaterfall(initial.waterfall,ISLAND_POND_WATER_Y,low,own,paint):undefined;
+  if(waterfall&&initial.waterfall){
+    scene.add(waterfall.group);
+    const {x,z,dx,dz}=initial.waterfall;renderer.domElement.dataset.islandWaterfallWebgl=[x,z,dx,dz].join(',');
+  }
+  const reduceWaterMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let highlandMesh:T.Mesh|undefined,highlandReference:IslandSceneProps['highlands'],rampReference:IslandSceneProps['highlandRamp'],highlandKey='';
   const clearHighlands=()=>{
     if(highlandMesh){scene.remove(highlandMesh);highlandMesh.geometry.dispose();highlandMesh=undefined;}
-    delete host.dataset.islandHighlandRamp;delete host.dataset.islandHighlandTiles;delete host.dataset.islandHighlandDraws;delete host.dataset.islandHighlandWalls;
+    delete host.dataset.islandHighlandRamp;delete host.dataset.islandHighlandAccessStyle;delete host.dataset.islandHighlandTiles;delete host.dataset.islandHighlandDraws;delete host.dataset.islandHighlandWalls;
   };
   const syncHighlands=(items:IslandSceneProps['highlands'],ramp:IslandSceneProps['highlandRamp'])=>{
     if(highlandReference===items&&rampReference===ramp)return;
     highlandReference=items;rampReference=ramp;
     const cells=items?.map(p=>p.x+','+p.z).sort().join(';')??'';
-    const key=cells&&ramp?cells+'|'+[ramp.x,ramp.z,ramp.dx,ramp.dz].join(','):cells;
+    const key=cells&&ramp?cells+'|'+[ramp.x,ramp.z,ramp.dx,ramp.dz,ramp.style??'slope'].join(','):cells;
     if(key===highlandKey)return;highlandKey=key;clearHighlands();
     if(!items?.length)return;
     try{
@@ -121,7 +141,10 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       host.dataset.islandHighlandTiles=String(g.userData.highlandTiles);
       host.dataset.islandHighlandWalls=String(g.userData.highlandWallEdges);
       host.dataset.islandHighlandDraws='1';
-      if(ramp&&g.userData.highlandRamp)host.dataset.islandHighlandRamp=[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',');
+      if(ramp&&g.userData.highlandRamp){
+       host.dataset.islandHighlandRamp=[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',');
+       host.dataset.islandHighlandAccessStyle=ramp.style??'slope';
+      }
     }catch{/* Leave unmodified base terrain if the optional decoration cannot be generated. */}
   };
   syncHighlands(initial.highlands,initial.highlandRamp);
@@ -257,7 +280,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const clearPaths=()=>{for(const model of pathInstances){paths.remove(model);model.dispose();}pathInstances=[];};
   const pathTransform=new T.Matrix4();
   const patternMaterial=paint(new T.MeshLambertMaterial({vertexColors:true}));
-  const patternGeometry={brick:own(createPathPatternGeometry('brick',low)),dirt:own(createPathPatternGeometry('dirt',low))};
+  const patternGeometry={brick:own(createPathPatternGeometry('brick',low)),dirt:own(createPathPatternGeometry('dirt',low)),seaglass:own(createPathPatternGeometry('seaglass',low)),sproutMosaic:own(createPathPatternGeometry('sproutMosaic',low))};
   const syncPaths=(layout:IslandSceneProps['laidPaths'],cursor:IslandSceneProps['pathCursor'])=>{
    if(livePaths!==layout){
     livePaths=layout;clearPaths();
@@ -624,6 +647,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     sky.copy(paintColors[0]);(scene.fog as T.Fog).color.copy(sky);
     seaMaterial.uniforms.sea.value.copy(paintColors[1]);seaMaterial.uniforms.deep.value.copy(paintColors[2]);
     seaMaterial.uniforms.glint.value.copy(paintColors[3]);seaMaterial.uniforms.clock.value=clock;
+    waterfall?.update(reduceWaterMotion?0:clock);
     lights.color.copy(paintColors[3]);sun.color.copy(paintColors[4]);
     const dark=palette===PAINTS.night||palette===PAINTS.nightRain;
     const raining=/rain|storm|雨/.test(props.conditions.weather),snowing=/snow|雪/.test(props.conditions.weather);

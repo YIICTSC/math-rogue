@@ -7,10 +7,10 @@ const bundle=await build({stdin:{contents:`
  export * from './src/mini-games/gakuro-island/islandPathPatterns';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
-assert.deepEqual(m.PATH_STYLE_IDS,['stone','wood','brick','dirt']);
+assert.deepEqual(m.PATH_STYLE_IDS,['stone','wood','brick','dirt','seaglass','sproutMosaic']);
 assert.equal(m.PATH_STYLES.stone.color,'#a4a9af');assert.equal(m.PATH_STYLES.wood.color,'#ad7c53');
 assert.equal(m.PATH_STYLES.stone.material,'stone');assert.equal(m.PATH_STYLES.wood.material,'wood');
-for(const style of ['brick','dirt']){
+for(const style of ['brick','dirt','seaglass','sproutMosaic']){
  const low=m.createPathPatternGeometry(style,true),normal=m.createPathPatternGeometry(style,false);
  assert.equal(low.index.count,36);assert(normal.index.count>36&&normal.index.count<200);
  normal.computeBoundingBox();

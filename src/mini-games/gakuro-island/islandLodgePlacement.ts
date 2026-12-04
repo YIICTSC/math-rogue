@@ -1,3 +1,4 @@
+import {isIslandChannelTile} from './islandChannel';
 import {canWalk,getTile,type IslandPoint,type IslandState} from './engine';
 import {canStepOnIslandSurface,rampLandings} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
@@ -48,7 +49,7 @@ function makeContext(state:IslandState,standingFront?:Point){
  const position=readOrigin(state.position);
  if(!position)return null;
  const r=state.highlandRamp;
- const reserved:Point[]=[...(standingFront&&key(standingFront)===key(position)?[]:[position]),...(state.customPonds??[]),...(state.raisedTerrain??[]),...(state.outdoorFixtures??[])];
+ const reserved:Point[]=[...(standingFront&&key(standingFront)===key(position)?[]:[position]),...(state.customPonds??[]),...(state.customChannel??[]),...(state.raisedTerrain??[]),...(state.outdoorFixtures??[])];
  if(r){const {low,high}=rampLandings(r);reserved.push(r,low,high);}
  const terrain=islandTerrainReservations(state,reserved);
  if(!terrain)return null;
@@ -56,7 +57,7 @@ function makeContext(state:IslandState,standingFront?:Point){
  const hall=base.entities.find(e=>e.id==='hall');
  if(!hall||!getTile(base,position.x,position.z))return null;
  // Match walking collision (ponds, outdoor fixtures, bridge projection and ramp).
- const can=(p:Point)=>canWalk(world,p)&&!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p);
+ const can=(p:Point)=>canWalk(world,p)&&!isIslandPondTile(state,p)&&!isIslandChannelTile(state,p)&&!isIslandOutdoorOccupied(state,p);
  const before=flood([base.spawn],can,(p,n)=>canStepOnIslandSurface(state,p,n,can));
  if(!before.has(key(position)))return null;
  // The lodge's hall connection is deliberately on one low dry bank. We still
@@ -112,6 +113,23 @@ export function planIslandLodgePlacement(state:IslandState):IslandLodgeSurvey{
  return {code:'no-site'};
 }
 
+export function findIslandLodgeMoveSites(state:IslandState,prior:IslandLodgePlacement):IslandLodgePlacement[]{
+ if(state.bambooExpedition.active)return [];
+ const ctx=makeContext(state);if(!ctx)return [];
+ const old=new Set([...prior.footprint,prior.front].map(key));
+ const origins=ctx.base.tiles.filter(p=>p.terrain==='grass'&&p.x+WIDTH<=ctx.base.width&&p.z+DEPTH<ctx.base.height)
+  .map(({x,z})=>({x,z})).sort((a,b)=>distance(a,prior.origin)-distance(b,prior.origin)||a.z-b.z||a.x-b.x);
+ const choices:IslandLodgePlacement[]=[];
+ for(const origin of origins){
+  const front={x:origin.x+1,z:origin.z+DEPTH};
+  if(old.has(key(front))||Array.from({length:WIDTH*DEPTH},(_,i)=>key({x:origin.x+i%WIDTH,z:origin.z+Math.floor(i/WIDTH)})).some(id=>old.has(id)))continue;
+  if(choices.some(p=>distance(p.origin,origin)<4))continue;
+  const found=assess(ctx,origin);
+  if(found.code==='placeable')choices.push(found.plan);
+  if(choices.length===3)break;
+ }
+ return choices;
+}
 /** Same survey as construction, except an existing lodge's approach remains
  * usable when the player stands on its exact front tile. Other protections,
  * including a player inside the footprint, are not waived. */

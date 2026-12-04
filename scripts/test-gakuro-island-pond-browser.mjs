@@ -98,6 +98,13 @@ try{
  await page.evaluate(()=>window.qaRestorePondSave());
  await confirm.click();await editor.getByRole('status').filter({hasText:'小さな池を掘りました'}).waitFor();
  assert.equal(await confirm.count(),0);assert.equal(await energy(),1);await assertSave([fixture.target],1);
+ const undo=editor.locator('[data-pond-undo]'),redo=editor.locator('[data-pond-redo]');
+ assert(await undo.isEnabled());assert(await redo.isDisabled());
+ await undo.tap();await editor.getByRole('status').filter({hasText:'池づくりを1つ元に戻しました'}).waitFor();
+ await assertSave([],2);assert(await redo.isEnabled());
+ await redo.tap();await editor.getByRole('status').filter({hasText:'池づくりを1つやり直しました'}).waitFor();
+ await assertSave([fixture.target],1);assert(await undo.isEnabled());
+ await page.screenshot({path:join(output,'phase4-pond-history.png')});
  const mapPixel=await editor.getByRole('img').evaluate((canvas,{x,z})=>Array.from(canvas.getContext('2d').getImageData(
   Math.floor(canvas.width*(x+.5)/33),Math.floor(canvas.height*(z+.5)/27),1,1).data),fixture.target);
  assert.deepEqual(mapPixel,[19,110,107,255],'retained pond has its own map color');
@@ -111,9 +118,13 @@ try{
  await button('島の地図').click();await page.locator('[data-open-island-paths]').click();
  await page.locator('[data-path-target="'+pkey(fixture.target)+'"]').click();
  assert(await page.locator('[data-path-confirm]').isDisabled());await page.getByText('池には道を敷けません。').waitFor();
- await close();await open();await target.click();assert.equal(await target.getAttribute('data-pond-action'),'fill');
+ await close();await open();assert(await undo.isDisabled());assert(await redo.isDisabled());await target.click();assert.equal(await target.getAttribute('data-pond-action'),'fill');
  await confirm.click();await editor.getByRole('status').filter({hasText:'池を埋め戻しました'}).waitFor();
  assert.equal(await energy(),0);await assertSave([],0);
+ await undo.tap();await editor.getByRole('status').filter({hasText:'池づくりを1つ元に戻しました'}).waitFor();
+ await assertSave([fixture.target],1);
+ await redo.tap();await editor.getByRole('status').filter({hasText:'池づくりを1つやり直しました'}).waitFor();
+ await assertSave([],0);
  await target.click();assert(await confirm.isDisabled(),'zero energy prevents confirm');
  await editor.getByRole('button',{name:'問題でエネルギーを回復'}).waitFor();
  await page.screenshot({path:join(output,'pond-no-energy.png')});

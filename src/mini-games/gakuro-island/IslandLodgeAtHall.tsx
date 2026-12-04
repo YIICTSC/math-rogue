@@ -98,7 +98,7 @@ export function IslandLodgeAtHall({lang,lowQuality,onSurvey,onBookmark,onBuild,c
    setBuildNotice(null);setClaim({owner:survey.owner,expectedOrigin:{...listed}});
   }}>{L('この場所に宿を建てる','Build the lodge here','ここに やどを たてる')}</button>}
   {claim&&<div className="island-lodge-actions" role="group" aria-label={L('宿の建設の確認','Confirm lodge construction','やどを たてる かくにん')}>
-   <p>{L('この場所は建てたあと変更できません。試験建設なので、材料・コイン・エネルギーは使いません。','The location cannot be changed once built. This trial build uses no materials, coins, or energy.','いちど たてると ばしょは かえられないよ。おためしだから、ざいりょうも コインも エネルギーも いらないよ。')}</p>
+   <p>{L('あとから工作台で別の安全な場所を探せます。試験建設なので、材料・コイン・エネルギーは使いません。','You can survey a different safe site later. This trial build uses no materials, coins, or energy.','あとで べつの ばしょを さがせるよ。おためしだから、ざいりょうも コインも エネルギーも いらないよ。')}</p>
    <button type="button" data-island-lodge-build="cancel" ref={cancelBuild} onClick={()=>{setClaim(null);setBuildNotice(null);}}>{L('やめる','Cancel','やめる')}</button>
    <button type="button" data-island-lodge-build="confirm" onClick={submitBuild}>{L('建てて保存する','Build and save','たてて ほぞんする')}</button>
   </div>}

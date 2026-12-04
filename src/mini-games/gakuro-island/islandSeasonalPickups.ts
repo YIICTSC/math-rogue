@@ -26,7 +26,7 @@ function dailySlots(state:IslandState,base:IslandWorld,day:number) {
   if(cached?.day===day)return cached.picks;
   // Rank on the natural island only. Current edits, movement and claims never
   // pull another tile into the daily allocation.
-  const natural=islandTerrainReservations({...state,customPaths:{},customBridges:[],customPonds:[],outdoorFixtures:[],raisedTerrain:[],highlandRamp:undefined});
+  const natural=islandTerrainReservations({...state,customPaths:{},customBridges:[],customPonds:[],customChannel:undefined,outdoorFixtures:[],raisedTerrain:[],highlandRamp:undefined});
   const picks=(natural?base.tiles.filter(p=>p.terrain==='grass'&&natural.reachable.has(key(p))&&!natural.occupied.has(key(p))):[])
     .map(p=>({p,rank:hash(state.seed+':seasonal-tile:'+day+':'+key(p))}))
     .sort((a,b)=>a.rank-b.rank||a.p.z-b.p.z||a.p.x-b.p.x)
@@ -37,15 +37,15 @@ function dailySlots(state:IslandState,base:IslandWorld,day:number) {
   return picks;
 }
 
-type TerrainStamp=Pick<IslandState,'customPaths'|'customBridges'|'customPonds'|'outdoorFixtures'|'raisedTerrain'|'highlandRamp'>;
+type TerrainStamp=Pick<IslandState,'customPaths'|'customBridges'|'customPonds'|'customChannel'|'outdoorFixtures'|'raisedTerrain'|'highlandRamp'>;
 type Reach={stamp:TerrainStamp;coords:Set<string>;reserved:ReadonlySet<string>};
 const reachByWorld=new WeakMap<IslandWorld,Reach>();
 function liveGround(state:IslandState,base:IslandWorld) {
   const cached=reachByWorld.get(base);
-  const {customPaths,customBridges,customPonds,outdoorFixtures,raisedTerrain,highlandRamp}=state;
-  const stamp={customPaths,customBridges,customPonds,outdoorFixtures,raisedTerrain,highlandRamp};
+  const {customPaths,customBridges,customPonds,customChannel,outdoorFixtures,raisedTerrain,highlandRamp}=state;
+  const stamp={customPaths,customBridges,customPonds,customChannel,outdoorFixtures,raisedTerrain,highlandRamp};
   if(cached&&Object.keys(stamp).every(k=>stamp[k as keyof TerrainStamp]===cached.stamp[k as keyof TerrainStamp]))return cached;
-  const ctx=islandTerrainReservations(state,[...(customPonds??[]),...(outdoorFixtures??[]),...(raisedTerrain??[])]);
+  const ctx=islandTerrainReservations(state,[...(customPonds??[]),...(customChannel??[]),...(outdoorFixtures??[]),...(raisedTerrain??[])]);
   if(!ctx)return undefined;
   const coords=new Set([key(base.spawn)]),queue=[base.spawn];
   for(let i=0;i<queue.length;i++)for(const [dx,dz] of directions){

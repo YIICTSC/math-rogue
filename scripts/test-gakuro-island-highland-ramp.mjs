@@ -9,6 +9,9 @@ export * from './src/mini-games/gakuro-island/islandHighlandRamp';
 export * from './src/mini-games/gakuro-island/islandHighlandRampEdit';
 export * from './src/mini-games/gakuro-island/islandOutdoorEdit';
 export * from './src/mini-games/gakuro-island/islandPondEdit';
+export {createIslandHighlandGeometry} from './src/mini-games/gakuro-island/islandHighlandGeometry3d';
+export {tileHeight} from './src/mini-games/gakuro-island/islandTerrain3d';
+export {Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const key=({x,z})=>x+','+z;
@@ -30,6 +33,21 @@ const corridorWorld={width:5,height:5,spawn:{x:1,z:2},entities:[],
 const safeCells=new Set(['1,2','2,2','3,2','2,1']);
 const corridor={base:corridorWorld,world:corridorWorld,protectedKeys:new Set(),canWalk:p=>safeCells.has(key(p))};
 assert.equal(m.islandHighlandRampIssue({raisedTerrain:[{x:3,z:2}]},corridor,shape,corridorWorld.spawn),'would-block');
+// Sample each visible landing and horizontal tread in both quality modes.
+for(const [dx,dz] of attempts)for(const lowQuality of [false,true]){
+ const stairs={x:2,z:2,dx,dz,style:'stairs'};
+ const raisedTerrain=[{x:2+dx,z:2+dz}];
+ const g=m.createIslandHighlandGeometry(corridorWorld,raisedTerrain,'summer',lowQuality,stairs);
+ const mat=new m.MeshBasicMaterial(),mesh=new m.Mesh(g,mat);
+ for(const off of [-.4,-.2,0,.2,.4]){
+  const x=stairs.x+off*dx,z=stairs.z+off*dz;
+  const hits=new m.Raycaster(new m.Vector3(x,2,z),new m.Vector3(0,-1,0)).intersectObject(mesh);
+  assert(hits.length>0,'tread must have an upward visible face');
+  const elevation=m.islandSurfaceElevation({raisedTerrain,highlandRamp:stairs},{x,z});
+  assert(Math.abs(hits[0].point.y-m.tileHeight('grass')-elevation)<.003,'mesh and movement share the same stair profile');
+ }
+ mat.dispose();g.dispose();
+}
 let sideProof=0,physicalSecond=0;
 for(let i=0;i<60;i++){
  const base=m.createIsland({seed:'bridge-save-'+i,name:'坂',playerName:'試験',mode:i%2?'play':'real'},0);
@@ -53,6 +71,35 @@ for(let i=0;i<60;i++){
  }
  assert(sample,'each sampled island has an eligible approach');
  const {top,point,foot,dx,dz,from,action,result,raised}=sample,s=result.state;
+ const stoneEdit=edit(from,{...action,style:'stairs'});
+ assert.equal(stoneEdit.code,'placed');assert.equal(stoneEdit.state.energy,s.energy);
+ assert.equal(read(raw(stoneEdit.state)).highlandRamp.style,'stairs');
+ assert.equal(Object.hasOwn(raw(s).state.highlandRamp,'style'),false);
+ const invalid=raw(stoneEdit.state);invalid.state.highlandRamp.style='invalid';
+ assert.equal(read(invalid).highlandRamp,undefined);
+ for(const [offset,rise] of [[-.4,0],[-.2,.15],[0,.30],[.2,.45],[.4,.60]]){
+  assert(Math.abs(m.islandSurfaceElevation(stoneEdit.state,{x:point.x+offset*dx,z:point.z+offset*dz})-rise)<1e-7);
+ }
+ const stairTop=move(move(stoneEdit.state,foot,point),point,top);
+ assert.deepEqual(stairTop.position,{x:top.x,z:top.z});
+ assert.deepEqual(read(raw(stairTop)).position,stairTop.position);
+ assert.strictEqual(edit(stairTop,{kind:'remove',point}).state,stairTop);
+ assert.equal(edit(move(move(stairTop,top,point),point,foot),{kind:'remove',point}).code,'removed');
+ const empty=m.createHighlandAccessHistory();
+ const recorded=m.recordHighlandAccess(from,empty,{...action,style:'stairs'});
+ const undone=m.replayHighlandAccess(recorded.state,recorded.history,'undo');
+ assert.equal(undone.code,'undone');assert.equal(undone.state.highlandRamp,undefined);assert.equal(undone.state.energy,from.energy);
+ const redone=m.replayHighlandAccess(undone.state,undone.history,'redo');
+ assert.equal(redone.code,'redone');assert.equal(redone.state.highlandRamp.style,'stairs');assert.equal(redone.state.energy,recorded.state.energy);
+ assert.equal(m.replayHighlandAccess({...undone.state,energy:0},undone.history,'redo').code,'need-energy');
+ assert.equal(m.replayHighlandAccess({...recorded.state,energy:Number.MAX_SAFE_INTEGER},recorded.history,'undo').code,'energy-full');
+ const conflictReplay=m.replayHighlandAccess({...recorded.state,highlandRamp:s.highlandRamp},recorded.history,'undo');
+ assert.equal(conflictReplay.code,'history-conflict');assert.strictEqual(conflictReplay.history,recorded.history);
+ const whileClimbed=m.replayHighlandAccess({...redone.state,position:stairTop.position},redone.history,'undo');
+ assert.equal(whileClimbed.code,'would-block');assert.strictEqual(whileClimbed.history,redone.history);
+ const removedAccess=m.recordHighlandAccess(redone.state,redone.history,{kind:'remove',point});
+ const restore=m.replayHighlandAccess({...removedAccess.state,energy:0},removedAccess.history,'undo');
+ assert.equal(restore.code,'undone');assert.equal(restore.state.highlandRamp.style,'stairs');assert.equal(restore.state.energy,1);
  const remove={kind:'remove',point};
  assert.equal(s.energy,32);assert.strictEqual(s.inventory,funded.inventory);assert.strictEqual(s.fishLog,funded.fishLog);
  assert.equal(s.coins,27);
@@ -107,4 +154,4 @@ for(let i=0;i<60;i++){
  assert.equal(m.applyIslandHighlandEdit(newLower,{kind:'lower',point:top}).code,'lowered');
 }
 assert(sideProof>0&&physicalSecond>0);
-console.log('PASS 60 islands: ramp placement and axial ascend/descend, elevation, side/diagonal rejection, upper and ramp save positions, safe removal, history/pond/outdoor guards; '+JSON.stringify({sideProof,physicalSecond}));
+console.log('PASS 60 islands: ramp and stone stairs placement and axial ascend/descend, elevation, side/diagonal rejection, upper and ramp save positions, safe removal, history/pond/outdoor guards; '+JSON.stringify({sideProof,physicalSecond}));

@@ -55,4 +55,4 @@ for(const mode of ['real','play'])for(const crop of m.CROP_IDS){
  assert.equal(m.readIslandSave(JSON.stringify(bad)).produceParcel,undefined);
  assert.equal(m.readIslandSave(JSON.stringify(bad)).coins,paid.state.coins);
 }
-console.log('Produce shipping: 3 known crops × real/play, single pending parcel, recall, next-day payout at market price, rollback, stale and caps');
+console.log('Produce shipping: '+m.CROP_IDS.length+' known crops × real/play, single pending parcel, recall, next-day payout at market price, rollback, stale and caps');

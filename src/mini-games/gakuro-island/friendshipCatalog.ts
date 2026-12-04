@@ -1,4 +1,5 @@
 import type {Item} from './engine';
+import {DISH_IDS} from './farmCatalog';
 
 export const RESIDENT_LIKES={
   komugi:['flower','bouquet','carrot'],
@@ -10,7 +11,7 @@ export type ResidentId=keyof typeof RESIDENT_LIKES;
 export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];
 export const RESIDENT_GIFT_ITEMS=[
   'wood','stone','flower','shell','bouquet','bench','charm','tomato','carrot','tomisatoWatermelon',
-  'tomatoSalad','carrotSoup','watermelonSorbet',
+  ...DISH_IDS,
 ] as const satisfies readonly Item[];
 export type ResidentGift=typeof RESIDENT_GIFT_ITEMS[number];
 export interface FriendshipRecord {points:number; lastTalkDay:number; lastGiftDay:number}

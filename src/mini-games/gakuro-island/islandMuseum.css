@@ -32,3 +32,24 @@
 [data-museum-sea-comparison] li svg{display:block;width:3.25rem;height:2.45rem;margin:0 0 .05rem;}
 [data-museum-sea-comparison] p{margin:.15rem 0 .25rem;font-size:.82rem;line-height:1.36;overflow-wrap:anywhere;}
 [data-museum-sea-comparison] > button{min-height:2.4rem;margin:.14rem 0;}
+
+.island-museum-guide li{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.island-museum-guide small{display:block;line-height:1.35;margin:.15rem 0}
+.island-museum-guide [data-museum-guide-visit],.island-museum-toolbar [data-museum-guide-open]{min-height:44px;flex-shrink:0}
+.island-museum-guide h3:focus{outline:2px solid #366d60;outline-offset:3px}
+
+.island-aquarium-lab h3,.island-aquarium-lab h4{margin:.1rem 0 .35rem}
+.island-aquarium-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.44rem;margin:.55rem 0}
+.island-aquarium-controls [role=group]{display:grid;grid-template-columns:1fr 1fr;gap:.22rem;background:#e4eee6;border-radius:.55rem;padding:.34rem}
+.island-aquarium-controls strong{grid-column:1/-1;font-size:.79rem}
+.gakuro-island .island-aquarium-controls button{min-height:44px;font-size:.79rem;padding:.24rem}
+.gakuro-island .island-aquarium-controls button[aria-pressed=true],.gakuro-island .island-aquarium-controls button[aria-pressed=true]:hover:not(:disabled){background:#245d58;color:white}
+.island-aquarium-tanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.45rem}
+.island-aquarium-tanks>section{color:#173f4c;background:#daeaf1;border:1px solid #adccd5;border-radius:.63rem;padding:.55rem}
+.island-aquarium-tanks>section:first-child{background:#deeeee}
+.island-aquarium-tanks ul{list-style:none;margin:.25rem 0;padding:0;display:grid;gap:.23rem}
+.island-aquarium-tanks li{display:grid;grid-template-columns:17px 1fr;align-items:center;column-gap:.3rem;padding:.25rem;background:#f5fbff;border-radius:.33rem}
+.island-aquarium-tanks li small{grid-column:2;color:#355562}
+.island-aquarium-tanks li[data-available=true]{border-left:3px solid #297e77}
+
+.gakuro-island .island-museum-toolbar [data-aquarium-lab-open]{min-height:44px}

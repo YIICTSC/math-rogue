@@ -31,9 +31,19 @@ for(let i=0;i<24;i++){
   friendships:{komugi:{points:1,lastTalkDay:0,lastGiftDay:0},shion:{points:0,lastTalkDay:-1,lastGiftDay:-1}},
   farmPlants:{[plot.id]:{crop:'tomato',waterings:1},unknown:{crop:'tomato',waterings:1}},
  };
+ assert.deepEqual(empty.landscapeProgress,{connections:false,shapedTerrain:false,designedSpace:false});
+ assert.deepEqual([empty.bridges,empty.ponds,empty.highlands,empty.ramps],[0,0,0,0]);
+ // A topology projection is tested separately from placement acceptance.
+ const built={...active,customBridges:[{x:3,z:4,axis:'x'}],customPonds:[{x:5,z:6},{x:5,z:7}],
+   raisedTerrain:[{x:1,z:2}],highlandRamp:{x:1,z:3,direction:'north'}};
+ const work=m.islandCheckup(built);
+ assert.deepEqual([work.bridges,work.ponds,work.highlands,work.ramps],[1,2,1,1]);
+ assert.deepEqual(work.landscapeProgress,{connections:true,shapedTerrain:true,designedSpace:true});
+ assert.equal(m.islandCheckup({...built,customBridges:[],highlandRamp:undefined}).landscapeProgress.connections,false);
+ assert.equal(m.islandCheckup({...built,outdoorFixtures:[]}).landscapeProgress.designedSpace,false);
  const raw=JSON.stringify(active);
  const filled=m.islandCheckup(active);
- assert.deepEqual(filled,{...empty,paths:2,pathStyles:2,neighbors:1,donations:2,planted:1,furnishings:1,outdoorFixtures:3,outdoorFixtureTypes:2});
+ assert.deepEqual(filled,{...empty,paths:2,pathStyles:2,neighbors:1,donations:2,planted:1,furnishings:1,outdoorFixtures:3,outdoorFixtureTypes:2,landscapeProgress:{connections:false,shapedTerrain:false,designedSpace:true}});
  const weatherOnly={...active,clockMinutes:23*60,energy:0,
   outdoorFixtures:active.outdoorFixtures.map(({lit,...fixture})=>fixture)};
  assert.deepEqual(m.islandCheckup(weatherOnly),filled);
@@ -45,4 +55,4 @@ for(let i=0;i<24;i++){
  for(const k of ['customPaths','friendships','fishDonations','insectDonations','seaDonations','fossilDonations','farmPlants','homeFurnishings','outdoorFixtures'])delete legacy[k],delete legacy.state?.[k];
  const loaded=m.readIslandSave(JSON.stringify(legacy));assert(loaded);assert.deepEqual(m.islandCheckup(loaded),empty);
 }
-console.log('PASS 24 seeds: five read-only notebook measurements, current changes and old saves.');
+console.log('PASS 24 seeds: read-only notebook and island work measurements, current changes and old saves.');
