@@ -41,6 +41,7 @@ jobs:
           node scripts/test-rpg-earth-places.mjs
       - run: node scripts/test-rpg-earth-local.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs
+      - run: node scripts/test-rpg-earth-bridge-approach.mjs
       - run: node scripts/test-rpg-earth-vector-archive.mjs
       - run: node scripts/test-rpg-earth-room.mjs
 
@@ -77,6 +78,7 @@ jobs:
       - run: node scripts/test-rpg-camera-input.mjs
       - run: node scripts/test-rpg-flight-controls.mjs
       - run: node scripts/test-rpg-earth-drive-logic.mjs
+      - run: node scripts/test-rpg-earth-buggy.mjs
 
   earth-browser:
     runs-on: ubuntu-latest
@@ -101,6 +103,7 @@ jobs:
       - run: EARTH_CAR_COMPACT=1 node scripts/test-rpg-earth-drive-controls.mjs
       - run: EARTH_CAR_COMPACT=portrait node scripts/test-rpg-earth-drive-controls.mjs
       - run: node scripts/test-rpg-earth-lighting-browser.mjs
+      - run: node scripts/test-rpg-earth-buggy-browser.mjs
       - run: node scripts/test-rpg-earth-car-visual.mjs
 
   creative-flight-browser:

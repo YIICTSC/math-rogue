@@ -6,13 +6,14 @@ const toward=(value:number,goal:number,step:number)=>value+Math.sign(goal-value)
 export const MAX_ROAD_SUBSTEP=1/120;
 
 export const ROAD_MAX_FORWARD_SPEED=13.5; // metres per second (48.6 km/h)
+export const BUGGY_MAX_FORWARD_SPEED=8;
 export const ROAD_METRES_PER_SECOND_TO_KMH=3.6;
 
-export function roadVehiclePhysics(speed:number,yaw:number,throttle:number,steer:number,brake:boolean,dt:number){
+export function roadVehiclePhysics(speed:number,yaw:number,throttle:number,steer:number,brake:boolean,dt:number,buggy=false){
  throttle=axis(throttle);steer=axis(steer);
  // Keep the old gentle response near the centre; reserve the extra pace for deliberate acceleration.
  const extra=Math.pow(Math.max(0,(throttle-.55)/.45),2)*(ROAD_MAX_FORWARD_SPEED-8);
- const target=brake?0:throttle*(throttle<0?3.8:8)+extra;
+ const target=brake?0:throttle*(throttle<0?(buggy?3.3:3.8):BUGGY_MAX_FORWARD_SPEED)+(buggy?0:extra);
  const reversing=target*speed<0;
  const coast=8.2+Math.max(0,Math.abs(speed)-4)*3.3;
  const rate=brake?31:reversing?23:Math.abs(target)<Math.abs(speed)?coast:13;

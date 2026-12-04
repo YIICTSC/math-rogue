@@ -3,6 +3,7 @@ import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
+import {continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,knownEarthBridgeApproaches} from './roadBridgeApproach';
 
 export const EarthCover = {
   grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
@@ -185,6 +186,10 @@ export async function generateEarthChunk(
       if(chunk.water[i]===MISSING_HEIGHT)chunk.cover[i]=landCover(shape,project);
     });
   }
+  const approaches = project.designVersion===1&&(status==='ready'||status==='imported')
+    ? knownEarthBridgeApproaches(shapes,roadWidth).filter(({joint})=>
+      joint.x>=left-14&&joint.x<=left+EARTH_CHUNK+14&&joint.z>=front-14&&joint.z<=front+EARTH_CHUNK+14) : [];
+  const roadOwner = approaches.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
@@ -210,6 +215,7 @@ export async function generateEarthChunk(
         const priority = rail ? 3 : foot ? 1 : 2;
         if (priority < priorities[i]) continue;
         priorities[i] = priority;
+        if (roadOwner) roadOwner[i] = shape;
         const layer = Math.max(-4, Math.min(12, Number(shape.tags.layer) || 0));
         const bridge = layer > 0 || (shape.tags.bridge && shape.tags.bridge !== 'no');
         const tunnel = layer < 0 || (shape.tags.tunnel && shape.tags.tunnel !== 'no');
@@ -223,6 +229,53 @@ export async function generateEarthChunk(
         chunk.track[i] = rail ? direction + 1 : 0;
       }
     }
+  }
+  if (roadOwner) {
+    type Line = Extract<VectorShape,{type:'line'}>;
+    type Area = Extract<VectorShape,{type:'area'}>;
+    const rawAt=(point:EarthPoint)=>{
+      const x=Math.floor(point.x),z=Math.floor(point.z);
+      if(x>=left&&x<left+EARTH_CHUNK&&z>=front&&z<front+EARTH_CHUNK)return elevation.heights[(z-front)*EARTH_CHUNK+x-left];
+      return foundationAt({x:x+.5,z:z+.5});
+    };
+    const lines=shapes.flatMap(shape=>shape.type==='line'&&['road','rail','water'].includes(shape.kind)
+      ? [{shape,half:roadWidth(shape)/2}] : []);
+    const areas=shapes.filter((shape):shape is Area=>shape.type==='area'&&(shape.kind==='water'||shape.kind==='building'));
+    const blocked=(p:EarthPoint,excluded:ReadonlySet<Line>,allowFreshWater=false)=>{
+      const x=Math.floor(p.x),z=Math.floor(p.z);
+      if(lines.some(({shape,half})=>{
+        if(excluded.has(shape)||allowFreshWater&&shape.kind==='water')return false;
+        const [l,f,r,b]=shape.bounds;
+        return x+.5>=l-half&&x+.5<=r+half&&z+.5>=f-half&&z+.5<=b+half&&lineDistance(shape,x+.5,z+.5).distance<=half;
+      }))return true;
+      return areas.some(shape=>{
+        if(allowFreshWater&&shape.kind==='water'&&shape.tags.ocean!==true)return false;
+        const [l,f,r,b]=shape.bounds;
+        if(x+.5<l||x+.5>r||z+.5<f||z+.5>b)return false;
+        let hit=false;
+        putArea(shape,x,z,1,()=>{hit=true;});
+        return hit;
+      });
+    };
+    await Promise.all(approaches.map(async a=>{
+      const exactContinuation=new Set([a.road,a.bridge,
+        ...lines.flatMap(({shape})=>continuesEarthBridgeApproach(a,shape)?[shape]:[])]);
+      if(blocked(a.deckProbe,exactContinuation,true)||blocked(a.middleProbe,exactContinuation)||blocked(a.outerProbe,exactContinuation))return;
+      const [deck,middle,outer]=await Promise.all([a.deckProbe,a.middleProbe,a.outerProbe].map(rawAt));
+      for(let i=0;i<CHUNK_CELLS;i++){
+        if(roadOwner[i]!==a.road||chunk.deck[i]!==elevation.heights[i]||chunk.heights[i]!==elevation.heights[i]||
+          chunk.water[i]!==MISSING_HEIGHT||coastID[i]||chunk.track[i]||
+          chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
+        const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK);
+        if(footprints[(z+1)*halo+x+1])continue;
+        const p={x:left+x+.5,z:front+z+.5},raw=elevation.heights[i];
+        const grade=earthBridgeApproachGrade(raw,earthBridgeApproachDistance(a,p),deck,middle,outer);
+        if(grade===raw||blocked(p,exactContinuation))continue;
+        // Preserve the bridge deck itself. Mesh, voxel floor and driving all share
+        // the same raised ordinary surface; this never creates a floating slab.
+        chunk.heights[i]=chunk.deck[i]=grade;
+      }
+    }));
   }
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
   await Promise.all([...new Set(footprints.filter(Boolean))].map(async shape => {
