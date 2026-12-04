@@ -30,6 +30,7 @@ import {WORLD_SCALE,legacyRegion,landscapeEnvironment,waterProfile,landmarkBlock
 import {VoxelWorkshopPanel} from './VoxelWorkshopPanel';
 import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRendering';
 import { TransportModels } from './transportRendering';
+import {EarthNightLighting} from './earthWorld/earthNightLighting';
 import {RoadCarModel} from './earthWorld/roadCarRendering';
 import {roadCarHidesRider} from './earthWorld/roadCarModel';
 import {roadVehiclePose} from './earthWorld/roadVehicle';
@@ -189,6 +190,8 @@ export default function WorldScene3D(props: SceneProps) {
     const machineryEffects=new MachineryEffects(scene,construction.cart);
     const transportModels=new TransportModels(scene, count=>{renderer.domElement.dataset.rpgTransportModels=String(count);});
     const roadCarModel=new RoadCarModel(scene);
+    const earthLighting=props.world.earthProject?new EarthNightLighting(scene,profile.low):undefined;
+    let earthLightKey='';
     const creatures=new CreatureModels(scene,profile.low);
     const gakuroids=new GakuroidModels(scene,profile.low);
     const landscape=new LandscapeScene(scene,profile.low?'low':'high',construction,b=>voxelMaterials[renderBlocks.indexOf(b)]);
@@ -1095,6 +1098,7 @@ export default function WorldScene3D(props: SceneProps) {
         labTargets.instanceMatrix.needsUpdate=true;
         if(labTargets.instanceColor)labTargets.instanceColor.needsUpdate=true;
       }
+      let headlightPose:ReturnType<typeof roadVehiclePose>|undefined;
       if (a) {
         const roadNow=Date.now();
         const roadRider=w.roadVehicle?.riderId===a.id?roadVehiclePose(w.roadVehicle,roadNow,options.current.reducedMotion):undefined;
@@ -1107,7 +1111,15 @@ export default function WorldScene3D(props: SceneProps) {
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
-        renderer.domElement.dataset.earthRoadCar=String(roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion));
+        const carDrawn=roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion);
+        renderer.domElement.dataset.earthRoadCar=String(carDrawn);
+        if(carDrawn)headlightPose=roadRider;
+        if(earthLighting){
+          const focusY=playerHeight(w,a);
+          const lightKey=[w.earthProject?.id,activeEarthChunks(w)?.revision,w.voxels?.revision,
+            Math.floor(focusPoint.x/6),Math.floor(focusY/4),Math.floor(focusPoint.z/6)].join(':');
+          if(lightKey!==earthLightKey){earthLightKey=lightKey;earthLighting.refresh(w,{x:focusPoint.x,y:focusY,z:focusPoint.z});}
+        }
         creatures.update(w,focusPoint,time/1000,dt,options.current.reducedMotion);
         renderer.domElement.dataset.creatureModels=String(creatures.count);
         gakuroids.update(w,focusPoint,dt,options.current.reducedMotion);
@@ -1309,6 +1321,11 @@ export default function WorldScene3D(props: SceneProps) {
       renderer.domElement.dataset.landscape=JSON.stringify(landscape.group.userData.stats??{});renderer.domElement.dataset.underwater=String(underwater);
       const underground=!underwater&&camera.position.y<terrainHeight(w,Math.floor(camera.position.x),Math.floor(camera.position.z))-.5;
       lamp.position.copy(camera.position);lamp.intensity=underground?3:0;
+      if(earthLighting){
+        const lights=earthLighting.update(w,phase===3,underground,underwater,headlightPose);
+        renderer.domElement.dataset.earthHeadlights=lights.headlight?'on':'off';
+        renderer.domElement.dataset.earthLocalLights=String(lights.lamps);
+      }
       const cave=currentCavern(w,a);
       const oases=oasisCenters(w);
       const nearest=cave?{x:cave.x+.5,z:cave.z+.5,depth:CAVERNS[cave.id].floor}:oases.length?
@@ -1355,7 +1372,7 @@ export default function WorldScene3D(props: SceneProps) {
       window.removeEventListener('keydown', inspectKey);
       machineryEffects.dispose();
       transportModels.dispose();
-      roadCarModel.dispose();
+      roadCarModel.dispose();earthLighting?.dispose();
       creatures.dispose();
       gakuroids.dispose();
       labTargets.dispose();targetMaterial.dispose();targetShape.dispose();

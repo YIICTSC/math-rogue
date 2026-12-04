@@ -93,5 +93,36 @@ try{
  const low=P.roadVehiclePhysics(2,0,.25,1,false,1/120);
  const high=P.roadVehiclePhysics(8,0,1,1,false,1/120);
  assert(low.yaw>high.yaw,'Low-speed steering is sharper than high-speed steering');
+ // Full speed on a clear segment: actual position, shared HUD snapshot, and stop without a world revision.
+ const rapid=onboard(4,24,52000),clone=structuredClone(rapid);
+ R.copyRoadVehiclePresentation(rapid,clone);
+ const speed=R.roadVehicleSpeedDisplay(clone),values=[];
+ const off=speed.subscribe(()=>values.push(speed.read()));
+ assert.equal(speed.read(),0);
+ advance(52040,1160);
+ assert.equal(speed.read(),49,'13.5 m/s rounds to 49 km/h on the HUD');
+ const full=rapid.x;
+ advance(53240,400);
+ assert(rapid.x-full>=5.39,'On a clear straight the car truly travels at the higher speed');
+ w.voxels.edits['31,42,24']='brick';
+ advance(53680,1350);
+ assert(rapid.x<31&&rapid.x>=30,'Full-speed swept movement cannot tunnel through a wall');
+ assert.equal(speed.read(),0,'A sustained throttle at a wall does not claim forward speed');
+ advance(55075,340,-1);
+ assert(speed.read()<0,'Reverse speed is signed');
+ R.stopRoadVehicleDrive(rapid);
+ assert.equal(speed.read(),0,'Stop/blur clears even an unchanged presentation snapshot');
+ assert(values.some(v=>v===49)&&values.some(v=>v<0)&&values.at(-1)===0);
+ off();
+ assert(!JSON.stringify(rapid).includes('speed'),'Car speed is never in a world save');
+ for(const steer of [-1,0,1]){
+  const sweep=P.roadVehiclePhysics(P.ROAD_MAX_FORWARD_SPEED,0,1,steer,false,P.MAX_ROAD_SUBSTEP);
+  assert(Math.hypot(sweep.dx,sweep.dz)<=.15,'Maximum steering step remains inside the collision slice limit');
+ }
+ let v=0,distance=0;
+ for(let frame=0;frame<240;frame++)v=P.roadVehiclePhysics(v,0,1,0,false,P.MAX_ROAD_SUBSTEP).speed;
+ assert.equal(v,13.5);
+ for(let frame=0;frame<240;frame++){const p=P.roadVehiclePhysics(v,0,0,0,false,P.MAX_ROAD_SUBSTEP);v=p.speed;distance-=p.dz;}
+ assert.equal(v,0);assert(distance>2&&distance<5,'Coasts after release without sliding across many cells');
  console.log('PASS: acceleration, coasting, reverse, steering, braking, render interpolation 360°, frame rates, restoration and obstacle protection');
 }finally{await vite.close();}

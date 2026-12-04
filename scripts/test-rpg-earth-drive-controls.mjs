@@ -17,7 +17,9 @@ try {
     }}]});
   await server.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--enable-unsafe-swiftshader']});
-  const page=await browser.newPage({viewport:process.env.EARTH_CAR_COMPACT==='1'?{width:844,height:390}:{width:1220,height:760},hasTouch:process.env.EARTH_CAR_COMPACT==='1',locale:'ja-JP'});
+  const variant=process.env.EARTH_CAR_COMPACT;
+  const viewport=variant==='portrait'?{width:390,height:844}:variant==='1'?{width:844,height:390}:{width:1220,height:760};
+  const page=await browser.newPage({viewport,hasTouch:Boolean(variant),locale:'ja-JP'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(45000);
@@ -26,8 +28,19 @@ try {
   await page.waitForFunction(()=>window.driveRoom?.world?.started);
   await page.locator('[data-testid="rpg-world-3d"]').waitFor();
   const car=()=>page.evaluate(()=>window.driveRoom.world.roadVehicle);
+  const speed=page.getByTestId('earth-road-speed');
+  const pace=async()=>Number(await speed.getAttribute('data-speed-kmh'));
+  assert.equal(await speed.count(),0);
+
   await page.getByRole('button',{name:'自動車を出す',exact:true}).click();
+  assert.equal(await speed.count(),0,'A parked unoccupied car has no instrument');
   await page.getByRole('button',{name:'自動車に乗る',exact:true}).click();
+  assert.equal(await pace(),0);
+  const hud=await speed.boundingBox(),exit=await page.getByRole('button',{name:'自動車を降りる',exact:true}).boundingBox();
+  const overlaps=(a,b)=>a&&b&&Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
+  assert(hud&&exit&&hud.x>=0&&hud.y>=0&&hud.x+hud.width<=viewport.width&&hud.y+hud.height<=viewport.height);
+  assert(!overlaps(hud,exit),'Speedometer never overlays the exit button');
+  if(variant){const steer=await page.getByRole('button',{name:'バーチャルスティック'}).boundingBox();assert(!overlaps(hud,steer),'Speedometer never overlays steering');}
   assert.equal((await car()).heading,1,'Vehicle starts facing down the east–west road');
   // Control simulation time for the coast/brake measurements. A busy CI
   // worker can deliver RAF and Playwright RPCs late, or pause for longer
@@ -36,20 +49,25 @@ try {
   await page.keyboard.down('w');
   await page.clock.runFor(1050);
   const forward=(await car()).x;
+  assert((await pace())>=43,'Full W reaches the increased cruising pace');
+  if(out)await page.screenshot({path:join(out,'earth-car-speed-'+(variant||'pc')+'.png')});
   assert(forward>=9.5,`Holding W must accelerate (x=${forward})`);
   await page.keyboard.up('w');
   await page.clock.runFor(1150);
   const coast=(await car()).x;
+  assert.equal(await pace(),0);
   assert(coast>forward && coast-forward<=5,`Releasing W coasts briefly then stops (released=${forward}, stopped=${coast})`);
   await page.clock.runFor(500);
   assert.equal((await car()).x,coast);
   await page.keyboard.down('s');
   await page.clock.runFor(750);
   const brake=(await car()).x;
+  assert((await pace())<0&&await speed.getByText('R',{exact:true}).isVisible());
   assert(brake<coast-2,`Holding S must reverse (brake=${brake}, start=${coast})`);
   await page.keyboard.down('Space');
   await page.clock.runFor(320);
   const braked=(await car()).x;
+  assert.equal(await pace(),0);
   assert(brake>braked&&brake-braked<1,`Space applies short progressive braking (brake=${brake}, stopped=${braked})`);
   await page.clock.runFor(400);
   assert.equal((await car()).x,braked,'Space holds even while throttle is held');
@@ -62,13 +80,19 @@ try {
   await page.waitForFunction(x=>window.driveRoom.world.roadVehicle.x>x,old.x,{timeout:8000});
   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   const blurred=(await car()).x;
+  assert.equal(await pace(),0);
   await page.waitForTimeout(800);
   assert.equal((await car()).x,blurred,'Blur clears throttle and momentum');
   await page.keyboard.up('w');
   const viewBefore=await page.locator('.rpg-turn-controls span').textContent();
   const turnStart=await car();
   await page.keyboard.down('w');await page.keyboard.down('d');
-  await page.waitForFunction(s=>{const c=window.driveRoom.world.roadVehicle;return c.yaw>s+.08&&c.yaw<s+.65;},turnStart.yaw??turnStart.heading);
+  // A small yaw change can precede the first measurable lateral step.
+  // Wait for both signals while both keys are still held, then verify the real path.
+  await page.waitForFunction(s=>{
+    const c=window.driveRoom.world.roadVehicle,yaw=s.yaw??s.heading;
+    return c.yaw>yaw+.08&&c.yaw<yaw+.65&&Math.abs(c.z-s.z)>0.01;
+  },turnStart);
   await page.keyboard.up('d');await page.keyboard.up('w');
   assert.equal(await page.locator('.rpg-turn-controls span').textContent(),viewBefore,'Car yaw never snaps the manually controlled camera');
   assert(Math.abs((await car()).z-turnStart.z)>0.01,'Steered motion is not locked to X');
@@ -77,12 +101,16 @@ try {
   const stick=page.getByRole('button',{name:'バーチャルスティック'});
   const r=await stick.boundingBox();assert(r);
   const stickStart=await car();
-  await page.mouse.move(r.x+r.width*.67,r.y+r.height*.24);await page.mouse.down();
+  const tx=r.x+r.width*.67,ty=r.y+r.height*.24;
+  const touch=variant?await page.context().newCDPSession(page):null;
+  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
+  else{await page.mouse.move(tx,ty);await page.mouse.down();}
   await page.waitForFunction(s=>{const c=window.driveRoom.world.roadVehicle;return Math.hypot(c.x-s.x,c.z-s.z)>.14&&c.yaw!==s.yaw;},stickStart);
-  await page.mouse.up();
+  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.mouse.up();
   await page.waitForTimeout(1250);
   await page.getByRole('button',{name:'自動車を降りる',exact:true}).click();
   assert.equal((await car()).riderId,undefined);
+  assert.equal(await speed.count(),0);
   const walker=await page.evaluate(()=>window.driveRoom.world.players.local.position3D);
   await page.keyboard.down('w');
   await page.waitForFunction(r=>{const p=window.driveRoom.world.players.local.position3D;return Math.hypot(p.x-r.x,p.z-r.z)>.1;},walker);

@@ -2,7 +2,7 @@ import type {Action,Adventurer,World} from '../engine';
 import {ridingCart} from '../machinery';
 import {traveling} from '../transport';
 import {playerHeight,voxelWorldContains,worldMinY,worldMaxY} from '../voxel';
-import {MAX_ROAD_SUBSTEP,roadVehiclePhysics,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
+import {MAX_ROAD_SUBSTEP,ROAD_METRES_PER_SECOND_TO_KMH,roadVehiclePhysics,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
 import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadParkingPoint,type RoadDrivePoint} from './roadDriving';
 
 /** One local solo creative Earth vehicle; never accepted as an online action. */
@@ -16,14 +16,40 @@ type RoadMotion={speed:number;at:number};
 type RoadTransition={from:RoadDrivePoint;yaw:number;at:number;duration:number};
 const motion=new WeakMap<RoadVehicleState,RoadMotion>();
 const transitions=new WeakMap<RoadVehicleState,RoadTransition>();
+type SpeedDisplay={
+ value:number;timer?:ReturnType<typeof setTimeout>;listeners:Set<()=>void>;
+ read:()=>number;subscribe:(listener:()=>void)=>()=>void;
+};
+const speedDisplays=new WeakMap<RoadVehicleState,SpeedDisplay>();
+function speedDisplayStore(car:RoadVehicleState){
+ let store=speedDisplays.get(car);
+ if(!store){
+   const value:SpeedDisplay={value:0,listeners:new Set(),read:()=>value.value,subscribe:listener=>{
+     value.listeners.add(listener);return ()=>{value.listeners.delete(listener);};
+   }};
+   store=value;speedDisplays.set(car,value);
+ }
+ return store;
+}
+export function roadVehicleSpeedDisplay(car:RoadVehicleState):Pick<SpeedDisplay,'read'|'subscribe'>{return speedDisplayStore(car);}
+function showRoadSpeed(car:RoadVehicleState,speed:number,discrete=false){
+ const display=speedDisplayStore(car);
+ if(display.timer!==undefined){clearTimeout(display.timer);display.timer=undefined;}
+ const value=speed===0?0:Math.sign(speed)*Math.max(1,Math.round(Math.abs(speed)*ROAD_METRES_PER_SECOND_TO_KMH));
+ if(display.value!==value){display.value=value;for(const update of display.listeners)update();}
+ // Cardinal 2D moves are discrete; do not leave their last step's pace on-screen.
+ if(discrete&&value!==0)display.timer=setTimeout(()=>showRoadSpeed(car,0),180);
+}
 const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const cardinal=(n:number)=>wrapRoadYaw(Math.round(n)) as Heading;
 const yawOf=(car:RoadVehicleState)=>car.yaw??car.heading;
 export function stopRoadVehicleDrive(car:RoadVehicleState|undefined) {
- if(car)motion.delete(car);
+ if(car){motion.delete(car);showRoadSpeed(car,0);}
 }
 export function copyRoadVehiclePresentation(from:RoadVehicleState|undefined,to:RoadVehicleState|undefined) {
  if(!from||!to)return;
+ // The local HUD uses the live read-only signal; no speed enters save/room snapshots.
+ speedDisplays.set(to,speedDisplayStore(from));
  const previous=transitions.get(from);
  if(previous)transitions.set(to,previous);
 }
@@ -75,7 +101,10 @@ export function steerRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,dx:nu
  if(!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now-car.lastStep<ROAD_VEHICLE_STEP_MS)return false;
  const result=earthRoadDriveStep(w,{x:Math.floor(car.x)+.5,y:car.y,z:Math.floor(car.z)+.5},dx,dz);
  if(!result.ok)return false;
- stopRoadVehicleDrive(car);transitions.delete(car);delete car.yaw;
+ const distance=Math.hypot(result.point.x-car.x,result.point.z-car.z);
+ const elapsed=now-car.lastStep;
+ motion.delete(car);transitions.delete(car);delete car.yaw;
+ showRoadSpeed(car,distance*1000/elapsed,true);
  return applyRoadStep(w,p,car,result.point,dx===1?1:dx===-1?3:dz===1?2:0,surface2D,now);
 }
 function applyRoadStep(w:World,p:Adventurer,car:RoadVehicleState,point:RoadDrivePoint,heading:Heading,surface2D:boolean,now:number) {
@@ -114,6 +143,7 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
    }
    point=slice.point;angle=next.yaw;state.speed=next.speed;
  }
+ showRoadSpeed(car,state.speed);
  if(point===from&&angle===yaw)return false;
  // When a tick bends sharply at an exact grid boundary, interpolate yaw
  // but not via an unchecked shortcut across the corner of two cells.
@@ -160,7 +190,7 @@ export function localRoadVehicleCommand(w:World,p:Adventurer,command:RoadVehicle
  if(command==='exit')return exitRoadVehicle(w,p,c,now);
  // Emergency release leaves the player's position untouched; no terrain edit or teleport.
  if(command==='stow'&&!c.riderId||command==='abort'&&c.riderId===p.id){
-   delete w.roadVehicle;w.revision++;return true;
+   stopRoadVehicleDrive(c);transitions.delete(c);delete w.roadVehicle;w.revision++;return true;
  }
  return false;
 }
