@@ -1,4 +1,5 @@
 import { clamp, type Clock, type Mechanic, type State } from '../originals/model';
+import { cloudSpec, judgeCloud, type ReleaseEdge } from './cloudRelease';
 import { readCourseRally, pickCourse } from './courseRally';
 import type { ActionControl, ActionSpec, Point, World } from './types';
 
@@ -75,6 +76,7 @@ export function initialAction(spec: ActionSpec, seed: number, level: number): St
     if (spec.family === 'volley') s[S.BALL_X] += offset(spec, s, 17, 65);
   }
   s[S.EVENT] = -1;
+  if (cloudSpec(spec)) s[S.STOP] = -1;
   return s;
 }
 
@@ -202,7 +204,7 @@ function contact(s: number[], enemy: Point, now: number, kind: 1 | 2) {
 }
 export function actionInput(spec: ActionSpec, state: State, event: ActionControl, clock: Clock): State {
   const s = [...state], t = clock.now, level = tierOf(spec);
-  if (s[S.RESULT]) return s;
+  if (s[S.RESULT] || cloudSpec(spec)) return s;
   if (spec.courseChoice) {
     if (event.kind === 'stick') return s;
     const shot = courseRallyPhase(spec, s, t);
@@ -509,9 +511,24 @@ function integrate(spec: ActionSpec, s: number[], dt: number, t: number) {
   s[S.MOVED] += Math.hypot(s[S.X] - oldX, s[S.Y] - oldY) + (spec.family === 'balance' ? Math.abs(s[S.AX]) * dt * 100 : 0);
 }
 
+export function cloudActionEdge(spec: ActionSpec, state: State, edge: ReleaseEdge, now: number): State {
+  if (!cloudSpec(spec) || state[S.RESULT]) return state;
+  const s = [...state];
+  if (edge === 'press') {
+    if (state[S.STOP] < 0) { s[S.STOP] = now; s[S.EVENT] = -1; }
+  } else if (state[S.STOP] >= 0) {
+    if (edge === 'cancel') s[S.STOP] = -1;
+    else {
+      s[S.EVENT] = judgeCloud(spec, state[S.SEED], state[S.STOP], now);
+      s[S.RESULT] = s[S.EVENT] ? -1 : 1;
+    }
+  }
+  return s;
+}
+
 export function actionTick(spec: ActionSpec, state: State, clock: Clock): State {
   const s = [...state];
-  if (spec.courseChoice) {
+  if (spec.courseChoice || cloudSpec(spec)) {
     if (!s[S.RESULT]) s[S.T] = Math.max(s[S.T], clock.now);
     return s;
   }

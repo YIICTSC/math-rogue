@@ -51,7 +51,7 @@ export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, f
   const courtName = course ? `${title}。 ${course.defender === 0 ? local('左に守備', 'Guard left', 'ひだりに まもり') : local('右に守備', 'Guard right', 'みぎに まもり')}` : title;
   return <div className="asr-original asr-action-original">
     <div ref={field} className="asr-field asr-action-stage" data-family={family} data-tier={spec.tier ?? 0} data-side={isSide} data-hit={hit || undefined} data-outcome={outcome}
-      role="img" aria-label={courtName} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
+      role={spec.cloudRelease ? undefined : 'img'} aria-label={courtName} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
       <div className="asr-action-backdrop" /><div className="asr-action-atmosphere" />
       {!isSide && <div className="asr-action-floor" data-flying={family === 'flap'} />}
       {w.platforms.map((p, i) => <div className="asr-action-platform" key={i} style={{ left: `${p.x / 10}%`, top: `${p.y / 6}%`, width: `${p.w / 10}%`, height: `${(600 - p.y) / 6}%` }}><i /></div>)}

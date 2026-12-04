@@ -4,6 +4,8 @@ import type { Input } from './rules';
 import { controlsFor, resolveControl, type RushControl } from './controls';
 import { RUSH_ORIGINAL_ENTRIES, rushSpecial, shuffleRush as shuffle, takeRushAction } from './rushRotation';
 import type { ActionControl, Family } from './action/types';
+import { cloudSpec, type ReleaseEdge } from './action/cloudRelease';
+import { cloudActionEdge } from './action/physics';
 import { challengeEntry } from './action/challenge';
 
 export const READY_MS = 1500;
@@ -107,7 +109,9 @@ export function pause(stage: Stage, now: number): Stage {
   if (stage.tag === 'lobby' || stage.tag === 'results' || stage.tag === 'study') return stage;
   if (stage.pausedAt !== undefined)
     return { ...stage, since: stage.since + now - stage.pausedAt, now, pausedAt: undefined };
-  const state = stage.round.entry.game.mechanic.control?.(stage.round.state, { kind: 'stick', x: 0, y: 0 },
+  const spec = stage.round.entry.game.action;
+  const state = cloudSpec(spec) ? cloudActionEdge(spec, stage.round.state, 'cancel', playElapsed(stage))
+    : stage.round.entry.game.mechanic.control?.(stage.round.state, { kind: 'stick', x: 0, y: 0 },
     { now: playElapsed(stage), before: playElapsed(stage), dt: 0 });
   return { ...stage, pausedAt: now, round: { ...stage.round, state: state ?? stage.round.state, queuedButtons: undefined } };
 }
@@ -161,6 +165,17 @@ function actionControl(stage: Stage, now: number, event: ActionControl): Stage {
   const result = m.result?.(state);
   return result ? finish(next, now, result) : next;
 }
+export function releaseEdge(stage: Stage, now: number, edge: ReleaseEdge): Stage {
+  if (stage.tag !== 'play' || stage.pausedAt !== undefined || !cloudSpec(stage.round.entry.game.action)) return stage;
+  const live = step(stage, now);
+  if (live.tag !== 'play') return live;
+  const time = playElapsed(live), state = cloudActionEdge(stage.round.entry.game.action, live.round.state, edge, time);
+  const action = edge === 'release' && live.round.entry.game.mechanic.result?.(state) ? { index: 4, at: time } : live.round.action;
+  const next = { ...live, round: { ...live.round, state, action } };
+  const result = live.round.entry.game.mechanic.result?.(state);
+  return result ? finish(next, now, result) : next;
+}
+
 export const steer = (stage: Stage, now: number, x: number, y: number): Stage => actionControl(stage, now, { kind: 'stick', x, y });
 
 export function step(stage: Stage, timestamp: number, input?: Input): Stage {

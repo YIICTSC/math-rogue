@@ -1,8 +1,9 @@
+import { cloudReading, cloudRate, type ReleaseEdge } from '../../src/mini-games/after-school-rush/action/cloudRelease';
 import type { Active } from '../../src/mini-games/after-school-rush/engine';
 import { actionWorld, courseRallyPhase, duelPhase, meleeReach, fishX, fishingWindow, golfMeter, nextBeat, noteLane, parryPhase, parryWindow, pitchBall, pitchPeriod, S, timingGoal, timingX } from '../../src/mini-games/after-school-rush/action/physics';
 export function actionDriver(stage: Active) {
   const s = stage.round.state, spec = stage.round.entry.game.action!, world = actionWorld(spec, s), t = s[S.T];
-  let x = 0, y = 0, a = false, b = false;
+  let x = 0, y = 0, a = false, b = false, edge: ReleaseEdge | undefined;
   const dx = (to: number, from: number, margin = 15) => Math.abs(to - from) < margin ? 0 : Math.sign(to - from);
   const toward = (tx: number, ty: number) => {
     const vx = tx - s[S.X], vy = ty - (s[S.Y] - 35), len = Math.hypot(vx, vy);
@@ -81,6 +82,15 @@ export function actionDriver(stage: Active) {
       break;
     }
     case 'golf': {
+      if (spec.cloudRelease) {
+        const w = cloudReading(spec,s[S.SEED],s[S.STOP],t);
+        if(s[S.STOP]<0){
+          const future=t+w.target/cloudRate;
+          if(cloudReading(spec,s[S.SEED],0,future).roof)edge='press';
+        }else if(w.fit&&w.roof)edge='release';
+        else if(w.height>w.target+.073)edge='cancel';
+        break;
+      }
       x = dx(world.goal.y, s[S.ANGLE], 4);
       if (s[S.PHASE] === 0) a = Math.abs(s[S.ANGLE] - world.goal.y) < 10;
       else if (s[S.PHASE] === 1) a = Math.abs(golfMeter(s) - (world.goal.x-140)/1000) < .035;
@@ -119,5 +129,5 @@ export function actionDriver(stage: Active) {
       break;
     }
   }
-  return { x, y, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
+  return { x, y, edge, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
 }

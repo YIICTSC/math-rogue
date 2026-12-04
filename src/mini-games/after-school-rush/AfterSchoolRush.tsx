@@ -20,12 +20,14 @@ import { ActionBoard } from './action/ActionBoard';
 import { OriginalBoard } from './OriginalBoard';
 import { rushCategory } from './rushRotation';
 import { S } from './action/physics';
+import { CloudReleaseControl } from './action/CloudReleaseBoard';
+import { cloudSpec, type ReleaseEdge } from './action/cloudRelease';
 import { actionVoiceFor, castFor, directionFor, soundFor } from './direction';
 import { RushPortrait } from './RoundEffects';
 import { battleSpritePaths, usesDashMovement } from './actorSprite';
 import { TITLE_TRACK, musicFor } from './music';
 import {
-  control, steer, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
+  control, steer, releaseEdge, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
 } from './engine';
 import './after-school-rush.css';
 import './round-effects.css';
@@ -291,7 +293,28 @@ export default function AfterSchoolRush({
     const keys = heldKeys.current;
     steering(Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')), Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp')));
   }
+  const chargeOwner = useRef<{ source: string; round: number; since: number } | null>(null);
+  function charge(edge: ReleaseEdge, source: string) {
+    const current = stageRef.current;
+    if (current.tag !== 'play' || current.pausedAt !== undefined || !cloudSpec(current.round.entry.game.action)) { chargeOwner.current = null; return; }
+    const previous = chargeOwner.current;
+    const same = previous?.round === current.run.number && previous.since === current.since;
+    if (edge === 'press') {
+      if (same && current.round.state[S.STOP] >= 0) return;
+      chargeOwner.current = { source, round: current.run.number, since: current.since };
+    } else {
+      if (!same || source !== 'blur' && previous.source !== source) return;
+      chargeOwner.current = null;
+    }
+    show(releaseEdge(current, performance.now(), edge));
+  }
   function keyup(event: React.KeyboardEvent) {
+    const current = stageRef.current;
+    if ('round' in current && cloudSpec(current.round.entry.game.action) && ['z', ' '].includes(event.key.toLowerCase()) && chargeOwner.current) {
+      event.preventDefault(); event.stopPropagation();
+      charge('release', 'key:'+event.key.toLowerCase());
+      return;
+    }
     if (event.key.startsWith('Arrow')) { heldKeys.current.delete(event.key); keyAxes(); }
   }
   function keydown(event: React.KeyboardEvent) {
@@ -303,6 +326,13 @@ export default function AfterSchoolRush({
       return;
     }
     if ((current.tag !== 'play' && current.tag !== 'ready') || current.pausedAt !== undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (cloudSpec(current.round.entry.game.action)) {
+      const key = event.key.toLowerCase();
+      if (key === 'z' || key === ' ') {
+        event.preventDefault(); event.stopPropagation(); if (!event.repeat) charge('press', 'key:'+key);
+      }
+      return;
+    }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault(); event.stopPropagation();
       if (!current.round.entry.game.action) {
@@ -324,7 +354,7 @@ export default function AfterSchoolRush({
     if (command) { event.preventDefault(); event.stopPropagation(); if (!event.repeat) input(command); }
   }
   useEffect(() => {
-    const release = () => { heldKeys.current.clear(); steering(0, 0); };
+    const release = () => { heldKeys.current.clear(); steering(0, 0); charge('cancel', 'blur'); };
     window.addEventListener('blur', release);
     return () => window.removeEventListener('blur', release);
   }, []);
@@ -372,7 +402,7 @@ export default function AfterSchoolRush({
 
   return (
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
-      data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup}
+      data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) charge('cancel','blur');}}
       data-gamepad-navigation-root={studying ? undefined : true} data-gamepad-initial-scope={`mini-rush-${stage.tag}-${paused}-${menu}-${activeKey}`}
       aria-label={title} lang={languageMode === 'ENGLISH' ? 'en' : 'ja'}>
       {stage.tag === 'lobby' && <div className="asr-lobby">
@@ -456,9 +486,11 @@ export default function AfterSchoolRush({
               entry={stage.round.entry} state={stage.round.state} elapsed={elapsed} mode={languageMode}
               select={selectOriginal} action={stage.round.action} outcome={stage.outcome}
               cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
+          {cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
+            enabled={stage.tag==='play'&&!paused} held={stage.round.state[S.STOP]>=0} onEdge={charge}/> :
           <VirtualControls key={`controls-${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             elapsed={elapsed} mode={languageMode} cursor={stage.round.cursor ?? 0} canUndo={!!stage.round.history?.length}
-            enabled={(stage.tag === 'play' || stage.tag === 'ready') && !paused} onControl={input} onSteer={steering} />
+            enabled={(stage.tag === 'play' || stage.tag === 'ready') && !paused} onControl={input} onSteer={steering} />}
           <RoundBroadcast stage={stage} mode={languageMode} />
         </section>
         {paused && <div className="asr-pause" role="dialog" aria-modal="true" aria-label={l('一時停止', 'Paused', 'いちじていし')} data-gamepad-modal>

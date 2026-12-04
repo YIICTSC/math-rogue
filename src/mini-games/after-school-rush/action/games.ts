@@ -230,7 +230,11 @@ function makeGame(row: Design, id: string, variant: number, boss = false, readin
     b: L('← 左へ返す', '← Return left', '← ひだりへ かえす'),
     stick: L('守備がいない側へ', 'Return away from the defender', 'まもりが いない ほうへ'),
   });
-  return { id, title: L(ja, en, reading), cue: courseChoice
+  const cloudRelease = family === 'golf' && id === 'cross-4' && variant === 215;
+  if (cloudRelease) { spec.cloudRelease = true; spec.axis = 'none'; }
+  return { id, title: L(ja, en, reading), cue: cloudRelease
+    ? L('押し続けて気球を上げ、指定の雲で離そう！', 'Hold to raise the balloon. Release at the marked cloud!', 'おしつづけて ききゅうを あげ、しるしの くもで はなそう！')
+    : courseChoice
     ? L('「返せ！」で守備がいない側へ', 'On “Return!”, choose the open side', '「かえせ！」で まもりが いない ほうへ') : settings.cue, genre: boss ? 'boss' : family === 'rhythm' ? 'rhythm' : 'motion',
     icon: settings.icon, seconds: spec.seconds, boss: boss || undefined, quick: true,
     action: spec, mechanic: makeActionMechanic(spec) };
