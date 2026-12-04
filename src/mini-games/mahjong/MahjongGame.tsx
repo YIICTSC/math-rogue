@@ -56,13 +56,25 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
     speech.current?.abort();
     if(document.hidden||!audioService.canPlayConversationVoice())return;
     const signal=new AbortController();speech.current=signal;
-    void speakAuthoredConversation(MAHJONG_DECLARATIONS[event.kind],mahjongVoiceProfile(hero),signal.signal)
-      .finally(()=>{if(speech.current===signal)speech.current=null;});
+    const play=async()=>{
+      if(hero==='high-school-warrior'&&event.kind==='pon'){
+        const played=await audioService.playMahjongWarriorPon(signal.signal).catch(()=>false);
+        if(played||signal.signal.aborted||document.hidden||!audioService.canPlayConversationVoice())return;
+      }
+      await speakAuthoredConversation(MAHJONG_DECLARATIONS[event.kind],mahjongVoiceProfile(hero),signal.signal);
+    };
+    void play().finally(()=>{if(speech.current===signal)speech.current=null;});
   },[mode,table.lastDeclaration,hero]);
   useEffect(()=>{
     const hide=()=>{if(document.hidden)speech.current?.abort();};
+    const mute=()=>speech.current?.abort();
     document.addEventListener('visibilitychange',hide);
-    return ()=>{document.removeEventListener('visibilitychange',hide);speech.current?.abort();};
+    window.addEventListener('learning-rogue:sports-voice-muted',mute);
+    return ()=>{
+      document.removeEventListener('visibilitychange',hide);
+      window.removeEventListener('learning-rogue:sports-voice-muted',mute);
+      speech.current?.abort();
+    };
   },[]);
   useEffect(() => {
     if (help || (mode !== 'learn' && mode !== 'full')) return;

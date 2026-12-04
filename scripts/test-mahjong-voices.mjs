@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {createServer} from 'vite';
+// Candidate approved by listening to an MP3 encoded from this exact OGG.
+const pon=await readFile(new URL('../public/sfx/mahjong/high-school-warrior/pon.ogg',import.meta.url));
+assert.equal(pon.subarray(0,4).toString(),'OggS');
+assert.equal(createHash('sha256').update(pon).digest('hex'),'0b6ba5b5c5f130c0cbd66f86dfe6f350238fa7e43662b32a92dffdd8c3116954');
 const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null},publicDir:false,appType:'custom',logLevel:'error'});
 try{
  const load=path=>server.ssrLoadModule('/src/'+path+'.ts');
