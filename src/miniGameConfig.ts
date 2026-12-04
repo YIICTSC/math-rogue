@@ -131,9 +131,9 @@ export const MINI_GAMES: MiniGameConfig[] = [
   },
   {
     id: 'AFTER_SCHOOL_RUSH',
-    name: '放課後ミニラッシュ',
-    titleLines: ['放課後ミニラッシュ'],
-    description: 'スティックとA・Bで、走る・跳ぶ・よける！ 全240本の瞬間アクション。',
+    name: 'ミニゲームラッシュ',
+    titleLines: ['ミニゲームラッシュ'],
+    description: '見抜く、覚える、待つ、動く。数秒ごとに遊びが切り替わる瞬間判断ゲーム。',
     screen: GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH,
     threshold: 0,
     typeLabel: 'ARCADE',

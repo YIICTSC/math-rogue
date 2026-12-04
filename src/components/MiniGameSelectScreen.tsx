@@ -122,7 +122,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   TRADITIONAL: ['伝統ゲーム集', 'Traditional\nGames', 'でんとう\nあそび'],
   KOTOBA_LIFE: ['ことば日和', 'Kotoba Life', 'ことばびより'],
   GAKURO_ISLAND: ['学ロ\nアイランド', 'Gakuro Island', 'がくろ\nあいらんど'],
-  AFTER_SCHOOL_RUSH: ['放課後\nラッシュ', 'After-school\nRush', 'ほうかご\nらっしゅ'],
+  AFTER_SCHOOL_RUSH: ['ミニゲーム\nラッシュ', 'Mini-game\nRush', 'みにげーむ\nらっしゅ'],
   GO_HOME: ['帰宅ダッシュ', 'Home Dash', 'きたく\nだっしゅ'],
   SURVIVOR: ['校庭\nサバイバー', 'Schoolyard\nSurvivor', 'こうてい\nさばいばー'],
   POKER: ['放課後\nポーカー', 'After-school\nPoker', 'ほうかご\nぽーかー'],

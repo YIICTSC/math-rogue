@@ -3938,6 +3938,8 @@ const ENGLISH_DICTIONARY: Record<string, string> = {
     "にっぽんフライトスクール": "Japan Flight School",
     "日本各地で4種の飛行と空中戦闘訓練に挑戦。": "Practice four flight disciplines and aerial combat exercises across Japan.",
     "放課後ミニラッシュ": "After-School Mini Rush",
+    "ミニゲームラッシュ": "Mini-game Rush",
+    "見抜く、覚える、待つ、動く。数秒ごとに遊びが切り替わる瞬間判断ゲーム。": "Spot, remember, wait, move. A new quick challenge every few seconds.",
     "スティックとA・Bで、走る・跳ぶ・よける！ 全240本の瞬間アクション。": "Run, jump, and dodge with the stick and A/B. 240 quick action games.",
     "障害物をよけて帰宅せよ！レベルアップで教科を強化。": "Dodge obstacles and get home! Level up to strengthen subjects.",
     "迫りくる敵の大群から生き残れ！ヴァンサバ風アクション。": "Survive waves of incoming enemies in an action arena.",

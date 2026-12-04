@@ -2,7 +2,8 @@ import { CATALOG, CHAPTER_ROUNDS, chapterEntries, type Entry } from './catalog';
 import type { Clock, State } from './originals/model';
 import type { Input } from './rules';
 import { controlsFor, resolveControl, type RushControl } from './controls';
-import type { ActionControl } from './action/types';
+import { RUSH_ORIGINAL_ENTRIES, rushSpecial, shuffleRush as shuffle, takeRushAction } from './rushRotation';
+import type { ActionControl, Family } from './action/types';
 import { challengeEntry } from './action/challenge';
 
 export const READY_MS = 1500;
@@ -16,7 +17,7 @@ export const INPUT_BUFFER_MS = 250;
 export type Mode = { kind: 'rush' } | { kind: 'story'; chapter: number } | { kind: 'practice'; entry: Entry; endless?: boolean };
 export type Run = {
   elapsed?: number; mode: Mode; number: number; misses: number; streak: number; deck: Entry[];
-  score: number; wins: number; bestStreak: number; completed: boolean; seed: number; bosses: number;
+  score: number; wins: number; bestStreak: number; completed: boolean; seed: number; bosses: number; lastRushAction?: Family;
 };
 export type Outcome = 'clear' | 'mistake' | 'time';
 export type Active = {
@@ -26,17 +27,8 @@ export type Active = {
 export type Stage = { tag: 'lobby' } | Active | { tag: 'results'; run: Run }
   | { tag: 'study'; run: Run; last: Entry };
 
-function shuffle<T>(items: readonly T[], seed: number) {
-  const result = [...items]; let value = seed >>> 0;
-  for (let i = result.length - 1; i > 0; i--) {
-    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-    const j = value % (i + 1); [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-/** Every normal stage is a physical action challenge. */
-export const RUSH_ENTRIES = CATALOG.filter(entry => !entry.game.boss);
+const RUSH_ACTIONS = CATALOG.filter(entry => !entry.game.boss);
+export const RUSH_ENTRIES = [...RUSH_ACTIONS, ...RUSH_ORIGINAL_ENTRIES];
 
 export function difficulty(run: Run) {
   if (run.mode.kind === 'practice') return run.mode.endless ? Math.min(4,Math.floor((run.elapsed??0)/20000)) : 0;
@@ -60,15 +52,23 @@ function makeStoryDeck(chapter: number, seed: number) {
 }
 
 function nextRound(run: Run, now: number, last?: Entry): Active {
-  const deck = run.deck.length ? [...run.deck] : shuffle(RUSH_ENTRIES, run.seed + run.number * 65537);
+  const deck = [...run.deck];
   const bossRound = run.mode.kind === 'rush' && run.number % RUSH_BLOCK === 0;
-  if (!bossRound && run.mode.kind === 'rush') {
-    const different = deck.findIndex(entry => entry.key !== last?.key
-      && entry.game.action?.family !== last?.game.action?.family && (run.number !== 1 || entry.game.action?.family === 'run'));
-    if (different > 0) [deck[0], deck[different]] = [deck[different], deck[0]];
+  const slot=(run.number-1)%RUSH_BLOCK, block=Math.floor((run.number-1)/RUSH_BLOCK);
+  let base:Entry;
+  if(run.mode.kind==='practice') base=run.mode.entry;
+  else if(run.mode.kind==='story') base=deck.shift()!;
+  else {
+    const bosses=shuffle(CATALOG.filter(entry=>entry.game.boss),run.seed);
+    const nextBoss=bosses[block%bosses.length];
+    if(bossRound)base=nextBoss;
+    else if(slot===1||slot===3||slot===5)base=rushSpecial(run.seed,block,slot);
+    else {
+      base=takeRushAction(deck,RUSH_ACTIONS,run.seed+run.number*65537,run.number===1,
+        [run.lastRushAction,last?.game.action?.family,slot===RUSH_BLOCK-2?nextBoss.game.action?.family:undefined]);
+      run={...run,lastRushAction:base.game.action?.family};
+    }
   }
-  const bosses = shuffle(CATALOG.filter(entry => entry.game.boss), run.seed);
-  const base = run.mode.kind==='practice' ? run.mode.entry : bossRound ? bosses[(run.number / RUSH_BLOCK - 1) % bosses.length] : deck.shift()!;
   const seed = (run.seed + Math.imul(run.number, 2654435761)) >>> 0;
   const entry = challengeEntry(base, difficulty(run), seed);
   const seconds = entry.game.seconds ?? 10;

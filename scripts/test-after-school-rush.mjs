@@ -1,7 +1,7 @@
 import assert from'node:assert/strict';import{build}from'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/discovery';export * from './src/mini-games/after-school-rush/action/physics';export * from './src/mini-games/after-school-rush/action/challenge';export * from './scripts/fixtures/rush-action-driver';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
-assert.equal(E.CATALOG.length,240);assert.equal(new Set(E.CATALOG.map(e=>e.key)).size,240);assert.equal(E.RUSH_ENTRIES.length,230);assert(E.CATALOG.every(e=>e.game.action&&e.game.mechanic.control));assert.equal(new Set(E.CATALOG.map(e=>e.game.action.family)).size,28);
+assert.equal(E.CATALOG.length,240);assert.equal(new Set(E.CATALOG.map(e=>e.key)).size,240);assert.equal(E.RUSH_ENTRIES.length,238);assert(E.CATALOG.every(e=>e.game.action&&e.game.mechanic.control));assert.equal(new Set(E.CATALOG.map(e=>e.game.action.family)).size,28);
 function start(entry,seed=1,level=0){let s=E.start({kind:'practice',entry},0,seed);s=E.step(s,E.readyDuration(s));const tuned=E.challengeEntry(entry,level,seed);s.round.entry=tuned;s.round.state=tuned.game.mechanic.initialFor(seed,level);s.round.duration=tuned.game.seconds*1000;s.round.speed=entry.game.boss?1:1+level*.1;return s;}
 // Challenge construction changes real scenarios without mutating the library.
 const catalogBefore=JSON.stringify(E.CATALOG.map(e=>e.game.action));
@@ -24,7 +24,8 @@ assert.equal(JSON.stringify(E.CATALOG.map(e=>e.game.action)),catalogBefore,'Libr
 let progression=E.start({kind:'rush'},0,55);
 for(let number=1;number<=41;number++){
  assert.equal(progression.tag,'ready');assert.equal(progression.run.number,number);
- assert.equal(progression.round.entry.game.action.tier,Math.min(4,Math.floor((number-1)/8)));
+ if(progression.round.entry.game.action)assert.equal(progression.round.entry.game.action.tier,Math.min(4,Math.floor((number-1)/8)));
+ else assert.equal((number-1)%2,1);
  progression={...progression,tag:'feedback',outcome:'clear',since:progression.now};
  progression=E.step(progression,progression.now+E.feedbackDuration(progression)+1);
  if(progression.tag==='study')progression=E.resumeAfterStudy(progression,progression.now+1);

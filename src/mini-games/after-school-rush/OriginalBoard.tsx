@@ -27,6 +27,7 @@ export function OriginalBoard({
   action,
   outcome,
   preview,
+  cursor,
   feedbackElapsed = 0,
 }: {
   entry: Entry;
@@ -37,6 +38,7 @@ export function OriginalBoard({
   action?: Action;
   outcome?: Outcome;
   preview?: boolean;
+  cursor?: number;
   feedbackElapsed?: number;
 }) {
   const { mechanic, genre } = entry.game;
@@ -55,6 +57,7 @@ export function OriginalBoard({
     </>
   );
   const count = scene.buttons.length;
+  const memorizing = genre === 'memory' && scene.buttons.length > 0 && scene.buttons.every(value => value.disabled);
   const cols = mechanic.layout === 'grid'
     ? count === 8 ? 4 : count === 4 ? 2 : count >= 6 ? 3 : Math.max(1, count)
     : count > 5 ? Math.ceil(count / 2) : Math.max(1, count);
@@ -75,6 +78,7 @@ export function OriginalBoard({
             data-asr-index={i}
             data-gamepad-initial-choice={i === 0 && !locked || undefined}
             data-mark={value.mark}
+            data-asr-cursor={cursor === i || undefined}
             data-struck={i === chosen || undefined}
             aria-label={label}
             aria-disabled={locked || value.disabled || undefined}
@@ -96,6 +100,7 @@ export function OriginalBoard({
       className="asr-original"
       data-layout={mechanic.layout}
       data-genre={genre}
+      data-asr-memory-phase={genre === 'memory' ? memorizing ? 'memorize' : 'recall' : undefined}
       data-game={entry.key}
       data-view={view}
       data-set={set}
@@ -122,11 +127,11 @@ export function OriginalBoard({
             <div className="asr-space-horizon" />
           </div>
           {action && chosen >= 0 && <div className="asr-field-ripple" key={action.at} aria-hidden="true" />}
-          <div className="asr-object-position">
+          {genre !== 'memory' && <div className="asr-object-position">
             <div key={chosen >= 0 ? action?.at : 'idle'} className="asr-object-pose" data-acting={chosen >= 0}>
               <Sprite name={prop} className="asr-field-object" />
             </div>
-          </div>
+          </div>}
         </>}
         {!stagedActor && view !== 'first-person' && <div className="asr-actor-edge">{actor}</div>}
         {!preview && <RoundEffects {...{ entry, elapsed, action, outcome, feedbackElapsed }} />}

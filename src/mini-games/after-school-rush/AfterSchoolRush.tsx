@@ -8,15 +8,17 @@ import { audioService, type BgmPlaybackOptions } from '../../services/audioServi
 import { GameMode } from '../../types';
 import { assetUrl } from '../../utils/assetPaths';
 import { gameText, translate } from './copy';
-import { Sprite, type Localize } from './art';
-import { controlsFor, type RushControl } from './controls';
+import { CHOICE_KEYS, Sprite, type Localize } from './art';
+import { stickDirection, type RushControl } from './controls';
 import { VirtualControls } from './VirtualControls';
-import { CATALOG, canPlayChapter, CHAPTER_ROUNDS, readStory, THEMES } from './catalog';
+import { canPlayChapter, CHAPTER_ROUNDS, readStory, THEMES } from './catalog';
 import { RUSH_BEST_KEY, STORY_KEY, type Prop } from './rules';
 import { GENRES, type Genre } from './originals/model';
 import ChapterMenu from './ChapterMenu';
 import { readDiscovery, recordEncounter } from './discovery';
 import { ActionBoard } from './action/ActionBoard';
+import { OriginalBoard } from './OriginalBoard';
+import { rushCategory } from './rushRotation';
 import { S } from './action/physics';
 import { actionVoiceFor, castFor, directionFor, soundFor } from './direction';
 import { RushPortrait } from './RoundEffects';
@@ -27,11 +29,15 @@ import {
 } from './engine';
 import './after-school-rush.css';
 import './round-effects.css';
+import './playfield.css';
+import './action-pieces.css';
+import './depth-pieces.css';
 import './arcade.css';
 import './action/action.css';
+import './mix-rush.css';
 
-const TITLE_ART = 'sprites/after-school-rush/title-v1.webp';
-const TITLE_ICON = 'sprites/after-school-rush/menu-icon-v1.webp';
+const TITLE_ART = 'sprites/after-school-rush/title-microgame-rush-v2.webp';
+const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-v2.webp';
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {
@@ -72,7 +78,7 @@ export default function AfterSchoolRush({
   const [genre, setGenre] = useState<Genre | ''>('');
   const [best, setBest] = useState(readBest);
   const l: Localize = (ja, en, hira) => translate(languageMode, [ja, en, hira]);
-  const title = l('放課後ミニラッシュ', 'After-School Mini Rush', 'ほうかごミニラッシュ');
+  const title = l('ミニゲームラッシュ', 'Mini-game Rush', 'みにげーむらっしゅ');
 
   // WebView audio can be interrupted or unavailable during a screen transition.
   // Its recovery must never prevent a control or a round transition from committing.
@@ -101,10 +107,10 @@ export default function AfterSchoolRush({
     }
     if (next.tag === 'study') setQuizCorrect(null);
     sound(() => {
-    if (next.tag === 'play' && old.tag === 'play' && next.round.entry.key === old.round.entry.key && next.round.state[S.HP] < old.round.state[S.HP]) {
+    if (next.tag === 'play' && old.tag === 'play' && next.round.entry.game.action && next.round.entry.key === old.round.entry.key && next.round.state[S.HP] < old.round.state[S.HP]) {
       if (!foley(next.round.entry, 'hurt')) audioService.playMiniRushCue('tap');
     }
-    if (next.tag === 'play' && old.tag === 'play' && next.round.entry.key === old.round.entry.key
+    if (next.tag === 'play' && old.tag === 'play' && next.round.entry.game.action && next.round.entry.key === old.round.entry.key
       && next.round.state[S.SCORE] > old.round.state[S.SCORE] && next.round.action === old.round.action) {
       if (!foley(next.round.entry, 'score')) audioService.playMiniRushCue('collect');
     }
@@ -119,7 +125,7 @@ export default function AfterSchoolRush({
       actionAudioAt.current = -Infinity;
       voicedAction.current = false;
       const cast = castFor(next.round.entry);
-      for (const path of next.round.entry.game.action?.family==='flap' ? ['sprites/paper-plane/pilots-02.webp'] : battleSpritePaths(cast.id)) {
+      for (const path of !next.round.entry.game.action ? [] : next.round.entry.game.action.family==='flap' ? ['sprites/paper-plane/pilots-02.webp'] : battleSpritePaths(cast.id)) {
         const image = new Image(); image.src = assetUrl(path); void image.decode().catch(() => {});
       }
       const clips = (['start', 'action', 'score', 'hurt', 'clear'] as const).flatMap(event => [soundFor(next.round.entry, event, 4), soundFor(next.round.entry, event, 5)]).filter(clip => !!clip);
@@ -268,8 +274,18 @@ export default function AfterSchoolRush({
     (root?.querySelector<HTMLElement>(selector) ?? root)?.focus({ preventScroll: true });
   }, [stage.tag, roundNumber, activeKey, paused, menu, studying]);
 
+  function selectOriginal(index: number) {
+    const current = stageRef.current;
+    if (current.tag !== 'play' || current.round.entry.game.action || current.pausedAt !== undefined) return;
+    const next = step(current, performance.now(), { index });
+    show(next);
+    if ((next.tag === 'play' || next.tag === 'feedback') && next.round.action !== current.round.action) {
+      sound(() => audioService.playMiniRushCue('tap'));
+    }
+  }
   function steering(x: number, y: number) {
-    show(steer(stageRef.current, performance.now(), x, y));
+    const current = stageRef.current;
+    if ('round' in current && current.round.entry.game.action) show(steer(current, performance.now(), x, y));
   }
   function keyAxes() {
     const keys = heldKeys.current;
@@ -289,8 +305,20 @@ export default function AfterSchoolRush({
     if ((current.tag !== 'play' && current.tag !== 'ready') || current.pausedAt !== undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault(); event.stopPropagation();
-      if (!event.repeat || heldKeys.current.has(event.key)) { heldKeys.current.add(event.key); keyAxes(); }
+      if (!current.round.entry.game.action) {
+        if (!event.repeat) input(event.key.slice(5).toLowerCase() as RushControl);
+      } else if (!event.repeat || heldKeys.current.has(event.key)) { heldKeys.current.add(event.key); keyAxes(); }
       return;
+    }
+    if (!current.round.entry.game.action && current.tag === 'play') {
+      const target = event.target instanceof HTMLElement ? event.target.closest('[data-asr-choice]') : null;
+      if (target && (event.key === 'Enter' || event.key === ' ')) return;
+      const index = CHOICE_KEYS.indexOf(event.key.toUpperCase());
+      if (index >= 0) {
+        event.preventDefault(); event.stopPropagation();
+        if (!event.repeat) selectOriginal(index);
+        return;
+      }
     }
     const key = event.key.toLowerCase(), command = ['z', ' ', 'enter'].includes(key) ? 'a' : key === 'x' ? 'b' : undefined;
     if (command) { event.preventDefault(); event.stopPropagation(); if (!event.repeat) input(command); }
@@ -312,7 +340,13 @@ export default function AfterSchoolRush({
       before.ignore = Math.hypot(pad.x, pad.y) > .1; before.active = true; before.x = pad.x; before.y = pad.y; return;
     }
     if (Math.hypot(pad.x, pad.y) < .1) before.ignore = false;
-    if (!before.ignore && (!before.active || Math.abs(pad.x - before.x) > .01 || Math.abs(pad.y - before.y) > .01)) steering(pad.x, pad.y);
+    if (!before.ignore && (!before.active || Math.abs(pad.x - before.x) > .01 || Math.abs(pad.y - before.y) > .01)) {
+      if (current.round.entry.game.action) steering(pad.x, pad.y);
+      else {
+        const direction = stickDirection(pad.x, pad.y);
+        if (direction && direction !== stickDirection(before.x, before.y)) input(direction);
+      }
+    }
     before.x = pad.x; before.y = pad.y; before.active = true;
     if (pad.pressed[PAD.A]) input('a'); else if (pad.pressed[PAD.B]) input('b');
   });
@@ -321,6 +355,12 @@ export default function AfterSchoolRush({
   const theme = active ? THEMES[stage.round.entry.chapter] : null;
   const cast = active ? castFor(stage.round.entry) : null;
   const isBoss = Boolean(game?.boss);
+  const category = active ? rushCategory(stage.round.entry) : undefined;
+  const categoryName = category === 'observation' ? l('見抜く', 'OBSERVE', 'みぬく')
+    : category === 'memory' ? l('覚える', 'REMEMBER', 'おぼえる')
+    : category === 'timing' ? l('待つ', 'TIME IT', 'まつ')
+    : category === 'planning' ? l('組み立てる', 'PLAN', 'くみたてる')
+    : l('動く', 'MOVE', 'うごく');
   const isStoryResult = stage.tag === 'results' && stage.run.mode.kind === 'story';
   const resultChapter = isStoryResult && stage.run.mode.kind === 'story' ? stage.run.mode.chapter : null;
   const resultTheme = resultChapter === null ? null : THEMES[resultChapter];
@@ -349,15 +389,15 @@ export default function AfterSchoolRush({
           </div>
           <div className="asr-title-copy">
             <div className="asr-title-kicker"><img src={assetUrl(TITLE_ICON)} alt="" /><small>LEARNING ROGUE / ARCADE</small></div>
-            <h1>{languageMode === 'ENGLISH' ? title : <>{l('放課後', 'After School', 'ほうかご')}<br />ミニラッシュ</>}</h1>
-            <p>{l(`文化祭の鐘を取り戻す10章の物語。全${CATALOG.length}本のアクションに挑戦！`,
-              `A ten-chapter story to save the festival chime. ${CATALOG.length} action microgames. Stick + A / B!`,
-              `ぶんかさいの かねを とりもどす 10しょうの おはなし。${CATALOG.length}ほんの アクションに ちょうせん！`)}</p>
+            <h1>{title}</h1>
+            <p>{l('跳んだ次は、覚える。その次は、見破る。数秒ごとに別の勝ち方が待っている！',
+              'Jump, then remember, then spot what changed. Every few seconds, a new way to win.',
+              'とんだ つぎは、おぼえる。そのつぎは、みぬく。すうびょうごとに べつの あそび！')}</p>
             <div className="asr-menu">
-              <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={openStory}>
-                {l('ストーリー', 'Story', 'ストーリー')} <span aria-hidden="true">▶</span>
+              <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={() => launch({ kind: 'rush' })}>
+                {l('ミックスラッシュ', 'Mix Rush', 'ミックスラッシュ')} <small>{l('勝ち方が変わる・8本ごとにボス！', 'Switch it up. Boss every 8!', 'かちかたが かわる・8ほんごとに ボス！')}</small>
               </button>
-              <button type="button" className="asr-secondary" onClick={() => launch({ kind: 'rush' })}>{l('ラッシュ', 'Rush', 'ラッシュ')} <small>{l('数秒勝負・8本ごとにボス！', 'Quick games. Boss every 8!', 'すうびょうしょうぶ・8ほんごとにボス！')}</small></button>
+              <button type="button" className="asr-secondary" onClick={openStory}>{l('ストーリー', 'Story', 'ストーリー')}</button>
               <button type="button" className="asr-secondary" onClick={() => { setChapter(0); setGenre(''); setMenu('practice'); }}>{l('お題図鑑', 'Game Library', 'おだいずかん')}</button>
             </div>
           </div>
@@ -382,9 +422,10 @@ export default function AfterSchoolRush({
           </div>
         </header>
         <section className="asr-cabinet" data-asr-phase={stage.tag} data-asr-paused={paused || undefined}
-          data-asr-outcome={stage.outcome} aria-label={isBoss && theme ? l(...theme.boss) : gameText(languageMode, game.title)} inert={paused}>
+          data-asr-outcome={stage.outcome} data-asr-category={category} data-asr-presentation={game.action ? 'action' : 'decision'} aria-label={isBoss && theme ? l(...theme.boss) : gameText(languageMode, game.title)} inert={paused}>
           <div className="asr-cabinet-top">
-            <span><Sprite name={isBoss ? 'shield' : game.action?.item ?? game.icon} />{isBoss && theme ? l(...theme.boss) : gameText(languageMode, game.title)}</span>
+            <span><Sprite name={isBoss ? 'shield' : category === 'memory' ? 'books' : game.action?.item ?? game.icon} />{isBoss && theme ? l(...theme.boss) : gameText(languageMode, game.title)}</span>
+            {!isBoss && <span className="asr-category-chip" aria-label={l('判断の種類', 'Challenge type', 'あそびのしゅるい')}>{categoryName}</span>}
             {cast && <div className="asr-cast-credit" data-actor={cast.id}>
               <RushPortrait id={cast.id} /><span>{l(...cast.name)}</span>
             </div>}
@@ -407,10 +448,14 @@ export default function AfterSchoolRush({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
-          <ActionBoard key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
+          {game.action ? <ActionBoard key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             onCombatAspect={aspect=>{const current=stageRef.current;if(!('round' in current)||Math.abs((current.round.state[S.COMBAT_ASPECT]||0)-aspect)<.01)return;const state=[...current.round.state];state[S.COMBAT_ASPECT]=aspect;const next={...current,round:{...current.round,state}};stageRef.current=next;setStage(next);}}
             elapsed={stage.tag === 'feedback' ? stage.resolvedAt ?? 0 : elapsed}
             action={stage.round.action} outcome={stage.outcome} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} mode={languageMode} />
+            : stage.tag === 'ready' ? null : <OriginalBoard key={`${roundNumber}-${activeKey}`}
+              entry={stage.round.entry} state={stage.round.state} elapsed={elapsed} mode={languageMode}
+              select={selectOriginal} action={stage.round.action} outcome={stage.outcome}
+              cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
           <VirtualControls key={`controls-${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             elapsed={elapsed} mode={languageMode} cursor={stage.round.cursor ?? 0} canUndo={!!stage.round.history?.length}
             enabled={(stage.tag === 'play' || stage.tag === 'ready') && !paused} onControl={input} onSteer={steering} />
