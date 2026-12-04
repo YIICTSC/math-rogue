@@ -11,6 +11,8 @@ import {useGameplayGamepad,PAD} from '../../hooks/useGameplayGamepad';
 import type {IslandPoint,IslandState} from './engine';
 import IslandStick from './IslandStick';
 import './islandMuseum.css';
+import {IslandMuseumObservation} from './IslandMuseumObservation';
+import type {SeaStarObservation} from './museumObservationCard';
 
 const keys:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 type MuseumMode='walk'|'counter'|'inspect';
@@ -22,7 +24,7 @@ const notes:Record<FossilId,readonly [string,string,string]>={
  'fossil-vertebra':['中央の穴と、その周りに出ている突起が目印です。','Look for the central opening and the projections around it.','まんなかの あなと、まわりに でっぱる かたちを みつけよう。']
 };
 
-export function IslandMuseum({state,lang,study,notice,onDonate,onStudy,lowQuality}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(room:MuseumRoom,id:ExhibitId)=>void;onStudy:()=>void;lowQuality:boolean}){
+export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,onStudy,lowQuality}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(room:MuseumRoom,id:ExhibitId)=>void;onObserveSeaStar:(choice:SeaStarObservation)=>boolean;onStudy:()=>void;lowQuality:boolean}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [mode,setMode]=useState<MuseumMode>('walk'),[selected,setSelected]=useState<ExhibitId|null>(null);
  const [room,setRoom]=useState<MuseumRoom>('fossil');
@@ -120,6 +122,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy,lowQualit
      <h3 data-museum-inspected={selected}>{label(selected)}</h3>
      {room==='fossil'?<><IslandFossilPreview model={selected} label={label(selected)}/><p>{notes[selected as FossilId][lang]}</p></>:<>
       <IslandFossilPreview model={selected} label={label(selected)} habitat={room}/>
+      {room==='sea'&&selected==='seaStar'&&donated.has(selected)&&!study&&
+       <IslandMuseumObservation lang={lang} selected={state.museumSeaStarObservation} onRecord={onObserveSeaStar}/>}
       <p className="island-museum-habitat-name">{categoryIcon}{selectedStation?.label[lang]}</p>
       <p>{L('展示室に戻って、形や色、動きを見比べてみよう。','Return to the gallery and compare shape, color and movement.','てんじしつに もどって、かたち・いろ・うごきを くらべよう。')}</p>
       <div className="island-museum-habitat-choices">{selectedStation?.ids.filter(id=>donated.has(id)).map(id=><button key={id} onClick={()=>setSelected(id)} aria-pressed={id===selected}>{label(id)}</button>)}</div>
@@ -128,7 +132,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onStudy,lowQualit
    </div>}
   </div>
   <ul className="island-museum-exhibits" aria-label={L('展示一覧','Exhibit list','てんじの いちらん')}>
-   {stations.flatMap(s=>s.ids.map(id=><li key={id} data-museum-exhibit={id} data-placed={donated.has(id)} data-museum-slot={s.x+','+s.z}>{donated.has(id)?label(id):'—'}</li>))}
+   {stations.flatMap(s=>s.ids.map(id=><li key={id} data-museum-exhibit={id} data-placed={donated.has(id)} data-museum-slot={s.x+','+s.z}>{donated.has(id)?label(id):'—'}{id==='seaStar'&&donated.has(id)&&state.museumSeaStarObservation&&<span data-museum-observed> · {L('観察済み','Observed','かんさつしたよ')}</span>}</li>))}
   </ul>
  </div>;
 }

@@ -1,3 +1,4 @@
+import {normalizeSeaStarObservation} from './museumObservationCard';
 import {canWalk,getIsland,type IslandState} from './engine';
 import {FISH_IDS} from './fishCatalog';
 import {INSECT_IDS} from './insectCatalog';
@@ -16,6 +17,13 @@ export function museumExhibits(state:IslandState):MuseumExhibit[] {
 function atMuseum(state:IslandState) {
   const world=getIsland(state.seed),hall=world.entities.find(entity=>entity.id==='hall');
   return !!hall&&canWalk(world,state.position)&&Math.abs(state.position.x-hall.x)+Math.abs(state.position.z-hall.z)<=1;
+}
+
+/** Educational observation, not a quiz: every listed view is valid and nothing is charged. */
+export function recordSeaStarObservation(state:IslandState,choice:unknown):IslandState {
+  const observation=normalizeSeaStarObservation(choice,state.seaDonations.seaStar===true);
+  if(!observation||state.museumSeaStarObservation||!atMuseum(state))return state;
+  return {...state,museumSeaStarObservation:observation};
 }
 
 export function donateFossil(state:IslandState,id:string):DonationResult {

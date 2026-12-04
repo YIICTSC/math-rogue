@@ -61,7 +61,7 @@ import {digFossil,fossilSites,identifyFossil} from './fossils';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {IslandFossilPreview} from './IslandFossilPreview';
 import {IslandMuseum} from './IslandMuseum';
-import {donateFossil,donateHabitatSpecimen} from './museum';
+import {donateFossil,donateHabitatSpecimen,recordSeaStarObservation} from './museum';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIsland,getIsland,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
 import './island.css';
@@ -121,6 +121,7 @@ function persistSlot(state:IslandState,expected?:IslandState) {
     const existing=readIslandSave(current);
     if(existing&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
       if(voyageKey(existing)!==voyageKey(expected??state))return false;
+      if(existing.museumSeaStarObservation!==(expected??state).museumSeaStarObservation)return false;
       if(isStaleIslandSeasonalLedger(existing.seasonalPickups,(expected??state).seasonalPickups))return false;
       if(JSON.stringify(existing.outdoorFixtures??[])!==JSON.stringify((expected??state).outdoorFixtures??[]))return false;
       if(JSON.stringify(existing.customPonds??[])!==JSON.stringify((expected??state).customPonds??[]))return false;
@@ -515,6 +516,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='already-donated'?L('この種類はすでに寄贈済みです。','This type has already been donated.','この しゅるいは もう てんじしているよ。'):
      L('この標本は今は寄贈できません。','This specimen cannot be donated right now.','この ひょうほんは いまは わたせないよ。'));
+ };
+ const observeSeaStar=(choice:unknown)=>{
+   const base=current.current;if(!base||panel!=='museum'||studyAt.current!==null)return false;
+   const next=recordSeaStarObservation(base,choice);
+   if(next===base)return Boolean(base.museumSeaStarObservation);
+   if(!persistSlot(next,base)){setSaveFailure(true);return false;}
+   update(next);setSaveFailure(false);return true;
  };
  const openAppraisal=()=>{clearControls();setMessage('');setShownFossil(null);setPanel('appraisal');};
  const digAt=(id?:string)=>{
@@ -1120,7 +1128,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':panel==='home'?'island-sheet island-home-sheet':panel==='records'?'island-sheet island-records-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):panel==='records'?L('戻る','Back','もどる'):L('閉じる','Close','とじる')}>{panel==='records'?L('戻る','Back','もどる'):'×'}</button></header>
       {phase==='field'&&panel!=='museum'&&panel!=='resident'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&panel!=='bridges'&&panel!=='ponds'&&panel!=='outdoor'&&panel!=='highlands'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
-      {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation}/>}
+      {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
