@@ -1,3 +1,4 @@
+import {roadVehicleKind} from './roadVehicle';
 import type {World} from '../engine';
 import {earthRoadCarParts,roadCarAngle,visibleRoadCar} from './roadCarModel';
 
@@ -9,10 +10,19 @@ export function drawRoadCar(c:CanvasRenderingContext2D,w:World,tile:number,bound
  const car=visibleRoadCar(w);
  if(!car||car.x<bounds.minX||car.x>=bounds.maxX||car.z<bounds.minY||car.z>=bounds.maxY||
     height!==undefined&&Math.abs(car.y-height)>.55)return false;
+ const buggy=roadVehicleKind(car)==='buggy';
  c.save();c.translate(car.x*tile,car.z*tile);c.rotate(roadCarAngle(car.heading));
  if(overview){
-  c.fillStyle='#ffcb80';c.strokeStyle='#28333c';c.lineWidth=tile*.08;
+  c.fillStyle=buggy?'#72dfca':'#ffcb80';c.strokeStyle='#28333c';c.lineWidth=tile*.08;
   c.beginPath();c.moveTo(0,-tile*1.2);c.lineTo(tile*.7,tile*.8);c.lineTo(-tile*.7,tile*.8);c.closePath();c.fill();c.stroke();
+ }else if(buggy){
+  c.scale(tile,tile);
+  c.fillStyle='#202623';
+  for(const x of [-.48,.25])for(const z of [-.46,.15])c.fillRect(x,z,.23,.31);
+  c.fillStyle='#202c31';c.fillRect(-.265,-.41,.53,.82);
+  c.fillStyle='#f2b64b';c.fillRect(-.26,-.435,.52,.26);c.fillRect(-.24,.28,.48,.16);
+  c.strokeStyle='#49d8c0';c.lineWidth=.053;c.strokeRect(-.26,-.14,.52,.37);
+  c.fillStyle='#8e9b92';for(const x of [-.19,.025])c.fillRect(x,.03,.165,.14);
  }else{
   c.scale(tile,tile);
   for(const p of topParts){c.fillStyle=p.color;c.fillRect(p.x-p.width/2,p.z-p.depth/2,p.width,p.depth);}

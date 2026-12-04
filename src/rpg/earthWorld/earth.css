@@ -18,3 +18,17 @@
 .earth-road-speed-direction { background:#355c51; color:#e8fff3; border-radius:4px; padding:1px 4px; font-weight:700; }
 .earth-road-speed[data-speed-kmh^="-"] .earth-road-speed-direction { background:#713b26; color:#fff1c7; }
 .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"] :is(.rpg-road-key-hint,.earth-road-riding-position) {display:none;}
+
+/* In the short landscape action shelf, the buggy controls must fit on the
+   first row: do not hide dismount behind the new emergency control. */
+@media (orientation:landscape) and (max-height:550px) {
+ .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-actions:has(>.earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"]) {
+  max-width:min(380px,calc(100vw - var(--rpg-safe-left,0px) - var(--rpg-safe-right,0px) - var(--rpg-build-width,180px) - var(--rpg-camera-reserve,72px) - 16px));
+ }
+ .rpg-root--compact .earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"] {
+  gap:4px;
+ }
+ .rpg-root--compact .earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"]>button {
+  min-height:44px;padding-inline:6px;white-space:nowrap;
+ }
+}

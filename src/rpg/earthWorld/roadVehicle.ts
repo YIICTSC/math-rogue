@@ -3,11 +3,11 @@ import {ridingCart} from '../machinery';
 import {traveling} from '../transport';
 import {playerHeight,voxelWorldContains,worldMinY,worldMaxY} from '../voxel';
 import {MAX_ROAD_SUBSTEP,ROAD_METRES_PER_SECOND_TO_KMH,roadVehiclePhysics,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
-import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadParkingPoint,type RoadDrivePoint} from './roadDriving';
+import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadParkingPoint,type RoadDrivePoint,type RoadVehicleKind} from './roadDriving';
 
 /** One local solo creative Earth vehicle; never accepted as an online action. */
 export type RoadVehicleState=RoadDrivePoint&{
- projectId:string;ownerId:string;riderId?:string;heading:0|1|2|3;lastStep:number;/** Optional continuous 3D visual yaw (quarter turns). */ yaw?:number;
+ kind?:RoadVehicleKind; projectId:string;ownerId:string;riderId?:string;heading:0|1|2|3;lastStep:number;/** Optional continuous 3D visual yaw (quarter turns). */ yaw?:number;
 };
 export const ROAD_VEHICLE_STEP_MS=125;
 export const ROAD_VEHICLE_INPUT_MS=40;
@@ -15,6 +15,7 @@ type Heading=RoadVehicleState['heading'];
 type RoadMotion={speed:number;at:number};
 type RoadTransition={from:RoadDrivePoint;yaw:number;at:number;duration:number};
 const motion=new WeakMap<RoadVehicleState,RoadMotion>();
+const dockBrakes=new WeakSet<RoadVehicleState>();
 const transitions=new WeakMap<RoadVehicleState,RoadTransition>();
 type SpeedDisplay={
  value:number;timer?:ReturnType<typeof setTimeout>;listeners:Set<()=>void>;
@@ -43,8 +44,9 @@ function showRoadSpeed(car:RoadVehicleState,speed:number,discrete=false){
 const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const cardinal=(n:number)=>wrapRoadYaw(Math.round(n)) as Heading;
 const yawOf=(car:RoadVehicleState)=>car.yaw??car.heading;
+export const roadVehicleKind=(car:RoadVehicleState):RoadVehicleKind=>car.kind??'road';
 export function stopRoadVehicleDrive(car:RoadVehicleState|undefined) {
- if(car){motion.delete(car);showRoadSpeed(car,0);}
+ if(car){dockBrakes.delete(car);motion.delete(car);showRoadSpeed(car,0);}
 }
 export function copyRoadVehiclePresentation(from:RoadVehicleState|undefined,to:RoadVehicleState|undefined) {
  if(!from||!to)return;
@@ -76,9 +78,9 @@ function position(p:Adventurer,point:RoadDrivePoint,surface2D:boolean){
 }
 
 /** Caller owns one state per local project; spawning does not alter the inventory. */
-export function createRoadVehicle(w:World,p:Adventurer,now:number):RoadVehicleState|undefined{
+export function createRoadVehicle(w:World,p:Adventurer,now:number,kind:RoadVehicleKind='road'):RoadVehicleState|undefined{
  if(!eligible(w,p)||!Number.isFinite(now)||now<0)return undefined;
- const point=earthRoadParkingPoint(w,playerPoint(w,p));
+ const point=earthRoadParkingPoint(w,playerPoint(w,p),kind);
  if(!point)return undefined;
  // Start along the road, not across its width. Prefer the longest clear
  // straight segment in the loaded area; ties have a stable direction.
@@ -87,21 +89,22 @@ export function createRoadVehicle(w:World,p:Adventurer,now:number):RoadVehicleSt
  for(const h of order){
    const [dx,dz]=DIRECTIONS[h];
    let cursor=point,steps=0;
-   while(steps<8){const next=earthRoadDriveStep(w,cursor,dx,dz);if(!next.ok)break;cursor=next.point;steps++;}
+   while(steps<8){const next=earthRoadDriveStep(w,cursor,dx,dz,kind);if(!next.ok)break;cursor=next.point;steps++;}
    if(steps>longest){longest=steps;heading=h;}
  }
- return {...point,projectId:w.earthProject!.id,ownerId:p.id,heading,lastStep:now};
+ return {...point,...(kind==='buggy'?{kind}:{}),projectId:w.earthProject!.id,ownerId:p.id,heading,lastStep:now};
 }
 export function boardRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,now:number):boolean{
- if(!owned(w,p,car)||car.riderId||!Number.isFinite(now)||now<car.lastStep||!at(w,p,car)||!earthRoadParkingPoint(w,car))return false;
+ if(!owned(w,p,car)||car.riderId||!Number.isFinite(now)||now<car.lastStep||!at(w,p,car)||!earthRoadParkingPoint(w,car,roadVehicleKind(car)))return false;
  stopRoadVehicleDrive(car);transitions.delete(car);car.riderId=p.id;car.lastStep=now;
  position(p,car,p.position3D?.surface2D??true);w.revision++;return true;
 }
 export function steerRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,dx:number,dz:number,surface2D:boolean,now:number):boolean{
- if(!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now-car.lastStep<ROAD_VEHICLE_STEP_MS)return false;
- const result=earthRoadDriveStep(w,{x:Math.floor(car.x)+.5,y:car.y,z:Math.floor(car.z)+.5},dx,dz);
+ if(!owned(w,p,car)||car.riderId!==p.id||dockBrakes.has(car)||!at(w,p,car)||!Number.isFinite(now)||now-car.lastStep<ROAD_VEHICLE_STEP_MS)return false;
+ const result=earthRoadDriveStep(w,{x:Math.floor(car.x)+.5,y:car.y,z:Math.floor(car.z)+.5},dx,dz,roadVehicleKind(car));
  if(!result.ok)return false;
- const distance=Math.hypot(result.point.x-car.x,result.point.z-car.z);
+ // Cardinal buggy pace uses the validated cell step, not an extra fractional 3D-to-2D snap.
+ const distance=roadVehicleKind(car)==='buggy'?1:Math.hypot(result.point.x-car.x,result.point.z-car.z);
  const elapsed=now-car.lastStep;
  motion.delete(car);transitions.delete(car);delete car.yaw;
  showRoadSpeed(car,distance*1000/elapsed,true);
@@ -118,7 +121,7 @@ function applyRoadStep(w:World,p:Adventurer,car:RoadVehicleState,point:RoadDrive
 /** 3D local drive with bounded substeps. Legacy 2D remains a cardinal command. */
 export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:number,brake:boolean,now:number):boolean {
  const car=w.roadVehicle;
- if(!car||!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now<car.lastStep)return false;
+ if(!car||!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now<car.lastStep||dockBrakes.has(car))return false;
  let state=motion.get(car);
  if(!state||now<state.at||now-state.at>180){
    if(brake||!Number.isFinite(throttle)||!throttle){stopRoadVehicleDrive(car);return false;}
@@ -128,11 +131,11 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
  state.at=now;
  const from={x:car.x,y:car.y,z:car.z},yaw=yawOf(car);
  let point=from,angle=yaw;
- const substeps=Math.ceil(dt/MAX_ROAD_SUBSTEP);
+ const substeps=Math.ceil(dt/MAX_ROAD_SUBSTEP),kind=roadVehicleKind(car);
  for(let i=0;i<substeps;i++){
-   const next=roadVehiclePhysics(state.speed,angle,throttle,steer,brake,dt/substeps);
+   const next=roadVehiclePhysics(state.speed,angle,throttle,steer,brake,dt/substeps,kind==='buggy');
    if(!next.dx&&!next.dz){state.speed=next.speed;continue;}
-   const slice=earthRoadDriveSlice(w,point,next.dx,next.dz);
+   const slice=earthRoadDriveSlice(w,point,next.dx,next.dz,kind);
    if(!slice.ok){
      state.speed=0;
      // At a curb the vehicle can realign slowly instead of becoming wedged
@@ -155,7 +158,7 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
 /** Prototype exits onto the same clear road cell; never onto rails or unsafe terrain. */
 export function exitRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,now:number):boolean{
  if(!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now<car.lastStep)return false;
- const point=earthRoadParkingPoint(w,car);
+ const point=earthRoadParkingPoint(w,car,roadVehicleKind(car));
  if(!point)return false;
  stopRoadVehicleDrive(car);transitions.delete(car);delete car.riderId;Object.assign(car,point,{lastStep:now});position(p,point,p.position3D?.surface2D??true);w.revision++;return true;
 }
@@ -165,27 +168,34 @@ export function exitRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,now:nu
 export function restoreRoadVehicle(w:World,p:Adventurer,raw:unknown,now:number):RoadVehicleState|undefined{
  if(!raw||typeof raw!=='object'||!eligible(w,p)||!Number.isFinite(now)||now<0)return undefined;
  const c=raw as Partial<RoadVehicleState>;
- if(c.projectId!==w.earthProject?.id||c.ownerId!==p.id||typeof c.x!=='number'||typeof c.y!=='number'||typeof c.z!=='number'||
+ if(c.kind!==undefined&&c.kind!=='road'&&c.kind!=='buggy'||c.projectId!==w.earthProject?.id||c.ownerId!==p.id||typeof c.x!=='number'||typeof c.y!=='number'||typeof c.z!=='number'||
  ![c.x,c.y,c.z].every(Number.isFinite)||!Number.isSafeInteger(c.y)||
  c.yaw!==undefined&&(!Number.isFinite(c.yaw)||c.yaw<0||c.yaw>=4||cardinal(c.yaw)!==c.heading)||
  c.yaw===undefined&&(!Number.isSafeInteger(c.x-.5)||!Number.isSafeInteger(c.z-.5))||
  !voxelWorldContains(w,c.x,c.z)||c.y<worldMinY(w)||c.y>worldMaxY(w)||c.heading===undefined||![0,1,2,3].includes(c.heading))return undefined;
- const restored:RoadVehicleState={projectId:c.projectId!,ownerId:p.id,x:c.x,y:c.y,z:c.z,heading:c.heading,lastStep:now,...(c.yaw===undefined?{}:{yaw:c.yaw})};
+ const restored:RoadVehicleState={...(c.kind==='buggy'?{kind:c.kind}:{}),projectId:c.projectId!,ownerId:p.id,x:c.x,y:c.y,z:c.z,heading:c.heading,lastStep:now,...(c.yaw===undefined?{}:{yaw:c.yaw})};
  if(c.riderId===p.id&&at(w,p,restored))restored.riderId=p.id;
  return restored;
 }
 
-export type RoadVehicleCommand='place'|'board'|'exit'|'stow'|'abort';
+export type RoadVehicleCommand='place'|'place-buggy'|'board'|'exit'|'stow'|'abort'|'brake-hold'|'brake-release';
 export function localRoadVehicleCommand(w:World,p:Adventurer,command:RoadVehicleCommand,now:number):boolean{
  if(!eligible(w,p))return false;
  const c=w.roadVehicle;
- if(command==='place'){
+ if(command==='place'||command==='place-buggy'){
    if(c)return false;
-   const created=createRoadVehicle(w,p,now);
+   const created=createRoadVehicle(w,p,now,command==='place-buggy'?'buggy':'road');
    if(!created)return false;
    w.roadVehicle=created;w.revision++;return true;
  }
  if(!c||!owned(w,p,c))return false;
+ if(command==='brake-hold'||command==='brake-release'){
+   if(roadVehicleKind(c)!=='buggy'||c.riderId!==p.id||!at(w,p,c))return false;
+   if(command==='brake-hold'){
+     dockBrakes.add(c);motion.delete(c);showRoadSpeed(c,0);
+   }else dockBrakes.delete(c);
+   return true;
+ }
  if(command==='board')return boardRoadVehicle(w,p,c,now);
  if(command==='exit')return exitRoadVehicle(w,p,c,now);
  // Emergency release leaves the player's position untouched; no terrain edit or teleport.
@@ -194,9 +204,9 @@ export function localRoadVehicleCommand(w:World,p:Adventurer,command:RoadVehicle
  }
  return false;
 }
-export function canPlaceLocalRoadVehicle(w:World,p:Adventurer){return !w.roadVehicle&&eligible(w,p)&&!!earthRoadParkingPoint(w,playerPoint(w,p));}
+export function canPlaceLocalRoadVehicle(w:World,p:Adventurer,kind:RoadVehicleKind='road'){return !w.roadVehicle&&eligible(w,p)&&!!earthRoadParkingPoint(w,playerPoint(w,p),kind);}
 export function canBoardLocalRoadVehicle(w:World,p:Adventurer){
- const c=w.roadVehicle;return !!c&&owned(w,p,c)&&!c.riderId&&at(w,p,c)&&!!earthRoadParkingPoint(w,c);
+ const c=w.roadVehicle;return !!c&&owned(w,p,c)&&!c.riderId&&at(w,p,c)&&!!earthRoadParkingPoint(w,c,roadVehicleKind(c));
 }
 /** Consume movement and incompatible actions while aboard. */
 export function routeLocalRoadVehicleAction(w:World,p:Adventurer,a:Action,now:number):boolean{
