@@ -5,8 +5,9 @@ import { controlsFor, resolveControl, type RushControl } from './controls';
 import { RUSH_ORIGINAL_ENTRIES, rushSpecial, shuffleRush as shuffle, takeRushAction } from './rushRotation';
 import type { ActionControl, Family } from './action/types';
 import { cloudSpec, type ReleaseEdge } from './action/cloudRelease';
+import type { MirrorAction } from './action/labMirror';
 import type { TracePoint } from './action/rocketTrace';
-import { cloudActionEdge, routeActionDrop, rocketTraceComplete } from './action/physics';
+import { cloudActionEdge, routeActionDrop, rocketTraceComplete, labMirrorAction } from './action/physics';
 import { challengeEntry } from './action/challenge';
 
 export const READY_MS = 1500;
@@ -166,6 +167,16 @@ function actionControl(stage: Stage, now: number, event: ActionControl): Stage {
   const result = m.result?.(state);
   return result ? finish(next, now, result) : next;
 }
+export function changeLabMirror(stage:Stage,now:number,action:MirrorAction):Stage{
+  if(stage.tag!=='play'||stage.pausedAt!==undefined||!stage.round.entry.game.action?.labMirror)return stage;
+  const live=step(stage,now);
+  if(live.tag!=='play')return live;
+  const m=live.round.entry.game.mechanic, state=labMirrorAction(stage.round.entry.game.action,live.round.state,action);
+  const next={...live,round:{...live.round,state}};
+  const result=m.result?.(state);
+  return result?finish(next,now,result):next;
+}
+
 export function submitRocketTrace(stage:Stage,now:number,points:readonly TracePoint[]):Stage{
   if(stage.tag!=='play'||stage.pausedAt!==undefined||!stage.round.entry.game.action?.rocketTrace)return stage;
   const live=step(stage,now);

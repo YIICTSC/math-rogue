@@ -34,7 +34,7 @@ console.log('PASS all 240 scenarios evolve at later tiers; five-tier production 
 const fails=[];
 for(const entry of E.CATALOG)for(const seed of[1,22,87])for(const level of[0,1,2,3,4]){
  let s=start(entry,seed,level),loops=0;
- while(s.tag==='play'&&loops++<1200){const d=E.actionDriver(s);s=E.steer(s,s.now,d.x,d.y);if(d.trace)s=E.submitRocketTrace(s,s.now,d.trace);if(d.drop)s=E.dropNotebookRoute(s,s.now,d.drop.piece,d.drop.slot);if(d.edge)s=E.releaseEdge(s,s.now,d.edge);if(d.a)s=E.control(s,s.now,'a');if(d.b)s=E.control(s,s.now,'b');s=E.step(s,s.now+16/s.round.speed);}
+ while(s.tag==='play'&&loops++<1200){const d=E.actionDriver(s);s=E.steer(s,s.now,d.x,d.y);if(d.mirror)s=E.changeLabMirror(s,s.now,d.mirror);if(d.trace)s=E.submitRocketTrace(s,s.now,d.trace);if(d.drop)s=E.dropNotebookRoute(s,s.now,d.drop.piece,d.drop.slot);if(d.edge)s=E.releaseEdge(s,s.now,d.edge);if(d.a)s=E.control(s,s.now,'a');if(d.b)s=E.control(s,s.now,'b');s=E.step(s,s.now+16/s.round.speed);}
  if(s.outcome!=='clear')fails.push({key:entry.key,family:entry.game.action.family,variant:entry.game.action.variant,seed,level,outcome:s.outcome,t:s.round.state[E.S.T],hp:s.round.state[E.S.HP],score:s.round.state[E.S.SCORE],x:s.round.state[E.S.X],y:s.round.state[E.S.Y],ball:[s.round.state[E.S.BALL_X],s.round.state[E.S.BALL_Y]]});
  else{const score=s.run.score;assert.equal(E.control(s,s.now+1,'a').run.score,score);}
 }
@@ -64,7 +64,7 @@ for (let chapter=0;chapter<10;chapter++) {
     if(s.tag==='ready') {s=E.step(s,s.since+E.readyDuration(s)+1);continue;}
     if(s.tag==='feedback') {assert.equal(s.outcome,'clear','story chapter '+chapter+' round '+s.run.number);cleared++;s=E.step(s,s.since+E.feedbackDuration(s)+1);continue;}
     assert.equal(s.tag,'play');
-    const d=E.actionDriver(s);s=E.steer(s,s.now,d.x,d.y);if(d.trace)s=E.submitRocketTrace(s,s.now,d.trace);if(d.drop)s=E.dropNotebookRoute(s,s.now,d.drop.piece,d.drop.slot);if(d.edge)s=E.releaseEdge(s,s.now,d.edge);if(d.a)s=E.control(s,s.now,'a');if(d.b)s=E.control(s,s.now,'b');s=E.step(s,s.now+16/s.round.speed);
+    const d=E.actionDriver(s);s=E.steer(s,s.now,d.x,d.y);if(d.mirror)s=E.changeLabMirror(s,s.now,d.mirror);if(d.trace)s=E.submitRocketTrace(s,s.now,d.trace);if(d.drop)s=E.dropNotebookRoute(s,s.now,d.drop.piece,d.drop.slot);if(d.edge)s=E.releaseEdge(s,s.now,d.edge);if(d.a)s=E.control(s,s.now,'a');if(d.b)s=E.control(s,s.now,'b');s=E.step(s,s.now+16/s.round.speed);
   }
   assert.equal(s.tag,'results','chapter '+chapter+' finishes');assert.equal(cleared,8);assert(s.run.completed,'chapter boss completed');
 }

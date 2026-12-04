@@ -1,4 +1,5 @@
 import { clamp, type Clock, type Mechanic, type State } from '../originals/model';
+import { evaluateBeam, labMirrorCourse, type MirrorAction } from './labMirror';
 import { replayTrace, rocketTrace, type TracePoint } from './rocketTrace';
 import { notebookRoute, routeCompletion, ROUTE_START } from './notebookRoute';
 import { cloudSpec, judgeCloud, type ReleaseEdge } from './cloudRelease';
@@ -79,6 +80,7 @@ export function initialAction(spec: ActionSpec, seed: number, level: number): St
   }
   s[S.EVENT] = -1;
   if (cloudSpec(spec)) s[S.STOP] = -1;
+  if (spec.labMirror) s[S.MASK] = labMirrorCourse(tierOf(spec),seed).initial;
   return s;
 }
 
@@ -206,7 +208,7 @@ function contact(s: number[], enemy: Point, now: number, kind: 1 | 2) {
 }
 export function actionInput(spec: ActionSpec, state: State, event: ActionControl, clock: Clock): State {
   const s = [...state], t = clock.now, level = tierOf(spec);
-  if (s[S.RESULT] || spec.notebookRoute || spec.rocketTrace || cloudSpec(spec)) return s;
+  if (s[S.RESULT] || spec.notebookRoute || spec.rocketTrace || spec.labMirror || cloudSpec(spec)) return s;
   if (spec.courseChoice) {
     if (event.kind === 'stick') return s;
     const shot = courseRallyPhase(spec, s, t);
@@ -513,6 +515,19 @@ function integrate(spec: ActionSpec, s: number[], dt: number, t: number) {
   s[S.MOVED] += Math.hypot(s[S.X] - oldX, s[S.Y] - oldY) + (spec.family === 'balance' ? Math.abs(s[S.AX]) * dt * 100 : 0);
 }
 
+export function labMirrorAction(spec:ActionSpec,state:State,action:MirrorAction):State{
+  if(!spec.labMirror||state[S.RESULT])return state;
+  const course=labMirrorCourse(tierOf(spec),state[S.SEED]);
+  if(action.kind==='toggle'){
+    if(!Number.isInteger(action.index)||action.index<0||action.index>=course.mirrors.length)return state;
+    const next=[...state];next[S.MASK]^=1<<action.index;next[S.EVENT]=-1;return next;
+  }
+  const result=evaluateBeam(course,state[S.MASK]), next=[...state];
+  next[S.EVENT]=result.passed?0:result.errors.includes('hazard')?2:result.errors.includes('loop')?3:1;
+  if(result.passed){next[S.SCORE]=1;win(next);}
+  return next;
+}
+
 export function rocketTraceComplete(spec:ActionSpec,state:State,points:readonly TracePoint[]):State{
   if(!spec.rocketTrace||state[S.RESULT])return state;
   const c=rocketTrace(tierOf(spec),state[S.SEED]), trace=replayTrace(c,points);
@@ -547,7 +562,7 @@ export function cloudActionEdge(spec: ActionSpec, state: State, edge: ReleaseEdg
 
 export function actionTick(spec: ActionSpec, state: State, clock: Clock): State {
   const s = [...state];
-  if (spec.courseChoice || spec.notebookRoute || spec.rocketTrace || cloudSpec(spec)) {
+  if (spec.courseChoice || spec.notebookRoute || spec.rocketTrace || spec.labMirror || cloudSpec(spec)) {
     if (!s[S.RESULT]) s[S.T] = Math.max(s[S.T], clock.now);
     return s;
   }

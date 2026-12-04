@@ -1,0 +1,14 @@
+.asr-lab-mirror{position:absolute;inset:11% 5% 12%;z-index:8;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:4px;color:#fff7dc;pointer-events:none}
+.asr-lab-mirror output{padding:.2em .6em;background:#242244;border-radius:7px;text-align:center;font-size:clamp(.7rem,4cqh,1.1rem);font-weight:900}
+.asr-mirror-grid{position:relative;width:min(100%,104cqh);min-width:min(100%,230px);height:100%;min-height:164px;border:2px solid #aaaeea;border-radius:8px;background:#162342db;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.asr-mirror-grid>button,.asr-mirror-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:.5px solid #a7b6ea88;font-size:clamp(.85rem,7cqh,1.6rem);line-height:1;color:#fff8d7}
+.asr-mirror-grid>button{min-height:44px;pointer-events:auto;touch-action:manipulation;background:#3f3358;border:1px solid #ffeab2;z-index:1;font-weight:900;border-radius:6px;padding:0}
+.asr-mirror-grid>button>span{pointer-events:none}
+.asr-mirror-cell[data-hazard]{background:repeating-linear-gradient(135deg,#783e52 0 6px,#572b46 6px 12px);color:#fff4d6;font-weight:900}
+.asr-mirror-cell[data-split]{font-weight:900;background:#31385b}
+.asr-mirror-cell[data-lit]{color:#22263c;background:#ffe082;font-weight:900}
+.asr-mirror-beams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+.asr-mirror-beams polyline{fill:none;stroke:#fff3a7;stroke-width:.055;stroke-linecap:round;stroke-linejoin:round}
+.asr-lab-mirror>button{min-height:44px;min-width:112px;pointer-events:auto;touch-action:manipulation;border-radius:9px;border:2px solid #2d244b;background:#ffdf8c;color:#2a2344;font-weight:900}
+.asr-lab-mirror button:focus-visible{outline:3px solid white;outline-offset:-1px}
+@media (orientation:landscape) and (max-height:430px){.asr-lab-mirror{inset:3% 4% 3%;grid-template-columns:minmax(6rem,1fr) minmax(230px,1.4fr) minmax(7rem,1fr);grid-template-rows:1fr;align-items:center}.asr-mirror-grid{height:100%;min-height:178px}}

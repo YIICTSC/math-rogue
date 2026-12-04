@@ -1,3 +1,5 @@
+import { LabMirrorBoard } from './LabMirrorBoard';
+import type { MirrorAction } from './labMirror';
 import { RocketTraceBoard } from './RocketTraceBoard';
 import type { TracePoint } from './rocketTrace';
 import {useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
@@ -21,18 +23,18 @@ const at = (p: Point): CSSProperties => ({ left: `${p.x / 10}%`, top: `${p.y / 6
 function ObjectArt({ p, art, className = '', children }: { p: Point; art: ArtName; className?: string; children?: ReactNode }) {
   return <div className={`asr-action-object ${className}`} style={at(p)}><Sprite name={art} />{children}</div>;
 }
-export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, feedbackElapsed = 0,onCombatAspect,routeEnabled=false,onRouteDrop,onTraceSubmit }: {
-  entry: Entry; state: State; elapsed: number; mode: LanguageMode; action?: Action; outcome?: Outcome; feedbackElapsed?: number;onCombatAspect?:(aspect:number)=>void;routeEnabled?:boolean;onRouteDrop?:(piece:number,slot:number)=>void;onTraceSubmit?:(points:readonly TracePoint[])=>void;
+export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, feedbackElapsed = 0,onCombatAspect,routeEnabled=false,onRouteDrop,onTraceSubmit,onMirrorAction }: {
+  entry: Entry; state: State; elapsed: number; mode: LanguageMode; action?: Action; outcome?: Outcome; feedbackElapsed?: number;onCombatAspect?:(aspect:number)=>void;routeEnabled?:boolean;onRouteDrop?:(piece:number,slot:number)=>void;onTraceSubmit?:(points:readonly TracePoint[])=>void;onMirrorAction?:(action:MirrorAction)=>void;
 }) {
   const field=useRef<HTMLDivElement>(null),[actorSize,setActorSize]=useState(72);
   useLayoutEffect(()=>{const node=field.current;if(!node)return;const measure=()=>{setActorSize(Math.max(32,node.clientHeight*.2));if(node.clientWidth&&node.clientHeight)onCombatAspect?.(node.clientWidth/node.clientHeight);};measure();const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);observer?.observe(node);window.addEventListener('resize',measure);return()=>{observer?.disconnect();window.removeEventListener('resize',measure);};},[]);
   const spec = entry.game.action!, w = actionWorld(spec, s), family = spec.family, t = s[S.T];
   const integratedKartDriver = family === 'kart' && entry.key === 'gate/cross-5';
-  const isSide = !spec.notebookRoute && !spec.rocketTrace && sideView(spec), cast = castFor(entry), a = t < s[S.A], b = t < s[S.B], hit = t - s[S.DAMAGE] < 900;
+  const isSide = !spec.notebookRoute && !spec.rocketTrace && !spec.labMirror && sideView(spec), cast = castFor(entry), a = t < s[S.A], b = t < s[S.B], hit = t - s[S.DAMAGE] < 900;
   const strikeDirection=useRef({at:-1,angle:0});
   if(action&&strikeDirection.current.at!==action.at){strikeDirection.current={at:action.at,angle:!isSide&&Math.hypot(s[S.AX],s[S.AY])>.1?Math.atan2(s[S.AY],s[S.AX])*180/Math.PI:s[S.FACING]<0?180:0};}
   const stationary = ['aim', 'timing', 'throw', 'rhythm', 'golf'].includes(family);
-  const player = stationary ? { x: family === 'timing' ? timingGoal(spec) : family === 'rhythm' ? 500 : 120, y: 530 } : { x: s[S.X], y: s[S.Y] };
+  const player = spec.labMirror ? {x:130,y:598} : stationary ? { x: family === 'timing' ? timingGoal(spec) : family === 'rhythm' ? 500 : 120, y: 530 } : { x: s[S.X], y: s[S.Y] };
   const rolling = a && ['collect', 'dodge'].includes(family);
   const grounded = isSide && w.platforms.some(p => s[S.X] >= p.x - 10 && s[S.X] <= p.x + p.w + 10 && Math.abs(s[S.Y] - p.y) < 3 && s[S.VY] >= 0);
   const dashMovement = usesDashMovement(family);
@@ -54,7 +56,7 @@ export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, f
   const courtName = course ? `${title}。 ${course.defender === 0 ? local('左に守備', 'Guard left', 'ひだりに まもり') : local('右に守備', 'Guard right', 'みぎに まもり')}` : title;
   return <div className="asr-original asr-action-original">
     <div ref={field} className="asr-field asr-action-stage" data-family={family} data-tier={spec.tier ?? 0} data-side={isSide} data-hit={hit || undefined} data-outcome={outcome}
-      role={spec.cloudRelease || spec.notebookRoute || spec.rocketTrace ? undefined : 'img'} aria-label={courtName} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
+      role={spec.cloudRelease || spec.notebookRoute || spec.rocketTrace || spec.labMirror ? undefined : 'img'} aria-label={courtName} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
       <div className="asr-action-backdrop" /><div className="asr-action-atmosphere" />
       {!isSide && <div className="asr-action-floor" data-flying={family === 'flap'} />}
       {w.platforms.map((p, i) => <div className="asr-action-platform" key={i} style={{ left: `${p.x / 10}%`, top: `${p.y / 6}%`, width: `${p.w / 10}%`, height: `${(600 - p.y) / 6}%` }}><i /></div>)}
@@ -92,6 +94,7 @@ export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, f
         <ObjectArt p={s[S.CARRIED] ? { x: s[S.X], y: s[S.Y] - 90 } : s[S.MASK] ? { x: s[S.BOX_X], y: s[S.BOX_Y] } : { x: 150, y: 300 }} art={spec.item} className="asr-action-parcel" /></>}
       {spec.notebookRoute && onRouteDrop && <NotebookRouteBoard spec={spec} state={s} mode={mode} enabled={routeEnabled} onDrop={onRouteDrop}/>}
       {spec.rocketTrace && onTraceSubmit && <RocketTraceBoard spec={spec} state={s} mode={mode} enabled={routeEnabled} onSubmit={onTraceSubmit}/> }
+      {spec.labMirror && onMirrorAction && <LabMirrorBoard spec={spec} state={s} mode={mode} enabled={routeEnabled} onAction={onMirrorAction}/> }
       <CrossoverScene spec={spec} state={s} world={w} mode={mode} />
       <div className="asr-action-player" data-facing={striking?(Math.cos(strikeDirection.current.angle*Math.PI/180)<0?-1:1):s[S.FACING]} data-pose={pose} data-vehicle={family==='brake'||family==='kart'||undefined} data-rolling={rolling && !outcome || undefined}
         data-dashing={b && ['run', 'climb', 'catch', 'chase', 'soccer'].includes(family) || undefined}

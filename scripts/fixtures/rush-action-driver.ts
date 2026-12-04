@@ -1,3 +1,4 @@
+import { labMirrorCourse, type MirrorAction } from '../../src/mini-games/after-school-rush/action/labMirror';
 import { cannedTrace } from '../../src/mini-games/after-school-rush/action/rocketTrace';
 import { cloudReading, cloudRate, type ReleaseEdge } from '../../src/mini-games/after-school-rush/action/cloudRelease';
 import type { Active } from '../../src/mini-games/after-school-rush/engine';
@@ -7,7 +8,12 @@ export function actionDriver(stage: Active) {
   let x = 0, y = 0, a = false, b = false, edge: ReleaseEdge | undefined;
   const drop=spec.notebookRoute ? {piece:s[S.SCORE],slot:s[S.SCORE]} : undefined;
   const trace=spec.rocketTrace?cannedTrace(spec.tier??0,s[S.SEED]):undefined;
-  if (drop||trace) return {x,y,a,b,edge,drop,trace};
+  let mirror:MirrorAction|undefined;
+  if(spec.labMirror){
+    const c=labMirrorCourse(spec.tier??0,s[S.SEED]), wrong=s[S.MASK]^c.solution;
+    mirror=wrong?{kind:'toggle',index:Math.log2(wrong&-wrong)}:{kind:'emit'};
+  }
+  if (drop||trace||mirror) return {x,y,a,b,edge,drop,trace,mirror};
   const dx = (to: number, from: number, margin = 15) => Math.abs(to - from) < margin ? 0 : Math.sign(to - from);
   const toward = (tx: number, ty: number) => {
     const vx = tx - s[S.X], vy = ty - (s[S.Y] - 35), len = Math.hypot(vx, vy);
@@ -133,5 +139,5 @@ export function actionDriver(stage: Active) {
       break;
     }
   }
-  return { x, y, edge, drop, trace, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
+  return { x, y, edge, drop, trace, mirror, a: a && t >= s[S.READY_A], b: b && t >= s[S.READY_B] };
 }

@@ -27,7 +27,7 @@ import { RushPortrait } from './RoundEffects';
 import { battleSpritePaths, usesDashMovement } from './actorSprite';
 import { TITLE_TRACK, musicFor } from './music';
 import {
-  control, steer, releaseEdge, dropNotebookRoute, submitRocketTrace, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
+  control, steer, releaseEdge, dropNotebookRoute, submitRocketTrace, changeLabMirror, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
 } from './engine';
 import './after-school-rush.css';
 import './round-effects.css';
@@ -478,7 +478,7 @@ export default function AfterSchoolRush({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
-          {game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
+          {game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onMirrorAction={action=>show(changeLabMirror(stageRef.current,performance.now(),action))} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             onCombatAspect={aspect=>{const current=stageRef.current;if(!('round' in current)||Math.abs((current.round.state[S.COMBAT_ASPECT]||0)-aspect)<.01)return;const state=[...current.round.state];state[S.COMBAT_ASPECT]=aspect;const next={...current,round:{...current.round,state}};stageRef.current=next;setStage(next);}}
             elapsed={stage.tag === 'feedback' ? stage.resolvedAt ?? 0 : elapsed}
             action={stage.round.action} outcome={stage.outcome} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} mode={languageMode} />
@@ -486,7 +486,7 @@ export default function AfterSchoolRush({
               entry={stage.round.entry} state={stage.round.state} elapsed={elapsed} mode={languageMode}
               select={selectOriginal} action={stage.round.action} outcome={stage.outcome}
               cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
-          {(game.action?.notebookRoute || game.action?.rocketTrace) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
+          {(game.action?.notebookRoute || game.action?.rocketTrace || game.action?.labMirror) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
             enabled={stage.tag==='play'&&!paused} held={stage.round.state[S.STOP]>=0} onEdge={charge}/> :
           <VirtualControls key={`controls-${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             elapsed={elapsed} mode={languageMode} cursor={stage.round.cursor ?? 0} canUndo={!!stage.round.history?.length}
