@@ -355,5 +355,29 @@
       "Leon and Mio share an autumn message",
       "かみしろ レオンと ミオの あきの たより"
     ]
+  },
+  {
+    "heroId": "magic-sakuya",
+    "styleId": "rain",
+    "guests": [
+      "aster"
+    ],
+    "name": [
+      "九条 朔夜とアステルの雨だより",
+      "Sakuya and Aster in the rain",
+      "くじょう さくやと アステルの あめだより"
+    ]
+  },
+  {
+    "heroId": "dungeons2-celis",
+    "styleId": "chibi",
+    "guests": [
+      "high-school-warrior"
+    ],
+    "name": [
+      "セリスと反逆の高校生の手づくり日和",
+      "Celis and the rebel student make little crafts",
+      "セリスと はんぎゃくの こうこうせいの てづくりびより"
+    ]
   }
 ]
