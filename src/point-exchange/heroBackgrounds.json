@@ -796,5 +796,26 @@
       "Paper crafts with the craft expert and chemistry club leader",
       "こうさくめいじんと かがくけんきゅうかいちょうの かみあそび"
     ]
+  },
+  {
+    "heroId": "PL_STUDENT_PRES",
+    "styleId": "cast-2",
+    "name": [
+      "生徒会長と静かな朝の支度",
+      "The student president opens the quiet school",
+      "せいとかいちょうと しずかな あさの したく"
+    ]
+  },
+  {
+    "heroId": "PL_CAFE",
+    "styleId": "study",
+    "guests": [
+      "high-school-bard"
+    ],
+    "name": [
+      "喫茶部の看板娘と放送部のおやつ便り",
+      "Café Club and the broadcaster’s teatime story",
+      "きっさぶの かんばんむすめと ほうそうぶの おやつだより"
+    ]
   }
 ]
