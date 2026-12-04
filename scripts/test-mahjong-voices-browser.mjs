@@ -76,7 +76,7 @@ try{
     const image=new Image();image.src=url;await image.decode();
     return {path:new URL(url).pathname,size:css.backgroundSize,left:css.backgroundPositionX,width:image.naturalWidth};
    });
-   assert(portrait&&portrait.path.endsWith('/magic-akari.webp')&&portrait.size==='600% 100%'&&portrait.left==='0%'&&portrait.width>=1500,'Actual six-frame portrait draws the first expression without cutting it at the center');
+   assert(portrait&&portrait.path.endsWith('/magic-akari.webp')&&portrait.size==='600% 100%'&&['0%','0px'].includes(portrait.left)&&portrait.width>=1500,'Actual six-frame portrait draws the first expression without cutting it at the center');
    if(out)await page.screenshot({path:join(out,'mahjong-protagonist-'+lang+'.png')});
    // The test installs legal scenario inputs only; actual engine commits and actual WebAudio remain untouched.
    await hit(lobby.locator('article').nth(lang==='en'?1:0).locator('button').first());
