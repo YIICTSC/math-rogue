@@ -3,6 +3,7 @@ import {fossilSites} from './fossils';
 import {spendIslandEnergy} from './islandEnergy';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {islandTerrainReservations} from './islandPondTopology';
+import {islandLodgeResourceReservation} from './islandLodgeRuntimeSafety';
 import {MAX_ISLAND_SEASONAL_PICKUPS,seasonalTileKey as key,type IslandSeasonalKind} from './islandSeasonalLedger';
 
 export {MAX_ISLAND_SEASONAL_PICKUPS,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalLedger';
@@ -72,7 +73,8 @@ export function getIslandSeasonalPickups(state:IslandState):readonly IslandSeaso
   const base=getIsland(state.seed),reach=liveGround(state,base);
   if(!reach)return [];
   const unavailable=new Set([...getResidents(state).map(key),...fossilSites(state).map(key),...(ledger?.day===day?ledger.collected:[])]);
-  return dailySlots(state,base,day).filter(p=>(p.kind==='snowflake'?snow:stars)&&reach.coords.has(key(p))
+  const reserved=islandLodgeResourceReservation(state);
+  return dailySlots(state,base,day).filter(p=>!reserved(p)&&(p.kind==='snowflake'?snow:stars)&&reach.coords.has(key(p))
     &&!reach.reserved.has(key(p))&&!unavailable.has(key(p))&&!isIslandHighlandRampAccess(state,p));
 }
 export function isIslandSeasonalPickupTile(state:IslandState,point:IslandPoint):boolean {
@@ -80,8 +82,9 @@ export function isIslandSeasonalPickupTile(state:IslandState,point:IslandPoint):
 }
 export function nearbyIslandSeasonalPickup(state:IslandState,pickups=getIslandSeasonalPickups(state)):IslandSeasonalPickup|undefined {
   const position={x:Math.round(state.position.x),z:Math.round(state.position.z)};
-  return pickups.find(p=>p.x===position.x&&p.z===position.z)
-    ??pickups.find(p=>canStepIslandSurface(state,position,p));
+  const reserved=islandLodgeResourceReservation(state);
+  return pickups.find(p=>!reserved(p)&&p.x===position.x&&p.z===position.z)
+    ??pickups.find(p=>!reserved(p)&&canStepIslandSurface(state,position,p));
 }
 export function collectIslandSeasonalPickup(state:IslandState,point:IslandPoint):IslandSeasonalPickupResult {
   if(!point||!Number.isSafeInteger(point.x)||!Number.isSafeInteger(point.z))return {state,code:'unavailable'};

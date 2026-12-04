@@ -1,3 +1,4 @@
+import type {IslandVisitorVisualPose} from './islandVisitorVisual';
 import type {IslandOutdoorFixture} from './islandOutdoorTopology';
 export type {IslandOutdoorFixture} from './islandOutdoorTopology';
 import type {IslandSeasonalPickup} from './islandSeasonalPickupVisual';
@@ -38,7 +39,13 @@ export interface IslandSceneProps {
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
   continuousMovement?:boolean;
+  /** Optional render-only snapshot. Read from a stable callback/ref, with no
+   * React updates during walking. A missing callback or empty array is off. */
+  getVisitorPoses?:()=>readonly IslandVisitorVisualPose[];
+  onVisitorPresented?:(pose:IslandVisitorVisualPose|null)=>void;
   seasonalPickups?:readonly IslandSeasonalPickup[];
+  /** Local 32×32 design snapshot displayed on the hall flag; read-only. */
+  islandFlagPixels?:string;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
   highlands?:readonly IslandPoint[];
@@ -47,6 +54,8 @@ export interface IslandSceneProps {
   paused?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   homeSite?:IslandHomeExterior;
+  /** Explicitly built NW tile; callers must not pass a surveyed/bookmarked site. */
+  builtLodgeOrigin?:Readonly<IslandScenePoint>;
   laidPaths?:readonly IslandScenePath[];
   pathCursor?:IslandPathCursor;
   farmPlots?:readonly IslandFarmMarker[];
@@ -55,4 +64,23 @@ export interface IslandSceneProps {
   fishingFloat?:IslandScenePoint&{biting:boolean};
   label?:string;
   onTileSelect?:(x:number,z:number)=>void;
+}
+
+
+/** View-only framing for the 3×2 south-facing exterior, not a placement validator. */
+export function islandSceneLodgeCenter(world:IslandSceneWorld,origin:IslandSceneProps['builtLodgeOrigin']){
+  if(!origin||!Number.isSafeInteger(origin.x)||!Number.isSafeInteger(origin.z)
+     ||origin.x<0||origin.z<0||origin.x>100||origin.z>100
+     ||origin.x+3>world.width||origin.z+2>=world.height)return undefined;
+  return {x:origin.x+1,z:origin.z+.5};
+}
+
+
+/** Match the scene's tile-centred projection. Ignore off-island and wet cells. */
+export function islandSceneVisitorTile(world:IslandSceneWorld,ponds:IslandSceneProps['ponds'],x:number,z:number){
+ if(!Number.isFinite(x)||!Number.isFinite(z))return;
+ const a=Math.round(x),b=Math.round(z);
+ if(a<0||b<0||a>=world.width||b>=world.height||ponds?.some(p=>p.x===a&&p.z===b))return;
+ const terrain=world.tiles[b*world.width+a]?.terrain;
+ return terrain==='sea'||terrain==='river'?undefined:terrain;
 }

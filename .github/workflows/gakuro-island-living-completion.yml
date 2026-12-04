@@ -1,0 +1,67 @@
+name: Gakuro Island living completion
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-living-completion*']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'public/models/gakuro-island/**'
+      - 'public/sprites/mini-game-titles/gakuro-island-*.webp'
+      - 'scripts/fixtures/gakuro-island*.tsx'
+      - 'scripts/fixtures/island-*.ts*'
+      - 'scripts/test-gakuro-island-*.mjs'
+      - '.github/workflows/gakuro-island-living-completion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gakuro-island-living-completion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-living:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify Island logic, transactions and older saves
+        shell: bash
+        run: |
+          for suite in engine study-desk lodge-bookmark lodge-construction lodge-placement lodge-resource-safety \
+            lodge-runtime-safety lodge-stay lodge-souvenir lodge-visitor-route lodge-visitor-talk villa \
+            villa-garden winter-resident-event produce-shipping design-canvas design-flag learning-board; do
+            node "scripts/test-gakuro-island-${suite}.mjs"
+          done
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify shared winter, villa and lodge progression
+        run: node scripts/test-gakuro-island-p5-combined-browser.mjs
+      - name: Verify indoor study desk
+        run: node scripts/test-gakuro-island-study-desk-browser.mjs
+      - name: Verify the five-subject learning board
+        run: node scripts/test-gakuro-island-learning-board-browser.mjs
+        env:
+          ISLAND_BOARD_CASE: en
+      - name: Verify produce shipping and receipts
+        run: node scripts/test-gakuro-island-produce-shipping-browser.mjs
+        env:
+          ISLAND_SHIPPING_CASE: ja
+      - name: Verify explicit flag posting and removal
+        run: node scripts/test-gakuro-island-design-flag-browser.mjs
+        env:
+          ISLAND_FLAG_CASE: hi
+      - name: Verify live lodge visitor and nearby conversation
+        run: node scripts/test-gakuro-island-lodge-greeting-browser.mjs
+      - name: Verify playable villa garden and non-WebGL fallback
+        run: node scripts/test-gakuro-island-villa-garden-browser.mjs
+        env:
+          VILLA_NO_WEBGL: '1'

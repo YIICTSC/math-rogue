@@ -1,4 +1,10 @@
 import {normalizeSeaStarObservation,type SeaStarObservation} from './museumObservationCard';
+import {parseProduceParcel,type ProduceParcel} from './islandProduceShippingData';
+import {parseWinterResidentLedger,type WinterResidentLedger} from './islandWinterResidentLedger';
+import {parseLodgeSouvenir,type LodgeSouvenir} from './islandLodgeSouvenirData';
+import {islandLodgeStayHistory,parseIslandLodgeStay,type IslandLodgeStay} from './islandLodgeStayData';
+import {parseIslandLodgeConstruction,type IslandLodgeConstruction} from './islandLodgeConstructionData';
+import {parseIslandLodgeBookmark,type IslandLodgeBookmark} from './islandLodgeBookmarkData';
 import {parseIslandSeasonalLedger,SEASONAL_PICKUP_ITEMS,type IslandSeasonalLedger} from './islandSeasonalLedger';
 import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIssue,makeIslandHighlandRamp,type IslandHighlandRamp} from './islandHighlandRamp';
 import {isIslandHighlandTile,islandHighlandReach,normalizeIslandHighlands,type HighlandContext} from './islandHighlandTopology';
@@ -40,6 +46,13 @@ export interface IslandSetup {seed:string;name:string;playerName:string;mode?:Is
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   museumSeaStarObservation?:SeaStarObservation;
   seasonalPickups?:IslandSeasonalLedger;
+  produceParcel?:ProduceParcel;
+  winterResidentEvent?:WinterResidentLedger;
+  lodgeBookmark?:IslandLodgeBookmark;
+  lodgeConstruction?:IslandLodgeConstruction;
+  lodgeStay?:IslandLodgeStay;
+  lodgeStayHistory?:readonly IslandLodgeStay[];
+  lodgeSouvenir?:LodgeSouvenir;
   customPonds?:readonly IslandPoint[];
   raisedTerrain?:readonly IslandPoint[];
   highlandRamp?:IslandHighlandRamp;
@@ -295,19 +308,23 @@ export function getConditions(state:IslandState):IslandConditions {
   return {day,hour,minute,season,weather};
 }
 
+/** Optional occupied-cell overlay, derived by the owner of a feature once
+ * per geometry/slot change; never add it to the base map or planner. */
+export type IslandTraversalBlock=(point:Readonly<IslandPoint>)=>boolean;
+
 /** Fast edge validation for discrete and swept movement; the caller must
  * split diagonal boundary crossings into valid cardinal edges. */
-export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:IslandPoint):boolean {
+export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:IslandPoint,blocks?:IslandTraversalBlock):boolean {
   const world=getIslandTraversal(state);
-  return canStepOnIslandSurface(state,from,to,p=>!isIslandOutdoorOccupied(state,p)&&!isIslandPondTile(state,p)&&canWalk(world,p));
+  return canStepOnIslandSurface(state,from,to,p=>!blocks?.(p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandPondTile(state,p)&&canWalk(world,p));
 }
 
-export function movePlayer(state:IslandState,dx:number,dz:number):IslandState {
+export function movePlayer(state:IslandState,dx:number,dz:number,blocks?:IslandTraversalBlock):IslandState {
   if(state.bambooExpedition.active)return state;
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
-  return canStepIslandSurface(state,state.position,position)?{...state,position}:state;
+  return canStepIslandSurface(state,state.position,position,blocks)?{...state,position}:state;
 }
 
 const residents=[
@@ -444,7 +461,14 @@ export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
 }
 
 export function writeIslandSave(state:IslandState):string {
-  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,museumSeaStarObservation,...rest}=state;
+  const {customPonds,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,produceParcel,museumSeaStarObservation,...rest}=state;
+  const bookmark=parseIslandLodgeBookmark(lodgeBookmark,WIDTH,HEIGHT);
+  const construction=parseIslandLodgeConstruction(lodgeConstruction,WIDTH,HEIGHT);
+  const stay=construction?parseIslandLodgeStay(lodgeStay):undefined;
+  const stayHistory=stay&&Array.isArray(lodgeStayHistory)?islandLodgeStayHistory(stay,lodgeStayHistory):undefined;
+  const souvenir=construction?parseLodgeSouvenir(lodgeSouvenir):undefined;
+  const winter=parseWinterResidentLedger(winterResidentEvent,state.mode);
+  const parcel=parseProduceParcel(produceParcel);
   const observation=normalizeSeaStarObservation(museumSeaStarObservation,state.seaDonations.seaStar===true);
   if(!wouldPreserveIslandHighlandRamp(state))throw new Error("Invalid island highland ramp");
   const ponds=customPonds?.length?normalizeIslandPonds(state,customPonds):undefined;
@@ -453,7 +477,7 @@ export function writeIslandSave(state:IslandState):string {
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
   const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(observation?{museumSeaStarObservation:observation}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -579,6 +603,23 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if(ledger){
       const day=getConditions(state).day;
       state.seasonalPickups=ledger.day>=day?ledger:{day,collected:[]};
+    }
+    const parcel=parseProduceParcel(d.produceParcel);
+    if(parcel)state.produceParcel=parcel;
+    const winter=parseWinterResidentLedger(d.winterResidentEvent,state.mode);
+    if(winter.completed)state.winterResidentEvent=winter;
+    const bookmark=parseIslandLodgeBookmark(d.lodgeBookmark,world.width,world.height);
+    if(bookmark)state.lodgeBookmark=bookmark;
+    const construction=parseIslandLodgeConstruction(d.lodgeConstruction,world.width,world.height);
+    if(construction){
+      state.lodgeConstruction=construction;
+      const souvenir=parseLodgeSouvenir(d.lodgeSouvenir);
+      if(souvenir)state.lodgeSouvenir=souvenir;
+      const stay=parseIslandLodgeStay(d.lodgeStay);
+      if(stay){
+        state.lodgeStay=stay;
+        if(Array.isArray(d.lodgeStayHistory))state.lodgeStayHistory=islandLodgeStayHistory(stay,d.lodgeStayHistory);
+      }
     }
     const bambooExpedition=parseBambooExpedition(d.bambooExpedition,state);
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;

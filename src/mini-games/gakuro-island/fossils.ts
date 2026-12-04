@@ -5,6 +5,7 @@ import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {farmPlots} from './farm';
 import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
 import {isIslandPondTile} from './islandPondTopology';
+import {islandLodgeResourceReservation} from './islandLodgeRuntimeSafety';
 
 export const FOSSILS_PER_DAY=3;
 export interface FossilSite extends IslandPoint {id:string;available:boolean}
@@ -54,11 +55,13 @@ export function fossilSites(state:IslandState):FossilSite[] {
   const {day}=getConditions(state);
   const dateMovedBack=Object.values(state.fossilDays).some(value=>value>day);
   let remaining=Math.max(0,FOSSILS_PER_DAY-Object.values(state.fossilDays).filter(value=>value===day).length);
+  const reserved=islandLodgeResourceReservation(state);
+  // Apply after allocation/spacing, without promoting a different tile into today's dig sites.
   return dailySpots(state,day).map(p=>{
     const id=key(p),available=!dateMovedBack&&remaining>0&&state.fossilDays[id]!==day;
     if(available)remaining--;
     return {x:p.x,z:p.z,id,available};
-  });
+  }).filter(p=>!reserved(p));
 }
 export function digFossil(state:IslandState,id?:string):DigResult {
   if(!state.inventory.shovel)return {state,code:'need-shovel'};
