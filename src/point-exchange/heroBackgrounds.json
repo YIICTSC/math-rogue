@@ -598,5 +598,26 @@
       "Madoka and Ignis: Colors of the Journey",
       "みどりかわまどかと イグニスの たびの いろ"
     ]
+  },
+  {
+    "heroId": "magic-koharu",
+    "styleId": "pixel",
+    "name": [
+      "風森こはると風の通り道",
+      "Koharu’s Trail of the Wind",
+      "かぜもりこはると かぜの とおりみち"
+    ]
+  },
+  {
+    "heroId": "magic-mirai",
+    "styleId": "window",
+    "guests": [
+      "dungeons2-orion"
+    ],
+    "name": [
+      "紫藤みらいとオリオンの星の手紙",
+      "Mirai and Orion’s Starlit Letter",
+      "しどうみらいと オリオンの ほしの てがみ"
+    ]
   }
 ]
