@@ -225,6 +225,7 @@ jobs:
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
           node scripts/test-rpg-code-lab-modal.mjs
       - run: node scripts/test-rpg-code-lab-preview-camera.mjs
+      - run: node scripts/test-rpg-code-lab-relative-browser.mjs
 
   earth-peer-network:
     runs-on: ubuntu-latest

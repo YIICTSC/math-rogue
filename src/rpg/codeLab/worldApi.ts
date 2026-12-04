@@ -277,8 +277,8 @@ export class LabWorld {
     yield {until:vm.now+(jump?430:250)};
     return null;
   }
-  private *directionMove(direction:string,steps:number,vm:LabRuntime,kind:'move'|'jump'|'build'|'mine'):LabWork {
-    const agent=this.agentOrFail();const [front,right,up]=labDirectionVector(direction,agent.lookPitch);
+  private *directionMove(direction:string,steps:number,vm:LabRuntime,kind:'move'|'jump'|'build'|'mine',horizontal=false):LabWork {
+    const agent=this.agentOrFail();const [front,right,up]=labDirectionVector(direction,horizontal?undefined:agent.lookPitch);
     for(let i=0;i<count(steps,1,LAB_LIMITS.radius);i++){
       const next=cellPlus(agent.cell,relative(agent.facing,front,right,up));
       if(kind==='mine'&&blockAt(this.world,next.x,next.y,next.z))yield* this.edit(next,undefined,vm);
@@ -475,6 +475,9 @@ export class LabWorld {
         else {agent.facing=(agent.facing+({back:2,left:3,right:1}[d as 'back'|'left'|'right']))&3;delete agent.lookPitch;}
         this.setPose('turn',vm.now);return this.pause(vm.now+200);
       }
+      case 'stepForward': return this.move(1,0,0,vm);
+      case 'stepUp': return this.move(0,0,1,vm);
+      case 'layForward': return this.directionMove('forward',1,vm,'build',true);
       case 'moveDirection': return this.directionMove(text(),n(1),vm,'move');
       case 'jumpDirection': return this.directionMove(text(),1,vm,'jump');
       case 'moveBuildDirection': return this.directionMove(text(),n(1),vm,'build');
@@ -485,7 +488,7 @@ export class LabWorld {
         return this.edit(target,name==='placeDirection'?agent.selected:undefined,vm);
       }
       case 'face': delete this.agentOrFail().lookPitch;this.agentOrFail().facing=count(n(),0,3);this.setPose('turn',vm.now);return this.pause(vm.now+200);
-      case 'turn': delete this.agentOrFail().lookPitch;this.agentOrFail().facing=(this.agentOrFail().facing+count(n(),-4,4))&3;this.setPose('turn',vm.now);return this.pause(vm.now+200);
+      case 'turnRight': case 'turnLeft': case 'turn': delete this.agentOrFail().lookPitch;this.agentOrFail().facing=(this.agentOrFail().facing+(name==='turnRight'?1:name==='turnLeft'?-1:count(n(),-4,4)))&3;this.setPose('turn',vm.now);return this.pause(vm.now+200);
       case 'front': return forwardCell(this.agentOrFail().cell,this.agentOrFail().facing);
       case 'move': return this.move(n(),n(1),n(2),vm);
       case 'jump': return this.move(1,0,0,vm,true);

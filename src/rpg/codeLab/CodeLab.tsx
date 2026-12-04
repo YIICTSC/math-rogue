@@ -20,8 +20,8 @@ import ClassroomLayoutPanel from './ClassroomLayoutPanel';
 import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import { editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, type EditorGroup } from './editorBlocks';
-import { LAB_LESSONS, LAB_SAMPLES, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
-import { LAB_LIMITS, LabError, labDistance, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
+import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
+import { LAB_LIMITS, LabError, labDistance, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
   saveLabProgress, saveLabProjects, type LabPortfolio, type LabProject } from './projects';
@@ -373,14 +373,14 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       store(doc);
       enableAudio();
       if(!live)resetTrial();
-      dispatch({type:'code-lab',command:'run',program:compiled,breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed});
+      dispatch({type:'code-lab',command:'run',program:live?legacyLabProgramForWire(compiled):compiled,breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed});
     }catch(e){showError(e);}
   };
   const registerController=(cell:LabPosition)=>{
     try{
       const doc=extract(), program=compile(doc);
       store(doc);setError(undefined);setMode('live');
-      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program,breaks:doc.breakpoints,
+      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program:legacyLabProgramForWire(program),breaks:doc.breakpoints,
         blueprints:doc.blueprints,variables:doc.variables});
     }catch(e){showError(e);}
   };
@@ -452,7 +452,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     try{
       const task={id:crypto.randomUUID(),lesson:classLesson,title:classTitle.trim()||l(lesson.name),description:classBrief,
         hint:classHint,recipients:classRecipients.length?classRecipients:undefined,
-        starter:classStarter?compile(extract()):undefined,
+        starter:classStarter?legacyLabProgramForWire(compile(extract())):undefined,
         ...(customClass?{practice:draftPractice(classPractice,practiceBlueprints)}:{}),
         opensAt,closesAt:opensAt+classMinutes*60_000};
       updateClassRules({assignment:task});
@@ -463,7 +463,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       if(!assignment||!openAssignment||!roomAcceptsSubmissions)throw new LabError('classroom');
       const doc=extract(), program=compile(doc);
       store(doc);
-      send({type:'code-lab',command:'submit',assignment:assignment.id,program,reflection});
+      send({type:'code-lab',command:'submit',assignment:assignment.id,program:legacyLabProgramForWire(program),reflection});
     }catch(e){showError(e);}
   };
   const gradeNames={
@@ -517,6 +517,25 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     </div>
     {lesson&&<div className="code-lab-lesson">
       <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
+      {lesson.id===LAB_WORLD_FLOOR_LESSON.id&&<figure className="code-lab-xyz-guide">
+        <svg viewBox="0 0 142 74" aria-hidden="true" focusable="false">
+          <path d="M36 40H116L100 60H20Z" fill="#9b774e" stroke="#fff0c0"/>
+          <path d="M56 40L40 60M76 40L60 60M96 40L80 60M28 50H108" stroke="#fff0c0" opacity=".8"/>
+          <path d="M36 40H124m-6-4 6 4-6 4" stroke="#ffb4a9"/>
+          <path d="M36 40V9m-4 6 4-6 4 6" stroke="#cdeb97" stroke-dasharray="3 2"/>
+          <path d="M36 40L16 65m0-7v7l7-1" stroke="#a9dbff"/>
+          <circle cx="36" cy="40" r="2.5" fill="#fff"/>
+          <text x="129" y="44" fill="#ffb4a9">X</text>
+          <text x="43" y="15" fill="#cdeb97">Y</text>
+          <text x="3" y="70" fill="#a9dbff">Z</text>
+        </svg>
+        <figcaption>
+          <b>{t('床の図（視点と無関係）','Floor diagram (independent of the camera)','ゆかの ず（しせんに よらない）')}</b>
+          <span>{t('X：横・東へ','X: across · east','X：よこ・ひがしへ')}</span>
+          <span>{t('Y：高さ・上へ','Y: height · up','Y：たかさ・うえへ')}</span>
+          <span>{t('Z：奥行き・南へ','Z: depth · south','Z：おくゆき・みなみへ')}</span>
+        </figcaption>
+      </figure>}
       <details><summary>{t('ヒント','Hint','ヒント')}</summary><p>{l(lesson.hint)}</p></details>
       {managed&&preview&&lessonPassed(lesson,preview,selfId,previewReport)&&<button onClick={()=>{
         const sent=managementPortalService.queueCodeLabCompletion(managed.task.id,managed.unit,previewReport?.activeMs??0);

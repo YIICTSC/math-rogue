@@ -42,6 +42,30 @@ export const literal = (value: LabValue): LabExpr => ({ kind: 'value', value });
 export const query = (name: string, ...args: LabExpr[]): LabExpr => ({ kind: 'op', name, args });
 export const variable = (name: string): LabExpr => ({ kind: 'var', name });
 
+// Keep the learner's Blockly/source intact. Only programs sent to a room authority
+// use v1 operations already understood by older hosts and servers.
+export function legacyLabProgramForWire(program:LabProgram):LabProgram {
+  const steps=(body:LabStatement[]):LabStatement[]=>body.map(step=>{
+    if(step.kind==='do'&&step.expr.kind==='op'){
+      let expr:LabExpr;
+      switch(step.expr.name){
+        case 'stepForward': expr=query('move',literal(1),literal(0),literal(0));break;
+        case 'stepUp': expr=query('move',literal(0),literal(0),literal(1));break;
+        case 'turnRight': expr=query('turn',literal(1));break;
+        case 'turnLeft': expr=query('turn',literal(-1));break;
+        case 'layForward': expr=query('moveBuild',literal(1));break;
+        default: return step;
+      }
+      return {...step,expr};
+    }
+    if(step.kind==='if')return {...step,body:steps(step.body),otherwise:steps(step.otherwise)};
+    if('body' in step)return {...step,body:steps(step.body)};
+    return step;
+  });
+  return {...program,handlers:program.handlers.map(handler=>({...handler,body:steps(handler.body)})),
+    functions:program.functions.map(fn=>({...fn,body:steps(fn.body)}))};
+}
+
 export type LabErrorCode = 'program' | 'size' | 'unsupported' | 'missing' | 'type' | 'number' | 'loop' | 'memory' |
   'depth' | 'protected' | 'busy' | 'distance' | 'blocked' | 'materials' | 'energy' | 'device' | 'garden' |
   'empty' | 'floor' | 'blueprint' | 'limit' | 'timeout' | 'creative' | 'notReady' | 'disabled' | 'classroom' | 'registration';
