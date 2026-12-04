@@ -1,3 +1,4 @@
+import type {SluiceFlow} from './fantasiaSluice';
 import {WATER_DIVIDER} from './fantasiaWaterDivider';
 import {RUIN_COURT_RELIEF} from './fantasiaRuinCourt';
 import {RUIN_INSCRIPTION} from './fantasiaRuinInscription';
@@ -313,17 +314,32 @@ function atmosphere(){
  sky.frustumCulled=false;sky.renderOrder=-100;return sky;
 }
 
+// These materials light the existing grooves; none of these meshes participate in movement.
+function sluiceWater(){
+ const {x,z}=WATER_DIVIDER,y=terrainHeight(x,z)+.112;
+ const material=new T.MeshBasicMaterial({color:'#68e6ff'});
+ const surface=(width:number,length:number,dx:number,dz:number,rotation=0)=>{
+  const mesh=new T.Mesh(new T.BoxGeometry(width,.008,length),material);
+  mesh.position.set(x+dx,y,z+dz);mesh.rotation.y=rotation;return mesh;
+ };
+ const streams=new T.Group(),shallow=surface(.095,.47,.32,-.15,.87);
+ streams.add(surface(.145,.50,0,.25),surface(.135,.68,-.31,-.14,-.68),shallow);
+ streams.visible=false;
+ return {streams,setFlow(flow:SluiceFlow){streams.visible=flow!=='dry';shallow.visible=flow==='both';}};
+}
+
 export function createFantasiaWorld(scene:T.Scene){
  scene.background=color('#91adbb');
  const fog=new T.FogExp2('#a3bbc4',.0078);scene.fog=fog;
  const g=new T.Group();g.name='gakuro-fantasia-environment';
  const sky=atmosphere(), u=sky.material.uniforms;
- g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage());
+ const water=sluiceWater();
+ g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage(),water.streams);
  const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
  scene.add(g,ambient,sunlight);
  let previousMinute=-1;
- return {update(state:FantasiaSky,reducedMotion:boolean){
+ return {setSluiceFlow:water.setFlow,update(state:FantasiaSky,reducedMotion:boolean){
   const rounded=Math.floor(state.minute);
   if(rounded===previousMinute)return;
   previousMinute=rounded;

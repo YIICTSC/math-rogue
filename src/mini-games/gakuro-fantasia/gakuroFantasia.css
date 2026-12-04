@@ -136,3 +136,11 @@
 .gf-hero-menu legend { font-size:.82rem; }
 .gf-hero-menu label { min-height:2.55rem; display:flex; align-items:center; gap:.55rem; cursor:pointer; }
 .gf-hero-menu input { accent-color:#ffcf87; }
+
+/* The scrollable trial does not push the exit out of a short mobile viewport. */
+.gf-sluice-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.gf-sluice-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+.gf-sluice-dialog footer{flex:none;margin-top:.45rem}
+.gf-sluice-dialog button{min-height:44px}
+.gf-sluice-choices{display:flex;flex-wrap:wrap;gap:.45rem;padding:.15rem}
+.gf-sluice-choices span{color:#8ceaff}
