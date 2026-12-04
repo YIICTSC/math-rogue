@@ -41,13 +41,13 @@ class Surface {
     const q: [Corner, Corner, Corner, Corner] = [[x,y,z],[x,y,z+depth],[x+step,y,z+depth],[x+step,y,z]];
     this.face(color, underside ? [q[3],q[2],q[1],q[0]] : q);
   }
-  side(side: Side, x: number, bottom: number, top: number, z: number, step: number, color: string) {
+  side(side: Side, x: number, bottom: number, top: number, z: number, step: number, color: string, length = step) {
     if (top <= bottom) return;
     switch (side) {
-      case 'west': this.face(color, [[x,bottom,z],[x,bottom,z+step],[x,top,z+step],[x,top,z]]); break;
-      case 'east': this.face(color, [[x+step,bottom,z+step],[x+step,bottom,z],[x+step,top,z],[x+step,top,z+step]]); break;
-      case 'north': this.face(color, [[x+step,bottom,z],[x,bottom,z],[x,top,z],[x+step,top,z]]); break;
-      case 'south': this.face(color, [[x,bottom,z+step],[x+step,bottom,z+step],[x+step,top,z+step],[x,top,z+step]]); break;
+      case 'west': this.face(color, [[x,bottom,z],[x,bottom,z+length],[x,top,z+length],[x,top,z]]); break;
+      case 'east': this.face(color, [[x+step,bottom,z+length],[x+step,bottom,z],[x+step,top,z],[x+step,top,z+length]]); break;
+      case 'north': this.face(color, [[x+length,bottom,z],[x,bottom,z],[x,top,z],[x+length,top,z]]); break;
+      case 'south': this.face(color, [[x,bottom,z+step],[x+length,bottom,z+step],[x+length,top,z+step],[x,top,z+step]]); break;
     }
   }
   // Small rectangular trim; all six faces share the same material.
@@ -75,6 +75,70 @@ function floorSurface(w: World, x: number, z: number, y: number) {
   return y;
 }
 
+/** Read every actual building column at reduced LOD. Sampling only the
+ * coarse terrain grid can omit an entire house between sample points. The
+ * far shell retains the mapped outline but skips windows, interiors and props. */
+function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
+ if(!chunk.building.some(Boolean))return;
+ const left=chunk.cx*EARTH_CHUNK,front=chunk.cz*EARTH_CHUNK,edits=w.voxels?.edits??{};
+ type Roof={height:number;tint:string};
+ type Wall={bottom:number;top:number;tint:string};
+ const roofs:Array<Roof|undefined>=new Array(chunk.building.length);
+ const walls:Array<Array<Wall|undefined>>=sides.map(()=>new Array(chunk.building.length));
+ for(let i=0;i<chunk.building.length;i++){
+  if(!chunk.building[i]||chunk.heights[i]===MISSING_HEIGHT)continue;
+  const dx=i%EARTH_CHUNK,dz=Math.floor(i/EARTH_CHUNK),x=left+dx,z=front+dz;
+  const base=chunk.base[i],roof=chunk.roof[i];
+  if(roof<=base)continue;
+  const roofBlock=naturalEarthBlock(chunk,i,x,roof-1,z,w.earthProject),edit=edits[`${x},${roof-1},${z}`];
+  if(!roofBlock||edit===null)continue;
+  roofs[i]={height:roof,tint:VOXEL_COLORS[roofBlock]};
+  const sample=Math.min(roof-1,base+1);
+  const block=naturalEarthBlock(chunk,i,x,sample,z,w.earthProject)??roofBlock;
+  if(!block)continue;
+  const tint=VOXEL_COLORS[block];
+  for(const [index,{dx:ox,dz:oz}] of sides.entries()){
+   const nx=x+ox,nz=z+oz,other=earthColumn(w,nx,nz);
+   const adjacent=other?.chunk.roof[other.index];
+   const neighborRoof=other?.chunk.building[other.index]&&other.chunk.base[other.index]<=base&&adjacent!==undefined&&edits[`${nx},${adjacent-1},${nz}`]!==null?adjacent:base;
+   const bottom=Math.max(base,chunk.heights[i],neighborRoof);
+   if(bottom<roof)walls[index][i]={bottom,top:roof,tint};
+  }
+ }
+ // Merge coplanar equal-colored rectangles only; no geometry is extended
+ // beyond a surveyed building cell and no holes are filled.
+ for(let z=0;z<EARTH_CHUNK;z++)for(let x=0;x<EARTH_CHUNK;x++){
+  const first=roofs[z*EARTH_CHUNK+x];if(!first)continue;
+  const match=(cx:number,cz:number)=>{
+   const next=roofs[cz*EARTH_CHUNK+cx];return next?.height===first.height&&next.tint===first.tint;
+  };
+  let width=1,depth=1;
+  while(x+width<EARTH_CHUNK&&match(x+width,z))width++;
+  rows: while(z+depth<EARTH_CHUNK){
+   for(let offset=0;offset<width;offset++)if(!match(x+offset,z+depth))break rows;
+   depth++;
+  }
+  for(let row=0;row<depth;row++)roofs.fill(undefined,(z+row)*EARTH_CHUNK+x,(z+row)*EARTH_CHUNK+x+width);
+  dry.top(x,first.height,z,width,first.tint,false,depth);
+ }
+ for(const [index,{side,dx}] of sides.entries())for(let axis=0;axis<EARTH_CHUNK;axis++){
+  const run=walls[index];
+  const cell=(offset:number)=>dx?offset*EARTH_CHUNK+axis:axis*EARTH_CHUNK+offset;
+  for(let offset=0;offset<EARTH_CHUNK;){
+   const wall=run[cell(offset)];
+   if(!wall){offset++;continue;}
+   let count=1;
+   while(offset+count<EARTH_CHUNK){
+    const next=run[cell(offset+count)];
+    if(!next||next.bottom!==wall.bottom||next.top!==wall.top||next.tint!==wall.tint)break;
+    count++;
+   }
+   dry.side(side,dx?axis:offset,wall.bottom,wall.top,dx?offset:axis,1,wall.tint,count);
+   offset+=count;
+  }
+ }
+
+}
 export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
   const dry = new Surface(), wet = new Surface();
   const left = chunk.cx * EARTH_CHUNK, front = chunk.cz * EARTH_CHUNK;
@@ -168,7 +232,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
           start=y+1;
         }
       }
-    }else if (chunk.building[i] && roof > base) {
+    }else if (step===1 && chunk.building[i] && roof > base) {
       const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z,w.earthProject);
       if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) {
         dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
@@ -224,6 +288,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     if (solid(blockAt(w,cell.x,cell.y-1,cell.z))) dry.top(dx,cell.y,dz,1,'#898881');
     if (solid(blockAt(w,cell.x,cell.y+1,cell.z))) dry.top(dx,cell.y+1,dz,1,'#747471',true);
   }
+  if(step>1)coarseBuildingShells(w,chunk,dry);
   return {dry, wet};
 }
 
