@@ -514,5 +514,26 @@
       "The Literary Secretary and Leon’s Bookmark",
       "ぶんげいぶしょきと かみしろレオンの ものがたりの しおり"
     ]
+  },
+  {
+    "heroId": "high-school-chef",
+    "styleId": "sakura",
+    "name": [
+      "学食の料理長と桜の食卓",
+      "The Cafeteria Chef’s Cherry Blossom Table",
+      "がくしょくの りょうりちょうと さくらの しょくたく"
+    ]
+  },
+  {
+    "heroId": "high-school-gardener",
+    "styleId": "cast-9",
+    "guests": [
+      "magic-sakuya"
+    ],
+    "name": [
+      "園芸部部長と九条朔夜の花の便り",
+      "The Gardening Captain and Sakuya’s Flower Letter",
+      "えんげいぶぶちょうと くじょうさくやの はなの たより"
+    ]
   }
 ]
