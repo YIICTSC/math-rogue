@@ -472,5 +472,26 @@
       "The Transfer Student and Soma’s Paper Stars",
       "なぞめく てんにゅうせいと みかげそうまの かみの ほし"
     ]
+  },
+  {
+    "heroId": "high-school-mage",
+    "styleId": "tree",
+    "name": [
+      "化学研究会長と花の実験室",
+      "The Chemistry Club President’s Botanical Laboratory",
+      "かがくけんきゅうかいちょうと はなの じっけんしつ"
+    ]
+  },
+  {
+    "heroId": "high-school-dodgeball",
+    "styleId": "pixel",
+    "guests": [
+      "magic-riku"
+    ],
+    "name": [
+      "バスケ部エースと天音理玖の練習日",
+      "The Basketball Ace and Riku’s Practice Day",
+      "バスケぶエースと あまねりくの れんしゅうび"
+    ]
   }
 ]
