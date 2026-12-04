@@ -1,5 +1,6 @@
 import { bestDiscard, countsOf, makeWall, Meld, shanten, sorted, Tile, waits } from './tiles';
 import { HandScore, scoreHand, WinContext } from './scoring';
+import type {MahjongDeclaration} from './mahjongVoices';
 export type Player = { hand: Tile[]; melds: Meld[]; river: { tile: Tile; called?: boolean; riichi?: boolean }[]; points: number; riichi: number; ippatsu: boolean; tempFuriten: boolean; riichiFuriten: boolean; riichiDiscard?: string };
 export type Call = { kind: 'ron' | 'pon' | 'chi' | 'kan'; seat: number; ids: string[] };
 export type RoundResult = { winner: number | null; from: number | null; score: HandScore | null; delta: number[]; tenpai?: boolean[]; tile?: Tile; hand?: Tile[]; melds?: Meld[] };
@@ -8,6 +9,7 @@ export type Table = {
   turn: number; phase: 'draw' | 'discard' | 'reaction' | 'result' | 'finished'; drawn?: string; rinshan: boolean; kanCount: number; interrupted: boolean;
   pending?: { tile: Tile; from: number; calls: Call[]; riichi?: number; addedKan?: number };
   result?: RoundResult; history: string[];
+  lastDeclaration?: Readonly<{serial:number;kind:MahjongDeclaration}>;
 };
 export type TableAction = { type: 'draw' } | { type: 'discard'; id: string; riichi?: boolean } | { type: 'react'; call?: Call } | { type: 'tsumo' } | { type: 'kan'; tileType: number } | { type: 'next' };
 const blankPlayer = (points: number): Player => ({ hand: [], melds: [], river: [], points, riichi: 0, ippatsu: false, tempFuriten: false, riichiFuriten: false });
@@ -69,6 +71,10 @@ function callsFor(state: Table, from: number, tile: Tile, rob = false): Call[] {
   }
   return calls;
 }
+// Seat zero is the only human in this CPU table. Call only in committed rule branches.
+function declareHuman(state:Table,seat:number,kind:MahjongDeclaration){
+ if(seat===0)state.lastDeclaration={serial:(state.lastDeclaration?.serial??0)+1,kind};
+}
 function log(state: Table, message: string) { state.history = [...state.history.slice(-19), message]; }
 function exhaustive(state: Table): Table {
   const tenpai = state.players.map(p => waits(p.hand, p.melds).length > 0), n = tenpai.filter(Boolean).length;
@@ -86,6 +92,7 @@ function win(state: Table, seat: number, from: number | null, tile: Tile): Table
   else for (let i = 0; i < 4; i++) if (i !== seat) { const amount = (i === state.dealer ? score.dealerPay : score.childPay) + state.honba * 100; delta[i] -= amount; delta[seat] += amount; }
   delta[seat] += state.sticks * 1000; state.sticks = 0;
   state.players.forEach((x, i) => { x.points += delta[i]; });
+  declareHuman(state,seat,from===null?'tsumo':'ron');
   state.result = { winner: seat, from, score, delta, hand, melds: p.melds, tile }; state.phase = 'result';
   log(state, from === null ? 'ツモ和了。役と符・翻を確認しましょう。' : 'ロン和了。放銃者が点数を支払います。');
   state.pending = undefined; return state;
@@ -109,6 +116,7 @@ function finishKan(state: Table, seat: number, type: number, open: boolean, from
   } else { const own = p.hand.filter(t => t.type === type); p.hand = p.hand.filter(t => t.type !== type); p.melds.push({ kind: 'kan', open, from, tiles: [...own, ...(external ? [external] : [])] }); }
   state.players.forEach(p => { p.ippatsu = false; }); state.interrupted = true;
   state.kanCount++; state.turn = seat; state.pending = undefined;
+  declareHuman(state,seat,'kan');
   log(state, 'カン。新しいドラ表示牌を開き、嶺上牌を引きます。');
   return draw(state, true);
 }
@@ -179,6 +187,7 @@ export function tableStep(original: Table, action: TableAction): Table {
     if (pending.addedKan !== undefined) return finishKan(state, pending.from, pending.tile.type, true);
     if (pending.riichi) {
       const declarer = state.players[pending.from]; declarer.points -= 1000; state.sticks++; declarer.riichi = pending.riichi; declarer.ippatsu = true; declarer.riichiDiscard = pending.tile.id;
+      declareHuman(state,pending.from,'riichi');
       log(state, 'リーチ成立。1000点を供託し、以後はツモ切りです。');
     }
     const call = all.filter(c => c.kind !== 'ron').sort((a, b) => Number(a.kind === 'chi') - Number(b.kind === 'chi') || (a.seat - pending.from + 4) % 4 - (b.seat - pending.from + 4) % 4)[0];
@@ -189,6 +198,7 @@ export function tableStep(original: Table, action: TableAction): Table {
       const caller = state.players[call.seat];
       caller.melds.push({ kind: call.kind as 'chi' | 'pon', open: true, from: pending.from, tiles: sorted([...caller.hand.filter(t => call.ids.includes(t.id)), pending.tile]) });
       caller.hand = caller.hand.filter(t => !call.ids.includes(t.id)); state.turn = call.seat; state.phase = 'discard'; state.drawn = undefined; state.pending = undefined; state.rinshan = false;
+      declareHuman(state,call.seat,call.kind);
       log(state, call.kind === 'chi' ? 'チー。上家の捨て牌で順子を作りました。1枚捨てます。' : 'ポン。同じ牌3枚を公開しました。1枚捨てます。'); return state;
     }
     state.turn = (pending.from + 1) % 4; state.phase = 'draw'; state.pending = undefined; state.rinshan = false;

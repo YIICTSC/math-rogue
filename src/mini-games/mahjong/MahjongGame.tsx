@@ -10,6 +10,9 @@ import { MAHJONG_ENGLISH, MAHJONG_HIRAGANA } from './copy';
 import { bestDiscard, HONORS, shapes, shanten, Tile, tileKey, tileName, waits } from './tiles';
 import { Call, canTsumo, cpuStep, createTable, indicators, isFuriten, kanTypes, riichiDiscards, seatWind, Table, TableAction, tableStep } from './table';
 import { bankHint, bossRule, classify, createRogue, PATTERNS, RELICS, Rogue, RogueAction, rogueGoal, rogueScore, rogueStep, validRogueSave } from './rogue';
+import {speakAuthoredConversation,unlockConversationSpeech} from '../../rpg/conversationSpeech';
+import {MAHJONG_DECLARATIONS,mahjongVoiceProfile,readMahjongHero,writeMahjongHero,type MahjongHero} from './mahjongVoices';
+import {MahjongHeroPortrait,MahjongHeroSetup,mahjongHeroName} from './MahjongHero';
 import './mahjong.css';
 
 const SAVE = 'learning_rogue_mahjong_expedition_v2';
@@ -23,23 +26,44 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
   const tr = (s: string) => languageMode === 'ENGLISH' ? MAHJONG_ENGLISH[s] || s : languageMode === 'HIRAGANA' ? MAHJONG_HIRAGANA[s] || trans(s, languageMode) : s;
   const [mode, setMode] = useState<Mode>('lobby'), [table, setTable] = useState<Table>(() => createTable(4));
   useRecentMiniGameGameplay(mode === 'rogue' || mode === 'learn' || mode === 'full');
+  const [hero,setHero]=useState(readMahjongHero);
+  const [heroSaved,setHeroSaved]=useState(true);
+  const pickHero=(next:MahjongHero)=>{setHero(next);setHeroSaved(writeMahjongHero(next));};
+  const seenDeclaration=useRef(0),speech=useRef<AbortController|null>(null);
   const [rogue, setRogue] = useState<Rogue>(() => savedRun() || createRogue());
   const [selection, setSelection] = useState<string[]>([]), [riichi, setRiichi] = useState(false), [guide, setGuide] = useState(true), [help, setHelp] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false), [continueAvailable, setContinueAvailable] = useState(() => Boolean(savedRun()));
   const [shopTarget, setShopTarget] = useState('');
   const notified = useRef(false);
   const previousRankedPhase = useRef<Rogue['phase'] | null>(null);
-  const nameOf = (seat: number) => seat === 0 ? tr('あなた') : `CPU ${seat}`;
+  const nameOf = (seat: number) => seat === 0 ? mahjongHeroName(hero,languageMode) : `CPU ${seat}`;
   const label = (t: Tile) => t.type >= 34 ? tr(FLOWERS[t.type - 34]) : languageMode === 'ENGLISH' ? t.type < 27 ? `${t.type % 9 + 1} ${['Characters', 'Dots', 'Bamboo'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : languageMode === 'HIRAGANA' ? t.type < 27 ? `${t.type % 9 + 1}${['まん', 'ぴん', 'そー'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : tileName(t.type);
   const art = (t: Tile, small = false) => <span className={`mj-tile-art ${small ? 'mj-tile-small' : ''} ${t.foil ? 'mj-foil' : ''}`}><img draggable={false} src={assetUrl(`sprites/mahjong/tiles/${t.type >= 34 ? `f${t.type - 33}` : tileKey(t.type)}.webp`)} alt="" />{t.foil && <span className="mj-foil-star" aria-hidden="true">✦</span>}</span>;
   const openMode = (next: Mode, resume = false) => {
+    speech.current?.abort();seenDeclaration.current=0;
     setSelection([]); setRiichi(false); notified.current = false;
-    if (next === 'learn' || next === 'full') { setTable(createTable(next === 'learn' ? 4 : 8)); setGuide(next === 'learn'); }
+    if (next === 'learn' || next === 'full') { unlockConversationSpeech('original'); setTable(createTable(next === 'learn' ? 4 : 8)); setGuide(next === 'learn'); }
     if (next === 'rogue') setRogue(resume ? savedRun() || createRogue() : createRogue());
     setMode(next); audioService.playSound('select');
   };
-  const act = (action: TableAction) => { setTable(s => tableStep(s, action)); setSelection([]); setRiichi(false); audioService.playSound('select'); };
+  const act = (action: TableAction) => { unlockConversationSpeech('original'); setTable(s => tableStep(s, action)); setSelection([]); setRiichi(false); audioService.playSound('select'); };
   const runAct = (action: RogueAction) => { setRogue(s => rogueStep(s, action)); setSelection([]); audioService.playSound('select'); };
+  useEffect(()=>{
+    const event=table.lastDeclaration;
+    if((mode!=='learn'&&mode!=='full')||!event||event.serial<=seenDeclaration.current)return;
+    // Consume exact committed sequence numbers, even if muted; never replay old actions.
+    seenDeclaration.current=event.serial;
+    speech.current?.abort();
+    if(document.hidden||!audioService.canPlayConversationVoice())return;
+    const signal=new AbortController();speech.current=signal;
+    void speakAuthoredConversation(MAHJONG_DECLARATIONS[event.kind],mahjongVoiceProfile(hero),signal.signal)
+      .finally(()=>{if(speech.current===signal)speech.current=null;});
+  },[mode,table.lastDeclaration,hero]);
+  useEffect(()=>{
+    const hide=()=>{if(document.hidden)speech.current?.abort();};
+    document.addEventListener('visibilitychange',hide);
+    return ()=>{document.removeEventListener('visibilitychange',hide);speech.current?.abort();};
+  },[]);
   useEffect(() => {
     if (help || (mode !== 'learn' && mode !== 'full')) return;
     if (table.phase === 'result' || table.phase === 'finished' || (table.turn === 0 && table.phase !== 'reaction') || (table.phase === 'reaction' && table.pending?.calls.some(c => c.seat === 0))) return;
@@ -82,7 +106,7 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
   const renderSeat = (seat: number, position: string) => {
     const p = table.players[seat];
     return <section className={`mj-seat mj-seat-${position} ${table.turn === seat && !['result', 'finished'].includes(table.phase) ? 'is-turn' : ''}`} aria-label={nameOf(seat)}>
-      <div className="mj-seat-title"><b>{tr(HONORS[seatWind(table, seat) - 27])} · {nameOf(seat)}</b><strong>{p.points.toLocaleString()}</strong>{Boolean(p.riichi) && <em>{tr('リーチ')}</em>}</div>
+      <div className="mj-seat-title">{seat===0&&<MahjongHeroPortrait hero={hero}/>}<b>{tr(HONORS[seatWind(table, seat) - 27])} · {nameOf(seat)}</b><strong>{p.points.toLocaleString()}</strong>{Boolean(p.riichi) && <em>{tr('リーチ')}</em>}</div>
       {seat !== 0 && <div className="mj-hidden-hand" aria-label={`${tr('手牌')} ${p.hand.length}`}><img src={assetUrl('sprites/mahjong/tiles/back.webp')} alt="" /><span>×{p.hand.length}</span></div>}
       <div className="mj-river" aria-label={tr('捨て牌')}>{p.river.map(r => <span key={r.tile.id} title={label(r.tile)} className={`${r.called ? 'was-called' : ''} ${r.riichi ? 'was-riichi' : ''}`}>{art(r.tile, true)}</span>)}</div>
       {p.melds.length > 0 && <div className="mj-open-melds" aria-label={tr('固定面子')}>{p.melds.map((m, i) => <div key={i}>{m.tiles.map(t => <span title={label(t)} key={t.id}>{art(t, true)}</span>)}<small>{tr(m.kind === 'chi' ? 'チー' : m.kind === 'pon' ? 'ポン' : 'カン')}</small></div>)}</div>}
@@ -102,12 +126,13 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
   const rogueCopy = ['16枚から順子・刻子・槓子を4組と、雀頭を1組選んで確定します。', '確定した牌は戻せません。残りは16枚まで補充。花牌は自動で抜いて加点します。', '交換は1回につき1〜5枚。道具は数牌1枚を同じ種類の次の数字へ（9→1）。', '基礎点×教本倍率×遺物倍率で得点。5組完成時に目標以上ならショップへ。', '通常のリーチ麻雀とは異なる、学習ローグ独自の1人用構築ルールです。'];
   const yakuGuide: [string, string][] = [['リーチ', '門前でテンパイし、1000点を供託する。'], ['門前清自摸和', '鳴かずに自分で引いて和了。'], ['断么九', '2〜8の数牌だけで構成。鳴いても成立。'], ['役牌・白', '白・發・中、場風、自風の刻子。'], ['平和', '門前・4順子・役牌でない雀頭・両面待ち。'], ['一盃口', '門前で同じ順子を2組。'], ['一気通貫', '1〜9の順子を同じ種類で3組。'], ['三色同順', '同じ連番の順子を萬・筒・索に1組ずつ。'], ['対々和', '4組すべて刻子または槓子。'], ['混一色', '字牌と1種類の数牌。清一色は字牌も使わない。'], ['七対子', '異なる対子を7組。同じ牌4枚は2組に数えない。'], ['国士無双', '1・9・字牌の13種と、そのどれかをもう1枚。']];
   const title = mode === 'rogue' ? tr('牌の旅・ローグライク') : tr('放課後麻雀');
-  const canLeave = () => { setSelection([]); setMode('lobby'); };
-  return <div className="mj-screen" data-mini-game-scope="mahjong" data-gamepad-navigation-root data-gamepad-initial-scope="mahjong" style={{ backgroundImage: `linear-gradient(135deg,#031913ee,#07141ee8),url("${assetUrl('sprites/backgrounds/mini-games/mahjong.png')}")` }}>
+  const canLeave = () => { speech.current?.abort();setSelection([]); setMode('lobby'); };
+  return <div className="mj-screen" data-mini-game-scope="mahjong" data-mahjong-declaration={mode==='learn'||mode==='full'?table.lastDeclaration?.kind:undefined} data-mahjong-declaration-serial={mode==='learn'||mode==='full'?table.lastDeclaration?.serial:undefined} data-gamepad-navigation-root data-gamepad-initial-scope="mahjong" style={{ backgroundImage: `linear-gradient(135deg,#031913ee,#07141ee8),url("${assetUrl('sprites/backgrounds/mini-games/mahjong.png')}")` }}>
     <div className="mj-content">
       <header className="mj-header"><button type="button" data-gamepad-back="true" onClick={mode === 'lobby' ? onBack : canLeave}>{tr('戻る')}</button><div><small>LEARNING ROGUE · MAHJONG</small><h1>{title}</h1></div><button type="button" onClick={() => setHelp(true)}>{tr('ルールと役')}</button></header>
       {mode === 'lobby' ? <div className="mj-lobby">
         <div className="mj-hero"><div className="mj-hero-tiles">{[0, 1, 2, 12, 12, 12, 24, 25, 26, 31, 31, 31, 4, 4].map((type, i) => <span key={i}>{art({ id: `hero-${i}`, type })}</span>)}</div><p>{tr('4面子＋1雀頭。順子は同種の連番3枚、刻子は同じ牌3枚、雀頭は同じ牌2枚。')}</p></div>
+        <MahjongHeroSetup hero={hero} lang={languageMode} onSelect={pickHero} saved={heroSaved}/>
         <div className="mj-mode-cards">{([
           ['learn', '四人打ちを学ぶ', '自分＋CPU3人。13枚からツモって14枚。東風戦で基本を学びます。', '01 / RIICHI BASICS'],
           ['full', '四人打ち・半荘', '東場・南場を通して対局。役・符・翻・リーチ・鳴き・点数精算を体験。', '02 / FULL MATCH'],

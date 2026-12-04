@@ -1,0 +1,38 @@
+name: Mahjong protagonist and declaration checks
+on:
+  push:
+    branches: [main, 'codex/mahjong-protagonist*']
+    paths:
+      - 'src/mini-games/mahjong/**'
+      - 'scripts/test-mahjong*.mjs'
+      - 'scripts/fixtures/mahjong-voice-entry.tsx'
+      - '.github/workflows/mahjong-voices.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mahjong-voices-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-mahjong.mjs
+      - run: node scripts/test-mahjong-voices.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-mahjong-voices-browser.mjs
