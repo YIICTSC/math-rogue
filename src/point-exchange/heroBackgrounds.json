@@ -577,5 +577,26 @@
       "Tsubasa and Noctia’s Little Light",
       "かがみつばさと ノクティアの ちいさな あかり"
     ]
+  },
+  {
+    "heroId": "magic-rei",
+    "styleId": "paper",
+    "name": [
+      "黒羽れいの紙が織る季節",
+      "Rei’s Seasons in Paper",
+      "くろはれいの かみが おる きせつ"
+    ]
+  },
+  {
+    "heroId": "magic-madoka",
+    "styleId": "cast-21",
+    "guests": [
+      "dungeons2-ignis"
+    ],
+    "name": [
+      "翠川まどかとイグニスの旅の色",
+      "Madoka and Ignis: Colors of the Journey",
+      "みどりかわまどかと イグニスの たびの いろ"
+    ]
   }
 ]
