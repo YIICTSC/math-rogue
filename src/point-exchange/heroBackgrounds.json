@@ -331,5 +331,29 @@
       "Mio and the jewels left by the rain",
       "ミオと あめが のこした ほうせき"
     ]
+  },
+  {
+    "heroId": "magic-riku",
+    "styleId": "pudding",
+    "guests": [
+      "dungeons2-leif"
+    ],
+    "name": [
+      "天音 理玖とリーフの風と時",
+      "Riku and Leif follow wind and time",
+      "あまね りくと リーフの かぜと とき"
+    ]
+  },
+  {
+    "heroId": "magic-leon",
+    "styleId": "experiment",
+    "guests": [
+      "mio"
+    ],
+    "name": [
+      "神代 レオンとミオの秋のたより",
+      "Leon and Mio share an autumn message",
+      "かみしろ レオンと ミオの あきの たより"
+    ]
   }
 ]
