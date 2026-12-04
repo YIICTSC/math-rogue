@@ -619,5 +619,26 @@
       "Mirai and Orion’s Starlit Letter",
       "しどうみらいと オリオンの ほしの てがみ"
     ]
+  },
+  {
+    "heroId": "magic-sera",
+    "styleId": "cast-6",
+    "name": [
+      "白峰セラの光を待つ朝",
+      "Sera Waits for the Light",
+      "しらみねセラの ひかりを まつ あさ"
+    ]
+  },
+  {
+    "heroId": "magic-ren",
+    "styleId": "stars",
+    "guests": [
+      "nagi"
+    ],
+    "name": [
+      "朝霧蓮とナギの星の道しるべ",
+      "Ren and Nagi’s Starlit Waymarks",
+      "あさぎりれんと ナギの ほしの みちしるべ"
+    ]
   }
 ]
