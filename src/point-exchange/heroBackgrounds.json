@@ -379,5 +379,29 @@
       "Celis and the rebel student make little crafts",
       "セリスと はんぎゃくの こうこうせいの てづくりびより"
     ]
+  },
+  {
+    "heroId": "dungeons2-noctia",
+    "styleId": "ink",
+    "guests": [
+      "high-school-assassin"
+    ],
+    "name": [
+      "ノクティアと謎めく転入生の夜の記録",
+      "Noctia and the transfer student’s night records",
+      "ノクティアと なぞめく てんにゅうせいの よるの きろく"
+    ]
+  },
+  {
+    "heroId": "dungeons2-ignis",
+    "styleId": "oil",
+    "guests": [
+      "high-school-dodgeball"
+    ],
+    "name": [
+      "イグニスとバスケ部エースの光のコート",
+      "Ignis and the basketball ace on the sunlit court",
+      "イグニスと バスケぶエースの ひかりの コート"
+    ]
   }
 ]
