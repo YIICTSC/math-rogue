@@ -105,6 +105,14 @@ try {
   assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA'));
   assert.equal(new Set(ids).size,24);
   assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
+  for (const [id, basename] of [['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
+    const art = game(p,id).locator('img.mini-launch-art');
+    const actual = await art.evaluate(async img => {
+      await img.decode();
+      return [new URL(img.src).pathname.split('/').at(-1), img.naturalWidth, img.naturalHeight];
+    });
+    assert.deepEqual(actual,[basename+'.webp',256,256]);
+  }
   assert(!requests.some(record => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(record.url)));
   for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
 
