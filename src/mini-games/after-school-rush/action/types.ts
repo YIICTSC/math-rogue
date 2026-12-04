@@ -13,6 +13,7 @@ export type ActionSpec = {
   /** Gate rally makes a tactical return; other rally entries still use the pitch mechanic. */
   courseChoice?: true;
   cloudRelease?: true;
+  notebookRoute?: true;
 };
 export type Point = { x: number; y: number };
 export type Platform = { x: number; y: number; w: number };

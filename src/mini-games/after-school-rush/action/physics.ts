@@ -1,4 +1,5 @@
 import { clamp, type Clock, type Mechanic, type State } from '../originals/model';
+import { notebookRoute, routeCompletion, ROUTE_START } from './notebookRoute';
 import { cloudSpec, judgeCloud, type ReleaseEdge } from './cloudRelease';
 import { readCourseRally, pickCourse } from './courseRally';
 import type { ActionControl, ActionSpec, Point, World } from './types';
@@ -204,7 +205,7 @@ function contact(s: number[], enemy: Point, now: number, kind: 1 | 2) {
 }
 export function actionInput(spec: ActionSpec, state: State, event: ActionControl, clock: Clock): State {
   const s = [...state], t = clock.now, level = tierOf(spec);
-  if (s[S.RESULT] || cloudSpec(spec)) return s;
+  if (s[S.RESULT] || spec.notebookRoute || cloudSpec(spec)) return s;
   if (spec.courseChoice) {
     if (event.kind === 'stick') return s;
     const shot = courseRallyPhase(spec, s, t);
@@ -511,6 +512,16 @@ function integrate(spec: ActionSpec, s: number[], dt: number, t: number) {
   s[S.MOVED] += Math.hypot(s[S.X] - oldX, s[S.Y] - oldY) + (spec.family === 'balance' ? Math.abs(s[S.AX]) * dt * 100 : 0);
 }
 
+export function routeActionDrop(spec:ActionSpec,state:State,piece:number,slot:number):State {
+  if(!spec.notebookRoute || state[S.RESULT])return state;
+  const next=[...state], route=notebookRoute(tierOf(spec),state[S.SEED]);
+  const placed=state.slice(ROUTE_START,ROUTE_START+state[S.SCORE]);
+  const note=routeCompletion(route,placed,piece,slot);
+  next[S.EVENT]=note;
+  if(note===0){next[ROUTE_START+next[S.SCORE]++]=piece;if(next[S.SCORE]===route.count)win(next);}
+  return next;
+}
+
 export function cloudActionEdge(spec: ActionSpec, state: State, edge: ReleaseEdge, now: number): State {
   if (!cloudSpec(spec) || state[S.RESULT]) return state;
   const s = [...state];
@@ -528,7 +539,7 @@ export function cloudActionEdge(spec: ActionSpec, state: State, edge: ReleaseEdg
 
 export function actionTick(spec: ActionSpec, state: State, clock: Clock): State {
   const s = [...state];
-  if (spec.courseChoice || cloudSpec(spec)) {
+  if (spec.courseChoice || spec.notebookRoute || cloudSpec(spec)) {
     if (!s[S.RESULT]) s[S.T] = Math.max(s[S.T], clock.now);
     return s;
   }

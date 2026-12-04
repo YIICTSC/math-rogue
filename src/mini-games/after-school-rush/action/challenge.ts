@@ -12,7 +12,7 @@ export function challengeEntry(entry: Entry, level: number, seed: number): Entry
   const action: ActionSpec = { ...base, tier,
     // Keep the original travel direction while changing routes, pitches and patterns.
     variant: base.variant + (tier ? tier * 14 + hash % 3 * 2 : 0),
-    goal: base.courseChoice ? (tier <= 1 ? 2 : 3) : base.goal + extra,
+    goal: base.notebookRoute ? tier<=1 ? 2 : 3 : base.courseChoice ? (tier <= 1 ? 2 : 3) : base.goal + extra,
   };
   return { ...entry, game: { ...entry.game, action, mechanic: makeActionMechanic(action) } };
 }

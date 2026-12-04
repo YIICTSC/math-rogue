@@ -85,7 +85,7 @@ const EXPANSIONS: readonly (readonly Expansion[])[] = [
     ["黒板前のアタック","Blackboard attack","こくばんまえのアタック","volley"],
     ["窓ぎわコイン便","Window coin run","まどぎわコインびん","collect"],
     ["消しゴムのリターン","Eraser return","けしゴムのリターン","rally"],
-    ["ノートを運ぶフック","Notebook hook courier","ノートをはこぶフック","grapple"],
+    ["ノートを運ぶ橋","Notebook bridge","ノートを はこぶ はし","grapple","notebook"],
     ["黒板鉱山","Blackboard mine","こくばんこうざん","mining"],
   ],
   [
@@ -232,7 +232,11 @@ function makeGame(row: Design, id: string, variant: number, boss = false, readin
   });
   const cloudRelease = family === 'golf' && id === 'cross-4' && variant === 215;
   if (cloudRelease) { spec.cloudRelease = true; spec.axis = 'none'; }
-  return { id, title: L(ja, en, reading), cue: cloudRelease
+  const notebookRoute = family === 'grapple' && id === 'cross-13' && variant === 126;
+  if (notebookRoute) { spec.notebookRoute=true; spec.axis='none'; spec.seconds=12; spec.goal=2; }
+  return { id, title:L(ja,en,reading), cue: notebookRoute
+    ? L('橋の部品をつかみ、左から道をつなごう！','Drag bridge pieces to build a path from left to right!','はしの ぶひんを つかみ、ひだりから みちを つなごう！')
+    : cloudRelease
     ? L('押し続けて気球を上げ、指定の雲で離そう！', 'Hold to raise the balloon. Release at the marked cloud!', 'おしつづけて ききゅうを あげ、しるしの くもで はなそう！')
     : courseChoice
     ? L('「返せ！」で守備がいない側へ', 'On “Return!”, choose the open side', '「かえせ！」で まもりが いない ほうへ') : settings.cue, genre: boss ? 'boss' : family === 'rhythm' ? 'rhythm' : 'motion',
