@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Coffee, Heart, Home, Leaf, MapPin, MessageCircle, Moon, Pause, Play, Plus, RotateCcw, Settings2, Sparkles, Sun, Utensils, Volume2, VolumeX, X } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -24,6 +25,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const [state, setState] = useState(loadState);
   const stateRef = useRef(state);
   const [entered, setEntered] = useState(false);
+  useRecentMiniGameGameplay(entered);
   const [setup, setSetup] = useState(false);
   const [draftCharacter, setDraftCharacter] = useState<CharacterId>(state.character);
   const [draftRoom, setDraftRoom] = useState<RoomId>(state.room);

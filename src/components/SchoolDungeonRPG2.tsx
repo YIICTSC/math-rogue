@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import {weaponAttackArea, weaponTargets} from './school-dungeon/dungeons1/weaponArea';
 import {debugRewardsUnlocked} from '../point-exchange/debug';
 import {TechniqueBar} from './school-dungeon/techniques/TechniqueBar';
@@ -496,6 +497,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const threeView = useDungeon3D(false);
   const [launch,setLaunch]=useState<'TITLE'|'NEW'|'PLAY'>(debugPreview?'PLAY':'TITLE');
+  useRecentMiniGameGameplay(launch === 'PLAY');
   const [hasSave,setHasSave]=useState(()=>Boolean(storageService.loadDungeonState2()?.map?.length));
   const diagonalLockRef = useRef(false);
 

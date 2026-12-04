@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import React, { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { audioService } from '../../services/audioService';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -32,6 +33,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
   const [mode, setMode] = useState<'title' | 'create' | 'play' | 'story'>('title');
   const [slots, setSlots] = useState(loadAdventures);
   const [campaign, setCampaign] = useState<Adventure | null>(null);
+  useRecentMiniGameGameplay(mode === 'play' && Boolean(campaign));
   const [battleCue, setBattleCue] = useState<BattleCue | null>(null);
   const [saveResult, setSaveResult] = useState<SaveResult>('saved');
   const current = useRef<Adventure | null>(null);

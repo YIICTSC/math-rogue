@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {debugRewardsUnlocked} from '../../point-exchange/debug';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LanguageMode } from '../../types';
@@ -995,6 +996,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
   const [savedRunAtOpen] = useState<PlacementRun | null>(() => loadPlacementRun());
   const [run, setRun] = useState<PlacementRun | null>(null);
   const [battle, setBattle] = useState<PlacementBattle | null>(null);
+  useRecentMiniGameGameplay(Boolean(battle));
   const endless = run ?? savedRunAtOpen;
   const completedFloor = endless?.mode === 'ENDLESS'
     ? endless.endlessFloor - (battle?.winner === 'player' || endless.pendingRewardStage === 'QUIZ' || endless.pendingRewardStage === 'PACK' ? 0 : 1)

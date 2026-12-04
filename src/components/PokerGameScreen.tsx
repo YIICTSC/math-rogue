@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import {PokerDedicatedIcon,hasPokerDedicatedIcon} from '../mini-games/after-school-poker/ItemIcon';
 import {PokerRivalWarning,PokerUnlockPanel} from '../mini-games/after-school-poker/ExpansionPanels';
 import {EXTRA_SUPPORTERS,EXTRA_CONSUMABLES,EXTRA_PACKS,EXTRA_ENHANCEMENTS,EXTRA_PLANETS,EXPANSION_TIERS,PACK_RECIPES,extraCardEffect,applyExtraSpectral,type ExtraEnhancement} from '../mini-games/after-school-poker/expansion';
@@ -767,6 +768,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
   };
 
   const [lobby, setLobby] = useState(!debugPreview);
+  useRecentMiniGameGameplay(!lobby);
   const [canContinue, setCanContinue] = useState(() => !!storageService.loadPokerState());
   const voices = useRef<ReturnType<typeof createPokerVoices> | null>(null);
   if (!voices.current) voices.current = createPokerVoices();

@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowUp, ArrowRight, ArrowDown, BookOpen, Compass, Flag, Map, Backpack, ShipWheel, Footprints, ChevronRight, Save, Swords, Shield, Gift } from 'lucide-react';
 import { GameMode, type AnswerMode, type AssignmentAnswerResult, type AssignmentReviewProblem, type LanguageMode } from '../../types';
@@ -183,6 +184,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   const {onBack,setLanguage}=props;
   const {t,l,language}=useWords();
   const [state,setState]=useState<Adventure>(),stateRef=useRef<Adventure|undefined>(undefined);
+  useRecentMiniGameGameplay(Boolean(state));
   const [title,setTitle]=useState<TitlePanel>(),[selected,setSelected]=useState<string>(HERO_LIST[0].id);
   const [saves,setSaves]=useState(slotList),[slot,setSlot]=useState<Slot>(1),slotRef=useRef<Slot>(1);
   const [carry,setCarry]=useState<Adventure>();

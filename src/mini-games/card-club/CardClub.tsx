@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {ScoreFeedback} from './ScoreFeedback';
 import {useStackedCards} from './useStackedCards';
 import {bullLabel,BULL_CLAIMS} from './newRequestedGames';
@@ -48,6 +49,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   const [code,setCode]=useState(inviteCode);
   const room=useRef<CardClubRoom|null>(null);
   const current=packet?.phase==='game'?packet.view:null;
+  useRecentMiniGameGameplay(Boolean(current));
   const displayedHand=current?orderHand(current,handOrder):[];
   const usesHandCards=!!current&&!['war','beggar','speculation'].includes(current.game);
   const isRummy=!!current&&['rummy','ginrummy'].includes(current.game);

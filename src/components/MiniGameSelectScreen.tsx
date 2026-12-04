@@ -7,6 +7,7 @@ import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
 import './miniGameLauncher.css';
+import './minigame-lock-dialog.css';
 import { MINI_GAME_LAUNCHER_ICONS } from './miniGameLauncherIcons';
 import { trans } from '../utils/textUtils';
 
@@ -161,6 +162,8 @@ const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; prior
 
 const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, debugMode, languageMode }) => {
   const [musicCreatorOpen, setMusicCreatorOpen] = useState(false);
+  const [lockTarget, setLockTarget] = useState<{ game: MiniGameConfig; title: string } | null>(null);
+  const lockDialogRef = useRef<HTMLDialogElement>(null);
   const [deleteTarget, setDeleteTarget] = useState<MiniGameConfig | null>(null);
   const localId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -181,14 +184,26 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   const clearPress = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; } };
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
   useEffect(() => {
-    if (!musicCreatorOpen && !deleteTarget && returnFocus.current) {
+    if (!musicCreatorOpen && !deleteTarget && !lockTarget && returnFocus.current) {
       const button = returnFocus.current;
       returnFocus.current = null;
       // Native <dialog> may still be removing its modal focus layer this commit.
       const frame = requestAnimationFrame(() => button.focus({ preventScroll: true }));
       return () => cancelAnimationFrame(frame);
     }
-  }, [musicCreatorOpen, deleteTarget]);
+  }, [musicCreatorOpen, deleteTarget, lockTarget]);
+  useEffect(() => {
+    const dialog = lockDialogRef.current;
+    if (lockTarget && dialog && !dialog.open) dialog.showModal();
+  }, [lockTarget]);
+
+  const showLock = (game: MiniGameConfig, title: string, button: HTMLButtonElement) => {
+    clearPress();
+    // This also gives a touch tap a reliable focus restoration point.
+    button.focus({ preventScroll: true });
+    returnFocus.current = button;
+    setLockTarget({ game, title });
+  };
 
   const askDelete = (game: MiniGameConfig, button: HTMLButtonElement) => {
     clearPress();
@@ -197,11 +212,11 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     audioService.playSound('wrong');
   };
 
-  const bindPress = (game: MiniGameConfig) => ({
+  const bindPress = (game: MiniGameConfig, title: string) => ({
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       if (event.detail !== 0 && suppressClick.current) { suppressClick.current = false; return; }
       if (isUnlocked(game)) onSelect(game.screen);
-      else audioService.playSound('wrong');
+      else showLock(game, title, event.currentTarget);
     },
     onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
       if (event.button !== 0 || !event.isPrimary) return;
@@ -247,6 +262,17 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     setDeleteTarget(null);
   };
 
+  const lockCopy = [
+    { badge: '未解放', heading: '解放条件', action: '未解放・解放条件を表示', all: 'すべての条件を満たすと遊べます。', one: '条件を満たすと遊べます。', clears: '本編クリア', answers: '算数の正解数', progress: '現在 / 必要', done: '達成', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: '回', questions: '問', close: '閉じる' },
+    { badge: 'Locked', heading: 'Unlock requirements', action: 'Locked; show unlock requirements', all: 'Meet all the requirements to play.', one: 'Meet the requirement to play.', clears: 'Main adventure clears', answers: 'Correct math answers', progress: 'Current / Required', done: 'Complete', remaining: (n: number, unit: string) => `${n} more ${n === 1 ? unit : unit + 's'}`, times: 'clear', questions: 'answer', close: 'Close' },
+    { badge: 'ロック', heading: 'あそべる じょうけん', action: 'ロック。あそべる じょうけんを みる', all: 'すべての じょうけんを みたすと あそべます。', one: 'じょうけんを みたすと あそべます。', clears: 'ほんぺん クリア', answers: 'さんすうの せいかいすう', progress: 'いま / ひつよう', done: 'できました', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: 'かい', questions: 'もん', close: 'とじる' },
+  ][lang];
+  // The normal unlock predicate requires both progression counters. Zero
+  // thresholds impose no requirement and need not be listed.
+  const conditions = lockTarget ? [
+    { label: lockCopy.clears, current: mainClearCount, required: lockTarget.game.mainClearRequired ?? 0, unit: lockCopy.times },
+    { label: lockCopy.answers, current: totalMathCorrect, required: lockTarget.game.threshold, unit: lockCopy.questions },
+  ].filter(row => row.required > 0) : [];
   const screenTitle = trans('ミニゲーム選択', languageMode);
   const tips = [
     '長押し／ゲームパッドY：セーブ削除',
@@ -291,7 +317,43 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
         </div>
       )}
 
-      <div className="mini-launch-shell" inert={musicCreatorOpen || Boolean(deleteTarget)}>
+      {lockTarget && (
+        <dialog
+          ref={lockDialogRef}
+          className="minigame-lock-dialog"
+          aria-labelledby={`${localId}-lock-heading`}
+          aria-describedby={`${localId}-lock-info`}
+          data-gamepad-modal
+          data-gamepad-initial-scope="mini-game-unlock-requirements"
+          onClose={() => setLockTarget(null)}
+          onKeyDown={event => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            lockDialogRef.current?.close();
+          }}
+        >
+          <div className="minigame-lock-heading">
+            <Lock size={18} aria-hidden="true" />
+            <div id={`${localId}-lock-heading`}><p>{lockCopy.heading}</p><h3>{lockTarget.title}</h3></div>
+          </div>
+          <p id={`${localId}-lock-info`}>{conditions.length > 1 ? lockCopy.all : lockCopy.one}</p>
+          <ul className="minigame-lock-progress">
+            {conditions.map(row => (
+              <li key={row.label}>
+                <strong>{row.label}</strong>
+                <span>{lockCopy.progress}: <b>{row.current} / {row.required}</b></span>
+                <small>{row.current >= row.required ? lockCopy.done : lockCopy.remaining(row.required - row.current, row.unit)}</small>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="minigame-lock-close" autoFocus data-gamepad-initial-choice data-gamepad-back onClick={() => lockDialogRef.current?.close()}>
+            {lockCopy.close}
+          </button>
+        </dialog>
+      )}
+
+      <div className="mini-launch-shell" inert={musicCreatorOpen || Boolean(deleteTarget) || Boolean(lockTarget)}>
         <header className="mini-launch-header">
           <Gamepad2 size={25} aria-hidden="true" />
           <h2 id={`${localId}-heading`}>{screenTitle}</h2>
@@ -314,11 +376,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 ? ['古竜と忘れられた大陸', 'Ancient Dragon and the Forgotten Continent', 'こりゅうと わすれられた たいりく'][lang]
                 : island && game ? [game.description, 'A little island to learn and grow.', 'まなびが そだつ、ぼくだけの しま。'][lang]
                 : game ? trans(game.description, languageMode) : studio.description;
-              const clears = Math.max(0, (game?.mainClearRequired ?? 0) - mainClearCount);
-              const answers = Math.max(0, (game?.threshold ?? 0) - totalMathCorrect);
-              const requirement = unlocked ? '' : clears > 0
-                ? [`本編クリアまであと ${clears} 回`, `${clears} main clears remaining`, `ほんぺん くりあまで あと ${clears} かい`][lang]
-                : [`あと ${answers} 問`, `${answers} answers remaining`, `あと ${answers} もん`][lang];
+              const requirement = unlocked ? '' : lockCopy.action;
               const detailsId = `${localId}-mini-${id}`;
               return (
                 <button
@@ -328,11 +386,11 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                   data-mini-game-locked={!unlocked || undefined}
                   data-gamepad-delete-target={game && unlocked ? true : undefined}
                   aria-keyshortcuts={game && unlocked ? 'Y' : undefined}
-                  aria-label={title}
+                  aria-label={unlocked ? title : `${title} · ${lockCopy.action}`}
                   aria-describedby={detailsId}
-                  aria-disabled={!unlocked || undefined}
+                  aria-haspopup={!unlocked ? 'dialog' : undefined}
                   title={[title, genre, requirement, summary].filter(Boolean).join(' · ')}
-                  {...(game ? bindPress(game) : {
+                  {...(game ? bindPress(game, title) : {
                     'data-gamepad-initial-choice': true,
                     'aria-haspopup': 'dialog' as const,
                     onClick: (event: React.MouseEvent<HTMLButtonElement>) => { returnFocus.current = event.currentTarget; setMusicCreatorOpen(true); },
@@ -342,11 +400,11 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
                     {fantasia && <span className="mini-launch-debug">DEV</span>}
-                    {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{clears || answers}{clears > 0 ? ['回', '×', 'かい'][lang] : ''}</span></span>}
+                    {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>
                   <span className="sr-only" aria-hidden="true">{title}</span>
-                  <span id={detailsId} className="sr-only"><span>{genre}</span>{' '}{requirement && <span>{requirement}. </span>}<span>{summary}</span></span>
+                  <span id={detailsId} className="sr-only"><span>{genre}</span>{' '}<span>{summary}</span></span>
                 </button>
               );
             })}

@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import { multiTouchAction } from '../utils/multiTouchAction';
 
 import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
@@ -534,6 +535,7 @@ const SchoolyardSurvivorScreen: React.FC<SchoolyardSurvivorScreenProps> = ({ onB
     const tr = (text: string) => trans(text, languageMode);
     const l = (ja:string,en:string,hira?:string) => localize(languageMode,ja,en,hira);
     const [inLobby,setInLobby] = useState(!debugPreview);
+    useRecentMiniGameGameplay(!inLobby);
     const [paused,setPaused] = useState(false);
     const survivorVoices = useRef(createSurvivorVoices(audioService));
     const [burstCutin,setBurstCutin] = useState<{heroId:SurvivorHero['id'];id:number}|null>(null);

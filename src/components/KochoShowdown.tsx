@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import FusionWorkshop from '../mini-games/kocho/FusionWorkshop';
 import {makeKochoFusion,fusionParts,fusionSuper,fusionName,fusionDescription,applyFusionDamageUpgrade,KOCHO_FUSION_PRICE,type FusionSuper} from '../mini-games/kocho/fusion';
 import KochoStoryScreen,{kochoStoryReady} from '../mini-games/kocho/story/StoryScreen';
@@ -800,6 +801,7 @@ const KochoShowdown: React.FC<{
     const savedKochoState = isUiPreview ? null : storageService.loadKochoState();
     const initialKochoState = savedKochoState ? hydrateState(savedKochoState) : getInitialState();
     const [gameState, setGameState] = useState<KochoGameState>(() => createKochoDebugPreviewState(debugPreview, initialKochoState));
+    useRecentMiniGameGameplay(gameState.phase === 'BATTLE');
 
     const [showSuperGuide, setShowSuperGuide] = useState(false);
     const [showFusionWorkshop,setShowFusionWorkshop]=useState(false);

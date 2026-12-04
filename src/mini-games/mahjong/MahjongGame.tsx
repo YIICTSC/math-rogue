@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {debugRewardsUnlocked} from '../../point-exchange/debug';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LanguageMode } from '../../types';
@@ -21,6 +22,7 @@ function savedRun(): Rogue | null { try { const s = JSON.parse(localStorage.getI
 export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissionClear, isUiPreview }: Props) {
   const tr = (s: string) => languageMode === 'ENGLISH' ? MAHJONG_ENGLISH[s] || s : languageMode === 'HIRAGANA' ? MAHJONG_HIRAGANA[s] || trans(s, languageMode) : s;
   const [mode, setMode] = useState<Mode>('lobby'), [table, setTable] = useState<Table>(() => createTable(4));
+  useRecentMiniGameGameplay(mode === 'rogue' || mode === 'learn' || mode === 'full');
   const [rogue, setRogue] = useState<Rogue>(() => savedRun() || createRogue());
   const [selection, setSelection] = useState<string[]>([]), [riichi, setRiichi] = useState(false), [guide, setGuide] = useState(true), [help, setHelp] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false), [continueAvailable, setContinueAvailable] = useState(() => Boolean(savedRun()));

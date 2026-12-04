@@ -1,3 +1,4 @@
+import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import { SeatHandCount } from '../shared/SeatHandCount';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -218,6 +219,7 @@ export default function TraditionalGames({
   const [packet, setPacket] = useState<TablePacket | null>(null);
   const room = useRef<TraditionalRoom | null>(null);
   const current = packet?.phase === 'game' ? packet.view : null;
+  useRecentMiniGameGameplay(Boolean(current));
   const host = !!packet && packet.hostId === packet.selfId;
   const activeGame =
     packet?.phase === 'lobby' ? packet.game : (current?.game ?? game ?? 'competitive');
