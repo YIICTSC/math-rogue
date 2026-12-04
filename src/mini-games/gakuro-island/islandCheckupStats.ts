@@ -1,4 +1,4 @@
-import {islandFarmSoil,getIsland,type IslandState} from './engine';
+import {islandFarmSoil,getIslandForState,type IslandState} from './engine';
 import {islandPaths} from './islandPaths';
 import {FISH_IDS} from './fishCatalog';
 import {INSECT_IDS} from './insectCatalog';
@@ -11,7 +11,7 @@ const countDonations=<T extends string>(ids:readonly T[],known:Partial<Record<T,
 
 export function islandCheckup(state: IslandState) {
   const paths=islandPaths(state);
-  const plots=islandFarmSoil(getIsland(state.seed));
+  const plots=islandFarmSoil(getIslandForState(state));
   const donations=countDonations(FISH_IDS,state.fishDonations)+countDonations(INSECT_IDS,state.insectDonations)
     +countDonations(SEA_IDS,state.seaDonations)+countDonations(FOSSIL_IDS,state.fossilDonations);
   return {

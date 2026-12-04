@@ -1,4 +1,4 @@
-import {getIsland,type IslandPoint,type IslandState} from './engine';
+import {getIslandForState,type IslandPoint,type IslandState} from './engine';
 import {parseIslandBridges,placeIslandBridge,removeIslandBridge,type IslandBridgeResult} from './islandBridgePreview';
 import {bridgeId,type IslandPlacedBridge} from './islandBridgeTopology';
 
@@ -39,7 +39,7 @@ const validBalances=(state:IslandState)=>count(state.energy,Number.MAX_SAFE_INTE
 
 // Do not let replay silently normalize a changed or impossible current bridge list.
 function canonicalBridges(state:IslandState) {
-  const validated=parseIslandBridges(getIsland(state.seed),state.customBridges,state.customPaths);
+  const validated=parseIslandBridges(getIslandForState(state),state.customBridges,state.customPaths);
   return validated.length===state.customBridges.length&&validated.every((bridge,i)=>{
     const current=state.customBridges[i];
     return same(bridge.start,current.start)&&same(bridge.end,current.end);

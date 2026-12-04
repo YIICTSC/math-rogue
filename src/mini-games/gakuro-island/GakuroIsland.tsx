@@ -89,7 +89,7 @@ import {IslandFossilPreview} from './IslandFossilPreview';
 import {IslandMuseum} from './IslandMuseum';
 import {donateFossil,donateHabitatSpecimen,recordSeaStarObservation} from './museum';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
-import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIsland,getIsland,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
+import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIsland,getIslandForState,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
 import './island.css';
 
 type Mode='real'|'play';
@@ -199,7 +199,7 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     return true;
   } catch {return false;}
 }
-type World=ReturnType<typeof getIsland>;
+type World=ReturnType<typeof getIslandForState>;
 function IslandMap({world,position,title,sites,farm,home,preview,ponds,pondPreview,outdoor,outdoorPreview,highlands,highlandPreview,ramp}:{world:World;position?:IslandPoint;title:string;sites?:readonly IslandPoint[];farm?:readonly IslandPoint[];home?:IslandPoint;ponds?:readonly IslandPoint[];pondPreview?:PondChoice;outdoor?:readonly IslandOutdoorFixture[];outdoorPreview?:IslandPoint;highlands?:readonly IslandPoint[];ramp?:IslandHighlandRamp;highlandPreview?:{point:IslandPoint;valid:boolean};preview?:{mode:'build'|'remove';water:readonly IslandPoint[]}}) {
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
@@ -371,8 +371,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const resetPose=useCallback(()=>{movement.current=null;setPose(null);},[]);
  const clearControls=useCallback(()=>{pressed.current.clear();touchVector.current={x:0,z:0};padVector.current={x:0,z:0};},[]);
  const setStickVector=useCallback((x:number,z:number)=>{touchVector.current={x,z};},[]);
- const world=useMemo(()=>state?getIslandPondTraversal(state,state.customPonds):getIsland(seed),
-   [seed,state?.seed,state?.customBridges,state?.customPaths,state?.customPonds]);
+ const world=useMemo(()=>state?getIslandPondTraversal(state,state.customPonds):getIslandForState({seed,shopLayout:'south-one'}),
+   [seed,state?.seed,state?.shopLayout,state?.customBridges,state?.customPaths,state?.customPonds]);
  const pondChoices=useMemo(()=>state&&panel==='ponds'?
    [[0,-1],[1,0],[0,1],[-1,0]].flatMap(([dx,dz],direction):PondChoice[]=>{
      const point={x:state.position.x+dx,z:state.position.z+dz};
@@ -1359,7 +1359,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      <h1>{L('住む島をえらぼう','Choose an island','すむ しまを えらぼう')}</h1>
      <div className="island-presets" role="group" aria-label={L('島候補','Island choices','しまの こうほ')}>
       {PRESETS.map(c=><button key={c.seed} aria-pressed={seed===c.seed} onClick={()=>{setSeed(c.seed);setConfirmReset(false);}}>
-       <IslandMap world={getIsland(c.seed)} title={lang===1?c.en:c.ja}/><strong>{lang===1?c.en:c.ja}</strong><small>{c.hint[lang]}</small>
+       <IslandMap world={getIslandForState({seed:c.seed,shopLayout:'south-one'})} title={lang===1?c.en:c.ja}/><strong>{lang===1?c.en:c.ja}</strong><small>{c.hint[lang]}</small>
       </button>)}
      </div>
      <div className="island-names">

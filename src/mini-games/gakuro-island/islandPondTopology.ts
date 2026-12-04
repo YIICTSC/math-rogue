@@ -1,6 +1,6 @@
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
-import {canWalk,getConditions,getIsland,getResidents,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getConditions,getIslandForState,getResidents,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {fossilSites} from './fossils';
 import {bridgeReachable,getIslandTraversal,islandBridges} from './islandBridgeTopology';
 
@@ -40,7 +40,7 @@ function scheduledTiles(state:IslandState,world:IslandWorld):ReadonlySet<string>
 }
 
 export function islandTerrainReservations(state:IslandState,extraReserved:readonly IslandPoint[]=EMPTY){
-  const base=getIsland(state.seed),walk=getIslandTraversal(state);
+  const base=getIslandForState(state),walk=getIslandTraversal(state);
   const routes=scheduledTiles(state,base);if(!routes)return null;
   const occupied=new Set([...routes,...Object.keys(state.customPaths)]);
   for(const p of [base.spawn,islandHomeEntrance(base),...islandFarmSoil(base),...extraReserved])occupied.add(key(p));

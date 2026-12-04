@@ -1,6 +1,6 @@
 import {freePositionAllowed,movementCell,sweepFreeMovement} from './freeMovement';
 import {spendIslandEnergy} from './islandEnergy';
-import {canWalk,getIsland,islandHomeEntrance,INVENTORY_LIMIT,type IslandMode,type IslandPoint,type IslandState} from './engine';
+import {canWalk,getIslandForState,islandHomeEntrance,INVENTORY_LIMIT,type IslandMode,type IslandPoint,type IslandState} from './engine';
 import {homeFurnitureCells,homeLayoutIssue,inHome,isHomeItem,isHomeRotation,roomForHomeLevel,type HomeFurniture,type HomeLevel,type HomeRotation} from './homeLayout';
 export {HOME_WIDTH,HOME_DEPTH,HOME_DOOR,HOME_ITEMS,HOME_BED_ITEM,homeFurnitureCells,type HomeFurniture,type HomeRotation,type HomeItem,type HomeLevel,type HomeRoom} from './homeLayout';
 
@@ -11,13 +11,13 @@ export type HomeResult={state:IslandState;code:HomeCode;furniture?:HomeFurniture
 const same=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
 const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 export function homeEntrance(state:IslandState):Readonly<IslandPoint> {
-  return islandHomeEntrance(getIsland(state.seed));
+  return islandHomeEntrance(getIslandForState(state));
 }
 export const homeRoom=(state:IslandState)=>roomForHomeLevel(state.homeLevel);
 export const HOME_UPGRADE_COST=Object.freeze({wood:8,stone:5,coins:160});
 export type HomeUpgradeCode='upgraded'|'need-hall'|'already-upgraded'|'no-material'|'not-enough-coins'|'need-energy'|'blocked-route';
 export function homeUpgrade(state:IslandState):{state:IslandState;code:HomeUpgradeCode} {
-  const world=getIsland(state.seed),hall=world.entities.find(e=>e.id==='hall');
+  const world=getIslandForState(state),hall=world.entities.find(e=>e.id==='hall');
   if(!hall||!canWalk(world,state.position)||distance(state.position,hall)>1)return {state,code:'need-hall'};
   if(state.homeLevel===1)return {state,code:'already-upgraded'};
   const {wood,stone,coins}=HOME_UPGRADE_COST;
@@ -29,12 +29,12 @@ export function homeUpgrade(state:IslandState):{state:IslandState;code:HomeUpgra
   return {state:{...paid,homeLevel:1,coins:state.coins-coins,inventory:{...state.inventory,wood:state.inventory.wood-wood,stone:state.inventory.stone-stone}},code:'upgraded'};
 }
 export function enterHome(state:IslandState):HomeSession|null {
-  if(!canWalk(getIsland(state.seed),state.position)||distance(state.position,homeEntrance(state))>1)return null;
+  if(!canWalk(getIslandForState(state),state.position)||distance(state.position,homeEntrance(state))>1)return null;
   return {seed:state.seed,mode:state.mode,level:state.homeLevel,outside:{...state.position},position:{...homeRoom(state).door}};
 }
 function validSession(state:IslandState,session:HomeSession) {
   return state.seed===session.seed&&state.mode===session.mode&&state.homeLevel===session.level&&same(state.position,session.outside)&&
-    canWalk(getIsland(state.seed),state.position)&&distance(state.position,homeEntrance(state))<=1&&
+    canWalk(getIslandForState(state),state.position)&&distance(state.position,homeEntrance(state))<=1&&
     inHome(movementCell(session.position),homeRoom(state))&&
     freePositionAllowed(session.position,homeAccess(state));
 }

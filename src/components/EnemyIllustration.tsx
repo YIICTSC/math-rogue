@@ -90,7 +90,7 @@ const EnemyIllustration: React.FC<EnemyIllustrationProps> = ({ name, seed, alias
   useEffect(() => {
     setPathIndex(0);
     setImageStatus('loading');
-  }, [name, aliases.join('|'), visualTheme, enemyType, phase, action, appearanceMode]);
+  }, [name, aliases.join('|'), visualTheme, enemyType, phase, action, appearanceMode, endlessBossId]);
 
   return (
     <div className={`relative ${className}`} data-enemy-type={enemyType}>

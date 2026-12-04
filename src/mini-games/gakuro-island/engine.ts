@@ -57,6 +57,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   raisedTerrain?:readonly IslandPoint[];
   highlandRamp?:IslandHighlandRamp;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
+  shopLayout?:IslandShopLayout;
   mode:IslandMode; avatar:IslandAvatar; position:IslandPoint; inventory:Record<Item,number>; coins:number; energy:number;
   clockMinutes:number; createdAt:number; gathered:Record<string,number>; fishLog:Partial<Record<FishId,number>>;
   insectLog:Partial<Record<InsectId,number>>; insectDays:Record<string,number>;
@@ -140,7 +141,7 @@ const solid=(kind:EntityKind)=>kind==='tree'||kind==='rock'||kind==='house'||kin
 const dry=(terrain:Terrain)=>terrain!=='sea'&&terrain!=='river';
 
 const worlds=new Map<string,IslandWorld>();
-export function getIsland(seed:string):IslandWorld {
+function getLegacyIsland(seed:string):IslandWorld {
   seed=cleanSeed(seed);
   const cached=worlds.get(seed);
   if(cached){worlds.delete(seed);worlds.set(seed,cached);return cached;}
@@ -280,10 +281,58 @@ export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-ti
   return reserved.has(key(p))||!canWalk(world,p)?'occupied':null;
 }
 
+type IslandShopLayout='legacy'|'south-one';
+const MARKET_LAYOUT_SEED='ribbon-river';
+const shiftedMarketWorlds=new WeakMap<IslandWorld,IslandWorld>();
+
+function southMarketWorld(base:IslandWorld):IslandWorld{
+  const cached=shiftedMarketWorlds.get(base);
+  if(cached)return cached;
+  // In the island camera (5.8,9.8,10.8), one world +Z step is one screen-down-left cell.
+  const shop=base.entities.find(entity=>entity.id==='shop');
+  if(!shop)return base;
+  const target=at(shop.x,shop.z+1),tile=getTile(base,target.x,target.z);
+  if(tile?.terrain!=='grass'||base.entities.some(entity=>key(entity)===key(target)))return base;
+  const entities=Object.freeze(base.entities.map(entity=>entity===shop?Object.freeze({...shop,...target}):entity));
+  const candidate=Object.freeze({...base,entities});
+  const before=walkFlood(base,base.spawn),after=walkFlood(candidate,candidate.spawn);
+  const front=at(target.x,target.z+1);
+  if(!after.has(key(front))||[...before.keys()].some(cell=>cell!==key(target)&&!after.has(cell))
+    ||key(islandHomeEntrance(base))!==key(islandHomeEntrance(candidate))
+    ||islandFarmSoil(base).map(p=>p.id).join(' ')!==islandFarmSoil(candidate).map(p=>p.id).join(' '))return base;
+  shiftedMarketWorlds.set(base,candidate);
+  return candidate;
+}
+
+/** Latest map for setup previews and first-time islands; old saves opt out explicitly. */
+export function getIsland(seed:string):IslandWorld{
+  const base=getLegacyIsland(seed);
+  return cleanSeed(seed)===MARKET_LAYOUT_SEED?southMarketWorld(base):base;
+}
+export function getIslandForState(state:Pick<IslandState,'seed'|'shopLayout'>):IslandWorld{
+  return state.shopLayout==='legacy'?getLegacyIsland(state.seed):getIsland(state.seed);
+}
+
+function chooseSavedShopLayout(seed:string,saved:Record<string,unknown>):IslandShopLayout|undefined{
+  if(seed!==MARKET_LAYOUT_SEED)return;
+  if(saved.shopLayout==='south-one'||saved.shopLayout==='legacy')return saved.shopLayout;
+  const base=getLegacyIsland(seed),candidate=southMarketWorld(base),shop=candidate.entities.find(entity=>entity.id==='shop');
+  // Old slots with any player-authored world geometry keep the entire old layout.
+  // Make the exception once; later removing an edit must not move the shop unexpectedly.
+  const authored=['customPaths','customBridges','customPonds','outdoorFixtures','raisedTerrain','highlandRamp','lodgeBookmark','lodgeConstruction'];
+  const occupied=shop&&object(saved.position)&&saved.position.x===shop.x&&saved.position.z===shop.z;
+  const hasGeometry=authored.some(field=>{
+    const value=saved[field];
+    return Array.isArray(value)?value.length>0:object(value)?Object.keys(value).length>0:value!=null;
+  });
+  return candidate!==base&&!occupied&&!hasGeometry?'south-one':'legacy';
+}
+
 export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const seed=cleanSeed(setup.seed),mode=setup.mode==='play'?'play':'real';
   const createdAt=epochMinute(Number.isFinite(now)?now:Date.now());
   return {seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
+    ...(seed===MARKET_LAYOUT_SEED?{shopLayout:'south-one' as const}:{}),
     position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,customPaths:{},customBridges:[],bambooExpedition:emptyBambooExpedition(),createdAt,
     clockMinutes:mode==='real'?createdAt:510};
 }
@@ -360,7 +409,7 @@ function residentRoutes(world:IslandWorld) {
 export function getResidents(state:IslandState):readonly IslandResident[] {
   const {hour,minute,weather,season}=getConditions(state),time=hour*60+minute;
   const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
-  const routes=residentRoutes(getIsland(state.seed));
+  const routes=residentRoutes(getIslandForState(state));
   return residents.map((npc,i)=>{
     const route=routes[i], indoors=time<420||time>=1260;
     const storm=weather==='rain'||weather==='snow';
@@ -377,7 +426,7 @@ export const isGathered=(state:IslandState,id:string)=>state.gathered[id]===getC
 const result=(state:IslandState,code:IslandResultCode,message:string):IslandResult=>({state,code,message});
 
 export function interact(state:IslandState,targetId?:string):IslandResult {
-  const world=getIsland(state.seed),characters=getResidents(state);
+  const world=getIslandForState(state),characters=getResidents(state);
   const candidates=[...characters,...world.entities];
   const target=targetId!==undefined?candidates.find(e=>e.id===targetId):
     candidates.filter(e=>distance(e,state.position)<=1).sort((a,b)=>distance(a,state.position)-distance(b,state.position))[0];
@@ -396,7 +445,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
   return result(state,'house',target.name+'。住民は時刻に合わせて島を歩きます。');
 }
 
-const nearEntity=(state:IslandState,id:string)=>getIsland(state.seed).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
+const nearEntity=(state:IslandState,id:string)=>getIslandForState(state).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
 export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
   if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
   if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
@@ -446,7 +495,7 @@ export function islandHighlandContext(state:IslandState):HighlandContext|null {
 }
 
 const terrainValidationPosition=(state:IslandState)=>
-  state.highlandRamp&&isIslandHighlandUpperSurface(state,state.position)?getIsland(state.seed).spawn:state.position;
+  state.highlandRamp&&isIslandHighlandUpperSurface(state,state.position)?getIslandForState(state).spawn:state.position;
 
 export function wouldPreserveIslandHighlandRamp(candidate:IslandState):boolean {
   if(!candidate.highlandRamp)return true;
@@ -497,7 +546,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
       if(!count(d.inventory[item],LIMIT))return null;
       inventory[item]=d.inventory[item] as number;
     }
-    const seed=cleanSeed(d.seed),world=getIsland(seed),validIds=new Set(world.entities.filter(e=>e.item).map(e=>e.id));
+    const seed=cleanSeed(d.seed),shopLayout=chooseSavedShopLayout(seed,d);
+    const world=getIslandForState({seed,shopLayout}),validIds=new Set(world.entities.filter(e=>e.item).map(e=>e.id));
     const gathered:Record<string,number>={};
     for(const [id,day] of Object.entries(d.gathered))if(validIds.has(id)&&count(day,100_000))gathered[id]=day as number;
     const fishLog:Partial<Record<FishId,number>>={};
@@ -594,9 +644,9 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const avatar=islandAvatar(d.avatar);
     const energy=readIslandEnergy(d.energy);
     const savedPosition={x:d.position.x as number,z:d.position.z as number};
-    const position=canWalk(getIslandTraversal({seed,customBridges}),savedPosition)?savedPosition:{...world.spawn};
+    const position=canWalk(getIslandTraversal({seed,shopLayout,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
+      position,...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
     const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);
     if(observation)state.museumSeaStarObservation=observation;
     const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);

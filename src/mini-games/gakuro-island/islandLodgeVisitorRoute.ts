@@ -1,4 +1,4 @@
-import {canStepIslandSurface,canWalk,getConditions,getIsland,getResidents,getTile,type IslandPoint,type IslandState} from './engine';
+import {canStepIslandSurface,canWalk,getConditions,getIslandForState,getResidents,getTile,type IslandPoint,type IslandState} from './engine';
 import {fossilSites} from './fossils';
 import {isIslandHighlandRampAccess,rampLandings} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
@@ -29,7 +29,7 @@ export function planIslandLodgeVisitorRoute(state:IslandState,view:LodgeConstruc
  const {day}=getConditions(state);
  if(!Number.isSafeInteger(day)||day<1||(state.mode==='real'&&state.clockMinutes<state.createdAt))return null;
  const terrain=islandTerrainReservations(state);
- const hall=getIsland(state.seed).entities.find(entity=>entity.id==='hall');
+ const hall=getIslandForState(state).entities.find(entity=>entity.id==='hall');
  if(!terrain||!hall)return null;
  const {front,hallRoute}=view.plan;
  const alongHall=new Set(hallRoute.map(key));

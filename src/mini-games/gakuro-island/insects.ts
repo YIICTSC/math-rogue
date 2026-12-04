@@ -1,4 +1,4 @@
-import {getConditions,getIsland,type IslandState,type IslandPoint,type IslandConditions} from './engine';
+import {getConditions,getIslandForState,type IslandState,type IslandPoint,type IslandConditions} from './engine';
 import {INSECT_IDS,INSECTS,type InsectHabitat,type InsectId} from './insectCatalog';
 
 export interface InsectSpot extends IslandPoint {spotId:string; insect:InsectId;distance:number}
@@ -21,7 +21,7 @@ export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
  const c=getConditions(state),{x,z}=state.position;
  const pools={flower:insectsFor('flower',c),rock:insectsFor('rock',c),tree:insectsFor('tree',c)};
  let nearest:InsectSpot|null=null;
- for(const site of getIsland(state.seed).entities){
+ for(const site of getIslandForState(state).entities){
   const habitat=site.kind;
   if(habitat!=='rock'&&habitat!=='tree'&&habitat!=='flower')continue;
   if(state.insectDays[site.id]===c.day||!pools[habitat].length)continue;

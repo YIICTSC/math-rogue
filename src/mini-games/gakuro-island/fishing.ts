@@ -1,12 +1,12 @@
 import {FISH_CATALOG,FISH_IDS,type FishId,type Water} from './fishCatalog';
-import {getConditions,getIsland,getTile,type IslandConditions,type IslandPoint,type IslandState} from './engine';
+import {getConditions,getIslandForState,getTile,type IslandConditions,type IslandPoint,type IslandState} from './engine';
 
 export interface FishingSpot extends IslandPoint {water:Water}
 export interface FishingCast {
  spot:FishingSpot;from:IslandPoint;seed:string;fish:FishId;biteAt:number;endsAt:number;
 }
 export const fishingSpot=(state:IslandState):FishingSpot|null=>{
- const {x,z}=state.position,world=getIsland(state.seed);
+ const {x,z}=state.position,world=getIslandForState(state);
  for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){
   const tile=getTile(world,x+dx,z+dz);
   if(tile&&(tile.terrain==='sea'||tile.terrain==='river'))return {x:tile.x,z:tile.z,water:tile.terrain};

@@ -1,4 +1,4 @@
-import {canWalk,getIsland,getTile,type IslandPoint,type IslandWorld,type IslandState} from './engine';
+import {canWalk,getIslandForState,getTile,type IslandPoint,type IslandWorld,type IslandState} from './engine';
 
 export type IslandBridgeSpan={start:IslandPoint;end:IslandPoint;water:readonly IslandPoint[]};
 const key=(p:IslandPoint)=>`${p.x},${p.z}`;
@@ -59,9 +59,9 @@ export function islandBridges(state:Pick<IslandState,'customBridges'>):IslandPla
   return state.customBridges.flatMap(({start,end})=>{const span=spanFromEndpoints(start,end);return span?[span]:[];});
 }
 const traversalCache=new WeakMap<readonly IslandBridgePlacement[],{base:IslandWorld;world:IslandWorld}>();
-/** Use this for walking and bridge-aware visuals. Use getIsland for natural resources and layouts. */
-export function getIslandTraversal(state:Pick<IslandState,'seed'|'customBridges'>):IslandWorld {
-  const base=getIsland(state.seed);
+/** Use this for walking and bridge-aware visuals. Use getIslandForState for natural resources and layouts. */
+export function getIslandTraversal(state:Pick<IslandState,'seed'|'customBridges'|'shopLayout'>):IslandWorld {
+  const base=getIslandForState(state);
   if(!state.customBridges.length)return base;
   const prior=traversalCache.get(state.customBridges);
   if(prior?.base===base)return prior.world;

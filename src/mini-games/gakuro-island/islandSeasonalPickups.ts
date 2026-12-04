@@ -1,4 +1,4 @@
-import {canStepIslandSurface,getConditions,getIsland,getResidents,INVENTORY_LIMIT,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canStepIslandSurface,getConditions,getIslandForState,getResidents,INVENTORY_LIMIT,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {fossilSites} from './fossils';
 import {spendIslandEnergy} from './islandEnergy';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
@@ -70,7 +70,7 @@ export function getIslandSeasonalPickups(state:IslandState):readonly IslandSeaso
   const snow=season==='winter'&&weather==='snow';
   const stars=weather==='clear'&&(hour>=20||hour<6)&&hash(state.seed+':seasonal-sky:'+day)%3===0;
   if(!snow&&!stars)return [];
-  const base=getIsland(state.seed),reach=liveGround(state,base);
+  const base=getIslandForState(state),reach=liveGround(state,base);
   if(!reach)return [];
   const unavailable=new Set([...getResidents(state).map(key),...fossilSites(state).map(key),...(ledger?.day===day?ledger.collected:[])]);
   const reserved=islandLodgeResourceReservation(state);

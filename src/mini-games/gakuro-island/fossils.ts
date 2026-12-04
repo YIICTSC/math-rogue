@@ -1,6 +1,6 @@
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
-import {canWalk,getConditions,getIsland,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getConditions,getIslandForState,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {farmPlots} from './farm';
 import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
@@ -36,7 +36,7 @@ function candidates(world:IslandWorld) {
 }
 const dailyDesign=new WeakMap<IslandWorld,{day:number;ponds:IslandState['customPonds'];outdoor:IslandState['outdoorFixtures'];highlands:IslandState['raisedTerrain'];ramp:IslandState['highlandRamp'];spots:readonly IslandPoint[]}>();
 function dailySpots(state:IslandState,day:number) {
-  const world=getIsland(state.seed),cached=dailyDesign.get(world);
+  const world=getIslandForState(state),cached=dailyDesign.get(world);
   if(cached?.day===day&&cached.ponds===state.customPonds&&cached.outdoor===state.outdoorFixtures&&cached.highlands===state.raisedTerrain&&cached.ramp===state.highlandRamp)return cached.spots;
   const farmland=new Set(farmPlots(state).map(key));
   const rank=candidates(world).filter(p=>!farmland.has(key(p))&&!isIslandPondTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandHighlandTile(state,p)&&!isIslandHighlandRampAccess(state,p)).map(p=>({p,rank:hash(state.seed+':dig:'+day+':'+key(p))})).sort((a,b)=>a.rank-b.rank);
@@ -77,7 +77,7 @@ export function digFossil(state:IslandState,id?:string):DigResult {
     fossilQueue:[...state.fossilQueue,fossil],fossilDays:{...fossilDays,[site.id]:day}},code:'dug',site};
 }
 export function identifyFossil(state:IslandState):IdentifyResult {
-  const hall=getIsland(state.seed).entities.find(entity=>entity.id==='hall');
+  const hall=getIslandForState(state).entities.find(entity=>entity.id==='hall');
   if(!hall||distance(state.position,hall)>1)return {state,code:'need-hall'};
   const [fossil,...fossilQueue]=state.fossilQueue;
   if(!fossil||!state.inventory[UNASSESSED_FOSSIL])return {state,code:'no-fossil'};

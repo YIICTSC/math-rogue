@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,getResidents,type IslandResident,type IslandState,type Item} from './engine';
+import {canWalk,getConditions,getIslandForState,getResidents,type IslandResident,type IslandState,type Item} from './engine';
 import {MAX_FRIENDSHIP,RESIDENT_GIFT_ITEMS,RESIDENT_LIKES,type FriendshipRecord,type ResidentGift,type ResidentId} from './friendshipCatalog';
 import {spendIslandEnergy} from './islandEnergy';
 export {RESIDENT_GIFT_ITEMS,RESIDENT_LIKES} from './friendshipCatalog';
@@ -11,7 +11,7 @@ const empty:FriendshipRecord={points:0,lastTalkDay:0,lastGiftDay:0};
 const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
 const giftItems:readonly string[]=RESIDENT_GIFT_ITEMS;
 const validGift=(id:string):id is ResidentGift=>giftItems.includes(id);
-const nearby=(state:IslandState,resident:IslandResident)=>canWalk(getIsland(state.seed),state.position)&&
+const nearby=(state:IslandState,resident:IslandResident)=>canWalk(getIslandForState(state),state.position)&&
   Math.abs(resident.x-state.position.x)+Math.abs(resident.z-state.position.z)<=1;
 export function residentFriendship(state:IslandState,id:string) {
   const day=getConditions(state).day;

@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,INVENTORY_LIMIT,type IslandPoint,type IslandState} from './engine';
+import {canWalk,getConditions,getIslandForState,INVENTORY_LIMIT,type IslandPoint,type IslandState} from './engine';
 import {bambooMap,beginBambooTrip,canWalkBamboo,finishBambooTrip,gatherOnBambooTrip,moveOnBambooTrip,type BambooTrip} from './islandBambooExpedition';
 
 interface ActiveBambooTrip extends BambooTrip {readonly day:number;readonly revision:number;readonly phase:'on-island'}
@@ -15,7 +15,7 @@ const validDay=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeIntege
 const validRevision=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=MAX_REVISION;
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const homeDock=(state:IslandState)=>{
- const w=getIsland(state.seed),dock=w.entities.find(e=>e.id==='dock'&&e.kind==='dock');
+ const w=getIslandForState(state),dock=w.entities.find(e=>e.id==='dock'&&e.kind==='dock');
  return dock&&canWalk(w,dock)?{x:dock.x,z:dock.z}:null;
 };
 const tripOwner=(state:IslandState)=>JSON.stringify([state.seed,state.mode,state.createdAt]);
@@ -44,7 +44,7 @@ export function departBambooExpedition(state:IslandState):BambooExpeditionResult
  if(ledger.active)return reject(state,'active-trip');
  if(!validDay(day)||day<ledger.maxDay)return reject(state,'clock-rollback');
  if(day===ledger.lastDay)return reject(state,'already-sailed');
- const dock=homeDock(state),world=getIsland(state.seed);
+ const dock=homeDock(state),world=getIslandForState(state);
  if(!dock||!canWalk(world,state.position)||dist(state.position,dock)>1)return reject(state,'need-home-dock');
  const trip=beginBambooTrip(tripOwner(state),day);
  if(!trip)return reject(state,'clock-rollback');
@@ -71,7 +71,7 @@ export function gatherBambooExpedition(state:IslandState,receipt:BambooTripRecei
 function closeTrip(state:IslandState,trip:ActiveBambooTrip,abandon:boolean):BambooExpeditionResult {
  const day=getConditions(state).day;
  const wood=abandon?0:Math.min(trip.picked.length,woodRoom(state));
- const base=getIsland(state.seed),dock=homeDock(state)??base.spawn;
+ const base=getIslandForState(state),dock=homeDock(state)??base.spawn;
  return {code:abandon?'abandoned':'returned',wood,leftBehind:trip.picked.length-wood,state:{
   ...state,position:dock,
   inventory:wood?{...state.inventory,wood:state.inventory.wood+wood}:state.inventory,

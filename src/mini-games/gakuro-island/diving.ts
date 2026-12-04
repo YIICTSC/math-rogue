@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,getTile,type IslandConditions,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getConditions,getIslandForState,getTile,type IslandConditions,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
 
 const COAST_RANGE=5, SEARCH_MS=480;
@@ -57,13 +57,13 @@ function waterRegion(world:IslandWorld,shore:IslandPoint) {
 }
 function checkedRegion(state:IslandState,dive:DiveSession) {
   if(state.seed!==dive.seed||state.mode!==dive.mode||!same(state.position,dive.shore))return;
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   if(!canWalk(world,dive.shore))return;
   const region=waterRegion(world,dive.shore);
   return region.has(key(dive.position))?region:undefined;
 }
 export function beginDive(state:IslandState):DiveSession|null {
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   if(!canWalk(world,state.position))return null;
   const shore={...state.position},first=waterRegion(world,shore).values().next().value;
   return first?{seed:state.seed,mode:state.mode,shore,position:{...first},submergedAt:null}:null;

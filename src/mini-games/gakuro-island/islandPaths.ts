@@ -1,5 +1,5 @@
 import {getIslandTraversal} from './islandBridgeTopology';
-import {canWalk,getIsland,islandPathTileIssue,type IslandPoint,type IslandState} from './engine';
+import {canWalk,getIslandForState,islandPathTileIssue,type IslandPoint,type IslandState} from './engine';
 import {ENERGY_PER_ACTION,spendIslandEnergy} from './islandEnergy';
 import {PATH_STYLES,isPathStyle,type PathStyle} from './islandPathCatalog';
 export {PATH_STYLES,PATH_STYLE_IDS,type PathStyle} from './islandPathCatalog';
@@ -12,7 +12,7 @@ export interface PathResult extends PathPreview {state:IslandState}
 const idOf=(p:IslandPoint)=>p.x+','+p.z;
 
 export function islandPaths(state:IslandState):IslandPath[] {
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   return world.tiles.flatMap(({x,z})=>{
     const id=idOf({x,z}),style=state.customPaths[id];
     return style?[{x,z,id,style}]:[];
@@ -21,7 +21,7 @@ export function islandPaths(state:IslandState):IslandPath[] {
 // Preview is pure and re-evaluated on confirmation; moving or spending between
 // preview and confirmation cannot bypass any requirement.
 export function islandPathTargetIssue(state:IslandState,position:IslandPoint):'too-far'|'invalid-tile'|'occupied'|null {
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   if(!Number.isInteger(position.x)||!Number.isInteger(position.z)||
     !canWalk(getIslandTraversal(state),state.position)||Math.abs(position.x-state.position.x)+Math.abs(position.z-state.position.z)>1)
     return 'too-far';

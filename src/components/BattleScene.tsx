@@ -6,6 +6,8 @@ import CardInspectionModal from './CardInspectionModal';
 import { Heart, Shield, Zap, Skull, Layers, X, Sword, AlertCircle, TrendingDown, Droplets, Hexagon, Gem, FlaskConical, Info, FileText, MoreHorizontal, Users, Sparkles, Bookmark, MessageCircle, Mic, ArrowRight, MousePointer2, ChevronsRight, ChevronDown, Flame, RotateCcw, Triangle, Settings } from 'lucide-react';
 import PixelSprite from './PixelSprite';
 import EnemyIllustration from './EnemyIllustration';
+import { getEndlessBossPresentation } from '../data/endlessMode';
+import './endlessBossBattle.css';
 import AttackEffectSprite from './AttackEffectSprite';
 import StatusEffectSprite from './StatusEffectSprite';
 import { audioService } from '../services/audioService';
@@ -2065,6 +2067,7 @@ const BattleScene: React.FC<BattleSceneProps> = ({
                                 || [EnemyIntentType.DISCARD_HAND, EnemyIntentType.CARD_TAX, EnemyIntentType.TYPE_LOCK].includes(enemy.nextIntent.type);
                             const humanoidEnemy = getThemedHumanoidEnemyVariant(enemy, visualTheme);
                             const useFinalBossLayout = isFinalBoss && !humanoidEnemy;
+                            const endlessBossPresentation = getEndlessBossPresentation(enemy);
                             const enemySpriteSizeClass = humanoidEnemy
                                     ? 'w-40 h-40 md:w-48 md:h-48'
                                     : isFinalBoss
@@ -2183,7 +2186,7 @@ const BattleScene: React.FC<BattleSceneProps> = ({
                                         </div>
                                     )}
 
-                                    <div className={`battle-enemy-sprite ${humanoidEnemy ? 'battle-humanoid-enemy-sprite' : ''} ${useFinalBossLayout ? 'battle-final-boss-sprite' : ''} ${(enemy.enemyType === 'DODOMEDESU' || enemy.enemyType === 'GENZO') && isDodomedesuBattle ? 'invisible absolute' : ''} relative mb-1 transition-all duration-700 ${enemySpriteSizeClass}`}>
+                                    <div data-endless-boss-presentation={endlessBossPresentation} className={`battle-enemy-sprite ${humanoidEnemy ? 'battle-humanoid-enemy-sprite' : ''} ${useFinalBossLayout ? 'battle-final-boss-sprite' : ''} ${(enemy.enemyType === 'DODOMEDESU' || enemy.enemyType === 'GENZO') && isDodomedesuBattle ? 'invisible absolute' : ''} relative mb-1 transition-all duration-700 ${enemySpriteSizeClass}`}>
                                         {isFinisherActive ? (
                                             <div className="relative w-full h-full flex items-center justify-center">
                                                 {!finisherBurst && (
@@ -2196,6 +2199,7 @@ const BattleScene: React.FC<BattleSceneProps> = ({
                                                             visualTheme={visualTheme}
                                                             appearanceMode={player.appearanceMode}
                                                             enemyType={enemy.enemyType}
+                                                            endlessBossId={enemy.endlessBossId}
                                                             phase={enemy.phase}
                                                             action={highSchoolEnemyAction}
                                                             className="w-full h-full drop-shadow-[0_0_20px_rgba(255,255,255,0.5)] rotate-[6deg] scale-110"
@@ -2233,6 +2237,7 @@ const BattleScene: React.FC<BattleSceneProps> = ({
                                                                     visualTheme={visualTheme}
                                                                     appearanceMode={player.appearanceMode}
                                                                     enemyType={enemy.enemyType}
+                                                                    endlessBossId={enemy.endlessBossId}
                                                                     phase={enemy.phase}
                                                                     action={highSchoolEnemyAction}
                                                                     className="w-full h-full"
@@ -2246,7 +2251,7 @@ const BattleScene: React.FC<BattleSceneProps> = ({
                                                 )}
                                             </div>
                                         ) : (
-                                            rivalPlayer && enemy.enemyType === 'RPG_RIVAL' ? <img src={getThemedCharacterSpritePath(rivalVisualTheme || visualTheme, rivalPlayer.id, 'idle', rivalPlayer.imageData, !!rivalPlayer.magicTransformed, rivalPlayer.magicProtagonistId, rivalPlayer.magicProtagonistGender, rivalPlayer.appearanceMode)} alt={enemyName} className="w-full h-full object-contain drop-shadow-lg relative z-10" /> : <EnemyIllustration name={enemy.name} altText={enemyName} seed={enemy.id} aliases={enemySvgAliases} visualTheme={visualTheme} appearanceMode={player.appearanceMode} enemyType={enemy.enemyType} phase={enemy.phase} action={highSchoolEnemyAction} className="w-full h-full drop-shadow-lg relative z-10" />
+                                            rivalPlayer && enemy.enemyType === 'RPG_RIVAL' ? <img src={getThemedCharacterSpritePath(rivalVisualTheme || visualTheme, rivalPlayer.id, 'idle', rivalPlayer.imageData, !!rivalPlayer.magicTransformed, rivalPlayer.magicProtagonistId, rivalPlayer.magicProtagonistGender, rivalPlayer.appearanceMode)} alt={enemyName} className="w-full h-full object-contain drop-shadow-lg relative z-10" /> : <EnemyIllustration name={enemy.name} altText={enemyName} seed={enemy.id} aliases={enemySvgAliases} visualTheme={visualTheme} appearanceMode={player.appearanceMode} enemyType={enemy.enemyType} endlessBossId={enemy.endlessBossId} phase={enemy.phase} action={highSchoolEnemyAction} className="w-full h-full drop-shadow-lg relative z-10" />
                                         )}
                                         {!isFinisherActive && <FloatingTextOverlay data={enemy.floatingText} languageMode={languageMode} />}
                                         {!isFinisherActive && <VFXOverlay effects={activeEffects} targetId={enemy.id} />}

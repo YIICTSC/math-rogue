@@ -1,4 +1,4 @@
-import {canWalk,getIsland,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getIslandForState,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {bridgeReachable,bridgeWorldServes,islandBridges,MAX_ISLAND_BRIDGES,projectIslandBridges,spanFromEndpoints,type IslandBridgePlacement,type IslandPlacedBridge} from './islandBridgeTopology';
 
 export const ISLAND_BRIDGE_DRAFT_COST={wood:6,stone:3,energy:4} as const;
@@ -43,7 +43,7 @@ const overlaps=(span:IslandPlacedBridge,other:IslandPlacedBridge)=>points(span).
 export function previewIslandBridge(state:IslandState,start:IslandPoint,end:IslandPoint):IslandBridgePreview {
   const span=spanFromEndpoints(start,end);
   if(!span)return {code:'invalid-span'};
-  const base=getIsland(state.seed);
+  const base=getIslandForState(state);
   const issue=siteIssue(base,span,occupied(base,state.customPaths));
   if(issue)return {code:issue};
   const existing=islandBridges(state);
@@ -68,7 +68,7 @@ export function placeIslandBridge(state:IslandState,start:IslandPoint,end:Island
     energy:state.energy-cost.energy,inventory:{...state.inventory,wood:state.inventory.wood-cost.wood,stone:state.inventory.stone-cost.stone}}};
 }
 export function removeIslandBridge(state:IslandState,id:string):IslandBridgeResult {
-  const base=getIsland(state.seed),spans=islandBridges(state),bridge=spans.find(s=>s.id===id);
+  const base=getIslandForState(state),spans=islandBridges(state),bridge=spans.find(s=>s.id===id);
   if(!bridge)return {state,code:'not-found'};
   if(bridge.water.some(p=>key(p)===key(state.position)))return {state,code:'on-bridge'};
   if(!canWalk(base,state.position)||Math.min(distance(bridge.start,state.position),distance(bridge.end,state.position))>1)

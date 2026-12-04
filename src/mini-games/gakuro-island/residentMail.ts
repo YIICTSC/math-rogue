@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,type IslandState} from './engine';
+import {canWalk,getConditions,getIslandForState,type IslandState} from './engine';
 import {RESIDENT_IDS,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
 import {homeEntrance} from './home';
 import {spendIslandEnergy} from './islandEnergy';
@@ -17,7 +17,7 @@ export interface ResidentMailResult {state:IslandState;code:ResidentMailCode;let
 const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
 export function mailboxAvailable(state:IslandState):boolean {
   const {x,z}=homeEntrance(state),p=state.position;
-  return canWalk(getIsland(state.seed),p)&&Math.abs(p.x-x)+Math.abs(p.z-z)<=1;
+  return canWalk(getIslandForState(state),p)&&Math.abs(p.x-x)+Math.abs(p.z-z)<=1;
 }
 function variantFor(id:ResidentId,record:ResidentMailRecord):0|1 {
   return (record.sentDay+RESIDENT_IDS.indexOf(id)+MAIL_TEMPLATE_IDS.indexOf(record.template))%2===0?0:1;

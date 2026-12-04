@@ -1,5 +1,5 @@
 import {normalizeSeaStarObservation} from './museumObservationCard';
-import {canWalk,getIsland,type IslandState} from './engine';
+import {canWalk,getIslandForState,type IslandState} from './engine';
 import {FISH_IDS} from './fishCatalog';
 import {INSECT_IDS} from './insectCatalog';
 import {SEA_IDS} from './seaCatalog';
@@ -15,7 +15,7 @@ export function museumExhibits(state:IslandState):MuseumExhibit[] {
 }
 
 function atMuseum(state:IslandState) {
-  const world=getIsland(state.seed),hall=world.entities.find(entity=>entity.id==='hall');
+  const world=getIslandForState(state),hall=world.entities.find(entity=>entity.id==='hall');
   return !!hall&&canWalk(world,state.position)&&Math.abs(state.position.x-hall.x)+Math.abs(state.position.z-hall.z)<=1;
 }
 

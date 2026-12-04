@@ -1,4 +1,4 @@
-import {getConditions,getIsland,INVENTORY_LIMIT,MAX_COINS,type IslandState} from './engine';
+import {getConditions,getIslandForState,INVENTORY_LIMIT,MAX_COINS,type IslandState} from './engine';
 import {CROP_CATALOG,type CropId} from './farmCatalog';
 import {isProduceShippingDay,isShippableCrop,MAX_PRODUCE_PARCEL_REVISION,type ProduceParcel} from './islandProduceShippingData';
 
@@ -6,7 +6,7 @@ export type ProduceShippingTicket=Readonly<Pick<IslandState,'mode'|'seed'|'creat
 export type ProduceShippingAction={kind:'ship';crop:CropId}|{kind:'recall'|'collect'};
 export type ProduceShippingCode='shipped'|'recalled'|'collected'|'unavailable'|'stale'|'not-enough'|'not-ready'|'bag-full'|'coin-cap';
 export function inspectProduceShipping(state:IslandState){
- const shop=getIsland(state.seed).entities.find(e=>e.id==='shop');
+ const shop=getIslandForState(state).entities.find(e=>e.id==='shop');
  const day=getConditions(state).day,parcel=state.produceParcel;
  if((state.mode!=='real'&&state.mode!=='play')||!shop||state.bambooExpedition.active||
     !Number.isInteger(state.position.x)||!Number.isInteger(state.position.z)||

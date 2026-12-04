@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,islandFarmSoil,type IslandPoint,type IslandState} from './engine';
+import {canWalk,getConditions,getIslandForState,islandFarmSoil,type IslandPoint,type IslandState} from './engine';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,type CropId,type DishId,type FarmPlant} from './farmCatalog';
 
 export type FarmStage='empty'|'planted'|'sprout'|'ripe';
@@ -18,17 +18,17 @@ const stage=(plant:FarmPlant):FarmStage=>plant.waterings>=CROP_CATALOG[plant.cro
 
 export function farmPlots(state:IslandState):FarmPlot[] {
   const day=dayOf(state);
-  return islandFarmSoil(getIsland(state.seed)).map(plot=>{
+  return islandFarmSoil(getIslandForState(state)).map(plot=>{
     const plant=state.farmPlants[plot.id],wet=state.farmWatered[plot.id]===day;
     return {...plot,crop:plant?.crop,stage:plant?stage(plant):'empty',waterings:plant?.waterings??0,wet,wateredToday:wet};
   });
 }
 function nearBuilding(state:IslandState,building:'hall'|'shop') {
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   return canWalk(world,state.position)&&world.entities.some(entity=>entity.id===building&&distance(entity,state.position)<=1);
 }
 function nearPlot(state:IslandState,plotId:string) {
-  const world=getIsland(state.seed);
+  const world=getIslandForState(state);
   return canWalk(world,state.position)&&islandFarmSoil(world).some(plot=>plot.id===plotId&&distance(plot,state.position)<=1);
 }
 export function claimFarmStarter(state:IslandState):FarmResult {

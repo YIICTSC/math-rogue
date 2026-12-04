@@ -1,0 +1,39 @@
+/* Size the layout box rather than stretching the existing sprite transform.
+   These styles do not affect ordinary enemies or any other game mode. */
+.battle-scene-root .battle-enemy-unit:has(> [data-endless-boss-presentation]) {
+  --endless-area-art: min(16.5rem, 44vw, 38dvh);
+  --endless-final-art: min(20rem, 52vw, 45dvh);
+  --endless-art: var(--endless-area-art);
+}
+.battle-scene-root .battle-enemy-unit:has(> [data-endless-boss-presentation='final']) {
+  --endless-art: var(--endless-final-art);
+}
+.battle-scene-root .battle-enemy-unit .battle-enemy-sprite[data-endless-boss-presentation] {
+  width: var(--endless-art) !important;
+  height: var(--endless-art) !important;
+  flex-shrink: 0;
+}
+.battle-scene-root .battle-enemy-unit .battle-enemy-sprite[data-endless-boss-presentation] > div.relative[data-enemy-type='ENDLESS_BOSS']:first-child {
+  transform: none !important;
+}
+@media (orientation: portrait) {
+  .battle-scene-root .battle-enemy-unit:has(> [data-endless-boss-presentation]) {
+    --endless-area-art: min(11.25rem, 52vw, 26dvh);
+    --endless-final-art: min(13rem, 57vw, 31dvh);
+  }
+  /* Keep the same portrait anchor as a normal enemy, then put HP after the
+     art instead of the bottom of the normal enemy's fixed-height unit. */
+  .battle-scene-root.battle-ui-custom .battle-enemy-unit:has(> [data-endless-boss-presentation]) > .battle-enemy-stats {
+    top: calc(var(--endless-art) + 1rem) !important;
+    bottom: auto !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .battle-scene-root .battle-enemy-unit:has(> [data-endless-boss-presentation]) {
+    --endless-area-art: min(8rem, 20vw, 28dvh);
+    --endless-final-art: min(9.5rem, 23vw, 33dvh);
+  }
+  .battle-scene-root .battle-enemy-unit .battle-enemy-sprite[data-endless-boss-presentation='final'] {
+    top: -0.375rem;
+  }
+}

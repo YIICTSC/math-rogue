@@ -526,6 +526,16 @@ export const getEndlessBossById = (id: string | undefined) => {
 export const getEndlessArc = (theme: string | undefined): EndlessArc =>
   theme === 'high-school' || theme === 'magic' ? theme : 'elementary';
 
+// The 50th chapter is the final boss of the story; true-endless milestones
+// after it stay area bosses, including the special bosses every tenth chapter.
+export const getEndlessBossPresentation = (
+  enemy: { enemyType: string; endlessBossId?: string; name: string },
+): 'area' | 'final' | undefined => {
+  if (enemy.enemyType !== 'ENDLESS_BOSS') return undefined;
+  const boss = getEndlessBossById(enemy.endlessBossId) ?? ENDLESS_BOSSES.find(({ name }) => name === enemy.name);
+  return boss?.floor === 50 ? 'final' : 'area';
+};
+
 export const getEndlessBossSpritePath = (boss: EndlessBossDefinition, action: 'idle' | 'attack' | 'skill' = 'idle') =>
   assetUrl(`sprites/endless-bosses/${boss.arc}/${String(boss.floor).padStart(2, '0')}-${action}.webp`);
 

@@ -1,4 +1,4 @@
-import {canWalk,getConditions,getIsland,getResidents,MAX_COINS,type IslandState} from './engine';
+import {canWalk,getConditions,getIslandForState,getResidents,MAX_COINS,type IslandState} from './engine';
 import {MAX_FRIENDSHIP,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
 import {spendIslandEnergy} from './islandEnergy';
 
@@ -35,7 +35,7 @@ export function residentErrand(state:IslandState,id:string):ResidentErrand|null 
 function interactCheck(state:IslandState,errand:ResidentErrand):ErrandCode|null {
   const {residentId,day}=errand,p=state.position;
   const npc=getResidents(state).find(npc=>npc.id===residentId);
-  if(!npc||!canWalk(getIsland(state.seed),p)||Math.abs(p.x-npc.x)+Math.abs(p.z-npc.z)>1)return 'too-far';
+  if(!npc||!canWalk(getIslandForState(state),p)||Math.abs(p.x-npc.x)+Math.abs(p.z-npc.z)>1)return 'too-far';
   if(day<state.residentErrandDay||day<(state.residentErrands[residentId]?.day??0))return 'clock-rollback';
   return null;
 }
