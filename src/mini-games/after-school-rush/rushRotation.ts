@@ -72,8 +72,12 @@ export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  return pair[appearance%pool.length];
 }
 
+// Baseball and rally currently share pitch trajectory and hit validation.
+export const rushActionRuleGroup=(family:Family):Family=>family==='rally'?'bat':family;
+
 export function takeRushAction(deck:Entry[],pool:readonly Entry[],seed:number,first:boolean,exclude:readonly (Family|undefined)[]):Entry{
- const eligible=(entry:Entry)=>!!entry.game.action&&!exclude.includes(entry.game.action.family)&&(!first||entry.game.action.family==='run');
+ const excluded=new Set(exclude.filter((family):family is Family=>family!==undefined).map(rushActionRuleGroup));
+ const eligible=(entry:Entry)=>!!entry.game.action&&!excluded.has(rushActionRuleGroup(entry.game.action.family))&&(!first||entry.game.action.family==='run');
  let index=deck.findIndex(eligible);
  if(index<0){
   const present=new Set(deck.map(entry=>entry.key));

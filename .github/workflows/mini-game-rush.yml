@@ -6,6 +6,7 @@ on:
       - 'src/mini-games/after-school-rush/**'
       - 'scripts/test-after-school-rush*.mjs'
       - 'scripts/test-mini-game-rush-browser.mjs'
+      - 'scripts/report-mini-game-rush-catalog.mjs'
       - 'scripts/fixtures/after-school-rush.tsx'
       - 'scripts/fixtures/rush-action-driver.ts'
       - 'public/sprites/after-school-rush/**'
@@ -37,5 +38,6 @@ jobs:
       - run: pnpm run typecheck
       - run: node scripts/test-after-school-rush.mjs
       - run: node scripts/test-after-school-rush-rotation.mjs
+      - run: node scripts/report-mini-game-rush-catalog.mjs "${RUNNER_TEMP}/minigame-rush-catalog.csv"
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-mini-game-rush-browser.mjs
