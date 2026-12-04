@@ -427,5 +427,29 @@
       "Nagi and the gardening captain’s seaside flowers",
       "ナギと えんげいぶぶちょうの うみべの はな"
     ]
+  },
+  {
+    "heroId": "sena",
+    "styleId": "cast-10",
+    "guests": [
+      "magic-shizuku"
+    ],
+    "name": [
+      "セナと水城しずくの海を照らす灯",
+      "Sena and Shizuku: A Light for the Sea",
+      "セナと みずきしずくの うみを てらす あかり"
+    ]
+  },
+  {
+    "heroId": "high-school-warrior",
+    "styleId": "film",
+    "guests": [
+      "magic-sera"
+    ],
+    "name": [
+      "反逆の高校生と白峰セラの雨上がり",
+      "After the Rain with the Rebellious Student and Sera",
+      "はんぎゃくの こうこうせいと しらみねセラの あめあがり"
+    ]
   }
 ]
