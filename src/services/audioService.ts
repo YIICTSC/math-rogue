@@ -106,6 +106,7 @@ const SHOGI_GIMMICK_SOUND_PROFILES: Readonly<Record<string, ShogiGimmickSoundPro
 };
 
 const MINI_RUSH_VOICE = 'mini-rush-voice';
+const MAHJONG_WARRIOR_PON = 'mahjong-warrior-pon';
 const MINI_RUSH_FOLEY = 'mini-rush-foley';
 const MINI_RUSH_JINGLE = 'mini-rush-jingle';
 
@@ -721,7 +722,7 @@ class AudioService {
   public setVoiceVolume(volume: number) {
       this.voiceVolume = Math.max(0, Math.min(1.5, volume));
       if (this.voiceVolume === 0) stopQuestionSpeech();
-      if (this.voiceVolume === 0) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopDungeonChronicleVoices(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushVoice(); }
+      if (this.voiceVolume === 0) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopDungeonChronicleVoices(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushVoice(); this.stopMahjongWarriorPon(); }
       this.applyVoiceVolume();
   }
 
@@ -1806,7 +1807,7 @@ class AudioService {
       this.isMuted = !this.isMuted;
       if (this.isMuted) stopQuestionSpeech();
       this.restorePlaybackLevels();
-      if (this.isMuted) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopRpgFishingSounds(); this.stopHobbySounds(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushAudio(); }
+      if (this.isMuted) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopRpgFishingSounds(); this.stopHobbySounds(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushAudio(); this.stopMahjongWarriorPon(); }
   }
 
   private playAttackSynth(t: number) {
@@ -2040,6 +2041,7 @@ class AudioService {
       startDeadline = Infinity,
       level = 1,
       stillActive = () => true,
+      startTimeoutMs = 1500,
   ): Promise<boolean> {
       const lifecycle = this.appLifecycleGeneration;
       const canPlay = () => stillActive() && performance.now() < startDeadline && !this.isMuted && this.isPlaybackActive()
@@ -2083,7 +2085,7 @@ class AudioService {
               const didStart = await Promise.race([
                   started,
                   finished,
-                  new Promise<boolean>(resolve => { startTimer = window.setTimeout(() => resolve(false), 1500); }),
+                  new Promise<boolean>(resolve => { startTimer = window.setTimeout(() => resolve(false), startTimeoutMs); }),
               ]);
               window.clearTimeout(startTimer);
               if (!audios.has(audio)) return true;
@@ -2161,7 +2163,7 @@ class AudioService {
   }
 
   private isVoiceSfxName(name: string) {
-      return name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
+      return name === MAHJONG_WARRIOR_PON || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
   }
 
   private getHtmlSfxVolume(name: string) {
@@ -2874,6 +2876,27 @@ class AudioService {
           .then(played => { if (!played && canPlay()) this.playMiniRushCue(fallback); })
           .catch(() => { if (canPlay()) this.playMiniRushCue(fallback); });
       void this.loadSfxBuffer(name).catch(() => null);
+  }
+
+  public async playMahjongWarriorPon(signal: AbortSignal): Promise<boolean> {
+      if (signal.aborted || !this.canPlayConversationVoice()) return false;
+      this.stopMahjongWarriorPon();
+      const generation = this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON)!;
+      const cancel = () => {
+          if (this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON) === generation) this.stopMahjongWarriorPon();
+      };
+      signal.addEventListener('abort', cancel, { once: true });
+      try {
+          return await this.playHtmlSfx(MAHJONG_WARRIOR_PON,
+              [versionBgmPath(assetUrl('sfx/mahjong/high-school-warrior/pon.ogg'))],
+              1500, false, generation, performance.now() + 450, 1, () => !signal.aborted, 450);
+      } finally { signal.removeEventListener('abort', cancel); }
+  }
+
+  private stopMahjongWarriorPon() {
+      const generation = (this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(MAHJONG_WARRIOR_PON, generation);
+      this.stopActiveSfx(MAHJONG_WARRIOR_PON);
   }
 
   public playMiniRushVoice(path: string, duration: number) {
