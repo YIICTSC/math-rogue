@@ -1,3 +1,6 @@
+import {ruinCourtWords} from './fantasiaRuinCourt';
+import {RUIN_SENTINEL_ID,ruinEncounterWords,type RuinVictoryStatus} from './fantasiaRuinEncounter';
+import {requestWords} from './fantasiaVillageRequestData';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as Pointer} from 'react';
 import type {LanguageMode} from '../../types';
@@ -10,11 +13,15 @@ const arrows=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDo
 const actions:Record<string,Action>={KeyJ:'practice',KeyK:'spark',Space:'dodge'};
 const guide=(lang:LanguageMode)=>(ja:string,en:string,hi:string)=>lang==='ENGLISH'?en:lang==='HIRAGANA'?hi:ja;
 
-export default function FantasiaTraining({languageMode,onExit}:{languageMode:LanguageMode;onExit:()=>void}){
+export default function FantasiaTraining({languageMode,onExit,fromExploration=false,onRuinVictory}:{languageMode:LanguageMode;onExit:()=>void;fromExploration?:boolean;onRuinVictory?:()=>RuinVictoryStatus}){
  const L=guide(languageMode);
+ const ruin=!!onRuinVictory;
+ const word=(copy:readonly [string,string,string])=>requestWords(copy,languageMode);
  const [initial]=useState(createFantasiaTraining);
  const game=useRef(initial);
  const [s,setSnapshot]=useState<TrainingSnapshot>(initial.snapshot);
+ const [victoryStatus,setVictoryStatus]=useState<RuinVictoryStatus|null>(null);
+ const victoryCommit=useRef(false);
  const [hasGuarded,setHasGuarded]=useState(false);
  const [hasCast,setHasCast]=useState(false);
  const [mode,setMode]=useState<'brief'|'running'|'paused'>('brief');
@@ -48,6 +55,7 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
   game.current.pause(false);previous.current=undefined;inMotion.current=true;setMode('running');heading.current?.focus({preventScroll:true});
  };
  const restart=()=>{
+  victoryCommit.current=false;setVictoryStatus(null);
   game.current=createFantasiaTraining();setSnapshot(game.current.snapshot());setHasGuarded(false);setHasCast(false);clear();resume();
  };
  const exit=()=>{inMotion.current=false;clear();game.current.leave();onExit();};
@@ -101,6 +109,16 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
   };
  },[]);
 
+ const saveRuinVictory=()=>{
+  if(!onRuinVictory||game.current.snapshot().outcome!=='complete')return;
+  setVictoryStatus(onRuinVictory());
+ };
+ useEffect(()=>{
+  if(onRuinVictory&&s.outcome==='complete'&&!victoryCommit.current){
+   victoryCommit.current=true;saveRuinVictory();
+  }
+ },[s.outcome,onRuinVictory]);
+
  useEffect(()=>{
   if(mode==='paused'||s.outcome!=='active')messageButton.current?.focus({preventScroll:true});
  },[mode,s.outcome]);
@@ -127,20 +145,20 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
  const g=s.guardian,p=s.player;
  const aimAngle=(v:{x:number;z:number})=>Math.atan2(v.z,v.x)*180/Math.PI;
  const area=g.phase==='tell'||g.phase==='strike';
- const back=L('タイトルへ戻る','Return to title','タイトルへ もどる');
- return <section className="gf-screen gf-training" data-fantasia-training="" data-guardian-phase={g.phase} data-training-outcome={s.outcome}
+ const back=fromExploration?L('探索に戻る','Return to exploration','たんけんに もどる'):L('タイトルへ戻る','Return to title','タイトルへ もどる');
+ return <section className="gf-screen gf-training" data-fantasia-training={ruin?undefined:''} data-fantasia-encounter={ruin?RUIN_SENTINEL_ID:undefined} data-guardian-phase={g.phase} data-training-outcome={s.outcome}
   data-training-guarded={hasGuarded} data-training-cast={hasCast} data-training-player-phase={p.phase} data-training-guarding={Boolean(p.guarding)} data-training-resolve={p.resolve} data-guardian-resolve={g.resolve} data-training-mode={mode} data-training-tick={s.tick} data-training-x={p.position.x} data-training-z={p.position.z}>
   <header className="gf-training-head">
-   <div><span className="gf-kicker">Gakurodia</span><h1 ref={heading} tabIndex={-1}>{L('守り人の訓練','Guardian training','まもりびとの くんれん')}</h1></div>
+   <div><span className="gf-kicker">Gakurodia</span><h1 ref={heading} tabIndex={-1}>{ruin?word(ruinEncounterWords.title):L('守り人の訓練','Guardian training','まもりびとの くんれん')}</h1></div>
    <div className="gf-training-menu">
     <button type="button" disabled={!running} onClick={stop}>{L('一時停止','Pause','いちじていし')}</button>
-    <button type="button" onClick={exit}>{back}</button>
+    <button type="button" data-fantasia-training-exit="" onClick={exit}>{back}</button>
    </div>
   </header>
   <div className="gf-training-field">
    <div className="gf-training-status">
     <span aria-label={L('自分の気力','Your resolve','じぶんの きりょく')}>◆ {p.resolve}/3</span>
-    <span aria-label={L('守り人の気力','Guardian resolve','まもりびとの きりょく')}>◇ {g.resolve}/5</span>
+    <span aria-label={ruin?word(ruinEncounterWords.title):L('守り人の気力','Guardian resolve','まもりびとの きりょく')}>◇ {g.resolve}/5</span>
     <label>{L('体力','Stamina','たいりょく')} <meter min={0} max={100} value={p.stamina}/></label>
    </div>
    <svg viewBox="-6.5 -6.5 13 13" className="gf-training-arena" aria-hidden="true">
@@ -151,7 +169,7 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
       transform={`translate(${g.position.x} ${g.position.z}) rotate(${aimAngle(g.aim)})`}
       fill={g.phase==='tell'?'#9a602e':'#bc523e'} stroke="#ffe3a0" strokeWidth=".06"/>}
     <g transform={`translate(${g.position.x} ${g.position.z}) rotate(${aimAngle(g.aim)})`}>
-     <path d="M.46 0 .18-.43 -.4-.29 -.4.29 .18.43 Z" fill="#c89d67" stroke="#fff0ca" strokeWidth=".065"/>
+     <path d="M.46 0 .18-.43 -.4-.29 -.4.29 .18.43 Z" fill={ruin?'#7586a2':'#c89d67'} stroke={ruin?'#d8ebff':'#fff0ca'} strokeWidth=".065"/>
      <circle cx=".14" r=".115" fill="#62413d"/>
     </g>
     <g transform={`translate(${p.position.x} ${p.position.z}) rotate(${aimAngle(p.aim)})`}>
@@ -172,11 +190,11 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
     onPointerUp={endStick} onPointerCancel={endStick} onLostPointerCapture={endStick}>
     <span style={{transform:`translate(${knob.x*22}px,${knob.z*22}px)`}}/>
    </div>
-   <p className="gf-training-keys">{L('WASD／矢印：移動 · J：木の練習具 · K：光の魔法 · L：盾 · Space：回避',
+   <p className="gf-training-keys">{ruin?word(ruinEncounterWords.keys):L('WASD／矢印：移動 · J：木の練習具 · K：光の魔法 · L：盾 · Space：回避',
    'WASD / arrows: Move · J: Practice · K: Spark · L: Guard · Space: Dodge',
    'WASD／やじるし：いどう · J：きの れんしゅうぐ · K：ひかりの まほう · L：たて · Space：かいひ')}</p>
    <div className="gf-training-actions">
-    <button type="button" data-training-action="practice" disabled={!running} onClick={()=>{oneShot.current='practice';}}>{L('木の練習具','Practice','きの れんしゅうぐ')}</button>
+    <button type="button" data-training-action="practice" disabled={!running} onClick={()=>{oneShot.current='practice';}}>{ruin?word(ruinEncounterWords.tool):L('木の練習具','Practice','きの れんしゅうぐ')}</button>
     <button type="button" data-training-action="spark" disabled={!running} onClick={()=>{oneShot.current='spark';}}>{L('光の魔法','Spark','ひかりの まほう')}</button>
     <button type="button" data-training-action="dodge" disabled={!running} onClick={()=>{oneShot.current='dodge';}}>{L('回避','Dodge','かいひ')}</button>
     <button type="button" data-training-action="guard" disabled={!running} onPointerDown={e=>{
@@ -186,14 +204,18 @@ export default function FantasiaTraining({languageMode,onExit}:{languageMode:Lan
    </div>
   </div>
   {!running&&<div className="gf-training-message">
-   <p>{s.outcome==='complete'?L('訓練を達成！','Training complete!','くんれん たっせい！'):
-     s.outcome==='try-again'?L('ここまで。もう一度挑戦できます。','The round is over. Try again any time.','ここまで。もういちど やってみよう。'):
-     mode==='paused'?L('訓練を一時停止しました。','Training paused.','くんれんを いちじていし しました。'):
+   <p>{s.outcome==='complete'?(ruin?word(ruinEncounterWords.won):L('訓練を達成！','Training complete!','くんれん たっせい！')):
+     s.outcome==='try-again'?(ruin?word(ruinEncounterWords.lost):L('ここまで。もう一度挑戦できます。','The round is over. Try again any time.','ここまで。もういちど やってみよう。')):
+     mode==='paused'?(ruin?word(ruinEncounterWords.pause):L('訓練を一時停止しました。','Training paused.','くんれんを いちじていし しました。')):ruin?word(ruinEncounterWords.brief):
      L('金色の範囲が見えたら、外に出るか盾を構えよう。訓練は探索の保存や学習ポイントに影響しません。',
        'When the golden warning appears, move out of it or hold your guard. This does not affect exploration saves or learning points.',
        'きんいろの はんいが みえたら、そとに でるか たてを かまえよう。たんけんの ほぞんや がくしゅうポイントは かわりません。')}</p>
+   {ruin&&s.outcome==='complete'&&victoryStatus&&<p role="status" data-ruin-victory-status={victoryStatus}>{word(ruinEncounterWords[victoryStatus])}</p>}
+   {ruin&&(victoryStatus==='saved'||victoryStatus==='previous')&&<p data-ruin-court-hint="">{word(ruinCourtWords.hint)}</p>}
+   {ruin&&victoryStatus==='failed'&&<button type="button" data-ruin-victory-retry="" onClick={saveRuinVictory}>{word(ruinEncounterWords.retry)}</button>}
    <button type="button" ref={messageButton} onClick={s.outcome==='active'?resume:restart}>{s.outcome!=='active'?L('もう一度','Try again','もういちど'):
-     mode==='brief'?L('訓練を始める','Begin training','くんれんを はじめる'):L('訓練を再開','Resume training','くんれんを さいかい')}</button>
+     mode==='brief'?(ruin?word(ruinEncounterWords.begin):L('訓練を始める','Begin training','くんれんを はじめる')):(ruin?word(ruinEncounterWords.resume):L('訓練を再開','Resume training','くんれんを さいかい'))}</button>
+   {fromExploration&&s.outcome!=='active'&&<button type="button" data-fantasia-training-outcome-exit="" onClick={exit}>{back}</button>}
   </div>}
  </section>;
 }

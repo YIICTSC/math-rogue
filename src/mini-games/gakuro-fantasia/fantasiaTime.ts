@@ -2,6 +2,7 @@
 export const DAY_MINUTES=1440, MINUTES_PER_SECOND=8;
 export const FANTASIA_TIME_CYCLE=DAY_MINUTES*12;
 export const FANTASIA_START_MINUTE=600;
+export const FANTASIA_DAWN_MINUTE=330;
 export type FantasiaPhase='dawn'|'day'|'dusk'|'night';
 export type FantasiaWeather='clear'|'cloudy'|'mist';
 export type FantasiaSky={
@@ -25,7 +26,7 @@ export function advanceFantasiaTime(minute:number,dt:number){
  return (minute+Math.max(0,Math.min(dt||0,.05))*MINUTES_PER_SECOND)%FANTASIA_TIME_CYCLE;
 }
 export function fantasiaSky(minute:number):FantasiaSky {
- const day=minute%DAY_MINUTES, phase=day<330||day>=1240?'night':day<450?'dawn':day<1065?'day':'dusk';
+ const day=minute%DAY_MINUTES, phase=day<FANTASIA_DAWN_MINUTE||day>=1240?'night':day<450?'dawn':day<1065?'day':'dusk';
  const segment=Math.floor(minute/360);
  const weather=schedule[segment],prior=schedule[(segment+schedule.length-1)%schedule.length];
  const blend=smooth(Math.min(1,(minute%360)/55));

@@ -3,7 +3,7 @@ import type {PointerEvent as ReactPointerEvent} from 'react';
 import type {LanguageMode} from '../../types';
 import {mountFantasiaScene} from './fantasiaScene';
 import type {FantasiaRuntime, FantasiaSnapshot} from './fantasiaScene';
-import {readFantasiaSave, writeFantasiaSave} from './fantasiaSave';
+import {parseFantasiaSave, readFantasiaSaveSlot, writeOwnedFantasiaSave} from './fantasiaSave';
 import type {FantasiaSave} from './fantasiaSave';
 import titleArt from './gakurodia-title-world.webp';
 import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
@@ -11,18 +11,34 @@ import FantasiaPauseMenu from './FantasiaPauseMenu';
 import {fantasiaClockText} from './fantasiaTime';
 import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
 import './gakuroFantasia.css';
+import {canOpenRuinEncounter,RUIN_SENTINEL_ID,ruinEncounterWords,type RuinVictoryStatus} from './fantasiaRuinEncounter';
+import {FantasiaTrainingEntryDialog} from './FantasiaTrainingEntryDialog';
+import {canOpenFieldTraining,fieldTrainingWords} from './fantasiaTrainingEntry';
+import {FantasiaInnDialog,type InnStatus} from './FantasiaInnDialog';
+import {canUseFantasiaInn,fantasiaInnWords,nextFantasiaMorning} from './fantasiaInn';
+import {FantasiaFieldJournal,fieldJournalTitle} from './FantasiaFieldJournal';
+import {canUnlockWaterDivider,fantasiaDiscoveryTotal,isFantasiaDiscovery,normalizeFantasiaDiscoveries,type FantasiaDiscovery} from './fantasiaDiscoveryIds';
+import {FantasiaVillageRequest} from './FantasiaVillageRequest';
+import {discoveryCopy,nearbyDiscovery} from './fantasiaDiscoveryPoints';
+import {FantasiaRuinInscriptionDialog} from './FantasiaRuinInscriptionDialog';
+import {advanceVillageRequest,nearbyRequestTarget,requestWords,villageRequest,type RequestAction,type RequestStage,type RequestTarget} from './fantasiaVillageRequestData';
 
-const Training = lazy(() => import('./FantasiaTraining').catch(() => ({default: ({languageMode,onExit}:{languageMode:LanguageMode;onExit:()=>void}) => {
+const Training = lazy(() => import('./FantasiaTraining').catch(() => ({default: ({languageMode,onExit,fromExploration}:{languageMode:LanguageMode;onExit:()=>void;fromExploration?:boolean;onRuinVictory?:()=>RuinVictoryStatus}) => {
   const L=choose(languageMode);
   return <section className="gf-screen gf-title"><p role="status">{L('訓練場を開けませんでした。','Training could not open.','くんれんじょうを ひらけませんでした。')}</p>
-    <button type="button" onClick={onExit}>{L('タイトルへ戻る','Return to title','タイトルへ もどる')}</button></section>;
+    <button type="button" onClick={onExit}>{fromExploration?requestWords(fieldTrainingWords.back,languageMode):L('タイトルへ戻る','Return to title','タイトルへ もどる')}</button></section>;
 }})));
 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
-function Player({languageMode, initial, hero, onExit}: {
-  languageMode: LanguageMode; initial: FantasiaSave | null; hero: FantasiaHero; onExit: () => void;
+type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
+type ExploreDialog=ExploreTarget|'journal';
+const exploreTarget=(stage:RequestStage,snapshot:FantasiaSnapshot|null,allowCourt:boolean,allowDivider:boolean):ExploreTarget|null=>
+  nearbyRequestTarget(stage,snapshot)??nearbyDiscovery(snapshot,allowCourt,allowDivider)??(canUseFantasiaInn(snapshot)?'inn':canOpenFieldTraining(snapshot)?'training-entry':canOpenRuinEncounter(snapshot)?'ruin-entry':null);
+
+function Player({languageMode, initial, hero, expectedSlot, onExit}: {
+  languageMode: LanguageMode; initial: FantasiaSave | null; hero: FantasiaHero; expectedSlot:string|null|undefined; onExit: () => void;
 }) {
   const L = choose(languageMode);
   const host = useRef<HTMLDivElement>(null);
@@ -34,6 +50,19 @@ function Player({languageMode, initial, hero, onExit}: {
   const [settingsSaved,setSettingsSaved] = useState(true);
   const pauseRef = useRef(false);
   const [paused,setPaused] = useState(false);
+  const requestStage = useRef<RequestStage>(initial?.villageRequest??'offered');
+  const conversation = useRef<ExploreDialog|null>(null);
+  const [discoveries,setDiscoveries]=useState<readonly FantasiaDiscovery[]>(initial?.discoveries??[]);
+  const discoveryRef=useRef(discoveries);
+  const [discoverySaveFailed,setDiscoverySaveFailed]=useState(false);
+  const journalButton=useRef<HTMLButtonElement>(null);
+  const [stage,setStage] = useState<RequestStage>(initial?.villageRequest??'offered');
+  const [requestSaveFailed,setRequestSaveFailed] = useState(false);
+  const [nearby,setNearby] = useState<ExploreTarget|null>(null);
+  const [talk,setTalk] = useState<ExploreDialog|null>(null);
+  const fieldTraining=useRef(false);
+  const ruinVictory=useRef(initial?.ruinVictory);
+  const [inTraining,setInTraining]=useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [snapshot, setSnapshot] = useState<Pick<FantasiaSnapshot, 'location' | 'view' | 'worldMinute' | 'phase' | 'weather'> | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'failed' | null>(null);
@@ -41,18 +70,38 @@ function Player({languageMode, initial, hero, onExit}: {
   const stick = useRef<number | null>(null);
   const swipe = useRef<{id: number; x: number; y: number} | null>(null);
   const sprint = useRef<number | null>(null);
+  const saveOwner=useRef(expectedSlot);
   const lastSave = useRef('');
+  const innCheckout=useRef<'open'|'used'>('open');
+  const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const save = () => {
-    const s = runtime.current?.getSnapshot() ?? latest.current;
-    if (!s) return null;
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(s.worldMinute), ...(hero === 'traveler' ? {} : {hero})};
-    const key = JSON.stringify(data);
-    if (key === lastSave.current) return true;
-    const ok = writeFantasiaSave(data);
-    if (ok) lastSave.current = key;
-    return ok;
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current) => {
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{})};
+    const key=JSON.stringify(data);
+    if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
+    const result=writeOwnedFantasiaSave(data,saveOwner.current);
+    if(result.status==='saved'){lastSave.current=key;saveOwner.current=result.raw;}
+    return result.status;
+  };
+  const save = (progress:RequestStage=requestStage.current,findings=discoveryRef.current) => {
+    const s=runtime.current?.getSnapshot()??latest.current;
+    return s?persist(s,s.worldMinute,progress,findings)==='saved':null;
+  };
+  const confirmInn = () => {
+    const mounted=runtime.current;
+    if(!mounted||conversation.current!=='inn'||document.hidden||innCheckout.current!=='open')return;
+    const s=mounted.getSnapshot(),next=nextFantasiaMorning(s.worldMinute);
+    if(!canUseFantasiaInn(s)||next===null)return;
+    const result=persist(s,next,requestStage.current,discoveryRef.current,true);
+    if(result==='saved'){
+      innCheckout.current='used';
+      mounted.setPausedWorldMinute(next);
+      setInnStatus('rested');
+    }else{
+      if(result==='foreign')innCheckout.current='used';
+      setInnStatus(result);
+    }
   };
   const release = () => {
     const captures=[['.gf-stick',stick.current],['.gf-look',swipe.current?.id??null],['.gf-actionpad button',sprint.current]] as const;
@@ -66,7 +115,7 @@ function Player({languageMode, initial, hero, onExit}: {
   };
   const setPause = (value: boolean) => {
     const mounted=runtime.current;
-    if (!mounted || pauseRef.current === value) return;
+    if (!mounted || conversation.current || pauseRef.current === value) return;
     pauseRef.current=value;
     mounted.setPaused(value);
     release();
@@ -75,6 +124,65 @@ function Player({languageMode, initial, hero, onExit}: {
       if (document.pointerLockElement === host.current?.querySelector('canvas')) document.exitPointerLock?.();
     }
     setPaused(value);
+  };
+  const closeRequest = () => {
+    if (!conversation.current) return;
+    const restoreJournalFocus=conversation.current==='journal';
+    const restoreCanvasFocus=(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
+    conversation.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
+    release();runtime.current?.setPaused(false);
+    if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
+    if(restoreCanvasFocus)requestAnimationFrame(()=>host.current?.querySelector('canvas')?.focus({preventScroll:true}));
+  };
+  const openExploreDialog = (target:ExploreDialog) => {
+    const mounted=runtime.current;
+    if (!mounted||pauseRef.current||conversation.current) return;
+    release();conversation.current=target;mounted.setPaused(true);setTalk(target);
+    if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
+    if(target==='inn'){innCheckout.current='open';setInnStatus('offer');}
+    if(isFantasiaDiscovery(target)&&!discoveryRef.current.includes(target)){
+      const next=normalizeFantasiaDiscoveries([...discoveryRef.current,target],Boolean(ruinVictory.current));
+      if(save(requestStage.current,next)){
+        discoveryRef.current=next;setDiscoveries(next);
+      }else setDiscoverySaveFailed(true);
+    }
+  };
+  const openRequest = () => {
+    const mounted=runtime.current;
+    if(!mounted)return;
+    const target=exploreTarget(requestStage.current,mounted.getSnapshot(),Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)));
+    if(target)openExploreDialog(target);
+  };
+  const startFieldTraining = () => {
+    const mounted=runtime.current,target=conversation.current;
+    if(!mounted||fieldTraining.current||document.hidden||(target!=='training-entry'&&target!=='ruin-entry'))return;
+    const s=mounted.getSnapshot();
+    if(!(target==='ruin-entry'?canOpenRuinEncounter(s):canOpenFieldTraining(s)))return;
+    release();fieldTraining.current=true;setInTraining(true);
+  };
+  const recordRuinVictory = ():RuinVictoryStatus => {
+    const s=runtime.current?.getSnapshot();
+    if(!s||!fieldTraining.current||conversation.current!=='ruin-entry'||document.hidden)return 'failed';
+    if(ruinVictory.current)return 'previous';
+    const result=persist(s,s.worldMinute,requestStage.current,discoveryRef.current,true,RUIN_SENTINEL_ID);
+    if(result==='saved')ruinVictory.current=RUIN_SENTINEL_ID;
+    return result;
+  };
+  const leaveFieldTraining = () => {
+    if(!fieldTraining.current)return;
+    fieldTraining.current=false;setInTraining(false);closeRequest();
+  };
+  const applyRequest = (action:RequestAction) => {
+    if (!conversation.current||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry') return;
+    const current=runtime.current?.getSnapshot()??null;
+    if (nearbyRequestTarget(requestStage.current,current)!==conversation.current) return;
+    const next=advanceVillageRequest(requestStage.current,action,current);
+    if(next===requestStage.current)return;
+    // A quest step is committed only after the same offline v1 slot is writable.
+    if(save(next)!==true){setRequestSaveFailed(true);return;}
+    setRequestSaveFailed(false);
+    requestStage.current=next;setStage(next);setNearby(nearbyRequestTarget(next,current));
+    if(action==='accept')closeRequest();
   };
   const updateControls = (input: FantasiaControls) => {
     const next=normalizeFantasiaControls(input);
@@ -91,6 +199,7 @@ function Player({languageMode, initial, hero, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active) return;
       latest.current = s;
+      setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
       node.dataset.fantasiaYaw = String(s.position.yaw);
@@ -128,7 +237,7 @@ function Player({languageMode, initial, hero, onExit}: {
     }
     const pause = () => {
       release();
-      save();
+      if(!fieldTraining.current)save();
     };
     const visibility = () => { if (document.hidden) pause(); };
     const loseContext = () => {
@@ -138,13 +247,20 @@ function Player({languageMode, initial, hero, onExit}: {
       runtime.current?.dispose();
       runtime.current = null;
       pauseRef.current=false;
+      conversation.current=null;setTalk(null);setNearby(null);
+      fieldTraining.current=false;setInTraining(false);
       setPaused(false);
       setStatus('unavailable');
     };
     const canvas=node.querySelector('canvas');
     let lockOwned=!!canvas&&document.pointerLockElement===canvas,lockLostAt=-Infinity;
     const keyboardPause = (event: KeyboardEvent) => {
-      if(event.key!=='Escape'||!runtime.current||event.isComposing)return;
+      if(!runtime.current||fieldTraining.current||event.isComposing)return;
+      if(event.code==='KeyR'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
+        event.preventDefault();openRequest();return;
+      }
+      if(event.key!=='Escape')return;
+      if(conversation.current){event.preventDefault();event.stopPropagation();closeRequest();return;}
       event.preventDefault();
       event.stopPropagation();
       // Some browsers forward the Escape event used to release pointer lock.
@@ -167,7 +283,7 @@ function Player({languageMode, initial, hero, onExit}: {
     window.addEventListener('blur', pause);
     window.addEventListener('pagehide', pause);
     document.addEventListener('visibilitychange', visibility);
-    const timer = window.setInterval(save, 5_000);
+    const timer = window.setInterval(() => {if(!fieldTraining.current)save();}, 5_000);
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -182,9 +298,9 @@ function Player({languageMode, initial, hero, onExit}: {
     };
   }, [initial,hero]);
   useEffect(() => {
-    if (status === 'ready' && !paused) host.current?.querySelector('canvas')?.focus({preventScroll: true});
+    if (status === 'ready' && !paused && !talk) host.current?.querySelector('canvas')?.focus({preventScroll: true});
     else if (status === 'unavailable') failureBack.current?.focus();
-  }, [status,paused]);
+  }, [status,paused,talk]);
 
   useEffect(() => {
     if (saveStatus !== 'saved') return;
@@ -234,7 +350,7 @@ function Player({languageMode, initial, hero, onExit}: {
     'WASD: Move · Drag: Look · Shift: Sprint · Space: Jump · F: Switch view · Esc: Pause',
     'WASD：いどう　マウスをドラッグ：しせん　Shift：ダッシュ　Space：ジャンプ　F：してんきりかえ　Esc：いちじていし');
   return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-hero={hero} data-fantasia-paused={String(paused)} data-fantasia-view={snapshot?.view} aria-label={L('Gakurodiaの探索','Gakurodia exploration','Gakurodiaの たんけん')}>
-    <div ref={playLayer} className="gf-play-layer" inert={paused}>
+    <div ref={playLayer} className="gf-play-layer" inert={paused||Boolean(talk)}>
     <div ref={host} className="gf-world" />
     {status === 'loading' && <p className="gf-loading" role="status">{L('世界を開いています…','Opening the world…','せかいを ひらいています…')}</p>}
     {status === 'unavailable' && <div className="gf-failure">
@@ -245,11 +361,15 @@ function Player({languageMode, initial, hero, onExit}: {
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
     {status === 'ready' && <>
-      <header className="gf-hud"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small>
+      <header className="gf-hud"><div className="gf-hud-place"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small>
         {snapshot && <div className="gf-world-clock" data-fantasia-clock="" aria-label={L('ゲーム内時刻と天気','In-game time and weather','ゲームの じかんと てんき')}>
           <time dateTime={fantasiaClockText(snapshot.worldMinute)}>{fantasiaClockText(snapshot.worldMinute)}</time>
           <span>{phaseNames[snapshot.phase]} · {weatherNames[snapshot.weather]}</span>
         </div>}
+        </div>
+        <button type="button" ref={journalButton} className="gf-journal-button" data-fantasia-open-journal="" onClick={()=>openExploreDialog('journal')}>
+          {requestWords(fieldJournalTitle,languageMode)} {discoveries.length}/{fantasiaDiscoveryTotal(discoveries,Boolean(ruinVictory.current))}
+        </button>
         </div>
         <div className="gf-hud-actions"><button type="button" onClick={e => {
           setSaveStatus(save() ? 'saved' : 'failed');
@@ -262,6 +382,16 @@ function Player({languageMode, initial, hero, onExit}: {
         L('この端末に保存しました','Saved on this device','このたんまつに ほぞんしました') :
         L('保存できません。この端末の保存設定を確認してください。','Could not save. Check this device’s storage settings.','ほぞんできません。たんまつの ほぞんせっていを たしかめてください。')}</p>}
       <p className="gf-keyboard">{controls}</p>
+      {(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
+        {stage!=='offered'&&<aside className="gf-request-note" data-fantasia-objective={stage}
+          aria-label={L('依頼の目標','Request objective','おねがいの めあて')}>
+          <strong>{stage==='completed'?L('依頼完了','Request complete','おねがいを たっせいしたよ'):requestWords(villageRequest.title,languageMode)}</strong>
+          <span>{requestWords(villageRequest.notes[stage],languageMode)}</span>
+        </aside>}
+        {nearby&&<button type="button" data-fantasia-interact={nearby} onClick={openRequest}>
+          {isFantasiaDiscovery(nearby)?requestWords(discoveryCopy(nearby).interact,languageMode):nearby==='inn'?requestWords(fantasiaInnWords.interact,languageMode):nearby==='training-entry'?requestWords(fieldTrainingWords.enter,languageMode):nearby==='ruin-entry'?requestWords(ruinEncounterWords.enter,languageMode):nearby==='resident'?L('ミナと話す','Talk to Mina','ミナと はなす'):L('灯りを調べる','Inspect lantern','あかりを しらべる')}<kbd aria-hidden="true">R</kbd>
+        </button>}
+      </div>}
       <div className="gf-touch">
         <div className="gf-look" aria-hidden="true" onPointerDown={e => {
           if (swipe.current || e.button !== 0) return;
@@ -296,6 +426,20 @@ function Player({languageMode, initial, hero, onExit}: {
       </div>
     </>}
     </div>
+    {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
+    {status === 'ready' && talk && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
+    {status === 'ready' && (talk==='training-entry'||talk==='ruin-entry') && !inTraining &&
+      <FantasiaTrainingEntryDialog ruin={talk==='ruin-entry'} lang={languageMode} onConfirm={startFieldTraining} onClose={closeRequest} />}
+    {status === 'ready' && inTraining && <div data-fantasia-field-training={talk==='ruin-entry'?undefined:''} data-fantasia-field-encounter={talk==='ruin-entry'?RUIN_SENTINEL_ID:undefined}>
+      <Suspense fallback={<section className="gf-screen gf-title">
+        <p role="status">{requestWords(fieldTrainingWords.load,languageMode)}</p>
+        <button type="button" onClick={leaveFieldTraining}>{requestWords(fieldTrainingWords.back,languageMode)}</button>
+      </section>}>
+        <Training languageMode={languageMode} onExit={leaveFieldTraining} fromExploration onRuinVictory={talk==='ruin-entry'?recordRuinVictory:undefined} />
+      </Suspense>
+    </div>}
+    {status === 'ready' && talk==='inn' && <FantasiaInnDialog lang={languageMode} status={innStatus} onConfirm={confirmInn} onClose={closeRequest} />}
+    {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest} />}
     {status === 'ready' && paused && <FantasiaPauseMenu languageMode={languageMode} settings={settings}
       onChange={updateControls} onResume={()=>setPause(false)} saved={settingsSaved} />}
   </section>;
@@ -303,8 +447,9 @@ function Player({languageMode, initial, hero, onExit}: {
 
 export default function GakuroFantasia({languageMode, onBack}: {languageMode: LanguageMode; onBack: () => void}) {
   const L = choose(languageMode);
-  const [previous, setPrevious] = useState(readFantasiaSave);
-  const [session, setSession] = useState<{save: FantasiaSave | null; hero: FantasiaHero} | null>(null);
+  const [previousSlot,setPreviousSlot]=useState(readFantasiaSaveSlot);
+  const previous=parseFantasiaSave(previousSlot??null);
+  const [session, setSession] = useState<{save: FantasiaSave | null; hero: FantasiaHero; expectedSlot:string|null|undefined} | null>(null);
   const [hero, setHero] = useState<FantasiaHero>('traveler');
   const [confirm, setConfirm] = useState(false);
   const [training, setTraining] = useState(false);
@@ -317,10 +462,10 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
   if (training) return <Suspense fallback={<section className="gf-screen gf-title"><p role="status">{L('訓練場を開いています…','Opening training…','くんれんじょうを ひらいています…')}</p><button type="button" onClick={()=>setTraining(false)}>{L('タイトルへ戻る','Return to title','タイトルへ もどる')}</button></section>}>
     <Training languageMode={languageMode} onExit={()=>setTraining(false)} />
   </Suspense>;
-  if (session) return <Player languageMode={languageMode} initial={session.save} hero={session.hero} onExit={() => {
-    setPrevious(readFantasiaSave()); setSession(null);
+  if (session) return <Player languageMode={languageMode} initial={session.save} hero={session.hero} expectedSlot={session.expectedSlot} onExit={() => {
+    setPreviousSlot(readFantasiaSaveSlot()); setSession(null);
   }} />;
-  const begin = () => { setConfirm(false); setSession({save:null,hero}); };
+  const begin = () => { setConfirm(false); setSession({save:null,hero,expectedSlot:previousSlot}); };
   return <section className="gf-screen gf-title" data-fantasia-title="">
     <img className="gf-title-art" data-gakurodia-title-art="" src={titleArt} alt="" aria-hidden="true" decoding="async" fetchPriority="high" onError={e => { e.currentTarget.hidden = true; }} />
     <div className="gf-title-content">
@@ -329,13 +474,13 @@ export default function GakuroFantasia({languageMode, onBack}: {languageMode: La
       <p className="gf-title-subtitle">{L('古竜と忘れられた大陸','The Ancient Dragon and the Forgotten Continent','こりゅうと わすれられた たいりく')}</p>
       <p>{L('村を出て、森と稜線の先へ。','Beyond the village, woods and mountains await.','むらをでて、もりと やまの むこうへ。')}</p>
       {confirm ? <div className="gf-title-menu">
-        <p role="alert">{L('はじめから遊ぶと、この端末に保存した位置が上書きされます。',
-          'Starting over replaces your saved position on this device.','はじめから あそぶと、このたんまつに ほぞんした ばしょが うわがきされます。')}</p>
+        <p role="alert">{L('はじめから遊ぶと、この端末に保存した位置・依頼・探索手帳の記録が上書きされます。',
+          'Starting over replaces your saved position, request progress and field journal on this device.','はじめから あそぶと、このたんまつに ほぞんした ばしょと おねがいと たんけんてちょうの きろくが うわがきされます。')}</p>
         <button type="button" ref={cancel} onClick={() => setConfirm(false)}>{L('キャンセル','Cancel','やめる')}</button>
         <button type="button" onClick={begin}>{L('新しく始める','Start over','あたらしく はじめる')}</button>
       </div> : <div className="gf-title-menu">
         <button type="button" ref={start} data-fantasia-start="" onClick={() => previous ? setConfirm(true) : begin()}>{L('はじめから','New game','はじめから')}</button>
-        <button type="button" disabled={!previous} data-fantasia-continue="" onClick={() => previous && setSession({save:previous,hero:normalizeFantasiaHero(previous.hero)})}>{L('続きから','Continue','つづきから')}</button>
+        <button type="button" disabled={!previous} data-fantasia-continue="" onClick={() => previous && setSession({save:previous,hero:normalizeFantasiaHero(previous.hero),expectedSlot:previousSlot})}>{L('続きから','Continue','つづきから')}</button>
         <details className="gf-hero-menu">
           <summary>{L('主人公を選ぶ','Choose a hero','しゅじんこうを えらぶ')}</summary>
           <fieldset>

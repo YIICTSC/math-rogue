@@ -1,3 +1,7 @@
+import {WATER_DIVIDER} from './fantasiaWaterDivider';
+import {RUIN_COURT_RELIEF} from './fantasiaRuinCourt';
+import {RUIN_INSCRIPTION} from './fantasiaRuinInscription';
+import {villageRequest} from './fantasiaVillageRequestData';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import { FANTASIA_EXTENT,FANTASIA_ROADS,FANTASIA_RUIN,FANTASIA_TREES,FANTASIA_VILLAGE,roadDistance,terrainHeight } from './fantasiaEngine';
@@ -132,7 +136,7 @@ function homes():T.Group {
   b.box(.13,.7,.14,x,base+.33,z,'#645242');
   if(i<7)b.box(.095,.10,1.08,x+dir*.086,base+.51,z+.53,'#896a4f',.16*dir);
  }
- for(const [x,z] of [[-2.4,10],[3.4,1],[-2.9,-12],[23,-4],[34,-8]]){
+ for(const [x,z] of [[villageRequest.lantern.x,villageRequest.lantern.z],[3.4,1],[-2.9,-12],[23,-4],[34,-8]]){
   const y=terrainHeight(x,z);
   b.box(.15,2.14,.15,x,y+1.05,z,'#594533');
   b.box(.34,.43,.33,x,y+1.96,z,'#c5a25f');
@@ -140,6 +144,21 @@ function homes():T.Group {
   b.box(.44,.15,.45,x,y+1.7,z,'#403d34');
  }
  b.into(result);return result;
+}
+function resident():T.Group{
+ const group=new T.Group(),b=batch(),{x,z}=villageRequest.resident,y=terrainHeight(x,z);
+ group.name='village-resident-mina';
+ // Static cloth silhouette and hair, using the same inexpensive batched geometry as nearby houses.
+ for(const side of [-1,1]){
+  b.box(.19,.29,.31,x+side*.16,y+.145,z,'#403a37');
+  b.box(.16,.47,.18,x+side*.36,y+.77,z,'#96613f',0,0,side*.14);
+ }
+ b.put(new T.CylinderGeometry(.29,.39,.73,6).translate(x,y+.6,z),'#477b70');
+ b.box(.5,.12,.42,x,y+.93,z,'#e1b67c');
+ b.put(new T.SphereGeometry(.26,8,5).translate(x,y+1.20,z),'#daa37b');
+ b.put(new T.SphereGeometry(.276,8,5,0,Math.PI*2,0,Math.PI*.63).translate(x,y+1.24,z),'#684537');
+ b.put(new T.OctahedronGeometry(.17,0).scale(1,1.38,1).translate(x,y+1.82,z),'#f0c278');
+ b.into(group);return group;
 }
 function shrine():T.Group{
  const result=new T.Group(),b=batch(),x=36,z=-12,g=terrainHeight(x,z);
@@ -154,6 +173,25 @@ function shrine():T.Group{
  }
  b.box(8.15,.43,.8,36.5,g+3.90,-8,'#797c71');
  b.put(new T.OctahedronGeometry(.66,0).scale(.51,1.55,.55).translate(37,g+5.42,-20),'#68afab');
+ // A low marker in the south court; outside the ruin platform and all colliders.
+ // Recess-looking inlay above the existing courtyard slab; this adds no collider.
+ const court=RUIN_COURT_RELIEF,top=g+.405;
+ b.box(1.54,.026,.98,court.x,top,court.z,'#484f4c');
+ b.put(new T.CylinderGeometry(.25,.25,.027,10).translate(court.x,top+.016,court.z),'#91bcb0');
+ for(const side of [-1,1]){
+  b.box(.61,.027,.065,court.x+.42*side,top+.018,court.z-.17,'#98c9b9',.47*side);
+ }
+ // Low exposed branching channels, purely cosmetic; they do not change terrain or collision.
+ const fork=WATER_DIVIDER,base=terrainHeight(fork.x,fork.z);
+ b.box(1.76,.10,1.16,fork.x,base+.035,fork.z,'#4c514d',.06);
+ b.box(.18,.018,.51,fork.x,base+.093,fork.z+.25,'#a7c3ba');
+ b.box(.16,.020,.69,fork.x-.31,base+.094,fork.z-.14,'#95bbb0',-.68);
+ b.box(.11,.017,.48,fork.x+.32,base+.091,fork.z-.15,'#7d9f96',.87);
+ const stone=RUIN_INSCRIPTION,y=terrainHeight(stone.x,stone.z);
+ b.box(.92,.15,.64,stone.x,y+.04,stone.z,'#646a62');
+ b.box(.71,.35,.21,stone.x,y+.17,stone.z,'#8e9583');
+ for(let line=0;line<3;line++)
+  b.box(.46-line*.055,.024,.018,stone.x,y+.14+line*.066,stone.z+.106,'#595f55');
  for(let i=0;i<13;i++){
   const px=x+(rnd(i+501)-.5)*13,pz=z+(rnd(i*8+41)-.5)*14;
   b.box(.6+rnd(i+11)*.72,.25+rnd(i+66)*.37,.67,px,terrainHeight(px,pz)+.13,pz,i%3?'#7b8275':'#5c6759',i*.5,.13*i);
@@ -280,7 +318,7 @@ export function createFantasiaWorld(scene:T.Scene){
  const fog=new T.FogExp2('#a3bbc4',.0078);scene.fog=fog;
  const g=new T.Group();g.name='gakuro-fantasia-environment';
  const sky=atmosphere(), u=sky.material.uniforms;
- g.add(sky,terrain(),trails(),homes(),shrine(),foliage());
+ g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage());
  const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
  scene.add(g,ambient,sunlight);

@@ -9,6 +9,7 @@ on:
       - 'scripts/test-gakuro-fantasia*'
       - 'scripts/fixtures/fantasia-core-browser.ts'
       - 'scripts/fixtures/gakuro-fantasia-ui.tsx'
+      - 'scripts/fixtures/gakuro-fantasia-request-entry.tsx'
       - '.github/workflows/gakuro-fantasia.yml'
   workflow_dispatch:
 permissions:
@@ -34,6 +35,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-fantasia-core.mjs
       - run: node scripts/test-gakuro-fantasia-training-combat.mjs
+      - name: Verify exploration progression and save gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in request inscription ridge north-overlook journal inn field-training ruin-encounter ruin-court water-divider; do
+            node "scripts/test-gakuro-fantasia-${suite}.mjs"
+          done
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-gakuro-fantasia-core-browser.mjs
       - run: node scripts/test-gakuro-fantasia-ui-browser.mjs
@@ -54,3 +62,27 @@ jobs:
           curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -80 /tmp/fantasia-ci-vite.log; exit 1; }
           APP_URL=http://127.0.0.1:4197/ node scripts/test-gakuro-fantasia-browser.mjs
       - run: pnpm run typecheck
+
+  verify-exploration:
+    runs-on: ubuntu-latest
+    # Keep the WebGL progression suites separate from the existing Full App/typecheck job.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify debug exploration and durable progress in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in request inscription ridge journal inn field-training ruin-encounter ruin-court; do
+            # The final court suite also walks to the water divider and checks both save prerequisites.
+            timeout --kill-after=20s 7m node "scripts/test-gakuro-fantasia-${suite}-browser.mjs"
+          done

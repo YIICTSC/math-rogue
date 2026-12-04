@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const b=await build({stdin:{contents:`
+export * from './src/mini-games/gakuro-fantasia/fantasiaNorthOverlook';
+export * from './src/mini-games/gakuro-fantasia/fantasiaDiscoveryPoints';
+export * from './src/mini-games/gakuro-fantasia/fantasiaEngine';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const m=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+const p=m.createFantasiaMotion();
+const snap=()=>({position:p,grounded:p.grounded,moving:p.moving,location:m.fantasiaLocation(p.x,p.z)});
+const until=(test,x,z)=>{
+ for(let i=0;i<6000&&!test();i++)m.advanceFantasia(p,x,z,false,1/60);
+ assert(test(),'traversal blocked at '+JSON.stringify([p.x,p.z]));
+};
+const stopped=()=>{m.advanceFantasia(p,0,0,false,1/60);return snap();};
+until(()=>p.z<-23,0,1);until(()=>p.x<-8,-1,0);
+until(()=>p.z<-36,0,1);until(()=>p.x<-10.8,-1,0);until(()=>p.z<-48.4,0,1);
+assert.equal(m.nearbyDiscovery(stopped()),'lookout');
+until(()=>p.z<-57,0,1);until(()=>p.x>-6,1,0);
+until(()=>p.z<-65,0,1);until(()=>p.x>-2,1,0);
+until(()=>p.z<-69,0,1);until(()=>p.x>4,1,0);
+until(()=>p.z<-72,0,1);until(()=>p.x>7.35,1,0);until(()=>p.z<-74,0,1);
+assert(!m.canReadNorthOverlook(snap()),'moving');
+assert.equal(m.nearbyDiscovery(stopped()),'northOverlook');
+const {x,z,reach}=m.NORTH_OVERLOOK;
+assert(!m.fantasiaBlocked(x,z,m.terrainHeight(x,z)));assert.equal(m.roadDistance(x,z),0);
+const at=(dx,dz)=>({...snap(),position:{...p,x:x+dx,z:z+dz}});
+assert(m.canReadNorthOverlook(at(reach-.001,0)));
+assert(!m.canReadNorthOverlook(at(reach+.001,0)));
+assert(!m.canReadNorthOverlook(at(reach*.75,reach*.75)));
+for(const bad of [null,{...snap(),grounded:false},{...snap(),location:'ruin'},at(NaN,0)])assert(!m.canReadNorthOverlook(bad));
+for(const copy of Object.values(m.northOverlookCopy))assert(copy.length===3&&copy.every(Boolean));
+console.log('PASS actual northern road movement, disjoint discoveries, bounds/grounding/stationary checks, and locales');
