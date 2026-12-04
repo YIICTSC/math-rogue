@@ -37,7 +37,7 @@ import './action/action.css';
 import './mix-rush.css';
 
 const TITLE_ART = 'sprites/after-school-rush/title-microgame-rush-cast-v3.webp';
-const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-v2.webp';
+const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp';
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {

@@ -59,6 +59,9 @@ try {
       await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor();
       const art = await p.locator('.asr-title-key-art').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
       assert.deepEqual(art,[1080,1080]);
+      const badge=p.locator('.asr-title-kicker img');
+      assert.match(await badge.getAttribute('src'), /menu-icon-microgame-rush-cast-v3\.webp/);
+      assert.deepEqual(await badge.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];}),[256,256]);
       assert.match(await p.locator('.asr-title-key-art').getAttribute('src'), /title-microgame-rush-cast-v3\.webp/);
       if (width > height && height <= 540) {
         const portrait = await p.locator('.asr-title-art').boundingBox();
