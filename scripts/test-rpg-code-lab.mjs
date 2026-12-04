@@ -155,6 +155,22 @@ try {
   const oldBedResult=play(oldBed,document(step('summon'),step('go',{x:30,y:0,z:25}),step('shape','square',{x:28,y:0,z:26},{x:3,y:1,z:3},'dirt',true)));
   assert(C.lessonPassed(beginner[1],oldBed,'lab',oldBedResult),'An old flower-bed project must still clear');
   console.log('PASS robot-relative axes, yaw-independent XYZ bridge, and legacy flower-bed lesson');
+  const nested=P.readLabProgram({...document({
+    id:'branch',kind:'if',test:val(true),body:[step('stepUp')],
+    otherwise:[{id:'loop',kind:'repeat',test:val(2),body:[step('layForward')]}],
+  }),functions:[{name:'turnAndMove',parameters:[],body:[step('turnRight'),step('turnLeft'),step('stepForward')]}]});
+  const frozen=JSON.stringify(nested);
+  const compatibility=P.readLabProgram(P.legacyLabProgramForWire(nested));
+  assert.equal(JSON.stringify(nested),frozen,'Wire translation must not mutate the learner project');
+  const [decision]=compatibility.handlers[0].body;
+  assert.deepEqual(decision.body[0],{...nested.handlers[0].body[0].body[0],expr:op('move',0,0,1)});
+  assert.deepEqual(decision.otherwise[0].body[0],{...nested.handlers[0].body[0].otherwise[0].body[0],expr:op('moveBuild',1)});
+  assert.deepEqual(compatibility.functions[0].body.map((s,i)=>[s.id,s.expr]),nested.functions[0].body.map((s,i)=>[s.id,[op('turn',1),op('turn',-1),op('move',1,0,0)][i]]));
+  for(const example of beginner){
+    const world=fixture('flat'), result=play(world,P.legacyLabProgramForWire(example.solution));
+    assert(C.lessonPassed(example,world,'lab',result),`Old-wire equivalent must produce the same objective: ${example.id}`);
+  }
+  console.log('PASS lower beginner opcodes for legacy authorities, preserve nested functions, Blockly and breakpoint IDs');
   const examples=C.LAB_SAMPLES;
   assert(examples.length>=30);
   const sampleFailures=[];

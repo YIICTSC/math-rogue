@@ -21,7 +21,7 @@ import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import { editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
-import { LAB_LIMITS, LabError, labDistance, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
+import { LAB_LIMITS, LabError, labDistance, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
   saveLabProgress, saveLabProjects, type LabPortfolio, type LabProject } from './projects';
@@ -373,14 +373,14 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       store(doc);
       enableAudio();
       if(!live)resetTrial();
-      dispatch({type:'code-lab',command:'run',program:compiled,breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed});
+      dispatch({type:'code-lab',command:'run',program:live?legacyLabProgramForWire(compiled):compiled,breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed});
     }catch(e){showError(e);}
   };
   const registerController=(cell:LabPosition)=>{
     try{
       const doc=extract(), program=compile(doc);
       store(doc);setError(undefined);setMode('live');
-      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program,breaks:doc.breakpoints,
+      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program:legacyLabProgramForWire(program),breaks:doc.breakpoints,
         blueprints:doc.blueprints,variables:doc.variables});
     }catch(e){showError(e);}
   };
@@ -452,7 +452,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     try{
       const task={id:crypto.randomUUID(),lesson:classLesson,title:classTitle.trim()||l(lesson.name),description:classBrief,
         hint:classHint,recipients:classRecipients.length?classRecipients:undefined,
-        starter:classStarter?compile(extract()):undefined,
+        starter:classStarter?legacyLabProgramForWire(compile(extract())):undefined,
         ...(customClass?{practice:draftPractice(classPractice,practiceBlueprints)}:{}),
         opensAt,closesAt:opensAt+classMinutes*60_000};
       updateClassRules({assignment:task});
@@ -463,7 +463,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       if(!assignment||!openAssignment||!roomAcceptsSubmissions)throw new LabError('classroom');
       const doc=extract(), program=compile(doc);
       store(doc);
-      send({type:'code-lab',command:'submit',assignment:assignment.id,program,reflection});
+      send({type:'code-lab',command:'submit',assignment:assignment.id,program:legacyLabProgramForWire(program),reflection});
     }catch(e){showError(e);}
   };
   const gradeNames={
