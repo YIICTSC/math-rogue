@@ -37,7 +37,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 63% 53%;
+  object-position: 50% 50%;
   filter: none;
 }
 .asr-title-copy .asr-menu .asr-primary small {
@@ -51,4 +51,15 @@
 .asr-original[data-asr-memory-phase='memorize'] .asr-original-controls { visibility: hidden; }
 @media (orientation: portrait) and (max-width: 520px) {
   .asr-root .asr-title-copy h1 { font-size: clamp(26px, 8.2vw, 39px); }
+}
+
+/* A square group portrait should not collapse to a narrow crop in the
+   phone's landscape title layout. Keep the artwork and actions side by side. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .asr-root .asr-title-card {
+    grid-template-columns: minmax(0, min(47%, 78dvh)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .asr-root .asr-title-art { border-bottom: 0; border-right: 2px solid #413154; background: #15263b; }
+  .asr-root .asr-title-art > .asr-title-key-art { object-fit: contain; }
 }

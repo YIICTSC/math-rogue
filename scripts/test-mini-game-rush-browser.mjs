@@ -58,7 +58,15 @@ try {
       await p.goto(base);
       await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor();
       const art = await p.locator('.asr-title-key-art').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
-      assert.deepEqual(art,[1280,720]);
+      assert.deepEqual(art,[1080,1080]);
+      assert.match(await p.locator('.asr-title-key-art').getAttribute('src'), /title-microgame-rush-cast-v3\.webp/);
+      if (width > height && height <= 540) {
+        const portrait = await p.locator('.asr-title-art').boundingBox();
+        const menu = await p.locator('.asr-title-copy').boundingBox();
+        assert(portrait.height >= height * .60, 'Wide phones must not crop the cast to a banner');
+        assert(portrait.x + portrait.width <= menu.x + 1, 'Art and controls sit side by side');
+        assert.equal(await p.locator('.asr-title-key-art').evaluate(image => getComputedStyle(image).objectFit), 'contain');
+      }
       if(output)await p.screenshot({path:join(output,`rush-title-${width}.png`)});
       await action(p.getByRole('button',{name:/^ミックスラッシュ/}));
       await step(1800);
