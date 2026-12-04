@@ -2,6 +2,7 @@ import { EARTH_CHUNK, EARTH_MAX_Y, EARTH_MIN_Y, type EarthPoint, type EarthProje
 import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
+import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 import {continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,knownEarthBridgeApproaches} from './roadBridgeApproach';
 
@@ -35,6 +36,7 @@ export type EarthChunk = {
   failures: number;
 };
 export const EarthWalls = { edge: 1, entry: 2 } as const;
+
 
 const missing = () => new Int16Array(CHUNK_CELLS).fill(MISSING_HEIGHT);
 const normalized = (value: string | number | boolean | undefined) => String(value ?? '').toLowerCase();
@@ -144,7 +146,7 @@ function putArea(shape: Extract<VectorShape, {type: 'area'}>, left: number, fron
 
 export async function generateEarthChunk(
   project: EarthProject, cx: number, cz: number, elevation: ElevationResult, shapes: VectorShape[], status: VectorState,
-  foundationAt: (point: EarthPoint) => Promise<number | undefined>,
+  foundationAt: (point: EarthPoint) => Promise<number | undefined>,localKhufu=false,
 ): Promise<EarthChunk> {
   const chunk: EarthChunk = {
     cx, cz, heights: elevation.heights.slice(), sources: elevation.sources, cover: new Uint8Array(CHUNK_CELLS),
@@ -278,11 +280,16 @@ export async function generateEarthChunk(
     }));
   }
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
+  const heritage=new Map<Extract<VectorShape, {type:'area'}>,EarthPyramidProfile>();
   await Promise.all([...new Set(footprints.filter(Boolean))].map(async shape => {
     if (!shape) return;
     const [a, b, c, d] = shape.bounds;
     const y = await foundationAt({x: (a + c) / 2, z: (b + d) / 2});
-    if (y !== undefined) structures.set(shape, y);
+    if (y !== undefined) {
+      structures.set(shape,y);
+      const pyramid=localKhufu&&status==='ready'?earthKnownPyramid(project,shape):undefined;
+      if(pyramid)heritage.set(shape,pyramid);
+    }
   }));
   for (let i = 0; i < CHUNK_CELLS; i++) {
     const x = i % EARTH_CHUNK, z = Math.floor(i / EARTH_CHUNK);
@@ -312,7 +319,13 @@ export async function generateEarthChunk(
     const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+(revised??(meters+(pitched&&project.quality!=='light' ?
       Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0))));
     chunk.base[i] = Math.max(EARTH_MIN_Y, bottom);
-    chunk.roof[i] = project.designVersion===1?Math.min(EARTH_MAX_Y,Math.max(chunk.base[i]+2,roof)):roof;
+    const legacyRoof=project.designVersion===1?Math.min(EARTH_MAX_Y,Math.max(chunk.base[i]+2,roof)):roof;
+    const pyramid=surface===undefined?heritage.get(shape):undefined;
+    chunk.roof[i]=pyramid?Math.min(EARTH_MAX_Y,Math.max(chunk.base[i]+2,bottom+earthPyramidHeight(pyramid,gx,gz))):legacyRoof;
+    if(pyramid){
+      recordKhufuMasonry(chunk,i);
+      if(legacyRoof>chunk.roof[i]+1)recordKhufuLegacyRoof(chunk,i,legacyRoof);
+    }
     chunk.building[i] = style;
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
   }
@@ -371,6 +384,8 @@ export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: nu
     return y < -300 ? 'deepslate' : 'stone';
   }
   const roof = chunk.roof[i], base = chunk.base[i], style = chunk.building[i];
+  // Solid footing reaches the natural terrain in uneven source columns.
+  if(y<roof&&isKhufuMasonry(chunk,i))return 'sandstone';
   if (style && y >= base && y < roof) {
     const storey = y - base;
     if (y === roof - 1) return defaultRoofs[style];

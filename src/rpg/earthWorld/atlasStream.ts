@@ -10,7 +10,7 @@ type LoadChunk = (cx: number, cz: number, signal: AbortSignal) => Promise<EarthC
 
 export class EarthDataset {
   private elevation = new Map<string, Promise<ElevationResult>>();
-  constructor(readonly project: EarthProject, readonly raster: EarthRasterSource, readonly vectors: EarthVectorSource, private stop: AbortSignal) {}
+  constructor(readonly project: EarthProject, readonly raster: EarthRasterSource, readonly vectors: EarthVectorSource, private stop: AbortSignal,private localKhufu=false) {}
   get bytes() { return this.raster.bytes + this.vectors.bytes; }
   retry() { this.elevation.clear(); this.raster.retry(); this.vectors.retry(); }
 
@@ -34,7 +34,7 @@ export class EarthDataset {
       const data = await this.elevationAt(at.cx, at.cz);
       return data.heights[at.index] !== MISSING_HEIGHT ? data.heights[at.index] : undefined;
     };
-    return generateEarthChunk(this.project, cx, cz, surface, vector.features, vector.state, foundation);
+    return generateEarthChunk(this.project, cx, cz, surface, vector.features, vector.state, foundation,this.localKhufu);
   };
 }
 

@@ -1,3 +1,4 @@
+import {preserveKhufuSavedY} from './earthWorld/atlasHeritage';
 import CreatureJournal from './lifestyle/CreatureJournal';
 import {createPortal} from 'react-dom';
 import {canReceiveLabSubmissions,type CodeLabReport} from './codeLab/authority';
@@ -444,6 +445,7 @@ export default function RpgOnline({
     saveInProgress.current=true;setSaving(true);
     try {
       const save=w.ended?structuredClone({version:1 as const,savedAt:Date.now(),selfId:r.selfId,world:w,player:playerLatest.current}):makeWorldSave(w,r.selfId,playerLatest.current);
+      if(w.ended)preserveKhufuSavedY(w,save.world,r.selfId);
       const generation=w.earthProject&&w.earthSaveGeneration===undefined
         ? await createAtlasProjectSave(save,earthDraft?.source)
         : await writeWorldSave(save);

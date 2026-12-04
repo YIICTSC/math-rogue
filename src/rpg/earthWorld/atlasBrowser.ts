@@ -8,7 +8,7 @@ import { EarthVectorArchive, MAX_EARTH_VECTOR_TILE } from './vectorArchive';
 import { EarthVectorTiles } from './vectorTiles';
 import { decodeBrowserBrotli } from './browserBrotli';
 
-export async function openBrowserEarth(project: EarthProject, changed: () => void, options: {offline?: boolean; features?: unknown} = {}) {
+export async function openBrowserEarth(project: EarthProject, changed: () => void, options: {offline?: boolean; features?: unknown;localKhufu?:boolean} = {}) {
   const stop = new AbortController();
   const offline = options.offline ?? !navigator.onLine;
   const budget = await usableEarthCacheBudget();
@@ -26,7 +26,7 @@ export async function openBrowserEarth(project: EarthProject, changed: () => voi
     if (!response.ok || !response.body) throw new Error('Earth vector data is unavailable');
     return readBoundedBytes(response.body, max);
   }, {read: readVectorPack, write: writeVectorPack}, offline, options.features ? new VectorIndex(project, options.features) : undefined,tiles);
-  const dataset = new EarthDataset(project, raster, vectors, stop.signal);
+  const dataset = new EarthDataset(project, raster, vectors, stop.signal,options.localKhufu===true);
   const stream = new EarthStream(project, dataset.load, changed, () => dataset.bytes);
   stream.chunks.sampleRelief = async (x,z,signal) => {
     const {reliefSamplePoints}=await import('./atlasRelief');

@@ -4,6 +4,7 @@ import { blockAt, solid, VOXEL_COLORS } from '../voxel';
 import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
 import { EarthCover, EarthWalls, earthColumnColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
+import { hasKhufuMasonry,isKhufuMasonry } from './atlasHeritage';
 import { MISSING_HEIGHT } from './rasterAtlas';
 import {earthCrossing,earthGuardrail,earthFacadeTint,earthCrossingPost} from './atlasScenery';
 
@@ -74,7 +75,7 @@ function floorSurface(w: World, x: number, z: number, y: number) {
   return y;
 }
 
-function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
+export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
   const dry = new Surface(), wet = new Surface();
   const left = chunk.cx * EARTH_CHUNK, front = chunk.cz * EARTH_CHUNK;
   const edits = w.voxels?.edits ?? {};
@@ -142,7 +143,32 @@ function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
       }
     }
     const roof = chunk.roof[i], base = chunk.base[i];
-    if (chunk.building[i] && roof > base) {
+    if(isKhufuMasonry(chunk,i)&&roof>base){
+      // The same solid stepped column drives both this envelope and blockAt.
+      // Don't generate the ordinary hollow office floors or windows.
+      let top=roof;
+      while(top>height&&edits[`${x},${top-1},${z}`]===null)top--;
+      const color=VOXEL_COLORS.sandstone;
+      if(top>height)dry.top(dx,top,dz,step,color);
+      for(const {side,dx:ox,dz:oz} of sides){
+        const nx=x+ox*step,nz=z+oz*step,neighbor=earthColumn(w,nx,nz);
+        if(!neighbor)continue; // wait for the neighboring chunk rather than invent a cliff
+        const {chunk:other,index:j}=neighbor;
+        let adjacent=isKhufuMasonry(other,j)?other.roof[j]:floorSurface(w,nx,nz,other.heights[j]);
+        while(isKhufuMasonry(other,j)&&adjacent>other.base[j]&&edits[`${nx},${adjacent-1},${nz}`]===null)adjacent--;
+        const low=Math.max(height,adjacent);
+        if(low>=top)continue;
+        if(step!==1){dry.side(side,dx,low,top,dz,step,color);continue;}
+        // Skipping holes or an adjacent edited solid keeps the near mesh in
+        // agreement with voxel collision. Untouched risers emit one quad.
+        let start=low;
+        for(let y=low;y<=top;y++){
+          if(y<top&&edits[`${x},${y},${z}`]!==null&&!solid(blockAt(w,nx,y,nz)))continue;
+          if(y>start)dry.side(side,dx,start,y,dz,1,color);
+          start=y+1;
+        }
+      }
+    }else if (chunk.building[i] && roof > base) {
       const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z,w.earthProject);
       if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) {
         dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
@@ -247,7 +273,9 @@ export class EarthChunkMeshes {
     this.complete = true;
     for (const {chunk,distance} of candidates) {
       const name = earthChunkKey(chunk.cx,chunk.cz);
-      const step = distance <= (this.low ? 2 : 3.3) ? 1 : distance <= 5.2 ? 2 : 4;
+      // Mixing sample grids across this continuous masonry shell exposes
+      // stepped seams. This one bounded building uses one grid at all LODs.
+      const step = hasKhufuMasonry(chunk)?1:distance <= (this.low ? 2 : 3.3) ? 1 : distance <= 5.2 ? 2 : 4;
       const neighbours = [...sides,{dx:-1,dz:-1},{dx:1,dz:-1},{dx:-1,dz:1},{dx:1,dz:1}].map(({dx,dz}) => store.get(chunk.cx+dx,chunk.cz+dz));
       const previous = this.objects.get(name);
       if (previous && previous.chunk === chunk && previous.step === step && previous.edits === edits &&

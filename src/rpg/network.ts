@@ -8,6 +8,7 @@ import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState}
 import type {CreatedResident} from './town/residents';
 import { fillCreativeStock, openCreativeWorld } from './creative';
 import { earthChunkAt, inEarthWorld, readEarthProject, type EarthProject } from './earthWorld/atlas';
+import {nearKhufuRestore} from './earthWorld/atlasHeritage';
 import { attachEarthChunks, EarthChunks } from './earthWorld/atlasRuntime';
 import {copyRoadVehiclePresentation,localRoadVehicleCommand,reconcileLocalRoadVehicle,restoreRoadVehicle,routeLocalRoadVehicleAction,stopRoadVehicleDrive,tickRoadVehicleDrive,type RoadVehicleCommand} from './earthWorld/roadVehicle';
 import { applyEarthChunks, EarthChunkWriter, type EarthChunkPacket } from './earthWorld/atlasWire';
@@ -229,12 +230,12 @@ export class RpgRoom {
     }
     return true;
   }
-  private async openAtlas(project: EarthProject, offline?:boolean, features?:unknown) {
+  private async openAtlas(project: EarthProject, offline?:boolean, features?:unknown,localKhufu=false) {
     const {openBrowserEarth}=await import('./earthWorld/atlasBrowser');
     const atlas=await openBrowserEarth(project,()=>{
       if(this.closed||this.atlasTimer)return;
       this.atlasTimer=setTimeout(()=>{this.atlasTimer=undefined;this.emit();},75);
-    },{offline,features});
+    },{offline,features,localKhufu});
     if(this.closed){atlas.close();throw new Error('Earth room has closed');}
     this.atlas?.close();
     this.atlas=atlas;
@@ -259,7 +260,7 @@ export class RpgRoom {
   async practiceAtlas(name:string,project:EarthProject,setup?:RpgAdventureSetup,offline?:boolean,features?:unknown,build?:import('./earthWorld/atlas').EarthDraft['build']){
     const {createEarthWorld,addEarthPlayer}=await import('./earthWorld/atlasWorld');
     this.host=true;
-    const stream=await this.openAtlas(project,offline,features);
+    const stream=await this.openAtlas(project,offline,features,true);
     await stream.prepareStart();
     if(this.closed)throw new Error('Earth room has closed');
     const world=createEarthWorld(project,setup);
@@ -331,8 +332,10 @@ export class RpgRoom {
     this.beginLocalTicks();
     this.emit();
   }
+  private pendingKhufuResume?:()=>void;
   resume(world:World,selfId:string,options:{offline?:boolean;features?:unknown}={}) {
     if(!world.players[selfId]||world.ended)throw new Error('保存データを読み込めませんでした。');
+    this.pendingKhufuResume=undefined;
     this.host=true;this.selfId=selfId;this.world=structuredClone(world);
     const raw=this.world.roadVehicle;delete this.world.roadVehicle;
     if(this.isLocalRoadVehicleWorld()&&raw){const restored=restoreRoadVehicle(this.world,this.world.players[selfId],raw,Date.now());if(restored)this.world.roadVehicle=restored;}
@@ -340,9 +343,19 @@ export class RpgRoom {
     restoreControllerPrograms(this.world,selfId,saveControllerPrograms(world,selfId));
     if(this.world.earthProject) {
       const current=this.world,project=current.earthProject!;
-      void this.openAtlas(project,options.offline,options.features).then(stream=>{
+      const savedPosition=current.players[selfId].position3D;
+      void this.openAtlas(project,options.offline,options.features,true).then(async stream=>{
         if(this.closed||this.world!==current)return;
         attachEarthChunks(current,stream.chunks);
+        if(savedPosition&&nearKhufuRestore(project,savedPosition.x,savedPosition.z)){
+          const {restoreKhufuGrounding}=await import('./earthWorld/atlasWorld');
+          if(this.closed||this.world!==current)return;
+          const {x,y,z}=savedPosition;
+          this.pendingKhufuResume=()=>{
+            const player=current.players[selfId],now=player?.position3D;
+            if(this.world!==current||!now||now.x!==x||now.y!==y||now.z!==z||restoreKhufuGrounding(current,player)!=='waiting')this.pendingKhufuResume=undefined;
+          };
+        }
         this.centerAtlas();
         this.emit();
       }).catch(()=>this.status('地形を読み込めませんでした。'));
@@ -352,6 +365,7 @@ export class RpgRoom {
   }
   private emit() {
     if(!this.world||this.closed)return;
+    this.pendingKhufuResume?.();
     const snapshot=structuredClone(this.world);
     if(this.isLocalRoadVehicleWorld())copyRoadVehiclePresentation(this.world.roadVehicle,snapshot.roadVehicle);
     const terrain=this.atlas?.stream.chunks??this.receivedAtlas;

@@ -1,8 +1,11 @@
 import { addPlayer, createWorld, type Adventurer, type World } from '../engine';
 import { fillCreativeStock } from '../creative';
 import type { RpgAdventureSetup } from '../setup';
-import type { EarthProject } from './atlas';
-import { activeEarthChunks } from './atlasRuntime';
+import {earthChunkAt,type EarthProject} from './atlas';
+import {khufuLegacyRoof,nearKhufuRestore,recordKhufuResume} from './atlasHeritage';
+import {bodyClear,floorAt} from '../voxel';
+import {traveling} from '../transport';
+import { activeEarthChunks,earthColumn,earthEditedBlocks } from './atlasRuntime';
 import { findEarthStart } from './atlasStream';
 
 /** Preserve RPG simulation and inventory. The legacy tile array is compatibility state only. */
@@ -39,6 +42,25 @@ export function addEarthPlayer(world: World, id: string, name: string) {
   if (putEarthPlayerAtSpawn(world, world.players[id])) return true;
   delete world.players[id];
   return false;
+}
+
+/** One exact legacy roof correction, performed on a restored World copy only. */
+export function restoreKhufuGrounding(world:World,player:Adventurer):'waiting'|'unchanged'|'adjusted'{
+  const position=player.position3D,project=world.earthProject;
+  if(!project||!position||!Number.isSafeInteger(position.y)||!nearKhufuRestore(project,position.x,position.z)||
+    world.dimensionId||player.realm||player.spectator||player.creativeFlight||world.roadVehicle?.riderId===player.id||
+    traveling(world,player)||position.swimming||position.vy)return 'unchanged';
+  const x=Math.floor(position.x),z=Math.floor(position.z),column=earthColumn(world,x,z);
+  if(!column)return 'waiting';
+  const {chunk,index}=column,legacy=khufuLegacyRoof(chunk,index),roof=chunk.roof[index];
+  if(legacy===undefined||position.y!==legacy||roof>=legacy)return 'unchanged';
+  const {cx,cz}=earthChunkAt(x,z);
+  if(earthEditedBlocks(world,cx,cz).some(cell=>cell.x===x&&cell.z===z&&cell.y>=roof-1&&cell.y<=legacy+2))return 'unchanged';
+  if(floorAt(world,x,z,roof,roof)!==roof||!bodyClear(world,x,z,roof))return 'unchanged';
+  recordKhufuResume(world,player,player.id,legacy,roof);
+  player.position3D={...position,y:roof};
+  world.revision++;
+  return 'adjusted';
 }
 
 /** Reopen a saved host's project under the ID assigned by PeerJS for the new room. */
