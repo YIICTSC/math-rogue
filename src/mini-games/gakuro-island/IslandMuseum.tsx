@@ -12,6 +12,7 @@ import type {IslandPoint,IslandState} from './engine';
 import IslandStick from './IslandStick';
 import './islandMuseum.css';
 import {IslandMuseumObservation} from './IslandMuseumObservation';
+import {IslandMuseumSeaComparison} from './IslandMuseumSeaComparison';
 import type {SeaStarObservation} from './museumObservationCard';
 
 const keys:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
@@ -121,6 +122,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
     </>:selected&&<>
      <h3 data-museum-inspected={selected}>{label(selected)}</h3>
      {room==='fossil'?<><IslandFossilPreview model={selected} label={label(selected)}/><p>{notes[selected as FossilId][lang]}</p></>:<>
+      {room==='sea'&&selectedStation?.id==='shore'&&!study&&donated.has('manilaClam')&&donated.has('seaStar')&&
+       <IslandMuseumSeaComparison lang={lang}/>}
       <IslandFossilPreview model={selected} label={label(selected)} habitat={room}/>
       {room==='sea'&&selected==='seaStar'&&donated.has(selected)&&!study&&
        <IslandMuseumObservation lang={lang} selected={state.museumSeaStarObservation} onRecord={onObserveSeaStar}/>}

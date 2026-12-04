@@ -1,6 +1,7 @@
 import {Droplet,Shovel,Sprout} from 'lucide-react';
 import type {IslandFarmMarker} from './islandSceneTypes';
 import './islandFarm.css';
+import {IslandTomatoGrowth} from './IslandTomatoGrowth';
 
 type JaEnHi=readonly [string,string,string];
 export type FarmPanelCrop={id:string;label:JaEnHi;seeds:number;color:string;required:number};
@@ -22,6 +23,7 @@ export function IslandFarmPanel({plot,lang,crops,growth,notice,hasCan,onSow,onWa
    {required>0&&<div className="island-farm-water" aria-label={L('水やりの日数','Watered days','みずを あげた ひ')}><Droplet size={17}/><b>{growth} / {required}</b></div>}
   </div>
   <p role="status">{notice}</p>
+  {plot.crop==='tomato'&&plot.stage!=='empty'&&<IslandTomatoGrowth lang={lang} stage={plot.stage}/>}
   {plot.stage==='empty'?<>
    <p>{L('植える種を選びます。初めてなら案内所で種がもらえます。','Choose a seed. Pick up your first seeds at the hall.','うえる たねを えらぼう。はじめは あんないじょで たねを もらえるよ。')}</p>
    <ul className="island-list">{crops.map(c=><li key={c.id}><span><Sprout size={15} color={c.color}/>{c.label[lang]} × {c.seeds}</span><button data-farm-sow={c.id} disabled={c.seeds===0} onClick={()=>onSow(c.id)}>{L('種をまく','Sow','たねを まく')}</button></li>)}</ul>
