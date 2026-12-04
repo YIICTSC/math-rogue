@@ -5,6 +5,43 @@ let seq=new Map(),now=100;const cmd=(w,id,c)=>{const n=(seq.get(id)||0)+1;seq.se
 const create=(sport,count)=>{seq=new Map();const w=new E.OnlineWorld(sport,'p0',{},factory);w.config.seed=7891;for(let i=0;i<count;i++){assert(w.add('p'+i,'Player '+i));cmd(w,'p'+i,{type:'ready',ready:true});}return w;};
 const completeStudy=w=>{for(const p of w.view.players){let q;while((q=w.study.view(p.id))){assert(cmd(w,p.id,{type:'answer',quizId:q.id,index:q.index,option:2}));assert(cmd(w,p.id,{type:'continue',quizId:q.id,index:q.index}));}}};
 const start=w=>{assert(cmd(w,'p0',{type:'start'}));for(const p of w.view.players)cmd(w,p.id,{type:'loaded',loaded:true});completeStudy(w);w.tick(1/60,now);};
+{
+ const auto=(sport='soccer',lesson=factory)=>new E.OnlineWorld(sport,'p0',{},lesson,true);
+ const install=(w,...ids)=>ids.forEach(id=>assert(w.add(id,id)));
+ const tick=(w,t,visible=true)=>w.tick(1/60,t,visible);
+ const world=auto();install(world,'p0');tick(world,0);tick(world,10000);
+ assert.equal(world.view.phase,'lobby');assert.equal(world.view.soccerStartSeconds,null);
+ install(world,'p1');assert(!world.add('p1','Duplicate'));assert(!cmd(world,'p1',{type:'team',team:0}));
+ assert(!cmd(world,'p0',{type:'start'}));tick(world,11000);
+ assert.equal(world.view.soccerStartSeconds,2);tick(world,12000);assert.equal(world.view.soccerStartSeconds,1);
+ tick(world,12999);assert.equal(world.view.phase,'lobby');
+ world.disconnect('p1');tick(world,13000);assert.equal(world.view.soccerStartSeconds,null);assert.equal(world.view.phase,'lobby');
+ install(world,'p1');assert(world.command('p1',{type:'input',input:{}},1,13000),'A new admitted connection may reset its own serial');
+ tick(world,13000);tick(world,14000,false);tick(world,50000,false);assert.equal(world.view.phase,'lobby');
+ assert.equal(world.view.soccerStartSeconds,null);tick(world,51000);assert.equal(world.view.soccerStartSeconds,2);
+ tick(world,52999);assert.equal(world.view.phase,'lobby');tick(world,53000);
+ assert.equal(world.view.phase,'playing');assert.deepEqual([world.team(0).length,world.team(1).length],[1,1]);
+ assert(world.view.loading&&world.study.pending);assert(!world.add('late','Late'));
+ assert(!cmd(world,'p0',{type:'start'}));const match=world.view.match,quiz=world.study.view('p0');
+ tick(world,60000);assert.equal(world.view.match,match);assert.equal(world.study.view('p0').id,quiz.id);
+ assert(E.validOnlineView(E.onlineSnapshot(world),'soccer'));
+ assert(!E.validOnlineView({...E.onlineSnapshot(world),soccerStartSeconds:2},'soccer'));
+ assert(cmd(world,'p0',{type:'rematch'}));tick(world,61000);assert.equal(world.view.phase,'lobby');tick(world,63000);
+ assert.notEqual(world.view.match,match);assert.equal(world.view.phase,'playing');
+ for(const n of [3,4,22]){
+  const next=auto();install(next,'p0','p1');tick(next,1000);
+  for(let j=2;j<n;j++)install(next,'p'+j);
+  tick(next,2000);tick(next,3999);assert.equal(next.view.phase,'lobby');tick(next,4000);
+  assert.equal(next.view.phase,'playing');
+  assert.deepEqual([next.team(0).length,next.team(1).length],[Math.ceil(n/2),Math.floor(n/2)]);
+  assert.equal(new Set(next.view.players.map(p=>p.unit)).size,n);
+ }
+ const limit=auto();install(limit,'p0');assert(cmd(limit,'p0',{type:'configure',config:{minutes:3},limit:2}));install(limit,'p1');assert(!limit.add('p2','Third'));tick(limit,0);tick(limit,2000);
+ assert.equal(limit.view.match.config.minutes,3);
+ const oldHost=new E.OnlineWorld('soccer','p0',{},factory);install(oldHost,'p0','p1');tick(oldHost,0);tick(oldHost,20000);assert.equal(oldHost.view.phase,'lobby');assert(cmd(oldHost,'p0',{type:'ready',ready:true}));assert(cmd(oldHost,'p1',{type:'ready',ready:true}));assert(cmd(oldHost,'p0',{type:'start'}));
+ for(const sport of ['baseball','volleyball','festival']){const other=auto(sport);install(other,'p0','p1');assert.equal(other.view.soccerStartSeconds,undefined);tick(other,0);tick(other,20000);assert.equal(other.view.phase,'lobby');}
+ console.log('PASS soccer auto-start stable visible roster, 2–22 balanced humans, duplicate joins, reconnect, lesson gate, capacity, rematch and legacy sports');
+}
 for(const sport of ['baseball','soccer','volleyball','festival']){
  const count=E.ONLINE_CAPACITY[sport],w=create(sport,count);assert(!w.add('overflow','Overflow'));const per=sport==='festival'?2:count/2;for(let team=0;team<(sport==='festival'?4:2);team++)assert.equal(w.team(team).length,per);
  assert(!cmd(w,'p1',{type:'start'}));assert(cmd(w,'p0',{type:'start'}));w.tick(1/60,now);assert.equal(w.view.match.clock,0,'No clock while clients load');for(const p of w.view.players)cmd(w,p.id,{type:'loaded',loaded:true});w.tick(1/60,now);assert(!w.view.loading);assert.equal(w.view.match.clock,0,'Study begins after start and pauses play');assert.equal(E.onlineSnapshot(w).quiz,null);const privateView=E.onlineSnapshot(w,'p0');assert(privateView.quiz);assert(!('correct' in privateView.quiz.question));assert(E.validOnlineView(privateView,sport));completeStudy(w);w.bind();
