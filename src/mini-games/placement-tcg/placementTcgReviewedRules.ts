@@ -729,4 +729,48 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが半分以下（10以下）なら、敵ユニットすべてを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、このカードを含む味方ユニットすべてにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
     en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): If your Life is half or lower (10 or less), stun all enemy units. If you have more SP than your opponent after the turn-start refill, give 1 Shield to all allied units, including this one. Stunned enemies do not ready at the start of their own next turn.",
   },
+  MTCG_MAGIC_HERO_KOHARU_BEFORE: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：SPを支払った後、自分のSPが相手より多ければ、このユニットを刻印し、左から最初の敵サポートの耐久を2減らす。敵ユニットがいなくても発動する。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If you have more SP than your opponent after paying this card’s cost, mark this unit and reduce the leftmost enemy Support’s Durability by 2. No enemy unit is required.",
+  },
+  MTCG_MAGIC_HERO_MINATO_BEFORE: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：中央レーンなら、このユニットにシールド1。奇数ターンなら、中央かどうかに関係なく、このユニットの体力を1回復する（最大体力まで）。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): Give this unit 1 Shield if deployed in the center lane. On odd turns, restore 1 Health to this unit up to its maximum, regardless of lane.",
+  },
+  MTCG_MAGIC_HERO_SAKUYA_BEFORE: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：配置後も味方ユニットの空き枠があれば、左から最初の生き残った敵ユニットを気絶させる。その後、このカードを含む味方ユニットがいれば、敵ユニットすべてに2ダメージ。空き枠がなくてもダメージは与える。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If an allied unit slot is still empty after deploy, stun the leftmost surviving enemy unit. Then if you have an allied unit, including this one, deal 2 damage to every enemy unit. The damage does not require an empty slot. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_007: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：敵ユニットが残っていれば、左から最初の1体を気絶させる。SPを支払った後、自分のSPが相手より多ければ、敵の有無とは関係なく、自分の手札の末尾から最大2枚捨てる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If any enemy units remain, stun the leftmost one. If you have more SP than your opponent after paying this card’s cost, discard up to 2 cards from the end of your own hand, even if no enemy units remain. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_017: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：中央レーンなら、残った敵ユニットすべてに2ダメージ。奇数ターンなら、レーンや敵ユニットの有無に関係なく、敵サポートすべての耐久を1減らす。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If deployed in the center, deal 2 damage to all surviving enemy units. On odd turns, reduce every enemy Support’s Durability by 1, regardless of lane or whether any enemy unit remains.",
+  },
+  MTCG_MAGIC_ENEMY_027: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：SPを支払った後、自分のSPが相手より多ければ、このユニットを刻印する。刻印したら、同じレーンに残った敵ユニットにさらに2ダメージ。正面が空なら追加ダメージはない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If you have more SP than your opponent after paying this card’s cost, mark this unit. Once marked, deal 2 more damage to the surviving enemy unit in this lane. If this lane has no enemy unit, no extra damage is dealt.",
+  },
+  MTCG_MAGIC_ENEMY_037: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：SPを支払った後、自分のSPが相手より多ければ、残った敵ユニットすべてを気絶させる。自分のライフが10以下なら、SPに関係なく、このユニットの体力を1回復する（最大体力まで）。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If you have more SP than your opponent after paying this card’s cost, stun every surviving enemy unit. If your Life is 10 or less, restore 1 Health to this unit up to its maximum, regardless of SP. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_047: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：奇数ターンなら、このユニットにシールド2。敵ユニットが残っていれば、ターンの奇偶に関係なく、残った敵ユニットすべてに2ダメージ。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): On odd turns, give this unit 2 Shield. If any enemy units remain, deal 2 damage to all of them regardless of turn parity.",
+  },
+  MTCG_MAGIC_ENEMY_057: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：SPを支払った後、自分のSPが相手より多ければ、このユニットを刻印し、自身の体力を1回復する（最大体力まで）。体力が満タンなら刻印だけを付ける。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If you have more SP than your opponent after paying this card’s cost, mark this unit and restore 1 of its Health up to its maximum. At full Health, only the mark is applied.",
+  },
+  MTCG_MAGIC_ENEMY_067: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：自分のライフが10以下なら、このユニットを含む味方ユニットすべてにシールド2。配置後も味方ユニットの空き枠があれば、ライフに関係なく、左から最初の敵サポートの耐久を2減らす。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If your Life is 10 or less, give 2 Shield to every allied unit, including this one. If an allied unit slot is still empty after deploy, reduce the leftmost enemy Support’s Durability by 2 regardless of Life.",
+  },
+  MTCG_MAGIC_HERO_AKARI_VACATION: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：どのレーンでも敵ユニットが1体以上残っていれば、このユニットを刻印し、このユニットを含む味方ユニットすべてにシールド1。最初のダメージで最後の敵が退場した場合は発動しない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If at least one enemy unit remains in any lane, mark this unit and give 1 Shield to every allied unit, including this one. If the initial damage defeats the last enemy unit, this does not trigger.",
+  },
 };
