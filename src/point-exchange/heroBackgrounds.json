@@ -640,5 +640,26 @@
       "Ren and Nagi’s Starlit Waymarks",
       "あさぎりれんと ナギの ほしの みちしるべ"
     ]
+  },
+  {
+    "heroId": "magic-soma",
+    "styleId": "cast-9",
+    "name": [
+      "御影颯真と紙星の見える丘",
+      "Soma Mikage and the Hill of Paper Stars",
+      "みかげそうまと かみぼしの おか"
+    ]
+  },
+  {
+    "heroId": "magic-minato",
+    "styleId": "tree",
+    "guests": [
+      "sena"
+    ],
+    "name": [
+      "白石湊とセナの樹の図書室",
+      "Minato and Sena in the Library Tree",
+      "しらいしみなとと セナの きの としょしつ"
+    ]
   }
 ]
