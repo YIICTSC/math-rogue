@@ -23,7 +23,7 @@ function timeline(seed,blocks){
  let s=E.start({kind:'rush'},0,seed),lastFamily,lastAction,lastTag,seen=new Set(),actions=new Set(),seq=[],currentSet=new Set();
  for(let i=0;i<blocks*8;i++){
   assert.equal(s.tag,'ready');assert.equal(s.run.number,i+1);
-  const e=s.round.entry,f=e.game.action?.family,tag=e.game.boss?'boss':E.rushCategory(e),slot=i%8;
+  const e=s.round.entry,f=e.game.action&&E.rushActionRuleGroup(e.game.action.family),tag=e.game.boss?'boss':E.rushCategory(e),slot=i%8;
   assert.equal(tag==='boss',slot===7);
   assert.equal(tag==='action',slot%2===0);
   assert.notEqual(tag,lastTag);
@@ -39,6 +39,13 @@ for(let seed=0;seed<64;seed++){
  if(seed<4)assert.deepEqual(timeline(seed,8).seq,seq);
  if(seed>0)assert.notDeepEqual(timeline(seed-1,8).seq,seq);
 }
+// Run through 1,000 slots. Sequencing and reachability remain testable
+// without depending on real-time UI or marking the games as played.
+const batting=E.CATALOG.find(e=>e.game.action.family==='bat');
+const rally=E.CATALOG.find(e=>e.game.action.family==='rally');
+const run=E.CATALOG.find(e=>e.game.action.family==='run');
+assert.equal(E.takeRushAction([rally,run],E.CATALOG,1,false,[batting.game.action.family]).key,run.key);
+assert.equal(E.takeRushAction([batting,run],E.CATALOG,2,false,[rally.game.action.family]).key,run.key);
 assert.equal(timeline(0xCAFEBABE,125).actions.size,230,'The old action pool is not truncated or starved');
 
 const winning=(id,state,display)=>{
@@ -100,4 +107,4 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  }
  assert.equal(seen.size,8);
 }
-console.log('PASS 64 deterministic Rush schedules, all 230 normal actions reachable, 8 distinct originals: controller clear, wrong inputs, hidden memory, no idle clear, five-tier duration, boss/study and no family repeats');
+console.log('PASS 64 deterministic Rush schedules, all 230 normal actions reachable, 8 distinct originals: controller clear, wrong inputs, hidden memory, no idle clear, five-tier duration, boss/study and no near-identical batting/rally and family repeats');

@@ -1,5 +1,5 @@
 import type { Active } from '../../src/mini-games/after-school-rush/engine';
-import { actionWorld, duelPhase, meleeReach, fishX, fishingWindow, golfMeter, nextBeat, noteLane, parryPhase, parryWindow, pitchBall, pitchPeriod, S, timingGoal, timingX } from '../../src/mini-games/after-school-rush/action/physics';
+import { actionWorld, courseRallyPhase, duelPhase, meleeReach, fishX, fishingWindow, golfMeter, nextBeat, noteLane, parryPhase, parryWindow, pitchBall, pitchPeriod, S, timingGoal, timingX } from '../../src/mini-games/after-school-rush/action/physics';
 export function actionDriver(stage: Active) {
   const s = stage.round.state, spec = stage.round.entry.game.action!, world = actionWorld(spec, s), t = s[S.T];
   let x = 0, y = 0, a = false, b = false;
@@ -57,6 +57,11 @@ export function actionDriver(stage: Active) {
     case 'chase': toward(world.enemy!.x, world.enemy!.y); a = Math.hypot(world.enemy!.x - s[S.X], world.enemy!.y - s[S.Y] + 35) < 140; b = !a; break;
     case 'brake': y = s[S.Y] > 245 ? -1 : 0; if (s[S.X] > world.goal.x - 35) b = true; break;
     case 'bat': case 'rally': {
+      if (spec.courseChoice) {
+        const course = courseRallyPhase(spec, s);
+        if (course.phase === 'choose') { a = course.defender === 0; b = course.defender === 1; }
+        break;
+      }
       const ball = pitchBall(s, spec); x = dx(ball.x, s[S.X], 20);
       a = ball.y > 430 && ball.y < 520 && Math.abs(ball.x - s[S.X]) < 130 && s[S.CYCLE] !== Math.floor(t / pitchPeriod(s));
       break;

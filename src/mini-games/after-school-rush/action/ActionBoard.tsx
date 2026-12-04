@@ -9,7 +9,7 @@ import type { Action, Outcome } from '../engine';
 import { RushActor } from '../RoundEffects';
 import { usesDashMovement } from '../actorSprite';
 import type { State } from '../originals/model';
-import { actionWorld, aimRadius, beatTime, duelPhase, FLOOR, noteLane, parkingHalfWidth, S, sideView, survivalTime, timingGoal, timingWindow } from './physics';
+import { actionWorld, courseRallyPhase, aimRadius, beatTime, duelPhase, FLOOR, noteLane, parkingHalfWidth, S, sideView, survivalTime, timingGoal, timingWindow } from './physics';
 import type { Point } from './types';
 import { CrossoverScene } from './CrossoverScene';
 import { ActionFeedback } from './ActionFeedback';
@@ -47,9 +47,11 @@ export function ActionBoard({ entry, state: s, elapsed, mode, action, outcome, f
   const contactAge=t-s[S.CONTACT_AT],enemyHit=contactAge>=0&&contactAge<300&&s[S.CONTACT_KIND]===1;
   const title = gameText(mode, spec.boss ? THEMES[entry.chapter].boss : entry.game.title);
   const local = (ja: string, en: string, hira?: string) => gameText(mode, [ja, en, hira]);
+  const course = spec.courseChoice ? courseRallyPhase(spec, s) : undefined;
+  const courtName = course ? `${title}。 ${course.defender === 0 ? local('左に守備', 'Guard left', 'ひだりに まもり') : local('右に守備', 'Guard right', 'みぎに まもり')}` : title;
   return <div className="asr-original asr-action-original">
     <div ref={field} className="asr-field asr-action-stage" data-family={family} data-tier={spec.tier ?? 0} data-side={isSide} data-hit={hit || undefined} data-outcome={outcome}
-      role="img" aria-label={title} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
+      role="img" aria-label={courtName} style={{ '--asr-recoil-x':s[S.CONTACT_DIRECTION]<0?'-12%':'12%', '--asr-scenery': `url("${assetUrl(THEMES[entry.chapter].art)}")` } as CSSProperties}>
       <div className="asr-action-backdrop" /><div className="asr-action-atmosphere" />
       {!isSide && <div className="asr-action-floor" data-flying={family === 'flap'} />}
       {w.platforms.map((p, i) => <div className="asr-action-platform" key={i} style={{ left: `${p.x / 10}%`, top: `${p.y / 6}%`, width: `${p.w / 10}%`, height: `${(600 - p.y) / 6}%` }}><i /></div>)}
