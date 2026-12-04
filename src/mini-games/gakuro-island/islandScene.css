@@ -11,3 +11,6 @@
 }
 .gi-scene-name[data-actor=player] {border-color:#f8d692;background:#fff3cce8;color:#485b63;}
 @media(max-height:435px) and (orientation:landscape){.gi-scene-name{font-size:.60rem;padding:.10rem .3rem;}}
+
+.gi-scene-visitor-overlay:not([data-island-visitors]) {visibility:hidden;}
+.gi-scene-visitor-overlay {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}

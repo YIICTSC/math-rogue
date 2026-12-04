@@ -1,0 +1,31 @@
+.island-lodge { display:grid; gap:.65rem; min-width:0; }
+.island-lodge-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.island-lodge-head h3,.island-lodge p { margin:.2rem 0; }
+.island-lodge-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.island-lodge button { min-width:44px; min-height:44px; max-width:100%; }
+.island-lodge-stage { position:relative; isolation:isolate; width:100%; height:clamp(118px,26vh,224px);
+ overflow:hidden; border:1px solid #ac9c7a; border-radius:.72rem; background:#dfe3cf; }
+.island-lodge-stage canvas,.island-lodge-stage svg { width:100%; height:100%; display:block; }
+.island-lodge-guest { display:flex; align-items:center; gap:.5rem; padding:.55rem .65rem; border:1px solid #a39166; border-radius:.55rem; }
+.island-lodge-guest svg { flex:none; }
+@media(max-height:460px) and (orientation:landscape){
+ .island-lodge-stage { height:116px; }
+}
+
+.island-lodge [data-island-lodge-theme-choice][aria-pressed="true"] {
+  outline:2px solid currentColor; outline-offset:-3px; font-weight:750;
+}
+
+.island-lodge-site,.island-lodge-site-grid { display:grid; gap:.65rem; min-width:0; }
+.island-lodge-site-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.island-lodge-site-map { min-width:0; }
+.island-lodge-site-map svg { display:block; width:100%; max-height:14rem; }
+.island-lodge-site-legend { display:flex; gap:.4rem .65rem; flex-wrap:wrap; padding:0; margin:.35rem 0 0; list-style:none; }
+.island-lodge-site-legend li { display:flex; align-items:center; gap:.26rem; }
+.island-lodge-site-legend span { width:.76rem; height:.76rem; border:1px solid #402f1e; display:inline-block; flex:none; }
+.island-lodge-legend-plot { background:#79472b; }
+.island-lodge-legend-entrance { background:#fff1a6; border-radius:50%; }
+.island-lodge-legend-route { background:#1b466d; }
+.island-lodge-site-exterior { margin:0; min-width:0; }
+.island-lodge-site-exterior figcaption { margin-top:.28rem; }
+@media(max-width:480px) and (orientation:portrait){ .island-lodge-site-grid { grid-template-columns:minmax(0,1fr); } }

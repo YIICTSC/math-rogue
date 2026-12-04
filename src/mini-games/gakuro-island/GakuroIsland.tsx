@@ -1,3 +1,13 @@
+import {IslandProduceShippingPanel} from './IslandProduceShippingPanel';
+import {prepareProduceShipping,type ProduceShippingAction,type ProduceShippingTicket} from './islandProduceShipping';
+import {sameProduceParcel} from './islandProduceShippingData';
+import {completeWinterResidentEvent,type WinterResidentTicket} from './islandWinterResidentEvent';
+import {IslandWinterResidentConversation} from './IslandWinterResidentConversation';
+import {IslandVilla} from './IslandVilla';
+import {IslandDesignCanvas} from './IslandDesignCanvas';
+import {IslandLearningBoard} from './IslandLearningBoard';
+import {IslandLearningBoardVisual} from './IslandLearningBoardVisual';
+import {islandDesignFlagKey,loadIslandDesignFlag} from './islandDesignFlagData';
 import {collectIslandSeasonalPickup,getIslandSeasonalPickups,nearbyIslandSeasonalPickup,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalPickups';
 import {isStaleIslandSeasonalLedger} from './islandSeasonalLedger';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -35,6 +45,21 @@ import {canRedoIslandPath,canUndoIslandPath,createIslandPathHistory,editIslandPa
 import {IslandMailBox} from './IslandMailBox';
 import {mailboxAvailable,readResidentReply,residentMailbox,sendResidentMail,type MailTemplate} from './residentMail';
 import {IslandHome} from './IslandHome';
+import {IslandLodgeAtHall} from './IslandLodgeAtHall';
+import {surveyLodgeSite} from './IslandLodgeSite';
+import {prepareLodgeBookmarkChange,type LodgeBookmarkChange} from './islandLodgeBookmark';
+import {sameIslandLodgeBookmark} from './islandLodgeBookmarkData';
+import {IslandLodgeStayPanel,type LodgeStaySaveResult} from './IslandLodgeStayPanel';
+import {islandLodgeStayReceipt,lodgePostcardOffer,prepareIslandLodgeStay,prepareLodgePostcard,type LodgeStayClaim,type LodgePostcardClaim} from './islandLodgeStay';
+import {sameIslandLodgeStay,sameIslandLodgeStayHistory} from './islandLodgeStayData';
+import {inspectIslandLodgeConstruction,isLodgeConstructionEntrance,prepareIslandLodgeConstruction,type LodgeConstructionConsent} from './islandLodgeConstruction';
+import {sameIslandLodgeConstruction} from './islandLodgeConstructionData';
+import {createIslandLodgeTraversal,guardIslandLodgeGeometryEdit} from './islandLodgeRuntimeSafety';
+import {ISLAND_VISITOR_CHATS,islandVisitorTalkTarget,type IslandVisitorSighting} from './islandLodgeVisitorTalk';
+import {LODGE_GUESTS,type LodgeGuestId} from './islandLodgeGuests';
+import {canStepIslandSurface as visitorCanStep} from './engine';
+import type {IslandVisitorVisualPose} from './islandVisitorVisual';
+import {planIslandLodgeVisitorRoute,sampleIslandLodgeVisitorRoute,type IslandLodgeVisitorPose} from './islandLodgeVisitorRoute';
 import {HOME_BED_ITEM,HOME_UPGRADE_COST,homeUpgrade,homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
@@ -67,7 +92,7 @@ import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,
 import './island.css';
 
 type Mode='real'|'play';
-type Panel='settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'outdoor'|'highlands';
+type Panel='design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'outdoor'|'highlands';
 const PRESETS=[
  {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
  {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
@@ -111,7 +136,11 @@ function loadSlot(mode:Mode) {
     return readIslandSave(saved)??readIslandSave(localStorage.getItem(keyFor(ISLAND_BACKUP_KEY,mode)));
   } catch { return null; }
 }
-function persistSlot(state:IslandState,expected?:IslandState) {
+function lodgeTravelKey(s:IslandState) {
+  return [s.mode,s.seed,s.createdAt,s.lodgeConstruction,s.customPaths,s.customBridges,s.customPonds,
+    s.outdoorFixtures,s.raisedTerrain,s.highlandRamp,Boolean(s.bambooExpedition.active)] as const;
+}
+function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandState) {
   const voyageKey=(s:IslandState)=>JSON.stringify([s.bambooExpedition.lastDay,s.bambooExpedition.active?.key,s.bambooExpedition.active?.revision]);
   const mode=state.mode as Mode, key=keyFor(ISLAND_SAVE_KEY,mode), backup=keyFor(ISLAND_BACKUP_KEY,mode);
   try {
@@ -119,15 +148,50 @@ function persistSlot(state:IslandState,expected?:IslandState) {
     const current=localStorage.getItem(key);
     if(current===next&&!expected)return true;
     const existing=readIslandSave(current);
-    if(existing&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
+    const building=Boolean(expected&&!expected.lodgeConstruction&&state.lodgeConstruction);
+    const shipping=Boolean(expected&&!sameProduceParcel(expected.produceParcel,state.produceParcel));
+    const staying=Boolean(expected&&state.lodgeStay&&!sameIslandLodgeStay(expected.lodgeStay,state.lodgeStay));
+    const collecting=Boolean(expected&&state.lodgeSouvenir&&expected.lodgeSouvenir!==state.lodgeSouvenir);
+    // Do not construct over a missing, corrupt, newer or different slot.
+    if((building||staying||collecting||shipping)&&(!existing||existing.mode!==state.mode))return false;
+    if(shipping&&existing&&expected){
+      const crop=state.produceParcel?.crop??expected.produceParcel?.crop;
+      if(!crop||existing.inventory[crop]!==expected.inventory[crop]||existing.coins!==expected.coins||
+         getConditions(existing).day>getConditions(expected).day)return false;
+    }
+    if(collecting&&existing&&(!state.lodgeStay||getConditions(existing).day!==state.lodgeStay.day))return false;
+    if(staying&&existing&&state.lodgeStay&&getConditions(existing).day>state.lodgeStay.day)return false;
+    if(resetFrom&&existing&&(existing.lodgeStay||resetFrom.lodgeStay||existing.lodgeSouvenir||resetFrom.lodgeSouvenir||existing.winterResidentEvent?.completed||resetFrom.winterResidentEvent?.completed||existing.produceParcel||resetFrom.produceParcel)){
+      // Explicitly resetting an island may replace its stay history, but
+      // never erase a stay written by another tab after the loaded snapshot.
+      if(existing.mode!==resetFrom.mode||existing.seed!==resetFrom.seed||existing.createdAt!==resetFrom.createdAt||
+         (existing.winterResidentEvent?.completed??'')!==(resetFrom.winterResidentEvent?.completed??'')||
+         !sameProduceParcel(existing.produceParcel,resetFrom.produceParcel)||
+         existing.lodgeSouvenir!==resetFrom.lodgeSouvenir||
+         !sameIslandLodgeStay(existing.lodgeStay,resetFrom.lodgeStay)||
+         !sameIslandLodgeStayHistory(existing.lodgeStay,existing.lodgeStayHistory,resetFrom.lodgeStayHistory)||
+         !sameIslandLodgeConstruction(existing.lodgeConstruction,resetFrom.lodgeConstruction))return false;
+    }else if(existing&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
       if(voyageKey(existing)!==voyageKey(expected??state))return false;
       if(existing.museumSeaStarObservation!==(expected??state).museumSeaStarObservation)return false;
       if(isStaleIslandSeasonalLedger(existing.seasonalPickups,(expected??state).seasonalPickups))return false;
+      if(!sameIslandLodgeBookmark(existing.lodgeBookmark,(expected??state).lodgeBookmark))return false;
+      const basis=expected??state;
+      if(!sameProduceParcel(existing.produceParcel,basis.produceParcel))return false;
+      if((existing.winterResidentEvent?.completed??'')!==(basis.winterResidentEvent?.completed??''))return false;
+      if(!sameIslandLodgeConstruction(existing.lodgeConstruction,basis.lodgeConstruction))return false;
+      if(existing.lodgeSouvenir!==basis.lodgeSouvenir||!sameIslandLodgeStay(existing.lodgeStay,basis.lodgeStay)||
+         !sameIslandLodgeStayHistory(existing.lodgeStay,existing.lodgeStayHistory,basis.lodgeStayHistory))return false;
+      if((building||basis.lodgeConstruction)&&(
+         JSON.stringify(existing.customBridges)!==JSON.stringify(basis.customBridges)||
+         JSON.stringify(existing.customPaths)!==JSON.stringify(basis.customPaths)))return false;
+      if(expected&&!sameIslandLodgeBookmark(expected.lodgeBookmark,state.lodgeBookmark)&&
+         JSON.stringify(existing.customPaths)!==JSON.stringify(expected.customPaths))return false;
       if(JSON.stringify(existing.outdoorFixtures??[])!==JSON.stringify((expected??state).outdoorFixtures??[]))return false;
       if(JSON.stringify(existing.customPonds??[])!==JSON.stringify((expected??state).customPonds??[]))return false;
       if(JSON.stringify(existing.raisedTerrain??[])!==JSON.stringify((expected??state).raisedTerrain??[]))return false;
       if(JSON.stringify(existing.highlandRamp??null)!==JSON.stringify((expected??state).highlandRamp??null))return false;
-    }else if(expected&&existing)return false;
+    }else if(existing&&(expected||existing.lodgeStay||state.lodgeStay||existing.lodgeSouvenir||state.lodgeSouvenir||existing.winterResidentEvent?.completed||state.winterResidentEvent?.completed||existing.produceParcel||state.produceParcel))return false;
     if(current===next)return true;
     if(existing&&current)localStorage.setItem(backup,current);
     localStorage.setItem(key,next);
@@ -215,6 +279,50 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [state,setState]=useState<IslandState|null>(null);
  const current=useRef(state);current.current=state;
  const [panel,setPanel]=useState<Panel|null>(null);
+ const learningBoardEntry=useRef<HTMLButtonElement>(null),returnFromLearningBoard=useRef(false);
+ useEffect(()=>{
+   if(panel===null&&returnFromLearningBoard.current){returnFromLearningBoard.current=false;learningBoardEntry.current?.focus();}
+ },[panel]);
+ const closeLearningBoard=()=>{
+   returnFromLearningBoard.current=true;
+   setPanel(null);
+ };
+ const activeSeed=state?.seed,activeMode=state?.mode,activeCreatedAt=state?.createdAt;
+ const flagIdentity=useMemo(()=>activeSeed!==undefined&&activeMode!==undefined&&activeCreatedAt!==undefined?
+   {seed:activeSeed,mode:activeMode,createdAt:activeCreatedAt}:null,[activeSeed,activeMode,activeCreatedAt]);
+ const flagKey=flagIdentity?islandDesignFlagKey(flagIdentity):null;
+ const [postedFlag,setPostedFlag]=useState<{key:string;pixels:string|null}|null>(null);
+ useEffect(()=>{
+   if(phase!=='field'||!flagIdentity||!flagKey){setPostedFlag(null);return;}
+   const read=()=>{
+     let pixels:string|null=null;
+     try{pixels=loadIslandDesignFlag(window.localStorage,flagIdentity).pixels;}catch{}
+     setPostedFlag(prev=>prev?.key===flagKey&&prev.pixels===pixels?prev:{key:flagKey,pixels});
+   };
+   const changed=(event:StorageEvent)=>{if(event.key===flagKey||event.key===null)read();};
+   read();
+   window.addEventListener('storage',changed);
+   return()=>window.removeEventListener('storage',changed);
+ },[phase,flagIdentity,flagKey]);
+ const designEntryButton=useRef<HTMLButtonElement>(null);
+ const returnFromDesign=useRef<Panel|null>(null);
+ const refocusDesignEntry=useRef(false);
+ useEffect(()=>{
+   if(panel!=='design'&&refocusDesignEntry.current){
+     refocusDesignEntry.current=false;
+     designEntryButton.current?.focus();
+   }
+ },[panel]);
+ const closeDesign=()=>{
+   refocusDesignEntry.current=true;
+   setPanel(returnFromDesign.current??'inventory');
+   returnFromDesign.current=null;
+ };
+ const [visitorChat,setVisitorChat]=useState<LodgeGuestId|null>(null);
+ const [visitorAvailable,setVisitorAvailable]=useState<LodgeGuestId|null>(null);
+ const visitorCandidate=useRef<LodgeGuestId|null>(null),visitorSeen=useRef<IslandVisitorSighting|null>(null);
+ const visitorActionBlocked=useRef(true);
+ const talkButton=useRef<HTMLButtonElement>(null),interactButton=useRef<HTMLButtonElement>(null);
  const [message,setMessage]=useState('');
  const [bridgeSelection,setBridgeSelection]=useState<{id:string;mode:'build'|'remove'}|null>(null);
  const outdoorHistory=useRef(createIslandOutdoorHistory());
@@ -327,7 +435,6 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const activeFarm=plots.find(p=>p.id===activeFarmId);
  const farmOptions:FarmPanelCrop[]=CROP_IDS.map(id=>({id,label:CROP_CATALOG[id].names,seeds:state?.inventory[CROP_CATALOG[id].seedItem]??0,color:CROP_CATALOG[id].color,required:CROP_CATALOG[id].wateringDays}));
 
- const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],[state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp]);
  const bambooTrip=state?.bambooExpedition.active;
  const [bambooOverflow,setBambooOverflow]=useState(0);
  const sailingDock=world.entities.find(e=>e.id==='dock');
@@ -335,13 +442,72 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const update=useCallback((next:IslandState)=>{
    current.current=next;setState(next);
  },[]);
+ const savedLodgeTravel=useRef<{key:ReturnType<typeof lodgeTravelKey>;position:IslandPoint;travel:ReturnType<typeof createIslandLodgeTraversal>}|null>(null);
+ const lodgeTravel=useCallback((snapshot:IslandState)=>{
+   if(!snapshot.lodgeConstruction){savedLodgeTravel.current=null;return undefined;}
+   const key=lodgeTravelKey(snapshot),cached=savedLodgeTravel.current;
+   // Geometry changes invalidate the survey; an invalid legacy landing can also recover by walking away.
+   if(cached&&key.every((part,i)=>part===cached.key[i])&&
+      (cached.travel.view.code==='active'||sameMovementPoint(cached.position,snapshot.position)))return cached.travel;
+   const travel=createIslandLodgeTraversal(snapshot);
+   savedLodgeTravel.current={key,position:snapshot.position,travel};
+   return travel;
+ },[]);
+ const lodgeView=state?lodgeTravel(state)?.view:undefined;
+ const builtLodgeOrigin=lodgeView?.code==='active'?lodgeView.plan.origin:undefined;
+ // This visitor is scenery and is not part of occupancy, progression, or a save.
+ // Re-plan only for calendar/resource/geometry changes, not individual walking frames.
+ const visitorMinute=state?Math.floor(state.clockMinutes):null;
+ const visitorRoute=useMemo(()=>state&&lodgeView?.code==='active'?planIslandLodgeVisitorRoute(state,lodgeView):null,
+   [lodgeView,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.fossilDays,state?.seasonalPickups]);
+ const visitorKey=visitorRoute&&state?
+   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute.day,visitorRoute.guestId,visitorRoute.points]):null;
+ const visitorPresentation=useRef({route:visitorRoute,paused:false,key:visitorKey});
+ visitorPresentation.current={route:visitorRoute,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip)};
+ const visitorClock=useRef<{key:string|null;elapsed:number;last:number|null;reduced:boolean}>({key:null,elapsed:0,last:null,reduced:false});
+ useEffect(()=>{
+   if(!visitorKey)return;
+   const query=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+   const sync=()=>{visitorClock.current.reduced=Boolean(query?.matches);};
+   const visibility=()=>{visitorClock.current.last=null;};
+   sync();query?.addEventListener?.('change',sync);document.addEventListener('visibilitychange',visibility);
+   return()=>{query?.removeEventListener?.('change',sync);document.removeEventListener('visibilitychange',visibility);visibility();};
+ },[visitorKey]);
+ const getVisitorPoses=useCallback(():readonly IslandLodgeVisitorPose[]=>{
+   const view=visitorPresentation.current,clock=visitorClock.current;
+   if(!view.route||!view.key||view.paused||document.hidden){
+     clock.last=null;
+     return [];
+   }
+   const now=performance.now();
+   if(view.key!==clock.key){clock.key=view.key;clock.elapsed=0;clock.last=null;}
+   // Clamp renderer gaps rather than jumping across the route after throttling.
+   if(clock.last!==null&&!clock.reduced)clock.elapsed+=Math.max(0,Math.min(.1,(now-clock.last)/1000));
+   clock.last=now;
+   const traveler=sampleIslandLodgeVisitorRoute(view.route,clock.reduced?0:clock.elapsed,movement.current??current.current?.position);
+   return traveler?[clock.reduced?{...traveler,moving:false}:traveler]:[];
+ },[]);
+
+ const visitorPresented=useCallback((pose:IslandVisitorVisualPose|null)=>{
+   const live=visitorPresentation.current,now=performance.now();
+   visitorSeen.current=pose&&live.key&&!live.paused&&!document.hidden?{pose,key:live.key,shownAt:now}:null;
+   const id=islandVisitorTalkTarget(visitorSeen.current,movement.current??current.current?.position,live.key,now,visitorActionBlocked.current);
+   if(visitorCandidate.current!==id){visitorCandidate.current=id;setVisitorAvailable(id);}
+ },[]);
+ useEffect(()=>{
+   const hide=()=>{if(document.hidden)visitorPresented(null);};
+   document.addEventListener('visibilitychange',hide);
+   return()=>document.removeEventListener('visibilitychange',hide);
+ },[visitorPresented]);
+ const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],
+   [state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp,builtLodgeOrigin]);
  const walk=useCallback((dx:number,dz:number)=>{
    const existing=current.current;if(!existing||existing.bambooExpedition.active||castRef.current)return false;
    const swimming=diveRef.current;
    if(swimming){const next=moveDive(existing,swimming,dx,dz);if(next===swimming)return false;resetPose();changeDive(next);return true;}
-   const next=movePlayer(existing,dx,dz);if(next===existing)return false;
+   const next=movePlayer(existing,dx,dz,lodgeTravel(existing)?.blocks);if(next===existing)return false;
    resetPose();update(next);return true;
- },[update,changeDive,resetPose]);
+ },[update,changeDive,resetPose,lodgeTravel]);
  const changeCast=(next:FishingCast|null)=>{
    castRef.current=next;setCast(next);setBiting(false);
  };
@@ -563,6 +729,24 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(person)playResidentVoice(person);
    if(sound)audioService.playSound('select');
  };
+ const hearWinterConversation=(ticket:WinterResidentTicket)=>{
+   const base=current.current;
+   if(!base||panel!=='resident'||!activeResidentId||studyAt.current!==null||diveRef.current||castRef.current)return 'unavailable';
+   const result=completeWinterResidentEvent(base,base.winterResidentEvent,activeResidentId,ticket);
+   if(result.code!=='heard')return 'unavailable';
+   const next={...base,winterResidentEvent:result.ledger};
+   if(!persistSlot(next,base)){setSaveFailure(true);return 'save-failed';}
+   update(next);setSaveFailure(false);return 'heard';
+ };
+ const applyProduceShipment=(ticket:ProduceShippingTicket,action:ProduceShippingAction)=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='market'||studyAt.current!==null||castRef.current||diveRef.current)return 'unavailable';
+   const result=prepareProduceShipping(base,ticket,action);
+   if(result.state===base)return result.code;
+   if(!persistSlot(result.state,base)){setSaveFailure(true);return 'save-failed';}
+   update(result.state);setSaveFailure(false);
+   return result.code;
+ };
  const sendGift=(gift:Item)=>{
    const base=current.current;if(!base||!activeResidentId||studyAt.current!==null)return;
    const result=giveResidentGift(base,activeResidentId,gift);
@@ -588,6 +772,55 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        result.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):
        L('今はおつかいを進められません。','This errand can’t be updated right now.','いまは おつかいを すすめられないよ。'));
    }
+ };
+ const changeLodgeBookmark=(change:LodgeBookmarkChange)=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='workshop'||studyAt.current!==null)return 'stale';
+   const result=prepareLodgeBookmarkChange(base,change);
+   if(result.code!=='ready')return result.code;
+   if(!persistSlot(result.state,base))return 'save-failed';
+   update(result.state);setSaveFailure(false);
+   return change.action==='remember'?'saved':'removed';
+ };
+ const buildLodge=(claim:LodgeConstructionConsent)=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='workshop'||studyAt.current!==null||castRef.current||diveRef.current)return 'stale';
+   const candidate=prepareIslandLodgeConstruction(base,claim);
+   if(candidate.code!=='ready')return candidate.code==='already-built'?'already-built':'stale';
+   if(!persistSlot(candidate.state,base)){setSaveFailure(true);return 'save-failed';}
+   update(candidate.state);setSaveFailure(false);
+   return 'built';
+ };
+ const lodgeEntryButton=useRef<HTMLButtonElement>(null);
+ const enterBuiltLodge=()=>{
+   const base=current.current;
+   if(!base||panel||phase!=='field'||studyAt.current!==null||castRef.current||diveRef.current||base.bambooExpedition.active)return false;
+   const view=lodgeTravel(base)?.view;
+   if(!view||!isLodgeConstructionEntrance(view,base.position))return false;
+   clearControls();resetPose();setMessage('');setPanel('lodge');
+   return true;
+ };
+ const stayAtBuiltLodge=(claim:LodgeStayClaim):LodgeStaySaveResult=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='lodge'||studyAt.current!==null||castRef.current||diveRef.current)return 'stale';
+   const candidate=prepareIslandLodgeStay(base,inspectIslandLodgeConstruction(base),claim);
+   if(candidate.code!=='ready')return 'stale';
+   if(!persistSlot(candidate.state,base)){setSaveFailure(true);return 'save-failed';}
+   update(candidate.state);setSaveFailure(false);
+   return 'stayed';
+ };
+ const takeLodgePostcard=(claim:LodgePostcardClaim):'received'|'save-failed'|'stale'=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='lodge'||studyAt.current!==null||castRef.current||diveRef.current)return 'stale';
+   const candidate=prepareLodgePostcard(base,inspectIslandLodgeConstruction(base),claim);
+   if(candidate.code!=='ready')return 'stale';
+   if(!persistSlot(candidate.state,base)){setSaveFailure(true);return 'save-failed';}
+   update(candidate.state);setSaveFailure(false);
+   return 'received';
+ };
+ const exitBuiltLodge=()=>{
+   clearControls();setPanel(null);setMessage('');
+   requestAnimationFrame(()=>lodgeEntryButton.current?.focus());
  };
  const buildHouse=()=>{
    const base=current.current;if(!base||studyAt.current!==null||!confirmHomeUpgrade)return;
@@ -621,6 +854,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      default:return L('この場所には安全な橋をかけられません。','A safe bridge cannot be built here.','ここには あんぜんな はしを かけられないよ。');
    }
  };
+ const lodgeEditAllowed=<H,>(base:IslandState,history:H,candidate:IslandState,nextHistory:H)=>{
+   const guarded=guardIslandLodgeGeometryEdit(base,history,candidate,nextHistory);
+   if(guarded.code==='ready')return true;
+   setMessage(L('宿の建物や入口をふさぐ変更はできません。','This change would block the lodge or its entrance.','やどや いりぐちを ふさぐ へんこうは できないよ。'));
+   return false;
+ };
  const editBridge=(action:IslandBridgeEdit|'undo'|'redo')=>{
    const base=current.current;if(phase!=='field'||panel!=='bridges'||!base||bridgeBlocked(base))return;
    const history=bridgeHistory.current;
@@ -629,6 +868,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(!wouldPreserveIslandOutdoorFixtures(result.state)){setMessage(outdoorConflict());return;}
    if(!wouldPreserveIslandPonds(result.state)){setMessage(pondConflict());return;}
    if(!wouldPreserveIslandHighlands(result.state)){setMessage(highlandConflict());return;}
+   if(!lodgeEditAllowed(base,history,result.state,result.history))return;
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);
      setMessage(L('保存できなかったので、橋と履歴は変更していません。','The save failed. Your bridges and edit history did not change.','ほぞんできなかったから、はしも りれきも そのままだよ。'));
@@ -656,6 +896,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        L('安全に編集できる場所ではありません。','This tile cannot be edited safely.','ここは あんぜんに かえられないよ。'));
      return;
    }
+   if(!lodgeEditAllowed(base,undefined,result.state,undefined))return;
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できなかったので池は変更していません。','The save failed. Your ponds did not change.','ほぞんできなかったから、いけは そのままだよ。'));return;
    }
@@ -674,6 +915,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(phase!=='field'||panel!=='highlands'||!base||!rampPlan||bridgeBlocked(base))return;
    const result=applyIslandHighlandRampEdit(base,rampPlan.action);
    if(result.state===base){setMessage(rampFailure(result.code,lang));return;}
+   if(!lodgeEditAllowed(base,undefined,result.state,undefined))return;
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できず、坂は変更していません。','The save failed. Your ramp did not change.','ほぞん できなかったから、さかは そのままだよ。'));return;
    }
@@ -688,6 +930,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const result=action==='undo'?undoIslandHighland(base,history):action==='redo'?
      redoIslandHighland(base,history):editIslandHighland(base,history,action);
    if(result.state===base){setMessage(highlandFailure(result.code,lang));return;}
+   if(!lodgeEditAllowed(base,history,result.state,result.history))return;
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できず、高台は変更していません。','The save failed. Your highlands did not change.','ほぞん できなかったから、たかだいは そのままだよ。'));return;
    }
@@ -718,6 +961,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const result=action==='undo'?undoIslandOutdoor(base,history):action==='redo'?redoIslandOutdoor(base,history):editIslandOutdoor(base,history,action);
    if(result.state===base){setMessage(outdoorFailure(result.code,lang));return;}
    if(!wouldPreserveIslandHighlands(result.state)){setMessage(highlandConflict());return;}
+   if(!lodgeEditAllowed(base,history,result.state,result.history))return;
    if(!persistSlot(result.state,base)){
      setSaveFailure(true);setMessage(L('保存できなかったので設備は変更していません。','The save failed. Your fixtures did not change.','ほぞんできなかったから、そとの どうぐは そのままだよ。'));return;
    }
@@ -751,6 +995,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(!wouldPreserveIslandOutdoorFixtures(operation.state)){setMessage(outdoorConflict());return;}
      if(!wouldPreserveIslandPonds(operation.state)){setMessage(pondConflict());return;}
      if(!wouldPreserveIslandHighlands(operation.state)){setMessage(highlandConflict());return;}
+     if(!lodgeEditAllowed(base,history,operation.state,operation.history))return;
      if(!persistSlot(operation.state,base)){setSaveFailure(true);return;}
      pathHistory.current=operation.history;update(operation.state);setSaveFailure(false);
      setMessage(notices[operation.code as keyof typeof notices]);
@@ -842,14 +1087,37 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    });
    else action();
  };
+ const openVisitorDialogue=(expected?:LodgeGuestId)=>{
+   const base=current.current,live=visitorPresentation.current;
+   if(!base||phase!=='field'||live.paused||panel||studyAt.current!==null||diveRef.current||castRef.current||
+      base.bambooExpedition.active||document.hidden)return false;
+   const entrance=lodgeTravel(base)?.view;
+   if((entrance&&isLodgeConstructionEntrance(entrance,base.position))||interact(base).code!=='too-far'||
+      enterHome(base)||mailboxAvailable(base)||nearbyIslandSeasonalPickup(base)||nearbyInsect(base)||
+      fossilSites(base).some(site=>site.available&&residentDistance(site,base.position)<=1))return false;
+   const prospect=islandVisitorTalkTarget(visitorSeen.current,movement.current??base.position,live.key,performance.now(),false);
+   if(!prospect||(expected&&expected!==prospect))return false;
+   const point=visitorSeen.current?.pose.position;
+   if(!point)return false;
+   const cell=movementCell(point),actor=base.position;
+   if(!sameMovementPoint(actor,cell)&&!visitorCanStep(base,actor,cell,lodgeTravel(base)?.blocks))return false;
+   clearControls();visitorSeen.current=null;setMessage('');setVisitorChat(prospect);setPanel('visitor');
+   return true;
+ };
+ const closeVisitorDialogue=()=>{
+   clearControls();setVisitorChat(null);setPanel(null);
+   requestAnimationFrame(()=>(talkButton.current??interactButton.current)?.focus());
+ };
  const useNearby=()=>{
    if(studyAt.current!==null)return;
    if(diveRef.current){diveAction();return;}
    if(castRef.current){reelFishing();return;}
    const base=current.current;if(!base)return;
+   if(enterBuiltLodge())return;
    const seasonal=nearbyIslandSeasonalPickup(base);
    if(seasonal){takeSeasonalPickup(seasonal);return;}
    const result=interact(base);
+   if(result.code==='too-far'&&openVisitorDialogue())return;
    if(result.code==='talk'){
      const person=getResidents(base).filter(r=>residentDistance(r,base.position)<=1).sort((a,b)=>residentDistance(a,base.position)-residentDistance(b,base.position))[0];
      if(person){openResident(person.id);return;}
@@ -897,6 +1165,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const result=abandon?abandonBambooExpedition(base,receipt):returnBambooExpedition(base,receipt);
    if(result.code!=='returned'&&result.code!=='abandoned')return 'failed';
    if(!abandon&&result.leftBehind&&!allowOverflow){setBambooOverflow(result.leftBehind);return 'confirm';}
+   // The engine returns to the dock/spawn. Validate the original active site with
+   // that trip cleared so an unavailable site never invents a replacement landing.
+   if(base.lodgeConstruction&&lodgeTravel({...result.state,position:base.position})?.blocks(result.state.position))return 'failed';
    if(!commitVoyage(base,result.state))return 'failed';
    clearControls();resetPose();setBambooOverflow(0);
    setMessage(abandon?L('本島に戻りました。竹は離島に残しました。','Back on your island. The bamboo stayed behind.','しまに かえったよ。たけは こじまに おいてきたよ。'):
@@ -904,6 +1175,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return 'done';
  };
  const resume=(next:IslandState)=>{
+   savedLodgeTravel.current=null;
    outdoorHistory.current=createIslandOutdoorHistory();setOutdoorDirection(null);setHighlandDirection(null);setRampDirection(null);highlandHistory.current=createIslandHighlandHistory();
    setPondSelection(undefined);
    pathHistory.current=createIslandPathHistory();
@@ -918,7 +1190,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
    const next=createIsland({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed,mode,avatar});
-   if(!persistSlot(next))setSaveFailure(true);
+   const resetFrom=occupied&&confirmReset?occupied:undefined;
+   if(!persistSlot(next,undefined,resetFrom)){
+     setSaveFailure(true);
+     if(resetFrom)return;
+   }
    if(mode==='play')setSandbox(next);else setSaved(next);
    resume(next);
  };
@@ -970,7 +1246,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        const point=movement.current&&sameMovementPoint(movementCell(movement.current),anchor)?movement.current:anchor;
        const world=getIslandTraversal(base);
        const speed=swimming?3.1:5.6;
-       const walk=(cell:IslandPoint)=>!isIslandPondTile(base,cell)&&!isIslandOutdoorOccupied(base,cell)&&canWalk(world,cell);
+       const blocks=swimming?undefined:lodgeTravel(base)?.blocks;
+       const walk=(cell:IslandPoint)=>!blocks?.(cell)&&!isIslandPondTile(base,cell)&&!isIslandOutdoorOccupied(base,cell)&&canWalk(world,cell);
        const useRamp=!swimming&&Boolean(base.highlandRamp);
        const next=sweepFreeMovement(point,input.x*dt*speed,input.z*dt*speed,
         cell=>swimming?canSwimAt(base,swimming,cell):walk(cell)&&(useRamp||!isIslandHighlandTile(base,cell)),
@@ -995,13 +1272,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return()=>{clearInterval(second);cancelAnimationFrame(frame);clearInterval(autosave);
      window.removeEventListener('pagehide',flush);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',flush);
    };
- },[phase,panel,update,changeDive,clearControls]);
+ },[phase,panel,update,changeDive,clearControls,lodgeTravel]);
  const keyboard=useRef<(e:KeyboardEvent)=>void>(()=>{});
  keyboard.current=(e:KeyboardEvent)=>{
-     if(current.current?.bambooExpedition.active)return;
+     if(current.current?.bambooExpedition.active||panel==='design')return;
      if(studyAt.current!==null){if(e.key==='Escape'){e.preventDefault();finishStudy();}return;}
+     if(panel==='learningBoard'&&e.key==='Escape'){e.preventDefault();closeLearningBoard();return;}
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea'))return;
-     if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();if(panel==='home')closeHome();else setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
+     if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();if(panel==='home')closeHome();else if(panel==='lodge')exitBuiltLodge();else if(panel==='visitor')closeVisitorDialogue();else setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
      if(phase!=='field'||panel||e.altKey||e.ctrlKey||e.metaKey)return;
      const direction=keys[e.code];
      if(direction){e.preventDefault();if(e.code.startsWith('Key')){if(!e.repeat)pressed.current.add(e.code);}else walk(...direction);return;}
@@ -1026,7 +1304,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(pad.pressed[PAD.X])startFishing();
    if(pad.pressed[PAD.A])useNearby();if(pad.pressed[PAD.Y])setPanel('inventory');
  });
- const panelTitle=(p:Panel)=>({settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),resident:L('住民と話す','Talk to a resident','じゅうみんと はなす'),mail:L('郵便ポスト','Mailbox','ゆうびんポスト'),paths:L('道づくり','Build paths','みちづくり'),bridges:L('橋づくり','Build bridges','はしづくり'),ponds:L('池づくり','Make ponds','いけづくり'),outdoor:L('屋外設備','Outdoor fixtures','そとの どうぐ'),highlands:L('崖・高台づくり','Build highlands','がけ・たかだいづくり'),home:houseBuilt?L('マイハウス','My cottage','マイハウス'):L('マイテント','My tent','マイテント'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん'),farm:L('島の畑','Island garden','しまの はたけ'),kitchen:L('料理台','Cooking station','りょうりだい')})[p];
+ const panelTitle=(p:Panel)=>({learningBoard:L('島のまなび掲示板','Island learning board','しまの まなび けいじばん'),design:L('マイデザイン','My Design','まいでざいん'),villa:L('別荘づくり','Villa design','べっそうづくり'),settings:L('設定','Settings','せってい'),records:L('島の記録','Island records','しまの きろく'),inventory:L('持ち物','Inventory','もちもの'),map:L('島の地図','Island map','しまの ちず'),lodge:L('島の宿','Island lodge','しまの やど'),visitor:L('旅人と話す','Talk to the visitor','たびびとと はなす'),residents:L('住民の名簿','Residents','じゅうみんの めいぼ'),resident:L('住民と話す','Talk to a resident','じゅうみんと はなす'),mail:L('郵便ポスト','Mailbox','ゆうびんポスト'),paths:L('道づくり','Build paths','みちづくり'),bridges:L('橋づくり','Build bridges','はしづくり'),ponds:L('池づくり','Make ponds','いけづくり'),outdoor:L('屋外設備','Outdoor fixtures','そとの どうぐ'),highlands:L('崖・高台づくり','Build highlands','がけ・たかだいづくり'),home:houseBuilt?L('マイハウス','My cottage','マイハウス'):L('マイテント','My tent','マイテント'),workshop:L('工作台','Workshop','こうさくだい'),market:L('島の商店','Island market','しまの おみせ'),fish:L('魚図鑑','Fish guide','さかな ずかん'),insects:L('虫図鑑','Bug guide','むし ずかん'),sea:L('海の幸図鑑','Sea life guide','うみの さち ずかん'),fossils:L('化石図鑑','Fossil guide','かせき ずかん'),appraisal:L('化石の鑑定','Identify fossils','かせきの なまえを しらべる'),museum:L('島の博物館','Island museum','しまの はくぶつかん'),farm:L('島の畑','Island garden','しまの はたけ'),kitchen:L('料理台','Cooking station','りょうりだい')})[p];
  const known=state??saved??sandbox;
  const spot=state&&!dive&&fishingSpot(state);
  const canEnterSea=Boolean(state&&!dive&&!cast&&beginDive(state));
@@ -1034,10 +1312,16 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const renderPosition=pose&&scenePosition&&sameMovementPoint(movementCell(pose),scenePosition)?pose:scenePosition;
  const bubbles=state&&dive?seaSpots(state,dive).filter(spot=>spot.available):[];
  const besideHall=state&&world.entities.some(e=>e.id==='hall'&&Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)<=1);
+ const openLearningBoard=()=>{
+   const active=current.current;
+   if(phase!=='field'||!active||panel||castRef.current||diveRef.current||studyAt.current!==null||active.bambooExpedition.active)return;
+   if(!world.entities.some(e=>e.id==='hall'&&Math.abs(e.x-active.position.x)+Math.abs(e.z-active.position.z)<=1))return;
+   clearControls();setMessage('');setPanel('learningBoard');
+ };
  const seasonalMinute=state?Math.floor(state.clockMinutes):null;
  const seasonalPickups=useMemo(()=>state?getIslandSeasonalPickups(state):undefined,
    [state?.seed,state?.createdAt,state?.mode,seasonalMinute,state?.seasonalPickups,state?.bambooExpedition.active,
-    state?.customPaths,state?.customBridges,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp]);
+    state?.customPaths,state?.customBridges,state?.customPonds,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp,builtLodgeOrigin]);
  const nearbySeasonal=state&&!panel&&!cast&&!dive&&!study?nearbyIslandSeasonalPickup(state,seasonalPickups):undefined;
  const nearbyLanterns=state&&!panel&&!cast&&!dive&&!study&&!homeSession?OUTDOOR_DIRECTIONS.flatMap(([dx,dz],direction)=>{
    const lamp=state.outdoorFixtures?.find(p=>p.fixture==='outdoor-lantern'&&p.x===state.position.x+dx&&p.z===state.position.z+dz);
@@ -1049,6 +1333,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const stillKnown=(shownFossil&&state?.fossilLog[shownFossil])?shownFossil:null;
  const guideModel=stillKnown??FOSSIL_IDS.find(id=>Boolean(state?.fossilLog[id]));
  const insect=state&&!cast&&!dive?nearbyInsect(state,2):null;
+ visitorActionBlocked.current=!state||!visitorRoute||visitorPresentation.current.paused||Boolean(
+   nearbySeasonal||nearbyDig||insect&&insect.distance<=1||nearbyResident||canEnterHome||canOpenMail||nearSailingDock||
+   world.entities.some(entity=>residentDistance(entity,state.position)<=1)||
+   lodgeView&&isLodgeConstructionEntrance(lodgeView,state.position));
  const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
  return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-surface-rise={state&&renderPosition&&!dive?islandSurfaceElevation(state,renderPosition).toFixed(3):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
@@ -1084,20 +1372,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    {phase==='field'&&bambooTrip&&<IslandBambooTravel trip={bambooTrip} lang={lang} lowQuality={lowQuality} notice={message} leftBehind={bambooOverflow}
      onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
    {phase==='field'&&!bambooTrip&&state&&conditions&&<>
-      <IslandScene world={world} seasonalPickups={seasonalPickups} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
-        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'}
+      <IslandScene world={world} islandFlagPixels={postedFlag?.key===flagKey?postedFlag.pixels??undefined:undefined} builtLodgeOrigin={builtLodgeOrigin} getVisitorPoses={visitorRoute&&!visitorPresentation.current.paused?getVisitorPoses:undefined} onVisitorPresented={visitorPresented} seasonalPickups={seasonalPickups} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
+        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} paused={panel==='museum'||panel==='home'||panel==='villa'||panel==='design'||panel==='learningBoard'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
         onTileSelect={(x,z)=>{if(!panel&&studyAt.current===null&&scenePosition&&Math.abs(x-scenePosition.x)+Math.abs(z-scenePosition.z)===1)walk(x-scenePosition.x,z-scenePosition.z);}}/>
-      <header className="island-hud" inert={Boolean(study)}>
+      <header className="island-hud" inert={Boolean(study)||panel==='design'||panel==='learningBoard'}>
        <button onClick={leave} aria-label={L('島のタイトルへ','Island title','しまの タイトルへ')}><ArrowLeft size={18}/></button>
        <div className="island-hud-card"><strong>{state.name}</strong><small><Sun size={13}/>{loc(conditions.season)} · {loc(conditions.weather)} · {String(conditions.hour).padStart(2,'0')}:{String(conditions.minute).padStart(2,'0')}</small></div>
        <div className="island-energy" title={L('エネルギー','Energy','エネルギー')}><Zap size={15}/><b>{state.energy}</b></div>
        <div className="island-hud-actions"><button onClick={()=>{clearControls();setPanel('map');}} aria-label={panelTitle('map')}><Map size={19}/></button>
         <button onClick={()=>{clearControls();setPanel('inventory');}} aria-label={L('アイランドノート','Island notebook','アイランドノート')}><BookOpen size={20}/></button></div>
       </header>
-      <div className="island-bottom" inert={Boolean(study)}>
+      <div className="island-bottom" inert={Boolean(study)||panel==='design'||panel==='learningBoard'}>
        <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||study||cast||dive&&dive.submergedAt!==null)} onVector={setStickVector}/>
        {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
        {dive&&<p className="island-fishing-signal island-dive-signal" role="status"><Waves size={18}/>{dive.submergedAt===null?L('泡を目印に泳ごう','Swim toward the bubbles','あわを めじるしに およごう'):L('海の幸を探そう','Look for sea life','うみの さちを さがそう')}</p>}
@@ -1106,6 +1394,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
         {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
         {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setConfirmHomeUpgrade(false);setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
+        {!cast&&!dive&&!study&&besideHall&&(!panel||panel==='learningBoard')&&<button type="button" ref={learningBoardEntry}
+          data-island-learning-board-open onClick={openLearningBoard}><BookOpen size={16}/>{panelTitle('learningBoard')}</button>}
         {canOpenMail&&<button data-island-mailbox-entry onClick={openMailbox}><Mail size={16}/>{L('郵便ポストを開く','Open mailbox','ゆうびんポストを ひらく')}{unreadMail>0&&<small> · {unreadMail}</small>}</button>}
         {canEnterHome&&<button data-island-enter-home onClick={openHome}><TentTree size={16}/>{houseBuilt?L('マイハウスに入る','Enter my cottage','マイハウスに はいる'):L('マイテントに入る','Enter my tent','マイテントに はいる')}</button>}
         {nearSailingDock&&<button data-island-bamboo-depart onClick={sailToBamboo}><Ship size={16}/>{L('竹の小島へ行く','Sail to Bamboo Islet','たけの こじまへ いく')}</button>}
@@ -1117,17 +1407,45 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         </button>)}
         {nearbySeasonal&&<button data-island-seasonal-pickup={nearbySeasonal.kind} onClick={()=>takeSeasonalPickup(nearbySeasonal)}><Leaf size={16}/>{L(item(nearbySeasonal.kind)+'を拾う','Pick up '+item(nearbySeasonal.kind).toLowerCase(),item(nearbySeasonal.kind)+'を ひろう')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
+        {state&&lodgeView&&!panel&&!cast&&!dive&&!study&&isLodgeConstructionEntrance(lodgeView,state.position)&&
+          <button ref={lodgeEntryButton} data-island-lodge-entrance onClick={enterBuiltLodge}>{L('宿に入る','Enter the lodge','やどに はいる')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
+        {visitorAvailable&&!visitorPresentation.current.paused&&!visitorActionBlocked.current&&
+          <button ref={talkButton} data-island-lodge-visitor-talk onClick={()=>openVisitorDialogue(visitorAvailable)}>{L(LODGE_GUESTS[visitorAvailable].name[lang]+'と話す','Talk to '+LODGE_GUESTS[visitorAvailable].name[lang],LODGE_GUESTS[visitorAvailable].name[lang]+'と はなす')}</button>}
         <div className="island-core-actions"><button className="island-study-start" ref={studyButton} onClick={openStudy}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
-        <button className="island-primary island-use" onClick={useNearby}>{dive?<><Waves size={17}/>{dive.submergedAt===null?L('もぐる','Dive','もぐる'):L('海の幸をとる','Collect sea life','うみの さちを とる')}</>:cast?<><Fish size={17}/>{L('ひきあげる','Reel in','ひきあげる')}</>:<><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</>}</button></div>
+        <button ref={interactButton} className="island-primary island-use" onClick={useNearby}>{dive?<><Waves size={17}/>{dive.submergedAt===null?L('もぐる','Dive','もぐる'):L('海の幸をとる','Collect sea life','うみの さちを とる')}</>:cast?<><Fish size={17}/>{L('ひきあげる','Reel in','ひきあげる')}</>:<><Leaf size={17}/>{L('しらべる','Interact','しらべる')}</>}</button></div>
        </div>
       </div>
    </>}
    {saveFailure&&<p className="island-save-warning" role="alert">{L('島を保存できません。別のタブでの更新や空き容量を確認してください。','Island save failed. Check for changes in another tab or available storage.','しまを ほぞんできなかったよ。べつの タブや あきようりょうを かくにんしてね。')}</p>}
-   {panel&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget){if(panel==='home')closeHome();else setPanel(null);}}}>
-    <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':panel==='home'?'island-sheet island-home-sheet':panel==='records'?'island-sheet island-records-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
-      <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':'ISLAND NOTEBOOK'}</p><h2>{panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):panel==='records'?L('戻る','Back','もどる'):L('閉じる','Close','とじる')}>{panel==='records'?L('戻る','Back','もどる'):'×'}</button></header>
-      {phase==='field'&&panel!=='museum'&&panel!=='resident'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&panel!=='bridges'&&panel!=='ponds'&&panel!=='outdoor'&&panel!=='highlands'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}</nav>}
+   {panel==='design'&&phase==='field'&&state&&<div className="island-sheet-overlay">
+    <section className="island-sheet island-design-sheet" role="dialog" aria-modal="true" aria-label={panelTitle('design')} data-gamepad-modal
+     onKeyDown={e=>{
+       if(e.key!=='Tab'||e.defaultPrevented)return;
+       const stops=[...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),[tabindex="0"]')]
+         .filter(el=>el.tabIndex>=0&&el.getClientRects().length>0&&!el.closest('[inert]'));
+       if(!stops.length)return;
+       const active=document.activeElement;
+       if(!stops.some(el=>el===active)||active===(e.shiftKey?stops[0]:stops.at(-1))){
+         e.preventDefault();(e.shiftKey?stops.at(-1):stops[0])?.focus();
+       }
+     }}>
+     <IslandDesignCanvas key={JSON.stringify([state.mode,state.seed,state.createdAt])}
+       identity={state} lang={lang} onClose={closeDesign}
+       onFlagChange={pixels=>{if(flagKey)setPostedFlag({key:flagKey,pixels});}}/>
+    </section>
+   </div>}
+   {panel&&panel!=='design'&&<div className="island-sheet-overlay" onClick={e=>{if(e.target===e.currentTarget){if(panel==='home')closeHome();else if(panel==='lodge')exitBuiltLodge();else if(panel==='visitor')closeVisitorDialogue();else if(panel==='learningBoard')closeLearningBoard();else setPanel(null);}}}>
+    <section className={panel==='museum'?'island-sheet island-museum-sheet':panel==='paths'?'island-sheet island-path-sheet':(panel==='home'||panel==='villa')?'island-sheet island-home-sheet':panel==='records'?'island-sheet island-records-sheet':'island-sheet'} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
+      <header><p className="island-eyebrow">{panel==='museum'?'ISLAND MUSEUM':panel==='learningBoard'?'ISLAND HALL':'ISLAND NOTEBOOK'}</p><h2>{panel==='learningBoard'?L('案内所','Resident services','あんないじょ'):panelTitle(panel)}</h2><button autoFocus onClick={()=>{if(panel==='home'){closeHome();return;}if(panel==='lodge'){exitBuiltLodge();return;}if(panel==='visitor'){closeVisitorDialogue();return;}if(panel==='learningBoard'){closeLearningBoard();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):panel==='records'?L('戻る','Back','もどる'):L('閉じる','Close','とじる')}>{panel==='records'?L('戻る','Back','もどる'):'×'}</button></header>
+      {phase==='field'&&panel!=='museum'&&panel!=='lodge'&&panel!=='visitor'&&panel!=='resident'&&panel!=='villa'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&panel!=='bridges'&&panel!=='ponds'&&panel!=='outdoor'&&panel!=='highlands'&&panel!=='learningBoard'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}
+       {state&&!cast&&!dive&&<button type="button" ref={designEntryButton} data-island-design-open onClick={()=>{
+         if(studyAt.current!==null||castRef.current||diveRef.current||current.current?.bambooExpedition.active)return;
+         clearControls();setMessage('');returnFromDesign.current=panel;setPanel('design');
+       }}>{panelTitle('design')}</button>}
+      </nav>}
+      {panel==='learningBoard'&&state&&<IslandLearningBoard identity={state} lang={lang}
+        visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>}
       {panel==='museum'&&state&&<IslandMuseum state={state} lang={lang} study={Boolean(study)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
@@ -1171,10 +1489,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} study={Boolean(study)} notice={message} itemName={item}
        onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
        onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
+      {panel==='villa'&&state&&<IslandVilla identity={state} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
+      {panel==='resident'&&state&&activeResident?.id==='komugi'&&<button type="button" data-open-island-villa onClick={()=>{clearControls();setMessage('');setPanel('villa');}}>{L('別荘の話をする','Talk about the villa','べっそうの はなしを する')}</button>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?activeResident.dialogue:lang===1?islandResidentVoiceLine(activeResident)?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):islandResidentVoiceLine(activeResident)?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
        onReplay={sound&&islandResidentVoiceLine(activeResident)?()=>playResidentVoice(activeResident):undefined}
-       notice={message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}/>}
+       notice={message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}>
+        <IslandWinterResidentConversation key={activeResident.id} state={state} id={activeResident.id} lang={lang} disabled={study!==0} onHear={hearWinterConversation}/>
+       </IslandFriendshipPanel>}
       {panel==='farm'&&activeFarm&&state&&<IslandFarmPanel plot={activeFarm} lang={lang} crops={farmOptions} growth={activeFarm.waterings} notice={message} hasCan={state.inventory.wateringCan>0}
        onSow={crop=>useFarm(s=>sowCrop(s,activeFarm.id,crop as CropId))}
        onWater={()=>useFarm(s=>waterCrop(s,activeFarm.id))}
@@ -1225,6 +1547,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <button onClick={()=>setPanel('fossils')}>{panelTitle('fossils')}</button></div>
       </>}
       {panel==='market'&&<>
+       {state&&<IslandProduceShippingPanel state={state} lang={lang} onApply={applyProduceShipment}/>}
        <p>{L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        <p role="status">{message}</p>
        <h3>{L('種を買う','Buy seeds','たねを かう')}</h3>
@@ -1234,7 +1557,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
        })}</ul>
       </>}
-      {panel==='workshop'&&<>
+      {panel==='visitor'&&visitorChat&&<section data-island-lodge-visitor-dialogue={visitorChat}>
+       <p><strong>{LODGE_GUESTS[visitorChat].name[lang]}</strong></p>
+       <p>{ISLAND_VISITOR_CHATS[visitorChat][lang]}</p>
+       <button type="button" data-island-lodge-visitor-close onClick={closeVisitorDialogue}>{L('会話を終える','End conversation','おはなしを おえる')}</button>
+      </section>}
+      {panel==='lodge'&&state&&<IslandLodgeAtHall lang={lang} lowQuality={lowQuality} onExit={exitBuiltLodge}
+       guestStay={<IslandLodgeStayPanel lang={lang} receipt={islandLodgeStayReceipt(state,lodgeView)} latest={state.lodgeStay} history={state.lodgeStayHistory} onStay={stayAtBuiltLodge} souvenir={lodgePostcardOffer(state,lodgeView)} onSouvenir={takeLodgePostcard}/>}/>}
+      {panel==='workshop'&&<IslandLodgeAtHall onBuild={buildLodge} construction={lodgeView?.code} lang={lang} lowQuality={lowQuality} onSurvey={selection=>current.current?surveyLodgeSite(current.current,selection):null} onBookmark={changeLodgeBookmark}>
        <p role="status">{message}</p>
        {state&&<section className="island-home-upgrade" data-house-stage={houseBuilt?'cottage':'tent'}>
         <p><strong>{houseBuilt?L('マイハウス','My cottage','マイハウス'):L('マイテントの増築','Upgrade your tent','テントを ひろくする')}</strong></p>
@@ -1254,7 +1584,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <button onClick={openAppraisal}>{panelTitle('appraisal')}{unknownCount>0?' · '+unknownCount:''}</button>
        <ul className="island-list">{Object.entries(ISLAND_RECIPES).map(([id,r])=><li key={id}><span>{item(r.output)}<br/><small>{Object.entries(r.cost).map(([k,n])=>item(k)+' × '+n).join(' / ')}</small></span>
         <button onClick={()=>{if(current.current)useResult(craftItem(current.current,id as Parameters<typeof craftItem>[1]),id===HOME_BED_ITEM);}}>{L('作る','Craft','つくる')}</button></li>)}</ul>
-      </>}
+      </IslandLodgeAtHall>}
       {panel==='map'&&<><IslandMap world={world} position={state?.position} title={panelTitle('map')} sites={digSites} farm={farmVisual} home={homeAnchor} ponds={state?.customPonds} outdoor={state?.outdoorFixtures} highlands={state?.raisedTerrain} ramp={state?.highlandRamp}/><p>{L('オレンジの点は現在地、×印は発掘跡、茶色のマスは畑、緑の三角は住まい、茶色の縁がある緑のマスは造成した高台です。','Orange marks your location, X marks dig spots, brown tiles are gardens, the green triangle is your home, and green tiles with brown edges are raised highlands.','オレンジは いまの ばしょ、×は ほれる ばしょ、ちゃいろは はたけ、みどりの さんかくは すまい、ちゃいろい ふちの みどりは たかだいだよ。')}</p>{state&&!cast&&!dive&&<><button data-open-island-paths onClick={openPaths}><Route size={16}/>{panelTitle('paths')}</button><button data-open-island-bridges onClick={openBridges}><Route size={16}/>{panelTitle('bridges')}</button><button data-open-island-ponds onClick={openPonds}><Route size={16}/>{panelTitle('ponds')}</button><button data-open-island-outdoor onClick={openOutdoors}><Route size={16}/>{panelTitle('outdoor')}</button><button data-open-island-highlands onClick={openHighlands}><Shovel size={16}/>{panelTitle('highlands')}</button></>}</>}
       {panel==='residents'&&<ul className="island-list">{residents.map(r=><li key={r.id}><span>{r.name}</span><small>{scheduleLabel(r.schedule)} · {L('なかよし度','Friendship','なかよしど')} {state?residentFriendship(state,r.id).points:0}{state&&residentErrand(state,r.id)?.status==='accepted'?' · '+L('おつかい中','Errand active','おつかいちゅう'):''}</small></li>)}</ul>}
       {panel==='records'&&<>{known?<><p>{known.name} · {known.playerName}</p><p>{L('島コイン','Island coins','しまコイン')} {known.coins}</p><IslandCheckup state={known} lang={lang}/></>:<p>{L('島で暮らし始めると、ここに記録が残ります。','Your records appear after you start island life.','しまに すむと きろくが のこるよ。')}</p>}

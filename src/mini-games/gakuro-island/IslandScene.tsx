@@ -5,20 +5,70 @@ import {drawHighlandMapCell,drawHighlandMapRamp,highlandVisualCells,highlandVisu
 import {drawOutdoorFixture2d,outdoorVisualFixtures} from './islandOutdoorVisual';
 import {islandPondVisualCells} from './islandPondGeometry3d';
 import {createIslandScene3d} from './islandScene3d';
-import type {IslandSceneProps} from './islandSceneTypes';
+import {drawIslandDesignFlag2d,islandDesignFlagAnchor} from './islandDesignFlagVisual';
+import {islandSceneLodgeCenter,islandSceneVisitorTile,type IslandSceneProps} from './islandSceneTypes';
 import {assetUrl} from '../../utils/assetPaths';
 import {islandAvatar} from './islandHeroes';
 import './islandScene.css';
 
 export type {IslandSceneProps} from './islandSceneTypes';
 
+type VisitorProjection={unit:number;x:number;z:number;width:number;height:number;ratio:number};
+function IslandVisitorCanvas({source,projection,world,ponds,paused,presented}:{
+ source:NonNullable<IslandSceneProps['getVisitorPoses']>;presented:IslandSceneProps['onVisitorPresented'];
+ projection:Readonly<{current:VisitorProjection}>;
+ world:IslandSceneProps['world'];
+ ponds:IslandSceneProps['ponds'];
+ paused?:boolean;
+}){
+ const ref=useRef<HTMLCanvasElement>(null),live=useRef({source,world,ponds,presented});
+ live.current={source,world,ponds,presented};
+ useEffect(()=>{
+  const el=ref.current,ctx=el?.getContext('2d');
+  if(!el||!ctx||paused)return;
+  let disposed=false,frame=0,last=0,stamp='',loading=false;
+  let drawing:typeof import('./islandVisitorVisual')|undefined;
+  const run=(now:number)=>{
+   if(disposed)return;
+   frame=requestAnimationFrame(run);
+   if(document.hidden||now-last<40)return;
+   last=now;
+   const {source,world,ponds,presented}=live.current,poses=source();
+   if(poses.length&&!drawing&&!loading){
+    loading=true;
+    void import('./islandVisitorVisual').then(module=>{if(!disposed)drawing=module;}).catch(()=>{});
+   }
+   const {unit,x,z,width,height,ratio}=projection.current;
+   const shown=drawing?.islandVisitorVisualPoses(poses).filter(p=>islandSceneVisitorTile(world,ponds,p.position.x,p.position.z))??[];
+   const next=shown.length?[width,height,ratio,unit,x,z,...shown.flatMap(p=>[p.id,p.position.x,p.position.z,p.heading])].join(','):'';
+   if(next===stamp){presented?.(shown[0]??null);return;}
+   stamp=next;
+   if(el.width!==Math.round(width*ratio))el.width=Math.round(width*ratio);
+   if(el.height!==Math.round(height*ratio))el.height=Math.round(height*ratio);
+   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+   if(!shown.length){delete el.dataset.islandVisitors;presented?.(null);return;}
+   for(const pose of shown)drawing?.drawIslandVisitor2d(ctx,pose,x,z,unit);
+   el.dataset.islandVisitors=String(shown.length);
+   presented?.(shown[0]);
+  };
+  frame=requestAnimationFrame(run);
+  const clear=()=>{if(document.hidden)live.current.presented?.(null);};
+  document.addEventListener('visibilitychange',clear);
+  return()=>{disposed=true;cancelAnimationFrame(frame);delete el.dataset.islandVisitors;
+   document.removeEventListener('visibilitychange',clear);live.current.presented?.(null);};
+ },[projection,paused]);
+ return <canvas ref={ref} className="gi-scene-visitor-overlay" aria-hidden="true" hidden={paused}/>;
+}
+
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,ponds,outdoorFixtures,highlands,highlandRamp,seasonalPickups}:IslandSceneProps){
-  const canvas=useRef<HTMLCanvasElement>(null), size=useRef({unit:1,x:0,z:0});
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,builtLodgeOrigin,laidPaths,pathCursor,ponds,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels}:IslandSceneProps){
+  const canvas=useRef<HTMLCanvasElement>(null), size=useRef<VisitorProjection>({unit:1,x:0,z:0,width:1,height:1,ratio:1});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
   const fixtures=useMemo(()=>outdoorFixtures?.length?outdoorVisualFixtures(world,outdoorFixtures):undefined,[world,outdoorFixtures]);
   const heights=useMemo(()=>highlands?.length?highlandVisualCells(world,highlands):undefined,[world,highlands]);
   const ramp=heights?highlandVisualRamp(world,heights,highlandRamp):undefined;
+  const lodge=islandSceneLodgeCenter(world,builtLodgeOrigin);
+  const flagAnchor=useMemo(()=>islandDesignFlagAnchor(world),[world]);
   const avatar=islandAvatar(state.avatar);
   const [portrait,setPortrait]=useState<HTMLImageElement|null>(null);
   useEffect(()=>{
@@ -36,7 +86,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
       const width=Math.max(1,el.clientWidth),height=Math.max(1,el.clientHeight),ratio=Math.min(window.devicePixelRatio||1,1.5);
       el.width=Math.round(width*ratio);el.height=Math.round(height*ratio);ctx.scale(ratio,ratio);
       const unit=Math.max(10,Math.min(width/13,height/12)), x=width/2-(state.position.x+.5)*unit,z=height/2-(state.position.z+.5)*unit;
-      size.current={unit,x,z};
+      size.current={unit,x,z,width,height,ratio};
       const dark=conditions.hour<5||conditions.hour>=20;
       ctx.fillStyle=dark?'#426e91':ground.sea;ctx.fillRect(0,0,width,height);
       for(const tile of world.tiles){
@@ -83,6 +133,23 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         ctx.strokeStyle=pathCursor.valid?'#228e68':'#b9584c';ctx.lineWidth=Math.max(2,.10*unit);
         ctx.strokeRect(x+(pathCursor.x+.05)*unit,z+(pathCursor.z+.05)*unit,.90*unit,.90*unit);
       }
+      if(lodge){
+        // Canvas tile cells advance from their north-west corner, hence +.5.
+        const a=x+(lodge.x+.5)*unit,b=z+(lodge.z+.5)*unit;
+        const rect=(color:string,l:number,t:number,w:number,h:number)=>{
+          ctx.fillStyle=color;ctx.fillRect(a+l*unit,b+t*unit,w*unit,h*unit);
+        };
+        rect(dark?'#aa9473':'#e7c48d',-.395,.405,.79,.59);
+        rect(dark?'#798c78':'#e1d4a4',-1.28,-.80,2.56,1.29);
+        rect(dark?'#478078':'#629f83',-.36,.27,.72,.28);
+        ctx.fillStyle=dark?'#365e67':'#5b9185';
+        ctx.beginPath();
+        for(const [i,[px,pz]] of [[-1.41,-.65],[-1.17,-.92],[1.17,-.92],[1.41,-.65],[1.41,.14],[1.16,.41],[-1.16,.41],[-1.41,.14]].entries()){
+          if(i===0)ctx.moveTo(a+px*unit,b+pz*unit);else ctx.lineTo(a+px*unit,b+pz*unit);
+        }
+        ctx.closePath();ctx.fill();
+        rect(dark?'#456b77':'#82aaa0',-.92,-.36,1.84,.12);
+      }
       const dot=(at:{x:number;z:number},radius:number,fill:string)=>{
         ctx.beginPath();ctx.arc(x+(at.x+.5)*unit,z+(at.z+.5)*unit,radius*unit,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
       };
@@ -96,6 +163,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
           dot(entity,entity.kind==='tree'?.37:.19,entity.kind==='tree'?'#427b6b':entity.kind==='rock'?'#819aac':entity.item==='shell'?'#f6c4b0':'#efa1a9');
         }
       }
+      if(flagAnchor&&islandFlagPixels)drawIslandDesignFlag2d(ctx,x+(flagAnchor.x+.5)*unit,z+(flagAnchor.z+.5)*unit,unit,islandFlagPixels);
       for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
       for(const plot of farmPlots??[]){
         const a=x+(plot.x+.10)*unit,b=z+(plot.z+.12)*unit;
@@ -137,13 +205,15 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,laidPaths,pathCursor,pondTiles,fixtures,heights,ramp,seasonalPickups]);
-  return <canvas className="gi-scene-canvas" data-island-seasonal-2d={seasonalPickups?.length??0} data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels]);
+  return <><canvas className="gi-scene-canvas" data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
     const a=Math.floor((event.clientX-box.left-x)/unit),b=Math.floor((event.clientY-box.top-z)/unit);
     if(a>=0&&b>=0&&a<world.width&&b<world.height)onTileSelect(a,b);
-  }}/>;
+  }}/>
+  {getVisitorPoses&&<IslandVisitorCanvas source={getVisitorPoses} presented={onVisitorPresented} projection={size} world={world} ponds={ponds} paused={paused}/>}
+  </>;
 }
 
 export default function IslandScene(props:IslandSceneProps){

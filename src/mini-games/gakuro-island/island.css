@@ -139,3 +139,4 @@
 .island-records-sheet > header{position:sticky;top:-.8rem;z-index:1;padding:.32rem 0;background:#fff8e9}
 .island-records-sheet > header button{min-height:44px;font-size:.9rem;white-space:nowrap}
 .island-checkup li small span{font-size:inherit}
+.island-design-sheet.island-sheet{box-sizing:border-box;width:min(660px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));min-width:0;}
