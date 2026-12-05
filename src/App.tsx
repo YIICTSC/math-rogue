@@ -226,7 +226,7 @@ import { RecentMiniGameLaunch } from './components/recentMiniGameLaunch';
 import { getRecentMiniGame, getRecentMiniGameIdForScreen, readRecentMiniGame, writeRecentMiniGame } from './services/recentMiniGame';
 import './components/recentMiniGameTitle.css';
 const MiniGameRouter = deferredScreen(() => import('./components/MiniGameRouter'));
-import { isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
+import { isDebugMiniGameScreen, isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
 import type { CraneGameResult } from './mini-games/crane-game/CraneGame';
 import {
     CRANE_PRIZES,
@@ -1006,6 +1006,7 @@ const LAUNCH_LOCK_DEFERRED_SCREEN_SET = new Set<GameScreen>([
     GameScreen.MINI_GAME_KOTOBA_LIFE,
     GameScreen.MINI_GAME_GAKURO_ISLAND,
     GameScreen.MINI_GAME_GAKURO_FANTASIA,
+    GameScreen.MINI_GAME_RE_CHRONICLE,
     GameScreen.MINI_GAME_DUNGEON,
     GameScreen.MINI_GAME_DUNGEON_2,
     GameScreen.MINI_GAME_KOCHO,
@@ -7459,7 +7460,7 @@ const App: React.FC = () => {
         ? null : getRecentMiniGame(recentMiniGameId, { totalMathCorrect, mainClearCount });
 
     const handleMiniGameSelect = (screen: GameScreen) => {
-        if (screen === GameScreen.MINI_GAME_GAKURO_FANTASIA && !isDebugModeActive) return;
+        if (isDebugMiniGameScreen(screen) && !isDebugModeActive) return;
         if (redirectToAssignmentChallengeIfLocked()) return;
         if (isDailyLimitReached) {
             audioService.playSound('wrong');
@@ -7491,7 +7492,7 @@ const App: React.FC = () => {
             return;
         }
         // Story campaigns confirm problem selection before their dedicated titles.
-        const chooseBeforeAdventure = [GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG].includes(screen);
+        const chooseBeforeAdventure = [GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG, GameScreen.MINI_GAME_RE_CHRONICLE].includes(screen);
         if (!chooseBeforeAdventure && activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline) {
             applyMiniGameAssignmentConfig(screen, activeAssignment);
             return;
@@ -7519,7 +7520,7 @@ const App: React.FC = () => {
         const assignmentHasCustomProblems = activeAssignment?.gameMode === 'FREE' && activeAssignment.customProblems.length > 0;
         setMiniGameProblemMode(assignmentHasCustomProblems ? GameMode.UPPER_TRIVIA : assignmentModePool ? getAssignmentRepresentativeMode(activeAssignment) : mode);
         setMiniGameProblemModePool(assignmentHasCustomProblems ? (assignmentModePool || []) : (assignmentModePool || modePool));
-        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG;
+        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG || nextScreen === GameScreen.MINI_GAME_RE_CHRONICLE;
         setMiniGameAnswerMode(activeAssignment?.answerMode || (usesSelectedAnswerMode ? answerMode : 'CHOICE'));
         setPendingMiniGameScreen(null);
         setGameState(prev => ({ ...prev, screen: nextScreen }));
@@ -19304,7 +19305,7 @@ const App: React.FC = () => {
     const recentMiniGameName = recentMiniGame && trans(recentMiniGame.game.name, languageMode);
     const recentMiniGameArt = recentMiniGame && MINI_GAME_LAUNCHER_ICONS[recentMiniGame.id as MiniGameId];
     const recentMiniGameLabel = languageMode === 'ENGLISH' ? 'Recently played' : languageMode === 'HIRAGANA' ? 'さいきん あそんだ' : '最近遊んだ';
-    const isFantasiaGameScreen = gameState.screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
+    const isDebugGameScreen = isDebugMiniGameScreen(gameState.screen);
     // The crane is event-only now, so it is intentionally absent from the
     // title-screen mini-game list. Keep its route renderable when the main
     // adventure opens the event directly.
@@ -19442,6 +19443,7 @@ const App: React.FC = () => {
         GameScreen.MINI_GAME_KOTOBA_LIFE,
         GameScreen.MINI_GAME_GAKURO_ISLAND,
         GameScreen.MINI_GAME_GAKURO_FANTASIA,
+        GameScreen.MINI_GAME_RE_CHRONICLE,
         GameScreen.MINI_GAME_FLIGHT_SCHOOL,
     ].includes(gameState.screen);
 
@@ -21565,7 +21567,7 @@ const App: React.FC = () => {
                 )}
 
                 {/* Generic Mini-Game Router */}
-                {(miniGame || isCraneGameScreen || isFantasiaGameScreen) && (
+                {(miniGame || isCraneGameScreen || isDebugGameScreen) && (
                     <div className="absolute inset-0">
                         <RecentMiniGameLaunch.Provider value={
                             recentLaunchId && !vrInviteOpen && !traditionalInviteOpen && !cardClubInviteOpen
@@ -21584,7 +21586,7 @@ const App: React.FC = () => {
                                     window.history.replaceState(null, '', url.toString());
                                 }
                                 setGameState(prev => ({...prev, screen: GameScreen.MINI_GAME_SELECT}));
-                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND || isFantasiaGameScreen)
+                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND || isDebugGameScreen)
                                 ? () => setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }))
                                 : gameState.screen === GameScreen.MINI_GAME_CRANE ? handleCraneGameBack : ()=>{if(gameState.screen===GameScreen.MINI_GAME_CARD_CLUB){setCardClubInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(CARD_CLUB_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}if(gameState.screen===GameScreen.MINI_GAME_GAKUROGEAR){setVrInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(VR_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}returnToTitle();}}
                             inviteCode={vrInviteOpen?vrCode:''}

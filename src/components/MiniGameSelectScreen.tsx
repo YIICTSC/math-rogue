@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
-import { isMiniGameUnlocked, MINI_GAMES, FANTASIA_DEBUG_GAME, MiniGameConfig } from '../miniGameConfig';
+import { isMiniGameUnlocked, MINI_GAMES, DEBUG_MINI_GAMES, FANTASIA_DEBUG_GAME, isDebugMiniGameScreen, MiniGameConfig } from '../miniGameConfig';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
@@ -10,6 +10,7 @@ import './miniGameLauncher.css';
 import './minigame-lock-dialog.css';
 import { MINI_GAME_LAUNCHER_ICONS } from './miniGameLauncherIcons';
 import { trans } from '../utils/textUtils';
+import chronicleIcon from '../mini-games/re-chronicle/art/menu-icon.webp';
 
 const FantasiaCardArt = React.lazy(() => import('../mini-games/gakuro-fantasia/FantasiaCardArt'));
 
@@ -142,10 +143,11 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
+  RE_CHRONICLE: ['RE:CHRONICLE', 'RE:CHRONICLE', 'RE:CHRONICLE'],
 };
 
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
-const loadIcon = (id: string) => MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
+const loadIcon = (id: string) => id === 'RE_CHRONICLE' ? chronicleIcon : MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
 const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; priority: boolean }> = ({ id, game, priority }) => {
   const [failedUrl, setFailedUrl] = useState<string>();
   const iconUrl = loadIcon(id);
@@ -173,12 +175,12 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   const lang = launchLanguage(languageMode);
 
   const isUnlocked = (game: MiniGameConfig) => {
-    if (game.id === FANTASIA_DEBUG_GAME.id) return debugMode === true;
+    if (isDebugMiniGameScreen(game.screen)) return debugMode === true;
     if (isDebug) return true;
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
-  if (debugMode === true) visibleGames.push(FANTASIA_DEBUG_GAME);
+  if (debugMode === true) visibleGames.push(...DEBUG_MINI_GAMES);
   const studio = musicCreatorCopy(languageMode);
 
   const clearPress = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; } };
@@ -366,6 +368,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const unlocked = !game || isUnlocked(game);
               const fantasia = id === FANTASIA_DEBUG_GAME.id;
               const island = id === 'GAKURO_ISLAND';
+              const chronicle = id === 'RE_CHRONICLE';
               const title = fantasia ? 'Gakurodia' : game ? island
                 ? ['ひろがれ学ロアイランド', 'Gakuro Island', 'ひろがれ がくロアイランド'][lang]
                 : trans(game.name, languageMode)
@@ -374,6 +377,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const genre = game ? trans(game.typeLabel, languageMode) : studio.badge;
               const summary = fantasia
                 ? ['古竜と忘れられた大陸', 'Ancient Dragon and the Forgotten Continent', 'こりゅうと わすれられた たいりく'][lang]
+                : chronicle ? ['失われた世界の記憶', 'Memories of the Lost World', 'うしなわれた せかいの きおく'][lang]
                 : island && game ? [game.description, 'A little island to learn and grow.', 'まなびが そだつ、ぼくだけの しま。'][lang]
                 : game ? trans(game.description, languageMode) : studio.description;
               const requirement = unlocked ? '' : lockCopy.action;
@@ -399,7 +403,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 >
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
-                    {fantasia && <span className="mini-launch-debug">DEV</span>}
+                    {(fantasia || chronicle) && <span className="mini-launch-debug">DEV</span>}
                     {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>

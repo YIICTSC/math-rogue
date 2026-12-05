@@ -6,6 +6,7 @@ import { FLIGHT_COMBAT_LOG_KEY, FLIGHT_LOG_KEY, FLIGHT_ROUTE_LOG_KEY } from './m
 import { clearAllSchoolTrpgSaves } from './mini-games/school-trpg/schoolTrpgSave';
 import { FRONTIER_TITLE } from './mini-games/school-trpg/frontierTitle';
 import { RUSH_BEST_KEY, STORY_KEY } from './mini-games/after-school-rush/rules';
+import { clearChronicleSave } from './mini-games/re-chronicle/save';
 
 export interface MiniGameConfig {
   id: string;
@@ -57,6 +58,26 @@ export const FANTASIA_DEBUG_GAME: MiniGameConfig = {
   icon: Mountain,
   clearAction: () => localStorage.removeItem('gakuro-fantasia:save:v1'),
 };
+
+export const RE_CHRONICLE_DEBUG_GAME: MiniGameConfig = {
+  id: 'RE_CHRONICLE',
+  name: 'GAKURO RE:CHRONICLE',
+  titleLines: ['GAKURO', 'RE:CHRONICLE'],
+  description: '失われた世界の記憶',
+  screen: GameScreen.MINI_GAME_RE_CHRONICLE,
+  threshold: 0,
+  typeLabel: 'DEBUG · ACTION RPG',
+  typeColor: 'bg-amber-950',
+  glowColor: 'rgba(240,179,97,0.52)',
+  icon: Compass,
+  clearAction: clearChronicleSave,
+};
+
+export const DEBUG_MINI_GAMES = [FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
+
+export function isDebugMiniGameScreen(screen: GameScreen): boolean {
+  return DEBUG_MINI_GAMES.some(game => game.screen === screen);
+}
 
 export const MINI_GAMES: MiniGameConfig[] = [
   {

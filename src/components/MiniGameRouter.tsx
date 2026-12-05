@@ -2,8 +2,10 @@ import IllustratedMiniGameEntry from '../mini-games/shared/IllustratedMiniGameEn
 
 import React from 'react';
 import { deferredScreen } from '../utils/deferredScreen';
+import { isDebugMiniGameScreen } from '../miniGameConfig';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'));
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
 const GakuroFantasia = deferredScreen(() => import('../mini-games/gakuro-fantasia/GakuroFantasia'));
@@ -77,6 +79,7 @@ export interface MiniGameComponentProps {
  */
 const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComponentProps>>> = {
     [GameScreen.MINI_GAME_FLIGHT_SCHOOL]: FlightSchool,
+    [GameScreen.MINI_GAME_RE_CHRONICLE]: ReChronicle,
     [GameScreen.MINI_GAME_KOTOBA_LIFE]: KotobaLife,
     [GameScreen.MINI_GAME_GAKURO_ISLAND]: GakuroIsland,
     [GameScreen.MINI_GAME_GAKUROGEAR]: GakuroGear,
@@ -105,7 +108,7 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
 
 const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
     const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
-    if (isFantasia && debugMode !== true) {
+    if (isDebugMiniGameScreen(screen) && debugMode !== true) {
         const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
         return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable>
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
