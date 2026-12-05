@@ -1,5 +1,6 @@
-import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, ROOMS, STAR_RELAYS, canUsePassage, type Block, type Point } from './world.ts';
+import { ALL_RELAYS, roomBit, routeBit, type ChronicleProgress, type RoomId } from './save.ts';
+import { AKARI_MEETING, BASEMENT_GATE, CHRONICLE_BODY_HEIGHT, PRISM_GATE, ROOMS, STAR_RELAYS, canUsePassage, type Block, type Point } from './world.ts';
+import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
@@ -7,7 +8,6 @@ export const VIEW_HEIGHT = 360;
 export const PORTRAIT_WIDTH = 420;
 export const TICK_RATE = 60;
 const HALF_BODY = 9;
-const BODY_HEIGHT = 31;
 const RUN_SPEED = 3.25;
 const JUMP_SPEED = -8.7;
 const GRAVITY = .50;
@@ -34,16 +34,18 @@ type Actor = Point & {
 };
 type Guardian = Point & { kind: 'academy' | 'root'; hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number };
 export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
-  | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated';
+  | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
+  | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
-  | 'recruit' | 'hatchLocked' | 'sluiceLocked';
-type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap'; age: number };
+  | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory';
+type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard'; age: number };
 export type Game = {
   progress: ChronicleProgress;
   player: Actor;
   guardian: Guardian | null;
+  prism: Prism | null;
   star: Projectile | null;
   wave: Projectile | null;
   swapQueued: boolean;
@@ -61,6 +63,7 @@ const solids = Object.fromEntries(Object.entries(ROOMS).map(([id, room])=>[
   id, [[0, room.floor, room.width, VIEW_HEIGHT-room.floor], ...room.platforms],
 ])) as Record<RoomId, Block[]>;
 const basementClosed: Block[] = [...solids.basement, BASEMENT_GATE];
+const cavernClosed: Block[] = [...solids.cavern, PRISM_GATE];
 const root = { x: 777, y: 300, hp: 3 };
 function guardianAt(progress: ChronicleProgress): Guardian | null {
   if (progress.room === 'basement' && !progress.rootDefeated) {
@@ -83,8 +86,8 @@ const ease = (v: number, final: number, speed: number) => v + clamp(final-v, -sp
 export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH): Game {
   const room=ROOMS[progress.room];
   return {
-    progress: { ...progress }, player: newActor(room.save),
-    guardian: guardianAt(progress), star: null, wave: null, swapQueued: false,
+    progress: { ...progress, visited: progress.visited | roomBit(progress.room) }, player: newActor(room.save),
+    guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
   };
@@ -114,13 +117,17 @@ export function interactionAt(game: Game): Interaction | null {
   const passage = nearbyPassage(game);
   if (passage) {
     if (passage.requires === 'leap') return canUsePassage(progress, passage) ? 'hatch' : 'hatchLocked';
-    if (passage.requires === 'sluice') return canUsePassage(progress, passage) ? 'shortcut' : 'sluiceLocked';
+    if (passage.requires === 'sluice') return canUsePassage(progress, passage) ?
+      (passage.link === 'sluice' ? 'shortcut' : 'passage') : 'sluiceLocked';
+    if (passage.requires === 'prism' && !canUsePassage(progress, passage)) return 'prismLocked';
+    if (passage.requires === 'roots' && !canUsePassage(progress, passage)) return 'rootsLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
+    if (progress.room === 'tree' && !progress.treeMemory) return 'treeMemory';
   }
   return null;
 }
@@ -138,7 +145,7 @@ function interact(game: Game) {
     case 'shortcut': {
       const passage = nearbyPassage(game);
       if (!passage || !canUsePassage(game.progress, passage)) return;
-      const next = createChronicle({ ...game.progress, room: passage.to }, game.viewWidth);
+      const next = createChronicle({ ...game.progress, room: passage.to, discovered: game.progress.discovered | routeBit(passage.link) }, game.viewWidth);
       next.player = { ...newActor(passage.spawn), hearts: game.player.hearts, face: game.player.face };
       next.camera = cameraPosition(next);
       Object.assign(game, next, { tick: game.tick, saveNeeded: true });
@@ -151,16 +158,21 @@ function interact(game: Game) {
       break;
     case 'leap': game.progress.leap = true; game.saveNeeded = true; tell(game, 'leap'); break;
     case 'memory': game.progress.recovered = true; game.saveNeeded = true; tell(game, 'memory'); break;
+    case 'treeMemory': game.progress.treeMemory = true; game.saveNeeded = true; tell(game, 'treeMemory'); break;
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
+    case 'prismLocked':
+    case 'rootsLocked':
       tell(game, action);
       break;
   }
 }
 
 function currentBlocks(progress: ChronicleProgress) {
-  return progress.room === 'basement' && progress.relays !== ALL_RELAYS ? basementClosed : solids[progress.room];
+  if (progress.room === 'basement' && progress.relays !== ALL_RELAYS) return basementClosed;
+  if (progress.room === 'cavern' && !progress.prismDefeated) return cavernClosed;
+  return solids[progress.room];
 }
 
 function moveActor(p: Actor, progress: ChronicleProgress) {
@@ -169,7 +181,7 @@ function moveActor(p: Actor, progress: ChronicleProgress) {
   const beforeX=p.x;
   p.x=clamp(p.x+p.vx,HALF_BODY,ROOMS[room].width-HALF_BODY);
   for (const [x,y,w,h] of blocks){
-    if (p.y<=y || p.y-BODY_HEIGHT>=y+h) continue;
+    if (p.y<=y || p.y-CHRONICLE_BODY_HEIGHT>=y+h) continue;
     if (p.vx>0 && beforeX+HALF_BODY<=x && p.x+HALF_BODY>x){p.x=x-HALF_BODY;p.vx=0;p.dash=0;}
     if (p.vx<0 && beforeX-HALF_BODY>=x+w && p.x-HALF_BODY<x+w){p.x=x+w+HALF_BODY;p.vx=0;p.dash=0;}
   }
@@ -179,7 +191,7 @@ function moveActor(p: Actor, progress: ChronicleProgress) {
   for (const [x,y,w,h] of blocks){
     if (p.x+HALF_BODY<=x || p.x-HALF_BODY>=x+w) continue;
     if (p.vy>=0 && beforeY<=y && p.y>=y){p.y=y;p.vy=0;p.grounded=true;}
-    else if (p.vy<0 && beforeY-BODY_HEIGHT>=y+h && p.y-BODY_HEIGHT<=y+h){p.y=y+h+BODY_HEIGHT;p.vy=0;}
+    else if (p.vy<0 && beforeY-CHRONICLE_BODY_HEIGHT>=y+h && p.y-CHRONICLE_BODY_HEIGHT<=y+h){p.y=y+h+CHRONICLE_BODY_HEIGHT;p.vy=0;}
   }
 }
 
@@ -215,6 +227,42 @@ function crosses(x: number, next: number, at: number, halfWidth: number) {
   return Math.min(x, next) <= at + halfWidth && Math.max(x, next) >= at - halfWidth;
 }
 
+function prismHit(game: Game, strike: PrismStrike) {
+  if (strike === 'miss') return false;
+  game.burst = { x: PRISM_X, y: 257, kind: strike === 'guarded' ? 'guard' : strike === 'defeated' ? 'shatter' : 'star', age: 0 };
+  if (strike !== 'guarded') game.hitStop = strike === 'fractured' ? 8 : 3;
+  if (strike === 'fractured') tell(game, 'prismBroken');
+  if (strike === 'defeated') {
+    game.prism = null;
+    game.progress.prismDefeated = true;
+    game.saveNeeded = true;
+    tell(game, 'prismDefeated');
+  }
+  return true;
+}
+
+function fightPrism(game: Game) {
+  const prism = game.prism, p = game.player;
+  if (!prism) return;
+  if (game.progress.hero === 'ronin' && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
+    prismHit(game, strikePrism(prism, p.x - p.face * 9, p.x + p.face * 48, p.y - 14))) {
+    p.swingConnected = true;
+    return;
+  }
+  const hit = stepPrism(prism, p);
+  if (hit && !p.invulnerable) hurtPlayer(game, hit);
+}
+
+function discoverPassages(game: Game) {
+  const { progress, player } = game;
+  for (const { link, at } of ROOMS[progress.room].passages) {
+    const bit = routeBit(link);
+    if ((progress.discovered & bit) || Math.abs(player.x-at.x)>118 || Math.abs(player.y-at.y)>95) continue;
+    progress.discovered |= bit;
+    game.saveNeeded = true;
+  }
+}
+
 function advanceStar(game: Game) {
   const star = game.star;
   if (!star) return;
@@ -222,6 +270,10 @@ function advanceStar(game: Game) {
   const blocked = currentBlocks(game.progress).some(([x, y, w, h]) =>
     star.y >= y && star.y < y + h && crosses(star.x, next, x + w / 2, w / 2));
   if (--star.life === 0 || blocked || next < 0 || next > ROOMS[game.progress.room].width) {
+    game.star = null;
+    return;
+  }
+  if (game.prism && prismHit(game, strikePrism(game.prism, star.x, next, star.y))) {
     game.star = null;
     return;
   }
@@ -342,11 +394,13 @@ export function stepChronicle(game: Game, input: Input) {
   advanceStar(game);
   advanceWave(game);
   fight(game);
+  fightPrism(game);
   if(!p.hearts){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');
     return;
   }
+  discoverPassages(game);
   if(input.interact)interact(game);
   game.camera+=(cameraPosition(game)-game.camera)*.13;
 }

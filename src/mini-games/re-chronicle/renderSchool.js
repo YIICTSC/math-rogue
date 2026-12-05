@@ -6,6 +6,7 @@ import {
 import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
 import { AKARI_MEETING, ROOMS, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
+import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -24,7 +25,7 @@ const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -52,6 +53,10 @@ const basementEnv={
   fog:{near:[.025,.047,.071],far:[.047,.084,.12],start:.55,strength:.24},
   bloom:{threshold:.78,intensity:.55,radius:6,halo:.08},
 };
+const cavernEnv={...basementEnv,ambient:{near:[.27,.32,.47],far:[.24,.28,.43]},
+  fog:{near:[.025,.042,.087],far:[.052,.074,.135],start:.55,strength:.24}};
+const treeEnv={...schoolEnv,ambient:{near:[.34,.30,.43],far:[.44,.36,.61]},
+  sun:{dir:[.42,.92],color:[1,.74,.52],intensity:.78}};
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
   return [[x,y+h],[x,y+24],[x+5,y+8],[x+shoulder,y],
@@ -229,7 +234,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -411,10 +416,15 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
       const underground=progress.room==='basement';
+      const deep=progress.room==='cavern'||progress.room==='tree';
       if(progress.room!==current){
         current=progress.room;
-        if(!baked.has(current))baked.set(current,underground?buildBasement(viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
-        renderer.setEnvironment(underground?basementEnv:schoolEnv);
+        if(!baked.has(current)) {
+          const scene=underground?buildBasement(viewWidth,VIEW_HEIGHT):deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):
+            buildSchool(current,panorama,viewWidth);
+          baked.set(current,scene);
+        }
+        renderer.setEnvironment(underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
         renderer.setLayers(baked.get(current).layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
@@ -425,6 +435,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(!progress.akariJoined && AKARI_MEETING.x>camera-40 && AKARI_MEETING.x<camera+viewWidth+40){
           drawAkari(r,akari,{...AKARI_MEETING,face:-1,grounded:true},t,motion,true);
         }
+      }else if(deep){
+        drawDeepWorld(r,game,viewWidth,motion);
       }else{
         fx.style({blend:'add',lit:false,z:.50});
         for(let i=0;i<5;i++){
@@ -439,7 +451,10 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       const resting=room.save;
       crystal(r,resting.x,resting.y-26,t,true);
       const memory=room.memory;
-      if(memory && (hall?!progress.recovered:!progress.leap))crystal(r,memory.x,memory.y-18,t,hall?progress.leap:progress.cleared);
+      if(memory){
+        const remaining=hall?!progress.recovered:current==='tree'?!progress.treeMemory:!progress.leap;
+        if(remaining)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:current==='tree'||progress.cleared);
+      }
       if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
         if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);

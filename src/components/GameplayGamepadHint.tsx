@@ -3,7 +3,7 @@ import type { GameplayMode } from '../hooks/useGameplayGamepad';
 const hints: Record<GameplayMode, string> = {
   'gakuro-island-museum': 'LS / D-pad: Walk · A: Inspect exhibit',
   'gakuro-island': 'LS / D-pad: Walk · A: Interact · Y: Island notebook',
-  're-chronicle': 'LS / D-pad: Move · A: Jump · B: Dash · X: Slash · Y: Examine · LB: Switch hero · RB: Lesson',
+  're-chronicle': 'LS / D-pad: Move · A: Jump · B: Dash · X: Slash · Y: Examine · LB: Switch hero · RB: Lesson · View: Map',
   'pixel-rpg': 'LS / D-pad: Move · A: Interact · B / Y: Journal · X: World map · LB / RB: Dash',
   'flight-school': 'LS / D-pad: Steer and pitch · A: Primary · B: Brake / Hover · X: View · Menu: Pause',
   'mini-rush': 'D-pad: Move / Aim · A / B: Actions · Menu: Pause',

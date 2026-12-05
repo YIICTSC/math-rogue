@@ -5,6 +5,8 @@ import { chromium } from 'playwright';
 
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
+const room = process.env.RC_SCENE ?? 'basement';
+assert(['basement','cavern','tree'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -21,7 +23,7 @@ try {
     body: '<!doctype html><canvas width="640" height="360"></canvas>',
   }));
   await page.goto(fixture.href);
-  const result = await page.evaluate(async names => {
+  const result = await page.evaluate(async ({ names, room }) => {
     const folder = '/src/mini-games/re-chronicle/';
     const [{ openSchool }, { createChronicle }, { newChronicleProgress }] = await Promise.all([
       import(folder + 'renderSchool.js'),
@@ -32,35 +34,43 @@ try {
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
     const scene = createChronicle({
-      ...newChronicleProgress(), room: 'basement', cleared: true, leap: true,
-      akariJoined: true, hero: 'akari', relays: 1,
+      ...newChronicleProgress(), room, cleared: true, leap: true,
+      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree',
     });
     scene.tick = 180;
-    scene.camera = 411;
-    scene.player.x = 583;
-    scene.player.y = 225;
-    scene.star = { x: 614, y: 206, vx: 8, life: 13 };
+    scene.camera = room==='basement'?411:room==='cavern'?743:380;
+    scene.player.x = room==='basement'?583:room==='cavern'?903:641;
+    scene.player.y = room==='tree'?216:225;
+    if(room==='basement')scene.star = { x: 614, y: 206, vx: 8, life: 13 };
+    if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
     const renderedMs = Math.round(performance.now() - start);
     try {
       const images = names.map(name => ({ name, data: gallery.captureFrame(name) }));
       images.push({ name: 'final-4x', data: gallery.captureFrame('final', 4) });
-      return { images, renderedMs };
+      let bossRendered=true;
+      if(scene.prism){
+        scene.prism=null;
+        gallery.draw(scene);
+        bossRendered=gallery.captureFrame('final')!==images[0].data;
+      }
+      return { images, renderedMs, bossRendered };
     } finally {
       gallery.dispose();
     }
-  }, views);
+  }, { names:views, room });
   const keys = new Set();
   for (const { name, data } of result.images) {
     const png = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
     assert.equal(png.toString('ascii', 12, 16), 'IHDR');
     assert.equal(png.readUInt32BE(16), name === 'final-4x' ? 2560 : 640);
     assert.equal(png.readUInt32BE(20), name === 'final-4x' ? 1440 : 360);
-    await writeFile(join(output, `undercroft-${name}.png`), png);
+    await writeFile(join(output, `${room==='basement'?'undercroft':room}-${name}.png`), png);
     keys.add(data);
   }
+  assert(result.bossRendered, 'Removing the boss must change the cavern render');
   assert(keys.size >= 7, 'The major G-buffer and lighting views should contain distinct image data');
-  console.log(`PASS 10 PixelCore views and 4x final. First draw CPU time: ${result.renderedMs} ms (SwiftShader).`);
+  console.log(`PASS ${room} · 10 PixelCore views and 4x final. First draw CPU time: ${result.renderedMs} ms (SwiftShader).`);
 } finally {
   await browser.close();
 }

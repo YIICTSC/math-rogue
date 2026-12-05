@@ -1,8 +1,13 @@
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
-export const ROOM_IDS = ['hall', 'court', 'basement'] as const;
+export const ROOM_IDS = ['hall', 'court', 'basement', 'cavern', 'tree'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
+export const ROUTE_IDS = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots'] as const;
+export type RouteId = typeof ROUTE_IDS[number];
+
+export const roomBit = (room: RoomId) => 1 << ROOM_IDS.indexOf(room);
+export const routeBit = (route: RouteId) => 1 << ROUTE_IDS.indexOf(route);
 
 export type ChronicleProgress = {
   room: RoomId;
@@ -14,37 +19,68 @@ export type ChronicleProgress = {
   hero: HeroId;
   relays: number;
   rootDefeated: boolean;
+  prismDefeated: boolean;
+  treeMemory: boolean;
+  visited: number;
+  discovered: number;
 };
 
 export const newChronicleProgress = (): ChronicleProgress => ({
   room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
+  prismDefeated: false, treeMemory: false, visited: roomBit('hall'), discovered: 0,
 });
+
+function validMask(value: unknown, count: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < (1 << count);
+}
 
 export function readChronicleSave(): ChronicleProgress | null {
   try {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (![1, 2, 3].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
-    const base = { ...newChronicleProgress(), room, cleared, leap, recovered, studied };
+    if (save.version < 3 && (room === 'cavern' || room === 'tree')) return null;
+    const oldSawCourt = cleared || room === 'court' || room === 'basement';
+    const base = {
+      ...newChronicleProgress(), room, cleared, leap, recovered, studied,
+      visited: roomBit('hall') | roomBit(room) | (oldSawCourt ? roomBit('court') : 0),
+      discovered: oldSawCourt ? routeBit('academy') : 0,
+    };
     if (save.version === 1) return room === 'basement' ? null : base;
 
     const { akariJoined, hero, relays, rootDefeated } = save;
     if (typeof akariJoined !== 'boolean' || typeof rootDefeated !== 'boolean') return null;
     if (hero !== 'ronin' && hero !== 'akari') return null;
-    if (!Number.isInteger(relays) || relays < 0 || relays > ALL_RELAYS) return null;
+    if (!validMask(relays, 2)) return null;
     if ((!leap && (akariJoined || rootDefeated)) || (!akariJoined && (hero === 'akari' || relays > 0))) return null;
-    return { ...base, akariJoined, hero, relays, rootDefeated };
+    const party = { ...base, akariJoined, hero, relays, rootDefeated };
+    if (save.version === 2) {
+      if (room === 'basement' || akariJoined || rootDefeated) {
+        party.visited |= roomBit('basement');
+        party.discovered |= routeBit('hatch');
+      }
+      if (relays === ALL_RELAYS) party.discovered |= routeBit('sluice');
+      return party;
+    }
+
+    const { prismDefeated, treeMemory, visited, discovered } = save;
+    if (typeof prismDefeated !== 'boolean' || typeof treeMemory !== 'boolean') return null;
+    if (!validMask(visited, ROOM_IDS.length) || !validMask(discovered, ROUTE_IDS.length)) return null;
+    if (!(visited & roomBit(room)) || !(visited & roomBit('hall'))) return null;
+    if ((room === 'cavern' || (visited & roomBit('cavern')) || prismDefeated) && relays !== ALL_RELAYS) return null;
+    if ((room === 'tree' || (visited & roomBit('tree')) || treeMemory) && !prismDefeated) return null;
+    return { ...party, prismDefeated, treeMemory, visited, discovered };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ version: 2, ...progress }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ version: 3, ...progress }));
     return true;
   } catch { return false; }
 }
