@@ -28,7 +28,7 @@ import LandscapeCompass from './LandscapeCompass';
 import {audioService} from '../services/audioService';
 import {LandscapeScene} from './landscapeScene';
 import {WORLD_SCALE,legacyRegion,landscapeEnvironment,waterProfile,landmarkBlock} from './worldLandscape';
-import {VoxelWorkshopPanel} from './VoxelWorkshopPanel';
+import {VoxelIcon,VoxelWorkshopPanel} from './VoxelWorkshopPanel';
 import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRendering';
 import { TransportModels } from './transportRendering';
 import {EarthNightLighting} from './earthWorld/earthNightLighting';
@@ -1437,7 +1437,7 @@ export default function WorldScene3D(props: SceneProps) {
   const water=me&&voxelWater(props.world,me.position3D?.x??me.x+.5,me.position3D?.z??me.y+.5,feet);
   const canDescend=!!me?.creativeFlight||!!water&&feet<water.surface;
   const buildTap=(action:()=>void)=>multiTouchAction(action,'pan-y');
-  const blockIcon=(block:Block)=><svg viewBox="0 0 32 32" aria-hidden="true"><path fill={VOXEL_COLORS[block]} d="M16 2 30 9v15L16 31 2 24V9z"/><path fill="#ffffff40" d="m16 2 14 7-14 7L2 9z"/><path fill="#00000030" d="m16 16 14-7v15l-14 7z"/></svg>;
+  const blockIcon=(block:Block)=><VoxelIcon block={block}/>;
   return <div className="rpg-world-3d" ref={host}>
   <div className={building?'rpg-world-controls':undefined}>
   {labPreview&&<div className="code-lab-camera-controls" aria-label={L('試運転のカメラ','Preview camera','ためす せかいの カメラ')}>

@@ -11,7 +11,7 @@ import './voxelWorkshop.css';
 import type {World} from './engine';
 import type {LanguageMode} from '../types';
 import {trans} from '../utils/textUtils';
-import {VOXEL_CATALOG,CATALOG_BLOCKS,BLOCK_GROUPS,WORKSHOP_RECIPES,ALL_MATERIAL_NAMES,type CatalogBlock,type VoxelItem} from './voxelCatalog';
+import {VOXEL_CATALOG,CATALOG_BLOCKS,BLOCK_GROUPS,WORKSHOP_RECIPES,ALL_MATERIAL_NAMES,type CatalogBlock,type BlockGroup,type BlockShape,type VoxelItem} from './voxelCatalog';
 import {nearbyWorkshop,workshopStatus,activeTools,irrigatedPlot,type WorkshopAction} from './voxelWorkshop';
 import {voxelKey} from './voxel';
 import {CROPS} from './farm/catalog';
@@ -19,8 +19,17 @@ import {plotPosition} from './farm/land';
 import {copy} from './town/catalog';
 import {assetUrl} from '../utils/assetPaths';
 import { WorkshopItemArt } from './WorkshopItemArt';
+import {hasVoxelBlockThumbnail,VoxelBlockThumbnail} from './VoxelBlockThumbnail';
 
-export function VoxelIcon({block}:{block:string}){if(['shovel','axe','pickaxe','hoe'].includes(block))return <img className="voxel-item-icon" src={assetUrl(`images/rpg/workshop/${block}-v1.webp`)} alt=""/>;return <WorkshopItemArt block={block}/>;}
+const materialGroups:readonly BlockGroup[]=['wood','stone','glass','color','natural','workshop','farm','circuit','machines','railway','logistics','fluids','alchemy'];
+const shapeOrder:Partial<Record<BlockShape,number>>={cube:0,slab:1,stairs:2,fence:3,pane:4};
+const browseBlocks=[...CATALOG_BLOCKS].sort((a,b)=>{
+ const left=VOXEL_CATALOG[a],right=VOXEL_CATALOG[b];
+ return materialGroups.indexOf(left.group)-materialGroups.indexOf(right.group)||
+  (shapeOrder[left.shape]??5)-(shapeOrder[right.shape]??5);
+});
+
+export function VoxelIcon({block}:{block:string}){if(['shovel','axe','pickaxe','hoe'].includes(block))return <img className="voxel-item-icon" src={assetUrl(`images/rpg/workshop/${block}-v1.webp`)} alt=""/>;return hasVoxelBlockThumbnail(block)?<VoxelBlockThumbnail block={block} fallback={<WorkshopItemArt block={block}/>}/>:<WorkshopItemArt block={block}/>;}
 export function VoxelWorkshopPanel({world,selfId,languageMode,send,onChoose,onClose,onBlueprintPreview,initial='materials'}:{world:World;selfId:string;languageMode:LanguageMode;send:(a:WorkshopAction|ResearchAction|BlueprintAction|SandboxAction)=>void;onChoose:(b:CatalogBlock)=>void;onClose:()=>void;onBlueprintPreview?:(value:BlueprintPreview)=>void;initial?:string}){
  const me=world.players[selfId],bag=me.life?.bag??{},farm=world.farm?.people[selfId],root=useRef<HTMLElement>(null);
  const [tab,setTab]=useState(initial),[query,setQuery]=useState(''),[group,setGroup]=useState('all'),[owned,setOwned]=useState(false),[batch,setBatch]=useState(1);
@@ -48,7 +57,7 @@ export function VoxelWorkshopPanel({world,selfId,languageMode,send,onChoose,onCl
  const matches=(s:string)=>s.toLowerCase().includes(query.trim().toLowerCase());
  const recipeGroup=(r:typeof WORKSHOP_RECIPES[number])=>VOXEL_CATALOG[r.output as CatalogBlock]?.group??(/^(minecart|rowboat|cargo_boat|bamboo_raft|cargo_raft|glider_)/.test(r.output)?'railway':r.output.includes('bucket')?'fluids':/draught|essence|imprint_book/.test(r.output)?'alchemy':r.output==='crystal_powder'?'circuit':r.output==='fertilizer'||r.output==='bottled_honey'?'farm':'workshop');
  const recipeAmount=(r:typeof WORKSHOP_RECIPES[number])=>r.tier||r.output==='hoe'?1:batch;
- const materialList=CATALOG_BLOCKS.filter(b=>(group==='all'||VOXEL_CATALOG[b].group===group)&&(!owned||(bag[b]||0)>0)&&(matches(name(b))||matches(b)));
+ const materialList=browseBlocks.filter(b=>(group==='all'||VOXEL_CATALOG[b].group===group)&&(!owned||(bag[b]||0)>0)&&(matches(name(b))||matches(b)));
  const recipeList=WORKSHOP_RECIPES.filter(r=>(craftGroup==='all'||recipeGroup(r)===craftGroup)&&(!readyOnly||workshopStatus(world,me,r,recipeAmount(r))==='ready')&&(matches(recipeName(r))||matches(r.id)||matches(name(r.output))));
  const activeMaterial=materialList.find(b=>b===selectedMaterial);
  const activeRecipe=recipeList.find(r=>r.id===selectedRecipe);
@@ -69,7 +78,7 @@ export function VoxelWorkshopPanel({world,selfId,languageMode,send,onChoose,onCl
     onPreview={onBlueprintPreview ? value=>{onBlueprintPreview(value);onClose();} : undefined}/>}
   {inventoryTab&&<div className="voxel-inventory-layout" data-selected={!!(activeMaterial||activeRecipe)}>
    <div className="voxel-inventory-list" key={tab}>
-    {tab==='materials'?<div className="voxel-material-grid voxel-slot-grid">{materialList.map(b=><button className="voxel-slot" key={b} data-material={b} data-item-name={name(b)} data-item-count={bag[b]||0} aria-label={name(b)} aria-pressed={activeMaterial===b} title={name(b)} onClick={()=>setSelectedMaterial(b)}><VoxelIcon block={b}/><span className="voxel-slot-count">{bag[b]||0}</span></button>)}</div>:<div className="voxel-recipe-grid voxel-slot-grid">{recipeList.map(r=>{const status=workshopStatus(world,me,r,recipeAmount(r));return <article key={r.id} data-material={r.output} data-recipe={r.id}><button className="voxel-slot" data-ready={status==='ready'} aria-pressed={activeRecipe?.id===r.id} aria-label={recipeName(r)+' ×'+r.count*recipeAmount(r)} title={recipeName(r)} onClick={()=>setSelectedRecipe(r.id)}><VoxelIcon block={r.output}/><span className="voxel-slot-count">×{r.count*recipeAmount(r)}</span>{status!=='ready'&&<span className="voxel-slot-lock" aria-hidden="true">!</span>}</button></article>;})}</div>}
+    {tab==='materials'?<div className="voxel-material-grid voxel-slot-grid">{materialList.map(b=><button className="voxel-slot" key={b} data-material={b} data-item-name={name(b)} data-item-count={bag[b]||0} aria-label={name(b)} aria-pressed={activeMaterial===b} title={name(b)} onClick={()=>setSelectedMaterial(b)}><VoxelIcon block={b}/>{(bag[b]||0)>0&&<span className="voxel-slot-count">{bag[b]}</span>}</button>)}</div>:<div className="voxel-recipe-grid voxel-slot-grid">{recipeList.map(r=>{const status=workshopStatus(world,me,r,recipeAmount(r));return <article key={r.id} data-material={r.output} data-recipe={r.id}><button className="voxel-slot" data-ready={status==='ready'} aria-pressed={activeRecipe?.id===r.id} aria-label={recipeName(r)+' ×'+r.count*recipeAmount(r)} title={recipeName(r)} onClick={()=>setSelectedRecipe(r.id)}><VoxelIcon block={r.output}/><span className="voxel-slot-count">×{r.count*recipeAmount(r)}</span>{status!=='ready'&&<span className="voxel-slot-lock" aria-hidden="true">!</span>}</button></article>;})}</div>}
     {!(tab==='materials'?materialList.length:recipeList.length)&&<p className="voxel-empty">{L('該当するアイテムがありません。','No matching items.','あてはまるアイテムがありません。')}</p>}
    </div>
    <aside className="voxel-selection" aria-label={L('アイテム詳細','Item details','アイテムしょうさい')}>

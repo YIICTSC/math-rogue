@@ -109,3 +109,16 @@
  .voxel-compact .voxel-inventory-layout[data-selected=false]{grid-template-columns:minmax(0,1fr)}
  .voxel-workshop.voxel-compact>footer{font-size:10px}
 }
+
+/* Offline renders of the original game geometry: one cached image for the whole catalog. */
+.voxel-3d-thumbnail{display:inline-block;width:32px;height:32px;aspect-ratio:1;flex:none;position:relative;overflow:hidden;pointer-events:none;vertical-align:middle}
+.voxel-3d-thumbnail>img{position:absolute;display:block;max-width:none;max-height:none;object-fit:fill;pointer-events:none;}
+.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot>.voxel-3d-thumbnail{width:94%;height:94%;max-width:58px;max-height:58px}
+.voxel-compact .voxel-slot-grid .voxel-slot[data-ready=false]>.voxel-3d-thumbnail{opacity:.55}
+.voxel-compact .voxel-detail-heading>.voxel-3d-thumbnail{width:42px;height:42px}
+.rpg-voxel-slots button>.voxel-3d-thumbnail,.rpg-voxel-slots button>svg{width:25px;height:25px}
+.rpg-voxel-palette-button>.voxel-3d-thumbnail{width:24px;height:24px}
+.item-menu-slot>.voxel-3d-thumbnail{width:36px;height:36px}
+@media(max-height:390px) and (orientation:landscape){
+ .rpg-voxel-slots button>.voxel-3d-thumbnail{width:20px;height:20px}
+}
