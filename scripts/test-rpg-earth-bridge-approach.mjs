@@ -55,7 +55,8 @@ try{
       requests.push({x,z});return o.missing?undefined:make(Math.floor(x),Math.floor(z));
    });
    assert.deepEqual(old,baseline,'Never mutate input DEM');
-   assert(requests.length<=10,'Cross-chunk read scope is bounded per landing');
+   const knownSource=shapes.some(s=>s.tags.bridge&&s.tags['earth:vector-id']);
+   assert(requests.length<=(knownSource?240:10),'Cross-chunk read scope is bounded per bridge');
    return made;
  }
  const get=(c,x,z)=>{const i=atlas.earthChunkAt(x,z).index;return {h:c.heights[i],d:c.deck[i],w:c.water[i],cover:c.cover[i],rail:c.track[i]};};
@@ -111,5 +112,61 @@ try{
  }finally{renderer.dispose();}
  good.voxels.edits['12,7,7']='stone';good.voxels.revision++;
  assert.deepEqual(drive.earthRoadDriveStep(good,{x:11.5,y:use(newChunks,11,7).d,z:7.5},1,0),{ok:false,reason:'obstacle'});
+ // Source-backed short spans grade their own dry ends, including when
+ // a wider mapped street forms a T junction. Unrelated fields/roads and
+ // freshwater remain at their authoritative terrain levels.
+ const ids=(name,s)=>({...s,tags:{...s.tags,'earth:vector-id':'streets:'+name}});
+ const tagged=[ids('near',land),ids('track',line(48,[19,-6],[19,15],{highway:'track',width:2})),
+   ids('deck',bridge),ids('far',far),stream];
+ const dip=(x,z)=>z===7&&x>=17&&x<21?3:5;
+ const normalized=await Promise.all([0,1,2,3].map(x=>gen(x,tagged,{h:dip})));
+ const refs=await Promise.all([0,1,2,3].map(x=>gen(x,tagged,{h:dip,project:{...project,designVersion:undefined}})));
+ const normalizedWorld=build(normalized);
+ const p0={x:5.5,y:5,z:7.5},p1={x:46.5,y:5,z:7.5};
+ assert.deepEqual(travel(normalizedWorld,p0,1),{p:p1,bad:undefined});
+ assert.deepEqual(travel(normalizedWorld,p1,-1),{p:p0,bad:undefined});
+ for(const x of cells){
+  const a=use(refs,x,7),b=use(normalized,x,7);
+  assert.equal(b.w,a.w,'Never reshape freshwater');
+  assert.equal(b.h,a.h,'Bridge-local grade does not change ground or nearby road');
+  if(a.w!==raster.MISSING_HEIGHT)assert(b.d>=b.w+3,'Retain three blocks of clearance');
+  assert.equal(use(normalized,x,2).h,use(refs,x,2).h,'Never reshape off-road terrain');
+ }
+ const normalizedMesh=new mesh.EarthChunkMeshes(scene,false);
+ try{
+  for(let i=0;i<4;i++)normalizedMesh.update(normalizedWorld,16,7);
+  scene.updateMatrixWorld(true);
+  for(const x of [16,17,18,19,22,32,36]){
+   const y=use(normalized,x,7).d;
+   const ray=new Raycaster(new Vector3(x+.5,100,7.5),new Vector3(0,-1,0));
+   assert.equal(ray.intersectObjects(scene.children,true)[0]?.point.y,y,'Graded deck meshes and physical floor agree');
+   assert.equal(voxel.floorAt(normalizedWorld,x+.5,7.5,y,y),y,'Walking uses the same deck');
+  }
+ } finally {normalizedMesh.dispose();}
+ const [gradedBridge]=helper.earthBridgeProfiles(tagged,width);
+ assert(gradedBridge);
+ assert.equal(await helper.sampleEarthBridgeProfile(gradedBridge,6,async()=>5,()=>false,()=>false),undefined,'No inferred water');
+ assert.equal(await helper.sampleEarthBridgeProfile(gradedBridge,6,async()=>undefined,p=>p.x>20&&p.x<30,()=>false),undefined,'Never guess missing DEM');
+ assert.equal(await helper.sampleEarthBridgeProfile(gradedBridge,6,async()=>5,p=>p.x>20&&p.x<30,()=>true),undefined,'Never reshape water crossing shared by another structure');
+ normalizedWorld.voxels.edits['25,8,7']='stone';normalizedWorld.voxels.revision++;
+ const before={x:24.5,y:8,z:7.5};
+ assert.deepEqual(drive.earthRoadDriveStep(normalizedWorld,before,1,0),{ok:false,reason:'obstacle'},'Authored block still stops the car');
+ const vectorApi=await load('earthWorld/vectorAtlas');
+ const manifest=async()=>new TextEncoder().encode(JSON.stringify({version:1,source:{name:'Tests'},regions:[]}));
+ const nearScope=[-32,-32,48,48],extendedScope=[-64,-64,80,80];
+ async function queryBounds(features,wider='ready',which=project){
+  const queried=[];
+  const source=new vectorApi.EarthVectorSource(which,manifest,undefined,false,undefined,{
+   bytes:0,chunk:async b=>{queried.push(b);return queried.length===1?{state:'ready',features}:
+    {state:wider,features:wider==='ready'?tagged:[]};}
+  });
+  return {queried,result:await source.chunk(0,0)};
+ }
+ assert.deepEqual((await queryBounds([land])).queried,[nearScope],'No wider requests for ordinary roads');
+ assert.deepEqual((await queryBounds([ids('deck',bridge)])).queried,[nearScope,extendedScope]);
+ assert.deepEqual((await queryBounds([ids('deck',bridge)],'ready',{...project,designVersion:undefined})).queried,[nearScope]);
+ const missingExtra=await queryBounds([ids('deck',bridge)],'failed');
+ assert.equal(missingExtra.result.state,'ready','Unready wider tile does not replace normal mapped terrain');
+ assert.equal(missingExtra.result.features.length,1);
  console.log('PASS bridge approach: two directed slopes; actual mesh/voxel/car across seam; bridge height, water, protected and ambiguous junctions unchanged');
 }finally{await vite.close();}
