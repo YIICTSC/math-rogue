@@ -103,3 +103,21 @@
   .rc-keyboard {display:none;}
   .rc-controls .rc-context button {min-height:32px;}
 }
+.rc-relays {display:flex;flex-direction:row;gap:5px;color:#73909b;flex-shrink:0;}
+.rc-relays .rc-lit {color:#ffd68b;filter:drop-shadow(0 0 4px #f3a863);}
+.rc-switch {white-space:nowrap;}
+.rc-switch svg {color:#e9ae82;flex-shrink:0;}
+.rc-meeting {
+  position:absolute;inset:0;z-index:3;display:grid;align-items:center;
+  background-size:cover;background-position:66% center;overflow:auto;
+}
+.rc-meeting-copy {width:min(53%,450px);padding:clamp(12px,3.7vw,48px);}
+.rc-meeting-copy h2 {color:#ffe2aa;font:700 clamp(1.15rem,3vw,2.1rem)/1.12 Georgia,serif;}
+.rc-meeting-copy p {margin:.7rem 0 .8rem;line-height:1.57;font-size:clamp(.72rem,1.9vw,1.02rem);}
+@media (orientation:portrait) {
+  .rc-meeting {align-items:end;background-position:72% center;}
+  .rc-meeting-copy {width:100%;padding:14px;background:#191525e0;}
+}
+@media (orientation:landscape) and (max-height:450px) {
+  .rc-meeting-copy {padding:14px;}
+}

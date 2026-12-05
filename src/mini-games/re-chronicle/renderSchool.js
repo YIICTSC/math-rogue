@@ -3,7 +3,9 @@ import {
   bakeScene, buildPalette, createBiped, createRenderer, formBevel, hexToLinear,
   loopBlink, makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
-import { ROOMS, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
+import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
+import { AKARI_MEETING, ROOMS, canUsePassage } from './world';
+import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -13,13 +15,16 @@ const skin = rampFrom([0x2d1b26, 0x704357, 0xb67369, 0xe9aa83, 0xffdbac], 7);
 const coat = rampFrom([0x101220, 0x232a49, 0x3f5477, 0x668da4, 0xa3bfc5], 7);
 const hair = rampFrom([0x120e1c, 0x232036, 0x3f3851, 0x68536b], 5);
 const trousers = rampFrom([0x111422, 0x202638, 0x373b54, 0x5a627b], 6);
+const redHair = rampFrom([0x301329,0x662339,0xa7373f,0xdf5c4b,0xff9363],6);
+const starCoat = rampFrom([0x31182a,0x6f2437,0xa9333c,0xe3574b,0xf1ae76],7);
+const starBoots = rampFrom([0x35182b,0x59243a,0x95373f,0xd16a54,0xf6d19b],6);
 const sparks = [0xffc77a, 0xffeeac, 0xb9fef1, 0x84dbcc, 0xc2a6eb];
 const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0x76577f,0x847299,0x9d7095,0xb982a0,0xc58b91,0xe49890,0xffb095,0x4a6170];
 const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, twilight, sparks] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -38,6 +43,14 @@ const env = {
   fog: { near: [.055, .05, .091], far: [.12, .085, .16], start: .60, strength: .20 },
   sun: { dir: [-.48, .86], color: [1, .66, .54], intensity: .72 },
   bloom: { threshold: .83, intensity: .53, radius: 7, halo: .10 },
+};
+const schoolEnv={...env,sky:{top:[.045,.035,.085],bottom:[.18,.10,.15]}};
+const basementEnv={
+  ...env, sky:{top:[.009,.018,.030],bottom:[.040,.11,.13]},
+  ambient:{near:[.20,.27,.35],far:[.21,.25,.35]},
+  sun:{dir:[-.43,.92],color:[.44,.62,.87],intensity:.31},
+  fog:{near:[.025,.047,.071],far:[.047,.084,.12],start:.55,strength:.24},
+  bloom:{threshold:.78,intensity:.55,radius:6,halo:.08},
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -156,9 +169,8 @@ function buildSchool(id, panorama, viewWidth) {
             for(let j=0;j<8;j++)props.line(x+4+j*4,278,x+j*4,269-pseudo(x,j)*15,0x61806b);
           }
         }
-        for(const [x,y] of [[room.portal.x,room.portal.y],[room.save.x,room.save.y]]){
-          const gate=x===room.portal.x;
-          const w=gate?62:44,h=gate?88:56;
+        for(const {x,y,gate,small} of [{...room.save,gate:false},...room.passages.map(p=>({...p.at,gate:true,small:!!p.requires}))]){
+          const w=small?41:gate?62:44,h=small?55:gate?88:56;
           props.poly(arch(x-w/2,y-h,w,h),gate?0x62546d:0x5b545d);
           props.poly(arch(x-w/2+5,y-h+7,w-10,h-7),0x252738);
           props.poly(arch(x-w/2+9,y-h+10,w-18,h-10),gate?0x384458:0x294a48);
@@ -217,7 +229,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='hurt'?0xed8189:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -300,54 +312,152 @@ function drawActor(r, hero, p, t, motion){
   }
 }
 
+function drawAkari(r, hero, p, t, motion, waiting=false){
+  const x=Math.round(p.x), y=Math.round(p.y), f=p.face;
+  const running=!waiting && p.grounded && Math.abs(p.vx)>.35;
+  const casting=!waiting && p.attack>0;
+  const reach=casting?(p.attack>21?3:16):9;
+  const bob=motion?Math.round(Math.sin(t*7.5)*2):0;
+  hero.pose.legs=running?'walk':p.grounded?'stand':'kneel';
+  hero.pose.turn=f;
+  hero.pose.stride=(t*(p.dash?4.25:2.75))%1;
+  hero.pose.breath=Math.sin(t*3)*.7;
+  hero.pose.lean=running?.085:casting?.10:0;
+  hero.pose.blink=loopBlink(t,4,3,2);
+  hero.pose.hands[0]=reach;
+  hero.pose.hands[1]=casting?21:16;
+  const b=r.batch.style(actorStyle);
+  const trail=running||p.dash?13:8;
+  // The side ponytail follows the change in momentum one pose behind her head.
+  b.line(x-f*5,y-31,x-f*(trail+3),y-25+bob,5,0x762338);
+  b.line(x-f*7,y-32,x-f*(trail+4),y-28+bob,3,0xd6584c);
+  b.tri(x-f*(trail+4),y-31+bob,x-f*(trail+9),y-19+bob,x-f*(trail-2),y-21,0xa7373f);
+  b.tri(x-f*2,y-26,x-f*(trail+4),y-13+bob,x+f*2,y-17,0x922e42);
+  b.line(x-f*1,y-24,x-f*(trail+1),y-15+bob,1,0xfcbe76);
+  hero.build();
+  if(waiting||p.hurt<13||!motion||p.hurt%3!==0)hero.draw(r,x,y,.35);
+  b.style(eyeStyle).rect(x-f*4,y-31,3,2,0xffd16e);
+  b.rect(x-f*3,y-32,1,4,0xfff0a2);
+  b.rect(x-f*2,y-16,4,2,0xeab273);
+  const tipX=x+(reach+7)*f, tipY=y-(casting?26:25);
+  b.style(actorStyle).line(x+(reach-4)*f,y-7,tipX,tipY,2,0xbc7755);
+  b.style(crystalStyle).line(x+(reach-1)*f,y-12,tipX,tipY,1,0xffce78);
+  const charging=casting && p.attack>21;
+  const fx=r.fx.style({blend:'add',lit:false,z:.32});
+  fx.star(tipX,tipY,charging?7:4,0xffe5a6,charging?.97:.72,1);
+  if(charging)fx.ring(tipX,tipY,7+(p.attack-21)*1.2,1,0xffcb76,.65,.8);
+}
+
+function drawRootGuardian(r, enemy, t){
+  const {x,y,phase,face,hit,hp,timer}=enemy, top=y-31;
+  const b=r.batch.style(actorStyle), waking=phase==='charge';
+  const bark=hit>2?0xffd7a0:0x744859;
+  b.tri(x-30,y,x-8,top,x+9,top-8,bark);
+  b.tri(x+8,top-8,x+28,y,x-24,y,0x4d3447);
+  b.line(x-4,top-1,x-18,y-16,4,bark);
+  b.line(x+7,top+2,x+19,y-10,3,0x96735a);
+  b.line(x-1,top-4,x+face*16,top-13,7,0x633d4c);
+  b.tri(x+face*12,top-13,x+face*23,top-23,x+face*24,top-12,bark);
+  b.tri(x-10,top+9,x-26,top+12,x-25,top+5,0x6c464d);
+  diamond(b.style(eyeStyle),x+face*8,top+4,6,8,waking?0xfcc887:0x8de5c4);
+  const fx=r.fx.style({blend:'add',lit:false,z:.36});
+  if(waking){
+    const charge=1-timer/35;
+    fx.band(x+face*15,y-5,x+face*(44+charge*110),y-5,5,3,0xfc986b,.32);
+    fx.ring(x+face*8,top+4,12+7*charge,1,0xffad68,.38+Math.sin(t*22)*.12,.85);
+  }
+  for(let i=0;i<hp;i++)b.rect(x-8+i*7,top-24,4,2,0xf8b984);
+}
+
+function drawProjectiles(r, star, wave){
+  const fx=r.fx.style({blend:'add',lit:false,z:.34});
+  if(star){
+    const f=Math.sign(star.vx);
+    fx.band(star.x,star.y,star.x-f*18,star.y,7,1,0xffb75e,.77);
+    fx.star(star.x,star.y,7,0xffffcb,1,2);
+    fx.glow(star.x,star.y,18,0xffc869,.23);
+    r.addLight({x:star.x,y:star.y,color:flashLight,intensity:.72,radius:48,kind:'point'});
+  }
+  if(wave){
+    const f=Math.sign(wave.vx);
+    fx.band(wave.x, wave.y, wave.x-f*19, wave.y,14,2,0xfb846e,.61);
+    fx.line(wave.x-f*5,wave.y+5,wave.x+f*4,wave.y-5,2,0xffd49e,.85);
+  }
+}
+
+function drawPassages(r, game, room){
+  const fx=r.fx.style({blend:'add',lit:false,z:.49});
+  for(const passage of room.passages){
+    if(!passage.requires)continue;
+    const {x,y}=passage.at;
+    const open=canUsePassage(game.progress,passage);
+    fx.star(x,y-37,4,open?0xacf5d8:0xd88970,open?.75:.40,1);
+    if(open)fx.glow(x,y-31,27,0x73cfd3,.31);
+  }
+}
+
 export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
   const ceiling=viewWidth===VIEW_WIDTH?'high':'med';
   const renderer=createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
   if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
-  renderer.setEnvironment({
-    ...env,
-    sky: { top: [.045,.035,.085], bottom: [.18,.10,.15] },
-  });
   renderer.preloadPalette(rampName);
   const baked=new Map();
-  const hero=createBiped({H:34,skin,top:coat,legs:trousers,hair,outline:0x101022,belt:true,hem:.35,hairLen:.16,name:'ronin'});
+  const ronin=createBiped({H:34,skin,top:coat,legs:trousers,hair,outline:0x101022,belt:true,hem:.35,hairLen:.16,name:'ronin'});
+  const akari=createBiped({H:33,head:.31,build:.86,skin,top:starCoat,legs:starBoots,hair:redHair,
+    over:[0x614045,0xb3806c,0xeccfa4,0xffe8bd],overSpan:.23,outline:0x231422,belt:true,hem:.36,name:'akari'});
   let current;
   return {
     draw(game){
       if(renderer.contextLost)return;
-      const {progress, player, guardian, tick, burst}=game;
+      const {progress, player, guardian, tick, burst, star, wave}=game;
+      const underground=progress.room==='basement';
       if(progress.room!==current){
         current=progress.room;
-        if(!baked.has(current))baked.set(current,buildSchool(current,panorama,viewWidth));
+        if(!baked.has(current))baked.set(current,underground?buildBasement(viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
+        renderer.setEnvironment(underground?basementEnv:schoolEnv);
         renderer.setLayers(baked.get(current).layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
       renderer.begin({x:camera,y:0},t);
       const r=renderer, fx=r.fx;
-      fx.style({blend:'add',lit:false, z:.50});
-      for(let i=0;i<5;i++){
-        const x=126+i*158+Math.floor(camera/158)*158;
-        const y=154+(i%3)*11;
-        r.addLight({x,y:y+67,color:amberLight,intensity:hall?.75:.5,radius:115,kind:'point'});
-        if(hall)fx.band(x+6,y-39,x-110,294,14,65,0xe8a681,.09);
-        if(hall)fx.band(x+10,y-31,x-95,296,4,28,0xffbe94,.07);
+      if(underground){
+        drawBasement(r,game,viewWidth,motion);
+        if(!progress.akariJoined && AKARI_MEETING.x>camera-40 && AKARI_MEETING.x<camera+viewWidth+40){
+          drawAkari(r,akari,{...AKARI_MEETING,face:-1,grounded:true},t,motion,true);
+        }
+      }else{
+        fx.style({blend:'add',lit:false,z:.50});
+        for(let i=0;i<5;i++){
+          const x=126+i*158+Math.floor(camera/158)*158;
+          const y=154+(i%3)*11;
+          r.addLight({x,y:y+67,color:amberLight,intensity:hall?.75:.5,radius:115,kind:'point'});
+          if(hall)fx.band(x+6,y-39,x-110,294,14,65,0xe8a681,.09);
+          if(hall)fx.band(x+10,y-31,x-95,296,4,28,0xffbe94,.07);
+        }
       }
+      drawPassages(r,game,room);
       const resting=room.save;
       crystal(r,resting.x,resting.y-26,t,true);
       const memory=room.memory;
-      if(hall?!progress.recovered:!progress.leap)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:progress.cleared);
-      if(guardian)drawGuardian(r,guardian,t);
+      if(memory && (hall?!progress.recovered:!progress.leap))crystal(r,memory.x,memory.y-18,t,hall?progress.leap:progress.cleared);
+      if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
+        if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
+        else drawGuardian(r,guardian,t);
+      }
       if(motion){
         fx.style({blend:'add',lit:false,z:.31});
-        for(let i=0;i<40;i++){
+        for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;
-          if(x>camera-4&&x<camera+viewWidth+4)fx.rect(x,y,1+i%2,1,i%3===0?0x90d6cc:0xf9bd91,.16+(Math.sin(t*2+i)+1)*.07);
+          if(x>camera-4&&x<camera+viewWidth+4)fx.rect(x,y,1+i%2,1,i%3===0||underground?0x90d6cc:0xf9bd91,.16+(Math.sin(t*2+i)+1)*.07);
         }
       }
-      drawActor(r,hero,player,t,motion);
+      if(progress.hero==='akari')drawAkari(r,akari,player,t,motion);
+      else drawActor(r,ronin,player,t,motion);
+      drawProjectiles(r,star,wave);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },
+    captureFrame(view, scale=1){return renderer.captureDataURL(view,scale);},
     dispose(){renderer.dispose();baked.clear();},
   };
 }
