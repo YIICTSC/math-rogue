@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -33,14 +33,17 @@ try {
     const canvas = document.querySelector('canvas');
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
+    const library=room==='library';
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
-      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree',
+      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library, treeMemory: library, wallKick: library,
     });
     scene.tick = 180;
-    scene.camera = room==='basement'?411:room==='cavern'?743:380;
-    scene.player.x = room==='basement'?583:room==='cavern'?903:641;
-    scene.player.y = room==='tree'?216:225;
+    scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
+    if(library)scene.cameraY=155;
+    scene.player.x = room==='basement'?583:room==='cavern'?903:library?801:641;
+    scene.player.y = room==='tree'?216:library?371:225;
+    if(library)scene.burst={x:818,y:355,kind:'kick',age:5};
     if(room==='basement')scene.star = { x: 614, y: 206, vx: 8, life: 13 };
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);

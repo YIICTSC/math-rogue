@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, Feather, Flag, Heart, Map as MapIcon, Repeat2, Sparkles, Sword, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, Footprints, Feather, Flag, Heart, Map as MapIcon, Repeat2, Sparkles, Sword, Zap } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
 import { audioService } from '../../services/audioService';
@@ -9,8 +9,9 @@ import titleArt from './art/title.webp';
 import twilightArt from './art/twilight.webp';
 import meetingArt from './art/akari-meeting.webp';
 import treeArt from './art/root-sanctuary.webp';
+import libraryArt from './art/forgotten-library.webp';
 import { openSchool } from './renderSchool';
-import { createChronicle, FULL_HEALTH, interactionAt, setChronicleView, stepChronicle, studyMemory,
+import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
@@ -29,6 +30,18 @@ const message = {
   basement: ['旧校舎・地下水路','きゅうこうしゃ・ちか すいろ','Old Academy · Flooded Undercroft'],
   cavern: ['蛍光晶の地下洞窟','けいこうしょうの ちか どうくつ','Glowcrystal Cavern'],
   tree: ['記憶の大樹・根の聖所','きおくの たいじゅ・ねの せいじょ','Memory Tree · Root Sanctuary'],
+  library: ['朽ち果てた図書迷宮','くちはてた としょ めいきゅう','Forgotten Library'],
+  libraryIntro: ['崩れた昇降機の奥に、手がかりが光っている。昇降機が動かなくても、両側の壁ならまだ登れそうだ。','こわれた しょうこうきの おくに、てがかりが ひかっている。しょうこうきが うごかなくても、りょうがわの かべなら まだ のぼれそうだ。','Something shines beyond the broken lift. The two walls may still offer a way up.'],
+  libraryEnter: ['図書迷宮へ進む','としょ めいきゅうへ すすむ','Enter the library'],
+  libraryGoal: ['書架の奥にある壁蹴りの記憶を探す','しょかの おくに ある かべけりの きおくを さがす','Find the wall-kick memory beyond the shelves'],
+  wallKickGoal: ['明るい壁に向かってジャンプ。左右の壁を交互に蹴って登る','あかるい かべに むかって ジャンプ。ひだりと みぎの かべを こうごに けって のぼる','Jump into a marked wall, then leap between the two walls'],
+  wallKick: ['壁蹴りを習得。壁に向かって移動しながらジャンプ。','かべけりを おぼえた。かべに むかって うごきながら ジャンプ。','Wall Kick learned. Move into a marked wall and press Jump.'],
+  archiveMemory: ['大索引を回収。渡り廊下への道が開いた。','だいさくいんを かいしゅう。わたりろうかへの みちが ひらいた。','Index recovered. A route to the gallery opens.'],
+  canopySeed: ['双灯の種を回収。最大HPが1増えた。','そうとうの たねを かいしゅう。さいだい エイチピーが ひとつ ふえた。','Twinlight Seed recovered. Max HP +1.'],
+  returnSeed: ['壁蹴りで大樹の上層に戻り、双灯の種を探す','かべけりで たいじゅの うえに もどり、そうとうの たねを さがす','Revisit the tree’s upper branches for the Twinlight Seed'],
+  indexGoal: ['渡り廊下への近道が開いた','わたりろうかへの ちかみちが ひらいた','The library shortcut to the gallery is open'],
+  archiveLocked: ['扉のくぼみに大樹の記憶が合いそうだ。','とびらの くぼみに たいじゅの きおくが あいそうだ。','The tree’s memory fits this doorway.'],
+  indexLocked: ['大索引で開く扉だ。','だいさくいんで ひらく とびらだ。','The library index opens this door.'],
   prism: ['晶殻の番人','しょうかくの ばんにん','Prism Warden'],
   prismFight: ['足場で波をかわし、開いた核を狙う','あしばで なみを かわし、ひらいた かくを ねらう','Dodge the waves and strike the exposed core'],
   prismLow: ['地を這う波 · 足場へ','じめんを はう なみ・あしばへ','Ground wave · Take a ledge'],
@@ -128,7 +141,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
-  const [meeting,setMeeting]=useState<'akari'|'tree'|null>(null);
+  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|null>(null);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -215,22 +228,26 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
             const joined=current.progress.akariJoined, hero=current.progress.hero;
             const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.prism?.hp;
+            const previousKick=current.player.kickLock;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
             taps.clear();
             if(!attack&&current.player.attack&&current.progress.hero==='ronin')audioService.playAttackEffectSound('slash');
             if(attack===22&&current.star&&current.progress.hero==='akari')audioService.playAttackEffectSound('flash');
+            if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
             if(hero!==current.progress.hero)audioService.playSound('select');
             if(bossHp!==undefined&&current.prism&&bossHp>current.prism.hp)audioService.playAttackEffectSound('impact');
             if(enemy!==undefined&&current.guardian&&enemy>current.guardian.hp)audioService.playAttackEffectSound('impact');
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
+            const entered=current.progress.room;
+            const firstVisit=!(previouslyVisited&roomBit(entered));
             const interlude=!joined&&current.progress.akariJoined?'akari':
-              current.progress.room==='tree'&&!(previouslyVisited&roomBit('tree'))?'tree':null;
+              firstVisit&&(entered==='tree'||entered==='library')?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
             }
@@ -302,15 +319,26 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   });
 
   const action=hud?.interaction;
-  const interactionLabel=action==='leap'?'takeLeap':action==='memory'||action==='treeMemory'?'takeMemory':
-    action==='locked'||action==='hatchLocked'||action==='sluiceLocked'||action==='prismLocked'||action==='rootsLocked'?'examine':action??'examine';
+  const contextLabels: Partial<Record<NonNullable<typeof action>, keyof typeof message>> = {
+    leap:'takeLeap', memory:'takeMemory', treeMemory:'takeMemory', wallKick:'takeMemory',
+    archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
+    sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
+    archiveLocked:'examine', indexLocked:'examine',
+  };
+  const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
-    if(hud.room==='tree')goal=hud.treeMemory?'treeOpened':'treeGoal';
+    if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
+    else if(hud.room==='tree')goal=!hud.treeMemory?'treeGoal':!hud.wallKick?'libraryEnter':!hud.canopySeed?'returnSeed':'treeOpened';
     else if(hud.room==='cavern')goal=hud.prismDefeated?'treeEnter':'prismFight';
     else if(hud.room==='basement')goal=!hud.akariJoined?'meet':hud.relays!==ALL_RELAYS?'relays':'caveGoal';
-    else goal=hud.prismDefeated?'treeEnter':hud.relays===ALL_RELAYS?'caveGoal':hud.recovered||hud.akariJoined?'explore':'recover';
+    else goal=hud.wallKick&&!hud.canopySeed?'returnSeed':hud.treeMemory?'libraryEnter':hud.prismDefeated?'treeEnter':
+      hud.relays===ALL_RELAYS?'caveGoal':hud.recovered||hud.akariJoined?'explore':'recover';
   }
+  const maxHp=hud?maxChronicleHealth(hud):0;
+  const story=meeting==='akari'?{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'} as const:
+    meeting==='library'?{heading:'library',body:'libraryIntro',confirm:'libraryEnter',art:libraryArt,aria:'library'} as const:
+      {heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'} as const;
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossWave==='high'?'prismHigh':'prismLow';
   const modal=!!meeting||lesson||showMap;
@@ -327,7 +355,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
-      data-re-chronicle-relays={hud.relays} data-gamepad-live={error||modal?undefined:'re-chronicle'}>
+      data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick} data-gamepad-live={error||modal?undefined:'re-chronicle'}>
       <header className="rc-hud" inert={modal}>
         <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
         <div className="rc-location"><h2>{t(hud.room)}</h2><p><Flag size={13}/>{t(goal)}</p></div>
@@ -335,9 +363,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           {[1,2].map(bit=><Sparkles key={bit} size={14} className={hud.relays&bit?'rc-lit':''}/>)}
         </div>}
         <button ref={mapButton} className="rc-map-button" onClick={toggleMap} aria-label={t('map')} title={`${t('map')} (M)`}><MapIcon size={17}/></button>
-        <div className="rc-vitals" aria-label={`HP ${hud.hearts}/${FULL_HEALTH}`}>
-          {Array.from({length:FULL_HEALTH},(_,i)=><Heart size={15} key={i} className={i<hud.hearts?'rc-full-heart':''}/>)}
+        <div className="rc-vitals" aria-label={`HP ${hud.hearts}/${maxHp}`}>
+          {Array.from({length:maxHp},(_,i)=><Heart size={15} key={i} className={i<hud.hearts?'rc-full-heart':''}/>)}
           {hud.leap&&<Feather className="rc-leap-icon" aria-label={t('leap')} size={16}/>}
+          {hud.wallKick&&<Footprints className="rc-wall-icon" aria-label={t('wallKick')} size={15}/>}
         </div>
       </header>
       <div className="rc-view">
@@ -349,12 +378,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <progress max={PRISM_HP} value={hud.bossHp} aria-label={t('prism')}/>
         </div>}
         {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
-        {meeting&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(meeting==='akari'?'joined':'tree')} data-gamepad-modal
-          style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${meeting==='akari'?meetingArt:treeArt}")`}}>
+        {meeting&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
+          style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
           <div className="rc-meeting-copy">
-            <h2>{t(meeting==='akari'?'akari':'tree')}</h2>
-            <p>{t(meeting==='akari'?'meeting':'treeIntro')}</p>
-            <button className="rc-primary" onClick={dismissMeeting} data-gamepad-autofocus autoFocus>{t(meeting==='akari'?'meetingConfirm':'treeEnter')}</button>
+            <h2>{t(story.heading)}</h2>
+            <p>{t(story.body)}</p>
+            <button className="rc-primary" onClick={dismissMeeting} data-gamepad-autofocus autoFocus>{t(story.confirm)}</button>
           </div>
         </section>}
       </div>

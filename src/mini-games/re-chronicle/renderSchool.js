@@ -4,9 +4,10 @@ import {
   loopBlink, makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
-import { AKARI_MEETING, ROOMS, canUsePassage } from './world';
+import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, ROOMS, WALL_KICK_MEMORY, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
+import { libraryRamps, buildLibrary, drawClimbWalls, drawLibrary } from './renderLibrary';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -25,7 +26,7 @@ const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -57,6 +58,9 @@ const cavernEnv={...basementEnv,ambient:{near:[.27,.32,.47],far:[.24,.28,.43]},
   fog:{near:[.025,.042,.087],far:[.052,.074,.135],start:.55,strength:.24}};
 const treeEnv={...schoolEnv,ambient:{near:[.34,.30,.43],far:[.44,.36,.61]},
   sun:{dir:[.42,.92],color:[1,.74,.52],intensity:.78}};
+const libraryEnv={...schoolEnv,ambient:{near:[.27,.25,.40],far:[.31,.27,.48]},
+  sun:{dir:[.5,.86],color:[1,.71,.53],intensity:.57},
+  fog:{near:[.05,.034,.073],far:[.11,.065,.19],start:.60,strength:.22}};
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
   return [[x,y+h],[x,y+24],[x+5,y+8],[x+shoulder,y],
@@ -234,7 +238,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -415,26 +419,31 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
     draw(game){
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
-      const underground=progress.room==='basement';
+      const underground=progress.room==='basement', library=progress.room==='library';
       const deep=progress.room==='cavern'||progress.room==='tree';
       if(progress.room!==current){
         current=progress.room;
-        if(!baked.has(current)) {
-          const scene=underground?buildBasement(viewWidth,VIEW_HEIGHT):deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):
-            buildSchool(current,panorama,viewWidth);
-          baked.set(current,scene);
-        }
-        renderer.setEnvironment(underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
-        renderer.setLayers(baked.get(current).layers);
+        const scene=baked.get(current) ?? (library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
+          deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
+        // Keep only the current room and the most recent room for immediate backtracking.
+        baked.delete(current);
+        baked.set(current,scene);
+        if(baked.size>2)baked.delete(baked.keys().next().value);
+        renderer.setEnvironment(library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
+        renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
-      renderer.begin({x:camera,y:0},t);
+      renderer.begin({x:camera,y:Math.round(game.cameraY)},t);
       const r=renderer, fx=r.fx;
       if(underground){
         drawBasement(r,game,viewWidth,motion);
         if(!progress.akariJoined && AKARI_MEETING.x>camera-40 && AKARI_MEETING.x<camera+viewWidth+40){
           drawAkari(r,akari,{...AKARI_MEETING,face:-1,grounded:true},t,motion,true);
         }
+      }else if(library){
+        drawLibrary(r,game,viewWidth,VIEW_HEIGHT,motion);
+        const memory=!progress.wallKick?WALL_KICK_MEMORY:!progress.archiveMemory?LIBRARY_ARCHIVE:null;
+        if(memory)crystal(r,memory.x,memory.y-24,t,true);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{
@@ -447,6 +456,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
           if(hall)fx.band(x+10,y-31,x-95,296,4,28,0xffbe94,.07);
         }
       }
+      drawClimbWalls(r,current,progress.wallKick);
+      if(current==='tree'&&!progress.canopySeed)crystal(r,CANOPY_SEED.x,CANOPY_SEED.y-17,t,progress.wallKick);
       drawPassages(r,game,room);
       const resting=room.save;
       crystal(r,resting.x,resting.y-26,t,true);

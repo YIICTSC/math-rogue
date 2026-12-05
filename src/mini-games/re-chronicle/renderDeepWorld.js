@@ -122,7 +122,7 @@ export function buildDeepWorld(id, viewWidth, height) {
     }},
     {name:'traversal edges and lake',paint({layers:L}){
       const play=L.play;
-      for(const [x,y,w,h] of [[0,room.floor,width,24],...room.platforms]){
+      for(const [x,y,w,h] of [[0,room.floor,width,24],...room.platforms,...(room.oneWayPlatforms??[])]){
         solid(play,x,y,w,h,tree?wood:stone);
         play.brush({z:.437,occ:185}).rect(x,y,w,2,tree?bark[5]:shale[5]);
         play.rect(x,y+2,w,2,tree?bark[3]:shale[3]);
@@ -130,6 +130,11 @@ export function buildDeepWorld(id, viewWidth, height) {
           play.line(i,y+4,i+3,Math.min(y+h-2,y+18),tree?bark[1]:shale[2],1+i%2);
           play.rect(i+3,y+4,5,1,tree?leaf[2]:shale[4]);
         }
+      }
+      if(tree)for(const [x,y,w,h] of room.climbWalls??[]){
+        solid(play,x,y,w,h,wood,.449);
+        play.brush({z:.441,occ:190}).line(x+6,y+5,x+10,y+h-2,bark[4],2);
+        play.line(x+w-7,y+4,x+w-10,y+h-8,bark[2],2);
       }
       const water=L.pool;
       paintSurface(water,shapeRect(0,326,water.w,height-326),

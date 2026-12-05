@@ -5,11 +5,12 @@ import { ROOM_IDS, roomBit, routeBit, type ChronicleProgress, type RoomId } from
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall: [18,19], court: [81,19], basement: [49,48], cavern: [77,81], tree: [21,81],
+  hall: [18,19], court: [82,19], basement: [54,49], cavern: [80,81], tree: [31,81], library: [17,47],
 };
 const mapLinks = [
   ['hall','court','academy'], ['hall','basement','hatch'], ['court','basement','sluice'],
   ['basement','cavern','drain'], ['cavern','tree','prism'], ['tree','hall','roots'],
+  ['tree','library','archive'], ['library','hall','index'],
 ] as const;
 const words = {
   title:['探索地図','たんさく ちず','Exploration Map'],
@@ -22,6 +23,8 @@ const words = {
   sluice:['地下の星灯籠が必要','ちかの ほしとうろうが ひつよう','Requires the star lanterns'],
   prism:['晶殻の番人が守っている','しょうかくの ばんにんが まもっている','Guarded by the Prism Warden'],
   roots:['大樹の記憶が必要','たいじゅの きおくが ひつよう','Requires the tree’s memory'],
+  archive:['大樹の記憶で開く','たいじゅの きおくで ひらく','Opens with the tree’s memory'],
+  index:['図書迷宮の索引が必要','としょ めいきゅうの さくいんが ひつよう','Requires the library index'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
 } as const;
 

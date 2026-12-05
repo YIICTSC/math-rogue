@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {
-  createChronicle, interactionAt, neutralInput, PORTRAIT_WIDTH, ROOMS,
+  createChronicle, interactionAt, maxChronicleHealth, neutralInput, PORTRAIT_WIDTH, ROOMS,
   setChronicleView, stepChronicle, studyMemory,
 } from '../src/mini-games/re-chronicle/simulation.ts';
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, roomBit, routeBit, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, PRISM_GATE, STAR_RELAYS, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
+import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, LIBRARY_ARCHIVE, PRISM_GATE, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
 
 const game = createChronicle(newChronicleProgress());
@@ -243,6 +243,85 @@ step({interact:true});
 assert.equal(game.progress.room,'hall');
 assert.equal(canUsePassage(game.progress,ROOMS.hall.passages[2]),true);
 
+walkTo(ROOMS.hall.passages[2].at.x);
+step({interact:true});
+walkTo(ROOMS.tree.passages[2].at.x);
+assert.equal(game.progress.canopySeed,false);
+step({interact:true});
+assert.equal(game.progress.room,'library');
+assert(game.cameraY>200,'The library begins near the lower end of the shaft');
+assert.equal(game.progress.wallKick,false);
+
+const noKick=createChronicle(game.progress);
+noKick.player.x=818;
+for(let i=0;i<85;i++){
+  stepChronicle(noKick,{...neutralInput,direction:1,heldJump:true,jump:i===0||i===15||i===31});
+}
+assert.equal(noKick.player.lastWall,0);
+assert.equal(noKick.player.y,600,'Ordinary jumps cannot reach the raised archive from the shaft');
+
+walkTo(WALL_KICK_MEMORY.x);
+assert.equal(interactionAt(game),'wallKick');
+step({interact:true});
+assert.equal(game.progress.wallKick,true);
+step({swap:true});
+assert.equal(game.progress.hero,'ronin','Wall kick is shared immediately with the other hero');
+walkTo(818);
+hold(6,{direction:1});
+step({direction:1,jump:true,heldJump:true});
+hold(14,{direction:1,heldJump:true});
+const kicks=[];
+for(let i=0;i<4;i++){
+  const side=i%2===0?1:-1;
+  step({direction:side,jump:true,heldJump:true});
+  kicks.push(game.player.lastWall);
+  if(i===3){
+    hold(33,{direction:1,heldJump:true});
+  }else{
+    const target=side===1?730:818;
+    for(let n=0;n<42&&Math.abs(game.player.x-target)>2.5;n++)step({direction:-side,heldJump:true});
+    hold(3,{direction:-side,heldJump:true});
+  }
+}
+assert.deepEqual(kicks,[1,-1,1,-1]);
+walkTo(LIBRARY_ARCHIVE.x);
+hold(15);
+assert.equal(game.player.y,LIBRARY_ARCHIVE.y);
+assert(game.cameraY<30,'Camera follows the hero from the floor to the archive');
+assert.equal(interactionAt(game),'archiveMemory');
+step({interact:true});
+assert.equal(game.progress.archiveMemory,true);
+walkTo(ROOMS.library.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'hall');
+assert(canUsePassage(game.progress,ROOMS.hall.passages[3]));
+
+walkTo(ROOMS.hall.passages[2].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'tree');
+walkTo(325);
+hold(7);
+step({jump:true,direction:1,heldJump:true});
+hold(20,{direction:1,heldJump:true});
+hold(16);
+assert.equal(game.player.y,254);
+walkTo(398);
+hold(9);
+step({jump:true,heldJump:true});
+hold(4,{heldJump:true});
+hold(12,{direction:1,heldJump:true});
+step({jump:true,direction:1,heldJump:true});
+hold(28,{direction:-1,heldJump:true});
+step({jump:true,direction:-1,heldJump:true});
+for(let i=0;i<58;i++)step({direction:game.player.x<365?1:game.player.x>383?-1:0,heldJump:i<19});
+assert.equal(game.player.y,CANOPY_SEED.y);
+assert.equal(interactionAt(game),'canopySeed');
+step({interact:true});
+assert.equal(game.progress.canopySeed,true);
+assert.equal(maxChronicleHealth(game.progress),6);
+assert.equal(createChronicle(game.progress).player.hearts,6);
+assert.equal(interactionAt(game),null,'The seed can only be collected once');
+
 const storage = new Map();
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
@@ -257,8 +336,17 @@ const migrated=readChronicleSave();
 assert(migrated.visited&roomBit('basement'));
 assert(migrated.discovered&routeBit('sluice'));
 assert.equal(migrated.prismDefeated,false);
-storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ version: 3, ...game.progress, leap: false }));
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({
+  version:3, ...game.progress, room:'tree', visited:31, discovered:63,
+  wallKick:undefined, archiveMemory:undefined, canopySeed:undefined,
+}));
+const oldTree=readChronicleSave();
+assert(oldTree.treeMemory);
+assert.equal(oldTree.wallKick,false);
+assert.equal(oldTree.archiveMemory,false);
+assert.equal(oldTree.canopySeed,false);
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ version: 4, ...game.progress, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE academy to tree route, ranged combat, both bosses and wave heights, shortcuts, map discovery, and v1–v3 saves.');
+console.log('PASS RE:CHRONICLE library wall-kick route, canopy health reward, previous bosses and shortcuts, and v1–v4 saves.');

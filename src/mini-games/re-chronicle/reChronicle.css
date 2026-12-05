@@ -153,3 +153,4 @@
 .rc-map-detail ul {list-style:none;display:grid;gap:3px;margin:4px 0;padding:0;}
 .rc-map-detail li {display:flex;justify-content:space-between;gap:10px;color:#b0decb;}
 .rc-map-detail .rc-map-route-note {color:#f0b388;text-align:right;}
+.rc-wall-icon {color:#f0ce8a;flex-shrink:0;}
