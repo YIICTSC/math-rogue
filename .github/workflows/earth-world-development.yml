@@ -42,6 +42,7 @@ jobs:
       - run: node scripts/test-rpg-earth-local.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs
       - run: node scripts/test-rpg-earth-heritage-pyramid.mjs
+      - run: node scripts/test-rpg-earth-building-lod.mjs
       - run: node scripts/test-rpg-earth-bridge-approach.mjs
       - run: node scripts/test-rpg-earth-vector-archive.mjs
       - run: node scripts/test-rpg-earth-room.mjs
