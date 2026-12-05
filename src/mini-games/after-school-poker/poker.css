@@ -1036,3 +1036,29 @@
 .mini-game-poker-screen [data-enhancement=ECHO]{background:#eee5ff;border-color:#ad82e1}.mini-game-poker-screen [data-enhancement=EMBER]{background:#ffe5c4;border-color:#ee8d39}.mini-game-poker-screen [data-enhancement=PRISM]{background:linear-gradient(130deg,#f6e5ff,#e5fdff,#fff2cb);border-color:#a491db}.mini-game-poker-screen [data-enhancement=INK]{background:#e2e5f3;border-color:#747fba}.mini-game-poker-screen [data-enhancement=LUCKY]{background:#e1f8dc;border-color:#70ac61}.mini-game-poker-screen [data-enhancement=ANCHOR]{background:#dbf1f6;border-color:#5b9caf}.poker-enhancement-label{position:absolute;bottom:8px;left:5px;font-size:8px;line-height:1.2;max-width:65%;color:#294560;background:#fff9;border-radius:3px;padding:2px;pointer-events:none}
 @media(orientation:landscape) and (max-height:500px){.poker-rival-warning{padding:8px}.poker-rival-warning>section{padding:12px 18px}.poker-rival-warning h2{font-size:22px;margin:5px 0 10px}.poker-trait-rule{padding:8px;margin-bottom:7px}.poker-trait-rule h3{font-size:15px;margin-bottom:4px}.poker-trait-rule p{font-size:12px}.poker-warning-hint{display:none}.poker-rival-warning button{padding:9px;font-size:14px}.poker-live-trait{font-size:9px;padding-block:2px}}
 @media(prefers-reduced-motion:reduce){.poker-pack-rays>i{animation:none;transform:translate(-50%,-50%)}.poker-pack-revealed .poker-pack-rays{animation:none;opacity:0}}
+
+/* Keep the pre-match rules in the layout; only in-play review uses a dialog. */
+.poker-rival-screen{overflow:auto;min-height:0;padding-block:max(3rem,env(safe-area-inset-top)) max(3.75rem,env(safe-area-inset-bottom))}
+.poker-rival-screen .poker-rival-layout{margin-block:auto;max-height:none;flex:none}
+.poker-rival-screen .poker-rival-name{margin-bottom:0!important;white-space:normal;overflow-wrap:anywhere}
+.poker-rival-notes{max-width:29rem;margin:.45rem auto .6rem;padding:.34rem .6rem;border-left:2px solid #e9ba59;border-radius:.35rem;background:#142739e0;color:#fff0cf;text-align:start;font-size:.79rem;line-height:1.32;overflow-wrap:anywhere}
+.poker-rival-notes p{margin:0}
+.poker-rival-notes strong{color:#ffdb89;margin-inline-end:.45em}
+.poker-rival-notes .poker-rival-boss-note{margin-top:.24rem}
+.poker-rival-notes .poker-rival-boss-note:first-child{margin-top:0}
+.poker-rival-notes .poker-rival-boss-note strong{color:#ffc2e6}
+@media(max-width:480px) and (orientation:portrait){
+ .poker-rival-screen .poker-rival-layout{width:100%}
+ .poker-rival-screen .poker-rival-portrait{width:clamp(4.25rem,14dvh,7rem);height:clamp(4.25rem,14dvh,7rem);margin-bottom:.35rem}
+ .poker-rival-screen .poker-rival-name{font-size:clamp(1.55rem,7vw,2rem)}
+ .poker-rival-screen .poker-rival-stats{min-width:0;margin-bottom:.75rem;padding:.55rem .8rem}
+ .poker-rival-screen .poker-rival-score{margin-bottom:.35rem;font-size:2.1rem}
+ .poker-rival-screen .poker-rival-reward{margin-bottom:0;font-size:1.35rem}
+ .poker-rival-screen .poker-rival-start{font-size:1.1rem;padding:.6rem 1.65rem;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .poker-rival-screen .poker-rival-layout{width:min(44rem,calc(100% - 3rem));grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,4vw,2.8rem)}
+ .poker-rival-screen .poker-rival-name{font-size:clamp(1.4rem,6vh,2.45rem)!important}
+ .poker-rival-screen .poker-rival-portrait{width:clamp(4rem,23dvh,6.25rem)!important;height:clamp(4rem,23dvh,6.25rem)!important}
+ .poker-rival-notes{font-size:.72rem;margin-bottom:.3rem}
+}

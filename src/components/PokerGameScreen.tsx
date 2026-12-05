@@ -1,6 +1,6 @@
 import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import {PokerDedicatedIcon,hasPokerDedicatedIcon} from '../mini-games/after-school-poker/ItemIcon';
-import {PokerRivalWarning,PokerUnlockPanel} from '../mini-games/after-school-poker/ExpansionPanels';
+import {PokerRivalNotes,PokerRivalWarning,PokerUnlockPanel} from '../mini-games/after-school-poker/ExpansionPanels';
 import {EXTRA_SUPPORTERS,EXTRA_CONSUMABLES,EXTRA_PACKS,EXTRA_ENHANCEMENTS,EXTRA_PLANETS,EXPANSION_TIERS,PACK_RECIPES,extraCardEffect,applyExtraSpectral,type ExtraEnhancement} from '../mini-games/after-school-poker/expansion';
 import {readPokerProgress,persistPokerProgress,awardPokerWin,progressionTier,unlockedPokerItem} from '../mini-games/after-school-poker/progression';
 import {RIVAL_TRAITS,rivalEligibleCards,rivalDisallows,applyRivalTrait} from '../mini-games/after-school-poker/rivalTraits';
@@ -706,7 +706,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
   useEffect(()=>{progressRef.current=progress;persistPokerProgress(progress);},[progress]);
   const progressTier=progressionTier(progress);
   const [showUnlocks,setShowUnlocks]=useState(false);
-  const [rivalWarning,setRivalWarning]=useState(true);
+  const [rivalWarning,setRivalWarning]=useState(false);
   const expandedSupporterUnlockCount = Math.min(
       Math.max(storageService.getPokerExpandedSupporterUnlockCount(),progress.wins*2+progress.bestAnte-1),
       EXPANDED_SUPPORTER_IDS.length
@@ -988,7 +988,6 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
 
   const currentRivalVisual = getPokerRivalById(runState.currentBlind.rivalId) || { ...POKER_RIVALS[0], index: 0, isEndless: false };
   const currentTrait=RIVAL_TRAITS[runState.currentBlind.rivalId||''];
-  useEffect(()=>{if(phase==='BLIND_SELECT')setRivalWarning(true);},[phase,runState.currentBlind.rivalId,runState.ante,runState.blindIndex]);
   useEffect(()=>{if(!runState.runId)setRunState(prev=>({...prev,runId:crypto.randomUUID()}));},[runState.runId]);
   const currentRivalName = runState.currentBlind.rivalName || runState.currentBlind.name;
   const currentRivalExpression = getPokerRivalExpression(runState.currentScore, runState.currentBlind.scoreGoal);
@@ -2295,8 +2294,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
   if (phase === 'BLIND_SELECT') {
       const config = runState.currentBlind;
       return (
-          <div data-gamepad-initial-scope="poker-rival" className="poker-rival-screen flex flex-col h-full w-full bg-slate-900 text-white p-8 items-center justify-center relative font-mono overflow-hidden" style={pokerTableBackgroundStyle}>
-              {rivalWarning&&<PokerRivalWarning trait={currentTrait} name={t(config.rivalName||config.name)} boss={config.description?t(config.description):undefined} language={languageMode} onBegin={startBlind} onClose={()=>setRivalWarning(false)}/>}
+          <div data-gamepad-initial-scope="poker-rival" className="poker-rival-screen flex flex-col h-full w-full bg-slate-900 text-white p-8 items-center relative font-mono" style={pokerTableBackgroundStyle}>
               <div className="absolute top-4 left-4">
                   <button onClick={handleQuit} className="text-gray-400 hover:text-white flex items-center"><ArrowLeft className="mr-2"/> {t('戻る')}</button>
               </div>
@@ -2308,6 +2306,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
                       <div className="poker-rival-portrait mx-auto mb-3 h-28 w-28 rounded-2xl border-4 border-yellow-400 bg-slate-950/80 bg-no-repeat shadow-[0_0_24px_rgba(250,204,21,0.25)]" style={getPokerRivalPortraitStyle(currentRivalVisual, 0)} />
                       <div className="poker-rival-label text-sm font-black tracking-[0.35em] text-yellow-300">{t('次のライバル')}</div>
                       <div className="poker-rival-name text-4xl md:text-6xl font-black mb-4 text-white tracking-tighter leading-tight">{t(config.rivalName || config.name)}</div>
+                      <PokerRivalNotes trait={currentTrait} boss={config.description?t(config.description):undefined} language={languageMode}/>
                   </div>
                   <div className="poker-rival-details">
                       <div className="poker-rival-stats bg-slate-800 p-6 rounded-xl border-4 border-slate-600 mb-8 min-w-[300px]">
@@ -2315,7 +2314,6 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
                           <div className="poker-rival-score text-5xl font-bold text-red-500 mb-4">{config.scoreGoal.toLocaleString()}</div>
                           <div className="text-gray-400 mb-2 text-sm uppercase tracking-widest">{t('勝利報酬')}</div>
                           <div className="poker-rival-reward text-3xl font-bold text-yellow-400 mb-2">{config.rewardMoney} pt</div>
-                          {config.description && <div className="poker-rival-description text-purple-300 text-sm mt-4 border-t border-slate-600 pt-2">{t(config.description)}</div>}
                       </div>
                       <button data-gamepad-initial-choice onClick={startBlind} className="poker-rival-start bg-red-600 hover:bg-red-500 text-white text-2xl font-bold py-4 px-12 rounded-full shadow-[0_0_20px_rgba(220,38,38,0.5)] animate-pulse flex items-center justify-center mx-auto">
                           <Play className="mr-2 fill-current"/> {t('対戦開始')}
@@ -2676,7 +2674,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
             </div>
         )}
 
-        {rivalWarning&&<PokerRivalWarning trait={currentTrait} name={t(currentRivalName)} boss={runState.currentBlind.description?t(runState.currentBlind.description):undefined} language={languageMode} onBegin={()=>setRivalWarning(false)} onClose={()=>setRivalWarning(false)} review/>}
+        {rivalWarning&&<PokerRivalWarning trait={currentTrait} name={t(currentRivalName)} boss={runState.currentBlind.description?t(runState.currentBlind.description):undefined} language={languageMode} onClose={()=>setRivalWarning(false)}/>}
         {currentTrait&&<button className="poker-live-trait" disabled={animating} onClick={()=>setRivalWarning(true)}>⚠ {languageMode==='ENGLISH'?currentTrait.englishName:languageMode==='HIRAGANA'?currentTrait.hiraganaName:currentTrait.name}</button>}
         <div className="poker-live-header flex flex-col md:flex-row justify-between items-stretch md:items-start p-2 md:p-4 bg-black/60 z-20 shadow-md shrink-0 gap-2">
             <div className={`flex gap-2 w-full md:w-auto ${getPokerTutorialHighlightClass('goal')}`}>

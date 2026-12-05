@@ -5,10 +5,19 @@ import {EXTRA_SUPPORTERS,EXTRA_CONSUMABLES,EXTRA_PACKS,EXPANSION_TIERS,EXPANSION
 import {rivalTraitDescription,type RivalTrait} from './rivalTraits';
 import {progressionTier,type PokerProgress} from './progression';
 const label=(lang:LanguageMode|undefined,ja:string,en:string,hi:string)=>lang==='ENGLISH'?en:lang==='HIRAGANA'?hi:ja;
-export function PokerRivalWarning({trait,name,boss,language,onBegin,onClose,review=false}:{trait?:RivalTrait;name:string;boss?:string;language?:LanguageMode;onBegin:()=>void;onClose:()=>void;review?:boolean}){
+type RivalRules={trait?:RivalTrait;boss?:string;language?:LanguageMode};
+const traitName=(trait:RivalTrait,language?:LanguageMode)=>label(language,trait.name,trait.englishName,trait.hiraganaName);
+export function PokerRivalNotes({trait,boss,language}:RivalRules){
+ if(!trait&&!boss)return null;
+ return <aside className="poker-rival-notes" aria-label={label(language,'対戦の注意','Match rules','たいせんの ちゅうい')}>
+  {trait&&<p><strong>{traitName(trait,language)}</strong>{rivalTraitDescription(trait,language)}</p>}
+  {boss&&<p className="poker-rival-boss-note"><strong>{label(language,'ボスの追加条件','Additional boss rule','ボスの ついかじょうけん')}</strong>{boss}</p>}
+ </aside>;
+}
+export function PokerRivalWarning({trait,name,boss,language,onClose}:RivalRules&{name:string;onClose:()=>void}){
  const l=(ja:string,en:string,hi:string)=>label(language,ja,en,hi);
  return <div className="poker-rival-warning" data-gamepad-modal data-gamepad-initial-scope="poker-rival-warning" role="dialog" aria-modal="true" aria-label={l('ライバルの特色','Rival specialty','ライバルの とくしょく')}>
-  <section><span className="poker-warning-kicker">⚠ {l('対戦の注意','MATCH WARNING','たいせんの ちゅうい')}</span><h2>{name}</h2>{trait&&<div className="poker-trait-rule"><h3>{language==='ENGLISH'?trait.englishName:language==='HIRAGANA'?trait.hiraganaName:trait.name}</h3><p>{rivalTraitDescription(trait,language)}</p></div>}{boss&&<div className="poker-trait-rule poker-trait-boss"><h3>{l('ボスの追加条件','Additional boss rule','ボスの ついかじょうけん')}</h3><p>{boss}</p></div>}<p className="poker-warning-hint">{l('無効になるカードを避け、相性のよい役と装備で挑もう。','Avoid blocked cards and adapt your hand and equipment.','むこうになるカードを さけて、あう やくとそうびで ちょうせん。')}</p><button data-gamepad-initial-choice onClick={review?onClose:onBegin}>{review?l('戻る','BACK','もどる'):l('条件を確認して対戦','START MATCH','じょうけんをかくにんして たいせん')} →</button></section>
+  <section><span className="poker-warning-kicker">⚠ {l('対戦の注意','MATCH WARNING','たいせんの ちゅうい')}</span><h2>{name}</h2>{trait&&<div className="poker-trait-rule"><h3>{traitName(trait,language)}</h3><p>{rivalTraitDescription(trait,language)}</p></div>}{boss&&<div className="poker-trait-rule poker-trait-boss"><h3>{l('ボスの追加条件','Additional boss rule','ボスの ついかじょうけん')}</h3><p>{boss}</p></div>}<p className="poker-warning-hint">{l('無効になるカードを避け、相性のよい役と装備で挑もう。','Avoid blocked cards and adapt your hand and equipment.','むこうになるカードを さけて、あう やくとそうびで ちょうせん。')}</p><button data-gamepad-initial-choice onClick={onClose}>{l('戻る','BACK','もどる')} →</button></section>
  </div>;
 }
 export function PokerUnlockPanel({progress,language,onClose}:{progress:PokerProgress;language?:LanguageMode;onClose:()=>void}){
