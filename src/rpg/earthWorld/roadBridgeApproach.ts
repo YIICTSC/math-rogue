@@ -1,3 +1,4 @@
+import type {EarthChunk} from './atlasChunk';
 import type {EarthPoint} from './atlas';
 import type {VectorShape} from './vectorAtlas';
 import {MISSING_HEIGHT} from './rasterAtlas';
@@ -81,3 +82,68 @@ export function earthBridgeApproachGrade(raw:number,along:number,deckGround:numb
   const target=Math.round(outer+(deck-outer)*alpha);
   return Math.min(raw+3,Math.max(raw,target));
 }
+
+// A short single mapped span can grade its own dry ends. Do not alter incident
+// road intersections to match it, e.g. when a small bridge meets a primary road.
+export const PROFILE_MAX_SPAN=45;
+export type EarthBridgeProfileCandidate={bridge:Line;length:number;direction:EarthPoint};
+const mappedShortBridge=(shape:VectorShape):shape is Line=>{
+ if(shape.type!=='line'||!taggedBridge(shape)||protectedGrade(shape)||
+  !String(shape.tags['earth:vector-id']??'').startsWith('streets:')||
+  !streets.has(String(shape.tags.highway)))return false;
+ const span=distance(shape.a,shape.b);
+ return span>=12&&span<=PROFILE_MAX_SPAN;
+};
+export function earthBridgeNeedsHalo(shapes:VectorShape[],[left,front,right,back]:readonly number[]){
+ return shapes.some(shape=>mappedShortBridge(shape)&&shape.bounds[0]<=right&&shape.bounds[2]>=left&&
+  shape.bounds[1]<=back&&shape.bounds[3]>=front);
+}
+export function earthBridgeProfiles(shapes:VectorShape[],width:(line:Line)=>number):EarthBridgeProfileCandidate[]{
+ const roads=shapes.filter((s):s is Line=>s.type==='line'&&s.kind==='road');
+ return roads.flatMap(bridge=>{
+  const length=distance(bridge.a,bridge.b);
+  if(!mappedShortBridge(bridge)||width(bridge)>7)return [];
+  const connects=(p:EarthPoint)=>roads.some(s=>s!==bridge&&ordinary(s)&&s.tags['earth:vector-id']&&awayFrom(s,p));
+  if(!connects(bridge.a)||!connects(bridge.b))return [];
+  return [{bridge,length,direction:{x:(bridge.b.x-bridge.a.x)/length,z:(bridge.b.z-bridge.a.z)/length}}];
+ });
+}
+export async function sampleEarthBridgeProfile(candidate:EarthBridgeProfileCandidate, width:number,
+ rawAt:(p:EarthPoint)=>number|undefined|Promise<number|undefined>,waterAt:(p:EarthPoint)=>boolean,blocked:(p:EarthPoint)=>boolean){
+ const {bridge,direction:d,length}=candidate;
+ if(!Number.isFinite(width)||width<1||width>7)return;
+ const half=width/2;
+ const wet:Array<{p:EarthPoint;t:number}>=[];
+ // Scan the actual rasterized footprint, not a sample grid that can miss
+ // a high water cell on a diagonal edge. The width and length are capped.
+ const [left,front,right,back]=bridge.bounds;
+ for(let z=Math.floor(front-half);z<Math.ceil(back+half);z++)
+  for(let x=Math.floor(left-half);x<Math.ceil(right+half);x++){
+   const p={x:x+.5,z:z+.5};
+   const t=(p.x-bridge.a.x)*d.x+(p.z-bridge.a.z)*d.z;
+   if(t>0&&t<length&&distance(p,add(bridge.a,d,t))<=half&&waterAt(p))wet.push({p,t});
+  }
+ if(!wet.length||waterAt(bridge.a)||waterAt(bridge.b)||wet.some(({p})=>blocked(p)))return;
+ const [start,end,...water]=await Promise.all([bridge.a,bridge.b,...wet.map(x=>x.p)].map(rawAt));
+ if([start,end,...water].some(v=>v===undefined||v===MISSING_HEIGHT||!Number.isSafeInteger(v)))return;
+ const slope=.58;
+ const envelope=(t:number)=>Math.max(start!+(end!-start!)*t/length,
+  ...wet.map(({t:where},i)=>water[i]!+3-slope*Math.abs(where-t)));
+ if(Math.abs(end!-start!)>slope*length||envelope(0)>start!+1||envelope(length)>end!+1)return;
+ return (p:EarthPoint)=>{
+  const t=Math.max(0,Math.min(length,(p.x-bridge.a.x)*d.x+(p.z-bridge.a.z)*d.z));
+  return Math.ceil(envelope(t)-1e-6);
+ };
+}
+
+// Runtime-only provenance for exact older solo saves. Never sent in a chunk
+// packet or written to project/asset caches.
+export const MAX_BRIDGE_RESUME_RISE=4;
+const bridgeLegacyFloors=new WeakMap<EarthChunk,Map<number,number>>();
+export function rememberRaisedBridgeFloor(chunk:EarthChunk,index:number,legacyY:number,nextY:number){
+ if(nextY-legacyY<2||nextY-legacyY>MAX_BRIDGE_RESUME_RISE)return;
+ let heights=bridgeLegacyFloors.get(chunk);
+ if(!heights){heights=new Map();bridgeLegacyFloors.set(chunk,heights);}
+ heights.set(index,legacyY);
+}
+export const legacyBridgeFloor=(chunk:EarthChunk,index:number)=>bridgeLegacyFloors.get(chunk)?.get(index);

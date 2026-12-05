@@ -7,6 +7,10 @@ import {bodyClear,floorAt} from '../voxel';
 import {traveling} from '../transport';
 import { activeEarthChunks,earthColumn,earthEditedBlocks } from './atlasRuntime';
 import { findEarthStart } from './atlasStream';
+import { legacyBridgeFloor,MAX_BRIDGE_RESUME_RISE } from './roadBridgeApproach';
+import { earthRoadParkingPoint } from './roadDriving';
+import { MISSING_HEIGHT } from './rasterAtlas';
+import { WORLD_SCALE } from '../worldLandscape';
 
 /** Preserve RPG simulation and inventory. The legacy tile array is compatibility state only. */
 export function createEarthWorld(project: EarthProject, setup?: RpgAdventureSetup, now = Date.now()) {
@@ -61,6 +65,36 @@ export function restoreKhufuGrounding(world:World,player:Adventurer):'waiting'|'
   player.position3D={...position,y:roof};
   world.revision++;
   return 'adjusted';
+}
+
+/** Safe recovery for a stationary solo save now lying under a raised mapped dry bridge. */
+export function restoreBridgeGrounding(world:World,player:Adventurer):'waiting'|'unchanged'|'adjusted'{
+ const position=player.position3D;
+ if(world.earthProject?.designVersion!==1||!position||!Number.isSafeInteger(position.y)||
+    world.dimensionId||player.realm||player.spectator||player.creativeFlight||player.life?.indoors||player.nativeScene||
+    traveling(world,player)||position.swimming||position.vy)return 'unchanged';
+ const x=Math.floor(position.x),z=Math.floor(position.z),column=earthColumn(world,x,z);
+ if(!column)return 'waiting';
+ const {chunk,index}=column,old=legacyBridgeFloor(chunk,index),deck=chunk.deck[index];
+ if(old===undefined||position.y!==old||deck-old<2||deck-old>MAX_BRIDGE_RESUME_RISE||
+    chunk.water[index]!==MISSING_HEIGHT||chunk.building[index]||chunk.track[index])return 'unchanged';
+ // Check all touched columns before moving; saved builds and other occupancy
+ // are never erased, bypassed, or silently moved.
+ const radius=WORLD_SCALE.radius;
+ const corners=[-radius,radius].flatMap(dx=>[-radius,radius].map(dz=>({x:Math.floor(position.x+dx),z:Math.floor(position.z+dz)})));
+ if(corners.some(p=>!earthColumn(world,p.x,p.z)))return 'waiting';
+ if(corners.some(p=>{
+   const at=earthChunkAt(p.x,p.z);
+   return !bodyClear(world,p.x,p.z,deck)||earthEditedBlocks(world,at.cx,at.cz)
+    .some(e=>e.x===p.x&&e.z===p.z&&e.y>=old-1&&e.y<=deck+2);
+ })||floorAt(world,x,z,deck,deck)!==deck)return 'unchanged';
+ const car=world.roadVehicle?.riderId===player.id?world.roadVehicle:undefined;
+ if(car&&(car.ownerId!==player.id||car.x!==position.x||car.y!==old||car.z!==position.z||
+   !earthRoadParkingPoint(world,{x:car.x,y:deck,z:car.z},car.kind==='buggy'?'buggy':'road')))return 'unchanged';
+ player.position3D={...position,y:deck};
+ if(car)car.y=deck;
+ world.revision++;
+ return 'adjusted';
 }
 
 /** Reopen a saved host's project under the ID assigned by PeerJS for the new room. */

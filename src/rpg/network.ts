@@ -332,10 +332,10 @@ export class RpgRoom {
     this.beginLocalTicks();
     this.emit();
   }
-  private pendingKhufuResume?:()=>void;
+  private pendingEarthGrounding?:()=>void;
   resume(world:World,selfId:string,options:{offline?:boolean;features?:unknown}={}) {
     if(!world.players[selfId]||world.ended)throw new Error('保存データを読み込めませんでした。');
-    this.pendingKhufuResume=undefined;
+    this.pendingEarthGrounding=undefined;
     this.host=true;this.selfId=selfId;this.world=structuredClone(world);
     const raw=this.world.roadVehicle;delete this.world.roadVehicle;
     if(this.isLocalRoadVehicleWorld()&&raw){const restored=restoreRoadVehicle(this.world,this.world.players[selfId],raw,Date.now());if(restored)this.world.roadVehicle=restored;}
@@ -343,17 +343,23 @@ export class RpgRoom {
     restoreControllerPrograms(this.world,selfId,saveControllerPrograms(world,selfId));
     if(this.world.earthProject) {
       const current=this.world,project=current.earthProject!;
-      const savedPosition=current.players[selfId].position3D;
+      const atResume=current.players[selfId];
+      const savedPosition=atResume.position3D&&{...atResume.position3D},savedMoves=atResume.moveCount;
       void this.openAtlas(project,options.offline,options.features,true).then(async stream=>{
         if(this.closed||this.world!==current)return;
         attachEarthChunks(current,stream.chunks);
-        if(savedPosition&&nearKhufuRestore(project,savedPosition.x,savedPosition.z)){
-          const {restoreKhufuGrounding}=await import('./earthWorld/atlasWorld');
+        if(savedPosition&&project.designVersion===1){
+          const {restoreBridgeGrounding,restoreKhufuGrounding}=await import('./earthWorld/atlasWorld');
           if(this.closed||this.world!==current)return;
           const {x,y,z}=savedPosition;
-          this.pendingKhufuResume=()=>{
+          const nearKhufu=nearKhufuRestore(project,x,z);
+          this.pendingEarthGrounding=()=>{
             const player=current.players[selfId],now=player?.position3D;
-            if(this.world!==current||!now||now.x!==x||now.y!==y||now.z!==z||restoreKhufuGrounding(current,player)!=='waiting')this.pendingKhufuResume=undefined;
+            if(this.world!==current||!now||now.x!==x||now.y!==y||now.z!==z||player.moveCount!==savedMoves){
+              this.pendingEarthGrounding=undefined;return;
+            }
+            const result=nearKhufu?restoreKhufuGrounding(current,player):restoreBridgeGrounding(current,player);
+            if(result!=='waiting')this.pendingEarthGrounding=undefined;
           };
         }
         this.centerAtlas();
@@ -365,7 +371,7 @@ export class RpgRoom {
   }
   private emit() {
     if(!this.world||this.closed)return;
-    this.pendingKhufuResume?.();
+    this.pendingEarthGrounding?.();
     const snapshot=structuredClone(this.world);
     if(this.isLocalRoadVehicleWorld())copyRoadVehiclePresentation(this.world.roadVehicle,snapshot.roadVehicle);
     const terrain=this.atlas?.stream.chunks??this.receivedAtlas;

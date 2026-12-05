@@ -4,7 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
-import {continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,knownEarthBridgeApproaches} from './roadBridgeApproach';
+import {continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
 
 export const EarthCover = {
   grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
@@ -191,7 +191,10 @@ export async function generateEarthChunk(
   const approaches = project.designVersion===1&&(status==='ready'||status==='imported')
     ? knownEarthBridgeApproaches(shapes,roadWidth).filter(({joint})=>
       joint.x>=left-14&&joint.x<=left+EARTH_CHUNK+14&&joint.z>=front-14&&joint.z<=front+EARTH_CHUNK+14) : [];
-  const roadOwner = approaches.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
+  const profiles=project.designVersion===1&&(status==='ready'||status==='imported')
+    ? earthBridgeProfiles(shapes,roadWidth).filter(({bridge:{bounds:[l,f,r,b]}})=>
+      l<=left+EARTH_CHUNK+16&&r>=left-16&&f<=front+EARTH_CHUNK+16&&b>=front-16) : [];
+  const roadOwner = approaches.length||profiles.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
@@ -259,7 +262,37 @@ export async function generateEarthChunk(
         return hit;
       });
     };
-    await Promise.all(approaches.map(async a=>{
+    const covers=(shape:Area,p:EarthPoint)=>{
+      const x=Math.floor(p.x),z=Math.floor(p.z);
+      if(x+.5<shape.bounds[0]||x+.5>shape.bounds[2]||z+.5<shape.bounds[1]||z+.5>shape.bounds[3])return false;
+      let hit=false;putArea(shape,x,z,1,()=>{hit=true;});return hit;
+    };
+    const freshwater=(p:EarthPoint)=>areas.some(shape=>shape.kind==='water'&&shape.tags.ocean!==true&&covers(shape,p))||
+      lines.some(({shape,half})=>shape.kind==='water'&&lineDistance(shape,Math.floor(p.x)+.5,Math.floor(p.z)+.5).distance<=half);
+    const resolved=await Promise.all(profiles.map(async p=>{
+      const excluded=new Set([p.bridge]);
+      const height=await sampleEarthBridgeProfile(p,roadWidth(p.bridge),rawAt,freshwater,q=>blocked(q,excluded,true));
+      return height?{p,height}:null;
+    }));
+    for(const row of resolved){
+      if(!row)continue;
+      const {p,height}=row;
+      for(let i=0;i<CHUNK_CELLS;i++){
+        if(roadOwner[i]!==p.bridge||coastID[i]||chunk.track[i]||
+          chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
+        const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK),q={x:left+x+.5,z:front+z+.5};
+        if(footprints[(z+1)*halo+x+1])continue;
+        // The winning road owner has already excluded cells belonging to a
+        // highway, crossing, adjacent track or footpath. Their underlying
+        // vectors do not veto grading the mapped bridge's own dry apron.
+        const water=chunk.water[i];
+        const previous=chunk.deck[i],profile=Math.max(height(q),chunk.heights[i],water===MISSING_HEIGHT?EARTH_MIN_Y:water+3);
+        if(previous===MISSING_HEIGHT||profile-previous>MAX_BRIDGE_RESUME_RISE)continue;
+        if(water===MISSING_HEIGHT)rememberRaisedBridgeFloor(chunk,i,previous,profile);
+        chunk.deck[i]=profile;
+      }
+    }
+    await Promise.all(approaches.filter(a=>!resolved.some(row=>row?.p.bridge===a.bridge)).map(async a=>{
       const exactContinuation=new Set([a.road,a.bridge,
         ...lines.flatMap(({shape})=>continuesEarthBridgeApproach(a,shape)?[shape]:[])]);
       if(blocked(a.deckProbe,exactContinuation,true)||blocked(a.middleProbe,exactContinuation)||blocked(a.outerProbe,exactContinuation))return;
