@@ -10,13 +10,14 @@ import twilightArt from './art/twilight.webp';
 import meetingArt from './art/akari-meeting.webp';
 import treeArt from './art/root-sanctuary.webp';
 import libraryArt from './art/forgotten-library.webp';
+import elcionArt from './art/elcion.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
 import { PRISM_HP } from './boss';
-import { ALL_RELAYS, roomBit, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
+import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
 import './reChronicle.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
@@ -31,6 +32,15 @@ const message = {
   cavern: ['蛍光晶の地下洞窟','けいこうしょうの ちか どうくつ','Glowcrystal Cavern'],
   tree: ['記憶の大樹・根の聖所','きおくの たいじゅ・ねの せいじょ','Memory Tree · Root Sanctuary'],
   library: ['朽ち果てた図書迷宮','くちはてた としょ めいきゅう','Forgotten Library'],
+  elcion: ['魔導都市エルシオン','まどう とし エルシオン','Elcion · City of Artifice'],
+  elcionIntro: ['あかり「この街、誰もいないのに灯りが点いてる。通りの大きな街灯は……待って、こっちを見たよ！」','あかり「この まち、だれも いないのに あかりが ついてる。とおりの おおきな がいとうは……まって、こっちを みたよ！」','Akari: Nobody’s here, but the lights are still on. That big streetlamp is… wait, it just looked at us!'],
+  elcionEnter: ['エルシオンへ進む','エルシオンへ すすむ','Enter Elcion'],
+  elcionGoal: ['壁蹴りで屋根を越え、からくり街灯を止める','かべけりで やねを こえ、からくり がいとうを とめる','Wall-kick over the rooftops and stop the Clockwork Lantern'],
+  elcionSafe: ['東の門から図書迷宮へ戻れる','ひがしの もんから としょ めいきゅうへ もどれる','Use the east gate to return to the library'],
+  lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
+  lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
+  lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
+  lanternLocked: ['からくり街灯が東の門を封じている。','からくり がいとうが ひがしの もんを ふうじている。','The Clockwork Lantern keeps the east gate sealed.'],
   libraryIntro: ['崩れた昇降機の奥に、手がかりが光っている。昇降機が動かなくても、両側の壁ならまだ登れそうだ。','こわれた しょうこうきの おくに、てがかりが ひかっている。しょうこうきが うごかなくても、りょうがわの かべなら まだ のぼれそうだ。','Something shines beyond the broken lift. The two walls may still offer a way up.'],
   libraryEnter: ['図書迷宮へ進む','としょ めいきゅうへ すすむ','Enter the library'],
   libraryGoal: ['書架の奥にある壁蹴りの記憶を探す','しょかの おくに ある かべけりの きおくを さがす','Find the wall-kick memory beyond the shelves'],
@@ -39,7 +49,7 @@ const message = {
   archiveMemory: ['大索引を回収。渡り廊下への道が開いた。','だいさくいんを かいしゅう。わたりろうかへの みちが ひらいた。','Index recovered. A route to the gallery opens.'],
   canopySeed: ['双灯の種を回収。最大HPが1増えた。','そうとうの たねを かいしゅう。さいだい エイチピーが ひとつ ふえた。','Twinlight Seed recovered. Max HP +1.'],
   returnSeed: ['壁蹴りで大樹の上層に戻り、双灯の種を探す','かべけりで たいじゅの うえに もどり、そうとうの たねを さがす','Revisit the tree’s upper branches for the Twinlight Seed'],
-  indexGoal: ['渡り廊下への近道が開いた','わたりろうかへの ちかみちが ひらいた','The library shortcut to the gallery is open'],
+  indexGoal: ['大索引の扉からエルシオンへ。渡り廊下にも戻れる','だいさくいんの とびらから エルシオンへ。わたりろうかにも もどれる','Take the index gate to Elcion or return to the gallery'],
   archiveLocked: ['扉のくぼみに大樹の記憶が合いそうだ。','とびらの くぼみに たいじゅの きおくが あいそうだ。','The tree’s memory fits this doorway.'],
   indexLocked: ['大索引で開く扉だ。','だいさくいんで ひらく とびらだ。','The library index opens this door.'],
   prism: ['晶殻の番人','しょうかくの ばんにん','Prism Warden'],
@@ -113,6 +123,7 @@ type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   bossMode:game.prism?.mode, bossHp:game.prism?.hp??0, bossWave:game.prism?.wave, bossPhase:game.prism?.phase,
+  enemyHint:game.guardian?.kind==='lantern' && game.guardian.phase==='charge' ? game.guardian.strike : undefined,
 });
 
 async function loadPanorama():Promise<ImageData|null>{
@@ -141,7 +152,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
-  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|null>(null);
+  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|null>(null);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -229,6 +240,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const joined=current.progress.akariJoined, hero=current.progress.hero;
             const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.prism?.hp;
             const previousKick=current.player.kickLock;
+            const previousPhase=current.guardian?.phase;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
             taps.clear();
@@ -238,16 +250,20 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hero!==current.progress.hero)audioService.playSound('select');
             if(bossHp!==undefined&&current.prism&&bossHp>current.prism.hp)audioService.playAttackEffectSound('impact');
             if(enemy!==undefined&&current.guardian&&enemy>current.guardian.hp)audioService.playAttackEffectSound('impact');
+            if(current.guardian?.kind==='lantern'){
+              if(previousPhase!=='charge'&&current.guardian.phase==='charge')audioService.playAttackEffectSound('lightning');
+              if(previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound(current.guardian.strike==='sweep'?'slash':'flash');
+            }
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
-            const firstVisit=!(previouslyVisited&roomBit(entered));
+            const firstVisit=!previouslyVisited.includes(entered);
             const interlude=!joined&&current.progress.akariJoined?'akari':
-              firstVisit&&(entered==='tree'||entered==='library')?entered:null;
+              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion')?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
             }
@@ -323,12 +339,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     leap:'takeLeap', memory:'takeMemory', treeMemory:'takeMemory', wallKick:'takeMemory',
     archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
     sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
-    archiveLocked:'examine', indexLocked:'examine',
+    archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
-    if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
+    if(hud.room==='elcion')goal=hud.lanternDefeated?'elcionSafe':'elcionGoal';
+    else if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
     else if(hud.room==='tree')goal=!hud.treeMemory?'treeGoal':!hud.wallKick?'libraryEnter':!hud.canopySeed?'returnSeed':'treeOpened';
     else if(hud.room==='cavern')goal=hud.prismDefeated?'treeEnter':'prismFight';
     else if(hud.room==='basement')goal=!hud.akariJoined?'meet':hud.relays!==ALL_RELAYS?'relays':'caveGoal';
@@ -338,6 +355,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting==='akari'?{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'} as const:
     meeting==='library'?{heading:'library',body:'libraryIntro',confirm:'libraryEnter',art:libraryArt,aria:'library'} as const:
+    meeting==='elcion'?{heading:'elcion',body:'elcionIntro',confirm:'elcionEnter',art:elcionArt,aria:'elcion'} as const:
       {heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'} as const;
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossWave==='high'?'prismHigh':'prismLow';
@@ -377,6 +395,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <div><b>{t('prism')}</b><span>{t(bossHint)}</span></div>
           <progress max={PRISM_HP} value={hud.bossHp} aria-label={t('prism')}/>
         </div>}
+        {hud.enemyHint&&<p className="rc-attack-hint" role="status">{t(hud.enemyHint==='beam'?'lanternBeam':'lanternSweep')}</p>}
         {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
         {meeting&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
           style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>

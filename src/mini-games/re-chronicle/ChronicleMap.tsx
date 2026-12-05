@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Flame, Lock, MapPin, X } from 'lucide-react';
 import type { LanguageMode } from '../../types';
-import { ROOM_IDS, roomBit, routeBit, type ChronicleProgress, type RoomId } from './save';
+import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall: [18,19], court: [82,19], basement: [54,49], cavern: [80,81], tree: [31,81], library: [17,47],
+  hall: [18,19], court: [82,19], basement: [55,47], cavern: [83,81], tree: [49,81], library: [16,49], elcion: [16,81],
 };
-const mapLinks = [
-  ['hall','court','academy'], ['hall','basement','hatch'], ['court','basement','sluice'],
-  ['basement','cavern','drain'], ['cavern','tree','prism'], ['tree','hall','roots'],
-  ['tree','library','archive'], ['library','hall','index'],
-] as const;
+const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
+for (const from of ROOM_IDS) {
+  for (const { to, link } of ROOMS[from].passages) {
+    if (!mapLinks.has(link)) mapLinks.set(link, [from, to]);
+  }
+}
 const words = {
   title:['探索地図','たんさく ちず','Exploration Map'],
   here:['現在地','いま いる ばしょ','Current location'],
@@ -25,6 +26,8 @@ const words = {
   roots:['大樹の記憶が必要','たいじゅの きおくが ひつよう','Requires the tree’s memory'],
   archive:['大樹の記憶で開く','たいじゅの きおくで ひらく','Opens with the tree’s memory'],
   index:['図書迷宮の索引が必要','としょ めいきゅうの さくいんが ひつよう','Requires the library index'],
+  lantern:['からくり街灯が守っている','からくり がいとうが まもっている','Guarded by the Clockwork Lantern'],
+  eastGate:['東の門','ひがしの もん','East gate'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
 } as const;
 
@@ -36,20 +39,23 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
 }) {
   const [selected,setSelected]=useState(progress.room);
   const t=(key:keyof typeof words)=>words[key][language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
-  const edges=mapLinks.filter(([, , link])=>(progress.discovered&routeBit(link))!==0);
-  const visited=(room:RoomId)=>(progress.visited&roomBit(room))!==0;
-  const visible=ROOM_IDS.filter(room=>visited(room)||edges.some(([a,b])=>a===room||b===room));
-  const exits=ROOMS[selected].passages.filter(p=>(progress.discovered&routeBit(p.link))!==0);
+  const edges=[...mapLinks].filter(([link])=>progress.discovered.includes(link));
+  const visited=(room:RoomId)=>progress.visited.includes(room);
+  const visible=ROOM_IDS.filter(room=>visited(room)||edges.some(([, [a,b]])=>a===room||b===room));
+  const exits=ROOMS[selected].passages.filter(p=>progress.discovered.includes(p.link));
   return <section className="rc-map" role="dialog" aria-modal="true" aria-label={t('title')} data-gamepad-modal data-gamepad-navigation-root>
     <header><h2>{t('title')}</h2><button onClick={onClose} aria-label={t('close')} data-gamepad-back><X size={17}/></button></header>
     <div className="rc-map-graph">
-      {edges.map(([from,to,link])=>{
+      {edges.map(([link,[from,to]])=>{
         const [x,y]=points[from], [tx,ty]=points[to];
         const dx=tx-x, dy=(ty-y)/2;
+        const length=Math.hypot(dx,dy);
+        const parallel=edges.filter(([, [a,b]])=>(a===from&&b===to)||(a===to&&b===from));
+        const offset=(parallel.findIndex(([id])=>id===link)-(parallel.length-1)/2)*2;
         const pass=ROOMS[from].passages.find(p=>p.link===link)!;
         const open=canUsePassage(progress,pass);
         return <span key={link} aria-hidden="true" className={open?'rc-map-route':'rc-map-route rc-map-locked'}
-          style={{left:`${x}%`,top:`${y}%`,width:`${Math.hypot(dx,dy)}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
+          style={{left:`${x-dy/length*offset}%`,top:`${y+dx/length*offset*2}%`,width:`${length}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
       })}
       {visible.map(room=>{
         const [x,y]=points[room];
@@ -66,7 +72,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        return <li key={p.link}><span>{name(p.to)}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
+        return <li key={p.link}><span>{name(p.to)}{p.link==='elcionReturn'&&` · ${t('eastGate')}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}
     </div>
   </section>;

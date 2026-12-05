@@ -8,6 +8,7 @@ import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, ROOMS, WALL_KICK_MEMORY, c
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
 import { libraryRamps, buildLibrary, drawClimbWalls, drawLibrary } from './renderLibrary';
+import { elcionRamps, buildElcion, drawElcion, drawClockworkLantern } from './renderElcion';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -26,7 +27,7 @@ const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -61,6 +62,9 @@ const treeEnv={...schoolEnv,ambient:{near:[.34,.30,.43],far:[.44,.36,.61]},
 const libraryEnv={...schoolEnv,ambient:{near:[.27,.25,.40],far:[.31,.27,.48]},
   sun:{dir:[.5,.86],color:[1,.71,.53],intensity:.57},
   fog:{near:[.05,.034,.073],far:[.11,.065,.19],start:.60,strength:.22}};
+const elcionEnv={...schoolEnv,ambient:{near:[.35,.34,.46],far:[.43,.36,.53]},
+  sun:{dir:[.68,.76],color:[1,.76,.62],intensity:.72},
+  fog:{near:[.061,.043,.073],far:[.16,.094,.136],start:.60,strength:.21}};
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
   return [[x,y+h],[x,y+24],[x+5,y+8],[x+shoulder,y],
@@ -378,7 +382,7 @@ function drawRootGuardian(r, enemy, t){
   for(let i=0;i<hp;i++)b.rect(x-8+i*7,top-24,4,2,0xf8b984);
 }
 
-function drawProjectiles(r, star, wave){
+function drawProjectiles(r, star, wave, elcion){
   const fx=r.fx.style({blend:'add',lit:false,z:.34});
   if(star){
     const f=Math.sign(star.vx);
@@ -389,8 +393,13 @@ function drawProjectiles(r, star, wave){
   }
   if(wave){
     const f=Math.sign(wave.vx);
-    fx.band(wave.x, wave.y, wave.x-f*19, wave.y,14,2,0xfb846e,.61);
-    fx.line(wave.x-f*5,wave.y+5,wave.x+f*4,wave.y-5,2,0xffd49e,.85);
+    if(elcion){
+      fx.band(wave.x,wave.y,wave.x-f*21,wave.y,5,1,0xfa9a65,.76);
+      fx.line(wave.x-f*12,wave.y,wave.x+f*3,wave.y,2,0xffe39f,.95);
+    }else{
+      fx.band(wave.x,wave.y,wave.x-f*19,wave.y,14,2,0xfb846e,.61);
+      fx.line(wave.x-f*5,wave.y+5,wave.x+f*4,wave.y-5,2,0xffd49e,.85);
+    }
   }
 }
 
@@ -419,17 +428,17 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
     draw(game){
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
-      const underground=progress.room==='basement', library=progress.room==='library';
+      const underground=progress.room==='basement', library=progress.room==='library', elcion=progress.room==='elcion';
       const deep=progress.room==='cavern'||progress.room==='tree';
       if(progress.room!==current){
         current=progress.room;
-        const scene=baked.get(current) ?? (library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
+        const scene=baked.get(current) ?? (elcion?buildElcion(viewWidth,VIEW_HEIGHT):library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
           deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
         // Keep only the current room and the most recent room for immediate backtracking.
         baked.delete(current);
         baked.set(current,scene);
         if(baked.size>2)baked.delete(baked.keys().next().value);
-        renderer.setEnvironment(library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
+        renderer.setEnvironment(elcion?elcionEnv:library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
         renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
@@ -444,6 +453,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         drawLibrary(r,game,viewWidth,VIEW_HEIGHT,motion);
         const memory=!progress.wallKick?WALL_KICK_MEMORY:!progress.archiveMemory?LIBRARY_ARCHIVE:null;
         if(memory)crystal(r,memory.x,memory.y-24,t,true);
+      }else if(elcion){
+        drawElcion(r,game,viewWidth,motion);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{
@@ -456,7 +467,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
           if(hall)fx.band(x+10,y-31,x-95,296,4,28,0xffbe94,.07);
         }
       }
-      drawClimbWalls(r,current,progress.wallKick);
+      if(!elcion)drawClimbWalls(r,current,progress.wallKick);
       if(current==='tree'&&!progress.canopySeed)crystal(r,CANOPY_SEED.x,CANOPY_SEED.y-17,t,progress.wallKick);
       drawPassages(r,game,room);
       const resting=room.save;
@@ -467,7 +478,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(remaining)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:current==='tree'||progress.cleared);
       }
       if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
-        if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
+        if(guardian.kind==='lantern')drawClockworkLantern(r,guardian,tick,motion);
+        else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
       if(motion){
@@ -479,7 +491,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       }
       if(progress.hero==='akari')drawAkari(r,akari,player,t,motion);
       else drawActor(r,ronin,player,t,motion);
-      drawProjectiles(r,star,wave);
+      drawProjectiles(r,star,wave,elcion);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },

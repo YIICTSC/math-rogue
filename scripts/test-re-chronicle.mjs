@@ -4,7 +4,7 @@ import {
   setChronicleView, stepChronicle, studyMemory,
 } from '../src/mini-games/re-chronicle/simulation.ts';
 import {
-  ALL_RELAYS, CHRONICLE_SAVE_KEY, roomBit, routeBit, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
+  ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, LIBRARY_ARCHIVE, PRISM_GATE, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
@@ -200,10 +200,10 @@ walkTo(ROOMS.hall.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'basement');
 walkTo(ROOMS.basement.passages[2].at.x);
-assert(game.progress.discovered&routeBit('drain'),'Approaching a door marks its link');
+assert(game.progress.discovered.includes('drain'),'Approaching a door marks its link');
 step({interact:true});
 assert.equal(game.progress.room,'cavern');
-assert(game.progress.visited&roomBit('cavern'));
+assert(game.progress.visited.includes('cavern'));
 walkTo(975);
 hold(7);
 let sawSecondPhase=false;
@@ -224,7 +224,7 @@ assert.equal(game.prism,null);
 walkTo(ROOMS.cavern.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'tree');
-assert(game.progress.visited&roomBit('tree'));
+assert(game.progress.visited.includes('tree'));
 assert.equal(canUsePassage(game.progress,ROOMS.tree.passages[1]),false);
 walkTo(597);
 hold(10);
@@ -291,6 +291,70 @@ assert(game.cameraY<30,'Camera follows the hero from the floor to the archive');
 assert.equal(interactionAt(game),'archiveMemory');
 step({interact:true});
 assert.equal(game.progress.archiveMemory,true);
+const cityEntrance=ROOMS.library.passages.find(p=>p.link==='elcionGate');
+assert.equal(canUsePassage({...game.progress,archiveMemory:false},cityEntrance),false);
+walkTo(cityEntrance.at.x);
+step({interact:true});
+assert.equal(game.progress.room,'elcion');
+assert(game.progress.visited.includes('elcion') && game.progress.discovered.includes('elcionGate'));
+assert(!canUsePassage(game.progress,ROOMS.elcion.passages[1]));
+
+function approach(x,frames,heldJump=true){
+  for(let i=0;i<frames;i++)step({direction:game.player.x<x-4?1:game.player.x>x+4?-1:0,heldJump});
+}
+approach(320,90,false);
+step({jump:true,heldJump:true,direction:1});
+approach(389,44);
+assert.equal(game.player.y,252);
+step({jump:true,heldJump:true,direction:1});
+approach(478,45);
+assert.equal(game.player.y,210);
+step({jump:true,heldJump:true,direction:1});
+hold(13,{direction:1,heldJump:true});
+assert.equal(game.player.wallSide,1);
+step({jump:true,heldJump:true,direction:1});
+hold(10,{direction:1,heldJump:true});
+assert.equal(game.player.lastWall,1);
+step({dash:true,heldJump:true,direction:1});
+hold(10,{direction:1,heldJump:true});
+step({jump:true,heldJump:true,direction:1});
+hold(38,{direction:1,heldJump:true});
+assert.equal(game.player.y,139,'Wall Kick and an air dash carry the hero across the roof');
+
+const checkLantern=(x,y,expect,damage)=>{
+  const match=createChronicle(game.progress);
+  const advance=()=>stepChronicle(match,neutralInput);
+  Object.assign(match.player,{x,y:300});
+  for(let i=0;i<32&&match.guardian.phase!=='charge';i++)advance();
+  assert.equal(match.guardian.strike,expect);
+  while(match.guardian.phase==='charge')advance();
+  // Isolate the swept hitbox from jump timing for this comparison.
+  for(let i=0;i<17;i++){
+    match.player.y=y;
+    match.player.vy=0;
+    advance();
+  }
+  assert.equal(match.player.hearts,maxChronicleHealth(match.progress)-Number(damage));
+};
+checkLantern(1088,300,'beam',false);
+checkLantern(1088,267,'beam',true);
+checkLantern(1140,257,'sweep',false);
+checkLantern(1140,300,'sweep',true);
+
+walkTo(1082);
+step({swap:true});
+assert.equal(game.progress.hero,'akari');
+step({direction:1});
+for(let i=0;i<350&&game.guardian;i++)step({attack:game.player.attack===0});
+assert(game.progress.lanternDefeated);
+assert.equal(game.guardian,null);
+assert.equal(createChronicle(game.progress).guardian,null);
+assert(canUsePassage(game.progress,ROOMS.elcion.passages[1]));
+walkTo(ROOMS.elcion.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'library');
+assert(game.progress.discovered.includes('elcionReturn'));
+step({swap:true});
 walkTo(ROOMS.library.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'hall');
@@ -330,11 +394,11 @@ Object.defineProperty(globalThis, 'localStorage', {
 assert.equal(writeChronicleSave(game.progress), true);
 assert.deepEqual(readChronicleSave(), game.progress);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({version:1,room:'court',cleared:true,leap:true,recovered:false,studied:true}));
-assert.deepEqual(readChronicleSave(),{...newChronicleProgress(),room:'court',cleared:true,leap:true,studied:true,visited:roomBit('hall')|roomBit('court'),discovered:routeBit('academy')});
+assert.deepEqual(readChronicleSave(),{...newChronicleProgress(),room:'court',cleared:true,leap:true,studied:true,visited:['hall','court'],discovered:['academy']});
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({version:2,room:'basement',cleared:true,leap:true,recovered:true,studied:false,akariJoined:true,hero:'akari',relays:ALL_RELAYS,rootDefeated:true}));
 const migrated=readChronicleSave();
-assert(migrated.visited&roomBit('basement'));
-assert(migrated.discovered&routeBit('sluice'));
+assert(migrated.visited.includes('basement'));
+assert(migrated.discovered.includes('sluice'));
 assert.equal(migrated.prismDefeated,false);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({
   version:3, ...game.progress, room:'tree', visited:31, discovered:63,
@@ -345,8 +409,13 @@ assert(oldTree.treeMemory);
 assert.equal(oldTree.wallKick,false);
 assert.equal(oldTree.archiveMemory,false);
 assert.equal(oldTree.canopySeed,false);
-storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ version: 4, ...game.progress, leap: false }));
+const v4 = { ...game.progress, version:4, visited:63, discovered:255, lanternDefeated:undefined };
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify(v4));
+const oldLibrary=readChronicleSave();
+assert(oldLibrary.visited.includes('library') && oldLibrary.archiveMemory && oldLibrary.canopySeed);
+assert(!oldLibrary.visited.includes('elcion') && !oldLibrary.discovered.includes('elcionGate'));
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE library wall-kick route, canopy health reward, previous bosses and shortcuts, and v1–v4 saves.');
+console.log('PASS RE:CHRONICLE Elcion traverse, both Lantern attacks, east gate, previous routes and bosses, and v1–v5 saves.');

@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -33,10 +33,11 @@ try {
     const canvas = document.querySelector('canvas');
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
-    const library=room==='library';
+    const library=room==='library', city=room==='elcion';
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
-      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library, treeMemory: library, wallKick: library,
+      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city,
+      treeMemory: library||city, wallKick: library||city, archiveMemory:city,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -45,6 +46,10 @@ try {
     scene.player.y = room==='tree'?216:library?371:225;
     if(library)scene.burst={x:818,y:355,kind:'kick',age:5};
     if(room==='basement')scene.star = { x: 614, y: 206, vx: 8, life: 13 };
+    if(city){
+      scene.camera=780;scene.player.x=1079;scene.player.y=240;
+      Object.assign(scene.guardian,{phase:'charge',strike:'beam',timer:24});
+    }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
     const renderedMs = Math.round(performance.now() - start);
@@ -54,6 +59,11 @@ try {
       let bossRendered=true;
       if(scene.prism){
         scene.prism=null;
+        gallery.draw(scene);
+        bossRendered=gallery.captureFrame('final')!==images[0].data;
+      }
+      if(city){
+        scene.guardian=null;
         gallery.draw(scene);
         bossRendered=gallery.captureFrame('final')!==images[0].data;
       }
@@ -71,7 +81,7 @@ try {
     await writeFile(join(output, `${room==='basement'?'undercroft':room}-${name}.png`), png);
     keys.add(data);
   }
-  assert(result.bossRendered, 'Removing the boss must change the cavern render');
+  assert(result.bossRendered, 'Removing the enemy must change the rendered frame');
   assert(keys.size >= 7, 'The major G-buffer and lighting views should contain distinct image data');
   console.log(`PASS ${room} · 10 PixelCore views and 4x final. First draw CPU time: ${result.renderedMs} ms (SwiftShader).`);
 } finally {

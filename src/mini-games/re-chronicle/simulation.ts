@@ -1,5 +1,5 @@
-import { ALL_RELAYS, roomBit, routeBit, type ChronicleProgress, type RoomId } from './save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, LIBRARY_ARCHIVE, PRISM_GATE, ROOMS, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage, type Block, type Point } from './world.ts';
+import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
+import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CITY_LANTERN, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PRISM_GATE, ROOMS, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 export { ROOMS } from './world.ts';
 
@@ -36,16 +36,20 @@ type Actor = Point & {
   wallSide: -1 | 0 | 1; lastWall: -1 | 0 | 1; wallGrace: number; kickLock: number;
   dash: number; attack: number; swingConnected: boolean; invulnerable: number; hurt: number;
 };
-type Guardian = Point & { kind: 'academy' | 'root'; hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number };
+type Guardian = Point & {
+  kind: 'academy' | 'root' | 'lantern';
+  hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
+  strike?: 'sweep' | 'beam';
+};
 export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
-  | 'archiveLocked' | 'indexLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed';
+  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'lanternDefeated';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
-  | 'archiveLocked' | 'indexLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed';
+  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -79,6 +83,9 @@ function guardianAt(progress: ChronicleProgress): Guardian | null {
   if (progress.room === 'court' && !progress.cleared) {
     return { x: 765, y: 300, hp: 4, kind: 'academy', phase: 'watch', timer: 70, face: -1, hit: 0 };
   }
+  if (progress.room === 'elcion' && !progress.lanternDefeated) {
+    return { ...CITY_LANTERN, hp: 5, kind: 'lantern', phase: 'watch', timer: 28, face: -1, hit: 0 };
+  }
   return null;
 }
 const newActor = (at: Point, hearts: number): Actor => ({
@@ -93,7 +100,12 @@ const ease = (v: number, final: number, speed: number) => v + clamp(final-v, -sp
 export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH): Game {
   const room=ROOMS[progress.room];
   return {
-    progress: { ...progress, visited: progress.visited | roomBit(progress.room) }, player: newActor(room.save, maxChronicleHealth(progress)),
+    progress: {
+      ...progress,
+      visited: [...new Set([...progress.visited, progress.room])],
+      discovered: [...progress.discovered],
+    },
+    player: newActor(room.save, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, room.save.y), viewWidth,
@@ -131,6 +143,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'roots' && !canUsePassage(progress, passage)) return 'rootsLocked';
     if (passage.requires === 'archive' && !canUsePassage(progress, passage)) return 'archiveLocked';
     if (passage.requires === 'index' && !canUsePassage(progress, passage)) return 'indexLocked';
+    if (passage.requires === 'lantern' && !canUsePassage(progress, passage)) return 'lanternLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -160,7 +173,9 @@ function interact(game: Game) {
     case 'shortcut': {
       const passage = nearbyPassage(game);
       if (!passage || !canUsePassage(game.progress, passage)) return;
-      const next = createChronicle({ ...game.progress, room: passage.to, discovered: game.progress.discovered | routeBit(passage.link) }, game.viewWidth);
+      const next = createChronicle({
+        ...game.progress, room: passage.to, discovered: [...new Set([...game.progress.discovered, passage.link])],
+      }, game.viewWidth);
       next.player = { ...newActor(passage.spawn, game.player.hearts), face: game.player.face };
       setChronicleView(next, game.viewWidth);
       Object.assign(game, next, { tick: game.tick, saveNeeded: true });
@@ -184,6 +199,7 @@ function interact(game: Game) {
       break;
     case 'archiveLocked':
     case 'indexLocked':
+    case 'lanternLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -239,6 +255,10 @@ function hitGuardian(game: Game, ranged: boolean) {
   if (enemy.kind === 'root') {
     game.progress.rootDefeated = true;
     tell(game, 'rootDefeated');
+  } else if (enemy.kind === 'lantern') {
+    game.progress.lanternDefeated = true;
+    game.wave = null;
+    tell(game, 'lanternDefeated');
   } else {
     game.progress.cleared = true;
     tell(game, 'guardian');
@@ -287,9 +307,8 @@ function fightPrism(game: Game) {
 function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const { link, at } of ROOMS[progress.room].passages) {
-    const bit = routeBit(link);
-    if ((progress.discovered & bit) || Math.abs(player.x-at.x)>118 || Math.abs(player.y-at.y)>95) continue;
-    progress.discovered |= bit;
+    if (progress.discovered.includes(link) || Math.abs(player.x-at.x)>118 || Math.abs(player.y-at.y)>95) continue;
+    progress.discovered = [...progress.discovered, link];
     game.saveNeeded = true;
   }
 }
@@ -334,13 +353,57 @@ function advanceWave(game: Game) {
   if (!wave) return;
   const p = game.player;
   const next = wave.x + wave.vx;
-  if (!p.invulnerable && Math.abs(p.y - wave.y) < 25 && crosses(wave.x, next, p.x, 12)) {
+  const city = game.progress.room === 'elcion';
+  if (city && currentBlocks(game.progress).some(([x, y, w, h]) =>
+    wave.y >= y && wave.y < y+h && crosses(wave.x, next, x+w/2, w/2))) {
+    game.wave = null;
+  } else if (!p.invulnerable && (city ? wave.y >= p.y - CHRONICLE_BODY_HEIGHT && wave.y <= p.y : Math.abs(p.y - wave.y) < 25)
+    && crosses(wave.x, next, p.x, 12)) {
     hurtPlayer(game, Math.sign(wave.vx));
     game.wave = null;
   } else if (--wave.life === 0) {
     game.wave = null;
   } else {
     wave.x = next;
+  }
+}
+
+function fightLantern(game: Game, enemy: Guardian, distance: number) {
+  const p = game.player;
+  switch (enemy.phase) {
+    case 'watch':
+      if (enemy.timer > 0 || Math.abs(distance) > 275 || Math.abs(p.y - enemy.y) > 85) return;
+      enemy.face = distance < 0 ? -1 : 1;
+      enemy.strike = Math.abs(distance) < 94 ? 'sweep' : 'beam';
+      enemy.timer = enemy.strike === 'sweep' ? 27 : 40;
+      enemy.phase = 'charge';
+      break;
+    case 'charge':
+      if (enemy.timer > 0) return;
+      enemy.phase = 'lunge';
+      enemy.timer = enemy.strike === 'sweep' ? 9 : 5;
+      if (enemy.strike === 'beam') {
+        game.wave = {
+          x: enemy.x + enemy.face * LANTERN_SHOT.offset, y: enemy.y - LANTERN_HEIGHT,
+          vx: enemy.face * LANTERN_SHOT.speed, life: LANTERN_SHOT.ticks,
+        };
+      }
+      break;
+    case 'lunge': {
+      const front = distance * enemy.face;
+      if (enemy.strike === 'sweep' && !p.invulnerable && front >= -9 && front <= LANTERN_SWEEP && p.y > enemy.y - 30) {
+        hurtPlayer(game, enemy.face);
+      }
+      if (enemy.timer > 0) return;
+      enemy.phase = 'rest';
+      enemy.timer = enemy.strike === 'sweep' ? 36 : 46;
+      break;
+    }
+    case 'rest':
+      if (enemy.timer > 0) return;
+      enemy.phase = 'watch';
+      enemy.timer = 12;
+      break;
   }
 }
 
@@ -357,6 +420,7 @@ function fight(game: Game) {
   }
   if (enemy.hit > 0) { enemy.hit--; return; }
   enemy.timer--;
+  if (enemy.kind === 'lantern') { fightLantern(game, enemy, distance); return; }
   switch (enemy.phase) {
     case 'watch':
       if (Math.abs(distance) < (rooted ? 194 : 175)) {
@@ -466,7 +530,7 @@ export function stepChronicle(game: Game, input: Input) {
   advanceWave(game);
   fight(game);
   fightPrism(game);
-  if(!p.hearts){
+  if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');
     return;

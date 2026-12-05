@@ -2,7 +2,7 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from '.
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern';
 export type Passage = {
   link: RouteId;
   at: Point;
@@ -28,6 +28,10 @@ export const AKARI_MEETING: Point = { x: 284, y: 300 };
 export const WALL_KICK_MEMORY = { x: 414, y: 600 };
 export const CANOPY_SEED = { x: 376, y: 54 };
 export const LIBRARY_ARCHIVE = { x: 1018, y: 214 };
+export const CITY_LANTERN = { x: 1190, y: 300 };
+export const LANTERN_SWEEP = 78;
+export const LANTERN_HEIGHT = 52;
+export const LANTERN_SHOT = { offset: 20, speed: 7, ticks: 39 } as const;
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -88,9 +92,21 @@ export const ROOMS: Record<RoomId, Room> = {
     passages: [
       { link: 'archive', at: { x: 82, y: 600 }, to: 'tree', spawn: { x: 730, y: 300 }, requires: 'archive' },
       { link: 'index', at: { x: 1159, y: 214 }, to: 'hall', spawn: { x: 885, y: 300 }, requires: 'index' },
+      { link: 'elcionGate', at: { x: 935, y: 214 }, to: 'elcion', spawn: { x: 129, y: 300 }, requires: 'index' },
+      { link: 'elcionReturn', at: { x: 1084, y: 214 }, to: 'elcion', spawn: { x: 1618, y: 300 }, requires: 'lantern' },
     ],
     platforms: [[258, 551, 108, 13], [487, 550, 127, 14], [667, 479, 54, 14], [858, 214, 374, 18]],
     climbWalls: [[691, 162, 30, 331], [827, 214, 31, 386]],
+  },
+  elcion: {
+    width: 1752, floor: 300, save: { x: 224, y: 300 },
+    passages: [
+      { link: 'elcionGate', at: { x: 76, y: 300 }, to: 'library', spawn: { x: 978, y: 214 } },
+      { link: 'elcionReturn', at: { x: 1669, y: 300 }, to: 'library', spawn: { x: 1047, y: 214 }, requires: 'lantern' },
+    ],
+    platforms: [[343, 252, 75, 13], [440, 210, 65, 12], [550, 139, 128, 14],
+      [777, 205, 135, 12], [992, 240, 83, 12], [1309, 224, 100, 13], [1450, 174, 127, 14]],
+    climbWalls: [[515, 137, 35, 163], [726, 164, 26, 100]],
   },
 };
 
@@ -102,6 +118,20 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'roots':
     case 'archive': return progress.treeMemory;
     case 'index': return progress.archiveMemory;
+    case 'lantern': return progress.lanternDefeated;
     default: return true;
   }
+}
+
+export function lanternBeamEnd(x: number, face: -1 | 1) {
+  const { offset, speed, ticks } = LANTERN_SHOT;
+  const start = x + face * offset;
+  const y = CITY_LANTERN.y - LANTERN_HEIGHT;
+  let range = speed * ticks;
+  for (const [bx, by, w, h] of ROOMS.elcion.platforms) {
+    if (y < by || y >= by+h) continue;
+    const distance = (face === 1 ? bx - start : start - bx - w);
+    if (distance >= 0 && distance < range) range = distance;
+  }
+  return start + face * range;
 }
