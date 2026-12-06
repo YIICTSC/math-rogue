@@ -80650,6 +80650,207 @@
       },
       "reference_sha256": "d8ea5497111cab6c6aca035296aac43ed6b34e14f685542cd15394adf063e2b3",
       "sha256": "12bec7a91bf39bbd88f3af24e256f6d5d2d677d07cfddfd9248b356cbc69894b"
+    },
+    "vacation-hs_35-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/skill.ogg",
+      "text": "副隊長命令！左右から一気に詰める！",
+      "speaker": "ENEMY_VACATION_HS_35",
+      "gender": "female",
+      "seed": 809995088,
+      "seconds": 4.66,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紺色の浜辺副隊長。外見は紺色の浜辺副隊長。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "副隊長命令、左右から一気に詰める！",
+      "raw": {
+        "passed": true,
+        "transcript": "副隊長命令 左右から一気に詰める",
+        "reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "expected_reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.12434589117765427,
+        "peak": 0.9931120276451111,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "副",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5614467039704323
+          },
+          {
+            "text": "隊",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9562802314758301
+          },
+          {
+            "text": "長",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.9993317723274231
+          },
+          {
+            "text": "命",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9701588153839111
+          },
+          {
+            "text": "令",
+            "start": 1.06,
+            "end": 1.52,
+            "probability": 0.999146580696106
+          },
+          {
+            "text": " 左右",
+            "start": 1.78,
+            "end": 1.98,
+            "probability": 0.9931026697158813
+          },
+          {
+            "text": "から",
+            "start": 1.98,
+            "end": 2.5,
+            "probability": 0.9972506165504456
+          },
+          {
+            "text": "一",
+            "start": 2.5,
+            "end": 2.86,
+            "probability": 0.9117094874382019
+          },
+          {
+            "text": "気",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9704017639160156
+          },
+          {
+            "text": "に",
+            "start": 3.04,
+            "end": 3.3,
+            "probability": 0.9978998899459839
+          },
+          {
+            "text": "詰",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.961416482925415
+          },
+          {
+            "text": "め",
+            "start": 3.46,
+            "end": 3.56,
+            "probability": 0.9968906044960022
+          },
+          {
+            "text": "る",
+            "start": 3.56,
+            "end": 3.78,
+            "probability": 0.9978212118148804
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "副隊長命令 左右から一気に詰める",
+        "reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "expected_reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.09595988690853119,
+        "peak": 0.7834467887878418,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "副",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6148674339056015
+          },
+          {
+            "text": "隊",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9606313109397888
+          },
+          {
+            "text": "長",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.9993519186973572
+          },
+          {
+            "text": "命",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9773871302604675
+          },
+          {
+            "text": "令",
+            "start": 1.06,
+            "end": 1.52,
+            "probability": 0.9991880059242249
+          },
+          {
+            "text": " 左右",
+            "start": 1.78,
+            "end": 1.98,
+            "probability": 0.9938794374465942
+          },
+          {
+            "text": "から",
+            "start": 1.98,
+            "end": 2.5,
+            "probability": 0.9969068169593811
+          },
+          {
+            "text": "一",
+            "start": 2.5,
+            "end": 2.86,
+            "probability": 0.9023436307907104
+          },
+          {
+            "text": "気",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9714733362197876
+          },
+          {
+            "text": "に",
+            "start": 3.04,
+            "end": 3.3,
+            "probability": 0.9982681274414062
+          },
+          {
+            "text": "詰",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.967483401298523
+          },
+          {
+            "text": "め",
+            "start": 3.46,
+            "end": 3.56,
+            "probability": 0.9975336790084839
+          },
+          {
+            "text": "る",
+            "start": 3.56,
+            "end": 3.8,
+            "probability": 0.9976086616516113
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "fa502a97c4b81b0bbe05f7e84bea30be6e1ee4aa422b4dafaa159cc2625de889",
+      "sha256": "392a17db60cd695172091d86fe03c7c07253e4418fa9f0c50bafce67d0b30fdc"
     }
   },
   "references": {
@@ -430495,7 +430696,853 @@
       },
       "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
       "sha256": "2ddccce89e58ca12d7fd5c350ae79f45396e3165dcc7dc671b00e06c04e88441"
+    },
+    "vacation-hs_18-defeat-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defeat.ogg",
+      "text": "閉館ね。続きはまた今度。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 1792576925,
+      "seconds": 3.05,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "閉館ね、続きはまた今度。",
+      "raw": {
+        "passed": false,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 3.05,
+        "rms": 0.14120574295520782,
+        "peak": 0.7037497162818909,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.6594073921442032
+          },
+          {
+            "text": "館",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9841946959495544
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.4,
+            "probability": 0.9862958788871765
+          },
+          {
+            "text": " 続",
+            "start": 1.78,
+            "end": 1.94,
+            "probability": 0.9983421564102173
+          },
+          {
+            "text": "き",
+            "start": 1.94,
+            "end": 2.12,
+            "probability": 0.9990503191947937
+          },
+          {
+            "text": "は",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.9932004809379578
+          },
+          {
+            "text": "また",
+            "start": 2.26,
+            "end": 2.58,
+            "probability": 0.9851491451263428
+          },
+          {
+            "text": "今",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.9786156415939331
+          },
+          {
+            "text": "度",
+            "start": 2.82,
+            "end": 3.0,
+            "probability": 0.9992559552192688
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.757312,
+            "end": 1.553187
+          }
+        ],
+        "last_sound": 3.02,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 3.05,
+        "rms": 0.12045601010322571,
+        "peak": 0.6082179546356201,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6562733203172684
+          },
+          {
+            "text": "館",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.9867153167724609
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.4,
+            "probability": 0.9824640154838562
+          },
+          {
+            "text": " 続",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9973272085189819
+          },
+          {
+            "text": "き",
+            "start": 1.94,
+            "end": 2.12,
+            "probability": 0.9992058873176575
+          },
+          {
+            "text": "は",
+            "start": 2.12,
+            "end": 2.26,
+            "probability": 0.9934791326522827
+          },
+          {
+            "text": "また",
+            "start": 2.26,
+            "end": 2.58,
+            "probability": 0.9879835844039917
+          },
+          {
+            "text": "今",
+            "start": 2.58,
+            "end": 2.82,
+            "probability": 0.977616548538208
+          },
+          {
+            "text": "度",
+            "start": 2.82,
+            "end": 2.98,
+            "probability": 0.9991679191589355
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.757583,
+            "end": 1.557417
+          }
+        ],
+        "last_sound": 3.0,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "c0138c4fee4108605b3e960f5833d01303b707861e65d1d6372afb75d9903358"
+    },
+    "vacation-hs_35-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/skill.ogg",
+      "text": "副隊長命令！左右から一気に詰める！",
+      "speaker": "ENEMY_VACATION_HS_35",
+      "gender": "female",
+      "seed": 809995088,
+      "seconds": 4.66,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紺色の浜辺副隊長。外見は紺色の浜辺副隊長。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "副隊長命令、左右から一気に詰める！",
+      "raw": {
+        "passed": true,
+        "transcript": "副隊長命令 左右から一気に詰める",
+        "reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "expected_reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.12434589117765427,
+        "peak": 0.9931120276451111,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "副",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.5614467039704323
+          },
+          {
+            "text": "隊",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9562802314758301
+          },
+          {
+            "text": "長",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.9993317723274231
+          },
+          {
+            "text": "命",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9701588153839111
+          },
+          {
+            "text": "令",
+            "start": 1.06,
+            "end": 1.52,
+            "probability": 0.999146580696106
+          },
+          {
+            "text": " 左右",
+            "start": 1.78,
+            "end": 1.98,
+            "probability": 0.9931026697158813
+          },
+          {
+            "text": "から",
+            "start": 1.98,
+            "end": 2.5,
+            "probability": 0.9972506165504456
+          },
+          {
+            "text": "一",
+            "start": 2.5,
+            "end": 2.86,
+            "probability": 0.9117094874382019
+          },
+          {
+            "text": "気",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9704017639160156
+          },
+          {
+            "text": "に",
+            "start": 3.04,
+            "end": 3.3,
+            "probability": 0.9978998899459839
+          },
+          {
+            "text": "詰",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.961416482925415
+          },
+          {
+            "text": "め",
+            "start": 3.46,
+            "end": 3.56,
+            "probability": 0.9968906044960022
+          },
+          {
+            "text": "る",
+            "start": 3.56,
+            "end": 3.78,
+            "probability": 0.9978212118148804
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "副隊長命令 左右から一気に詰める",
+        "reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "expected_reading": "ふくたいちょうめいれいさゆうからいっきにつめる",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.09595988690853119,
+        "peak": 0.7834467887878418,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "副",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6148674339056015
+          },
+          {
+            "text": "隊",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9606313109397888
+          },
+          {
+            "text": "長",
+            "start": 0.5,
+            "end": 0.78,
+            "probability": 0.9993519186973572
+          },
+          {
+            "text": "命",
+            "start": 0.78,
+            "end": 1.06,
+            "probability": 0.9773871302604675
+          },
+          {
+            "text": "令",
+            "start": 1.06,
+            "end": 1.52,
+            "probability": 0.9991880059242249
+          },
+          {
+            "text": " 左右",
+            "start": 1.78,
+            "end": 1.98,
+            "probability": 0.9938794374465942
+          },
+          {
+            "text": "から",
+            "start": 1.98,
+            "end": 2.5,
+            "probability": 0.9969068169593811
+          },
+          {
+            "text": "一",
+            "start": 2.5,
+            "end": 2.86,
+            "probability": 0.9023436307907104
+          },
+          {
+            "text": "気",
+            "start": 2.86,
+            "end": 3.04,
+            "probability": 0.9714733362197876
+          },
+          {
+            "text": "に",
+            "start": 3.04,
+            "end": 3.3,
+            "probability": 0.9982681274414062
+          },
+          {
+            "text": "詰",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.967483401298523
+          },
+          {
+            "text": "め",
+            "start": 3.46,
+            "end": 3.56,
+            "probability": 0.9975336790084839
+          },
+          {
+            "text": "る",
+            "start": 3.56,
+            "end": 3.8,
+            "probability": 0.9976086616516113
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.6,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "fa502a97c4b81b0bbe05f7e84bea30be6e1ee4aa422b4dafaa159cc2625de889",
+      "sha256": "392a17db60cd695172091d86fe03c7c07253e4418fa9f0c50bafce67d0b30fdc"
+    },
+    "vacation-hs_45-spawn-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1533864514,
+      "seconds": 4.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ、降参する席もね。",
+      "raw": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.15427520871162415,
+        "peak": 0.9903178215026855,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8798656463623047
+          },
+          {
+            "text": "陰",
+            "start": 0.36,
+            "end": 0.54,
+            "probability": 0.9774182736873627
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9564430117607117
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9877399802207947
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.997372031211853
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9473508596420288
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9869693517684937
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999405145645142
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9916115403175354
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.94,
+            "probability": 0.9773208498954773
+          },
+          {
+            "text": " 降",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.3180437982082367
+          },
+          {
+            "text": "参",
+            "start": 3.44,
+            "end": 3.68,
+            "probability": 0.9375331103801727
+          },
+          {
+            "text": "する",
+            "start": 3.68,
+            "end": 4.02,
+            "probability": 0.9980871677398682
+          },
+          {
+            "text": "席",
+            "start": 4.02,
+            "end": 4.36,
+            "probability": 0.9638630151748657
+          },
+          {
+            "text": "も",
+            "start": 4.36,
+            "end": 4.62,
+            "probability": 0.995171844959259
+          },
+          {
+            "text": "ね",
+            "start": 4.62,
+            "end": 4.8,
+            "probability": 0.9868883490562439
+          }
+        ],
+        "gaps": [
+          {
+            "start": 2.269854,
+            "end": 2.996896
+          }
+        ],
+        "last_sound": 4.82,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.11919808387756348,
+        "peak": 0.7771012783050537,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8844767212867737
+          },
+          {
+            "text": "陰",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9720015525817871
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9470017552375793
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9873167276382446
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.997641921043396
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9396085143089294
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9856112003326416
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999464750289917
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9908219575881958
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.96,
+            "probability": 0.9794484972953796
+          },
+          {
+            "text": " 降",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.340591698884964
+          },
+          {
+            "text": "参",
+            "start": 3.44,
+            "end": 3.68,
+            "probability": 0.9357702434062958
+          },
+          {
+            "text": "する",
+            "start": 3.68,
+            "end": 4.02,
+            "probability": 0.9982571005821228
+          },
+          {
+            "text": "席",
+            "start": 4.02,
+            "end": 4.36,
+            "probability": 0.9552912414073944
+          },
+          {
+            "text": "も",
+            "start": 4.36,
+            "end": 4.62,
+            "probability": 0.9962527751922607
+          },
+          {
+            "text": "ね",
+            "start": 4.62,
+            "end": 4.8,
+            "probability": 0.9872747659683228
+          }
+        ],
+        "gaps": [
+          {
+            "start": 2.34,
+            "end": 3.077792
+          }
+        ],
+        "last_sound": 4.8,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "1dedd2efab64f51ca3fee8bc16b86435067681a542463042c8d8b5a79f1669cd"
+    },
+    "vacation-hs_00-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/skill.ogg",
+      "text": "全員停止！監督官権限で浜を封鎖する！",
+      "speaker": "ENEMY_VACATION_HS_00",
+      "gender": "male",
+      "seed": 244035539,
+      "seconds": 5.14,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺の監督官。外見は浜辺の監督官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "全員停止、監督官権限で浜を封鎖する！",
+      "raw": {
+        "passed": false,
+        "transcript": "全員停止!監督官権限で浜を封鎖する!",
+        "reading": "ぜんいんていしかんとくかんけんげんではまをふうさする",
+        "expected_reading": "ぜんいんていしかんとくかんけんげんではまをふうさする",
+        "exact": true,
+        "duration": 5.14,
+        "rms": 0.12386287748813629,
+        "peak": 0.8943648338317871,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6508846282958984
+          },
+          {
+            "text": "員",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9994968175888062
+          },
+          {
+            "text": "停",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.9621439576148987
+          },
+          {
+            "text": "止!",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9983313679695129
+          },
+          {
+            "text": "監",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.9014405906200409
+          },
+          {
+            "text": "督",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.998025119304657
+          },
+          {
+            "text": "官",
+            "start": 2.0,
+            "end": 2.18,
+            "probability": 0.8740728497505188
+          },
+          {
+            "text": "権",
+            "start": 2.18,
+            "end": 2.44,
+            "probability": 0.9145388305187225
+          },
+          {
+            "text": "限",
+            "start": 2.44,
+            "end": 2.52,
+            "probability": 0.9969636797904968
+          },
+          {
+            "text": "で",
+            "start": 2.52,
+            "end": 2.74,
+            "probability": 0.9813997745513916
+          },
+          {
+            "text": "浜",
+            "start": 2.74,
+            "end": 3.02,
+            "probability": 0.9468890130519867
+          },
+          {
+            "text": "を",
+            "start": 3.02,
+            "end": 3.18,
+            "probability": 0.9986120462417603
+          },
+          {
+            "text": "封",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9950900375843048
+          },
+          {
+            "text": "鎖",
+            "start": 3.38,
+            "end": 3.5,
+            "probability": 0.9960392713546753
+          },
+          {
+            "text": "する!",
+            "start": 3.5,
+            "end": 3.7,
+            "probability": 0.9968305230140686
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.965313,
+            "end": 1.539729
+          }
+        ],
+        "last_sound": 5.14,
+        "tail_after_asr": 1.4399999999999995
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "全員停止!監督官権限で浜を封鎖する!",
+        "reading": "ぜんいんていしかんとくかんけんげんではまをふうさする",
+        "expected_reading": "ぜんいんていしかんとくかんけんげんではまをふうさする",
+        "exact": true,
+        "duration": 5.14,
+        "rms": 0.09240174293518066,
+        "peak": 0.6371675729751587,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "全",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6479819416999817
+          },
+          {
+            "text": "員",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9994244575500488
+          },
+          {
+            "text": "停",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.961804986000061
+          },
+          {
+            "text": "止!",
+            "start": 0.84,
+            "end": 1.42,
+            "probability": 0.9983717799186707
+          },
+          {
+            "text": "監",
+            "start": 1.74,
+            "end": 1.84,
+            "probability": 0.8838200271129608
+          },
+          {
+            "text": "督",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.9980537593364716
+          },
+          {
+            "text": "官",
+            "start": 2.0,
+            "end": 2.18,
+            "probability": 0.8579214811325073
+          },
+          {
+            "text": "権",
+            "start": 2.18,
+            "end": 2.44,
+            "probability": 0.9004718959331512
+          },
+          {
+            "text": "限",
+            "start": 2.44,
+            "end": 2.52,
+            "probability": 0.9977287650108337
+          },
+          {
+            "text": "で",
+            "start": 2.52,
+            "end": 2.74,
+            "probability": 0.979603111743927
+          },
+          {
+            "text": "浜",
+            "start": 2.74,
+            "end": 3.02,
+            "probability": 0.9506524205207825
+          },
+          {
+            "text": "を",
+            "start": 3.02,
+            "end": 3.18,
+            "probability": 0.9982593655586243
+          },
+          {
+            "text": "封",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9948732852935791
+          },
+          {
+            "text": "鎖",
+            "start": 3.38,
+            "end": 3.5,
+            "probability": 0.9958033164342245
+          },
+          {
+            "text": "する!",
+            "start": 3.5,
+            "end": 3.72,
+            "probability": 0.9961467981338501
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.970229,
+            "end": 1.539771
+          }
+        ],
+        "last_sound": 5.14,
+        "tail_after_asr": 1.4199999999999995
+      },
+      "reference_sha256": "628a0ea69d462e507958fd80fb9ee8d7ff2dfa873297fef2f8aca5f38a3f0d78",
+      "sha256": "0d95348feb43ad03fb5c997f14a9d91242bc011c18f1852e8dc145f25d3a5747"
     }
   },
-  "remaining": 360
+  "remaining": 359
 }
