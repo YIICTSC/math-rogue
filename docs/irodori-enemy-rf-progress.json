@@ -80251,6 +80251,111 @@
       },
       "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
       "sha256": "18d58510291f000fdce7aa3e9b5e28419ff62878ab40509d4471a0b71a609a78"
+    },
+    "standard-mg_14-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "text": "霜に戻る。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 33647087,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "しもに戻る。",
+      "raw": {
+        "passed": true,
+        "transcript": "シモに戻る",
+        "reading": "しもにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.11569049954414368,
+        "peak": 0.9928489327430725,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.20286893844604492
+          },
+          {
+            "text": "モ",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9902833700180054
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9823185205459595
+          },
+          {
+            "text": "戻",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9437749981880188
+          },
+          {
+            "text": "る",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9899459481239319
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "シモに戻る",
+        "reading": "しもにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.09677598625421524,
+        "peak": 0.830702006816864,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.18064765632152557
+          },
+          {
+            "text": "モ",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9893049001693726
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9832200407981873
+          },
+          {
+            "text": "戻",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9314670860767365
+          },
+          {
+            "text": "る",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9895116686820984
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "ee9eb840195d49796334b29cda11d554ed4ffc5c6176b6c31675e38a6aa3d174"
     }
   },
   "references": {
@@ -427174,7 +427279,535 @@
       },
       "reference_sha256": "ad61532859ae1a9b6977e45f2c48518adc0180cfada88b62326fb2da764a6279",
       "sha256": "18d58510291f000fdce7aa3e9b5e28419ff62878ab40509d4471a0b71a609a78"
+    },
+    "standard-hs_14-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_14/defeat.ogg",
+      "text": "下校を許可する。",
+      "speaker": "ENEMY_HS_14",
+      "gender": "male",
+      "seed": 139405938,
+      "seconds": 2.09,
+      "caption": "年長男性。真の校長らしく重低音、圧倒的な威厳。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "げこうを許可する。",
+      "raw": {
+        "passed": false,
+        "transcript": "下降を許可する",
+        "reading": "かこうをきょかする",
+        "expected_reading": "げこうをきょかする",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.11321143805980682,
+        "peak": 0.9928299784660339,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7905598878860474
+          },
+          {
+            "text": "降",
+            "start": 0.54,
+            "end": 0.86,
+            "probability": 0.8560509085655212
+          },
+          {
+            "text": "を",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9739951491355896
+          },
+          {
+            "text": "許",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9885729551315308
+          },
+          {
+            "text": "可",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9888342022895813
+          },
+          {
+            "text": "する",
+            "start": 1.58,
+            "end": 1.76,
+            "probability": 0.9706047773361206
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "下降を許可する",
+        "reading": "かこうをきょかする",
+        "expected_reading": "げこうをきょかする",
+        "exact": false,
+        "duration": 2.09,
+        "rms": 0.0893869400024414,
+        "peak": 0.7961326837539673,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "下",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.7725275754928589
+          },
+          {
+            "text": "降",
+            "start": 0.54,
+            "end": 0.86,
+            "probability": 0.8178990483283997
+          },
+          {
+            "text": "を",
+            "start": 0.86,
+            "end": 1.12,
+            "probability": 0.9695452451705933
+          },
+          {
+            "text": "許",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9909446239471436
+          },
+          {
+            "text": "可",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9907923936843872
+          },
+          {
+            "text": "する",
+            "start": 1.58,
+            "end": 1.78,
+            "probability": 0.9663315415382385
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5e8ec5fe2700ef6790f01cab2959b95c6e5dfb28426554b8080f2eafdc416c2a",
+      "sha256": "26de2a44b550d67bcf8930feb711c334793ba421f93c99fa586e8b333bc558b0"
+    },
+    "standard-hs_19-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_19/skill.ogg",
+      "text": "限定品、没収。",
+      "speaker": "ENEMY_HS_19",
+      "gender": "male",
+      "seed": 745613244,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は購買部の用心棒。外見はエプロン、値札、購買袋を盾にする大柄な用心棒。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "限定品、ぼっしゅう。",
+      "raw": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.14255326986312866,
+        "peak": 0.8891149759292603,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9514670968055725
+          },
+          {
+            "text": "定",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.9996596574783325
+          },
+          {
+            "text": "品",
+            "start": 0.68,
+            "end": 0.92,
+            "probability": 0.9805287718772888
+          },
+          {
+            "text": "募",
+            "start": 0.92,
+            "end": 1.32,
+            "probability": 0.8530977368354797
+          },
+          {
+            "text": "集",
+            "start": 1.32,
+            "end": 1.54,
+            "probability": 0.9907057881355286
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "限定品募集",
+        "reading": "げんていひんぼしゅう",
+        "expected_reading": "げんていひんぼっしゅう",
+        "exact": false,
+        "duration": 1.95,
+        "rms": 0.10886864364147186,
+        "peak": 0.682367205619812,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "限",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9608456492424011
+          },
+          {
+            "text": "定",
+            "start": 0.5,
+            "end": 0.68,
+            "probability": 0.999549925327301
+          },
+          {
+            "text": "品",
+            "start": 0.68,
+            "end": 0.92,
+            "probability": 0.9820632934570312
+          },
+          {
+            "text": "募",
+            "start": 0.92,
+            "end": 1.3,
+            "probability": 0.8783100545406342
+          },
+          {
+            "text": "集",
+            "start": 1.3,
+            "end": 1.54,
+            "probability": 0.9880167245864868
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "2c4e21d3bb5144346a39857bc455842ceb8421426463c0cdc1e2f7c4afe86eb3",
+      "sha256": "206681761d23df5d001b21105191bddab42d2fded439aadd0b31129aaa90329c"
+    },
+    "standard-mg_14-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "text": "霜に戻る。",
+      "speaker": "ENEMY_MG_14",
+      "gender": "male",
+      "seed": 33647087,
+      "seconds": 1.39,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は氷鏡の槍術士。外見は氷槍、鏡面の肩当て、冷気を引く槍術士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "しもに戻る。",
+      "raw": {
+        "passed": true,
+        "transcript": "シモに戻る",
+        "reading": "しもにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.11569049954414368,
+        "peak": 0.9928489327430725,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.20286893844604492
+          },
+          {
+            "text": "モ",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9902833700180054
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9823185205459595
+          },
+          {
+            "text": "戻",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9437749981880188
+          },
+          {
+            "text": "る",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9899459481239319
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "シモに戻る",
+        "reading": "しもにもどる",
+        "expected_reading": "しもにもどる",
+        "exact": true,
+        "duration": 1.39,
+        "rms": 0.09677598625421524,
+        "peak": 0.830702006816864,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "シ",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.18064765632152557
+          },
+          {
+            "text": "モ",
+            "start": 0.48,
+            "end": 0.56,
+            "probability": 0.9893049001693726
+          },
+          {
+            "text": "に",
+            "start": 0.56,
+            "end": 0.76,
+            "probability": 0.9832200407981873
+          },
+          {
+            "text": "戻",
+            "start": 0.76,
+            "end": 0.92,
+            "probability": 0.9314670860767365
+          },
+          {
+            "text": "る",
+            "start": 0.92,
+            "end": 1.1,
+            "probability": 0.9895116686820984
+          }
+        ],
+        "gaps": [],
+        "last_sound": 0.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b3eb9115cafedd5eeb41884154580bebe85ccde78f41f780151bc2b23c208f88",
+      "sha256": "ee9eb840195d49796334b29cda11d554ed4ffc5c6176b6c31675e38a6aa3d174"
+    },
+    "vacation-mg_09-defense-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defense.ogg",
+      "text": "厚手の鍋なら魔法だって受けられる！",
+      "speaker": "ENEMY_VACATION_MG_09",
+      "gender": "male",
+      "seed": 1205224972,
+      "seconds": 3.63,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の夏魔法使い。外見は炎厨房の夏魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "あつでの鍋なら魔法だって受けられる！",
+      "raw": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.63,
+        "rms": 0.12416654825210571,
+        "peak": 0.7989606857299805,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.3057626485824585
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.8369088172912598
+          },
+          {
+            "text": "の",
+            "start": 0.66,
+            "end": 0.8,
+            "probability": 0.9749181270599365
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9872813522815704
+          },
+          {
+            "text": "なら",
+            "start": 1.0,
+            "end": 1.6,
+            "probability": 0.9758681058883667
+          },
+          {
+            "text": "魔",
+            "start": 1.6,
+            "end": 2.08,
+            "probability": 0.7805043458938599
+          },
+          {
+            "text": "法",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.9959104061126709
+          },
+          {
+            "text": "だ",
+            "start": 2.26,
+            "end": 2.42,
+            "probability": 0.9623298645019531
+          },
+          {
+            "text": "って",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.9793813824653625
+          },
+          {
+            "text": "受",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.9444155693054199
+          },
+          {
+            "text": "け",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.999104917049408
+          },
+          {
+            "text": "ら",
+            "start": 2.96,
+            "end": 3.06,
+            "probability": 0.98347407579422
+          },
+          {
+            "text": "れる",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9903455376625061
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "熱での鍋なら魔法だって受けられる",
+        "reading": "ねつでのなべならまほうだってうけられる",
+        "expected_reading": "あつでのなべならまほうだってうけられる",
+        "exact": false,
+        "duration": 3.63,
+        "rms": 0.10401570051908493,
+        "peak": 0.662299394607544,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "熱",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.28552746772766113
+          },
+          {
+            "text": "で",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.8453299403190613
+          },
+          {
+            "text": "の",
+            "start": 0.66,
+            "end": 0.8,
+            "probability": 0.9662662744522095
+          },
+          {
+            "text": "鍋",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9857775270938873
+          },
+          {
+            "text": "なら",
+            "start": 1.0,
+            "end": 1.62,
+            "probability": 0.9737661480903625
+          },
+          {
+            "text": "魔",
+            "start": 1.62,
+            "end": 2.08,
+            "probability": 0.777681291103363
+          },
+          {
+            "text": "法",
+            "start": 2.08,
+            "end": 2.26,
+            "probability": 0.9952392578125
+          },
+          {
+            "text": "だ",
+            "start": 2.26,
+            "end": 2.42,
+            "probability": 0.9649617075920105
+          },
+          {
+            "text": "って",
+            "start": 2.42,
+            "end": 2.6,
+            "probability": 0.9791868925094604
+          },
+          {
+            "text": "受",
+            "start": 2.6,
+            "end": 2.84,
+            "probability": 0.9361110329627991
+          },
+          {
+            "text": "け",
+            "start": 2.84,
+            "end": 2.96,
+            "probability": 0.9992207288742065
+          },
+          {
+            "text": "ら",
+            "start": 2.96,
+            "end": 3.06,
+            "probability": 0.9832636713981628
+          },
+          {
+            "text": "れる",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9875509142875671
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7569e8db2e11cebc76a2ed11c1bd7f7851358bdd2e137ec5c37436d813bcdb30",
+      "sha256": "5c27638217ca5571270f015820b7cf95e7a63c1c5a8afd21b2546b3f441284d9"
     }
   },
-  "remaining": 363
+  "remaining": 362
 }
