@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -34,13 +34,14 @@ try {
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
     const library=room==='library',city=room==='elcion',tower=room==='clocktower',temple=room==='temple',vault=room==='tidalVault';
-    const furnace=room==='furnace',kiln=room==='kiln',forge=furnace||kiln;
+    const furnace=room==='furnace',kiln=room==='kiln',warden=room==='furnaceWarden',frost=room==='permafrost';
+    const forge=furnace||kiln||warden||frost;
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
-      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault,
+      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault||forge,
       treeMemory:library||city||tower||temple||vault||forge,wallKick:library||city||tower||temple||vault||forge,archiveMemory:city||tower||temple||vault||forge,
       lanternDefeated:tower||temple||vault||forge,phaseDash:temple||vault||forge,tideBreath:vault||forge,bellDefeated:forge,
-      forgeValves:kiln?1:0,
+      forgeValves:warden||frost?3:kiln?1:0,kilnDefeated:warden||frost,forgeWardenDefeated:frost,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -75,6 +76,15 @@ try {
       scene.camera=357;scene.cameraY=60;scene.tick=98;
       Object.assign(scene.player,{x:561,y:295});
       Object.assign(scene.guardian,{phase:'charge',timer:12});
+    }
+    if(warden){
+      scene.camera=615;scene.cameraY=59;
+      Object.assign(scene.player,{x:808,y:298});
+      Object.assign(scene.warden,{hp:4,phase:2,mode:'heat',wave:'catwalk',timer:19,age:106,valves:1,heat:100});
+    }
+    if(frost){
+      scene.camera=338;scene.cameraY=99;
+      Object.assign(scene.player,{x:591,y:349});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
@@ -111,7 +121,7 @@ try {
         images.push({name:'exposed-core',data:open});
         bossRendered&&=open!==high;
       }
-      if(forge){
+      if(furnace||kiln){
         if(kiln){
           scene.tick=140;
           gallery.draw(scene);
@@ -124,6 +134,24 @@ try {
         const cooled=gallery.captureFrame('final');
         images.push({name:'cooled',data:cooled});
         bossRendered&&=cooled!==images[0].data;
+      }
+      if(warden){
+        Object.assign(scene.warden,{mode:'sweep',age:8,valves:1});
+        gallery.draw(scene);
+        const sweep=gallery.captureFrame('final');
+        images.push({name:'sweep',data:sweep});
+        Object.assign(scene.warden,{mode:'open',age:22,valves:3,heat:0});
+        gallery.draw(scene);
+        const open=gallery.captureFrame('final');
+        images.push({name:'exposed-core',data:open});
+        bossRendered=sweep!==images[0].data&&open!==sweep;
+      }
+      if(frost){
+        scene.progress.frostStep=true;
+        gallery.draw(scene);
+        const explored=gallery.captureFrame('final');
+        images.push({name:'boots-collected',data:explored});
+        bossRendered=explored!==images[0].data;
       }
       return { images, renderedMs, bossRendered };
     } finally {

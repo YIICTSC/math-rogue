@@ -6,12 +6,14 @@ import {
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, LIBRARY_ARCHIVE,
+import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, FROST_STEP_MEMORY, LIBRARY_ARCHIVE,
   PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
 import { BELL_HP, BELL_X, bellCoreY, bellWaveBand, makeTidalBell, stepTidalBell, strikeTidalBell } from '../src/mini-games/re-chronicle/tidalBoss.ts';
 import { CANAL_HANDLE, CANAL_VALVE, KILN_GUARD, KILN_HANDLE, KILN_VALVE, forgeHazards, heatState } from '../src/mini-games/re-chronicle/forge.ts';
+import { WARDEN_CORE, WARDEN_HAND, WARDEN_REMOTE, WARDEN_WHEEL, makeFurnaceWarden, stepFurnaceWarden,
+  strikeFurnaceWarden, turnWardenValve } from '../src/mini-games/re-chronicle/forgeWarden.ts';
 
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
@@ -610,6 +612,90 @@ step({direction:1,attack:true});
 hold(35);
 assert.equal(game.progress.forgeValves,CANAL_VALVE|KILN_VALVE);
 assert(canUsePassage(game.progress,ROOMS.kiln.passages[1]));
+const beforeWarden=structuredClone(game.progress);
+walkTo(ROOMS.kiln.passages[2].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'furnaceWarden');
+assert.equal(game.warden.mode,'dormant');
+assert(!canUsePassage(game.progress,ROOMS.furnaceWarden.passages[1]));
+
+for(const [wave,safeY,hitY] of [['floor',298,360],['catwalk',360,298]]){
+  const setup={...makeFurnaceWarden(),mode:'sweep',wave,age:4,timer:21};
+  assert.equal(stepFurnaceWarden({...setup},{x:WARDEN_CORE.x-95,y:safeY}),0);
+  assert.equal(stepFurnaceWarden({...setup},{x:WARDEN_CORE.x-95,y:hitY}),-1);
+}
+const lockedCore={...makeFurnaceWarden(),mode:'heat',phase:2};
+assert.equal(strikeFurnaceWarden(lockedCore,WARDEN_CORE.x-30,WARDEN_CORE.x,WARDEN_CORE.y),'guarded');
+assert(turnWardenValve(lockedCore,WARDEN_REMOTE));
+assert(!turnWardenValve(lockedCore,WARDEN_REMOTE),'A single valve cannot satisfy both circuits');
+assert.equal(lockedCore.mode,'heat');
+assert(turnWardenValve(lockedCore,WARDEN_WHEEL));
+assert.equal(lockedCore.mode,'venting');
+const retried=createChronicle(game.progress);
+Object.assign(retried.warden,{hp:2,phase:2,mode:'sweep',valves:1});
+Object.assign(retried.player,{x:445,y:360});
+stepChronicle(retried,neutralInput);
+assert.deepEqual(retried.warden,makeFurnaceWarden());
+
+walkTo(WARDEN_HAND.x);
+assert.equal(interactionAt(game),'wardenWheel');
+step({interact:true});
+assert.equal(game.warden.mode,'venting');
+walkTo(855);
+waitFor(()=>game.warden.mode==='open');
+for(let i=0;i<140&&game.warden.phase===1;i++)step({attack:!game.player.attack});
+assert.equal(game.warden.phase,2,'Exposing the core for a full volley triggers phase two');
+assert.equal(game.warden.valves,0);
+walkTo(WARDEN_HAND.x);
+step({interact:true});
+assert.equal(game.warden.valves,WARDEN_WHEEL);
+assert.notEqual(game.warden.mode,'venting');
+walkTo(757);
+step({jump:true,heldJump:true,direction:1});
+approach(809,43);
+assert.equal(game.player.y,298,'The upper platform aligns the star shot with the remote valve');
+step({attack:true,direction:1});
+waitFor(()=>game.warden.mode==='venting',{},45);
+assert.equal(game.warden.valves,WARDEN_WHEEL|WARDEN_REMOTE);
+walkTo(858);
+waitFor(()=>game.warden.mode==='open'&&game.player.grounded);
+for(let i=0;i<140&&!game.progress.forgeWardenDefeated;i++)step({attack:!game.player.attack});
+assert(game.progress.forgeWardenDefeated);
+assert(canUsePassage(game.progress,ROOMS.furnaceWarden.passages[1]));
+
+walkTo(ROOMS.furnaceWarden.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'permafrost');
+assert.equal(game.progress.frostStep,false);
+for(const boots of [false,true]){
+  const braking=createChronicle({...game.progress,frostStep:boots});
+  Object.assign(braking.player,{x:400,y:390,vx:3.6,grounded:true});
+  for(let i=0;i<12;i++)stepChronicle(braking,neutralInput);
+  assert(boots?braking.player.x<410:braking.player.x>420,'Froststep Boots restore braking on blue ice');
+}
+const snowy=createChronicle(game.progress);
+Object.assign(snowy.player,{x:273,y:390,vx:3.6,grounded:true});
+for(let i=0;i<12;i++)stepChronicle(snowy,neutralInput);
+assert(snowy.player.x<283,'Snow provides normal braking before collecting the boots');
+walkTo(542);hold(8);
+step({jump:true,heldJump:true,direction:1});
+approach(646,43);
+assert.equal(game.player.y,349);
+step({jump:true,heldJump:true,direction:1});
+approach(784,48);
+assert.equal(game.player.y,301);
+walkTo(FROST_STEP_MEMORY.x);
+assert.equal(interactionAt(game),'frostStep');
+step({interact:true});
+assert.equal(game.progress.frostStep,true);
+assert.equal(interactionAt(game),null);
+walkTo(ROOMS.permafrost.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'furnaceWarden');
+assert.equal(game.warden,null,'A defeated Warden stays defeated on revisiting the room');
+walkTo(ROOMS.furnaceWarden.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'kiln');
 walkTo(ROOMS.kiln.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'furnace');
@@ -716,8 +802,15 @@ storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({
 }));
 assert.equal(readChronicleSave()?.bellDefeated,true);
 assert.equal(readChronicleSave()?.forgeValves,0);
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({...beforeWarden,version:9,forgeWardenDefeated:undefined,frostStep:undefined}));
+assert.equal(readChronicleSave()?.room,'kiln');
+assert.equal(readChronicleSave()?.forgeValves,3);
+assert.equal(readChronicleSave()?.forgeWardenDefeated,false);
+assert.equal(readChronicleSave()?.frostStep,false);
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({...beforeWarden,version:10,forgeWardenDefeated:false,frostStep:true}));
+assert.equal(readChronicleSave(),null,'The boots cannot be restored before reaching Permafrost');
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE forge ledges, heat and steam timing, Kiln Roller, both valves, shortcut, previous routes, and v1–v9 saves.');
+console.log('PASS RE:CHRONICLE both Furnace Warden phases, targeted heat waves, Permafrost ice and Boots, round trip, previous routes, and v1–v10 saves.');

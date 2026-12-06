@@ -173,3 +173,8 @@
 .rc-map-detail li {display:flex;justify-content:space-between;gap:10px;color:#b0decb;}
 .rc-map-detail .rc-map-route-note {color:#f0b388;text-align:right;}
 .rc-wall-icon {color:#f0ce8a;flex-shrink:0;}
+
+.rc-boss .rc-coolant {justify-content:start;align-items:center;margin-top:4px;}
+.rc-coolant span {display:flex;align-items:center;gap:2px;white-space:nowrap;color:#d1bcae;}
+.rc-coolant span[data-open="true"] {color:#a3efdd;}
+.rc-boss .rc-coolant progress {flex:1;min-width:24px;margin:0 0 0 auto;accent-color:#efac74;}

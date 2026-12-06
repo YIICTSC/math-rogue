@@ -3,7 +3,8 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide' | 'bell' | 'canal' | 'kiln';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
+  | 'bell' | 'canal' | 'kiln' | 'warden';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -53,6 +54,10 @@ export const VAULT_WATER_LEFT=354;
 export const VAULT_WATER_RIGHT=1325;
 export const VAULT_LOW_WATER=414;
 export const VAULT_HIGH_WATER=241;
+const FROST_LOW_LEDGE:Block=[563,349,141,14];
+const FROST_HIGH_LEDGE:Block=[729,301,178,13];
+export const FROST_STEP_MEMORY={x:857,y:301};
+export const FROST_ICE:readonly Block[]=[[334,390,182,12],FROST_LOW_LEDGE,FROST_HIGH_LEDGE,[965,390,196,12]];
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -181,8 +186,22 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'kilnEntry',at:{x:77,y:360},to:'furnace',spawn:{x:1430,y:340},requires:'canal'},
       {link:'kilnBypass',at:{x:1320,y:360},to:'furnace',spawn:{x:329,y:340},requires:'kiln'},
+      {link:'wardenEntry',at:{x:1406,y:360},to:'furnaceWarden',spawn:{x:137,y:360},requires:'kiln'},
     ],
     platforms:[[274,303,99,14],[505,295,111,14],[713,284,75,14],[890,275,86,15],[1044,267,89,14],[1238,282,109,13]],
+  },
+  furnaceWarden:{
+    width:1430,height:420,floor:360,save:{x:204,y:360},
+    passages:[
+      {link:'wardenEntry',at:{x:77,y:360},to:'kiln',spawn:{x:1371,y:360}},
+      {link:'frostGate',at:{x:1350,y:360},to:'permafrost',spawn:{x:141,y:390},requires:'warden'},
+    ],
+    platforms:[[349,314,99,12],[543,290,109,12],[783,298,55,13],[1059,302,121,13],[1217,282,101,14]],
+  },
+  permafrost:{
+    width:1340,height:460,floor:390,save:{x:204,y:390},
+    passages:[{link:'frostGate',at:{x:81,y:390},to:'furnaceWarden',spawn:{x:1299,y:360}}],
+    platforms:[FROST_LOW_LEDGE,FROST_HIGH_LEDGE,[1010,279,119,14],[1186,326,94,13]],
   },
 };
 
@@ -228,6 +247,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'bell': return progress.bellDefeated;
     case 'canal': return (progress.forgeValves&CANAL_VALVE)!==0;
     case 'kiln': return (progress.forgeValves&KILN_VALVE)!==0;
+    case 'warden': return progress.forgeWardenDefeated;
     default: return true;
   }
 }

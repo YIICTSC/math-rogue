@@ -1,11 +1,13 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
   CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
-  PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
+  FROST_ICE, FROST_STEP_MEMORY, PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, isChronicleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 import { BELL_X, bellCoreY, makeTidalBell, stepTidalBell, strikeTidalBell, type TidalBell } from './tidalBoss.ts';
 import { CANAL_HANDLE, CANAL_VALVE, KILN_GUARD, KILN_HANDLE, KILN_VALVE, forgeHazards, heatState } from './forge.ts';
+import { WARDEN_CORE, WARDEN_HAND, WARDEN_REMOTE, WARDEN_STAR, WARDEN_WHEEL, canTurnWardenValve,
+  makeFurnaceWarden, stepFurnaceWarden, strikeFurnaceWarden, turnWardenValve, type FurnaceWarden } from './forgeWarden.ts';
 export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
@@ -54,13 +56,15 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
-  | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated';
+  | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
+  | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
-  | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve';
+  | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
+  | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -68,6 +72,7 @@ export type Game = {
   guardian: Guardian | null;
   prism: Prism | null;
   bell: TidalBell | null;
+  warden: FurnaceWarden | null;
   star: Projectile | null;
   wave: Projectile | null;
   swapQueued: boolean;
@@ -128,7 +133,9 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     },
     player: newActor(room.save, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
-    bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null, star: null, wave: null, swapQueued: false,
+    bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
+    warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
+    star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, room.save.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
@@ -171,6 +178,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'bell' && !canUsePassage(progress, passage)) return 'bellLocked';
     if(passage.requires==='canal'&&!canUsePassage(progress,passage))return 'canalLocked';
     if(passage.requires==='kiln'&&!canUsePassage(progress,passage))return 'kilnLocked';
+    if(passage.requires==='warden'&&!canUsePassage(progress,passage))return 'wardenLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -183,6 +191,11 @@ export function interactionAt(game: Game): Interaction | null {
   if (progress.room === 'temple' && !progress.tideBreath && near(player, TIDE_MEMORY, 31)) return 'tideBreath';
   if(progress.room==='furnace'&&!(progress.forgeValves&CANAL_VALVE)&&near(player,CANAL_HANDLE,36))return 'canalValve';
   if(progress.room==='kiln'&&!(progress.forgeValves&KILN_VALVE)&&near(player,KILN_HANDLE,33))return 'remoteValve';
+  if(game.warden){
+    if(near(player,WARDEN_HAND,37)&&canTurnWardenValve(game.warden,WARDEN_WHEEL))return 'wardenWheel';
+    if(near(player,WARDEN_STAR,37)&&canTurnWardenValve(game.warden,WARDEN_REMOTE))return 'wardenRemote';
+  }
+  if(progress.room==='permafrost'&&!progress.frostStep&&near(player,FROST_STEP_MEMORY,30))return 'frostStep';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
@@ -233,6 +246,14 @@ function interact(game: Game) {
     case 'canalValve':
       coolForge(game,CANAL_VALVE,CANAL_HANDLE,'canalCooled');
       break;
+    case 'wardenWheel':
+      activateWardenValve(game,WARDEN_WHEEL,WARDEN_HAND);
+      break;
+    case 'frostStep':
+      game.progress.frostStep=true;
+      game.saveNeeded=true;
+      tell(game,'frostStep');
+      break;
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -248,6 +269,8 @@ function interact(game: Game) {
     case 'canalLocked':
     case 'kilnLocked':
     case 'remoteValve':
+    case 'wardenRemote':
+    case 'wardenLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -429,6 +452,37 @@ function fightBell(game:Game){
   if(bell.mode==='cleared'&&bell.age>=67)game.bell=null;
 }
 
+function activateWardenValve(game:Game,valve:number,at:Point){
+  if(!game.warden||!turnWardenValve(game.warden,valve))return false;
+  game.burst={...at,kind:'bubble',age:0};
+  if(game.warden.mode==='venting')tell(game,'wardenCooling');
+  return true;
+}
+
+function wardenHit(game:Game,strike:PrismStrike){
+  if(strike==='miss')return false;
+  const kind=strike==='guarded'?'guard':strike==='fractured'||strike==='defeated'?'shatter':'spark';
+  game.burst={...WARDEN_CORE,kind,age:0};
+  if(strike!=='guarded')game.hitStop=strike==='fractured'?8:3;
+  if(strike==='fractured')tell(game,'wardenSplit');
+  if(strike==='defeated'){
+    game.progress.forgeWardenDefeated=true;
+    game.saveNeeded=true;
+    tell(game,'wardenDefeated');
+  }
+  return true;
+}
+
+function fightWarden(game:Game){
+  const {warden,player:p}=game;
+  if(!warden)return;
+  if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
+    wardenHit(game,strikeFurnaceWarden(warden,p.x-p.face*9,p.x+p.face*48,p.y-14)))p.swingConnected=true;
+  const hit=stepFurnaceWarden(warden,p);
+  if(hit&&!p.invulnerable)hurtPlayer(game,hit);
+  if(warden.mode==='cleared'&&warden.age>=53)game.warden=null;
+}
+
 function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const { link, at } of ROOMS[progress.room].passages) {
@@ -455,6 +509,14 @@ function advanceStar(game: Game) {
   if(game.bell&&bellHit(game,strikeTidalBell(game.bell,star.x,next,star.y))){
     game.star=null;
     return;
+  }
+  if(game.warden){
+    const valve=Math.abs(star.y-WARDEN_STAR.y)<16&&crosses(star.x,next,WARDEN_STAR.x,12)&&
+      activateWardenValve(game,WARDEN_REMOTE,WARDEN_STAR);
+    if(valve||wardenHit(game,strikeFurnaceWarden(game.warden,star.x,next,star.y))){
+      game.star=null;
+      return;
+    }
   }
   const enemy = game.guardian;
   if (enemy && Math.abs(star.y - (enemy.y - 24)) < 23 && crosses(star.x, next, enemy.x, 16)) {
@@ -731,7 +793,13 @@ export function stepChronicle(game: Game, input: Input) {
     dashMoving=p.dash>0;
     if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
     else{
-      if(!p.hurt&&!p.kickLock)p.vx=ease(p.vx,input.direction*RUN_SPEED,p.grounded?.74:.43);
+      if(!p.hurt&&!p.kickLock){
+        const sliding=game.progress.room==='permafrost'&&!game.progress.frostStep&&p.grounded&&
+          FROST_ICE.some(([x,y,w])=>p.y===y&&p.x>=x&&p.x<x+w);
+        const speed=sliding?RUN_SPEED*1.13:RUN_SPEED;
+        const friction=sliding?input.direction?.27:.16:p.grounded?.74:.43;
+        p.vx=ease(p.vx,input.direction*speed,friction);
+      }
       if(!input.heldJump && p.vy < -3.5 && !p.hurt && !p.kickLock)p.vy=-3.5;
       p.vy=Math.min(12,p.vy+GRAVITY);
     }
@@ -751,6 +819,7 @@ export function stepChronicle(game: Game, input: Input) {
   fight(game);
   fightPrism(game);
   fightBell(game);
+  fightWarden(game);
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');

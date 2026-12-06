@@ -5,10 +5,11 @@ import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './s
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall:[17,12],court:[83,12],library:[17,31],basement:[53,31],elcion:[17,50],temple:[51,50],
-  cavern:[84,47],clocktower:[17,69],tree:[51,72],tidalVault:[84,68],furnace:[46,91],kiln:[83,91],
+  hall:[17,10],court:[83,10],library:[17,26],basement:[53,26],elcion:[17,42],temple:[51,42],
+  cavern:[84,42],clocktower:[17,58],tree:[51,58],tidalVault:[84,58],furnace:[17,74],kiln:[51,74],
+  furnaceWarden:[84,74],permafrost:[84,90],
 };
-const mapAspect=1.55;
+const mapAspect=1.28;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
 for (const from of ROOM_IDS) {
   for (const { to, link } of ROOMS[from].passages) {
@@ -34,6 +35,7 @@ const words = {
   bell:['潮鐘の守護者が守っている','しおがねの しゅごしゃが まもっている','Guarded by the Tidal Bell Warden'],
   canal:['冷却弁を開くと通れる','れいきゃくべんを ひらくと とおれる','Open the canal valve'],
   kiln:['工房の噴気が止まると通れる','こうぼうの ふんきが とまると とおれる','Cool the kiln vents'],
+  warden:['熔輪の守護者が守っている','ようりんの しゅごしゃが まもっている','Guarded by the Furnace Warden'],
   eastGate:['東の門','ひがしの もん','East gate'],
   bypass:['冷却路','れいきゃくろ','Coolant passage'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
