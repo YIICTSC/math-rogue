@@ -2,7 +2,9 @@ import runpy
 import unittest
 from pathlib import Path
 
-plan_batch = runpy.run_path(Path(__file__).with_name("irodori-enemy-rf.py"))["plan_batch"]
+module = runpy.run_path(Path(__file__).with_name("irodori-enemy-rf.py"))
+plan_batch = module["plan_batch"]
+selected_utterances = module["selected_utterances"]
 CONFIG = {"mode": "pending", "max_speakers": 4, "retry_slots": 1}
 
 
@@ -29,6 +31,14 @@ class BatchPlanning(unittest.TestCase):
         self.assertEqual(self.plan(), [("A", 0), ("B", 0), ("C", 0), ("D", 0)])
         self.assertEqual(self.plan(attempted=[x + "-ref-r0-0" for x in self.groups]),
                          [("A", 1), ("B", 1), ("C", 1), ("D", 1)])
+
+    def test_bounded_manual_utterances_and_legacy_group(self):
+        config = {"mode": "manual", "speakers": ["A", "B"], "round": 2, "utterances": ["A-spawn", "B-defeat"]}
+        self.assertEqual(selected_utterances(self.groups, config), {"A-spawn", "B-defeat"})
+        self.assertIsNone(selected_utterances(self.groups, CONFIG))
+        for value in [[], None, ["A-spawn", "A-spawn"], ["A-spawn"], ["C-spawn", "B-defeat"]]:
+            with self.subTest(value=value), self.assertRaises(AssertionError):
+                selected_utterances(self.groups, dict(config, utterances=value))
 
     def test_completed_manifest_does_nothing_and_manual_mode_is_preserved(self):
         self.assertEqual(self.plan(accepted=[row["id"] for group in self.groups.values() for row in group]), [])

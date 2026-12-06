@@ -34,6 +34,11 @@ READING_OVERRIDES = {
     "vacation-hs_02-spawn": "そのさんご、さいしゅきょかはでてる？",
     "vacation-hs_02-skill": "さんごはんのう、きけんいき――かくりする！",
 }
+# Whole-line readings used only by QA. Keep the original synthesis text and time budget.
+QA_ONLY_READINGS = {
+    "vacation-hs_49-attack": "せつぞくかんりょうおまえのすきにしんにゅうする。",
+    "vacation-mg_06-spawn": "とげはりくだけにはえるとおもった？",
+}
 ACTIONS = ("spawn","attack","defense","skill","damage","defeat")
 DIRECTION = {
     "spawn":"登場の一言。キャラクターの自信と余裕。",
@@ -92,6 +97,7 @@ def validate():
         assert len({(r["gender"],r["mode"],r["enemyId"]) for r in group})==1
     cfg=json.loads(BATCH.read_text(encoding="utf-8"))
     if cfg.get("mode") == "pending":
+        assert "utterances" not in cfg
         assert type(cfg["max_speakers"]) is int and 2 <= cfg["max_speakers"] <= 4
         assert type(cfg["retry_slots"]) is int and 1 <= cfg["retry_slots"] < cfg["max_speakers"]
     else:
@@ -99,9 +105,22 @@ def validate():
         speakers=cfg["speakers"]
         assert 1<=len(speakers)<=4 and len(set(speakers))==len(speakers) and set(speakers)<=set(groups)
         assert 0<=cfg["round"]<=20
+        selected_utterances(groups,cfg)
     assert 1<=cfg["attempts"]<=3
     print(f"Manifest: {len(rows)} paths, {len(groups)} speakers",flush=True)
     return m,groups,cfg
+
+
+def selected_utterances(groups,cfg):
+    ids=cfg.get("utterances")
+    if ids is None:
+        assert "utterances" not in cfg
+        return None
+    assert cfg.get("mode","manual")=="manual" and isinstance(ids,list)
+    assert 1<=len(ids)<=4 and all(type(rid) is str for rid in ids) and len(set(ids))==len(ids)
+    owners={r["id"]:speaker for speaker in cfg["speakers"] for r in groups[speaker]}
+    assert set(ids)<=set(owners) and {owners[rid] for rid in ids}==set(cfg["speakers"])
+    return frozenset(ids)
 
 
 def plan_batch(groups, cfg, ledger):
@@ -190,6 +209,9 @@ def main():
         assert key in allrows and entry["path"]==allrows[key]["path"]
         assert sha(ROOT/entry["path"])==entry["sha256"],f"Accepted audio changed: {key}"
         assert entry["raw"]["passed"] and entry["encoded"]["passed"]
+    scope=selected_utterances(groups,cfg)
+    if scope is not None:
+        assert all(speaker in ledger["references"] for speaker in cfg["speakers"])
     plan=plan_batch(groups,cfg,ledger)
     print(f"Accepted {len(ledger['accepted'])}/900; planned speaker rounds: {plan}",flush=True)
     if a.plan or not plan: return
@@ -234,7 +256,10 @@ def main():
     save()
     try:
         for speaker,round_index in plan:
-            group=groups[speaker]; selected.extend(r["id"] for r in group)
+            group=groups[speaker]
+            if scope is not None:
+                group=[r for r in group if r["id"] in scope]
+            selected.extend(r["id"] for r in group)
             if all(r["id"] in ledger["accepted"] for r in group): continue
             ref=REFS/(speaker+".flac")
             refwav=out/(speaker+"-reference.wav")
@@ -285,10 +310,11 @@ def main():
                         }
                         spoken=READING_OVERRIDES[rid] if round_index >= 4 and i == 0 and rid in READING_OVERRIDES else variants[rid][i] if rid in variants else READING_OVERRIDES.get(rid,row["text"])
                         wav=synth(spoken,cap,key,secs,refwav)
-                        raw=inspect(wav,row["text"],secs,READING_OVERRIDES.get(rid))
+                        expected=QA_ONLY_READINGS.get(rid,READING_OVERRIDES.get(rid))
+                        raw=inspect(wav,row["text"],secs,expected)
                         ogg=out/(key+".ogg")
                         run(["ffmpeg","-v","error","-y","-i",str(wav),"-af","loudnorm=I=-18:TP=-1.5:LRA=7","-ac","1","-ar","48000","-c:a","libvorbis","-q:a","5",str(ogg)])
-                        encoded=inspect(ogg,row["text"],secs,READING_OVERRIDES.get(rid))
+                        encoded=inspect(ogg,row["text"],secs,expected)
                         entry={"path":row["path"],"text":row["text"],"speaker":speaker,"gender":row["gender"],
                             "seed":seed(key),"seconds":secs,"caption":cap,"asr_model":"medium","spoken_text":spoken,"raw":raw,"encoded":encoded,
                             "reference_sha256":ledger["references"][speaker]["sha256"],"sha256":sha(ogg)}
