@@ -3,13 +3,13 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
-  'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery'] as const;
+  'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
-  'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn'] as const;
+  'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn'] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -39,6 +39,8 @@ export type ChronicleProgress = {
   starChart: boolean;
   gravitySeal: boolean;
   balanceLens: boolean;
+  boundaryMirrors: number;
+  boundaryMark: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -48,7 +50,7 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
-  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, visited: ['hall'], discovered: [],
+  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -72,10 +74,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<13&&room==='boundaryCastle')return null;
     if(save.version<12&&room==='gravityGallery')return null;
     if(save.version<11&&(room==='frostSpire'||room==='observatory'))return null;
     if(save.version<10&&(room==='furnaceWarden'||room==='permafrost'))return null;
@@ -168,14 +171,20 @@ export function readChronicleSave(): ChronicleProgress | null {
     if(typeof gravitySeal!=='boolean'||typeof balanceLens!=='boolean')return null;
     if(save.version<12&&(sawGallery||discovered.includes('gravityGate')||discovered.includes('gravityReturn')))return null;
     if((sawGallery&&!starChart)||(gravitySeal&&!sawGallery)||(balanceLens&&!gravitySeal))return null;
+    const boundaryMirrors=save.version>=13?save.boundaryMirrors:0;
+    const boundaryMark=save.version>=13?save.boundaryMark:false;
+    const sawCastle=visited.includes('boundaryCastle');
+    if(!validMask(boundaryMirrors,2)||typeof boundaryMark!=='boolean')return null;
+    if(save.version<13&&(sawCastle||discovered.includes('castleGate')||discovered.includes('boundaryReturn')))return null;
+    if((sawCastle&&!balanceLens)||((boundaryMirrors||boundaryMark)&&!sawCastle))return null;
     return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
-      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens };
+      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 12 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 13 }));
     return true;
   } catch { return false; }
 }

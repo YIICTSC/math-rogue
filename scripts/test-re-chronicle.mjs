@@ -17,6 +17,9 @@ import { WARDEN_CORE, WARDEN_HAND, WARDEN_REMOTE, WARDEN_WHEEL, makeFurnaceWarde
 
 import { ORRERY_CONSOLES, STAR_CHART, STAR_TIDE_COLUMNS, starTideAt } from '../src/mini-games/re-chronicle/starTide.ts';
 
+import { BOUNDARY_MARK, CASTLE_CONTROLS, CASTLE_MIRRORS, CASTLE_RECEIVERS, CASTLE_SHUTTER,
+  EAST_BRIDGE, WEST_BRIDGE, boundaryLightAt } from '../src/mini-games/re-chronicle/boundaryLight.ts';
+
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
 const hold = (frames, input = {}) => {
@@ -840,6 +843,79 @@ assert.equal(game.progress.balanceLens,true);
 assert.equal(game.guardian,null);
 assert(canUsePassage(game.progress,ROOMS.gravityGallery.passages[1]));
 assert.equal(maxChronicleHealth(game.progress),6);
+const beforeCastle=structuredClone(game.progress);
+assert(!canUsePassage({...game.progress,balanceLens:false},ROOMS.gravityGallery.passages[2]));
+walkTo(ROOMS.gravityGallery.passages[2].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'boundaryCastle');
+for(const [orientation,target] of [[0,null],[1,'west'],[2,null],[3,'east']]){
+  const path=boundaryLightAt(orientation);
+  assert.equal(path.receiver,target);
+  assert.equal(path.segments[0][1],CASTLE_MIRRORS[0]);
+  if(target)assert.equal(path.segments.at(-1)[1],CASTLE_RECEIVERS.find(receiver=>receiver.side===target));
+}
+const closedShutter=createChronicle(game.progress);
+Object.assign(closedShutter.player,{x:1137,y:CASTLE_SHUTTER[1]+104,face:1,grounded:false});
+stepChronicle(closedShutter,{...neutralInput,direction:1,dash:true});
+assert.equal(closedShutter.player.x,CASTLE_SHUTTER[0]-9);
+assert(!canUsePassage(game.progress,ROOMS.boundaryCastle.passages[1]));
+
+walkTo(CASTLE_CONTROLS[0].x);
+assert.equal(interactionAt(game),'turnPrism');
+step({interact:true});
+assert.equal(game.progress.boundaryMirrors,1);
+assert.equal(game.notice,'castleWestLit');
+const dropped=createChronicle(game.progress);
+Object.assign(dropped.player,{x:818,y:390,grounded:true});
+for(let i=0;i<64;i++){
+  const direction=dropped.player.x>766?-1:dropped.player.x<758?1:0;
+  stepChronicle(dropped,{...neutralInput,jump:i===0||i===17,heldJump:i<54,direction});
+}
+assert.equal(dropped.player.y,285,'A missed bridge jump can be recovered from the lower level');
+walkTo(306);hold(8);
+for(const [x,y] of [[377,335],[492,279],[562,230]]){
+  step({jump:true,heldJump:true,direction:1});
+  approach(x,51);
+  assert.equal(game.player.y,y,`Reach optics balcony at ${x}`);
+}
+walkTo(761);
+assert.equal(game.player.y,WEST_BRIDGE[1],'The west light gives the bridge real support');
+hold(8);
+step({jump:true,heldJump:true,direction:1});
+approach(881,48);
+assert.equal(game.player.y,CASTLE_CONTROLS[1].y);
+assert.equal(interactionAt(game),'turnPrism');
+step({interact:true});
+assert.equal(game.progress.boundaryMirrors,3);
+assert.equal(game.notice,'castleEastLit');
+walkTo(1050);
+assert.equal(game.player.y,EAST_BRIDGE[1],'The east bridge replaces the west bridge');
+walkTo(BOUNDARY_MARK.x);
+assert.equal(interactionAt(game),'boundaryMark');
+step({interact:true});
+assert.equal(game.progress.boundaryMark,true);
+assert.equal(interactionAt(game),null);
+const waymarkSave=structuredClone(game.progress);
+walkTo(ROOMS.boundaryCastle.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'clocktower');
+assert(game.progress.discovered.includes('boundaryReturn'));
+walkTo(ROOMS.clocktower.passages[4].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'boundaryCastle','The shortcut works in both directions');
+walkTo(CASTLE_CONTROLS[1].x);
+assert.equal(interactionAt(game),'turnPrism');
+step({interact:true});
+assert.equal(game.progress.boundaryMirrors,1);
+walkTo(1048);
+assert.equal(game.player.y,EAST_BRIDGE[1],'The waymark keeps the east bridge solid after turning the prism');
+walkTo(857);hold(9);
+step({jump:true,heldJump:true,direction:-1});
+approach(745,46);
+assert.equal(game.player.y,WEST_BRIDGE[1]);
+walkTo(ROOMS.boundaryCastle.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'gravityGallery');
 walkTo(ROOMS.gravityGallery.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'observatory');
@@ -981,6 +1057,13 @@ storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeGravity,version:11,gravi
 assert.equal(readChronicleSave()?.starChart,true);
 assert.equal(readChronicleSave()?.gravitySeal,false);
 assert.equal(readChronicleSave()?.balanceLens,false);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeCastle,version:12,boundaryMirrors:undefined,boundaryMark:undefined}));
+assert.equal(readChronicleSave()?.balanceLens,true);
+assert.equal(readChronicleSave()?.boundaryMirrors,0);
+assert.equal(readChronicleSave()?.boundaryMark,false);
+assert(writeChronicleSave(waymarkSave));
+assert.equal(readChronicleSave()?.boundaryMirrors,3);
+assert.equal(readChronicleSave()?.boundaryMark,true);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE gravity reversal, ceiling collision and jumps, the Balance Automaton, both shortcuts, previous routes, and v1–v12 saves.');
+console.log('PASS RE:CHRONICLE castle optics, both solid light bridges, the retained waymark, the clocktower shortcut, previous routes, and v1–v13 saves.');

@@ -1,10 +1,11 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from './save.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
+import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -155,6 +156,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { link: 'clockReturn', at: { x: 1555, y: 272 }, to: 'elcion', spawn: { x: 1515, y: 300 }, requires: 'phase' },
       { link: 'tideGate', at: { x: 1648, y: 272 }, to: 'temple', spawn: { x: 146, y: 500 }, requires: 'phase' },
       { link: 'tideReturn', at: { x: 1480, y: 272 }, to: 'temple', spawn: { x: 1518, y: 500 }, requires: 'tide' },
+      { link: 'boundaryReturn', at: { x: 1092, y: 272 }, to: 'boundaryCastle', spawn: { x: 1367, y: 230 }, requires: 'boundaryMark' },
     ],
     platforms: [[425, 275, 221, 15], [1050, 272, 630, 18]],
     movingPlatforms: [
@@ -241,8 +243,18 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'gravityGate',at:{x:83,y:GRAVITY_FLOOR},to:'observatory',spawn:{x:1207,y:385}},
       {link:'gravityReturn',at:{x:1431,y:GRAVITY_FLOOR},to:'observatory',spawn:{x:984,y:151},requires:'lens'},
+      {link:'castleGate',at:{x:1322,y:GRAVITY_FLOOR},to:'boundaryCastle',spawn:{x:138,y:CASTLE_FLOOR},requires:'lens'},
     ],
     platforms:[[0,0,GRAVITY_WIDTH,GRAVITY_CEILING],[552,191,35,189],[829,84,35,177],[1038,221,32,159]],
+  },
+  boundaryCastle:{
+    width:CASTLE_WIDTH,height:468,floor:CASTLE_FLOOR,save:{x:190,y:CASTLE_FLOOR},
+    passages:[
+      {link:'castleGate',at:{x:81,y:CASTLE_FLOOR},to:'gravityGallery',spawn:{x:1364,y:GRAVITY_FLOOR}},
+      {link:'boundaryReturn',at:{x:1437,y:230},to:'clocktower',spawn:{x:1117,y:272},requires:'boundaryMark'},
+    ],
+    platforms:[[327,335,104,13],[449,279,104,13],[506,230,120,14],
+      [748,285,30,105],[833,230,123,15],[1150,254,36,136],[1185,230,305,16]],
   },
 };
 
@@ -292,6 +304,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'boots': return progress.frostStep;
     case 'chart': return progress.starChart;
     case 'lens': return progress.balanceLens;
+    case 'boundaryMark': return progress.boundaryMark;
     default: return true;
   }
 }

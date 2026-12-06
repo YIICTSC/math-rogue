@@ -16,6 +16,7 @@ import { forgeRamps, buildForge, drawForge, drawFurnaceWarden, drawKilnRoller } 
 import { frostRamps, buildPermafrost, drawPermafrost } from './renderPermafrost';
 import { observatoryRamps, buildObservatory, drawObservatory } from './renderObservatory';
 import { gravityRamps, buildGravityGallery, drawGravityGallery, drawBalanceDial, upsideDownCharacterView } from './renderGravity';
+import { boundaryRamps, buildBoundaryCastle, drawBoundaryCastle } from './renderBoundary';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -33,14 +34,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -105,6 +106,9 @@ const gravityEnv={...observatoryEnv,palette:paletteNames.gravity,
   ambient:{near:[.33,.31,.45],far:[.29,.29,.44]},
   sun:{dir:[-.43,.9],color:[.78,.84,1],intensity:.52},
   fog:{near:[.045,.051,.091],far:[.087,.076,.128],start:.63,strength:.21}};
+const boundaryEnv={...schoolEnv,palette:paletteNames.boundary,ambient:{near:[.34,.30,.49],far:[.41,.33,.48]},
+  sun:{dir:[-.54,.82],color:[1,.70,.59],intensity:.71},
+  fog:{near:[.065,.046,.09],far:[.151,.093,.15],start:.60,strength:.29}};
 const dedicatedScenes={
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
@@ -121,6 +125,7 @@ const dedicatedScenes={
   frostSpire: { build:(w,h)=>buildPermafrost(w,h,'frostSpire'), environment:frostEnv },
   observatory: { build:buildObservatory, environment:observatoryEnv },
   gravityGallery: { build:buildGravityGallery, environment:gravityEnv },
+  boundaryCastle: { build:buildBoundaryCastle, environment:boundaryEnv },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -524,6 +529,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         drawForge(r,game,viewWidth,motion);
       }else if(current==='furnaceWarden'){
         drawFurnaceWarden(r,game,viewWidth,motion);
+      }else if(current==='boundaryCastle'){
+        drawBoundaryCastle(r,game,viewWidth,motion);
       }else if(current==='gravityGallery'){
         drawGravityGallery(r,game,viewWidth,motion);
       }else if(current==='observatory'){

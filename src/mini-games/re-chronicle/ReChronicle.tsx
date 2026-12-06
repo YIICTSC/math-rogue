@@ -19,6 +19,8 @@ import wardenArt from './art/furnace-warden.webp';
 import frostArt from './art/permafrost-sanctuary.webp';
 import observatoryArt from './art/star-tide-observatory.webp';
 import gravityArt from './art/gravity-gallery.webp';
+import boundaryArt from './art/boundary-castle.webp';
+import { boundaryLightAt } from './boundaryLight';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
@@ -153,7 +155,21 @@ const message = {
   dialOpen:['観測機の核が開いた','かんそくきの かくが ひらいた','The automaton’s core is exposed'],
   lensLocked:['天秤の観測機を倒すと近道が開く。','てんびんの かんそくきを たおすと ちかみちが ひらく。','Defeat the Balance Automaton to open the shortcut.'],
   balanceLens:['天秤のレンズを入手。最大HPが1増え、帰りの近道が開いた。','てんびんの レンズを てにいれた。さいだい エイチピーが 1ふえ、かえりの ちかみちが ひらいた。','Balance Lens acquired. Max HP increased by 1 and the shortcut opened.'],
-  galleryClear:['東の門から天文回廊へ戻れる','ひがしの もんから てんもんかいろうへ もどれる','Use the east gate to return to the observatory'],
+  galleryClear:['レンズで東の境界城への門が開く','レンズで ひがしの きょうかいじょうへの もんが ひらく','Use the lens at the east gate to the castle'],
+  boundaryCastle:['継界の境界城','けいかいの きょうかいじょう','Boundary Castle'],
+  boundaryIntro:['あかり「門の向こうに、別々の空が見える。まず下のプリズムを回して、光で橋をつなげよう」','あかり「もんの むこうに、べつべつの そらが みえる。まず したの プリズムを まわして、ひかりで はしを つなげよう」','Akari: Two different skies beyond those gates. First, turn the lower prism so its beam can raise the bridge.'],
+  boundaryEnter:['境界城へ進む','きょうかいじょうへ すすむ','Enter the castle'],
+  turnPrism:['プリズムを回す','プリズムを まわす','Turn the prism'],
+  castleWestLit:['西の光受けが点灯。中央へ渡れる。','にしの ひかりうけが てんとう。ちゅうおうへ わたれる。','The west receiver is lit. The bridge to the middle is up.'],
+  castleEastLit:['東の光受けが点灯。奥の門が開いた。','ひがしの ひかりうけが てんとう。おくの もんが ひらいた。','The east receiver is lit. The far gate is open.'],
+  castleUnlit:['光が床へ向いた。プリズムを回すと進路が変わる。','ひかりが ゆかへ むいた。プリズムを まわすと すすむ ほうこうが かわる。','The beam points at the floor. Turn a prism to redirect it.'],
+  castleGoal:['下のプリズムを回して光を上へ送る','したの プリズムを まわして ひかりを うえへ おくる','Turn the lower prism to send the beam upward'],
+  castleWest:['西の光で現れた橋を渡り、中央のハンドルへ','にしの ひかりで あらわれた はしを わたり、ちゅうおうの ハンドルへ','Cross the west-powered bridge to the middle wheel'],
+  castleEast:['東の橋を渡り、境界の道標を取る','ひがしの はしを わたり、きょうかいの みちしるべを とる','Cross the east bridge to reach the Boundary Waymark'],
+  castleClear:['東の近道で時計塔へ戻れる','ひがしの ちかみちで とけいとうへ もどれる','The far shortcut leads back to the clocktower'],
+  boundaryLocked:['境界の道標があれば、この門が開く。','きょうかいの みちしるべが あれば、この もんが ひらく。','This gate opens with the Boundary Waymark.'],
+  takeBoundaryMark:['境界の道標を取る','きょうかいの みちしるべを とる','Take the Boundary Waymark'],
+  boundaryMark:['境界の道標を入手。橋が固定され、時計塔への近道が開いた。','きょうかいの みちしるべを てにいれた。はしが こていされ、とけいとうへの ちかみちが ひらいた。','Boundary Waymark acquired. Both bridges are fixed and the clocktower shortcut is open.'],
   observatoryAdvance:['下の通路を東へ進み、星図で次の門を開く','したの つうろを ひがしへ すすみ、せいずで つぎの もんを ひらく','Follow the lower walkway east to the gate marked on the chart'],
   observatoryExit: ['上段の門で聖域に戻れる','うえの もんから せいいきに もどれる','The upper gate leads back to the sanctuary'],
   takeStarChart: ['星図を取る','せいずを とる','Take the Star Chart'],
@@ -250,6 +266,7 @@ const stories={
   permafrost:{heading:'permafrost',body:'frostIntro',confirm:'frostEnter',art:frostArt,aria:'permafrost'},
   observatory:{heading:'observatory',body:'observatoryIntro',confirm:'observatoryEnter',art:observatoryArt,aria:'observatory'},
   gravityGallery:{heading:'gravityGallery',body:'gravityIntro',confirm:'gravityEnter',art:gravityArt,aria:'gravityGallery'},
+  boundaryCastle:{heading:'boundaryCastle',body:'boundaryIntro',confirm:'boundaryEnter',art:boundaryArt,aria:'boundaryCastle'},
 } as const;
 type StoryId=keyof typeof stories;
 const hasStory=(room:ChronicleProgress['room']):room is Exclude<StoryId,'akari'>=>Object.prototype.hasOwnProperty.call(stories,room);
@@ -323,13 +340,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
+  const boundaryScene=hud?.room==='boundaryCastle';
   const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
     if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
+    if(boundaryScene)return audioService.acquireBgmScene('event',{mode:'NEW'},25);
     if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
     if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
-  },[majorBattle,forgeScene,frostScene,observatoryScene]);
+  },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene]);
   const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
@@ -409,6 +428,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousWardenValves=current.warden?.valves;
             const previousKick=current.player.kickLock, previousStarTide=current.starTide;
             const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
+            const previousMirrors=current.progress.boundaryMirrors;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
@@ -418,6 +438,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
             if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
             if(previousStarTide!==current.starTide&&current.starTide)audioService.playAttackEffectSound('wind');
+            if(previousMirrors!==current.progress.boundaryMirrors)audioService.playAttackEffectSound('flash');
             if(previousGravity!==current.player.gravity)audioService.playAttackEffectSound('wind');
             if(current.guardian?.kind==='dial'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('shockwave');
             if(hero!==current.progress.hero)audioService.playSound('select');
@@ -435,7 +456,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
@@ -520,7 +541,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
-    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine',
+    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
@@ -530,6 +551,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     else if(hud.room==='frostSpire')goal='spireGoal';
     else if(hud.room==='observatory')goal=hud.starChart?hud.balanceLens?'observatoryExit':'observatoryAdvance':hud.starTide===2?'observatoryChart':hud.starTide===1?'observatoryRelay':'observatoryGoal';
     else if(hud.room==='gravityGallery')goal=hud.balanceLens?'galleryClear':hud.dialReached?'galleryFight':hud.gravitySeal?'galleryFlip':'galleryGoal';
+    else if(hud.room==='boundaryCastle'){
+      const receiver=boundaryLightAt(hud.boundaryMirrors).receiver;
+      goal=hud.boundaryMark?'castleClear':receiver==='west'?'castleWest':receiver==='east'?'castleEast':'castleGoal';
+    }
     else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
     else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
     else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
