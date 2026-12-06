@@ -1,14 +1,14 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_VACATION_HS_49",
-    "ENEMY_VACATION_MG_06"
+    "ENEMY_VACATION_HS_23",
+    "ENEMY_MG_05"
   ],
   "round": 2,
   "attempts": 1,
-  "cycle": 81,
+  "cycle": 82,
   "utterances": [
-    "vacation-hs_49-attack",
-    "vacation-mg_06-spawn"
+    "vacation-hs_23-attack",
+    "standard-mg_05-defeat"
   ]
 }

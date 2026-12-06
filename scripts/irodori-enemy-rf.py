@@ -24,7 +24,6 @@ UPSTREAM = "f01c08cd40c0afa62a862439a5de12f6dcf62054"
 READING_OVERRIDES = {
     "standard-hs_22-defense": "とめるっ、ビーカーぼうぎょ。",
     "vacation-hs_10-attack": "くろかさのふちからにげられるとおもうな。",
-    "vacation-hs_23-attack": "フラッシュ！そのすきいただき！",
     "vacation-hs_20-skill": "かいがらアンプぜんかい！はまをふるわせろ！",
     "vacation-hs_16-skill": "とくべつメニュー！すなはまひゃっぽんしょうぶだ！",
     "standard-mg_17-defense": "ろうへき、たれろ。",
@@ -36,6 +35,8 @@ READING_OVERRIDES = {
 }
 # Whole-line readings used only by QA. Keep the original synthesis text and time budget.
 QA_ONLY_READINGS = {
+    "vacation-hs_23-attack": "フラッシュ！そのすきいただき！",
+    "standard-mg_05-defeat": "やしろへもどります。",
     "vacation-hs_49-attack": "せつぞくかんりょうおまえのすきにしんにゅうする。",
     "vacation-mg_06-spawn": "とげはりくだけにはえるとおもった？",
 }
@@ -295,7 +296,6 @@ def main():
                         # Alternate orthography without changing the intended utterance.
                         variants = {
                             "vacation-hs_10-attack": ("黒傘のふちから逃げられると思うな。",) * 3,
-                            "vacation-hs_23-attack": ("フラッシュ、そのすきいただき！",) * 3,
                             "vacation-hs_23-skill": ("緊急ごうがい、決定的瞬間を撮るぞ！",) * 3,
                             "standard-hs_23-skill": ("ごうがい、発行。",) * 3,
                             "vacation-hs_20-skill": ("貝殻アンプ全開、浜をふるわせろ！",) * 3,
