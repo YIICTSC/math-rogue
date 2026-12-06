@@ -428390,6 +428390,444 @@
       },
       "reference_sha256": "1ea49001664eb716a00605c264dd8ce4f1040bec5b7d75bcf727923c1d1940dd",
       "sha256": "96d16d21cc994041647f60cb060af18ec5d22c7eaf5e80cfb5c32bac36de53fe"
+    },
+    "standard-hs_10-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_10/attack.ogg",
+      "text": "袖口、凍れ。",
+      "speaker": "ENEMY_HS_10",
+      "gender": "male",
+      "seed": 1735094437,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は冬制服の支配者。外見は冬制服、白い手袋、冷気のような威圧感。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "袖口、こおれ。",
+      "raw": {
+        "passed": false,
+        "transcript": "袖口恒例",
+        "reading": "そでぐちこうれい",
+        "expected_reading": "そでぐちこおれ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.13281777501106262,
+        "peak": 0.8649450540542603,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "袖",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9331545233726501
+          },
+          {
+            "text": "口",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.997750461101532
+          },
+          {
+            "text": "恒",
+            "start": 0.72,
+            "end": 1.02,
+            "probability": 0.8189515471458435
+          },
+          {
+            "text": "例",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8511638045310974
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "袖口恒例",
+        "reading": "そでぐちこうれい",
+        "expected_reading": "そでぐちこおれ",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10685399174690247,
+        "peak": 0.7073538899421692,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "袖",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9389403760433197
+          },
+          {
+            "text": "口",
+            "start": 0.5,
+            "end": 0.72,
+            "probability": 0.9981988072395325
+          },
+          {
+            "text": "恒",
+            "start": 0.72,
+            "end": 1.02,
+            "probability": 0.8303304314613342
+          },
+          {
+            "text": "例",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.8605297207832336
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "02c5756799940102989a9aa100ee961311ccc3be5b2bd8a2f401ccf9c5b034d8",
+      "sha256": "5253432d07770592d2adca1947133133d12d215b6dc0901b0d6ad9cdba219651"
+    },
+    "standard-hs_37-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_37/skill.ogg",
+      "text": "追試、決定。",
+      "speaker": "ENEMY_HS_37",
+      "gender": "female",
+      "seed": 125446378,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は赤ペン試験官。外見は赤ペン束、試験用紙、無言で減点する試験官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ついし、決定。",
+      "raw": {
+        "passed": false,
+        "transcript": "追伸決定!",
+        "reading": "ついしんけってい",
+        "expected_reading": "ついしけってい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.11566521972417831,
+        "peak": 0.8963682651519775,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "追",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.47355273365974426
+          },
+          {
+            "text": "伸",
+            "start": 0.46,
+            "end": 0.72,
+            "probability": 0.5454555973410606
+          },
+          {
+            "text": "決",
+            "start": 0.72,
+            "end": 1.02,
+            "probability": 0.9138975739479065
+          },
+          {
+            "text": "定!",
+            "start": 1.02,
+            "end": 1.28,
+            "probability": 0.9998844861984253
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "追伸決定",
+        "reading": "ついしんけってい",
+        "expected_reading": "ついしけってい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.08466377854347229,
+        "peak": 0.5862475633621216,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "追",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.4927535057067871
+          },
+          {
+            "text": "伸",
+            "start": 0.46,
+            "end": 0.72,
+            "probability": 0.5632028803229332
+          },
+          {
+            "text": "決",
+            "start": 0.72,
+            "end": 1.02,
+            "probability": 0.9203174710273743
+          },
+          {
+            "text": "定",
+            "start": 1.02,
+            "end": 1.3,
+            "probability": 0.9998356103897095
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "14a37cc265edc1f6b06ccd174c484dabd23e621e153c9b87a23de115f96c00c1",
+      "sha256": "478accf59a10220419f31742ae62b08439d8f9ffbe1bc6cc5f6ed6e1c9dca2e5"
+    },
+    "standard-mg_10-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_10/skill.ogg",
+      "text": "紋章防壁。",
+      "speaker": "ENEMY_MG_10",
+      "gender": "male",
+      "seed": 265062517,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は重盾の魔法騎士。外見は大盾、鎧、魔法紋を刻んだ騎士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "もんしょうぼうへき。",
+      "raw": {
+        "passed": false,
+        "transcript": "文章防壁",
+        "reading": "ぶんしょうぼうへき",
+        "expected_reading": "もんしょうぼうへき",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.13498519361019135,
+        "peak": 0.8230332136154175,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "文",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.1741161197423935
+          },
+          {
+            "text": "章",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.8706149160861969
+          },
+          {
+            "text": "防",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.5984098315238953
+          },
+          {
+            "text": "壁",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.8395605087280273
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "文章防壁",
+        "reading": "ぶんしょうぼうへき",
+        "expected_reading": "もんしょうぼうへき",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10199009627103806,
+        "peak": 0.6223025321960449,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "文",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.1783778965473175
+          },
+          {
+            "text": "章",
+            "start": 0.52,
+            "end": 0.8,
+            "probability": 0.8750346601009369
+          },
+          {
+            "text": "防",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.5426288843154907
+          },
+          {
+            "text": "壁",
+            "start": 1.04,
+            "end": 1.28,
+            "probability": 0.821961522102356
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "e31cf7fe20ab9d0be90f481d68ef333d0beb97d2402fa3aaff7dfd2db19b4541",
+      "sha256": "dda9ce163a755b7390a91e32efae7a8812ea132b80739ab568e4e0cbf3e55717"
+    },
+    "vacation-mg_06-attack-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/attack.ogg",
+      "text": "海茨よ、足首を捕らえろ！",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 423283266,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うみいばらよ、足首を捕らえろ！",
+      "raw": {
+        "passed": false,
+        "transcript": "海原よ、足首を捉えろ!",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.13138361275196075,
+        "peak": 0.7359256148338318,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.5725469589233398
+          },
+          {
+            "text": "原",
+            "start": 0.54,
+            "end": 0.74,
+            "probability": 0.8042224049568176
+          },
+          {
+            "text": "よ、",
+            "start": 0.74,
+            "end": 1.12,
+            "probability": 0.9851130247116089
+          },
+          {
+            "text": "足",
+            "start": 1.38,
+            "end": 1.48,
+            "probability": 0.9719467759132385
+          },
+          {
+            "text": "首",
+            "start": 1.48,
+            "end": 1.62,
+            "probability": 0.9992641806602478
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.88,
+            "probability": 0.9795971512794495
+          },
+          {
+            "text": "捉",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.5895633101463318
+          },
+          {
+            "text": "え",
+            "start": 2.06,
+            "end": 2.18,
+            "probability": 0.9382869601249695
+          },
+          {
+            "text": "ろ!",
+            "start": 2.18,
+            "end": 2.32,
+            "probability": 0.9990218877792358
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "海原よ足首を捕らえろ",
+        "reading": "うなばらよあしくびをとらえろ",
+        "expected_reading": "うみいばらよあしくびをとらえろ",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.1000252515077591,
+        "peak": 0.5666278600692749,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "海",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.5613011121749878
+          },
+          {
+            "text": "原",
+            "start": 0.52,
+            "end": 0.76,
+            "probability": 0.8953359723091125
+          },
+          {
+            "text": "よ",
+            "start": 0.76,
+            "end": 1.12,
+            "probability": 0.9756233096122742
+          },
+          {
+            "text": "足",
+            "start": 1.12,
+            "end": 1.48,
+            "probability": 0.5119047164916992
+          },
+          {
+            "text": "首",
+            "start": 1.48,
+            "end": 1.62,
+            "probability": 0.9989904761314392
+          },
+          {
+            "text": "を",
+            "start": 1.62,
+            "end": 1.86,
+            "probability": 0.9866127967834473
+          },
+          {
+            "text": "捕",
+            "start": 1.86,
+            "end": 2.06,
+            "probability": 0.6780039072036743
+          },
+          {
+            "text": "ら",
+            "start": 2.06,
+            "end": 2.1,
+            "probability": 0.5003547072410583
+          },
+          {
+            "text": "え",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.9756534695625305
+          },
+          {
+            "text": "ろ",
+            "start": 2.2,
+            "end": 2.32,
+            "probability": 0.9874256253242493
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "4365fc3afe259a3370ecc3af65a60a5e04fcb6f1f097271fb5d09883c378dbd1"
     }
   },
   "remaining": 361
