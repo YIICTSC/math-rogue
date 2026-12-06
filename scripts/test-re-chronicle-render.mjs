@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -33,12 +33,12 @@ try {
     const canvas = document.querySelector('canvas');
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
-    const library=room==='library', city=room==='elcion', tower=room==='clocktower', temple=room==='temple';
+    const library=room==='library',city=room==='elcion',tower=room==='clocktower',temple=room==='temple',vault=room==='tidalVault';
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
-      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple,
-      treeMemory: library||city||tower||temple, wallKick: library||city||tower||temple, archiveMemory:city||tower||temple,
-      lanternDefeated:tower||temple, phaseDash:temple,
+      akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault,
+      treeMemory:library||city||tower||temple||vault,wallKick:library||city||tower||temple||vault,archiveMemory:city||tower||temple||vault,
+      lanternDefeated:tower||temple||vault,phaseDash:temple||vault,tideBreath:vault,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -60,6 +60,11 @@ try {
       scene.camera=692;scene.cameraY=149;
       Object.assign(scene.player,{x:994,y:362,swimming:true,grounded:false,air:168});
       Object.assign(scene.guardian,{x:1223,y:435,face:-1,phase:'charge',timer:19});
+    }
+    if(vault){
+      scene.camera=636;scene.cameraY=141;
+      Object.assign(scene.player,{x:824,y:438,swimming:true,grounded:false});
+      Object.assign(scene.bell,{mode:'charge',timer:27});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
@@ -83,6 +88,19 @@ try {
         gallery.draw(scene);
         bossRendered=gallery.captureFrame('final')!==images[0].data;
       }
+      if(vault){
+        Object.assign(scene.bell,{mode:'charge',timer:27,phase:2,water:241,wave:'surface'});
+        scene.player.y=335;
+        gallery.draw(scene);
+        const high=gallery.captureFrame('final');
+        images.push({name:'flooded',data:high});
+        bossRendered=high!==images[0].data;
+        scene.bell.mode='open';
+        gallery.draw(scene);
+        const open=gallery.captureFrame('final');
+        images.push({name:'exposed-core',data:open});
+        bossRendered&&=open!==high;
+      }
       return { images, renderedMs, bossRendered };
     } finally {
       gallery.dispose();
@@ -97,7 +115,7 @@ try {
     await writeFile(join(output, `${room==='basement'?'undercroft':room}-${name}.png`), png);
     keys.add(data);
   }
-  assert(result.bossRendered, 'The enemy or moving tower machinery must change the rendered frame');
+  assert(result.bossRendered, 'Enemy, water, or moving machinery must change the rendered frame');
   assert(keys.size >= 7, 'The major G-buffer and lighting views should contain distinct image data');
   console.log(`PASS ${room} · 10 PixelCore views and 4x final. First draw CPU time: ${result.renderedMs} ms (SwiftShader).`);
 } finally {

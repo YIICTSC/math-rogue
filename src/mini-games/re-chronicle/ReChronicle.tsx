@@ -13,12 +13,14 @@ import libraryArt from './art/forgotten-library.webp';
 import elcionArt from './art/elcion.webp';
 import clocktowerArt from './art/clocktower.webp';
 import templeArt from './art/sunken-temple.webp';
+import tidalVaultArt from './art/tidal-vault.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
 import { PRISM_HP } from './boss';
+import { BELL_HP } from './tidalBoss';
 import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
 import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
 import './reChronicle.css';
@@ -54,7 +56,7 @@ const message = {
   templeIntro: ['あかり「時計塔の先が海の底につながってる！ 泡がたまっている部屋で息をしてから、奥へ行こう」','あかり「とけいとうの さきが うみの そこに つながってる！ あわが たまっている へやで いきを してから、おくへ いこう」','Akari: The tower opens onto the sea floor! Catch your breath in the air pocket before we head deeper.'],
   templeEnter: ['神殿へ潜る','しんでんへ もぐる','Dive into the temple'],
   templeGoal: ['上昇して空気だまりへ。奥で潮息の記憶を探す','じょうしょうして くうきだまりへ。おくで しおいきの きおくを さがす','Swim up to the air pocket, then find the Tide Breath memory'],
-  tideGoal: ['底の通路から神殿の奥へ泳ぎ、時計塔への門を探す','そこの つうろから しんでんの おくへ およぎ、とけいとうへの もんを さがす','Swim through the lower passage to the tower gate'],
+  tideGoal: ['底の通路を抜けて潮鐘の間へ。時計塔にも戻れる','そこの つうろを ぬけて しおがねの まへ。とけいとうにも もどれる','Use the lower passage to reach the Tidal Bell Vault or return to the tower'],
   tideBreath: ['潮息を習得。水中でも息ができる。','しおいきを おぼえた。すいちゅうでも いきが できる。','Tide Breath learned. You can breathe underwater.'],
   tideLocked: ['この門の潮流には、潮息が必要だ。','この もんの ちょうりゅうには、しおいきが ひつようだ。','You need Tide Breath to travel through this current.'],
   reefDefeated: ['珊瑚ウツボが引き返した。','さんご ウツボが ひきかえした。','The coral moray retreats.'],
@@ -63,6 +65,19 @@ const message = {
   rise: ['浮上','ふじょう','Swim Up'],
   dive: ['潜る','もぐる','Dive'],
   swimControls: ['↑ または Z 浮上　↓ または S 潜る','↑ または Z ふじょう　↓ または S もぐる','↑ or Z Swim Up · ↓ or S Dive'],
+  tidalVault: ['潮鐘の間','しおがねの ま','Tidal Bell Vault'],
+  vaultIntro: ['あかり「鐘が鳴るたびに、水が動いてる。光る高さを見れば、次にどこへ波が来るか分かりそう」','あかり「かねが なるたびに、みずが うごいてる。ひかる たかさを みれば、つぎに どこへ なみが くるか わかりそう」','Akari: The water moves every time the bell rings. Watch the glowing line to see where the next wave will go.'],
+  vaultEnter: ['潮鐘の間へ進む','しおがねの まへ すすむ','Enter the vault'],
+  vaultGoal: ['波を上下にかわし、装甲が開いた核を狙う','なみを うえや したに よけ、そうこうが ひらいた かくを ねらう','Swim clear of the waves and strike the exposed core'],
+  vaultClear: ['東の門から沈没神殿へ戻る','ひがしの もんから ちんぼつ しんでんへ もどる','Return to the temple through the east gate'],
+  bell: ['潮鐘の守護者','しおがねの しゅごしゃ','Tidal Bell Warden'],
+  bellBottom: ['底を走る波 · 浮上する','そこを はしる なみ・ふじょうする','Bottom wave · Swim up'],
+  bellSurface: ['水面を走る波 · 深く潜る','すいめんを はしる なみ・ふかく もぐる','Surface wave · Dive deep'],
+  bellRising: ['水位が上がる','すいいが あがる','Water rising'],
+  bellFalling: ['水位が下がる','すいいが さがる','Water falling'],
+  bellFlood: ['外殻が割れ、守護者が水位を変え始めた。','そとの からが われ、しゅごしゃが すいいを かえはじめた。','The shell cracks. The warden begins to shift the water level.'],
+  bellDefeated: ['潮鐘が静まり、東の門が開いた。','しおがねが しずまり、ひがしの もんが ひらいた。','The bell falls silent and the east gate opens.'],
+  bellLocked: ['潮鐘の守護者が東の門を封じている。','しおがねの しゅごしゃが ひがしの もんを ふうじている。','The Tidal Bell Warden keeps this gate sealed.'],
   lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
   lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
   lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
@@ -148,7 +163,9 @@ const keyboard: Readonly<Partial<Record<string,Command>>> = {
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
-  bossMode:game.prism?.mode, bossHp:game.prism?.hp??0, bossWave:game.prism?.wave, bossPhase:game.prism?.phase,
+  bossType:game.bell?'bell':game.prism?'prism':undefined,
+  bossMode:game.bell?.mode??game.prism?.mode, bossHp:game.bell?.hp??game.prism?.hp??0,
+  bossWave:game.bell?.wave??game.prism?.wave, bossPhase:game.bell?.phase??game.prism?.phase,
   enemyHint:game.guardian?.kind==='lantern' && game.guardian.phase==='charge' ? game.guardian.strike : undefined,
   gearWarning:game.progress.room==='clocktower' && Math.abs(game.player.x-CLOCK_SHUTTER[0])<150
     && Math.abs(game.player.y-272)<60 && clockShutterAt(game.tick,game.player)==='warning',
@@ -183,7 +200,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
-  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|'temple'|null>(null);
+  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|'temple'|'tidalVault'|null>(null);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -198,6 +215,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     input.current.held.clear();input.current.taps.clear();meetingOpen.current=false;setMeeting(null);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
+  const bellBattle=hud?.bossType==='bell'&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  useEffect(()=>{
+    if(bellBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
+  },[bellBattle]);
   const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
@@ -272,7 +293,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const direction=(Number(commands.includes('right'))-Number(commands.includes('left'))) as -1|0|1;
             const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
             const joined=current.progress.akariJoined, hero=current.progress.hero;
-            const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.prism?.hp;
+            const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.bell?.hp??current.prism?.hp;
+            const previousBellMode=current.bell?.mode;
             const previousKick=current.player.kickLock;
             const previousPhase=current.guardian?.phase;
             const previousBurst=current.burst;
@@ -284,7 +306,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
             if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
             if(hero!==current.progress.hero)audioService.playSound('select');
-            if(bossHp!==undefined&&current.prism&&bossHp>current.prism.hp)audioService.playAttackEffectSound('impact');
+            const remainingBossHp=current.bell?.hp??current.prism?.hp;
+            if(bossHp!==undefined&&remainingBossHp!==undefined&&bossHp>remainingBossHp)audioService.playAttackEffectSound('impact');
+            if(previousBellMode!=='wave'&&current.bell?.mode==='wave')audioService.playAttackEffectSound('shockwave');
             if(enemy!==undefined&&current.guardian&&enemy>current.guardian.hp)audioService.playAttackEffectSound('impact');
             if(current.guardian?.kind==='lantern'){
               if(previousPhase!=='charge'&&current.guardian.phase==='charge')audioService.playAttackEffectSound('lightning');
@@ -294,13 +318,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
             const firstVisit=!previouslyVisited.includes(entered);
             const interlude=!joined&&current.progress.akariJoined?'akari':
-              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower'||entered==='temple')?entered:null;
+              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower'||entered==='temple'||entered==='tidalVault')?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
             }
@@ -377,12 +401,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
     sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
-    tideLocked:'examine', tideBreath:'takeMemory',
+    tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
-    if(hud.room==='temple')goal=hud.tideBreath?'tideGoal':'templeGoal';
+    if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
+    else if(hud.room==='temple')goal=hud.tideBreath?'tideGoal':'templeGoal';
     else if(hud.room==='clocktower')goal=hud.phaseDash?hud.pastGrate?'tideGateGoal':'phaseGoal':'clockGoal';
     else if(hud.room==='elcion')goal=hud.lanternDefeated?'elcionSafe':'elcionGoal';
     else if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
@@ -398,9 +423,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     meeting==='elcion'?{heading:'elcion',body:'elcionIntro',confirm:'elcionEnter',art:elcionArt,aria:'elcion'} as const:
     meeting==='clocktower'?{heading:'clocktower',body:'clockIntro',confirm:'clockEnter',art:clocktowerArt,aria:'clocktower'} as const:
     meeting==='temple'?{heading:'temple',body:'templeIntro',confirm:'templeEnter',art:templeArt,aria:'temple'} as const:
+    meeting==='tidalVault'?{heading:'tidalVault',body:'vaultIntro',confirm:'vaultEnter',art:tidalVaultArt,aria:'tidalVault'} as const:
       {heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'} as const;
+  const bossName=hud?.bossType==='bell'?'bell':'prism';
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
-    hud?.bossWave==='high'?'prismHigh':'prismLow';
+    hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
+    bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
   const modal=!!meeting||lesson||showMap;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root
     lang={languageMode==='ENGLISH'?'en':'ja'}>
@@ -435,9 +463,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}
-        {!!hud.bossMode&&hud.bossMode!=='dormant'&&<div className="rc-boss" data-phase={hud.bossPhase} data-mode={hud.bossMode}>
-          <div><b>{t('prism')}</b><span>{t(bossHint)}</span></div>
-          <progress max={PRISM_HP} value={hud.bossHp} aria-label={t('prism')}/>
+        {!!hud.bossMode&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared'&&<div className="rc-boss" data-phase={hud.bossPhase} data-mode={hud.bossMode}>
+          <div><b>{t(bossName)}</b><span>{t(bossHint)}</span></div>
+          <progress max={bossName==='bell'?BELL_HP:PRISM_HP} value={hud.bossHp} aria-label={t(bossName)}/>
         </div>}
         {hud.enemyHint&&<p className="rc-attack-hint" role="status">{t(hud.enemyHint==='beam'?'lanternBeam':'lanternSweep')}</p>}
         {hud.gearWarning&&<p className="rc-attack-hint" role="status">{t('gearWarning')}</p>}

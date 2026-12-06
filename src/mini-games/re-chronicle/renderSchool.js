@@ -11,6 +11,7 @@ import { libraryRamps, buildLibrary, drawClimbWalls, drawLibrary } from './rende
 import { elcionRamps, buildElcion, drawElcion, drawClockworkLantern } from './renderElcion';
 import { clocktowerRamps, buildClocktower, drawClocktower } from './renderClocktower';
 import { templeRamps, buildTemple, drawTemple, drawReefEel } from './renderTemple';
+import { vaultRamps, buildTidalVault, drawTidalVault } from './renderTidalVault';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -25,11 +26,20 @@ const starCoat = rampFrom([0x31182a,0x6f2437,0xa9333c,0xe3574b,0xf1ae76],7);
 const starBoots = rampFrom([0x35182b,0x59243a,0x95373f,0xd16a54,0xf6d19b],6);
 const sparks = [0xffc77a, 0xffeeac, 0xb9fef1, 0x84dbcc, 0xc2a6eb];
 const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0x76577f,0x847299,0x9d7095,0xb982a0,0xc58b91,0xe49890,0xffb095,0x4a6170];
-const rampName = 're-chronicle-school';
+const paletteNames={
+  school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
+  library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',
+};
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps, ...clocktowerRamps, ...templeRamps] }));
+const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
+const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps};
+for(const [region,ramps] of Object.entries(regionRamps)){
+  registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
+}
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -43,7 +53,7 @@ const eyeStyle = makeStyle({ z: .345, occ: 0, emis: 110, shade: 'flat' });
 const crystalStyle = makeStyle({ z: .40, occ: 0, emis: 96, shade: 'flat' });
 const mineral = patternOf('grain', { seed: 85, scale: 8, contrast: 1 });
 const env = {
-  palette: rampName,
+  palette: paletteNames.school,
   ambient: { near: [.28, .27, .40], far: [.38, .29, .40] },
   fog: { near: [.055, .05, .091], far: [.12, .085, .16], start: .60, strength: .20 },
   sun: { dir: [-.48, .86], color: [1, .66, .54], intensity: .72 },
@@ -51,28 +61,31 @@ const env = {
 };
 const schoolEnv={...env,sky:{top:[.045,.035,.085],bottom:[.18,.10,.15]}};
 const basementEnv={
-  ...env, sky:{top:[.009,.018,.030],bottom:[.040,.11,.13]},
+  ...env, palette:paletteNames.basement, sky:{top:[.009,.018,.030],bottom:[.040,.11,.13]},
   ambient:{near:[.20,.27,.35],far:[.21,.25,.35]},
   sun:{dir:[-.43,.92],color:[.44,.62,.87],intensity:.31},
   fog:{near:[.025,.047,.071],far:[.047,.084,.12],start:.55,strength:.24},
   bloom:{threshold:.78,intensity:.55,radius:6,halo:.08},
 };
-const cavernEnv={...basementEnv,ambient:{near:[.27,.32,.47],far:[.24,.28,.43]},
+const cavernEnv={...basementEnv,palette:paletteNames.deep,ambient:{near:[.27,.32,.47],far:[.24,.28,.43]},
   fog:{near:[.025,.042,.087],far:[.052,.074,.135],start:.55,strength:.24}};
-const treeEnv={...schoolEnv,ambient:{near:[.34,.30,.43],far:[.44,.36,.61]},
+const treeEnv={...schoolEnv,palette:paletteNames.deep,ambient:{near:[.34,.30,.43],far:[.44,.36,.61]},
   sun:{dir:[.42,.92],color:[1,.74,.52],intensity:.78}};
-const libraryEnv={...schoolEnv,ambient:{near:[.27,.25,.40],far:[.31,.27,.48]},
+const libraryEnv={...schoolEnv,palette:paletteNames.library,ambient:{near:[.27,.25,.40],far:[.31,.27,.48]},
   sun:{dir:[.5,.86],color:[1,.71,.53],intensity:.57},
   fog:{near:[.05,.034,.073],far:[.11,.065,.19],start:.60,strength:.22}};
-const elcionEnv={...schoolEnv,ambient:{near:[.35,.34,.46],far:[.43,.36,.53]},
+const elcionEnv={...schoolEnv,palette:paletteNames.elcion,ambient:{near:[.35,.34,.46],far:[.43,.36,.53]},
   sun:{dir:[.68,.76],color:[1,.76,.62],intensity:.72},
   fog:{near:[.061,.043,.073],far:[.16,.094,.136],start:.60,strength:.21}};
-const clocktowerEnv={...schoolEnv,ambient:{near:[.27,.30,.44],far:[.32,.28,.46]},
+const clocktowerEnv={...schoolEnv,palette:paletteNames.clocktower,ambient:{near:[.27,.30,.44],far:[.32,.28,.46]},
   sun:{dir:[.48,.86],color:[1,.67,.48],intensity:.69},
   fog:{near:[.045,.04,.08],far:[.105,.074,.146],start:.64,strength:.23}};
-const templeEnv={...basementEnv,ambient:{near:[.23,.40,.52],far:[.26,.36,.53]},
+const templeEnv={...basementEnv,palette:paletteNames.temple,ambient:{near:[.23,.40,.52],far:[.26,.36,.53]},
   sun:{dir:[-.31,.95],color:[.48,.92,1],intensity:.44},
   fog:{near:[.025,.075,.117],far:[.042,.095,.176],start:.58,strength:.25}};
+const vaultEnv={...templeEnv,palette:paletteNames.vault,ambient:{near:[.30,.37,.49],far:[.25,.31,.46]},
+  sun:{dir:[-.38,.91],color:[.71,.91,1],intensity:.48},
+  fog:{near:[.028,.055,.095],far:[.058,.081,.13],start:.58,strength:.19}};
 const dedicatedScenes={
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
@@ -81,6 +94,7 @@ const dedicatedScenes={
   elcion: { build:buildElcion, environment:elcionEnv },
   clocktower: { build:buildClocktower, environment:clocktowerEnv },
   temple: { build:buildTemple, environment:templeEnv },
+  tidalVault: { build:buildTidalVault, environment:vaultEnv },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -435,7 +449,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
   const ceiling=viewWidth===VIEW_WIDTH?'high':'med';
   const renderer=createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
   if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
-  renderer.preloadPalette(rampName);
+  renderer.preloadPalette(paletteNames.school);
   const baked=new Map();
   const ronin=createBiped({H:34,skin,top:coat,legs:trousers,hair,outline:0x101022,belt:true,hem:.35,hairLen:.16,name:'ronin'});
   const akari=createBiped({H:33,head:.31,build:.86,skin,top:starCoat,legs:starBoots,hair:redHair,
@@ -478,6 +492,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       }else if(temple){
         drawTemple(r,game,viewWidth,VIEW_HEIGHT,motion);
         if(!progress.tideBreath)crystal(r,TIDE_MEMORY.x,TIDE_MEMORY.y-17,t,true);
+      }else if(current==='tidalVault'){
+        drawTidalVault(r,game,viewWidth,VIEW_HEIGHT,motion);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{

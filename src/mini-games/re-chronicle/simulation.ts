@@ -2,8 +2,9 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
   CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
   PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
-  canUsePassage, clockShutterAt, isTempleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
+  canUsePassage, clockShutterAt, isChronicleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
+import { BELL_X, bellCoreY, makeTidalBell, stepTidalBell, strikeTidalBell, type TidalBell } from './tidalBoss.ts';
 export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
@@ -51,19 +52,21 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
-  | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated';
+  | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
+  | 'bellLocked' | 'bellFlood' | 'bellDefeated';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
-  | 'tideBreath' | 'tideLocked';
+  | 'tideBreath' | 'tideLocked' | 'bellLocked';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble'; age: number };
 export type Game = {
   progress: ChronicleProgress;
   player: Actor;
   guardian: Guardian | null;
   prism: Prism | null;
+  bell: TidalBell | null;
   star: Projectile | null;
   wave: Projectile | null;
   swapQueued: boolean;
@@ -120,7 +123,8 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
       discovered: [...progress.discovered],
     },
     player: newActor(room.save, maxChronicleHealth(progress)),
-    guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null, star: null, wave: null, swapQueued: false,
+    guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
+    bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, room.save.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
@@ -160,6 +164,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'lantern' && !canUsePassage(progress, passage)) return 'lanternLocked';
     if (passage.requires === 'phase' && !canUsePassage(progress, passage)) return 'phaseLocked';
     if (passage.requires === 'tide' && !canUsePassage(progress, passage)) return 'tideLocked';
+    if (passage.requires === 'bell' && !canUsePassage(progress, passage)) return 'bellLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -228,6 +233,7 @@ function interact(game: Game) {
     case 'lanternLocked':
     case 'phaseLocked':
     case 'tideLocked':
+    case 'bellLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -368,6 +374,33 @@ function fightPrism(game: Game) {
   if (hit && !p.invulnerable) hurtPlayer(game, hit);
 }
 
+function bellHit(game:Game,strike:PrismStrike){
+  const bell=game.bell;
+  if(!bell||strike==='miss')return false;
+  const kind=strike==='guarded'?'guard':strike==='defeated'||strike==='fractured'?'shatter':'bubble';
+  game.burst={x:BELL_X,y:bellCoreY(bell),kind,age:0};
+  if(strike!=='guarded')game.hitStop=strike==='fractured'?8:3;
+  if(strike==='fractured')tell(game,'bellFlood');
+  if(strike==='defeated'){
+    game.progress.bellDefeated=true;
+    game.saveNeeded=true;
+    tell(game,'bellDefeated');
+  }
+  return true;
+}
+
+function fightBell(game:Game){
+  const {bell,player:p}=game;
+  if(!bell)return;
+  if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
+    bellHit(game,strikeTidalBell(bell,p.x-p.face*9,p.x+p.face*48,p.y-14))) {
+    p.swingConnected=true;
+  }
+  const hit=stepTidalBell(bell,p);
+  if(hit&&!p.invulnerable)hurtPlayer(game,hit);
+  if(bell.mode==='cleared'&&bell.age>=67)game.bell=null;
+}
+
 function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const { link, at } of ROOMS[progress.room].passages) {
@@ -389,6 +422,10 @@ function advanceStar(game: Game) {
   }
   if (game.prism && prismHit(game, strikePrism(game.prism, star.x, next, star.y))) {
     game.star = null;
+    return;
+  }
+  if(game.bell&&bellHit(game,strikeTidalBell(game.bell,star.x,next,star.y))){
+    game.star=null;
     return;
   }
   const enemy = game.guardian;
@@ -611,7 +648,7 @@ export function stepChronicle(game: Game, input: Input) {
     game.burst = { x: p.x, y: p.y - 19, kind: 'swap', age: 0 };
   }
   const casting = game.progress.hero === 'akari';
-  const swimming=game.progress.room==='temple'&&isTempleWater(p);
+  const swimming=isChronicleWater(game.progress.room,p,game.bell?.water);
   if (casting && p.attack === 21) {
     game.star = { x: p.x + p.face * 14, y: p.y - 19, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
   }
@@ -632,7 +669,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.
   moveActor(game,dashMoving);
-  p.swimming=game.progress.room==='temple'&&isTempleWater(p);
+  p.swimming=isChronicleWater(game.progress.room,p,game.bell?.water);
   if (p.swimming && !game.progress.tideBreath) {
     p.air=Math.max(0,p.air-1);
     if (!p.air && !p.invulnerable) hurtPlayer(game,-p.face);
@@ -643,6 +680,7 @@ export function stepChronicle(game: Game, input: Input) {
   advanceWave(game);
   fight(game);
   fightPrism(game);
+  fightBell(game);
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');

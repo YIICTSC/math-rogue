@@ -10,6 +10,7 @@ import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHU
   PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
+import { BELL_HP, BELL_X, bellCoreY, bellWaveBand, makeTidalBell, stepTidalBell, strikeTidalBell } from '../src/mini-games/re-chronicle/tidalBoss.ts';
 
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
@@ -469,7 +470,68 @@ for(let i=0;i<750&&game.guardian;i++){
 assert(game.progress.reefDefeated);
 assert.equal(game.guardian,null);
 assert.equal(createChronicle(game.progress).guardian,null);
-swimTo(1517,500);
+const beforeVault=structuredClone(game.progress);
+const vaultGate=ROOMS.temple.passages.find(p=>p.link==='vaultGate');
+assert(!canUsePassage({...game.progress,tideBreath:false},vaultGate));
+swimTo(vaultGate.at.x,vaultGate.at.y);
+assert.equal(interactionAt(game),'passage');
+step({interact:true});
+assert.equal(game.progress.room,'tidalVault');
+assert.equal(game.bell.mode,'dormant');
+assert(!canUsePassage(game.progress,ROOMS.tidalVault.passages[1]));
+
+const waterAttack=(wave,y)=>{
+  const bell=makeTidalBell();
+  Object.assign(bell,{mode:'wave',age:6,timer:23,wave,water:wave==='surface'?241:414});
+  return stepTidalBell(bell,{x:BELL_X-112,y});
+};
+assert.equal(waterAttack('bottom',480),-1);
+assert.equal(waterAttack('bottom',433),0);
+assert.equal(waterAttack('surface',275),-1);
+assert.equal(waterAttack('surface',330),0);
+const losing=createChronicle(game.progress);
+Object.assign(losing.player,{x:BELL_X-112,y:480,hearts:1});
+Object.assign(losing.bell,{mode:'wave',age:6,timer:18});
+stepChronicle(losing,neutralInput);
+assert.equal(losing.notice,'defeat');
+assert.equal(losing.player.x,ROOMS.tidalVault.save.x);
+assert.equal(losing.bell.hp,BELL_HP);
+assert.equal(losing.bell.mode,'dormant');
+
+const shield=makeTidalBell();
+shield.mode='charge';
+assert.equal(strikeTidalBell(shield,BELL_X-24,BELL_X+2,bellCoreY(shield)),'guarded');
+assert.equal(strikeTidalBell(shield,BELL_X-24,BELL_X+2,bellCoreY(shield)-29),'miss');
+assert.equal(shield.hp,BELL_HP);
+const shelter=createChronicle(game.progress);
+Object.assign(shelter.bell,{mode:'open',phase:2,hp:3,wave:'surface',water:241});
+stepChronicle(shelter,neutralInput);
+assert.equal(shelter.bell.mode,'dormant');
+assert.equal(shelter.bell.hp,BELL_HP);
+
+walkTo(817);
+const seenWater=new Set();
+const seenWave=new Set();
+for(let i=0;i<2600&&!game.progress.bellDefeated;i++){
+  const bell=game.bell;
+  if(bell.mode==='wave')seenWave.add(bell.wave);
+  seenWater.add(bell.water);
+  const y=bell.wave==='surface'?(bell.mode==='open'?bellCoreY(bell)+19:338):438;
+  const x=game.player.x, py=game.player.y;
+  step({attack:game.player.attack===0,direction:x<814||game.player.face<0?1:x>824?-1:0,
+    heldJump:py>y+4,dive:py<y-4});
+}
+assert(game.progress.bellDefeated,`The boss should be beatable from its normal entrance, hp ${game.bell?.hp}, mode ${game.bell?.mode}`);
+assert(seenWater.has(241)&&seenWater.has(414));
+assert(seenWave.has('bottom')&&seenWave.has('surface'));
+assert.deepEqual(bellWaveBand({...makeTidalBell(),water:241,wave:'surface'}),[248,277]);
+assert.equal(createChronicle(game.progress).bell,null);
+assert(canUsePassage(game.progress,ROOMS.tidalVault.passages[1]));
+swimTo(1318,480,390);
+walkTo(ROOMS.tidalVault.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'temple');
+assert(game.progress.discovered.includes('vaultShortcut'));
 walkTo(ROOMS.temple.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'clocktower');
@@ -553,8 +615,14 @@ storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({
 }));
 assert.equal(readChronicleSave()?.phaseDash,true);
 assert.equal(readChronicleSave()?.tideBreath,false);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({
+  ...beforeVault,version:7,bellDefeated:undefined,
+  discovered:beforeVault.discovered.filter(link=>link!=='vaultGate'&&link!=='vaultShortcut'),
+}));
+assert.equal(readChronicleSave()?.tideBreath,true);
+assert.equal(readChronicleSave()?.bellDefeated,false);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE swim routes, air pockets, suffocation recovery, moray, Tide Breath, previous areas, and v1–v7 saves.');
+console.log('PASS RE:CHRONICLE Tidal Bell Warden traversal, low and high waves, defeat, retreat, victory, shortcuts, and v1–v8 saves.');

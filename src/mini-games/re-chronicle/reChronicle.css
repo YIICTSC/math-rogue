@@ -147,6 +147,7 @@
 .rc-oxygen[data-low="true"] {color:#ffcc9b;border-color:#e49a78;}
 .rc-oxygen[data-low="true"] progress {accent-color:#ee9c83;}
 .rc-view:has(.rc-oxygen) .rc-attack-hint {top:2.65rem;}
+.rc-view:has(.rc-oxygen) .rc-boss {top:2.75rem;}
 .rc-map {
   box-sizing:border-box;
   position:absolute;inset:0;z-index:4;overflow:auto;padding:clamp(8px,2vw,21px);

@@ -1,11 +1,11 @@
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
-export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple'] as const;
+export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
-export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn'] as const;
+export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn', 'vaultGate', 'vaultShortcut'] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -27,6 +27,7 @@ export type ChronicleProgress = {
   phaseDash: boolean;
   tideBreath: boolean;
   reefDefeated: boolean;
+  bellDefeated: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -35,7 +36,7 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
-  lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, visited: ['hall'], discovered: [],
+  lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -59,10 +60,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2, 3, 4, 5, 6, 7].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (![1, 2, 3, 4, 5, 6, 7, 8].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if (save.version < 8 && room === 'tidalVault') return null;
     if (save.version < 7 && room === 'temple') return null;
     if (save.version < 6 && room === 'clocktower') return null;
     if (save.version < 5 && room === 'elcion') return null;
@@ -121,13 +123,18 @@ export function readChronicleSave(): ChronicleProgress | null {
     const sawTemple = visited.includes('temple');
     if (save.version < 7 && (sawTemple || discovered.includes('tideGate') || discovered.includes('tideReturn'))) return null;
     if ((sawTemple && !phaseDash) || ((tideBreath || reefDefeated) && !sawTemple)) return null;
-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath, reefDefeated };
+    const bellDefeated=save.version>=8?save.bellDefeated:false;
+    const sawVault=visited.includes('tidalVault');
+    if (typeof bellDefeated!=='boolean') return null;
+    if (save.version<8 && (sawVault || discovered.includes('vaultGate') || discovered.includes('vaultShortcut'))) return null;
+    if ((sawVault&&!tideBreath)||(bellDefeated&&!sawVault)) return null;
+    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath, reefDefeated, bellDefeated };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 7 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 8 }));
     return true;
   } catch { return false; }
 }

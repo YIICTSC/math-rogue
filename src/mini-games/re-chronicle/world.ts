@@ -2,7 +2,7 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from '.
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide' | 'bell';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -48,6 +48,10 @@ export const TIDE_MEMORY = { x: 918, y: 355 };
 export const TEMPLE_EEL = { x: 1264, y: 433 };
 export const TEMPLE_WATER: Block = [288, 152, 1236, 348];
 export const TEMPLE_POCKETS: readonly Block[] = [[561, 196, 164, 117], [1361, 221, 129, 96]];
+export const VAULT_WATER_LEFT=354;
+export const VAULT_WATER_RIGHT=1325;
+export const VAULT_LOW_WATER=414;
+export const VAULT_HIGH_WATER=241;
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -145,13 +149,26 @@ export const ROOMS: Record<RoomId, Room> = {
     passages: [
       { link: 'tideGate', at: { x: 77, y: 500 }, to: 'clocktower', spawn: { x: 1600, y: 272 } },
       { link: 'tideReturn', at: { x: 1587, y: 500 }, to: 'clocktower', spawn: { x: 1519, y: 272 }, requires: 'tide' },
+      { link: 'vaultGate', at: { x: 1470, y: 445 }, to: 'tidalVault', spawn: { x: 139, y: 480 }, requires: 'tide' },
+      { link: 'vaultShortcut', at: { x: 1519, y: 500 }, to: 'tidalVault', spawn: { x: 1279, y: 480 }, requires: 'bell' },
     ],
     platforms: [[510, 319, 61, 181], [1054, 0, 45, 397], [609, 314, 82, 12], [761, 419, 110, 11],
       [906, 386, 113, 11], [1215, 308, 122, 14]],
   },
+  tidalVault: {
+    width:1440,height:540,floor:480,save:{x:220,y:480},
+    passages:[
+      {link:'vaultGate',at:{x:74,y:480},to:'temple',spawn:{x:1432,y:448}},
+      {link:'vaultShortcut',at:{x:1350,y:480},to:'temple',spawn:{x:1554,y:500},requires:'bell'},
+    ],
+    platforms:[[382,427,111,12],[569,392,105,14],[679,328,97,13],[698,395,86,12],
+      [867,301,56,13],[1008,394,111,13],[1112,306,117,13],[1203,414,119,12]],
+  },
 };
 
-export function isTempleWater(point: Point) {
+export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER) {
+  if(room==='tidalVault')return point.x>=VAULT_WATER_LEFT && point.x<VAULT_WATER_RIGHT && point.y-21>=vaultWater;
+  if(room!=='temple')return false;
   const headY=point.y-21;
   const inside=([x,y,w,h]:Block)=>point.x>=x && point.x<x+w && headY>=y && headY<y+h;
   return inside(TEMPLE_WATER) && !TEMPLE_POCKETS.some(inside);
@@ -188,6 +205,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'lantern': return progress.lanternDefeated;
     case 'phase': return progress.phaseDash;
     case 'tide': return progress.tideBreath;
+    case 'bell': return progress.bellDefeated;
     default: return true;
   }
 }
