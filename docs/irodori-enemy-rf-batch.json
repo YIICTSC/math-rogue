@@ -1,10 +1,10 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_VACATION_HS_15",
-    "ENEMY_VACATION_HS_16"
+    "ENEMY_VACATION_HS_20",
+    "ENEMY_VACATION_HS_22"
   ],
   "round": 3,
   "attempts": 1,
-  "cycle": 77
+  "cycle": 78
 }

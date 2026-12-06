@@ -22,6 +22,7 @@ MODEL = "Aratako/Irodori-TTS-v4.1-Small"
 REVISION = "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b"
 UPSTREAM = "f01c08cd40c0afa62a862439a5de12f6dcf62054"
 READING_OVERRIDES = {
+    "vacation-hs_20-skill": "かいがらアンプぜんかい！はまをふるわせろ！",
     "vacation-hs_16-skill": "とくべつメニュー！すなはまひゃっぽんしょうぶだ！",
     "standard-mg_17-defense": "ろうへき、たれろ。",
     "standard-mg_17-damage": "ひがゆらいだ。",
@@ -265,6 +266,8 @@ def main():
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
+                            "vacation-hs_20-skill": ("貝殻アンプ全開、浜をふるわせろ！",) * 3,
+                            "vacation-hs_22-skill": ("深度限界突破、サンゴ装備最大出力！",) * 3,
                             "vacation-hs_15-attack": ("ラストじゅうメートル、加速して！",) * 3,
                             "vacation-hs_16-skill": ("特別メニュー！砂浜ひゃっぽん勝負だ！",) * 3,
                             "standard-mg_17-damage": ("火が揺らいだ。", "ひが揺らいだ。", "火がゆらいだ。"),
