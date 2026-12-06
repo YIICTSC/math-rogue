@@ -22,6 +22,8 @@ import gravityArt from './art/gravity-gallery.webp';
 import boundaryArt from './art/boundary-castle.webp';
 import twinGateArt from './art/two-skies-warden.webp';
 import memoryEndArt from './art/memory-end.webp';
+import rememberedClassroomArt from './art/remembered-classroom.webp';
+import classroomNotebookArt from './art/classroom-notebook.webp';
 import { GATE_WARDEN_HP } from './gateWarden';
 import { boundaryLightAt } from './boundaryLight';
 import { openSchool } from './renderSchool';
@@ -192,7 +194,24 @@ const message = {
   endFind:['浮かぶ足場を渡り、残響の頁へ','うかぶ あしばを わたり、ざんきょうの ページへ','Cross the drifting shelves to the Echo Page'],
   takeEndEcho:['残響の頁を読む','ざんきょうの ページを よむ','Read the Echo Page'],
   endEcho:['「消えた記憶は、ここで順番を待っている」','「きえた きおくは、ここで じゅんばんを まっている」','“The missing memories are here, waiting their turn.”'],
-  endClear:['残響の頁を記録した','ざんきょうの ページを きろくした','Echo Page recorded'],
+  endClear:['残響の頁を記録した。右下の扉へ','ざんきょうの ページを きろくした。みぎしたの とびらへ','Echo Page recorded. Take the lower door to the right.'],
+  echoLocked:['残響の頁を読むと、教室への扉が開く。','ざんきょうの ページを よむと、きょうしつの とびらが ひらく。','Read the Echo Page to open the classroom door.'],
+  rememberedClassroom:['残響の教室','ざんきょうの きょうしつ','Echo Classroom'],
+  classroomIntro:['高校生「この教室、夕暮れの姿が残ってる。机のそばの灯りを切り替えれば、崩れた床の先まで行けそうだ」','こうこうせい「この きょうしつ、ゆうぐれの すがたが のこってる。つくえの そばの あかりを きりかえれば、くずれた ゆかの さきまで いけそうだ」','The student: I remember this room at sunset. Try the lamps by the desks. The missing floor might still be there in the other memory.'],
+  classroomEnter:['教室へ入る','きょうしつへ はいる','Enter the classroom'],
+  turnClassroom:['記憶を切り替える','きおくを きりかえる','Switch the memory'],
+  classroomDusk:['夕暮れの記憶 · 机の足場を渡る','ゆうぐれの きおく · つくえの あしばを わたる','Sunset memory · Cross the desks'],
+  classroomRuin:['崩れた教室 · 灯りで切り替える','くずれた きょうしつ · あかりで きりかえる','Ruined classroom · Switch at the lamp'],
+  classroomCross:['夕暮れの記憶 · 次の灯りで切り替える','ゆうぐれの きおく · つぎの あかりで きりかえる','Sunset memory · Switch at the next lamp'],
+  classroomFind:['崩れた教室 · 石棚を渡り、ノートへ','くずれた きょうしつ · いしだなを わたり、ノートへ','Ruined classroom · Cross the stone shelves to the notebook'],
+  classroomClear:['記憶がつながった。右の扉から学園へ','きおくが つながった。みぎの とびらから がくえんへ','Memories restored. Take the right door back to school.'],
+  classroomLocked:['この扉は、教室の日誌を読むと開く。','この とびらは、きょうしつの にっしを よむと ひらく。','Read the classroom notebook to open this door.'],
+  schoolReturn:['学園と教室をつなぐ近道を通る','がくえんと きょうしつを つなぐ ちかみちを とおる','Take the school shortcut'],
+  classroomMemory:['教室の日誌を読む','きょうしつの にっしを よむ','Read the classroom notebook'],
+  notebookRestored:['日誌を記録した。渡り廊下への近道が開いた。','にっしを きろくした。わたりろうかへの ちかみちが ひらいた。','Notebook recorded. The school shortcut is open.'],
+  notebookTitle:['明日も教室で','あしたも きょうしつで','See You in Class Tomorrow'],
+  notebookStory:['日誌の最後の一行は「また明日」。あかりが指でなぞると、夕暮れの机も、ひび割れた石棚も、同じ教室にとどまった。渡り廊下へ続く扉が開く。','にっしの さいごの いちぎょうは「また あした」。あかりが ゆびで なぞると、ゆうぐれの つくえも、ひびわれた いしだなも、おなじ きょうしつに とどまった。わたりろうかへ つづく とびらが ひらく。','The last line reads, “See you tomorrow.” Akari traces the words. The sunset desks and the broken stone shelves settle into the same room, and the door to the school corridor opens.'],
+  notebookContinue:['教室に戻る','きょうしつに もどる','Return to the classroom'],
   boundaryLocked:['境界の道標があれば、この門が開く。','きょうかいの みちしるべが あれば、この もんが ひらく。','This gate opens with the Boundary Waymark.'],
   takeBoundaryMark:['境界の道標を取る','きょうかいの みちしるべを とる','Take the Boundary Waymark'],
   boundaryMark:['境界の道標を入手。橋が固定され、時計塔への近道が開いた。','きょうかいの みちしるべを てにいれた。はしが こていされ、とけいとうへの ちかみちが ひらいた。','Boundary Waymark acquired. Both bridges are fixed and the clocktower shortcut is open.'],
@@ -295,9 +314,11 @@ const stories={
   boundaryCastle:{heading:'boundaryCastle',body:'boundaryIntro',confirm:'boundaryEnter',art:boundaryArt,aria:'boundaryCastle'},
   twinGate:{heading:'twinGate',body:'twinGateIntro',confirm:'twinGateEnter',art:twinGateArt,aria:'twinGate'},
   memoryEnd:{heading:'memoryEnd',body:'memoryEndIntro',confirm:'memoryEndEnter',art:memoryEndArt,aria:'memoryEnd'},
+  rememberedClassroom:{heading:'rememberedClassroom',body:'classroomIntro',confirm:'classroomEnter',art:rememberedClassroomArt,aria:'rememberedClassroom'},
+  notebook:{heading:'notebookTitle',body:'notebookStory',confirm:'notebookContinue',art:classroomNotebookArt,aria:'notebookTitle'},
 } as const;
 type StoryId=keyof typeof stories;
-const hasStory=(room:ChronicleProgress['room']):room is Exclude<StoryId,'akari'>=>Object.prototype.hasOwnProperty.call(stories,room);
+const hasStory=(room:ChronicleProgress['room']):room is Extract<StoryId,ChronicleProgress['room']>=>Object.prototype.hasOwnProperty.call(stories,room);
 const currentBoss=(game:Game)=>game.gateWarden??game.warden??game.bell??game.prism;
 const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
 const keyboard: Readonly<Partial<Record<string,Command>>> = {
@@ -307,6 +328,7 @@ const keyboard: Readonly<Partial<Record<string,Command>>> = {
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
+  classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
   bossType:game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
@@ -370,7 +392,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
   const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
-  const memoryEndScene=hud?.room==='memoryEnd';
+  const memoryEndScene=hud?.room==='memoryEnd'||hud?.room==='rememberedClassroom';
   const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
@@ -461,6 +483,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
             const previousMirrors=current.progress.boundaryMirrors, previousGateMirror=current.gateWarden?.mirrors;
             const previousGateMode=current.gateWarden?.mode;
+            const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
@@ -489,14 +512,16 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             }
             if(current.guardian?.kind==='reef'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('wind');
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
+            if(previousClassroomPhase!==current.classroomPhase&&current.progress.room==='rememberedClassroom')audioService.playAttackEffectSound('wind');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho','notebookRestored'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
             const firstVisit=!previouslyVisited.includes(entered);
             const interlude=!joined&&current.progress.akariJoined?'akari':
+              !notebookRead&&current.progress.classroomMemory?'notebook':
               firstVisit&&hasStory(entered)?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
@@ -577,6 +602,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
     bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark', gateLocked:'examine', endEcho:'takeEndEcho',
+    echoLocked:'examine', classroomLocked:'examine',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
@@ -592,6 +618,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     }
     else if(hud.room==='twinGate')goal=hud.gateWardenDefeated?'gateExit':'gateGoal';
     else if(hud.room==='memoryEnd')goal=hud.endEcho?'endClear':'endFind';
+    else if(hud.room==='rememberedClassroom')goal=hud.classroomMemory?'classroomClear':
+      hud.classroomCenter?(hud.classroomPhase==='ruin'?'classroomFind':'classroomCross'):
+      hud.classroomPhase==='ruin'?'classroomRuin':'classroomDusk';
     else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
     else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
     else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';

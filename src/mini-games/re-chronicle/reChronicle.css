@@ -118,7 +118,7 @@
 .rc-meeting-copy p {margin:.7rem 0 .8rem;line-height:1.57;font-size:clamp(.72rem,1.9vw,1.02rem);}
 @media (orientation:portrait) {
   .rc-meeting {align-items:end;background-position:72% center;}
-  .rc-meeting-copy {width:100%;padding:14px;background:#191525e0;}
+  .rc-meeting-copy {box-sizing:border-box;width:100%;padding:14px;background:#191525e0;}
 }
 @media (orientation:landscape) and (max-height:450px) {
   .rc-meeting-copy {padding:14px;}
@@ -160,6 +160,7 @@
 .rc-map-graph {position:relative;width:min(100%,550px);justify-self:center;isolation:isolate;}
 .rc-map-route {position:absolute;height:2px;background:#b48262;transform-origin:0 50%;opacity:.72;z-index:0;}
 .rc-map-locked {background:repeating-linear-gradient(90deg,#856870 0 6px,transparent 6px 10px);}
+.rc-map-school-shortcut {background:repeating-linear-gradient(90deg,#8ac7c0 0 4px,transparent 4px 8px);}
 .rc-map button.rc-map-node {
   position:absolute;transform:translate(-50%,-50%);min-height:32px;width:max-content;max-width:32%;padding:.25rem .35rem;
   border-color:#846574;font-size:clamp(.57rem,1.4vw,.76rem);line-height:1.1;z-index:1;text-align:left;

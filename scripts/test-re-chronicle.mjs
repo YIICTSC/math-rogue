@@ -21,6 +21,7 @@ import { BOUNDARY_MARK, CASTLE_CONTROLS, CASTLE_MIRRORS, CASTLE_RECEIVERS, CASTL
   EAST_BRIDGE, WEST_BRIDGE, boundaryLightAt } from '../src/mini-games/re-chronicle/boundaryLight.ts';
 
 import { END_ECHO, GATE_CORE, GATE_REFLECT_X, GATE_SWITCH, makeGateWarden, stepGateWarden, strikeGateWarden } from '../src/mini-games/re-chronicle/gateWarden.ts';
+import { CLASSROOM_EAST_VEIL, CLASSROOM_FLOOR, CLASSROOM_NOTEBOOK, CLASSROOM_SWITCHES, CLASSROOM_WEST_VEIL } from '../src/mini-games/re-chronicle/classroomMemory.ts';
 
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
@@ -952,6 +953,95 @@ step({interact:true});
 assert.equal(game.progress.endEcho,true);
 assert.equal(interactionAt(game),null);
 const endSave=structuredClone(game.progress);
+const classroomGate=ROOMS.memoryEnd.passages[1];
+const lockedClassroom=createChronicle({...endSave,endEcho:false});
+Object.assign(lockedClassroom.player,classroomGate.at);
+assert.equal(interactionAt(lockedClassroom),'echoLocked');
+stepChronicle(lockedClassroom,{...neutralInput,interact:true});
+assert.equal(lockedClassroom.progress.room,'memoryEnd');
+
+walkTo(893);hold(8);
+step({jump:true,heldJump:true,direction:1});
+approach(1085,66);
+assert.equal(game.player.y,288);
+assert.equal(interactionAt(game),'passage');
+step({interact:true});
+assert.equal(game.progress.room,'rememberedClassroom');
+assert.equal(game.classroomPhase,'ruin');
+const beforeNotebook=structuredClone(game.progress);
+for(const [phase,veil] of [['ruin',CLASSROOM_WEST_VEIL],['dusk',CLASSROOM_EAST_VEIL]]){
+  const blocked=createChronicle(beforeNotebook);
+  blocked.classroomPhase=phase;
+  Object.assign(blocked.player,{x:veil[0]-18,y:265,grounded:false});
+  for(let i=0;i<12;i++)stepChronicle(blocked,{...neutralInput,direction:1,dash:i===0});
+  assert.equal(blocked.player.x,veil[0]-9,'Phase Dash cannot cross the erased section');
+}
+const secondGap=createChronicle(beforeNotebook);
+secondGap.classroomPhase='dusk';
+Object.assign(secondGap.player,{x:775,y:CLASSROOM_FLOOR});
+for(let i=0;i<90&&secondGap.burst?.kind!=='swap';i++)stepChronicle(secondGap,{...neutralInput,direction:1});
+assert.equal(secondGap.player.x,CLASSROOM_SWITCHES[1].x);
+assert.equal(secondGap.classroomPhase,'dusk','A local retry keeps the chosen memory');
+walkTo(CLASSROOM_SWITCHES[0].x);hold(8);
+assert.equal(interactionAt(game),'turnClassroom');
+const heartsBeforeClassroomFall=game.player.hearts;
+for(let i=0;i<90&&game.burst?.kind!=='swap';i++)step({direction:1});
+assert.equal(game.player.x,CLASSROOM_SWITCHES[0].x,'A fall in the first gap returns to its own lamp');
+assert.equal(game.player.y,CLASSROOM_FLOOR);
+assert.equal(game.player.hearts,heartsBeforeClassroomFall,'Exploration retries preserve health');
+walkTo(CLASSROOM_SWITCHES[0].x);hold(8);
+step({interact:true});
+assert.equal(game.classroomPhase,'dusk');
+
+function crossClassroom(x, y, doubleJump=false, direction=1){
+  step({direction,jump:true,heldJump:true});
+  if(doubleJump){
+    hold(13,{direction,heldJump:true});
+    step({direction,jump:true,heldJump:true});
+  }
+  approach(x,60);
+  assert.equal(game.player.y,y,`Reach the classroom footing at ${x}`);
+}
+walkTo(294);hold(8);
+crossClassroom(385,338);
+crossClassroom(488,309);
+crossClassroom(580,CLASSROOM_FLOOR);
+walkTo(CLASSROOM_SWITCHES[1].x);hold(8);
+step({interact:true});
+assert.equal(game.classroomPhase,'ruin');
+walkTo(777);hold(8);
+crossClassroom(859,341);
+crossClassroom(983,302,true);
+crossClassroom(1120,CLASSROOM_FLOOR,true);
+
+walkTo(CLASSROOM_NOTEBOOK.x);hold(8);
+assert.equal(interactionAt(game),'classroomMemory');
+step({interact:true});
+assert(game.progress.classroomMemory);
+assert(game.progress.discovered.includes('schoolReturn'));
+const classroomSave=structuredClone(game.progress);
+walkTo(ROOMS.rememberedClassroom.passages[1].at.x);
+assert.equal(interactionAt(game),'schoolReturn');
+step({interact:true});
+assert.equal(game.progress.room,'hall');
+walkTo(ROOMS.hall.passages.at(-1).at.x);
+step({interact:true});
+assert.equal(game.progress.room,'rememberedClassroom');
+assert(game.progress.classroomMemory);
+walkTo(1120);hold(8);
+crossClassroom(1021,302,true,-1);
+walkTo(944);hold(8);
+crossClassroom(873,341,false,-1);
+walkTo(835);hold(8);
+crossClassroom(748,CLASSROOM_FLOOR,false,-1);
+walkTo(561);hold(8);
+crossClassroom(487,309,true,-1);
+crossClassroom(379,338,false,-1);
+walkTo(360);hold(8);
+crossClassroom(282,CLASSROOM_FLOOR,false,-1);
+walkTo(ROOMS.rememberedClassroom.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'memoryEnd','The restored classroom can be crossed back toward the rift');
 walkTo(ROOMS.memoryEnd.passages[0].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'twinGate');
@@ -1135,6 +1225,20 @@ assert.equal(readChronicleSave()?.endEcho,false);
 assert(writeChronicleSave(endSave));
 assert.equal(readChronicleSave()?.room,'memoryEnd');
 assert.equal(readChronicleSave()?.endEcho,true);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...endSave,version:14,classroomMemory:undefined}));
+assert.equal(readChronicleSave()?.classroomMemory,false);
+assert(writeChronicleSave(beforeNotebook));
+assert.equal(readChronicleSave()?.room,'rememberedClassroom');
+assert.equal(createChronicle(readChronicleSave()).classroomPhase,'ruin');
+assert(writeChronicleSave(classroomSave));
+assert.equal(readChronicleSave()?.classroomMemory,true);
+assert(readChronicleSave()?.discovered.includes('schoolReturn'));
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...classroomSave,version:15,endEcho:false}));
+assert.equal(readChronicleSave(),null);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...classroomSave,version:14}));
+assert.equal(readChronicleSave(),null);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...classroomSave,version:1}));
+assert.equal(readChronicleSave(),null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE both Twin-Sky Warden phases, ray reflection, the rift shore and Echo Page, return routes, and v1–v14 saves.');
+console.log('PASS RE:CHRONICLE the Twin-Sky Warden, Echo Classroom phase changes, fall recovery, notebook, two-way school shortcut, and v1–v15 saves.');

@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost','frostSpire','observatory','gravityGallery','boundaryCastle','twinGate','memoryEnd'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost','frostSpire','observatory','gravityGallery','boundaryCastle','twinGate','memoryEnd','rememberedClassroom'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -38,6 +38,7 @@ try {
     const ridge=room==='frostSpire', observatory=room==='observatory';
     const galleryRoom=room==='gravityGallery';
     const castle=room==='boundaryCastle',twin=room==='twinGate',end=room==='memoryEnd';
+    const classroom=room==='rememberedClassroom';
     const forge=furnace||kiln||warden||frost||ridge||observatory||galleryRoom||castle||twin||end;
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
@@ -120,6 +121,11 @@ try {
       Object.assign(scene.player,{x:728,y:255});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
+    if(classroom){
+      scene.camera=178;scene.cameraY=108;
+      Object.assign(scene.player,{x:636,y:392});
+      scene.classroomPhase='dusk';
+    }
     gallery.draw(scene);
     const renderedMs = Math.round(performance.now() - start);
     try {
@@ -237,6 +243,21 @@ try {
         const recorded=gallery.captureFrame('final');
         images.push({name:'echo-recorded',data:recorded});
         bossRendered=recorded!==images[0].data;
+      }
+      if(classroom){
+        scene.classroomPhase='ruin';
+        gallery.draw(scene);
+        const ruin=gallery.captureFrame('final');
+        images.push({name:'ruined-same-camera',data:ruin});
+        scene.camera=610;
+        gallery.draw(scene);
+        const east=gallery.captureFrame('final');
+        images.push({name:'ruined-east-bank',data:east});
+        scene.progress.classroomMemory=true;
+        gallery.draw(scene);
+        const restored=gallery.captureFrame('final');
+        images.push({name:'restored',data:restored});
+        bossRendered=ruin!==images[0].data&&restored!==east;
       }
       return { images, renderedMs, bossRendered };
     } finally {

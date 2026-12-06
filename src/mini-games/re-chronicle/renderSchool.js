@@ -18,6 +18,7 @@ import { observatoryRamps, buildObservatory, drawObservatory } from './renderObs
 import { gravityRamps, buildGravityGallery, drawGravityGallery, drawBalanceDial, upsideDownCharacterView } from './renderGravity';
 import { boundaryRamps, buildBoundaryCastle, drawBoundaryCastle } from './renderBoundary';
 import { twinRamps, buildTwinGate, drawTwinGate, drawMemoryEnd } from './renderTwinGate';
+import { classroomRamps, classroomEnvironment, buildClassroom, drawClassroom } from './renderClassroom';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -35,14 +36,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -134,6 +135,7 @@ const dedicatedScenes={
   boundaryCastle: { build:buildBoundaryCastle, environment:boundaryEnv },
   twinGate: { build:buildTwinGate, environment:twinEnv },
   memoryEnd: { build:(w,h)=>buildTwinGate(w,h,'memoryEnd'), environment:memoryEndEnv },
+  rememberedClassroom: { build:buildClassroom, environment:{...classroomEnvironment,palette:paletteNames.classroom} },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -252,7 +254,7 @@ function buildSchool(id, panorama, viewWidth) {
             for(let j=0;j<8;j++)props.line(x+4+j*4,278,x+j*4,269-pseudo(x,j)*15,0x61806b);
           }
         }
-        for(const {x,y,gate,small} of [{...room.save,gate:false},...room.passages.map(p=>({...p.at,gate:true,small:!!p.requires}))]){
+        for(const {x,y,gate,small} of [{...room.save,gate:false},...room.passages.filter(p=>p.link!=='schoolReturn').map(p=>({...p.at,gate:true,small:!!p.requires}))]){
           const w=small?41:gate?62:44,h=small?55:gate?88:56;
           props.poly(arch(x-w/2,y-h,w,h),gate?0x62546d:0x5b545d);
           props.poly(arch(x-w/2+5,y-h+7,w-10,h-7),0x252738);
@@ -476,9 +478,15 @@ function drawProjectiles(r, star, wave, beam){
 function drawPassages(r, game, room){
   const fx=r.fx.style({blend:'add',lit:false,z:.49});
   for(const passage of room.passages){
-    if(!passage.requires)continue;
+    if(!passage.requires||(passage.link==='schoolReturn'&&game.progress.room==='hall'&&!game.progress.classroomMemory))continue;
     const {x,y}=passage.at;
     const open=canUsePassage(game.progress,passage);
+    if(passage.link==='schoolReturn'&&game.progress.room==='hall'){
+      const frame=r.batch.style(actorStyle);
+      frame.rect(x-17,y-55,34,55,stone[0]);
+      frame.line(x-17,y,x-17,y-55,4,bronze[3]);frame.line(x+17,y,x+17,y-55,4,bronze[3]);
+      frame.line(x-17,y-55,x+17,y-55,4,bronze[4]);
+    }
     fx.star(x,y-37,4,open?0xacf5d8:0xd88970,open?.75:.40,1);
     if(open)fx.glow(x,y-31,27,0x73cfd3,.31);
   }
@@ -541,6 +549,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         drawTwinGate(r,game,viewWidth,motion);
       }else if(current==='memoryEnd'){
         drawMemoryEnd(r,game,viewWidth,motion);
+      }else if(current==='rememberedClassroom'){
+        drawClassroom(r,game,viewWidth,motion);
       }else if(current==='boundaryCastle'){
         drawBoundaryCastle(r,game,viewWidth,motion);
       }else if(current==='gravityGallery'){
@@ -579,7 +589,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;

@@ -8,7 +8,7 @@ const points: Record<RoomId, readonly [number, number]> = {
   hall:[17,7],court:[83,7],library:[17,19],basement:[53,19],elcion:[17,31],temple:[51,31],
   cavern:[84,31],clocktower:[17,43],tree:[51,43],tidalVault:[84,43],furnace:[17,55],kiln:[51,55],
   furnaceWarden:[84,55],permafrost:[84,68],frostSpire:[51,72],observatory:[17,68],
-  gravityGallery:[17,82],boundaryCastle:[51,85],twinGate:[84,82],memoryEnd:[84,95],
+  gravityGallery:[17,82],boundaryCastle:[51,83],twinGate:[84,82],memoryEnd:[84,95],rememberedClassroom:[50,95],
 };
 const mapAspect=1.04;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
@@ -42,6 +42,9 @@ const words = {
   lens:['天秤の観測機が守っている','てんびんの かんそくきが まもっている','Guarded by the Balance Automaton'],
   boundaryMark:['境界の道標で開く','きょうかいの みちしるべで ひらく','Opens with the Boundary Waymark'],
   gateWarden:['双天の門番が守っている','そうてんの もんばんが まもっている','Guarded by the Twin-Sky Warden'],
+  endEcho:['残響の頁が必要','ざんきょうの ページが ひつよう','Requires the Echo Page'],
+  classroomMemory:['教室の日誌で開く','きょうしつの にっしで ひらく','Opens with the classroom notebook'],
+  schoolReturn:['学園への近道','がくえんへの ちかみち','School shortcut'],
   castleReturn:['時計塔への近道','とけいとうへの ちかみち','Clocktower shortcut'],
   lensReturn:['観測機の近道','かんそくきの ちかみち','Automaton shortcut'],
   starlight:['星明かりの近道','ほしあかりの ちかみち','Starlight shortcut'],
@@ -73,7 +76,8 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
         const offset=(parallel.findIndex(([id])=>id===link)-(parallel.length-1)/2)*2;
         const pass=ROOMS[from].passages.find(p=>p.link===link)!;
         const open=canUsePassage(progress,pass);
-        return <span key={link} aria-hidden="true" className={open?'rc-map-route':'rc-map-route rc-map-locked'}
+        const routeClass=link==='schoolReturn'?'rc-map-route rc-map-school-shortcut':open?'rc-map-route':'rc-map-route rc-map-locked';
+        return <span key={link} aria-hidden="true" className={routeClass}
           style={{left:`${x-dy/length*offset}%`,top:`${y+dx/length*offset*mapAspect}%`,width:`${length}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
       })}
       {visible.map(room=>{
@@ -91,7 +95,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        const routeName=p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':p.link==='gravityReturn'?'lensReturn':p.link==='boundaryReturn'?'castleReturn':
+        const routeName=p.link==='schoolReturn'?'schoolReturn':p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':p.link==='gravityReturn'?'lensReturn':p.link==='boundaryReturn'?'castleReturn':
           p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn'||p.link==='vaultShortcut'?'eastGate':null;
         return <li key={p.link}><span>{name(p.to)}{routeName&&` · ${t(routeName)}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}

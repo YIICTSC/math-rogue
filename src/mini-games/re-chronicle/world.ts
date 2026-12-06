@@ -1,11 +1,12 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from './save.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
+import { CLASSROOM_FLOOR, CLASSROOM_WIDTH } from './classroomMemory.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -26,6 +27,7 @@ export type Room = {
   climbWalls?: readonly Block[];
   oneWayPlatforms?: readonly Block[];
   movingPlatforms?: readonly MovingPlatform[];
+  floorSegments?: readonly (readonly [x: number, width: number])[];
   platforms: Block[];
   save: Point;
   passages: Passage[];
@@ -85,6 +87,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { link: 'hatch', at: { x: 999, y: 221 }, to: 'basement', spawn: { x: 125, y: 300 }, requires: 'leap' },
       { link: 'roots', at: { x: 568, y: 300 }, to: 'tree', spawn: { x: 925, y: 300 }, requires: 'roots' },
       { link: 'index', at: { x: 827, y: 300 }, to: 'library', spawn: { x: 1091, y: 214 }, requires: 'index' },
+      { link: 'schoolReturn', at: { x: 443, y: 300 }, to: 'rememberedClassroom', spawn: { x: 1402, y: CLASSROOM_FLOOR }, requires: 'classroomMemory' },
     ],
     platforms: [[232, 254, 64, 11], [339, 166, 112, 12], [738, 252, 82, 12], [923, 221, 120, 12]],
   },
@@ -267,8 +270,19 @@ export const ROOMS: Record<RoomId, Room> = {
   },
   memoryEnd:{
     width:1350,height:468,floor:390,save:{x:204,y:390},
-    passages:[{link:'endGate',at:{x:82,y:390},to:'twinGate',spawn:{x:1309,y:380}}],
+    passages:[
+      {link:'endGate',at:{x:82,y:390},to:'twinGate',spawn:{x:1309,y:380}},
+      {link:'classroomGate',at:{x:1090,y:288},to:'rememberedClassroom',spawn:{x:132,y:CLASSROOM_FLOOR},requires:'endEcho'},
+    ],
     platforms:[[318,338,112,12],[486,284,129,13],[672,255,114,13],[807,236,129,15],[1020,288,136,12]],
+  },
+  rememberedClassroom:{
+    width:CLASSROOM_WIDTH,height:468,floor:CLASSROOM_FLOOR,save:{x:153,y:CLASSROOM_FLOOR},
+    floorSegments:[[0,305],[548,239],[1095,445]],platforms:[],
+    passages:[
+      {link:'classroomGate',at:{x:72,y:CLASSROOM_FLOOR},to:'memoryEnd',spawn:{x:1043,y:288}},
+      {link:'schoolReturn',at:{x:1460,y:CLASSROOM_FLOOR},to:'hall',spawn:{x:496,y:300},requires:'classroomMemory'},
+    ],
   },
 };
 
@@ -320,6 +334,8 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'lens': return progress.balanceLens;
     case 'boundaryMark': return progress.boundaryMark;
     case 'gateWarden': return progress.gateWardenDefeated;
+    case 'endEcho': return progress.endEcho;
+    case 'classroomMemory': return progress.classroomMemory;
     default: return true;
   }
 }

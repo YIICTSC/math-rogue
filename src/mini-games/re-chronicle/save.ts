@@ -3,13 +3,15 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
-  'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd'] as const;
+  'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
+  'rememberedClassroom'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
-  'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate'] as const;
+  'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
+  'classroomGate', 'schoolReturn'] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -43,6 +45,7 @@ export type ChronicleProgress = {
   boundaryMark: boolean;
   gateWardenDefeated: boolean;
   endEcho: boolean;
+  classroomMemory: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -52,7 +55,7 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
-  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, gateWardenDefeated:false, endEcho:false, visited: ['hall'], discovered: [],
+  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, gateWardenDefeated:false, endEcho:false, classroomMemory:false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -76,10 +79,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>15 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<15&&room==='rememberedClassroom')return null;
     if(save.version<14&&(room==='twinGate'||room==='memoryEnd'))return null;
     if(save.version<13&&room==='boundaryCastle')return null;
     if(save.version<12&&room==='gravityGallery')return null;
@@ -120,6 +124,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     const visited = restoreIds(save.visited, ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
     const discovered = restoreIds(save.discovered, ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
     if (!visited?.includes(room) || !visited.includes('hall') || !discovered) return null;
+    if(save.version<15&&(visited.includes('rememberedClassroom')||discovered.includes('classroomGate')||discovered.includes('schoolReturn')))return null;
     if ((visited.includes('cavern') || prismDefeated) && relays !== ALL_RELAYS) return null;
     if ((visited.includes('tree') || treeMemory) && !prismDefeated) return null;
     const explored = { ...party, prismDefeated, treeMemory, visited, discovered };
@@ -186,14 +191,18 @@ export function readChronicleSave(): ChronicleProgress | null {
     if(typeof gateWardenDefeated!=='boolean'||typeof endEcho!=='boolean')return null;
     if(save.version<14&&(sawGate||sawEnd||discovered.includes('twinGate')||discovered.includes('endGate')))return null;
     if((sawGate&&!boundaryMark)||(gateWardenDefeated&&!sawGate)||(sawEnd&&!gateWardenDefeated)||(endEcho&&!sawEnd))return null;
+    const classroomMemory=save.version>=15?save.classroomMemory:false;
+    const sawClassroom=visited.includes('rememberedClassroom');
+    if(typeof classroomMemory!=='boolean'||(sawClassroom&&!endEcho)||(classroomMemory&&!sawClassroom))return null;
+    if(discovered.includes('schoolReturn')&&!classroomMemory)return null;
     return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
-      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho };
+      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 14 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 15 }));
     return true;
   } catch { return false; }
 }
