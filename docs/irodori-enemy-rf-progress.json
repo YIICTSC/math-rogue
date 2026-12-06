@@ -428828,6 +428828,486 @@
       },
       "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
       "sha256": "4365fc3afe259a3370ecc3af65a60a5e04fcb6f1f097271fb5d09883c378dbd1"
+    },
+    "standard-hs_04-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_04/defeat.ogg",
+      "text": "退席します。",
+      "speaker": "ENEMY_HS_04",
+      "gender": "female",
+      "seed": 1951601097,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は銀髪の審査員。外見は銀髪、採点板、無表情で点数を切る審査員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。語尾の「します」は母音を引き延ばさず、普通の長さで静かに言い切る。",
+      "asr_model": "medium",
+      "spoken_text": "退席します。",
+      "raw": {
+        "passed": false,
+        "transcript": "退席しまーす",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.1417367160320282,
+        "peak": 0.9795414209365845,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.6196843981742859
+          },
+          {
+            "text": "席",
+            "start": 0.42,
+            "end": 0.66,
+            "probability": 0.8148419260978699
+          },
+          {
+            "text": "しま",
+            "start": 0.66,
+            "end": 1.08,
+            "probability": 0.9060620665550232
+          },
+          {
+            "text": "ー",
+            "start": 1.08,
+            "end": 1.34,
+            "probability": 0.8071433901786804
+          },
+          {
+            "text": "す",
+            "start": 1.34,
+            "end": 1.44,
+            "probability": 0.9971656203269958
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.32,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "退席しまーす",
+        "reading": "たいせきしまーす",
+        "expected_reading": "たいせきします",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10403626412153244,
+        "peak": 0.6480368971824646,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "退",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5142690539360046
+          },
+          {
+            "text": "席",
+            "start": 0.42,
+            "end": 0.66,
+            "probability": 0.8645702004432678
+          },
+          {
+            "text": "しま",
+            "start": 0.66,
+            "end": 1.04,
+            "probability": 0.9076725244522095
+          },
+          {
+            "text": "ー",
+            "start": 1.04,
+            "end": 1.36,
+            "probability": 0.8105663061141968
+          },
+          {
+            "text": "す",
+            "start": 1.36,
+            "end": 1.46,
+            "probability": 0.9973549842834473
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.32,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d51fa922ac1b2a3659a63e9353004df944d8a20974a4765109791c5af1833e58",
+      "sha256": "7b6d990f15248ed0e54f31509927fc213a41efa14fe32829538e9845df20e5c1"
+    },
+    "standard-hs_24-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_24/defense.ogg",
+      "text": "影へ下がる。",
+      "speaker": "ENEMY_HS_24",
+      "gender": "male",
+      "seed": 38252695,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は生徒会の斥候。外見は短いマント、連絡札、足音を消す生徒会の偵察役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。「影へ」の助詞も省かずに明瞭に発音し、台詞をそのまま読む。",
+      "asr_model": "medium",
+      "spoken_text": "影へ下がる。",
+      "raw": {
+        "passed": false,
+        "transcript": "影、下がる!",
+        "reading": "かげさがる",
+        "expected_reading": "かげへさがる",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.12778247892856598,
+        "peak": 1.0038871765136719,
+        "clip_fraction": 8.169934640522875e-05,
+        "words": [
+          {
+            "text": "影、",
+            "start": 0.3200000000000002,
+            "end": 0.64,
+            "probability": 0.4478840231895447
+          },
+          {
+            "text": "下",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.8025169968605042
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.9599880576133728
+          },
+          {
+            "text": "る!",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9823071360588074
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "影、下がる!",
+        "reading": "かげさがる",
+        "expected_reading": "かげへさがる",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.10614355653524399,
+        "peak": 0.8257653713226318,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "影、",
+            "start": 0.3600000000000002,
+            "end": 0.68,
+            "probability": 0.26047033071517944
+          },
+          {
+            "text": "下",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.7951345443725586
+          },
+          {
+            "text": "が",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.958896279335022
+          },
+          {
+            "text": "る!",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9759456515312195
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "fbdf5cc8ac6be42f0bab0f32ae7d79145e43e6e5037503cdf53b516bd26baec4",
+      "sha256": "9ec325b0c0af21576b30c308359d23cc41c16da31da405e79195909439ff0387"
+    },
+    "vacation-hs_47-defense-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/defense.ogg",
+      "text": "水の抵抗ごと受け流す！",
+      "speaker": "ENEMY_VACATION_HS_47",
+      "gender": "male",
+      "seed": 163017569,
+      "seconds": 2.65,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は青い水泳選手。外見は青い水泳選手。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。「抵抗ごと受け流す」を一息で読み、間に助詞を付け足さない。",
+      "asr_model": "medium",
+      "spoken_text": "水の抵抗ごと受け流す！",
+      "raw": {
+        "passed": false,
+        "transcript": "水の抵抗ごとを受け流す",
+        "reading": "みずのていこうごとをうけながす",
+        "expected_reading": "みずのていこうごとうけながす",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.15819358825683594,
+        "peak": 0.849555492401123,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "水",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9500828981399536
+          },
+          {
+            "text": "の",
+            "start": 0.32,
+            "end": 0.6,
+            "probability": 0.9746954441070557
+          },
+          {
+            "text": "抵",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.9684281349182129
+          },
+          {
+            "text": "抗",
+            "start": 0.86,
+            "end": 1.14,
+            "probability": 0.9996991753578186
+          },
+          {
+            "text": "ご",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.5135144591331482
+          },
+          {
+            "text": "と",
+            "start": 1.32,
+            "end": 1.58,
+            "probability": 0.9932088255882263
+          },
+          {
+            "text": "を",
+            "start": 1.58,
+            "end": 2.02,
+            "probability": 0.9764520525932312
+          },
+          {
+            "text": "受",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.8997159004211426
+          },
+          {
+            "text": "け",
+            "start": 2.18,
+            "end": 2.28,
+            "probability": 0.9985896944999695
+          },
+          {
+            "text": "流",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9533191323280334
+          },
+          {
+            "text": "す",
+            "start": 2.44,
+            "end": 2.62,
+            "probability": 0.9852877855300903
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "水の抵抗ごとを受け流す",
+        "reading": "みずのていこうごとをうけながす",
+        "expected_reading": "みずのていこうごとうけながす",
+        "exact": false,
+        "duration": 2.65,
+        "rms": 0.13016478717327118,
+        "peak": 0.6785109043121338,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "水",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9211795926094055
+          },
+          {
+            "text": "の",
+            "start": 0.32,
+            "end": 0.6,
+            "probability": 0.9516122937202454
+          },
+          {
+            "text": "抵",
+            "start": 0.6,
+            "end": 0.86,
+            "probability": 0.967526763677597
+          },
+          {
+            "text": "抗",
+            "start": 0.86,
+            "end": 1.14,
+            "probability": 0.9997178912162781
+          },
+          {
+            "text": "ご",
+            "start": 1.14,
+            "end": 1.32,
+            "probability": 0.6095419526100159
+          },
+          {
+            "text": "と",
+            "start": 1.32,
+            "end": 1.56,
+            "probability": 0.9948872923851013
+          },
+          {
+            "text": "を",
+            "start": 1.56,
+            "end": 2.02,
+            "probability": 0.9767937660217285
+          },
+          {
+            "text": "受",
+            "start": 2.02,
+            "end": 2.18,
+            "probability": 0.9147608876228333
+          },
+          {
+            "text": "け",
+            "start": 2.18,
+            "end": 2.28,
+            "probability": 0.9986653327941895
+          },
+          {
+            "text": "流",
+            "start": 2.28,
+            "end": 2.44,
+            "probability": 0.9637348055839539
+          },
+          {
+            "text": "す",
+            "start": 2.44,
+            "end": 2.62,
+            "probability": 0.9836984872817993
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "adc39173816cd6b157888216b2c00114b4b3ce06cefd111aead68786cefd431d",
+      "sha256": "dcd106bafe4ffe41fa37740180891d4ae6d335a0c13f6ad9b6419a7c2d6aaf42"
+    },
+    "standard-hs_13-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_13/defense.ogg",
+      "text": "校則簿、前へ。",
+      "speaker": "ENEMY_HS_13",
+      "gender": "male",
+      "seed": 1646935679,
+      "seconds": 1.81,
+      "caption": "年長男性。校長らしく深く重い声、威厳。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。「校則簿」の最後の「ぼ」は短い一拍。引き延ばさず「前へ」に移る。",
+      "asr_model": "medium",
+      "spoken_text": "校則簿、前へ。",
+      "raw": {
+        "passed": false,
+        "transcript": "法則棒、前へ",
+        "reading": "ほうそくぼうまえへ",
+        "expected_reading": "こうそくぼまえへ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.12558691203594208,
+        "peak": 0.9971315264701843,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "法",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.8123297095298767
+          },
+          {
+            "text": "則",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.8751071095466614
+          },
+          {
+            "text": "棒、",
+            "start": 0.68,
+            "end": 1.1,
+            "probability": 0.1368444561958313
+          },
+          {
+            "text": "前",
+            "start": 1.3,
+            "end": 1.38,
+            "probability": 0.3337600827217102
+          },
+          {
+            "text": "へ",
+            "start": 1.38,
+            "end": 1.5,
+            "probability": 0.9977255463600159
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "法則棒、前へ",
+        "reading": "ほうそくぼうまえへ",
+        "expected_reading": "こうそくぼまえへ",
+        "exact": false,
+        "duration": 1.81,
+        "rms": 0.10069437325000763,
+        "peak": 0.8284112811088562,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "法",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.796980082988739
+          },
+          {
+            "text": "則",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.8495898246765137
+          },
+          {
+            "text": "棒、",
+            "start": 0.68,
+            "end": 1.1,
+            "probability": 0.16137386858463287
+          },
+          {
+            "text": "前",
+            "start": 1.3,
+            "end": 1.38,
+            "probability": 0.2920967638492584
+          },
+          {
+            "text": "へ",
+            "start": 1.38,
+            "end": 1.5,
+            "probability": 0.9963966012001038
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1609b119b37f94dd5903a3760649e6a792a511d0cd308aa6d8d0bdc159cefa38",
+      "sha256": "3fcbcf4ee4ffe00c051a80eb6854c5769b9e09728b744897d0f00e6cb7d16b97"
     }
   },
   "remaining": 361
