@@ -22,6 +22,7 @@ MODEL = "Aratako/Irodori-TTS-v4.1-Small"
 REVISION = "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b"
 UPSTREAM = "f01c08cd40c0afa62a862439a5de12f6dcf62054"
 READING_OVERRIDES = {
+    "standard-hs_22-defense": "とめるっ、ビーカーぼうぎょ。",
     "vacation-hs_10-attack": "くろかさのふちからにげられるとおもうな。",
     "vacation-hs_23-attack": "フラッシュ！そのすきいただき！",
     "vacation-hs_20-skill": "かいがらアンプぜんかい！はまをふるわせろ！",
