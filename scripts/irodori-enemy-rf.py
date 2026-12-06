@@ -49,6 +49,12 @@ DIRECTION = {
     "damage":"痛みや驚きの反応。短く自然に、台詞以外の声は出さない。",
     "defeat":"敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。",
 }
+DELIVERY_CUES = {
+    "standard-hs_04-defeat": "語尾の「します」は母音を引き延ばさず、普通の長さで静かに言い切る。",
+    "standard-hs_24-defense": "「影へ」の助詞も省かずに明瞭に発音し、台詞をそのまま読む。",
+    "vacation-hs_47-defense": "「抵抗ごと受け流す」を一息で読み、間に助詞を付け足さない。",
+    "standard-hs_13-defense": "「校則簿」の最後の「ぼ」は短い一拍。引き延ばさず「前へ」に移る。"
+}
 # These are original fictional character voices, not imitations of real actors.
 SPECIAL = {
     "ENEMY_MG_17":"若い男性の死霊術師。静かで暗い中低音、神秘的で明瞭。",
@@ -291,7 +297,7 @@ def main():
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):
                     key=f'{rid}-r{round_index}-{i}'
                     secs=budget(READING_OVERRIDES.get(rid,row["text"]),scale * (1.15 if round_index >= 3 else 1.0))
-                    cap=caption(row)+DIRECTION[row["action"]]+common
+                    cap=caption(row)+DIRECTION[row["action"]]+common+DELIVERY_CUES.get(rid,"")
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
