@@ -5,11 +5,11 @@ import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './s
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall:[17,10],court:[83,10],library:[17,26],basement:[53,26],elcion:[17,42],temple:[51,42],
-  cavern:[84,42],clocktower:[17,58],tree:[51,58],tidalVault:[84,58],furnace:[17,74],kiln:[51,74],
-  furnaceWarden:[84,74],permafrost:[84,89],frostSpire:[51,94],observatory:[17,89],
+  hall:[17,8],court:[83,8],library:[17,22],basement:[53,22],elcion:[17,36],temple:[51,36],
+  cavern:[84,36],clocktower:[17,50],tree:[51,50],tidalVault:[84,50],furnace:[17,64],kiln:[51,64],
+  furnaceWarden:[84,64],permafrost:[84,79],frostSpire:[51,84],observatory:[17,79],gravityGallery:[17,94],
 };
-const mapAspect=1.28;
+const mapAspect=1.14;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
 for (const from of ROOM_IDS) {
   for (const { to, link } of ROOMS[from].passages) {
@@ -38,6 +38,8 @@ const words = {
   warden:['熔輪の守護者が守っている','ようりんの しゅごしゃが まもっている','Guarded by the Furnace Warden'],
   boots:['氷紋の靴が必要','ひょうもんの くつが ひつよう','Requires Froststep Boots'],
   chart:['星図で開く','せいずで ひらく','Opens with the Star Chart'],
+  lens:['天秤の観測機が守っている','てんびんの かんそくきが まもっている','Guarded by the Balance Automaton'],
+  lensReturn:['観測機の近道','かんそくきの ちかみち','Automaton shortcut'],
   starlight:['星明かりの近道','ほしあかりの ちかみち','Starlight shortcut'],
   eastGate:['東の門','ひがしの もん','East gate'],
   bypass:['冷却路','れいきゃくろ','Coolant passage'],
@@ -85,7 +87,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        const routeName=p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':
+        const routeName=p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':p.link==='gravityReturn'?'lensReturn':
           p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn'||p.link==='vaultShortcut'?'eastGate':null;
         return <li key={p.link}><span>{name(p.to)}{routeName&&` · ${t(routeName)}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}

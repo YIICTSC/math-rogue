@@ -178,3 +178,10 @@
 .rc-coolant span {display:flex;align-items:center;gap:2px;white-space:nowrap;color:#d1bcae;}
 .rc-coolant span[data-open="true"] {color:#a3efdd;}
 .rc-boss .rc-coolant progress {flex:1;min-width:24px;margin:0 0 0 auto;accent-color:#efac74;}
+
+.rc-gravity {
+  position:absolute;bottom:.55rem;left:.5rem;z-index:1;display:flex;align-items:center;gap:.25rem;
+  padding:.22rem .42rem;border:1px solid #769bb5;border-radius:.35rem;background:#192333eb;color:#c7edfa;
+  font-size:.7rem;pointer-events:none;
+}
+.rc-view:has(.rc-gravity) .rc-notice {bottom:2.35rem;z-index:2;}

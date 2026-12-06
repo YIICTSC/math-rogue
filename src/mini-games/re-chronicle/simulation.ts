@@ -1,7 +1,7 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
   CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
-  FROST_STEP_MEMORY, PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
+  BALANCE_DIAL, DIAL_RAY_DURATION, DIAL_RAY_HEIGHT, DIAL_RAY_SPEED, FROST_STEP_MEMORY, GRAVITY_SEAL, PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, frostSurfaces, isChronicleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 import { BELL_X, bellCoreY, makeTidalBell, stepTidalBell, strikeTidalBell, type TidalBell } from './tidalBoss.ts';
@@ -22,7 +22,7 @@ export const FULL_HEALTH = 5;
 export const FULL_AIR = 420;
 const WALL_RISE = -10.65;
 const WALL_PUSH = 5.8;
-export const maxChronicleHealth = (progress: ChronicleProgress) => FULL_HEALTH + Number(progress.canopySeed);
+export const maxChronicleHealth = (progress: ChronicleProgress) => FULL_HEALTH + Number(progress.canopySeed) + Number(progress.balanceLens);
 
 export type Command = 'left' | 'right' | 'jump' | 'dive' | 'attack' | 'dash' | 'interact' | 'swap';
 export type Input = {
@@ -40,7 +40,7 @@ export const neutralInput: Input = {
 };
 
 type Actor = Point & {
-  vx: number; vy: number; face: -1 | 1; grounded: boolean; hearts: number;
+  vx: number; vy: number; gravity: 1|-1; face: -1 | 1; grounded: boolean; hearts: number;
   air: number;
   swimming: boolean;
   coyote: number; jumpBuffer: number; usedLeap: boolean; usedDash: boolean;
@@ -48,7 +48,7 @@ type Actor = Point & {
   dash: number; attack: number; swingConnected: boolean; invulnerable: number; hurt: number;
 };
 type Guardian = Point & {
-  kind: 'academy' | 'root' | 'lantern' | 'reef' | 'kiln';
+  kind: 'academy' | 'root' | 'lantern' | 'reef' | 'kiln' | 'dial';
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
@@ -58,15 +58,15 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
-  | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched';
+  | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
-  | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery';
-type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble'; age: number };
+  | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked';
+type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
   player: Actor;
@@ -92,6 +92,8 @@ export type Game = {
 const solids = Object.fromEntries(Object.entries(ROOMS).map(([id, room])=>[
   id, [[0, room.floor, room.width, (room.height ?? VIEW_HEIGHT)-room.floor], ...room.platforms, ...(room.climbWalls ?? [])],
 ])) as Record<RoomId, Block[]>;
+const galleryHeight=ROOMS.gravityGallery.height!;
+const invertedGallerySolids:Block[]=solids.gravityGallery.map(([x,y,w,h])=>[x,galleryHeight-y-h,w,h]);
 const basementClosed: Block[] = [...solids.basement, BASEMENT_GATE];
 const cavernClosed: Block[] = [...solids.cavern, PRISM_GATE];
 const towerClosed: Block[] = [...solids.clocktower, CLOCK_SHUTTER];
@@ -114,10 +116,13 @@ function guardianAt(progress: ChronicleProgress): Guardian | null {
   if(progress.room==='kiln'&&!progress.kilnDefeated){
     return {...KILN_GUARD,hp:4,kind:'kiln',phase:'watch',timer:31,face:-1,hit:0};
   }
+  if(progress.room==='gravityGallery'&&!progress.balanceLens){
+    return {...BALANCE_DIAL,hp:5,kind:'dial',phase:'watch',timer:25,face:-1,hit:0};
+  }
   return null;
 }
 const newActor = (at: Point, hearts: number): Actor => ({
-  ...at, vx: 0, vy: 0, face: 1, grounded: true, hearts, air: FULL_AIR, swimming: false, coyote: 7,
+  ...at, vx: 0, vy: 0, gravity:1, face: 1, grounded: true, hearts, air: FULL_AIR, swimming: false, coyote: 7,
   wallSide: 0, lastWall: 0, wallGrace: 0, kickLock: 0, jumpBuffer: 0, usedLeap: false, usedDash: false, dash: 0, attack: 0,
   swingConnected: false, invulnerable: 0, hurt: 0,
 });
@@ -183,6 +188,7 @@ export function interactionAt(game: Game): Interaction | null {
     if(passage.requires==='warden'&&!canUsePassage(progress,passage))return 'wardenLocked';
     if(passage.requires==='boots'&&!canUsePassage(progress,passage))return 'bootsLocked';
     if(passage.requires==='chart'&&!canUsePassage(progress,passage))return 'chartLocked';
+    if(passage.requires==='lens'&&!canUsePassage(progress,passage))return 'lensLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -203,6 +209,10 @@ export function interactionAt(game: Game): Interaction | null {
   if(progress.room==='observatory'){
     if(!progress.starChart&&near(player,STAR_CHART,29))return 'starChart';
     if(ORRERY_CONSOLES.some(console=>near(player,console,36)))return 'turnOrrery';
+  }
+  if(progress.room==='gravityGallery'){
+    if(!progress.gravitySeal&&near(player,GRAVITY_SEAL,34))return 'gravitySeal';
+    if(progress.gravitySeal&&!player.hurt)return 'flipGravity';
   }
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
@@ -273,6 +283,20 @@ function interact(game: Game) {
       game.burst={x:STAR_CHART.x,y:STAR_CHART.y-19,kind:'star',age:0};
       tell(game,'starChart');
       break;
+    case 'gravitySeal':
+      game.progress.gravitySeal=true;
+      game.saveNeeded=true;
+      tell(game,'gravitySeal');
+      break;
+    case 'flipGravity': {
+      const p=game.player;
+      // Re-anchor the feet at the other end of the same body rectangle.
+      p.y-=p.gravity*CHRONICLE_BODY_HEIGHT;
+      p.gravity=p.gravity===1?-1:1;
+      p.grounded=false;p.coyote=0;p.jumpBuffer=0;p.dash=0;
+      game.burst={x:p.x,y:p.y-p.gravity*15,kind:'gravity',age:0};
+      break;
+    }
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -292,6 +316,7 @@ function interact(game: Game) {
     case 'wardenLocked':
     case 'bootsLocked':
     case 'chartLocked':
+    case 'lensLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -325,7 +350,10 @@ function moveActor(game: Game, dashMoving: boolean) {
   const { player:p, progress, tick }=game;
   const room = ROOMS[progress.room];
   const phase = dashMoving && progress.phaseDash;
-  const blocks = currentBlocks(game,phase);
+  const inverted=p.gravity===-1;
+  const blocks=inverted?invertedGallerySolids:currentBlocks(game,phase);
+  // Solve both orientations along the local down direction. Everything outside movement uses world Y.
+  if(inverted){p.y=galleryHeight-p.y;p.vy=-p.vy;}
   const moving = room.movingPlatforms?.map(platform => ({
     last: movingPlatformAt(platform,tick-1), next: movingPlatformAt(platform,tick),
   })) ?? [];
@@ -372,19 +400,20 @@ function moveActor(game: Game, dashMoving: boolean) {
       p.y=y;p.vy=0;p.grounded=true;
     }
   }
+  if(inverted){p.y=galleryHeight-p.y;p.vy=-p.vy;}
 }
 
 function hitGuardian(game: Game, ranged: boolean) {
   const enemy = game.guardian;
   if (!enemy) return;
-  if(enemy.kind==='kiln'&&enemy.phase!=='rest'){
+  if((enemy.kind==='kiln'||enemy.kind==='dial')&&enemy.phase!=='rest'){
     game.burst={x:enemy.x,y:enemy.y-21,kind:'guard',age:0};
     return;
   }
   enemy.hp--;
   if (enemy.kind === 'academy' && !ranged) enemy.x = clamp(enemy.x + game.player.face * 10, 540, 855);
   enemy.hit = 10;
-  game.burst = { x: enemy.x, y: enemy.y - 30, kind: enemy.hp ? (ranged ? 'star' : 'spark') : enemy.kind==='reef' ? 'bubble' : 'shatter', age: 0 };
+  game.burst = { x: enemy.x, y: enemy.y - (enemy.kind==='dial'?24:30), kind: enemy.hp ? (ranged ? 'star' : 'spark') : enemy.kind==='reef' ? 'bubble' : 'shatter', age: 0 };
   game.hitStop = ranged ? 2 : 4;
   if (enemy.hp) return;
   game.guardian = null;
@@ -401,6 +430,11 @@ function hitGuardian(game: Game, ranged: boolean) {
   } else if(enemy.kind==='kiln'){
     game.progress.kilnDefeated=true;
     tell(game,'kilnDefeated');
+  } else if(enemy.kind==='dial'){
+    game.progress.balanceLens=true;
+    game.wave=null;
+    game.player.hearts++;
+    tell(game,'balanceLens');
   } else {
     game.progress.cleared = true;
     tell(game, 'guardian');
@@ -410,9 +444,9 @@ function hitGuardian(game: Game, ranged: boolean) {
 
 function hurtPlayer(game: Game, direction: number) {
   const p = game.player;
-  game.burst = { x: p.x, y: p.y - 15, kind: 'hurt', age: 0 };
+  game.burst = { x: p.x, y: p.y - 15*p.gravity, kind: 'hurt', age: 0 };
   p.hearts--; p.invulnerable = 62; p.hurt = 16; p.dash = 0; p.attack = 0;
-  p.vx = direction * 5.6; p.vy = -3.2; game.hitStop = 5;
+  p.vx = direction * 5.6; p.vy = -3.2*p.gravity; game.hitStop = 5;
 }
 
 // Check the swept horizontal interval so fast shots still hit narrow lanterns and solid edges.
@@ -572,10 +606,11 @@ function advanceWave(game: Game) {
   const p = game.player;
   const next = wave.x + wave.vx;
   const city = game.progress.room === 'elcion';
-  if (city && currentBlocks(game).some(([x, y, w, h]) =>
+  const ray=city||game.progress.room==='gravityGallery';
+  if (ray && currentBlocks(game).some(([x, y, w, h]) =>
     wave.y >= y && wave.y < y+h && crosses(wave.x, next, x+w/2, w/2))) {
     game.wave = null;
-  } else if (!p.invulnerable && (city ? wave.y >= p.y - CHRONICLE_BODY_HEIGHT && wave.y <= p.y : Math.abs(p.y - wave.y) < 25)
+  } else if (!p.invulnerable && (ray ? (p.y-wave.y)*p.gravity>=0&&(p.y-wave.y)*p.gravity<=CHRONICLE_BODY_HEIGHT : Math.abs(p.y - wave.y) < 25)
     && crosses(wave.x, next, p.x, 12)) {
     hurtPlayer(game, Math.sign(wave.vx));
     game.wave = null;
@@ -673,6 +708,29 @@ function fightKiln(game:Game,enemy:Guardian,distance:number){
   }
 }
 
+function fightDial(game:Game, enemy:Guardian, distance:number){
+  switch(enemy.phase){
+    case 'watch':
+      if(enemy.timer<=0&&Math.abs(distance)<198){
+        enemy.face=distance<0?-1:1;
+        enemy.phase='charge';enemy.timer=42;
+      }
+      break;
+    case 'charge':
+      if(enemy.timer<=0){
+        enemy.phase='lunge';enemy.timer=21;
+        game.wave={x:enemy.x+19*enemy.face,y:enemy.y-DIAL_RAY_HEIGHT,vx:DIAL_RAY_SPEED*enemy.face,life:DIAL_RAY_DURATION};
+      }
+      break;
+    case 'lunge':
+      if(enemy.timer<=0){enemy.phase='rest';enemy.timer=110;}
+      break;
+    case 'rest':
+      if(enemy.timer<=0){enemy.phase='watch';enemy.timer=15;}
+      break;
+  }
+}
+
 function fight(game: Game) {
   const enemy = game.guardian;
   if (!enemy) return;
@@ -689,6 +747,7 @@ function fight(game: Game) {
   if (enemy.kind === 'lantern') { fightLantern(game, enemy, distance); return; }
   if (enemy.kind === 'reef') { fightReef(game, enemy, distance); return; }
   if(enemy.kind==='kiln'){fightKiln(game,enemy,distance);return;}
+  if(enemy.kind==='dial'){fightDial(game,enemy,distance);return;}
   switch (enemy.phase) {
     case 'watch':
       if (Math.abs(distance) < (rooted ? 194 : 175)) {
@@ -747,13 +806,13 @@ function advanceJump(game: Game, intent: -1|0|1) {
     p.kickLock=11;
     p.vx=-p.wallSide*WALL_PUSH;
     p.face=p.wallSide===1?-1:1;
-    p.vy=WALL_RISE;
+    p.vy=WALL_RISE*p.gravity;
     p.usedLeap=false;
     game.burst={x:p.x+p.wallSide*HALF_BODY,y:p.y-16,kind:'kick',age:0};
     p.wallSide=0;p.wallGrace=0;
   }else if (p.coyote>0 || game.progress.leap&&!p.usedLeap){
     p.usedLeap=!p.coyote;
-    p.vy=JUMP_SPEED;
+    p.vy=JUMP_SPEED*p.gravity;
   }else{
     p.jumpBuffer--;
     return;
@@ -797,12 +856,12 @@ export function stepChronicle(game: Game, input: Input) {
     game.progress.hero = game.progress.hero === 'akari' ? 'ronin' : 'akari';
     game.swapQueued = false;
     game.saveNeeded = true;
-    game.burst = { x: p.x, y: p.y - 19, kind: 'swap', age: 0 };
+    game.burst = { x: p.x, y: p.y - 19*p.gravity, kind: 'swap', age: 0 };
   }
   const casting = game.progress.hero === 'akari';
   const swimming=isChronicleWater(game.progress.room,p,game.bell?.water);
   if (casting && p.attack === 21) {
-    game.star = { x: p.x + p.face * 14, y: p.y - 19, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
+    game.star = { x: p.x + p.face * 14, y: p.y - 19*p.gravity, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
   }
   if(input.attack && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
   let dashMoving=false;
@@ -820,9 +879,10 @@ export function stepChronicle(game: Game, input: Input) {
         const friction=sliding?input.direction?.27:.16:p.grounded?.74:.43;
         p.vx=ease(p.vx,input.direction*speed,friction);
       }
-      if(!input.heldJump && p.vy < -3.5 && !p.hurt && !p.kickLock)p.vy=-3.5;
+      let falling=p.vy*p.gravity;
+      if(!input.heldJump && falling< -3.5 && !p.hurt && !p.kickLock)falling=-3.5;
       const tide=starTideAt(game.starTide,p);
-      p.vy=tide&&!p.hurt?Math.max(tide.top-p.y,ease(p.vy,-5.2,.35)):Math.min(12,p.vy+GRAVITY);
+      p.vy=tide&&!p.hurt?Math.max(tide.top-p.y,ease(p.vy,-5.2,.35)):Math.min(12,falling+GRAVITY)*p.gravity;
     }
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.

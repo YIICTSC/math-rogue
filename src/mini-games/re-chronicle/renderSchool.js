@@ -15,6 +15,7 @@ import { vaultRamps, buildTidalVault, drawTidalVault } from './renderTidalVault'
 import { forgeRamps, buildForge, drawForge, drawFurnaceWarden, drawKilnRoller } from './renderForge';
 import { frostRamps, buildPermafrost, drawPermafrost } from './renderPermafrost';
 import { observatoryRamps, buildObservatory, drawObservatory } from './renderObservatory';
+import { gravityRamps, buildGravityGallery, drawGravityGallery, drawBalanceDial, upsideDownCharacterView } from './renderGravity';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -32,14 +33,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -100,6 +101,10 @@ const observatoryEnv={...frostEnv,palette:paletteNames.observatory,
   ambient:{near:[.34,.35,.52],far:[.27,.32,.49]},
   sun:{dir:[-.42,.87],color:[.65,.79,1],intensity:.54},
   fog:{near:[.040,.052,.10],far:[.068,.09,.17],start:.62,strength:.23}};
+const gravityEnv={...observatoryEnv,palette:paletteNames.gravity,
+  ambient:{near:[.33,.31,.45],far:[.29,.29,.44]},
+  sun:{dir:[-.43,.9],color:[.78,.84,1],intensity:.52},
+  fog:{near:[.045,.051,.091],far:[.087,.076,.128],start:.63,strength:.21}};
 const dedicatedScenes={
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
@@ -115,6 +120,7 @@ const dedicatedScenes={
   permafrost: { build:buildPermafrost, environment:frostEnv },
   frostSpire: { build:(w,h)=>buildPermafrost(w,h,'frostSpire'), environment:frostEnv },
   observatory: { build:buildObservatory, environment:observatoryEnv },
+  gravityGallery: { build:buildGravityGallery, environment:gravityEnv },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -293,7 +299,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='bubble'?0x9beac7:kind==='phase'?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='bubble'?0x9beac7:(kind==='phase'||kind==='gravity')?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -433,7 +439,7 @@ function drawRootGuardian(r, enemy, t){
   for(let i=0;i<hp;i++)b.rect(x-8+i*7,top-24,4,2,0xf8b984);
 }
 
-function drawProjectiles(r, star, wave, elcion){
+function drawProjectiles(r, star, wave, beam){
   const fx=r.fx.style({blend:'add',lit:false,z:.34});
   if(star){
     const f=Math.sign(star.vx);
@@ -444,7 +450,7 @@ function drawProjectiles(r, star, wave, elcion){
   }
   if(wave){
     const f=Math.sign(wave.vx);
-    if(elcion){
+    if(beam){
       fx.band(wave.x,wave.y,wave.x-f*21,wave.y,5,1,0xfa9a65,.76);
       fx.line(wave.x-f*12,wave.y,wave.x+f*3,wave.y,2,0xffe39f,.95);
     }else{
@@ -470,7 +476,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
   const renderer=createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
   if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
   renderer.preloadPalette(paletteNames.school);
-  const baked=new Map();
+  const baked=new Map(), mirror=upsideDownCharacterView(renderer);
   const ronin=createBiped({H:34,skin,top:coat,legs:trousers,hair,outline:0x101022,belt:true,hem:.35,hairLen:.16,name:'ronin'});
   const akari=createBiped({H:33,head:.31,build:.86,skin,top:starCoat,legs:starBoots,hair:redHair,
     over:[0x614045,0xb3806c,0xeccfa4,0xffe8bd],overSpan:.23,outline:0x231422,belt:true,hem:.36,name:'akari'});
@@ -518,6 +524,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         drawForge(r,game,viewWidth,motion);
       }else if(current==='furnaceWarden'){
         drawFurnaceWarden(r,game,viewWidth,motion);
+      }else if(current==='gravityGallery'){
+        drawGravityGallery(r,game,viewWidth,motion);
       }else if(current==='observatory'){
         drawObservatory(r,game,viewWidth,motion);
       }else if(current==='permafrost'||current==='frostSpire'){
@@ -545,27 +553,29 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(remaining)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:current==='tree'||progress.cleared);
       }
       if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
-        if(guardian.kind==='kiln')drawKilnRoller(r,guardian,tick,motion);
+        if(guardian.kind==='dial')drawBalanceDial(r,guardian,tick,motion);
+        else if(guardian.kind==='kiln')drawKilnRoller(r,guardian,tick,motion);
         else if(guardian.kind==='reef')drawReefEel(r,guardian,tick,motion);
         else if(guardian.kind==='lantern')drawClockworkLantern(r,guardian,tick,motion);
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;
           if(x>camera-4&&x<camera+viewWidth+4)fx.rect(x,y,1+i%2,1,i%3===0||underground?0x90d6cc:0xf9bd91,.16+(Math.sin(t*2+i)+1)*.07);
         }
       }
-      if(progress.hero==='akari')drawAkari(r,akari,player,t,motion);
-      else drawActor(r,ronin,player,t,motion);
+      const actorRenderer=player.gravity<0?mirror(player.y):r;
+      if(progress.hero==='akari')drawAkari(actorRenderer,akari,player,t,motion);
+      else drawActor(actorRenderer,ronin,player,t,motion);
       if(player.dash&&progress.phaseDash){
         fx.style({blend:'add',lit:false,z:.357});
-        fx.band(player.x-3*player.face,player.y-16,player.x-38*player.face,player.y-13,8,1,0x8fe7ed,.57);
-        if(motion)fx.band(player.x-6*player.face,player.y-22,player.x-48*player.face,player.y-18,3,1,0x9fbde5,.49);
+        fx.band(player.x-3*player.face,player.y-16*player.gravity,player.x-38*player.face,player.y-13*player.gravity,8,1,0x8fe7ed,.57);
+        if(motion)fx.band(player.x-6*player.face,player.y-22*player.gravity,player.x-48*player.face,player.y-18*player.gravity,3,1,0x9fbde5,.49);
       }
-      drawProjectiles(r,star,wave,elcion);
+      drawProjectiles(r,star,wave,elcion||current==='gravityGallery');
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },

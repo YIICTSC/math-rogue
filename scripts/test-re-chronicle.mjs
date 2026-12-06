@@ -6,7 +6,7 @@ import {
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, FROST_STEP_MEMORY, LIBRARY_ARCHIVE,
+import { AKARI_MEETING, BALANCE_DIAL, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, FROST_STEP_MEMORY, GRAVITY_CEILING, GRAVITY_FLOOR, GRAVITY_SEAL, LIBRARY_ARCHIVE,
   PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
@@ -761,6 +761,90 @@ walkTo(ROOMS.permafrost.passages[2].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'observatory','The shortcut works both ways');
 assert.equal(game.starTide,0,'Re-entering resets the orrery without closing the shortcut');
+const beforeGravity=structuredClone(game.progress);
+assert(!canUsePassage({...game.progress,starChart:false},ROOMS.observatory.passages[2]));
+walkTo(ROOMS.observatory.passages[2].at.x);
+waitFor(()=>game.player.y===385&&game.player.grounded);
+step({interact:true});
+assert.equal(game.progress.room,'gravityGallery');
+assert.equal(game.player.gravity,1);
+assert(!canUsePassage(game.progress,ROOMS.gravityGallery.passages[1]));
+
+walkTo(GRAVITY_SEAL.x);
+assert.equal(interactionAt(game),'gravitySeal');
+step({interact:true});
+assert.equal(game.progress.gravitySeal,true);
+assert.equal(interactionAt(game),'flipGravity');
+const gallerySave=structuredClone(game.progress);
+const roofDash=createChronicle(gallerySave);
+Object.assign(roofDash.player,{x:804,y:GRAVITY_CEILING,gravity:-1});
+for(let i=0;i<9;i++)stepChronicle(roofDash,{...neutralInput,dash:i===0,direction:1});
+assert.equal(roofDash.player.x,820,'An inverted Phase Dash stops at the solid shutter');
+assert.equal(roofDash.player.dash,0);
+const fallen=createChronicle(gallerySave);
+Object.assign(fallen.player,{x:200,y:GRAVITY_CEILING,gravity:-1,hearts:0});
+stepChronicle(fallen,neutralInput);
+assert.equal(fallen.player.gravity,1);
+assert.equal(fallen.player.y,GRAVITY_FLOOR);
+assert.equal(fallen.notice,'defeat');
+
+hold(9);
+step({interact:true});
+assert.equal(game.player.gravity,-1);
+assert.equal(game.player.y,GRAVITY_FLOOR-31,'Flipping keeps the body at the same point in space');
+walkTo(700);
+waitFor(()=>game.player.y===GRAVITY_CEILING&&game.player.grounded);
+step({jump:true,heldJump:true});
+assert(game.player.y>GRAVITY_CEILING&&game.player.vy>0,'A ceiling jump heads away from the ceiling');
+waitFor(()=>game.player.y===GRAVITY_CEILING&&game.player.grounded);
+hold(65,{direction:1});
+assert.equal(game.player.x,820,'The hanging wall blocks the ceiling route');
+walkTo(752);hold(8);
+step({interact:true});
+walkTo(942);
+assert.equal(game.player.y,GRAVITY_FLOOR,'The floor route passes under the hanging wall');
+hold(65,{direction:1});
+assert.equal(game.player.x,1029,'The last wall blocks the floor route');
+walkTo(971);hold(8);
+step({interact:true});
+walkTo(1143);
+waitFor(()=>game.player.y===GRAVITY_CEILING&&game.player.grounded);
+const upperHealth=game.player.hearts;
+waitFor(()=>game.guardian.phase==='lunge');
+assert(game.wave,'The live beam follows the telegraph');
+waitFor(()=>game.guardian.phase==='rest');
+assert.equal(game.player.hearts,upperHealth,'The ceiling route avoids the floor beam');
+
+const protectedDial=createChronicle(gallerySave);
+Object.assign(protectedDial.player,{x:BALANCE_DIAL.x-38,y:GRAVITY_FLOOR,face:1});
+protectedDial.progress.hero='ronin';
+const inBeam=createChronicle(gallerySave);
+Object.assign(inBeam.player,{x:BALANCE_DIAL.x-84,y:GRAVITY_FLOOR,face:1});
+Object.assign(inBeam.guardian,{phase:'charge',timer:1,face:-1});
+for(let i=0;i<12;i++)stepChronicle(inBeam,neutralInput);
+assert.equal(inBeam.player.hearts,maxChronicleHealth(gallerySave)-1,'The telegraph hits along the floor');
+for(let i=0;i<12;i++)stepChronicle(protectedDial,{...neutralInput,attack:i===0});
+assert.equal(protectedDial.guardian.hp,5);
+assert.equal(protectedDial.burst?.kind,'guard');
+Object.assign(protectedDial.guardian,{phase:'rest',timer:70});
+protectedDial.player.attack=0;
+for(let i=0;i<12;i++)stepChronicle(protectedDial,{...neutralInput,attack:i===0});
+assert.equal(protectedDial.guardian.hp,4,'Both heroes can attack the exposed automaton');
+
+for(let i=0;i<1200&&game.guardian;i++){
+  const foe=game.guardian,p=game.player;
+  const flip=foe.phase==='rest'&&p.gravity<0||foe.phase==='charge'&&foe.timer<26&&p.gravity>0;
+  step({interact:flip,attack:foe.phase==='rest'&&p.gravity>0&&p.grounded&&!p.attack});
+}
+assert.equal(game.progress.balanceLens,true);
+assert.equal(game.guardian,null);
+assert(canUsePassage(game.progress,ROOMS.gravityGallery.passages[1]));
+assert.equal(maxChronicleHealth(game.progress),6);
+walkTo(ROOMS.gravityGallery.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'observatory');
+assert.equal(game.player.gravity,1,'Room changes restore the usual direction');
+assert(game.progress.discovered.includes('gravityReturn'));
 walkTo(ROOMS.observatory.passages[0].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'frostSpire');
@@ -827,8 +911,8 @@ assert.equal(game.player.y,CANOPY_SEED.y);
 assert.equal(interactionAt(game),'canopySeed');
 step({interact:true});
 assert.equal(game.progress.canopySeed,true);
-assert.equal(maxChronicleHealth(game.progress),6);
-assert.equal(createChronicle(game.progress).player.hearts,6);
+assert.equal(maxChronicleHealth(game.progress),7);
+assert.equal(createChronicle(game.progress).player.hearts,7);
 assert.equal(interactionAt(game),null,'The seed can only be collected once');
 
 const storage = new Map();
@@ -893,6 +977,10 @@ storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeStars,version:10,starCha
 assert.equal(readChronicleSave()?.room,'permafrost');
 assert.equal(readChronicleSave()?.frostStep,true);
 assert.equal(readChronicleSave()?.starChart,false);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeGravity,version:11,gravitySeal:undefined,balanceLens:undefined}));
+assert.equal(readChronicleSave()?.starChart,true);
+assert.equal(readChronicleSave()?.gravitySeal,false);
+assert.equal(readChronicleSave()?.balanceLens,false);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE Frostspine Ridge, both Star Tide currents, locked gates, the Star Chart shortcut, previous routes, and v1–v11 saves.');
+console.log('PASS RE:CHRONICLE gravity reversal, ceiling collision and jumps, the Balance Automaton, both shortcuts, previous routes, and v1–v12 saves.');

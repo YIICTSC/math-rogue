@@ -18,6 +18,7 @@ import furnaceArt from './art/crimson-furnace.webp';
 import wardenArt from './art/furnace-warden.webp';
 import frostArt from './art/permafrost-sanctuary.webp';
 import observatoryArt from './art/star-tide-observatory.webp';
+import gravityArt from './art/gravity-gallery.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
@@ -137,6 +138,23 @@ const message = {
   observatoryGoal: ['模型を回し、星の流れで上段へ','もけいを まわし、ほしの ながれで うえへ','Turn the orrery and ride the current up'],
   observatoryRelay: ['途中の模型で流れを切り替え、上の星図へ','とちゅうの もけいで ながれを きりかえ、うえの せいずへ','Redirect the current at the upper orrery and reach the chart'],
   observatoryChart: ['東側の星の流れに乗って星図を取る','ひがしがわの ほしの ながれに のって せいずを とる','Ride the east current to the Star Chart'],
+  gravityGallery:['重力反転の間','じゅうりょくはんてんの ま','Gravity Gallery'],
+  gravityIntro:['あかり「星図が床と天井、両方の道を示してる。手前の紋章に触れてみよう」','あかり「せいずが ゆかと てんじょう、りょうほうの みちを しめしてる。てまえの もんしょうに ふれてみよう」','Akari: The chart shows two paths, one on the floor and one on the ceiling. Let’s touch that seal up ahead.'],
+  gravityEnter:['反転の間へ進む','はんてんの まへ すすむ','Enter the gallery'],
+  takeGravitySeal:['反転の紋章を取る','はんてんの もんしょうを とる','Take the Gravity Seal'],
+  gravitySeal:['反転の紋章を入手。この部屋で重力を切り替えられる。','はんてんの もんしょうを てにいれた。この へやで じゅうりょくを きりかえられる。','Gravity Seal acquired. You can flip gravity in this room.'],
+  flipGravity:['重力を反転','じゅうりょくを はんてん','Flip gravity'],
+  gravityFloor:['床へ引かれている','ゆかへ ひかれている','Gravity toward the floor'],
+  gravityCeiling:['天井へ引かれている','てんじょうへ ひかれている','Gravity toward the ceiling'],
+  galleryGoal:['反転の紋章を探す','はんてんの もんしょうを さがす','Find the Gravity Seal'],
+  galleryFlip:['重力を切り替え、床と天井で壁を回り込む','じゅうりょくを きりかえ、ゆかと てんじょうで かべを まわりこむ','Flip gravity to go around the walls'],
+  galleryFight:['天秤の観測機の光線をかわし、開いた核を狙う','てんびんの かんそくきの こうせんを よけ、ひらいた かくを ねらう','Dodge the automaton’s beam and strike its exposed core'],
+  dialWarning:['床を走る光線が来る','ゆかを はしる こうせんが くる','Floor beam incoming'],
+  dialOpen:['観測機の核が開いた','かんそくきの かくが ひらいた','The automaton’s core is exposed'],
+  lensLocked:['天秤の観測機を倒すと近道が開く。','てんびんの かんそくきを たおすと ちかみちが ひらく。','Defeat the Balance Automaton to open the shortcut.'],
+  balanceLens:['天秤のレンズを入手。最大HPが1増え、帰りの近道が開いた。','てんびんの レンズを てにいれた。さいだい エイチピーが 1ふえ、かえりの ちかみちが ひらいた。','Balance Lens acquired. Max HP increased by 1 and the shortcut opened.'],
+  galleryClear:['東の門から天文回廊へ戻れる','ひがしの もんから てんもんかいろうへ もどれる','Use the east gate to return to the observatory'],
+  observatoryAdvance:['下の通路を東へ進み、星図で次の門を開く','したの つうろを ひがしへ すすみ、せいずで つぎの もんを ひらく','Follow the lower walkway east to the gate marked on the chart'],
   observatoryExit: ['上段の門で聖域に戻れる','うえの もんから せいいきに もどれる','The upper gate leads back to the sanctuary'],
   takeStarChart: ['星図を取る','せいずを とる','Take the Star Chart'],
   starChart: ['星図を入手。聖域への近道が開いた。','せいずを てにいれた。せいいきへの ちかみちが ひらいた。','Star Chart acquired. The shortcut to the sanctuary is open.'],
@@ -231,6 +249,7 @@ const stories={
   furnaceWarden:{heading:'furnaceWarden',body:'wardenIntro',confirm:'wardenEnter',art:wardenArt,aria:'furnaceWarden'},
   permafrost:{heading:'permafrost',body:'frostIntro',confirm:'frostEnter',art:frostArt,aria:'permafrost'},
   observatory:{heading:'observatory',body:'observatoryIntro',confirm:'observatoryEnter',art:observatoryArt,aria:'observatory'},
+  gravityGallery:{heading:'gravityGallery',body:'gravityIntro',confirm:'gravityEnter',art:gravityArt,aria:'gravityGallery'},
 } as const;
 type StoryId=keyof typeof stories;
 const hasStory=(room:ChronicleProgress['room']):room is Exclude<StoryId,'akari'>=>Object.prototype.hasOwnProperty.call(stories,room);
@@ -242,11 +261,13 @@ const keyboard: Readonly<Partial<Record<string,Command>>> = {
 };
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
-  ...game.progress, starTide:game.starTide, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
+  ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   bossType:game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
   wardenValves:game.warden?.valves??0,wardenHeat:Math.ceil((game.warden?.heat??0)/5),
+  dialPhase:game.guardian?.kind==='dial'?game.guardian.phase:undefined,
+  dialReached:game.progress.room==='gravityGallery'&&game.player.x>1080,
   enemyHint:game.guardian?.kind==='lantern' && game.guardian.phase==='charge' ? game.guardian.strike : undefined,
   gearWarning:game.progress.room==='clocktower' && Math.abs(game.player.x-CLOCK_SHUTTER[0])<150
     && Math.abs(game.player.y-272)<60 && clockShutterAt(game.tick,game.player)==='warning',
@@ -302,7 +323,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
-  const observatoryScene=hud?.room==='observatory';
+  const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
     if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
@@ -387,7 +408,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
             const previousWardenValves=current.warden?.valves;
             const previousKick=current.player.kickLock, previousStarTide=current.starTide;
-            const previousPhase=current.guardian?.phase;
+            const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
@@ -397,6 +418,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
             if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
             if(previousStarTide!==current.starTide&&current.starTide)audioService.playAttackEffectSound('wind');
+            if(previousGravity!==current.player.gravity)audioService.playAttackEffectSound('wind');
+            if(current.guardian?.kind==='dial'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('shockwave');
             if(hero!==current.progress.hero)audioService.playSound('select');
             const remainingBossHp=currentBoss(current)?.hp;
             if(bossHp!==undefined&&remainingBossHp!==undefined&&bossHp>remainingBossHp)audioService.playAttackEffectSound('impact');
@@ -412,7 +435,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
@@ -497,7 +520,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
-    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart',
+    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
@@ -505,7 +528,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(hud.room==='furnaceWarden')goal=hud.forgeWardenDefeated?'frostGateGoal':hud.bossPhase===2?'wardenDual':'wardenGoal';
     else if(hud.room==='permafrost')goal=hud.frostStep?'frostClear':'frostGoal';
     else if(hud.room==='frostSpire')goal='spireGoal';
-    else if(hud.room==='observatory')goal=hud.starChart?'observatoryExit':hud.starTide===2?'observatoryChart':hud.starTide===1?'observatoryRelay':'observatoryGoal';
+    else if(hud.room==='observatory')goal=hud.starChart?hud.balanceLens?'observatoryExit':'observatoryAdvance':hud.starTide===2?'observatoryChart':hud.starTide===1?'observatoryRelay':'observatoryGoal';
+    else if(hud.room==='gravityGallery')goal=hud.balanceLens?'galleryClear':hud.dialReached?'galleryFight':hud.gravitySeal?'galleryFlip':'galleryGoal';
     else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
     else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
     else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
@@ -543,7 +567,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
       data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
-      data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
+      data-re-chronicle-gravity={hud.gravity} data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
       data-gamepad-live={error||modal?undefined:'re-chronicle'}>
       <header className="rc-hud" inert={modal}>
         <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
@@ -575,6 +599,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {hud.gearWarning&&<p className="rc-attack-hint" role="status">{t('gearWarning')}</p>}
         {hud.reefWarning&&<p className="rc-attack-hint" role="status">{t('reefWarning')}</p>}
         {(hud.kilnWarning||hud.ventWarning)&&<p className="rc-attack-hint" role="status">{t(hud.kilnWarning?'kilnWarning':'ventWarning')}</p>}
+        {hud.room==='gravityGallery'&&hud.gravitySeal&&<div className="rc-gravity" role="status">
+          {hud.gravity<0?<ArrowUp size={14} aria-hidden="true"/>:<ArrowDown size={14} aria-hidden="true"/>}
+          {t(hud.gravity<0?'gravityCeiling':'gravityFloor')}
+        </div>}
+        {hud.dialReached&&(hud.dialPhase==='charge'||hud.dialPhase==='rest')&&
+          <p className="rc-attack-hint" role="status">{t(hud.dialPhase==='charge'?'dialWarning':'dialOpen')}</p>}
         {hud.swimming&&<div className="rc-oxygen" data-low={!hud.tideBreath&&hud.air<=5}>
           <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
             <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}

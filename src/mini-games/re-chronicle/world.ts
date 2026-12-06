@@ -4,7 +4,7 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -62,6 +62,14 @@ const SPIRE_ICE: readonly Block[] = [[260,370,103,13],[570,261,123,13],[919,155,
 export function frostSurfaces(room: RoomId): readonly Block[] {
   return room==='permafrost'?FROST_ICE:room==='frostSpire'?SPIRE_ICE:[];
 }
+export const GRAVITY_WIDTH=1504;
+export const GRAVITY_CEILING=84;
+export const GRAVITY_FLOOR=380;
+export const GRAVITY_SEAL={x:333,y:GRAVITY_FLOOR};
+export const BALANCE_DIAL={x:1251,y:GRAVITY_FLOOR};
+export const DIAL_RAY_HEIGHT=18;
+export const DIAL_RAY_SPEED=8;
+export const DIAL_RAY_DURATION=19;
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -224,8 +232,17 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'starGate',at:{x:79,y:385},to:'frostSpire',spawn:{x:1162,y:112}},
       {link:'starReturn',at:{x:1045,y:151},to:'permafrost',spawn:{x:1258,y:223},requires:'chart'},
+      {link:'gravityGate',at:{x:1262,y:385},to:'gravityGallery',spawn:{x:141,y:GRAVITY_FLOOR},requires:'chart'},
     ],
     platforms:[[548,224,111,14],[802,151,288,16],[1119,260,106,12],[1008,303,99,13]],
+  },
+  gravityGallery:{
+    width:GRAVITY_WIDTH,height:446,floor:GRAVITY_FLOOR,save:{x:187,y:GRAVITY_FLOOR},
+    passages:[
+      {link:'gravityGate',at:{x:83,y:GRAVITY_FLOOR},to:'observatory',spawn:{x:1207,y:385}},
+      {link:'gravityReturn',at:{x:1431,y:GRAVITY_FLOOR},to:'observatory',spawn:{x:984,y:151},requires:'lens'},
+    ],
+    platforms:[[0,0,GRAVITY_WIDTH,GRAVITY_CEILING],[552,191,35,189],[829,84,35,177],[1038,221,32,159]],
   },
 };
 
@@ -274,6 +291,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'warden': return progress.forgeWardenDefeated;
     case 'boots': return progress.frostStep;
     case 'chart': return progress.starChart;
+    case 'lens': return progress.balanceLens;
     default: return true;
   }
 }
