@@ -351,6 +351,10 @@ def main():
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
+                            "vacation-hs_18-defeat": ("閉館ね、続きはまた今度。",) * 3,
+                            "vacation-hs_35-skill": ("副隊長命令、左右から一気に詰める！",) * 3,
+                            "vacation-hs_45-spawn": ("日陰とお茶は用意したわ、降参する席もね。",) * 3,
+                            "vacation-hs_00-skill": ("全員停止、監督官権限で浜を封鎖する！",) * 3,
                             # Local reading cues for repeatedly misread words; the full QA reading stays unchanged.
                             "standard-hs_10-attack": ("袖口、こおれ。",) * 3,
                             "standard-hs_37-skill": ("ついし、決定。",) * 3,
