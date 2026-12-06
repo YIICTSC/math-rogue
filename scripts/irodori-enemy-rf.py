@@ -11,6 +11,7 @@ import sys
 import time
 import unicodedata
 from collections import Counter
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -197,6 +198,55 @@ def worker():
         except Exception as exc:
             print(json.dumps({"passed":False,"error":str(exc)},ensure_ascii=False),flush=True)
 
+def pinned_model_snapshot(download):
+    """Perform at most one retry after a server-specified 429 cooldown."""
+    options = dict(repo_id=MODEL, revision=REVISION,
+                   allow_patterns=["model.safetensors", "tokenizer/*", "README.md"])
+    try:
+        return download(**options)
+    except Exception as exc:
+        # snapshot_download can wrap the underlying HTTP error in
+        # LocalEntryNotFoundError when the pinned snapshot isn't cached.
+        cause = exc
+        response = None
+        for _ in range(8):
+            response = getattr(cause, "response", None)
+            if response is not None:
+                break
+            cause = cause.__cause__
+            if cause is None:
+                break
+        if response is None or response.status_code != 429:
+            raise
+        headers = response.headers
+        retry_after = headers.get("Retry-After", "").strip()
+        delay = 300
+        if retry_after.isascii() and retry_after.isdigit():
+            if len(retry_after) > 3:
+                raise
+            delay = int(retry_after)
+        elif retry_after:
+            try:
+                date = parsedate_to_datetime(retry_after)
+                if date.tzinfo is not None:
+                    delay = max(0, math.ceil(date.timestamp() - time.time()))
+            except (ValueError, TypeError, OverflowError, OSError):
+                pass
+        else:
+            reset = re.search(r'(?:^|[;,])\s*t=(\d+)(?=\s*(?:[;,]|$))', headers.get("RateLimit", ""))
+            if reset:
+                seconds = reset.group(1)
+                if len(seconds) > 3:
+                    raise
+                delay = int(seconds)
+        if delay > 300:
+            raise
+        print(f"Pinned RF model service rate limited; waiting {delay + 1}s before its only retry", flush=True)
+        time.sleep(delay + 1)
+    # A second error is surfaced rather than starting a retry loop.
+    return download(**options)
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--validate",action="store_true")
@@ -228,7 +278,7 @@ def main():
     sys.path.insert(0,str(upstream))
     from huggingface_hub import snapshot_download
     from irodori_tts.inference_runtime import InferenceRuntime,RuntimeKey,SamplingRequest,save_wav
-    checkpoint=Path(snapshot_download(repo_id=MODEL,revision=REVISION,allow_patterns=["model.safetensors","tokenizer/*","README.md"]))/"model.safetensors"
+    checkpoint=Path(pinned_model_snapshot(snapshot_download))/"model.safetensors"
     runtime=InferenceRuntime.from_key(RuntimeKey(checkpoint=str(checkpoint),model_device="cpu",codec_device="cpu",model_precision="fp32",codec_precision="fp32"))
     qa=subprocess.Popen([str(a.asr_python),str(Path(__file__).resolve()),"--qa-worker"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
     def inspect(path,text,seconds,expected_reading=None):
