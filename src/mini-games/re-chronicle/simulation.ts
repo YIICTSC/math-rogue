@@ -1,7 +1,8 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
   CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
-  PRISM_GATE, ROOMS, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage, clockShutterAt, movingPlatformAt, type Block, type Point } from './world.ts';
+  PRISM_GATE, ROOMS, STAR_RELAYS, TEMPLE_EEL, TIDE_MEMORY, WALL_KICK_MEMORY,
+  canUsePassage, clockShutterAt, isTempleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 export { ROOMS } from './world.ts';
 
@@ -13,14 +14,16 @@ const RUN_SPEED = 3.25;
 const JUMP_SPEED = -8.7;
 const GRAVITY = .50;
 export const FULL_HEALTH = 5;
+export const FULL_AIR = 420;
 const WALL_RISE = -10.65;
 const WALL_PUSH = 5.8;
 export const maxChronicleHealth = (progress: ChronicleProgress) => FULL_HEALTH + Number(progress.canopySeed);
 
-export type Command = 'left' | 'right' | 'jump' | 'attack' | 'dash' | 'interact' | 'swap';
+export type Command = 'left' | 'right' | 'jump' | 'dive' | 'attack' | 'dash' | 'interact' | 'swap';
 export type Input = {
   direction: -1 | 0 | 1;
   heldJump: boolean;
+  dive: boolean;
   jump: boolean;
   attack: boolean;
   dash: boolean;
@@ -28,17 +31,19 @@ export type Input = {
   swap: boolean;
 };
 export const neutralInput: Input = {
-  direction: 0, heldJump: false, jump: false, attack: false, dash: false, interact: false, swap: false,
+  direction: 0, heldJump: false, dive: false, jump: false, attack: false, dash: false, interact: false, swap: false,
 };
 
 type Actor = Point & {
   vx: number; vy: number; face: -1 | 1; grounded: boolean; hearts: number;
+  air: number;
+  swimming: boolean;
   coyote: number; jumpBuffer: number; usedLeap: boolean; usedDash: boolean;
   wallSide: -1 | 0 | 1; lastWall: -1 | 0 | 1; wallGrace: number; kickLock: number;
   dash: number; attack: number; swingConnected: boolean; invulnerable: number; hurt: number;
 };
 type Guardian = Point & {
-  kind: 'academy' | 'root' | 'lantern';
+  kind: 'academy' | 'root' | 'lantern' | 'reef';
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
@@ -46,13 +51,14 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
-  | 'canopySeed' | 'lanternDefeated' | 'phaseDash';
+  | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
-  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash';
-type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase'; age: number };
+  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
+  | 'tideBreath' | 'tideLocked';
+type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble'; age: number };
 export type Game = {
   progress: ChronicleProgress;
   player: Actor;
@@ -91,10 +97,13 @@ function guardianAt(progress: ChronicleProgress): Guardian | null {
   if (progress.room === 'elcion' && !progress.lanternDefeated) {
     return { ...CITY_LANTERN, hp: 5, kind: 'lantern', phase: 'watch', timer: 28, face: -1, hit: 0 };
   }
+  if (progress.room === 'temple' && !progress.reefDefeated) {
+    return { ...TEMPLE_EEL, hp: 4, kind: 'reef', phase: 'watch', timer: 35, face: -1, hit: 0 };
+  }
   return null;
 }
 const newActor = (at: Point, hearts: number): Actor => ({
-  ...at, vx: 0, vy: 0, face: 1, grounded: true, hearts, coyote: 7,
+  ...at, vx: 0, vy: 0, face: 1, grounded: true, hearts, air: FULL_AIR, swimming: false, coyote: 7,
   wallSide: 0, lastWall: 0, wallGrace: 0, kickLock: 0, jumpBuffer: 0, usedLeap: false, usedDash: false, dash: 0, attack: 0,
   swingConnected: false, invulnerable: 0, hurt: 0,
 });
@@ -150,6 +159,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'index' && !canUsePassage(progress, passage)) return 'indexLocked';
     if (passage.requires === 'lantern' && !canUsePassage(progress, passage)) return 'lanternLocked';
     if (passage.requires === 'phase' && !canUsePassage(progress, passage)) return 'phaseLocked';
+    if (passage.requires === 'tide' && !canUsePassage(progress, passage)) return 'tideLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -159,6 +169,7 @@ export function interactionAt(game: Game): Interaction | null {
   }
   if (progress.room === 'tree' && progress.wallKick && !progress.canopySeed && near(player, CANOPY_SEED, 25) && player.y <= 67) return 'canopySeed';
   if (progress.room === 'clocktower' && !progress.phaseDash && near(player, PHASE_MEMORY, 31)) return 'phaseDash';
+  if (progress.room === 'temple' && !progress.tideBreath && near(player, TIDE_MEMORY, 31)) return 'tideBreath';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
@@ -199,6 +210,13 @@ function interact(game: Game) {
     case 'wallKick': game.progress.wallKick = true; game.saveNeeded = true; tell(game, 'wallKick'); break;
     case 'archiveMemory': game.progress.archiveMemory = true; game.saveNeeded = true; tell(game, 'archiveMemory'); break;
     case 'phaseDash': game.progress.phaseDash = true; game.saveNeeded = true; tell(game, 'phaseDash'); break;
+    case 'tideBreath':
+      game.progress.tideBreath = true;
+      game.player.air = FULL_AIR;
+      game.burst = { ...TIDE_MEMORY, kind:'bubble', age:0 };
+      game.saveNeeded = true;
+      tell(game, 'tideBreath');
+      break;
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -209,6 +227,7 @@ function interact(game: Game) {
     case 'indexLocked':
     case 'lanternLocked':
     case 'phaseLocked':
+    case 'tideLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -290,7 +309,7 @@ function hitGuardian(game: Game, ranged: boolean) {
   enemy.hp--;
   if (enemy.kind === 'academy' && !ranged) enemy.x = clamp(enemy.x + game.player.face * 10, 540, 855);
   enemy.hit = 10;
-  game.burst = { x: enemy.x, y: enemy.y - 30, kind: enemy.hp ? (ranged ? 'star' : 'spark') : 'shatter', age: 0 };
+  game.burst = { x: enemy.x, y: enemy.y - 30, kind: enemy.hp ? (ranged ? 'star' : 'spark') : enemy.kind==='reef' ? 'bubble' : 'shatter', age: 0 };
   game.hitStop = ranged ? 2 : 4;
   if (enemy.hp) return;
   game.guardian = null;
@@ -301,6 +320,9 @@ function hitGuardian(game: Game, ranged: boolean) {
     game.progress.lanternDefeated = true;
     game.wave = null;
     tell(game, 'lanternDefeated');
+  } else if (enemy.kind === 'reef') {
+    game.progress.reefDefeated = true;
+    tell(game, 'reefDefeated');
   } else {
     game.progress.cleared = true;
     tell(game, 'guardian');
@@ -449,6 +471,31 @@ function fightLantern(game: Game, enemy: Guardian, distance: number) {
   }
 }
 
+function fightReef(game: Game, enemy: Guardian, distance: number) {
+  const p=game.player;
+  switch (enemy.phase) {
+    case 'watch':
+      if (!p.swimming || Math.abs(distance)>198) return;
+      enemy.y=ease(enemy.y,clamp(p.y,354,472),.66);
+      enemy.face=distance<0?-1:1;
+      if (Math.abs(p.y-enemy.y)<=42 && enemy.timer<=0) {
+        enemy.phase='charge';enemy.timer=30;
+      }
+      break;
+    case 'charge':
+      if (enemy.timer<=0) { enemy.phase='lunge';enemy.timer=21; }
+      break;
+    case 'lunge':
+      enemy.x=clamp(enemy.x+enemy.face*5.3,1123,1485);
+      if (!p.invulnerable && Math.abs(p.x-enemy.x)<30 && Math.abs(p.y-enemy.y)<25) hurtPlayer(game,enemy.face);
+      if (enemy.timer<=0) { enemy.phase='rest';enemy.timer=44; }
+      break;
+    case 'rest':
+      if (enemy.timer<=0) { enemy.phase='watch';enemy.timer=13; }
+      break;
+  }
+}
+
 function fight(game: Game) {
   const enemy = game.guardian;
   if (!enemy) return;
@@ -463,6 +510,7 @@ function fight(game: Game) {
   if (enemy.hit > 0) { enemy.hit--; return; }
   enemy.timer--;
   if (enemy.kind === 'lantern') { fightLantern(game, enemy, distance); return; }
+  if (enemy.kind === 'reef') { fightReef(game, enemy, distance); return; }
   switch (enemy.phase) {
     case 'watch':
       if (Math.abs(distance) < (rooted ? 194 : 175)) {
@@ -535,6 +583,16 @@ function advanceJump(game: Game, intent: -1|0|1) {
   p.coyote=0;p.jumpBuffer=0;p.grounded=false;p.dash=0;
 }
 
+function advanceSwim(game: Game, input: Input) {
+  const p=game.player;
+  p.dash=0;p.kickLock=0;p.wallGrace=0;p.wallSide=0;p.jumpBuffer=0;
+  if (p.hurt) { p.vx*=.83;p.vy*=.78;return; }
+  if (input.direction) p.face=input.direction;
+  const vertical=Number(input.dive)-Number(input.heldJump||input.jump);
+  p.vx=ease(p.vx,input.direction*2.65+templeCurrent(p),.29);
+  p.vy=ease(p.vy,vertical*2.65+(vertical===0?.42:0),.33);
+}
+
 export function stepChronicle(game: Game, input: Input) {
   if (input.jump) game.player.jumpBuffer=8;
   if (input.swap && game.progress.akariJoined) game.swapQueued = !game.swapQueued;
@@ -553,22 +611,34 @@ export function stepChronicle(game: Game, input: Input) {
     game.burst = { x: p.x, y: p.y - 19, kind: 'swap', age: 0 };
   }
   const casting = game.progress.hero === 'akari';
+  const swimming=game.progress.room==='temple'&&isTempleWater(p);
   if (casting && p.attack === 21) {
-    game.star = { x: p.x + p.face * 14, y: p.y - 19, vx: p.face * 8, life: 22 };
+    game.star = { x: p.x + p.face * 14, y: p.y - 19, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
   }
-  advanceJump(game,input.direction);
-  if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
-  if(input.dash && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
   if(input.attack && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
-  const dashMoving=p.dash>0;
-  if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
+  let dashMoving=false;
+  if(swimming) advanceSwim(game,input);
   else{
-    if(!p.hurt&&!p.kickLock)p.vx=ease(p.vx,input.direction*RUN_SPEED,p.grounded?.74:.43);
-    if(!input.heldJump && p.vy < -3.5 && !p.hurt && !p.kickLock)p.vy=-3.5;
-    p.vy=Math.min(12,p.vy+GRAVITY);
+    advanceJump(game,input.direction);
+    if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
+    if(input.dash && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
+    dashMoving=p.dash>0;
+    if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
+    else{
+      if(!p.hurt&&!p.kickLock)p.vx=ease(p.vx,input.direction*RUN_SPEED,p.grounded?.74:.43);
+      if(!input.heldJump && p.vy < -3.5 && !p.hurt && !p.kickLock)p.vy=-3.5;
+      p.vy=Math.min(12,p.vy+GRAVITY);
+    }
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.
   moveActor(game,dashMoving);
+  p.swimming=game.progress.room==='temple'&&isTempleWater(p);
+  if (p.swimming && !game.progress.tideBreath) {
+    p.air=Math.max(0,p.air-1);
+    if (!p.air && !p.invulnerable) hurtPlayer(game,-p.face);
+  } else if (p.air<FULL_AIR) {
+    p.air=Math.min(FULL_AIR,p.air+12);
+  }
   advanceStar(game);
   advanceWave(game);
   fight(game);

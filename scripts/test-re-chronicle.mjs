@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {
-  createChronicle, interactionAt, maxChronicleHealth, neutralInput, PORTRAIT_WIDTH, ROOMS,
+  createChronicle, FULL_AIR, interactionAt, maxChronicleHealth, neutralInput, PORTRAIT_WIDTH, ROOMS,
   setChronicleView, stepChronicle, studyMemory,
 } from '../src/mini-games/re-chronicle/simulation.ts';
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, LIBRARY_ARCHIVE,
-  PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, WALL_KICK_MEMORY,
+  PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, TIDE_MEMORY, WALL_KICK_MEMORY,
   canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
 
@@ -417,6 +417,64 @@ step({dash:true,direction:1});
 hold(11,{direction:1});
 assert.equal(game.burst?.kind,'phase');
 assert(game.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+9);
+const beforeTemple=structuredClone(game.progress);
+const templeEntry=ROOMS.clocktower.passages.find(p=>p.link==='tideGate');
+assert(!canUsePassage({...game.progress,phaseDash:false},templeEntry));
+walkTo(templeEntry.at.x);
+step({interact:true});
+assert.equal(game.progress.room,'temple');
+assert(!canUsePassage(game.progress,ROOMS.temple.passages[1]));
+const withoutAir=createChronicle(game.progress);
+Object.assign(withoutAir.player,{x:356,y:480,air:1,hearts:1});
+stepChronicle(withoutAir,neutralInput);
+assert.equal(withoutAir.notice,'defeat');
+assert.equal(withoutAir.player.x,ROOMS.temple.save.x);
+assert.equal(withoutAir.player.air,FULL_AIR);
+
+walkTo(315);
+assert(game.player.swimming && game.player.air<FULL_AIR);
+hold(83,{direction:1,heldJump:true});
+assert(game.player.x>510 && game.player.y<320,'Swim up and over the fallen wall');
+hold(40,{direction:1,heldJump:true});
+walkTo(643);hold(32);
+assert.equal(game.player.swimming,false,'The air pocket contains breathable space');
+assert.equal(game.player.air,FULL_AIR);
+const swimTo=(x,y,frames=230)=>{
+  for(let n=0;n<frames && (Math.abs(game.player.x-x)>6||Math.abs(game.player.y-y)>10);n++){
+    step({direction:game.player.x<x-5?1:game.player.x>x+5?-1:0,
+      heldJump:game.player.y>y+7,dive:game.player.y<y-7});
+  }
+  assert(Math.abs(game.player.x-x)<=8&&Math.abs(game.player.y-y)<=12,`Swim missed (${x},${y}) at (${game.player.x},${game.player.y})`);
+};
+walkTo(748);
+swimTo(TIDE_MEMORY.x,TIDE_MEMORY.y);
+assert.equal(interactionAt(game),'tideBreath');
+step({interact:true});
+assert(game.progress.tideBreath);
+game.player.air=1;
+hold(5);
+assert(game.player.swimming && game.player.air>1,'Tide Breath removes the oxygen limit');
+const underwaterMelee=createChronicle({...game.progress,hero:'ronin'});
+const {x:reefX,y:reefY,hp:reefHp}=underwaterMelee.guardian;
+Object.assign(underwaterMelee.player,{x:reefX-36,y:reefY,face:1,grounded:false});
+for(let i=0;i<13;i++)stepChronicle(underwaterMelee,{...neutralInput,attack:i===0});
+assert.equal(underwaterMelee.guardian.hp,reefHp-1,'Ronin can slash the enemy at its swimming depth');
+swimTo(1148,453);
+for(let i=0;i<750&&game.guardian;i++){
+  const foe=game.guardian;
+  const dx=foe.x-game.player.x;
+  step({direction:Math.abs(dx)>9?Math.sign(dx):0,attack:game.player.attack===0,
+    heldJump:foe.y<game.player.y-8,dive:foe.y>game.player.y+8});
+}
+assert(game.progress.reefDefeated);
+assert.equal(game.guardian,null);
+assert.equal(createChronicle(game.progress).guardian,null);
+swimTo(1517,500);
+walkTo(ROOMS.temple.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'clocktower');
+assert(game.progress.discovered.includes('tideReturn'));
+assert.equal(game.player.y,272,'The return passage reaches the upper catwalk');
 walkTo(ROOMS.clocktower.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'elcion');
@@ -489,8 +547,14 @@ assert(!oldLibrary.visited.includes('elcion') && !oldLibrary.discovered.includes
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...beforeTower, phaseDash:undefined, version:5 }));
 assert.equal(readChronicleSave()?.lanternDefeated,true);
 assert.equal(readChronicleSave()?.phaseDash,false);
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({
+  ...beforeTemple, version:6, tideBreath:undefined, reefDefeated:undefined,
+  discovered:beforeTemple.discovered.filter(link=>link!=='tideGate'&&link!=='tideReturn'),
+}));
+assert.equal(readChronicleSave()?.phaseDash,true);
+assert.equal(readChronicleSave()?.tideBreath,false);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE tower lifts, gear timing, Phase Dash, tower return, previous encounters, and v1–v6 saves.');
+console.log('PASS RE:CHRONICLE swim routes, air pockets, suffocation recovery, moray, Tide Breath, previous areas, and v1–v7 saves.');

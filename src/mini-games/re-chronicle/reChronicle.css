@@ -138,6 +138,15 @@
   background:#281c2aed; border:1px solid #e4af73; border-radius:.35rem;
   color:#ffddaa; font-size:clamp(.68rem,2.6vw,.9rem); pointer-events:none;
 }
+.rc-oxygen {
+  position:absolute; top:.55rem; right:.5rem; z-index:1; display:flex; align-items:center; gap:.3rem;
+  padding:.3rem .42rem; border:1px solid #729ba6; border-radius:.35rem;
+  background:#132c3dea; color:#c9f1ff; font-size:.74rem; pointer-events:none;
+}
+.rc-oxygen progress {width:clamp(35px,10vw,74px);height:7px;accent-color:#8fdbec;}
+.rc-oxygen[data-low="true"] {color:#ffcc9b;border-color:#e49a78;}
+.rc-oxygen[data-low="true"] progress {accent-color:#ee9c83;}
+.rc-view:has(.rc-oxygen) .rc-attack-hint {top:2.65rem;}
 .rc-map {
   box-sizing:border-box;
   position:absolute;inset:0;z-index:4;overflow:auto;padding:clamp(8px,2vw,21px);

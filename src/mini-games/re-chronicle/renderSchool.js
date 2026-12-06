@@ -4,12 +4,13 @@ import {
   loopBlink, makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
-import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, WALL_KICK_MEMORY, canUsePassage } from './world';
+import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, TIDE_MEMORY, WALL_KICK_MEMORY, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
 import { libraryRamps, buildLibrary, drawClimbWalls, drawLibrary } from './renderLibrary';
 import { elcionRamps, buildElcion, drawElcion, drawClockworkLantern } from './renderElcion';
 import { clocktowerRamps, buildClocktower, drawClocktower } from './renderClocktower';
+import { templeRamps, buildTemple, drawTemple, drawReefEel } from './renderTemple';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -28,7 +29,7 @@ const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps, ...clocktowerRamps] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps, ...clocktowerRamps, ...templeRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -69,6 +70,18 @@ const elcionEnv={...schoolEnv,ambient:{near:[.35,.34,.46],far:[.43,.36,.53]},
 const clocktowerEnv={...schoolEnv,ambient:{near:[.27,.30,.44],far:[.32,.28,.46]},
   sun:{dir:[.48,.86],color:[1,.67,.48],intensity:.69},
   fog:{near:[.045,.04,.08],far:[.105,.074,.146],start:.64,strength:.23}};
+const templeEnv={...basementEnv,ambient:{near:[.23,.40,.52],far:[.26,.36,.53]},
+  sun:{dir:[-.31,.95],color:[.48,.92,1],intensity:.44},
+  fog:{near:[.025,.075,.117],far:[.042,.095,.176],start:.58,strength:.25}};
+const dedicatedScenes={
+  basement: { build:buildBasement, environment:basementEnv },
+  cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
+  tree: { build:(w,h)=>buildDeepWorld('tree',w,h), environment:treeEnv },
+  library: { build:buildLibrary, environment:libraryEnv },
+  elcion: { build:buildElcion, environment:elcionEnv },
+  clocktower: { build:buildClocktower, environment:clocktowerEnv },
+  temple: { build:buildTemple, environment:templeEnv },
+};
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
   return [[x,y+h],[x,y+24],[x+5,y+8],[x+shoulder,y],
@@ -246,7 +259,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='phase'?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='bubble'?0x9beac7:kind==='phase'?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -294,11 +307,11 @@ function drawActor(r, hero, p, t, motion){
   const x=Math.round(p.x), y=Math.round(p.y), f=p.face;
   const running=p.grounded && Math.abs(p.vx)>.35;
   const attacking=p.attack>1;
-  hero.pose.legs=running?'walk':p.grounded?'stand':'kneel';
+  hero.pose.legs=running||p.swimming?'walk':p.grounded?'stand':'kneel';
   hero.pose.turn=f;
-  hero.pose.stride=(t*(p.dash?4:2.85))%1;
+  hero.pose.stride=(t*(p.swimming?1.69:p.dash?4:2.85))%1;
   hero.pose.breath=Math.sin(t*3)*.7;
-  hero.pose.lean=attacking?.16:p.dash?.24:running?.11:0;
+  hero.pose.lean=attacking?.16:p.swimming?.31:p.dash?.24:running?.11:0;
   hero.pose.blink=loopBlink(t,4,3,2);
   hero.pose.hands.set(attacking?swordHands:restHands);
   hero.build();
@@ -335,11 +348,11 @@ function drawAkari(r, hero, p, t, motion, waiting=false){
   const casting=!waiting && p.attack>0;
   const reach=casting?(p.attack>21?3:16):9;
   const bob=motion?Math.round(Math.sin(t*7.5)*2):0;
-  hero.pose.legs=running?'walk':p.grounded?'stand':'kneel';
+  hero.pose.legs=running||p.swimming?'walk':p.grounded?'stand':'kneel';
   hero.pose.turn=f;
-  hero.pose.stride=(t*(p.dash?4.25:2.75))%1;
+  hero.pose.stride=(t*(p.swimming?1.5:p.dash?4.25:2.75))%1;
   hero.pose.breath=Math.sin(t*3)*.7;
-  hero.pose.lean=running?.085:casting?.10:0;
+  hero.pose.lean=p.swimming?.27:running?.085:casting?.10:0;
   hero.pose.blink=loopBlink(t,4,3,2);
   hero.pose.hands[0]=reach;
   hero.pose.hands[1]=casting?21:16;
@@ -433,16 +446,16 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
       const underground=progress.room==='basement', library=progress.room==='library', elcion=progress.room==='elcion';
-      const deep=progress.room==='cavern'||progress.room==='tree', clocktower=progress.room==='clocktower';
+      const deep=progress.room==='cavern'||progress.room==='tree', clocktower=progress.room==='clocktower', temple=progress.room==='temple';
       if(progress.room!==current){
         current=progress.room;
-        const scene=baked.get(current) ?? (clocktower?buildClocktower(viewWidth,VIEW_HEIGHT):elcion?buildElcion(viewWidth,VIEW_HEIGHT):library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
-          deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
+        const config=dedicatedScenes[current];
+        const scene=baked.get(current) ?? (config ? config.build(viewWidth,VIEW_HEIGHT) : buildSchool(current,panorama,viewWidth));
         // Keep only the current room and the most recent room for immediate backtracking.
         baked.delete(current);
         baked.set(current,scene);
         if(baked.size>2)baked.delete(baked.keys().next().value);
-        renderer.setEnvironment(clocktower?clocktowerEnv:elcion?elcionEnv:library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
+        renderer.setEnvironment(config?.environment ?? schoolEnv);
         renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
@@ -462,6 +475,9 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       }else if(clocktower){
         drawClocktower(r,game,viewWidth,VIEW_HEIGHT,motion);
         if(!progress.phaseDash)crystal(r,PHASE_MEMORY.x,PHASE_MEMORY.y-24,t,true);
+      }else if(temple){
+        drawTemple(r,game,viewWidth,VIEW_HEIGHT,motion);
+        if(!progress.tideBreath)crystal(r,TIDE_MEMORY.x,TIDE_MEMORY.y-17,t,true);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{
@@ -485,7 +501,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(remaining)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:current==='tree'||progress.cleared);
       }
       if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
-        if(guardian.kind==='lantern')drawClockworkLantern(r,guardian,tick,motion);
+        if(guardian.kind==='reef')drawReefEel(r,guardian,tick,motion);
+        else if(guardian.kind==='lantern')drawClockworkLantern(r,guardian,tick,motion);
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }

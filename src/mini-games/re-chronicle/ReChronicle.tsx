@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, Footprints, Feather, Flag, Heart, Map as MapIcon, Repeat2, Sparkles, Sword, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Heart, Map as MapIcon, Repeat2, Sparkles, Sword, Zap } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
 import { audioService } from '../../services/audioService';
@@ -12,14 +12,15 @@ import treeArt from './art/root-sanctuary.webp';
 import libraryArt from './art/forgotten-library.webp';
 import elcionArt from './art/elcion.webp';
 import clocktowerArt from './art/clocktower.webp';
+import templeArt from './art/sunken-temple.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
-  TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
+  FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
 import { PRISM_HP } from './boss';
 import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
-import { CLOCK_SHUTTER, clockShutterAt } from './world';
+import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
 import './reChronicle.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
@@ -44,10 +45,24 @@ const message = {
   clockEnter: ['時計塔を登る','とけいとうを のぼる','Climb the clocktower'],
   clockGoal: ['昇降機と点検台に乗り、塔の記憶を探す','しょうこうきと てんけんだいに のり、とうの きおくを さがす','Ride the lifts to find the tower’s memory'],
   phaseGoal: ['透過ダッシュで青い格子を抜ける','とうか ダッシュで あおい こうしを ぬける','Phase Dash through the blue grate'],
+  tideGateGoal: ['塔の東端から沈没神殿へ進む','とうの ひがしはしから ちんぼつ しんでんへ すすむ','Take the east passage into the Sunken Temple'],
   phaseLabel: ['透過ダッシュ','とうか ダッシュ','Phase Dash'],
   phaseDash: ['透過ダッシュを習得。青い格子はダッシュで抜けられる。','とうか ダッシュを おぼえた。あおい こうしは ダッシュで ぬけられる。','Phase Dash learned. Dash through blue grates.'],
   phaseLocked: ['青い格子を抜ける力が必要だ。','あおい こうしを ぬける ちからが ひつようだ。','You need a way to pass through the blue grate.'],
   gearWarning: ['歯車が閉じる','はぐるまが とじる','Gear teeth closing'],
+  temple: ['深海の沈没神殿','しんかいの ちんぼつ しんでん','Sunken Temple'],
+  templeIntro: ['あかり「時計塔の先が海の底につながってる！ 泡がたまっている部屋で息をしてから、奥へ行こう」','あかり「とけいとうの さきが うみの そこに つながってる！ あわが たまっている へやで いきを してから、おくへ いこう」','Akari: The tower opens onto the sea floor! Catch your breath in the air pocket before we head deeper.'],
+  templeEnter: ['神殿へ潜る','しんでんへ もぐる','Dive into the temple'],
+  templeGoal: ['上昇して空気だまりへ。奥で潮息の記憶を探す','じょうしょうして くうきだまりへ。おくで しおいきの きおくを さがす','Swim up to the air pocket, then find the Tide Breath memory'],
+  tideGoal: ['底の通路から神殿の奥へ泳ぎ、時計塔への門を探す','そこの つうろから しんでんの おくへ およぎ、とけいとうへの もんを さがす','Swim through the lower passage to the tower gate'],
+  tideBreath: ['潮息を習得。水中でも息ができる。','しおいきを おぼえた。すいちゅうでも いきが できる。','Tide Breath learned. You can breathe underwater.'],
+  tideLocked: ['この門の潮流には、潮息が必要だ。','この もんの ちょうりゅうには、しおいきが ひつようだ。','You need Tide Breath to travel through this current.'],
+  reefDefeated: ['珊瑚ウツボが引き返した。','さんご ウツボが ひきかえした。','The coral moray retreats.'],
+  reefWarning: ['珊瑚ウツボが突進する · 上下にかわす','さんご ウツボが とっしんする・うえや したに よける','Moray charge · Swim up or down'],
+  air: ['酸素','さんそ','Air'],
+  rise: ['浮上','ふじょう','Swim Up'],
+  dive: ['潜る','もぐる','Dive'],
+  swimControls: ['↑ または Z 浮上　↓ または S 潜る','↑ または Z ふじょう　↓ または S もぐる','↑ or Z Swim Up · ↓ or S Dive'],
   lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
   lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
   lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
@@ -128,7 +143,7 @@ const message = {
 const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
 const keyboard: Readonly<Partial<Record<string,Command>>> = {
   ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
-  ArrowUp:'jump',KeyZ:'jump',Space:'jump',KeyX:'attack',KeyC:'dash',ShiftLeft:'dash',KeyE:'interact',KeyQ:'swap',
+  ArrowUp:'jump',KeyZ:'jump',Space:'jump',ArrowDown:'dive',KeyS:'dive',KeyX:'attack',KeyC:'dash',ShiftLeft:'dash',KeyE:'interact',KeyQ:'swap',
 };
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
@@ -137,6 +152,9 @@ const getHud=(game:Game)=>({
   enemyHint:game.guardian?.kind==='lantern' && game.guardian.phase==='charge' ? game.guardian.strike : undefined,
   gearWarning:game.progress.room==='clocktower' && Math.abs(game.player.x-CLOCK_SHUTTER[0])<150
     && Math.abs(game.player.y-272)<60 && clockShutterAt(game.tick,game.player)==='warning',
+  swimming:game.player.swimming, air: Math.ceil(20*game.player.air/FULL_AIR),
+  reefWarning:game.guardian?.kind==='reef' && game.guardian.phase==='charge',
+  pastGrate:game.progress.room==='clocktower' && game.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+10 && game.player.y<=272,
 });
 
 async function loadPanorama():Promise<ImageData|null>{
@@ -165,7 +183,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
-  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|null>(null);
+  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|'temple'|null>(null);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -220,12 +238,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(!playing||error||lessonOpen.current||meetingOpen.current||mapOpen.current)return;
     input.current.held.delete('stick');
     input.current.held.delete('padJump');
+    input.current.held.delete('padDive');
     if(!pad.active)return;
     if(Math.abs(pad.x)>.24)input.current.held.set('stick',pad.x<0?'left':'right');
-    if(pad.buttons[PAD.A])input.current.held.set('padJump','jump');
+    const swimming=game.current?.player.swimming;
+    if(pad.buttons[PAD.A]||swimming&&pad.y<-.24)input.current.held.set('padJump','jump');
+    if(swimming&&(pad.y>.24||pad.buttons[PAD.B]))input.current.held.set('padDive','dive');
     if(pad.pressed[PAD.A])tap('jump');
     if(pad.pressed[PAD.X])tap('attack');
-    if(pad.pressed[PAD.B])tap('dash');
+    if(!swimming&&pad.pressed[PAD.B])tap('dash');
     if(pad.pressed[PAD.Y])tap('interact');
     if(pad.pressed[PAD.RB])beginLesson();
     if(pad.pressed[PAD.LB])tap('swap');
@@ -255,7 +276,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousKick=current.player.kickLock;
             const previousPhase=current.guardian?.phase;
             const previousBurst=current.burst;
-            stepChronicle(current,{direction,heldJump:commands.includes('jump'),jump:taps.has('jump'),
+            stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
             taps.clear();
             if(!attack&&current.player.attack&&current.progress.hero==='ronin')audioService.playAttackEffectSound('slash');
@@ -269,16 +290,17 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               if(previousPhase!=='charge'&&current.guardian.phase==='charge')audioService.playAttackEffectSound('lightning');
               if(previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound(current.guardian.strike==='sweep'?'slash':'flash');
             }
+            if(current.guardian?.kind==='reef'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('wind');
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
             const firstVisit=!previouslyVisited.includes(entered);
             const interlude=!joined&&current.progress.akariJoined?'akari':
-              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower')?entered:null;
+              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower'||entered==='temple')?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
             }
@@ -355,11 +377,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
     sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
+    tideLocked:'examine', tideBreath:'takeMemory',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
-    if(hud.room==='clocktower')goal=hud.phaseDash?'phaseGoal':'clockGoal';
+    if(hud.room==='temple')goal=hud.tideBreath?'tideGoal':'templeGoal';
+    else if(hud.room==='clocktower')goal=hud.phaseDash?hud.pastGrate?'tideGateGoal':'phaseGoal':'clockGoal';
     else if(hud.room==='elcion')goal=hud.lanternDefeated?'elcionSafe':'elcionGoal';
     else if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
     else if(hud.room==='tree')goal=!hud.treeMemory?'treeGoal':!hud.wallKick?'libraryEnter':!hud.canopySeed?'returnSeed':'treeOpened';
@@ -373,6 +397,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     meeting==='library'?{heading:'library',body:'libraryIntro',confirm:'libraryEnter',art:libraryArt,aria:'library'} as const:
     meeting==='elcion'?{heading:'elcion',body:'elcionIntro',confirm:'elcionEnter',art:elcionArt,aria:'elcion'} as const:
     meeting==='clocktower'?{heading:'clocktower',body:'clockIntro',confirm:'clockEnter',art:clocktowerArt,aria:'clocktower'} as const:
+    meeting==='temple'?{heading:'temple',body:'templeIntro',confirm:'templeEnter',art:templeArt,aria:'temple'} as const:
       {heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'} as const;
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossWave==='high'?'prismHigh':'prismLow';
@@ -391,7 +416,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
       data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
-      data-re-chronicle-phase-dash={hud.phaseDash} data-gamepad-live={error||modal?undefined:'re-chronicle'}>
+      data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
+      data-gamepad-live={error||modal?undefined:'re-chronicle'}>
       <header className="rc-hud" inert={modal}>
         <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
         <div className="rc-location"><h2>{t(hud.room)}</h2><p><Flag size={13}/>{t(goal)}</p></div>
@@ -415,6 +441,11 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>}
         {hud.enemyHint&&<p className="rc-attack-hint" role="status">{t(hud.enemyHint==='beam'?'lanternBeam':'lanternSweep')}</p>}
         {hud.gearWarning&&<p className="rc-attack-hint" role="status">{t('gearWarning')}</p>}
+        {hud.reefWarning&&<p className="rc-attack-hint" role="status">{t('reefWarning')}</p>}
+        {hud.swimming&&<div className="rc-oxygen" data-low={!hud.tideBreath&&hud.air<=5}>
+          <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
+            <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}
+        </div>}
         {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
         {meeting&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
           style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
@@ -437,12 +468,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           {hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
         </div>
         <div className="rc-actions">
-          <button {...bind('dash')} disabled={error}><Zap/>{t(hud.phaseDash?'phaseLabel':'dash')}</button>
+          {hud.swimming?<button {...bind('dive')} disabled={error}><ArrowDown/>{t('dive')}</button>:
+            <button {...bind('dash')} disabled={error}><Zap/>{t(hud.phaseDash?'phaseLabel':'dash')}</button>}
           <button {...bind('attack')} disabled={error||!!meeting}>{hud.hero==='akari'?<Sparkles/>:<Sword/>}{t(hud.hero==='akari'?'starShot':'slash')}</button>
-          <button className="rc-primary" {...bind('jump')} disabled={error}><ArrowUp/>{t('jump')}</button>
+          <button className="rc-primary" {...bind('jump')} disabled={error}><ArrowUp/>{t(hud.swimming?'rise':'jump')}</button>
         </div>
       </div>
-      <p className="rc-keyboard">{t('controls')} · M {t('map')}{hud.akariJoined&&<> · {t('swapHint')}</>}</p>
+      <p className="rc-keyboard">{t(hud.swimming?'swimControls':'controls')} · M {t('map')}{hud.akariJoined&&<> · {t('swapHint')}</>}</p>
       {lesson&&<AdventureProblemSheet
         heading={t('study')} mode={challenge.problemMode} modePool={challenge.problemModePool} languageMode={languageMode}
         answerMode={challenge.answerMode} assignment={challenge.assignment} isChallenge onClose={dismissLesson}

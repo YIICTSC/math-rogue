@@ -2,7 +2,7 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from '.
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -44,6 +44,10 @@ export const PHASE_MEMORY = { x: 1301, y: 272 };
 export const CLOCK_SHUTTER: Block = [1159, 144, 24, 138];
 export const PHASE_GRATE: Block = [1396, 0, 27, 290];
 export const CLOCK_GEAR_PERIOD = 168;
+export const TIDE_MEMORY = { x: 918, y: 355 };
+export const TEMPLE_EEL = { x: 1264, y: 433 };
+export const TEMPLE_WATER: Block = [288, 152, 1236, 348];
+export const TEMPLE_POCKETS: readonly Block[] = [[561, 196, 164, 117], [1361, 221, 129, 96]];
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -127,14 +131,34 @@ export const ROOMS: Record<RoomId, Room> = {
     passages: [
       { link: 'clockGate', at: { x: 75, y: 500 }, to: 'elcion', spawn: { x: 1623, y: 300 } },
       { link: 'clockReturn', at: { x: 1555, y: 272 }, to: 'elcion', spawn: { x: 1515, y: 300 }, requires: 'phase' },
+      { link: 'tideGate', at: { x: 1648, y: 272 }, to: 'temple', spawn: { x: 146, y: 500 }, requires: 'phase' },
+      { link: 'tideReturn', at: { x: 1480, y: 272 }, to: 'temple', spawn: { x: 1518, y: 500 }, requires: 'tide' },
     ],
-    platforms: [[425, 275, 221, 15], [1050, 272, 556, 18]],
+    platforms: [[425, 275, 221, 15], [1050, 272, 630, 18]],
     movingPlatforms: [
       { from: { x: 318, y: 468 }, to: { x: 318, y: 273 }, width: 108, period: 360 },
       { from: { x: 640, y: 270 }, to: { x: 944, y: 270 }, width: 110, period: 400 },
     ],
   },
+  temple: {
+    width: 1648, height: 540, floor: 500, save: { x: 218, y: 500 },
+    passages: [
+      { link: 'tideGate', at: { x: 77, y: 500 }, to: 'clocktower', spawn: { x: 1600, y: 272 } },
+      { link: 'tideReturn', at: { x: 1587, y: 500 }, to: 'clocktower', spawn: { x: 1519, y: 272 }, requires: 'tide' },
+    ],
+    platforms: [[510, 319, 61, 181], [1054, 0, 45, 397], [609, 314, 82, 12], [761, 419, 110, 11],
+      [906, 386, 113, 11], [1215, 308, 122, 14]],
+  },
 };
+
+export function isTempleWater(point: Point) {
+  const headY=point.y-21;
+  const inside=([x,y,w,h]:Block)=>point.x>=x && point.x<x+w && headY>=y && headY<y+h;
+  return inside(TEMPLE_WATER) && !TEMPLE_POCKETS.some(inside);
+}
+export function templeCurrent({ x, y }: Point) {
+  return x > 1102 && y > 316 ? -.47 : .19;
+}
 
 export function movingPlatformAt({ from, to, width, period }: MovingPlatform, tick: number): Block {
   const phase = ((tick % period + period) % period) / period;
@@ -163,6 +187,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'index': return progress.archiveMemory;
     case 'lantern': return progress.lanternDefeated;
     case 'phase': return progress.phaseDash;
+    case 'tide': return progress.tideBreath;
     default: return true;
   }
 }

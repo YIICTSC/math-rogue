@@ -6,7 +6,7 @@ import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
   hall: [18,15], court: [82,15], basement: [59,43], cavern: [84,69], tree: [56,91],
-  library: [17,41], elcion: [18,65], clocktower: [19,89],
+  library: [17,41], elcion: [18,65], clocktower: [19,89], temple: [52,66],
 };
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
 for (const from of ROOM_IDS) {
@@ -29,6 +29,7 @@ const words = {
   index:['図書迷宮の索引が必要','としょ めいきゅうの さくいんが ひつよう','Requires the library index'],
   lantern:['からくり街灯が守っている','からくり がいとうが まもっている','Guarded by the Clockwork Lantern'],
   phase:['透過ダッシュが必要','とうか ダッシュが ひつよう','Requires Phase Dash'],
+  tide:['潮息が必要','しおいきが ひつよう','Requires Tide Breath'],
   eastGate:['東の門','ひがしの もん','East gate'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
 } as const;
@@ -74,7 +75,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        return <li key={p.link}><span>{name(p.to)}{(p.link==='elcionReturn'||p.link==='clockReturn')&&` · ${t('eastGate')}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
+        return <li key={p.link}><span>{name(p.to)}{(p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn')&&` · ${t('eastGate')}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}
     </div>
   </section>;

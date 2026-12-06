@@ -1,11 +1,11 @@
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
-export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower'] as const;
+export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
-export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn'] as const;
+export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn'] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -25,6 +25,8 @@ export type ChronicleProgress = {
   canopySeed: boolean;
   lanternDefeated: boolean;
   phaseDash: boolean;
+  tideBreath: boolean;
+  reefDefeated: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -33,7 +35,7 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
-  lanternDefeated: false, phaseDash: false, visited: ['hall'], discovered: [],
+  lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -57,10 +59,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2, 3, 4, 5, 6].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (![1, 2, 3, 4, 5, 6, 7].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if (save.version < 7 && room === 'temple') return null;
     if (save.version < 6 && room === 'clocktower') return null;
     if (save.version < 5 && room === 'elcion') return null;
     if (save.version < 4 && room === 'library') return null;
@@ -112,13 +115,19 @@ export function readChronicleSave(): ChronicleProgress | null {
     const sawTower = visited.includes('clocktower');
     if (save.version < 6 && (sawTower || discovered.includes('clockGate') || discovered.includes('clockReturn'))) return null;
     if ((phaseDash && !sawTower) || (sawTower && !lanternDefeated)) return null;
-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash };
+    const tideBreath = save.version >= 7 ? save.tideBreath : false;
+    const reefDefeated = save.version >= 7 ? save.reefDefeated : false;
+    if (typeof tideBreath !== 'boolean' || typeof reefDefeated !== 'boolean') return null;
+    const sawTemple = visited.includes('temple');
+    if (save.version < 7 && (sawTemple || discovered.includes('tideGate') || discovered.includes('tideReturn'))) return null;
+    if ((sawTemple && !phaseDash) || ((tideBreath || reefDefeated) && !sawTemple)) return null;
+    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath, reefDefeated };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 6 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 7 }));
     return true;
   } catch { return false; }
 }
