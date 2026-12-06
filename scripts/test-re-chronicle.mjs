@@ -11,6 +11,7 @@ import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHU
   canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
 import { BELL_HP, BELL_X, bellCoreY, bellWaveBand, makeTidalBell, stepTidalBell, strikeTidalBell } from '../src/mini-games/re-chronicle/tidalBoss.ts';
+import { CANAL_HANDLE, CANAL_VALVE, KILN_GUARD, KILN_HANDLE, KILN_VALVE, forgeHazards, heatState } from '../src/mini-games/re-chronicle/forge.ts';
 
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
@@ -528,6 +529,94 @@ assert.deepEqual(bellWaveBand({...makeTidalBell(),water:241,wave:'surface'}),[24
 assert.equal(createChronicle(game.progress).bell,null);
 assert(canUsePassage(game.progress,ROOMS.tidalVault.passages[1]));
 swimTo(1318,480,390);
+const beforeForge=structuredClone(game.progress);
+const forgeGate=ROOMS.tidalVault.passages.find(p=>p.link==='forgeEntry');
+assert(!canUsePassage({...game.progress,bellDefeated:false},forgeGate));
+walkTo(forgeGate.at.x);
+step({interact:true});
+assert.equal(game.progress.room,'furnace');
+assert.equal(game.progress.forgeValves,0);
+const firstChannel=forgeHazards('furnace')[0];
+const hotFloor=createChronicle(game.progress);
+Object.assign(hotFloor.player,{x:398,y:340});
+stepChronicle(hotFloor,neutralInput);
+assert.equal(hotFloor.player.hearts,maxChronicleHealth(hotFloor.progress)-1);
+assert.equal(heatState(firstChannel,1,0),'hot');
+assert.equal(heatState(firstChannel,1,CANAL_VALVE),'cold');
+
+walkTo(ROOMS.furnace.save.x);
+step({interact:true});
+walkTo(276);hold(8);
+for(const [x,y,frames] of [[354,291,42],[475,252,46],[630,257,55],[764,271,54],[890,291,54]]){
+  step({jump:true,heldJump:true,direction:1});
+  approach(x,frames);
+  assert.equal(game.player.y,y,`Reach furnace ledge at ${x}`);
+}
+assert.equal(game.player.hearts,maxChronicleHealth(game.progress),'The ledges avoid all heated channels');
+walkTo(CANAL_HANDLE.x);
+assert.equal(interactionAt(game),'canalValve');
+step({interact:true});
+assert.equal(game.progress.forgeValves,CANAL_VALVE);
+const cooled=createChronicle(game.progress);
+Object.assign(cooled.player,{x:398,y:340});
+stepChronicle(cooled,neutralInput);
+assert.equal(cooled.player.hearts,maxChronicleHealth(cooled.progress));
+walkTo(ROOMS.furnace.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'kiln');
+assert(!canUsePassage(game.progress,ROOMS.kiln.passages[1]));
+
+const firstVent=forgeHazards('kiln')[0];
+assert.equal(heatState(firstVent,84,0),'warning');
+assert.equal(heatState(firstVent,120,0),'hot');
+assert.equal(heatState(firstVent,175,0),'idle');
+assert.equal(heatState(firstVent,120,KILN_VALVE),'cold');
+const warningVent=createChronicle(game.progress);
+Object.assign(warningVent.player,{x:455,y:360});
+warningVent.tick=90;
+stepChronicle(warningVent,neutralInput);
+assert.equal(warningVent.player.hearts,maxChronicleHealth(game.progress));
+warningVent.tick=118;
+stepChronicle(warningVent,neutralInput);
+assert.equal(warningVent.player.hearts,maxChronicleHealth(game.progress)-1);
+
+const shellTest=createChronicle({...game.progress,hero:'ronin'});
+Object.assign(shellTest.player,{x:KILN_GUARD.x-34,y:KILN_GUARD.y,face:1});
+for(let i=0;i<12;i++)stepChronicle(shellTest,{...neutralInput,attack:i===0});
+assert.equal(shellTest.guardian.hp,4);
+assert.equal(shellTest.burst?.kind,'guard');
+Object.assign(shellTest.guardian,{phase:'rest',timer:55});
+shellTest.player.attack=0;
+for(let i=0;i<12;i++)stepChronicle(shellTest,{...neutralInput,attack:i===0});
+assert.equal(shellTest.guardian.hp,3);
+
+for(const vent of forgeHazards('kiln')){
+  walkTo(vent.area[0]-24);hold(5);
+  waitFor(()=>(game.tick+vent.offset)%220===174);
+  hold(25,{direction:1});
+  assert(game.player.x>vent.area[0]+vent.area[2]+8);
+}
+for(let i=0;i<1500&&game.guardian;i++){
+  const foe=game.guardian, p=game.player;
+  const target=foe.x+78;
+  const direction=p.x<target-10?1:p.x>target+10||p.face===1?-1:0;
+  const jump=foe.phase==='lunge'&&p.grounded&&Math.abs(p.x-foe.x)<74;
+  step({direction,jump,heldJump:foe.phase==='lunge',attack:foe.phase==='rest'&&p.face===-1&&p.attack===0});
+}
+assert(game.progress.kilnDefeated,'The workshop guard can be defeated during its exposed recovery');
+walkTo(KILN_HANDLE.x-70);
+hold(24);
+step({direction:1,attack:true});
+hold(35);
+assert.equal(game.progress.forgeValves,CANAL_VALVE|KILN_VALVE);
+assert(canUsePassage(game.progress,ROOMS.kiln.passages[1]));
+walkTo(ROOMS.kiln.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'furnace');
+assert(game.progress.discovered.includes('kilnBypass'));
+walkTo(ROOMS.furnace.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'tidalVault');
 walkTo(ROOMS.tidalVault.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'temple');
@@ -621,8 +710,14 @@ storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({
 }));
 assert.equal(readChronicleSave()?.tideBreath,true);
 assert.equal(readChronicleSave()?.bellDefeated,false);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({
+  ...beforeForge,version:8,forgeValves:undefined,kilnDefeated:undefined,
+  discovered:beforeForge.discovered.filter(link=>link!=='forgeEntry'),
+}));
+assert.equal(readChronicleSave()?.bellDefeated,true);
+assert.equal(readChronicleSave()?.forgeValves,0);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE Tidal Bell Warden traversal, low and high waves, defeat, retreat, victory, shortcuts, and v1–v8 saves.');
+console.log('PASS RE:CHRONICLE forge ledges, heat and steam timing, Kiln Roller, both valves, shortcut, previous routes, and v1–v9 saves.');

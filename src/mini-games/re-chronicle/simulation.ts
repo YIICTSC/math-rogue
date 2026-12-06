@@ -5,6 +5,7 @@ import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRON
   canUsePassage, clockShutterAt, isChronicleWater, movingPlatformAt, templeCurrent, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 import { BELL_X, bellCoreY, makeTidalBell, stepTidalBell, strikeTidalBell, type TidalBell } from './tidalBoss.ts';
+import { CANAL_HANDLE, CANAL_VALVE, KILN_GUARD, KILN_HANDLE, KILN_VALVE, forgeHazards, heatState } from './forge.ts';
 export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
@@ -44,7 +45,7 @@ type Actor = Point & {
   dash: number; attack: number; swingConnected: boolean; invulnerable: number; hurt: number;
 };
 type Guardian = Point & {
-  kind: 'academy' | 'root' | 'lantern' | 'reef';
+  kind: 'academy' | 'root' | 'lantern' | 'reef' | 'kiln';
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
@@ -53,13 +54,13 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
-  | 'bellLocked' | 'bellFlood' | 'bellDefeated';
+  | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
-  | 'tideBreath' | 'tideLocked' | 'bellLocked';
+  | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -102,6 +103,9 @@ function guardianAt(progress: ChronicleProgress): Guardian | null {
   }
   if (progress.room === 'temple' && !progress.reefDefeated) {
     return { ...TEMPLE_EEL, hp: 4, kind: 'reef', phase: 'watch', timer: 35, face: -1, hit: 0 };
+  }
+  if(progress.room==='kiln'&&!progress.kilnDefeated){
+    return {...KILN_GUARD,hp:4,kind:'kiln',phase:'watch',timer:31,face:-1,hit:0};
   }
   return null;
 }
@@ -165,6 +169,8 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'phase' && !canUsePassage(progress, passage)) return 'phaseLocked';
     if (passage.requires === 'tide' && !canUsePassage(progress, passage)) return 'tideLocked';
     if (passage.requires === 'bell' && !canUsePassage(progress, passage)) return 'bellLocked';
+    if(passage.requires==='canal'&&!canUsePassage(progress,passage))return 'canalLocked';
+    if(passage.requires==='kiln'&&!canUsePassage(progress,passage))return 'kilnLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -175,6 +181,8 @@ export function interactionAt(game: Game): Interaction | null {
   if (progress.room === 'tree' && progress.wallKick && !progress.canopySeed && near(player, CANOPY_SEED, 25) && player.y <= 67) return 'canopySeed';
   if (progress.room === 'clocktower' && !progress.phaseDash && near(player, PHASE_MEMORY, 31)) return 'phaseDash';
   if (progress.room === 'temple' && !progress.tideBreath && near(player, TIDE_MEMORY, 31)) return 'tideBreath';
+  if(progress.room==='furnace'&&!(progress.forgeValves&CANAL_VALVE)&&near(player,CANAL_HANDLE,36))return 'canalValve';
+  if(progress.room==='kiln'&&!(progress.forgeValves&KILN_VALVE)&&near(player,KILN_HANDLE,33))return 'remoteValve';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
@@ -222,6 +230,9 @@ function interact(game: Game) {
       game.saveNeeded = true;
       tell(game, 'tideBreath');
       break;
+    case 'canalValve':
+      coolForge(game,CANAL_VALVE,CANAL_HANDLE,'canalCooled');
+      break;
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -234,6 +245,9 @@ function interact(game: Game) {
     case 'phaseLocked':
     case 'tideLocked':
     case 'bellLocked':
+    case 'canalLocked':
+    case 'kilnLocked':
+    case 'remoteValve':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -242,6 +256,13 @@ function interact(game: Game) {
       tell(game, action);
       break;
   }
+}
+
+function coolForge(game:Game,valve:number,handle:Point,notice:'canalCooled'|'kilnCooled'){
+  game.progress.forgeValves|=valve;
+  game.burst={...handle,kind:'bubble',age:0};
+  game.saveNeeded=true;
+  tell(game,notice);
 }
 
 function currentBlocks(game: Game, phase = false) {
@@ -312,6 +333,10 @@ function moveActor(game: Game, dashMoving: boolean) {
 function hitGuardian(game: Game, ranged: boolean) {
   const enemy = game.guardian;
   if (!enemy) return;
+  if(enemy.kind==='kiln'&&enemy.phase!=='rest'){
+    game.burst={x:enemy.x,y:enemy.y-21,kind:'guard',age:0};
+    return;
+  }
   enemy.hp--;
   if (enemy.kind === 'academy' && !ranged) enemy.x = clamp(enemy.x + game.player.face * 10, 540, 855);
   enemy.hit = 10;
@@ -329,6 +354,9 @@ function hitGuardian(game: Game, ranged: boolean) {
   } else if (enemy.kind === 'reef') {
     game.progress.reefDefeated = true;
     tell(game, 'reefDefeated');
+  } else if(enemy.kind==='kiln'){
+    game.progress.kilnDefeated=true;
+    tell(game,'kilnDefeated');
   } else {
     game.progress.cleared = true;
     tell(game, 'guardian');
@@ -446,6 +474,12 @@ function advanceStar(game: Game) {
       return;
     }
   }
+  if(game.progress.room==='kiln'&&!(game.progress.forgeValves&KILN_VALVE)&&
+    Math.abs(star.y-KILN_HANDLE.y)<17&&crosses(star.x,next,KILN_HANDLE.x,12)){
+    game.star=null;
+    coolForge(game,KILN_VALVE,KILN_HANDLE,'kilnCooled');
+    return;
+  }
   star.x = next;
 }
 
@@ -533,6 +567,29 @@ function fightReef(game: Game, enemy: Guardian, distance: number) {
   }
 }
 
+function fightKiln(game:Game,enemy:Guardian,distance:number){
+  const p=game.player;
+  switch(enemy.phase){
+    case 'watch':
+      if(Math.abs(distance)<168&&Math.abs(p.y-enemy.y)<82){
+        enemy.face=distance<0?-1:1;
+        if(enemy.timer<=0){enemy.phase='charge';enemy.timer=30;}
+      }
+      break;
+    case 'charge':
+      if(enemy.timer<=0){enemy.phase='lunge';enemy.timer=25;}
+      break;
+    case 'lunge':
+      enemy.x=clamp(enemy.x+enemy.face*5.8,872,1066);
+      if(!p.invulnerable&&Math.abs(enemy.x-p.x)<30&&Math.abs(p.y-enemy.y)<34)hurtPlayer(game,enemy.face);
+      if(enemy.timer<=0){enemy.phase='rest';enemy.timer=79;}
+      break;
+    case 'rest':
+      if(enemy.timer<=0){enemy.phase='watch';enemy.timer=16;}
+      break;
+  }
+}
+
 function fight(game: Game) {
   const enemy = game.guardian;
   if (!enemy) return;
@@ -548,6 +605,7 @@ function fight(game: Game) {
   enemy.timer--;
   if (enemy.kind === 'lantern') { fightLantern(game, enemy, distance); return; }
   if (enemy.kind === 'reef') { fightReef(game, enemy, distance); return; }
+  if(enemy.kind==='kiln'){fightKiln(game,enemy,distance);return;}
   switch (enemy.phase) {
     case 'watch':
       if (Math.abs(distance) < (rooted ? 194 : 175)) {
@@ -630,6 +688,17 @@ function advanceSwim(game: Game, input: Input) {
   p.vy=ease(p.vy,vertical*2.65+(vertical===0?.42:0),.33);
 }
 
+function advanceForgeHeat(game:Game){
+  const p=game.player;
+  if(p.invulnerable)return;
+  const hot=forgeHazards(game.progress.room).find(hazard=>{
+    const [x,y,w,h]=hazard.area;
+    return p.x+HALF_BODY>x&&p.x-HALF_BODY<x+w&&p.y>y&&p.y-CHRONICLE_BODY_HEIGHT<y+h&&
+      heatState(hazard,game.tick,game.progress.forgeValves)==='hot';
+  });
+  if(hot)hurtPlayer(game,p.x<hot.area[0]+hot.area[2]/2?-1:1);
+}
+
 export function stepChronicle(game: Game, input: Input) {
   if (input.jump) game.player.jumpBuffer=8;
   if (input.swap && game.progress.akariJoined) game.swapQueued = !game.swapQueued;
@@ -678,6 +747,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   advanceStar(game);
   advanceWave(game);
+  advanceForgeHeat(game);
   fight(game);
   fightPrism(game);
   fightBell(game);

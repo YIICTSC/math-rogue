@@ -1,11 +1,14 @@
+import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
+
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
-export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault'] as const;
+export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln'] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
-export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn', 'vaultGate', 'vaultShortcut'] as const;
+export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
+  'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass'] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -28,6 +31,8 @@ export type ChronicleProgress = {
   tideBreath: boolean;
   reefDefeated: boolean;
   bellDefeated: boolean;
+  forgeValves: number;
+  kilnDefeated: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -36,7 +41,8 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
-  lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false, visited: ['hall'], discovered: [],
+  lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
+  forgeValves:0, kilnDefeated:false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -60,10 +66,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (![1, 2, 3, 4, 5, 6, 7, 8].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(save?.version) || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if (save.version<9&&(room==='furnace'||room==='kiln'))return null;
     if (save.version < 8 && room === 'tidalVault') return null;
     if (save.version < 7 && room === 'temple') return null;
     if (save.version < 6 && room === 'clocktower') return null;
@@ -128,13 +135,20 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (typeof bellDefeated!=='boolean') return null;
     if (save.version<8 && (sawVault || discovered.includes('vaultGate') || discovered.includes('vaultShortcut'))) return null;
     if ((sawVault&&!tideBreath)||(bellDefeated&&!sawVault)) return null;
-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath, reefDefeated, bellDefeated };
+    const forgeValves=save.version>=9?save.forgeValves:0;
+    const kilnDefeated=save.version>=9?save.kilnDefeated:false;
+    if(!validMask(forgeValves,2)||typeof kilnDefeated!=='boolean')return null;
+    const sawForge=visited.includes('furnace'), sawKiln=visited.includes('kiln');
+    if(save.version<9&&(sawForge||sawKiln||discovered.includes('forgeEntry')||discovered.includes('kilnEntry')||discovered.includes('kilnBypass')))return null;
+    if((sawForge&&!bellDefeated)||(sawKiln&&(!sawForge||!(forgeValves&CANAL_VALVE))))return null;
+    if((forgeValves&&!sawForge)||((forgeValves&KILN_VALVE||kilnDefeated)&&!sawKiln))return null;
+    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath, reefDefeated, bellDefeated, forgeValves, kilnDefeated };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 8 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 9 }));
     return true;
   } catch { return false; }
 }

@@ -1,8 +1,9 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from './save.ts';
+import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide' | 'bell';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide' | 'bell' | 'canal' | 'kiln';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -160,9 +161,28 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'vaultGate',at:{x:74,y:480},to:'temple',spawn:{x:1432,y:448}},
       {link:'vaultShortcut',at:{x:1350,y:480},to:'temple',spawn:{x:1554,y:500},requires:'bell'},
+      {link:'forgeEntry',at:{x:1409,y:480},to:'furnace',spawn:{x:133,y:340},requires:'bell'},
     ],
     platforms:[[382,427,111,12],[569,392,105,14],[679,328,97,13],[698,395,86,12],
       [867,301,56,13],[1008,394,111,13],[1112,306,117,13],[1203,414,119,12]],
+  },
+  furnace:{
+    width:1548,height:400,floor:340,save:{x:183,y:340},
+    passages:[
+      {link:'forgeEntry',at:{x:76,y:340},to:'tidalVault',spawn:{x:1385,y:480}},
+      {link:'kilnEntry',at:{x:1480,y:340},to:'kiln',spawn:{x:132,y:360},requires:'canal'},
+      {link:'kilnBypass',at:{x:279,y:340},to:'kiln',spawn:{x:1267,y:360},requires:'kiln'},
+    ],
+    platforms:[[298,291,127,13],[435,252,133,13],[575,257,128,13],[724,271,105,13],
+      [849,291,85,12],[1083,266,97,14],[1224,233,81,14],[1348,274,80,12]],
+  },
+  kiln:{
+    width:1450,height:420,floor:360,save:{x:222,y:360},
+    passages:[
+      {link:'kilnEntry',at:{x:77,y:360},to:'furnace',spawn:{x:1430,y:340},requires:'canal'},
+      {link:'kilnBypass',at:{x:1320,y:360},to:'furnace',spawn:{x:329,y:340},requires:'kiln'},
+    ],
+    platforms:[[274,303,99,14],[505,295,111,14],[713,284,75,14],[890,275,86,15],[1044,267,89,14],[1238,282,109,13]],
   },
 };
 
@@ -206,6 +226,8 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'phase': return progress.phaseDash;
     case 'tide': return progress.tideBreath;
     case 'bell': return progress.bellDefeated;
+    case 'canal': return (progress.forgeValves&CANAL_VALVE)!==0;
+    case 'kiln': return (progress.forgeValves&KILN_VALVE)!==0;
     default: return true;
   }
 }

@@ -14,6 +14,7 @@ import elcionArt from './art/elcion.webp';
 import clocktowerArt from './art/clocktower.webp';
 import templeArt from './art/sunken-temple.webp';
 import tidalVaultArt from './art/tidal-vault.webp';
+import furnaceArt from './art/crimson-furnace.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
@@ -21,6 +22,7 @@ import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, s
 import ChronicleMap from './ChronicleMap';
 import { PRISM_HP } from './boss';
 import { BELL_HP } from './tidalBoss';
+import { CANAL_VALVE, KILN_VALVE, forgeHazards, heatState } from './forge';
 import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
 import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
 import './reChronicle.css';
@@ -69,7 +71,7 @@ const message = {
   vaultIntro: ['あかり「鐘が鳴るたびに、水が動いてる。光る高さを見れば、次にどこへ波が来るか分かりそう」','あかり「かねが なるたびに、みずが うごいてる。ひかる たかさを みれば、つぎに どこへ なみが くるか わかりそう」','Akari: The water moves every time the bell rings. Watch the glowing line to see where the next wave will go.'],
   vaultEnter: ['潮鐘の間へ進む','しおがねの まへ すすむ','Enter the vault'],
   vaultGoal: ['波を上下にかわし、装甲が開いた核を狙う','なみを うえや したに よけ、そうこうが ひらいた かくを ねらう','Swim clear of the waves and strike the exposed core'],
-  vaultClear: ['東の門から沈没神殿へ戻る','ひがしの もんから ちんぼつ しんでんへ もどる','Return to the temple through the east gate'],
+  vaultClear: ['いちばん奥の門から紅蓮の地下炉へ','いちばん おくの もんから ぐれんの ちかろへ','Enter the Crimson Underfurnace through the far gate'],
   bell: ['潮鐘の守護者','しおがねの しゅごしゃ','Tidal Bell Warden'],
   bellBottom: ['底を走る波 · 浮上する','そこを はしる なみ・ふじょうする','Bottom wave · Swim up'],
   bellSurface: ['水面を走る波 · 深く潜る','すいめんを はしる なみ・ふかく もぐる','Surface wave · Dive deep'],
@@ -78,6 +80,23 @@ const message = {
   bellFlood: ['外殻が割れ、守護者が水位を変え始めた。','そとの からが われ、しゅごしゃが すいいを かえはじめた。','The shell cracks. The warden begins to shift the water level.'],
   bellDefeated: ['潮鐘が静まり、東の門が開いた。','しおがねが しずまり、ひがしの もんが ひらいた。','The bell falls silent and the east gate opens.'],
   bellLocked: ['潮鐘の守護者が東の門を封じている。','しおがねの しゅごしゃが ひがしの もんを ふうじている。','The Tidal Bell Warden keeps this gate sealed.'],
+  furnace: ['紅蓮の地下炉','ぐれんの ちかろ','Crimson Underfurnace'],
+  kiln: ['焼成工房','しょうせい こうぼう','Kiln Workshop'],
+  furnaceIntro: ['あかり「海の底に、こんなに熱いところが？ 青い管はまだ冷たい。向こう側の弁を開けば、水を流せそうだね」','あかり「うみの そこに、こんなに あつい ところが？ あおい くだは まだ つめたい。むこうがわの べんを ひらけば、みずを ながせそうだね」','Akari: How is it this hot under the sea? The blue pipe is still cold. The valve across the channel should let the water through.'],
+  furnaceEnter: ['地下炉へ進む','ちかろへ すすむ','Enter the furnace'],
+  furnaceGoal: ['足場を渡り、溶岩の先で冷却弁を開く','あしばを わたり、ようがんの さきで れいきゃくべんを ひらく','Cross the ledges and open the canal valve'],
+  canalValve: ['冷却弁を開く','れいきゃくべんを ひらく','Open the coolant valve'],
+  canalCooled: ['水が流れて溶岩が固まり、焼成工房への門が開いた。','みずが ながれて ようがんが かたまり、しょうせい こうぼうへの もんが ひらいた。','Coolant hardens the lava and opens the path to the kiln.'],
+  canalLocked: ['溶岩の先にある冷却弁を開こう。','ようがんの さきに ある れいきゃくべんを ひらこう。','Open the coolant valve beyond the lava.'],
+  kilnEnter: ['奥の門から焼成工房へ','おくの もんから しょうせい こうぼうへ','Enter the kiln through the far gate'],
+  kilnGoal: ['噴気をかわし、青い弁にあかりの星弾を当てる','ふんきを かわし、あおい べんに あかりの せいだんを あてる','Avoid the vents and hit the blue valve with Akari’s Star Shot'],
+  remoteValve: ['青い弁は星弾を当てると回りそうだ。','あおい べんは せいだんを あてると まわりそうだ。','A Star Shot should turn this blue valve.'],
+  kilnLocked: ['焼成工房の噴気を止めると、この通路が開く。','しょうせい こうぼうの ふんきを とめると、この つうろが ひらく。','Cooling the kiln vents will open this passage.'],
+  kilnCooled: ['噴気が止まり、地下炉への近道が開いた。','ふんきが とまり、ちかろへの ちかみちが ひらいた。','The vents cool and a shortcut to the furnace opens.'],
+  kilnClear: ['東の冷却路から地下炉へ戻る','ひがしの れいきゃくろから ちかろへ もどる','Follow the east coolant passage back to the furnace'],
+  ventWarning: ['蒸気が噴き出す','じょうきが ふきだす','Steam vent about to erupt'],
+  kilnWarning: ['炉番コロが転がる · ジャンプでかわす','ろばん コロが ころがる・ジャンプで よける','Kiln Roller charge · Jump clear'],
+  kilnDefeated: ['炉番コロの火が消えた。','ろばん コロの ひが きえた。','The Kiln Roller goes quiet.'],
   lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
   lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
   lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
@@ -172,6 +191,9 @@ const getHud=(game:Game)=>({
   swimming:game.player.swimming, air: Math.ceil(20*game.player.air/FULL_AIR),
   reefWarning:game.guardian?.kind==='reef' && game.guardian.phase==='charge',
   pastGrate:game.progress.room==='clocktower' && game.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+10 && game.player.y<=272,
+  ventWarning:forgeHazards(game.progress.room).some(h=>h.type==='vent'&&Math.abs(game.player.x-h.area[0])<96&&
+    heatState(h,game.tick,game.progress.forgeValves)==='warning'),
+  kilnWarning:game.guardian?.kind==='kiln'&&game.guardian.phase==='charge',
 });
 
 async function loadPanorama():Promise<ImageData|null>{
@@ -200,7 +222,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
-  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|'temple'|'tidalVault'|null>(null);
+  const [meeting,setMeeting]=useState<'akari'|'tree'|'library'|'elcion'|'clocktower'|'temple'|'tidalVault'|'furnace'|null>(null);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -216,9 +238,11 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
   const bellBattle=hud?.bossType==='bell'&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  const forgeScene=hud?.room==='furnace'||hud?.room==='kiln';
   useEffect(()=>{
     if(bellBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
-  },[bellBattle]);
+    if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
+  },[bellBattle,forgeScene]);
   const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
@@ -318,13 +342,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
             const firstVisit=!previouslyVisited.includes(entered);
             const interlude=!joined&&current.progress.akariJoined?'akari':
-              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower'||entered==='temple'||entered==='tidalVault')?entered:null;
+              firstVisit&&(entered==='tree'||entered==='library'||entered==='elcion'||entered==='clocktower'||entered==='temple'||entered==='tidalVault'||entered==='furnace')?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
             }
@@ -402,11 +426,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
+    canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
-    if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
+    if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
+    else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
+    else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
     else if(hud.room==='temple')goal=hud.tideBreath?'tideGoal':'templeGoal';
     else if(hud.room==='clocktower')goal=hud.phaseDash?hud.pastGrate?'tideGateGoal':'phaseGoal':'clockGoal';
     else if(hud.room==='elcion')goal=hud.lanternDefeated?'elcionSafe':'elcionGoal';
@@ -424,6 +451,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     meeting==='clocktower'?{heading:'clocktower',body:'clockIntro',confirm:'clockEnter',art:clocktowerArt,aria:'clocktower'} as const:
     meeting==='temple'?{heading:'temple',body:'templeIntro',confirm:'templeEnter',art:templeArt,aria:'temple'} as const:
     meeting==='tidalVault'?{heading:'tidalVault',body:'vaultIntro',confirm:'vaultEnter',art:tidalVaultArt,aria:'tidalVault'} as const:
+    meeting==='furnace'?{heading:'furnace',body:'furnaceIntro',confirm:'furnaceEnter',art:furnaceArt,aria:'furnace'} as const:
       {heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'} as const;
   const bossName=hud?.bossType==='bell'?'bell':'prism';
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
@@ -470,6 +498,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {hud.enemyHint&&<p className="rc-attack-hint" role="status">{t(hud.enemyHint==='beam'?'lanternBeam':'lanternSweep')}</p>}
         {hud.gearWarning&&<p className="rc-attack-hint" role="status">{t('gearWarning')}</p>}
         {hud.reefWarning&&<p className="rc-attack-hint" role="status">{t('reefWarning')}</p>}
+        {(hud.kilnWarning||hud.ventWarning)&&<p className="rc-attack-hint" role="status">{t(hud.kilnWarning?'kilnWarning':'ventWarning')}</p>}
         {hud.swimming&&<div className="rc-oxygen" data-low={!hud.tideBreath&&hud.air<=5}>
           <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
             <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}

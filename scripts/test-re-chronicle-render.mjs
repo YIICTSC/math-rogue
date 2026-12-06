@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -34,11 +34,13 @@ try {
     const start = performance.now();
     const gallery = openSchool(canvas, null, false);
     const library=room==='library',city=room==='elcion',tower=room==='clocktower',temple=room==='temple',vault=room==='tidalVault';
+    const furnace=room==='furnace',kiln=room==='kiln',forge=furnace||kiln;
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
       akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault,
-      treeMemory:library||city||tower||temple||vault,wallKick:library||city||tower||temple||vault,archiveMemory:city||tower||temple||vault,
-      lanternDefeated:tower||temple||vault,phaseDash:temple||vault,tideBreath:vault,
+      treeMemory:library||city||tower||temple||vault||forge,wallKick:library||city||tower||temple||vault||forge,archiveMemory:city||tower||temple||vault||forge,
+      lanternDefeated:tower||temple||vault||forge,phaseDash:temple||vault||forge,tideBreath:vault||forge,bellDefeated:forge,
+      forgeValves:kiln?1:0,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -65,6 +67,14 @@ try {
       scene.camera=636;scene.cameraY=141;
       Object.assign(scene.player,{x:824,y:438,swimming:true,grounded:false});
       Object.assign(scene.bell,{mode:'charge',timer:27});
+    }
+    if(furnace){
+      scene.camera=448;scene.cameraY=40;
+      Object.assign(scene.player,{x:677,y:257});
+    }else if(kiln){
+      scene.camera=357;scene.cameraY=60;scene.tick=98;
+      Object.assign(scene.player,{x:561,y:295});
+      Object.assign(scene.guardian,{phase:'charge',timer:12});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
@@ -100,6 +110,20 @@ try {
         const open=gallery.captureFrame('final');
         images.push({name:'exposed-core',data:open});
         bossRendered&&=open!==high;
+      }
+      if(forge){
+        if(kiln){
+          scene.tick=140;
+          gallery.draw(scene);
+          const jet=gallery.captureFrame('final');
+          images.push({name:'steam',data:jet});
+          bossRendered=jet!==images[0].data;
+        }
+        scene.progress.forgeValves=3;
+        gallery.draw(scene);
+        const cooled=gallery.captureFrame('final');
+        images.push({name:'cooled',data:cooled});
+        bossRendered&&=cooled!==images[0].data;
       }
       return { images, renderedMs, bossRendered };
     } finally {

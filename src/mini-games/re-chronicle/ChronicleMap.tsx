@@ -5,9 +5,10 @@ import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './s
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall: [18,15], court: [82,15], basement: [59,43], cavern: [84,69], tree: [52,91],
-  library: [17,41], elcion: [18,65], clocktower: [19,89], temple: [52,66], tidalVault: [85,91],
+  hall:[17,12],court:[83,12],library:[17,31],basement:[53,31],elcion:[17,50],temple:[51,50],
+  cavern:[84,47],clocktower:[17,69],tree:[51,72],tidalVault:[84,68],furnace:[46,91],kiln:[83,91],
 };
+const mapAspect=1.55;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
 for (const from of ROOM_IDS) {
   for (const { to, link } of ROOMS[from].passages) {
@@ -31,7 +32,10 @@ const words = {
   phase:['透過ダッシュが必要','とうか ダッシュが ひつよう','Requires Phase Dash'],
   tide:['潮息が必要','しおいきが ひつよう','Requires Tide Breath'],
   bell:['潮鐘の守護者が守っている','しおがねの しゅごしゃが まもっている','Guarded by the Tidal Bell Warden'],
+  canal:['冷却弁を開くと通れる','れいきゃくべんを ひらくと とおれる','Open the canal valve'],
+  kiln:['工房の噴気が止まると通れる','こうぼうの ふんきが とまると とおれる','Cool the kiln vents'],
   eastGate:['東の門','ひがしの もん','East gate'],
+  bypass:['冷却路','れいきゃくろ','Coolant passage'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
 } as const;
 
@@ -49,17 +53,17 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
   const exits=ROOMS[selected].passages.filter(p=>progress.discovered.includes(p.link));
   return <section className="rc-map" role="dialog" aria-modal="true" aria-label={t('title')} data-gamepad-modal data-gamepad-navigation-root>
     <header><h2>{t('title')}</h2><button onClick={onClose} aria-label={t('close')} data-gamepad-back><X size={17}/></button></header>
-    <div className="rc-map-graph">
+    <div className="rc-map-graph" style={{aspectRatio:mapAspect}}>
       {edges.map(([link,[from,to]])=>{
         const [x,y]=points[from], [tx,ty]=points[to];
-        const dx=tx-x, dy=(ty-y)/2;
+        const dx=tx-x, dy=(ty-y)/mapAspect;
         const length=Math.hypot(dx,dy);
         const parallel=edges.filter(([, [a,b]])=>(a===from&&b===to)||(a===to&&b===from));
         const offset=(parallel.findIndex(([id])=>id===link)-(parallel.length-1)/2)*2;
         const pass=ROOMS[from].passages.find(p=>p.link===link)!;
         const open=canUsePassage(progress,pass);
         return <span key={link} aria-hidden="true" className={open?'rc-map-route':'rc-map-route rc-map-locked'}
-          style={{left:`${x-dy/length*offset}%`,top:`${y+dx/length*offset*2}%`,width:`${length}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
+          style={{left:`${x-dy/length*offset}%`,top:`${y+dx/length*offset*mapAspect}%`,width:`${length}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
       })}
       {visible.map(room=>{
         const [x,y]=points[room];
@@ -76,7 +80,9 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        return <li key={p.link}><span>{name(p.to)}{(p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn'||p.link==='vaultShortcut')&&` · ${t('eastGate')}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
+        const routeName=p.link==='kilnBypass'?'bypass':
+          p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn'||p.link==='vaultShortcut'?'eastGate':null;
+        return <li key={p.link}><span>{name(p.to)}{routeName&&` · ${t(routeName)}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}
     </div>
   </section>;

@@ -12,6 +12,7 @@ import { elcionRamps, buildElcion, drawElcion, drawClockworkLantern } from './re
 import { clocktowerRamps, buildClocktower, drawClocktower } from './renderClocktower';
 import { templeRamps, buildTemple, drawTemple, drawReefEel } from './renderTemple';
 import { vaultRamps, buildTidalVault, drawTidalVault } from './renderTidalVault';
+import { forgeRamps, buildForge, drawForge, drawKilnRoller } from './renderForge';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -29,14 +30,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -86,6 +87,10 @@ const templeEnv={...basementEnv,palette:paletteNames.temple,ambient:{near:[.23,.
 const vaultEnv={...templeEnv,palette:paletteNames.vault,ambient:{near:[.30,.37,.49],far:[.25,.31,.46]},
   sun:{dir:[-.38,.91],color:[.71,.91,1],intensity:.48},
   fog:{near:[.028,.055,.095],far:[.058,.081,.13],start:.58,strength:.19}};
+const forgeEnv={...schoolEnv,palette:paletteNames.forge,ambient:{near:[.34,.27,.42],far:[.43,.23,.36]},
+  sun:{dir:[-.47,.88],color:[1,.63,.49],intensity:.59},
+  fog:{near:[.07,.043,.097],far:[.14,.052,.106],start:.60,strength:.24}};
+const kilnEnv={...forgeEnv,ambient:{near:[.27,.30,.40],far:[.38,.24,.39]}};
 const dedicatedScenes={
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
@@ -95,6 +100,8 @@ const dedicatedScenes={
   clocktower: { build:buildClocktower, environment:clocktowerEnv },
   temple: { build:buildTemple, environment:templeEnv },
   tidalVault: { build:buildTidalVault, environment:vaultEnv },
+  furnace: { build:(w,h)=>buildForge('furnace',w,h), environment:forgeEnv },
+  kiln: { build:(w,h)=>buildForge('kiln',w,h), environment:kilnEnv },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -494,6 +501,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(!progress.tideBreath)crystal(r,TIDE_MEMORY.x,TIDE_MEMORY.y-17,t,true);
       }else if(current==='tidalVault'){
         drawTidalVault(r,game,viewWidth,VIEW_HEIGHT,motion);
+      }else if(current==='furnace'||current==='kiln'){
+        drawForge(r,game,viewWidth,motion);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{
@@ -517,7 +526,8 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(remaining)crystal(r,memory.x,memory.y-18,t,hall?progress.leap:current==='tree'||progress.cleared);
       }
       if(guardian && guardian.x>camera-84 && guardian.x<camera+viewWidth+84){
-        if(guardian.kind==='reef')drawReefEel(r,guardian,tick,motion);
+        if(guardian.kind==='kiln')drawKilnRoller(r,guardian,tick,motion);
+        else if(guardian.kind==='reef')drawReefEel(r,guardian,tick,motion);
         else if(guardian.kind==='lantern')drawClockworkLantern(r,guardian,tick,motion);
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
