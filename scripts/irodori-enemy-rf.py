@@ -295,6 +295,11 @@ def main():
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
+                            # Local reading cues for repeatedly misread words; the full QA reading stays unchanged.
+                            "standard-hs_14-defeat": ("げこうを許可する。",) * 3,
+                            "standard-hs_19-skill": ("限定品、ぼっしゅう。",) * 3,
+                            "standard-mg_14-defeat": ("しもに戻る。",) * 3,
+                            "vacation-mg_09-defense": ("あつでの鍋なら魔法だって受けられる！",) * 3,
                             "vacation-hs_10-attack": ("黒傘のふちから逃げられると思うな。",) * 3,
                             "vacation-hs_23-skill": ("緊急ごうがい、決定的瞬間を撮るぞ！",) * 3,
                             "standard-hs_23-skill": ("ごうがい、発行。",) * 3,
