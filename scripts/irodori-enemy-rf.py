@@ -351,6 +351,10 @@ def main():
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
+                            "vacation-mg_00-skill": ("太陽借用、今日だけ大魔女級でいくよ！",) * 3,
+                            "vacation-hs_14-skill": ("天候指導開始、雷鳴よ、号令に応えろ！",) * 3,
+                            "vacation-hs_21-skill": ("ビーチドライブ、リングまで一直線！",) * 3,
+                            "vacation-mg_02-skill": ("禁書開帳、海風よ、文字を魔法に変えて！",) * 3,
                             "vacation-hs_18-defeat": ("閉館ね、続きはまた今度。",) * 3,
                             "vacation-hs_35-skill": ("副隊長命令、左右から一気に詰める！",) * 3,
                             "vacation-hs_45-spawn": ("日陰とお茶は用意したわ、降参する席もね。",) * 3,

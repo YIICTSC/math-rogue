@@ -1,18 +1,18 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_VACATION_HS_18",
-    "ENEMY_VACATION_HS_35",
-    "ENEMY_VACATION_HS_45",
-    "ENEMY_VACATION_HS_00"
+    "ENEMY_VACATION_MG_00",
+    "ENEMY_VACATION_HS_14",
+    "ENEMY_VACATION_HS_21",
+    "ENEMY_VACATION_MG_02"
   ],
   "round": 4,
   "attempts": 1,
-  "cycle": 90,
+  "cycle": 91,
   "utterances": [
-    "vacation-hs_18-defeat",
-    "vacation-hs_35-skill",
-    "vacation-hs_45-spawn",
-    "vacation-hs_00-skill"
+    "vacation-mg_00-skill",
+    "vacation-hs_14-skill",
+    "vacation-hs_21-skill",
+    "vacation-mg_02-skill"
   ]
 }
