@@ -424163,6 +424163,368 @@
       },
       "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
       "sha256": "5c54375adc28e39bdf77bad348702726e717e144ed5211d6035f6d8ea67c8195"
+    },
+    "vacation-hs_15-attack-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/attack.ogg",
+      "text": "ラスト十メートル、加速して！",
+      "speaker": "ENEMY_VACATION_HS_15",
+      "gender": "female",
+      "seed": 80045767,
+      "seconds": 3.05,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は青ジャージの救護コーチ。外見は青ジャージの救護コーチ。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ラストじゅうメートル、加速して！",
+      "raw": {
+        "passed": false,
+        "transcript": "ラスト10メートル 加速して",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 3.05,
+        "rms": 0.10920052975416183,
+        "peak": 0.9964099526405334,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.777229905128479
+          },
+          {
+            "text": "スト",
+            "start": 0.38,
+            "end": 0.62,
+            "probability": 0.9975883960723877
+          },
+          {
+            "text": "10",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9267861247062683
+          },
+          {
+            "text": "メ",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.6491048336029053
+          },
+          {
+            "text": "ート",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9958989024162292
+          },
+          {
+            "text": "ル",
+            "start": 1.14,
+            "end": 1.8,
+            "probability": 0.9981254935264587
+          },
+          {
+            "text": " 加",
+            "start": 1.96,
+            "end": 2.04,
+            "probability": 0.9941217303276062
+          },
+          {
+            "text": "速",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.9998435974121094
+          },
+          {
+            "text": "して",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.9963562488555908
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.240437,
+            "end": 1.811937
+          }
+        ],
+        "last_sound": 2.46,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ラスト10メートル 加速して",
+        "reading": "らすと10めーとるかそくして",
+        "expected_reading": "らすとじゅうめーとるかそくして",
+        "exact": false,
+        "duration": 3.05,
+        "rms": 0.09765268862247467,
+        "peak": 0.8344149589538574,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ラ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.755905270576477
+          },
+          {
+            "text": "スト",
+            "start": 0.4,
+            "end": 0.62,
+            "probability": 0.9963945746421814
+          },
+          {
+            "text": "10",
+            "start": 0.62,
+            "end": 0.84,
+            "probability": 0.9190760850906372
+          },
+          {
+            "text": "メ",
+            "start": 0.84,
+            "end": 1.02,
+            "probability": 0.6397829055786133
+          },
+          {
+            "text": "ート",
+            "start": 1.02,
+            "end": 1.14,
+            "probability": 0.9946814179420471
+          },
+          {
+            "text": "ル",
+            "start": 1.14,
+            "end": 1.78,
+            "probability": 0.9978043437004089
+          },
+          {
+            "text": " 加",
+            "start": 2.0,
+            "end": 2.04,
+            "probability": 0.9944165945053101
+          },
+          {
+            "text": "速",
+            "start": 2.04,
+            "end": 2.22,
+            "probability": 0.999828577041626
+          },
+          {
+            "text": "して",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.9954440593719482
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.231146,
+            "end": 1.814604
+          }
+        ],
+        "last_sound": 2.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f9ed4131c2135f635f276415a52641322c2875f19370e13063193ca48f696ea3",
+      "sha256": "27f0f6a0d825aab05539433dda6a62bcc833b636760f9fa959bae90762b97c16"
+    },
+    "vacation-hs_16-skill-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/skill.ogg",
+      "text": "特別メニュー！砂浜百本勝負だ！",
+      "speaker": "ENEMY_VACATION_HS_16",
+      "gender": "male",
+      "seed": 1714038937,
+      "seconds": 4.17,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は縞シャツの体育教官。外見は縞シャツの体育教官。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "特別メニュー！砂浜ひゃっぽん勝負だ！",
+      "raw": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃっぽんしょうぶだ",
+        "exact": false,
+        "duration": 4.17,
+        "rms": 0.13680419325828552,
+        "peak": 0.9931203126907349,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.9133965373039246
+          },
+          {
+            "text": "メ",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9862006306648254
+          },
+          {
+            "text": "ニ",
+            "start": 0.9,
+            "end": 1.0,
+            "probability": 0.9993482232093811
+          },
+          {
+            "text": "ュ",
+            "start": 1.0,
+            "end": 1.52,
+            "probability": 0.9999434947967529
+          },
+          {
+            "text": "ー",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.997603714466095
+          },
+          {
+            "text": " 砂",
+            "start": 1.98,
+            "end": 2.1,
+            "probability": 0.9904502332210541
+          },
+          {
+            "text": "浜",
+            "start": 2.1,
+            "end": 2.38,
+            "probability": 0.9984705746173859
+          },
+          {
+            "text": "100",
+            "start": 2.38,
+            "end": 2.76,
+            "probability": 0.7450950145721436
+          },
+          {
+            "text": "本",
+            "start": 2.76,
+            "end": 3.06,
+            "probability": 0.9872373342514038
+          },
+          {
+            "text": "勝",
+            "start": 3.06,
+            "end": 3.32,
+            "probability": 0.9817681312561035
+          },
+          {
+            "text": "負",
+            "start": 3.32,
+            "end": 3.5,
+            "probability": 0.9993902146816254
+          },
+          {
+            "text": "だ",
+            "start": 3.5,
+            "end": 3.68,
+            "probability": 0.9474902749061584
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.050333,
+            "end": 1.659875
+          }
+        ],
+        "last_sound": 3.72,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "特別メニュー 砂浜100本勝負だ",
+        "reading": "とくべつめにゅーすなはま100ほんしょうぶだ",
+        "expected_reading": "とくべつめにゅーすなはまひゃっぽんしょうぶだ",
+        "exact": false,
+        "duration": 4.17,
+        "rms": 0.12613670527935028,
+        "peak": 0.8190199136734009,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "特別",
+            "start": 0.0,
+            "end": 0.64,
+            "probability": 0.9007888436317444
+          },
+          {
+            "text": "メ",
+            "start": 0.64,
+            "end": 0.9,
+            "probability": 0.9867056012153625
+          },
+          {
+            "text": "ニ",
+            "start": 0.9,
+            "end": 1.0,
+            "probability": 0.9990885257720947
+          },
+          {
+            "text": "ュ",
+            "start": 1.0,
+            "end": 1.52,
+            "probability": 0.9999339580535889
+          },
+          {
+            "text": "ー",
+            "start": 1.52,
+            "end": 1.8,
+            "probability": 0.9974285960197449
+          },
+          {
+            "text": " 砂",
+            "start": 1.98,
+            "end": 2.1,
+            "probability": 0.9891556203365326
+          },
+          {
+            "text": "浜",
+            "start": 2.1,
+            "end": 2.38,
+            "probability": 0.9986077547073364
+          },
+          {
+            "text": "100",
+            "start": 2.38,
+            "end": 2.76,
+            "probability": 0.7787622213363647
+          },
+          {
+            "text": "本",
+            "start": 2.76,
+            "end": 3.04,
+            "probability": 0.986531674861908
+          },
+          {
+            "text": "勝",
+            "start": 3.04,
+            "end": 3.32,
+            "probability": 0.9846628904342651
+          },
+          {
+            "text": "負",
+            "start": 3.32,
+            "end": 3.5,
+            "probability": 0.9993309080600739
+          },
+          {
+            "text": "だ",
+            "start": 3.5,
+            "end": 3.68,
+            "probability": 0.9544183611869812
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.080333,
+            "end": 1.690562
+          }
+        ],
+        "last_sound": 3.72,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
+      "sha256": "84e4532040a1dfb6f57865ce30fdbbede6a385bdb51c0872abebb125b263460e"
     }
   },
   "remaining": 367
