@@ -10,8 +10,8 @@ import './islandLodge.css';
 
 type BookmarkResult='saved'|'removed'|'stale'|'unavailable'|'save-failed';
 type BuildResult='built'|'already-built'|'stale'|'save-failed';
-export function IslandLodgeAtHall({lang,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children}:{
- lang:0|1|2;lowQuality:boolean;onSurvey?:(selection?:LodgeSiteSelection)=>LodgeSiteSnapshot|null;
+export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children}:{
+ lang:0|1|2;avatar?:import("./islandHeroes").IslandAvatar;lowQuality:boolean;onSurvey?:(selection?:LodgeSiteSelection)=>LodgeSiteSnapshot|null;
  onBookmark?:(change:LodgeBookmarkChange)=>BookmarkResult;onBuild?:(claim:LodgeConstructionConsent)=>BuildResult;
  construction?:LodgeConstructionPreview['code'];onExit?:()=>void;guestStay?:ReactNode;children?:ReactNode;
 }){
@@ -126,7 +126,7 @@ export function IslandLodgeAtHall({lang,lowQuality,onSurvey,onBookmark,onBuild,c
    {LODGE_ROOM_THEMES.map(id=><button type="button" key={id} data-island-lodge-theme-choice={id}
     aria-pressed={theme===id} onClick={()=>setTheme(id)}>{LODGE_ROOM_DETAILS[id].name[lang]}</button>)}
   </div>}
-  <IslandLodgeView key={area} scene={area} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
+  <IslandLodgeView key={area} scene={area} avatar={avatar} lang={lang} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
    postcardLabel={onExit&&area==='reception'?L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき'):undefined}
    label={isRoom?current.image[lang]:L('ベルを置いたミント色の受付台','Mint reception counter with a bell','ベルを おいた ミントいろの うけつけだい')}/>
   {isRoom?<div role="status" data-island-lodge-current-theme={theme}>

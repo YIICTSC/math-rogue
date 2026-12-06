@@ -1,3 +1,20 @@
+import type {Season} from './engine';
+
+export const GARDEN_SHRUBS={
+ azalea:{label:['ツツジ','Azalea','ツツジ'],season:'spring',ink:'#ed719a'},
+ hydrangea:{label:['アジサイ','Hydrangea','アジサイ'],season:'summer',ink:'#81a5ee'},
+ osmanthus:{label:['キンモクセイ','Sweet osmanthus','キンモクセイ'],season:'autumn',ink:'#edaa43'},
+ camellia:{label:['ツバキ','Camellia','ツバキ'],season:'winter',ink:'#dc5274'},
+} as const satisfies Record<string,{label:readonly [string,string,string];season:Season;ink:string}>;
+export type GardenShrubId=keyof typeof GARDEN_SHRUBS;
+export type GardenShrub={species:GardenShrubId;planted:number;firstWater:number;watered:number};
+export const GARDEN_SHRUB_IDS=Object.keys(GARDEN_SHRUBS) as GardenShrubId[];
+export const GARDEN_SHRUB_PRICE=12;
+export const SHRUB_SEASONS=['spring','summer','autumn','winter'] as const satisfies readonly Season[];
+export const isShrub=(v:unknown):v is GardenShrubId=>typeof v==='string'&&Object.hasOwn(GARDEN_SHRUBS,v);
+export const shrubMature=(p:GardenShrub,day:number)=>p.firstWater>0&&day-p.firstWater>=2;
+export const shrubBloomed=(p:GardenShrub,day:number,season:Season)=>shrubMature(p,day)&&GARDEN_SHRUBS[p.species].season===season;
+
 export const GARDEN_SPECIES={
  cosmos:['コスモス','Cosmos','コスモス'],
  tulip:['チューリップ','Tulip','チューリップ'],
@@ -21,7 +38,7 @@ export const FLOWER_DOOR={x:3,z:6};
 export const GARDEN_PRICE=9;
 export const gardenKey=(species:GardenSpecies,color:GardenColor)=>species+':'+color;
 export type GardenPlant={species:GardenSpecies;color:GardenColor;planted:number;watered:number;firstWater:number;parent:boolean};
-export type FlowerGarden={version:1;maxDay:number;plants:Record<string,GardenPlant>;discovered:string[]};
+export type FlowerGarden={version:1;maxDay:number;plants:Record<string,GardenPlant>;discovered:string[];shrubs?:Record<string,GardenShrub>;stamps?:Season[]};
 export const isSpecies=(v:unknown):v is GardenSpecies=>typeof v==='string'&&Object.hasOwn(GARDEN_SPECIES,v);
 export const isColor=(v:unknown):v is GardenColor=>typeof v==='string'&&Object.hasOwn(GARDEN_COLORS,v);
 const data=(v:unknown):v is Record<string,unknown>=>Boolean(v&&typeof v==='object'&&!Array.isArray(v));
@@ -40,6 +57,22 @@ export function parseFlowerGarden(raw:unknown):FlowerGarden|undefined{
    t.parent!==!(BASE_COLORS as readonly string[]).includes(t.color))return;
   plants[id]={species:t.species,color:t.color,planted:t.planted,watered:t.watered,firstWater:t.firstWater,parent:t.parent};
  }
- return {version:1,maxDay:raw.maxDay,plants,discovered:[...raw.discovered].sort()};
+ const shrubs:Record<string,GardenShrub>={};
+ if(raw.shrubs!==undefined){
+  if(!data(raw.shrubs))return;
+  for(const [id,t] of Object.entries(raw.shrubs)){
+   if(!/^[0-8]$/.test(id)||Object.hasOwn(plants,id)||!data(t)||!isShrub(t.species)||!num(t.planted,1,raw.maxDay)||
+     !num(t.watered,0,raw.maxDay)||!num(t.firstWater,0,t.watered)||(t.watered===0)!==(t.firstWater===0)||t.firstWater>0&&t.firstWater<t.planted)return;
+   shrubs[id]={species:t.species,planted:t.planted,watered:t.watered,firstWater:t.firstWater};
+  }
+ }
+ const list=raw.stamps;
+ if(list!==undefined&&(!Array.isArray(list)||list.length>4||new Set(list).size!==list.length||!list.every(x=>SHRUB_SEASONS.some(s=>s===x))))return;
+ const stamps=Array.isArray(list)?SHRUB_SEASONS.filter(s=>list.includes(s)):[];
+ return {version:1,maxDay:raw.maxDay,plants,discovered:[...raw.discovered].sort(),...(Object.keys(shrubs).length?{shrubs}:{}),...(stamps.length?{stamps}:{})};
 }
-export const sameFlowerGarden=(a:FlowerGarden|undefined,b:FlowerGarden|undefined)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+export function sameFlowerGarden(a:FlowerGarden|undefined,b:FlowerGarden|undefined){
+ if(a===undefined||b===undefined)return a===b;
+ const left=parseFlowerGarden(a),right=parseFlowerGarden(b);
+ return Boolean(left&&right&&JSON.stringify(left)===JSON.stringify(right));
+}

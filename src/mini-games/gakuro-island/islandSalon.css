@@ -1,0 +1,31 @@
+@import './islandCamp.css';
+@media(min-width:581px) and (min-height:481px){
+ .island-salon .island-store-view[data-civic-room=salon] .island-store-webgl{height:clamp(230px,59dvh,610px);}
+}
+.island-salon button[aria-pressed=true]{outline:2px solid #668575;background:#f2e6b4;}
+.island-salon .island-dino-content{background:#e8edda;border-color:#adbd9e}
+.island-salon .island-dino-card{background:#faf5e6;border-color:#c9c8b7}
+/* Keep the genuinely blank lower-left touch area above the sheet background;
+   only the card contents scroll. This intentionally outranks the full-room padding. */
+@media(pointer:coarse),(max-width:580px),(max-height:480px){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=salon]{
+  display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:max(7.45rem,env(safe-area-inset-bottom));
+ }
+ .island-dino-wing.island-salon.island-camp{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);}
+ .island-salon .island-dino-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:.4rem;}
+}
+@media(max-width:580px) and (orientation:portrait){
+ .island-dino-wing.island-salon.island-camp{grid-template-rows:auto minmax(0,1fr);}
+ .island-salon .island-store-view{max-height:min(25dvh,14rem);}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=salon]{padding-bottom:max(6.2rem,env(safe-area-inset-bottom));}
+ .island-salon .island-dino-stage{position:static;}
+}
+.salon-picks{display:flex;gap:.36rem;flex-wrap:wrap;margin-block:.36rem;}
+.salon-picks button{min-height:2.75rem;}
+
+.salon-picks button span{display:inline-block;width:.9em;height:.9em;border-radius:.2em;border:1px solid #647585}
+.salon-picks p{flex-basis:100%;margin:.12rem 0}
+.island-salon .island-dino-content{background:#f3e5eb;border-color:#a6c5ba}
+.island-salon .island-dino-card{background:#fff3ed;border-color:#c4ac99}

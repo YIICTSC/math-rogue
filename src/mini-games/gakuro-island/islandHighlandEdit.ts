@@ -11,13 +11,14 @@ export type HighlandEditCode='raised'|'lowered'|'invalid-tile'|'occupied'|'would
 export type HighlandEditResult={state:IslandState;code:HighlandEditCode};
 
 /** Pure preview/commit candidate. The caller applies a success only after persistence. */
-export function applyIslandHighlandEdit(before:IslandState,action:IslandHighlandAction):HighlandEditResult {
+export function applyIslandHighlandEdit(before:IslandState,action:IslandHighlandAction,square=false):HighlandEditResult {
  const fail=(code:HighlandEditCode)=>({state:before,code});
  if(before.bambooExpedition.active)return fail('away');
  if(before.highlandRamp&&isIslandHighlandUpperSurface(before,before.position))return fail('would-block');
  if(!action||(action.kind!=='raise'&&action.kind!=='lower')||!isHighlandPoint(action.point))return fail('invalid-tile');
  const {position}=before,{point}=action;
- if(Math.abs(position.x-point.x)+Math.abs(position.z-point.z)!==1)return fail('too-far');
+ const dx=Math.abs(position.x-point.x),dz=Math.abs(position.z-point.z);
+ if((square?Math.max(dx,dz):dx+dz)!==1)return fail('too-far');
  const ctx=islandHighlandContext(before);
  if(!ctx)return fail('invalid-layout');
  const current=before.raisedTerrain??[];

@@ -4,6 +4,7 @@ import type {IslandState} from './engine';
 import {islandBankLimit,islandBankWindow,prepareIslandBankTransfer,type BankFailure,type BankTicket} from './islandBankActions';
 import {ISLAND_BANK_HOURS,type BankAction} from './islandBankData';
 import './islandBank.css';
+import {IslandCounterRoom,type CounterView} from './IslandCounterRoom';
 
 const title=['島の銀行','Island bank','しまの ぎんこう'] as const;
 const verbs={deposit:['預ける','Deposit','あずける'],withdraw:['引き出す','Withdraw','ひきだす']} as const;
@@ -16,7 +17,7 @@ const message={
  done:['通帳に記録しました。','Your passbook has been updated.','つうちょうに きろくしたよ。'],
 } as const;
 
-export function IslandBank({state,lang,onApply,onBack}:{state:IslandState;lang:0|1|2;onApply:(t:BankTicket)=>BankFailure|'done';onBack:()=>void}){
+export function IslandBank({state,lang,onApply,onBack,...view}:{state:IslandState;lang:0|1|2;onApply:(t:BankTicket)=>BankFailure|'done';onBack:()=>void}&CounterView){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [action,choose]=useState<BankAction>('deposit'),[raw,input]=useState(''),[ticket,confirm]=useState<BankTicket>();
  const [status,setStatus]=useState<keyof typeof message>();
@@ -29,7 +30,7 @@ export function IslandBank({state,lang,onApply,onBack}:{state:IslandState;lang:0
   if('code' in result){setStatus(result.code);return;}
   confirm(result.ticket);setStatus(undefined);
  };
- return <section className="island-bank" data-island-bank={open?'open':'closed'}>
+ return <IslandCounterRoom kind="bank" state={state} lang={lang} open={open} {...view}><section className="island-bank" data-island-bank={open?'open':'closed'}>
   <div className="island-bank-counter">
    <div>
     <span className="island-bank-badge"><Landmark size={16}/>{title[lang]}</span>
@@ -37,17 +38,7 @@ export function IslandBank({state,lang,onApply,onBack}:{state:IslandState;lang:0
     <p>{L('窓口係ノノ：島コインだけをお預かりします。手数料・利息はありません。','Nono the teller: Island coins only. No fees or interest.','まどぐちの ノノ：しまコインだけ あずかるよ。へったり ふえたり しないよ。')}</p>
     <p className="island-bank-hours"><Clock3 size={16}/>{ISLAND_BANK_HOURS.open}:00–{ISLAND_BANK_HOURS.close}:00 · {time(minute)} · {open?L('営業中','Open','あいています'):L('窓口終了','Closed','しまっています')}</p>
    </div>
-   <svg viewBox="0 0 170 112" aria-hidden="true" className="island-bank-art">
-    <rect x="12" y="12" width="146" height="90" rx="19" fill="#d4eddd"/>
-    <path d="M23 75h124v21H23z" fill="#afd2bc"/><rect x="105" y="27" width="34" height="48" rx="6" fill="#649389"/>
-    <rect x="111" y="34" width="22" height="33" rx="4" fill="#bfded0"/>
-    <path d="M115 50h14m-7-7v14" stroke="#447569" strokeWidth="3" strokeLinecap="round"/>
-    <path d="M54 64L39 46q-3-11 7-10l16 11h9l15-11q10-1 7 10L79 65" fill="#c2784f"/>
-    <ellipse cx="66" cy="61" rx="23" ry="19" fill="#e2a96d"/><path d="M47 62q10-2 19 11 10-12 19-11-6 16-19 16-14 0-19-16" fill="#fff3d4"/>
-    <circle cx="58" cy="59" r="2" fill="#403632"/><circle cx="74" cy="59" r="2" fill="#403632"/><circle cx="66" cy="67" r="2.5" fill="#403632"/>
-    <rect x="30" y="75" width="99" height="17" rx="5" fill="#a97855"/><path d="M35 78h90" stroke="#f1c498" strokeWidth="3" strokeLinecap="round"/>
-    <ellipse cx="137" cy="78" rx="10" ry="6" fill="#b68130"/><ellipse cx="137" cy="76" rx="10" ry="6" fill="#f6cc65"/>
-   </svg>
+
   </div>
   <dl className="island-bank-balances"><div><dt><Coins size={17}/>{L('手持ち','Wallet','もっている コイン')}</dt><dd data-bank-wallet>{number(state.coins)}</dd></div>
    <div><dt><Landmark size={17}/>{L('預けたコイン','Savings','あずけた コイン')}</dt><dd data-bank-balance>{number(state.bank?.balance??0)}</dd></div></dl>
@@ -75,6 +66,6 @@ export function IslandBank({state,lang,onApply,onBack}:{state:IslandState;lang:0
     <small>{L('残高','Balance','のこり')} {number(receipt.balance)}</small>
    </li>)}</ol>:<p>{L('取引するたびに、ここに記録されます。','Transfers will appear here.','コインを あずけたり ひきだしたり すると、ここに のるよ。')}</p>}
   </section>
-  <button type="button" data-bank-return onClick={onBack}><ArrowLeft size={16}/>{L('工作台へ戻る','Back to the workshop','こうさくだいへ もどる')}</button>
- </section>;
+  <button type="button" data-bank-return onClick={onBack}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
+ </section></IslandCounterRoom>;
 }

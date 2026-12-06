@@ -36,10 +36,28 @@ assert.equal(edit.shopLayout,'legacy');
 assert.deepEqual(edit.customPaths,{'8,14':'stone'});
 const noMoreEdit=e.readIslandSave(e.writeIslandSave({...edit,customPaths:{}}));
 assert.equal(noMoreEdit.shopLayout,'legacy','A previously preserved island cannot move unexpectedly after an edit is removed');
-for(const seed of ['clover-shores','pearl-lagoon',...Array.from({length:80},(_,i)=>'shop-preserve-'+i)]){
+for(const seed of ['sunrise-mile','clover-shores']){
+ const fresh=e.createIsland({...setup,seed}),legacyBase=e.getIslandForState({...fresh,shopLayout:'legacy'}),shifted=e.getIslandForState(fresh);
+ const hall=shifted.entities.find(p=>p.id==='hall'),newMarket=market(shifted),oldMarket=market(legacyBase);
+ assert.equal(fresh.shopLayout,'south-one');
+ assert.equal(newMarket.x,oldMarket.x);
+ assert.equal(newMarket.z,oldMarket.z+1);
+ assert.equal(newMarket.z-hall.z,3,'Same hall-to-shop spacing as Ribbon River');
+ assert.deepEqual(e.islandHomeEntrance(shifted),e.islandHomeEntrance(legacyBase));
+ assert.deepEqual(e.islandFarmSoil(shifted),e.islandFarmSoil(legacyBase));
+ const {shopLayout,...original}=fresh;
+ assert.equal(parse(original).shopLayout,'south-one');
+ assert.equal(parse({...original,position:point(newMarket)}).shopLayout,'legacy');
+ const id=newMarket.x+','+newMarket.z;
+ const preservingEdit=parse({...original,customPaths:{[id]:'stone'}});
+ assert.equal(preservingEdit.shopLayout,'legacy');
+ assert.deepEqual(preservingEdit.customPaths,{[id]:'stone'});
+ assert.equal(e.getIslandForState(preservingEdit).width,shifted.width);
+}
+for(const seed of ['pearl-lagoon',...Array.from({length:80},(_,i)=>'shop-preserve-'+i)]){
  const s=e.createIsland({...setup,seed});
  assert.equal(s.shopLayout,undefined);
  assert.equal(e.getIslandForState(s),e.getIsland(seed));
  assert.equal(e.getIslandForState({...s,shopLayout:'south-one'}),e.getIsland(seed));
 }
-console.log('PASS ribbon-river shop +Z, old position and path kept, shop reachable, 82 other seeds unchanged');
+console.log('PASS Ribbon, Sunrise and Clover shop +Z (spacing: 3), legacy protected positions/paths kept, unrelated 81 seeds retain market placement');

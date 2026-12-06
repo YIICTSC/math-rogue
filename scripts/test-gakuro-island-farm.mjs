@@ -84,3 +84,27 @@ for(let i=0;i<20;i++){
  assert.deepEqual(m.readIslandSaveWithBackup('bad',raw),prepared);
 }
 console.log('PASS 20 islands: six reachable plots, starter, seed shop, original starter crops and recipes, day guard, backup/migration');
+
+// All nine crops can be harvested across all four seasons, including old saves.
+const preferred={tomato:'summer',carrot:'autumn',tomisatoWatermelon:'summer',potato:'spring',pumpkin:'autumn',
+ sweetCorn:'summer',cabbage:'winter',strawberry:'spring',eggplant:'summer'};
+const seasonStarts={spring:3,summer:8,autumn:15,winter:22};
+for(const crop of m.CROP_IDS)for(const [season,day] of Object.entries(seasonStarts)){
+ const fresh=m.createIsland({seed:'ribbon-river',name:'とみさと島',playerName:'みずき',mode:'play'});
+ const {id,x,z}=m.farmPlots(fresh)[0],expected=season===preferred[crop]?2:1;
+ const state=m.readIslandSave(m.writeIslandSave({...fresh,position:{x,z},clockMinutes:(day-1)*1440+660,farmDay:day,
+  farmPlants:{[id]:{crop,plantedDay:day-m.CROP_CATALOG[crop].wateringDays+1,waterings:m.CROP_CATALOG[crop].wateringDays,lastWaterDay:day}},farmWatered:{[id]:day}}));
+ assert.equal(m.getConditions(state).season,season);
+ const result=m.harvestCrop(state,id);
+ assert.equal(result.harvestCount,expected);
+ const saved=m.readIslandSave(m.writeIslandSave(result.state));
+ assert.equal(saved.inventory[crop],expected);
+ assert.equal(m.harvestCrop(saved,id).code,'empty');
+ const nearFull={...state,inventory:{...state.inventory,[crop]:998}};
+ assert.equal(m.harvestCrop(nearFull,id).state.inventory[crop],999);
+ const full={...nearFull,inventory:{...nearFull.inventory,[crop]:999}};
+ assert.equal(m.harvestCrop(full,id).state,full);
+ const rolled={...state,clockMinutes:state.clockMinutes-1440};
+ if(day>1)assert.equal(m.harvestCrop(rolled,id).state,rolled);
+}
+console.log('PASS 36 crop/season combinations, seasonal yield, inventory cap, no duplicate and save round trip');

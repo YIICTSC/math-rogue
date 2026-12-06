@@ -8,14 +8,14 @@ import {isIslandHighlandTile} from './islandHighlandTopology';
 import {islandPathTargetIssue,placeIslandPath,removeIslandPath,PATH_STYLES,type IslandPath,type PathCode} from './islandPaths';
 
 export const ISLAND_PATH_HISTORY_LIMIT=20;
-export const ISLAND_PATH_BATCH_LIMIT=5;
+export const ISLAND_PATH_BATCH_LIMIT=9;
 const INVENTORY_LIMIT=999;
 type Identity=Pick<IslandState,'seed'|'mode'|'createdAt'>;
 interface PathEdit {
   readonly path:Readonly<IslandPath>;
   readonly kind:'placed'|'removed';
 }
-type PathEntry=readonly PathEdit[];
+type PathEntry=Readonly<{edits:readonly PathEdit[];square:boolean}>;
 export interface IslandPathHistory {
   readonly owner:Identity|null;
   readonly past:readonly PathEntry[];
@@ -36,26 +36,31 @@ const protectedTile=(state:IslandState,p:IslandPoint)=>
   isIslandPondTile(state,p)||isIslandChannelTile(state,p)||isIslandOutdoorOccupied(state,p)||isIslandHighlandTile(state,p);
 
 export function editIslandPath(state:IslandState,history:IslandPathHistory,position:IslandPoint,style:string|null):PathHistoryResult {
-  return editIslandPathBatch(state,history,[position],style);
+  return editIslandPathPlan(state,history,[{position,style}],false);
 }
 
 // Stage the whole selection in memory and commit once in the caller. No failed
 // selection returns an intermediate state or partially consumes resources.
 export function editIslandPathBatch(state:IslandState,history:IslandPathHistory,positions:readonly IslandPoint[],style:string|null):PathHistoryResult {
+  return editIslandPathPlan(state,history,positions.map(position=>({position,style})));
+}
+type PathPlan=readonly Readonly<{position:IslandPoint;style:string|null}>[];
+export function editIslandPathPlan(state:IslandState,history:IslandPathHistory,plan:PathPlan,square=true):PathHistoryResult {
   if(!ownerMatches(state,history.owner))return reject(state,history,'history-conflict');
-  if(!positions.length||positions.length>ISLAND_PATH_BATCH_LIMIT||
-     new Set(positions.map(p=>`${p.x},${p.z}`)).size!==positions.length)return reject(state,history,'invalid-batch');
+  if(!plan.length||plan.length>ISLAND_PATH_BATCH_LIMIT||
+     new Set(plan.map(({position:p})=>`${p.x},${p.z}`)).size!==plan.length||
+     plan.some(({style})=>(style===null)!==(plan[0].style===null)))return reject(state,history,'invalid-batch');
   let candidate=state;
   const edits:PathEdit[]=[];
-  for(const position of positions){
+  for(const {position,style} of plan){
     if(protectedTile(candidate,position))return reject(state,history,'occupied');
-    const result=style===null?removeIslandPath(candidate,position):placeIslandPath(candidate,position,style);
+    const result=style===null?removeIslandPath(candidate,position,square):placeIslandPath(candidate,position,style,square);
     if((result.code!=='placed'&&result.code!=='removed')||!result.path)return reject(state,history,result.code,result.path);
     edits.push({kind:result.code,path:Object.freeze({...result.path})});
     candidate=result.state;
   }
   const owner=history.owner??{seed:state.seed,createdAt:state.createdAt,mode:state.mode};
-  return {state:candidate,history:{owner,past:[...history.past,Object.freeze(edits)].slice(-ISLAND_PATH_HISTORY_LIMIT),future:[]},
+  return {state:candidate,history:{owner,past:[...history.past,Object.freeze({edits:Object.freeze(edits),square})].slice(-ISLAND_PATH_HISTORY_LIMIT),future:[]},
     code:edits[0].kind,path:edits[0].path,count:edits.length};
 }
 
@@ -67,8 +72,8 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
   // point is blocked, stale, out of reach or cannot be charged/refunded.
   let energy=state.energy,inventory=state.inventory;
   const customPaths={...state.customPaths};
-  for(const {path,kind} of entry){
-    const issue=islandPathTargetIssue(state,path);
+  for(const {path,kind} of entry.edits){
+    const issue=islandPathTargetIssue(state,path,entry.square);
     if(issue)return reject(state,history,issue,path);
     if(protectedTile(state,path))return reject(state,history,'occupied',path);
     const putting=undo?kind==='removed':kind==='placed';
@@ -91,7 +96,7 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
   const next:IslandPathHistory=undo
     ?{owner:history.owner,past:history.past.slice(0,-1),future:[...history.future,entry]}
     :{owner:history.owner,past:[...history.past,entry],future:history.future.slice(0,-1)};
-  return {state:{...state,energy,inventory,customPaths},history:next,code:undo?'undone':'redone',path:entry[0].path,count:entry.length};
+  return {state:{...state,energy,inventory,customPaths},history:next,code:undo?'undone':'redone',path:entry.edits[0].path,count:entry.edits.length};
 }
 export const undoIslandPath=(state:IslandState,history:IslandPathHistory)=>replay(state,history,true);
 export const redoIslandPath=(state:IslandState,history:IslandPathHistory)=>replay(state,history,false);

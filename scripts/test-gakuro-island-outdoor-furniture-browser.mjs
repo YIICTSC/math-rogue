@@ -76,7 +76,7 @@ try{
      if(edit(ready,{kind:'place',point:bench,fixture:'outdoor-bench'}).code!=='placed'||
         edit(ready,{kind:'place',point:lamp,fixture:'outdoor-lantern'}).code!=='placed')continue;
      localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(ready));
-     localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
      return {a,b,bench,lamp,center:{x:center.x,z:center.z},initialFixtures,further};
     }
    }

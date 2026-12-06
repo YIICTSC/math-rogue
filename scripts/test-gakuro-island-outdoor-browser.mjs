@@ -41,7 +41,7 @@ try{
       p.editIslandPond(before,[],target,'dig').code!=='dug')continue;
     state.position={x:bank.x,z:bank.z};
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
     return {bank:state.position,target,direction};
    }
   }

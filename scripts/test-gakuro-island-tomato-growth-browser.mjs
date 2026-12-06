@@ -48,7 +48,7 @@ try{
     }
     s.inventory.tomatoSeed=1;s.inventory.carrotSeed=1;s.inventory.wateringCan=1;s.energy=15;
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
    },{key,low:spec.quality==='low'});
    await page.reload();await card.waitFor();
    const act=(button)=>touch?button.tap():button.click();

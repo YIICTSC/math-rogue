@@ -44,7 +44,7 @@ try{
      s.lodgeConstruction={version:1,origin:p.plan.origin};s.lodgeBookmark=p.plan.origin;s.lodgeStay={day:1,theme:'lamplight'};
      const survey=move.surveyIslandLodgeMoves(s);if(!survey?.choices.length)continue;
      localStorage.setItem(key,e.writeIslandSave(s));
-     localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
      return {before:survey.before,after:survey.choices[0],start:s.position};
     }
     throw Error('No fixture island with an alternate lot');

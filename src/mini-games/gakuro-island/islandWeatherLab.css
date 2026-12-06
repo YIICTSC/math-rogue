@@ -1,0 +1,13 @@
+.island-weather-lab .island-dino-count b{background:#e6f0ec;color:#25596a}
+.lab-progress{display:flex;flex-wrap:wrap;gap:.28rem;margin:0;padding:0;list-style:none}
+.lab-progress li{font-weight:720;padding:.27rem .46rem;background:#eaf1ed;border:1px solid #9bb8b7;border-radius:.64rem}
+.lab-progress li[aria-current]{outline:2px solid #5a8293;outline-offset:1px}
+.lab-progress li[data-lab-complete=true]{background:#d7e8ca;color:#245b46}
+.lab-instrument{display:flex;align-items:center;gap:.55rem;background:#e6f0ed;color:#254d68;border-radius:.66rem;padding:.4rem .55rem}
+.lab-instrument svg{flex:none;width:3.65rem;height:3.65rem}
+.lab-journal{border:1px solid #a5bdbc;background:#edf3e6;border-radius:.75rem;padding:.4rem .58rem}
+.lab-journal summary{font-weight:800;cursor:pointer;padding:.3rem 0}
+.lab-journal ul{padding:0 1.1rem;margin:.3rem 0}
+.lab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.island-weather-lab [data-lab-music]{display:inline-flex;align-items:center;gap:.4rem;min-height:2.6rem}
+.lab-instrument .lab-gauge{height:clamp(6rem,15dvh,7.25rem);width:auto}

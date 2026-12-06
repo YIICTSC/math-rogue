@@ -36,7 +36,7 @@ try{
   });
   await page.clock.setFixedTime(new Date('2026-11-23T04:00:00Z'));
   await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+route+'?lang='+(ja?'ja':'en'));
-  if(proof&&variant==='built'&&!touch)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality','normal'));
+  if(proof&&variant==='built'&&!touch)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal'));
   await page.locator('[data-mini-game-id=GAKURO_ISLAND]').waitFor();
   const plan=await page.evaluate(async variant=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');

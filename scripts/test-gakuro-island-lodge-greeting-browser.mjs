@@ -70,7 +70,7 @@ try{
         ...built.state,position:front,customPaths:{[footprint[0].x+','+footprint[0].z]:'dirt'}};
       const raw=e.writeIslandSave(selected);
       localStorage.setItem(e.ISLAND_SAVE_KEY,raw);
-      localStorage.setItem('learning-rogue:gakuro-island:quality',quality==='normal'?'normal':'low');
+      localStorage.setItem('learning-rogue:gakuro-island:quality:v2',quality==='normal'?'normal':'low');
       const away=variant==='greet'&&[[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']].find(([x,z])=>{
         const target={x:selected.position.x+x,z:selected.position.z+z};
         return Math.hypot(target.x-tip.x,target.z-tip.z)>1.55

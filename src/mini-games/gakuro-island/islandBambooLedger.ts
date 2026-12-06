@@ -39,13 +39,19 @@ function validate(state:IslandState,receipt:BambooTripReceipt):{trip:ActiveBambo
  return {trip};
 }
 
-export function departBambooExpedition(state:IslandState):BambooExpeditionResult {
+/** Read-only boarding gate shared by the pier's desk and the voyage commit. */
+export function bambooBoarding(state:IslandState):{code:'ready';day:number;dock:IslandPoint}|{code:Failure}{
  const day=getConditions(state).day,ledger=state.bambooExpedition;
- if(ledger.active)return reject(state,'active-trip');
- if(!validDay(day)||day<ledger.maxDay)return reject(state,'clock-rollback');
- if(day===ledger.lastDay)return reject(state,'already-sailed');
+ if(ledger.active)return {code:'active-trip'};
+ if(!validDay(day)||day<ledger.maxDay)return {code:'clock-rollback'};
+ if(day===ledger.lastDay)return {code:'already-sailed'};
  const dock=homeDock(state),world=getIslandForState(state);
- if(!dock||!canWalk(world,state.position)||dist(state.position,dock)>1)return reject(state,'need-home-dock');
+ if(!dock||!canWalk(world,state.position)||dist(state.position,dock)>1)return {code:'need-home-dock'};
+ return {code:'ready',day,dock};
+}
+export function departBambooExpedition(state:IslandState):BambooExpeditionResult {
+ const boarding=bambooBoarding(state);if(boarding.code!=='ready')return reject(state,boarding.code);
+ const {day,dock}=boarding;
  const trip=beginBambooTrip(tripOwner(state),day);
  if(!trip)return reject(state,'clock-rollback');
  return changeTrip({...state,position:dock},{...trip,day,revision:0,phase:'on-island'},'departed');

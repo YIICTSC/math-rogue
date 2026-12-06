@@ -43,13 +43,12 @@ try{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const state=e.createIsland({seed:'ribbon-river',name:'海の幸実験島',playerName:'しおかぜ',clockMode:'game',heroId:'high-school-warrior'});
     const world=e.getIsland(state.seed);
-    const hall=world.entities.find(t=>t.id==='hall');
-    const pos=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dz])=>({x:hall.x+dx,z:hall.z+dz})).find(p=>e.canWalk(world,p)&&e.interact({...state,position:p}).code==='hall');
+    const pos=e.islandFacilityDoor(world,'facility-museum');
     if(!pos)throw Error('No reach point for island hall');
     const seaDonations=mode==='cancel'?{manilaClam:true,abalone:true}:{manilaClam:true,scallop:true,seaStar:true,abalone:true};
     const snapshot={...state,position:pos,seaDonations};
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(snapshot));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',mode==='low'?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='low'?'low':'normal');
     return {seaDonations:snapshot.seaDonations,inventory:snapshot.inventory,energy:snapshot.energy};
    },{mode});
    await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
@@ -59,8 +58,7 @@ try{
    await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
    await page.getByRole('button',{name:/^つづきから/}).click();
    await page.locator('[data-island-phase=field]').waitFor();
-   await button('しらべる').click();
-   await button('博物館に入る').click();
+   await page.locator('[data-island-facility-entry=facility-museum]').click();
    const museum=page.locator('[data-island-museum]');
    const canvas=()=>museum.locator('[data-museum-renderer=webgl]');
    await canvas().locator('canvas').waitFor();

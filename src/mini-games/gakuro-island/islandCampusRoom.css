@@ -1,0 +1,29 @@
+.island-campus-room{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;padding:14px;--ink:#183e39;--accent:#316b5c;--paper:#eaf0df;color:var(--ink)}
+.island-campus-room.gym{--ink:#653b2c;--accent:#965642;--paper:#f5e7d2}
+.island-campus-stage{min-width:0;align-self:start;border-radius:15px;padding:11px;background:var(--ink);border:1px solid var(--accent);color:#fff2db;display:grid;gap:8px;justify-items:center}
+.island-campus-sign{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.island-campus-sign span{font-size:.75rem;letter-spacing:.11em;opacity:.9}
+.island-campus-stage svg{width:100%;display:block;max-height:355px}
+.island-campus-stage .island-stick{position:relative;width:68px;height:68px;border-radius:50%;touch-action:none}
+.island-campus-content{min-width:0;display:grid;gap:10px;align-content:start}
+.island-campus-content p,.island-campus-content h3{margin:0;line-height:1.45}
+.island-campus-info{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:11px;background:var(--paper);border:1px solid color-mix(in srgb,var(--accent) 47%,#f7efdb)}
+.island-campus-info small,.island-campus-content [data-campus-learned]{display:flex;gap:5px;align-items:center}
+.island-campus-passport{border:1px solid color-mix(in srgb,var(--accent) 65%,#f7efdb);border-radius:12px;padding:10px;background:var(--paper);display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:7px}
+.island-campus-passport b{font-variant-numeric:tabular-nums}
+.island-campus-passport div{display:flex;gap:6px;grid-column:1/-1}
+.island-campus-passport div span{display:grid;place-items:center;width:37px;height:37px;border:1px dashed var(--accent);border-radius:10px;color:var(--ink);font-size:.9rem;font-weight:800}
+.island-campus-passport div span[data-earned=true]{background:var(--accent);color:#fff6df;border-style:solid}
+.island-campus-card{display:grid;gap:8px;background:var(--paper);padding:10px;border:1px solid var(--accent);border-radius:12px}
+.island-campus-map-icons{display:flex;align-items:center;gap:9px}
+.island-campus-map-icons span{width:41px;height:35px;display:grid;place-items:center;color:#fff4d6;background:#276454;border-radius:6px;font-weight:bold}
+.island-campus-map-icons span:nth-child(2){background:#885a3a}.island-campus-map-icons span:nth-child(3){background:#3d587e}
+.island-campus-answers,.island-campus-run-actions{display:flex;flex-wrap:wrap;gap:7px}
+.island-campus-content button{min-height:44px}
+.island-campus-record{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.island-campus-record div{background:var(--paper);border-radius:7px;padding:6px 8px}
+.island-campus-record dt{font-size:.78rem}.island-campus-record dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.island-campus-content p[role=status]{background:var(--paper);border-left:3px solid var(--accent);padding:7px 9px;border-radius:3px}
+.island-campus-exit{justify-self:start}
+@media(max-width:580px) and (orientation:portrait){.island-campus-room{grid-template-columns:minmax(0,1fr);padding:8px}.island-campus-stage svg{max-height:190px}.island-campus-stage{gap:5px}}
+@media(max-height:480px) and (orientation:landscape){.island-campus-room{padding:7px;gap:8px}.island-campus-stage svg{max-height:162px}.island-campus-stage .island-stick{width:59px;height:59px}}

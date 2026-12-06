@@ -10,7 +10,7 @@ import './islandHome.css';
 import './islandVilla.css';
 
 const directions:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-export function IslandVilla({identity,lang,lowQuality,onBack}:{identity:VillaIdentity;lang:0|1|2;lowQuality:boolean;onBack:()=>void}){
+export function IslandVilla({identity,avatar,lang,lowQuality,onBack}:{identity:VillaIdentity;avatar?:import("./islandHeroes").IslandAvatar;lang:0|1|2;lowQuality:boolean;onBack:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [saved,setSaved]=useState(()=>{
   try{return {...loadIslandVilla(localStorage,identity),unavailable:false};}
@@ -82,7 +82,7 @@ export function IslandVilla({identity,lang,lowQuality,onBack}:{identity:VillaIde
    <p>{readonly?L('2つの家具を置いた、こむぎの読書の部屋。','Komugi’s reading nook, furnished with both pieces.','かぐを ふたつ おいた、こむぎの ほんを よむ へや。'):
     L('貸し出し家具を1つずつ置こう。家具は島の持ち物には入りません。','Place one of each loaned piece. Loans do not enter your island bag.','かりた かぐを ひとつずつ おこう。しまの もちものには はいらないよ。')}</p>
    <div className="island-home-layout">
-    <IslandHomeView room={ISLAND_VILLA_ROOM} furniture={plan.pieces} position={ISLAND_VILLA_ROOM.door} selected={readonly?null:tile} label={roomLabel} lowQuality={lowQuality}/>
+    <IslandHomeView room={ISLAND_VILLA_ROOM} avatar={avatar} furniture={plan.pieces} position={ISLAND_VILLA_ROOM.door} selected={readonly?null:tile} label={roomLabel} lowQuality={lowQuality}/>
     <div ref={grid} className="island-home-grid island-villa-grid" role="group" aria-label={L('別荘のマス','Villa tiles','べっそうの マス')}>
      {Array.from({length:25},(_,i)=>{
       const x=i%5,z=Math.floor(i/5);

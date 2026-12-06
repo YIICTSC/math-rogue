@@ -37,7 +37,7 @@ export function islandLodgeResourceReservation(state:IslandState):IslandTraversa
  if(!record||state.bambooExpedition.active)return visibleEverywhere;
  const {x,z}=state.position;
  const key=[state.seed,state.mode,state.createdAt,state.customPaths,state.customBridges,state.customPonds,state.customChannel,
-  state.outdoorFixtures,state.raisedTerrain,state.highlandRamp];
+  state.outdoorFixtures,state.raisedTerrain,state.highlandRamp,state.districtLayout,state.facilityConstruction,state.campusSite,state.parkSite,state.windHallSite,state.retailSite];
  const old=resourceReservations.get(record);
  if(old&&old.x===x&&old.z===z&&key.every((value,i)=>value===old.key[i]))return old.reserved;
  const view=inspectIslandLodgeConstruction(state);

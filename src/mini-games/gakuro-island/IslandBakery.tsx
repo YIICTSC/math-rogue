@@ -1,14 +1,20 @@
+import {IslandRecipeLearning} from './IslandRecipeLearning';
+import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Cookie,Flame,Timer,ShoppingBasket} from 'lucide-react';
-import type {IslandPoint,IslandState} from './engine';
+import {ISLAND_ITEMS,type IslandPoint,type IslandState} from './engine';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import IslandStick from './IslandStick';
 import {Preview} from './IslandKitchenVisual';
 import {BAKERY_DISH_IDS,DISH_CATALOG,CROP_CATALOG,type DishId} from './farmCatalog';
+import {PANTRY_STOCK,isPantryItem} from './islandKitchenFamilies';
 import {FRUIT,isFruit} from './orchardData';
 import {BAKERY_HOURS,BAKERY_SHOP,BAKING_SUPPLIES,PROOF_MINUTES,PROOF_OUTPUT,type BakingSupply} from './islandBakeryData';
 import {BAKERY_DOOR,BAKERY_STATIONS,atBakeryStation,bakeryWalkable,bakeryView,type BakeryAction,type BakeryCode} from './islandBakeryActions';
 import './islandBakery.css';
+import './islandDiningRoom.css';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
+import {IslandDiningTheme} from './IslandDiningTheme';
 const keys:Record<string,readonly [number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 const notices:Record<BakeryCode,readonly [string,string,string]>={
  bought:['材料を受け取りました。','Ingredients purchased.','ざいりょうを うけとったよ。'],
@@ -26,8 +32,8 @@ const notices:Record<BakeryCode,readonly [string,string,string]>={
  stale:['島の記録か時間が変わりました。','The island save or time changed.','しまの きろくか じかんが かわったよ。'],
  'save-failed':['保存できなかったため、材料も生地もそのままです。','Could not save. Ingredients and dough are unchanged.','ほぞん できなかったので、ざいりょうも きじも そのままです。'],
 };
-type Props={state:IslandState;lang:0|1|2;lowQuality:boolean;onAction:(p:IslandPoint,a:BakeryAction)=>BakeryCode;onBack:()=>void};
-export function IslandBakery({state,lang,lowQuality,onAction,onBack}:Props){
+type Props={state:IslandState;lang:0|1|2;lowQuality:boolean;sound:boolean;paused:boolean;onAction:(p:IslandPoint,a:BakeryAction)=>BakeryCode;onBack:()=>void};
+export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(BAKERY_DOOR),pose=useRef<IslandPoint>(BAKERY_DOOR);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
@@ -35,6 +41,7 @@ export function IslandBakery({state,lang,lowQuality,onAction,onBack}:Props){
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
 
  useEffect(()=>{
+  if(paused){stop();return;}
   let frame=0,last=performance.now();
   const release=(e:KeyboardEvent)=>{pressed.current.delete(e.code);};
   const down=(e:KeyboardEvent)=>{
@@ -56,35 +63,40 @@ export function IslandBakery({state,lang,lowQuality,onAction,onBack}:Props){
   document.addEventListener('visibilitychange',stop);frame=requestAnimationFrame(next);
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',release);window.removeEventListener('blur',stop);
    document.removeEventListener('visibilitychange',stop);cancelAnimationFrame(frame);stop();};
- },[]);
+ },[paused]);
  const view=bakeryView(state),cell=movementCell(p);
  const station=(Object.keys(BAKERY_STATIONS) as Array<keyof typeof BAKERY_STATIONS>).find(key=>atBakeryStation(p,key));
  const [chosen,choose]=useState<DishId>('milkRoll'),[baked,setBaked]=useState<DishId>();
  const names={pantry:L('材料棚','Pantry','ざいりょうだな'),mixer:L('仕込み台','Mixing bench','しこみだい'),oven:L('石窯','Brick oven','いしがま')};
+ const [breadType,setBreadType]=useState<'all'|'savory'|'sweet'>('all');
+ const breadNames={all:L('すべて','All breads','すべて'),savory:L('食事パン','Savory breads','しょくじパン'),sweet:L('甘いパン','Sweet breads','あまいパン')};
+ const optionsFor=(t:typeof breadType)=>BAKERY_DISH_IDS.filter(id=>t==='all'||(DISH_CATALOG[id].group==='sweet')===(t==='sweet'));
  const recipe=DISH_CATALOG[chosen],enough=recipe.ingredients.every(([id,n])=>state.inventory[id]>=n);
- const ingredient=(v:typeof recipe.ingredients[number][0])=>isFruit(v)?FRUIT[v].names[lang]:Object.hasOwn(BAKING_SUPPLIES,v)?BAKING_SUPPLIES[v as BakingSupply].names[lang]:CROP_CATALOG[v as keyof typeof CROP_CATALOG].names[lang];
+ const ingredient=(v:typeof recipe.ingredients[number][0])=>isFruit(v)?FRUIT[v].names[lang]:isPantryItem(v)?PANTRY_STOCK[v].names[lang]:Object.hasOwn(BAKING_SUPPLIES,v)?BAKING_SUPPLIES[v as BakingSupply].names[lang]:CROP_CATALOG[v as keyof typeof CROP_CATALOG]?.names[lang]??ISLAND_ITEMS[v].name;
  const act=(a:BakeryAction)=>{const result=onAction(pose.current,a);setNotice(result);if(result==='baked'&&a.kind==='bake')setBaked(a.dish);};
  const serial=state.bakery?.serial??0;
- return <section className="island-bakery" data-island-bakery data-bakery-pos={cell.x+','+cell.z} data-bakery-station={station??''}>
+ return <section className="island-bakery" data-island-bakery data-bakery-pos={cell.x+','+cell.z} data-bakery-pose={p.x.toFixed(3)+','+p.z.toFixed(3)} data-bakery-station={station??''}>
   <div className="island-bakery-map">
    <b><Cookie size={18}/> {L('朝やけパン工房','Sunrise Bakehouse','あさやけ パンこうぼう')}</b>
-   <svg viewBox="0 0 280 240" role="img" aria-label={L('材料棚、仕込み台、石窯のあるパン工房','Bakehouse with pantry, mixing bench and oven','ざいりょうだな、しこみだい、いしがまの ある こうぼう')}>
+   <IslandRetailRoom3d kind="bakery" point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={station?['pantry','mixer','oven'].indexOf(station):-1}
+    progress={Number(view.open)+(view.remaining===undefined?0:view.remaining===0?4:2)+(baked?8:0)} lowQuality={lowQuality}
+    label={L('材料棚、仕込み台、石窯のある3Dパン工房','3D bakehouse with pantry, mixing bench and oven','ざいりょうだな、しこみだい、いしがまの ある 3D こうぼう')}
+    fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('材料棚、仕込み台、石窯のあるパン工房','Bakehouse with pantry, mixing bench and oven','ざいりょうだな、しこみだい、いしがまの ある こうぼう')}>
     <rect width="280" height="240" rx="13" fill="#f2cca5"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="5" fill={i%2?'#ddb88f':'#edc79c'}/>)}
     <path d="M10 8h260v8H10z" fill="#aa7461"/><rect x="121" y="201" width="38" height="38" rx="6" fill="#b36f58"/>
     <g transform="translate(60 60)"><rect x="-19" y="-22" width="38" height="42" rx="5" fill="#855749"/><path d="M-16 -7h32m-32 13h32" stroke="#dbb07c" strokeWidth="2"/><path d="M-12-10v-8h9v8m7 0v-8h7v8" fill="#f6dfbc"/><circle cx="3" cy="0" r="5" fill="#ecb95e"/><rect x="-12" y="11" width="21" height="5" rx="2" fill="#cedca0"/></g>
     <g transform="translate(140 60)"><rect x="-19" y="-12" width="38" height="29" rx="5" fill="#72584e"/><rect x="-19" y="-15" width="38" height="12" rx="4" fill="#fae6bf"/><path d="M-11-5q11 17 22 0Z" fill="#6d9b91"/><ellipse cx="0" cy="-5" rx="10" ry="4" fill="#ebc883"/>{view.remaining===0&&<path d="M0-13v-7m8 9l5-5m-21 5l-5-5" stroke="#f2f4bf" strokeWidth="2" strokeLinecap="round"/>}</g>
     <g transform="translate(220 60)"><path d="M-18 16V-5A18 18 0 0 1 18-5v21z" fill="#a56558" stroke="#784b40" strokeWidth="2"/><path d="M-12 11V0a12 12 0 0 1 24 0v11" fill="#634738"/><path d="M-8 6q3-2 4-8q6 3 5 8q3-2 5-5q4 7-1 8H-7z" fill="#e8a348"/><path d="M-19 14h38" stroke="#edceae" strokeWidth="3"/></g>
-    <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true">
-     <ellipse cy="10" rx="11" ry="5" fill="#91624f" opacity=".36"/><circle cy="3" r="9" fill="#347568" stroke="#fff0d9" strokeWidth="1.5"/>
-     <circle cy="-6" r="7" fill="#f3bc92"/><path d="M-7-8q7-9 14 0l-7 2z" fill="#543b31"/>
-    </g>
-   </svg>
-   <IslandStick disabled={false} label={L('工房を歩く','Walk in bakehouse','こうぼうを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
+    <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true"><IslandIndoorMarker avatar={state.avatar} lang={lang} x={0} z={0}/></g>
+   </svg>}/>
+   <IslandDiningTheme kind="bakery" lang={lang} enabled={sound&&view.open&&!paused}/>
+   <IslandStick disabled={paused} label={L('工房を歩く','Walk in bakehouse','こうぼうを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-bakery-content">
    <p><Timer size={16}/> {BAKERY_HOURS.open}:00–{BAKERY_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
    <p>{L('材料棚 → 仕込み台 → 石窯。生地は工房を出ても発酵します。','Pantry → mixing bench → oven. Dough proofs while you are away.','ざいりょうだな → しこみだい → いしがま。こうぼうを でても はっこうするよ。')}</p>
+   <p data-bakery-made-count={BAKERY_DISH_IDS.filter(id=>state.recipeJournal?.made.includes(id)).length}>{L('作ったパンの記録：','Breads baked: ','やいた パンの きろく：')}{BAKERY_DISH_IDS.filter(id=>state.recipeJournal?.made.includes(id)).length} / {BAKERY_DISH_IDS.length}</p>
    <p className="island-bakery-inventory">{BAKERY_SHOP.map(i=><span key={i}>{BAKING_SUPPLIES[i].names[lang]} {state.inventory[i]}</span>)}<span>{BAKING_SUPPLIES.proofedDough.names[lang]} {state.inventory.proofedDough}</span></p>
    <p data-bakery-dough={view.remaining===undefined?'empty':view.remaining?'rising':'ready'}>{view.remaining===undefined?L('仕込みなし','No dough in progress','しこみ なし'):view.remaining?L('発酵中 · あと '+view.remaining+'分','Proofing · '+view.remaining+' min left','はっこうちゅう · あと '+view.remaining+'ふん'):L('生地がふくらみました','Dough is ready','きじが ふくらんだよ')}</p>
    {!station&&<p>{L('使いたい作業台の下側か隣まで歩こう。','Walk to the station you want to use.','つかいたい つくえの となりまで あるこう。')}</p>}
@@ -97,14 +109,18 @@ export function IslandBakery({state,lang,lowQuality,onAction,onBack}:Props){
      <button type="button" data-bakery-collect disabled={!view.open||view.remaining!==0} onClick={()=>act({kind:'collect',serial})}>{L('生地を受け取る','Collect dough','きじを うけとる')}</button>
     </>}
     {station==='oven'&&<>
-     <label>{L('焼くパン','Bake a recipe','やく パン')} <select data-bakery-dish value={chosen} onChange={e=>choose(e.target.value as DishId)}>{BAKERY_DISH_IDS.map(id=><option key={id} value={id}>{DISH_CATALOG[id].names[lang]}</option>)}</select></label>
+     <div className="island-path-tools" role="group" aria-label={L('パンの種類','Bread categories','パンの しゅるい')}>
+      {(['all','savory','sweet'] as const).map(t=><button type="button" key={t} data-bakery-category={t} aria-pressed={breadType===t} onClick={()=>{const shown=optionsFor(t);setBreadType(t);if(!shown.includes(chosen))choose(shown[0]);}}>{breadNames[t]}</button>)}
+     </div>
+     <label>{L('焼くパン','Bake a recipe','やく パン')} <select data-bakery-dish value={chosen} onChange={e=>choose(e.target.value as DishId)}>{optionsFor(breadType).map(id=><option key={id} value={id}>{DISH_CATALOG[id].names[lang]}</option>)}</select></label>
      <small>{recipe.ingredients.map(([id,n])=>ingredient(id)+' ×'+n).join(' ＋ ')} · {L('エネルギー1','1 energy','エネルギー 1')}</small>
+     <IslandRecipeLearning dish={chosen} servings={1} lang={lang} itemName={ingredient}/>
      <button type="button" data-bakery-bake disabled={!view.open||!enough||!state.energy} onClick={()=>act({kind:'bake',dish:chosen,serial})}>{L('石窯で焼く','Bake in the oven','いしがまで やく')}</button>
     </>}
    </div>}
    {baked&&<div className="island-bakery-finished" data-bakery-finished={baked}><Preview dish={baked} label={DISH_CATALOG[baked].names[lang]} lang={lang} lowQuality={lowQuality}/></div>}
    <p role="status" className="bakery-notice">{notice&&notices[notice][lang]}</p>
-   <button type="button" data-bakery-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('工作台へ戻る','Back to workshop','こうさくだいへ もどる')}</button>
+   <button type="button" data-bakery-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
   </div>
  </section>;
 }

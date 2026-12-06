@@ -1,3 +1,7 @@
+import {HAIR_TONES} from './islandSalonData';
+import {LOOKS} from './islandClothesData';
+import {SCARVES} from './islandTailorData';
+import {islandFacilityVisual} from './islandFacilityVisual';
 import {CROP_CATALOG,type CropId} from './farmCatalog';
 import {drawIslandWaterfallMark} from './islandWaterfallMap';
 import {drawIslandSeasonalPickup2d} from './islandSeasonalPickupVisual';
@@ -160,7 +164,14 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
       for(const entity of world.entities){
         const gathered=state.gathered&&typeof state.gathered==='object'?state.gathered as Record<string,unknown>:{};
         if(entity.kind==='flower'&&Number(gathered[entity.id])===conditions.day)continue;
-        if(entity.kind==='house'||entity.kind==='shop'||entity.kind==='hall'){
+        if(entity.kind==='facility'){
+          const m=islandFacilityVisual(entity.id),a=x+(entity.x+.5)*unit,b=z+(entity.z+.5)*unit,size=unit;
+          ctx.fillStyle=m?.wall??'#f3dfae';ctx.fillRect(a-size*.49,b-size*.42,size*.98,size*.85);
+          ctx.fillStyle=m?.color??'#7669a8';ctx.beginPath();ctx.moveTo(a-size*.58,b-size*.29);ctx.lineTo(a,b-size*.64);
+          ctx.lineTo(a+size*.58,b-size*.29);ctx.closePath();ctx.fill();
+          ctx.fillStyle=m?.trim??'#514977';ctx.fillRect(a-size*.14,b-size*.07,size*.28,size*.48);
+          ctx.fillStyle='#f5e7b2';ctx.fillRect(a-size*.09,b+size*.345,size*.18,size*.07);
+        }else if(entity.kind==='house'||entity.kind==='shop'||entity.kind==='hall'){
           ctx.fillStyle=entity.kind==='house'?'#c7745e':entity.kind==='shop'?'#398e8c':'#7b6c9e';
           ctx.fillRect(x+(entity.x+.15)*unit,z+(entity.z+.15)*unit,unit*.70,unit*.69);
         }else if(entity.kind!=='dock'){
@@ -207,6 +218,25 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
         ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
       }
+      const outfit=state.wardrobe?.wear;
+      if(outfit&&!oceanDive?.submerged){
+        const cx=x+(state.position.x+.5)*unit,cz=z+(state.position.z+.23)*unit;
+        ctx.fillStyle=SCARVES[outfit].tone;ctx.strokeStyle=SCARVES[outfit].trim;ctx.lineWidth=Math.max(1,unit*.05);
+        ctx.beginPath();ctx.moveTo(cx-unit*.24,cz);ctx.lineTo(cx+unit*.24,cz);ctx.lineTo(cx,cz+unit*.26);ctx.closePath();ctx.fill();ctx.stroke();
+      }
+      const look=state.clothesWardrobe?.wear;
+      if(look&&!oceanDive?.submerged){
+        const cx=x+(state.position.x+.50)*unit,cy=z+(state.position.z+.56)*unit;
+        ctx.fillStyle=LOOKS[look].tone;ctx.strokeStyle=LOOKS[look].trim;ctx.lineWidth=Math.max(1,unit*.045);
+        const left=cx+unit*(look==='satchel'?-.31:look==='apron'?-.18:.09),w=unit*(look==='apron'?.36:.23),h=unit*(look==='apron'?.26:.17);
+        ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);
+      }
+      const hair=state.salonStyle?.look;
+      if(hair&&!oceanDive?.submerged){
+        const cx=x+(state.position.x+.69)*unit,cy=z+(state.position.z-.22)*unit;
+        ctx.fillStyle=HAIR_TONES[hair.tone].hue;ctx.strokeStyle=HAIR_TONES[hair.tone].tip;ctx.lineWidth=Math.max(1,unit*.045);
+        ctx.beginPath();ctx.ellipse(cx,cy,unit*(hair.shape==='band'?.22:.14),unit*.093,-.26,0,Math.PI*2);ctx.fill();ctx.stroke();
+      }
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
@@ -221,7 +251,13 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
   </>;
 }
 
-export default function IslandScene(props:IslandSceneProps){
+export default function IslandScene(current:IslandSceneProps){
+  const backdrop=useRef(current);
+  if(!current.quietBackdrop)backdrop.current=current;
+  // A map/planner or notebook uses its own view for live previews and commits. Do not rebuild
+  // the background's WebGL context per edit while the player is in the sheet.
+  // The field receives the latest committed scene when the sheet is closed.
+  const props=current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current;
   const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
   const [fallback,setFallback]=useState(false);
   live.current=props;
@@ -233,7 +269,7 @@ export default function IslandScene(props:IslandSceneProps){
     }
   },[props.world,props.waterfall,props.lowQuality,props.conditions.season,fallback]);
   return <div className="gi-scene" data-island-scene data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
-    data-island-seasonal-count={props.seasonalPickups?.length??0} data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
+    data-island-seasonal-count={props.seasonalPickups?.length??0} data-island-hair={props.state.salonStyle?.look?props.state.salonStyle.look.shape+"-"+props.state.salonStyle.look.tone:"none"} data-island-look={props.state.clothesWardrobe?.wear??'none'} data-island-wear={props.state.wardrobe?.wear??'none'} data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
     {fallback?<IslandFallback {...props}/>:<>
       <div ref={host} className="gi-scene-host"/>
       <div ref={labels} className="gi-scene-labels" aria-hidden="true"/>

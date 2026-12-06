@@ -33,7 +33,7 @@ try{
    state.homeFurnishings=[{item:'bench',x:2,z:3,rotation:0}];
    state.inventory.lantern=2;
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',mode==='fallback'?'low':'normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='fallback'?'low':'normal');
    return {energy:state.energy,position:state.position.x+','+state.position.z};
   },{level,mode});
   const choose=async()=>{
@@ -94,6 +94,7 @@ try{
    const x=b.x+b.width*.69,y=b.y+b.height*.29;
    const initial=await at();
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+20,y:y-20,id:1}]});
    await page.waitForTimeout(430);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    const diagonal=await at();

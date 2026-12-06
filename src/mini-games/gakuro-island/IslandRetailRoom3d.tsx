@@ -1,0 +1,221 @@
+import {civicStaff} from './IslandCivicSeason';
+import {createSalonMesh} from './islandSalonMesh';
+import type {HairLook} from './islandSalonData';
+import {createClothesMesh} from './islandClothesMesh';
+import type {Look} from './islandClothesData';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import type {IslandPoint} from './engine';
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {islandAvatar} from './islandHeroes';
+import {RETAIL_STANDS} from './islandRetailActions';
+import {SCARVES,type Scarf} from './islandTailorData';
+import {RESORT_MOOD_IDS,RESORT_MOODS} from "./islandResortData";
+import {buildCivicRoom,type CivicRoom} from './islandCivicRoomMeshes';
+import {buildFlowerRoom,type FlowerRoomPot} from './islandFlowerRoomMeshes';
+import './islandRetailRoom3d.css';
+
+type Kind='tailor'|'furniture'|'market'|'garden'|CivicRoom;
+type Props={kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
+const paint={
+ bakery:{floor:['#e0b787','#e8c69c'],wall:'#d3a48a',base:'#965f49',rug:'#c58966',window:'#c6ded0'},
+ cafe:{floor:['#dcb889','#efce9c'],wall:'#d3b393',base:'#9d7750',rug:'#89a48a',window:'#c5dfce'},
+ lunch:{floor:['#e2d5a8','#e9dfbd'],wall:'#b3c9aa',base:'#658b79',rug:'#8cb39a',window:'#d6e8d2'},
+ bank:{floor:['#ecdeb8','#e6d9b8'],wall:'#a2baac',base:'#528273',rug:'#83a991',window:'#cce5d8'},
+ post:{floor:['#f0d7b3','#e9cba8'],wall:'#e1b397',base:'#ac6657',rug:'#d9907c',window:'#cae1d6'},
+ harbor:{floor:["#ddbd8f","#d1a77b"],wall:"#9dbab7",base:"#4a7a85",rug:"#6b9aa0",window:"#bfddd3"},
+ salon:{floor:["#f2dec7","#e6c8bd"],wall:"#caaab9",base:"#896076",rug:"#c98999",window:"#bce1d3"},
+ clothes:{floor:["#eacbb0","#d5af98"],wall:"#87a6a1",base:"#5c7f83",rug:"#d38c7c",window:"#c6e2d3"},
+ resort:{floor:["#ead3a8","#e0bf90"],wall:"#75a49a",base:"#3c7468",rug:"#79afa0",window:"#a1d5d4"},
+ supermarket:{floor:["#f4eddb","#e1e5cb"],wall:"#7ca796",base:"#355e59",rug:"#d8be66",window:"#aed6d4"},
+ fair:{floor:["#f3dfb9","#f0ccb3"],wall:"#b55f72",base:"#603955",rug:"#d85064",window:"#cce0dd"},
+ airport:{floor:['#e1e6e1','#e9e9df'],wall:'#789aad',base:'#416278',rug:'#a2bfc4',window:'#b0d9e4'},
+ townHall:{floor:['#ded0a8','#e4d8b6'],wall:'#759887',base:'#4b6d67',rug:'#d88f6a',window:'#d9ebe9'},
+ hotSpring:{floor:['#c3c7b5','#d0cebc'],wall:'#9c7256',base:'#5f5452',rug:'#648b88',window:'#d1e1da'},
+ camp:{floor:['#b8c77a','#afbf73'],wall:'#93ab75',base:'#785e3e',rug:'#c1a373',window:'#d2ecd2'},
+ seedShop:{floor:['#e7d6a9','#ecdfb7'],wall:'#b2c9a0',base:'#6b8a55',rug:'#97b479',window:'#d9eec9'},
+ weatherLab:{floor:['#c1d6ce','#b5cfcf'],wall:'#8fb6be',base:'#476b7f',rug:'#6d9c9d',window:'#bcdae1'},
+ cinema:{floor:['#66516a','#6d566c'],wall:'#554360',base:'#503951',rug:'#a8496c',window:'#625771'},
+ garden:{floor:['#e5d9ad','#e9dfb8'],wall:'#9ebc99',base:'#7eab8b',rug:'#9aad79',window:'#d6edce'},
+ tailor:{floor:['#d7ac91','#e8c3a7'],wall:'#bd879a',base:'#8f5773',rug:'#b46383',window:'#bce9e2'},
+ furniture:{floor:['#c29266','#dbac7f'],wall:'#c6ad89',base:'#92714e',rug:'#7e9d8c',window:'#c5e4d8'},
+ market:{floor:['#d4ae79','#eac892'],wall:'#a9bd7d',base:'#698854',rug:'#819d63',window:'#c2e3d9'},
+ school:{floor:['#ddb980','#e6c48f'],wall:'#aac4a5',base:'#648d75',rug:'#7d9b81',window:'#b4e2dd'},
+ gym:{floor:['#d9a777','#e4b681'],wall:'#b5c3c7',base:'#587887',rug:'#a3554b',window:'#b5e0e5'},
+ library:{floor:['#cfad84','#dcc09b'],wall:'#c6b18a',base:'#91734c',rug:'#678d78',window:'#bae1d4'},
+ space:{floor:['#584e72','#5d5980'],wall:'#2c3b65',base:'#514d80',rug:'#597ca1',window:'#233557'},
+ sky:{floor:['#536788','#617799'],wall:'#374e74',base:'#344667',rug:'#496b88',window:'#293c69'},
+} as const;
+
+const civicKind=(kind:Kind):kind is CivicRoom=>kind==='school'||kind==='gym'||kind==='library'||kind==='sky'||kind==='space'||kind==='cinema'||kind==='weatherLab'||kind==='seedShop'||kind==='camp'||kind==='hotSpring'||kind==='townHall'||kind==='airport'||kind==='fair'||kind==='supermarket'||kind==='resort'||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery';
+
+export function IslandRetailRoom3d(props:Props){
+ const {kind,lowQuality,label,fallback}=props;
+ const host=useRef<HTMLDivElement>(null),live=useRef(props),render=useRef<()=>void>(undefined);
+ const [shown,setShown]=useState(false);live.current=props;
+ useEffect(()=>{
+  const el=host.current;if(!el)return;let renderer:T.WebGLRenderer;
+  try{renderer=new T.WebGLRenderer({antialias:!lowQuality,alpha:false,powerPreference:'low-power'});}catch{return;}
+  renderer.domElement.setAttribute('aria-hidden','true');el.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowQuality?1:1.6));renderer.outputColorSpace=T.SRGBColorSpace;
+  const theme=paint[kind], scene=new T.Scene(), room=new T.Group(), player=new T.Group();
+  scene.background=new T.Color(kind==='garden'||kind==='camp'?'#dceacb':kind==='cinema'?'#4e415f':'#e4e9d9');scene.add(room,player,new T.HemisphereLight('#fff3da','#9b8c71',1.64));
+  const light=new T.DirectionalLight('#fff0d3',1.85);light.position.set(-3,9,7);scene.add(light);
+  const cam=new T.OrthographicCamera(-5,5,4,-4,.1,70);
+  const cube=new RoundedBoxGeometry(1,1,1,1,.115),ball=new T.SphereGeometry(.5,lowQuality?8:14,lowQuality?6:10);
+  const tube=new T.CylinderGeometry(.5,.5,1,lowQuality?8:14),cone=new T.ConeGeometry(.5,1,10);
+  const mats=new Map<string,T.MeshLambertMaterial>();
+  const get=(color:string)=>{let m=mats.get(color);if(!m){m=new T.MeshLambertMaterial({color});mats.set(color,m);}return m;};
+  const mesh=(parent:T.Object3D,g:T.BufferGeometry,c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{
+   const o=new T.Mesh(g,get(c));o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;
+  };
+  const box=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,cube,c,x,y,z,sx,sy,sz);
+  const orb=(c:string,x:number,y:number,z:number,sx:number,sy=sx,sz=sx)=>mesh(room,ball,c,x,y,z,sx,sy,sz);
+  const tip=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,cone,c,x,y,z,sx,sy,sz);
+  const roll=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,tube,c,x,y,z,sx,sy,sz);
+  const campus=kind==='school'||kind==='gym', width=campus?9:7, mid=(width-1)/2;
+  const garden=kind==='garden', civic=civicKind(kind), cutaway=civic||garden, depth=garden?7:6;
+  box(kind==='sky'||kind==='space'||kind==='cinema'?'#53516c':'#dfd0a7',mid,-.15,(depth-1)/2,width+.16,.24,depth+.08);
+  for(let z=0;z<depth;z++)for(let x=0;x<width;x++)box(garden&&x%2===1&&z%2===1?'#9bb780':theme.floor[(x+z)%2],x,-.043,z,.985,.085,.985);
+  if(!garden&&kind!=='camp'&&kind!=='resort'&&kind!=='harbor'){
+  box(theme.wall,mid,.82,-.54,width+.12,1.68,.153);box(theme.wall,-.548,.79,2.5,.16,6*.25+.08,6.09);
+  box(theme.base,mid,.188,-.449,width+.08,.34,.084);box(theme.base,-.45,.188,2.50,.09,.34,6.04);
+  box(theme.base,mid,1.67,-.53,width+.19,.10,.20);
+  for(const x of [1.20,width-2.20]){
+   box('#f2dfb8',x,1.13,-.445,1.61,.85,.076);box(theme.window,x,1.13,-.399,1.40,.65,.037);
+   box('#f7e5be',x,1.13,-.372,.07,.67,.050);box('#f5e4bc',x,.77,-.338,1.52,.07,.14);
+  }
+  for(let x=0;x<width;x++)if(x!==mid)box(theme.base,x,.066,5.47,.98,.17,.13);
+  box(theme.rug,mid,.008,4.75,1.12,.032,1.27);
+  box('#f4d995',mid,.026,5.26,.82,.015,.096);}
+  const shopkeeper=new T.Group();room.add(shopkeeper);
+  const staff=(x:number,z:number,apron:string)=>{
+   const body=(g:T.BufferGeometry,c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(shopkeeper,g,c,x,y,z,sx,sy,sz);
+   body(ball,'#654b3f',x,1.20,z,.50,.25,.42);body(ball,'#e9b894',x,1.05,z+.04,.50,.50,.44);
+   body(ball,apron,x,.64,z,.49,.54,.42);
+   for(const v of [-.096,.096])body(ball,'#67443e',x+v,1.048,z+.24,.041,.049,.021);
+   body(cube,'#f4ddb0',x,.64,z+.194,.23,.20,.033);
+  };
+  const civicStaffSpot=kind==='school'||kind==='gym'||kind==='library'||kind==='sky'?civicStaff[kind]:undefined;
+  if(civicStaffSpot)staff(civicStaffSpot.x,civicStaffSpot.z,civicStaffSpot.color);
+  const stand=(x:number,z:number)=>{box(theme.base,x,.26,z,.90,.50,.88);box('#f4d4a3',x,.545,z,.99,.13,.96);};
+  const mat=(x:number,z:number)=>box('#efcb73',x,.017,z,.92,.026,.92);
+  const swatches=Object.values(SCARVES);
+  const civicBatches:T.InstancedMesh[]=[];
+  let civicUpdate:((active:number,progress:number)=>void)|undefined;
+  let flowerUpdate:ReturnType<typeof buildFlowerRoom>|undefined;
+  if(cutaway){
+   const animated=new Set<T.Object3D>();
+   const shapes={box,orb,roll,tip,retain:(o:T.Object3D)=>{animated.add(o);},paint:(o:T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>,color:string)=>{o.material=get(color);}};
+   if(garden)flowerUpdate=buildFlowerRoom(shapes);else if(civic)civicUpdate=buildCivicRoom(kind,shapes);
+   const tiles=new Map<T.BufferGeometry,Map<T.Material,T.Mesh[]>>();
+   for(const o of room.children){
+    if(!(o instanceof T.Mesh)||animated.has(o)||Array.isArray(o.material))continue;
+    const materials=tiles.get(o.geometry)??new Map<T.Material,T.Mesh[]>();tiles.set(o.geometry,materials);
+    const group=materials.get(o.material)??[];materials.set(o.material,group);group.push(o);
+   }
+   for(const [geometry,materials] of tiles)for(const [material,objects] of materials){
+    if(objects.length<2)continue;
+    const batch=new T.InstancedMesh(geometry,material,objects.length);
+    objects.forEach((o,i)=>{o.updateMatrix();batch.setMatrixAt(i,o.matrix);room.remove(o);});
+    civicBatches.push(batch);room.add(batch);
+   }
+  }
+  else if(kind==='tailor'){
+   staff(3,.82,'#a95276');
+   box('#a46b7a',3,.37,2,2.20,.72,.90);box('#f2c299',3,.76,2,2.26,.14,.95);
+   box('#744159',2.65,.88,1.95,.52,.17,.33);box('#b97385',2.54,1.02,1.92,.26,.18,.28);
+   roll('#f4d580',2.54,1.16,1.92,.12,.14,.12);
+   for(let i=0;i<3;i++){
+    const x=1+2*i,c=swatches[i];
+    stand(x,.44);box('#bd8068',x,.83,.45,.08,.52,.064);orb('#f8c197',x,1.13,.45,.20,.25,.19);
+    mesh(room,cone,c.tone,x,.86,.47,.56,.46,.38).rotation.z=Math.PI;
+    roll(c.trim,x,1.03,.48,.31,.065,.23);
+    for(const [j,y] of [1.08,1.25,1.42].entries()){
+     box(c.tone,x+(j-1)*.095,y,-.15,.65,.12,.26);box(c.trim,x+(j-1)*.095,y,-.017,.35,.043,.02);
+    }
+   }
+   box('#dabb91',5.92,.78,.82,.06,1.39,.73);box('#bee6e1',5.88,.78,.82,.04,1.15,.55);
+  }else{
+   staff(3,.05,kind==='market'?'#6d9a62':'#8a684e');
+   for(const [i,p] of RETAIL_STANDS.entries()){
+    const {x,z}=p;stand(x,z);
+    if(kind==='market'){
+     box('#b07a55',x,.694,z,.76,.19,.63);
+     for(const dx of [-.28,0,.28])box('#dca36d',x+dx,.75,z+.303,.23,.11,.042);
+     const shades=[['#e6a744','#e67f4b','#efc657'],['#7ea956','#d7794d','#e48b53'],['#5d9860','#91b958','#55a276']][i];
+     for(let j=0;j<8;j++){const dx=(j%4-.5*3)*.144,dz=j<4?-.16:.079;
+      orb(shades[j%3],x+dx,.837+(j%3)*.04,z+dz,.185,.205,.185);orb('#73a657',x+dx,.938+(j%3)*.04,z+dz,.093,.038,.077);}
+     for(const y of [.53,.83,1.08])box(theme.base,x,y,-.20,.94,.061,.45);
+     for(let j=0;j<3;j++){roll(shades[j],x-.25+j*.25,.96,-.11,.18,.23,.18);}
+    }else{
+     const wood='#a16b49', top='#e9ba89';
+     if(i===0){
+      box(top,x,.69,z,.80,.14,.59);box('#7d9f85',x,.907,z-.20,.78,.35,.121);
+      for(const dx of [-.30,.30])box(wood,x+dx,.613,z,.103,.16,.48);
+     }else if(i===1){
+      box(wood,x,.66,z,.80,.13,.76);box('#e7bd94',x,.76,z,.76,.12,.71);
+      box('#8faca7',x,.865,z+.078,.71,.119,.46);box('#f9e0ba',x,.90,z-.24,.58,.08,.15);
+     }else{
+      for(const dx of [-.24,.24])for(const dz of [-.169,.169])box(wood,x+dx,.751,z+dz,.075,.33,.075);
+      orb(top,x,.935,z,.73,.12,.60);orb('#fff1c7',x,.998,z,.28,.030,.27);
+     }
+    }
+   }
+  }
+  const alert=cutaway?[]:kind==='tailor'?[mat(3,3)]:RETAIL_STANDS.map(({x,z})=>mat(x,z+1));for(const a of alert)a.visible=false;
+  const shadow=orb('#b2916c',0,.022,0,.51,.036,.39);
+  const local=new T.Group();player.add(local);
+  mesh(local,ball,'#416a64',0,.25,0,.38,.50,.36);mesh(local,ball,'#dfac86',0,.67,0,.50,.53,.46);mesh(local,ball,'#53443d',0,.88,-.025,.48,.22,.47);
+  const scarf=new T.Group(),cloth=new T.MeshLambertMaterial({color:'#aa5367'}),trim=new T.MeshLambertMaterial({color:'#e1ba95'});
+  const band=new T.Mesh(tube,cloth);band.position.y=.765;band.scale.set(.41,.085,.37);scarf.add(band);
+  const loose=new T.Mesh(cone,cloth);loose.scale.set(.225,.23,.075);loose.position.set(.053,.625,.181);loose.rotation.z=Math.PI+.17;scarf.add(loose);
+  const fleck=new T.Mesh(ball,trim);fleck.scale.set(.041,.042,.020);fleck.position.set(.058,.657,.229);scarf.add(fleck);player.add(scarf);
+  const legacyShop=kind==='tailor'||kind==='furniture'||kind==='market';
+  const outfit=(legacyShop||civicStaffSpot||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery')?createClothesMesh():undefined;if(outfit)player.add(outfit.root);
+  const salon=(legacyShop||civicStaffSpot||kind==='salon'||kind==='clothes'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery')?createSalonMesh():undefined;if(salon)player.add(salon.root);
+  const avatar=createIslandIndoorAvatar(()=>requestDraw(),{height:1.19});player.add(avatar.root);
+  let frame=0,stop=0,last=0,idleAt=0,rafMove=false,down=false,contextLost=false,mounted=true,previous:IslandPoint|undefined,heading=.42,lastSize='';
+  function requestDraw(){if(mounted&&!contextLost&&!frame)frame=requestAnimationFrame(draw);}
+  function draw(now:number){
+    frame=0;if(!mounted||contextLost)return;
+    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,flowers}=live.current;
+    const width=Math.max(1,el!.clientWidth),height=Math.max(1,el!.clientHeight),ratio=width/height,tall=ratio<.9;
+    const hw=tall?(campus?5.2:4.7):Math.max(campus?5.9:5.15,ratio*(garden?3.84:civic?3.13:3.25)),hh=hw/ratio;
+    cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.position.set(mid+(cutaway?2.6:6.25),cutaway?8.7:9.2,garden?12.8:12);cam.lookAt(mid,cutaway?.43:.28,garden?3.00:2.29);cam.updateProjectionMatrix();
+    const size=width+'x'+height;if(lastSize!==size){renderer.setSize(width,height,false);lastSize=size;}
+    if(previous){const dx=point.x-previous.x,dz=point.z-previous.z;if(dx*dx+dz*dz>1e-5){heading=Math.atan2(dx,dz);idleAt=now+150;}}
+    previous=point;rafMove=now<idleAt;player.position.set(point.x,0,point.z);player.rotation.y=(kind==='clothes'||kind==='salon')&&active===1?.44:heading;shadow.position.set(point.x,.018,point.z);
+    const desired=islandAvatar(wanted);avatar.set(desired);avatar.update(last?Math.min(.033,(now-last)/1000):0,rafMove,lowQuality);last=now;
+    local.visible=avatar.style!=='model'&&avatar.style!=='portrait';el!.dataset.roomHero=desired;el!.dataset.roomHeroRender=avatar.style;
+    scarf.visible=!!wear&&avatar.style!=='portrait';
+    if(wear){const c=SCARVES[wear];cloth.color.set(c.tone);trim.color.set(c.trim);}
+    if(legacyShop||civicStaffSpot){shopkeeper.visible=staffVisible;el!.dataset.roomKeeper=staffVisible?'present':'away';}
+    el!.dataset.roomWear=scarf.visible?(wear??'none'):'none';
+    outfit?.show(avatar.style==='portrait'?undefined:look);
+    if(outfit)el!.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
+    salon?.show(avatar.style==='portrait'?undefined:hair);
+    if(salon)el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
+    if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
+    if(kind==='cafe'||kind==='lunch'||kind==='bakery')el!.dataset.roomDisplay=String(progress);
+    alert.forEach((m,i)=>m.visible=active===i);civicUpdate?.(active,progress);flowerUpdate?.(flowers,active);
+    renderer.render(scene,cam);
+    if(rafMove&&!down){down=true;stop=window.setTimeout(()=>{down=false;requestDraw();},110);}
+  }
+  render.current=requestDraw;const resize=new ResizeObserver(requestDraw);resize.observe(el);
+  const lost=(e:Event)=>{e.preventDefault();contextLost=true;setShown(false);};
+  const restore=()=>{contextLost=false;lastSize='';requestDraw();setShown(true);};
+  renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restore);
+  requestDraw();setShown(true);
+  return()=>{mounted=false;render.current=undefined;resize.disconnect();cancelAnimationFrame(frame);clearTimeout(stop);
+   renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restore);
+   salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
+   scene.clear();renderer.dispose();renderer.domElement.remove();setShown(false);};
+ },[kind,lowQuality]);
+ useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.flowers]);
+ return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
+  <div className="island-store-webgl" ref={host} aria-label={shown?label:undefined} role={shown?'img':undefined} hidden={!shown}/>
+  {!shown&&fallback}
+ </div>;
+}

@@ -73,7 +73,7 @@ try{
    if(!p)throw Error('No walkable tile at the hall');
    const st={...base,position:{x:p.x,z:p.z},coins:19,energy:13};
    localStorage.setItem(key,e.writeIslandSave(st));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');return {x:at.x,z:at.z};
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');return {x:at.x,z:at.z};
   },{key,first,low:process.env.ISLAND_BOARD_LOW==='1'});
   const hit=locator=>touch?locator.tap():locator.click();
   const enter=async()=>{

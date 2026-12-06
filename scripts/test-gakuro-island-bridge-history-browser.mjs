@@ -39,7 +39,7 @@ try{
    const legacy=JSON.parse(e.writeIslandSave(state));
    delete legacy.state.customBridges;delete legacy.state.bambooExpedition;
    localStorage.setItem(e.ISLAND_SAVE_KEY,JSON.stringify(legacy));
-   localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
    return {start:state.position,end,water:test.water};
   }
   return null;

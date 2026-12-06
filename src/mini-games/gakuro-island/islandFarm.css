@@ -7,3 +7,14 @@
 .island-farm-emblem{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:.8rem;background:#fff4d5;color:#517655;}
 .island-farm-status .island-farm-water{margin-left:auto;color:#245d71;display:flex;gap:.2rem;align-items:center;}
 .island-farm-panel .island-list span,.island-farm-panel button{display:inline-flex;align-items:center;gap:.33rem;}
+
+.island-pantry{display:grid;gap:6px;padding:8px;border:1px solid #c8b799;border-radius:12px;background:#fff3df}
+.island-pantry :is(h3,p,ul){margin:0}
+.island-pantry :is(h3,.island-pantry-coins,.island-pantry-quantity){display:flex;align-items:center;gap:6px}
+.island-pantry button{min-height:44px}
+.island-pantry button[aria-pressed=true]{background:#deecd4;outline:2px solid #5b805c;outline-offset:-2px}
+.island-pantry-list small{display:block}
+.island-pantry-review{padding:7px;border:1px solid #c99b68;border-radius:8px;background:#ffe8c7;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.island-pantry-status[data-pantry-status=idle]{display:none}
+
+.island-farm-harvest-note{margin:.4rem 0 .75rem;padding:.65rem .75rem;border:1px solid #afccb6;border-radius:12px;background:#f3fbeb;color:#194739}.island-farm-harvest-note p{margin:.23rem 0 0;font-size:.84rem;line-height:1.35}

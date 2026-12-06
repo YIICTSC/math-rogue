@@ -9,6 +9,8 @@ import './islandHome.css';
 import {HOME_DINING_TABLE} from './homeLayout';
 import {adjacentDiningTables,type DiningAction} from './islandHomeDiningActions';
 import {IslandHomeDining} from './IslandHomeDining';
+import {islandAvatar,islandHeroName} from './islandHeroes';
+import {IslandIndoorPortrait} from './islandIndoorAvatar';
 
 const steps:Record<string,readonly [number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 type Props={state:IslandState;session:HomeSession;lang:0|1|2;lowQuality:boolean;study:boolean;notice:string;itemName:(item:Item)=>string;onMove:(session:HomeSession)=>void;onPlace:(item:HomeItem,p:IslandPoint)=>void;onRotate:(p:IslandPoint)=>void;onRemove:(p:IslandPoint)=>void;onExit:()=>void;onStudy:()=>void;onDining:(p:IslandPoint,action:DiningAction)=>boolean};
@@ -50,16 +52,18 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
  },[mode,study]);
  const build=mode==='build',cell=movementCell(session.position);
  const nearby=build||study||!objects.some(f=>f.item===HOME_DINING_TABLE)?[]:adjacentDiningTables(state,session);
- const roomLabel=L('室内','Room','へや');
+ const roomLabel=L('室内','Room','へや'),avatar=islandAvatar(state.avatar);
+ const hero=avatar==='islander'?undefined:islandHeroName(avatar,lang);
  const furnitureIcon=(item:HomeItem)=>item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:item===HOME_BED_ITEM?<BedSingle size={15}/>:<Table2 size={15}/>;
- return <div className="island-home" data-home-mode={mode} data-island-home-position={cell.x+','+cell.z} data-island-home-pose={session.position.x.toFixed(4)+','+session.position.z.toFixed(4)} data-island-home-placed={objects.length} data-island-home-level={room.level}>
+ return <div className="island-home" data-home-mode={mode} data-island-home-position={cell.x+','+cell.z} data-island-home-pose={session.position.x.toFixed(4)+','+session.position.z.toFixed(4)} data-island-home-placed={objects.length} data-island-home-level={room.level} data-island-home-character={avatar}>
   <nav className="island-home-modes" aria-label={L('室内の操作モード','Room mode','へやの そうさ')}>
    <button type="button" aria-pressed={!build} onClick={()=>switchMode('walk')}><Footprints size={16}/>{L('室内を歩く','Walk','へやを あるく')}</button>
    <button type="button" aria-pressed={build} onClick={()=>switchMode('build')}><Hammer size={16}/>{L('ビルド','Build','ビルド')}</button>
+   {hero&&<span className="island-home-character" data-island-home-character-name><IslandIndoorPortrait avatar={avatar} lang={lang} className="island-home-character-photo"/>{hero}</span>}
   </nav>
   <p className="island-home-help">{build?L('マスを選んで家具を置いたり、向きを変えたりできます。','Select a tile to place or rotate furniture.','マスを えらんで、かぐを おいたり まわしたり できるよ。'):L('スティック・WASD・矢印キーで歩けます。','Move with the stick, WASD, or arrow keys.','スティック・WASD・やじるしで あるけるよ。')}</p>
   <div className="island-home-layout">
-   <IslandHomeView room={room} furniture={objects} position={session.position} selected={build?selected:null} label={roomLabel} lowQuality={lowQuality}/>
+   <IslandHomeView room={room} furniture={objects} position={session.position} selected={build?selected:null} avatar={avatar} label={hero?roomLabel+' · '+hero:roomLabel} lowQuality={lowQuality}/>
    <div className={'island-home-grid'+(build?'':' island-home-map')} style={{gridTemplateColumns:`repeat(${room.width},minmax(0,1fr))`}} role={build?'group':'img'} aria-label={build?L('部屋のマス','Room tiles','へやの マス'):L('室内マップ','Room map','へやの ちず')}>
     {Array.from({length:room.depth*room.width},(_,i)=>{
      const x=i%room.width,z=Math.floor(i/room.width),door=x===room.door.x&&z===room.door.z,here=x===cell.x&&z===cell.z;
@@ -69,9 +73,9 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
      if(!build)return <span key={i} data-home-tile-kind={kind}>{icon}</span>;
      const label=here?L('現在地','Your location','いまの ばしょ'):piece?itemName(piece.item):door?L('出入口','Door','でいりぐち'):L('空き','Empty','あき');
      return <button type="button" key={i} data-home-tile={x+','+z} aria-pressed={x===selected.x&&z===selected.z} data-home-tile-kind={here?'player':kind}
-      aria-label={(x+1)+' / '+(z+1)+' '+label} onClick={()=>setSelected({x,z})}>{here?'●':icon}</button>;
+      aria-label={(x+1)+' / '+(z+1)+' '+label+(here&&hero?' · '+hero:'')} onClick={()=>setSelected({x,z})}>{here?<IslandIndoorPortrait avatar={avatar} lang={lang} className="island-home-tile-character"/>:icon}</button>;
     })}
-    {!build&&<div className="island-home-map-marker" aria-hidden="true" style={{left:(session.position.x+.5)/room.width*100+'%',top:(session.position.z+.5)/room.depth*100+'%'}}/>}
+    {!build&&<div className="island-home-map-marker" data-island-home-map-character={avatar} aria-hidden="true" style={{left:(session.position.x+.5)/room.width*100+'%',top:(session.position.z+.5)/room.depth*100+'%'}}>{hero&&<IslandIndoorPortrait avatar={avatar} lang={lang} className="island-home-marker-character"/>}</div>}
    </div>
    {!build&&<div className="island-home-stick"><IslandStick disabled={study} label={L('室内の移動','Indoor movement','へやの いどう')} onVector={(x,z)=>{stick.current={x,z};}}/></div>}
   </div>

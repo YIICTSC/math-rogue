@@ -48,7 +48,7 @@ try{
     state.position={x:p.x,z:p.z};state.energy=12;state.coins=45;
     Object.assign(state.inventory,kind==='farm'?{potatoSeed:1,wateringCan:1}:{eggplant:3,tomato:3,carrot:2});
     localStorage.setItem(key,e.writeIslandSave(state));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {plot:p.id??null};
    },{key,kind,fixtureTime,low:spec.lang!=='ja'});
    const reload=async()=>{

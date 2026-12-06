@@ -41,7 +41,7 @@ try{
     s.position={x:p.x,z:p.z};s.energy=17;s.coins=40;
     s.inventory.wateringCan=1;s.inventory.appleSapling=1;
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
     return s.position;
    },{key,time});
    const grove=page.locator('[data-island-orchard]'),plant=grove.locator('[data-orchard-plant]'),water=grove.locator('[data-orchard-water]');

@@ -1,0 +1,8 @@
+.island-hometown-wing .island-dino-stage{background:#385448}
+.island-hometown-wing .island-dino-content{background:#edf0de;color:#244538}
+.island-hometown-wing .island-dino-card{border-color:#9fb494;background:#f9f2dd;color:#244538}
+.island-hometown-wing a{color:#175b46;text-underline-offset:3px}
+.island-hometown-model{height:clamp(125px,27vh,240px);border-radius:12px;background:#304b43;overflow:hidden;position:relative;display:grid;place-items:center}
+.island-hometown-model >div{position:absolute;inset:0}
+.island-hometown-model >svg{width:95%;height:95%;display:block}
+.island-hometown-hidden{visibility:hidden}

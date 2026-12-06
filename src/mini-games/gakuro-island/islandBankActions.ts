@@ -1,6 +1,8 @@
+import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,MAX_COINS,type IslandState} from './engine';
 import {ISLAND_BANK_HOURS,ISLAND_BANK_RECEIPTS,MAX_ISLAND_BANK_COINS,parseIslandBank,sameIslandBank,type BankAction,type BankReceipt,type IslandBankLedger} from './islandBankData';
 export function isAtIslandBank(state:IslandState){
+ if(atIslandFacility(state,'facility-bank'))return true;
  const world=getIslandForState(state);
  return !state.bambooExpedition.active&&canWalk(world,state.position)&&world.entities.some(e=>e.id==='hall'&&
    Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)===1);

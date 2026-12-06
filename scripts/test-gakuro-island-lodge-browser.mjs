@@ -59,7 +59,7 @@ try{
      const adjacent=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)<=1);
      s.position={x:adjacent.x,z:adjacent.z};
      localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(s));
-     localStorage.setItem('learning-rogue:gakuro-island:quality',variant==='low'?'low':'normal');
+     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',variant==='low'?'low':'normal');
    },variant);
    const enterHall=async()=>{
     await page.locator('[data-mini-game-id=GAKURO_ISLAND]').click();

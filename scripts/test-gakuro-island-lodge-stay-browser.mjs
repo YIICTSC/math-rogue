@@ -52,7 +52,7 @@ try{
   await page.clock.setFixedTime(today);
   await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+route+'?lang='+locale);
 
-  if(verifyModel)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality','normal'));
+  if(verifyModel)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal'));
   await page.locator('[data-mini-game-id=GAKURO_ISLAND]').waitFor();
   const plan=await page.evaluate(async ({variant,modelOnly})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');

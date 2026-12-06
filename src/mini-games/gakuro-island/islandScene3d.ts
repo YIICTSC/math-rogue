@@ -1,3 +1,6 @@
+import {createSalonMesh} from './islandSalonMesh';
+import {createClothesMesh} from './islandClothesMesh';
+import {SCARVES} from './islandTailorData';
 import {makeIslandWaterfall} from './islandWaterfall3d';
 import {createIslandSeasonalPickupView} from './islandSeasonalPickupVisual3d';
 import {createIslandDesignFlag3d,islandDesignFlagAnchor} from './islandDesignFlagVisual';
@@ -159,6 +162,17 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
   const markerMat=paint(new T.MeshBasicMaterial({color:'#ffe992',transparent:true,opacity:.97,side:T.DoubleSide}));
   const marker=new T.Mesh(markerGeo,markerMat);marker.renderOrder=3;scene.add(marker);
+  const scarfVisual=new T.Group(),scarfCloth=paint(new T.MeshStandardMaterial({color:'#287b92',roughness:.94}));
+  const scarfTrim=paint(new T.MeshStandardMaterial({color:'#f9e0a2',roughness:.93}));
+  const collar=new T.Mesh(own(new T.TorusGeometry(.205,.048,6,low?11:20).rotateX(Math.PI/2)),scarfCloth);
+  collar.scale.z=.86;
+  const hem=new T.Mesh(own(new T.TorusGeometry(.203,.018,5,low?11:20).rotateX(Math.PI/2)),scarfTrim);
+  hem.position.y=.043;hem.scale.z=.86;
+  const knot=new T.Mesh(own(new T.ConeGeometry(.123,.23,3)),scarfCloth);
+  knot.position.set(.062,-.094,.199);knot.rotation.z=Math.PI+.2;
+  scarfVisual.add(collar,hem,knot);scarfVisual.visible=false;scene.add(scarfVisual);
+  const salon=createSalonMesh();scene.add(salon.root);
+  const outfit=createClothesMesh();scene.add(outfit.root);
   const fishing=new T.Group();
   const bobber=new T.Mesh(own(new T.SphereGeometry(.112,10,7)),paint(new T.MeshBasicMaterial({color:'#ef6857'})));
   bobber.scale.y=1.3;
@@ -209,15 +223,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const drawEntity=(entity:IslandSceneEntity)=>{
     const {id,x,z,kind}=entity, variation=islandHash(id), variant=Math.floor(variation*4);
     const at={x,z,heading:(variation-.5)*.56,size:.85+variation*.26};
-    const tree=kind==='tree', block=kind==='shop'||kind==='hall'||kind==='house';
+    const tree=kind==='tree', block=kind==='shop'||kind==='hall'||kind==='house', facility=kind==='facility';
     if(tree)place('tree:'+variant,()=>modelFactory.tree(variant,conditions.season),at);
     else if(kind==='flower'){
       if(entity.item==='shell')place('shell',()=>modelFactory.shell(),{...at,id,heading:variation*6.28});
       else place('flower:'+variant,()=>modelFactory.flower(variant),{...at,id,heading:variation*6.28});
     }else if(kind==='rock')place('rock:'+variant%2,()=>modelFactory.rock(variant%2),{...at,heading:variation*6.28});
     else if(block)place(kind,()=>modelFactory.structure(kind),{...at,heading:variation*.14-.08,size:1});
+    else if(facility)place(id,()=>modelFactory.facility(id),{...at,heading:0,size:1});
     else if(kind==='dock')place(kind,()=>modelFactory.plank(true),{...at,heading:0,size:1.04,y:.06});
-    if(tree||block||kind==='rock')shadows.push({x:x+.16,z:z-.045,size:tree?.43:block?.63:.25,y:tileHeight(get(x,z))+.005});
+    if(tree||block||facility||kind==='rock')shadows.push({x:x+.16,z:z-.045,size:tree?.43:block?.63:.25,y:tileHeight(get(x,z))+.005});
   };
   world.entities.forEach(drawEntity);
   for(const tile of world.tiles){
@@ -264,7 +279,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const spawn=initial.state.position;
   const tracking=new T.Vector3(spawn.x,.1,spawn.z);
   const focus=new T.Vector3(), target=new T.Vector3(), vector=new T.Vector3();
-  let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
+  let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false,sizeDirty=true;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
   const home=createIslandHomeExterior(low);scene.add(home.root);
   const paths=new T.Group();scene.add(paths);
@@ -409,7 +424,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(disposed)return;
     const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight);
     if(width===viewW&&height===viewH)return;
-    viewW=width;viewH=height;
+    viewW=width;viewH=height;sizeDirty=true;
     renderer.setSize(width,height,false);
     const aspect=width/height, h=islandViewExtent(aspect,low);
     camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;
@@ -547,11 +562,18 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   function run(now:number){
     if(disposed)return;
     frame=requestAnimationFrame(run);
-    if(document.hidden||read().paused){if(lodgeVisual?.root.visible)hideLodge();return;}
-    if(now-lastDraw<(low?32:15))return;
+    const props=read();
+    if(document.hidden||props.paused){if(lodgeVisual?.root.visible)hideLodge();return;}
+    const mode=props.quietBackdrop?'backdrop':'active';
+    const switched=host.dataset.islandFrameMode!==mode;
+    // A static rendered backdrop is sufficient here. Redraw once if the
+    // canvas changes size, and immediately when active play resumes.
+    if(!switched&&!sizeDirty&&(mode==='backdrop'||now-lastDraw<(low?32:15)))return;
+    if(switched)host.dataset.islandFrameMode=mode;
+    resize();sizeDirty=false;
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
-    lastDraw=now;resize();
-    const props=read(), pos=props.state.position;
+    lastDraw=now;
+    const pos=props.state.position;
     syncFlag(props.islandFlagPixels);
     if(props.getVisitorPoses||visitorView)syncVisitors(props,dt);
     syncSeasonal(props);
@@ -589,6 +611,31 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       hero.root.rotation.y=player.heading;
       hero.update(dt,player.walking?'Walk':'Idle');
     }
+    const scarf=props.state.wardrobe?.wear;
+    scarfVisual.visible=Boolean(scarf&&!ocean?.submerged);
+    if(scarfVisual.visible&&scarf){
+      host.dataset.islandScarfMesh=scarf;
+      const variant=SCARVES[scarf];
+      scarfCloth.color.set(variant.tone);scarfTrim.color.set(variant.trim);
+      scarfVisual.position.set(player.x,(player.groundY??0)+(showHero?Math.min(1.8,Math.max(.46,heroSize.y*.73)):.66)-(ocean ? .4 : 0),player.z);
+      scarfVisual.rotation.y=player.heading;
+    }else delete host.dataset.islandScarfMesh;
+    const look=props.state.clothesWardrobe?.wear;
+    outfit.show(ocean?.submerged?undefined:look);
+    if(outfit.root.visible&&look){
+      host.dataset.islandLookMesh=look;
+      outfit.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
+      outfit.root.rotation.y=player.heading;
+      outfit.root.scale.setScalar(showHero?Math.max(.50,Math.min(1.55,heroSize.y/1.19)):1.01);
+    }else delete host.dataset.islandLookMesh;
+    const hair=props.state.salonStyle?.look;
+    salon.show(ocean?.submerged?undefined:hair);
+    if(salon.root.visible&&hair){
+      host.dataset.islandHairMesh=hair.shape+'-'+hair.tone;
+      salon.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
+      salon.root.rotation.y=player.heading;
+      salon.root.scale.setScalar(showHero?Math.max(.50,Math.min(1.55,heroSize.y/1.19)):.86);
+    }else delete host.dataset.islandHairMesh;
     marker.position.set(player.x,ocean?-.115:player.shade.position.y+.009,player.z);markerMat.opacity=.89;
     diveMarkers.count=Math.min(diveMarkers.instanceMatrix.count,ocean?.spots.length??0);
     for(let i=0;i<diveMarkers.count;i++){
@@ -694,7 +741,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;
-    scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
-    delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
+    salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

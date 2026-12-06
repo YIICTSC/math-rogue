@@ -23,9 +23,11 @@ for(let i=0;i<60;i++){
   assert(tiles.every((t,i)=>t.x===i%width&&t.z===Math.floor(i/width)));
   assert(m.canWalk(world,spawn));
   const reachable=walk(world,spawn);
-  const bridgeRows=new Set(tiles.filter(t=>t.terrain==='bridge').map(t=>t.z));
+  const causeway=new Set((world.civicCauseway??[]).map(key));
+  const bridgeRows=new Set(tiles.filter(t=>t.terrain==='bridge'&&!causeway.has(key(t))).map(t=>t.z));
   assert.equal(bridgeRows.size,2);
   for(const z of bridgeRows)assert(tiles.filter(t=>t.z===z&&t.terrain==='bridge').every(t=>reachable.has(key(t))));
+  assert.ok(causeway.size>0&&[...causeway].every(k=>reachable.has(k)));
   assert(tiles.filter(t=>t.terrain==='river'||t.terrain==='sea').every(t=>!m.canWalk(world,t)));
   assert.equal(new Set(entities.map(e=>e.id)).size,entities.length);
   for(const entity of entities){

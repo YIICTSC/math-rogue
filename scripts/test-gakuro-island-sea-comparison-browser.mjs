@@ -50,13 +50,13 @@ try{
    await page.evaluate(async({donated,saveKey,low})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const state=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた'});
-    const world=e.getIsland(state.seed),hall=world.entities.find(p=>p.id==='hall');
-    state.position=world.tiles.find(p=>Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)<=1&&e.canWalk(world,p));
+    const world=e.getIslandForState(state);
+    state.position=e.islandFacilityDoor(world,'facility-museum');
     if(!state.position)throw Error('Could not find a walkable hall tile');
     state.seaDonations=donated==='both'?{manilaClam:true,seaStar:true}:donated==='star'?{seaStar:true}:donated==='clam'?{manilaClam:true}:{};state.inventory.seaStar=1;
     state.energy=13;state.coins=17;state.seaLog={seaStar:3};
     localStorage.setItem(saveKey,e.writeIslandSave(state));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
    },{donated:spec.donated,saveKey,low:spec.lang==='hi'});
    await open();
    const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});
@@ -69,7 +69,7 @@ try{
     await b(spec.continued).click();
    };
    const inspect=async()=>{
-    await b(spec.workshop).click();await b(spec.museum).click();
+    await page.locator('[data-island-facility-entry=facility-museum]').click();
     const hall=page.locator('[data-island-museum]');await hall.waitFor();
     await hall.getByRole('button',{name:spec.sea,exact:true}).click();
     await hall.and(page.locator('[data-museum-room=sea]')).waitFor();

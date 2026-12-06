@@ -38,7 +38,7 @@ try{
    const positioned={...result.state,position:{x:npc.x,z:npc.z},energy:13,coins:17};
    const seeded=f.talkToResident(positioned,npc.id).state;
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(seeded));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',touch?'low':'normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',touch?'low':'normal');
    return {key:e.ISLAND_SAVE_KEY,villaKey:v.islandVillaKey(seeded),front,footprint};
   },touch);
   const select=async()=>{

@@ -57,7 +57,7 @@ try{
    }
    state.position=route.p;
    localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave(state));
-   localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
    return {home,far:route.p,steps:route.steps,width:world.width,height:world.height,clockMinutes:state.clockMinutes};
  });
  const anchor=[spec.home.x,spec.home.z].join(',');
@@ -126,7 +126,7 @@ try{
    const {ISLAND_SAVE_KEY,readIslandSave,writeIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts');
    const state=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY));
    localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave({...state,position:point}));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',quality);
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',quality);
  },{quality,point:spec.home});
  await restoreAtDoor('low');
  const beforeLow=requests.length;

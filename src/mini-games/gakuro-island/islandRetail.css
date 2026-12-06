@@ -1,0 +1,12 @@
+.island-retail .island-dino-stage{background:#536f59}
+.island-furniture-store .island-dino-stage{background:#6e5447}
+.island-retail .island-dino-content{background:#eef1df;color:#30463c}
+.island-retail .island-dino-card{background:#fcf4e1;color:#3c4738;border-color:#c9b494}
+.retail-furniture-preview{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.retail-footprint{display:grid;grid-template-columns:repeat(4,16px);grid-auto-rows:16px;gap:2px}
+.retail-footprint span{background:#e1d7bd;border-radius:3px}
+.retail-footprint [data-retail-covered=true]{background:#7b9a72;border:1px solid #486748}
+.retail-quote{display:grid;gap:7px}
+.retail-quote ul{padding:0;margin:0;list-style:none;display:grid;gap:4px;font-size:.86rem}
+.retail-quote li{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;border-bottom:1px solid #d2c8ac;padding:3px}
+.retail-confirm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;background:#efe1b7;border:1px solid #c8ad78;border-radius:8px}

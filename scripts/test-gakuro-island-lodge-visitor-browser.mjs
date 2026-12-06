@@ -54,7 +54,7 @@ try{
         ...built.state,position:front,customPaths:{[footprint[0].x+','+footprint[0].z]:'dirt'}};
       const raw=e.writeIslandSave(selected);
       localStorage.setItem(e.ISLAND_SAVE_KEY,raw);
-      localStorage.setItem('learning-rogue:gakuro-island:quality',quality==='normal'?'normal':'low');
+      localStorage.setItem('learning-rogue:gakuro-island:quality:v2',quality==='normal'?'normal':'low');
       return {seed,route,raw};
     }
     throw Error('No legitimate visitor route found in fixture seeds');

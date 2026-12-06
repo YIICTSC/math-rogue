@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles:[js]}=await build({stdin:{contents:`
+export * from './src/mini-games/gakuro-island/engine';
+export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions';
+export * from './src/mini-games/gakuro-island/islandClothesData';
+export * from './src/mini-games/gakuro-island/islandClothesActions';
+export {DISH_IDS} from './src/mini-games/gakuro-island/farmCatalog';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const e=await import('data:text/javascript;base64,'+Buffer.from(js.text).toString('base64'));
+
+for(const month of [3,6,9,11]){
+ const time=new Date(2026,month,5,11).valueOf(),site=e.CLOTHES,mirror={x:3,z:2};
+ const s0=e.createIslandWithFacilityPlan({seed:'ribbon-river',mode:'real',name:'Island',playerName:'Tester',avatar:'magic-minato'},time);
+ const w=e.getIslandForState(s0),hall=w.entities.find(v=>v.id==='hall');
+ const {x,z}=w.tiles.find(p=>e.canWalk(w,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+ const start={...s0,position:{x,z},coins:100,wardrobe:{version:1,revision:1,owned:['petal'],wear:'petal'}};
+ const plots=e.listConstructionParcels(start,site);
+ assert.equal(e.prepareFacilityConstruction(start,e.constructionChoice(start,site,plots[0].lot)).code,'locked');
+ const ready={...start,gathered:Object.fromEntries(w.entities.filter(v=>v.item).slice(0,5).map(v=>[v.id,1])),recipeJournal:{version:1,made:e.DISH_IDS.slice(0,2)}};
+ assert.equal(e.facilityAchievement(ready).stage,2);
+ const built=plots.map(({lot})=>e.prepareFacilityConstruction(ready,e.constructionChoice(ready,site,lot))).find(v=>v.code==='built');
+ assert(built&&built.route.length>1);
+ const s={...built.next,position:built.door},look=e.SEASON_LOOKS[e.clothesRound(s).season].id,quote=e.clothesQuote(s,look);
+ assert.equal(quote.price,e.LOOKS[look].price-4);
+ assert.equal(e.confirmClothes(start,mirror,quote).code,'unavailable');
+ assert.equal(e.confirmClothes(s,{x:1,z:5},quote).code,'too-far');
+ assert.equal(e.confirmClothes({...s,clockMinutes:s.clockMinutes+600},mirror,quote).code,'closed');
+ assert.equal(e.confirmClothes(s,mirror,{...quote,price:0}).code,'stale');
+ assert.equal(e.confirmClothes({...s,coins:0},mirror,quote).code,'money');
+ assert.equal(e.confirmClothes(s,mirror,e.clothesQuote(s,'none')).code,'unchanged');
+ const bought=e.confirmClothes(s,mirror,quote);assert.equal(bought.code,'bought');
+ const a=e.readIslandSave(e.writeIslandSave(bought.next));
+ assert(a);assert.equal(a.coins,100-quote.price);assert.equal(a.clothesWardrobe.wear,look);
+ assert.deepEqual(a.clothesWardrobe.owned,[look]);assert.equal(e.confirmClothes(a,mirror,quote).code,'stale');
+ const removed=e.confirmClothes(a,mirror,e.clothesQuote(a,'none'));assert.equal(removed.code,'removed');
+ assert.equal(removed.next.clothesWardrobe.wear,undefined);assert.equal(removed.next.coins,a.coins);
+ const equipped=e.confirmClothes(removed.next,mirror,e.clothesQuote(removed.next,look));assert.equal(equipped.code,'equipped');
+ assert.equal(equipped.next.coins,a.coins);
+ for(const k of ['energy','avatar','wardrobe','clockMinutes','inventory','position','facilityConstruction'])assert.deepEqual(equipped.next[k],s[k],k);
+ const corrupt=JSON.parse(e.writeIslandSave(a));corrupt.state.clothesWardrobe.owned.push(look);
+ assert.equal(e.readIslandSave(JSON.stringify(corrupt)),null);
+}
+console.log('PASS 4 seasons: chosen door, locked tier, physical fitting, discount, exact atomic debit/ownership, stale quote, free re-equip, save and compatibility.');

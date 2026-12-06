@@ -5,7 +5,7 @@ import {ISLAND_OUTDOOR_EDIT_ENERGY} from './islandOutdoorEdit';
 import {OUTDOOR_FIXTURE_COSTS,type IslandOutdoorFixture,type IslandOutdoorFixtureId} from './islandOutdoorTopology';
 import './islandOutdoorPanel.css';
 
-const NAMES={
+export const OUTDOOR_FIXTURE_NAMES={
  'low-fence':['低い木柵','Low wooden fence','ひくい きの さく'],
  'flower-planter':['花壇','Flower planter','かだん'],
  'wayfinding-sign':['道しるべ','Wayfinding sign','みちしるべ'],
@@ -65,15 +65,15 @@ export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,noti
  return <div className="island-outdoor-panel">
   <p>{L('オレンジは現在地、茶色い四角は屋外設備。隣のマスを選んで確認します。','Orange marks you, brown squares mark fixtures. Preview a neighboring tile before editing.','オレンジは いまの ばしょ、ちゃいろは そとの どうぐ。となりの マスを えらんでね。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('隣のマス','Adjacent tiles','となりの マス')}>
-   {OUTDOOR_DIRECTION_LABELS.map((names,i)=>{const p=nearby(i),fixture=state.outdoorFixtures?.find(o=>o.x===p.x&&o.z===p.z);return <button type="button" key={i} data-outdoor-tile={i} disabled={blocked} aria-pressed={direction===i} onClick={()=>onTile(i)}>{names[lang]} ({p.x}, {p.z}){fixture?' · '+NAMES[fixture.fixture][lang]:''}</button>;})}
+   {OUTDOOR_DIRECTION_LABELS.map((names,i)=>{const p=nearby(i),fixture=state.outdoorFixtures?.find(o=>o.x===p.x&&o.z===p.z);return <button type="button" key={i} data-outdoor-tile={i} disabled={blocked} aria-pressed={direction===i} onClick={()=>onTile(i)}>{names[lang]} ({p.x}, {p.z}){fixture?' · '+OUTDOOR_FIXTURE_NAMES[fixture.fixture][lang]:''}</button>;})}
   </div>
   {direction!==null&&<div className="island-outdoor-preview">
    <div className="island-path-tools" role="group" aria-label={L('設備を選ぶ','Choose fixture','どうぐを えらぶ')}>
-    {existing?<><strong>{NAMES[existing.fixture][lang]}</strong>
+    {existing?<><strong>{OUTDOOR_FIXTURE_NAMES[existing.fixture][lang]}</strong>
      {existing.fixture==='outdoor-lantern'&&<button type="button" data-outdoor-tool="toggle-light" disabled={blocked} aria-pressed={light} onClick={()=>onTool('toggle-light')}>{outdoorLightLabel(Boolean(existing.lit),lang)}</button>}
      <button type="button" data-outdoor-tool="rotate" disabled={blocked} aria-pressed={tool==='rotate'} onClick={()=>onTool('rotate')}>{L('90°回す','Rotate 90°','90° まわす')}</button>
      <button type="button" data-outdoor-tool="remove" disabled={blocked} aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}>{L('撤去','Remove','とりのぞく')}</button></>:
-     (Object.keys(NAMES) as IslandOutdoorFixtureId[]).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{NAMES[id][lang]}</button>)}
+     (Object.keys(OUTDOOR_FIXTURE_NAMES) as IslandOutdoorFixtureId[]).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</button>)}
    </div>
    {existing?.fixture==='outdoor-lantern'&&<p data-outdoor-lantern-state={existing.lit?'on':'off'}>
     {L('ランタン','Lantern','ランタン')}: <strong>{outdoorLightState(Boolean(existing.lit),lang)}</strong>

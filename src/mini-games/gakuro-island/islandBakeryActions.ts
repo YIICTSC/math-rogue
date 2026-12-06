@@ -1,3 +1,5 @@
+import {atIslandFacility} from './islandFacilityApproach';
+import {addMadeRecipe} from './islandRecipeJournal';
 import {spendIslandEnergy} from './islandEnergy';
 import {getConditions,INVENTORY_LIMIT,type IslandPoint,type IslandState} from './engine';
 import {DISH_CATALOG,isBakeryDish,type DishId} from './farmCatalog';
@@ -20,7 +22,7 @@ export type BakeryAction=(
 )&{serial:number};
 export type BakeryCode='bought'|'mixed'|'collected'|'baked'|'unavailable'|'closed'|'far'|'space'|'money'|'stock'|'waiting'|'energy'|'stale'|'save-failed';
 export function workBakery(s:IslandState,p:IslandPoint,a:BakeryAction):{code:BakeryCode;next?:IslandState}{
- if(!orchardEntrance(s)||s.bakery&&!parseBakery(s.bakery))return {code:'unavailable'};
+ if((!orchardEntrance(s)&&!atIslandFacility(s,'facility-bakery'))||s.bakery&&!parseBakery(s.bakery))return {code:'unavailable'};
  const v=bakeryView(s),serial=s.bakery?.serial??0;
  if(a.serial!==serial||v.now<(s.bakery?.lastAt??0))return {code:'stale'};
  if(!v.open)return {code:'closed'};
@@ -52,5 +54,5 @@ export function workBakery(s:IslandState,p:IslandPoint,a:BakeryAction):{code:Bak
   inventory[a.dish]++;code='baked';
  }else return {code:'unavailable'};
  const bakery:BakeryLedger={version:1,serial:serial+1,lastAt:v.now,...(startedAt!==undefined?{startedAt}:{})};
- return {code,next:{...s,inventory,coins,energy,bakery}};
+ return {code,next:{...s,inventory,coins,energy,bakery,...(a.kind==='bake'?{recipeJournal:addMadeRecipe(s.recipeJournal,a.dish)}:{})}};
 }

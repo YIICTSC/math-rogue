@@ -39,8 +39,8 @@ try{
    await page.evaluate(async key=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const s=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた'});
-    const world=e.getIsland(s.seed),hall=world.entities.find(p=>p.id==='hall');
-    const p=world.tiles.find(p=>Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)<=1&&e.canWalk(world,p));
+    const world=e.getIslandForState(s);
+    const p=e.islandFacilityDoor(world,'facility-museum');
     if(!p)throw Error('Hall must be reachable');
     s.position={x:p.x,z:p.z};s.energy=13;s.coins=17;s.inventory.medaka=2;
     s.fishDonations={funa:true,ayu:true,dojo:true,saba:true,suzuki:true,hirame:true};
@@ -53,7 +53,7 @@ try{
     await tap(picker.getByRole('button',{name:spec.math,exact:true}));
     await tap(picker.getByRole('button',{name:spec.unit}).first());
     await tap(picker.getByRole('button',{name:spec.start}));
-    await tap(b(spec.continued));await tap(b(spec.workshop));await tap(b(spec.museum));
+    await tap(b(spec.continued));await tap(page.locator('[data-island-facility-entry=facility-museum]'));
    };
    const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).state,saveKey);
    const stable=s=>{const {clockMinutes,seasonalPickups,...rest}=s;return rest;};

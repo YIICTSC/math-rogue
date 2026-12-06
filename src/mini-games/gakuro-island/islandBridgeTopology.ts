@@ -60,7 +60,7 @@ export function islandBridges(state:Pick<IslandState,'customBridges'>):IslandPla
 }
 const traversalCache=new WeakMap<readonly IslandBridgePlacement[],{base:IslandWorld;world:IslandWorld}>();
 /** Use this for walking and bridge-aware visuals. Use getIslandForState for natural resources and layouts. */
-export function getIslandTraversal(state:Pick<IslandState,'seed'|'customBridges'|'shopLayout'>):IslandWorld {
+export function getIslandTraversal(state:Pick<IslandState,'seed'|'customBridges'|'shopLayout'|'districtLayout'|'campusSite'|'parkSite'|'windHallSite'|'retailSite'|'tailorSite'|'cinemaSite'|'weatherLabSite'|'facilityConstruction'>):IslandWorld {
   const base=getIslandForState(state);
   if(!state.customBridges.length)return base;
   const prior=traversalCache.get(state.customBridges);

@@ -48,7 +48,7 @@ try{
     const npc=e.getResidents(s).find(r=>r.id==='komugi');
     s.position={x:npc.x,z:npc.z};s=f.talkToResident(s,npc.id).state;
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
   },{mode,key});
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   await choose();

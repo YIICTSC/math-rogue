@@ -1,3 +1,4 @@
+import {armCivicStop} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -33,7 +34,7 @@ try{
   if(!dock||!e.canWalk(e.getIsland(state.seed),dock))return null;
   state.position={x:dock.x,z:dock.z};state.inventory.wood=8;
   localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
-  localStorage.setItem('learning-rogue:gakuro-island:quality',fallback?'low':'normal');
+  localStorage.setItem('learning-rogue:gakuro-island:quality:v2',fallback?'low':'normal');
   return state.position;
  },{fallback});
  assert(fixture);
@@ -54,8 +55,19 @@ try{
  const trip=page.locator('[data-island-bamboo-trip]');
  const depart=page.locator('[data-island-bamboo-depart]');
  const boat=button('船で本島へ帰る');
+ const pier=page.locator('[data-island-harbor]');
+ const board=async(ready)=>{
+  await page.locator('[data-island-harbor-entry]').click();await pier.waitFor();
+  const step=async(x,z,dx,dz,key)=>{
+   const stop=await armCivicStop(page,{attr:'data-harbor-pose',x,z,dx,dz,key,tolerance:.20,touch:false,axisTolerance:.38});
+   await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
+  };
+  await step(3,2,0,-1,'KeyW');await step(5,2,1,0,'KeyD');
+  await pier.locator('[data-harbor-boarding='+(ready?'ready':'already-sailed')+']').waitFor();
+  if(ready){await pier.locator('[data-harbor-review]').click();await depart.click();}
+ };
  const position=()=>trip.getAttribute('data-trip-position');
- await choose();await depart.click();await trip.waitFor();
+ await choose();await board(true);await trip.waitFor();
  assert.equal(await position(),'7,9');
  assert.equal((await save()).inventory.wood,8);
  await page.keyboard.press('ArrowLeft');
@@ -109,7 +121,8 @@ try{
  await page.evaluate(()=>{Storage.prototype.setItem=window.fakeSave;});
  await boat.click();await trip.waitFor({state:'hidden'});
  assert.equal((await save()).inventory.wood,9);
- await depart.click();
+ await board(false);
+ assert.equal(await depart.count(),0);
  assert.equal(await trip.count(),0,'cannot sail twice in a day');
  assert.equal((await save()).inventory.wood,9);
  assert.deepEqual(errors,[]);console.log('PASS browser Bamboo Islet: dock, walk, gather, resume, cancelled abandon, failed save, return exactly once: '+output);

@@ -43,7 +43,7 @@ try{
    if(!goal)throw Error('No workshop approach');
    state.position=goal;state.inventory.tomato=1;state.inventory.carrot=1;state.inventory.tomisatoWatermelon=1;
    localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave(state));
-   localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
  });
  const loadGame=async()=>{await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();};
  const kitchen=page.getByRole('dialog',{name:'料理台'});
@@ -112,7 +112,7 @@ try{
  assert.equal(await page.evaluate(()=>window.kitchenTestAborted),1,'The active dish request is cancelled on leaving the panel');
  if(delayed)await delayed.abort().catch(()=>{});
  await page.unroute('**/models/gakuro-island/cooking/dish-tomato-salad.glb');
- await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality','low'));
+ await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low'));
  await loadGame();await openKitchen();
  const previous=requested.length;
  await selection('tomatoSalad').click();await stage('tomatoSalad','low').waitFor();

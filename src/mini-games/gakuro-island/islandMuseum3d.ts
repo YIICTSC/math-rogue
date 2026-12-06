@@ -1,3 +1,4 @@
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -6,14 +7,16 @@ import {assetUrl} from '../../utils/assetPaths';
 import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 import {buildSmallSpecimen} from './museumHabitatModels';
 import type {IslandPoint} from './engine';
+import {habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
+import type {HallStation} from './museumHabitatLayouts';
 
 const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
 // Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
 const AQUARIUM_FLOOR=.345, AQUARIUM_MAX_CENTER=.47;
 
-export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true){
+export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null){
  const stations=MUSEUM_ROOM_STATIONS[kind];
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(1.35,window.devicePixelRatio||1));renderer.domElement.setAttribute('aria-hidden','true');host.append(renderer.domElement);
  const room=new T.Scene();room.background=new T.Color('#dcece7');
@@ -43,13 +46,19 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+.62);
  }
  let ended=false,frame=0,dirty=true;const loaded:T.Object3D[]=[];
- const fallbackPlinths=stations.map(s=>box(kind==='fossil'?'#a77c62':'#649b93',Math.max(.68,s.span*1.7),.38,.68,s.x,.23,s.z,.08));
+ const fallbackPlinths=stations.map(s=>box(kind==='fossil'?'#a77c62':'#649b93',Math.max(.68,s.span*1.7),.30,.68,s.x,.186,s.z,.08));
  const player=new T.Group();room.add(player);
  const bodyGeo=new T.SphereGeometry(.21,14,10);geos.add(bodyGeo);
  const body=new T.Mesh(bodyGeo,materials('#31857b'));body.scale.set(1,1.18,.83);body.position.y=.32;player.add(body);
  const headGeo=new T.SphereGeometry(.18,14,10);geos.add(headGeo);
  const head=new T.Mesh(headGeo,materials('#f1c48f'));head.position.y=.65;player.add(head);
  const cap=new T.Mesh(headGeo,materials('#394b4c'));cap.scale.set(1.14,.55,1.12);cap.position.y=.76;player.add(cap);
+ const native=new T.Group();while(player.children.length)native.add(player.children[0]);player.add(native);
+ const hero=createIslandIndoorAvatar(()=>{
+  native.visible=hero.style!=='model'&&hero.style!=='portrait';
+  host.dataset.islandRoomAvatarStyle=hero.style;host.dataset.islandRoomAvatar=String(avatar??'islander');dirty=true;
+ },{height:.95});
+ player.add(hero.root);hero.set(avatar);
  const loader=new GLTFLoader();
  const seaRequests=new AbortController();
  let replacementCount=0;
@@ -67,11 +76,35 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   loaded.push(scene);return scene;
  };
  let count=0;host.dataset.islandMuseumModels='0';host.dataset.museumFixtures='fallback';
- const swimmers:{root:T.Group;wings:T.Group[];x:number;y:number;z:number;seed:number}[]=[];
+ const specimens:(ReturnType<typeof buildSmallSpecimen>&{x:number;y:number;z:number;slot:number;move:HabitatMove})[]=[];
+ const tally={swim:0,bottom:0,flutter:0,perch:0,pulse:0,sway:0,still:0};
+ const focusTarget=new T.Vector3();let focusAmount=0,focusX=4,focusZ=3.65,seconds=0;
+ host.dataset.museumHabitatMotion='{}';
+ const writeMotion=()=>{host.dataset.museumHabitatMotion=JSON.stringify(tally);dirty=true;};
+ const poseAll=(fixed:boolean)=>{
+   for(const a of specimens){
+    const p=habitatPose(a.move,seconds,a.slot,fixed);
+    a.root.position.set(a.x+p.dx,a.y+p.dy,a.z+p.dz);
+    if(a.move==='swim'||a.move==='bottom'||a.move==='flutter'||a.move==='pulse')a.root.rotation.y=p.yaw+(a.move==='flutter'?-Math.PI/2:a.move==='pulse'?Math.PI/2:0);
+    if(a.tail)a.tail.rotation.y=p.tail;
+    if(a.move==='flutter')a.wings.forEach((w,j)=>{w.rotation.z=(j===0?-1:1)*p.wing;});
+    if(a.move==='perch')a.wings.forEach((w,j)=>{w.rotation.z=(j===0?-1:1)*.23;w.scale.x=.62;});
+    if(a.move==='pulse')a.root.scale.set(1/p.stretch,p.stretch,1/p.stretch);
+    a.fronds.forEach((f,i)=>{f.rotation.z=p.sway*(.7+i*.19);});
+   }
+ };
  void (async()=>{
   const model=kind==='fossil'?'museum-small-plinth':kind==='insect'?'museum-insect-vitrine':'museum-aquarium-module';
   const furniture=await fetchModel(model,kind!=='fossil').catch(()=>null);
   if(ended)return;
+  if(furniture&&!low){
+   const water=furniture.getObjectByName('layer_aquarium_water');
+   water?.traverse(obj=>{
+    if(obj instanceof T.Mesh)for(const material of Array.isArray(obj.material)?obj.material:[obj.material]){
+     if(material.transparent)material.opacity*=.55;
+    }
+   });
+  }
   if(furniture&&low)for(const layer of ['layer_aquarium_glass','layer_aquarium_water','layer_vitrine_glass']){
    const mesh=furniture.getObjectByName(layer);if(mesh)mesh.visible=false;
   }
@@ -80,6 +113,32 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     const stand=furniture.clone(true);stand.position.set(s.x,.037,s.z);room.add(stand);fallbackPlinths[i].visible=false;
    }
    host.dataset.museumFixtures='glb';dirty=true;
+  }
+  if(kind==='fish'||kind==='sea'){
+   for(const s of stations){
+    const shelf=furniture?.isObject3D ? .345 : .337;
+    for(const [i,x] of [-.46,.43].entries()){
+     const kelp=kind==='sea'?'#7c8d83':'#6caa76';
+     box(i?'#b0ac84':'#a0a080',.15,.06,.10,s.x+x,shelf+.02,s.z-.15);
+     for(let n=0;n<3;n++){
+      const stem=box(i?kelp:'#548a76',.027,.10+n*.045,.026,s.x+x+(n-1)*.033,shelf+.059+n*.021,s.z-.16,.01);
+      stem.rotation.z=(n-1)*.24;
+     }
+    }
+   }
+  }
+  if(kind==='insect'){
+   for(const s of stations){
+    const plant=s.id==='flowers';
+    for(const dx of [-.215,.215]){
+     const y=furniture?.isObject3D ? .427 : .337;
+     if(plant){
+      box('#5a9168',.025,.12,.027,s.x+dx,y+.05,s.z-.11);
+      for(let i=0;i<4;i++)box('#d89094',.051,.024,.046,s.x+dx+Math.cos(i*Math.PI/2)*.025,y+.115,s.z-.11+Math.sin(i*Math.PI/2)*.026);
+      box('#f2c87b',.039,.025,.037,s.x+dx,y+.12,s.z-.11);
+     }else box(s.id==='trees'?'#795741':'#a7a295',.12,.067,.105,s.x+dx,y+.028,s.z-.09);
+    }
+   }
   }
   if(kind==='fossil'){
    await Promise.all(stations.filter(s=>donations.has(s.ids[0])).map(async s=>{
@@ -93,10 +152,12 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
    for(const s of stations)s.ids.forEach((id,i)=>{
     if(!donations.has(id))return;
     const specimen=buildSmallSpecimen(id,kind,EXHIBIT_INFO[id].color,g=>{geos.add(g);return g;},materials);
-    const x=s.x+(i-(s.ids.length-1)/2)*(kind==='insect'?.24:.36),y=kind==='fish'?.56+(i%2)*.08:kind==='insect'?.42:.23;
-    const z=s.z+(i%2===0?-.064:.086);
-    specimen.root.position.set(x,y,z);room.add(specimen.root);
-    const animate=kind==='fish'||(kind==='insect'&&specimen.wings.length>0);
+    const move=habitatMove(kind,id);
+    // Real case planes put sand at .345 and the moss shelf at .424.
+    const anchor=habitatAnchor(kind,move,s.ids.length,i),x=s.x+anchor.x,y=anchor.y,z=s.z+anchor.z;
+    specimen.root.position.set(x,y,z);
+    if(kind==='insect')specimen.root.scale.setScalar(.74);
+    room.add(specimen.root);
     if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
      const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);
      const displayX=s.x+localX;
@@ -112,7 +173,8 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
       dirty=true;
      }).catch(()=>{/* Existing handmade specimen stays visible if transport or decode fails. */});
     }
-    if(animate)swimmers.push({...specimen,x,y,z,seed:i+.7*s.x});
+    if(move!=='still'){specimens.push({...specimen,x,y,z,slot:i,move});poseAll(reduced.matches);}
+    tally[move]++;writeMotion();
     host.dataset.islandMuseumModels=String(++count);dirty=true;
    });
   }
@@ -124,29 +186,38 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
    renderer.setSize(w,h,false);dirty=true;
  };
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;observer?.observe(host);resize();
+ const changeMotion=()=>{dirty=true;};reduced.addEventListener('change',changeMotion);
  const lost=(e:Event)=>{e.preventDefault();onFallback();};renderer.domElement.addEventListener('webglcontextlost',lost);
  let prev=0;
  const loop=(now:number)=>{
    if(ended)return;frame=requestAnimationFrame(loop);
-   if(document.hidden||now-prev<28)return;prev=now;
-   const p=read(),animate=swimmers.length>0&&!reduced;
-   if(!dirty&&!animate&&p.x===player.position.x&&p.z===player.position.z)return;
-   if(animate)for(const fish of swimmers){
-    const t=now/1200+fish.seed;
-    if(kind==='fish'){
-     fish.root.position.x=fish.x+Math.sin(t)*.11;
-     fish.root.position.z=fish.z+.06*Math.cos(t);
-     fish.root.rotation.y=Math.cos(t)>.01?-.31:Math.PI-.31;
-    }else fish.wings.forEach((w,j)=>{w.rotation.z=(j===0?-1:1)*(.14+.32*Math.sin(t*7));});
+   if(document.hidden||now-prev<28)return;const dt=Math.min(.065,(now-prev)/1000);prev=now;
+   const p=read(),station=focus(),quiet=reduced.matches,animate=specimens.length>0&&!quiet;
+   const targetZoom=station?1:0,following=focusAmount!==targetZoom||focusX!==(station?.x??4)||focusZ!==(station?station.z+.22:3.65);
+   const lerp=(a:number,b:number)=>quiet||Math.abs(a-b)<.003?b:T.MathUtils.lerp(a,b,Math.min(1,dt*11));
+   const moving=p.x!==player.position.x||p.z!==player.position.z;
+   if(!dirty&&!animate&&!moving&&!following&&(quiet||hero.style!=='model'))return;
+   if(moving)hero.root.rotation.y=Math.atan2(p.x-player.position.x,p.z-player.position.z);
+   hero.update(dt,moving,quiet);
+   if(animate)seconds+=dt;
+   poseAll(quiet);
+   if(following){
+    focusAmount=lerp(focusAmount,targetZoom);focusX=lerp(focusX,station?.x??4);focusZ=lerp(focusZ,station?station.z+.22:3.65);
+    const amount=focusAmount,tx=4+(focusX-4)*amount,tz=3.65+(focusZ-3.65)*amount;
+    focusTarget.set(tx,.48*amount,tz);
+    camera.position.set(tx+6*(1-.55*amount),14*(1-.52*amount),tz+12.35*(1-.4*amount));camera.lookAt(focusTarget);
+    camera.zoom=1+amount*2;camera.updateProjectionMatrix();
+    host.dataset.museumFocus=station?.id??'none';
    }
+   host.dataset.museumMotionState=quiet?'reduced':animate?'active':'still';
    dirty=false;player.position.set(p.x,0,p.z);
    renderer.render(room,camera);
  };
  frame=requestAnimationFrame(loop);
  return ()=>{
-  ended=true;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
+  ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
   for(const model of loaded)disposeFossilModel(model);
   for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();
-  delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+  delete host.dataset.museumFocus;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
  };
 }

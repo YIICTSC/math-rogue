@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const out=await build({stdin:{contents:['engine','islandLibraryData','islandLibraryActions','museumArtData','museumArtActions'].map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+const desk={x:3,z:2},seat={x:5,z:2},curator={x:4,z:4};
+const start=new Date(2026,11,5,11).valueOf();
+for(const mode of ['real','play'])for(const seed of ['sunrise-mile','clover-shores','ribbon-river',...Array.from({length:11},(_,i)=>'arts-and-library-'+i)]){
+ const newSlot=m.createIsland({mode,seed,name:'読書の島',playerName:'旅人',avatar:'magic-minato'},start);
+ if(mode==='play')newSlot.clockMinutes=11*60;
+ const w=m.getIslandForState(newSlot),s={...newSlot,position:m.islandFacilityDoor(w,'facility-library')};
+ assert.equal(m.islandFacilityAt(w,s.position),'facility-library');
+ assert.equal(m.readIslandSave(m.writeIslandSave(s)).library,undefined);
+ const loan=(base,pos,kind,id,page)=>m.useIslandLibrary(base,pos,{kind,id,page,day:m.libraryView(base).day,serial:base.library?.serial??0});
+ const startView=m.libraryView(s);
+ assert(startView.open);
+ assert.equal(loan(s,m.LIBRARY_DOOR,'borrow','tideMap').code,'far');
+ assert.equal(loan(s,desk,'borrow','unregistered').code,'unavailable');
+ const actual=loan(s,desk,'borrow','tideMap');
+ assert.equal(actual.code,'borrowed');
+ assert.equal(loan(actual.next,desk,'borrow','tideMap').code,'already');
+ assert.equal(m.useIslandLibrary(actual.next,desk,{kind:'borrow',id:'littleLeaf',day:startView.day,serial:0}).code,'stale');
+ const pair=loan(actual.next,desk,'borrow','littleLeaf').next;
+ assert.equal(loan(pair,desk,'borrow','windowStars').code,'full');
+ assert.equal(loan(pair,seat,'bookmark','windowStars',1).code,'not-loaned');
+ assert.equal(loan(pair,desk,'bookmark','tideMap',1).code,'far');
+ const marked=loan(pair,seat,'bookmark','tideMap',2).next;
+ assert.equal(marked.library.loans.find(x=>x.id==='tideMap').page,2);
+ assert.equal(loan(marked,seat,'bookmark','tideMap',3).code,'unavailable');
+ assert.equal(m.readIslandSave(m.writeIslandSave(marked)).library.loans.find(x=>x.id==='tideMap').page,2);
+ const late={...marked,clockMinutes:marked.clockMinutes+(24*4+12)*60};
+ assert(!m.libraryView(late).open);
+ assert(m.libraryView(late).loans.every(x=>x.overdue));
+ assert.equal(loan(late,seat,'bookmark','tideMap',1).code,'closed');
+ const back=loan(late,desk,'return','tideMap');
+ assert.equal(back.code,'returned');assert.deepEqual(back.next.library.returned,['tideMap']);
+ assert.equal(back.next.coins,s.coins);assert.equal(back.next.energy,s.energy);assert.deepEqual(back.next.inventory,s.inventory);
+ const malformed=JSON.parse(m.writeIslandSave(back.next));malformed.state.library.loans.push({...malformed.state.library.loans[0]});
+ assert.equal(m.readIslandSave(JSON.stringify(malformed)),null);
+ let gallery={...back.next,position:m.islandFacilityDoor(w,'facility-museum')};
+ assert.equal(m.actOnMuseumArt(back.next,curator,{kind:'mount',id:'ribbon'}).code,'unavailable');
+ for(const f of m.ART_FRAMES){
+  assert.equal(m.actOnMuseumArt(gallery,{x:f.x,z:2},{kind:'observe',id:f.id}).code,'empty');
+  assert.equal(m.actOnMuseumArt(gallery,m.ART_ENTRY,{kind:'mount',id:f.id}).code,'far');
+  const hung=m.actOnMuseumArt(gallery,curator,{kind:'mount',id:f.id});
+  assert.equal(hung.code,'mounted');assert.equal(m.actOnMuseumArt(hung.next,curator,{kind:'mount',id:f.id}).code,'already');
+  const seen=m.actOnMuseumArt(hung.next,{x:f.x,z:2},{kind:'observe',id:f.id});assert.equal(seen.code,'studied');gallery=seen.next;
+ }
+ const art=m.readIslandSave(m.writeIslandSave(gallery));
+ assert.deepEqual(art.museumArt,{version:1,mounted:m.ART_IDS,studied:m.ART_IDS});
+ assert.deepEqual(art.library,back.next.library);assert.deepEqual(art.inventory,s.inventory);
+ assert.equal(art.energy,s.energy);assert.equal(art.coins,s.coins);
+ assert.deepEqual(art.fossilDonations,s.fossilDonations);assert.equal(art.avatar,'magic-minato');
+ const invalid=JSON.parse(m.writeIslandSave(art));invalid.state.museumArt.mounted.pop();
+ assert.equal(m.readIslandSave(JSON.stringify(invalid)),null);
+}
+console.log('PASS 28 island variants: library lending limits/closed/late return/real doors/stale/bookmarks and four original art installations/observation/legacy saves with no debit.');

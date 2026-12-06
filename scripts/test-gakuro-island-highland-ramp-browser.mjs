@@ -43,7 +43,7 @@ try{
         const setup={...raised.state,position:{x:foot.x,z:foot.z},energy:20};
         if(r.applyIslandHighlandRampEdit(setup,{kind:'place',point:ramp,uphill:{dx,dz}}).code!=='placed')continue;
         localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(setup));
-        localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+        localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
         return {foot:setup.position,ramp,high,direction,dx,dz};
       }
     }
