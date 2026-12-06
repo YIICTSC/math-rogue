@@ -80851,6 +80851,219 @@
       },
       "reference_sha256": "fa502a97c4b81b0bbe05f7e84bea30be6e1ee4aa422b4dafaa159cc2625de889",
       "sha256": "392a17db60cd695172091d86fe03c7c07253e4418fa9f0c50bafce67d0b30fdc"
+    },
+    "vacation-hs_14-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/skill.ogg",
+      "text": "天候指導開始！雷鳴よ、号令に応えろ！",
+      "speaker": "ENEMY_VACATION_HS_14",
+      "gender": "male",
+      "seed": 754222301,
+      "seconds": 4.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は雷雲の海浜王。外見は雷雲の海浜王。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "天候指導開始、雷鳴よ、号令に応えろ！",
+      "raw": {
+        "passed": true,
+        "transcript": "転校指導開始 雷鳴よ 号令に応えろ",
+        "reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "expected_reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.1516464799642563,
+        "peak": 0.8959904909133911,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "転",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6426747739315033
+          },
+          {
+            "text": "校",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.8847676515579224
+          },
+          {
+            "text": "指",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9186500310897827
+          },
+          {
+            "text": "導",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9992237091064453
+          },
+          {
+            "text": "開始",
+            "start": 1.16,
+            "end": 1.92,
+            "probability": 0.9905936121940613
+          },
+          {
+            "text": " 雷",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.692016988992691
+          },
+          {
+            "text": "鳴",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9698993265628815
+          },
+          {
+            "text": "よ",
+            "start": 2.56,
+            "end": 3.12,
+            "probability": 0.8790642619132996
+          },
+          {
+            "text": " 号",
+            "start": 3.42,
+            "end": 3.5,
+            "probability": 0.3199346363544464
+          },
+          {
+            "text": "令",
+            "start": 3.5,
+            "end": 3.64,
+            "probability": 0.49640464782714844
+          },
+          {
+            "text": "に",
+            "start": 3.64,
+            "end": 3.94,
+            "probability": 0.9963796734809875
+          },
+          {
+            "text": "応",
+            "start": 3.94,
+            "end": 4.18,
+            "probability": 0.8329360485076904
+          },
+          {
+            "text": "え",
+            "start": 4.18,
+            "end": 4.32,
+            "probability": 0.9648814797401428
+          },
+          {
+            "text": "ろ",
+            "start": 4.32,
+            "end": 4.46,
+            "probability": 0.986332356929779
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "転校指導開始 雷鳴よ 号令に応えろ",
+        "reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "expected_reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.1428181380033493,
+        "peak": 0.8118783831596375,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "転",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6429537683725357
+          },
+          {
+            "text": "校",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.8652175068855286
+          },
+          {
+            "text": "指",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.8950382471084595
+          },
+          {
+            "text": "導",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9992647767066956
+          },
+          {
+            "text": "開始",
+            "start": 1.16,
+            "end": 1.92,
+            "probability": 0.9898518919944763
+          },
+          {
+            "text": " 雷",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.680751770734787
+          },
+          {
+            "text": "鳴",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9607166349887848
+          },
+          {
+            "text": "よ",
+            "start": 2.56,
+            "end": 3.12,
+            "probability": 0.83575439453125
+          },
+          {
+            "text": " 号",
+            "start": 3.42,
+            "end": 3.5,
+            "probability": 0.3283335566520691
+          },
+          {
+            "text": "令",
+            "start": 3.5,
+            "end": 3.64,
+            "probability": 0.4891015887260437
+          },
+          {
+            "text": "に",
+            "start": 3.64,
+            "end": 3.94,
+            "probability": 0.9962944388389587
+          },
+          {
+            "text": "応",
+            "start": 3.94,
+            "end": 4.18,
+            "probability": 0.84891077876091
+          },
+          {
+            "text": "え",
+            "start": 4.18,
+            "end": 4.32,
+            "probability": 0.9686692357063293
+          },
+          {
+            "text": "ろ",
+            "start": 4.32,
+            "end": 4.46,
+            "probability": 0.9878597855567932
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5153fa3779c5d5f8b42f02fdcd0cf5211e1563c9dac2dc8718195290f5e88f3c",
+      "sha256": "e56152ccdfef5ece8112bd2df01f5895da725750628c6af9185da4acbe137e5b"
     }
   },
   "references": {
@@ -431542,7 +431755,859 @@
       },
       "reference_sha256": "628a0ea69d462e507958fd80fb9ee8d7ff2dfa873297fef2f8aca5f38a3f0d78",
       "sha256": "0d95348feb43ad03fb5c997f14a9d91242bc011c18f1852e8dc145f25d3a5747"
+    },
+    "vacation-mg_00-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/skill.ogg",
+      "text": "太陽借用！今日だけ大魔女級でいくよ！",
+      "speaker": "ENEMY_VACATION_MG_00",
+      "gender": "female",
+      "seed": 1303746699,
+      "seconds": 4.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の見習い魔女。外見は浜辺の見習い魔女。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "太陽借用、今日だけ大魔女級でいくよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "太陽灼くよ 今日だけ大魔女級で行くよ",
+        "reading": "たいようやくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 4.82,
+        "rms": 0.13916301727294922,
+        "peak": 0.9987807273864746,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.8366231918334961
+          },
+          {
+            "text": "陽",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.9988120794296265
+          },
+          {
+            "text": "灼",
+            "start": 0.8,
+            "end": 1.04,
+            "probability": 0.48675255477428436
+          },
+          {
+            "text": "く",
+            "start": 1.04,
+            "end": 1.2,
+            "probability": 0.7210882902145386
+          },
+          {
+            "text": "よ",
+            "start": 1.2,
+            "end": 1.94,
+            "probability": 0.8759399652481079
+          },
+          {
+            "text": " 今日",
+            "start": 2.36,
+            "end": 2.56,
+            "probability": 0.9627904295921326
+          },
+          {
+            "text": "だけ",
+            "start": 2.56,
+            "end": 3.02,
+            "probability": 0.9137184619903564
+          },
+          {
+            "text": "大",
+            "start": 3.02,
+            "end": 3.36,
+            "probability": 0.8428693413734436
+          },
+          {
+            "text": "魔",
+            "start": 3.36,
+            "end": 3.52,
+            "probability": 0.9898187518119812
+          },
+          {
+            "text": "女",
+            "start": 3.52,
+            "end": 3.64,
+            "probability": 0.976520836353302
+          },
+          {
+            "text": "級",
+            "start": 3.64,
+            "end": 3.82,
+            "probability": 0.8936595320701599
+          },
+          {
+            "text": "で",
+            "start": 3.82,
+            "end": 4.0,
+            "probability": 0.9847865700721741
+          },
+          {
+            "text": "行",
+            "start": 4.0,
+            "end": 4.1,
+            "probability": 0.5455296039581299
+          },
+          {
+            "text": "く",
+            "start": 4.1,
+            "end": 4.24,
+            "probability": 0.9995055198669434
+          },
+          {
+            "text": "よ",
+            "start": 4.24,
+            "end": 4.44,
+            "probability": 0.9839165806770325
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.295854,
+            "end": 2.223271
+          }
+        ],
+        "last_sound": 4.44,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "太陽尺よ 今日だけ大魔女級で行くよ",
+        "reading": "たいようしゃくよきょうだけだいまじょきゅうでいくよ",
+        "expected_reading": "たいようしゃくようきょうだけだいまじょきゅうでいくよ",
+        "exact": false,
+        "duration": 4.82,
+        "rms": 0.12844322621822357,
+        "peak": 0.8550373911857605,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "太",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.837739884853363
+          },
+          {
+            "text": "陽",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.998803973197937
+          },
+          {
+            "text": "尺",
+            "start": 0.8,
+            "end": 1.08,
+            "probability": 0.4205542951822281
+          },
+          {
+            "text": "よ",
+            "start": 1.08,
+            "end": 1.92,
+            "probability": 0.652129590511322
+          },
+          {
+            "text": " 今日",
+            "start": 2.34,
+            "end": 2.56,
+            "probability": 0.9607592225074768
+          },
+          {
+            "text": "だけ",
+            "start": 2.56,
+            "end": 3.02,
+            "probability": 0.9051921963691711
+          },
+          {
+            "text": "大",
+            "start": 3.02,
+            "end": 3.36,
+            "probability": 0.830032467842102
+          },
+          {
+            "text": "魔",
+            "start": 3.36,
+            "end": 3.52,
+            "probability": 0.9907791614532471
+          },
+          {
+            "text": "女",
+            "start": 3.52,
+            "end": 3.64,
+            "probability": 0.9771975874900818
+          },
+          {
+            "text": "級",
+            "start": 3.64,
+            "end": 3.82,
+            "probability": 0.9124962091445923
+          },
+          {
+            "text": "で",
+            "start": 3.82,
+            "end": 4.0,
+            "probability": 0.98613041639328
+          },
+          {
+            "text": "行",
+            "start": 4.0,
+            "end": 4.1,
+            "probability": 0.556192934513092
+          },
+          {
+            "text": "く",
+            "start": 4.1,
+            "end": 4.24,
+            "probability": 0.9995028972625732
+          },
+          {
+            "text": "よ",
+            "start": 4.24,
+            "end": 4.44,
+            "probability": 0.9837632179260254
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.375917,
+            "end": 2.304229
+          }
+        ],
+        "last_sound": 4.44,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "4cd914914590d317188b176ee729f12d3c7422770747cf8ce6040cca6c5251c1",
+      "sha256": "fd2a3182c3d32051180b9c7044770ddada3122532ae776077736b12a1adf18a8"
+    },
+    "vacation-hs_14-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/skill.ogg",
+      "text": "天候指導開始！雷鳴よ、号令に応えろ！",
+      "speaker": "ENEMY_VACATION_HS_14",
+      "gender": "male",
+      "seed": 754222301,
+      "seconds": 4.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は雷雲の海浜王。外見は雷雲の海浜王。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "天候指導開始、雷鳴よ、号令に応えろ！",
+      "raw": {
+        "passed": true,
+        "transcript": "転校指導開始 雷鳴よ 号令に応えろ",
+        "reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "expected_reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.1516464799642563,
+        "peak": 0.8959904909133911,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "転",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6426747739315033
+          },
+          {
+            "text": "校",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.8847676515579224
+          },
+          {
+            "text": "指",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.9186500310897827
+          },
+          {
+            "text": "導",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9992237091064453
+          },
+          {
+            "text": "開始",
+            "start": 1.16,
+            "end": 1.92,
+            "probability": 0.9905936121940613
+          },
+          {
+            "text": " 雷",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.692016988992691
+          },
+          {
+            "text": "鳴",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9698993265628815
+          },
+          {
+            "text": "よ",
+            "start": 2.56,
+            "end": 3.12,
+            "probability": 0.8790642619132996
+          },
+          {
+            "text": " 号",
+            "start": 3.42,
+            "end": 3.5,
+            "probability": 0.3199346363544464
+          },
+          {
+            "text": "令",
+            "start": 3.5,
+            "end": 3.64,
+            "probability": 0.49640464782714844
+          },
+          {
+            "text": "に",
+            "start": 3.64,
+            "end": 3.94,
+            "probability": 0.9963796734809875
+          },
+          {
+            "text": "応",
+            "start": 3.94,
+            "end": 4.18,
+            "probability": 0.8329360485076904
+          },
+          {
+            "text": "え",
+            "start": 4.18,
+            "end": 4.32,
+            "probability": 0.9648814797401428
+          },
+          {
+            "text": "ろ",
+            "start": 4.32,
+            "end": 4.46,
+            "probability": 0.986332356929779
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "転校指導開始 雷鳴よ 号令に応えろ",
+        "reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "expected_reading": "てんこうしどうかいしらいめいよごうれいにこたえろ",
+        "exact": true,
+        "duration": 4.82,
+        "rms": 0.1428181380033493,
+        "peak": 0.8118783831596375,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "転",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.6429537683725357
+          },
+          {
+            "text": "校",
+            "start": 0.52,
+            "end": 0.78,
+            "probability": 0.8652175068855286
+          },
+          {
+            "text": "指",
+            "start": 0.78,
+            "end": 0.96,
+            "probability": 0.8950382471084595
+          },
+          {
+            "text": "導",
+            "start": 0.96,
+            "end": 1.16,
+            "probability": 0.9992647767066956
+          },
+          {
+            "text": "開始",
+            "start": 1.16,
+            "end": 1.92,
+            "probability": 0.9898518919944763
+          },
+          {
+            "text": " 雷",
+            "start": 2.2,
+            "end": 2.38,
+            "probability": 0.680751770734787
+          },
+          {
+            "text": "鳴",
+            "start": 2.38,
+            "end": 2.56,
+            "probability": 0.9607166349887848
+          },
+          {
+            "text": "よ",
+            "start": 2.56,
+            "end": 3.12,
+            "probability": 0.83575439453125
+          },
+          {
+            "text": " 号",
+            "start": 3.42,
+            "end": 3.5,
+            "probability": 0.3283335566520691
+          },
+          {
+            "text": "令",
+            "start": 3.5,
+            "end": 3.64,
+            "probability": 0.4891015887260437
+          },
+          {
+            "text": "に",
+            "start": 3.64,
+            "end": 3.94,
+            "probability": 0.9962944388389587
+          },
+          {
+            "text": "応",
+            "start": 3.94,
+            "end": 4.18,
+            "probability": 0.84891077876091
+          },
+          {
+            "text": "え",
+            "start": 4.18,
+            "end": 4.32,
+            "probability": 0.9686692357063293
+          },
+          {
+            "text": "ろ",
+            "start": 4.32,
+            "end": 4.46,
+            "probability": 0.9878597855567932
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "5153fa3779c5d5f8b42f02fdcd0cf5211e1563c9dac2dc8718195290f5e88f3c",
+      "sha256": "e56152ccdfef5ece8112bd2df01f5895da725750628c6af9185da4acbe137e5b"
+    },
+    "vacation-hs_21-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/skill.ogg",
+      "text": "ビーチドライブ！リングまで一直線！",
+      "speaker": "ENEMY_VACATION_HS_21",
+      "gender": "male",
+      "seed": 135882321,
+      "seconds": 3.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は砂浜バスケの切り込み役。外見は砂浜バスケの切り込み役。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ビーチドライブ、リングまで一直線！",
+      "raw": {
+        "passed": false,
+        "transcript": "ビーチドライブ リングまで一直線",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.53,
+        "rms": 0.13630326092243195,
+        "peak": 0.690748929977417,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.28,
+            "probability": 0.7742313146591187
+          },
+          {
+            "text": "ーチ",
+            "start": 0.28,
+            "end": 0.56,
+            "probability": 0.9963973462581635
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9838932752609253
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9989387392997742
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.7,
+            "probability": 0.9977847933769226
+          },
+          {
+            "text": " リ",
+            "start": 2.02,
+            "end": 2.14,
+            "probability": 0.9909986257553101
+          },
+          {
+            "text": "ング",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9966134428977966
+          },
+          {
+            "text": "まで",
+            "start": 2.28,
+            "end": 2.66,
+            "probability": 0.9898784160614014
+          },
+          {
+            "text": "一直",
+            "start": 2.66,
+            "end": 3.08,
+            "probability": 0.5990995168685913
+          },
+          {
+            "text": "線",
+            "start": 3.08,
+            "end": 3.4,
+            "probability": 0.9879969954490662
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.935646,
+            "end": 1.824396
+          }
+        ],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ビーチドライブ リングまで一直線",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.53,
+        "rms": 0.12164625525474548,
+        "peak": 0.6219305992126465,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7192554473876953
+          },
+          {
+            "text": "ーチ",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9958676397800446
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9872086644172668
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9991372227668762
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.7,
+            "probability": 0.9977422952651978
+          },
+          {
+            "text": " リ",
+            "start": 2.02,
+            "end": 2.12,
+            "probability": 0.9902563095092773
+          },
+          {
+            "text": "ング",
+            "start": 2.12,
+            "end": 2.28,
+            "probability": 0.9970439076423645
+          },
+          {
+            "text": "まで",
+            "start": 2.28,
+            "end": 2.66,
+            "probability": 0.9865182042121887
+          },
+          {
+            "text": "一直",
+            "start": 2.66,
+            "end": 3.08,
+            "probability": 0.5887590050697327
+          },
+          {
+            "text": "線",
+            "start": 3.08,
+            "end": 3.4,
+            "probability": 0.9873555302619934
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.93525,
+            "end": 1.827104
+          }
+        ],
+        "last_sound": 3.5,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "1380775ef92e4cccfe0217ce14de051c7129e73f5934300b1817513b7ed1eaa6",
+      "sha256": "3ba68dfd47e337abcd6d68ab9c4c442dbeb6b3f660a2b0133f08c41bdaa5f7de"
+    },
+    "vacation-mg_02-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_02/skill.ogg",
+      "text": "禁書開帳！海風よ、文字を魔法に変えて！",
+      "speaker": "ENEMY_VACATION_MG_02",
+      "gender": "female",
+      "seed": 179234643,
+      "seconds": 4.98,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は青衣の海辺司書。外見は青衣の海辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "禁書開帳、海風よ、文字を魔法に変えて！",
+      "raw": {
+        "passed": false,
+        "transcript": "禁書会長、海風よ、文字を魔法に変えて!",
+        "reading": "きんしょかいちょううみかぜよもじをまほうにかえて",
+        "expected_reading": "きんしょかいちょううみかぜよもじをまほうにかえて",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.12600204348564148,
+        "peak": 0.8528814911842346,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.5801910161972046
+          },
+          {
+            "text": "書",
+            "start": 0.46,
+            "end": 0.64,
+            "probability": 0.9413090944290161
+          },
+          {
+            "text": "会",
+            "start": 0.64,
+            "end": 0.98,
+            "probability": 0.8332520127296448
+          },
+          {
+            "text": "長、",
+            "start": 0.98,
+            "end": 1.72,
+            "probability": 0.9984750151634216
+          },
+          {
+            "text": "海",
+            "start": 2.06,
+            "end": 2.2,
+            "probability": 0.7025286555290222
+          },
+          {
+            "text": "風",
+            "start": 2.2,
+            "end": 2.42,
+            "probability": 0.9650244116783142
+          },
+          {
+            "text": "よ、",
+            "start": 2.42,
+            "end": 3.14,
+            "probability": 0.9953699707984924
+          },
+          {
+            "text": "文",
+            "start": 3.34,
+            "end": 3.46,
+            "probability": 0.942683219909668
+          },
+          {
+            "text": "字",
+            "start": 3.46,
+            "end": 3.6,
+            "probability": 0.9996052384376526
+          },
+          {
+            "text": "を",
+            "start": 3.6,
+            "end": 3.74,
+            "probability": 0.99607914686203
+          },
+          {
+            "text": "魔",
+            "start": 3.74,
+            "end": 4.02,
+            "probability": 0.9925685524940491
+          },
+          {
+            "text": "法",
+            "start": 4.02,
+            "end": 4.14,
+            "probability": 0.9943962097167969
+          },
+          {
+            "text": "に",
+            "start": 4.14,
+            "end": 4.42,
+            "probability": 0.9981198906898499
+          },
+          {
+            "text": "変",
+            "start": 4.42,
+            "end": 4.54,
+            "probability": 0.9408801794052124
+          },
+          {
+            "text": "えて!",
+            "start": 4.54,
+            "end": 4.78,
+            "probability": 0.995257556438446
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.285167,
+            "end": 1.860917
+          }
+        ],
+        "last_sound": 4.88,
+        "tail_after_asr": 0.09999999999999964
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "禁書会長!海風よ、文字を魔法に変えて!",
+        "reading": "きんしょかいちょううみかぜよもじをまほうにかえて",
+        "expected_reading": "きんしょかいちょううみかぜよもじをまほうにかえて",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.11687985062599182,
+        "peak": 0.8128239512443542,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5720789954066277
+          },
+          {
+            "text": "書",
+            "start": 0.44,
+            "end": 0.64,
+            "probability": 0.937060534954071
+          },
+          {
+            "text": "会",
+            "start": 0.64,
+            "end": 0.98,
+            "probability": 0.8371224403381348
+          },
+          {
+            "text": "長!",
+            "start": 0.98,
+            "end": 1.72,
+            "probability": 0.9979660511016846
+          },
+          {
+            "text": "海",
+            "start": 2.06,
+            "end": 2.2,
+            "probability": 0.4383697211742401
+          },
+          {
+            "text": "風",
+            "start": 2.2,
+            "end": 2.42,
+            "probability": 0.9723753333091736
+          },
+          {
+            "text": "よ、",
+            "start": 2.42,
+            "end": 3.12,
+            "probability": 0.9948328733444214
+          },
+          {
+            "text": "文",
+            "start": 3.3,
+            "end": 3.46,
+            "probability": 0.9558078050613403
+          },
+          {
+            "text": "字",
+            "start": 3.46,
+            "end": 3.58,
+            "probability": 0.9994837045669556
+          },
+          {
+            "text": "を",
+            "start": 3.58,
+            "end": 3.74,
+            "probability": 0.994742751121521
+          },
+          {
+            "text": "魔",
+            "start": 3.74,
+            "end": 4.02,
+            "probability": 0.9905415177345276
+          },
+          {
+            "text": "法",
+            "start": 4.02,
+            "end": 4.12,
+            "probability": 0.9940837025642395
+          },
+          {
+            "text": "に",
+            "start": 4.12,
+            "end": 4.42,
+            "probability": 0.9982907176017761
+          },
+          {
+            "text": "変",
+            "start": 4.42,
+            "end": 4.54,
+            "probability": 0.952269971370697
+          },
+          {
+            "text": "えて!",
+            "start": 4.54,
+            "end": 4.76,
+            "probability": 0.9942757487297058
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.2945,
+            "end": 1.860917
+          }
+        ],
+        "last_sound": 4.88,
+        "tail_after_asr": 0.1200000000000001
+      },
+      "reference_sha256": "cc5b9bcb03fcbc4fbb932d26bc1120bc6cbf87731fd4c1d0b7337a0e52893054",
+      "sha256": "44b01efc75d1443ebc0799f872c6aace91a7de94f08d598bfa7f469b6ae88620"
     }
   },
-  "remaining": 359
+  "remaining": 358
 }
