@@ -1,18 +1,18 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_HS_14",
+    "ENEMY_HS_01",
     "ENEMY_HS_19",
-    "ENEMY_MG_14",
-    "ENEMY_VACATION_MG_09"
+    "ENEMY_HS_35",
+    "ENEMY_HS_51"
   ],
   "round": 2,
   "attempts": 1,
-  "cycle": 83,
+  "cycle": 84,
   "utterances": [
-    "standard-hs_14-defeat",
-    "standard-hs_19-skill",
-    "standard-mg_14-defeat",
-    "vacation-mg_09-defense"
+    "standard-hs_01-skill",
+    "standard-hs_19-damage",
+    "standard-hs_35-skill",
+    "standard-hs_51-defense"
   ]
 }

@@ -296,6 +296,10 @@ def main():
                         # Alternate orthography without changing the intended utterance.
                         variants = {
                             # Local reading cues for repeatedly misread words; the full QA reading stays unchanged.
+                            "standard-hs_01-skill": ("もくそう、終わり。",) * 3,
+                            "standard-hs_19-damage": ("くっ、ねふだが飛んだ。",) * 3,
+                            "standard-hs_35-skill": ("たいれつ、組み直し。",) * 3,
+                            "standard-hs_51-defense": ("つるで受ける。",) * 3,
                             "standard-hs_14-defeat": ("げこうを許可する。",) * 3,
                             "standard-hs_19-skill": ("限定品、ぼっしゅう。",) * 3,
                             "standard-mg_14-defeat": ("しもに戻る。",) * 3,
