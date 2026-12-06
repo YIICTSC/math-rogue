@@ -429308,6 +429308,626 @@
       },
       "reference_sha256": "1609b119b37f94dd5903a3760649e6a792a511d0cd308aa6d8d0bdc159cefa38",
       "sha256": "3fcbcf4ee4ffe00c051a80eb6854c5769b9e09728b744897d0f00e6cb7d16b97"
+    },
+    "standard-hs_46-damage-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_46/damage.ogg",
+      "text": "弦音が乱れた。",
+      "speaker": "ENEMY_HS_46",
+      "gender": "female",
+      "seed": 1486607759,
+      "seconds": 2.08,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は弓道部の射手。外見は弓、胸当て、的を見据える静かな射手。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "弦音が乱れた。",
+      "raw": {
+        "passed": false,
+        "transcript": "減音が乱れた",
+        "reading": "げんおとがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 2.08,
+        "rms": 0.1329214721918106,
+        "peak": 0.7669098377227783,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "減",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5604070276021957
+          },
+          {
+            "text": "音",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9180878400802612
+          },
+          {
+            "text": "が",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.9881893396377563
+          },
+          {
+            "text": "乱",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9956454336643219
+          },
+          {
+            "text": "れた",
+            "start": 1.02,
+            "end": 1.3,
+            "probability": 0.993152379989624
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.78
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "減音が乱れた",
+        "reading": "げんおとがみだれた",
+        "expected_reading": "つるおとがみだれた",
+        "exact": false,
+        "duration": 2.08,
+        "rms": 0.10109733045101166,
+        "peak": 0.5749212503433228,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "減",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5618836134672165
+          },
+          {
+            "text": "音",
+            "start": 0.44,
+            "end": 0.6,
+            "probability": 0.9091832041740417
+          },
+          {
+            "text": "が",
+            "start": 0.6,
+            "end": 0.8,
+            "probability": 0.9868130087852478
+          },
+          {
+            "text": "乱",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9958540499210358
+          },
+          {
+            "text": "れた",
+            "start": 1.02,
+            "end": 1.28,
+            "probability": 0.9912638664245605
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.08,
+        "tail_after_asr": 0.8
+      },
+      "reference_sha256": "b7620f000c94130715ff7b2acb4bfca0f76f805e9ff0ccfd1ebb0198ff6c6f6c",
+      "sha256": "adfd356e6211d586e955b8fcc7bedd6e433f8b75fd09e04acaf76860582bab06"
+    },
+    "standard-mg_09-defense-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_09/defense.ogg",
+      "text": "甘いっ、蓋で守る。",
+      "speaker": "ENEMY_MG_09",
+      "gender": "male",
+      "seed": 1121918573,
+      "seconds": 2.24,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は炎厨房の魔法使い。外見は鍋杖、エプロン、炎を混ぜる厨房魔法使い。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "甘いっ、蓋で守る。",
+      "raw": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.12754608690738678,
+        "peak": 0.9929107427597046,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.8981246054172516
+          },
+          {
+            "text": "い!",
+            "start": 0.54,
+            "end": 1.06,
+            "probability": 0.9880736470222473
+          },
+          {
+            "text": "蓋",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.745213195681572
+          },
+          {
+            "text": "で",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.9842245578765869
+          },
+          {
+            "text": "守",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.918407142162323
+          },
+          {
+            "text": "る!",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.9978699684143066
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "甘い!蓋で守る!",
+        "reading": "あまいふたでまもる",
+        "expected_reading": "あまいっふたでまもる",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.09361863136291504,
+        "peak": 0.7205882668495178,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "甘",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.9008023738861084
+          },
+          {
+            "text": "い!",
+            "start": 0.54,
+            "end": 1.06,
+            "probability": 0.9890689253807068
+          },
+          {
+            "text": "蓋",
+            "start": 1.22,
+            "end": 1.34,
+            "probability": 0.7453690320253372
+          },
+          {
+            "text": "で",
+            "start": 1.34,
+            "end": 1.52,
+            "probability": 0.9812830686569214
+          },
+          {
+            "text": "守",
+            "start": 1.52,
+            "end": 1.72,
+            "probability": 0.933741569519043
+          },
+          {
+            "text": "る!",
+            "start": 1.72,
+            "end": 1.88,
+            "probability": 0.997658371925354
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.86,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1c84836335d6173f3602f4ff15ad583a769d5ff326b5fdc29eed69ee6cd99821",
+      "sha256": "007bc1ce5aeebcb7fc1d22c81c2e8a55e8e1b7cbd9eeef9cfa77e15ec5a7514f"
+    },
+    "vacation-hs_18-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defeat.ogg",
+      "text": "閉館ね。続きはまた今度。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 1113883982,
+      "seconds": 3.05,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "閉館ね。続きはまた今度。",
+      "raw": {
+        "passed": false,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 3.05,
+        "rms": 0.13673916459083557,
+        "peak": 0.8000036478042603,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8131232559680939
+          },
+          {
+            "text": "館",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9854580461978912
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.56,
+            "probability": 0.9842615127563477
+          },
+          {
+            "text": " 続",
+            "start": 1.94,
+            "end": 2.06,
+            "probability": 0.9976975321769714
+          },
+          {
+            "text": "き",
+            "start": 2.06,
+            "end": 2.24,
+            "probability": 0.9992160797119141
+          },
+          {
+            "text": "は",
+            "start": 2.24,
+            "end": 2.38,
+            "probability": 0.992756187915802
+          },
+          {
+            "text": "また",
+            "start": 2.38,
+            "end": 2.64,
+            "probability": 0.9879702925682068
+          },
+          {
+            "text": "今",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.9790447354316711
+          },
+          {
+            "text": "度",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9989274144172668
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.749479,
+            "end": 1.725187
+          }
+        ],
+        "last_sound": 3.04,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 3.05,
+        "rms": 0.11902562528848648,
+        "peak": 0.6694962382316589,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8424026072025299
+          },
+          {
+            "text": "館",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9868097603321075
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.56,
+            "probability": 0.9826673865318298
+          },
+          {
+            "text": " 続",
+            "start": 1.98,
+            "end": 2.06,
+            "probability": 0.9977426528930664
+          },
+          {
+            "text": "き",
+            "start": 2.06,
+            "end": 2.26,
+            "probability": 0.9992291927337646
+          },
+          {
+            "text": "は",
+            "start": 2.26,
+            "end": 2.38,
+            "probability": 0.9934573769569397
+          },
+          {
+            "text": "また",
+            "start": 2.38,
+            "end": 2.64,
+            "probability": 0.9889183640480042
+          },
+          {
+            "text": "今",
+            "start": 2.64,
+            "end": 2.86,
+            "probability": 0.984968364238739
+          },
+          {
+            "text": "度",
+            "start": 2.86,
+            "end": 3.02,
+            "probability": 0.9990900754928589
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.740417,
+            "end": 1.72825
+          }
+        ],
+        "last_sound": 3.04,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "e47095e1d525f94d9c0bc803d7c846bb7101a5870229ad35e9e95486fa72a57d"
+    },
+    "vacation-mg_13-spawn-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_13/spawn.ogg",
+      "text": "雷鳴は前奏だ。指揮棒から目を離すな！",
+      "speaker": "ENEMY_VACATION_MG_13",
+      "gender": "male",
+      "seed": 1409637052,
+      "seconds": 4.66,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は雷鳴の浜辺指揮者。外見は雷鳴の浜辺指揮者。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "雷鳴は前奏だ。指揮棒から目を離すな！",
+      "raw": {
+        "passed": false,
+        "transcript": "雷鳴は前奏だ! 四季棒から目を離すな!",
+        "reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+        "expected_reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.13073138892650604,
+        "peak": 0.7112710475921631,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "雷",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6152262091636658
+          },
+          {
+            "text": "鳴",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9839847981929779
+          },
+          {
+            "text": "は",
+            "start": 0.66,
+            "end": 0.92,
+            "probability": 0.9816646575927734
+          },
+          {
+            "text": "前",
+            "start": 0.92,
+            "end": 1.18,
+            "probability": 0.4090215861797333
+          },
+          {
+            "text": "奏",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.8585076332092285
+          },
+          {
+            "text": "だ!",
+            "start": 1.4,
+            "end": 2.16,
+            "probability": 0.9959469437599182
+          },
+          {
+            "text": " 四",
+            "start": 2.5,
+            "end": 2.6,
+            "probability": 0.42171454429626465
+          },
+          {
+            "text": "季",
+            "start": 2.6,
+            "end": 2.8,
+            "probability": 0.8486072719097137
+          },
+          {
+            "text": "棒",
+            "start": 2.8,
+            "end": 2.94,
+            "probability": 0.24868761003017426
+          },
+          {
+            "text": "から",
+            "start": 2.94,
+            "end": 3.3,
+            "probability": 0.9964003562927246
+          },
+          {
+            "text": "目",
+            "start": 3.3,
+            "end": 3.6,
+            "probability": 0.9159724712371826
+          },
+          {
+            "text": "を",
+            "start": 3.6,
+            "end": 3.9,
+            "probability": 0.999278724193573
+          },
+          {
+            "text": "離",
+            "start": 3.9,
+            "end": 4.1,
+            "probability": 0.8948991298675537
+          },
+          {
+            "text": "す",
+            "start": 4.1,
+            "end": 4.34,
+            "probability": 0.9964498281478882
+          },
+          {
+            "text": "な!",
+            "start": 4.34,
+            "end": 4.52,
+            "probability": 0.9989873766899109
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.645771,
+            "end": 2.319396
+          }
+        ],
+        "last_sound": 4.5600000000000005,
+        "tail_after_asr": 0.040000000000000924
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "雷鳴は前奏だ 四季棒から目を離すな",
+        "reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+        "expected_reading": "らいめいはぜんそうだしきぼうからめをはなすな",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.1262342631816864,
+        "peak": 0.6786519289016724,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "雷",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.6469753086566925
+          },
+          {
+            "text": "鳴",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9823075234889984
+          },
+          {
+            "text": "は",
+            "start": 0.66,
+            "end": 0.92,
+            "probability": 0.9812725782394409
+          },
+          {
+            "text": "前",
+            "start": 0.92,
+            "end": 1.18,
+            "probability": 0.40908029675483704
+          },
+          {
+            "text": "奏",
+            "start": 1.18,
+            "end": 1.4,
+            "probability": 0.8608989119529724
+          },
+          {
+            "text": "だ",
+            "start": 1.4,
+            "end": 2.18,
+            "probability": 0.9945698380470276
+          },
+          {
+            "text": " 四",
+            "start": 2.5,
+            "end": 2.62,
+            "probability": 0.32447734475135803
+          },
+          {
+            "text": "季",
+            "start": 2.62,
+            "end": 2.8,
+            "probability": 0.8443905115127563
+          },
+          {
+            "text": "棒",
+            "start": 2.8,
+            "end": 2.96,
+            "probability": 0.28870975971221924
+          },
+          {
+            "text": "から",
+            "start": 2.96,
+            "end": 3.3,
+            "probability": 0.9925050735473633
+          },
+          {
+            "text": "目",
+            "start": 3.3,
+            "end": 3.62,
+            "probability": 0.8543489575386047
+          },
+          {
+            "text": "を",
+            "start": 3.62,
+            "end": 3.9,
+            "probability": 0.9986777901649475
+          },
+          {
+            "text": "離",
+            "start": 3.9,
+            "end": 4.08,
+            "probability": 0.9060044288635254
+          },
+          {
+            "text": "す",
+            "start": 4.08,
+            "end": 4.34,
+            "probability": 0.9942481517791748
+          },
+          {
+            "text": "な",
+            "start": 4.34,
+            "end": 4.5,
+            "probability": 0.9920142292976379
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.685771,
+            "end": 2.359396
+          }
+        ],
+        "last_sound": 4.5600000000000005,
+        "tail_after_asr": 0.0600000000000005
+      },
+      "reference_sha256": "03c3376808b002df84b54a05334b02c4c3fb5bb90c057622071e6f89904f1b44",
+      "sha256": "38bb97d152bc61c0faec55ac3fc3dd4751fcf60551bfc27ff085b90dab54dff0"
     }
   },
   "remaining": 361
