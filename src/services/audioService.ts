@@ -106,7 +106,93 @@ const SHOGI_GIMMICK_SOUND_PROFILES: Readonly<Record<string, ShogiGimmickSoundPro
 };
 
 const MINI_RUSH_VOICE = 'mini-rush-voice';
-const MAHJONG_WARRIOR_PON = 'mahjong-warrior-pon';
+const MAHJONG_DECLARATION_VOICE = 'mahjong-declaration-voice';
+// Exact Irodori assets released in reviewed batches; absent pairs use the existing synthesized voice.
+const RECORDED_MAHJONG_DECLARATIONS = new Set<string>([
+  'high-school-assassin/kan',
+  'high-school-assassin/ron',
+  'high-school-assassin/tsumo',
+  'high-school-bard/kan',
+  'high-school-bard/riichi',
+  'high-school-bard/tsumo',
+  'high-school-caretaker/chi',
+  'high-school-caretaker/pon',
+  'high-school-chef/kan',
+  'high-school-chef/pon',
+  'high-school-chef/tsumo',
+  'high-school-dodgeball/kan',
+  'high-school-dodgeball/pon',
+  'high-school-dodgeball/riichi',
+  'high-school-dodgeball/tsumo',
+  'high-school-gardener/kan',
+  'high-school-gardener/tsumo',
+  'high-school-mage/kan',
+  'high-school-mage/tsumo',
+  'high-school-warrior/pon',
+  'high-school-warrior/ron',
+  'magic-akari/pon',
+  'magic-akari/riichi',
+  'magic-akari/ron',
+  'magic-elliot/kan',
+  'magic-elliot/ron',
+  'magic-elliot/tsumo',
+  'magic-hiyori/chi',
+  'magic-hiyori/kan',
+  'magic-hiyori/pon',
+  'magic-hiyori/riichi',
+  'magic-hiyori/tsumo',
+  'magic-koharu/chi',
+  'magic-koharu/kan',
+  'magic-koharu/riichi',
+  'magic-koharu/ron',
+  'magic-koharu/tsumo',
+  'magic-leon/chi',
+  'magic-leon/kan',
+  'magic-leon/riichi',
+  'magic-madoka/chi',
+  'magic-madoka/pon',
+  'magic-minato/chi',
+  'magic-minato/kan',
+  'magic-minato/riichi',
+  'magic-minato/ron',
+  'magic-minato/tsumo',
+  'magic-mirai/chi',
+  'magic-mirai/pon',
+  'magic-mirai/riichi',
+  'magic-mirai/ron',
+  'magic-rei/chi',
+  'magic-rei/kan',
+  'magic-rei/riichi',
+  'magic-rei/ron',
+  'magic-rei/tsumo',
+  'magic-ren/kan',
+  'magic-ren/riichi',
+  'magic-riku/tsumo',
+  'magic-sakuya/kan',
+  'magic-sakuya/riichi',
+  'magic-sakuya/ron',
+  'magic-sakuya/tsumo',
+  'magic-sera/pon',
+  'magic-sera/riichi',
+  'magic-sera/ron',
+  'magic-sera/tsumo',
+  'magic-shizuku/kan',
+  'magic-shizuku/riichi',
+  'magic-shizuku/tsumo',
+  'magic-soma/kan',
+  'magic-soma/riichi',
+  'magic-soma/ron',
+  'magic-soma/tsumo',
+  'magic-tsubasa/kan',
+  'magic-tsubasa/pon',
+  'magic-tsubasa/riichi',
+  'magic-tsubasa/ron',
+  'magic-tsubasa/tsumo',
+  'magic-yamato/chi',
+  'magic-yamato/kan',
+  'magic-yamato/riichi',
+  'magic-yamato/ron',
+]);
 const MINI_RUSH_FOLEY = 'mini-rush-foley';
 const MINI_RUSH_JINGLE = 'mini-rush-jingle';
 
@@ -722,7 +808,7 @@ class AudioService {
   public setVoiceVolume(volume: number) {
       this.voiceVolume = Math.max(0, Math.min(1.5, volume));
       if (this.voiceVolume === 0) stopQuestionSpeech();
-      if (this.voiceVolume === 0) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopDungeonChronicleVoices(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushVoice(); this.stopMahjongWarriorPon(); }
+      if (this.voiceVolume === 0) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopDungeonChronicleVoices(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushVoice(); this.stopMahjongDeclarationVoice(); }
       this.applyVoiceVolume();
   }
 
@@ -1807,7 +1893,7 @@ class AudioService {
       this.isMuted = !this.isMuted;
       if (this.isMuted) stopQuestionSpeech();
       this.restorePlaybackLevels();
-      if (this.isMuted) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopRpgFishingSounds(); this.stopHobbySounds(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushAudio(); this.stopMahjongWarriorPon(); }
+      if (this.isMuted) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopRpgFishingSounds(); this.stopHobbySounds(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushAudio(); this.stopMahjongDeclarationVoice(); }
   }
 
   private playAttackSynth(t: number) {
@@ -2163,7 +2249,7 @@ class AudioService {
   }
 
   private isVoiceSfxName(name: string) {
-      return name === MAHJONG_WARRIOR_PON || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
+      return name === MAHJONG_DECLARATION_VOICE || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
   }
 
   private getHtmlSfxVolume(name: string) {
@@ -2878,25 +2964,48 @@ class AudioService {
       void this.loadSfxBuffer(name).catch(() => null);
   }
 
-  public async playMahjongWarriorPon(signal: AbortSignal): Promise<boolean> {
-      if (signal.aborted || !this.canPlayConversationVoice()) return false;
-      this.stopMahjongWarriorPon();
-      const generation = this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON)!;
-      const cancel = () => {
-          if (this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON) === generation) this.stopMahjongWarriorPon();
-      };
-      signal.addEventListener('abort', cancel, { once: true });
-      try {
-          return await this.playHtmlSfx(MAHJONG_WARRIOR_PON,
-              [versionBgmPath(assetUrl('sfx/mahjong/high-school-warrior/pon.ogg'))],
-              1500, false, generation, performance.now() + 450, 1, () => !signal.aborted, 450);
-      } finally { signal.removeEventListener('abort', cancel); }
+  public playMahjongDeclarationVoice(hero: string, action: string, signal: AbortSignal): Promise<boolean> | undefined {
+      const key = `${hero}/${action}`;
+      if (!RECORDED_MAHJONG_DECLARATIONS.has(key) || signal.aborted || !this.canPlayConversationVoice()) return;
+      return this.playRecordedMahjongDeclaration(key, signal);
   }
 
-  private stopMahjongWarriorPon() {
-      const generation = (this.sfxPlaybackGenerations.get(MAHJONG_WARRIOR_PON) ?? 0) + 1;
-      this.sfxPlaybackGenerations.set(MAHJONG_WARRIOR_PON, generation);
-      this.stopActiveSfx(MAHJONG_WARRIOR_PON);
+  private async playRecordedMahjongDeclaration(key: string, signal: AbortSignal): Promise<boolean> {
+      if (signal.aborted) return false;
+      this.stopMahjongDeclarationVoice();
+      const generation = this.sfxPlaybackGenerations.get(MAHJONG_DECLARATION_VOICE)!;
+      const startMs = 450;
+      // The release validator caps OGGs at 1.60s. Allow a short playback margin
+      // but don't reopen the declaration through synthesized fallback on cutoff.
+      const clipMs = 1660;
+      const stopIfCurrent = () => {
+          if (this.sfxPlaybackGenerations.get(MAHJONG_DECLARATION_VOICE) === generation) this.stopMahjongDeclarationVoice();
+      };
+      let watchdog = 0;
+      let cancel = () => {};
+      const cancelledOrCapped = new Promise<boolean>(resolve => {
+          cancel = () => { stopIfCurrent(); resolve(false); };
+          signal.addEventListener('abort', cancel, { once: true });
+          if (signal.aborted) { cancel(); return; }
+          // pause()/src removal does not dispatch a natural ended event. The
+          // watchdog releases the await without replaying a possibly audible cue.
+          watchdog = window.setTimeout(() => { stopIfCurrent(); resolve(true); }, startMs + clipMs + 100);
+      });
+      try {
+          if (signal.aborted) return false;
+          return await Promise.race([cancelledOrCapped, this.playHtmlSfx(MAHJONG_DECLARATION_VOICE,
+              [versionBgmPath(assetUrl(`sfx/mahjong/${key}.ogg`))],
+              clipMs, false, generation, performance.now() + startMs, 1, () => !signal.aborted, startMs)]);
+      } finally {
+          window.clearTimeout(watchdog);
+          signal.removeEventListener('abort', cancel);
+      }
+  }
+
+  private stopMahjongDeclarationVoice() {
+      const generation = (this.sfxPlaybackGenerations.get(MAHJONG_DECLARATION_VOICE) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(MAHJONG_DECLARATION_VOICE, generation);
+      this.stopActiveSfx(MAHJONG_DECLARATION_VOICE);
   }
 
   public playMiniRushVoice(path: string, duration: number) {
