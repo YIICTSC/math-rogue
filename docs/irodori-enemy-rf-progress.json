@@ -81064,6 +81064,468 @@
       },
       "reference_sha256": "5153fa3779c5d5f8b42f02fdcd0cf5211e1563c9dac2dc8718195290f5e88f3c",
       "sha256": "e56152ccdfef5ece8112bd2df01f5895da725750628c6af9185da4acbe137e5b"
+    },
+    "vacation-hs_03-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/spawn.ogg",
+      "text": "禁書は日陰で読むものよ。砂を挟まないで。",
+      "speaker": "ENEMY_VACATION_HS_03",
+      "gender": "female",
+      "seed": 690009885,
+      "seconds": 4.66,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫帽子の浜辺司書。外見は紫帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "禁書は日陰で読むものよ、砂を挟まないで。",
+      "raw": {
+        "passed": true,
+        "transcript": "禁書は日陰で読むものよ 砂を挟まないで",
+        "reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "expected_reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.12413559854030609,
+        "peak": 0.970954179763794,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6739889085292816
+          },
+          {
+            "text": "書",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9868605732917786
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9888878464698792
+          },
+          {
+            "text": "日",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9387578964233398
+          },
+          {
+            "text": "陰",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.9628385901451111
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.9948858618736267
+          },
+          {
+            "text": "読",
+            "start": 1.4,
+            "end": 1.5,
+            "probability": 0.9772727787494659
+          },
+          {
+            "text": "む",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9997954964637756
+          },
+          {
+            "text": "もの",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.893744707107544
+          },
+          {
+            "text": "よ",
+            "start": 1.88,
+            "end": 2.46,
+            "probability": 0.997141420841217
+          },
+          {
+            "text": " 砂",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9931541085243225
+          },
+          {
+            "text": "を",
+            "start": 2.82,
+            "end": 3.12,
+            "probability": 0.9941636919975281
+          },
+          {
+            "text": "挟",
+            "start": 3.12,
+            "end": 3.36,
+            "probability": 0.8479210734367371
+          },
+          {
+            "text": "ま",
+            "start": 3.36,
+            "end": 3.54,
+            "probability": 0.9928064346313477
+          },
+          {
+            "text": "ない",
+            "start": 3.54,
+            "end": 3.76,
+            "probability": 0.9993200302124023
+          },
+          {
+            "text": "で",
+            "start": 3.76,
+            "end": 4.22,
+            "probability": 0.9982417821884155
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.66,
+        "tail_after_asr": 0.4400000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "禁書は日陰で読むものよ 砂を挟まないで",
+        "reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "expected_reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.10073310136795044,
+        "peak": 0.7749468684196472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6814790517091751
+          },
+          {
+            "text": "書",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9875627756118774
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9879723191261292
+          },
+          {
+            "text": "日",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9471004605293274
+          },
+          {
+            "text": "陰",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9601720869541168
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.9941313862800598
+          },
+          {
+            "text": "読",
+            "start": 1.42,
+            "end": 1.5,
+            "probability": 0.9775393009185791
+          },
+          {
+            "text": "む",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9998036026954651
+          },
+          {
+            "text": "もの",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.8605018854141235
+          },
+          {
+            "text": "よ",
+            "start": 1.88,
+            "end": 2.46,
+            "probability": 0.9975361824035645
+          },
+          {
+            "text": " 砂",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9942819178104401
+          },
+          {
+            "text": "を",
+            "start": 2.82,
+            "end": 3.12,
+            "probability": 0.9937565326690674
+          },
+          {
+            "text": "挟",
+            "start": 3.12,
+            "end": 3.36,
+            "probability": 0.8523654043674469
+          },
+          {
+            "text": "ま",
+            "start": 3.36,
+            "end": 3.54,
+            "probability": 0.9925845265388489
+          },
+          {
+            "text": "ない",
+            "start": 3.54,
+            "end": 3.76,
+            "probability": 0.9993638396263123
+          },
+          {
+            "text": "で",
+            "start": 3.76,
+            "end": 4.28,
+            "probability": 0.9985236525535583
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.66,
+        "tail_after_asr": 0.3799999999999999
+      },
+      "reference_sha256": "919f9685aa53467b9c4169754f2cb8886701ad443cd3552852bed97c7d714e69",
+      "sha256": "04f89792465f530d3a3b6f2b8ba83b9315663c45eb0c166c5e5f69d621f1f991"
+    },
+    "vacation-hs_49-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "text": "管理者権限取得！ビーチネットを掌握する！",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 748635820,
+      "seconds": 4.98,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "管理者権限取得、ビーチネットを掌握する！",
+      "raw": {
+        "passed": true,
+        "transcript": "管理者権限取得ビーチネットを掌握する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.13094042241573334,
+        "peak": 1.0019633769989014,
+        "clip_fraction": 1.2550200803212852e-05,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8250402212142944
+          },
+          {
+            "text": "理",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9999637603759766
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.997363269329071
+          },
+          {
+            "text": "権",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9936866462230682
+          },
+          {
+            "text": "限",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.9991740584373474
+          },
+          {
+            "text": "取",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9434658885002136
+          },
+          {
+            "text": "得",
+            "start": 1.34,
+            "end": 2.0,
+            "probability": 0.9997623562812805
+          },
+          {
+            "text": "ビ",
+            "start": 2.0,
+            "end": 2.36,
+            "probability": 0.09615469723939896
+          },
+          {
+            "text": "ーチ",
+            "start": 2.36,
+            "end": 2.58,
+            "probability": 0.9874147474765778
+          },
+          {
+            "text": "ネ",
+            "start": 2.58,
+            "end": 2.7,
+            "probability": 0.981608659029007
+          },
+          {
+            "text": "ット",
+            "start": 2.7,
+            "end": 2.92,
+            "probability": 0.9994569420814514
+          },
+          {
+            "text": "を",
+            "start": 2.92,
+            "end": 3.26,
+            "probability": 0.97247314453125
+          },
+          {
+            "text": "掌",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.524445042014122
+          },
+          {
+            "text": "握",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.9860591888427734
+          },
+          {
+            "text": "する",
+            "start": 3.6,
+            "end": 3.9,
+            "probability": 0.9152467250823975
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.92,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "管理者権限取得ビーチネットを掌握する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.10533927381038666,
+        "peak": 0.8016483187675476,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7733567357063293
+          },
+          {
+            "text": "理",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9999593496322632
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.9962039589881897
+          },
+          {
+            "text": "権",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9949263632297516
+          },
+          {
+            "text": "限",
+            "start": 0.96,
+            "end": 1.12,
+            "probability": 0.9990350008010864
+          },
+          {
+            "text": "取",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9444867372512817
+          },
+          {
+            "text": "得",
+            "start": 1.34,
+            "end": 2.0,
+            "probability": 0.9997325539588928
+          },
+          {
+            "text": "ビ",
+            "start": 2.0,
+            "end": 2.38,
+            "probability": 0.17192858457565308
+          },
+          {
+            "text": "ーチ",
+            "start": 2.38,
+            "end": 2.58,
+            "probability": 0.9885431826114655
+          },
+          {
+            "text": "ネ",
+            "start": 2.58,
+            "end": 2.7,
+            "probability": 0.9801976680755615
+          },
+          {
+            "text": "ット",
+            "start": 2.7,
+            "end": 2.92,
+            "probability": 0.9995014667510986
+          },
+          {
+            "text": "を",
+            "start": 2.92,
+            "end": 3.26,
+            "probability": 0.9739369750022888
+          },
+          {
+            "text": "掌",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.5305036827921867
+          },
+          {
+            "text": "握",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.9873107075691223
+          },
+          {
+            "text": "する",
+            "start": 3.6,
+            "end": 3.92,
+            "probability": 0.913764238357544
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "c9f57e22ed85f6562880c51f1181d1216d4e1d4c93bd1b5a9229611bac0b1540"
     }
   },
   "references": {
@@ -432607,7 +433069,879 @@
       },
       "reference_sha256": "cc5b9bcb03fcbc4fbb932d26bc1120bc6cbf87731fd4c1d0b7337a0e52893054",
       "sha256": "44b01efc75d1443ebc0799f872c6aace91a7de94f08d598bfa7f469b6ae88620"
+    },
+    "vacation-hs_19-defense-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/defense.ogg",
+      "text": "ここが安全地帯だ。俺の後ろへ！",
+      "speaker": "ENEMY_VACATION_HS_19",
+      "gender": "male",
+      "seed": 1424738369,
+      "seconds": 3.69,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は盾持ち救難員。外見は盾持ち救難員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ここが安全地帯だ、俺の後ろへ！",
+      "raw": {
+        "passed": false,
+        "transcript": "ここが安全地帯だ俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.12642677128314972,
+        "peak": 0.9596384763717651,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9193879961967468
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9929510354995728
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9893411993980408
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9431023001670837
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.985822468996048
+          },
+          {
+            "text": "だ",
+            "start": 1.26,
+            "end": 2.56,
+            "probability": 0.9890347719192505
+          },
+          {
+            "text": "俺",
+            "start": 2.56,
+            "end": 3.0,
+            "probability": 0.2493324875831604
+          },
+          {
+            "text": "の",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.9977109432220459
+          },
+          {
+            "text": "後",
+            "start": 3.2,
+            "end": 3.46,
+            "probability": 0.9637647271156311
+          },
+          {
+            "text": "ろ",
+            "start": 3.46,
+            "end": 3.6,
+            "probability": 0.9955822825431824
+          },
+          {
+            "text": "へ",
+            "start": 3.6,
+            "end": 3.66,
+            "probability": 0.9917119741439819
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.395104,
+            "end": 2.745917
+          }
+        ],
+        "last_sound": 3.66,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ここが安全地帯だ 俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.12518690526485443,
+        "peak": 0.8414736986160278,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9158872961997986
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9930230379104614
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9878600239753723
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9478799700737
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.28,
+            "probability": 0.9873942136764526
+          },
+          {
+            "text": "だ",
+            "start": 1.28,
+            "end": 2.76,
+            "probability": 0.9842011332511902
+          },
+          {
+            "text": " 俺",
+            "start": 2.76,
+            "end": 3.0,
+            "probability": 0.9754775166511536
+          },
+          {
+            "text": "の",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.9982507824897766
+          },
+          {
+            "text": "後",
+            "start": 3.2,
+            "end": 3.48,
+            "probability": 0.9600194692611694
+          },
+          {
+            "text": "ろ",
+            "start": 3.48,
+            "end": 3.6,
+            "probability": 0.9965873956680298
+          },
+          {
+            "text": "へ",
+            "start": 3.6,
+            "end": 3.66,
+            "probability": 0.9874750971794128
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.395458,
+            "end": 2.748583
+          }
+        ],
+        "last_sound": 3.66,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "279f1b25b4e9841bb7782ec12f24d742c75cdc4bbb219f3b81f716cc6b1d5f39",
+      "sha256": "1aebfdd28b29cf9d7aa3e10c5d5fcb363e831d5f52b4eb49208c4a9a2d2023eb"
+    },
+    "vacation-hs_03-spawn-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/spawn.ogg",
+      "text": "禁書は日陰で読むものよ。砂を挟まないで。",
+      "speaker": "ENEMY_VACATION_HS_03",
+      "gender": "female",
+      "seed": 690009885,
+      "seconds": 4.66,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫帽子の浜辺司書。外見は紫帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "禁書は日陰で読むものよ、砂を挟まないで。",
+      "raw": {
+        "passed": true,
+        "transcript": "禁書は日陰で読むものよ 砂を挟まないで",
+        "reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "expected_reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.12413559854030609,
+        "peak": 0.970954179763794,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6739889085292816
+          },
+          {
+            "text": "書",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9868605732917786
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.76,
+            "probability": 0.9888878464698792
+          },
+          {
+            "text": "日",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9387578964233398
+          },
+          {
+            "text": "陰",
+            "start": 1.0,
+            "end": 1.16,
+            "probability": 0.9628385901451111
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.9948858618736267
+          },
+          {
+            "text": "読",
+            "start": 1.4,
+            "end": 1.5,
+            "probability": 0.9772727787494659
+          },
+          {
+            "text": "む",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9997954964637756
+          },
+          {
+            "text": "もの",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.893744707107544
+          },
+          {
+            "text": "よ",
+            "start": 1.88,
+            "end": 2.46,
+            "probability": 0.997141420841217
+          },
+          {
+            "text": " 砂",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9931541085243225
+          },
+          {
+            "text": "を",
+            "start": 2.82,
+            "end": 3.12,
+            "probability": 0.9941636919975281
+          },
+          {
+            "text": "挟",
+            "start": 3.12,
+            "end": 3.36,
+            "probability": 0.8479210734367371
+          },
+          {
+            "text": "ま",
+            "start": 3.36,
+            "end": 3.54,
+            "probability": 0.9928064346313477
+          },
+          {
+            "text": "ない",
+            "start": 3.54,
+            "end": 3.76,
+            "probability": 0.9993200302124023
+          },
+          {
+            "text": "で",
+            "start": 3.76,
+            "end": 4.22,
+            "probability": 0.9982417821884155
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.66,
+        "tail_after_asr": 0.4400000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "禁書は日陰で読むものよ 砂を挟まないで",
+        "reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "expected_reading": "きんしょはひかげでよむものよすなをはさまないで",
+        "exact": true,
+        "duration": 4.66,
+        "rms": 0.10073310136795044,
+        "peak": 0.7749468684196472,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "禁",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6814790517091751
+          },
+          {
+            "text": "書",
+            "start": 0.38,
+            "end": 0.54,
+            "probability": 0.9875627756118774
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9879723191261292
+          },
+          {
+            "text": "日",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9471004605293274
+          },
+          {
+            "text": "陰",
+            "start": 1.02,
+            "end": 1.16,
+            "probability": 0.9601720869541168
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.9941313862800598
+          },
+          {
+            "text": "読",
+            "start": 1.42,
+            "end": 1.5,
+            "probability": 0.9775393009185791
+          },
+          {
+            "text": "む",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9998036026954651
+          },
+          {
+            "text": "もの",
+            "start": 1.66,
+            "end": 1.88,
+            "probability": 0.8605018854141235
+          },
+          {
+            "text": "よ",
+            "start": 1.88,
+            "end": 2.46,
+            "probability": 0.9975361824035645
+          },
+          {
+            "text": " 砂",
+            "start": 2.62,
+            "end": 2.82,
+            "probability": 0.9942819178104401
+          },
+          {
+            "text": "を",
+            "start": 2.82,
+            "end": 3.12,
+            "probability": 0.9937565326690674
+          },
+          {
+            "text": "挟",
+            "start": 3.12,
+            "end": 3.36,
+            "probability": 0.8523654043674469
+          },
+          {
+            "text": "ま",
+            "start": 3.36,
+            "end": 3.54,
+            "probability": 0.9925845265388489
+          },
+          {
+            "text": "ない",
+            "start": 3.54,
+            "end": 3.76,
+            "probability": 0.9993638396263123
+          },
+          {
+            "text": "で",
+            "start": 3.76,
+            "end": 4.28,
+            "probability": 0.9985236525535583
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.66,
+        "tail_after_asr": 0.3799999999999999
+      },
+      "reference_sha256": "919f9685aa53467b9c4169754f2cb8886701ad443cd3552852bed97c7d714e69",
+      "sha256": "04f89792465f530d3a3b6f2b8ba83b9315663c45eb0c166c5e5f69d621f1f991"
+    },
+    "vacation-hs_49-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "text": "管理者権限取得！ビーチネットを掌握する！",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 748635820,
+      "seconds": 4.98,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "管理者権限取得、ビーチネットを掌握する！",
+      "raw": {
+        "passed": true,
+        "transcript": "管理者権限取得ビーチネットを掌握する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.13094042241573334,
+        "peak": 1.0019633769989014,
+        "clip_fraction": 1.2550200803212852e-05,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.8250402212142944
+          },
+          {
+            "text": "理",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9999637603759766
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.997363269329071
+          },
+          {
+            "text": "権",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9936866462230682
+          },
+          {
+            "text": "限",
+            "start": 0.96,
+            "end": 1.14,
+            "probability": 0.9991740584373474
+          },
+          {
+            "text": "取",
+            "start": 1.14,
+            "end": 1.34,
+            "probability": 0.9434658885002136
+          },
+          {
+            "text": "得",
+            "start": 1.34,
+            "end": 2.0,
+            "probability": 0.9997623562812805
+          },
+          {
+            "text": "ビ",
+            "start": 2.0,
+            "end": 2.36,
+            "probability": 0.09615469723939896
+          },
+          {
+            "text": "ーチ",
+            "start": 2.36,
+            "end": 2.58,
+            "probability": 0.9874147474765778
+          },
+          {
+            "text": "ネ",
+            "start": 2.58,
+            "end": 2.7,
+            "probability": 0.981608659029007
+          },
+          {
+            "text": "ット",
+            "start": 2.7,
+            "end": 2.92,
+            "probability": 0.9994569420814514
+          },
+          {
+            "text": "を",
+            "start": 2.92,
+            "end": 3.26,
+            "probability": 0.97247314453125
+          },
+          {
+            "text": "掌",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.524445042014122
+          },
+          {
+            "text": "握",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.9860591888427734
+          },
+          {
+            "text": "する",
+            "start": 3.6,
+            "end": 3.9,
+            "probability": 0.9152467250823975
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.92,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "管理者権限取得ビーチネットを掌握する",
+        "reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "expected_reading": "かんりしゃけんげんしゅとくびーちねっとをしょうあくする",
+        "exact": true,
+        "duration": 4.98,
+        "rms": 0.10533927381038666,
+        "peak": 0.8016483187675476,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "管",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.7733567357063293
+          },
+          {
+            "text": "理",
+            "start": 0.42,
+            "end": 0.52,
+            "probability": 0.9999593496322632
+          },
+          {
+            "text": "者",
+            "start": 0.52,
+            "end": 0.68,
+            "probability": 0.9962039589881897
+          },
+          {
+            "text": "権",
+            "start": 0.68,
+            "end": 0.96,
+            "probability": 0.9949263632297516
+          },
+          {
+            "text": "限",
+            "start": 0.96,
+            "end": 1.12,
+            "probability": 0.9990350008010864
+          },
+          {
+            "text": "取",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9444867372512817
+          },
+          {
+            "text": "得",
+            "start": 1.34,
+            "end": 2.0,
+            "probability": 0.9997325539588928
+          },
+          {
+            "text": "ビ",
+            "start": 2.0,
+            "end": 2.38,
+            "probability": 0.17192858457565308
+          },
+          {
+            "text": "ーチ",
+            "start": 2.38,
+            "end": 2.58,
+            "probability": 0.9885431826114655
+          },
+          {
+            "text": "ネ",
+            "start": 2.58,
+            "end": 2.7,
+            "probability": 0.9801976680755615
+          },
+          {
+            "text": "ット",
+            "start": 2.7,
+            "end": 2.92,
+            "probability": 0.9995014667510986
+          },
+          {
+            "text": "を",
+            "start": 2.92,
+            "end": 3.26,
+            "probability": 0.9739369750022888
+          },
+          {
+            "text": "掌",
+            "start": 3.26,
+            "end": 3.44,
+            "probability": 0.5305036827921867
+          },
+          {
+            "text": "握",
+            "start": 3.44,
+            "end": 3.6,
+            "probability": 0.9873107075691223
+          },
+          {
+            "text": "する",
+            "start": 3.6,
+            "end": 3.92,
+            "probability": 0.913764238357544
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.92,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "c9f57e22ed85f6562880c51f1181d1216d4e1d4c93bd1b5a9229611bac0b1540"
+    },
+    "vacation-hs_48-skill-r4-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1338364942,
+      "seconds": 4.17,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス、仮面の主役はここにいる！",
+      "raw": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 4.17,
+        "rms": 0.12877094745635986,
+        "peak": 0.8965510129928589,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.888266921043396
+          },
+          {
+            "text": "ライ",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.9964974522590637
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9960469603538513
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9998140931129456
+          },
+          {
+            "text": "ス",
+            "start": 1.02,
+            "end": 1.76,
+            "probability": 0.9899252653121948
+          },
+          {
+            "text": " 仮",
+            "start": 2.0,
+            "end": 2.08,
+            "probability": 0.9266580939292908
+          },
+          {
+            "text": "面",
+            "start": 2.08,
+            "end": 2.28,
+            "probability": 0.999386191368103
+          },
+          {
+            "text": "の",
+            "start": 2.28,
+            "end": 2.54,
+            "probability": 0.9865486025810242
+          },
+          {
+            "text": "主",
+            "start": 2.54,
+            "end": 2.66,
+            "probability": 0.9995291233062744
+          },
+          {
+            "text": "役",
+            "start": 2.66,
+            "end": 2.86,
+            "probability": 0.9994876384735107
+          },
+          {
+            "text": "は",
+            "start": 2.86,
+            "end": 3.22,
+            "probability": 0.9941620230674744
+          },
+          {
+            "text": "ここ",
+            "start": 3.22,
+            "end": 3.58,
+            "probability": 0.899538516998291
+          },
+          {
+            "text": "に",
+            "start": 3.58,
+            "end": 3.86,
+            "probability": 0.9985185265541077
+          },
+          {
+            "text": "いる",
+            "start": 3.86,
+            "end": 4.06,
+            "probability": 0.9640130400657654
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.095042,
+            "end": 1.755812
+          }
+        ],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 4.17,
+        "rms": 0.11744455248117447,
+        "peak": 0.822280764579773,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8967263698577881
+          },
+          {
+            "text": "ライ",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.9962567090988159
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9960950016975403
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9997878670692444
+          },
+          {
+            "text": "ス",
+            "start": 1.02,
+            "end": 1.76,
+            "probability": 0.9895804524421692
+          },
+          {
+            "text": " 仮",
+            "start": 2.0,
+            "end": 2.08,
+            "probability": 0.86625537276268
+          },
+          {
+            "text": "面",
+            "start": 2.08,
+            "end": 2.3,
+            "probability": 0.9992801547050476
+          },
+          {
+            "text": "の",
+            "start": 2.3,
+            "end": 2.56,
+            "probability": 0.985872745513916
+          },
+          {
+            "text": "主",
+            "start": 2.56,
+            "end": 2.66,
+            "probability": 0.9995436072349548
+          },
+          {
+            "text": "役",
+            "start": 2.66,
+            "end": 2.86,
+            "probability": 0.9995115399360657
+          },
+          {
+            "text": "は",
+            "start": 2.86,
+            "end": 3.22,
+            "probability": 0.9947888851165771
+          },
+          {
+            "text": "ここ",
+            "start": 3.22,
+            "end": 3.6,
+            "probability": 0.8904392123222351
+          },
+          {
+            "text": "に",
+            "start": 3.6,
+            "end": 3.86,
+            "probability": 0.9983807802200317
+          },
+          {
+            "text": "いる",
+            "start": 3.86,
+            "end": 4.06,
+            "probability": 0.9650260806083679
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.124313,
+            "end": 1.786
+          }
+        ],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "5288b68d7ca9633ba5864e947089024c4f9895fad08858ffffcf226d33a2b601"
     }
   },
-  "remaining": 358
+  "remaining": 356
 }
