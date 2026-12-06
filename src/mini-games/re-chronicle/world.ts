@@ -5,7 +5,7 @@ import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -252,9 +252,23 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'castleGate',at:{x:81,y:CASTLE_FLOOR},to:'gravityGallery',spawn:{x:1364,y:GRAVITY_FLOOR}},
       {link:'boundaryReturn',at:{x:1437,y:230},to:'clocktower',spawn:{x:1117,y:272},requires:'boundaryMark'},
+      {link:'twinGate',at:{x:1255,y:230},to:'twinGate',spawn:{x:142,y:380},requires:'boundaryMark'},
     ],
     platforms:[[327,335,104,13],[449,279,104,13],[506,230,120,14],
       [748,285,30,105],[833,230,123,15],[1150,254,36,136],[1185,230,305,16]],
+  },
+  twinGate:{
+    width:1456,height:444,floor:380,save:{x:202,y:380},
+    passages:[
+      {link:'twinGate',at:{x:83,y:380},to:'boundaryCastle',spawn:{x:1202,y:230}},
+      {link:'endGate',at:{x:1362,y:380},to:'memoryEnd',spawn:{x:143,y:390},requires:'gateWarden'},
+    ],
+    platforms:[[544,331,88,13],[649,302,200,14],[925,310,116,13],[1179,295,99,13]],
+  },
+  memoryEnd:{
+    width:1350,height:468,floor:390,save:{x:204,y:390},
+    passages:[{link:'endGate',at:{x:82,y:390},to:'twinGate',spawn:{x:1309,y:380}}],
+    platforms:[[318,338,112,12],[486,284,129,13],[672,255,114,13],[807,236,129,15],[1020,288,136,12]],
   },
 };
 
@@ -305,6 +319,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'chart': return progress.starChart;
     case 'lens': return progress.balanceLens;
     case 'boundaryMark': return progress.boundaryMark;
+    case 'gateWarden': return progress.gateWardenDefeated;
     default: return true;
   }
 }

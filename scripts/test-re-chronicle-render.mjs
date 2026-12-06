@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost','frostSpire','observatory','gravityGallery','boundaryCastle'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost','frostSpire','observatory','gravityGallery','boundaryCastle','twinGate','memoryEnd'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -37,16 +37,17 @@ try {
     const furnace=room==='furnace',kiln=room==='kiln',warden=room==='furnaceWarden',frost=room==='permafrost';
     const ridge=room==='frostSpire', observatory=room==='observatory';
     const galleryRoom=room==='gravityGallery';
-    const castle=room==='boundaryCastle';
-    const forge=furnace||kiln||warden||frost||ridge||observatory||galleryRoom||castle;
+    const castle=room==='boundaryCastle',twin=room==='twinGate',end=room==='memoryEnd';
+    const forge=furnace||kiln||warden||frost||ridge||observatory||galleryRoom||castle||twin||end;
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
       akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault||forge,
       treeMemory:library||city||tower||temple||vault||forge,wallKick:library||city||tower||temple||vault||forge,archiveMemory:city||tower||temple||vault||forge,
       lanternDefeated:tower||temple||vault||forge,phaseDash:temple||vault||forge,tideBreath:vault||forge,bellDefeated:forge,
-      forgeValves:warden||frost||ridge||observatory||galleryRoom||castle?3:kiln?1:0,kilnDefeated:warden||frost||ridge||observatory||galleryRoom||castle,
-      forgeWardenDefeated:frost||ridge||observatory||galleryRoom||castle,frostStep:ridge||observatory||galleryRoom||castle,
-      starChart:galleryRoom||castle,gravitySeal:galleryRoom||castle,balanceLens:castle,boundaryMirrors:castle?3:0,
+      forgeValves:warden||frost||ridge||observatory||galleryRoom||castle||twin||end?3:kiln?1:0,kilnDefeated:warden||frost||ridge||observatory||galleryRoom||castle||twin||end,
+      forgeWardenDefeated:frost||ridge||observatory||galleryRoom||castle||twin||end,frostStep:ridge||observatory||galleryRoom||castle||twin||end,
+      starChart:galleryRoom||castle,gravitySeal:galleryRoom||castle,balanceLens:castle||twin||end,boundaryMirrors:castle||twin||end?3:0,
+      boundaryMark:twin||end,gateWardenDefeated:end,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -108,6 +109,15 @@ try {
     if(castle){
       scene.camera=540;scene.cameraY=98;
       Object.assign(scene.player,{x:932,y:230});
+    }
+    if(twin){
+      scene.camera=605;scene.cameraY=83;
+      Object.assign(scene.player,{x:887,y:380});
+      Object.assign(scene.gateWarden,{phase:2,hp:4,wave:'catwalk',mode:'charge',timer:18});
+    }
+    if(end){
+      scene.camera=457;scene.cameraY=108;
+      Object.assign(scene.player,{x:728,y:255});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
@@ -209,6 +219,24 @@ try {
         const latched=gallery.captureFrame('final');
         images.push({name:'waymark',data:latched});
         bossRendered=west!==images[0].data&&latched!==west;
+      }
+      if(twin){
+        Object.assign(scene.gateWarden,{mode:'reflect',age:14});
+        gallery.draw(scene);
+        const reflect=gallery.captureFrame('final');
+        images.push({name:'reflection',data:reflect});
+        Object.assign(scene.gateWarden,{mode:'open',age:25});
+        gallery.draw(scene);
+        const open=gallery.captureFrame('final');
+        images.push({name:'exposed-core',data:open});
+        bossRendered=reflect!==images[0].data&&open!==reflect;
+      }
+      if(end){
+        scene.progress.endEcho=true;
+        gallery.draw(scene);
+        const recorded=gallery.captureFrame('final');
+        images.push({name:'echo-recorded',data:recorded});
+        bossRendered=recorded!==images[0].data;
       }
       return { images, renderedMs, bossRendered };
     } finally {

@@ -20,6 +20,9 @@ import frostArt from './art/permafrost-sanctuary.webp';
 import observatoryArt from './art/star-tide-observatory.webp';
 import gravityArt from './art/gravity-gallery.webp';
 import boundaryArt from './art/boundary-castle.webp';
+import twinGateArt from './art/two-skies-warden.webp';
+import memoryEndArt from './art/memory-end.webp';
+import { GATE_WARDEN_HP } from './gateWarden';
 import { boundaryLightAt } from './boundaryLight';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
@@ -166,7 +169,30 @@ const message = {
   castleGoal:['下のプリズムを回して光を上へ送る','したの プリズムを まわして ひかりを うえへ おくる','Turn the lower prism to send the beam upward'],
   castleWest:['西の光で現れた橋を渡り、中央のハンドルへ','にしの ひかりで あらわれた はしを わたり、ちゅうおうの ハンドルへ','Cross the west-powered bridge to the middle wheel'],
   castleEast:['東の橋を渡り、境界の道標を取る','ひがしの はしを わたり、きょうかいの みちしるべを とる','Cross the east bridge to reach the Boundary Waymark'],
-  castleClear:['東の近道で時計塔へ戻れる','ひがしの ちかみちで とけいとうへ もどれる','The far shortcut leads back to the clocktower'],
+  castleClear:['奥の双門へ進むか、東の近道で時計塔へ','おくの そうもんへ すすむか、ひがしの ちかみちで とけいとうへ','Take the twin gates ahead or the shortcut east to the clocktower'],
+  twinGate:['双天の間','そうてんの ま','Hall of the Twin Skies'],
+  twinGateIntro:['あかり「門番が放つ光を、あの鏡で返そう。光が戻れば、胸の核まで届く」','あかり「もんばんが はなつ ひかりを、あの かがみで かえそう。ひかりが もどれば、むねの かくまで とどく」','Akari: We can send the warden’s light back with those mirrors. The reflected beam should reach its core.'],
+  twinGateEnter:['双天の間へ進む','そうてんの まへ すすむ','Enter the hall'],
+  gateWarden:['双天の門番','そうてんの もんばん','Twin-Sky Warden'],
+  gateGoal:['光線と同じ高さの鏡を選ぶ','こうせんと おなじ たかさの かがみを えらぶ','Match the mirror to the height of the beam'],
+  gateSwitch:['鏡を切り替える','かがみを きりかえる','Switch the mirrors'],
+  gateLower:['下段の鏡','したの かがみ','Lower mirror'],
+  gateRaised:['上段の鏡','うえの かがみ','Upper mirror'],
+  gateFloor:['床を走る光線','ゆかを はしる こうせん','Floor beam'],
+  gateCatwalk:['上段を走る光線','うえを はしる こうせん','Raised beam'],
+  gateReflect:['反射光が核へ戻る','はんしゃこうが かくへ もどる','The beam is reflecting toward the core'],
+  gateReflected:['光が跳ね返った。胸の核が開く。','ひかりが はねかえった。むねの かくが ひらく。','The beam reflected. The core is opening.'],
+  gateSplit:['腕が二つに開いた。次は上段の鏡だ。','うでが ふたつに ひらいた。つぎは うえの かがみだ。','Its arms have split. Set the upper mirror next.'],
+  gateDefeated:['双天の門番が道を開いた。','そうてんの もんばんが みちを ひらいた。','The Twin-Sky Warden has opened the way.'],
+  gateLocked:['双天の門番が裂け目への門を守っている。','そうてんの もんばんが さけめへの もんを まもっている。','The Twin-Sky Warden guards the rift gate.'],
+  gateExit:['東の門から記憶の終焉へ','ひがしの もんから きおくの しゅうえんへ','Take the east gate to Memory’s End'],
+  memoryEnd:['記憶の終焉','きおくの しゅうえん','Memory’s End'],
+  memoryEndIntro:['あかり「夕方の教室も、雪の回廊も、ここに流れ着いてる。消えたと思っていた景色だよ」','あかり「ゆうがたの きょうしつも、ゆきの かいろうも、ここに ながれついてる。きえたと おもっていた けしきだよ」','Akari: The sunset classroom and the snowy observatory both washed up here. I thought those places were gone.'],
+  memoryEndEnter:['裂け目の岸へ進む','さけめの きしへ すすむ','Enter the rift shore'],
+  endFind:['浮かぶ足場を渡り、残響の頁へ','うかぶ あしばを わたり、ざんきょうの ページへ','Cross the drifting shelves to the Echo Page'],
+  takeEndEcho:['残響の頁を読む','ざんきょうの ページを よむ','Read the Echo Page'],
+  endEcho:['「消えた記憶は、ここで順番を待っている」','「きえた きおくは、ここで じゅんばんを まっている」','“The missing memories are here, waiting their turn.”'],
+  endClear:['残響の頁を記録した','ざんきょうの ページを きろくした','Echo Page recorded'],
   boundaryLocked:['境界の道標があれば、この門が開く。','きょうかいの みちしるべが あれば、この もんが ひらく。','This gate opens with the Boundary Waymark.'],
   takeBoundaryMark:['境界の道標を取る','きょうかいの みちしるべを とる','Take the Boundary Waymark'],
   boundaryMark:['境界の道標を入手。橋が固定され、時計塔への近道が開いた。','きょうかいの みちしるべを てにいれた。はしが こていされ、とけいとうへの ちかみちが ひらいた。','Boundary Waymark acquired. Both bridges are fixed and the clocktower shortcut is open.'],
@@ -267,10 +293,12 @@ const stories={
   observatory:{heading:'observatory',body:'observatoryIntro',confirm:'observatoryEnter',art:observatoryArt,aria:'observatory'},
   gravityGallery:{heading:'gravityGallery',body:'gravityIntro',confirm:'gravityEnter',art:gravityArt,aria:'gravityGallery'},
   boundaryCastle:{heading:'boundaryCastle',body:'boundaryIntro',confirm:'boundaryEnter',art:boundaryArt,aria:'boundaryCastle'},
+  twinGate:{heading:'twinGate',body:'twinGateIntro',confirm:'twinGateEnter',art:twinGateArt,aria:'twinGate'},
+  memoryEnd:{heading:'memoryEnd',body:'memoryEndIntro',confirm:'memoryEndEnter',art:memoryEndArt,aria:'memoryEnd'},
 } as const;
 type StoryId=keyof typeof stories;
 const hasStory=(room:ChronicleProgress['room']):room is Exclude<StoryId,'akari'>=>Object.prototype.hasOwnProperty.call(stories,room);
-const currentBoss=(game:Game)=>game.warden??game.bell??game.prism;
+const currentBoss=(game:Game)=>game.gateWarden??game.warden??game.bell??game.prism;
 const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
 const keyboard: Readonly<Partial<Record<string,Command>>> = {
   ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
@@ -279,9 +307,10 @@ const keyboard: Readonly<Partial<Record<string,Command>>> = {
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
-  bossType:game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  bossType:game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
+  gateMirrors:game.gateWarden?.mirrors,
   wardenValves:game.warden?.valves??0,wardenHeat:Math.ceil((game.warden?.heat??0)/5),
   dialPhase:game.guardian?.kind==='dial'?game.guardian.phase:undefined,
   dialReached:game.progress.room==='gravityGallery'&&game.player.x>1080,
@@ -337,18 +366,20 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     input.current.held.clear();input.current.taps.clear();meetingOpen.current=false;setMeeting(null);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
-  const boundaryScene=hud?.room==='boundaryCastle';
+  const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
+  const memoryEndScene=hud?.room==='memoryEnd';
   const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
     if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
+    if(memoryEndScene)return audioService.acquireBgmScene('school_psyche',{mode:'NEW'},25);
     if(boundaryScene)return audioService.acquireBgmScene('event',{mode:'NEW'},25);
     if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
     if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
-  },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene]);
+  },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene,memoryEndScene]);
   const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
@@ -428,7 +459,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousWardenValves=current.warden?.valves;
             const previousKick=current.player.kickLock, previousStarTide=current.starTide;
             const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
-            const previousMirrors=current.progress.boundaryMirrors;
+            const previousMirrors=current.progress.boundaryMirrors, previousGateMirror=current.gateWarden?.mirrors;
+            const previousGateMode=current.gateWarden?.mode;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
@@ -439,6 +471,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
             if(previousStarTide!==current.starTide&&current.starTide)audioService.playAttackEffectSound('wind');
             if(previousMirrors!==current.progress.boundaryMirrors)audioService.playAttackEffectSound('flash');
+            if(previousGateMirror&&previousGateMirror!==current.gateWarden?.mirrors&&current.gateWarden?.mirrors)audioService.playAttackEffectSound('wind');
+            if(previousGateMode!=='ray'&&current.gateWarden?.mode==='ray')audioService.playAttackEffectSound('shockwave');
+            if(previousGateMode!=='reflect'&&current.gateWarden?.mode==='reflect')audioService.playAttackEffectSound('flash');
             if(previousGravity!==current.player.gravity)audioService.playAttackEffectSound('wind');
             if(current.guardian?.kind==='dial'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('shockwave');
             if(hero!==current.progress.hero)audioService.playSound('select');
@@ -456,7 +491,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
@@ -541,7 +576,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
-    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark',
+    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark', gateLocked:'examine', endEcho:'takeEndEcho',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
@@ -555,6 +590,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       const receiver=boundaryLightAt(hud.boundaryMirrors).receiver;
       goal=hud.boundaryMark?'castleClear':receiver==='west'?'castleWest':receiver==='east'?'castleEast':'castleGoal';
     }
+    else if(hud.room==='twinGate')goal=hud.gateWardenDefeated?'gateExit':'gateGoal';
+    else if(hud.room==='memoryEnd')goal=hud.endEcho?'endClear':'endFind';
     else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
     else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
     else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
@@ -570,13 +607,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   }
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;
-  const bossName=hud?.bossType==='warden'?'warden':hud?.bossType==='bell'?'bell':'prism';
+  const bossName=hud?.bossType==='gateWarden'?'gateWarden':hud?.bossType==='warden'?'warden':hud?.bossType==='bell'?'bell':'prism';
   const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossMode==='venting'?'wardenWait':
+    bossName==='gateWarden'?hud?.bossMode==='reflect'?'gateReflect':hud?.bossWave==='catwalk'?'gateCatwalk':'gateFloor':
     bossName==='warden'?hud?.bossWave==='catwalk'?'wardenCatwalk':'wardenFloor':
     hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
     bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
-  const bossMax=bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
+  const bossMax=bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
   const modal=!!meeting||lesson||showMap;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root
     lang={languageMode==='ENGLISH'?'en':'ja'}>
@@ -614,6 +652,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {!!hud.bossMode&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared'&&<div className="rc-boss" data-phase={hud.bossPhase} data-mode={hud.bossMode}>
           <div><b>{t(bossName)}</b><span>{t(bossHint)}</span></div>
           <progress max={bossMax} value={hud.bossHp} aria-label={t(bossName)}/>
+          {bossName==='gateWarden'&&<div className="rc-coolant">
+            <span data-open={hud.gateMirrors===hud.bossWave}><Sparkles size={12} aria-hidden="true"/>
+              {t(hud.gateMirrors==='floor'?'gateLower':'gateRaised')}</span>
+          </div>}
           {bossName==='warden'&&<div className="rc-coolant">
             <span data-open={!!(hud.wardenValves&WARDEN_WHEEL)}><Droplets size={12} aria-hidden="true"/>{t('handCircuit')}</span>
             {hud.bossPhase===2&&<span data-open={!!(hud.wardenValves&WARDEN_REMOTE)}><Sparkles size={12} aria-hidden="true"/>{t('starCircuit')}</span>}

@@ -10,6 +10,7 @@ import { WARDEN_CORE, WARDEN_HAND, WARDEN_REMOTE, WARDEN_STAR, WARDEN_WHEEL, can
   makeFurnaceWarden, stepFurnaceWarden, strikeFurnaceWarden, turnWardenValve, type FurnaceWarden } from './forgeWarden.ts';
 import { ORRERY_CONSOLES, STAR_CHART, starTideAt, type StarTide } from './starTide.ts';
 import { BOUNDARY_MARK, CASTLE_CONTROLS, CASTLE_SHUTTER, EAST_BRIDGE, WEST_BRIDGE, boundaryLightAt } from './boundaryLight.ts';
+import { END_ECHO, GATE_CORE, GATE_SWITCH, makeGateWarden, stepGateWarden, strikeGateWarden, type GateWarden } from './gateWarden.ts';
 export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
@@ -59,14 +60,14 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
-  | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark';
+  | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark' | 'gateLocked' | 'gateReflected' | 'gateSplit' | 'gateDefeated' | 'endEcho';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
-  | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked' | 'turnPrism' | 'boundaryMark' | 'boundaryLocked';
+  | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked' | 'turnPrism' | 'boundaryMark' | 'boundaryLocked' | 'gateLocked' | 'gateSwitch' | 'endEcho';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -75,6 +76,7 @@ export type Game = {
   prism: Prism | null;
   bell: TidalBell | null;
   warden: FurnaceWarden | null;
+  gateWarden: GateWarden | null;
   starTide: StarTide;
   star: Projectile | null;
   wave: Projectile | null;
@@ -147,6 +149,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
     warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
+    gateWarden:progress.room==='twinGate'&&!progress.gateWardenDefeated?makeGateWarden():null,
     starTide:0, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, room.save.y), viewWidth,
@@ -195,6 +198,7 @@ export function interactionAt(game: Game): Interaction | null {
     if(passage.requires==='chart'&&!canUsePassage(progress,passage))return 'chartLocked';
     if(passage.requires==='lens'&&!canUsePassage(progress,passage))return 'lensLocked';
     if(passage.requires==='boundaryMark'&&!canUsePassage(progress,passage))return 'boundaryLocked';
+    if(passage.requires==='gateWarden'&&!canUsePassage(progress,passage))return 'gateLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -224,6 +228,8 @@ export function interactionAt(game: Game): Interaction | null {
     if(!progress.boundaryMark&&near(player,BOUNDARY_MARK,28)&&boundaryLightAt(progress.boundaryMirrors).receiver==='east')return 'boundaryMark';
     if(CASTLE_CONTROLS.some(control=>near(player,control,33)))return 'turnPrism';
   }
+  if(game.gateWarden&&game.gateWarden.mode!=='cleared'&&near(player,GATE_SWITCH,40))return 'gateSwitch';
+  if(progress.room==='memoryEnd'&&!progress.endEcho&&near(player,END_ECHO,30))return 'endEcho';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
@@ -323,6 +329,18 @@ function interact(game: Game) {
       game.burst={x:BOUNDARY_MARK.x,y:BOUNDARY_MARK.y-22,kind:'star',age:0};
       tell(game,'boundaryMark');
       break;
+    case 'gateSwitch':
+      if(game.gateWarden){
+        game.gateWarden.mirrors=game.gateWarden.mirrors==='floor'?'catwalk':'floor';
+        game.burst={x:GATE_SWITCH.x,y:GATE_SWITCH.y-24,kind:'star',age:0};
+      }
+      break;
+    case 'endEcho':
+      game.progress.endEcho=true;
+      game.saveNeeded=true;
+      game.burst={x:END_ECHO.x,y:END_ECHO.y-17,kind:'star',age:0};
+      tell(game,'endEcho');
+      break;
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -344,6 +362,7 @@ function interact(game: Game) {
     case 'chartLocked':
     case 'lensLocked':
     case 'boundaryLocked':
+    case 'gateLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -570,10 +589,35 @@ function fightWarden(game:Game){
   if(warden.mode==='cleared'&&warden.age>=53)game.warden=null;
 }
 
+function gateHit(game:Game,strike:PrismStrike){
+  if(strike==='miss')return false;
+  const kind=strike==='guarded'?'guard':strike==='fractured'||strike==='defeated'?'shatter':'spark';
+  game.burst={...GATE_CORE,kind,age:0};
+  if(strike!=='guarded')game.hitStop=strike==='fractured'?7:3;
+  if(strike==='fractured')tell(game,'gateSplit');
+  if(strike==='defeated'){
+    game.progress.gateWardenDefeated=true;
+    game.saveNeeded=true;
+    tell(game,'gateDefeated');
+  }
+  return true;
+}
+
+function fightGateWarden(game:Game){
+  const {gateWarden,player:p}=game;
+  if(!gateWarden)return;
+  if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
+    gateHit(game,strikeGateWarden(gateWarden,p.x-p.face*9,p.x+p.face*48,p.y-14)))p.swingConnected=true;
+  const previousMode=gateWarden.mode, hit=stepGateWarden(gateWarden,p);
+  if(previousMode==='ray'&&gateWarden.mode==='reflect')tell(game,'gateReflected');
+  if(hit&&!p.invulnerable)hurtPlayer(game,hit);
+  if(gateWarden.mode==='cleared'&&gateWarden.age>=58)game.gateWarden=null;
+}
+
 function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const { link, at } of ROOMS[progress.room].passages) {
-    if(link==='boundaryReturn'&&!progress.boundaryMark)continue;
+    if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if (progress.discovered.includes(link) || Math.abs(player.x-at.x)>118 || Math.abs(player.y-at.y)>95) continue;
     progress.discovered = [...progress.discovered, link];
     game.saveNeeded = true;
@@ -605,6 +649,10 @@ function advanceStar(game: Game) {
       game.star=null;
       return;
     }
+  }
+  if(game.gateWarden&&gateHit(game,strikeGateWarden(game.gateWarden,star.x,next,star.y))){
+    game.star=null;
+    return;
   }
   const enemy = game.guardian;
   if (enemy && Math.abs(star.y - (enemy.y - 24)) < 23 && crosses(star.x, next, enemy.x, 16)) {
@@ -934,6 +982,7 @@ export function stepChronicle(game: Game, input: Input) {
   fightPrism(game);
   fightBell(game);
   fightWarden(game);
+  fightGateWarden(game);
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');

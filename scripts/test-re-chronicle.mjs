@@ -20,6 +20,8 @@ import { ORRERY_CONSOLES, STAR_CHART, STAR_TIDE_COLUMNS, starTideAt } from '../s
 import { BOUNDARY_MARK, CASTLE_CONTROLS, CASTLE_MIRRORS, CASTLE_RECEIVERS, CASTLE_SHUTTER,
   EAST_BRIDGE, WEST_BRIDGE, boundaryLightAt } from '../src/mini-games/re-chronicle/boundaryLight.ts';
 
+import { END_ECHO, GATE_CORE, GATE_REFLECT_X, GATE_SWITCH, makeGateWarden, stepGateWarden, strikeGateWarden } from '../src/mini-games/re-chronicle/gateWarden.ts';
+
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
 const hold = (frames, input = {}) => {
@@ -896,6 +898,68 @@ step({interact:true});
 assert.equal(game.progress.boundaryMark,true);
 assert.equal(interactionAt(game),null);
 const waymarkSave=structuredClone(game.progress);
+walkTo(ROOMS.boundaryCastle.passages[2].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'twinGate');
+assert(!canUsePassage(game.progress,ROOMS.twinGate.passages[1]));
+
+for(const wave of ['floor','catwalk']){
+  const y=wave==='floor'?380:302;
+  const wrong={...makeGateWarden(),mode:'ray',age:18,timer:16,wave,mirrors:wave==='floor'?'catwalk':'floor'};
+  const correct={...wrong,mirrors:wave};
+  assert.equal(stepGateWarden(wrong,{x:GATE_REFLECT_X-7,y}),-1,'A wrong mirror lets the beam pass');
+  assert.equal(stepGateWarden(correct,{x:GATE_REFLECT_X-20,y}),0,'An aligned mirror shields the west side');
+  assert.equal(correct.mode,'reflect');
+  assert.equal(strikeGateWarden(correct,GATE_CORE.x-30,GATE_CORE.x,GATE_CORE.y),'guarded');
+}
+const retreat={...makeGateWarden(),mode:'open',phase:2,hp:2};
+stepGateWarden(retreat,{x:450,y:380});
+assert.deepEqual(retreat,makeGateWarden());
+walkTo(GATE_SWITCH.x);
+assert.equal(interactionAt(game),'gateSwitch');
+step({interact:true});
+assert.equal(game.gateWarden.mirrors,'floor');
+walkTo(973);
+waitFor(()=>game.gateWarden.mode==='open');
+for(let i=0;i<175&&game.gateWarden.phase===1;i++)step({attack:!game.player.attack});
+assert.equal(game.gateWarden.phase,2);
+assert.equal(game.gateWarden.wave,'catwalk');
+walkTo(GATE_SWITCH.x);
+step({interact:true});
+assert.equal(game.gateWarden.mirrors,'catwalk');
+walkTo(973);
+waitFor(()=>game.gateWarden.mode==='open');
+for(let i=0;i<175&&!game.progress.gateWardenDefeated;i++)step({attack:!game.player.attack});
+assert(game.progress.gateWardenDefeated);
+assert(canUsePassage(game.progress,ROOMS.twinGate.passages[1]));
+walkTo(ROOMS.twinGate.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'memoryEnd');
+
+walkTo(284);hold(8);
+for(const [x,y,runup] of [[373,338,0],[530,284,0],[725,255,589],[866,236,0]]){
+  if(runup){walkTo(runup);hold(8);}
+  step({jump:true,heldJump:true,direction:1});
+  if(x!==373){
+    hold(13,{heldJump:true,direction:1});
+    step({jump:true,heldJump:true,direction:1});
+  }
+  approach(x,53);
+  assert.equal(game.player.y,y,`Reach the rift shelf at ${x}`);
+}
+assert.equal(interactionAt(game),'endEcho');
+step({interact:true});
+assert.equal(game.progress.endEcho,true);
+assert.equal(interactionAt(game),null);
+const endSave=structuredClone(game.progress);
+walkTo(ROOMS.memoryEnd.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'twinGate');
+assert.equal(game.gateWarden,null,'A defeated warden remains cleared');
+walkTo(ROOMS.twinGate.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'boundaryCastle');
+
 walkTo(ROOMS.boundaryCastle.passages[1].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'clocktower');
@@ -1064,6 +1128,13 @@ assert.equal(readChronicleSave()?.boundaryMark,false);
 assert(writeChronicleSave(waymarkSave));
 assert.equal(readChronicleSave()?.boundaryMirrors,3);
 assert.equal(readChronicleSave()?.boundaryMark,true);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...waymarkSave,version:13,gateWardenDefeated:undefined,endEcho:undefined}));
+assert.equal(readChronicleSave()?.boundaryMark,true);
+assert.equal(readChronicleSave()?.gateWardenDefeated,false);
+assert.equal(readChronicleSave()?.endEcho,false);
+assert(writeChronicleSave(endSave));
+assert.equal(readChronicleSave()?.room,'memoryEnd');
+assert.equal(readChronicleSave()?.endEcho,true);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE castle optics, both solid light bridges, the retained waymark, the clocktower shortcut, previous routes, and v1–v13 saves.');
+console.log('PASS RE:CHRONICLE both Twin-Sky Warden phases, ray reflection, the rift shore and Echo Page, return routes, and v1–v14 saves.');

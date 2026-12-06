@@ -5,11 +5,12 @@ import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './s
 import { ROOMS, canUsePassage } from './world';
 
 const points: Record<RoomId, readonly [number, number]> = {
-  hall:[17,8],court:[83,8],library:[17,22],basement:[53,22],elcion:[17,36],temple:[51,36],
-  cavern:[84,36],clocktower:[17,50],tree:[51,50],tidalVault:[84,50],furnace:[17,64],kiln:[51,64],
-  furnaceWarden:[84,64],permafrost:[84,79],frostSpire:[51,84],observatory:[17,79],gravityGallery:[17,94],boundaryCastle:[51,94],
+  hall:[17,7],court:[83,7],library:[17,19],basement:[53,19],elcion:[17,31],temple:[51,31],
+  cavern:[84,31],clocktower:[17,43],tree:[51,43],tidalVault:[84,43],furnace:[17,55],kiln:[51,55],
+  furnaceWarden:[84,55],permafrost:[84,68],frostSpire:[51,72],observatory:[17,68],
+  gravityGallery:[17,82],boundaryCastle:[51,85],twinGate:[84,82],memoryEnd:[84,95],
 };
-const mapAspect=1.14;
+const mapAspect=1.04;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
 for (const from of ROOM_IDS) {
   for (const { to, link } of ROOMS[from].passages) {
@@ -40,6 +41,7 @@ const words = {
   chart:['星図で開く','せいずで ひらく','Opens with the Star Chart'],
   lens:['天秤の観測機が守っている','てんびんの かんそくきが まもっている','Guarded by the Balance Automaton'],
   boundaryMark:['境界の道標で開く','きょうかいの みちしるべで ひらく','Opens with the Boundary Waymark'],
+  gateWarden:['双天の門番が守っている','そうてんの もんばんが まもっている','Guarded by the Twin-Sky Warden'],
   castleReturn:['時計塔への近道','とけいとうへの ちかみち','Clocktower shortcut'],
   lensReturn:['観測機の近道','かんそくきの ちかみち','Automaton shortcut'],
   starlight:['星明かりの近道','ほしあかりの ちかみち','Starlight shortcut'],
