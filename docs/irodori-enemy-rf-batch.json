@@ -1,18 +1,18 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_HS_04",
-    "ENEMY_HS_24",
-    "ENEMY_VACATION_HS_47",
-    "ENEMY_HS_13"
+    "ENEMY_HS_46",
+    "ENEMY_MG_09",
+    "ENEMY_VACATION_HS_18",
+    "ENEMY_VACATION_MG_13"
   ],
-  "round": 2,
+  "round": 3,
   "attempts": 1,
-  "cycle": 87,
+  "cycle": 88,
   "utterances": [
-    "standard-hs_04-defeat",
-    "standard-hs_24-defense",
-    "vacation-hs_47-defense",
-    "standard-hs_13-defense"
+    "standard-hs_46-damage",
+    "standard-mg_09-defense",
+    "vacation-hs_18-defeat",
+    "vacation-mg_13-spawn"
   ]
 }
