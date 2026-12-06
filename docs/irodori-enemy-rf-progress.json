@@ -425892,6 +425892,159 @@
       },
       "reference_sha256": "517272e9292d5181870bb4c60c90915e4d19ee03994d018c8efb5fed092369ed",
       "sha256": "770b6a5e12dc678f3d5c432b97eefb1e7d04b03f753a1f374a779207ff94b2cb"
+    },
+    "standard-hs_22-defense-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_22/defense.ogg",
+      "text": "止めるっ、ビーカー防御。",
+      "speaker": "ENEMY_HS_22",
+      "gender": "male",
+      "seed": 262990030,
+      "seconds": 2.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は化学部の実験兵。外見は試験管ベルト、保護眼鏡、薬品臭のする実験兵。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "とめるっ、ビーカーぼうぎょ。",
+      "raw": {
+        "passed": false,
+        "transcript": "止める、ビーカー防御",
+        "reading": "やめるびーかーぼうぎょ",
+        "expected_reading": "とめるっびーかーぼうぎょ",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.14746133983135223,
+        "peak": 0.7936646938323975,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.579371988773346
+          },
+          {
+            "text": "め",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.9968934059143066
+          },
+          {
+            "text": "る、",
+            "start": 0.46,
+            "end": 1.04,
+            "probability": 0.9985519051551819
+          },
+          {
+            "text": "ビ",
+            "start": 1.3,
+            "end": 1.5,
+            "probability": 0.31098076701164246
+          },
+          {
+            "text": "ー",
+            "start": 1.5,
+            "end": 1.64,
+            "probability": 0.9485007524490356
+          },
+          {
+            "text": "カ",
+            "start": 1.64,
+            "end": 1.88,
+            "probability": 0.9835630655288696
+          },
+          {
+            "text": "ー",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.5717705488204956
+          },
+          {
+            "text": "防",
+            "start": 2.08,
+            "end": 2.24,
+            "probability": 0.9149317741394043
+          },
+          {
+            "text": "御",
+            "start": 2.24,
+            "end": 2.46,
+            "probability": 0.986249178647995
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "止める、ビーカー防御",
+        "reading": "やめるびーかーぼうぎょ",
+        "expected_reading": "とめるっびーかーぼうぎょ",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.11386504769325256,
+        "peak": 0.6170072555541992,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "止",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.6293609142303467
+          },
+          {
+            "text": "め",
+            "start": 0.3,
+            "end": 0.46,
+            "probability": 0.996822714805603
+          },
+          {
+            "text": "る、",
+            "start": 0.46,
+            "end": 1.04,
+            "probability": 0.998551070690155
+          },
+          {
+            "text": "ビ",
+            "start": 1.3,
+            "end": 1.52,
+            "probability": 0.29671913385391235
+          },
+          {
+            "text": "ー",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9514036774635315
+          },
+          {
+            "text": "カ",
+            "start": 1.64,
+            "end": 1.88,
+            "probability": 0.9844231009483337
+          },
+          {
+            "text": "ー",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.6142994165420532
+          },
+          {
+            "text": "防",
+            "start": 2.08,
+            "end": 2.24,
+            "probability": 0.8429641723632812
+          },
+          {
+            "text": "御",
+            "start": 2.24,
+            "end": 2.46,
+            "probability": 0.9835508763790131
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.4,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "f1a8e3e56ceee972ffd30e3083df5ba6efcfcd47b1125aa38ac540b202226573",
+      "sha256": "c49a305209859b8c839b1c05f93328a7cc289f91814927b4298267b18b3bec38"
     }
   },
   "remaining": 366
