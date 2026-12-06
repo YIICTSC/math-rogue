@@ -254,7 +254,54 @@
 /* The pad stays at the map's bottom-left position. On narrow rooms reserve
    a permanent touch strip so scrolling answers never lie underneath it. */
 @media(max-width:600px) and (orientation:portrait){
- .gakuro-island .island-sheet.island-interior-sheet:is([data-island-interior=school],[data-island-interior=gym],[data-island-interior=library],[data-island-interior=sky]){
+ .gakuro-island .island-sheet.island-interior-sheet:is([data-island-interior=school],[data-island-interior=gym],[data-island-interior=library],[data-island-interior=sky],[data-island-interior=windHall],[data-island-interior=park],[data-island-interior=cinema],[data-island-interior=weatherLab]){
   border-bottom:max(116px,calc(106px + env(safe-area-inset-bottom))) solid #e9f0df;
  }
+}
+
+.gakuro-island .island-sheet.island-guide-hall-sheet{display:flex;flex-direction:column;overflow:hidden}
+.island-guide-hall-sheet>header,.island-guide-hall-sheet>nav{flex:none}
+.island-guide-hall-layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:.75rem;width:min(100%,86rem);margin:0 auto;flex:1;min-height:0}
+.island-guide-hall{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.45rem;overflow:auto;padding:0 .2rem 6.8rem;overscroll-behavior:contain;scrollbar-width:thin}
+.island-guide-hall-stage{min-width:0;background:#bed4bc;border:1px solid #86ac94;border-radius:.9rem;padding:.28rem}
+.island-guide-hall-panel{padding:.6rem .7rem;border:1px solid #b4c7a9;border-radius:.9rem;background:#f7f4e5;color:#294e40}
+.island-guide-hall-panel>.island-guide-hall-touch-hint{display:none}
+.island-guide-hall-panel>b{font-size:1.06rem}.island-guide-hall-panel p{margin:.25rem 0 .45rem}
+.island-guide-hall-stations{display:flex;flex-wrap:wrap;gap:.35rem}.island-guide-hall-stations span{display:inline-flex;align-items:center;gap:.35rem;padding:.22rem .45rem;background:#cfe2c8;border-radius:.5rem}
+.island-guide-hall-stations span+span{background:#f0d5af}
+.island-guide-hall-action{margin-top:.3rem;min-height:44px}
+.island-guide-hall-action button{min-height:44px}
+.island-guide-hall-tools{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 .2rem .5rem;}
+.island-guide-workbench{outline-offset:-2px}
+@media(max-width:620px) and (orientation:portrait){
+ .gakuro-island .island-sheet.island-guide-hall-sheet{padding-bottom:max(6.85rem,calc(env(safe-area-inset-bottom) + 6.6rem))}
+ .island-guide-hall-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);gap:.35rem}
+ .island-guide-hall{padding:0 .1rem .2rem}
+ .island-guide-hall-panel{padding:.38rem .5rem}
+ .island-guide-hall-panel>b,.island-guide-hall-panel p{display:none}
+ .island-guide-hall-panel>.island-guide-hall-touch-hint{display:block;font-size:.74rem;margin:.05rem 0 .22rem}
+ .island-guide-hall-stations{font-size:.77rem}
+ .island-guide-hall-stage .island-store-view[data-civic-room=guideHall] :is(svg,.island-store-webgl){height:clamp(115px,21dvh,185px)}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .island-guide-hall-layout{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:.55rem}
+ .island-guide-hall{padding-bottom:5.5rem}
+ .island-guide-hall-panel{padding:.33rem .45rem}
+ .island-guide-hall-panel>b,.island-guide-hall-panel p{display:none}
+ .island-guide-hall-panel>.island-guide-hall-touch-hint{display:block;font-size:.74rem;margin:.05rem 0 .22rem}
+}
+.island-guide-hall-shift{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin-bottom:.45rem;padding:.26rem .45rem;border-radius:.55rem;background:#e1ecdc;font-size:.83rem}
+.island-guide-hall-shift button{min-height:36px}
+.island-guide-hall-action{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.island-guide-hall-project{color:#355043;background:#fff8e3;border:1px solid #d6c19e;border-radius:.67rem;padding:.53rem;margin-top:.35rem;overflow-wrap:anywhere}
+.island-guide-hall-project h3,.island-guide-hall-project p{margin:.17rem 0 .35rem}
+.island-guide-hall-project button{min-height:44px}
+@media(max-width:620px) and (orientation:portrait){
+ .island-guide-hall-panel .island-guide-hall-project p{display:block}
+ .island-guide-hall-stage .island-store-view[data-civic-room=guideHall] :is(svg,.island-store-webgl){height:clamp(104px,18dvh,155px)}
+}
+@media(max-height:460px) and (orientation:landscape){.island-guide-hall-panel .island-guide-hall-project p{display:block}}
+/* The floating pad stays in the outdoor corner without covering project feedback. */
+@media(min-width:621px), (orientation:landscape){
+ .island-guide-hall-panel{margin-inline-start:max(6.85rem,calc(env(safe-area-inset-left) + 6.6rem))}
 }

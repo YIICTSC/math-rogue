@@ -9,6 +9,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-weather-lab-'));
 await mkdir(output,{recursive:true});
+const venueProof=process.env.ENCLOSED_CIVIC_PROOF==='1';
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
  {lang:'ja',w:1200,h:760,touch:false,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/},
@@ -32,7 +33,15 @@ try{
    const hero=q.lang==='en'?'high-school-warrior':'magic-minato',wear='petal';
    const timeStart=process.env.LAB_CLOSED==='1'?new Date(2026,11,5,21).valueOf():time;
    await disableCivicWebgl(context);
-   if(process.env.LAB_AUDIO==='1')await context.addInitScript(()=>{
+   if(venueProof&&q.lang==='ja')await context.addInitScript(()=>{
+    const Base=globalThis.AudioContext;if(!Base)return;
+    window.civicVenueAudio=[];window.armCivicVenueAudio=false;
+    globalThis.AudioContext=class extends Base{
+     constructor(...args){super(...args);this.civicCaptured=window.armCivicVenueAudio;if(this.civicCaptured)window.civicVenueAudio.push(this);}
+     createOscillator(){const node=super.createOscillator();if(this.civicCaptured){const stop=node.stop.bind(node);node.stop=when=>stop(when+60);}return node;}
+    };
+   });
+   if(!venueProof&&process.env.LAB_AUDIO==='1')await context.addInitScript(()=>{
     const Base=globalThis.AudioContext;if(!Base)return;
     window.labAudioChecks=[];window.labArmAudio=false;
     globalThis.AudioContext=class extends Base{constructor(...args){super(...args);if(window.labArmAudio)window.labAudioChecks.push(this);}};
@@ -41,7 +50,7 @@ try{
    await routeCivicHero(page,hero);
    await page.clock.setFixedTime(timeStart);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
 
-   const value=await page.evaluate(async({key,time,hero,wear,low})=>{
+   const value=await page.evaluate(async({key,time,hero,wear,low,venueProof})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const a=await import('/src/mini-games/gakuro-island/islandWeatherLabActions.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた',avatar:hero},time),w=e.getIslandForState(s);
@@ -49,13 +58,14 @@ try{
     const p=w.tiles.find(p=>Math.abs(p.x-door.x)+Math.abs(p.z-door.z)===1&&e.canStepIslandSurface(s,p,door)&&!e.islandFacilityAt(w,p));
     if(!p)throw Error('No sidewalk to weather lab');
     s.position={x:p.x,z:p.z};s.inventory.carrot=1;s.coins=103;s.energy=17;s.wardrobe={version:1,revision:1,owned:[wear],wear};
+    if(venueProof){s.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};s.salonStyle={version:1,revision:1,look:{shape:'clip',tone:'mint'}};}
     // A previously recorded demonstration day for exercising the actual comparison.
     s.createdAt-=1440;
     const yesterday=a.liveLabSample({...s,clockMinutes:s.clockMinutes-1440});
     s.weatherLabLog={version:1,readings:[yesterday]};
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {door,sample:a.liveLabSample(s),yesterday};
-   },{key,time:timeStart,hero,wear,low:q.lang==='en'});
+   },{key,time:timeStart,hero,wear,venueProof,low:q.lang==='en'});
    const act=loc=>q.touch?loc.tap():loc.click(),f=page.locator('[data-island-phase=field]');
    const aft=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-weather-lab]'),enterDoor=page.locator('[data-island-facility-entry=facility-weather-lab]');
@@ -79,6 +89,33 @@ try{
    }
    await enter();await walkToIslandFacility(page,'facility-weather-lab');await enterDoor.waitFor();await shot('weather-lab-exterior-ja');await act(enterDoor);
    await checkCivicView(room,'weatherLab',hero,wear);
+   if(venueProof){
+    const fallback=process.env.CIVIC_FALLBACK==='1';
+    const staff=open=>room.locator(fallback?'[data-civic-staff-map=weatherLab]':'[data-room-keeper='+(open?'present':'away')+']');
+    await staff(true).waitFor();
+    if(!fallback)await room.locator('[data-room-look=satchel][data-room-hair=clip-mint]').waitFor();
+    const logs=await aft(),seasonal=room.locator('[data-civic-season=weatherLab]');
+    await act(seasonal.locator('summary'));await act(seasonal.locator('[data-civic-answer="2"]'));await seasonal.locator('[data-civic-answer-result=retry]').waitFor();
+    await act(seasonal.locator('[data-civic-answer="0"]'));await seasonal.locator('[data-civic-answer-result=correct]').waitFor();
+    await act(seasonal.locator('summary'));
+    const afterQuiz=await aft();
+    for(const key of ['coins','energy','inventory','cinemaLog','weatherLabLog'])assert.deepEqual(afterQuiz[key],logs[key],key);
+    if(q.lang==='ja'){
+     await page.evaluate(()=>{window.armCivicVenueAudio=true;});
+     await hit('[data-lab-music]');await page.waitForFunction(()=>window.civicVenueAudio.at(-1)?.state==='running');
+    }
+    await page.clock.setFixedTime(timeStart+10*3_600_000);
+    await room.and(page.locator('[data-lab-open=false]')).waitFor();
+    await seasonal.waitFor({state:'detached'});
+    if(fallback)await staff(false).waitFor({state:'detached'});else await staff(false).waitFor();
+    if(q.lang==='ja')await page.waitForFunction(()=>window.civicVenueAudio.at(-1)?.state==='closed');
+    await page.clock.setFixedTime(timeStart);
+    await room.and(page.locator('[data-lab-open=true]')).waitFor();
+    await staff(true).waitFor();
+    const theme=room.locator('[data-lab-music]');assert.equal(await theme.getAttribute('aria-pressed'),'false');
+    if(q.lang==='ja')await page.evaluate(()=>{window.armCivicVenueAudio=false;});
+    console.log('PASS weatherLab optional practice has no save effect, keeps chosen avatar accessories, keeper and audio follow the opening schedule',q.lang);
+   }
    if(process.env.LAB_CLOSED==='1'){assert.equal(await room.getAttribute('data-lab-open'),'false');assert.equal(await room.locator('[data-lab-record]').count(),0);console.log('PASS closed');continue;}
    const entered=await aft();
    assert.equal(await room.locator('[data-lab-record]').count(),0,'Walk to an instrument first');
@@ -102,14 +139,14 @@ try{
    assert.equal(await room.locator('[data-lab-record]').isEnabled(),false);
    await act(room.locator('.lab-journal summary'));assert.equal(await room.locator('.lab-journal li:visible').count(),2);
    await room.locator('[data-civic-room=weatherLab]').scrollIntoViewIfNeeded();await shot('weather-lab-interior-ja');
-   if(process.env.LAB_AUDIO==='1'){
+   if(!venueProof&&process.env.LAB_AUDIO==='1'){
     await page.evaluate(()=>{window.labArmAudio=true;});
     await hit('[data-lab-music]');await page.waitForFunction(()=>window.labAudioChecks.at(-1)?.state==='running');
     await hit('[data-lab-music]');await page.waitForFunction(()=>window.labAudioChecks[0]?.state==='closed');
     await hit('[data-lab-music]');await page.waitForFunction(()=>window.labAudioChecks[1]?.state==='running');
    }
    await act(page.locator('.island-sheet[data-island-interior=weatherLab] > header button').first());await enterDoor.waitFor();
-   if(process.env.LAB_AUDIO==='1')await page.waitForFunction(()=>window.labAudioChecks.length===2&&window.labAudioChecks[1].state==='closed');
+   if(!venueProof&&process.env.LAB_AUDIO==='1')await page.waitForFunction(()=>window.labAudioChecks.length===2&&window.labAudioChecks[1].state==='closed');
    await enter(true);await enterDoor.waitFor();await act(enterDoor);
    assert.equal(await room.getAttribute('data-lab-records'),'2');assert.deepEqual((await aft()).position,value.door);
    for(const k of ['coins','energy','inventory'])assert.deepEqual((await aft())[k],entered[k]);

@@ -1,3 +1,4 @@
+import {GUIDE_HALL_FURNITURE,GUIDE_HALL_STATIONS} from './islandGuideHallLayout';
 import {RESORT_MOODS,RESORT_MOOD_IDS} from './islandResortData';
 import {CINEMA_SEATS} from './islandCinemaActions';
 import type {BufferGeometry,Mesh,MeshLambertMaterial} from 'three';
@@ -9,9 +10,12 @@ import {SPACE_PLANETS,SPACE_STANDS} from './museumSpaceData';
 import {CAFE_COUNTER,CAFE_FURNITURE} from './islandCafeActions';
 import {LUNCH_COUNTER,LUNCH_TABLES} from './islandLunchActions';
 import {BAKERY_STATIONS} from './islandBakeryActions';
+import {WIND_BENCHES,WIND_STAGE} from './islandWindHallActions';
+import {WIND_NOTES} from './islandWindHallData';
+import {PARK_POND,PARK_SCATTER,PARK_STATION} from './islandParkActions';
 import {decodeDiningDisplay} from './islandDiningDisplay';
 
-export type CivicRoom='school'|'gym'|'library'|'sky'|'space'|'cinema'|'weatherLab'|'seedShop'|'camp'|'hotSpring'|'townHall'|'airport'|'fair'|'supermarket'|'resort'|'clothes'|'salon'|'harbor'|'bank'|'post'|'cafe'|'lunch'|'bakery';
+export type CivicRoom='guideHall'|'windHall'|'park'|'school'|'gym'|'library'|'sky'|'space'|'cinema'|'weatherLab'|'seedShop'|'camp'|'hotSpring'|'townHall'|'airport'|'fair'|'supermarket'|'resort'|'clothes'|'salon'|'harbor'|'bank'|'post'|'cafe'|'lunch'|'bakery';
 type Piece=Mesh<BufferGeometry,MeshLambertMaterial>;
 type Shape=(color:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>Piece;
 type Builder={box:Shape;orb:Shape;roll:Shape;tip:Shape;retain:(mesh:Piece)=>void;paint:(mesh:Piece,color:string)=>void};
@@ -29,6 +33,117 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
   roll('#ad6f4e',x,.18,z,.33,.36,.33);
   for(const [i,dx] of [-.11,0,.11].entries())orb(i===1?'#6b9b61':'#7fb079',x+dx,.49+(i%2)*.10,z,.17,.40,.16).rotation.z=-dx*5;
  };
+
+ if(kind==='guideHall'){
+  const projects:Piece[][]=[[],[],[],[]];
+  const showAt=(index:number,...pieces:Piece[])=>{for(const m of pieces){retain(m);m.visible=false;projects[index].push(m);}};
+  for(const {x,z,kind:fixture} of GUIDE_HALL_FURNITURE){
+   if(fixture==='board'){
+    box('#b57d55',x,.93,z,.87,.83,.13);box('#64917b',x,.93,z+.076,.76,.68,.032);
+    for(const [dx,dy,color] of [[-.19,.11,'#fff0ca'],[.10,.045,'#eabba2'],[.22,-.105,'#edf0bd']] as const){
+     box(color,x+dx,.95+dy,z+.10,.155,.19,.018);
+     for(const j of [-1,0,1])box('#89755d',x+dx,.95+dy+j*.033,z+.112,.088,.01,.012);
+    }
+    for(const dx of [-.32,.32])box('#875f42',x+dx,.43,z+.04,.09,.77,.19);
+   }else if(fixture==='counter'){
+    box('#569780',x,.28,z,.84,.54,.78);box('#ffdaa1',x,.59,z,.94,.12,.92);
+    book(x+.12,.70,z,'#67a5aa');roll('#e8ab62',x-.28,.70,z+.19,.19,.11,.19);orb(gold,x-.28,.794,z+.19,.10,.079,.10);
+   }else if(fixture==='shelf'){
+    for(const dx of [-.4,.4])box(oak,x+dx,.60,z,.11,1.19,.56);
+    for(const level of [.19,.52,.83,1.13])box('#c38a58',x,level,z,.84,.085,.60);
+    for(const [i,color] of ['#9aaf8c','#da9872','#8db3b5'].entries())box(color,x-.23+i*.23,.66,z,.20,.19,.43);
+    for(const [i,color] of ['#d39b60','#965d4e','#cc9c5d'].entries())roll(color,x-.23+i*.23,.31,z,.15,.16,.32).rotation.x=Math.PI/2;
+   }else if(fixture==='bench'){
+    box(oak,x,.25,z,.86,.48,.74);box('#d79a64',x,.52,z,.96,.14,.87);
+    box('#4b6067',x-.13,.62,z,.39,.06,.28);box('#617074',x-.13,.69,z,.18,.13,.18);box('#506773',x-.13,.77,z,.44,.09,.21);
+    box('#85644c',x+.25,.616,z+.18,.36,.045,.051).rotation.y=-.65;
+    box('#677c83',x+.35,.64,z+.285,.10,.076,.175).rotation.y=-.65;
+   }else if(fixture==='display'){
+    box('#67867c',x,.24,z,.86,.46,.80);box('#f6d7a2',x,.49,z,.96,.12,.88);
+    // Four original table-top models. Hidden pieces stay out of the shared static mesh batch.
+    showAt(0,box(oak,x,.83,z,.13,.57,.16),box('#a0bd92',x,.99,z+.09,.55,.21,.063),
+      tip('#eff3d3',x+.13,.99,z+.131,.13,.14,.045));
+    showAt(1,...[-.29,.29].flatMap(dx=>[-.19,.19].map(dz=>roll(oak,x+dx,.80,z+dz,.056,.50,.056))),
+      ...[-2,-1,0,1,2].flatMap(i=>{
+       const color=i%2?'#ffedc0':'#5d9ab8';
+       return [box(color,x+i*.134,1.057,z,.135,.061,.49),box(color,x+i*.134,1.002,z+.239,.135,.079,.044)];
+      }));
+    showAt(2,box('#c28352',x,.69,z,.60,.27,.47),box('#784c39',x,.832,z,.49,.045,.35),
+      ...[-.14,0,.14].map(dx=>orb('#dbad67',x+dx,.89,z,.16,.17,.15)),
+      ...[-.28,.28].map(dx=>box('#ecc18b',x+dx,.70,z,.072,.27,.48)));
+    showAt(3,box('#708585',x,.585,z,.45,.09,.38),box('#ffca72',x,.81,z,.31,.36,.29),
+      tip('#67847f',x,1.071,z,.44,.22,.41),
+      ...[-.161,.161].flatMap(dx=>[-.145,.145].map(dz=>roll('#587367',x+dx,.81,z+dz,.055,.40,.055))));
+   }else{
+    box('#886949',x,.20,z,.82,.37,.54);box('#91a77d',x,.40,z,.87,.14,.63);box('#799576',x,.58,z-.24,.83,.26,.12);
+   }
+  }
+  for(const {x,z} of Object.values(GUIDE_HALL_STATIONS))cue(x,z);
+  return (active,progress)=>{cues.forEach((m,i)=>{m.visible=i===active;});projects.forEach((row,i)=>row.forEach(m=>{m.visible=progress===i+1;}));};
+ }
+
+ if(kind==='windHall'){
+  const {x,z}=WIND_STAGE;
+  for(const {x:bx,z:bz} of WIND_BENCHES){
+   box('#81573f',bx,.23,bz,.79,.43,.67);
+   box('#cb847c',bx,.49,bz,.84,.15,.73);
+   box('#af626e',bx,.68,bz+.265,.84,.32,.13);
+   for(const dx of [-.31,.31])box('#edb682',bx+dx,.49,bz,.082,.17,.59);
+  }
+  box('#7a3e55',x,.17,z,.98,.32,.98);
+  box('#dfab72',x,.36,z,1.00,.12,1.00);
+  box('#dfb991',x,.70,z,.86,.085,.36);
+  for(const sx of [-.37,.37])box('#9e613f',x+sx,.655,z,.075,.56,.08);
+  const chimes=WIND_NOTES.map((n,i)=>{
+   const dx=(i-1)*.24,y=.54-i*.035;
+   roll('#d2aa7d',x+dx,.682,z,.025,.16,.028);
+   const bar=roll(n.color,x+dx,y,z,.112,.23+i*.05,.112);
+   const glow=orb(gold,x+dx,y,z+.089,.12,.18,.031);retain(glow);return {bar,glow,color:n.color};
+  });
+  for(const sx of [-1,1])for(let j=0;j<8;j++){
+   box(j%2?'#965370':'#ae637e',x+sx*(2.0+j*.16),.82,-.57,.167,1.45,.136);
+  }
+  for(const ix of [1,4,7])orb('#efbd73',ix,1.36,-.236,.22,.19,.19);
+  cue(x,z+1);
+  return (active,progress)=>{
+   const open=(progress&1)!==0;
+   cues[0].visible=open&&(progress&2)!==0;
+   chimes.forEach(({bar,glow,color},i)=>{const on=open&&i===active;paint(bar,on?gold:color);glow.visible=on;});
+  };
+ }
+
+ if(kind==='park'){
+  const {x,z}=PARK_STATION;
+  for(const p of PARK_POND){
+   box('#b9c995',p.x,.012,p.z,1.01,.029,1.01);
+   box('#71b2b9',p.x,.028,p.z,.99,.022,.99);
+   for(const dx of [-.19,.16])box('#aee1dc',p.x+dx,.043,p.z+.12,.21,.012,.018);
+  }
+  box('#a08762',x,.19,z,.98,.37,.92);
+  for(const [i,color] of ['#77a767','#dc8d66','#72a9b4'].entries()){
+   const bx=x+(i-1)*.279;
+   box(color,bx,.514,z,.258,.50,.36);
+   box('#3e6557',bx,.775,z-.008,.229,.056,.35);
+   box(i===0?paper:i===1?'#ffd2a7':'#cff2ec',bx,.552,z+.180,.14,.12,.016);
+  }
+  for(const [tx,tz] of [[-.76,.2],[1.0,-.76],[6.3,-.76],[8.76,.51]]){
+   roll('#956b4f',tx,.48,tz,.18,.96,.18);
+   for(const [dx,dy,dz] of [[0,0,0],[.27,-.15,.05],[-.22,-.14,-.03]])orb('#76a873',tx+dx,1.13+dy,tz+dz,.61,.73,.62);
+  }
+  const litter=PARK_SCATTER.map(spots=>spots.map(({x:px,z:pz},i)=>{
+   const shadow=orb('#edddac',px,.014,pz,.39,.022,.37);
+   const item=i===0?box(paper,px,.075,pz,.20,.045,.21):roll(i===1?'#d47f60':'#8ebfc6',px,.13,pz,.157,.20,.145);
+   if(i===0)item.rotation.y=.28;
+   const top=i===0?box('#c4a16d',px,.100,pz,.095,.010,.028):roll(i===1?'#f3d6a9':'#598f9b',px,.233,pz,.10,.054,.104);
+   const pieces=[shadow,item,top];pieces.forEach(retain);return pieces;
+  }));
+  cue(x,z+1);
+  return (active,progress)=>{
+   const pattern=progress>>3, picked=progress&7;
+   litter.forEach((items,j)=>items.forEach((pieces,i)=>pieces.forEach(m=>{m.visible=j===pattern&&!(picked&(1<<i));})));
+   cues[0].visible=active===0;
+  };
+ }
 
  if(kind==='bakery'){
   const shelf='#946248',bricks='#b26f56',lip='#d99874',flour='#ffe6ad',iron='#543b35';
@@ -567,13 +682,6 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
   // A radar console and a shelf give the room a distinct workbench silhouette.
   box('#598291',.47,.29,4.90,.72,.54,.58);box(cream,.47,.59,4.90,.79,.115,.64);
   box(deep,.45,.82,4.84,.60,.40,.11);box('#7ebeac',.45,.84,4.91,.49,.28,.025);
-  // Sorane, the lab attendant, stands clear of the walkable instrument aisle.
-  orb('#415667',.43,1.03,.36,.41,.42,.37);
-  orb('#edc39b',.43,.992,.45,.39,.37,.34);
-  orb('#628d8b',.43,.57,.41,.50,.53,.39);
-  box('#eff1d1',.43,.63,.606,.21,.19,.044);
-  for(const dx of [-.077,.077])orb('#3c4853',.43+dx,1.016,.615,.038,.045,.024);
-  box('#40525d',.325,.22,.45,.157,.40,.23);box('#40525d',.535,.22,.45,.157,.40,.23);
   for(const o of [...cloud,sun,...drops,vane,vaneTail,vaneTop,level])retain(o);
   return (active,packed)=>{
    const weather=packed%4,wind=Math.floor(packed/4)%4,rain=Math.floor(packed/16);
@@ -602,7 +710,8 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
    for(const dx of [-.358,.358])box('#d2a87a',x+dx,.51,z+.08,.08,.088,.57);
   }
   box('#725067',.45,.36,4.82,.77,.66,.67);box('#d5a477',.45,.72,4.82,.85,.12,.73);
-  orb('#e2b890',.46,.96,4.68,.47,.47,.43);orb('#716176',.46,1.18,4.65,.49,.18,.48);
+  box('#58455c',.46,.892,4.64,.31,.20,.27);box('#ecc396',.46,.997,4.64,.28,.034,.23);
+  box('#d6879e',.63,.81,4.99,.22,.036,.13);
   box('#564758',3.59,.37,3.59,.50,.74,.42);box('#756272',3.59,.795,3.59,.54,.29,.38);
   const lens=roll('#d3d6c8',3.59,.805,3.327,.24,.19,.24);lens.rotation.x=Math.PI/2;
   for(const dx of [-.16,.16]){const reel=roll('#dfb680',3.59+dx,1.035,3.59,.28,.062,.28);reel.rotation.x=Math.PI/2;}

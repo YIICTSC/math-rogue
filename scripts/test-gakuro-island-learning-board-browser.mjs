@@ -4,6 +4,10 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
+const seasonalProof=process.env.ISLAND_GUIDE_SEASON_PROOF==='1';
+const guideProof=seasonalProof||process.env.ISLAND_GUIDE_HALL_PROOF==='1';
+const fallbackAll=guideProof&&process.env.CIVIC_FALLBACK==='1';
 
 const work=await mkdtemp(join(tmpdir(),'island-learning-board-'));
 const shots=process.env.ISLAND_BOARD_SHOTS;
@@ -41,13 +45,22 @@ try{
    return r.continue();
   });
   const page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(80000);
-  await page.addInitScript(({fallback})=>{
+  const hero=s.lang==='en'?'high-school-warrior':'magic-minato';
+  if(guideProof)await routeCivicHero(page,hero);
+  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(guideProof?30000:80000);
+  await page.addInitScript(({fallback,seasonalProof})=>{
    const get=HTMLCanvasElement.prototype.getContext;
    if(fallback)HTMLCanvasElement.prototype.getContext=function(name,...args){
     if(/^webgl/.test(name))return null;
     return get.call(this,name,...args);
    };
+   if(seasonalProof&&globalThis.AudioContext){
+    const Base=AudioContext;window.guideAudio=[];window.armGuideTheme=false;
+    globalThis.AudioContext=class extends Base{
+     constructor(...args){super(...args);this.guideCaptured=window.armGuideTheme;if(this.guideCaptured)window.guideAudio.push(this);}
+     createOscillator(){const o=super.createOscillator();if(this.guideCaptured){const stop=o.stop.bind(o);o.stop=t=>stop(t+40);}return o;}
+    };
+   }
    const write=Storage.prototype.setItem,remove=Storage.prototype.removeItem;
    Storage.prototype.setItem=function(key,text){
     if(window.failIslandBoard&&key===window.islandBoardKey)throw new DOMException('test capacity','QuotaExceededError');
@@ -57,24 +70,25 @@ try{
     if(window.failIslandBoard&&key===window.islandBoardKey)throw new DOMException('test capacity','QuotaExceededError');
     return remove.call(this,key);
    };
-  },{fallback:s.fallback});
+  },{fallback:s.fallback||fallbackAll,seasonalProof});
   await page.clock.setFixedTime(new Date(first));
   await page.goto(url+titleURL+'?lang='+s.lang,{waitUntil:'commit'});
   const card=page.locator('[data-mini-game-id=GAKURO_ISLAND]');
   try{await card.waitFor();}catch(e){
    console.error('Launcher did not appear',errors,await page.locator('body').innerText().catch(()=>''));throw e;
   }
-  await page.evaluate(async({key,first,low})=>{
+  await page.evaluate(async({key,first,low,guideProof,hero})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
-   const now=new Date(first).getTime(),base=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた'},now);
+   const now=new Date(first).getTime(),base=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',...(guideProof?{avatar:hero}:{})},now);
    const world=e.getIsland(base.seed),at=world.entities.find(p=>p.kind==='hall');
    const candidates=world.tiles.filter(p=>e.canWalk(world,p)&&Math.abs(at.x-p.x)+Math.abs(at.z-p.z)===1);
    const p=candidates.find(p=>p.x===at.x&&p.z>at.z)??candidates[0];
    if(!p)throw Error('No walkable tile at the hall');
    const st={...base,position:{x:p.x,z:p.z},coins:19,energy:13};
+   if(guideProof){st.inventory.wood=4;st.inventory.stone=4;st.wardrobe={version:1,revision:1,owned:['petal'],wear:'petal'};st.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};st.salonStyle={version:1,revision:1,look:{shape:'clip',tone:'mint'}};}
    localStorage.setItem(key,e.writeIslandSave(st));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');return {x:at.x,z:at.z};
-  },{key,first,low:process.env.ISLAND_BOARD_LOW==='1'});
+  },{key,first,guideProof,hero,low:process.env.ISLAND_BOARD_LOW==='1'});
   const hit=locator=>touch?locator.tap():locator.click();
   const enter=async()=>{
    await hit(card);
@@ -84,7 +98,7 @@ try{
    await hit(chooser.getByRole('button',{name:s.start}));
    await hit(page.getByRole('button',{name:s.resume}).first());
    await page.locator('[data-island-phase=field]').waitFor();
-   await page.locator('[data-island-renderer="'+(s.fallback?'2d':'webgl')+'"]').waitFor();
+   await page.locator('[data-island-renderer="'+(s.fallback||fallbackAll?'2d':'webgl')+'"]').waitFor();
   };
   const entry=page.locator('[data-island-learning-board-open]'),board=page.locator('[data-island-learning-board]');
   const open=async()=>{await hit(entry);await board.waitFor();};
@@ -109,16 +123,100 @@ try{
    return localStorage.getItem(storageKey);
   },key);
   await enter();
+  if(guideProof){
+   const fallback=s.fallback||fallbackAll,room=page.locator('[data-island-guide-hall]'),view=room.locator('[data-civic-room=guideHall]');
+   const before=await snapshot();
+   await open();
+   await view.and(room.locator('[data-store-renderer='+(fallback?'map':'webgl')+']')).waitFor();
+   if(fallback)await view.locator('svg[role=img]').waitFor();
+   else {
+    const model=view.locator('[data-room-hero='+hero+'][data-room-wear=petal][data-room-look=satchel][data-room-hair=clip-mint]');
+    await model.waitFor();
+    if(process.env.ISLAND_HERO_ASSETS)await model.and(view.locator('[data-room-hero-render=model]')).waitFor();
+   }
+   await room.evaluate(n=>n.scrollIntoView({block:'center'}));
+   const pose=()=>room.getAttribute('data-guide-hall-pose');
+   const move=async(x,z,dx,dz,k)=>{
+    const stop=await armCivicStop(page,{attr:'data-guide-hall-pose',x,z,dx,dz,key:k,tolerance:.22,touch,timeout:10000});
+    if(!touch){await page.keyboard.down(k);try{await stop();}finally{await page.keyboard.up(k);}return;}
+    const pad=await room.locator('.island-stick').boundingBox();assert(pad);
+    const c=await context.newCDPSession(page),px=pad.x+pad.width*.37,py=pad.y+pad.height*.62;
+    try{
+     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:px,y:py,id:1}]});
+     await room.locator('.island-stick[data-active=true]').waitFor({timeout:2500});
+     await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:px+dx*29,y:py+dz*29,id:1}]});
+     await stop();
+    }finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+   };
+   assert.equal(await pose(),'3.000,5.000');
+   assert.equal(await room.locator('[data-guide-hall-use]').count(),0);
+   await move(3,2,0,-1,'KeyW');await move(5,2,1,0,'KeyD');
+   await room.locator('[data-guide-hall-use=workshop]').waitFor();
+   if(touch)await hit(room.locator('[data-guide-hall-use=workshop]'));else await page.keyboard.press('KeyE');
+   await room.and(page.locator('[data-island-guide-hall=workshop]')).waitFor();
+   if(seasonalProof){
+    const shift=room.locator('[data-guide-hall-open=true]'),theme=room.locator('[data-dining-theme=guideHall]'),project=room.locator('[data-guide-hall-project=summer]');
+    await shift.waitFor();
+    const keeper=phase=>fallback?view.locator('[data-civic-staff-map=guideHall]'):view.locator('[data-room-keeper='+phase+']');
+    await keeper('present').waitFor();
+    await hit(room.locator('[data-guide-hall-start-project]'));await project.waitFor();
+    await hit(project.locator('[data-guide-hall-option="0"]'));await project.locator('[data-guide-hall-retry]').waitFor();
+    assert.equal(await project.getAttribute('data-guide-hall-step'),'0');
+    await hit(project.locator('[data-guide-hall-option="2"]'));
+    assert.equal(await project.getAttribute('data-guide-hall-step'),'1');
+    await hit(project.locator('[data-guide-hall-option="1"]'));await project.locator('[data-guide-hall-retry]').waitFor();
+    await hit(project.locator('[data-guide-hall-option="0"]'));await project.locator('[data-guide-hall-project-complete]').waitFor();
+    if(fallback)await view.locator('[data-guide-hall-map-model=summer]').waitFor();
+    else await view.locator('[data-room-display="2"]').waitFor();
+    assert.deepEqual(await snapshot(),before,'seasonal model does not save, consume items or change energy');
+    if(shots&&!fallback)await civicScreenshot(context,page,shots,'guide-hall-seasonal-workshop-'+s.lang);
+    if(!fallback){
+     await page.evaluate(()=>window.armGuideTheme=true);await hit(theme);
+     await page.evaluate(()=>window.armGuideTheme=false);
+     await theme.and(room.locator('[aria-pressed=true]')).waitFor();
+     await page.waitForFunction(()=>window.guideAudio.some(a=>a.state==='running'));
+    }
+    await page.clock.setFixedTime(new Date('2026-07-01T18:00:00+09:00'));
+    await room.locator('[data-guide-hall-open=false]').waitFor();
+    await project.waitFor({state:'detached'});await theme.waitFor({state:'detached'});
+    if(fallback)await keeper('away').waitFor({state:'detached'});
+    else{
+     await keeper('away').waitFor();
+     await view.locator('[data-room-display="0"]').waitFor();
+     await page.waitForFunction(()=>window.guideAudio.length===1&&window.guideAudio[0].state==='closed');
+    }
+    await room.locator('[data-guide-hall-use=workshop]').waitFor();
+    console.log('PASS season two steps, sample, appropriate reset, timed guide, resources unchanged',s.lang,fallback?'map':'webgl + audio cleanup');
+   }else if(shots&&!fallback)await civicScreenshot(context,page,shots,'guide-hall-workshop-'+s.lang);
+   await hit(page.locator('[data-island-recipe=lantern] button'));
+   const crafted=await snapshot();
+   assert.equal(crafted.inventory.wood,before.inventory.wood-1);
+   assert.equal(crafted.inventory.stone,before.inventory.stone-1);
+   assert.equal(crafted.inventory.lantern,before.inventory.lantern+1);
+   assert.equal(crafted.energy,before.energy-1);
+   for(const k of ['coins','position','facilityConstruction','customPaths'])assert.deepEqual(crafted[k],before[k],k);
+   await room.evaluate(n=>n.scrollIntoView({block:'center'}));
+   await move(1,2,-1,0,'KeyA');
+   await room.locator('[data-guide-hall-use=learningBoard]').waitFor();
+   await hit(room.locator('[data-guide-hall-use=learningBoard]'));await board.waitFor();
+   if(shots&&!fallback&&!seasonalProof)await civicScreenshot(context,page,shots,'guide-hall-board-'+s.lang);
+   assert.notEqual(await pose(),'3.000,5.000','room position persists between functions inside one visit');
+   await leave();
+   await page.reload({waitUntil:'commit'});await enter();
+   assert.deepEqual(await snapshot(),crafted,'workshop and return preserve island position and persist crafting');
+   assetRequests=0;
+   console.log('PASS Guide hall via field, real stations, input, avatar, crafting and save',s.lang,fallback?'map':'webgl');
+  }
   const original=await snapshot();
   assert.equal(await readBoard(),null);
   assert.equal(assetRequests,0,'hall preview must not load before opening');
-  const ready404=s.lang==='hi'?page.waitForResponse(r=>/notice-board.*\.glb/.test(r.url())&&r.status()===404,{timeout:20000}):null;
+  const ready404=s.lang==='hi'&&!fallbackAll?page.waitForResponse(r=>/notice-board.*\.glb/.test(r.url())&&r.status()===404,{timeout:20000}):null;
   await open();
-  if(s.lang==='ja')try{await board.locator('[data-island-learning-board-visual="webgl"] canvas').waitFor({timeout:7000});}catch(e){
+  if(s.lang==='ja'&&!fallbackAll)try{await board.locator('[data-island-learning-board-visual="webgl"] canvas').waitFor({timeout:7000});}catch(e){
    console.error('BOARD_VISUAL_DEBUG',await visual.getAttribute('data-island-learning-board-visual'),assetRequests,webglErrors);throw e;
   }
   if(ready404)await ready404;
-  if(s.lang!=='ja')assert.equal(await visual.getAttribute('data-island-learning-board-visual'),'css');
+  if(s.lang!=='ja'||fallbackAll)assert.equal(await visual.getAttribute('data-island-learning-board-visual'),'css');
   const topic=id=>board.locator('[data-island-learning-topic="'+id+'"]');
   const choice=i=>board.locator('label').filter({has:page.locator('[data-island-learning-choice="'+i+'"]')});
   const result=name=>board.locator('[data-island-learning-result="'+name+'"]');
@@ -134,7 +232,7 @@ try{
   await hit(retry);await hit(submit);await result('correct').waitFor();
   const math=await readBoard();assert.deepEqual(JSON.parse(math).completed,['math']);
   assert.equal(await topic('math').getAttribute('data-island-learning-complete'),'true');
-  if(shots)await page.screenshot({path:join(shots,'island-learning-'+s.lang+'.png')});
+  if(shots&&!guideProof)await page.screenshot({path:join(shots,'island-learning-'+s.lang+'.png')});
   await hit(topic('language'));
   await answer(1);await result('correct').waitFor();
   await hit(topic('science'));
@@ -184,7 +282,7 @@ try{
    complete=[...complete,id];
    await checkCompleted(complete);
   }
-  if(shots)await page.screenshot({path:join(shots,'island-learning-five-'+s.lang+'.png')});
+  if(shots&&!guideProof)await page.screenshot({path:join(shots,'island-learning-five-'+s.lang+'.png')});
   const all=await readBoard();
   await leave();await page.reload({waitUntil:'commit'});await enter();await open();
   assert.equal(await readBoard(),all,'five subjects survive returning through the launcher');
@@ -192,7 +290,19 @@ try{
   await leave();
   assert.deepEqual(await snapshot(),original);
   assert.deepEqual(errors,[]);
-  if(s.lang==='en')assert.equal(assetRequests,0,'no WebGL must not try a model download');
+  if(seasonalProof&&!s.fallback&&!fallbackAll){
+   await page.clock.setFixedTime(new Date('2026-07-02T08:01:00+09:00'));
+   await open();
+   const theme=page.locator('[data-dining-theme=guideHall]');
+   await theme.waitFor();
+   await page.evaluate(()=>window.armGuideTheme=true);await hit(theme);
+   await page.evaluate(()=>window.armGuideTheme=false);
+   await page.waitForFunction(()=>window.guideAudio.length===1&&window.guideAudio[0].state==='running');
+   await leave();
+   await page.waitForFunction(()=>window.guideAudio[0].state==='closed');
+   console.log('PASS theme starts after reopening and room exit closes AudioContext before natural ending');
+  }
+  if(s.lang==='en'||fallbackAll)assert.equal(assetRequests,0,'no WebGL must not try a model download');
   else assert(assetRequests>=1,'normal and 404 cases should request the model');
   await context.close();
   console.log('PASS real island learning board',s.lang,s.width,s.height,'five topics, old v1 3/5 -> 5/5, localized corrective hints, retry both after quota, reload, island payload unchanged, model request count',assetRequests);

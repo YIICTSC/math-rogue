@@ -4,7 +4,8 @@ import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
-import type {IslandState,IslandPoint} from './engine';
+import {getConditions,type IslandState,type IslandPoint} from './engine';
+import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {LAB_NAME,LAB_LABELS,LAB_WEATHERS,LAB_STATIONS,LAB_SLUGS,type LabStation} from './islandWeatherLabData';
 import {LAB_ENTRY,labOpen,labSampleKey,labWalkable,liveLabSample,nearLabStation,type LabResult,type LabAnswers} from './islandWeatherLabActions';
 import './islandMuseumDinosaur.css';
@@ -72,17 +73,19 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
  const label=(value:number|string)=>typeof value==='string'?LAB_LABELS[value as keyof typeof LAB_LABELS][lang]:station==='wind'?compass[value][lang]:value+' mm';
  return <section className="island-dino-wing island-weather-lab" data-island-weather-lab data-lab-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-lab-station={station??'none'} data-lab-open={open} data-lab-records={entries.length}>
   <div className="island-dino-stage"><b>{LAB_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="weatherLab" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} active={active} progress={LAB_WEATHERS.indexOf(sample.weather)+sample.wind*4+sample.rain*16} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="weatherLab" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={active} progress={LAB_WEATHERS.indexOf(sample.weather)+sample.wind*4+sample.rain*16} lowQuality={lowQuality}
     label={L('気象計器が並ぶ3D研究所','3D lab with weather instruments','きしょう けいきが ならぶ 3Dけんきゅうじょ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('研究所の平面図','Lab floor plan','けんきゅうじょの ちず')}><rect width="350" height="270" rx="13" fill="#a7cad2"/>
      <rect x="17" y="15" width="316" height="29" rx="7" fill="#6fa7ba"/>
      {LAB_STATIONS.map((s,i)=><g key={s.id}><rect x={s.x*50+5} y="59" width="40" height="26" rx="5" fill={s.id===station?'#f4d984':'#397c98'}/>
       <text x={s.x*50+25} y="77" textAnchor="middle" fill={s.id===station?'#173a4c':'white'} fontWeight="bold" fontSize="14">{i+1}</text></g>)}
+     {open&&<CivicStaffMarker kind="weatherLab" tile={50}/>}
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*44+19}/></svg>}/>
    <IslandStick disabled={paused} label={L('研究所を歩く','Walk in the lab','けんきゅうじょを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content"><div className="island-dino-count"><b><Clock3 size={14}/>09:00–18:00</b><b>{L('観測ノート','Observation journal','かんそくノート')} {entries.length}/8</b></div>
    <p>{L('観測員のそらね：3つの計器を読んで、今日の島の空を記録しよう。','Sorane, observer: Read the three instruments for today’s island weather report.','かんそくいんの そらね：3つの けいきを よんで、きょうの しまの そらを きろくしよう。')}</p>
+   {open&&!paused&&<IslandCivicSeason kind="weatherLab" season={getConditions(state).season} lang={lang}/>}
    <ul className="lab-progress" aria-label={L('今日の観測','Today’s observations','きょうの かんそく')}>{LAB_STATIONS.map((s,i)=><li key={s.id} data-lab-complete={current[s.id]!==undefined} aria-current={s.id===station?'step':undefined}><b>{current[s.id]===undefined?i+1:'✓'}</b> {s.label[lang]}</li>)}</ul>
    {!open?<p>{notices.closed?.[lang]}</p>:!station?<p>{notices.far?.[lang]}</p>:<div className="island-dino-card lab-task">
     <h3>{LAB_STATIONS[active].label[lang]}</h3>

@@ -1,7 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Clock3,Leaf,Recycle} from 'lucide-react';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
+import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import {PARK_ENTRY,PARK_STATION,nearParkSite,parkPlan,parkWalkable,type ParkAction,type ParkCode} from './islandParkActions';
@@ -28,7 +31,7 @@ function ItemDrawing({item}:{item:ParkLitter}){
  if(item==='can')return <><rect x="-8" y="-10" width="16" height="19" rx="4" fill="#ec8c5d" stroke="#825844" strokeWidth="2"/><ellipse cy="-9" rx="6.7" ry="2.6" fill="#f6d2af"/><path d="M-5-1h10M-5 4h9" stroke="#ffddba" strokeWidth="1.4"/></>;
  return <><path d="M-4-11h8v4L8-2v9q0 3-4 3h-8q-4 0-4-3V-2l4-5z" fill="#9bcad0" stroke="#4f7882" strokeWidth="2"/><path d="M-4-13h8M-6 3H6" stroke="#3e7782" strokeWidth="2"/></>;
 }
-export function IslandPocketPark({state,lang,paused,onAction,onBack}:{state:IslandState;lang:0|1|2;paused:boolean;onAction:(p:IslandPoint,a:ParkAction)=>ParkCode;onBack:()=>void}){
+export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,onBack}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;sound:boolean;onAction:(p:IslandPoint,a:ParkAction)=>ParkCode;onBack:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],v=parkPlan(state);
  const [p,setP]=useState<IslandPoint>(PARK_ENTRY),pos=useRef<IslandPoint>(PARK_ENTRY);
  const [sort,setSort]=useState<ParkLitter>(),[notice,setNotice]=useState<ParkCode>();
@@ -58,6 +61,9 @@ export function IslandPocketPark({state,lang,paused,onAction,onBack}:{state:Isla
  return <section className="island-pocket-park" data-island-pocket-park data-park-pose={p.x.toFixed(3)+','+p.z.toFixed(3)} data-park-position={cell.x+','+cell.z}>
   <div className="island-park-stage">
    <strong><Leaf size={17}/>{PARK_NAMES[lang]}</strong>
+   <IslandRetailRoom3d kind="park" avatar={state.avatar} point={p} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+    staffVisible={v.open} active={ready&&station?0:-1} progress={v.pattern*8+PARK_LITTER.reduce((mask,id,i)=>mask+(v.picked.includes(id)?1<<i:0),0)}
+    label={L('池とお片付け台のある3D公園','3D park with a pond and sorting station','いけと おかたづけだいの ある 3Dこうえん')} fallback={
    <svg viewBox="0 0 432 288" role="img" aria-label={L('池とお片付け台のある公園の地図','Park map with a pond and sorting station','いけと おかたづけだいの ある こうえんの ちず')}>
     <rect width="432" height="288" rx="14" fill="#528357"/>
     {Array.from({length:54},(_,i)=><rect key={i} x={i%9*48+1} y={Math.floor(i/9)*48+1} width="46" height="46" rx="3" fill={(i+Math.floor(i/9))%2?'#aacc80':'#b7d189'}/>)}
@@ -71,12 +77,15 @@ export function IslandPocketPark({state,lang,paused,onAction,onBack}:{state:Isla
     </g>
     {v.spots.filter(t=>!v.picked.includes(t.id)).map(t=><g key={t.id} transform={`translate(${t.x*48+24} ${t.z*48+24})`}>
      <ellipse cy="11" rx="17" ry="6" fill="#557d57" opacity=".30"/><circle r="17" fill="#fff0c8" stroke={near?.id===t.id?'#416e4d':'#9aac66'} strokeWidth={near?.id===t.id?3:1}/><ItemDrawing item={t.id}/></g>)}
+    {v.open&&<CivicStaffMarker kind="park" tile={48}/>}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={p.x*48+24} z={p.z*48+24} scale={1.20}/>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={freeze} label={L('公園を歩く','Walk in the park','こうえんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-park-content">
    <p className="island-park-guide"><b>{L('案内係 ナギ','Nagi · park guide','あんないがかり ナギ')}</b><span><Clock3 size={15}/>{L('受付','Hours','うけつけ')} {PARK_HOURS[0]}:00–{PARK_HOURS[1]}:00</span></p>
+   {ready&&!sort&&<IslandCivicSeason kind="park" season={getConditions(state).season} lang={lang}/>}
+   <IslandDiningTheme kind="park" enabled={ready&&sound&&!sort} lang={lang}/>
    <article className="island-park-card">
     <h3><Recycle size={20}/>{L('公園のお片付け','Park cleanup','こうえんの おかたづけ')}</h3>
     <p>{L('見つけた3つを拾って、お片付け台の箱へ。ここでの分け方はゲーム内のルールです。','Pick up all three objects and sort them at the station. The bins follow this game’s rules.','3つを ひろって、おかたづけだいの はこへ。ここでの わけかたは ゲームの ルールだよ。')}</p>

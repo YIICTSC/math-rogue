@@ -3,9 +3,9 @@ import {atIslandFacility} from './islandFacilityApproach';
 import {freePositionAllowed,movementCell} from './freeMovement';
 import {WIND_HALL,WIND_HALL_HOURS,WIND_PROGRAMS,WIND_PROGRAM_IDS,isWindProgram,parseWindHallLedger,type WindNote,type WindProgram} from './islandWindHallData';
 export const WIND_STAGE={x:4,z:1},WIND_ENTRY={x:4,z:5};
-const benches=[{x:2,z:2},{x:6,z:2},{x:2,z:3},{x:6,z:3}];
+export const WIND_BENCHES=[{x:2,z:2},{x:6,z:2},{x:2,z:3},{x:6,z:3}];
 export const windWalkable=(p:IslandPoint)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.x<9&&p.z>=0&&p.z<6&&
- !(p.x===WIND_STAGE.x&&p.z===WIND_STAGE.z)&&!benches.some(b=>b.x===p.x&&b.z===p.z);
+ !(p.x===WIND_STAGE.x&&p.z===WIND_STAGE.z)&&!WIND_BENCHES.some(b=>b.x===p.x&&b.z===p.z);
 export function atWindStage(p:IslandPoint){
  const here=movementCell(p);return freePositionAllowed(p,windWalkable)&&Math.abs(here.x-WIND_STAGE.x)+Math.abs(here.z-WIND_STAGE.z)===1;
 }

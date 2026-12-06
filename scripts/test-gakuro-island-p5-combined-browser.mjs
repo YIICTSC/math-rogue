@@ -71,7 +71,9 @@ try{
   const afterVilla=await read();
   assert.equal(afterVilla.villa.phase,'finished');
   assert.deepEqual(afterVilla.island.winterResidentEvent,winter.island.winterResidentEvent);
-  await press(page.getByRole('dialog').getByRole('button',{name:'閉じる',exact:true}));
+  const villaExit=page.locator('[data-island-interior=villa] > header').getByRole('button',{name:'外へ出る',exact:true});
+  await press(villaExit);
+  await villa.waitFor({state:'detached'});
   const map=await page.evaluate(async ({key,front,footprint})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const state=e.readIslandSave(localStorage.getItem(key));

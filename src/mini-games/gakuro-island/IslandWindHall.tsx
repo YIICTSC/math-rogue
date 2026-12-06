@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Clock3,Music2,Play,RotateCcw} from 'lucide-react';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import {WIND_HALL_HOURS,WIND_HALL_NAMES,WIND_NOTES,WIND_PROGRAM_IDS,WIND_PROGRAMS,type WindNote,type WindProgram} from './islandWindHallData';
@@ -20,8 +22,8 @@ const status:Record<WindHallCode,readonly[string,string,string]>={
  stale:['記録が別の場所で変わりました。島を開き直してください。','The save changed elsewhere. Reopen the island.','きろくが かわったので、しまを ひらきなおそう。'],
  'save-failed':['保存できず、演奏の記録は変わっていません。','Could not save. Your performance record is unchanged.','ほぞんできなかったので、きろくは そのままだよ。'],
 };
-type Props={state:IslandState;lang:0|1|2;sound:boolean;paused:boolean;onFinish:(point:IslandPoint,id:WindProgram,notes:readonly WindNote[])=>WindHallCode;onBack:()=>void};
-export function IslandWindHall({state,lang,sound,paused,onFinish,onBack}:Props){
+type Props={state:IslandState;lang:0|1|2;sound:boolean;paused:boolean;lowQuality:boolean;onFinish:(point:IslandPoint,id:WindProgram,notes:readonly WindNote[])=>WindHallCode;onBack:()=>void};
+export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onBack}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pose,setPose]=useState(WIND_ENTRY),point=useRef(WIND_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [program,setProgram]=useState<WindProgram>(),[played,setPlayed]=useState<WindNote[]>([]),[notice,setNotice]=useState<WindHallCode>();
@@ -43,7 +45,10 @@ export function IslandWindHall({state,lang,sound,paused,onFinish,onBack}:Props){
    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.3);o.onended=()=>{o.disconnect();g.disconnect();};
   }catch{/* Visual cues also work without sound or AudioContext. */}
  };
- useEffect(()=>{if(!sound&&audio.current){void audio.current.close().catch(()=>{});audio.current=null;}},[sound]);
+ useEffect(()=>{
+  if(!open||paused){cancelPreview();}
+  if((!sound||!open||paused)&&audio.current){void audio.current.close().catch(()=>{});audio.current=null;}
+ },[sound,open,paused]);
  useEffect(()=>{
   const hidden=()=>{if(document.hidden){cancelPreview();if(audio.current)void audio.current.suspend().catch(()=>{});}};
   document.addEventListener('visibilitychange',hidden);
@@ -78,6 +83,8 @@ export function IslandWindHall({state,lang,sound,paused,onFinish,onBack}:Props){
  return <section className="island-dino-wing island-wind-hall" data-island-wind-hall data-wind-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)} data-wind-tile={cell.x+','+cell.z}>
   <div className="island-dino-stage">
    <b>{WIND_HALL_NAMES[lang]}</b>
+   <IslandRetailRoom3d kind="windHall" avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+    staffVisible={open} active={preview!==undefined?(prepared?.[preview]??-1):(played.at(-1)??-1)} progress={Number(open)+2*Number(ready)} label={L('風鈴の舞台と客席の3Dホール','3D wind chime stage and seats','ふうりんの ぶたいと きゃくせきの 3Dホール')} fallback={
    <svg viewBox="0 0 360 240" role="img" aria-label={L('舞台と観客席','Stage and seats','ぶたいと きゃくせき')}>
     <rect width="360" height="240" fill="#655667" rx="13"/>
     {Array.from({length:54},(_,i)=><rect key={i} x={i%9*40+1} y={Math.floor(i/9)*40+1} rx="4" width="38" height="38" fill={(i+Math.floor(i/9))%2?'#c9ac85':'#dec39d'}/>)}
@@ -85,13 +92,15 @@ export function IslandWindHall({state,lang,sound,paused,onFinish,onBack}:Props){
     {[0,1,2].map(i=><g key={i}><rect x={145+i*25} y="42" width="18" height={25-i*4} rx="5" fill={WIND_NOTES[i].color}/><text x={154+i*25} y="57" fill="#fff" fontSize="10" textAnchor="middle">{WIND_NOTES[i].mark}</text></g>)}
     {[2,6].flatMap(x=>[2,3].map(z=><g key={x+','+z}><rect x={x*40-2} y={z*40+9} width="43" height="24" rx="5" fill="#85664f"/><rect x={x*40+1} y={z*40+10} width="37" height="13" rx="4" fill="#d8996d"/></g>))}
     <rect x="158" y="200" width="43" height="39" rx="7" fill="#8b7c8a"/>
+    {open&&<CivicStaffMarker kind="windHall" tile={40}/>}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={pose.x*40+20} z={pose.z*40+20}/>
-   </svg>
+   </svg>}/>
    <IslandStick label={L('ホールを歩く','Walk in the hall','ホールを あるく')} disabled={frozen} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
    <header className="island-dino-count"><b><Clock3 size={14}/> {WIND_HALL_HOURS[0]}:00–{WIND_HALL_HOURS[1]}:00</b><b>{L('演奏ノート','Performance journal','えんそうノート')} {found.length}/3</b></header>
    <p>{L('案内係のすず：舞台の前で、譜面と同じ音を順番に鳴らしてみよう。速さの採点はありません。','Host Suzu: At the stage, play the notes in the order shown. There is no speed score.','あんないの すず：ぶたいの まえで じゅんばんに おとを ならそう。はやさは きにしなくて いいよ。')}</p>
+   {open&&!paused&&!program&&<IslandCivicSeason kind="windHall" season={getConditions(state).season} lang={lang}/>}
    {!open?<p data-wind-closed>{L('ただいま閉館中です。開館時間に演奏できます。','The hall is closed. Come back during opening hours.','いまは しまっています。あいている ときに えんそうしよう。')}</p>:
     !ready?<p>{L('舞台の前まで歩いてください。','Walk to the stage.','ぶたいの まえまで あるこう。')}</p>:!program?
      <div className="island-wind-programs">{WIND_PROGRAM_IDS.map(id=><button type="button" key={id} data-wind-program={id} onClick={()=>{stop();setNotice(undefined);setProgram(id);setHint(true);}}>
