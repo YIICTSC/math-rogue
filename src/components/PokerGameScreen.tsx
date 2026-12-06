@@ -3,7 +3,7 @@ import {PokerDedicatedIcon,hasPokerDedicatedIcon} from '../mini-games/after-scho
 import {PokerRivalNotes,PokerRivalWarning,PokerUnlockPanel} from '../mini-games/after-school-poker/ExpansionPanels';
 import {EXTRA_SUPPORTERS,EXTRA_CONSUMABLES,EXTRA_PACKS,EXTRA_ENHANCEMENTS,EXTRA_PLANETS,EXPANSION_TIERS,PACK_RECIPES,extraCardEffect,applyExtraSpectral,type ExtraEnhancement} from '../mini-games/after-school-poker/expansion';
 import {readPokerProgress,persistPokerProgress,awardPokerWin,progressionTier,unlockedPokerItem} from '../mini-games/after-school-poker/progression';
-import {RIVAL_TRAITS,rivalEligibleCards,rivalDisallows,applyRivalTrait} from '../mini-games/after-school-poker/rivalTraits';
+import {rivalTraitForRun,rivalEligibleCards,rivalDisallows,applyRivalTrait} from '../mini-games/after-school-poker/rivalTraits';
 import {debugRewardsUnlocked} from '../point-exchange/debug';
 import { PokerLobby, PokerPortrait, PokerSignatureIcon, PokerClubArt, PokerUseEffect, type PokerExpression } from '../mini-games/after-school-poker/Presentation';
 import { DEFAULT_POKER_HERO, POKER_HEROES, POKER_SIGNATURE_SUPPORTERS, signatureSupporter, keepsakeEnglish } from '../mini-games/after-school-poker/heroes';
@@ -755,6 +755,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       return {
           ...state,
           runId:state.runId||crypto.randomUUID(),
+          rivalTraitsEnabled:state.rivalTraitsEnabled===true,
           currentBlind: getBlindConfig(state.ante, state.blindIndex, state.currentBlind?.rivalId),
           supporters: hydrateSupporters(state.supporters),
           consumables: hydrateConsumables(state.consumables),
@@ -769,6 +770,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
 
   const [lobby, setLobby] = useState(!debugPreview);
   useRecentMiniGameGameplay(!lobby);
+  const finishedRunRef=useRef(false);
   const [canContinue, setCanContinue] = useState(() => !!storageService.loadPokerState());
   const voices = useRef<ReturnType<typeof createPokerVoices> | null>(null);
   if (!voices.current) voices.current = createPokerVoices();
@@ -968,15 +970,16 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       }
   }, [phase]);
 
+  const currentTrait=rivalTraitForRun(runState);
   const currentHandInfo = useMemo(() => {
       if (selectedCards.length === 0) return null;
       
       const playedCards = runState.hand.filter(c => selectedCards.includes(c.id));
-      const eligible=rivalEligibleCards(RIVAL_TRAITS[runState.currentBlind.rivalId||''],playedCards);
+      const eligible=rivalEligibleCards(currentTrait,playedCards);
       const { type } = getHandResult(eligible, runState.supporters);
       
       const level = runState.handLevels[type] || 1;
-      const isDisallowed = eligible.length===0||rivalDisallows(RIVAL_TRAITS[runState.currentBlind.rivalId||''],playedCards,type,runState.lastHandTypePlayed)||(runState.currentBlind.bossAbility === 'THE_EYE' && type === runState.lastHandTypePlayed);
+      const isDisallowed = eligible.length===0||rivalDisallows(currentTrait,playedCards,type,runState.lastHandTypePlayed)||(runState.currentBlind.bossAbility === 'THE_EYE' && type === runState.lastHandTypePlayed);
 
       return {
           name: POKER_HAND_LEVELS[type].name,
@@ -984,10 +987,9 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
           type: type,
           isDisallowed
       };
-  }, [selectedCards, runState.hand, runState.handLevels, runState.supporters, runState.currentBlind.bossAbility, runState.currentBlind.rivalId, runState.lastHandTypePlayed]);
+  }, [selectedCards, runState.hand, runState.handLevels, runState.supporters, runState.currentBlind.bossAbility, currentTrait, runState.lastHandTypePlayed]);
 
   const currentRivalVisual = getPokerRivalById(runState.currentBlind.rivalId) || { ...POKER_RIVALS[0], index: 0, isEndless: false };
-  const currentTrait=RIVAL_TRAITS[runState.currentBlind.rivalId||''];
   useEffect(()=>{if(!runState.runId)setRunState(prev=>({...prev,runId:crypto.randomUUID()}));},[runState.runId]);
   const currentRivalName = runState.currentBlind.rivalName || runState.currentBlind.name;
   const currentRivalExpression = getPokerRivalExpression(runState.currentScore, runState.currentBlind.scoreGoal);
@@ -1028,7 +1030,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
   }, []);
 
   const saveStateNow = useCallback(() => {
-      if (lobby || debugPreview || phase === 'GAME_OVER' || phase === 'VICTORY') return;
+      if (finishedRunRef.current || lobby || debugPreview || phase === 'GAME_OVER' || phase === 'VICTORY') return;
       storageService.savePokerState({ ...runState, phase, bestHandScore: highScore, openPack: phase === 'PACK_OPEN' && currentPack ? { packId: currentPack.id, content: packContent } : undefined });
   }, [lobby, debugPreview, phase, runState, highScore, currentPack, packContent]);
 
@@ -1051,17 +1053,19 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       }
   }, [runState, phase, saveData]);
 
-  const initRun = (hero = DEFAULT_POKER_HERO, debugEndless=false) => {
+  const initRun = (hero = DEFAULT_POKER_HERO, debugEndless=false, withRivalTraits=false) => {
       const endless=debugEndless&&debugRewardsUnlocked();
       if (!isProtagonistUnlocked(hero)) return;
       playLatch.current = false;
       packLatch.current = false;
       setHeroMood(null);
+      finishedRunRef.current=false;
       const deck = createDeck();
       setRunState({
           deck,
           protagonistId: hero,
           runId:crypto.randomUUID(),
+          rivalTraitsEnabled:progressRef.current.clears>0&&withRivalTraits===true,
           money: 4,
           ante: endless?9:1,
           blindIndex: 0,
@@ -1196,7 +1200,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       
       const playedCards = runState.hand.filter(c => selectedCards.includes(c.id));
       const heldCards = runState.hand.filter(c => !selectedCards.includes(c.id));
-      const eligible=rivalEligibleCards(RIVAL_TRAITS[runState.currentBlind.rivalId||''],playedCards);
+      const eligible=rivalEligibleCards(currentTrait,playedCards);
       const { type, cards: scoringCards } = getHandResult(eligible, runState.supporters);
       const breakdown: ScoreBreakdownEntry[] = [];
       const maxHandsForBlind = runState.currentBlind.bossAbility === 'THE_NEEDLE' ? 1 : 4;
@@ -1207,7 +1211,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       const baseStats = POKER_HAND_LEVELS[type];
       
       // Boss Constraint: THE_EYE (Cannot repeat hand types)
-      const isDisallowed = eligible.length===0||rivalDisallows(RIVAL_TRAITS[runState.currentBlind.rivalId||''],playedCards,type,runState.lastHandTypePlayed)||(runState.currentBlind.bossAbility === 'THE_EYE' && type === runState.lastHandTypePlayed);
+      const isDisallowed = eligible.length===0||rivalDisallows(currentTrait,playedCards,type,runState.lastHandTypePlayed)||(runState.currentBlind.bossAbility === 'THE_EYE' && type === runState.lastHandTypePlayed);
 
       let chips = isDisallowed ? 0 : (baseStats.baseChips + (level - 1) * 10);
       let mult = isDisallowed ? 0 : (baseStats.baseMult + (level - 1) * 1);
@@ -1300,7 +1304,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       }
       breakdown.push(...scoringCardAdjustmentEntries);
 
-      rivalEligibleCards(RIVAL_TRAITS[runState.currentBlind.rivalId||''],heldCards).forEach(c => {
+      rivalEligibleCards(currentTrait,heldCards).forEach(c => {
           if (c.enhancement === 'STEEL') {
               mult *= 1.5;
               breakdown.push({
@@ -1313,7 +1317,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       });
 
       const ctx: PokerScoringContext = {
-          chips, mult, handType: type, cards: scoringCards, handCards: rivalEligibleCards(RIVAL_TRAITS[runState.currentBlind.rivalId||''],runState.hand), playedCards:eligible,
+          chips, mult, handType: type, cards: scoringCards, handCards: rivalEligibleCards(currentTrait,runState.hand), playedCards:eligible,
           handsPlayed: handsPlayedThisBlind,
           handsRemaining: runState.handsRemaining,
           discardsUsed: runState.persistentCounters.DISCARDS_THIS_BLIND??Math.max(0,3-runState.discardsRemaining),
@@ -1325,7 +1329,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
           persistentCounters: scoringCounters
       };
       
-      for(const card of [...scoringCards,...rivalEligibleCards(RIVAL_TRAITS[runState.currentBlind.rivalId||''],heldCards)]){
+      for(const card of [...scoringCards,...rivalEligibleCards(currentTrait,heldCards)]){
           const beforeChips=ctx.chips,beforeMult=ctx.mult,beforeMoney=ctx.moneyDelta;
           extraCardEffect(card,ctx,heldCards.includes(card));
           if(ctx.chips!==beforeChips||ctx.mult!==beforeMult||ctx.moneyDelta!==beforeMoney)breakdown.push({id:'extra-'+card.id,label:formatPokerCardLabel(card)+' '+t(EXTRA_ENHANCEMENTS[card.enhancement as ExtraEnhancement]?.name||''),chipsDelta:ctx.chips-beforeChips||undefined,multDelta:ctx.mult-beforeMult||undefined,moneyDelta:ctx.moneyDelta-beforeMoney||undefined,accent:'special'});
@@ -1386,7 +1390,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
           }
       });
 
-      const trait=RIVAL_TRAITS[runState.currentBlind.rivalId||''];
+      const trait=currentTrait;
       const beforeTraitChips=ctx.chips,beforeTraitMult=ctx.mult;
       applyRivalTrait(trait,ctx,playedCards);
       if(trait&&(ctx.chips!==beforeTraitChips||ctx.mult!==beforeTraitMult))breakdown.push({id:'rival-trait',label:t(trait.name),chipsDelta:ctx.chips-beforeTraitChips||undefined,multFactor:beforeTraitMult?Number((ctx.mult/beforeTraitMult).toFixed(2)):undefined,accent:'special'});
@@ -1651,6 +1655,9 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
   };
 
   const finishRunVictory = () => {
+      // A pending autosave or pagehide must not recreate a completed run.
+      finishedRunRef.current=true;
+      if(saveDebounceRef.current)clearTimeout(saveDebounceRef.current);
       storageService.unlockPokerExpandedSupporters(EXPANDED_SUPPORTER_IDS.length);
       saveRecord();
       storageService.clearPokerState();
@@ -2247,6 +2254,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
               <div className="poker-result-duo"><PokerPortrait hero={pokerHero} expression="joy"/><Trophy size={80} className="poker-victory-trophy text-yellow-400 mb-6 animate-bounce" /></div>
               <h1 className="poker-victory-title text-5xl font-black text-white mb-4">{t('放課後ポーカー制覇！')}</h1>
               <p className="poker-victory-message text-xl text-gray-300 mb-12">{t('全8ラウンドを勝ち抜き、放課後の頂点に立ちました。')}</p>
+              {progress.clears>0&&<p className="poker-trait-unlocked" data-poker-rival-traits-unlocked>{languageMode==='ENGLISH'?'Rival traits unlocked: choose them when starting a new run.':languageMode==='HIRAGANA'?'つぎの スタートから、あいての こゆうこうかを えらべます。':'固有効果を解放！ 次のゲーム開始時に、あり・なしを選べます。'}</p>}
               {showSupporterUnlock && (
                   <div className="poker-victory-unlock w-full max-w-2xl mb-10 rounded-2xl border-2 border-yellow-300 bg-yellow-500/10 px-6 py-5 shadow-[0_0_30px_rgba(250,204,21,0.15)]">
                       <div className="text-sm font-bold tracking-[0.2em] text-yellow-300 mb-2">{t('次回から解禁')}</div>
@@ -2289,7 +2297,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
       );
   }
 
-  if (lobby) return <PokerLobby languageMode={languageMode} canContinue={canContinue} onBack={onBack} onContinue={() => { setLobby(false); audioService.playBGM(phase === 'PLAY' ? 'poker_play' : 'poker_shop'); }} onStart={(hero,endless) => { initRun(hero,endless); setCanContinue(false); setLobby(false); }} />;
+  if (lobby) return <PokerLobby languageMode={languageMode} canContinue={canContinue} canChooseRivalTraits={progress.clears>0} onBack={onBack} onContinue={() => { setLobby(false); audioService.playBGM(phase === 'PLAY' ? 'poker_play' : 'poker_shop'); }} onStart={(hero,endless,withRivalTraits) => { initRun(hero,endless,withRivalTraits); setCanContinue(false); setLobby(false); }} />;
 
   if (phase === 'BLIND_SELECT') {
       const config = runState.currentBlind;
@@ -2674,7 +2682,7 @@ const PokerGameScreen: React.FC<PokerGameScreenProps> = ({ onBack, problemMode =
             </div>
         )}
 
-        {rivalWarning&&<PokerRivalWarning trait={currentTrait} name={t(currentRivalName)} boss={runState.currentBlind.description?t(runState.currentBlind.description):undefined} language={languageMode} onClose={()=>setRivalWarning(false)}/>}
+        {rivalWarning&&currentTrait&&<PokerRivalWarning trait={currentTrait} name={t(currentRivalName)} boss={runState.currentBlind.description?t(runState.currentBlind.description):undefined} language={languageMode} onClose={()=>setRivalWarning(false)}/>}
         {currentTrait&&<button className="poker-live-trait" disabled={animating} onClick={()=>setRivalWarning(true)}>⚠ {languageMode==='ENGLISH'?currentTrait.englishName:languageMode==='HIRAGANA'?currentTrait.hiraganaName:currentTrait.name}</button>}
         <div className="poker-live-header flex flex-col md:flex-row justify-between items-stretch md:items-start p-2 md:p-4 bg-black/60 z-20 shadow-md shrink-0 gap-2">
             <div className={`flex gap-2 w-full md:w-auto ${getPokerTutorialHighlightClass('goal')}`}>

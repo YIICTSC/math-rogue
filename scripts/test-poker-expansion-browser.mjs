@@ -9,7 +9,7 @@ try {
   server = await createServer({
     configFile:false, cacheDir:shots+"/vite",optimizeDeps:{noDiscovery:true,include:["react","react-dom","react-dom/client","react/jsx-runtime","react/jsx-dev-runtime","lucide-react"]},
     logLevel: "error",
-    server: { host: "127.0.0.1", port: 0, hmr: false },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
     plugins: [
       {
         name: "poker-club-qa",
@@ -31,7 +31,7 @@ try {
             "import { flushSync as pokerTestFlush } from \'react-dom\';\n" +
             source.replace(
               "  if (phase === 'MATH')",
-              "  (window as any).__poker={runState,phase,lobby,expression,setRunState:(v:any)=>pokerTestFlush(()=>setRunState(v)),setPhase:(v:any)=>pokerTestFlush(()=>setPhase(v)),setSelectedCards:(v:any)=>pokerTestFlush(()=>setSelectedCards(v)),initRun:(v:any)=>pokerTestFlush(()=>initRun(v)),startBlind:()=>pokerTestFlush(startBlind),playHand,openPack,selectPackItem,useConsumable,PACK_LIBRARY,CONSUMABLES_LIBRARY,signatureSupporter,saveStateNow,canContinue,handleMathComplete,voices,hydrateState,getPokerRivalById,packContent,progress,availableSupporters,availableConsumables,availablePacks,createPackPreview,generateShop,discardHand,applyTarot,winBlind,setProgress:(v:any)=>pokerTestFlush(()=>{progressRef.current=v;setProgress(v);}),setSelectedConsumable:(v:any)=>pokerTestFlush(()=>setSelectedConsumable(v)),setRivalWarning:(v:any)=>pokerTestFlush(()=>setRivalWarning(v))};\n  if (phase === 'MATH')",
+              "  (window as any).__poker={runState,phase,lobby,expression,setRunState:(v:any)=>pokerTestFlush(()=>setRunState(v)),setPhase:(v:any)=>pokerTestFlush(()=>setPhase(v)),setSelectedCards:(v:any)=>pokerTestFlush(()=>setSelectedCards(v)),initRun:(v:any,traits?:boolean)=>pokerTestFlush(()=>initRun(v,false,traits)),startBlind:()=>pokerTestFlush(startBlind),playHand,openPack,selectPackItem,useConsumable,PACK_LIBRARY,CONSUMABLES_LIBRARY,signatureSupporter,saveStateNow,canContinue,handleMathComplete,voices,hydrateState,getPokerRivalById,packContent,progress,availableSupporters,availableConsumables,availablePacks,createPackPreview,generateShop,discardHand,applyTarot,winBlind,setProgress:(v:any)=>pokerTestFlush(()=>{progressRef.current=v;setProgress(v);}),setSelectedConsumable:(v:any)=>pokerTestFlush(()=>setSelectedConsumable(v)),setRivalWarning:(v:any)=>pokerTestFlush(()=>setRivalWarning(v))};\n  if (phase === 'MATH')",
             )
           );
         },
@@ -49,21 +49,77 @@ try {
     viewport: { width: 1280, height: 800 },
     hasTouch: true,
   });
-  page.setDefaultTimeout(90000);
+  page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => { errors.push(e.message); console.error("Poker page error:",e.message); });
-  await page.addInitScript(() =>
-    localStorage.setItem("pixel_spire_seen_poker_tutorial_v1", "true"),
-  );
+  await page.addInitScript(() => {
+    localStorage.setItem("pixel_spire_seen_poker_tutorial_v1", "true");
+    const legacy=sessionStorage.getItem('poker-test-load-legacy-once');
+    if(legacy){
+      sessionStorage.removeItem('poker-test-load-legacy-once');
+      localStorage.setItem('pixel_spire_poker_state_v1',legacy);
+    }
+  });
   await page.clock.install();
   await page.goto(base,{timeout:90000});
-  await page.getByRole('button',{name:'♠ 新しい放課後'}).click();await page.getByRole('button',{name:'相棒と参戦 →'}).click();
+  const newRun=(name='♠ 新しい放課後')=>page.getByRole('button',{name,exact:true});
+  const takeSeat=(name='相棒と参戦 →')=>page.getByRole('button',{name,exact:true});
   const notes=page.locator('.poker-rival-identity .poker-rival-notes'),start=page.locator('.poker-rival-start'),warning=page.locator('.poker-rival-warning');
+  const on=page.locator('[data-poker-trait-choice=on]'),off=page.locator('[data-poker-trait-choice=off]');
+  const flag=()=>page.evaluate(()=>__poker.runState.rivalTraitsEnabled);
+  const putSevens=()=>page.evaluate(()=>{
+   __poker.setRunState(s=>({...s,currentBlind:{...s.currentBlind,rivalId:'rival_lucky_nanami',scoreGoal:999999,bossAbility:undefined},supporters:[],currentScore:0,handsRemaining:4,handLevels:{PAIR:1},hand:[{id:'seven1',rank:7,suit:'HEART',bonusChips:0,multMultiplier:1},{id:'seven2',rank:7,suit:'CLUB',bonusChips:0,multMultiplier:1}],deck:Array.from({length:8},(_,i)=>({id:'draw'+i,rank:2,suit:'SPADE',bonusChips:0,multMultiplier:1}))}));__poker.setSelectedCards(['seven1','seven2']);
+  });
+  await newRun().click();
+  await page.locator('[data-poker-rival-traits=locked]').waitFor();
+  assert.equal(await on.count(),0);
+  await page.evaluate(()=>__poker.initRun('high-school-warrior',true));assert.equal(await flag(),false,'cannot enable effects before the clear');
+  await takeSeat().click();
+  assert.equal(await flag(),false);
+  assert.equal(await notes.count(),0);
+  await page.evaluate(()=>__poker.setRunState(s=>({...s,currentBlind:{...s.currentBlind,bossAbility:'THE_NEEDLE',description:'手札を1回しか出せない'}})));
+  await notes.locator('.poker-rival-boss-note').waitFor();
+  assert.equal(await notes.locator('p:not(.poker-rival-boss-note)').count(),0,'standard preserves the separate boss rule only');
+  await page.evaluate(()=>__poker.setRunState(s=>({...s,currentBlind:{...s.currentBlind,bossAbility:undefined,description:undefined}})));
+  await start.click();
+  assert.equal(await page.locator('.poker-live-trait').count(),0);
+  await putSevens();await page.evaluate(()=>void __poker.playHand());await page.clock.runFor(5000);
+  assert((await page.evaluate(()=>__poker.runState.currentScore))>0,'sevens still form a pair and score when traits are off');
+  await page.evaluate(async()=>{
+   const {storageService:store}=await import('/src/services/storageService.ts');
+   __poker.saveStateNow();const s=store.loadPokerState();delete s.rivalTraitsEnabled;sessionStorage.setItem('poker-test-load-legacy-once',JSON.stringify(s));
+  });
+  await page.reload();await page.getByRole('button',{name:'▶ 続きから',exact:true}).click();
+  assert.equal(await flag(),false,'legacy ongoing run defaults to standard rules');
+  assert.equal(await page.locator('.poker-live-trait').count(),0);
+  await page.evaluate(()=>{__poker.setRunState(s=>({...s,ante:8,blindIndex:1}));__poker.winBlind();});
+  assert.equal(await page.evaluate(()=>__poker.progress.clears),0,'only the final rival completes the run');
+  await page.evaluate(()=>{__poker.setRunState(s=>({...s,ante:8,blindIndex:2}));__poker.winBlind();});
+  await page.locator('[data-poker-rival-traits-unlocked]').waitFor();
+  assert.equal(await page.evaluate(()=>__poker.progress.clears),1);
+  await page.getByRole('button',{name:'職員室に戻る'}).click();
+  await page.reload();await newRun().click();
+  await page.locator('[data-poker-rival-traits=unlocked]').waitFor();
+  assert.equal(await off.getAttribute('aria-pressed'),'true');
+  if(process.env.POKER_CAPTURE_CHOICE==='1'){
+   await page.setViewportSize({width:390,height:844});
+   await on.scrollIntoViewIfNeeded();await page.screenshot({path:shots+'/poker-choose-traits.png'});
+   await page.setViewportSize({width:1280,height:800});
+  }
+  await takeSeat().click();assert.equal(await flag(),false);assert.equal(await notes.count(),0);
+  await page.evaluate(()=>__poker.saveStateNow());await page.reload();
+  await page.getByRole('button',{name:'▶ 続きから',exact:true}).click();assert.equal(await flag(),false);
+  await page.evaluate(()=>__poker.saveStateNow());await page.reload();await newRun().click();
+  await on.click();await takeSeat().click();assert.equal(await flag(),true);
+  await page.evaluate(()=>__poker.saveStateNow());await page.reload();await page.getByRole('button',{name:'▶ 続きから',exact:true}).click();
+  assert.equal(await flag(),true,'difficulty persists on reload');
   await notes.waitFor();assert.match(await notes.innerText(),/7は/);assert.equal(await warning.count(),0);
   await start.click();assert.equal(await page.evaluate(()=>__poker.phase),'PLAY');
   assert.equal(await warning.count(),0,'No automatic modal in PLAY');
   await page.locator('.poker-live-trait').click();await warning.waitFor();
   await warning.getByRole('button',{name:/戻る/}).click();assert.equal(await warning.count(),0);
   assert.equal(await page.evaluate(()=>__poker.phase),'PLAY','Optional review does not restart the match');
+  await putSevens();await page.evaluate(()=>void __poker.playHand());await page.clock.runFor(5000);
+  assert.equal(await page.evaluate(()=>__poker.runState.currentScore),0,'the same pair of sevens scores zero when traits are on');
   await page.evaluate(()=>__poker.setPhase('BLIND_SELECT'));
   const ids=await page.evaluate(async()=>Object.keys((await import('/src/mini-games/after-school-poker/rivalTraits.ts')).RIVAL_TRAITS));
   for(const id of ids){await page.evaluate(id=>{__poker.setPhase('BLIND_SELECT');__poker.setRunState(s=>({...s,currentBlind:{...s.currentBlind,rivalId:id,rivalName:__poker.getPokerRivalById(id).name,name:__poker.getPokerRivalById(id).name}}));},id);await page.clock.runFor(20);assert.equal(await notes.locator('p:not(.poker-rival-boss-note)').count(),1,id+' has inline rules');assert.equal(await warning.count(),0);}
@@ -79,17 +135,18 @@ try {
   }
   await page.setViewportSize({width:390,height:844});await start.tap();assert.equal(await page.evaluate(()=>__poker.phase),'PLAY');
   await page.evaluate(async()=>(await import('/src/services/storageService.ts')).storageService.clearPokerState());
-  await page.goto(base+'?lang=en',{timeout:90000});await page.getByRole('button',{name:'♠ New run',exact:true}).click();await page.getByRole('button',{name:'Take your seat →'}).click();await notes.waitFor();assert.equal(await warning.count(),0);assert(!/[ぁ-んァ-ヶ一-龠]/.test(await notes.innerText()));await start.click();assert.equal(await page.getByRole('button',{name:'PLAY HAND',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'DISCARD',exact:true}).count(),1);assert(!/[ぁ-んァ-ヶ一-龠]/.test(await page.locator('.poker-live-trait').innerText()));
+  await page.goto(base+'?lang=en',{timeout:90000});await page.getByRole('button',{name:'♠ New run',exact:true}).click();await on.click();await page.getByRole('button',{name:'Take your seat →'}).click();await notes.waitFor();assert.equal(await warning.count(),0);assert(!/[ぁ-んァ-ヶ一-龠]/.test(await notes.innerText()));await start.click();assert.equal(await page.getByRole('button',{name:'PLAY HAND',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'DISCARD',exact:true}).count(),1);assert(!/[ぁ-んァ-ヶ一-龠]/.test(await page.locator('.poker-live-trait').innerText()));
   await page.evaluate(async()=>(await import('/src/services/storageService.ts')).storageService.clearPokerState());
-  await page.goto(base+'?lang=hi',{timeout:90000});await page.getByRole('button',{name:/あたらしい ほうかご/}).tap();await page.getByRole('button',{name:/あいぼうと さんせん/}).tap();
+  await page.goto(base+'?lang=hi',{timeout:90000});await page.getByRole('button',{name:/あたらしい ほうかご/}).tap();await on.tap();await page.getByRole('button',{name:/あいぼうと さんせん/}).tap();
   await notes.waitFor();assert.match(await notes.innerText(),/ふうじ/);assert.equal(await warning.count(),0);await start.tap();assert.equal(await page.evaluate(()=>__poker.phase),'PLAY');
   if(process.env.POKER_INTRO_ONLY==='1'){
    assert.deepEqual(errors,[]);
-   console.log('PASS direct start, optional review, 60 inline rules, boss rule, five viewports, JA/EN/HI.');
+   console.log('PASS first clear unlock, off/on, real scoring, legacy and current save, 60 rival notes and boss rule, five viewports, JA/EN/HI.');
   }else{
   await page.evaluate(async()=>(await import('/src/services/storageService.ts')).storageService.clearPokerState());
-  await page.goto(base,{timeout:90000});await page.getByRole('button',{name:'♠ 新しい放課後'}).click();await page.getByRole('button',{name:'相棒と参戦 →'}).click();await start.click();
+  await page.goto(base,{timeout:90000});await newRun().click();await on.click();await takeSeat().click();await start.click();
   assert.equal(await page.getByRole('button',{name:'プレイ',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'すてる',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'ランク',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'スート',exact:true}).count(),1);
+  await page.evaluate(()=>__poker.setProgress({version:1,wins:0,clears:0,bestAnte:1,receipts:[]}));
   const initial=await page.evaluate(()=>({s:__poker.availableSupporters.length,c:__poker.availableConsumables.length,p:__poker.availablePacks.length}));
   await page.evaluate(()=>__poker.setProgress({version:1,wins:24,clears:1,bestAnte:9,receipts:[]}));
   const unlocked=await page.evaluate(()=>({s:__poker.availableSupporters.length,c:__poker.availableConsumables.length,p:__poker.availablePacks.length}));assert(unlocked.s>initial.s&&unlocked.c>initial.c&&unlocked.p>initial.p,'Progress expands all three pools');

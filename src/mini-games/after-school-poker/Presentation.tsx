@@ -94,19 +94,22 @@ export function PokerSignatureIcon({
 export function PokerLobby({
   languageMode,
   canContinue,
+  canChooseRivalTraits,
   onContinue,
   onStart,
   onBack,
 }: {
   languageMode: LanguageMode;
   canContinue: boolean;
+  canChooseRivalTraits: boolean;
   onContinue: () => void;
-  onStart: (hero: string,endless?:boolean) => void;
+  onStart: (hero: string,endless?:boolean,withRivalTraits?:boolean) => void;
   onBack: () => void;
 }) {
   const [select, setSelect] = useState(false),
     [chapter, setChapter] = useState("high-school"),
-    [hero, setHero] = useState(DEFAULT_POKER_HERO);
+    [hero, setHero] = useState(DEFAULT_POKER_HERO),
+    [rivalTraits, setRivalTraits] = useState(false);
   const l = (ja: string, en: string, hi = ja) =>
     languageMode === "ENGLISH" ? en : languageMode === "HIRAGANA" ? hi : ja;
   const supporter = signatureSupporter(hero),
@@ -153,7 +156,7 @@ export function PokerLobby({
             <button
               data-gamepad-initial-choice={!canContinue || undefined}
               className={canContinue ? "" : "poker-gold-button"}
-              onClick={() => setSelect(true)}
+              onClick={() => { setRivalTraits(false); setSelect(true); }}
             >
               ♠ {l("新しい放課後", "New run", "あたらしい ほうかご")}
             </button>
@@ -262,17 +265,27 @@ export function PokerLobby({
                   </p>
                 </div>
               </div>
+              <div className="poker-trait-choice" data-poker-rival-traits={canChooseRivalTraits ? "unlocked" : "locked"}>
+                <strong>{l("対戦相手の固有効果", "Rival traits", "あいての こゆうこうか")}</strong>
+                {canChooseRivalTraits ? <>
+                  <div role="group" aria-label={l("固有効果の設定", "Choose rival traits", "こゆうこうかの せってい")}>
+                    <button type="button" data-poker-trait-choice="off" aria-pressed={!rivalTraits} onClick={() => setRivalTraits(false)}>{l("なし", "Off", "なし")}</button>
+                    <button type="button" data-poker-trait-choice="on" aria-pressed={rivalTraits} onClick={() => setRivalTraits(true)}>{l("あり", "On", "あり")}</button>
+                  </div>
+                  <small>{l("このゲーム中は切り替わりません。","Applies to the entire run.","この ゲームの あいだは かわりません。")}</small>
+                </> : <small>{l("初回はなし。全8ラウンドをクリアすると選べます。","Off until you clear all eight rounds.","はじめは なし。8ラウンド クリアで えらべます。")}</small>}
+              </div>
               <button
                 data-gamepad-initial-choice
                 className="poker-gold-button"
                 disabled={!isProtagonistUnlocked(hero)}
                 onClick={() => {
-                  if (isProtagonistUnlocked(hero)) onStart(hero);
+                  if (isProtagonistUnlocked(hero)) onStart(hero,false,canChooseRivalTraits&&rivalTraits);
                 }}
               >
                 {l("相棒と参戦", "Take your seat", "あいぼうと さんせん")} →
               </button>
-              {debugRewardsUnlocked() && <button className="poker-gold-button" disabled={!isProtagonistUnlocked(hero)} onClick={()=>onStart(hero,true)}>{l("エンドレスモード","Endless mode","エンドレスモード")}</button>}
+              {debugRewardsUnlocked() && <button className="poker-gold-button" disabled={!isProtagonistUnlocked(hero)} onClick={()=>onStart(hero,true,canChooseRivalTraits&&rivalTraits)}>{l("エンドレスモード","Endless mode","エンドレスモード")}</button>}
               <small>
                 {l(
                   "相棒はサポーター枠を1つ使用します。",

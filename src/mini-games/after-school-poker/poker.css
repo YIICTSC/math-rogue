@@ -1062,3 +1062,18 @@
  .poker-rival-screen .poker-rival-portrait{width:clamp(4rem,23dvh,6.25rem)!important;height:clamp(4rem,23dvh,6.25rem)!important}
  .poker-rival-notes{font-size:.72rem;margin-bottom:.3rem}
 }
+
+.poker-trait-choice {
+  grid-column: 1 / -1;
+  padding: .5rem .65rem;
+  margin-top: .65rem;
+  color: #fff0ca;
+  border: 1px solid #b59c6177;
+  border-radius: .65rem;
+  background: #061721b8;
+}
+.poker-trait-choice strong { display: block; font-size: .85rem; }
+.poker-trait-choice small { display: block; color: #bdd4d5; font-size: .72rem; }
+.poker-trait-choice [role="group"] { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin: .3rem 0; }
+.poker-trait-choice [role="group"] button { grid-column: auto; min-height: 44px; margin: 0; padding: .28rem .45rem; }
+.poker-trait-unlocked { color: #ffe19b; font-size: .95rem; margin: 0 0 .8rem; }

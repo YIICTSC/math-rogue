@@ -1,4 +1,4 @@
-import type {PokerCard,PokerScoringContext} from '../../types';
+import type {PokerCard,PokerRunState,PokerScoringContext} from '../../types';
 export type RivalRuleKind='rank'|'suit'|'odd'|'even'|'face'|'low'|'high'|'minCards'|'maxCards'|'pair'|'straight'|'flush'|'repeat'|'noDiscard'|'needsDiscard'|'first'|'late'|'mono'|'mixed'|'chipCap';
 export interface RivalTrait {id:string;name:string;englishName:string;hiraganaName:string;kind:RivalRuleKind;value:number;}
 const rows:[string,string,string,string,RivalRuleKind,number][]=[
@@ -64,6 +64,9 @@ const rows:[string,string,string,string,RivalRuleKind,number][]=[
  ['endless_rival_mayor_sakura','町の得点条例','Town scoring ordinance','まちの とくてんじょうれい','chipCap',600],
 ];
 export const RIVAL_TRAITS:Record<string,RivalTrait>=Object.fromEntries(rows.map(([id,name,englishName,hiraganaName,kind,value])=>[id,{id,name,englishName,hiraganaName,kind,value}]));
+export function rivalTraitForRun(run:Pick<PokerRunState,'rivalTraitsEnabled'|'currentBlind'>):RivalTrait|undefined{
+ return run.rivalTraitsEnabled===true?RIVAL_TRAITS[run.currentBlind.rivalId??'']:undefined;
+}
 const suits=[['スペード','spades','スペード'],['ハート','hearts','ハート'],['ダイヤ','diamonds','ダイヤ'],['クラブ','clubs','クラブ']];
 export function rivalTraitDescription(r:RivalTrait,language='JAPANESE'){
  const n=r.value,suit=suits[n]||suits[0],label=language==='ENGLISH'?1:language==='HIRAGANA'?2:0;

@@ -1200,6 +1200,8 @@ export interface PokerBlind {
 }
 
 export interface PokerRunState {
+  /** Opt-in after completing the eight-round campaign. Missing in legacy saves. */
+  rivalTraitsEnabled?: boolean;
   runId?: string;
   protagonistId?: string;
   bestHandScore?: number;
