@@ -1,18 +1,14 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_HS_46",
-    "ENEMY_MG_09",
-    "ENEMY_VACATION_HS_18",
-    "ENEMY_VACATION_MG_13"
+    "ENEMY_VACATION_HS_10",
+    "ENEMY_VACATION_HS_16"
   ],
-  "round": 3,
+  "round": 4,
   "attempts": 1,
-  "cycle": 88,
+  "cycle": 89,
   "utterances": [
-    "standard-hs_46-damage",
-    "standard-mg_09-defense",
-    "vacation-hs_18-defeat",
-    "vacation-mg_13-spawn"
+    "vacation-hs_10-attack",
+    "vacation-hs_16-skill"
   ]
 }
