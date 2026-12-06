@@ -57,8 +57,9 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
     if(document.hidden||!audioService.canPlayConversationVoice())return;
     const signal=new AbortController();speech.current=signal;
     const play=async()=>{
-      if(hero==='high-school-warrior'&&event.kind==='pon'){
-        const played=await audioService.playMahjongWarriorPon(signal.signal).catch(()=>false);
+      const recording=audioService.playMahjongDeclarationVoice(hero,event.kind,signal.signal);
+      if(recording){
+        const played=await recording.catch(()=>false);
         if(played||signal.signal.aborted||document.hidden||!audioService.canPlayConversationVoice())return;
       }
       await speakAuthoredConversation(MAHJONG_DECLARATIONS[event.kind],mahjongVoiceProfile(hero),signal.signal);

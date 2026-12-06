@@ -29,6 +29,10 @@ try{
  for(const [lang,width,height,touch] of [['ja',1200,800,false],['en',390,844,true],['hi',844,390,true]]){
   const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:lang==='en'?'en-US':'ja-JP'});
   try{
+   // Isolate the legacy fallback assertions; separately exercise the recorded path below.
+   const akariPon=/\/sfx\/mahjong\/magic-akari\/pon\.ogg(?:\?|$)/;
+   const forceFallback=route=>route.fulfill({status:404});
+   await context.route(akariPon,forceFallback);
    await context.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/))/,route=>route.abort());
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
@@ -164,6 +168,25 @@ try{
     await hit(screen.getByRole('button',{name:'形のヒント',exact:true}));
     await hit(screen.getByRole('button',{name:/組を確定/}));
     assert.equal(await count(),3,'Travel mode does not speak Mahjong declarations');
+    await context.unroute(akariPon,forceFallback);
+    await launch();
+    await setup.selectOption('magic-akari');
+    await hit(lobby.locator('article').first().locator('button').first());
+    await page.evaluate(()=>{
+     window.recordedMahjong=[];
+     const play=HTMLMediaElement.prototype.play;
+     HTMLMediaElement.prototype.play=function(...args){
+      if(this.src.includes('/sfx/mahjong/magic-akari/pon.ogg'))
+       this.addEventListener('playing',()=>window.recordedMahjong.push(this.currentSrc),{once:true});
+      return play.apply(this,args);
+     };
+    });
+    await rig('pon');await pon.waitFor();
+    const ok=page.waitForResponse(response=>akariPon.test(response.url())&&response.ok());
+    await hit(pon);await cue('pon',1);await ok;
+    await page.waitForFunction(()=>window.recordedMahjong.length===1);
+    assert.equal(await count(),0,'A successful original recording never also plays fallback PCM');
+
    }
    assert.deepEqual(errors,[]);
    console.log('PASS Mahjong '+lang+' '+width+'×'+height+': existing list/title, choice and reload, PCM through Web Audio, committed play and voice isolation');
