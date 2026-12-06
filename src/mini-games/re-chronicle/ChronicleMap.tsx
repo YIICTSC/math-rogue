@@ -7,7 +7,7 @@ import { ROOMS, canUsePassage } from './world';
 const points: Record<RoomId, readonly [number, number]> = {
   hall:[17,10],court:[83,10],library:[17,26],basement:[53,26],elcion:[17,42],temple:[51,42],
   cavern:[84,42],clocktower:[17,58],tree:[51,58],tidalVault:[84,58],furnace:[17,74],kiln:[51,74],
-  furnaceWarden:[84,74],permafrost:[84,90],
+  furnaceWarden:[84,74],permafrost:[84,89],frostSpire:[51,94],observatory:[17,89],
 };
 const mapAspect=1.28;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
@@ -36,6 +36,9 @@ const words = {
   canal:['冷却弁を開くと通れる','れいきゃくべんを ひらくと とおれる','Open the canal valve'],
   kiln:['工房の噴気が止まると通れる','こうぼうの ふんきが とまると とおれる','Cool the kiln vents'],
   warden:['熔輪の守護者が守っている','ようりんの しゅごしゃが まもっている','Guarded by the Furnace Warden'],
+  boots:['氷紋の靴が必要','ひょうもんの くつが ひつよう','Requires Froststep Boots'],
+  chart:['星図で開く','せいずで ひらく','Opens with the Star Chart'],
+  starlight:['星明かりの近道','ほしあかりの ちかみち','Starlight shortcut'],
   eastGate:['東の門','ひがしの もん','East gate'],
   bypass:['冷却路','れいきゃくろ','Coolant passage'],
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
@@ -82,7 +85,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
-        const routeName=p.link==='kilnBypass'?'bypass':
+        const routeName=p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':
           p.link==='elcionReturn'||p.link==='clockReturn'||p.link==='tideReturn'||p.link==='vaultShortcut'?'eastGate':null;
         return <li key={p.link}><span>{name(p.to)}{routeName&&` · ${t(routeName)}`}</span><span className={open?'':'rc-map-route-note'}>{t(open?'open':p.requires??'open')}</span></li>;
       })}</ul>}

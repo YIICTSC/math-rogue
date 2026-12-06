@@ -14,6 +14,7 @@ import { templeRamps, buildTemple, drawTemple, drawReefEel } from './renderTempl
 import { vaultRamps, buildTidalVault, drawTidalVault } from './renderTidalVault';
 import { forgeRamps, buildForge, drawForge, drawFurnaceWarden, drawKilnRoller } from './renderForge';
 import { frostRamps, buildPermafrost, drawPermafrost } from './renderPermafrost';
+import { observatoryRamps, buildObservatory, drawObservatory } from './renderObservatory';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -31,14 +32,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -95,6 +96,10 @@ const kilnEnv={...forgeEnv,ambient:{near:[.27,.30,.40],far:[.38,.24,.39]}};
 const frostEnv={...schoolEnv,palette:paletteNames.frost,ambient:{near:[.31,.41,.55],far:[.27,.34,.46]},
   sun:{dir:[-.61,.79],color:[.63,.85,1],intensity:.64},
   fog:{near:[.037,.065,.12],far:[.058,.12,.19],start:.63,strength:.26}};
+const observatoryEnv={...frostEnv,palette:paletteNames.observatory,
+  ambient:{near:[.34,.35,.52],far:[.27,.32,.49]},
+  sun:{dir:[-.42,.87],color:[.65,.79,1],intensity:.54},
+  fog:{near:[.040,.052,.10],far:[.068,.09,.17],start:.62,strength:.23}};
 const dedicatedScenes={
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
@@ -108,6 +113,8 @@ const dedicatedScenes={
   kiln: { build:(w,h)=>buildForge('kiln',w,h), environment:kilnEnv },
   furnaceWarden: { build:(w,h)=>buildForge('furnaceWarden',w,h), environment:forgeEnv },
   permafrost: { build:buildPermafrost, environment:frostEnv },
+  frostSpire: { build:(w,h)=>buildPermafrost(w,h,'frostSpire'), environment:frostEnv },
+  observatory: { build:buildObservatory, environment:observatoryEnv },
 };
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
@@ -511,7 +518,9 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         drawForge(r,game,viewWidth,motion);
       }else if(current==='furnaceWarden'){
         drawFurnaceWarden(r,game,viewWidth,motion);
-      }else if(current==='permafrost'){
+      }else if(current==='observatory'){
+        drawObservatory(r,game,viewWidth,motion);
+      }else if(current==='permafrost'||current==='frostSpire'){
         drawPermafrost(r,game,viewWidth,motion);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
@@ -542,7 +551,7 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;

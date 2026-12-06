@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const app = new URL(process.env.RC_APP_URL ?? 'http://127.0.0.1:5193/');
 const output = process.env.QA_OUTPUT ?? '/tmp/re-chronicle-render';
 const room = process.env.RC_SCENE ?? 'basement';
-assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
+assert(['basement','cavern','tree','library','elcion','clocktower','temple','tidalVault','furnace','kiln','furnaceWarden','permafrost','frostSpire','observatory'].includes(room), 'RC_SCENE must point to a supported lighting fixture');
 const views = ['final', 'albedo', 'normal', 'depth', 'material', 'light', 'shadow', 'occlusion', 'haze', 'bloom'];
 const fixture = new URL('/re-chronicle-render-check', app);
 await mkdir(output, { recursive: true });
@@ -35,13 +35,15 @@ try {
     const gallery = openSchool(canvas, null, false);
     const library=room==='library',city=room==='elcion',tower=room==='clocktower',temple=room==='temple',vault=room==='tidalVault';
     const furnace=room==='furnace',kiln=room==='kiln',warden=room==='furnaceWarden',frost=room==='permafrost';
-    const forge=furnace||kiln||warden||frost;
+    const ridge=room==='frostSpire', observatory=room==='observatory';
+    const forge=furnace||kiln||warden||frost||ridge||observatory;
     const scene = createChronicle({
       ...newChronicleProgress(), room, cleared: true, leap: true,
       akariJoined: true, hero: 'akari', relays: room==='basement'?1:3, prismDefeated: room==='tree'||library||city||tower||temple||vault||forge,
       treeMemory:library||city||tower||temple||vault||forge,wallKick:library||city||tower||temple||vault||forge,archiveMemory:city||tower||temple||vault||forge,
       lanternDefeated:tower||temple||vault||forge,phaseDash:temple||vault||forge,tideBreath:vault||forge,bellDefeated:forge,
-      forgeValves:warden||frost?3:kiln?1:0,kilnDefeated:warden||frost,forgeWardenDefeated:frost,
+      forgeValves:warden||frost||ridge||observatory?3:kiln?1:0,kilnDefeated:warden||frost||ridge||observatory,
+      forgeWardenDefeated:frost||ridge||observatory,frostStep:ridge||observatory,
     });
     scene.tick = 180;
     scene.camera = room==='basement'?411:room==='cavern'?743:library?498:380;
@@ -85,6 +87,15 @@ try {
     if(frost){
       scene.camera=338;scene.cameraY=99;
       Object.assign(scene.player,{x:591,y:349});
+    }
+    if(ridge){
+      scene.camera=516;scene.cameraY=68;
+      Object.assign(scene.player,{x:795,y:208});
+    }
+    if(observatory){
+      scene.camera=407;scene.cameraY=44;
+      scene.starTide=1;
+      Object.assign(scene.player,{x:497,y:276,grounded:false});
     }
     if(scene.prism)Object.assign(scene.prism,{hp:4,phase:2,mode:'charge',wave:'high',timer:24,age:25});
     gallery.draw(scene);
@@ -152,6 +163,17 @@ try {
         const explored=gallery.captureFrame('final');
         images.push({name:'boots-collected',data:explored});
         bossRendered=explored!==images[0].data;
+      }
+      if(observatory){
+        scene.starTide=2;
+        gallery.draw(scene);
+        const redirected=gallery.captureFrame('final');
+        images.push({name:'redirected-current',data:redirected});
+        scene.progress.starChart=true;
+        gallery.draw(scene);
+        const collected=gallery.captureFrame('final');
+        images.push({name:'chart-collected',data:collected});
+        bossRendered=redirected!==images[0].data&&collected!==redirected;
       }
       return { images, renderedMs, bossRendered };
     } finally {

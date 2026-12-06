@@ -1,7 +1,7 @@
 import {
   bakeScene, formBevel, hexToLinear, makeStyle, paintSurface, patternOf, shapePoly, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
-import { FROST_ICE, FROST_STEP_MEMORY, ROOMS } from './world';
+import { FROST_STEP_MEMORY, ROOMS, frostSurfaces } from './world';
 
 const night=[0x111c35,0x172b45,0x233e58,0x32526c,0x4e6687];
 const slate=[0x222a43,0x35445e,0x516884,0x7a92a9,0xb4c2d6];
@@ -16,7 +16,9 @@ const frozen=patternOf('streaks',{seed:291,cell:[22,6],relief:1});
 const stone={ramp:slate,pattern:courses,body:1,occ:110};
 const pack={ramp:snow,pattern:rough,body:2,occ:114};
 const glaze={ramp:ice,pattern:frozen,body:2,occ:113,light:{gloss:.69}};
-const lamps=[220,518,945,1247];
+const sanctuaryLamps=[220,518,945,1247].map(x=>({x,y:390}));
+const ridgeLamps=[{x:189,y:421},{x:474,y:318},{x:794,y:208},{x:1204,y:112}];
+const lampsFor=id=>id==='frostSpire'?ridgeLamps:sanctuaryLamps;
 const frostLayers=[
   {name:'sky',z:.97,parallax:.13,occ:0},{name:'peaks',z:.83,parallax:.34,occ:0},
   {name:'shrine',z:.72,parallax:.61,occ:0},{name:'posts',z:.55,parallax:1,occ:0},
@@ -28,9 +30,9 @@ function shaped(layer,shape,material,z){
   paintSurface(layer,shape,formBevel(shape,{width:4}),material,{z});
 }
 
-export function buildPermafrost(w,h){
-  const {width,height,floor,platforms}=ROOMS.permafrost;
-  return bakeScene({seed:9281,view:[w,h],size:[width+110,height],layers:frostLayers,stages:[
+export function buildPermafrost(w,h,id='permafrost'){
+  const {width,height,floor,platforms}=ROOMS[id], ridge=id==='frostSpire';
+  return bakeScene({seed:ridge?9347:9281,view:[w,h],size:[width+110,height],layers:frostLayers,stages:[
     {name:'sky, mountains and observatory',paint({layers:L}){
       const sky=L.sky.brush({z:.966,occ:0});
       sky.rect(0,0,sky.w,height,night[0]);
@@ -58,7 +60,7 @@ export function buildPermafrost(w,h){
       }
       const temple=L.shrine.brush({z:.721,occ:0});
       for(let i=0;i<9;i++){
-        const x=i*184-62, y=195+(i%3)*16;
+        const x=i*184-62, y=ridge?365-i*34:195+(i%3)*16;
         const arch=[[x,y+198],[x,y+40],[x+14,y+18],[x+38,y],[x+74,y],[x+100,y+19],[x+118,y+42],[x+118,y+198]];
         temple.poly(arch,night[0]);
         for(let k=1;k<arch.length;k++){
@@ -76,18 +78,28 @@ export function buildPermafrost(w,h){
     }},
     {name:'frozen railings, ice and snow surface',paint({layers:L}){
       const posts=L.posts.brush({z:.545,occ:0}), bottom=L.floor.brush({z:.441,occ:121});
-      for(const x of lamps){
-        posts.rect(x-6,303,12,87,slate[1]);
-        posts.rect(x-11,299,22,6,slate[3]);posts.rect(x-8,311,16,19,slate[0]);
-        posts.rect(x-6,312,12,14,snow[0]);
-        posts.rect(x-16,377,32,13,slate[1]);posts.rect(x-15,377,30,4,snow[2]);
+      for(const {x,y} of lampsFor(id)){
+        posts.rect(x-6,y-87,12,87,slate[1]);
+        posts.rect(x-11,y-91,22,6,slate[3]);posts.rect(x-8,y-79,16,19,slate[0]);
+        posts.rect(x-6,y-78,12,14,snow[0]);
+        posts.rect(x-16,y-13,32,13,slate[1]);posts.rect(x-15,y-13,30,4,snow[2]);
+      }
+      if(ridge)for(const [x,y,w] of platforms){
+        const pillar=shapePoly([[x+10,y+10],[x+w-12,y+10],[x+w*.72,y+74],[x+w*.40,y+125],[x+w*.22,y+89]]);
+        shaped(L.posts,pillar,{...stone,occ:0},.552);
+        posts.line(x+w*.42,y+13,x+w*.40,y+114,ice[0],3);
+        for(let i=0;i<8;i++){
+          const spot=x+w*.70+i*3, drop=6+Math.round(random(i,x)*28);
+          posts.poly([[spot,y+9],[spot+4,y+9],[spot+2,y+9+drop]],ice[i%3+1]);
+          posts.rect(spot,y+10,1,Math.max(2,drop-4),ice[3]);
+        }
       }
       shaped(L.floor,shapeRect(0,floor,width,height-floor),stone,.454);
       for(const [x,y,length,depth] of [[0,floor,width,11],...platforms]){
         shaped(L.floor,shapeRect(x,y,length,depth),pack,.450);
         for(let i=x;i<x+length;i+=13)bottom.rect(i,y,Math.min(10,x+length-i),2+(i%3),snow[3]);
       }
-      for(const [x,y,length,depth] of FROST_ICE){
+      for(const [x,y,length,depth] of frostSurfaces(id)){
         shaped(L.floor,shapeRect(x,y,length,depth),glaze,.437);
         const polish=L.floor.brush({z:.433,occ:35});
         polish.rect(x,y,length,2,ice[4]);
@@ -98,7 +110,7 @@ export function buildPermafrost(w,h){
       }
       const drifts=L.drifts.brush({z:.253,occ:0});
       for(let i=0;i<19;i++){
-        const x=i*79-16,y=416+(i%3)*4;
+        const x=i*79-16,y=floor+26+(i%3)*4;
         shaped(L.drifts,shapePoly([[x-20,height],[x,y+14],[x+36,y],[x+60,y+12],[x+100,height]]),pack,.257);
         drifts.line(x+1,y+14,x+36,y,snow[2],2);
       }
@@ -109,15 +121,15 @@ export function buildPermafrost(w,h){
 const boots=makeStyle({z:.392,occ:16,shade:'bevel'});
 const glow=makeStyle({z:.53,occ:0,emis:135,shade:'flat'});
 export function drawPermafrost(r,game,viewWidth,motion){
-  const {camera,tick}=game;
-  for(const x of lamps){
+  const {camera,tick,progress}=game, id=progress.room;
+  for(const {x,y} of lampsFor(id)){
     if(x<camera-110||x>camera+viewWidth+110)continue;
-    r.batch.style(glow).rect(x-5,313,10,11,0xffcc8e);
-    r.addLight({x,y:318,color:lampLight,intensity:.6,radius:102,kind:'point'});
+    r.batch.style(glow).rect(x-5,y-77,10,11,0xffcc8e);
+    r.addLight({x,y:y-72,color:lampLight,intensity:.6,radius:102,kind:'point'});
   }
   const fx=r.fx.style({blend:'add',lit:false,z:.405});
   const reward=FROST_STEP_MEMORY;
-  if(!game.progress.frostStep&&reward.x>camera-42&&reward.x<camera+viewWidth+42){
+  if(id==='permafrost'&&!progress.frostStep&&reward.x>camera-42&&reward.x<camera+viewWidth+42){
     const y=reward.y-24+(motion?Math.round(Math.sin(tick/21)*3):0);
     const b=r.batch.style(boots);
     for(const offset of [4,-7]){
@@ -129,7 +141,7 @@ export function drawPermafrost(r,game,viewWidth,motion){
     fx.star(reward.x+12,y-4,6,ice[4],.69,1);
     r.addLight({x:reward.x,y,color:frostLight,intensity:.66,radius:61,kind:'point'});
   }
-  for(const [x,y,w] of FROST_ICE){
+  for(const [x,y,w] of frostSurfaces(id)){
     if(x+w<camera-55||x>camera+viewWidth+55)continue;
     const shift=motion?Math.floor(tick/3)%56-28:0;
     for(let j=0;j<3;j++){

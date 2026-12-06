@@ -15,6 +15,8 @@ import { CANAL_HANDLE, CANAL_VALVE, KILN_GUARD, KILN_HANDLE, KILN_VALVE, forgeHa
 import { WARDEN_CORE, WARDEN_HAND, WARDEN_REMOTE, WARDEN_WHEEL, makeFurnaceWarden, stepFurnaceWarden,
   strikeFurnaceWarden, turnWardenValve } from '../src/mini-games/re-chronicle/forgeWarden.ts';
 
+import { ORRERY_CONSOLES, STAR_CHART, STAR_TIDE_COLUMNS, starTideAt } from '../src/mini-games/re-chronicle/starTide.ts';
+
 const game = createChronicle(newChronicleProgress());
 const step = (input = {}) => stepChronicle(game, { ...neutralInput, ...input });
 const hold = (frames, input = {}) => {
@@ -689,6 +691,82 @@ assert.equal(interactionAt(game),'frostStep');
 step({interact:true});
 assert.equal(game.progress.frostStep,true);
 assert.equal(interactionAt(game),null);
+const beforeStars=structuredClone(game.progress);
+const lockedRidge=createChronicle({...game.progress,frostStep:false});
+const ridgePassage=ROOMS.permafrost.passages[1];
+Object.assign(lockedRidge.player,ridgePassage.at,{grounded:true});
+assert.equal(interactionAt(lockedRidge),'bootsLocked');
+stepChronicle(lockedRidge,{...neutralInput,interact:true});
+assert.equal(lockedRidge.progress.room,'permafrost');
+for(const [x,y,frames] of [[1058,279,66],[1217,223,57]]){
+  step({jump:true,heldJump:true,direction:1});
+  if(x===1058){
+    hold(13,{heldJump:true,direction:1});
+    step({jump:true,heldJump:true,direction:1});
+  } else {
+    hold(11,{heldJump:true,direction:1});
+    step({jump:true,heldJump:true,direction:1});
+  }
+  approach(x,frames-13);
+  assert.equal(game.player.y,y,`Sanctuary upper route at ${x}`);
+}
+assert.equal(interactionAt(game),'passage');
+step({interact:true});
+assert.equal(game.progress.room,'frostSpire');
+walkTo(222);hold(8);
+for(const [x,y] of [[313,370],[468,318],[624,261],[798,208],[979,155],[1176,112]]){
+  if(y===112){walkTo(1034);hold(7);}
+  step({jump:true,heldJump:true,direction:1});
+  hold(12,{heldJump:true,direction:1});
+  step({jump:true,heldJump:true,direction:1});
+  approach(x,53);
+  assert.equal(game.player.y,y,`Reach ridge ledge at ${x}`);
+}
+walkTo(1221);
+step({interact:true});
+assert.equal(game.progress.room,'observatory');
+assert.equal(game.starTide,0);
+const columnOne=STAR_TIDE_COLUMNS[0], columnTwo=STAR_TIDE_COLUMNS[1];
+const sealedChart=createChronicle(game.progress);
+Object.assign(sealedChart.player,ROOMS.observatory.passages[1].at,{grounded:true});
+assert.equal(interactionAt(sealedChart),'chartLocked');
+assert.equal(starTideAt(2,{x:columnOne.x+12,y:300}),undefined);
+assert.equal(starTideAt(1,{x:columnOne.x+columnOne.width,y:300}),undefined);
+assert.equal(starTideAt(2,{x:columnTwo.x+12,y:300}),columnTwo);
+walkTo(ORRERY_CONSOLES[0].x);
+assert.equal(interactionAt(game),'turnOrrery');
+step({interact:true});
+assert.equal(game.starTide,1);
+walkTo(493);
+waitFor(()=>game.player.y===columnOne.top);
+hold(34,{direction:1});
+assert.equal(game.player.y,224,'The first current lands on the middle balcony');
+walkTo(ORRERY_CONSOLES[1].x);
+step({interact:true});
+assert.equal(game.starTide,2);
+walkTo(751);
+waitFor(()=>game.player.y===columnTwo.top);
+hold(46,{direction:1});
+assert.equal(game.player.y,151,'The second current reaches the Star Chart balcony');
+walkTo(STAR_CHART.x);
+assert.equal(interactionAt(game),'starChart');
+step({interact:true});
+assert.equal(game.progress.starChart,true);
+assert.equal(interactionAt(game),null);
+walkTo(ROOMS.observatory.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'permafrost');
+assert(game.progress.discovered.includes('starReturn'));
+walkTo(ROOMS.permafrost.passages[2].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'observatory','The shortcut works both ways');
+assert.equal(game.starTide,0,'Re-entering resets the orrery without closing the shortcut');
+walkTo(ROOMS.observatory.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'frostSpire');
+walkTo(ROOMS.frostSpire.passages[0].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'permafrost');
 walkTo(ROOMS.permafrost.passages[0].at.x);
 step({interact:true});
 assert.equal(game.progress.room,'furnaceWarden');
@@ -811,6 +889,10 @@ storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({...beforeWarden,version:10,forge
 assert.equal(readChronicleSave(),null,'The boots cannot be restored before reaching Permafrost');
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeStars,version:10,starChart:undefined}));
+assert.equal(readChronicleSave()?.room,'permafrost');
+assert.equal(readChronicleSave()?.frostStep,true);
+assert.equal(readChronicleSave()?.starChart,false);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE both Furnace Warden phases, targeted heat waves, Permafrost ice and Boots, round trip, previous routes, and v1–v10 saves.');
+console.log('PASS RE:CHRONICLE Frostspine Ridge, both Star Tide currents, locked gates, the Star Chart shortcut, previous routes, and v1–v11 saves.');

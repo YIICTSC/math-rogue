@@ -17,6 +17,7 @@ import tidalVaultArt from './art/tidal-vault.webp';
 import furnaceArt from './art/crimson-furnace.webp';
 import wardenArt from './art/furnace-warden.webp';
 import frostArt from './art/permafrost-sanctuary.webp';
+import observatoryArt from './art/star-tide-observatory.webp';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
@@ -125,7 +126,22 @@ const message = {
   frostGoal: ['雪の足場で止まり、氷上を渡って氷紋の靴を探す','ゆきの あしばで とまり、こおりの うえを わたって ひょうもんの くつを さがす','Use the snowy footholds and find the Froststep Boots'],
   takeFrostBoots: ['氷紋の靴を取る','ひょうもんの くつを とる','Take the Froststep Boots'],
   frostStep: ['氷紋の靴を入手。氷の上でも止まれる。','ひょうもんの くつを てにいれた。こおりの うえでも とまれる。','Froststep Boots acquired. You can now stop on ice.'],
-  frostClear: ['氷紋の靴で聖域を探索する','ひょうもんの くつで せいいきを たんさくする','Explore the sanctuary with the Froststep Boots'],
+  frostClear: ['氷紋の靴で上段の門へ','ひょうもんの くつで うえの もんへ','Climb to the upper gate in your Froststep Boots'],
+  frostSpire: ['霜柱の稜線','しもばしらの りょうせん','Frostspine Ridge'],
+  spireGoal: ['雪と氷の足場を登り、稜線の門へ','ゆきと こおりの あしばを のぼり、りょうせんの もんへ','Climb the snowy ledges to the ridge gate'],
+  observatory: ['星潮の天文回廊','せいちょうの てんもんかいろう','Star Tide Observatory'],
+  observatoryIntro: ['あかり「星が上に流れてる。あの天文模型を回せば、私たちも星の流れに乗れそう」','あかり「ほしが うえに ながれてる。あの てんもんもけいを まわせば、わたしたちも ほしの ながれに のれそう」','Akari: The stars are drifting up. If we turn that orrery, we might be able to ride the current.'],
+  observatoryEnter: ['天文回廊へ進む','てんもんかいろうへ すすむ','Enter the observatory'],
+  turnOrrery: ['模型を回す','もけいを まわす','Turn the orrery'],
+  tideSwitched: ['星の流れが切り替わった。光の柱に入ろう。','ほしの ながれが きりかわった。ひかりの はしらに はいろう。','The current has shifted. Step into the column of light.'],
+  observatoryGoal: ['模型を回し、星の流れで上段へ','もけいを まわし、ほしの ながれで うえへ','Turn the orrery and ride the current up'],
+  observatoryRelay: ['途中の模型で流れを切り替え、上の星図へ','とちゅうの もけいで ながれを きりかえ、うえの せいずへ','Redirect the current at the upper orrery and reach the chart'],
+  observatoryChart: ['東側の星の流れに乗って星図を取る','ひがしがわの ほしの ながれに のって せいずを とる','Ride the east current to the Star Chart'],
+  observatoryExit: ['上段の門で聖域に戻れる','うえの もんから せいいきに もどれる','The upper gate leads back to the sanctuary'],
+  takeStarChart: ['星図を取る','せいずを とる','Take the Star Chart'],
+  starChart: ['星図を入手。聖域への近道が開いた。','せいずを てにいれた。せいいきへの ちかみちが ひらいた。','Star Chart acquired. The shortcut to the sanctuary is open.'],
+  bootsLocked: ['霜柱の稜線へ進むには氷紋の靴が必要。','しもばしらの りょうせんへ すすむには ひょうもんの くつが ひつよう。','The ridge gate requires Froststep Boots.'],
+  chartLocked: ['この門は天文回廊の星図で開く。','この もんは てんもんかいろうの せいずで ひらく。','The observatory’s Star Chart opens this gate.'],
   lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
   lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
   lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
@@ -214,6 +230,7 @@ const stories={
   furnace:{heading:'furnace',body:'furnaceIntro',confirm:'furnaceEnter',art:furnaceArt,aria:'furnace'},
   furnaceWarden:{heading:'furnaceWarden',body:'wardenIntro',confirm:'wardenEnter',art:wardenArt,aria:'furnaceWarden'},
   permafrost:{heading:'permafrost',body:'frostIntro',confirm:'frostEnter',art:frostArt,aria:'permafrost'},
+  observatory:{heading:'observatory',body:'observatoryIntro',confirm:'observatoryEnter',art:observatoryArt,aria:'observatory'},
 } as const;
 type StoryId=keyof typeof stories;
 const hasStory=(room:ChronicleProgress['room']):room is Exclude<StoryId,'akari'>=>Object.prototype.hasOwnProperty.call(stories,room);
@@ -225,7 +242,7 @@ const keyboard: Readonly<Partial<Record<string,Command>>> = {
 };
 type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
-  ...game.progress, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
+  ...game.progress, starTide:game.starTide, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   bossType:game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
@@ -284,12 +301,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
   const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
-  const frostScene=hud?.room==='permafrost';
+  const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
+  const observatoryScene=hud?.room==='observatory';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
     if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
+    if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
     if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
-  },[majorBattle,forgeScene,frostScene]);
+  },[majorBattle,forgeScene,frostScene,observatoryScene]);
   const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
@@ -367,7 +386,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=currentBoss(current)?.hp;
             const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
             const previousWardenValves=current.warden?.valves;
-            const previousKick=current.player.kickLock;
+            const previousKick=current.player.kickLock, previousStarTide=current.starTide;
             const previousPhase=current.guardian?.phase;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
@@ -377,6 +396,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(attack===22&&current.star&&current.progress.hero==='akari')audioService.playAttackEffectSound('flash');
             if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
             if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
+            if(previousStarTide!==current.starTide&&current.starTide)audioService.playAttackEffectSound('wind');
             if(hero!==current.progress.hero)audioService.playSound('select');
             const remainingBossHp=currentBoss(current)?.hp;
             if(bossHp!==undefined&&remainingBossHp!==undefined&&bossHp>remainingBossHp)audioService.playAttackEffectSound('impact');
@@ -392,7 +412,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
@@ -477,12 +497,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
+    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
   if(hud?.leap){
     if(hud.room==='furnaceWarden')goal=hud.forgeWardenDefeated?'frostGateGoal':hud.bossPhase===2?'wardenDual':'wardenGoal';
     else if(hud.room==='permafrost')goal=hud.frostStep?'frostClear':'frostGoal';
+    else if(hud.room==='frostSpire')goal='spireGoal';
+    else if(hud.room==='observatory')goal=hud.starChart?'observatoryExit':hud.starTide===2?'observatoryChart':hud.starTide===1?'observatoryRelay':'observatoryGoal';
     else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
     else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
     else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';

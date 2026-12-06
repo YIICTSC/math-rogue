@@ -4,7 +4,7 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -54,10 +54,14 @@ export const VAULT_WATER_LEFT=354;
 export const VAULT_WATER_RIGHT=1325;
 export const VAULT_LOW_WATER=414;
 export const VAULT_HIGH_WATER=241;
-const FROST_LOW_LEDGE:Block=[563,349,141,14];
+const FROST_LOW_LEDGE:Block=[563,349,141,10];
 const FROST_HIGH_LEDGE:Block=[729,301,178,13];
 export const FROST_STEP_MEMORY={x:857,y:301};
 export const FROST_ICE:readonly Block[]=[[334,390,182,12],FROST_LOW_LEDGE,FROST_HIGH_LEDGE,[965,390,196,12]];
+const SPIRE_ICE: readonly Block[] = [[260,370,103,13],[570,261,123,13],[919,155,141,14],[1120,112,142,13]];
+export function frostSurfaces(room: RoomId): readonly Block[] {
+  return room==='permafrost'?FROST_ICE:room==='frostSpire'?SPIRE_ICE:[];
+}
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -200,8 +204,28 @@ export const ROOMS: Record<RoomId, Room> = {
   },
   permafrost:{
     width:1340,height:460,floor:390,save:{x:204,y:390},
-    passages:[{link:'frostGate',at:{x:81,y:390},to:'furnaceWarden',spawn:{x:1299,y:360}}],
-    platforms:[FROST_LOW_LEDGE,FROST_HIGH_LEDGE,[1010,279,119,14],[1186,326,94,13]],
+    passages:[
+      {link:'frostGate',at:{x:81,y:390},to:'furnaceWarden',spawn:{x:1299,y:360}},
+      {link:'spireGate',at:{x:1220,y:223},to:'frostSpire',spawn:{x:140,y:421},requires:'boots'},
+      {link:'starReturn',at:{x:1303,y:223},to:'observatory',spawn:{x:984,y:151},requires:'chart'},
+    ],
+    platforms:[FROST_LOW_LEDGE,FROST_HIGH_LEDGE,[1010,279,119,14],[1186,326,94,13],[1151,223,181,15]],
+  },
+  frostSpire:{
+    width:1280,height:490,floor:421,save:{x:189,y:421},
+    passages:[
+      {link:'spireGate',at:{x:81,y:421},to:'permafrost',spawn:{x:1174,y:223}},
+      {link:'starGate',at:{x:1221,y:112},to:'observatory',spawn:{x:137,y:385},requires:'boots'},
+    ],
+    platforms:[SPIRE_ICE[0],[416,318,115,13],SPIRE_ICE[1],[745,208,115,13],SPIRE_ICE[2],SPIRE_ICE[3]],
+  },
+  observatory:{
+    width:1324,height:450,floor:385,save:{x:189,y:385},
+    passages:[
+      {link:'starGate',at:{x:79,y:385},to:'frostSpire',spawn:{x:1162,y:112}},
+      {link:'starReturn',at:{x:1045,y:151},to:'permafrost',spawn:{x:1258,y:223},requires:'chart'},
+    ],
+    platforms:[[548,224,111,14],[802,151,288,16],[1119,260,106,12],[1008,303,99,13]],
   },
 };
 
@@ -248,6 +272,8 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'canal': return (progress.forgeValves&CANAL_VALVE)!==0;
     case 'kiln': return (progress.forgeValves&KILN_VALVE)!==0;
     case 'warden': return progress.forgeWardenDefeated;
+    case 'boots': return progress.frostStep;
+    case 'chart': return progress.starChart;
     default: return true;
   }
 }
