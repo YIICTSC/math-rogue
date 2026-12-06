@@ -79579,6 +79579,207 @@
       },
       "reference_sha256": "2a195334143cc752da8a2a483f6ed9f90869a535464fb4da1654aba7ca6f5a81",
       "sha256": "800a7010a3b1dbf6e27094d168dde5658e2150cbfdf178f51de1594eba522a7a"
+    },
+    "vacation-hs_20-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "text": "貝殻アンプ全開！浜を震わせろ！",
+      "speaker": "ENEMY_VACATION_HS_20",
+      "gender": "male",
+      "seed": 1601677979,
+      "seconds": 3.69,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の浜辺ギタリスト。外見は仮面の浜辺ギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "貝殻アンプ全開、浜をふるわせろ！",
+      "raw": {
+        "passed": true,
+        "transcript": "貝殻アンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.13841748237609863,
+        "peak": 0.8748388290405273,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "貝",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5790445357561111
+          },
+          {
+            "text": "殻",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9917061030864716
+          },
+          {
+            "text": "ア",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.912398099899292
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.06,
+            "probability": 0.9900499582290649
+          },
+          {
+            "text": "全",
+            "start": 1.06,
+            "end": 1.38,
+            "probability": 0.8837899565696716
+          },
+          {
+            "text": "開!",
+            "start": 1.38,
+            "end": 1.94,
+            "probability": 0.9984153509140015
+          },
+          {
+            "text": "浜",
+            "start": 2.3,
+            "end": 2.5,
+            "probability": 0.7446075826883316
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.84,
+            "probability": 0.9976291060447693
+          },
+          {
+            "text": "ふ",
+            "start": 2.84,
+            "end": 2.92,
+            "probability": 0.5856438279151917
+          },
+          {
+            "text": "る",
+            "start": 2.92,
+            "end": 3.06,
+            "probability": 0.9986261129379272
+          },
+          {
+            "text": "わ",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9906251430511475
+          },
+          {
+            "text": "せ",
+            "start": 3.22,
+            "end": 3.34,
+            "probability": 0.99806147813797
+          },
+          {
+            "text": "ろ!",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9879083037376404
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "貝殻アンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.12123624235391617,
+        "peak": 0.7038322687149048,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "貝",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5775513350963593
+          },
+          {
+            "text": "殻",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9942529201507568
+          },
+          {
+            "text": "ア",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.9257784485816956
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.06,
+            "probability": 0.9917832016944885
+          },
+          {
+            "text": "全",
+            "start": 1.06,
+            "end": 1.38,
+            "probability": 0.8697726726531982
+          },
+          {
+            "text": "開!",
+            "start": 1.38,
+            "end": 1.96,
+            "probability": 0.9980987906455994
+          },
+          {
+            "text": "浜",
+            "start": 2.32,
+            "end": 2.5,
+            "probability": 0.730466902256012
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.84,
+            "probability": 0.9977472424507141
+          },
+          {
+            "text": "ふ",
+            "start": 2.84,
+            "end": 2.92,
+            "probability": 0.5915102958679199
+          },
+          {
+            "text": "る",
+            "start": 2.92,
+            "end": 3.06,
+            "probability": 0.9986937642097473
+          },
+          {
+            "text": "わ",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9915919303894043
+          },
+          {
+            "text": "せ",
+            "start": 3.22,
+            "end": 3.34,
+            "probability": 0.9982138872146606
+          },
+          {
+            "text": "ろ!",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9897956252098083
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
+      "sha256": "197af51b76d0a59463b95ce6de5d4491f5ca368cdb6c89257abd1087facd643d"
     }
   },
   "references": {
@@ -424525,7 +424726,443 @@
       },
       "reference_sha256": "b6f3ddb9f87b2c67c7aaf29392181703ad8c04c66807231c30d74c200b856612",
       "sha256": "84e4532040a1dfb6f57865ce30fdbbede6a385bdb51c0872abebb125b263460e"
+    },
+    "vacation-hs_20-skill-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "text": "貝殻アンプ全開！浜を震わせろ！",
+      "speaker": "ENEMY_VACATION_HS_20",
+      "gender": "male",
+      "seed": 1601677979,
+      "seconds": 3.69,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の浜辺ギタリスト。外見は仮面の浜辺ギタリスト。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "貝殻アンプ全開、浜をふるわせろ！",
+      "raw": {
+        "passed": true,
+        "transcript": "貝殻アンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.13841748237609863,
+        "peak": 0.8748388290405273,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "貝",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5790445357561111
+          },
+          {
+            "text": "殻",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9917061030864716
+          },
+          {
+            "text": "ア",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.912398099899292
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.06,
+            "probability": 0.9900499582290649
+          },
+          {
+            "text": "全",
+            "start": 1.06,
+            "end": 1.38,
+            "probability": 0.8837899565696716
+          },
+          {
+            "text": "開!",
+            "start": 1.38,
+            "end": 1.94,
+            "probability": 0.9984153509140015
+          },
+          {
+            "text": "浜",
+            "start": 2.3,
+            "end": 2.5,
+            "probability": 0.7446075826883316
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.84,
+            "probability": 0.9976291060447693
+          },
+          {
+            "text": "ふ",
+            "start": 2.84,
+            "end": 2.92,
+            "probability": 0.5856438279151917
+          },
+          {
+            "text": "る",
+            "start": 2.92,
+            "end": 3.06,
+            "probability": 0.9986261129379272
+          },
+          {
+            "text": "わ",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9906251430511475
+          },
+          {
+            "text": "せ",
+            "start": 3.22,
+            "end": 3.34,
+            "probability": 0.99806147813797
+          },
+          {
+            "text": "ろ!",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9879083037376404
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "貝殻アンプ全開!浜をふるわせろ!",
+        "reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "expected_reading": "かいがらあんぷぜんかいはまをふるわせろ",
+        "exact": true,
+        "duration": 3.69,
+        "rms": 0.12123624235391617,
+        "peak": 0.7038322687149048,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "貝",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5775513350963593
+          },
+          {
+            "text": "殻",
+            "start": 0.42,
+            "end": 0.62,
+            "probability": 0.9942529201507568
+          },
+          {
+            "text": "ア",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.9257784485816956
+          },
+          {
+            "text": "ンプ",
+            "start": 0.74,
+            "end": 1.06,
+            "probability": 0.9917832016944885
+          },
+          {
+            "text": "全",
+            "start": 1.06,
+            "end": 1.38,
+            "probability": 0.8697726726531982
+          },
+          {
+            "text": "開!",
+            "start": 1.38,
+            "end": 1.96,
+            "probability": 0.9980987906455994
+          },
+          {
+            "text": "浜",
+            "start": 2.32,
+            "end": 2.5,
+            "probability": 0.730466902256012
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.84,
+            "probability": 0.9977472424507141
+          },
+          {
+            "text": "ふ",
+            "start": 2.84,
+            "end": 2.92,
+            "probability": 0.5915102958679199
+          },
+          {
+            "text": "る",
+            "start": 2.92,
+            "end": 3.06,
+            "probability": 0.9986937642097473
+          },
+          {
+            "text": "わ",
+            "start": 3.06,
+            "end": 3.22,
+            "probability": 0.9915919303894043
+          },
+          {
+            "text": "せ",
+            "start": 3.22,
+            "end": 3.34,
+            "probability": 0.9982138872146606
+          },
+          {
+            "text": "ろ!",
+            "start": 3.34,
+            "end": 3.5,
+            "probability": 0.9897956252098083
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.52,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
+      "sha256": "197af51b76d0a59463b95ce6de5d4491f5ca368cdb6c89257abd1087facd643d"
+    },
+    "vacation-hs_22-skill-r3-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 825191922,
+      "seconds": 5.14,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破、サンゴ装備最大出力！",
+      "raw": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 5.14,
+        "rms": 0.12610845267772675,
+        "peak": 0.8988065719604492,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.45629656314849854
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9193381667137146
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.9731364250183105
+          },
+          {
+            "text": "界",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.9967553019523621
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.99704509973526
+          },
+          {
+            "text": "破",
+            "start": 1.44,
+            "end": 2.4,
+            "probability": 0.9993749260902405
+          },
+          {
+            "text": " サ",
+            "start": 2.8,
+            "end": 2.8,
+            "probability": 0.19283263385295868
+          },
+          {
+            "text": "ン",
+            "start": 2.8,
+            "end": 2.96,
+            "probability": 0.9884681105613708
+          },
+          {
+            "text": "ゴ",
+            "start": 2.96,
+            "end": 3.08,
+            "probability": 0.9825217723846436
+          },
+          {
+            "text": "装",
+            "start": 3.08,
+            "end": 3.3,
+            "probability": 0.9967634975910187
+          },
+          {
+            "text": "備",
+            "start": 3.3,
+            "end": 3.68,
+            "probability": 0.9991692304611206
+          },
+          {
+            "text": "最",
+            "start": 3.68,
+            "end": 4.04,
+            "probability": 0.7589800953865051
+          },
+          {
+            "text": "大",
+            "start": 4.04,
+            "end": 4.3,
+            "probability": 0.9993403553962708
+          },
+          {
+            "text": "出",
+            "start": 4.3,
+            "end": 4.54,
+            "probability": 0.9779239296913147
+          },
+          {
+            "text": "力",
+            "start": 4.54,
+            "end": 4.72,
+            "probability": 0.9995567202568054
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.547917,
+            "end": 2.530646
+          }
+        ],
+        "last_sound": 4.76,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "進度限界突破 サンゴ装備最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 5.14,
+        "rms": 0.11014289408922195,
+        "peak": 0.7943456172943115,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.4435150921344757
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.930901050567627
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 1.0,
+            "probability": 0.970794141292572
+          },
+          {
+            "text": "界",
+            "start": 1.0,
+            "end": 1.22,
+            "probability": 0.9970097541809082
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.44,
+            "probability": 0.9965255856513977
+          },
+          {
+            "text": "破",
+            "start": 1.44,
+            "end": 2.4,
+            "probability": 0.9994992017745972
+          },
+          {
+            "text": " サ",
+            "start": 2.8,
+            "end": 2.8,
+            "probability": 0.14871861040592194
+          },
+          {
+            "text": "ン",
+            "start": 2.8,
+            "end": 2.96,
+            "probability": 0.9888627529144287
+          },
+          {
+            "text": "ゴ",
+            "start": 2.96,
+            "end": 3.08,
+            "probability": 0.9836910963058472
+          },
+          {
+            "text": "装",
+            "start": 3.08,
+            "end": 3.3,
+            "probability": 0.9967439770698547
+          },
+          {
+            "text": "備",
+            "start": 3.3,
+            "end": 3.68,
+            "probability": 0.9992510676383972
+          },
+          {
+            "text": "最",
+            "start": 3.68,
+            "end": 4.04,
+            "probability": 0.799096405506134
+          },
+          {
+            "text": "大",
+            "start": 4.04,
+            "end": 4.28,
+            "probability": 0.9993616938591003
+          },
+          {
+            "text": "出",
+            "start": 4.28,
+            "end": 4.54,
+            "probability": 0.9738275408744812
+          },
+          {
+            "text": "力",
+            "start": 4.54,
+            "end": 4.72,
+            "probability": 0.9995446801185608
+          }
+        ],
+        "gaps": [
+          {
+            "start": 1.591167,
+            "end": 2.591896
+          }
+        ],
+        "last_sound": 4.76,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "2a312a371752353ec91e40252c59ba439ff1a603cd5244ad51336d036b0eb4d7"
     }
   },
-  "remaining": 367
+  "remaining": 366
 }
