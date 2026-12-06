@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles}=await build({stdin:{contents:`
- export {createIsland,readIslandSave,writeIslandSave} from './src/mini-games/gakuro-island/engine';
+ export {createIsland,readIslandSave,writeIslandSave,getIslandForState} from './src/mini-games/gakuro-island/engine';
  export {planIslandLodgePlacement,assessIslandLodgePlacement} from './src/mini-games/gakuro-island/islandLodgePlacement';
  export * from './src/mini-games/gakuro-island/islandLodgeBookmark';
  export * from './src/mini-games/gakuro-island/islandLodgeBookmarkData';
 `,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false});
-const {createIsland,readIslandSave,writeIslandSave,planIslandLodgePlacement,assessIslandLodgePlacement,
+const {createIsland,readIslandSave,writeIslandSave,getIslandForState,planIslandLodgePlacement,assessIslandLodgePlacement,
  lodgeBookmarkOwner,prepareLodgeBookmarkChange,parseIslandLodgeBookmark}=
  await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const template={seed:'ribbon-river',mode:'real',name:'Island',playerName:'Traveler'};
@@ -50,9 +50,14 @@ const removed=prepareLodgeBookmarkChange(stale,{action:'forget',owner,expected:t
 assert.equal(removed.code,'ready');
 assert.equal(readIslandSave(writeIslandSave(removed.state)).lodgeBookmark,undefined);
 assert.deepEqual(removed.state.customPaths,stale.customPaths);
-for(const invalid of [{x:31,z:0},{x:1,z:25},{x:Infinity,z:0},{x:1.35,z:2},
+const world=getIslandForState(initial);
+const boundary={x:world.width-3,z:world.height-3};
+assert.deepEqual(parseIslandLodgeBookmark(boundary,world.width,world.height),boundary);
+assert.deepEqual(readIslandSave(writeIslandSave({...next.state,lodgeBookmark:boundary})).lodgeBookmark,boundary,
+ 'the world-edge bookmark survives save/reload even when it is not a buildable site');
+for(const invalid of [{x:world.width-2,z:0},{x:1,z:world.height-2},{x:Infinity,z:0},{x:1.35,z:2},
  {x:-1,z:0},{x:'2',z:2},[],null,{},'3,1']){
- assert.equal(parseIslandLodgeBookmark(invalid,33,27),undefined);
+ assert.equal(parseIslandLodgeBookmark(invalid,world.width,world.height),undefined);
  const payload=JSON.parse(raw);payload.state.lodgeBookmark=invalid;
  const result=readIslandSave(JSON.stringify(payload));
  assert(result&&result.lodgeBookmark===undefined);

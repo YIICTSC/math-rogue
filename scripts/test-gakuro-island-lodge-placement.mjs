@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 
 const {outputFiles}=await build({stdin:{contents:`
- export {canWalk,createIsland,getTile,getIsland,islandFarmSoil,islandHomeEntrance} from './src/mini-games/gakuro-island/engine';
+ export {canWalk,createIsland,getTile,getIslandForState,islandFarmSoil,islandHomeEntrance} from './src/mini-games/gakuro-island/engine';
  export {getIslandTraversal} from './src/mini-games/gakuro-island/islandBridgeTopology';
  export {islandTerrainReservations,isIslandPondTile} from './src/mini-games/gakuro-island/islandPondTopology';
  export {canStepOnIslandSurface} from './src/mini-games/gakuro-island/islandHighlandRamp';
@@ -10,7 +10,7 @@ const {outputFiles}=await build({stdin:{contents:`
  export {planIslandLodgePlacement,assessIslandLodgePlacement} from './src/mini-games/gakuro-island/islandLodgePlacement';
 `,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false});
 const {
- canWalk,createIsland,getTile,getIsland,islandFarmSoil,islandHomeEntrance,getIslandTraversal,
+ canWalk,createIsland,getTile,getIslandForState,islandFarmSoil,islandHomeEntrance,getIslandTraversal,
  islandTerrainReservations,isIslandPondTile,canStepOnIslandSurface,isIslandOutdoorOccupied,
  planIslandLodgePlacement,assessIslandLodgePlacement,
 }=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
@@ -47,7 +47,7 @@ for(const name of seeds){
  assert.deepEqual(center,{x:origin.x+1,y:0,z:origin.z+.5});
  assert.deepEqual(front,{x:origin.x+1,z:origin.z+2});
  assert.deepEqual(assessIslandLodgePlacement(s,origin),plan);
- const world=getIslandTraversal(s),base=getIsland(s.seed),hall=base.entities.find(e=>e.id==='hall');
+ const world=getIslandTraversal(s),base=getIslandForState(s),hall=base.entities.find(e=>e.id==='hall');
  assert.equal(footprint.length,6);
  const blocked=new Set(footprint.map(k));
  assert.equal(blocked.size,6);
@@ -73,9 +73,9 @@ for(const name of seeds){
  summary.push({seed:name,code:plan.code,origin,front,unobstructedRouteMoves:hallRoute.length-1});
 }
 assert(accepted>0,'simulation should provide at least one safe site, without lowering guards');
-const {s,plan}=lastPlan,{origin,front,footprint}=plan;
+const {s,plan}=lastPlan,{origin,front,footprint}=plan,world=getIslandForState(s);
 for(const bad of [null,[],{},'0,0',{x:'2',z:0},{x:1.02,z:0},{x:Infinity,z:2},{x:NaN,z:0},{x:-1,z:0},
- {x:Number.MAX_SAFE_INTEGER,z:3},{x:32,z:0},{x:0,z:26}]){
+ {x:Number.MAX_SAFE_INTEGER,z:3},{x:world.width-2,z:0},{x:0,z:world.height-2}]){
  assert.equal(assessIslandLodgePlacement(s,bad).code,'invalid-origin');
 }
 for(const state of [
@@ -87,12 +87,12 @@ for(const state of [
  assert.notEqual(assessIslandLodgePlacement(state,origin).code,'placeable');
  assert.equal(JSON.stringify(state),before,'existing occupancies are not trimmed or reparsed away');
 }
-const saturated={...s,customPaths:Object.fromEntries(getIsland(s.seed).tiles.filter(p=>p.terrain==='grass').map(p=>[k(p),'stone']))};
+const saturated={...s,customPaths:Object.fromEntries(world.tiles.filter(p=>p.terrain==='grass').map(p=>[k(p),'stone']))};
 const saturatedSnapshot=JSON.stringify(saturated);
 assert.deepEqual(planIslandLodgePlacement(saturated),{code:'no-site'});
 assert.equal(JSON.stringify(saturated),saturatedSnapshot);
 assert.deepEqual(planIslandLodgePlacement({...s,bambooExpedition:{...s.bambooExpedition,active:{}}}),{code:'away'});
 assert.deepEqual(planIslandLodgePlacement({...s,position:{x:NaN,z:1}}),{code:'invalid-island'});
-assert.equal(typeof getTile(getIsland(s.seed),origin.x,origin.z).terrain,'string');
+assert.equal(typeof getTile(world,origin.x,origin.z).terrain,'string');
 if(process.argv.includes('--json'))console.log(JSON.stringify({seeds:seeds.length,accepted,unavailable,summary},null,2));
 else console.log(`PASS Island lodge survey: ${seeds.length} deterministic islands, ${accepted} safe plans, ${unavailable} safe no-sites; saved geometry and all non-footprint reachable cells preserved`);

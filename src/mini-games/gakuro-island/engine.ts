@@ -1033,8 +1033,11 @@ export function writeIslandSave(state:IslandState):string {
   const cinema=parseCinemaLog(cinemaLog),weatherLab=parseWeatherLabLog(weatherLabLog);
   if(weatherLabLog!==undefined&&!weatherLab||weatherLabSite!==undefined&&!validWeatherLabSite(weatherLabSite))throw new Error('Invalid weather lab data');
   if(cinemaLog!==undefined&&!cinema||cinemaSite!==undefined&&!validCinemaSite(cinemaSite))throw new Error('Invalid cinema data');
-  const bookmark=parseIslandLodgeBookmark(lodgeBookmark,WIDTH,HEIGHT);
-  const construction=parseIslandLodgeConstruction(lodgeConstruction,WIDTH,HEIGHT);
+  // A saved bookmark can point into the enlarged map. Use the same world
+  // bounds as the reader so an unrelated edit cannot silently drop it.
+  const lodgeBounds=lodgeBookmark!==undefined||lodgeConstruction!==undefined?getIslandForState(state):{width:WIDTH,height:HEIGHT};
+  const bookmark=parseIslandLodgeBookmark(lodgeBookmark,lodgeBounds.width,lodgeBounds.height);
+  const construction=parseIslandLodgeConstruction(lodgeConstruction,lodgeBounds.width,lodgeBounds.height);
   const stay=construction?parseIslandLodgeStay(lodgeStay):undefined;
   const stayHistory=stay&&Array.isArray(lodgeStayHistory)?islandLodgeStayHistory(stay,lodgeStayHistory):undefined;
   const souvenir=construction?parseLodgeSouvenir(lodgeSouvenir):undefined;
