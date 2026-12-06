@@ -79780,6 +79780,360 @@
       },
       "reference_sha256": "11520ad996bc7e8c1b5ad76fade0d60cf68612508f80f8c1e43d183b49e12d52",
       "sha256": "197af51b76d0a59463b95ce6de5d4491f5ca368cdb6c89257abd1087facd643d"
+    },
+    "vacation-hs_49-attack": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "text": "接続完了。お前の隙に侵入する。",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 1512576136,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "接続完了。お前の隙に侵入する。",
+      "raw": {
+        "passed": true,
+        "transcript": "接続完了 お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.14331869781017303,
+        "peak": 0.9972426891326904,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8692629933357239
+          },
+          {
+            "text": "続",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.9989805817604065
+          },
+          {
+            "text": "完了",
+            "start": 0.68,
+            "end": 1.44,
+            "probability": 0.9743425250053406
+          },
+          {
+            "text": " お",
+            "start": 1.44,
+            "end": 2.08,
+            "probability": 0.22638650238513947
+          },
+          {
+            "text": "前",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.9429893493652344
+          },
+          {
+            "text": "の",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9904088973999023
+          },
+          {
+            "text": "好",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.7751671671867371
+          },
+          {
+            "text": "き",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9993409514427185
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.9931430816650391
+          },
+          {
+            "text": "侵",
+            "start": 2.78,
+            "end": 3.0,
+            "probability": 0.9680283665657043
+          },
+          {
+            "text": "入",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.999592125415802
+          },
+          {
+            "text": "する",
+            "start": 3.2,
+            "end": 3.38,
+            "probability": 0.9881694316864014
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "接続完了 お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.11410067230463028,
+        "peak": 0.7781242728233337,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8818879127502441
+          },
+          {
+            "text": "続",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.9992150068283081
+          },
+          {
+            "text": "完了",
+            "start": 0.68,
+            "end": 1.44,
+            "probability": 0.9767424464225769
+          },
+          {
+            "text": " お",
+            "start": 1.44,
+            "end": 2.08,
+            "probability": 0.23632727563381195
+          },
+          {
+            "text": "前",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.93654865026474
+          },
+          {
+            "text": "の",
+            "start": 2.2,
+            "end": 2.42,
+            "probability": 0.9902790188789368
+          },
+          {
+            "text": "好",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.8105636835098267
+          },
+          {
+            "text": "き",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9992895126342773
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.9919289350509644
+          },
+          {
+            "text": "侵",
+            "start": 2.78,
+            "end": 3.0,
+            "probability": 0.9692038595676422
+          },
+          {
+            "text": "入",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.9995545744895935
+          },
+          {
+            "text": "する",
+            "start": 3.2,
+            "end": 3.38,
+            "probability": 0.9860787987709045
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "35ce5700b0eaae6bb7cfff457772399a0674e14d395934dcfa22cb6130959c96"
+    },
+    "vacation-mg_06-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "text": "棘は陸だけに生えると思った？",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1847350764,
+      "seconds": 2.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘は陸だけに生えると思った？",
+      "raw": {
+        "passed": true,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "とげはりくだけにはえるとおもった",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.1410774439573288,
+        "peak": 0.80093914270401,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.32004332542419434
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9941045641899109
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9819114804267883
+          },
+          {
+            "text": "陸",
+            "start": 0.7,
+            "end": 1.0,
+            "probability": 0.8800617754459381
+          },
+          {
+            "text": "だけ",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9894208908081055
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9511468410491943
+          },
+          {
+            "text": "生",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9299907088279724
+          },
+          {
+            "text": "える",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.9955354928970337
+          },
+          {
+            "text": "と思",
+            "start": 1.76,
+            "end": 2.1,
+            "probability": 0.9868179559707642
+          },
+          {
+            "text": "った?",
+            "start": 2.1,
+            "end": 2.5,
+            "probability": 0.9931851029396057
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "とげはりくだけにはえるとおもった",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.10955104231834412,
+        "peak": 0.6343045234680176,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.31449922919273376
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9940595626831055
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9826420545578003
+          },
+          {
+            "text": "陸",
+            "start": 0.7,
+            "end": 1.0,
+            "probability": 0.8760168552398682
+          },
+          {
+            "text": "だけ",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9907543659210205
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9543488621711731
+          },
+          {
+            "text": "生",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9379749298095703
+          },
+          {
+            "text": "える",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.9964526891708374
+          },
+          {
+            "text": "と思",
+            "start": 1.76,
+            "end": 2.1,
+            "probability": 0.9870981574058533
+          },
+          {
+            "text": "った?",
+            "start": 2.1,
+            "end": 2.5,
+            "probability": 0.9919489622116089
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "df4dbb2f74a380e00044b22825d95ba095a87654c7e43c3a157cbb0cc47f48c9"
     }
   },
   "references": {
@@ -426045,7 +426399,361 @@
       },
       "reference_sha256": "f1a8e3e56ceee972ffd30e3083df5ba6efcfcd47b1125aa38ac540b202226573",
       "sha256": "c49a305209859b8c839b1c05f93328a7cc289f91814927b4298267b18b3bec38"
+    },
+    "vacation-hs_49-attack-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "text": "接続完了。お前の隙に侵入する。",
+      "speaker": "ENEMY_VACATION_HS_49",
+      "gender": "male",
+      "seed": 1512576136,
+      "seconds": 3.49,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は海辺の電算ハッカー。外見は海辺の電算ハッカー。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "接続完了。お前の隙に侵入する。",
+      "raw": {
+        "passed": true,
+        "transcript": "接続完了 お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.14331869781017303,
+        "peak": 0.9972426891326904,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8692629933357239
+          },
+          {
+            "text": "続",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.9989805817604065
+          },
+          {
+            "text": "完了",
+            "start": 0.68,
+            "end": 1.44,
+            "probability": 0.9743425250053406
+          },
+          {
+            "text": " お",
+            "start": 1.44,
+            "end": 2.08,
+            "probability": 0.22638650238513947
+          },
+          {
+            "text": "前",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.9429893493652344
+          },
+          {
+            "text": "の",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9904088973999023
+          },
+          {
+            "text": "好",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.7751671671867371
+          },
+          {
+            "text": "き",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9993409514427185
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.9931430816650391
+          },
+          {
+            "text": "侵",
+            "start": 2.78,
+            "end": 3.0,
+            "probability": 0.9680283665657043
+          },
+          {
+            "text": "入",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.999592125415802
+          },
+          {
+            "text": "する",
+            "start": 3.2,
+            "end": 3.38,
+            "probability": 0.9881694316864014
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "接続完了 お前の好きに侵入する",
+        "reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "expected_reading": "せつぞくかんりょうおまえのすきにしんにゅうする",
+        "exact": true,
+        "duration": 3.49,
+        "rms": 0.11410067230463028,
+        "peak": 0.7781242728233337,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "接",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.8818879127502441
+          },
+          {
+            "text": "続",
+            "start": 0.44,
+            "end": 0.68,
+            "probability": 0.9992150068283081
+          },
+          {
+            "text": "完了",
+            "start": 0.68,
+            "end": 1.44,
+            "probability": 0.9767424464225769
+          },
+          {
+            "text": " お",
+            "start": 1.44,
+            "end": 2.08,
+            "probability": 0.23632727563381195
+          },
+          {
+            "text": "前",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.93654865026474
+          },
+          {
+            "text": "の",
+            "start": 2.2,
+            "end": 2.42,
+            "probability": 0.9902790188789368
+          },
+          {
+            "text": "好",
+            "start": 2.42,
+            "end": 2.52,
+            "probability": 0.8105636835098267
+          },
+          {
+            "text": "き",
+            "start": 2.52,
+            "end": 2.62,
+            "probability": 0.9992895126342773
+          },
+          {
+            "text": "に",
+            "start": 2.62,
+            "end": 2.78,
+            "probability": 0.9919289350509644
+          },
+          {
+            "text": "侵",
+            "start": 2.78,
+            "end": 3.0,
+            "probability": 0.9692038595676422
+          },
+          {
+            "text": "入",
+            "start": 3.0,
+            "end": 3.2,
+            "probability": 0.9995545744895935
+          },
+          {
+            "text": "する",
+            "start": 3.2,
+            "end": 3.38,
+            "probability": 0.9860787987709045
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.46,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
+      "sha256": "35ce5700b0eaae6bb7cfff457772399a0674e14d395934dcfa22cb6130959c96"
+    },
+    "vacation-mg_06-spawn-r2-0": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "text": "棘は陸だけに生えると思った？",
+      "speaker": "ENEMY_VACATION_MG_06",
+      "gender": "male",
+      "seed": 1847350764,
+      "seconds": 2.93,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は緑海の茨庭魔導士。外見は緑海の茨庭魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "棘は陸だけに生えると思った？",
+      "raw": {
+        "passed": true,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "とげはりくだけにはえるとおもった",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.1410774439573288,
+        "peak": 0.80093914270401,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.32004332542419434
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9941045641899109
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9819114804267883
+          },
+          {
+            "text": "陸",
+            "start": 0.7,
+            "end": 1.0,
+            "probability": 0.8800617754459381
+          },
+          {
+            "text": "だけ",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9894208908081055
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9511468410491943
+          },
+          {
+            "text": "生",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9299907088279724
+          },
+          {
+            "text": "える",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.9955354928970337
+          },
+          {
+            "text": "と思",
+            "start": 1.76,
+            "end": 2.1,
+            "probability": 0.9868179559707642
+          },
+          {
+            "text": "った?",
+            "start": 2.1,
+            "end": 2.5,
+            "probability": 0.9931851029396057
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "トゲは陸だけに生えると思った?",
+        "reading": "とげはりくだけにはえるとおもった",
+        "expected_reading": "とげはりくだけにはえるとおもった",
+        "exact": true,
+        "duration": 2.93,
+        "rms": 0.10955104231834412,
+        "peak": 0.6343045234680176,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ト",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.31449922919273376
+          },
+          {
+            "text": "ゲ",
+            "start": 0.44,
+            "end": 0.54,
+            "probability": 0.9940595626831055
+          },
+          {
+            "text": "は",
+            "start": 0.54,
+            "end": 0.7,
+            "probability": 0.9826420545578003
+          },
+          {
+            "text": "陸",
+            "start": 0.7,
+            "end": 1.0,
+            "probability": 0.8760168552398682
+          },
+          {
+            "text": "だけ",
+            "start": 1.0,
+            "end": 1.3,
+            "probability": 0.9907543659210205
+          },
+          {
+            "text": "に",
+            "start": 1.3,
+            "end": 1.44,
+            "probability": 0.9543488621711731
+          },
+          {
+            "text": "生",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.9379749298095703
+          },
+          {
+            "text": "える",
+            "start": 1.6,
+            "end": 1.76,
+            "probability": 0.9964526891708374
+          },
+          {
+            "text": "と思",
+            "start": 1.76,
+            "end": 2.1,
+            "probability": 0.9870981574058533
+          },
+          {
+            "text": "った?",
+            "start": 2.1,
+            "end": 2.5,
+            "probability": 0.9919489622116089
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.54,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "37f9ff19f9a7c96c1e82fa4da2e1dd006ef3eb4ee5e0a6b3ae3fc54a1805d58e",
+      "sha256": "df4dbb2f74a380e00044b22825d95ba095a87654c7e43c3a157cbb0cc47f48c9"
     }
   },
-  "remaining": 366
+  "remaining": 364
 }
