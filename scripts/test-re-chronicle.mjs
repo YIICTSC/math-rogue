@@ -6,7 +6,9 @@ import {
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
 } from '../src/mini-games/re-chronicle/save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, LIBRARY_ARCHIVE, PRISM_GATE, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
+import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CLOCK_GEAR_PERIOD, CLOCK_SHUTTER, LIBRARY_ARCHIVE,
+  PHASE_GRATE, PHASE_MEMORY, PRISM_GATE, STAR_RELAYS, WALL_KICK_MEMORY,
+  canUsePassage, clockShutterAt, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { PRISM_HP, PRISM_X, makePrism, strikePrism, stepPrism } from '../src/mini-games/re-chronicle/boss.ts';
 
 const game = createChronicle(newChronicleProgress());
@@ -349,6 +351,76 @@ for(let i=0;i<350&&game.guardian;i++)step({attack:game.player.attack===0});
 assert(game.progress.lanternDefeated);
 assert.equal(game.guardian,null);
 assert.equal(createChronicle(game.progress).guardian,null);
+const beforeTower=structuredClone(game.progress);
+const towerEntry=ROOMS.elcion.passages.find(p=>p.link==='clockGate');
+assert(!canUsePassage({...game.progress,lanternDefeated:false},towerEntry));
+walkTo(towerEntry.at.x);
+step({interact:true});
+assert.equal(game.progress.room,'clocktower');
+assert(!canUsePassage(game.progress,ROOMS.clocktower.passages[1]));
+assert(game.cameraY>170,'The tower entrance is at the bottom of the shaft');
+
+const [lift,tram]=ROOMS.clocktower.movingPlatforms;
+const waitFor=(condition,moves={},limit=620)=>{
+  for(let i=0;i<limit&&!condition();i++)step(moves);
+  assert(condition(),`Route failed at ${Math.round(game.player.x)},${Math.round(game.player.y)} (tick ${game.tick})`);
+};
+assert.deepEqual(movingPlatformAt(lift,0),movingPlatformAt(lift,lift.period));
+assert.deepEqual(movingPlatformAt(tram,0),movingPlatformAt(tram,tram.period));
+const descending=createChronicle(game.progress);
+descending.tick=245;
+const [liftX,liftY]=movingPlatformAt(lift,descending.tick);
+Object.assign(descending.player,{x:liftX+42,y:liftY,grounded:true});
+for(let i=0;i<30;i++)stepChronicle(descending,neutralInput);
+assert(descending.player.grounded);
+assert(descending.player.y>liftY);
+assert.equal(descending.player.y,movingPlatformAt(lift,descending.tick)[1]);
+walkTo(291);hold(8);
+waitFor(()=>game.tick%lift.period===0);
+step({jump:true,heldJump:true,direction:1});
+approach(367,39);
+assert.equal(game.player.y,movingPlatformAt(lift,game.tick)[1],'Land on the rising lift');
+waitFor(()=>game.player.y<=275);
+walkTo(595);
+assert.equal(game.player.y,275,'Step off the lift onto the maintenance catwalk');
+hold(7);
+waitFor(()=>game.tick%tram.period===0);
+step({jump:true,heldJump:true,direction:1});
+approach(685,40);
+assert.equal(game.player.y,movingPlatformAt(tram,game.tick)[1],'Land on the outbound inspection trolley');
+waitFor(()=>game.player.x>943);
+walkTo(1109);
+assert.equal(game.player.y,272,'The trolley carries the rider onto the far catwalk');
+
+walkTo(1143);hold(8);
+waitFor(()=>game.tick%CLOCK_GEAR_PERIOD===110);
+assert.equal(clockShutterAt(game.tick,game.player),'closed');
+hold(12,{direction:1});
+assert.equal(game.player.x,CLOCK_SHUTTER[0]-9);
+assert.equal(clockShutterAt(game.tick,{ x:CLOCK_SHUTTER[0]+8,y:272 }),'warning','An occupied shutter stays open');
+waitFor(()=>clockShutterAt(game.tick,game.player)==='open');
+walkTo(PHASE_MEMORY.x);hold(8);
+assert.equal(interactionAt(game),'phaseDash');
+
+const beforePhase=createChronicle(game.progress);
+Object.assign(beforePhase.player,{x:1379,y:272,face:1,grounded:true});
+for(let i=0;i<15;i++)stepChronicle(beforePhase,{...neutralInput,direction:1,dash:i===0});
+assert.equal(beforePhase.player.x,PHASE_GRATE[0]-9,'An ordinary dash stops at the phase grate');
+step({interact:true});
+assert(game.progress.phaseDash);
+const crossing=createChronicle(game.progress);
+Object.assign(crossing.player,{x:1315,y:272,face:1,grounded:true});
+for(let i=0;i<20;i++)stepChronicle(crossing,{...neutralInput,dash:i===0});
+assert(crossing.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+9,'A dash that reaches the grate on its final ticks finishes crossing');
+walkTo(1380);hold(9);
+step({dash:true,direction:1});
+hold(11,{direction:1});
+assert.equal(game.burst?.kind,'phase');
+assert(game.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+9);
+walkTo(ROOMS.clocktower.passages[1].at.x);
+step({interact:true});
+assert.equal(game.progress.room,'elcion');
+assert(game.progress.discovered.includes('clockReturn'));
 assert(canUsePassage(game.progress,ROOMS.elcion.passages[1]));
 walkTo(ROOMS.elcion.passages[1].at.x);
 step({interact:true});
@@ -414,8 +486,11 @@ storage.set(CHRONICLE_SAVE_KEY, JSON.stringify(v4));
 const oldLibrary=readChronicleSave();
 assert(oldLibrary.visited.includes('library') && oldLibrary.archiveMemory && oldLibrary.canopySeed);
 assert(!oldLibrary.visited.includes('elcion') && !oldLibrary.discovered.includes('elcionGate'));
+storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...beforeTower, phaseDash:undefined, version:5 }));
+assert.equal(readChronicleSave()?.lanternDefeated,true);
+assert.equal(readChronicleSave()?.phaseDash,false);
 storage.set(CHRONICLE_SAVE_KEY, JSON.stringify({ ...v4, leap: false }));
 assert.equal(readChronicleSave(), null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE Elcion traverse, both Lantern attacks, east gate, previous routes and bosses, and v1–v5 saves.');
+console.log('PASS RE:CHRONICLE tower lifts, gear timing, Phase Dash, tower return, previous encounters, and v1–v6 saves.');

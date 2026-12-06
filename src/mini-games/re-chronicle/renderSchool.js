@@ -4,11 +4,12 @@ import {
   loopBlink, makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
-import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, ROOMS, WALL_KICK_MEMORY, canUsePassage } from './world';
+import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, WALL_KICK_MEMORY, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
 import { libraryRamps, buildLibrary, drawClimbWalls, drawLibrary } from './renderLibrary';
 import { elcionRamps, buildElcion, drawElcion, drawClockworkLantern } from './renderElcion';
+import { clocktowerRamps, buildClocktower, drawClocktower } from './renderClocktower';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
 const moss = [0x142829, 0x29493e, 0x416352, 0x628266, 0x8aa577];
@@ -27,7 +28,7 @@ const rampName = 're-chronicle-school';
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps] }));
+registerPalette(rampName, buildPalette({ ramps: [stone, moss, bronze, ether, skin, coat, hair, trousers, redHair, starCoat, starBoots, twilight, sparks, ...basementRamps, ...deepRamps, ...libraryRamps, ...elcionRamps, ...clocktowerRamps] }));
 
 const layers = [
   { name: 'horizon', z: .86, parallax: .22, occ: 0 },
@@ -65,6 +66,9 @@ const libraryEnv={...schoolEnv,ambient:{near:[.27,.25,.40],far:[.31,.27,.48]},
 const elcionEnv={...schoolEnv,ambient:{near:[.35,.34,.46],far:[.43,.36,.53]},
   sun:{dir:[.68,.76],color:[1,.76,.62],intensity:.72},
   fog:{near:[.061,.043,.073],far:[.16,.094,.136],start:.60,strength:.21}};
+const clocktowerEnv={...schoolEnv,ambient:{near:[.27,.30,.44],far:[.32,.28,.46]},
+  sun:{dir:[.48,.86],color:[1,.67,.48],intensity:.69},
+  fog:{near:[.045,.04,.08],far:[.105,.074,.146],start:.64,strength:.23}};
 const arch = (x, y, w, h) => {
   const shoulder=Math.min(20,Math.floor(w/3));
   return [[x,y+h],[x,y+24],[x+5,y+8],[x+shoulder,y],
@@ -242,7 +246,7 @@ function crystal(r,x,y,t,active){
 
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
-  const large=kind==='shatter', color=kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
+  const large=kind==='shatter', color=kind==='phase'?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
   const alpha=Math.max(0,1-age/(large?31:19));
   if(!alpha)return;
   const fx=r.fx.style({blend:'add',lit:false,z:.31});
@@ -429,16 +433,16 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
       const underground=progress.room==='basement', library=progress.room==='library', elcion=progress.room==='elcion';
-      const deep=progress.room==='cavern'||progress.room==='tree';
+      const deep=progress.room==='cavern'||progress.room==='tree', clocktower=progress.room==='clocktower';
       if(progress.room!==current){
         current=progress.room;
-        const scene=baked.get(current) ?? (elcion?buildElcion(viewWidth,VIEW_HEIGHT):library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
+        const scene=baked.get(current) ?? (clocktower?buildClocktower(viewWidth,VIEW_HEIGHT):elcion?buildElcion(viewWidth,VIEW_HEIGHT):library?buildLibrary(viewWidth,VIEW_HEIGHT):underground?buildBasement(viewWidth,VIEW_HEIGHT):
           deep?buildDeepWorld(current,viewWidth,VIEW_HEIGHT):buildSchool(current,panorama,viewWidth));
         // Keep only the current room and the most recent room for immediate backtracking.
         baked.delete(current);
         baked.set(current,scene);
         if(baked.size>2)baked.delete(baked.keys().next().value);
-        renderer.setEnvironment(elcion?elcionEnv:library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
+        renderer.setEnvironment(clocktower?clocktowerEnv:elcion?elcionEnv:library?libraryEnv:underground?basementEnv:current==='cavern'?cavernEnv:current==='tree'?treeEnv:schoolEnv);
         renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
@@ -455,6 +459,9 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         if(memory)crystal(r,memory.x,memory.y-24,t,true);
       }else if(elcion){
         drawElcion(r,game,viewWidth,motion);
+      }else if(clocktower){
+        drawClocktower(r,game,viewWidth,VIEW_HEIGHT,motion);
+        if(!progress.phaseDash)crystal(r,PHASE_MEMORY.x,PHASE_MEMORY.y-24,t,true);
       }else if(deep){
         drawDeepWorld(r,game,viewWidth,motion);
       }else{
@@ -491,6 +498,11 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       }
       if(progress.hero==='akari')drawAkari(r,akari,player,t,motion);
       else drawActor(r,ronin,player,t,motion);
+      if(player.dash&&progress.phaseDash){
+        fx.style({blend:'add',lit:false,z:.357});
+        fx.band(player.x-3*player.face,player.y-16,player.x-38*player.face,player.y-13,8,1,0x8fe7ed,.57);
+        if(motion)fx.band(player.x-6*player.face,player.y-22,player.x-48*player.face,player.y-18,3,1,0x9fbde5,.49);
+      }
       drawProjectiles(r,star,wave,elcion);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();

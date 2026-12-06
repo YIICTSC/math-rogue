@@ -2,7 +2,13 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from '.
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
-export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern';
+export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase';
+export type MovingPlatform = {
+  from: Point;
+  to: Point;
+  width: number;
+  period: number;
+};
 export type Passage = {
   link: RouteId;
   at: Point;
@@ -16,6 +22,7 @@ export type Room = {
   height?: number;
   climbWalls?: readonly Block[];
   oneWayPlatforms?: readonly Block[];
+  movingPlatforms?: readonly MovingPlatform[];
   platforms: Block[];
   save: Point;
   passages: Passage[];
@@ -23,6 +30,7 @@ export type Room = {
 };
 export const BASEMENT_GATE: Block = [1076, 115, 25, 185];
 export const CHRONICLE_BODY_HEIGHT = 31;
+export const CHRONICLE_HALF_BODY = 9;
 export const PRISM_GATE: Block = [1338, 0, 28, 300];
 export const AKARI_MEETING: Point = { x: 284, y: 300 };
 export const WALL_KICK_MEMORY = { x: 414, y: 600 };
@@ -32,6 +40,10 @@ export const CITY_LANTERN = { x: 1190, y: 300 };
 export const LANTERN_SWEEP = 78;
 export const LANTERN_HEIGHT = 52;
 export const LANTERN_SHOT = { offset: 20, speed: 7, ticks: 39 } as const;
+export const PHASE_MEMORY = { x: 1301, y: 272 };
+export const CLOCK_SHUTTER: Block = [1159, 144, 24, 138];
+export const PHASE_GRATE: Block = [1396, 0, 27, 290];
+export const CLOCK_GEAR_PERIOD = 168;
 export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
@@ -103,12 +115,43 @@ export const ROOMS: Record<RoomId, Room> = {
     passages: [
       { link: 'elcionGate', at: { x: 76, y: 300 }, to: 'library', spawn: { x: 978, y: 214 } },
       { link: 'elcionReturn', at: { x: 1669, y: 300 }, to: 'library', spawn: { x: 1047, y: 214 }, requires: 'lantern' },
+      { link: 'clockGate', at: { x: 1724, y: 300 }, to: 'clocktower', spawn: { x: 139, y: 500 }, requires: 'lantern' },
+      { link: 'clockReturn', at: { x: 1562, y: 300 }, to: 'clocktower', spawn: { x: 1494, y: 272 }, requires: 'phase' },
     ],
     platforms: [[343, 252, 75, 13], [440, 210, 65, 12], [550, 139, 128, 14],
       [777, 205, 135, 12], [992, 240, 83, 12], [1309, 224, 100, 13], [1450, 174, 127, 14]],
     climbWalls: [[515, 137, 35, 163], [726, 164, 26, 100]],
   },
+  clocktower: {
+    width: 1680, height: 580, floor: 500, save: { x: 209, y: 500 },
+    passages: [
+      { link: 'clockGate', at: { x: 75, y: 500 }, to: 'elcion', spawn: { x: 1623, y: 300 } },
+      { link: 'clockReturn', at: { x: 1555, y: 272 }, to: 'elcion', spawn: { x: 1515, y: 300 }, requires: 'phase' },
+    ],
+    platforms: [[425, 275, 221, 15], [1050, 272, 556, 18]],
+    movingPlatforms: [
+      { from: { x: 318, y: 468 }, to: { x: 318, y: 273 }, width: 108, period: 360 },
+      { from: { x: 640, y: 270 }, to: { x: 944, y: 270 }, width: 110, period: 400 },
+    ],
+  },
 };
+
+export function movingPlatformAt({ from, to, width, period }: MovingPlatform, tick: number): Block {
+  const phase = ((tick % period + period) % period) / period;
+  const distance = 1 - Math.abs(2 * phase - 1);
+  const t = Math.min(1, Math.max(0, (distance-.16)/.68));
+  return [Math.round(from.x+(to.x-from.x)*t), Math.round(from.y+(to.y-from.y)*t), width, 12];
+}
+
+export function clockShutterAt(tick: number, player: Point): 'open' | 'warning' | 'closed' {
+  const [x, y, w, h] = CLOCK_SHUTTER;
+  const inGate = player.x > x-CHRONICLE_HALF_BODY && player.x < x+w+CHRONICLE_HALF_BODY
+    && player.y > y && player.y-CHRONICLE_BODY_HEIGHT < y+h;
+  const cycle=tick % CLOCK_GEAR_PERIOD;
+  if (cycle < 76) return 'open';
+  if (cycle < 99 || inGate) return 'warning';
+  return 'closed';
+}
 
 export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
   switch (passage.requires) {
@@ -119,6 +162,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'archive': return progress.treeMemory;
     case 'index': return progress.archiveMemory;
     case 'lantern': return progress.lanternDefeated;
+    case 'phase': return progress.phaseDash;
     default: return true;
   }
 }

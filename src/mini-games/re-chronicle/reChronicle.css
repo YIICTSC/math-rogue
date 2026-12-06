@@ -33,6 +33,7 @@
 .re-chronicle button.rc-primary { border-color:#edc098;background:#f1bf93;color:#211624;font-weight:750; }
 .re-chronicle button.rc-primary:hover { background:#ffdaae; }
 .rc-title {
+  box-sizing:border-box;
   min-height:100%;
   display:grid;
   grid-template-rows:auto 1fr;
@@ -53,6 +54,7 @@
 .rc-title-actions {display:flex;gap:9px;flex-wrap:wrap;}
 .rc-title-actions button {min-width:9.4rem;min-height:46px;text-shadow:none;}
 .rc-field {
+  box-sizing:border-box;
   height:100%;
   min-height:0;
   display:grid;
@@ -137,6 +139,7 @@
   color:#ffddaa; font-size:clamp(.68rem,2.6vw,.9rem); pointer-events:none;
 }
 .rc-map {
+  box-sizing:border-box;
   position:absolute;inset:0;z-index:4;overflow:auto;padding:clamp(8px,2vw,21px);
   display:grid;align-items:start;grid-template-rows:auto auto 1fr;gap:6px;
   background:#1b1c2bf7;color:#fae5cd;

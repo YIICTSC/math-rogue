@@ -1,5 +1,7 @@
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
-import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CITY_LANTERN, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PRISM_GATE, ROOMS, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage, type Block, type Point } from './world.ts';
+import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
+  CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
+  PRISM_GATE, ROOMS, STAR_RELAYS, WALL_KICK_MEMORY, canUsePassage, clockShutterAt, movingPlatformAt, type Block, type Point } from './world.ts';
 import { makePrism, PRISM_X, stepPrism, strikePrism, type Prism, type PrismStrike } from './boss.ts';
 export { ROOMS } from './world.ts';
 
@@ -7,7 +9,6 @@ export const VIEW_WIDTH = 640;
 export const VIEW_HEIGHT = 360;
 export const PORTRAIT_WIDTH = 420;
 export const TICK_RATE = 60;
-const HALF_BODY = 9;
 const RUN_SPEED = 3.25;
 const JUMP_SPEED = -8.7;
 const GRAVITY = .50;
@@ -44,13 +45,14 @@ type Guardian = Point & {
 export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
-  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'lanternDefeated';
+  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
+  | 'canopySeed' | 'lanternDefeated' | 'phaseDash';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
-  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed';
-type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick'; age: number };
+  | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash';
+type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase'; age: number };
 export type Game = {
   progress: ChronicleProgress;
   player: Actor;
@@ -75,6 +77,9 @@ const solids = Object.fromEntries(Object.entries(ROOMS).map(([id, room])=>[
 ])) as Record<RoomId, Block[]>;
 const basementClosed: Block[] = [...solids.basement, BASEMENT_GATE];
 const cavernClosed: Block[] = [...solids.cavern, PRISM_GATE];
+const towerClosed: Block[] = [...solids.clocktower, CLOCK_SHUTTER];
+const towerGrated: Block[] = [...solids.clocktower, PHASE_GRATE];
+const towerSealed: Block[] = [...towerClosed, PHASE_GRATE];
 const root = { x: 777, y: 300, hp: 3 };
 function guardianAt(progress: ChronicleProgress): Guardian | null {
   if (progress.room === 'basement' && !progress.rootDefeated) {
@@ -144,6 +149,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (passage.requires === 'archive' && !canUsePassage(progress, passage)) return 'archiveLocked';
     if (passage.requires === 'index' && !canUsePassage(progress, passage)) return 'indexLocked';
     if (passage.requires === 'lantern' && !canUsePassage(progress, passage)) return 'lanternLocked';
+    if (passage.requires === 'phase' && !canUsePassage(progress, passage)) return 'phaseLocked';
     return 'passage';
   }
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
@@ -152,6 +158,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (progress.wallKick && !progress.archiveMemory && near(player, LIBRARY_ARCHIVE, 31)) return 'archiveMemory';
   }
   if (progress.room === 'tree' && progress.wallKick && !progress.canopySeed && near(player, CANOPY_SEED, 25) && player.y <= 67) return 'canopySeed';
+  if (progress.room === 'clocktower' && !progress.phaseDash && near(player, PHASE_MEMORY, 31)) return 'phaseDash';
   if (room.memory && near(player, room.memory, 31)) {
     if (progress.room === 'hall' && !progress.recovered) return progress.leap ? 'memory' : 'locked';
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
@@ -191,6 +198,7 @@ function interact(game: Game) {
     case 'treeMemory': game.progress.treeMemory = true; game.saveNeeded = true; tell(game, 'treeMemory'); break;
     case 'wallKick': game.progress.wallKick = true; game.saveNeeded = true; tell(game, 'wallKick'); break;
     case 'archiveMemory': game.progress.archiveMemory = true; game.saveNeeded = true; tell(game, 'archiveMemory'); break;
+    case 'phaseDash': game.progress.phaseDash = true; game.saveNeeded = true; tell(game, 'phaseDash'); break;
     case 'canopySeed':
       game.progress.canopySeed = true;
       game.player.hearts++;
@@ -200,6 +208,7 @@ function interact(game: Game) {
     case 'archiveLocked':
     case 'indexLocked':
     case 'lanternLocked':
+    case 'phaseLocked':
     case 'locked':
     case 'hatchLocked':
     case 'sluiceLocked':
@@ -210,23 +219,51 @@ function interact(game: Game) {
   }
 }
 
-function currentBlocks(progress: ChronicleProgress) {
+function currentBlocks(game: Game, phase = false) {
+  const { progress, tick, player }=game;
   if (progress.room === 'basement' && progress.relays !== ALL_RELAYS) return basementClosed;
   if (progress.room === 'cavern' && !progress.prismDefeated) return cavernClosed;
+  if (progress.room === 'clocktower') {
+    const closed = clockShutterAt(tick,player) === 'closed';
+    if (closed) return phase ? towerClosed : towerSealed;
+    if (!phase) return towerGrated;
+  }
   return solids[progress.room];
 }
 
-function moveActor(p: Actor, progress: ChronicleProgress) {
-  const blocks = currentBlocks(progress);
-  const room = progress.room;
+function moveActor(game: Game, dashMoving: boolean) {
+  const { player:p, progress, tick }=game;
+  const room = ROOMS[progress.room];
+  const phase = dashMoving && progress.phaseDash;
+  const blocks = currentBlocks(game,phase);
+  const moving = room.movingPlatforms?.map(platform => ({
+    last: movingPlatformAt(platform,tick-1), next: movingPlatformAt(platform,tick),
+  })) ?? [];
+  const oldY=p.y;
+  const supporting=p.grounded ? moving.find(({last:[x,y,w]}) =>
+    Math.abs(p.y-y)<.01 && p.x+HALF_BODY>x && p.x-HALF_BODY<x+w) : undefined;
+  const carryX=supporting ? supporting.next[0]-supporting.last[0] : 0;
+  if (supporting) p.y+=supporting.next[1]-supporting.last[1];
   const beforeX=p.x;
-  p.x=clamp(p.x+p.vx,HALF_BODY,ROOMS[room].width-HALF_BODY);
+  const horizontal=p.vx+carryX;
+  p.x=clamp(p.x+horizontal,HALF_BODY,room.width-HALF_BODY);
   for (const [x,y,w,h] of blocks){
     if (p.y<=y || p.y-CHRONICLE_BODY_HEIGHT>=y+h) continue;
-    if (p.vx>0 && beforeX+HALF_BODY<=x && p.x+HALF_BODY>x){p.x=x-HALF_BODY;p.vx=0;p.dash=0;}
-    if (p.vx<0 && beforeX-HALF_BODY>=x+w && p.x-HALF_BODY<x+w){p.x=x+w+HALF_BODY;p.vx=0;p.dash=0;}
+    if (horizontal>0 && beforeX+HALF_BODY<=x && p.x+HALF_BODY>x){p.x=x-HALF_BODY;p.vx=0;p.dash=0;}
+    if (horizontal<0 && beforeX-HALF_BODY>=x+w && p.x-HALF_BODY<x+w){p.x=x+w+HALF_BODY;p.vx=0;p.dash=0;}
   }
-  const beforeY=p.y;
+  if (phase && progress.room === 'clocktower') {
+    const [x,y,w,h]=PHASE_GRATE;
+    if (p.y > y && p.y-CHRONICLE_BODY_HEIGHT < y+h && p.x+HALF_BODY>x && p.x-HALF_BODY<x+w
+      && (p.x-beforeX)*p.face>0) {
+      if (beforeX+HALF_BODY<=x || beforeX-HALF_BODY>=x+w) {
+        game.burst={x:x+w/2,y:p.y-15,kind:'phase',age:0};
+      }
+      // Finish crossing the grate if the dash ends with the body still inside it.
+      if (!p.dash) p.dash=1;
+    }
+  }
+  const beforeY=oldY;
   p.y+=p.vy;
   if(p.y<CHRONICLE_BODY_HEIGHT+2){p.y=CHRONICLE_BODY_HEIGHT+2;p.vy=0;}
   p.grounded=false;
@@ -235,8 +272,13 @@ function moveActor(p: Actor, progress: ChronicleProgress) {
     if (p.vy>=0 && beforeY<=y && p.y>=y){p.y=y;p.vy=0;p.grounded=true;}
     else if (p.vy<0 && beforeY-CHRONICLE_BODY_HEIGHT>=y+h && p.y-CHRONICLE_BODY_HEIGHT<=y+h){p.y=y+h+CHRONICLE_BODY_HEIGHT;p.vy=0;}
   }
-  if(p.vy>=0)for(const [x,y,w] of ROOMS[room].oneWayPlatforms??[]){
+  if(p.vy>=0)for(const [x,y,w] of room.oneWayPlatforms??[]){
     if(p.x+HALF_BODY>x && p.x-HALF_BODY<x+w && beforeY<=y && p.y>=y){
+      p.y=y;p.vy=0;p.grounded=true;
+    }
+  }
+  if(p.vy>=0)for(const { last, next:[x,y,w] } of moving){
+    if (p.x+HALF_BODY>x && p.x-HALF_BODY<x+w && oldY<=last[1] && p.y>=y) {
       p.y=y;p.vy=0;p.grounded=true;
     }
   }
@@ -317,7 +359,7 @@ function advanceStar(game: Game) {
   const star = game.star;
   if (!star) return;
   const next = star.x + star.vx;
-  const blocked = currentBlocks(game.progress).some(([x, y, w, h]) =>
+  const blocked = currentBlocks(game).some(([x, y, w, h]) =>
     star.y >= y && star.y < y + h && crosses(star.x, next, x + w / 2, w / 2));
   if (--star.life === 0 || blocked || next < 0 || next > ROOMS[game.progress.room].width) {
     game.star = null;
@@ -354,7 +396,7 @@ function advanceWave(game: Game) {
   const p = game.player;
   const next = wave.x + wave.vx;
   const city = game.progress.room === 'elcion';
-  if (city && currentBlocks(game.progress).some(([x, y, w, h]) =>
+  if (city && currentBlocks(game).some(([x, y, w, h]) =>
     wave.y >= y && wave.y < y+h && crosses(wave.x, next, x+w/2, w/2))) {
     game.wave = null;
   } else if (!p.invulnerable && (city ? wave.y >= p.y - CHRONICLE_BODY_HEIGHT && wave.y <= p.y : Math.abs(p.y - wave.y) < 25)
@@ -518,14 +560,15 @@ export function stepChronicle(game: Game, input: Input) {
   if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
   if(input.dash && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
   if(input.attack && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
-  if(p.dash>0){p.vx=p.face*7.4;p.vy=0;p.dash--;}
+  const dashMoving=p.dash>0;
+  if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
   else{
     if(!p.hurt&&!p.kickLock)p.vx=ease(p.vx,input.direction*RUN_SPEED,p.grounded?.74:.43);
     if(!input.heldJump && p.vy < -3.5 && !p.hurt && !p.kickLock)p.vy=-3.5;
     p.vy=Math.min(12,p.vy+GRAVITY);
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.
-  moveActor(p,game.progress);
+  moveActor(game,dashMoving);
   advanceStar(game);
   advanceWave(game);
   fight(game);
