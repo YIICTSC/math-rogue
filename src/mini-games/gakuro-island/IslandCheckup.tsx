@@ -7,6 +7,7 @@ export function IslandCheckup({state,lang}:{state:IslandState;lang:0|1|2}) {
   const info=useMemo(()=>islandCheckup(state),[state]);
   const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
   const cards=[
+    {id:'park-days',Icon:Flower2,label:L('公園を片付けた日','Park cleanup days','こうえんを かたづけた ひ'),value:info.parkCleanupDays,hint:L('東地区の公園で、気が向いた日に片付けに参加できます。','Help tidy the east district park whenever you like.','ひがしの こうえんで、すきな ひに おかたづけが できるよ。')},
     {id:'paths',Icon:Route,label:L('手づくりの道','Paths you made','つくった みち'),value:info.paths,detail:L(`道の種類：${info.pathStyles}`,`Path styles: ${info.pathStyles}`,`みちの しゅるい：${info.pathStyles}`),hint:L('地図から道づくりを始められます。','Use the map to start making paths.','ちずから みちづくりが できるよ。')},
     {id:'neighbors',Icon:Flower2,label:L('仲よくなった住民','Neighbors you know','なかよくなった じゅうみん'),value:`${info.neighbors} / ${info.neighborTotal}`,hint:L('住民を見かけたら、話しかけてみよう。','Say hello when you see a neighbor.','じゅうみんに あったら はなしかけて みよう。')},
     {id:'museum',Icon:Landmark,label:L('博物館に寄贈した種類','Kinds donated to the museum','はくぶつかんに おくった しゅるい'),value:`${info.donations} / ${info.donationTotal}`,hint:L('見つけた生き物や化石を展示できます。','Show your wildlife finds and fossils at the museum.','いきものや かせきを てんじ できるよ。')},

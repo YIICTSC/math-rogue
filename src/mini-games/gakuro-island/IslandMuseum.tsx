@@ -1,5 +1,21 @@
+import {IslandMuseumSpace} from './IslandMuseumSpace';
+import type {SpaceCode,SpaceId} from './museumSpaceData';
+import {IslandMuseumHometown} from './IslandMuseumHometown';
+import type {HometownAction,HometownCode} from './museumHometownData';
+import {IslandMuseumDinosaur} from './IslandMuseumDinosaur';
+import type {DinoAction,DinoCode} from './museumDinosaurActions';
+import {IslandMuseumArt} from './IslandMuseumArt';
+import type {MuseumArtAction,MuseumArtCode} from './museumArtActions';
+import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandMuseumDeepSea} from './IslandMuseumDeepSea';
+import type {DeepSeaCode,DeepSeaObservation} from './museumDeepSeaActions';
+import {IslandMuseumTimeline} from './IslandMuseumTimeline';
+import type {IslandHistoryAction,IslandHistoryCode} from './museumIslandHistoryActions';
+import {IslandMuseumGeology} from './IslandMuseumGeology';
+import {GEOLOGY_IDS,type GeologyId} from './museumGeologyData';
+import type {GeologyCode} from './museumGeologyActions';
 import {IslandAquariumLab} from './IslandAquariumLab';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {BookOpen,Bug,Compass,Fish,Landmark,Search,Waves} from 'lucide-react';
 import type {FossilId} from './fossilCatalog';
 import {museumExhibits,museumHabitatExhibits} from './museum';
@@ -12,12 +28,13 @@ import {useGameplayGamepad,PAD} from '../../hooks/useGameplayGamepad';
 import type {IslandPoint,IslandState} from './engine';
 import IslandStick from './IslandStick';
 import './islandMuseum.css';
+import {HABITAT_WATCH,habitatMove} from './museumHabitatMotion';
 import {IslandMuseumObservation} from './IslandMuseumObservation';
 import {IslandMuseumSeaComparison} from './IslandMuseumSeaComparison';
 import type {SeaStarObservation} from './museumObservationCard';
 
 const keys:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
-type MuseumMode='walk'|'counter'|'inspect'|'guide'|'fish-lab';
+type MuseumMode='walk'|'counter'|'inspect'|'guide'|'fish-lab'|'geology'|'history'|'deep'|'art'|'dinosaur'|'hometown'|'space';
 const notes:Record<FossilId,readonly [string,string,string]>={
  'fossil-ammonite':['渦巻きの形と、殻の表面に走る筋を観察しよう。','Look for the spiral shape and ridges on the shell.','うずまきの かたちと、からに ある すじを みてみよう。'],
  'fossil-trilobite':['体を横切る節と、左右の形を見比べよう。','Compare the segments and the two sides.','からだの ふしと、ひだり・みぎの かたちを くらべよう。'],
@@ -26,16 +43,21 @@ const notes:Record<FossilId,readonly [string,string,string]>={
  'fossil-vertebra':['中央の穴と、その周りに出ている突起が目印です。','Look for the central opening and the projections around it.','まんなかの あなと、まわりに でっぱる かたちを みつけよう。']
 };
 
-export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,onStudy,lowQuality}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(room:MuseumRoom,id:ExhibitId)=>void;onObserveSeaStar:(choice:SeaStarObservation)=>boolean;onStudy:()=>void;lowQuality:boolean}){
+export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,onStudy,lowQuality,onGeologyDonate,onHistory,onDeepSea,onArt,onDinosaur,onHometown,onSpace}:{state:IslandState;lang:0|1|2;study:boolean;notice:string;onDonate:(room:MuseumRoom,id:ExhibitId)=>void;onObserveSeaStar:(choice:SeaStarObservation)=>boolean;onStudy:()=>void;lowQuality:boolean;onGeologyDonate:(p:IslandPoint,id:GeologyId)=>GeologyCode;onHistory:(p:IslandPoint,a:IslandHistoryAction)=>IslandHistoryCode;onDeepSea:(a:DeepSeaObservation)=>DeepSeaCode;onArt:(p:IslandPoint,a:MuseumArtAction)=>MuseumArtCode;onDinosaur:(p:IslandPoint,a:DinoAction)=>DinoCode;onHometown:(p:IslandPoint,a:HometownAction)=>HometownCode;onSpace:(p:IslandPoint,id:SpaceId,answer:number)=>SpaceCode}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [mode,setMode]=useState<MuseumMode>('walk'),[selected,setSelected]=useState<ExhibitId|null>(null);
  const [room,setRoom]=useState<MuseumRoom>('fossil');
+ const [watch,setWatch]=useState(false);
+ const watchFocus=useRef<HallStation|null>(null),watchButton=useRef<HTMLButtonElement>(null),watchBack=useRef<HTMLButtonElement>(null);
  const [selectedStation,setSelectedStation]=useState<HallStation|null>(null);
  const stations=MUSEUM_ROOM_STATIONS[room];
  const [position,setPosition]=useState<IslandPoint>(MUSEUM_ENTRY),current=useRef<IslandPoint>(MUSEUM_ENTRY);
  const [renderFallback,setRenderFallback]=useState(false);
  const live=setPosition,stick=useRef({x:0,z:0}),pad=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const canvas=useRef<HTMLDivElement>(null),guideTitle=useRef<HTMLHeadingElement>(null),guideButton=useRef<HTMLButtonElement>(null),labHeading=useRef<HTMLHeadingElement>(null),labButton=useRef<HTMLButtonElement>(null);
+ const spaceButton=useRef<HTMLButtonElement>(null);
+ const artButton=useRef<HTMLButtonElement>(null),dinoButton=useRef<HTMLButtonElement>(null),hometownButton=useRef<HTMLButtonElement>(null);
+ const geologyButton=useRef<HTMLButtonElement>(null),historyButton=useRef<HTMLButtonElement>(null),deepButton=useRef<HTMLButtonElement>(null);
  const refMode=useRef(mode);refMode.current=mode;
  const exhibits=useMemo(()=>room==='fossil'?museumExhibits(state):museumHabitatExhibits(state,room),[room,state.fossilDonations,state.fishDonations,state.insectDonations,state.seaDonations]);
  const guide=useMemo(()=>MUSEUM_ROOMS.map(id=>{
@@ -46,23 +68,33 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
  const donated=useMemo(()=>new Set(exhibits.filter(e=>e.donated).map(e=>e.id)),[exhibits]);
  const findNearby=(pos:IslandPoint)=>stations.filter(s=>s.ids.some(id=>donated.has(id))).slice().sort((a,b)=>museumDistance(a,pos)-museumDistance(b,pos)).find(s=>museumDistance(s,pos)<=(room==='fossil'?1.27:1.64));
  const nearby=findNearby(position);
+ watchFocus.current=watch&&!study&&!renderFallback&&mode==='walk'?nearby??null:null;
+ useEffect(()=>{if(study||renderFallback)setWatch(false);},[study,renderFallback]);
+ const stopWatch=()=>{setWatch(false);requestAnimationFrame(()=>watchButton.current?.focus({preventScroll:true}));};
+ useEffect(()=>{
+  if(!watch)return;
+  watchBack.current?.focus({preventScroll:true});
+  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();stopWatch();}};
+  window.addEventListener('keydown',escape,true);
+  return()=>window.removeEventListener('keydown',escape,true);
+ },[watch]);
  const update=(p:IslandPoint)=>{if(p!==current.current){current.current=p;live(p);}};
  const move=(dx:number,dz:number)=>{update(museumStep(current.current,dx,dz,stations));};
  const stop=()=>{held.current.clear();stick.current={x:0,z:0};pad.current={x:0,z:0};};
- const inspect=(station:HallStation)=>{const id=station.ids.find(x=>donated.has(x));if(!id)return;stop();setSelectedStation(station);setSelected(id);setMode('inspect');};
- const switchRoom=(next:MuseumRoom)=>{if(next===room)return;stop();setSelected(null);setSelectedStation(null);setMode('walk');setRoom(next);update(MUSEUM_ENTRY);};
- const openCounter=()=>{stop();setMode('counter');};
- const back=()=>{stop();setMode('walk');if(mode==='guide')requestAnimationFrame(()=>guideButton.current?.focus());if(mode==='fish-lab')requestAnimationFrame(()=>labButton.current?.focus());};
- const showGuide=()=>{stop();setMode('guide');};
+ const inspect=(station:HallStation)=>{setWatch(false);const id=station.ids.find(x=>donated.has(x));if(!id)return;stop();setSelectedStation(station);setSelected(id);setMode('inspect');};
+ const switchRoom=(next:MuseumRoom)=>{if(next===room)return;stop();setWatch(false);setSelected(null);setSelectedStation(null);setMode('walk');setRoom(next);update(MUSEUM_ENTRY);};
+ const openCounter=()=>{stop();setWatch(false);setMode('counter');};
+ const back=()=>{stop();setMode('walk');if(mode==='guide')requestAnimationFrame(()=>guideButton.current?.focus());if(mode==='fish-lab')requestAnimationFrame(()=>labButton.current?.focus());if(mode==='geology')requestAnimationFrame(()=>geologyButton.current?.focus());if(mode==='history')requestAnimationFrame(()=>historyButton.current?.focus());if(mode==='deep')requestAnimationFrame(()=>deepButton.current?.focus());if(mode==='art')requestAnimationFrame(()=>artButton.current?.focus());if(mode==='dinosaur')requestAnimationFrame(()=>dinoButton.current?.focus());if(mode==='space')requestAnimationFrame(()=>spaceButton.current?.focus());if(mode==='hometown')requestAnimationFrame(()=>hometownButton.current?.focus());};
+ const showGuide=()=>{stop();setWatch(false);setMode('guide');};
  const exploreFromGuide=(next:MuseumRoom)=>{if(next===room){back();return;}switchRoom(next);requestAnimationFrame(()=>guideButton.current?.focus());};
  useEffect(()=>{if(mode==='guide')guideTitle.current?.focus();if(mode==='fish-lab')labHeading.current?.focus();},[mode]);
  useEffect(()=>{
-  if(!canvas.current||renderFallback)return;
-  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality);}
+  if(!canvas.current||renderFallback||mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space')return;
+  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality,state.avatar,()=>watchFocus.current);}
   catch{setRenderFallback(true);}
- },[donated,renderFallback,room,lowQuality]);
+ },[donated,renderFallback,room,lowQuality,mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space',state.avatar]);
  useEffect(()=>{
-  if(study||mode!=='walk'){stop();return;}
+  if(study||mode!=='walk'||watch){stop();return;}
   let frame=0,lastT=performance.now();
   const step=(time:number)=>{
    const dt=Math.min(.037,Math.max(0,(time-lastT)/1000));lastT=time;
@@ -87,25 +119,45 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
   const release=(e:KeyboardEvent)=>{held.current.delete(e.code);};
   window.addEventListener('keydown',press);window.addEventListener('keyup',release);window.addEventListener('blur',stop);frame=requestAnimationFrame(step);
   return()=>{window.removeEventListener('keydown',press);window.removeEventListener('keyup',release);window.removeEventListener('blur',stop);cancelAnimationFrame(frame);stop();};
- },[mode,study,room,donated]);
+ },[mode,study,room,donated,watch]);
  useGameplayGamepad('gakuro-island-museum',p=>{
-   if(mode!=='walk'||study||!p.active){pad.current={x:0,z:0};return;}
+   if(mode!=='walk'||study||watch||!p.active){pad.current={x:0,z:0};return;}
    pad.current=stickMoveVector(p.x,p.y,.23);
    if(p.pressed[PAD.A]&&nearby)inspect(nearby);
  });
  const label=(id:ExhibitId)=>EXHIBIT_INFO[id].names[lang];
  const categoryIcon=room==='fish'?<Fish size={36}/>:room==='insect'?<Bug size={36}/>:<Waves size={36}/>;
  const inBag=exhibits.filter(r=>!r.donated&&(state.inventory[r.id]??0)>0);
- return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-museum-room={room} data-gamepad-live={mode==='walk'&&!study?'gakuro-island-museum':undefined}>
+ const withStudy=(content:ReactNode)=><div className="island-museum-wing" data-island-museum-wing={mode}>
+  <div className="island-museum-wing-tools"><button type="button" data-museum-study={mode} onClick={onStudy} disabled={study}>
+   <BookOpen size={17} aria-hidden="true"/>{L('問題を解く','Study','もんだいを とく')}
+  </button><small>{L('学習を終えると、見ていた展示室に戻れます。','Return to this gallery when you finish studying.','べんきょうの あと、みていた てんじしつに もどれるよ。')}</small></div>
+  {content}
+ </div>;
+ if(mode==='space')return withStudy(<IslandMuseumSpace state={state} lang={lang} low={lowQuality} paused={study} onRecord={onSpace} onBack={back}/>);
+ if(mode==='hometown')return withStudy(<IslandMuseumHometown state={state} lang={lang} low={lowQuality} paused={study} onAction={onHometown} onBack={back}/>);
+ if(mode==='dinosaur')return withStudy(<IslandMuseumDinosaur state={state} lang={lang} paused={study} onAction={onDinosaur} onBack={back}/>);
+ if(mode==='art')return withStudy(<IslandMuseumArt state={state} lang={lang} paused={study} onAction={onArt} onBack={back}/>);
+ if(mode==='deep')return withStudy(<IslandMuseumDeepSea state={state} lang={lang} onRecord={onDeepSea} onBack={back}/>);
+ if(mode==='history')return withStudy(<IslandMuseumTimeline state={state} lang={lang} paused={study} onAction={onHistory} onBack={back}/>);
+ if(mode==='geology')return withStudy(<IslandMuseumGeology state={state} lang={lang} paused={study} low={lowQuality} onDonate={onGeologyDonate} onBack={back}/>);
+ return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-museum-room={room} data-museum-watch={watch} data-gamepad-live={mode==='walk'&&!study&&!watch?'gakuro-island-museum':undefined}>
   <nav className="island-museum-rooms" aria-label={L('展示室を選ぶ','Choose a gallery','てんじしつを えらぶ')}>
    {MUSEUM_ROOMS.map(key=><button key={key} aria-pressed={room===key} onClick={()=>switchRoom(key)}>{MUSEUM_ROOM_NAMES[key][lang]}</button>)}
+   <button type="button" ref={spaceButton} data-museum-space-open onClick={()=>{stop();setWatch(false);setMode('space');}}>{L('星めぐり展示室','Starlight Gallery','ほしめぐり てんじしつ')}</button>
+   <button type="button" ref={hometownButton} data-museum-hometown-open onClick={()=>{stop();setWatch(false);setMode('hometown');}}>{L('郷土展示室：富里と島のくらし','Local history: Tomisato and island life','きょうど てんじ：とみさとと しまの くらし')}</button>
+   <button type="button" ref={dinoButton} data-dinosaur-open onClick={()=>{stop();setWatch(false);setMode('dinosaur');}}>{L('恐竜の復元展示室','Dinosaur restoration wing','きょうりゅうの ふくげん てんじしつ')}</button>
+   <button type="button" ref={artButton} data-museum-art-open onClick={()=>{stop();setWatch(false);setMode('art');}}>{L('美術展示室','Art gallery','びじゅつ てんじしつ')}</button>
+   <button type="button" ref={deepButton} data-museum-deep-open onClick={()=>{stop();setWatch(false);setMode('deep');}}>{L('深海観測室','Deep sea observation gallery','しんかい かんそくしつ')}</button>
+   <button type="button" ref={historyButton} data-museum-history-open onClick={()=>{stop();setWatch(false);setMode('history');}}>{L('島の歴史展示室','Island history gallery','しまの れきし てんじしつ')}</button>
+   <button type="button" ref={geologyButton} data-museum-geology-open onClick={()=>{stop();setWatch(false);setMode('geology');}}>{L('岩石・地層展示室','Rocks and layers gallery','がんせき・ちそう てんじしつ')}</button>
   </nav>
   <div className="island-museum-toolbar"><strong><Landmark size={17}/>{MUSEUM_ROOM_NAMES[room][lang]}</strong>
    <span data-museum-count={donated.size}>{donated.size} / {exhibits.length}</span>
-   <button onClick={onStudy}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>
+   <button data-museum-study={mode} onClick={onStudy} disabled={study}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>
    {mode==='walk'?<>
      <button onClick={openCounter}>{L('寄贈カウンター','Donation desk','きぞう カウンター')}</button>
-     {room==='fish'&&!study&&<button type="button" ref={labButton} data-aquarium-lab-open onClick={()=>{stop();setMode('fish-lab');}}>
+     {room==='fish'&&!study&&<button type="button" ref={labButton} data-aquarium-lab-open onClick={()=>{stop();setWatch(false);setMode('fish-lab');}}>
       {L('魚の観察台','Fish observation station','さかなの かんさつだい')}</button>}
      <button ref={guideButton} type="button" data-museum-guide-open onClick={showGuide}><Compass size={15} aria-hidden="true"/>{L('館内ガイド','Museum guide','かんない ガイド')}</button>
    </>:<button onClick={back}>{L('展示室に戻る','Back to gallery','てんじしつに もどる')}</button>}
@@ -117,12 +169,16 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
     <rect x="3.1" y="1.25" width="1.8" height="5.4" rx=".25" fill="#739c82"/>
     {stations.map(s=><g key={s.id}><rect x={s.x-s.span} y={s.z-.32} width={s.span*2} height=".64" rx=".09" fill={s.ids.some(id=>donated.has(id))?'#32695b':'#ad856b'}/>
     <text x={s.x} y={s.z+.57} fontSize=".20" textAnchor="middle" fill="#24221c">{room==='fossil'&&!s.ids.some(id=>donated.has(id))?'—':s.label[lang]}</text></g>)}
-    <circle cx={position.x} cy={position.z} r=".22" fill="#eb8461" stroke="#fff6de" strokeWidth=".07"/>
+    <IslandIndoorMarker avatar={state.avatar} lang={lang} x={position.x} z={position.z} scale={.034}/>
    </svg>}
-   {mode==='walk'&&<div className="island-museum-floor" data-gamepad-zone="museum-field">
+   {mode==='walk'&&watch&&!study&&nearby&&<div className="island-museum-watch">
+    <strong>{nearby.label[lang]}</strong>
+    <button ref={watchBack} type="button" data-museum-watch-exit onClick={stopWatch}>{L('視点を戻す','Return to walking','してんを もどす')}</button>
+   </div>}
+   {mode==='walk'&&!watch&&<div className="island-museum-floor" data-gamepad-zone="museum-field">
      <IslandStick disabled={study} label={L('展示室の移動','Gallery movement','てんじしつの いどう')} onVector={(x,z)=>{stick.current={x,z};}}/>
      <div className="island-museum-direction">
-      {nearby?<button className="island-primary" onClick={()=>inspect(nearby)}><Search size={17}/>{L('展示を調べる','Inspect exhibit','てんじを しらべる')}</button>:
+      {nearby?<>{room!=='fossil'&&!renderFallback&&<button ref={watchButton} type="button" data-museum-watch-open disabled={study} onClick={()=>{stop();setWatch(true);}}>{L('近くで観察','Watch up close','ちかくで かんさつ')}</button>}<button className="island-primary" onClick={()=>inspect(nearby)}><Search size={17}/>{L('展示を調べる','Inspect exhibit','てんじを しらべる')}</button></>:
         <small>{L('展示台の近くまで歩こう','Walk beside a display','てんじだいの そばを あるこう')}</small>}
      </div>
    </div>}
@@ -141,7 +197,28 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
        aria-label={L(MUSEUM_ROOM_NAMES[id][0]+'へ行く','Visit '+MUSEUM_ROOM_NAMES[id][1],MUSEUM_ROOM_NAMES[id][2]+'へ いく')}>
        {L('行く','Visit','いく')}
       </button>
-     </li>)}</ul>
+     </li>)}
+     <li data-museum-guide-space><div><strong>{L('星めぐり展示室','Starlight Gallery','ほしめぐり てんじしつ')}</strong>
+      <small>{L('観察カード','Observation cards','かんさつカード')} {state.spaceLog?.seen.length??0}/3</small></div>
+      <button type="button" onClick={()=>{stop();setWatch(false);setMode('space');}}>{L('星めぐり展示室へ','Visit Starlight Gallery','ほしめぐり てんじしつへ')}</button>
+     </li>
+     <li data-museum-guide-hometown><div><strong>{L('郷土展示室','Local history gallery','きょうど てんじしつ')}</strong>
+      <small>{L('観察カード','Observation cards','かんさつカード')} {state.hometown?.observed.length??0}/3</small></div>
+      <button type="button" onClick={()=>{stop();setWatch(false);setMode('hometown');}}>{L('郷土展示室へ','Visit the local history gallery','きょうど てんじしつへ')}</button>
+     </li>
+     <li data-museum-guide-geology><div><strong>{L('岩石・地層展示室','Rocks and layers gallery','がんせき・ちそう てんじしつ')}</strong>
+      <small>{L('展示','Displayed','てんじ')} {GEOLOGY_IDS.filter(id=>state.geology?.specimens[id]==='displayed').length} / {GEOLOGY_IDS.length}</small></div>
+      <button type="button" onClick={()=>{stop();setWatch(false);setMode('geology');}}>{L('岩石・地層展示室へ','Visit the rocks and layers gallery','がんせき・ちそう てんじしつへ')}</button>
+     </li>
+     <li data-museum-guide-history><div><strong>{L('島の歴史展示室','Island history gallery','しまの れきし てんじしつ')}</strong>
+      <small>{L('読んだ資料','Sources read','よんだ しりょう')} {state.islandHistory?.read.length??0}/3</small></div>
+      <button type="button" onClick={()=>{stop();setWatch(false);setMode('history');}}>{L('島の歴史展示室へ','Visit the island history gallery','しまの れきし てんじしつへ')}</button>
+     </li>
+     <li data-museum-guide-art><div><strong>{L('美術展示室','Art gallery','びじゅつ てんじしつ')}</strong><small>{L('展示','Displayed','てんじ')} {state.museumArt?.mounted.length??0}/4</small></div><button type="button" onClick={()=>{stop();setWatch(false);setMode('art');}}>{L('美術展示室へ','Visit art gallery','びじゅつ てんじしつへ')}</button></li>
+     <li data-museum-guide-deep><div><strong>{L('深海観測室','Deep sea observation gallery','しんかい かんそくしつ')}</strong>
+      <small>{L('記録した深さ','Recorded depths','きろくした ふかさ')} {state.deepSeaLog?.observed.length??0}/3</small></div>
+      <button type="button" onClick={()=>{stop();setWatch(false);setMode('deep');}}>{L('深海観測室へ','Visit the deep sea gallery','しんかい かんそくしつへ')}</button>
+     </li></ul>
     </section>:mode==='fish-lab'?<IslandAquariumLab state={state} lang={lang} heading={labHeading} onClose={back}/>:mode==='counter'?<>
      <h3>{L('標本を寄贈する','Donate a specimen','ひょうほんを きぞうする')}</h3>
      <p>{L('持ち物から1つ寄贈すると、展示室に並びます。同じ種類は1度だけ寄贈できます。','Donate one specimen from your bag to display it. Each kind can be donated once.','もちものから ひとつ わたすと、てんじできます。おなじ しゅるいは いちどだけ。')}</p>
@@ -157,7 +234,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
       {room==='sea'&&selected==='seaStar'&&donated.has(selected)&&!study&&
        <IslandMuseumObservation lang={lang} selected={state.museumSeaStarObservation} onRecord={onObserveSeaStar}/>}
       <p className="island-museum-habitat-name">{categoryIcon}{selectedStation?.label[lang]}</p>
-      <p>{L('展示室に戻って、形や色、動きを見比べてみよう。','Return to the gallery and compare shape, color and movement.','てんじしつに もどって、かたち・いろ・うごきを くらべよう。')}</p>
+      <p data-museum-watch-card={habitatMove(room,selected)}>{HABITAT_WATCH[habitatMove(room,selected)][lang]}</p>
       <div className="island-museum-habitat-choices">{selectedStation?.ids.filter(id=>donated.has(id)).map(id=><button key={id} onClick={()=>setSelected(id)} aria-pressed={id===selected}>{label(id)}</button>)}</div>
      </>}
     </>}

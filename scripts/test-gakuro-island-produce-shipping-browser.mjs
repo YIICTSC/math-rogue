@@ -45,7 +45,7 @@ try{
     .find(test=>e.interact(test).code==='shop');
    if(!s)throw Error('no actual reachable shop route');
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(s));
-   localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
   });
   const open=async()=>{
    await press(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));

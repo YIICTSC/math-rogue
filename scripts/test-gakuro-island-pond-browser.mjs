@@ -40,7 +40,7 @@ try{
     state.position={x:bank.x,z:bank.z};
     const legacy=JSON.parse(e.writeIslandSave(state));delete legacy.state.customPonds;
     localStorage.setItem(e.ISLAND_SAVE_KEY,JSON.stringify(legacy));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
     return {bank:state.position,target,direction};
    }
   }

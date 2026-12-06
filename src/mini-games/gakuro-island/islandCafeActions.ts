@@ -1,3 +1,4 @@
+import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,MAX_COINS,type IslandPoint,type IslandState} from './engine';
 import {CAFE_HOURS,cafeRecipe,parseIslandCafe,sameIslandCafe,type IslandCafeLedger} from './islandCafeData';
 import {freePositionAllowed,movementCell} from './freeMovement';
@@ -10,6 +11,7 @@ export const cafeWalkable=(p:IslandPoint)=>Number.isInteger(p.x)&&Number.isInteg
  !CAFE_FURNITURE.some(f=>distance(f,p)===0);
 export const atCafeCounter=(pos:IslandPoint)=>freePositionAllowed(pos,cafeWalkable)&&distance(movementCell(pos),CAFE_COUNTER)===1;
 export function islandCafeEntrance(s:IslandState){
+ if(atIslandFacility(s,'facility-cafe'))return true;
  const world=getIslandForState(s),hall=world.entities.find(e=>e.id==='hall');
  return Boolean(hall&&!s.bambooExpedition.active&&canWalk(world,s.position)&&distance(hall,s.position)===1);
 }

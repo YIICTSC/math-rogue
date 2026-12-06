@@ -1,3 +1,5 @@
+import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import {useEffect,useRef,useState} from 'react';
 import type {Material,Texture,Object3D,WebGLRenderer} from 'three';
 import type {LodgeRoomTheme} from './islandLodgeThemes';
@@ -6,7 +8,7 @@ import {assetUrl} from '../../utils/assetPaths';
 export type LodgeScene='reception'|'room'|'site';
 const models={reception:'island-hotel-reception-counter.glb',room:'island-home-round-bed.glb',site:'island-hotel-seaside-inn.glb'} as const;
 
-function Placeholder({scene,theme}:{scene:LodgeScene;theme:LodgeRoomTheme}){
+function Placeholder({scene,theme,avatar,lang}:{scene:LodgeScene;theme:LodgeRoomTheme;avatar?:unknown;lang:0|1|2}){
  const woodland=theme==='woodland';
  return <svg aria-hidden="true" viewBox="0 0 280 120" className="island-lodge-sketch">
   <rect width="280" height="120" fill="#dfe3cf"/><ellipse cx="141" cy="102" rx="108" ry="10" fill="#c1b89b"/>
@@ -38,10 +40,11 @@ function Placeholder({scene,theme}:{scene:LodgeScene;theme:LodgeRoomTheme}){
     <path fill="#ffe1a1" d="M193 56l7-22h13l7 22z"/>
    </g>}
   </g>}
+  {scene!=='site'&&avatar&&<IslandIndoorMarker avatar={avatar} lang={lang} x={scene==='room'?163:159} z={95} scale={1.35}/>}
  </svg>;
 }
 
-export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel}:{scene:LodgeScene;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string}){
+export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel,avatar,lang=0}:{scene:LodgeScene;avatar?:import("./islandHeroes").IslandAvatar;lang?:0|1|2;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string}){
  const host=useRef<HTMLDivElement>(null);
  const latest=useRef(theme);latest.current=theme;
  const updateTheme=useRef<((theme:LodgeRoomTheme)=>void)|null>(null);
@@ -138,6 +141,15 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;
     camera.updateProjectionMatrix();renderer.setSize(width,height,false);renderer.render(world,camera);
    };
+   if(scene!=='site'&&avatar){
+    const hero=createIslandIndoorAvatar(()=>draw(),{height:.57});
+    hero.root.position.set(scene==='room'?.29:.58,0,.60);world.add(hero.root);
+    if(avatar==='islander'){
+     piece(new T.SphereGeometry(.125,10,8),'#388272',0,.16,0,hero.root);
+     piece(new T.SphereGeometry(.108,10,8),'#efba96',0,.36,0,hero.root);
+    }
+    disposables.add(hero);hero.set(avatar);
+   }
    if(!renderer)return;
    el.appendChild(renderer.domElement);
    if(typeof ResizeObserver==='function'){observer=new ResizeObserver(draw);observer.observe(el);}
@@ -197,9 +209,9 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
    })().catch(()=>{/* Never replace the desk, bell, or guestbook on a souvenir error. */});
   })().catch(fail);
   return()=>{control.abort();release();};
- },[scene,visible,low,showGuestbook,postcardLabel]);
+ },[scene,visible,low,showGuestbook,postcardLabel,avatar]);
  const mode=low?'low':!visible?'hidden':status;
  return <div className="island-lodge-stage" ref={host} role="img" aria-label={mode==='ready'&&postcardReady&&postcardLabel?label+' / '+postcardLabel:label} data-island-lodge-model={mode} data-island-lodge-scene={scene}>
-  {mode!=='ready'&&<Placeholder scene={scene} theme={theme}/>}
+  {mode!=='ready'&&<Placeholder scene={scene} theme={theme} avatar={avatar} lang={lang}/>}
  </div>;
 }

@@ -1,3 +1,5 @@
+import {outdoorHarvestYield} from './islandFarmSeasons';
+import {addMadeRecipe} from './islandRecipeJournal';
 import {changeFarmBed,farmStage,type BedAction,type FarmStage} from './farmBed';
 export type {FarmStage} from './farmBed';
 import {canWalk,getConditions,getIslandForState,islandFarmSoil,type IslandPoint,type IslandState} from './engine';
@@ -9,7 +11,7 @@ export interface FarmPlot extends IslandPoint {
 export type FarmCode='starter'|'bought'|'sown'|'watered'|'harvested'|'cooked'|
   'need-hall'|'need-shop'|'already-starter'|'unknown-crop'|'not-enough-coins'|'full'|'too-far'|'occupied'|'no-seed'|
   'empty'|'need-watering-can'|'already-watered'|'clock-rollback'|'ripe'|'not-ripe'|'unknown-dish'|'no-produce'|'invalid-quantity';
-type FarmResult={state:IslandState;code:FarmCode;crop?:CropId;dish?:DishId};
+type FarmResult={state:IslandState;code:FarmCode;crop?:CropId;dish?:DishId;harvestCount?:number};
 
 const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 const cropId=(crop:string):crop is CropId=>Object.hasOwn(CROP_CATALOG,crop);
@@ -53,11 +55,17 @@ export function buyCropSeed(state:IslandState,crop:string):FarmResult {
 }
 function operateOutdoorBed(state:IslandState,plotId:string,action:BedAction):FarmResult {
   if(!nearPlot(state,plotId))return response(state,'too-far');
-  const result=changeFarmBed({day:state.farmDay,plants:state.farmPlants,watered:state.farmWatered},state.inventory,
-   plotId,dayOf(state),Math.max(state.farmDay,state.greenhouse?.day??0),action);
+  const {day,season}=getConditions(state);
+ const result=changeFarmBed({day:state.farmDay,plants:state.farmPlants,watered:state.farmWatered},state.inventory,
+   plotId,day,Math.max(state.farmDay,state.greenhouse?.day??0),action);
   if(!('ledger' in result))return response(state,result.code,result.crop);
   const next={...state,inventory:result.inventory,farmDay:result.ledger.day,farmPlants:result.ledger.plants,farmWatered:result.ledger.watered};
-  return response(next,result.code,result.crop);
+  if(result.code==='harvested'){
+  const {crop}=result;
+  const harvestCount=Math.min(outdoorHarvestYield(crop,season),999-state.inventory[crop]);
+  return {...response({...next,inventory:{...next.inventory,[crop]:state.inventory[crop]+harvestCount}},'harvested',crop),harvestCount};
+ }
+ return response(next,result.code,result.crop);
 }
 export function sowCrop(state:IslandState,plotId:string,crop:string){return operateOutdoorBed(state,plotId,{kind:'sow',crop});}
 export function waterCrop(state:IslandState,plotId:string){return operateOutdoorBed(state,plotId,{kind:'water'});}
@@ -73,5 +81,5 @@ export function cookIslandDish(state:IslandState,recipe:string,quantity=1):FarmR
   const inventory={...state.inventory};
   for(const [id,count] of ingredients)inventory[id]-=count*quantity;
   inventory[dish]+=quantity;
-  return {state:{...state,inventory},code:'cooked',dish};
+  return {state:{...state,inventory,recipeJournal:addMadeRecipe(state.recipeJournal,dish)},code:'cooked',dish};
 }

@@ -44,7 +44,7 @@ try{
     s.flowerGarden={version:1,maxDay:day,plants:{0:{species:'cosmos',color:'red',planted:day,watered:0,firstWater:0,parent:false}},discovered:[]};
     s.friendships=Object.fromEntries(f.RESIDENT_IDS.slice(0,2).map(id=>[id,{points:1,lastTalkDay:day,lastGiftDay:0}]));
     s.cafe={version:1,day,receipts:[c.cafeRecipe(0,1)]};
-    localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality',lang==='ja'?'normal':'low');
+    localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',lang==='ja'?'normal':'low');
    },{key,time,lang:spec.lang});
    const consult=page.locator('[data-island-consultation]'),confirm=consult.locator('[data-consultation-confirm]');
    const openHall=async()=>{await act(page.getByRole('button',{name:spec.work,exact:true}));await act(page.locator('[data-island-open-consultation]'));};

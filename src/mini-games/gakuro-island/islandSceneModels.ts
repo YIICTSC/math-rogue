@@ -1,3 +1,5 @@
+import {addFacilityArchitecture,facilityFacade} from './islandFacilityArchitecture';
+import {islandFacilityVisual} from './islandFacilityVisual';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -138,14 +140,59 @@ export function createIslandModelFactory(low:boolean) {
       for(let i=0;i<7;i++)add('cube',colors[i%2],-.51+i*.17,.76,.59,.165,.058,.34,.14);
       add('cube','#8e634a',-.56,.32,.72,.048,.55,.046);
       add('cube','#8e634a',.56,.32,.72,.048,.55,.046);
+      add('cube','#b67f52',.44,.18,.66,.21,.22,.195);
+      add('cube','#edbf82',.44,.296,.66,.237,.042,.213);
+      add('cube','#815b48',.44,.171,.771,.064,.049,.023);
     }
     if(hall){
       add('cube','#9d7d8f',-.45,.78,.48,.063,.55,.052);
       add('cube','#dba778',-.34,.95,.478,.23,.12,.05);
+      add('cyl','#e6c7a0',-.43,1.35,-.16,.035,.65,.033);
+      add('cube','#596f9d',-.31,1.58,-.16,.249,.14,.035);
+      add('ball','#f7dc8f',-.31,1.58,-.135,.048,.048,.017);
+      add('cube','#72577e',0,.83,.564,.34,.13,.058);
     }
     add('cube','#aa7d5c',-.41,.09,.61,.24,.14,.17);
     add('ball','#659d6b',-.41,.19,.62,.105,.068,.07);
     add('ball','#f5bd6d',-.42,.245,.625,.051,.043,.047);
+  });
+  const facility=(id:string)=>bake(add=>{
+    const skin=islandFacilityVisual(id);if(!skin)return;
+    const {wall,color,trim}=skin;
+    const [width,h,profile]=facilityFacade(id)??[1.06,.91,'gable'];
+    const glass=id==='facility-greenhouse';
+    add('cube','#d7c9a5',0,.07,0,width+.13,.14,1.04);
+    if(profile!=='open'){
+      add('cube',glass?'#a7d8b7':wall,0,h/2+.065,0,width,h,.92);
+      add('cube','#fbf0ce',0,.38,.49,.37,.70,.08);
+      add('cube',trim,0,.38,.54,.29,.60,.045);
+      add('ball','#fce38d',.075,.37,.566,.021,.019,.018);
+      for(const sign of [-1,1]){
+        const x=sign*width*.33;
+        add('cube','#fcf4d9',x,.51,.465,.24,.34,.06);
+        add('cube',glass?'#c9f0d9':'#8ec4c0',x,.51,.506,.174,.258,.015);
+      }
+    }
+    if(profile==='gable')add('roof',color,0,h+.10,0,width+.17,.72,1.04);
+    if(profile==='hip'){
+      add('cone',color,0,h+.246,0,width*.62,.35,.62,0,Math.PI*.25);
+      add('cube',color,0,h+.099,0,width+.15,.086,1.06);
+    }
+    if(profile==='flat'){
+      add('cube',color,0,h+.105,0,width+.17,.16,1.07);
+      add('cube',trim,0,h+.18,-.11,width+.09,.077,.81);
+    }
+    if(profile==='arched'||profile==='dome'){
+      add('ball',glass?'#b7e8cf':color,0,h+.084,-.006,(width+.14)*.51,profile==='dome'?.45:.32,.53);
+      if(glass)for(const x of [-.49,.49])add('cube',trim,x,h+.20,-.01,.038,.056,.72);
+    }
+    if(profile==='open'){
+      for(const x of [-.43,.43])for(const z of [-.39,.39])add('cyl',trim,x,.49,z,.056,.78,.057);
+      add('roof',color,0,.889,0,width+.19,.51,1.065);
+    }
+    add('cube',trim,0,h+.073,0,width+.13,.042,1.045);
+    add('cube','#edcf9f',0,.039,.607,.40,.076,.22);
+    addFacilityArchitecture(add,id,skin);
   });
   const plank=(dock=false)=>bake(add=>{
     for(let i=0;i<6;i++)add('cube',i%2?'#b28059':'#c69565',0,.12,.417-i/6,.99,.1,.161);
@@ -156,7 +203,14 @@ export function createIslandModelFactory(low:boolean) {
         add('cube','#d1ab72',x,.334,z,.115,.045,.115);
       }
     }
-    if(dock)add('cyl','#c58246',-.26,.285,.23,.105,.19,.105);
+    if(dock){
+      add('cyl','#bb8962',-.37,.49,-.35,.073,.82,.073);
+      add('cube','#487b82',-.187,.874,-.35,.35,.153,.055,0,0,-.08);
+      add('cube','#f1d78c',-.165,.878,-.315,.22,.039,.024,0,0,-.08);
+      add('cube','#a65f47',.43,.49,-.36,.142,.207,.139);
+      add('cube','#f8d78b',.43,.519,-.277,.091,.111,.025);
+      add('cyl','#c58246',-.26,.285,.23,.105,.19,.105);
+    }
   });
   const actor=(kind:string,variant:number)=>bake(add=>{
     const colors=['#db815d','#67a6be','#e0b253','#a38bc5','#79aa79'], cloth=colors[variant%colors.length], human=kind==='player';
@@ -204,5 +258,5 @@ export function createIslandModelFactory(low:boolean) {
     add('ball','#ffffff',0,.25,0,1.25,.46,.69);
     add('ball','#fffaf3',.87,.02,.06,1.14,.37,.59);
   });
-  return {tree,flower,shell,rock,sprout,nook,structure,plank,actor,cloud,dispose:()=>Object.values(primitives).forEach(geometry=>geometry.dispose())};
+  return {tree,flower,shell,rock,sprout,nook,structure,facility,plank,actor,cloud,dispose:()=>Object.values(primitives).forEach(geometry=>geometry.dispose())};
 }

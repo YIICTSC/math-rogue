@@ -37,7 +37,7 @@ try{
    if(test.code!=='preview')continue;
    state.position={x:start.x,z:start.z};
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
-   localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
    return {start:state.position,end,water:test.water};
   }
   return null;

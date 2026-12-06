@@ -1,3 +1,4 @@
+import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,type IslandState} from './engine';
 import {RESIDENT_IDS,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
 import {homeEntrance} from './home';
@@ -22,6 +23,7 @@ export function mailboxAvailable(state:IslandState):boolean {
 export const POST_OFFICE_HOURS={open:9,close:18} as const;
 export type MailLocation='home'|'post';
 export function postOfficeAvailable(state:IslandState){
+ if(atIslandFacility(state,'facility-post'))return true;
  const world=getIslandForState(state);
  return !state.bambooExpedition.active&&canWalk(world,state.position)&&world.entities.some(e=>e.id==='hall'&&
   Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)===1);

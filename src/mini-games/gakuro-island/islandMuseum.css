@@ -53,3 +53,11 @@
 .island-aquarium-tanks li[data-available=true]{border-left:3px solid #297e77}
 
 .gakuro-island .island-museum-toolbar [data-aquarium-lab-open]{min-height:44px}
+
+.island-museum-watch{position:absolute;inset:.52rem .56rem auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;pointer-events:none}
+.island-museum-watch strong,.island-museum-watch button,.island-museum-direction [data-museum-watch-open]{padding:.58rem .75rem;border-radius:.72rem;background:#f8f4df;color:#254d46;border:1px solid #7e9f86;font-weight:800}
+.island-museum-watch button{pointer-events:auto}
+.island-museum-direction:has([data-museum-watch-open]){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}
+@media(max-width:420px){.island-museum-watch strong,.island-museum-watch button,.island-museum-direction [data-museum-watch-open]{font-size:.84rem;padding:.46rem .55rem}}
+
+.island-museum-wing{display:grid;min-width:0;gap:.45rem}.island-museum-wing-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .65rem}.island-museum-wing-tools button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px}.island-museum-wing-tools small{color:#36645a}

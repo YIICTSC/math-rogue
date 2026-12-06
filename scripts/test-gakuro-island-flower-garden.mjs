@@ -49,3 +49,50 @@ for(const mode of ['real','play'])for(let i=0;i<5;i++)for(const species of m.GAR
  assert.equal(m.readIslandSave(JSON.stringify(invalid)),null);
 }
 console.log('PASS flower garden 10 seeded slots × 3 species: real/play saves, growth, dated water, orange/pink/violet chain, colored discoveries and old data compatibility.');
+
+for(const mode of ['real','play']) {
+ const time=new Date(2026,2,2,11).valueOf();
+ let state=m.createIsland({seed:'ribbon-river',name:'四季の島',playerName:'試験',mode},time);
+ const world=m.getIslandForState(state),hall=world.entities.find(e=>e.id==='hall');
+ const p=world.tiles.find(t=>m.canWalk(world,t)&&Math.abs(t.x-hall.x)+Math.abs(t.z-hall.z)===1);
+ state.position={x:p.x,z:p.z};state.coins=80;state.energy=27;
+ const seasons=m.SHRUB_SEASONS,at=()=>m.getConditions(state);
+ const work=(site,a,code,p={x:m.FLOWER_POTS[site].x,z:m.FLOWER_POTS[site].z+1})=>{
+   const r=m.workFlowerGarden(state,p,{site,day:at().day,...a});
+   assert.equal(r.code,code);
+   if(r.state){
+    const stored=m.readIslandSave(m.writeIslandSave(r.state));
+    assert(m.sameFlowerGarden(r.state.flowerGarden,stored.flowerGarden));
+    state=stored;
+   }else assert(!['done','stamped'].includes(code));
+   assert.equal(state.energy,27);
+ };
+ assert.equal(at().season,'spring');
+ for(const [i,species] of m.GARDEN_SHRUB_IDS.entries()){
+  work(i,{kind:'plant-shrub',species},'far',{x:3,z:6});
+  work(i,{kind:'plant-shrub',species},'done');
+  work(i,{kind:'plant',species:'cosmos',color:'red'},'unavailable');
+  work(i,{kind:'observe-shrub'},'wait');
+  work(i,{kind:'water'},'tool');state.inventory.wateringCan=1;
+  work(i,{kind:'water'},'done');work(i,{kind:'water'},'wait');state.inventory.wateringCan=0;
+ }
+ state.inventory.wateringCan=1;
+ assert.equal(state.coins,32);
+ for(const [i,season] of seasons.entries()){
+  const target=mode==='real'?[new Date(2026,2,4,11),new Date(2026,5,1,11),new Date(2026,8,1,11),new Date(2026,11,1,11)][i].valueOf()/60000:
+    (i===0?2:7*i)*1440+660;
+  state={...state,clockMinutes:Math.floor(target)};
+  assert.equal(at().season,season);
+  assert(m.shrubBloomed(state.flowerGarden.shrubs[i],at().day,season));
+  work((i+1)%4,{kind:'observe-shrub'},'wait');
+  work(i,{kind:'observe-shrub'},'stamped');
+  work(i,{kind:'observe-shrub'},'wait');
+  assert.deepEqual(state.flowerGarden.stamps,seasons.slice(0,i+1));
+ }
+ const bad=JSON.parse(m.writeIslandSave(state));
+ bad.state.flowerGarden.stamps.push('winter');assert.equal(m.readIslandSave(JSON.stringify(bad)),null);
+ work(3,{kind:'remove'},'done');assert(!state.flowerGarden.shrubs[3]);assert.equal(state.flowerGarden.stamps.length,4);
+ state={...state,clockMinutes:state.clockMinutes-1440};
+ work(0,{kind:'remove'},'unavailable');
+}
+console.log('PASS four perennial shrub species × real/play seasons, growth, proximity, charges, save parser, replay and rollback');

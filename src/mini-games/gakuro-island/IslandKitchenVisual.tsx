@@ -1,8 +1,11 @@
+import {IslandRecipeLearning} from './IslandRecipeLearning';
+import {CHAPTER_NAMES,CHAPTER_NOTES,COOKBOOK_CHAPTERS,type CookbookChapter} from './islandCookbookChapters';
+import type {RecipeJournal} from './islandRecipeJournal';
 import {useEffect,useRef,useState} from 'react';
 import {CookingPot} from 'lucide-react';
 import type {BufferGeometry,Material,Object3D,Texture} from 'three';
 import {assetUrl} from '../../utils/assetPaths';
-import {DISH_BATCHES,DISH_CATALOG,DISH_GROUPS,KITCHEN_DISH_IDS,type DishIngredient,type DishId,type DishGroup} from './farmCatalog';
+import {DISH_BATCHES,DISH_CATALOG,DISH_GROUPS,DISH_IDS,KITCHEN_DISH_IDS,type DishIngredient,type DishId,type DishGroup} from './farmCatalog';
 import './islandKitchenVisual.css';
 
 const DISH_MODELS:Partial<Record<DishId,string>>={
@@ -141,24 +144,38 @@ export function Preview({dish,label,lang,lowQuality}:{dish:DishId;label:string;l
 
 interface KitchenProps {
  lang:0|1|2;lowQuality:boolean;notice:string;inventory:Readonly<Partial<Record<DishIngredient[0]|DishId,number>>>;
+ journal?:RecipeJournal;
  itemName(id:DishIngredient[0]):string;
  onCook(id:DishId,quantity:number):boolean;
 }
 const groups:Record<DishGroup|'all',readonly [string,string,string]>={
  all:['すべて','All','すべて'],fresh:['サラダ','Salads','サラダ'],soup:['スープ','Soups','スープ'],
+ rice:['ごはん','Rice','ごはん'],side:['おかず','Sides','おかず'],drink:['飲み物','Drinks','のみもの'],set:['給食・定食','Lunch trays','きゅうしょく・ていしょく'],
+ sea:['魚介','Seafood','さかな・うみの さち'],noodle:['麺','Noodles','めん'],season:['季節のおやつ','Seasonal sweets','きせつの おやつ'],
  hot:['温かい料理','Hot dishes','あたたかい りょうり'],sweet:['おやつ','Desserts','おやつ'],
 };
-export function IslandKitchenVisual({lang,lowQuality,notice,inventory,itemName,onCook}:KitchenProps){
+export function IslandKitchenVisual({lang,lowQuality,notice,inventory,journal,itemName,onCook}:KitchenProps){
+ const [chapter,setChapter]=useState<CookbookChapter|'all'>('all');
  const [selected,setSelected]=useState<DishId|null>(null),[group,setGroup]=useState<DishGroup|'all'>('all');
- const [quantity,setQuantity]=useState<number>(1),[onlyReady,setOnlyReady]=useState(false);
+ const [quantity,setQuantity]=useState<number>(1),[onlyReady,setOnlyReady]=useState(false),[query,setQuery]=useState(''),[onlyNew,setOnlyNew]=useState(false);
  const previewAnchor=useRef<HTMLDivElement>(null),filterButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(selected)previewAnchor.current?.scrollIntoView({block:'nearest',inline:'nearest'});},[selected]);
  const speak=['3Dで見る','Show in 3D','3Dで みる'][lang];
  const ready=(id:DishId)=>DISH_CATALOG[id].ingredients.every(([ingredient,n])=>(inventory[ingredient]??0)>=n*quantity)&&
   (inventory[id]??0)+quantity<=999;
- const ids=KITCHEN_DISH_IDS.filter(id=>(group==='all'||DISH_CATALOG[id].group===group)&&(!onlyReady||ready(id)));
+ const normalized=query.normalize('NFKC').toLocaleLowerCase().trim();
+ const ids=KITCHEN_DISH_IDS.filter(id=>(chapter==='all'||('chapter'in DISH_CATALOG[id]&&DISH_CATALOG[id].chapter===chapter))&&(group==='all'||DISH_CATALOG[id].group===group)&&(!onlyReady||ready(id))&&(!onlyNew||!journal?.made.includes(id))&&(!normalized||
+  [DISH_CATALOG[id].names[lang],...DISH_CATALOG[id].ingredients.map(([item])=>itemName(item))].some(label=>label.normalize('NFKC').toLocaleLowerCase().includes(normalized))));
  return <>
-  <p className="island-kitchen-help">{['畑の作物で料理を作り、商店で売れます。料理は1皿につきエネルギー1。','Cook with garden crops and sell dishes at the market. Each serving costs one energy.','はたけの やさいや くだもので りょうりを つくろう。1さら エネルギー1で、おみせで うれるよ。'][lang]}</p>
+  <p className="island-kitchen-help">{['畑の作物や商店の食材で料理を作れます。給食は作った料理を組み合わせます。料理は1皿につきエネルギー1。','Cook with garden crops and pantry ingredients. Lunch trays use prepared dishes. Each serving costs one energy.','はたけや おみせの ざいりょうで りょうりを つくろう。きゅうしょくは りょうりを くみあわせるよ。1さら エネルギー1。'][lang]}</p>
+  <section className="island-kitchen-chapters" aria-label={['献立ノート','Recipe collections','こんだて ノート'][lang]}>
+   <strong>{['献立ノート','Recipe collections','こんだて ノート'][lang]}</strong>
+   <div role="group" aria-label={['献立で絞り込む','Filter by collection','こんだてで しぼる'][lang]}>
+    {(['all',...COOKBOOK_CHAPTERS] as const).map(key=><button type="button" key={key} aria-pressed={chapter===key} data-kitchen-chapter={key}
+     onClick={()=>{setChapter(key);setGroup('all');setSelected(null);}}>{key==='all'?groups.all[lang]:CHAPTER_NAMES[key][lang]}</button>)}
+   </div>
+   {chapter!=='all'&&<p data-kitchen-chapter-tip>{CHAPTER_NOTES[chapter][lang]}</p>}
+  </section>
   <div className="island-kitchen-filters" data-kitchen-filters>
    <div role="group" aria-label={['料理の種類','Recipe category','りょうりの しゅるい'][lang]}>
     {(['all',...DISH_GROUPS] as const).map(category=><button type="button" key={category} data-kitchen-group={category} aria-pressed={group===category}
@@ -167,14 +184,29 @@ export function IslandKitchenVisual({lang,lowQuality,notice,inventory,itemName,o
    <div role="group" aria-label={['作る皿数','Number of servings','つくる さらの かず'][lang]}>
     {DISH_BATCHES.map(n=><button type="button" key={n} data-kitchen-batch={n} aria-pressed={n===quantity} onClick={()=>setQuantity(n)}>
      {lang===1?n+(n===1?' serving':' servings'):n+(lang===2?' さら':'皿')}</button>)}
+    <button type="button" data-kitchen-new-only aria-pressed={onlyNew} onClick={()=>{setOnlyNew(old=>!old);setSelected(null);}}>{['まだ作っていない料理','Not yet made','まだ つくっていない りょうり'][lang]}</button>
     <button type="button" ref={filterButton} data-kitchen-ready aria-pressed={onlyReady} onClick={()=>{setOnlyReady(old=>!old);setSelected(null);}}>
      {['材料がそろった料理だけ','Only recipes with ingredients','ざいりょうが そろった もの'][lang]}</button>
    </div>
+   <label className="island-kitchen-search"><span>{['料理・食材を検索','Find a recipe or ingredient','りょうり・しょくざいを さがす'][lang]}</span>
+     <input type="search" data-island-kitchen-search value={query} onChange={e=>{setQuery(e.target.value);setSelected(null);}}/>
+   </label>
    <small data-kitchen-display-count>{ids.length} / {KITCHEN_DISH_IDS.length} {['件','recipes','しゅるい'][lang]}</small>
+   <small data-island-recipes-total={DISH_IDS.length}>{[
+    '島の料理：全'+DISH_IDS.length+'品（パン工房 '+(DISH_IDS.length-KITCHEN_DISH_IDS.length)+'品を含む）',
+    'All island dishes: '+DISH_IDS.length+' (including '+(DISH_IDS.length-KITCHEN_DISH_IDS.length)+' from the bakehouse)',
+    'しまの りょうり：'+DISH_IDS.length+'しゅるい（パンこうぼうの '+(DISH_IDS.length-KITCHEN_DISH_IDS.length)+'しゅるいも ふくむ）',
+   ][lang]}</small>
   </div>
+  <details className="island-cookbook" data-island-cookbook>
+    <summary>{['作った料理の記録','My cooking journal','つくった りょうりの きろく'][lang]} <b data-cookbook-made={journal?.made.length??0}>{journal?.made.length??0} / {DISH_IDS.length}</b></summary>
+    {journal?.made.length?<ul>{journal.made.map(id=><li key={id} data-cookbook-dish={id}>{DISH_CATALOG[id].names[lang]}</li>)}</ul>:
+     <p>{['次に作った料理から記録します。','Dishes you make from now on are recorded here.','つぎに つくった りょうりから きろくするよ。'][lang]}</p>}
+  </details>
   <p role="status" className="island-kitchen-notice">{notice}</p>
   <div className="island-kitchen-body">
-  {selected&&<div ref={previewAnchor}><Preview dish={selected} label={DISH_CATALOG[selected].names[lang]} lang={lang} lowQuality={lowQuality}/></div>}
+  {selected&&<div ref={previewAnchor}><Preview dish={selected} label={DISH_CATALOG[selected].names[lang]} lang={lang} lowQuality={lowQuality}/>
+   <IslandRecipeLearning dish={selected} servings={quantity} lang={lang} itemName={itemName}/></div>}
   {!ids.length&&<p>{['表示できる料理がありません。条件を変えてください。','No matching recipes. Try a different filter.','この じょうけんでは みつからないよ。さがしかたを かえよう。'][lang]}</p>}
   <ul className="island-list island-kitchen-recipes">{ids.map(id=>{
    const recipe=DISH_CATALOG[id],name=recipe.names[lang];

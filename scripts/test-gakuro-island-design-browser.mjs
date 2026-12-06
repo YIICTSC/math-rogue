@@ -45,7 +45,7 @@ try{
    for(const s of [real,play,alt]){s.energy=13;s.coins=29;s.inventory.wood=3;s.inventory.stone=2;}
    const stock={real:e.writeIslandSave(real),play:e.writeIslandSave(play),alt:e.writeIslandSave(alt)};
    localStorage.setItem(islandKey,stock.real);localStorage.setItem(islandKey+':play',stock.play);
-   localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
    return stock;
   },{islandKey,first});
   await page.reload({waitUntil:'commit'});

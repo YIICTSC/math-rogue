@@ -1,0 +1,19 @@
+.island-dino-wing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px;color:#183735}
+.island-dino-stage{background:#1a4049;border:1px solid #6c9d9c;border-radius:14px;display:grid;gap:6px;align-self:start;padding:8px;color:#f5eac9;justify-items:center}
+.island-dino-stage>svg{display:block;width:100%;height:auto;max-height:310px}
+.island-dino-stage .island-stick{position:relative;width:72px;height:72px;border-radius:50%;touch-action:none}
+.island-dino-content{display:grid;gap:9px;align-content:start;min-width:0}
+.island-dino-content p,.island-dino-content h3{margin:2px 0;line-height:1.48}
+.island-dino-count,.island-dino-model-tools,.island-dino-crates{display:flex;gap:7px;flex-wrap:wrap}
+.island-dino-count b{padding:5px 8px;background:#dceadf;border:1px solid #a8d1bb;border-radius:20px;font-size:.85rem;color:#21443f}
+.island-dino-card{min-width:0;background:#efebd8;border:1px solid #b6bda9;border-radius:11px;padding:9px;display:grid;gap:7px}
+.island-dino-match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.island-dino-match button{font-size:.80rem;min-width:0;gap:2px;flex-direction:column;white-space:normal}
+.island-dino-match svg{width:min(85px,100%);height:31px;background:#1d4450;border-radius:5px}
+.island-dino-model{background:#192c38;border-radius:8px;height:clamp(134px,35dvh,300px);overflow:hidden}
+.island-dino-model>div,.island-dino-model canvas,.island-dino-model>svg{width:100%;height:100%;display:block}
+.island-dino-model>div[hidden]{display:none}
+.island-dino-model-tools button{min-width:44px;min-height:44px}
+.island-dino-content>p[role=status]{border-left:3px solid #61894f;padding-left:8px}
+@media(max-width:580px) and (orientation:portrait){.island-dino-wing{grid-template-columns:minmax(0,1fr)}.island-dino-stage>svg{max-height:165px}}
+@media(max-height:480px) and (orientation:landscape){.island-dino-stage{position:sticky;top:0}.island-dino-stage>svg{max-height:138px}.island-dino-stage .island-stick{width:65px;height:65px}}

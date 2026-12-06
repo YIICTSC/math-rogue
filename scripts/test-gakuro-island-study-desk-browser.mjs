@@ -40,7 +40,7 @@ try{
    const versioned=JSON.parse(e.writeIslandSave(state));
    if(mode==='normal')delete versioned.state.inventory.studyDesk;
    localStorage.setItem(e.ISLAND_SAVE_KEY,JSON.stringify(versioned));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',mode==='low'?'low':'normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='low'?'low':'normal');
   },{mode,level});
   const choose=async()=>{
    await card.click();const entry=page.locator('[data-island-problem-entry]');

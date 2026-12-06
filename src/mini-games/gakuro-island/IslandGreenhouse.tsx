@@ -77,7 +77,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
   data-greenhouse-position={position.x.toFixed(2)+','+position.z.toFixed(2)} data-greenhouse-cell={[movementCell(position).x,movementCell(position).z].join(',')}
   onKeyDown={e=>{if(e.key==='Escape'&&active&&!paused){e.stopPropagation();e.preventDefault();backToAisle();}}}>
   <div className="island-greenhouse-top"><h3 ref={walkHeading} tabIndex={-1}>{L('案内所の温室','Guide hall greenhouse','あんないじょの おんしつ')}</h3>
-   <button type="button" data-greenhouse-leave onClick={onLeave}><DoorOpen size={16}/>{L('案内所へ戻る','Return to the guide hall','あんないじょへ もどる')}</button>
+   <button type="button" data-greenhouse-leave onClick={onLeave}><DoorOpen size={16}/>{L('温室の外へ','Leave greenhouse','おんしつの そとへ')}</button>
    <button type="button" disabled={paused} data-greenhouse-study onClick={onStudy}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
   </div>
   {!entranceOpen?<>
@@ -96,7 +96,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
    </div>:<button type="button" disabled={paused} data-greenhouse-request onClick={()=>setConfirm(true)}>{L('温室をつくる','Build a greenhouse','おんしつを つくる')}</button>}
    <p role="status">{notice}</p>
   </>:<>
-   <IslandGreenhouseView position={position} plots={plots} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
+   <IslandGreenhouseView avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
    <div className="island-greenhouse-beds" role="list" aria-label={L('温室の栽培区画','Greenhouse beds','おんしつの はたけ')}>
     {plots.map(p=><span role="listitem" key={p.id} data-greenhouse-bed={p.id} data-growth-stage={p.stage}>
      <Sprout size={14} aria-hidden="true"/>{labels[p.id]} · {crops.find(c=>c.id===p.crop)?.label[lang]??L('空き','Empty','あき')}

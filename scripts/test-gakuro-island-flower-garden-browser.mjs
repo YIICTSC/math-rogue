@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {armCivicStop,checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
@@ -27,26 +28,30 @@ try{
  for(const spec of langs){
   if(process.env.FLOWER_CASE&&spec.lang!==process.env.FLOWER_CASE)continue;
   const context=await browser.newContext({locale:spec.lang==='en'?'en-US':'ja-JP',viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja'});
+  await disableCivicWebgl(context);
   const page=await context.newPage(),errors=[];
+  const hero=spec.lang==='en'?'high-school-warrior':'magic-minato',wear='petal';
+  await routeCivicHero(page,hero);
   page.setDefaultTimeout(26000);page.on('pageerror',e=>errors.push(e.message));
   const act=loc=>spec.lang==='ja'?loc.click():loc.tap();
   const time=new Date(2026,11,5,11).valueOf(),payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   try{
    await page.clock.setFixedTime(time);
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
-   const position=await page.evaluate(async({key,time})=>{
+   const position=await page.evaluate(async({key,time,hero,wear})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
-    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real'},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
+    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:hero},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
     const p=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+    s.wardrobe={version:1,revision:1,owned:[wear],wear};
     s.position={x:p.x,z:p.z};s.energy=17;s.coins=40;s.inventory.wateringCan=1;
     // A legitimate two-day bloom fixture leaves the actual rare cross to the player.
     s.clockMinutes+=1440;
     const {day}=e.getConditions(s),parent={species:'cosmos',planted:day-1,firstWater:day-1,watered:day-1,parent:true};
     s.flowerGarden={version:1,maxDay:day-1,plants:{1:{...parent,color:'orange'},7:{...parent,color:'pink'}},discovered:['cosmos:red','cosmos:white','cosmos:yellow']};
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+    if(hero==='high-school-warrior')localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
     return s.position;
-   },{key,time});
+   },{key,time,hero,wear});
    const garden=page.locator('[data-flower-garden]'),water=garden.locator('[data-flower-water]');
    const open=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
@@ -58,26 +63,22 @@ try{
     await act(page.getByRole('button',{name:spec.resume}));
     await act(page.getByRole('button',{name:spec.work,exact:true}));
     await act(page.locator('[data-island-open-flower]'));
+    await checkCivicView(garden,'garden',hero,wear);
    };
    const cell=(x,z)=>page.locator('[data-flower-pos="'+x+','+z+'"]');
-   async function center(x,z){
-    await page.waitForFunction(({x,z})=>{
-     const actor=document.querySelector('.orchard-field > g[aria-hidden=true]');
-     const xy=actor?.getAttribute('transform')?.match(/-?[0-9.]+/g)?.map(Number);
-     return xy&&Math.abs((xy[0]-20)/40-x)<.14&&Math.abs((xy[1]-20)/40-z)<.14;
-    },{x,z},{timeout:8000});
-    await cell(x,z).waitFor();
-   }
    async function step(x,z,dx,dz,key){
-    if(spec.lang==='ja'){
-     await page.keyboard.down(key);try{await center(x,z);}finally{await page.keyboard.up(key);}
+    const touch=spec.lang!=='ja';
+    const center=await armCivicStop(page,{attr:'data-flower-point',x,z,dx,dz,key,tolerance:.23,touch});
+    if(!touch){
+     await page.keyboard.down(key);try{await center();}finally{await page.keyboard.up(key);}
     }else{
      const stick=garden.locator('[data-island-stick]');await stick.scrollIntoViewIfNeeded();
      const box=await stick.boundingBox(),sx=box.x+box.width/2,sy=box.y+box.height/2,cdp=await context.newCDPSession(page);
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+dx*26,y:sy+dz*26,id:1}]});
-     try{await center(x,z);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+     try{await center();}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
     }
+    await cell(x,z).waitFor();
    }
    const pot=i=>garden.locator('[data-flower-pot="'+i+'"]');
    const cross=garden.locator('[data-flower-cross=violet]');
@@ -106,7 +107,15 @@ try{
    await pot(4).filter({hasText:spec.lang==='ja'?'開花':spec.lang==='en'?'Bloom':'さいた'}).waitFor();
    assert.equal((await payload()).energy,17);assert.deepEqual((await payload()).position,position);assert.equal((await payload()).coins,40);
    await act(garden.locator('.flower-journal summary'));assert.equal(await garden.locator('.flower-journal [data-flower-known=true]').count(),6);
-   await garden.scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'flower-bloom-'+spec.lang+'.png')});
+   await garden.locator('[data-civic-room=garden]').scrollIntoViewIfNeeded();
+   if(spec.lang==='ja'){
+    await step(2,6,-1,0,'KeyA');await step(2,3,0,-1,'KeyW');await act(pot(4));
+    await garden.locator('[data-civic-room=garden]').scrollIntoViewIfNeeded();
+   }
+   await civicScreenshot(context,page,output,'flower-bloom-'+spec.lang+(process.env.CIVIC_FALLBACK?'--fallback':''));
+   await act(garden.locator('[data-flower-leave]'));
+   await page.locator('[data-island-open-flower]').waitFor();
+   assert.equal((await payload()).wardrobe.wear,wear);
    assert.deepEqual(errors,[]);
    console.log('PASS flower garden '+spec.lang+' '+spec.width+'×'+spec.height+': real keyboard/touch approach, two parents watered, rare hybrid review/cancel/save, bloom after reload.');
   }finally{await context.close();}

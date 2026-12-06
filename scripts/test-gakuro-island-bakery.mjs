@@ -8,7 +8,7 @@ export * from './src/mini-games/gakuro-island/islandBakeryData';
 export * from './src/mini-games/gakuro-island/islandBakeryActions';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const time=new Date(2026,11,5,11).valueOf(),at=(x)=>({x,z:2});
-assert.equal(m.BAKERY_DISH_IDS.length,12);assert.equal(m.DISH_IDS.length,47);
+assert.equal(m.BAKERY_DISH_IDS.length,31);assert.equal(m.DISH_IDS.length,250);
 for(const mode of ['real','play'])for(let i=0;i<6;i++){
  const s=m.createIsland({seed:'bakery-'+i,name:'パンの島',playerName:'旅人',mode},time),world=m.getIslandForState(s),h=world.entities.find(e=>e.id==='hall');
  const p=world.tiles.find(p=>m.canWalk(world,p)&&Math.abs(p.x-h.x)+Math.abs(p.z-h.z)===1);
@@ -41,9 +41,9 @@ for(const mode of ['real','play'])for(let i=0;i<6;i++){
   const baked=use(pantry,at(5),{kind:'bake',dish}).next;
   assert.equal(baked.inventory[dish],1);assert.deepEqual(baked.position,s.position);assert.equal(baked.energy,19);
   for(const [ingredient,n]of recipe.ingredients)assert.equal(baked.inventory[ingredient],3-n);
-  const roundtrip=m.readIslandSave(m.writeIslandSave(baked));assert.equal(roundtrip.inventory[dish],1);
+  const roundtrip=m.readIslandSave(m.writeIslandSave(baked));assert.equal(roundtrip.inventory[dish],1);assert.deepEqual(roundtrip.recipeJournal.made,[dish]);
  }
  const malformed=JSON.parse(m.writeIslandSave(collect));malformed.state.bakery.startedAt=malformed.state.bakery.lastAt+1;
  assert.equal(m.readIslandSave(JSON.stringify(malformed)),null);
 }
-console.log('PASS bakehouse 12 slots × 12 breads: supplies, timed dough and capacity, replay and clock rollback, saved portions, oven-only baking and energy conservation.');
+console.log('PASS bakehouse 12 slots × 31 breads: supplies, timed dough and capacity, replay and clock rollback, saved portions, oven-only baking and energy conservation.');

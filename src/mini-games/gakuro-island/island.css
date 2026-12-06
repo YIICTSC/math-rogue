@@ -147,3 +147,114 @@
 .island-checkup-ideas h4{margin:0 0 .3rem;font-size:.9rem}
 .island-checkup-ideas li{grid-template-columns:minmax(0,1fr) auto}
 .island-checkup-ideas li[data-has-example=true]>small{background:#ddedcf;padding:.15rem .3rem;border-radius:6px}
+
+/* Full-window rooms keep the exit visible while only the room content scrolls. */
+.gakuro-island .island-interior-overlay{
+ padding:0;display:block;background:#eff3e2;isolation:isolate;
+}
+.gakuro-island .island-sheet.island-interior-sheet{
+ box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;
+ padding:0 max(.65rem,env(safe-area-inset-right)) max(.8rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left));
+ background:linear-gradient(#f9f5df,#e9f0df);box-shadow:none;overscroll-behavior:contain;
+}
+.gakuro-island .island-interior-sheet>header{
+ position:sticky;z-index:5;top:0;margin:0 0 .55rem;padding:max(.55rem,env(safe-area-inset-top)) .2rem .5rem;
+ background:#f9f5e9;border-bottom:1px solid #c2d3be;box-shadow:0 3px 9px #233c2926;
+}
+.gakuro-island .island-interior-sheet>header h2{
+ margin:0;display:flex;gap:.55rem;align-items:center;line-height:1.15;font-size:clamp(1.05rem,3vw,1.55rem);
+}
+.gakuro-island .island-interior-sheet>header button{
+ min-height:44px;min-width:5.3rem;display:inline-flex;align-items:center;justify-content:center;gap:.32rem;
+ font-size:.93rem;background:#245b4e;color:#fff8e3;border-color:#245b4e;padding:.38rem .6rem;
+}
+.gakuro-island .island-interior-sheet>header button:hover{background:#2b6958;color:white;}
+.island-interior-avatar{display:inline-grid;place-items:center;width:2rem;height:2rem;flex:none;overflow:hidden;border-radius:50%;background:#dae9d9;font-size:.92rem;}
+.island-interior-avatar img{display:block;width:100%;height:2rem;object-fit:contain;}
+.gakuro-island .island-interior-sheet .island-museum-room{height:clamp(17rem,63dvh,52rem);}
+.gakuro-island .island-interior-sheet :is(.island-bakery-map,.island-lunch-map) svg[role=img]{width:min(100%,min(68dvh,40rem));}
+.island-facility-entry{background:#484177!important;color:#fff5db!important;border-color:#f0ddac!important;font-weight:850;}
+.island-facility-legend{padding:.55rem .7rem;margin:.3rem 0 .6rem;border:1px solid #b2c7b3;border-radius:.7rem;background:#e7efe0;}
+.island-facility-legend h3,.island-facility-legend p{margin:.15rem 0;}
+.island-facility-legend ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.25rem .5rem;list-style:none;margin:.35rem 0 0;padding:0;}
+.island-facility-legend li{display:flex;gap:.25rem;align-items:center;font-size:.85rem;}
+.island-facility-legend li span{color:white;border-radius:.3rem;text-align:center;min-width:1.35rem;}
+.island-facility-legend li small{margin-left:auto;color:#455c4c;}
+@media(max-height:500px) and (orientation:landscape){
+ .gakuro-island .island-interior-sheet>header{padding-top:max(.2rem,env(safe-area-inset-top));padding-bottom:.2rem;margin-bottom:.25rem;}
+ .gakuro-island .island-interior-sheet .island-museum-room{height:clamp(10rem,58dvh,22rem);}
+ .island-interior-avatar,.island-interior-avatar img{height:1.55rem;width:1.55rem;}
+}
+
+.island-presets .island-map{object-fit:contain;}
+.island-preset-shop-gap{color:#33594d;font-weight:800;}
+/* One swipeable room rail keeps the walking stick on-screen on phones. */
+.gakuro-island .island-interior-sheet .island-museum-rooms{
+ flex-wrap:nowrap;min-width:0;margin-bottom:0;overflow-x:auto;overscroll-behavior-inline:contain;
+ scroll-snap-type:x proximity;scroll-padding-inline:.15rem;
+}
+.gakuro-island .island-interior-sheet .island-museum-rooms button{min-height:40px;scroll-snap-align:start;}
+@media(max-width:560px) and (orientation:portrait){
+ .gakuro-island .island-interior-sheet .island-museum-room{height:clamp(14rem,calc(100dvh - 13.5rem),36rem);}
+ .gakuro-island .island-interior-sheet .island-museum-floor .island-stick{--stick-size:88px;}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .gakuro-island .island-interior-sheet .island-museum-rooms button{min-height:34px;}
+ .gakuro-island .island-interior-sheet .island-museum-room{height:clamp(9rem,calc(100dvh - 11.5rem),22rem);}
+}
+/* Keep the prerequisite problem selector usable at phone landscape height.
+   Scope to the Island entry so other modes keep their existing distribution. */
+@media (orientation:landscape) and (max-height:450px) and (max-width:1100px){
+ .island-problem-entry .main-mode-selection-screen{height:100%;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+ .island-problem-entry .main-mode-selection-screen > .relative.z-10{max-width:none;min-height:0;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+ .island-problem-entry .main-mode-selection-screen .mode-selection-layout{
+  display:grid;grid-template-columns:minmax(5.4rem,20%) minmax(0,1fr) minmax(8rem,24%);
+  grid-template-rows:minmax(0,1fr);flex:1;gap:.35rem;padding:.35rem;min-height:0;overflow:hidden;
+ }
+ .island-problem-entry .mode-category-list{
+  grid-column:auto!important;display:flex!important;flex-direction:column;gap:.2rem!important;min-width:0;
+  min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ }
+ .island-problem-entry .mode-category-list button{flex:0 0 auto;min-height:36px!important;white-space:normal;}
+ .island-problem-entry .mode-selection-units,.island-problem-entry .mode-selection-summary{grid-column:auto;min-width:0;min-height:0;display:flex;flex-direction:column;}
+ .island-problem-entry .mode-selection-units > div{min-height:0!important;overflow-y:auto;}
+ .island-problem-entry :is(.ios-safe-edge-left,.ios-safe-edge-right){position:absolute;top:.35rem;z-index:2;}
+ .island-problem-entry .mode-selection-summary{gap:.25rem;overflow-y:auto;overscroll-behavior:contain;}
+ .island-problem-entry .mode-selection-summary > button:not(:last-child){order:-1;position:sticky;top:0;z-index:1;}
+ .island-problem-entry .mode-selection-summary > button:last-child{margin-top:.25rem;}
+}
+
+/* One safe lower-left pad in the field and full-window rooms. The visual never
+   intercepts a button; the scene listens only for unclaimed touches in this corner. */
+.gakuro-island .island-stick.island-stick-floating{
+ --island-floating-size:clamp(84px,24vw,104px);width:var(--island-floating-size);height:var(--island-floating-size);
+ position:fixed;left:var(--safe-x);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;pointer-events:none;opacity:.82;
+}
+.gakuro-island .island-stick.island-stick-floating[data-active=true]{
+ left:var(--island-stick-x);top:var(--island-stick-y);bottom:auto;transform:translate(-50%,-50%);opacity:1;
+}
+.gakuro-island .island-stick.island-stick-floating[aria-disabled=true]{opacity:.35}
+.gakuro-island .island-museum-floor:has(.island-stick-floating) .island-museum-direction{margin-inline-start:auto;}
+
+.island-stick-slot{width:clamp(84px,24vw,104px);height:clamp(84px,24vw,104px);flex:none;pointer-events:none}
+@media(max-height:420px) and (orientation:landscape){.island-stick-slot{width:82px;height:82px}.gakuro-island .island-stick.island-stick-floating{--island-floating-size:82px}}
+.island-life-guide{padding:.76rem;margin:.6rem 0 1rem;border:1px solid #c3d4b1;border-radius:14px;background:#f3f7e9;color:#203c32}
+.island-life-guide>header{display:flex;gap:.48rem;align-items:center;color:#285c4b}
+.island-life-guide h3{margin:0;font-size:1.06rem}
+.island-life-guide p,.island-life-guide small{margin:.38rem 0;font-size:.82rem;line-height:1.45}
+.island-life-grid{display:grid;gap:.36rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));margin:.6rem 0}
+.gakuro-island .island-life-grid button{display:flex;align-items:center;justify-content:space-between;gap:.3rem;text-align:start;min-height:44px;padding:.38rem .48rem;border:1px solid #bdd0b7;border-radius:9px;background:#fafcf4;color:#234139;font-size:.76rem;line-height:1.18;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.gakuro-island .island-life-grid button[aria-pressed=true]{border-color:#426e53;background:#d7ebd5;box-shadow:inset 0 0 0 1px #426e53}
+.island-life-grid b{background:#edf5e3;color:#245441;border:1px solid #bbcbb6;border-radius:7px;padding:.19rem .3rem;font-variant-numeric:tabular-nums;flex:none}
+.island-life-detail,.island-life-milestone{padding:.55rem .63rem;border-radius:9px;background:#fffdf3;font-size:.8rem}
+.island-life-milestone{margin-top:.45rem;background:#e4efef;color:#1d4851}
+.island-life-milestone strong{display:flex;align-items:center;gap:.32rem}
+.island-life-detail p svg{vertical-align:middle}
+
+/* The pad stays at the map's bottom-left position. On narrow rooms reserve
+   a permanent touch strip so scrolling answers never lie underneath it. */
+@media(max-width:600px) and (orientation:portrait){
+ .gakuro-island .island-sheet.island-interior-sheet:is([data-island-interior=school],[data-island-interior=gym],[data-island-interior=library],[data-island-interior=sky]){
+  border-bottom:max(116px,calc(106px + env(safe-area-inset-bottom))) solid #e9f0df;
+ }
+}

@@ -1,7 +1,9 @@
+import {IslandRecipeLearning} from './IslandRecipeLearning';
+import {islandIngredientColor} from './recipeLessonData';
 import {useState} from 'react';
 import {CookingPot, Minus, Package, Plus, UtensilsCrossed} from 'lucide-react';
 import type {IslandState} from './engine';
-import {CROP_CATALOG,DISH_CATALOG,DISH_IDS,type DishId} from './farmCatalog';
+import {DISH_CATALOG,DISH_IDS,type DishId} from './farmCatalog';
 import {HOME_MEAL_MAX,type HomeFurniture} from './homeLayout';
 import type {DiningAction} from './islandHomeDiningActions';
 
@@ -14,7 +16,7 @@ export function IslandHomeDining({state,table,lang,onAction}:Props){
  const max=dish?Math.min(HOME_MEAL_MAX-(meal?.servings??0),state.inventory[dish]):0;
  const amount=Math.min(number,Math.max(1,max));
  const meta=dish?DISH_CATALOG[dish]:null;
- const accents=meta?.ingredients.map(([crop])=>CROP_CATALOG[crop].color)??[];
+ const accents=meta?.ingredients.map(([crop])=>islandIngredientColor(crop))??[];
  return <section className="island-dining" data-home-dining={table.x+','+table.z} data-home-dining-servings={meal?.servings??0}>
   <div className="island-dining-heading"><div><span>{L('マイホーム','ISLAND HOME','マイホーム')}</span>
    <h3><UtensilsCrossed size={18}/>{L('島の食卓','Island dining table','しまの しょくたく')}</h3>
@@ -40,5 +42,6 @@ export function IslandHomeDining({state,table,lang,onAction}:Props){
    {meal&&<><button type="button" data-dining-eat onClick={()=>setConfirm(true)}><UtensilsCrossed size={16}/>{L('1皿食べる','Eat one serving','ひとさら たべる')}</button>
     <button type="button" data-dining-return onClick={()=>{if(onAction({kind:'take'}))setNumber(1);}}><Package size={16}/>{L('残りを持ち物へ','Return leftovers to bag','のこりを もちものへ')}</button></>}
   </div>}
+  {dish&&<IslandRecipeLearning dish={dish} servings={meal?.servings??amount} lang={lang} compact/>}
  </section>;
 }

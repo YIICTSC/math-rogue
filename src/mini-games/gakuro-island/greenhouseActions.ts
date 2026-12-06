@@ -1,9 +1,11 @@
+import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,type IslandPoint,type IslandState} from './engine';
 import {changeFarmBed,farmStage,type BedAction} from './farmBed';
 import {GREENHOUSE_BEDS,GREENHOUSE_COST,greenhouseNearby,type GreenhouseBedId} from './islandGreenhouseData';
 import type {FarmPlot} from './farm';
 
 export function isAtGreenhouseEntrance(state:IslandState){
+ if(atIslandFacility(state,'facility-greenhouse'))return true;
  const world=getIslandForState(state);
  return !state.bambooExpedition.active&&canWalk(world,state.position)&&world.entities.some(e=>e.id==='hall'&&
   Math.abs(e.x-state.position.x)+Math.abs(e.z-state.position.z)===1);

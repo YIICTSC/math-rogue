@@ -1,3 +1,11 @@
+import {ISLAND_KITCHEN_FINAL_RECIPES} from './islandKitchenFinalRecipes';
+import {ISLAND_TABLE_RECIPES} from './islandTableRecipes';
+import {TOMISATO_LUNCH_RECIPES} from './islandTomisatoRecipes';
+import {ISLAND_CHAPTER_RECIPES} from './islandCookbookChapters';
+import {COASTAL_AND_SEASONAL_RECIPES} from './islandCoastalRecipes';
+import type {FishId} from './fishCatalog';
+import type {SeaId} from './seaCatalog';
+import {KITCHEN_FAMILY_RECIPES,type PantryItem,type TrayIngredient} from './islandKitchenFamilies';
 import type {BakingSupply} from './islandBakeryData';
 import type {Fruit} from './orchardData';
 export const CROP_CATALOG={
@@ -17,9 +25,9 @@ export const CROP_IDS=Object.keys(CROP_CATALOG) as CropId[];
 export const STARTER_CROP_IDS=['tomato','carrot','tomisatoWatermelon'] as const satisfies readonly CropId[];
 export type CropSeed=(typeof CROP_CATALOG)[CropId]['seedItem'];
 export interface FarmPlant {crop:CropId;plantedDay:number;waterings:number;lastWaterDay:number}
-export const DISH_GROUPS=['fresh','soup','hot','sweet'] as const;
+export const DISH_GROUPS=['fresh','soup','hot','sweet','rice','side','drink','set','sea','noodle','season'] as const;
 export type DishGroup=(typeof DISH_GROUPS)[number];
-export type DishIngredient=readonly [CropId|Fruit|BakingSupply,1|2|3];
+export type DishIngredient=readonly [CropId|Fruit|BakingSupply|PantryItem|TrayIngredient|FishId|SeaId,1|2|3];
 const meal=(names:readonly [string,string,string],group:DishGroup,price:number,...ingredients:DishIngredient[])=>({names,group,price,ingredients});
 const baked=(names:readonly [string,string,string],group:DishGroup,price:number,...extra:DishIngredient[])=>({...meal(names,group,price,['proofedDough',1],...extra),venue:'bakery' as const});
 export const DISH_CATALOG={
@@ -70,6 +78,12 @@ export const DISH_CATALOG={
   peachMilkBrioche:baked(['モモのミルクブリオッシュ','Peach milk brioche','モモの ミルクブリオッシュ'],'sweet',57,['peach',1],['islandMilk',1]),
   mandarinRingBread:baked(['ミカンのリングパン','Mandarin ring bread','ミカンの リングパン'],'sweet',45,['orange',1]),
   strawberryCreamBun:baked(['イチゴのクリームパン','Strawberry cream bun','イチゴの クリームパン'],'sweet',68,['strawberry',1],['islandMilk',1]),
+  ...KITCHEN_FAMILY_RECIPES,
+  ...COASTAL_AND_SEASONAL_RECIPES,
+  ...ISLAND_CHAPTER_RECIPES,
+  ...TOMISATO_LUNCH_RECIPES,
+  ...ISLAND_TABLE_RECIPES,
+  ...ISLAND_KITCHEN_FINAL_RECIPES,
 } as const;
 export type DishId=keyof typeof DISH_CATALOG;
 export const DISH_IDS=Object.keys(DISH_CATALOG) as DishId[];

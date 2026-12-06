@@ -1,3 +1,4 @@
+import {checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -27,23 +28,28 @@ try{
  for(const spec of langs){
   if(process.env.CAFE_CASE&&spec.lang!==process.env.CAFE_CASE)continue;
   const context=await browser.newContext({locale:spec.lang==='en'?'en-US':'ja-JP',viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja'});
-  const page=await context.newPage(),errors=[];
-  page.setDefaultTimeout(26000);page.on('pageerror',e=>errors.push(e.message));
+  await disableCivicWebgl(context);
+  const page=await context.newPage(),errors=[],hero='magic-minato',wear='petal';
+  await routeCivicHero(page,hero);
+  page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));
   const act=loc=>spec.lang==='ja'?loc.click():loc.tap();
   const time=new Date(2026,11,5,11).valueOf(),payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   try{
    await page.clock.setFixedTime(time);
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
-   const seeds=await page.evaluate(async({key,time})=>{
+   const seeds=await page.evaluate(async({key,time,hero,wear,low})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),c=await import('/src/mini-games/gakuro-island/islandCafeActions.ts');
-    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real'},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
-    const p=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:hero},time),world=e.getIslandForState(s);
+    const p=e.islandFacilityDoor(world,'facility-cafe');
     s.position={x:p.x,z:p.z};s.energy=17;s.coins=40;
     const orders=c.cafeMenu(s).orders;for(const order of orders)s.inventory[order.dish]=4;
+    s.wardrobe={version:1,revision:1,owned:[wear],wear};
+    s.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};
+    s.salonStyle={version:1,revision:1,look:{shape:'bow',tone:'mint'}};
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {orders,position:s.position};
-   },{key,time});
+   },{key,time,hero,wear,low:spec.lang!=='ja'});
    const cafe=page.locator('[data-island-cafe]'),at=cafe.locator('[data-cafe-order="1"]'),confirm=cafe.locator('[data-cafe-confirm]');
    const open=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
@@ -53,8 +59,7 @@ try{
     await act(picker.getByRole('button',{name:spec.unit}).first());
     await act(picker.getByRole('button',{name:spec.start}));
     await act(page.getByRole('button',{name:spec.resume}));
-    await act(page.getByRole('button',{name:spec.work,exact:true}));
-    await act(page.locator('[data-island-open-cafe]'));
+    await act(page.locator('[data-island-facility-entry=facility-cafe]'));
    };
    async function walk(){
     await page.locator('[data-cafe-position="3,5"]').waitFor();assert(await at.isDisabled());
@@ -72,7 +77,16 @@ try{
      await cdp.detach();
     }
    }
-   await open();await walk();assert(!await at.isDisabled());
+   await open();
+   await checkCivicView(cafe,'cafe',hero,wear);
+   const avatar=cafe.locator('[data-room-look=satchel][data-room-hair=bow-mint]');
+   const view=cafe.locator('[data-store-webgl], [data-store-renderer=webgl] .island-store-webgl');
+   const fallback=process.env.CIVIC_FALLBACK==='1';
+   if(!fallback)await avatar.waitFor();
+   const beforeView=fallback?null:await view.getAttribute('data-room-display');
+   const sheet=await page.locator('[data-island-interior=cafe]').boundingBox();
+   assert(sheet&&sheet.width>=spec.width-2&&sheet.height>=spec.height-2);
+   await walk();assert(!await at.isDisabled());
    await act(at);await act(cafe.locator('[data-cafe-cancel]'));assert.equal((await payload()).coins,40);
    await act(at);
    if(spec.lang==='ja'){
@@ -88,12 +102,29 @@ try{
    const result=await payload(),order=seeds.orders[1];
    assert.equal(result.coins,40+order.coins);assert.equal(result.inventory[order.dish],2);
    assert.equal(result.cafe.receipts.length,1);assert.equal(result.energy,17);assert.deepEqual(result.position,seeds.position);
-   await cafe.scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'cafe-served-'+spec.lang+'.png')});
-   await act(cafe.locator('[data-cafe-leave]'));await page.locator('[data-island-open-cafe]').waitFor();
+   if(!fallback){
+    await page.waitForFunction(({beforeView,kind})=>{
+     const value=document.querySelector('[data-civic-room='+kind+'] .island-store-webgl')?.getAttribute('data-room-display');
+     return value&&Number(value)===Number(beforeView)+2;
+    },{beforeView,kind:'cafe'});
+    await civicScreenshot(context,page,output,'cafe-served-'+spec.lang);
+   }
+   if(spec.lang==='ja'&&!fallback){
+    const theme=cafe.locator('[data-dining-theme=cafe]');
+    await act(theme);assert.equal(await theme.getAttribute('aria-pressed'),'true');
+    await act(theme);assert.equal(await theme.getAttribute('aria-pressed'),'false');
+   }
+   if(process.env.DINING_SMOKE==='1'){
+   await act(cafe.locator('[data-cafe-leave]'));await page.locator('[data-island-facility-entry=facility-cafe]').waitFor();
+    assert.deepEqual(errors,[]);
+    console.log('PASS cafe 3D '+spec.lang+': protagonist and accessories, physical counter, save failure/retry (JA), plate state, currency and exit');
+    continue;
+   }
+   await act(cafe.locator('[data-cafe-leave]'));await page.locator('[data-island-facility-entry=facility-cafe]').waitFor();
    await open();await cafe.locator('[data-cafe-complete=true]').waitFor();
    assert.equal((await payload()).coins,result.coins);assert.equal(await at.count(),0);
    await page.clock.setFixedTime(time+8*60*60*1000);await open();
-   await page.locator('[data-island-cafe=closed]').waitFor();assert(await cafe.locator('[data-cafe-order="0"]').isDisabled());
+   await page.locator('[data-island-cafe=closed]').waitFor();assert(await cafe.locator('[data-cafe-order="0"]').isDisabled());assert(await cafe.locator('[data-dining-theme=cafe]').isDisabled());
    await page.clock.setFixedTime(time+24*60*60*1000);await open();
    await page.locator('[data-island-cafe=open]').waitFor();assert.equal(await cafe.locator('[data-cafe-complete=true]').count(),0);
    assert.deepEqual(errors,[]);

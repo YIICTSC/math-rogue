@@ -1,3 +1,4 @@
+import {atIslandFacility} from './islandFacilityApproach';
 import {normalizeSeaStarObservation} from './museumObservationCard';
 import {canWalk,getIslandForState,type IslandState} from './engine';
 import {FISH_IDS} from './fishCatalog';
@@ -15,6 +16,7 @@ export function museumExhibits(state:IslandState):MuseumExhibit[] {
 }
 
 function atMuseum(state:IslandState) {
+  if(atIslandFacility(state,'facility-museum'))return true;
   const world=getIslandForState(state),hall=world.entities.find(entity=>entity.id==='hall');
   return !!hall&&canWalk(world,state.position)&&Math.abs(state.position.x-hall.x)+Math.abs(state.position.z-hall.z)<=1;
 }

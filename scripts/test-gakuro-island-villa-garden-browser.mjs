@@ -65,7 +65,7 @@ try{
     s.position={x:approach.x,z:approach.z};
     s.energy=13;s.coins=17;s.inventory.bench=2;s.inventory.lantern=2;
     localStorage.setItem(saveKey,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return v.islandVillaKey(s);
    },{saveKey,low:spec.lang==='hi'});
    const hit=loc=>spec.lang==='ja'?loc.click():loc.tap();

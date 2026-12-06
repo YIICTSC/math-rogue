@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import {civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-museum-study-loop-'));
+await mkdir(output,{recursive:true});
+const key='gakuro-island-save-v1',now=Date.parse('2026-12-05T10:00:00+09:00');
+const spec=[
+ {lang:'ja',w:1200,h:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,counter:'寄贈カウンター',back:'展示室に戻る',wings:['history','geology','deep']},
+ {lang:'en',w:390,h:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,counter:'Donation desk',back:'Back to gallery',wings:['hometown','space']},
+ {lang:'hi',w:844,h:390,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/,counter:'きぞう カウンター',back:'てんじしつに もどる',wings:['dinosaur','art']},
+];
+const modes={
+ history:['data-museum-history-open','data-island-history-gallery','data-history-position','data-history-back'],
+ geology:['data-museum-geology-open','data-island-geology','data-geology-pos','data-geology-back'],
+ deep:['data-museum-deep-open','data-island-deep-gallery','data-deep-zone','data-deep-back'],
+ hometown:['data-museum-hometown-open','data-island-hometown-wing','data-hometown-pose','data-hometown-back'],
+ space:['data-museum-space-open','data-island-space','data-space-pose','data-space-back'],
+ dinosaur:['data-dinosaur-open','data-island-dino-wing','data-dino-pose','data-dino-back'],
+ art:['data-museum-art-open','data-island-art-gallery','data-art-pose','data-art-leave'],
+};
+let vite,browser;
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'island-museum-study-loop',configureServer(s){
+   s.middlewares.use('/museum-study-loop',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/museum-study-loop','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
+  }}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
+ for(const q of spec.filter(q=>!process.env.MUSEUM_LOOP_CASE||process.env.MUSEUM_LOOP_CASE===q.lang)){
+  const touch=q.lang!=='ja',fallback=process.env.CIVIC_FALLBACK==='1';
+  const context=await browser.newContext({viewport:{width:q.w,height:q.h},hasTouch:touch,timezoneId:'Asia/Tokyo',locale:q.lang==='en'?'en-US':'ja-JP'});
+  try{
+   await disableCivicWebgl(context);
+   const page=await context.newPage(),errors=[];
+   if(process.env.ISLAND_HERO_ASSETS)await routeCivicHero(page,'magic-minato');
+   page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));
+   const url='http://127.0.0.1:'+vite.httpServer.address().port+'/museum-study-loop?lang='+q.lang;
+   await page.clock.setFixedTime(now);await page.goto(url,{waitUntil:'domcontentloaded'});
+   const fixture=await page.evaluate(async({key,now,fallback})=>{
+    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
+    const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'しおかぜ島',playerName:'ひなた',avatar:'magic-minato'},now);
+    s.position=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');s.energy=24;s.coins=17;
+    const ids={fossil:['fossil-vertebra'],fish:h.MUSEUM_ROOM_STATIONS.fish.map(t=>t.ids[0]),insect:['butterfly'],sea:['seaStar']};
+    for(const id of Object.values(ids).flat())s.inventory[id]=1;
+    const old=JSON.parse(e.writeIslandSave(s));delete old.state.museumSeaStarObservation;delete old.state.recipeJournal;delete old.state.townJournal;delete old.state.facilityConstruction;
+    old.state.bank={version:1,balance:12,revision:1,receipts:[{action:'deposit',amount:12,day:1,minute:600,balance:12}]};
+    localStorage.setItem(key,JSON.stringify(old));
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',fallback?'low':'normal');
+    return {ids};
+   },{key,now,fallback});
+   const a=l=>touch?l.tap():l.click(),b=(name,root=page)=>root.getByRole('button',{name,exact:typeof name==='string'});
+   const hall=page.locator('[data-island-museum]'),study=page.locator('[data-island-study]');
+   const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
+   const stable=async()=>{const {clockMinutes,seasonalPickups,...rest}=await save();return rest;};
+   async function enter(reload=false){
+    if(reload)await page.reload({waitUntil:'commit'});
+    await a(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+    const p=page.locator('[data-island-problem-entry]');await a(b(q.math,p));await a(b(q.unit,p).first());await a(b(q.start,p));await a(b(q.resume));
+    await a(page.locator('[data-island-facility-entry=facility-museum]'));await hall.waitFor();
+   }
+   async function visit(room){
+    if(await hall.getAttribute('data-museum-room')===room)return;
+    const nav=hall.locator('nav.island-museum-rooms button');
+    await a(nav.nth(['fossil','fish','insect','sea'].indexOf(room)));
+    await hall.and(page.locator('[data-museum-room='+room+']')).waitFor();
+   }
+   async function openStudy(button,answer=false){
+    const before=await stable();await a(button);await study.waitFor();
+    if(answer){
+     const stem=await study.locator('.basic-challenge-question h3').innerText();
+     const [x,y]=stem.match(/\d+/g).map(Number);
+     await a(study.locator('[data-gamepad-zone=challenge-options]').filter({hasText:new RegExp('^'+(x+y)+'$')}));
+     await study.and(page.locator('[data-island-question="2"]')).waitFor();
+    }
+    return before;
+   }
+   async function returnStudy(button,before,answer=false){
+    await a(study.locator(':scope > header > button'));
+    await study.waitFor({state:'detached'});await button.waitFor();
+    if(!touch)await button.evaluate(el=>new Promise((resolve,reject)=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     document.activeElement===el?resolve():reject(Error('Study did not restore focus'));
+    }))));
+    const after=await stable();assert.deepEqual(after,{...before,energy:before.energy+(answer?3:0)});
+   }
+   await enter();
+   // Use the real museum counter; none of the specimens start donated.
+   for(const [room,ids] of Object.entries(fixture.ids)){
+    await visit(room);await a(b(q.counter,hall));
+    for(const id of ids){
+     assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false');
+     const before=await save();await a(hall.locator('[data-museum-donate='+id+']'));
+     await hall.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor();
+     const after=await save();assert.equal(before.inventory[id]-after.inventory[id],1);assert.equal(before.energy-after.energy,1);
+     assert.equal(await hall.locator('[data-museum-donate='+id+']').count(),0);
+    }
+    await a(b(q.back,hall));
+   }
+   for(const arrow of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(arrow);
+   const inspect=hall.locator('.island-museum-direction .island-primary');
+   if(!fallback&&q.lang==='ja'){
+    const watch=hall.locator('[data-museum-watch-open]');await a(watch);
+    await hall.locator('[data-museum-focus=shore]').waitFor();
+    await a(hall.locator('[data-museum-watch-exit]'));
+   }
+   await a(inspect);
+   const card=hall.locator('[data-museum-observation]');
+   await card.and(hall.locator('[data-museum-observation=blank]')).waitFor();
+   const pos=await hall.getAttribute('data-museum-position');
+   await a(card.locator('[data-museum-observation-choice=tips]'));
+   await card.and(hall.locator('[data-museum-observation=tips]')).waitFor();
+   const inspectStudy=hall.locator('[data-museum-study=inspect]');
+   const before=await openStudy(inspectStudy,q.lang==='ja');
+   await returnStudy(inspectStudy,before,q.lang==='ja');
+   assert.equal(await hall.getAttribute('data-museum-position'),pos);
+   assert.equal(await card.getAttribute('data-museum-observation'),'tips');
+   await a(b(q.back,hall));
+   for(const mode of q.wings){
+    const [entry,sceneAttr,stayAttr,exit]=modes[mode];await a(hall.locator('['+entry+']'));
+    const wing=page.locator('[data-island-museum-wing='+mode+']'),scene=wing.locator('['+sceneAttr+']');
+    await scene.waitFor();
+    if(mode==='history'||mode==='geology'){
+     // 3D choice screens may use arrow keys themselves. The museum must
+     // not walk behind the study overlay even while these keys are held.
+     await page.keyboard.down('KeyA');await page.waitForTimeout(260);await page.keyboard.up('KeyA');
+    }
+    if(mode==='deep'){
+     await a(wing.locator('[data-deep-stop=midnight]'));
+     assert(await wing.locator('[data-deep-record]').isDisabled());await a(wing.locator('[data-deep-toggle-lamp]'));
+     await a(wing.locator('[data-deep-record]'));
+     await wing.locator('[data-deep-observed="1"]').waitFor();
+    }
+    const where=await scene.getAttribute(stayAttr),btn=wing.locator('[data-museum-study='+mode+']');
+    if((mode==='history'||mode==='deep')&&process.env.MUSEUM_STUDY_CAPTURE==='1'){
+     await btn.scrollIntoViewIfNeeded();
+     await civicScreenshot(context,page,output,'museum-study-wing-'+mode+'-'+q.lang);
+    }
+    const snap=await openStudy(btn);
+    await page.keyboard.down('KeyW');await page.waitForTimeout(420);await page.keyboard.up('KeyW');
+    assert.equal(await scene.getAttribute(stayAttr),where);
+    await returnStudy(btn,snap);
+    assert.equal(await scene.getAttribute(stayAttr),where);
+    if(mode==='deep')assert.equal(await scene.getAttribute('data-deep-lamp'),'true');
+    await a(wing.locator('['+exit+']'));await hall.waitFor();
+   }
+   const paid=await stable();
+   assert.equal(paid.coins,17);assert.equal(paid.bank.balance,12);
+   await enter(true);assert.deepEqual(await stable(),paid);
+   for(const [room,ids] of Object.entries(fixture.ids)){
+    await visit(room);for(const id of ids)assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'true');
+   }
+   assert.equal((await save()).museumSeaStarObservation,'tips');
+   assert.deepEqual(errors,[]);
+   console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
+  }finally{await context.close();}
+ }
+}finally{await browser?.close();await vite?.close();}

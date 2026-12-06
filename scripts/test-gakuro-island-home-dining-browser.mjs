@@ -1,3 +1,4 @@
+import {routeCivicHero,civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -33,16 +34,17 @@ try{
   const b=(name)=>page.getByRole('button',{name,exact:typeof name==='string'});
   const payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   const tryClose=async()=>{await page.locator('[data-gakuro-island] [role=dialog] > header button').last().click();};
-  const dish='eggplantTomatoBake';
+  const dish='harborGardenSoupSet';
   try{
+   await routeCivicHero(page,'magic-minato');
    const time=new Date(2026,11,5,11).valueOf();await page.clock.setFixedTime(time);
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
    const route=await page.evaluate(async({key,time,low,dish})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
-    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real'},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
+    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:'magic-minato'},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
     const start=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
     s.position={x:start.x,z:start.z};s.energy=12;s.inventory.wood=7;s.inventory.stone=4;s.inventory[dish]=4;
-    localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     const target=h.homeEntrance(s),seen=new Set([start.x+','+start.z]),q=[[s.position,[]]];
     for(const [p,keys] of q){
      if(Math.abs(p.x-target.x)+Math.abs(p.z-target.z)<=1)return keys;
@@ -108,7 +110,13 @@ try{
    }
    await act(ctl('plate'));await home.locator('[data-home-dining-servings="3"]').waitFor();
    assert.equal((await payload()).inventory[dish],1);assert.equal((await payload()).energy,12);
-   await dining.scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'dining-plated-'+spec.lang+'.png')});
+   const learn=dining.locator('[data-island-recipe-learning='+dish+']');
+   await act(learn.locator('summary'));await learn.locator('[data-recipe-serving-count="3"]').waitFor();
+   await act(learn.locator('[data-recipe-unit=count]'));await learn.locator('[data-recipe-unit-result=correct]').waitFor();
+   await learn.locator('[data-recipe-clue=produce]').waitFor();await act(learn.locator('summary'));
+   await dining.scrollIntoViewIfNeeded();
+   if(spec.lang==='ja'&&process.env.ISLAND_HERO_ASSETS)await home.locator('[data-island-home-avatar=magic-minato][data-island-home-avatar-render=model]').waitFor();
+   await civicScreenshot(context,page,output,'dining-plated-'+spec.lang);
    await act(ctl('eat'));await act(ctl('cancel'));assert.equal((await payload()).homeFurnishings[0].meal.servings,3);
    await act(ctl('eat'));await act(ctl('confirm'));
    assert.equal((await payload()).homeFurnishings[0].meal.servings,2);assert.equal((await payload()).energy,14);

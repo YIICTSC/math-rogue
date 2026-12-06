@@ -1,3 +1,4 @@
+import {checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -27,26 +28,32 @@ try{
  for(const spec of langs){
   if(process.env.GREENHOUSE_CASE&&spec.lang!==process.env.GREENHOUSE_CASE)continue;
   const context=await browser.newContext({locale:spec.lang==='en'?'en-US':'ja-JP',viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja'});
-  const page=await context.newPage(),errors=[];
-  page.setDefaultTimeout(36000);page.on('pageerror',e=>errors.push(e.message));
+  await disableCivicWebgl(context);
+  const page=await context.newPage(),errors=[],hero='magic-minato',wear='petal';
+  await routeCivicHero(page,hero);
+  const fallback=process.env.CIVIC_FALLBACK==='1';
+  page.setDefaultTimeout(46000);page.on('pageerror',e=>errors.push(e.message));
   const activate=loc=>spec.lang==='ja'?loc.click():loc.tap();
   const testTime=new Date(2026,11,5,12).valueOf();
   const payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   try{
    await page.clock.setFixedTime(testTime);
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
-   const setup=await page.evaluate(({key,low,testTime})=>import('/src/mini-games/gakuro-island/engine.ts').then(e=>{
-    const s=e.createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'旅人',mode:'real'},testTime),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
-    const p=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+   const setup=await page.evaluate(({key,low,testTime,hero,wear})=>import('/src/mini-games/gakuro-island/engine.ts').then(e=>{
+    const s=e.createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'旅人',mode:'real',avatar:hero},testTime),world=e.getIslandForState(s);
+    const p=e.islandFacilityDoor(world,'facility-greenhouse');
     if(!p)throw Error('No workshop approach');
     const plot=e.islandFarmSoil(world)[0],day=e.getConditions(s).day;
     s.position={x:p.x,z:p.z};s.energy=12;s.coins=70;
     Object.assign(s.inventory,{potatoSeed:1,carrotSeed:1,wateringCan:1,wood:8,stone:7});
     s.farmDay=day;s.farmPlants[plot.id]={crop:'tomato',plantedDay:day,waterings:0,lastWaterDay:0};
+    s.wardrobe={version:1,revision:1,owned:[wear],wear};
+    s.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};
+    s.salonStyle={version:1,revision:1,look:{shape:'bow',tone:'mint'}};
     localStorage.setItem(key,e.writeIslandSave(s));
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {position:s.position,outdoor:s.farmPlants};
-   }),{key,testTime,low:spec.lang!=='ja'});
+   }),{key,testTime,hero,wear,low:spec.lang!=='ja'&&process.env.GREENHOUSE_FORCE_GL!=='1'});
    const open=async()=>{
     await page.reload();
     await activate(page.locator('button[data-mini-game-id=GAKURO_ISLAND]'));
@@ -55,8 +62,7 @@ try{
     await activate(picker.getByRole('button',{name:spec.unit}).first());
     await activate(picker.getByRole('button',{name:spec.start}));
     await activate(page.getByRole('button',{name:spec.resume}));
-    await activate(page.getByRole('button',{name:spec.work,exact:true}));
-    await activate(page.locator('[data-island-open-greenhouse]'));
+    await activate(page.locator('[data-island-facility-entry=facility-greenhouse]'));
    };
    const greenhouse=page.locator('[data-island-greenhouse]'),request=page.locator('[data-greenhouse-request]'),confirm=page.locator('[data-greenhouse-confirm]');
    const cell=(value)=>page.locator('[data-greenhouse-cell="'+value+'"]').waitFor();
@@ -82,8 +88,9 @@ try{
    s=await payload();assert.equal(s.energy,11);assert.equal(s.coins,30);assert.equal(s.inventory.wood,2);assert.equal(s.inventory.stone,3);
    assert.deepEqual(s.position,setup.position);assert.deepEqual(s.farmPlants,setup.outdoor);
    await cell('3,5');assert.equal(await page.locator('[data-greenhouse-tend]').count(),0);
-   await page.locator('[data-greenhouse-renderer="'+(spec.lang==='ja'?'webgl':'2d')+'"]').waitFor();
-   await page.screenshot({path:join(output,'greenhouse-room-'+spec.lang+'.png')});
+   const show3d=!fallback&&(spec.lang==='ja'||process.env.GREENHOUSE_FORCE_GL==='1');
+   await page.locator('[data-greenhouse-renderer="'+(show3d?'webgl':'2d')+'"]').waitFor();
+   if(show3d)await greenhouse.locator('[data-island-room-avatar-style=model][data-room-look=satchel][data-room-hair=bow-mint][data-room-wear=petal]').waitFor();
    if(spec.lang!=='ja'){
     const stick=greenhouse.locator('[data-island-stick]');await stick.scrollIntoViewIfNeeded();
     const box=await stick.boundingBox();assert(box);
@@ -96,7 +103,7 @@ try{
     const after=await greenhouse.getAttribute('data-greenhouse-position');
     await page.waitForTimeout(155);assert.equal(await greenhouse.getAttribute('data-greenhouse-position'),after);
     await activate(greenhouse.locator('[data-greenhouse-leave]'));
-    await activate(page.locator('[data-island-open-greenhouse]'));await cell('3,5');
+    await activate(page.locator('[data-island-facility-entry=facility-greenhouse]'));await cell('3,5');
    }
    await goSouthwest();
    const farm=greenhouse.locator('[data-island-farm-panel=south-west]');
@@ -113,7 +120,7 @@ try{
    await page.clock.setFixedTime(testTime+86_400_000);
    await open();await cell('3,5');await goSouthwest();
    await activate(farm.locator('[data-farm-water]'));await greenhouse.locator('[data-farm-stage=ripe]').waitFor();
-   await page.screenshot({path:join(output,'greenhouse-ripe-'+spec.lang+'.png')});
+   if(show3d)await civicScreenshot(context,page,output,'greenhouse-ripe-'+spec.lang);
    await activate(farm.locator('[data-farm-harvest]'));await greenhouse.locator('[data-farm-stage=empty]').waitFor();
    s=await payload();assert.equal(s.energy,7);assert.equal(s.inventory.potato,1);assert.equal(s.greenhouse.plants['south-west'],undefined);
    assert.deepEqual(s.position,setup.position);assert.deepEqual(s.farmPlants,setup.outdoor);assert.deepEqual(errors,[]);

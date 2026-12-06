@@ -1,3 +1,4 @@
+import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -381,9 +382,9 @@ try{
  assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1,'Identified specimen survives reload');
  assert.equal(await page.locator('[data-island-fossil-model]').getAttribute('data-island-fossil-model'),fossil);
  await button('閉じる').tap();
- await walkTo('hall');
+ await walkToIslandFacility(page,'facility-museum');
  const outside=await pos();
- await button('工作台を開く').tap();await button('博物館に入る').tap();
+ await page.locator('[data-island-facility-entry=facility-museum]').tap();
  const museum=page.getByRole('dialog',{name:'島の博物館'});
  await museum.locator('[data-museum-renderer=webgl] canvas').waitFor();
  await museum.locator('[data-museum-count="0"]').waitFor();
@@ -430,7 +431,7 @@ try{
  assert.equal(await pos(),outside);
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await button('工作台を開く').tap();await button('博物館に入る').tap();
+ await page.locator('[data-island-facility-entry=facility-museum]').tap();
  await museum.locator('[data-museum-count="1"]').waitFor();
  const habitats=[['魚の水族館','fish'],['昆虫展示室','insect'],['海の幸展示室','sea']];
  for(const [label,habitat] of habitats){
@@ -473,7 +474,7 @@ try{
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await button('工作台を開く').tap();await button('博物館に入る').tap();
+ await page.locator('[data-island-facility-entry=facility-museum]').tap();
  for(const [label,habitat] of habitats){
    await museum.getByRole('button',{name:label,exact:true}).tap();
    await museum.locator('[data-museum-room="'+habitat+'"] [data-museum-count="1"]').waitFor();

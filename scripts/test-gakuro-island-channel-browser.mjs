@@ -54,7 +54,7 @@ try{
     const valid=c.channelPreview(from,cells,'dig');
     if(valid.code!=='dug')continue;
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(from));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
     return {bank:from.position,cells:valid.state.customChannel,direction,first:cells[0]};
    }
   }

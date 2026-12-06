@@ -117,7 +117,7 @@ try{
      locale.setDefaultTimeout(40000);
      await locale.addInitScript(save=>{
        localStorage.setItem('gakuro-island-save-v1',save);
-       localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+       localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
      },established.save);
      await locale.goto(url+'?lang='+spec.lang,{waitUntil:'commit'});
      const find=name=>locale.getByRole('button',{name,exact:typeof name==='string'});

@@ -11,3 +11,14 @@
 .island-path-detail button{justify-self:start}
 .island-path-notice{font-weight:700;color:#24674d}
 .island-path-sheet{align-self:end;width:min(100%,560px)}
+.island-path-stencil{display:grid;gap:.6rem;border:1px solid #a7b99f;background:#eaf1de;border-radius:14px;padding:.65rem}
+.island-path-stencil-body{display:grid;grid-template-columns:minmax(175px,1.25fr) minmax(0,1fr);align-items:start;gap:.6rem}
+.island-path-stencil-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.27rem;min-width:0}
+.island-path-stencil-tiles [data-path-stencil-cell]{display:grid;justify-items:center;align-content:start;gap:3px;border-radius:8px;padding:4px;min-height:55px;text-align:center;background:#fbf6e8;border:1px solid #bbbda4}
+.island-path-stencil-tiles [data-path-stencil-selected=true]{background:#d4ead2;border-color:#54926b}
+.island-path-stencil-tiles [data-path-stencil-blocked=true]{background:#f7dddd;border-color:#b75951}
+.island-path-stencil-tiles small{font-size:.7rem;line-height:1.28;overflow-wrap:anywhere}
+.island-path-stencil-swatch{display:block;width:22px;height:14px;border-radius:4px;background:#e5e4d2;border:1px solid #53665866}
+@media(max-width:480px){.island-path-stencil-body{grid-template-columns:1fr}.island-path-stencil-tiles [data-path-stencil-cell]{min-height:44px}}
+
+[data-island-terrain-plan] .island-path-tools button[aria-pressed=true]{background:#d5ecd7;border-color:#4d8e72}

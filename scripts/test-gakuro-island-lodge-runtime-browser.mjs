@@ -44,7 +44,7 @@ try{
      localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(fixture));
      return {front,bed};
    },variant);
-   if(runtime3d)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality','normal'));
+   if(runtime3d)await page.evaluate(()=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal'));
    await page.locator('[data-mini-game-id=GAKURO_ISLAND]').click();
    const entry=page.locator('[data-island-problem-entry]');
    await entry.getByRole('button',{name:'Math',exact:true}).click();

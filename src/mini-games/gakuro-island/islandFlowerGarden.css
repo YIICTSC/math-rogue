@@ -18,3 +18,25 @@
 .flower-journal li span{display:flex;flex-wrap:wrap;gap:4px}
 .flower-journal small{border:1px solid #c0c7b2;padding:2px 4px;border-radius:6px}
 .flower-journal small[data-flower-known=true]{background:#e6f0d7}
+.flower-map .island-store-view{background:#dceacb}
+.flower-map .island-store-view>svg{width:min(100%,285px);margin-inline:auto;height:auto}
+@media(max-width:520px){
+ .flower-map{grid-template-columns:minmax(0,1fr)}
+ .flower-map .island-stick{justify-self:end}
+}
+.island-sheet.island-flower-sheet{width:min(956px,100%)}
+.island-flower-sheet .island-flower-garden{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
+.island-flower-sheet .flower-map [data-civic-room=garden] .island-store-webgl{height:clamp(190px,56dvh,462px)}
+@media(max-width:520px){
+ .island-flower-sheet .island-flower-garden{grid-template-columns:minmax(0,1fr)}
+ .island-flower-sheet .flower-map [data-civic-room=garden] .island-store-webgl{height:clamp(190px,33dvh,285px)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .island-flower-sheet .flower-map [data-civic-room=garden] .island-store-webgl{height:42dvh}
+}
+
+.island-shrub-festival{padding:.65rem .75rem;border:1px solid #adc097;border-radius:.7rem;background:#f1f5df;color:#254b3b}
+.island-shrub-festival p{margin:.3rem 0;font-size:.88em;line-height:1.45}
+.island-shrub-festival ul{list-style:none;display:flex;flex-wrap:wrap;gap:.3rem;padding:0;margin:.45rem 0 0}
+.island-shrub-festival li{padding:.2rem .45rem;border:1px solid #b8c49e;border-radius:1rem;font-size:.8em}
+.island-shrub-festival li[data-earned=true]{background:#306248;color:#fff}

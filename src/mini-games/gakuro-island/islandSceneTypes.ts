@@ -1,3 +1,6 @@
+import type {HairLook} from './islandSalonData';
+import type {Look} from './islandClothesData';
+import type {Scarf} from "./islandTailorData";
 import type {IslandVisitorVisualPose} from './islandVisitorVisual';
 import type {IslandOutdoorFixture} from './islandOutdoorTopology';
 export type {IslandOutdoorFixture} from './islandOutdoorTopology';
@@ -12,7 +15,7 @@ export interface IslandScenePoint { x:number; z:number; }
 export interface IslandSceneTile extends IslandScenePoint {terrain:IslandSceneTerrain}
 export interface IslandSceneEntity extends IslandScenePoint {
   id:string; name:string;
-  kind:'tree'|'flower'|'rock'|'house'|'shop'|'hall'|'dock';
+  kind:'tree'|'flower'|'rock'|'house'|'shop'|'hall'|'dock'|'facility';
   item?:string;
 }
 export interface IslandSceneWorld {
@@ -35,7 +38,7 @@ export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
 export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number;style?:'stairs'}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
-  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string};
+  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string;wardrobe?:{wear?:Scarf};clothesWardrobe?:{wear?:Look};salonStyle?:{look?:HairLook}};
   residents:readonly IslandSceneResident[];
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
@@ -55,6 +58,8 @@ export interface IslandSceneProps {
   highlandRamp?:IslandHighlandRampVisual;
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
+  /** Retain the rendered backdrop but yield GPU time to the map/work planner. */
+  quietBackdrop?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   homeSite?:IslandHomeExterior;
   /** Explicitly built NW tile; callers must not pass a surveyed/bookmarked site. */

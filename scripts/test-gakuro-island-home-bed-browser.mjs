@@ -46,7 +46,7 @@ try{
    const record=JSON.parse(e.writeIslandSave(state));
    if(mode==='normal')delete record.state.inventory.bed;
    localStorage.setItem(e.ISLAND_SAVE_KEY,JSON.stringify(record));
-   localStorage.setItem('learning-rogue:gakuro-island:quality',mode==='low'?'low':'normal');
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='low'?'low':'normal');
   },{mode,level,legacy});
   await load();
   const b=name=>page.getByRole('button',{name,exact:true});

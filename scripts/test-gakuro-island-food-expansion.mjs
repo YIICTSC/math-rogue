@@ -5,13 +5,20 @@ const bundle=await build({stdin:{contents:`
  export * from './src/mini-games/gakuro-island/farm';
  export * from './src/mini-games/gakuro-island/farmCatalog';
  export * from './src/mini-games/gakuro-island/orchardData';
+ export * from './src/mini-games/gakuro-island/islandKitchenFamilies';
+ export * from './src/mini-games/gakuro-island/islandCoastalRecipes';
+ export * from './src/mini-games/gakuro-island/islandCookbookChapters';
+ export * from './src/mini-games/gakuro-island/islandTomisatoRecipes';
+ export * from './src/mini-games/gakuro-island/islandTableRecipes';
+ export * from './src/mini-games/gakuro-island/islandKitchenFinalRecipes';
  export * from './src/mini-games/gakuro-island/islandFarmModels3d';
  export * from './src/mini-games/gakuro-island/islandKitchenDish3d';
  export {Box3} from 'three';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node',define:{'import.meta.env':'{}'}});
 const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 const owns=(s,key)=>s.inventory[key];
-assert.equal(m.CROP_IDS.length,9);assert.equal(m.DISH_IDS.length,47);assert.equal(m.KITCHEN_DISH_IDS.length,35);
+assert.equal(m.CROP_IDS.length,9);assert.equal(m.DISH_IDS.length,250);assert.equal(m.KITCHEN_DISH_IDS.length,219);
+const legacyKitchen=m.KITCHEN_DISH_IDS.filter(id=>!Object.hasOwn(m.KITCHEN_FAMILY_RECIPES,id)&&!Object.hasOwn(m.COASTAL_AND_SEASONAL_RECIPES,id)&&!Object.hasOwn(m.ISLAND_CHAPTER_RECIPES,id)&&!Object.hasOwn(m.TOMISATO_LUNCH_RECIPES,id)&&!Object.hasOwn(m.ISLAND_TABLE_RECIPES,id)&&!Object.hasOwn(m.ISLAND_KITCHEN_FINAL_RECIPES,id));assert.equal(legacyKitchen.length,35);
 const ingredientsAvailable=[...m.CROP_IDS,...m.FRUITS];
 assert.deepEqual(m.STARTER_CROP_IDS,['tomato','carrot','tomisatoWatermelon']);
 const legacyCost={tomatoSalad:40,carrotSoup:34,watermelonSorbet:68};
@@ -39,12 +46,15 @@ for(let i=0;i<12;i++){
    const step=m.waterCrop(current,plot.id);assert.equal(step.code,'watered');current=m.readIslandSave(m.writeIslandSave(step.state));
   }
   assert.equal(m.farmPlots(current).find(p=>p.id===plot.id).stage,'ripe');
-  const harvest=m.harvestCrop(current,plot.id);assert.equal(harvest.code,'harvested');assert.equal(owns(harvest.state,crop),1);
+  // All fixtures start in spring and ripen in under seven days. The seasonal yield changed, not the unit price.
+  assert.equal(m.getConditions(current).season,'spring');
+  const expectedYield=['potato','strawberry'].includes(crop)?2:1;
+  const harvest=m.harvestCrop(current,plot.id);assert.equal(harvest.code,'harvested');assert.equal(owns(harvest.state,crop),expectedYield);
   const sold=m.sellItem({...harvest.state,position:shop},crop);
-  assert.equal(sold.code,'sold');assert.equal(sold.state.coins,100-info.seedPrice+info.price);
+  assert.equal(sold.code,'sold');assert.equal(sold.state.coins,100-info.seedPrice+info.price);assert.equal(owns(sold.state,crop),expectedYield-1);
  }
  const pantry={...start,position:hall,inventory:{...start.inventory,...Object.fromEntries(ingredientsAvailable.map(x=>[x,12]))}};
- for(const id of m.KITCHEN_DISH_IDS){
+ for(const id of legacyKitchen){
   const recipe=m.DISH_CATALOG[id],{ingredients}=recipe;
   assert(m.DISH_GROUPS.includes(recipe.group));
   assert.equal(new Set(ingredients.map(([crop])=>crop)).size,ingredients.length);

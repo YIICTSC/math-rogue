@@ -42,7 +42,7 @@ try{
     const good=candidates.find(c=>c.code==='raised'),bad=candidates.find(c=>c.code==='invalid-tile'||c.code==='occupied'||c.code==='would-block');
     if(!good||!bad)continue;
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(before));
-    localStorage.setItem('learning-rogue:gakuro-island:quality','normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
     return {bank:position,target:good.point,direction:good.direction,bad:bad.direction};
   }
   return null;

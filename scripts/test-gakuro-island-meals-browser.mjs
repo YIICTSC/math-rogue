@@ -33,7 +33,7 @@ try{
   if(!p)throw Error('No safe conversation approach');
   s.position={x:p.x,z:p.z};s.inventory.eggplantTomatoBake=2;s.energy=8;
   localStorage.setItem(key,e.writeIslandSave(s));
-  localStorage.setItem('learning-rogue:gakuro-island:quality','low');
+  localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
  },{key,time});
  await page.reload();
  const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});

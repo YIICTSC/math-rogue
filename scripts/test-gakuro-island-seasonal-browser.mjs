@@ -48,7 +48,7 @@ try{
     if(!e.canStepIslandSurface(state,opposite,foot)||s.nearbyIslandSeasonalPickup({...state,position:opposite}))continue;
     const raw=e.writeIslandSave({...state,position:foot});
     localStorage.setItem(e.ISLAND_SAVE_KEY,raw);
-    localStorage.setItem('learning-rogue:gakuro-island:quality',low?'low':'normal');
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {point,foot,opposite,key,outward:({ArrowLeft:'ArrowRight',ArrowRight:'ArrowLeft',ArrowUp:'ArrowDown',ArrowDown:'ArrowUp'})[key],t,total:picks.length,raw};
    }
   }

@@ -1,3 +1,10 @@
+import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {createClothesMesh} from './islandClothesMesh';
+import {createSalonMesh} from './islandSalonMesh';
+import type {Look} from './islandClothesData';
+import type {HairLook} from './islandSalonData';
+import {SCARVES,type Scarf} from './islandTailorData';
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -7,10 +14,10 @@ import {CROP_CATALOG} from './farmCatalog';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {GREENHOUSE_ENTRY,GREENHOUSE_SIZE} from './islandGreenhouseData';
 
-type Props={position:IslandPoint;plots:readonly FarmPlot[];label:string;lowQuality:boolean};
+type Props={avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];label:string;lowQuality:boolean};
 export function IslandGreenhouseView(props:Props){
  const host=useRef<HTMLDivElement>(null),view=useRef<((p:Props)=>void)|null>(null);
- const [ready,setReady]=useState(false);
+ const [ready,setReady]=useState(false),current=useRef(props);current.current=props;
  useEffect(()=>{
   const el=host.current;if(!el||props.lowQuality)return;
   let renderer:T.WebGLRenderer;
@@ -21,7 +28,7 @@ export function IslandGreenhouseView(props:Props){
   const scene=new T.Scene(),room=new T.Group(),beds=new T.Group(),avatar=new T.Group();scene.add(room,beds,avatar);
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,35);
   // Keep both keyboard axes aligned with the overhead floor plan.
-  camera.position.set(3,13,12);camera.lookAt(3,0,2.6);
+  camera.position.set(3,8.9,11.6);camera.lookAt(3,.28,2.6);
   scene.add(new T.HemisphereLight('#fff7e4','#789694',2.25));
   const light=new T.DirectionalLight('#fff6d7',1.8);light.position.set(5,10,7);scene.add(light);
   const geos=new Set<T.BufferGeometry>(),mats=new Set<T.Material>();
@@ -53,6 +60,13 @@ export function IslandGreenhouseView(props:Props){
   mount(avatar,sphere,'#327c6b',0,.22,0,.44,.43,.39);
   mount(avatar,sphere,'#efba98',0,.49,0,.42,.46,.40);
   mount(avatar,sphere,'#4b4144',0,.65,-.04,.46,.17,.42);
+  const native=new T.Group();while(avatar.children.length)native.add(avatar.children[0]);avatar.add(native);
+  const outfit=createClothesMesh(),salon=createSalonMesh(),extras=new T.Group();
+  const scarf=new T.Group(),fabric=paint(new T.MeshLambertMaterial({color:'#aa5367'}));
+  const band=new T.Mesh(own(new T.CylinderGeometry(.5,.5,1,12)),fabric),tail=new T.Mesh(own(new T.ConeGeometry(.5,1,8)),fabric);
+  band.position.y=.765;band.scale.set(.41,.085,.37);
+  tail.position.set(.053,.625,.181);tail.scale.set(.225,.23,.075);tail.rotation.z=Math.PI+.17;
+  scarf.add(band,tail);extras.add(outfit.root,salon.root,scarf);extras.scale.setScalar(1.05/1.19);avatar.add(extras);
   const crops=createFarmMarkerFactory(own,paint,false);
   let previous:readonly FarmPlot[]|undefined,loss=false,lastW=0,lastH=0;
   const draw=()=>{
@@ -64,10 +78,25 @@ export function IslandGreenhouseView(props:Props){
     camera.top=halfH;camera.bottom=-halfH;camera.left=-halfH*ratio;camera.right=halfH*ratio;camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);
    }
+   const {look,hair,wear}=current.current,usable=hero.style!=='portrait';
+   outfit.show(usable?look:undefined);salon.show(usable?hair:undefined);
+   scarf.visible=usable&&Boolean(wear);if(wear)fabric.color.set(SCARVES[wear].tone);
+   el.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
+   el.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
+   el.dataset.roomWear=scarf.visible?(wear??'none'):'none';
    renderer.render(scene,camera);
   };
-  view.current=({position,plots})=>{
-   avatar.position.set(position.x,0,position.z);
+  const hero=createIslandIndoorAvatar(()=>{
+   native.visible=hero.style!=='model'&&hero.style!=='portrait';
+   el.dataset.islandRoomAvatarStyle=hero.style;
+   draw();
+  },{height:1.05});
+  avatar.add(hero.root);
+  view.current=({position,plots,avatar:chosen})=>{
+   hero.set(chosen);
+   const dx=position.x-avatar.position.x,dz=position.z-avatar.position.z;
+   if(avatar.userData.placed&&dx*dx+dz*dz>.00009)avatar.rotation.y=Math.atan2(dx,dz);
+   avatar.position.set(position.x,0,position.z);avatar.userData.placed=true;
    if(plots!==previous){
     previous=plots;beds.clear();
     for(const plot of plots){
@@ -81,13 +110,14 @@ export function IslandGreenhouseView(props:Props){
   renderer.domElement.addEventListener('webglcontextlost',lost);setReady(true);
   return()=>{
    resize?.disconnect();view.current=null;renderer.domElement.removeEventListener('webglcontextlost',lost);
+   hero.dispose();outfit.dispose();salon.dispose();delete el.dataset.islandRoomAvatarStyle;
    crops.dispose();for(const g of geos)g.dispose();for(const m of mats)m.dispose();
    scene.clear();renderer.domElement.remove();renderer.dispose();setReady(false);
   };
  },[props.lowQuality]);
  useEffect(()=>{if(ready)view.current?.(props);},[props,ready]);
  const webgl=ready&&!props.lowQuality;
- return <div className="island-greenhouse-scene" data-greenhouse-renderer={webgl?'webgl':'2d'} role="img" aria-label={props.label}>
+ return <div className="island-greenhouse-scene" data-greenhouse-renderer={webgl?'webgl':'2d'} role="img" aria-label={props.label} data-island-room-avatar={String(props.avatar??"islander")}>
   <div className="island-greenhouse-webgl" ref={host} aria-hidden="true" hidden={!webgl}/>
   {!webgl&&<svg viewBox="-0.6 -0.6 7.2 6.2" aria-hidden="true">
    <rect width="7.18" height="6.18" x="-.59" y="-.59" rx=".23" fill="#77a895"/>
@@ -98,7 +128,7 @@ export function IslandGreenhouseView(props:Props){
     {p.crop&&<circle cx={p.x} cy={p.z} r={p.stage==='ripe'?.26:p.stage==='sprout'?.16:.075}
      fill={p.stage==='ripe'?CROP_CATALOG[p.crop].color:p.stage==='sprout'?'#5a9e69':'#ffe5a5'}/>}
    </g>)}
-   <circle cx={props.position.x} cy={props.position.z} r=".20" fill="#36776d" stroke="#fff1c9" strokeWidth=".064"/>
+   <IslandIndoorMarker avatar={props.avatar} lang={props.lang} x={props.position.x} z={props.position.z} scale={.034}/>
   </svg>}
  </div>;
 }
