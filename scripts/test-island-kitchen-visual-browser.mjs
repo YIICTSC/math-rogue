@@ -48,7 +48,7 @@ try{
  const loadGame=async()=>{await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();};
  const kitchen=page.getByRole('dialog',{name:'料理台'});
  const openKitchen=async()=>{await button('工作台を開く').click();await page.locator('[data-island-service=life]').click();await button('料理台を開く').click();await kitchen.waitFor();};
- const closeKitchen=async()=>{await kitchen.getByRole('button',{name:'閉じる',exact:true}).click();await kitchen.waitFor({state:'detached'});};
+ const closeKitchen=async()=>{await kitchen.getByRole('button',{name:'外へ出る',exact:true}).click();await kitchen.waitFor({state:'detached'});};
  const selection=(id)=>kitchen.locator('[data-kitchen-preview='+id+']');
  const cook=(id)=>kitchen.locator('[data-farm-cook='+id+']');
  const stage=(dish,status)=>kitchen.locator('[data-kitchen-dish='+dish+'][data-kitchen-visual='+status+']');
