@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Star} from 'lucide-react';
@@ -104,10 +105,12 @@ export function IslandFair({state,lang,paused,lowQuality,sound,onCheck}:{
    <IslandStick disabled={paused} label={L('遊園地の中を歩く','Walk around the fairground','ゆうえんちの なかを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>10:00–20:00</b><b><Star size={16}/>{L('記念バッジ','Souvenir badges','きねん バッジ')} {count}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>10:00–20:00</b><b><Star size={16}/>{L('記念バッジ','Souvenir badges','きねん バッジ')} {count}/4</b></div>
    <p><b>{festival}</b> · {L('係のくるみ：きっぷを受け取って、ランタンの形を並べよう。メリーゴーラウンドまで来たら記念バッジがもらえるよ。','Kurumi: Pick up a free ticket and put the lantern shapes in order. Finish at the carousel to earn a badge.','かかりの くるみ：きっぷを もらい、ランタンの かたちを ならべよう。メリーゴーラウンドで バッジを もらえるよ。')}</p>
-   <ol className="island-camp-steps">{FAIR_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol>
-   {!round.open?<p data-fair-closed>{messages.closed}</p>:active<0?<p>{L('遊び場の前へ歩こう。','Walk up to a station.','あそびばの まえまで あるこう。')}</p>:<div className="island-dino-card">
+   <ol className="island-camp-steps">{FAIR_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol></IslandFacilityNotes>
+   {!round.open?<p data-fair-closed>{messages.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={FAIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:active<0?<p>{L('遊び場の前へ歩こう。','Walk up to a station.','あそびばの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{FAIR_STATIONS[active][lang]}</h3>
     {active===0?<><p>{L('きっぷは無料。ランタンのお題は季節によって変わります。','Tickets are free. The lantern puzzle changes with the seasons.','きっぷは むりょう。ランタンの おだいは きせつで かわるよ。')}</p>
      <button data-fair-check="ticket" disabled={paused||draft.stage>0} onClick={()=>check(0)}>{draft.stage>0?L('きっぷ受取済み','Ticket collected','きっぷ うけとりずみ'):L('きっぷを受け取る','Collect free ticket','きっぷを もらう')}</button></>
@@ -123,7 +126,9 @@ export function IslandFair({state,lang,paused,lowQuality,sound,onCheck}:{
     :<><p>{draft.stage===2?L('星の回転木馬を回して遊ぼう。バッジは各季節に1つです。','Start the star carousel. Collect one badge per season.','ほしの かいてんもくばで あそぼう。バッジは きせつに ひとつ。'):L('きっぷとランタンを先にどうぞ。','Get a ticket and solve the lantern puzzle first.','さきに きっぷと ランタンへ。')}</p>
      <button data-fair-check="ride" disabled={paused||draft.stage!==2||rideActive} onClick={()=>check(2)}>{collect?L('回転木馬をもう一度回す','Start carousel again','もういちど かいてんもくばを まわす'):L('回転木馬を回してバッジを受け取る','Start carousel and collect badge','かいてんもくばを まわして バッジを もらう')}</button>
      <ul className="fair-album">{FAIR_SEASONS.filter(s=>state.fairAlbum?.badges.includes(s)).map(s=><li key={s} data-fair-badge={s}><span aria-hidden="true">★</span><b>{FAIR_EVENTS[FAIR_SEASONS.indexOf(s)][lang]}</b></li>)}</ul></>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-fair-result={notice} role="status">{messages[notice]}</p>}
    <button type="button" data-fair-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('遊園地の曲を聴く','Play the fairground theme','ゆうえんちの おんがくを きく')}</button>
   </div>

@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Waves} from 'lucide-react';
@@ -94,10 +95,12 @@ export function IslandHotSpring({state,lang,paused,lowQuality,sound,onStep,onFin
    <IslandStick disabled={paused} label={L('温泉の中を歩く','Walk around the bathhouse','おんせんの なかを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>{SPRING_HOURS[0]}:00–{SPRING_HOURS[1]}:00</b><b><Waves size={16}/>{L('温泉の絵はがき','Bathhouse postcards','おんせんの はがき')} {recordedSeasons.length}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>{SPRING_HOURS[0]}:00–{SPRING_HOURS[1]}:00</b><b><Waves size={16}/>{L('温泉の絵はがき','Bathhouse postcards','おんせんの はがき')} {recordedSeasons.length}/4</b></div>
    <p>{L('番台のゆの：かけ湯のあと、お湯の模型と石の足湯を楽しんでいってね。','Yuno at the desk: Rinse first, then try the model and visit the stone footbath.','ばんだいの ゆの：かけゆの あと、もけいと いしの あしゆを たのしんでね。')}</p>
-   <ul className="island-camp-steps">{SPRING_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{SPRING_FEATURES[i][lang]}</li>)}</ul>
-   {!round.open?<p data-spring-closed>{messages.closed[lang]}</p>:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
+   <ul className="island-camp-steps">{SPRING_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{SPRING_FEATURES[i][lang]}</li>)}</ul></IslandFacilityNotes>
+   {!round.open?<p data-spring-closed>{messages.closed[lang]}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={SPRING_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
     <h3>{SPRING_FEATURES[active][lang]}</h3>
     {task==='wash'?<>
      <p>{L('みんなで使う足湯に入る前は、何をする？','What should you do before using a shared footbath?','みんなで つかう あしゆの まえに、なにを する？')}</p>
@@ -121,7 +124,9 @@ export function IslandHotSpring({state,lang,paused,lowQuality,sound,onStep,onFin
       <span aria-hidden="true" style={{color:SPRING_POSTCARDS[season].color}}>{SPRING_POSTCARDS[season].mark}</span>{SPRING_POSTCARDS[season].name[lang]}</button>)}</div>
      <button type="button" data-spring-save disabled={paused||stage!==3||recorded} onClick={()=>setNotice(onFinish(pos.current,round.key,expected))}>{recorded?L('この季節は記録済み','Season already recorded','きろくずみ'):L('絵はがきを記録する','Save the postcard','はがきを きろくする')}</button>
     </>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-spring-result={notice} role="status">{messages[notice][lang]}</p>}
    <p className="island-camp-journal">{SPRING_SEASONS.map(s=><span key={s} data-stamped={recordedSeasons.includes(s)}>{recordedSeasons.includes(s)?'✓ ':''}{FARM_SEASON_NAMES[s][lang]}</span>)}</p>
    <button type="button" data-spring-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('湯けむりの曲を聴く','Play the Misty Stone theme','ゆけむりの おんがくを きく')}</button>

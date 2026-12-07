@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Cloud,Clock3,Music2,Sun,Snowflake,CloudRain} from 'lucide-react';
@@ -85,11 +86,12 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*44+19}/></svg>}/>
    <IslandStick disabled={paused} label={L('研究所を歩く','Walk in the lab','けんきゅうじょを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
-  <div className="island-dino-content"><div className="island-dino-count"><b><Clock3 size={14}/>09:00–18:00</b><b>{L('観測ノート','Observation journal','かんそくノート')} {entries.length}/8</b></div>
+  <div className="island-dino-content"><IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={14}/>09:00–18:00</b><b>{L('観測ノート','Observation journal','かんそくノート')} {entries.length}/8</b></div>
    <p>{L('観測員のそらね：3つの計器を読んで、今日の島の空を記録しよう。','Sorane, observer: Read the three instruments for today’s island weather report.','かんそくいんの そらね：3つの けいきを よんで、きょうの しまの そらを きろくしよう。')}</p>
-   {open&&!paused&&<IslandCivicSeason kind="weatherLab" season={getConditions(state).season} lang={lang}/>}
-   <ul className="lab-progress" aria-label={L('今日の観測','Today’s observations','きょうの かんそく')}>{LAB_STATIONS.map((s,i)=><li key={s.id} data-lab-complete={current[s.id]!==undefined} aria-current={s.id===station?'step':undefined}><b>{current[s.id]===undefined?i+1:'✓'}</b> {s.label[lang]}</li>)}</ul>
-   {!open?<p>{notices.closed?.[lang]}</p>:!station?<p>{notices.far?.[lang]}</p>:<div className="island-dino-card lab-task">
+
+   <ul className="lab-progress" aria-label={L('今日の観測','Today’s observations','きょうの かんそく')}>{LAB_STATIONS.map((s,i)=><li key={s.id} data-lab-complete={current[s.id]!==undefined} aria-current={s.id===station?'step':undefined}><b>{current[s.id]===undefined?i+1:'✓'}</b> {s.label[lang]}</li>)}</ul></IslandFacilityNotes>
+   {!open?<p>{notices.closed?.[lang]}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={[...LAB_STATIONS.map(s=>s.label[lang]),...(open&&!paused?[{id:'season',label:L('季節の観測クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={active} closed={!open}>{category=>category===3?<> {open&&!paused&&<IslandCivicSeason kind="weatherLab" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!station?<p>{notices.far?.[lang]}</p>:<div className="island-dino-card lab-task">
     <h3>{LAB_STATIONS[active].label[lang]}</h3>
     {station==='sky'?<div className="lab-instrument"><Sky aria-hidden="true" size={35}/><span>{L('空の様子に合う天気を選ぼう。','Match the sky symbol.','そらの しるしに あう てんきを えらぼう。')}</span><span className="lab-sr">{LAB_LABELS[sample.weather][lang]}</span></div>:
      station==='wind'?<div className="lab-instrument"><svg viewBox="0 0 90 90" role="img" aria-label={L('矢印の向き：','Arrow direction: ','やじるしの むき：')+compass[sample.wind][lang]}>
@@ -103,7 +105,7 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
       <span>{L('水面の目盛りを mm で読もう。','Read the water level in mm.','みずの たかさを ミリメートルで よもう。')}</span></div>}
     <div className="island-path-tools">{options.map(v=><button type="button" key={v} data-lab-answer={v} disabled={paused} aria-pressed={current[station]===v} onClick={()=>apply(station,v)}>{label(v)}</button>)}</div>
     <div className="island-path-tools"><button type="button" data-lab-record disabled={!finished||paused||recorded} onClick={()=>setResult(onRecord(pose.current,key,current))}>{recorded?L('今日の記録済み','Recorded for today','きょうは きろくずみ'):L('今日の観測を記録','Save today’s readings','きょうの かんそくを きろく')}</button></div>
-   </div>}
+   </div>}</>}</IslandFacilityMenu>
    {result&&<p role="status" data-lab-result={result}>{result==='read'?L('読み取れました。','Reading checked.','よみとれたよ。'):notices[result]?.[lang]}</p>}
    {entries.length>0&&<details className="lab-journal"><summary>{L('前の日と比べる','Compare observation days','まえの ひと くらべる')}</summary>
     <ul>{entries.slice().reverse().map(r=><li key={r.day}><b>{L('島の'+r.day+'日目','Island day '+r.day,'しまの '+r.day+'にちめ')}</b> {LAB_LABELS[r.weather][lang]} · {compass[r.wind][lang]} · {r.rain} mm</li>)}</ul></details>}

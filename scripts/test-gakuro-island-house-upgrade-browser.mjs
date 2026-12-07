@@ -53,6 +53,7 @@ try{
  await start();assert.equal(await fieldPosition(),outside);
  await button('工作台を開く').tap();
  const shop=page.getByRole('dialog',{name:'工作台'}),request=shop.locator('[data-house-request]'),yes=shop.locator('[data-house-confirm]');
+ await shop.locator('[data-island-service=home]').tap();
  await request.tap();await yes.waitFor();await shop.getByRole('button',{name:'やめる',exact:true}).tap();assert.equal(await yes.count(),0);
  assert.equal((await save()).coins,160);
  const before=await energy();

@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Film as FilmIcon,Music2} from 'lucide-react';
@@ -82,10 +83,10 @@ export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{stat
      </svg>}/>
      <IslandStick disabled={paused} label={L('映画館を歩く','Walk in cinema','えいがかんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
    </div>
-   <div className="island-dino-content"><div className="island-dino-count"><b><Clock3 size={14}/>10:00–20:00</b><b>{L('上映スタンプ','Screening stamps','じょうえい スタンプ')} {watched.length}/3</b></div>
+   <div className="island-dino-content"><IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={14}/>10:00–20:00</b><b>{L('上映スタンプ','Screening stamps','じょうえい スタンプ')} {watched.length}/3</b></div>
     <p>{L('映写係のこはく：今日のおすすめは','Kohaku, projectionist: Today’s feature is','えいしゃがかりの こはく：きょうの おすすめは')} <b data-cinema-feature={today}>{FILMS[today].title[lang]}</b></p>
-    {open&&!paused&&!screening&&<IslandCivicSeason kind="cinema" season={getConditions(state).season} lang={lang}/>}
-    {!open?<p>{notices.closed[lang]}</p>:!ready?<p>{notices.far[lang]}</p>:<div className="island-dino-card">
+    </IslandFacilityNotes>
+   <IslandFacilityMenu lang={lang} rows={[{id:'edit',label:L('上映・編集','Edit and screen','えいがを つくる')},...(open&&!paused&&!screening?[{id:'season',label:L('季節のおはなしクイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]}>{category=>category===1?<> {open&&!paused&&!screening&&<IslandCivicSeason kind="cinema" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?<p>{notices.closed[lang]}</p>:!ready?<p>{notices.far[lang]}</p>:<div className="island-dino-card">
      <h3><FilmIcon size={17}/>{L('3コマを編集して上映','Edit and screen three scenes','3コマを ならべて みよう')}</h3>
      <div className="island-path-tools">{FILM_IDS.map(id=><button type="button" key={id} disabled={paused} data-cinema-film={id} aria-pressed={film===id} onClick={()=>{select(id);cut([]);show(-1);setScreening(false);status(undefined);}}>{FILMS[id].title[lang]}</button>)}</div>
      <p>{L('絵をお話の順番で選ぼう。選んだ絵は映写スクリーンで確認できます。','Choose the pictures in story order. The screen previews the last one you chose.','おはなしの じゅんに えを えらぼう。スクリーンで えが みえるよ。')}</p>
@@ -95,8 +96,8 @@ export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{stat
      {screening&&<aside className="cinema-screening" data-cinema-projection={preview}><Clip film={film} frame={preview}/><p><b>{preview+1}/3</b> {movie.scenes[preview][lang]}</p>
        <div className="island-path-tools"><button type="button" disabled={paused||preview===0} onClick={()=>show(preview-1)}>{L('前のコマ','Previous scene','まえの コマ')}</button><button type="button" data-cinema-next disabled={paused||preview>=2} onClick={()=>show(preview+1)}>{L('次のコマ','Next scene','つぎの コマ')}</button></div>
      </aside>}
-    </div>}
-    {open&&<button type="button" disabled={!sound||paused} data-cinema-music aria-pressed={playing} onClick={scoreMusic}><Music2 size={15}/>{playing?L('音楽を止める','Stop theme','おんがくを とめる'):L('上映テーマを試聴','Play cinema theme','おんがくを きく')}</button>}
+    </div>}</>}</IslandFacilityMenu>
+   {open&&<button type="button" disabled={!sound||paused} data-cinema-music aria-pressed={playing} onClick={scoreMusic}><Music2 size={15}/>{playing?L('音楽を止める','Stop theme','おんがくを とめる'):L('上映テーマを試聴','Play cinema theme','おんがくを きく')}</button>}
     {result&&<p role="status" data-cinema-result={result}>{notices[result][lang]}</p>}
    </div>
   </section>;

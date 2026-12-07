@@ -194,6 +194,7 @@ try{
     await room.locator('[data-guide-hall-use=workshop]').waitFor();
     console.log('PASS season two steps, sample, appropriate reset, timed guide, resources unchanged',s.lang,fallback?'map':'webgl + audio cleanup');
    }else if(shots&&!fallback)await civicScreenshot(context,page,shots,'guide-hall-workshop-'+s.lang);
+   await hit(page.locator('[data-island-service=craft]'));
    await hit(page.locator('[data-island-recipe=lantern] button'));
    const crafted=await snapshot();
    assert.equal(crafted.inventory.wood,before.inventory.wood-1);

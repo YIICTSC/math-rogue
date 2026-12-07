@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useState} from 'react';
 import {ArrowDownToLine, ArrowLeft, ArrowUpFromLine, BookOpen, Clock3, Coins, Landmark} from 'lucide-react';
 import type {IslandState} from './engine';
@@ -31,7 +32,7 @@ export function IslandBank({state,lang,onApply,onBack,...view}:{state:IslandStat
   confirm(result.ticket);setStatus(undefined);
  };
  return <IslandCounterRoom kind="bank" state={state} lang={lang} open={open} {...view}><section className="island-bank" data-island-bank={open?'open':'closed'}>
-  <div className="island-bank-counter">
+  <IslandFacilityNotes><div className="island-bank-counter">
    <div>
     <span className="island-bank-badge"><Landmark size={16}/>{title[lang]}</span>
     <h3>{L('コインをしまう場所','A safe place for your coins','コインを しまう ばしょ')}</h3>
@@ -39,8 +40,11 @@ export function IslandBank({state,lang,onApply,onBack,...view}:{state:IslandStat
     <p className="island-bank-hours"><Clock3 size={16}/>{ISLAND_BANK_HOURS.open}:00–{ISLAND_BANK_HOURS.close}:00 · {time(minute)} · {open?L('営業中','Open','あいています'):L('窓口終了','Closed','しまっています')}</p>
    </div>
 
-  </div>
-  <dl className="island-bank-balances"><div><dt><Coins size={17}/>{L('手持ち','Wallet','もっている コイン')}</dt><dd data-bank-wallet>{number(state.coins)}</dd></div>
+  </div></IslandFacilityNotes>
+   <IslandFacilityMenu lang={lang} rows={[
+  {id:'transfer',label:L('預ける・引き出す','Deposit or withdraw','あずける・ひきだす'),icon:<Coins size={16}/>},
+  {id:'passbook',label:L('通帳を見る','View passbook','つうちょうを みる'),icon:<BookOpen size={16}/>},
+ ]}>{category=><>{category===0?<><dl className="island-bank-balances"><div><dt><Coins size={17}/>{L('手持ち','Wallet','もっている コイン')}</dt><dd data-bank-wallet>{number(state.coins)}</dd></div>
    <div><dt><Landmark size={17}/>{L('預けたコイン','Savings','あずけた コイン')}</dt><dd data-bank-balance>{number(state.bank?.balance??0)}</dd></div></dl>
   {!open?<p>{message.closed[lang]}</p>:ticket?<div className="island-bank-review">
     <p>{verbs[ticket.action][lang]} · <strong>{number(ticket.amount)}</strong></p>
@@ -57,7 +61,7 @@ export function IslandBank({state,lang,onApply,onBack,...view}:{state:IslandStat
     <button type="submit" data-bank-review disabled={!amount||amount>limit}>{L('内容を確認','Review','かくにんする')}</button>
    </form>}
   <p className="island-bank-status" data-bank-status role="status">{status?message[status][lang]:''}</p>
-  <section className="island-bank-passbook">
+  </>:<section className="island-bank-passbook">
    <h3><BookOpen size={18}/>{L('通帳','Passbook','つうちょう')}</h3>
    {state.bank?<ol>{[...state.bank.receipts].reverse().map((receipt,index)=><li data-bank-receipt key={state.bank!.revision-index}>
     <span>{L(receipt.day+'日目','Day '+receipt.day,receipt.day+'にちめ')} · {time(receipt.minute)}</span>
@@ -65,7 +69,7 @@ export function IslandBank({state,lang,onApply,onBack,...view}:{state:IslandStat
     <strong>{receipt.action==='deposit'?'+':'−'}{number(receipt.amount)}</strong>
     <small>{L('残高','Balance','のこり')} {number(receipt.balance)}</small>
    </li>)}</ol>:<p>{L('取引するたびに、ここに記録されます。','Transfers will appear here.','コインを あずけたり ひきだしたり すると、ここに のるよ。')}</p>}
-  </section>
-  <button type="button" data-bank-return onClick={onBack}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
+  </section>}</>}</IslandFacilityMenu>
+   <button type="button" data-bank-return onClick={onBack}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
  </section></IslandCounterRoom>;
 }

@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
@@ -90,11 +91,11 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
    <IslandDiningTheme kind="cafe" lang={lang} enabled={sound&&view.open&&!studyOpen}/>
   </div>
   <div className="island-cafe-content">
-   <p className="island-cafe-hours"><Clock3 size={16}/>{CAFE_HOURS.open}:00–{CAFE_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
+   <IslandFacilityNotes><p className="island-cafe-hours"><Clock3 size={16}/>{CAFE_HOURS.open}:00–{CAFE_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
    <h3><ChefHat size={19}/>{L('店主ノワの注文メモ','Noa’s order board','ノワの ちゅうもんメモ')}</h3>
-   <p>{today} · {L(view.completed.length+'/3件 配膳済み',view.completed.length+'/3 served',view.completed.length+'/3けん とどけたよ')}</p>
+   <p>{today} · {L(view.completed.length+'/3件 配膳済み',view.completed.length+'/3 served',view.completed.length+'/3けん とどけたよ')}</p></IslandFacilityNotes>
    {!at&&<p className="island-cafe-guide"><Footprints size={16}/>{L('店内を歩いてカウンターへ。','Walk to the serving counter.','あるいて カウンターへ。')}</p>}
-   <ul className="island-cafe-orders">{view.orders.map(r=>{
+   <IslandFacilityMenu lang={lang} rows={[{id:'serve',label:L('注文を確認して配膳','See orders and serve','ちゅうもんを みて とどける')}]}>{()=><><ul className="island-cafe-orders">{view.orders.map(r=>{
     const done=view.completed.includes(r.order),stock=state.inventory[r.dish];
     return <li key={r.order} data-cafe-complete={done}>
      <div><strong>{DISH_CATALOG[r.dish].names[lang]}</strong>
@@ -108,7 +109,7 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
     <p>{DISH_CATALOG[current.dish].names[lang]} × {current.servings} → {current.coins} {L('島コイン','Island coins','しまコイン')}</p>
     <button type="button" data-cafe-confirm onClick={()=>{const result=onServe(pose.current,ticket);status(result);if(result!=='save-failed')review(undefined);}}>{L('この内容で配膳','Confirm serving','この かずで とどける')}</button>
     <button type="button" data-cafe-cancel onClick={()=>{review(undefined);status(undefined);}}>{L('やめる','Cancel','やめる')}</button>
-   </div>}
+   </div>}</>}</IslandFacilityMenu>
    <p role="status" className="island-cafe-status" data-cafe-status>{notice?notices[notice][lang]:''}</p>
    <button type="button" data-cafe-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
   </div>

@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Shirt} from 'lucide-react';
@@ -94,10 +95,12 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandStick disabled={paused} label={L('洋服店を歩く','Walk around the outfit shop','ようふくてんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>09:00–19:00</b><b><Shirt size={16}/>{state.coins} {L('島コイン','coins','しまコイン')}</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>09:00–19:00</b><b><Shirt size={16}/>{state.coins} {L('島コイン','coins','しまコイン')}</b></div>
    <p><b>{SEASON_LOOKS[round.season].names[lang]}</b> · {name(SEASON_LOOKS[round.season].id)} {L('4コイン引き','4 coins off','4コイン びき')}</p>
-   <p>{L('店員のみなも：中央の鏡で試着できます。スカーフはそのまま。買った服はいつでも無料で着替えられます。','Minamo: Try something on at the center mirror. Keep your scarf. Switch to an owned look for free.','みなも：まんなかの かがみで しちゃく できるよ。スカーフは そのまま。かった ふくは むりょうで きがえるよ。')}</p>
-   {!round.open?<p data-clothes-closed>{status.closed}</p>:active!==1?<p data-clothes-far>{status['too-far']}</p>:<div className="island-dino-card">
+   <p>{L('店員のみなも：中央の鏡で試着できます。スカーフはそのまま。買った服はいつでも無料で着替えられます。','Minamo: Try something on at the center mirror. Keep your scarf. Switch to an owned look for free.','みなも：まんなかの かがみで しちゃく できるよ。スカーフは そのまま。かった ふくは むりょうで きがえるよ。')}</p></IslandFacilityNotes>
+   {!round.open?<p data-clothes-closed>{status.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={[{id:'fitting',label:L('服の試着・購入','Try on and buy clothes','ふくを ためす・かう'),icon:<Shirt size={16}/>}]} closed={!(round.open)}>{()=>
+   !round.open?null:active!==1?<p data-clothes-far>{status['too-far']}</p>:<div className="island-dino-card">
     <h3>{L('試着鏡','Fitting mirror','しちゃく かがみ')}</h3>
     <div className="clothes-picks">
      {LOOK_IDS.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
@@ -110,7 +113,9 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
      <button type="button" data-clothes-confirm onClick={apply}>{draft.price?L('購入して着る','Buy and wear','かって きる'):L('この姿にする','Apply this look','この すがたに する')}</button>
      <button type="button" data-clothes-cancel onClick={()=>{setChoice(undefined);setNotice(undefined);}}>{L('試着をやめる','Cancel preview','しちゃくを やめる')}</button>
     </div>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-clothes-result={notice} role="status">{status[notice]}</p>}
    <button type="button" data-clothes-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('洋服店の曲を聴く','Play the outfit shop theme','ようふくてんの おんがくを きく')}</button>
   </div>

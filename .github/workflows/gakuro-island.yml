@@ -90,6 +90,9 @@ jobs:
       - run: node scripts/test-island-cooking-assets-wave6.mjs /tmp/island-cooking-assets-wave6.png
       - run: node scripts/test-gakuro-island-farm-models-browser.mjs
       - run: node scripts/test-gakuro-island-browser.mjs
+      - run: node scripts/test-gakuro-island-facility-menu-browser.mjs
+      - run: node scripts/test-gakuro-island-construction-tutorial.mjs
+      - run: node scripts/test-gakuro-island-construction-tutorial-browser.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs
       - run: node scripts/test-gakuro-island-errands-browser.mjs
       - run: node scripts/test-gakuro-island-house-upgrade-browser.mjs

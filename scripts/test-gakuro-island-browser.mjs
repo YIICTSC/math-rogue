@@ -254,6 +254,7 @@ try{
  };
  await walkTo('wood');await button('しらべる').click();
  await walkTo('hall');await button('工作台を開く').click();
+ await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'つりざお'}).getByRole('button',{name:'作る'}).click();
  await button('閉じる').click();
  await walkTo('water');
@@ -281,6 +282,7 @@ try{
  await page.getByText('案内所の工作台で虫とりあみを作ろう。').waitFor();
  await walkTo('wood');await button('しらべる').click();
  await walkTo('hall');await button('工作台を開く').click();
+ await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'虫とりあみ'}).getByRole('button',{name:'作る'}).click();
  await button('閉じる').click();
  await walkTo('insect');
@@ -348,6 +350,7 @@ try{
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
+ await page.locator('[data-island-service=craft]').tap();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'シャベル'}).getByRole('button',{name:'作る'}).tap();
  await page.getByRole('dialog',{name:'工作台'}).getByText('シャベルができました。').waitFor();
  await button('閉じる').tap();
@@ -362,6 +365,7 @@ try{
  await page.keyboard.press('KeyG');
  assert.equal(await energy(),afterDig,'An extra attempt at the same position does not spend energy');
  await walkTo('hall');await button('工作台を開く').tap();
+ await page.locator('[data-island-service=fossils]').tap();
  await page.getByRole('button',{name:/^化石の鑑定/}).tap();
  const appraisal=page.getByRole('dialog',{name:'化石の鑑定'});
  await appraisal.locator('[data-island-fossil-model=fossil-unassessed-lump][data-island-fossil-renderer=ready]').waitFor();
@@ -485,9 +489,11 @@ try{
  await walkTo('hall');await button('工作台を開く').tap();
  const farmWorkshop=page.getByRole('dialog',{name:'工作台'});
  const starter=farmWorkshop.getByRole('button',{name:'はじめての種をもらう',exact:true});
+ await page.locator('[data-island-service=life]').tap();
  await starter.tap();
  await farmWorkshop.getByText(/初めての種を受け取りました/).waitFor();
  assert.equal(await starter.count(),0,'Starter seeds do not repeat');
+ await page.locator('[data-island-service=craft]').tap();
  await farmWorkshop.locator('li').filter({hasText:'じょうろ'}).getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('じょうろができました。').waitFor();
  await button('閉じる').tap();
@@ -516,6 +522,7 @@ try{
  await page.screenshot({path:join(output,'farm-inventory-phone.png')});
  await button('閉じる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
+ await page.locator('[data-island-service=life]').tap();
  await farmWorkshop.getByRole('button',{name:'料理台を開く',exact:true}).tap();
  const kitchen=page.getByRole('dialog',{name:'料理台'});
  const energiesBeforeCook=await energy();
@@ -564,6 +571,7 @@ try{
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
+ await page.locator('[data-island-service=craft]').tap();
  await farmWorkshop.locator('li').filter({hasText:'ランタン'}).getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('ランタンができました。').waitFor();
  await button('閉じる').tap();

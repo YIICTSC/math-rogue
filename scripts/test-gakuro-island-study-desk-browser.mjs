@@ -54,6 +54,7 @@ try{
   if(mode==='normal'){
    const initial=await read();
    await b('工作台を開く').click();
+   await page.locator('[data-island-service=craft]').click();
    const recipe=page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'学習机'});
    await recipe.getByRole('button',{name:'作る',exact:true}).click();
    const crafted=await read();

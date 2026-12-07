@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,ShoppingBasket} from 'lucide-react';
@@ -103,11 +104,13 @@ export function IslandSupermarket({state,lang,paused,lowQuality,sound,onBuy}:{
    <IslandStick disabled={paused} label={L('スーパーの中を歩く','Walk around the supermarket','スーパーの なかを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>08:00–20:00</b><b><ShoppingBasket size={16}/>{L('かご','Basket','かご')} {count}/12 · {L('合計','Total','ごうけい')} {quote?.total??0}</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>08:00–20:00</b><b><ShoppingBasket size={16}/>{L('かご','Basket','かご')} {count}/12 · {L('合計','Total','ごうけい')} {quote?.total??0}</b></div>
    <p className="super-fair"><b>{special.label[lang]}</b><span>{itemName(special.item)} · −3 {L('島コイン','island coins','しまコイン')}</span></p>
    <p>{L('店員のこはる：棚から必要な数を選んだら、レジへどうぞ。朝市と違って、好きな食材だけ買えます。','Koharu: Choose your own quantities from the shelves, then bring your basket to checkout.','てんいんの こはる：たなで ほしい かずを えらんで、レジへ きてね。')}</p>
-   <ol className="island-camp-steps">{SUPER_STANDS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol>
-   {!round.open?<p data-super-closed>{messages.closed}</p>:active<0?<p>{L('売り場の前へ歩こう。','Walk up to a shelf or the checkout.','うりばの まえまで あるこう。')}</p>:<div className="island-dino-card">
+   <ol className="island-camp-steps">{SUPER_STANDS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol></IslandFacilityNotes>
+   {!round.open?<p data-super-closed>{messages.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={SUPER_STANDS.map(label=>label[lang])} nearby={active} preview={i=>i<2?<ul className="island-service-preview">{SUPER_SHELVES[i as 0|1].map(id=><li key={id}>{itemName(id)} · {superPrice(id,round.season)} {L('島コイン','island coins','しまコイン')}</li>)}</ul>:<p>{L('かご','Basket','かご')} {count}/12 · {L('合計','Total','ごうけい')} {quote?.total??0}</p>} closed={!(round.open)}>{()=>
+   !round.open?null:active<0?<p>{L('売り場の前へ歩こう。','Walk up to a shelf or the checkout.','うりばの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{SUPER_STANDS[active][lang]}</h3>
     {active<2?<ul className="super-list">{SUPER_SHELVES[active as 0|1].map(id=><li key={id}>
      <span><b>{itemName(id)}</b><small>{L('1点','Each','ひとつ')} {superPrice(id,round.season)} · {L('在庫（持ち物）','In your bag','もちもの')} {state.inventory[id]}</small></span>
@@ -127,7 +130,9 @@ export function IslandSupermarket({state,lang,paused,lowQuality,sound,onBuy}:{
       <ul>{receipt.lines.map(l=><li key={l.id}>{itemName(l.id)} × {l.quantity} · {l.quantity*l.unit}</li>)}</ul>
      </details>}
     </>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-super-result={notice} role="status">{messages[notice]}</p>}
    <button type="button" data-super-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('スーパーの曲を聴く','Play the shop theme','スーパーの おんがくを きく')}</button>
   </div>

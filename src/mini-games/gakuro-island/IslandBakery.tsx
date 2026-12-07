@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandRecipeLearning} from './IslandRecipeLearning';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
@@ -96,13 +97,13 @@ export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack
    <IslandStick disabled={paused} label={L('工房を歩く','Walk in bakehouse','こうぼうを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-bakery-content">
-   <p><Timer size={16}/> {BAKERY_HOURS.open}:00–{BAKERY_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
+   <IslandFacilityNotes><p><Timer size={16}/> {BAKERY_HOURS.open}:00–{BAKERY_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
    <p>{L('材料棚 → 仕込み台 → 石窯。生地は工房を出ても発酵します。','Pantry → mixing bench → oven. Dough proofs while you are away.','ざいりょうだな → しこみだい → いしがま。こうぼうを でても はっこうするよ。')}</p>
    <p data-bakery-made-count={BAKERY_DISH_IDS.filter(id=>state.recipeJournal?.made.includes(id)).length}>{L('作ったパンの記録：','Breads baked: ','やいた パンの きろく：')}{BAKERY_DISH_IDS.filter(id=>state.recipeJournal?.made.includes(id)).length} / {BAKERY_DISH_IDS.length}</p>
-   <p className="island-bakery-inventory">{BAKERY_SHOP.map(i=><span key={i}>{BAKING_SUPPLIES[i].names[lang]} {state.inventory[i]}</span>)}<span>{BAKING_SUPPLIES.proofedDough.names[lang]} {state.inventory.proofedDough}</span></p>
+   <p className="island-bakery-inventory">{BAKERY_SHOP.map(i=><span key={i}>{BAKING_SUPPLIES[i].names[lang]} {state.inventory[i]}</span>)}<span>{BAKING_SUPPLIES.proofedDough.names[lang]} {state.inventory.proofedDough}</span></p></IslandFacilityNotes>
    <p data-bakery-dough={view.remaining===undefined?'empty':view.remaining?'rising':'ready'}>{view.remaining===undefined?L('仕込みなし','No dough in progress','しこみ なし'):view.remaining?L('発酵中 · あと '+view.remaining+'分','Proofing · '+view.remaining+' min left','はっこうちゅう · あと '+view.remaining+'ふん'):L('生地がふくらみました','Dough is ready','きじが ふくらんだよ')}</p>
    {!station&&<p>{L('使いたい作業台の下側か隣まで歩こう。','Walk to the station you want to use.','つかいたい つくえの となりまで あるこう。')}</p>}
-   {station&&<div className="island-bakery-actions">
+   <IslandFacilityMenu lang={lang} rows={(["pantry","mixer","oven"] as const).map(id=>({id,label:names[id]}))} nearby={station?["pantry","mixer","oven"].indexOf(station):-1} closed={!view.open}>{()=><>{station&&<div className="island-bakery-actions">
     <h3>{station==='pantry'?<ShoppingBasket size={17}/>:station==='oven'?<Flame size={17}/>:<Cookie size={17}/>} {names[station]}</h3>
     {station==='pantry'&&BAKERY_SHOP.map(i=><button type="button" key={i} data-bakery-buy={i} disabled={!view.open} onClick={()=>act({kind:'buy',item:i,serial})}>{BAKING_SUPPLIES[i].names[lang]} · {BAKING_SUPPLIES[i].price} {L('島コイン','coins','しまコイン')}</button>)}
     {station==='mixer'&&<>
@@ -119,7 +120,7 @@ export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack
      <IslandRecipeLearning dish={chosen} servings={1} lang={lang} itemName={ingredient}/>
      <button type="button" data-bakery-bake disabled={!view.open||!enough||!state.energy} onClick={()=>act({kind:'bake',dish:chosen,serial})}>{L('石窯で焼く','Bake in the oven','いしがまで やく')}</button>
     </>}
-   </div>}
+   </div>}</>}</IslandFacilityMenu>
    {baked&&<div className="island-bakery-finished" data-bakery-finished={baked}><Preview dish={baked} label={DISH_CATALOG[baked].names[lang]} lang={lang} lowQuality={lowQuality}/></div>}
    <p role="status" className="bakery-notice">{notice&&notices[notice][lang]}</p>
    <button type="button" data-bakery-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>

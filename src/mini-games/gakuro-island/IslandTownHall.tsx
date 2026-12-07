@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Landmark} from 'lucide-react';
@@ -94,10 +95,12 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
    <IslandStick disabled={paused} label={L('役場の中を歩く','Walk around town hall','やくばの なかを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>08:00–18:00</b><b><Landmark size={16}/>{L('季節の企画メモ','Seasonal plans','きせつの メモ')} {count}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>08:00–18:00</b><b><Landmark size={16}/>{L('季節の企画メモ','Seasonal plans','きせつの メモ')} {count}/4</b></div>
    <p>{L('案内係のつむぎ：島の成長や、建物の場所を調べていってね。','Tsumugi at the desk: Have a look at the island’s progress and find your way around.','あんないの つむぎ：しまの せいちょうや、たてものの ばしょを しらべてね。')}</p>
-   <ul className="island-camp-steps">{TOWN_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ul>
-   {!round.open?<p data-town-closed>{messages.closed}</p>:active<0?<p>{L('調べたい窓口の前へ歩こう。','Walk to a desk to use it.','しらべたい まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
+   <ul className="island-camp-steps">{TOWN_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ul></IslandFacilityNotes>
+   {!round.open?<p data-town-closed>{messages.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={TOWN_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:active<0?<p>{L('調べたい窓口の前へ歩こう。','Walk to a desk to use it.','しらべたい まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{TOWN_STATIONS[active][lang]}</h3>
     {active===0?<><p><b data-town-score>{progress.score}</b> · {L('段階','Stage','だんかい')} {progress.stage}/4</p>
      <ul className="island-town-milestones">{milestones.map(([label,n])=><li key={label}>{label}<b>{n}</b></li>)}</ul>
@@ -109,7 +112,9 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
        <div className="island-town-ideas">{TOWN_IDEA_IDS.map(idea=><button key={idea} data-town-idea={idea} aria-pressed={currentIdea===idea} disabled={paused} onClick={()=>setNotice(onRecord(pos.current,round.key,idea))}>{TOWN_IDEAS[idea][seasonIndex][lang]}</button>)}
        {currentIdea&&<button data-town-idea="clear" disabled={paused} onClick={()=>setNotice(onRecord(pos.current,round.key,undefined))}>{L('今季のメモを消す','Clear this season’s note','こんきの メモを けす')}</button>}</div>
        <ul className="island-town-milestones">{TOWN_SEASONS.map((s,i)=>{const idea=state.townJournal?.plans[s];return <li key={s}>{FARM_SEASON_NAMES[s][lang]}<b>{idea?TOWN_IDEAS[idea][i][lang]:'·'}</b></li>;})}</ul></>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-town-result={notice} role="status">{messages[notice]}</p>}
    <button type="button" data-town-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('役場の曲を聴く','Play the town hall theme','やくばの おんがくを きく')}</button>
   </div>

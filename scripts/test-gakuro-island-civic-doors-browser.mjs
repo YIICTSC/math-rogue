@@ -85,6 +85,7 @@ try{
    if(q.from==='hall'){
     assert.equal(await page.locator('[data-island-facility-entry]').count(),0);
     await act(page.getByRole('button',{name:q.guide,exact:true}));
+    await act(page.locator('[data-island-service=construction]'));
     await act(page.locator('[data-island-facility-map]'));
     assert.equal(await page.locator('[data-island-facility-marker]').count(),17);
     assert.equal(await page.locator('[data-island-interior]').count(),0);

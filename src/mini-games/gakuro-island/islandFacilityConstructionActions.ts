@@ -1,11 +1,12 @@
-import {canWalk,getIslandForState,getTile,islandFacilityDoor,type IslandPoint,type IslandState} from './engine';
+import {CONSTRUCTION_TUTORIAL_RESIDENTS,type ConstructionTutorial} from './islandConstructionTutorialData';
+import {canWalk,getIslandForState,getResidents,getTile,islandFacilityDoor,type IslandPoint,type IslandState} from './engine';
 import {districtLayoutIssue,districtRoutes} from './islandDistrictActions';
 import {lodgeConstructionEditIssue} from './islandLodgeConstruction';
 import {CONSTRUCTIBLE_FACILITIES,CONSTRUCTION_PARCELS,constructionParcel,facilityTier,isParcel,parseFacilityConstruction,type FacilityConstruction} from './islandFacilityConstructionData';
 import type {IslandFacilityId} from './islandDistrictLayout';
 
 export const FACILITY_MILESTONES=[0,3,7,12,18] as const;
-export type ConstructionCode='built'|'moved'|'existing'|'locked'|'occupied'|'would-block'|'unavailable'|'stale'|'save-failed';
+export type ConstructionCode='built'|'moved'|'existing'|'locked'|'tutorial'|'occupied'|'would-block'|'unavailable'|'stale'|'save-failed';
 const key=(p:IslandPoint)=>p.x+','+p.z;
 const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 const cap=(n:number)=>Math.min(6,n);
@@ -18,6 +19,30 @@ export function facilityAchievement(s:IslandState){
  const recipes=cap(s.recipeJournal?.made.length??0),goals=s.consultation?.stamps.length??0;
  const score=gathered+wild+donated+recipes+goals;
  return {gathered,wild,donated,recipes,goals,score,stage:FACILITY_MILESTONES.filter(n=>score>=n).length-1};
+}
+export function constructionTutorialStatus(s:IslandState){
+ const tutorial=s.constructionTutorial;
+ if(!tutorial||tutorial.completed===4)return;
+ const step=(tutorial.completed+1) as 1|2|3|4;
+ const progress=facilityAchievement(s),target=FACILITY_MILESTONES[step];
+ return {step,progress:progress.score,target,resident:CONSTRUCTION_TUTORIAL_RESIDENTS[step-1],
+  status:tutorial.accepted?'accepted' as const:progress.score>=target?'offered' as const:'locked' as const};
+}
+export function acceptConstructionTutorial(s:IslandState,id:string,step:number):IslandState|null{
+ const tutorial=s.constructionTutorial,milestone=constructionTutorialStatus(s);
+ if(!tutorial||!milestone||milestone.step!==step||milestone.status!=='offered'||milestone.resident!==id||s.bambooExpedition.active)return null;
+ const requester=getResidents(s).find(r=>r.id===id);
+ if(!requester||distance(s.position,requester)>1)return null;
+ return {...s,constructionTutorial:{...tutorial,accepted:true}};
+}
+/** A placement preview may include the next badge; only committing its real build awards it. */
+export function facilityConstructionLock(s:IslandState,id:IslandFacilityId):'locked'|'tutorial'|null{
+ if(ownsPlannedFacility(s,id)||isProtectedLegacyFacility(s,id))return null;
+ const tier=facilityTier(id);
+ if(facilityAchievement(s).stage<tier)return 'locked';
+ if(!s.constructionTutorial||s.constructionTutorial.completed>=tier)return null;
+ const tutorial=constructionTutorialStatus(s);
+ return tutorial?.step===tier&&tutorial.status==='accepted'?null:'tutorial';
 }
 export function canPlanFacilities(s:IslandState){
  const w=getIslandForState(s),hall=w.entities.find(e=>e.id==='hall');
@@ -47,14 +72,19 @@ export function prepareFacilityConstruction(s:IslandState,c:ConstructionChoice):
  if(c.owner!==owner(s)||c.revision!==previous.revision||!CONSTRUCTIBLE_FACILITIES.some(id=>id===c.id)||!isParcel(c.lot))return {code:'stale'};
  if(isProtectedLegacyFacility(s,c.id))return {code:'existing'};
  const existing=ownsPlannedFacility(s,c.id);
- if(!existing&&facilityAchievement(s).stage<facilityTier(c.id))return {code:'locked'};
+ const blocked=facilityConstructionLock(s,c.id);
+ if(blocked)return {code:blocked};
  if(previous.lots[c.id]===c.lot||Object.values(previous.lots).includes(c.lot))return {code:'occupied'};
  const w=getIslandForState(s),site=listConstructionParcels(s,c.id).find(p=>p.lot===c.lot);
  if(!site||!canWalk(w,site)||distance(s.position,site)===0)return {code:'occupied'};
  const retained=previous.retained?.filter(id=>id!==c.id);
  const plan=parseFacilityConstruction({version:1,revision:previous.revision+1,lots:{...previous.lots,[c.id]:c.lot},...(retained?.length?{retained}:{}),...(previous.legacy?{legacy:true}:{})});
  if(!plan)return {code:'stale'};
- const next={...s,facilityConstruction:plan};
+ const tutorial=s.constructionTutorial;
+ const completed=facilityTier(c.id) as ConstructionTutorial['completed'];
+ const lessonFinished=!existing&&tutorial?.accepted&&completed===tutorial.completed+1;
+ const next:IslandState={...s,facilityConstruction:plan,
+  ...(lessonFinished?{constructionTutorial:{version:1,completed}}:{})};
  const proposed=getIslandForState(next),door=islandFacilityDoor(proposed,c.id);
  if(!door||lodgeConstructionEditIssue(s,next))return {code:'occupied'};
  const after=districtRoutes(next,true),issue=districtLayoutIssue(next,after);

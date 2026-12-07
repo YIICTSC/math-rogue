@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,TentTree} from 'lucide-react';
@@ -95,10 +96,12 @@ export function IslandCamp({state,lang,paused,lowQuality,sound,onStep,onFinish}:
    <IslandStick disabled={paused} label={L('キャンプ場を歩く','Walk around camp','キャンプじょうを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>{CAMP_HOURS[0]}:00–{CAMP_HOURS[1]}:00</b><b><TentTree size={16}/>{L('キャンプ手帳','Camp journal','キャンプてちょう')} {stamped.length}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>{CAMP_HOURS[0]}:00–{CAMP_HOURS[1]}:00</b><b><TentTree size={16}/>{L('キャンプ手帳','Camp journal','キャンプてちょう')} {stamped.length}/4</b></div>
    <p>{L('案内係のなぎ：テントと明かりを準備したら、季節の見晴らし台へ。','Guide Nagi: Set up your tent and light, then visit the seasonal lookout.','あんないの なぎ：テントと あかりの あとは、きせつの みはらしだいへ。')}</p>
-   <ul className="island-camp-steps">{CAMP_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{CAMP_FEATURES[i][lang]}</li>)}</ul>
-   {!round.open?<p data-camp-closed>{messages.closed[lang]}</p>:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
+   <ul className="island-camp-steps">{CAMP_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{CAMP_FEATURES[i][lang]}</li>)}</ul></IslandFacilityNotes>
+   {!round.open?<p data-camp-closed>{messages.closed[lang]}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={CAMP_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
     <h3>{CAMP_FEATURES[active][lang]}</h3>
     {task==='tent'?<p>{L('テントを置ける、平らでぬれていない場所はどこ？','Which place is level and dry enough for the tent?','テントを おける たいらで ぬれていない ばしょは どこ？')}</p>:
      task==='light'?<p>{L('薄暗くなった足元を明るくする道具はどれ？','Which of these will light the path as it gets dark?','くらくなった みちを てらす どうぐは どれ？')}</p>:
@@ -107,7 +110,9 @@ export function IslandCamp({state,lang,paused,lowQuality,sound,onStep,onFinish}:
     <div className="island-path-tools">{task==='watch'?[2,3,4,5].map(n=><button key={n} type="button" data-camp-answer={n} disabled={paused} aria-pressed={expected.watch===String(n)} onClick={()=>choose('watch',String(n))}>{n}</button>):
      choices[task].map(row=><button key={row[0]} type="button" data-camp-answer={row[0]} aria-pressed={expected[task]===row[0]} disabled={paused} onClick={()=>choose(task,row[0])}>{row[lang+1]}</button>)}</div>
     {task==='watch'&&<button type="button" data-camp-save disabled={paused||stage!==3||recorded} onClick={()=>setNotice(onFinish(pos.current,round.key,expected))}>{recorded?L('この季節は記録済み','Season already recorded','きろくずみ'):L('季節のスタンプを記録','Save seasonal stamp','きせつの スタンプを きろく')}</button>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-camp-result={notice} role="status">{messages[notice][lang]}</p>}
    <p className="island-camp-journal">{CAMP_SEASONS.map(s=><span key={s} data-stamped={stamped.includes(s)}>{stamped.includes(s)?'✓ ':''}{FARM_SEASON_NAMES[s][lang]}</span>)}</p>
    <button type="button" data-camp-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('潮風のテーマを聴く','Play the Sea Breeze theme','しおかぜの おんがくを きく')}</button>

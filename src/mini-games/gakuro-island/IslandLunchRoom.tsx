@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
@@ -98,8 +99,9 @@ export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,stud
    <IslandDiningTheme kind="lunch" lang={lang} enabled={sound&&v.open&&!studyOpen}/>
   </div>
   <div className="lunch-content">
-   <p className="lunch-hours"><Timer size={16}/>{LUNCH_HOURS.open}:00–{LUNCH_HOURS.close}:00 · {v.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
-   <div className="lunch-menu-tabs" role="group" aria-label={L('配膳する献立','Choose a lunch menu','はいぜんする こんだて')}>
+   <IslandFacilityNotes><p className="lunch-hours"><Timer size={16}/>{LUNCH_HOURS.open}:00–{LUNCH_HOURS.close}:00 · {v.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p></IslandFacilityNotes>
+   <IslandFacilityMenu lang={lang} rows={[{id:'serve',label:L('献立を選んで配膳','Choose a menu and serve','こんだてを えらんで はいぜん')}]}>
+    {()=><><div className="lunch-menu-tabs" role="group" aria-label={L('配膳する献立','Choose a lunch menu','はいぜんする こんだて')}>
      {v.choices.map((index,i)=><button type="button" key={index} data-lunch-menu={index} aria-pressed={index===v.index} disabled={v.served||Boolean(ticket)}
       onClick={()=>{setSelected(i===0?undefined:index);status(undefined);}}>{i===0?L('日替わり','Daily menu','ひがわり'):ISLAND_ALL_LUNCH_MENUS[index].title[lang]}</button>)}
    </div>
@@ -117,7 +119,8 @@ export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,stud
     {foods.map(id=><p key={id}>{DISH_CATALOG[id].names[lang]} × {menu.guests}</p>)}
     <button type="button" data-lunch-confirm onClick={()=>{const r=onServe(pose.current,ticket);status(r);if(r!=='save-failed')review(undefined);}}>{L('この内容で配膳する','Confirm serving','この かずで はいぜん')}</button>
     <button type="button" data-lunch-cancel onClick={()=>{review(undefined);status(undefined);}}>{L('やめる','Cancel','やめる')}</button>
-   </div>}
+   </div>}</>}
+   </IslandFacilityMenu>
    <p role="status" className="lunch-status">{notice&&notices[notice][lang]}</p>
    <button type="button" data-lunch-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
   </div>

@@ -47,7 +47,7 @@ try{
  });
  const loadGame=async()=>{await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();};
  const kitchen=page.getByRole('dialog',{name:'料理台'});
- const openKitchen=async()=>{await button('工作台を開く').click();await button('料理台を開く').click();await kitchen.waitFor();};
+ const openKitchen=async()=>{await button('工作台を開く').click();await page.locator('[data-island-service=life]').click();await button('料理台を開く').click();await kitchen.waitFor();};
  const closeKitchen=async()=>{await kitchen.getByRole('button',{name:'閉じる',exact:true}).click();await kitchen.waitFor({state:'detached'});};
  const selection=(id)=>kitchen.locator('[data-kitchen-preview='+id+']');
  const cook=(id)=>kitchen.locator('[data-farm-cook='+id+']');
@@ -75,6 +75,11 @@ try{
  assert.equal(Number(await page.locator('[data-island-energy]').getAttribute('data-island-energy')),oldEnergy-1);
  assert(await cook('watermelonSorbet').isDisabled(),'Ingredients consumed via the real cooking action');
  assert.deepEqual(counts(),{'island-kitchen-station.glb':1,'dish-tomato-salad.glb':1,'dish-watermelon-sorbet.glb':1});
+ // The stage caches models while visible. Verify reuse before a viewport change can dispose it.
+ await selection('tomatoSalad').click();await stage('tomatoSalad','ready').waitFor();
+ assert.equal(requested.length,3,'Selected dish and station are reused in the same visible stage');
+ await selection('watermelonSorbet').click();await stage('watermelonSorbet','ready').waitFor();
+
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:join(output,'island-kitchen-sorbet-phone.png')});
  await page.setViewportSize({width:760,height:420});
@@ -84,7 +89,8 @@ try{
  const category=await kitchen.locator('[data-kitchen-group=sweet]').boundingBox();
  assert(category&&category.height>=44&&category.y+category.height<=420,'Category controls are reachable in the short landscape viewport');
  await selection('tomatoSalad').click();await stage('tomatoSalad','ready').waitFor();
- assert.equal(requested.length,3,'Selected dish and station are reused, not refetched');
+ // The preview can leave view during rotation; after that its WebGL stage is allowed to reload.
+ assert.equal(await selection('tomatoSalad').getAttribute('aria-pressed'),'true');
  await page.route('**/models/gakuro-island/cooking/dish-carrot-soup.glb',route=>route.abort());
  await selection('carrotSoup').click();await stage('carrotSoup','fallback').waitFor();
  await stage('carrotSoup','fallback').getByText('ニンジンスープ',{exact:true}).waitFor();

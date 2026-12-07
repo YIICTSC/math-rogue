@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Plane} from 'lucide-react';
@@ -104,10 +105,12 @@ export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck}:{
    <IslandStick disabled={paused} label={L('飛行場の中を歩く','Walk around the airfield','ひこうじょうの なかを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>07:00–19:00</b><b><Plane size={16}/>{L('空の絵はがき','Sky postcards','そらの はがき')} {count}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>07:00–19:00</b><b><Plane size={16}/>{L('空の絵はがき','Sky postcards','そらの はがき')} {count}/4</b></div>
    <p>{L('案内係のそら：季節の飛行ルートを選んで、荷物を量ろう。今日はここから島の上を飛ぶ見本便を見送るよ。','Sora: Pick a seasonal route and weigh the bags. We’ll watch a demonstration flight from the terminal.','あんないの そら：きせつの いきさきを えらび、にもつを はかろう。みほんの ひこうきを ここから みおくるよ。')}</p>
-   <ol className="island-camp-steps">{AIR_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol>
-   {!round.open?<p data-air-closed>{messages.closed}</p>:active<0?<p>{L('窓口の前へ歩くと調べられます。','Walk up to a station to use it.','まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
+   <ol className="island-camp-steps">{AIR_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol></IslandFacilityNotes>
+   {!round.open?<p data-air-closed>{messages.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={AIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:active<0?<p>{L('窓口の前へ歩くと調べられます。','Walk up to a station to use it.','まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{AIR_STATIONS[active][lang]}</h3>
     {active===0?<><p>{L('今季の行き先を選ぼう。','Find the route for the current season.','いまの きせつの いきさきを えらぼう。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
      <div className="air-options">{AIR_ROUTES.map((r,i)=><button key={r[1]} data-air-route={i} aria-pressed={draft.route===i} disabled={paused} onClick={()=>edit({...fresh(round.key),route:i})}>{FARM_SEASON_NAMES[AIR_SEASONS[i]][lang]} · {r[lang]}</button>)}</div>
@@ -120,7 +123,9 @@ export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck}:{
     :<><p>{collect?messages.duplicate:draft.stage===2?L('飛行機を見送って、今季の絵はがきを受け取ろう。','Send off the plane and collect this season’s postcard.','ひこうきを みおくって、はがきを うけとろう。'):L('先に行き先と荷物を確認してください。','Check both the route and luggage first.','さきに いきさきと にもつの かくにんを。')}</p>
      <button data-air-check="postcard" disabled={paused||draft.stage!==2||flightActive} onClick={()=>check(2)}>{collect?L('見本便をもう一度見る','Watch another demonstration','みほんの ひこうき は もういちど'):L('見送って絵はがきを受け取る','Send off and collect postcard','みおくって はがきを もらう')}</button>
      <ul className="island-air-routes">{AIR_SEASONS.filter(s=>state.airPassport?.postcards.includes(s)).map(s=><li key={s} data-air-stamp={s}><span>✈</span><b>{AIR_ROUTES[AIR_SEASONS.indexOf(s)][lang]}</b></li>)}</ul></>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-air-result={notice} role="status">{messages[notice]}</p>}
    <button type="button" data-air-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('飛行場の曲を聴く','Play the airfield theme','ひこうじょうの おんがくを きく')}</button>
   </div>

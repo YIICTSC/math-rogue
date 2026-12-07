@@ -1,0 +1,46 @@
+.gakuro-island .island-interior-sheet>header:has(.island-facility-note-action){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem}
+.gakuro-island .island-interior-sheet>header .island-facility-note-action button{width:44px;min-width:44px;min-height:44px;padding:0;background:#f8e7ad;color:#40533e;border-color:#bc9e58}
+.gakuro-island .island-interior-sheet>header[data-facility-header] h2{font-size:clamp(1rem,2.8vw,1.45rem);overflow-wrap:anywhere}
+.gakuro-island .island-interior-sheet>header[data-facility-header]>.island-eyebrow{display:none}
+.island-facility-notebook{max-height:min(85dvh,38rem);width:min(35rem,calc(100vw - 1.4rem));max-width:none;padding:0;border:2px solid #b99b69;border-radius:21px;background:#fff3d5;color:#27483b;box-shadow:0 16px 65px #1b393d66}
+.island-facility-notebook::backdrop{background:#1a3531a6}
+.island-notebook-paper{padding:clamp(.7rem,3vw,1.35rem);background:repeating-linear-gradient(#fff7e500 0 25px,#aa90581a 25px 26px),linear-gradient(90deg,#f5e2b2,#fff8e4 12px,#fff8e4)}
+.island-notebook-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:center;border-bottom:2px dashed #c49e6c;padding-bottom:.5rem}
+.island-notebook-heading small{color:#5d6347}
+.island-notebook-heading h3{font-size:1.2rem;line-height:1.25}
+.island-notebook-balance{display:flex;flex-wrap:wrap;gap:.35rem .85rem;margin:.7rem 0}
+.island-notebook-balance span,.island-service-walk{display:flex;align-items:center;gap:.35rem}
+.island-notebook-entries{display:grid;gap:.6rem}
+.island-notebook-entries :is(p,ol){margin:0}
+.island-notebook-entries :is(.island-dino-count,.island-bank-counter){text-align:start;background:#f4e7bd;border-radius:.6rem;padding:.45rem .55rem}
+.island-service-menu{display:grid;gap:.5rem;min-width:0}
+.island-service-prompt{display:flex;align-items:center;gap:.45rem;margin:.1rem 0;color:#2e4b3f;font-size:1.05rem;font-weight:850}
+.island-service-prompt>span,.island-service-icon{display:grid;place-items:center;width:1.65rem;height:1.65rem;flex:none;border-radius:.6rem;background:#dbe8c2;color:#365641}
+.island-service-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.3rem),1fr));gap:.36rem}
+.gakuro-island .island-service-options>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.38rem;min-height:46px;min-width:0;padding:.34rem .45rem;text-align:start;border:1px solid #859e7c;background:#fffae9;box-shadow:0 2px #7a917040;line-height:1.23}
+.gakuro-island .island-service-options>button[aria-expanded=true]{background:#d8ead1;border-color:#467459;box-shadow:inset 0 0 0 1px #467459}
+.island-service-label{overflow-wrap:anywhere}
+.island-service-label small{display:flex;align-items:center;gap:.15rem;color:#356046;font-size:.75em}
+.island-service-details:not([hidden]){display:grid;gap:.45rem;min-width:0;background:#fcf6e3;border:1px solid #ccd4ab;border-radius:13px;padding:.48rem}
+.island-service-walk{color:#4b5540}
+.island-service-walk svg{flex:none}
+@media(max-width:480px){.island-service-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr))}}
+.gakuro-island .island-interior-sheet>header[data-facility-header]>h2{grid-column:1;grid-row:1}
+.gakuro-island .island-interior-sheet>header[data-facility-header]>.island-facility-note-action{grid-column:2;grid-row:1}
+.gakuro-island .island-interior-sheet>header[data-facility-header]>button{grid-column:3;grid-row:1}
+.island-service-preview{margin:.1rem 0;padding-inline-start:1.4rem}
+.island-market-facility{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:clamp(.55rem,2vw,1.1rem);max-width:90rem;margin-inline:auto}
+.island-market-services{min-width:0;background:#eaf0db;border:1px solid #bacdab;border-radius:16px;padding:.62rem}
+.island-market-services>p[role=status]{margin-top:.4rem}
+.island-market-facility [data-island-walking-foyer] p{margin-top:.3rem;color:#455943}
+@media(max-width:580px){
+ .island-market-facility{grid-template-columns:minmax(0,1fr)}
+ .island-market-facility .island-store-webgl{height:clamp(130px,31dvh,230px)}
+ .gakuro-island .island-interior-sheet[data-island-interior=market]{padding-bottom:max(7rem,env(safe-area-inset-bottom))}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .gakuro-island .island-interior-sheet[data-island-interior=market]{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:max(6.2rem,env(safe-area-inset-bottom))}
+ .island-market-facility{height:100%;min-height:0;max-width:none;margin:0}
+ .island-market-services{height:100%;overflow-y:auto;overscroll-behavior:contain}
+ .island-market-facility .island-store-webgl{height:clamp(90px,35dvh,160px)}
+}

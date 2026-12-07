@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Coins,Music2,Sprout} from 'lucide-react';
@@ -81,10 +82,12 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
    <IslandStick disabled={frozen} label={L('園芸店を歩く','Walk in the nursery','おみせを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b>{SEED_SHOP_HOURS[0]}:00–{SEED_SHOP_HOURS[1]}:00</b><b><Coins size={15}/>{state.coins}</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b>{SEED_SHOP_HOURS[0]}:00–{SEED_SHOP_HOURS[1]}:00</b><b><Coins size={15}/>{state.coins}</b></div>
    <p>{L('店主のなえ：種を選んで畑へ。島の旬には収穫が増えるよ。','Nae, the gardener: Pick seeds for your plot. Crops yield more in their island season.','てんしゅの なえ：たねを えらんで はたけへ。しまの しゅんには たくさん とれるよ。')}</p>
-   <p><Sprout size={16}/> {L('季節の種フェア：','Seasonal seed fair: ','きせつの たねフェア：')}{FARM_SEASON_NAMES[season][lang]} · {L('旬の種は1つ2コイン引き','In-season seeds are 2 coins off each','しゅんの たねは 2コインびき')}</p>
-   {!open?<p data-seed-closed>{notices.closed[lang]}</p>:!quote?<p>{notices.far[lang]}</p>:<div className="island-dino-card">
+   <p><Sprout size={16}/> {L('季節の種フェア：','Seasonal seed fair: ','きせつの たねフェア：')}{FARM_SEASON_NAMES[season][lang]} · {L('旬の種は1つ2コイン引き','In-season seeds are 2 coins off each','しゅんの たねは 2コインびき')}</p></IslandFacilityNotes>
+   {!open?<p data-seed-closed>{notices.closed[lang]}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={[L('実のなる野菜・果物','Fruiting crops','みの なる やさい・くだもの'),L('根菜・葉野菜','Roots and greens','ねっこ・はっぱの やさい'),L('大きく育つ野菜','Tall and trailing crops','おおきく そだつ やさい')]} nearby={index} preview={i=><ul className="island-service-preview">{SEED_SHELVES[i].map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}</li>)}</ul>} closed={!(open)}>{()=>
+   !open?null:!quote?<p>{notices.far[lang]}</p>:<div className="island-dino-card">
     <h3>{[L('実のなる野菜・果物','Fruiting crops','みの なる やさい・くだもの'),L('根菜・葉野菜','Roots and greens','ねっこ・はっぱの やさい'),L('大きく育つ野菜','Tall and trailing crops','おおきく そだつ やさい')][index]}</h3>
     <div className="island-path-tools">{shelf.map(c=><button type="button" key={c} data-seed-crop={c} aria-pressed={c===crop} disabled={frozen} onClick={()=>{select(c);setStatus(undefined);}}>{CROP_CATALOG[c].names[lang]}</button>)}</div>
     <p>{L('収穫が増える季節：','Best harvest season: ','たくさん とれる きせつ：')}{FARM_SEASON_NAMES[ISLAND_CROP_SEASON[crop]][lang]} · {L('持っている種：','Seeds in bag: ','もっている たね：')}{quote.stock}</p>
@@ -93,7 +96,9 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
      <button type="button" data-seed-confirm disabled={paused} onClick={()=>{setStatus(onPurchase(pos.current,pending));confirm(undefined);}}>{L('購入を確定','Confirm purchase','かう')} · {pending.total}</button>
      <button type="button" data-seed-cancel onClick={()=>confirm(undefined)}>{L('取り消す','Cancel','やめる')}</button>
     </div>:<button type="button" data-seed-quote disabled={paused} onClick={()=>{setStatus(undefined);confirm(quote);}}>{L('購入を確認','Review purchase','かう まえに みる')} · {quote.total} {L('コイン','coins','コイン')}</button>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {status&&<p role="status" data-seed-result={status}>{notices[status][lang]}</p>}
    <button type="button" data-seed-music disabled={!open||paused||!sound} aria-pressed={playing} onClick={play}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('若葉のテーマを聴く','Play the Greenleaf theme','わかばの おんがくを きく')}</button>
   </div>

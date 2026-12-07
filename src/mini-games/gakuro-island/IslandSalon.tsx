@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Sparkles} from 'lucide-react';
@@ -91,9 +92,11 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandStick disabled={paused} label={L('美容室を歩く','Walk around the salon','びようしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>10:00–20:00</b><b><Sparkles size={16}/>{event.names[lang]}</b></div>
-   <p>{L('美容師のひまり：髪型はそのままで、髪飾りと色を自由に組み合わせてみよう。','Himari: Mix accessory shapes and colors without changing your hairstyle.','ひまり：かみがたは そのまま。かみかざりと いろを くみあわせよう。')}</p>
-   {!round.open?<p data-salon-closed>{status.closed}</p>:active!==1?<p data-salon-far>{status['too-far']}</p>:<div className="island-dino-card">
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>10:00–20:00</b><b><Sparkles size={16}/>{event.names[lang]}</b></div>
+   <p>{L('美容師のひまり：髪型はそのままで、髪飾りと色を自由に組み合わせてみよう。','Himari: Mix accessory shapes and colors without changing your hairstyle.','ひまり：かみがたは そのまま。かみかざりと いろを くみあわせよう。')}</p></IslandFacilityNotes>
+   {!round.open?<p data-salon-closed>{status.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={[{id:'styling',label:L('髪飾りと色を選ぶ','Choose an accessory and color','かみかざりと いろを えらぶ'),icon:<Sparkles size={16}/>}]} closed={!(round.open)}>{()=>
+   !round.open?null:active!==1?<p data-salon-far>{status['too-far']}</p>:<div className="island-dino-card">
     <h3>{L('髪飾りと色','Accessory and color','かみかざりと いろ')}</h3>
     <div className="salon-picks" role="group" aria-label={L('髪飾り','Accessory','かみかざり')}>
      {HAIR_SHAPE_IDS.map(shape=><button type="button" key={shape} data-salon-shape={shape} disabled={paused} aria-pressed={preview?.shape===shape} onClick={()=>choose({shape,tone:preview?.tone??event.tone})}>{HAIR_SHAPES[shape][lang]}</button>)}
@@ -110,7 +113,9 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
      <button type="button" data-salon-confirm onClick={apply}>{L('この姿にする','Apply this look','この すがたに する')}</button>
      <button type="button" data-salon-cancel onClick={()=>{setDraft(undefined);setNotice(undefined);}}>{L('試すのをやめる','Cancel preview','ためすのを やめる')}</button>
     </div>}
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-salon-result={notice} role="status">{status[notice]}</p>}
    <button type="button" data-salon-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('美容室の曲を聴く','Play the salon theme','びようしつの おんがくを きく')}</button>
   </div>

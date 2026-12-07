@@ -1,3 +1,4 @@
+import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Image as Picture, Waves} from 'lucide-react';
@@ -107,11 +108,13 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandStick disabled={paused} label={L('展望テラスを歩く','Walk around the terrace','テラスを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
-   <div className="island-dino-count"><b><Clock3 size={15}/>07:00–22:00</b><b><Picture size={16}/>{L('絵はがき','Postcards','はがき')} {cards.length}/4</b></div>
+   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>07:00–22:00</b><b><Picture size={16}/>{L('絵はがき','Postcards','はがき')} {cards.length}/4</b></div>
    <p><b><Waves size={15}/> {RESORT_EVENTS[RESORT_SEASONS.indexOf(round.season)][lang]}</b></p>
    <p>{L('案内係のなぎさ：お気に入りの席まで歩いて、好きな光の景色を絵はがきにしよう。島の時刻は変わらないよ。','Nagisa: Walk up to a favorite viewpoint and choose its light for a postcard. The island clock won’t change.','あんないの なぎさ：すきな せきまで あるいて、けしきを はがきに しよう。しまの とけいは かわらないよ。')}</p>
-   <ol className="island-camp-steps">{RESORT_VIEW_IDS.map((id,i)=><li key={id} aria-current={active===i?'step':undefined}><span>{i+1}</span>{RESORT_VIEWS[id].label[lang]}</li>)}</ol>
-   {!round.open?<p data-resort-closed>{messages.closed}</p>:!view?<p>{L('好きな展望席の前へ歩いてください。','Walk up to a viewpoint.','すきな てんぼうせきの まえへ あるこう。')}</p>:<div className="island-dino-card">
+   <ol className="island-camp-steps">{RESORT_VIEW_IDS.map((id,i)=><li key={id} aria-current={active===i?'step':undefined}><span>{i+1}</span>{RESORT_VIEWS[id].label[lang]}</li>)}</ol></IslandFacilityNotes>
+   {!round.open?<p data-resort-closed>{messages.closed}</p>:null}
+   <IslandFacilityMenu lang={lang} rows={RESORT_VIEW_IDS.map(id=>RESORT_VIEWS[id].label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   !round.open?null:!view?<p>{L('好きな展望席の前へ歩いてください。','Walk up to a viewpoint.','すきな てんぼうせきの まえへ あるこう。')}</p>:<div className="island-dino-card">
     <h3>{RESORT_VIEWS[view].label[lang]}</h3>
     <p>{L('景色の明るさを変えて見比べてみよう。','Try the three lighting previews.','みっつの あかるさを みくらべよう。')}</p>
     <div className="resort-picks">{RESORT_MOOD_IDS.map(id=><button key={id} data-resort-pick={id} aria-pressed={mood===id} disabled={paused} onClick={()=>choose(id)}>
@@ -122,7 +125,9 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
      {confirm&&<button data-resort-cancel onClick={()=>setConfirm(false)}>{L('やめる','Cancel','やめる')}</button>}
      <button data-resort-record disabled={paused} onClick={capture}>{confirm?L('入れ替える','Replace','いれかえる'):L('この眺めを絵はがきに','Save this view as a postcard','この ながめを はがきに')}</button>
     </div>
-   </div>}
+   </div>
+   }</IslandFacilityMenu>
+
    {notice&&<p data-resort-result={notice} role="status">{messages[notice]}</p>}
    {cards.length>0&&<details className="resort-album" open={notice==='recorded'||notice==='updated'||undefined}>
     <summary>{L('絵はがき帳を見る','Open postcard album','はがきちょうを みる')}</summary>

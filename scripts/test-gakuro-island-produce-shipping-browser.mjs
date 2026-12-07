@@ -53,6 +53,7 @@ try{
    await press(chooser.getByRole('button',{name:subject,exact:true}));await press(chooser.getByRole('button',{name:unit}).first());
    await press(chooser.getByRole('button',{name:start,exact:typeof start==='string'}));await press(page.getByRole('button',{name:resume}));
    if(touch)await press(page.locator('.island-use'));else await page.keyboard.press('e');
+   await press(page.locator('[data-island-service=ship]'));
    await page.locator('[data-island-produce-shipping]').waitFor();
   };
   const get=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
