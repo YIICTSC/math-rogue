@@ -32,7 +32,7 @@ try{
   const p=await import('/src/mini-games/gakuro-island/islandPondTopology.ts');
   const state=e.createIsland({seed:'bridge-save-6',name:'こもれび島',playerName:'旅人',mode:'real'});
   state.inventory.wood=8;state.inventory.stone=9;state.energy=20;state.coins=21;state.fishLog.suzuki=2;
-  const world=e.getIsland(state.seed);
+  const world=e.getIslandForState(state);
   for(const bank of world.tiles){
    if(!e.canWalk(world,bank))continue;
    for(const [direction,[dx,dz]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
@@ -42,7 +42,7 @@ try{
     state.position={x:bank.x,z:bank.z};
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
-    return {bank:state.position,target,direction};
+    return {bank:state.position,target,direction,width:world.width,height:world.height};
    }
   }
   return null;
@@ -120,8 +120,8 @@ try{
  assert.equal(await energy(),17);await assertControls(true,false);
  await page.evaluate(()=>window.qaRestoreOutdoorHistorySave());
  await undo.click();await status('元に戻しました');await assertSave([rotated],18,6,8);await assertControls(true,true);
- const after=await editor.getByRole('img').evaluate((canvas,{x,z})=>Array.from(canvas.getContext('2d').getImageData(
-  Math.floor(canvas.width*(x+.5)/33),Math.floor(canvas.height*(z+.5)/27),1,1).data),fixture.target);
+ const after=await editor.getByRole('img').evaluate((canvas,{target:{x,z},width,height})=>Array.from(canvas.getContext('2d').getImageData(
+  Math.floor(canvas.width*(x+.5)/width),Math.floor(canvas.height*(z+.5)/height),1,1).data),fixture);
  assert.deepEqual(after,[118,83,62,255],'the saved fixture is drawn on the map after undo');
  await out('outdoor-history-undo-restored-map.png');
  await close();await hit();assert.equal(await position(),pkey(fixture.bank),'restored fixture blocks arrows');

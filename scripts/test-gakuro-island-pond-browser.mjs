@@ -31,7 +31,7 @@ try{
   const p=await import('/src/mini-games/gakuro-island/islandPondTopology.ts');
   const state=e.createIsland({seed:'bridge-save-6',name:'こもれび島',playerName:'旅人',mode:'real'});
   state.inventory.wood=8;state.inventory.stone=9;state.energy=2;state.coins=21;state.fishLog.suzuki=2;
-  const world=e.getIsland(state.seed);
+  const world=e.getIslandForState(state);
   for(const bank of world.tiles){
    if(!e.canWalk(world,bank))continue;
    for(const [direction,[dx,dz]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
@@ -41,7 +41,7 @@ try{
     const legacy=JSON.parse(e.writeIslandSave(state));delete legacy.state.customPonds;
     localStorage.setItem(e.ISLAND_SAVE_KEY,JSON.stringify(legacy));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
-    return {bank:state.position,target,direction};
+    return {bank:state.position,target,direction,width:world.width,height:world.height};
    }
   }
   return null;
@@ -105,8 +105,8 @@ try{
  await redo.tap();await editor.getByRole('status').filter({hasText:'池づくりを1つやり直しました'}).waitFor();
  await assertSave([fixture.target],1);assert(await undo.isEnabled());
  await page.screenshot({path:join(output,'phase4-pond-history.png')});
- const mapPixel=await editor.getByRole('img').evaluate((canvas,{x,z})=>Array.from(canvas.getContext('2d').getImageData(
-  Math.floor(canvas.width*(x+.5)/33),Math.floor(canvas.height*(z+.5)/27),1,1).data),fixture.target);
+ const mapPixel=await editor.getByRole('img').evaluate((canvas,{target:{x,z},width,height})=>Array.from(canvas.getContext('2d').getImageData(
+  Math.floor(canvas.width*(x+.5)/width),Math.floor(canvas.height*(z+.5)/height),1,1).data),fixture);
  assert.deepEqual(mapPixel,[19,110,107,255],'retained pond has its own map color');
  await close();await hit();assert.equal(await position(),pkey(fixture.bank),'arrow collision');
  await page.keyboard.down(wasd);await page.waitForTimeout(450);await page.keyboard.up(wasd);
