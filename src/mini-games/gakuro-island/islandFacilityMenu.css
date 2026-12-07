@@ -44,3 +44,50 @@
  .island-market-services{height:100%;overflow-y:auto;overscroll-behavior:contain}
  .island-market-facility .island-store-webgl{height:clamp(90px,35dvh,160px)}
 }
+
+/* A facility interaction is one viewport, not another section below the room. */
+.gakuro-island button.island-service-interact{justify-content:flex-start;width:100%;min-height:46px;text-align:start;border:1px solid #82a585;background:#e2eed6}
+.island-service-interact kbd{margin-inline-start:auto;padding:.12rem .33rem;border:1px solid #73917a;border-radius:.35rem;background:#fff9e4;font:inherit;font-size:.75rem}
+@media (pointer:coarse){.island-service-interact kbd{display:none}}
+.island-service-dialog:not([open]){display:none}
+.island-service-dialog[open]{
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;
+ border:0;border-radius:0;box-sizing:border-box;overflow:hidden;color:#23453a;
+ padding:max(.48rem,env(safe-area-inset-top)) max(.55rem,env(safe-area-inset-right)) max(.45rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left));
+ background:radial-gradient(ellipse at 6% 3%,#ffefc3 0,transparent 45%),linear-gradient(148deg,#f8f4df,#e5efda);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:.45rem;
+}
+.island-service-dialog::backdrop{background:#163a35b8}
+.island-service-header,.island-service-layout,.island-service-footer{width:100%;max-width:83rem;min-width:0;margin-inline:auto}
+.island-service-header{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.12rem .12rem .45rem;border-bottom:1px solid #9fb69a}
+.island-service-header small{font-weight:750;color:#4c6754;font-size:.71rem}
+.island-service-header h3{font-size:clamp(1.05rem,3.6vw,1.65rem);line-height:1.2;overflow-wrap:anywhere;margin:0}
+.gakuro-island .island-service-close{display:flex;align-items:center;gap:.35rem;flex:none;min-height:44px;background:#275f51;color:#fff9e9;border-color:#275f51;padding:.35rem .56rem}
+.island-service-layout{display:grid;grid-template-rows:minmax(0,1fr);gap:.52rem;min-height:0}
+.island-service-layout[data-facility-has-tabs=true]{grid-template-columns:minmax(135px,21%) minmax(0,1fr)}
+.island-service-tabs,.island-service-scroll{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.island-service-tabs .island-service-options{grid-template-columns:minmax(0,1fr)}
+.island-service-scroll{background:#fffbec;border:1px solid #a8bd9e;border-radius:14px;scrollbar-width:thin}
+.island-service-dialog .island-service-details:not([hidden]){padding:clamp(.5rem,2vw,1rem);border:0;background:none;min-width:0;height:auto}
+.island-service-dialog .island-service-details :where(ul,ol,article,section,fieldset){min-width:0;max-width:100%}
+.island-service-dialog :where(img,svg,canvas){max-width:100%}
+.island-service-footer{display:flex;align-items:center;gap:.42rem}
+.island-service-status{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.island-service-status>p:empty{display:none}
+.island-service-paging{display:flex;gap:.25rem;flex:none}
+.island-service-paging button{min-width:42px;min-height:42px;padding:.25rem}
+@media(max-width:595px){
+ .island-service-layout[data-facility-has-tabs=true]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .island-service-tabs{max-height:min(29dvh,9rem);scrollbar-width:thin}
+ .island-service-tabs .island-service-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:.28rem;padding-bottom:.16rem}
+ .gakuro-island .island-service-tabs .island-service-options>button{grid-template-columns:minmax(0,1fr);font-size:.75rem;min-height:44px}
+ .island-service-tabs .island-service-options>button>.island-service-icon,.island-service-tabs .island-service-options>button>svg{display:none}
+}
+@media(max-height:440px) and (orientation:landscape){
+ .island-service-dialog[open]{row-gap:.28rem}
+ .island-service-header{padding-bottom:.25rem}
+ .island-service-header h3{font-size:1.02rem}
+ .gakuro-island .island-service-close{min-height:40px}
+}
+.island-inspected-exhibit{display:grid;gap:.6rem;align-items:start}
+.island-inspected-exhibit>p{margin:.12rem 0}

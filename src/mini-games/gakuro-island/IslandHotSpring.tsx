@@ -99,7 +99,7 @@ export function IslandHotSpring({state,lang,paused,lowQuality,sound,onStep,onFin
    <p>{L('番台のゆの：かけ湯のあと、お湯の模型と石の足湯を楽しんでいってね。','Yuno at the desk: Rinse first, then try the model and visit the stone footbath.','ばんだいの ゆの：かけゆの あと、もけいと いしの あしゆを たのしんでね。')}</p>
    <ul className="island-camp-steps">{SPRING_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{SPRING_FEATURES[i][lang]}</li>)}</ul></IslandFacilityNotes>
    {!round.open?<p data-spring-closed>{messages.closed[lang]}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={SPRING_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-spring-result={notice} role="status">{messages[notice][lang]}</p>} lang={lang} rows={SPRING_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
     <h3>{SPRING_FEATURES[active][lang]}</h3>
     {task==='wash'?<>
@@ -127,7 +127,7 @@ export function IslandHotSpring({state,lang,paused,lowQuality,sound,onStep,onFin
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-spring-result={notice} role="status">{messages[notice][lang]}</p>}
+
    <p className="island-camp-journal">{SPRING_SEASONS.map(s=><span key={s} data-stamped={recordedSeasons.includes(s)}>{recordedSeasons.includes(s)?'✓ ':''}{FARM_SEASON_NAMES[s][lang]}</span>)}</p>
    <button type="button" data-spring-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('湯けむりの曲を聴く','Play the Misty Stone theme','ゆけむりの おんがくを きく')}</button>
   </div>

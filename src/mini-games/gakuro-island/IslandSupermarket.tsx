@@ -109,7 +109,7 @@ export function IslandSupermarket({state,lang,paused,lowQuality,sound,onBuy}:{
    <p>{L('店員のこはる：棚から必要な数を選んだら、レジへどうぞ。朝市と違って、好きな食材だけ買えます。','Koharu: Choose your own quantities from the shelves, then bring your basket to checkout.','てんいんの こはる：たなで ほしい かずを えらんで、レジへ きてね。')}</p>
    <ol className="island-camp-steps">{SUPER_STANDS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol></IslandFacilityNotes>
    {!round.open?<p data-super-closed>{messages.closed}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={SUPER_STANDS.map(label=>label[lang])} nearby={active} preview={i=>i<2?<ul className="island-service-preview">{SUPER_SHELVES[i as 0|1].map(id=><li key={id}>{itemName(id)} · {superPrice(id,round.season)} {L('島コイン','island coins','しまコイン')}</li>)}</ul>:<p>{L('かご','Basket','かご')} {count}/12 · {L('合計','Total','ごうけい')} {quote?.total??0}</p>} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-super-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={SUPER_STANDS.map(label=>label[lang])} nearby={active} preview={i=>i<2?<ul className="island-service-preview">{SUPER_SHELVES[i as 0|1].map(id=><li key={id}>{itemName(id)} · {superPrice(id,round.season)} {L('島コイン','island coins','しまコイン')}</li>)}</ul>:<p>{L('かご','Basket','かご')} {count}/12 · {L('合計','Total','ごうけい')} {quote?.total??0}</p>} closed={!(round.open)}>{()=>
    !round.open?null:active<0?<p>{L('売り場の前へ歩こう。','Walk up to a shelf or the checkout.','うりばの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{SUPER_STANDS[active][lang]}</h3>
     {active<2?<ul className="super-list">{SUPER_SHELVES[active as 0|1].map(id=><li key={id}>
@@ -133,7 +133,7 @@ export function IslandSupermarket({state,lang,paused,lowQuality,sound,onBuy}:{
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-super-result={notice} role="status">{messages[notice]}</p>}
+
    <button type="button" data-super-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('スーパーの曲を聴く','Play the shop theme','スーパーの おんがくを きく')}</button>
   </div>
  </section>;

@@ -99,7 +99,7 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
    <p>{L('案内係のつむぎ：島の成長や、建物の場所を調べていってね。','Tsumugi at the desk: Have a look at the island’s progress and find your way around.','あんないの つむぎ：しまの せいちょうや、たてものの ばしょを しらべてね。')}</p>
    <ul className="island-camp-steps">{TOWN_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ul></IslandFacilityNotes>
    {!round.open?<p data-town-closed>{messages.closed}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={TOWN_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-town-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={TOWN_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:active<0?<p>{L('調べたい窓口の前へ歩こう。','Walk to a desk to use it.','しらべたい まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{TOWN_STATIONS[active][lang]}</h3>
     {active===0?<><p><b data-town-score>{progress.score}</b> · {L('段階','Stage','だんかい')} {progress.stage}/4</p>
@@ -115,7 +115,7 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-town-result={notice} role="status">{messages[notice]}</p>}
+
    <button type="button" data-town-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('役場の曲を聴く','Play the town hall theme','やくばの おんがくを きく')}</button>
   </div>
  </section>;

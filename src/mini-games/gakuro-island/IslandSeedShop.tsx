@@ -86,7 +86,7 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
    <p>{L('店主のなえ：種を選んで畑へ。島の旬には収穫が増えるよ。','Nae, the gardener: Pick seeds for your plot. Crops yield more in their island season.','てんしゅの なえ：たねを えらんで はたけへ。しまの しゅんには たくさん とれるよ。')}</p>
    <p><Sprout size={16}/> {L('季節の種フェア：','Seasonal seed fair: ','きせつの たねフェア：')}{FARM_SEASON_NAMES[season][lang]} · {L('旬の種は1つ2コイン引き','In-season seeds are 2 coins off each','しゅんの たねは 2コインびき')}</p></IslandFacilityNotes>
    {!open?<p data-seed-closed>{notices.closed[lang]}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[L('実のなる野菜・果物','Fruiting crops','みの なる やさい・くだもの'),L('根菜・葉野菜','Roots and greens','ねっこ・はっぱの やさい'),L('大きく育つ野菜','Tall and trailing crops','おおきく そだつ やさい')]} nearby={index} preview={i=><ul className="island-service-preview">{SEED_SHELVES[i].map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}</li>)}</ul>} closed={!(open)}>{()=>
+   <IslandFacilityMenu status={status&&<p role="status" data-seed-result={status}>{notices[status][lang]}</p>} lang={lang} rows={[L('実のなる野菜・果物','Fruiting crops','みの なる やさい・くだもの'),L('根菜・葉野菜','Roots and greens','ねっこ・はっぱの やさい'),L('大きく育つ野菜','Tall and trailing crops','おおきく そだつ やさい')]} nearby={index} preview={i=><ul className="island-service-preview">{SEED_SHELVES[i].map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}</li>)}</ul>} closed={!(open)}>{()=>
    !open?null:!quote?<p>{notices.far[lang]}</p>:<div className="island-dino-card">
     <h3>{[L('実のなる野菜・果物','Fruiting crops','みの なる やさい・くだもの'),L('根菜・葉野菜','Roots and greens','ねっこ・はっぱの やさい'),L('大きく育つ野菜','Tall and trailing crops','おおきく そだつ やさい')][index]}</h3>
     <div className="island-path-tools">{shelf.map(c=><button type="button" key={c} data-seed-crop={c} aria-pressed={c===crop} disabled={frozen} onClick={()=>{select(c);setStatus(undefined);}}>{CROP_CATALOG[c].names[lang]}</button>)}</div>
@@ -99,7 +99,7 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
    </div>
    }</IslandFacilityMenu>
 
-   {status&&<p role="status" data-seed-result={status}>{notices[status][lang]}</p>}
+
    <button type="button" data-seed-music disabled={!open||paused||!sound} aria-pressed={playing} onClick={play}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('若葉のテーマを聴く','Play the Greenleaf theme','わかばの おんがくを きく')}</button>
   </div>
  </section>;

@@ -105,7 +105,7 @@ export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onBa
    <p>{L('案内係のすず：舞台の前で、譜面と同じ音を順番に鳴らしてみよう。速さの採点はありません。','Host Suzu: At the stage, play the notes in the order shown. There is no speed score.','あんないの すず：ぶたいの まえで じゅんばんに おとを ならそう。はやさは きにしなくて いいよ。')}</p>
    </IslandFacilityNotes>
    {!open?<p data-wind-closed>{L('ただいま閉館中です。開館時間に演奏できます。','The hall is closed. Come back during opening hours.','いまは しまっています。あいている ときに えんそうしよう。')}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[{id:'play',label:L('曲を選んで演奏','Choose and play a song','きょくを えらんで ならす')},...(open&&!paused&&!program?[{id:'season',label:L('季節の音クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]}>{category=>category===1?<> {open&&!paused&&!program&&<IslandCivicSeason kind="windHall" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!ready?<p>{L('舞台の前まで歩いてください。','Walk to the stage.','ぶたいの まえまで あるこう。')}</p>:!program?
+   <IslandFacilityMenu status={notice&&<p role="status" data-wind-result={notice}>{status[notice][lang]}</p>} lang={lang} rows={[{id:'play',label:L('曲を選んで演奏','Choose and play a song','きょくを えらんで ならす')},...(open&&!paused&&!program?[{id:'season',label:L('季節の音クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]}>{category=>category===1?<> {open&&!paused&&!program&&<IslandCivicSeason kind="windHall" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!ready?<p>{L('舞台の前まで歩いてください。','Walk to the stage.','ぶたいの まえまで あるこう。')}</p>:!program?
      <div className="island-wind-programs">{WIND_PROGRAM_IDS.map(id=><button type="button" key={id} data-wind-program={id} onClick={()=>{stop();setNotice(undefined);setProgram(id);setHint(true);}}>
       {found.includes(id)?<Check size={17}/>:<Music2 size={17}/>} {WIND_PROGRAMS[id].title[lang]} <small>{WIND_PROGRAMS[id].notes.length} {L('音','notes','おと')}</small>
      </button>)}</div>:null}
@@ -126,7 +126,7 @@ export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onBa
      <button type="button" data-wind-back-program onClick={leaveProgram}>{L('曲一覧へ','Back to programs','きょくを えらぶ')}</button>
     </div>
    </article>}</>}</IslandFacilityMenu>
-   {notice&&<p role="status" data-wind-result={notice}>{status[notice][lang]}</p>}
+
    <button type="button" data-wind-back onClick={onBack}><ArrowLeft size={17}/>{L('外へ出る','Go outside','そとへ でる')}</button>
   </div>
  </section>;

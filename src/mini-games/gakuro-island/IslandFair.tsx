@@ -109,7 +109,7 @@ export function IslandFair({state,lang,paused,lowQuality,sound,onCheck}:{
    <p><b>{festival}</b> · {L('係のくるみ：きっぷを受け取って、ランタンの形を並べよう。メリーゴーラウンドまで来たら記念バッジがもらえるよ。','Kurumi: Pick up a free ticket and put the lantern shapes in order. Finish at the carousel to earn a badge.','かかりの くるみ：きっぷを もらい、ランタンの かたちを ならべよう。メリーゴーラウンドで バッジを もらえるよ。')}</p>
    <ol className="island-camp-steps">{FAIR_STATIONS.map((label,i)=><li key={label[1]} aria-current={active===i?'step':undefined}><span>{i+1}</span>{label[lang]}</li>)}</ol></IslandFacilityNotes>
    {!round.open?<p data-fair-closed>{messages.closed}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={FAIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-fair-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={FAIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:active<0?<p>{L('遊び場の前へ歩こう。','Walk up to a station.','あそびばの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{FAIR_STATIONS[active][lang]}</h3>
     {active===0?<><p>{L('きっぷは無料。ランタンのお題は季節によって変わります。','Tickets are free. The lantern puzzle changes with the seasons.','きっぷは むりょう。ランタンの おだいは きせつで かわるよ。')}</p>
@@ -129,7 +129,7 @@ export function IslandFair({state,lang,paused,lowQuality,sound,onCheck}:{
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-fair-result={notice} role="status">{messages[notice]}</p>}
+
    <button type="button" data-fair-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('遊園地の曲を聴く','Play the fairground theme','ゆうえんちの おんがくを きく')}</button>
   </div>
  </section>;

@@ -136,7 +136,8 @@ try{
  await page.locator('.island-list li').first().waitFor();
  await page.getByRole('button',{name:'島の地図',exact:true}).last().click();
  await page.getByRole('dialog',{name:'島の地図'}).locator('canvas').waitFor();
- await button('閉じる').click();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
+   await button('閉じる').click();
  await page.setViewportSize({width:390,height:844});
  const runway=await page.evaluate(async()=>{
    const {canWalk,getIsland}=await import('/src/mini-games/gakuro-island/engine.ts');
@@ -256,7 +257,8 @@ try{
  await walkTo('hall');await button('工作台を開く').click();
  await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'つりざお'}).getByRole('button',{name:'作る'}).click();
- await button('閉じる').click();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
+   await button('閉じる').click();
  await walkTo('water');
  await button('つりをする').click();
  await page.locator('[data-island-fishing=waiting]').waitFor();
@@ -271,12 +273,14 @@ try{
  await button('アイランドノート').tap();await button('魚図鑑').tap();
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1);
  await page.screenshot({path:join(output,'fish-guide-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();await button('魚図鑑').tap();
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1,'Fish guide survives reload');
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('insect');
  await button('虫をとる').tap();
  await page.getByText('案内所の工作台で虫とりあみを作ろう。').waitFor();
@@ -284,7 +288,8 @@ try{
  await walkTo('hall');await button('工作台を開く').click();
  await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'虫とりあみ'}).getByRole('button',{name:'作る'}).click();
- await button('閉じる').click();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
+   await button('閉じる').click();
  await walkTo('insect');
  await page.waitForTimeout(700); // Let the camera settle at the bug before capturing the progress image.
  await page.screenshot({path:join(output,'bug-catching-phone.png')});
@@ -293,16 +298,19 @@ try{
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1);
  await page.screenshot({path:join(output,'bug-guide-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1,'Bug guide survives reload');
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await page.locator('[data-island-hero-ready="high-school-warrior"]').waitFor();
  await button('アイランドノート').tap();await button('設定').tap();
  await hero.selectOption('magic-akari');
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await page.screenshot({path:join(output,'magic-hero-field-phone.png')});
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
@@ -340,7 +348,8 @@ try{
  await button('アイランドノート').tap();await button('海の幸図鑑').tap();
  assert.equal(await page.locator('[data-island-sea-found=true]').count(),1);
  await page.screenshot({path:join(output,'sea-guide-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('fossil');
  await page.locator('[data-island-fossil-markers=glb]').waitFor();
  const missingToolEnergy=await energy();
@@ -353,7 +362,8 @@ try{
  await page.locator('[data-island-service=craft]').tap();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'シャベル'}).getByRole('button',{name:'作る'}).tap();
  await page.getByRole('dialog',{name:'工作台'}).getByText('シャベルができました。').waitFor();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('fossil');
  await page.waitForTimeout(500);
  await page.screenshot({path:join(output,'fossil-dig-phone.png')});
@@ -379,13 +389,15 @@ try{
  assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1);
  await page.locator('[data-island-fossil-renderer=ready]').waitFor();
  await page.screenshot({path:join(output,'fossil-guide-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();await button('化石図鑑').tap();
  assert.equal(await page.locator('[data-island-fossil-found=true]').count(),1,'Identified specimen survives reload');
  assert.equal(await page.locator('[data-island-fossil-model]').getAttribute('data-island-fossil-model'),fossil);
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkToIslandFacility(page,'facility-museum');
  const outside=await pos();
  await page.locator('[data-island-facility-entry=facility-museum]').tap();
@@ -431,6 +443,7 @@ try{
  assert.ok((await donatedSlot.textContent()).trim()!=='—','Text label survives without WebGL');
  await museum.getByRole('button',{name:'展示を調べる',exact:true}).tap();
  await museum.locator('[data-museum-inspected="'+fossil+'"]').waitFor();
+ if(await museum.locator('[data-facility-inspection][open]').count())await museum.locator('[data-island-service-close]').tap();
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  assert.equal(await pos(),outside);
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
@@ -474,7 +487,9 @@ try{
    await inspect.tap();await currentRoom.locator('[data-museum-inspected="'+id+'"]').waitFor();
    await currentRoom.locator('[data-island-fossil-renderer=ready][data-island-fossil-model="'+id+'"]').waitFor();
    await page.screenshot({path:join(output,'museum-'+habitat+'-inspect-phone.png')});
+   await currentRoom.locator('[data-island-service-close]').tap();
  }
+ if(await museum.locator('[data-facility-inspection][open]').count())await museum.locator('[data-island-service-close]').tap();
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
@@ -483,6 +498,7 @@ try{
    await museum.getByRole('button',{name:label,exact:true}).tap();
    await museum.locator('[data-museum-room="'+habitat+'"] [data-museum-count="1"]').waitFor();
  }
+ if(await museum.locator('[data-facility-inspection][open]').count())await museum.locator('[data-island-service-close]').tap();
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
@@ -496,7 +512,8 @@ try{
  await page.locator('[data-island-service=craft]').tap();
  await farmWorkshop.locator('li').filter({hasText:'じょうろ'}).getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('じょうろができました。').waitFor();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('farm');await page.screenshot({path:join(output,'farm-ground-phone.png')});
  await button('畑をみる').tap();
  const plot=page.getByRole('dialog',{name:'島の畑'});
@@ -516,11 +533,13 @@ try{
  await plot.getByRole('button',{name:'収穫する',exact:true}).tap();
  await plot.locator('[data-farm-stage=empty]').waitFor();
  assert.equal(await energy(),farmEnergy-5);
- await button('閉じる').tap();await button('アイランドノート').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();await button('アイランドノート').tap();
  const inventory=page.getByRole('dialog',{name:'持ち物'});
  await inventory.getByRole('listitem').filter({hasText:'富里のスイカ'}).waitFor();
  await page.screenshot({path:join(output,'farm-inventory-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
  await page.locator('[data-island-service=life]').tap();
  await farmWorkshop.getByRole('button',{name:'料理台を開く',exact:true}).tap();
@@ -541,7 +560,8 @@ try{
  const bond=friendDialog.locator('[data-island-resident="'+person+'"]');
  await friendDialog.locator('[data-resident-friendship="1"]').waitFor();
  assert.equal(await energy(),beforeTalk,'Talking does not spend energy');
- await button('閉じる').tap();await talkButton.tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();await talkButton.tap();
  assert.equal(await bond.getAttribute('data-resident-friendship'),'1','A second same-day conversation never increases friendship');
  const gift=bond.locator('[data-resident-gift=watermelonSorbet]');
  await gift.tap();await bond.locator('[data-resident-gifted]').waitFor();
@@ -550,14 +570,16 @@ try{
  assert.equal(await energy(),beforeTalk-1);
  assert.equal(await gift.count(),0);
  await page.screenshot({path:join(output,'friendship-gift-phone.png')});
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  await button('アイランドノート').tap();
  assert.equal(await inventory.getByRole('listitem').filter({hasText:/シャーベット/}).count(),0,'Gift item remains spent after reload');
  await page.getByRole('button',{name:'住民の名簿',exact:true}).tap();
  await page.getByRole('dialog',{name:'住民の名簿'}).getByText(new RegExp('なかよし度 '+points+'$')).waitFor();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  const houseStudyEnergy=await energy();
  await button('問題').tap();
  if(await boardReturn.waitFor({timeout:2500}).then(()=>true,()=>false))await boardReturn.click();
@@ -574,11 +596,13 @@ try{
  await page.locator('[data-island-service=craft]').tap();
  await farmWorkshop.locator('li').filter({hasText:'ランタン'}).getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('ランタンができました。').waitFor();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('アイランドノート').tap();await button('設定').tap();
  const quality=page.getByLabel('軽い画質にする');
  if(await quality.isChecked())await quality.uncheck();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await walkTo('home');
  const outdoor=await pos(),openTent=page.locator('[data-island-enter-home]');
  await openTent.tap();

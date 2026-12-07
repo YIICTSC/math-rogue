@@ -83,6 +83,7 @@ try{
    await craft.click();
    const crafted=await read();
    assert.deepEqual([crafted.inventory.bed,crafted.inventory.wood,crafted.inventory.stone,crafted.energy,crafted.coins],[1,0,0,13,0]);
+   if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
    await b('閉じる').click();
    const path=await page.evaluate(async()=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');

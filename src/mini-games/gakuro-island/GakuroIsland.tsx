@@ -2561,7 +2561,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        }}/>
       <div className="island-guide-hall-tools">
       {panel==='workshop'&&<div className="island-guide-workbench" data-island-guide-workbench tabIndex={-1}><IslandFacilityNotes><p>{L('島の暮らしや建設を手伝う案内所です。外の掲示板とマイテントのそばのポストも使えます。','Ask about island life and construction here. Find the noticeboard outside and the mailbox by your home.','くらしや けんせつを てつだう あんないじょだよ。けいじばんは そと、ポストは おうちの そば。')}</p></IslandFacilityNotes>
-       <IslandFacilityMenu lang={lang} initial={civicEntry.current==='lodgeMove'?4:civicEntry.current==='flowerGarden'||civicEntry.current==='orchard'?3:civicEntry.current?1:undefined} rows={[
+       <IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} initial={civicEntry.current==='lodgeMove'?4:civicEntry.current==='flowerGarden'||civicEntry.current==='orchard'?3:civicEntry.current?1:undefined} rows={[
         {id:'craft',label:L('道具をつくる','Craft tools','どうぐを つくる'),icon:<Shovel size={16}/>},
         {id:'construction',label:L('施設の建設・相談','Facilities and planning','しせつの けんせつ・そうだん'),icon:<Map size={16}/>},
         {id:'home',label:L('家の増築','Upgrade your home','いえを ひろくする'),icon:<TentTree size={16}/>},
@@ -2615,8 +2615,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {state&&orchardEntrance(state)&&<button type="button" data-island-open-orchard ref={workshopOrchard} onClick={openOrchard}><Sprout size={16}/>{L('こもれび果樹園へ','Visit Sunbeam Orchard','こもれび かじゅえんへ')}</button>}</>:
         category===4?<IslandLodgeAtHall onBuild={buildLodge} construction={lodgeView?.code} lang={lang} lowQuality={lowQuality} onSurvey={selection=>current.current?surveyLodgeSite(current.current,selection):null} onBookmark={changeLodgeBookmark}>
        {state&&lodgeView?.code==='active'&&orchardEntrance(state)&&<button type="button" data-island-open-lodge-move ref={workshopLodgeMove} onClick={openLodgeMove}><Map size={16}/>{L('島の宿の移設','Relocate the lodge','しまの やどの いせつ')}</button>}</IslandLodgeAtHall>:
-        <><button onClick={openAppraisal}>{panelTitle('appraisal')}{unknownCount>0?' · '+unknownCount:''}</button></>}</IslandFacilityMenu>
-       <p role="status">{message}</p></div>}
+        <><button onClick={openAppraisal}>{panelTitle('appraisal')}{unknownCount>0?' · '+unknownCount:''}</button></>}</IslandFacilityMenu></div>}
       </div></div>}
       {panel==='sky'&&state&&<IslandObservatory sound={sound} lowQuality={lowQuality} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onRecord={actInSky} onBack={closeFacility}/>}
       {panel==='library'&&state&&<IslandLibraryRoom sound={sound} lowQuality={lowQuality} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actInLibrary} onBack={closeFacility}/>}
@@ -2800,7 +2799,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='market'&&state&&<div className="island-market-facility">
        <IslandWalkingFoyer kind="market" state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality}/>
        <IslandFacilityNotes><p>{L('種と食材を買ったり、島で集めたものを売ったりできます。','Buy seeds and ingredients or sell what you gathered on the island.','たねや ざいりょうを かったり、しまの ものを うったり できるよ。')}</p></IslandFacilityNotes>
-       <div className="island-market-services"><IslandFacilityMenu lang={lang} rows={[
+       <div className="island-market-services"><IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} rows={[
         {id:'seeds',label:L('種を買う','Buy seeds','たねを かう'),icon:<Sprout size={16}/>},
         {id:'pantry',label:L('食材を買う','Buy ingredients','ざいりょうを かう'),icon:<CookingPot size={16}/>},
         {id:'sell',label:L('持ち物を売る','Sell items','もちものを うる'),icon:<Coins size={16}/>},
@@ -2814,8 +2813,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
          const count=state.inventory[id as Item]??0;if(count<=0||isIslandDish(id)||id===UNASSESSED_FOSSIL||id==='studyDesk'||id===HOME_DINING_TABLE||id===HOME_BED_ITEM)return null;
          return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
-        })}</ul>}</IslandFacilityMenu>
-       <p role="status">{message}</p></div>
+        })}</ul>}</IslandFacilityMenu></div>
       </div>}
       {panel==='visitor'&&visitorChat&&<section data-island-lodge-visitor-dialogue={visitorChat}>
        <p><strong>{LODGE_GUESTS[visitorChat].name[lang]}</strong></p>

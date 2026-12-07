@@ -93,6 +93,7 @@ try{
    }
    await resume();
    await act(page.getByRole('button',{name:/^(工作台を開く|Open workshop|こうさくだいを ひらく)$/}));
+   await act(page.locator('[data-island-service=construction]'));
    await act(page.locator('[data-open-island-construction]'));
    await pane.locator('[data-construction-facility]').selectOption(id);
    await pane.locator('[data-construction-plot]').selectOption(String(fixture.pick.lot));
@@ -110,14 +111,16 @@ try{
    const indoor=await room.locator('[data-island-stick-floating=true]').boundingBox();
    assert(indoor&&outdoorPad&&Math.abs(indoor.x-outdoorPad.x)<6&&Math.abs(indoor.y-outdoorPad.y)<6,'Indoor control must match the outdoor lower-left position');
 
+   const interact=()=>hit('[data-island-service-interact]'),closeService=()=>hit('[data-island-service-close]');
    await steer(3,2,0,-1,'KeyW');await room.and(page.locator('[data-super-station="1"]')).waitFor();
-   await hit('[data-super-add=firmTofu]');
-   await steer(1,2,-1,0,'KeyA');await room.and(page.locator('[data-super-station="0"]')).waitFor();
+   await interact();
+   await hit('[data-super-add=firmTofu]');await closeService();
+   await steer(1,2,-1,0,'KeyA');await room.and(page.locator('[data-super-station="0"]')).waitFor();await interact();
    await hit('[data-super-add=islandRice]');await hit('[data-super-add=islandRice]');await hit('[data-super-add=islandRice]');
    await hit('[data-super-remove=islandRice]');await hit('[data-super-add=misoPaste]');
-   assert.equal(await room.getAttribute('data-super-quantity'),'4');
+   assert.equal(await room.getAttribute('data-super-quantity'),'4');await closeService();
    await room.locator('[data-civic-room=supermarket]').scrollIntoViewIfNeeded();await shot('super-indoors-ja');
-   await steer(5,2,1,0,'KeyD');await room.and(page.locator('[data-super-station="2"]')).waitFor();
+   await steer(5,2,1,0,'KeyD');await room.and(page.locator('[data-super-station="2"]')).waitFor();await interact();
    await hit('[data-super-review]');await hit('[data-super-cancel]');
    assert.equal((await save()).coins,fixture.coins);
    await hit('[data-super-review]');const before=await save();
@@ -138,15 +141,15 @@ try{
    assert.equal(after.coins,fixture.coins-45);assert.equal(after.energy,fixture.energy);
    for(const [id,n] of [['islandRice',2],['misoPaste',1],['firmTofu',1]])assert.equal(after.inventory[id],before.inventory[id]+n);
    assert(await room.locator('[data-super-review]').isDisabled());
-   await shot('super-receipt-ja');
+   await shot('super-receipt-ja');await closeService();
    if(q.lang==='ja'){
     await page.evaluate(()=>{window.trackSuperTheme=true;});
     await hit('[data-super-music]');await page.waitForFunction(()=>window.superSongs.some(c=>c.state==='running'));
    }
-   await act(page.locator('.island-sheet[data-island-interior=supermarket] > header button').first());await door.waitFor();
+   await act(page.locator('.island-sheet[data-island-interior=supermarket] > header > button').first());await door.waitFor();
    if(q.lang==='ja')await page.waitForFunction(()=>window.superSongs.length===1&&window.superSongs[0].state==='closed');
    await resume(true);await door.waitFor();await act(door);await checkCivicView(room,'supermarket',hero,wear);
-   await steer(3,2,0,-1,'KeyW');await steer(5,2,1,0,'KeyD');await room.locator('[data-super-receipt="45"]').waitFor();
+   await steer(3,2,0,-1,'KeyW');await steer(5,2,1,0,'KeyD');await interact();await room.locator('[data-super-receipt="45"]').waitFor();
    assert.equal((await save()).coins,fixture.coins-45);
    assert.deepEqual((await save()).position,{x:fixture.pick.x,z:fixture.pick.z+1});
    assert.deepEqual(errors,[]);

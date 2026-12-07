@@ -62,10 +62,12 @@ try{
  assert.equal(await energy(),before-1);const upgraded=await save();
  assert.equal(upgraded.coins,0);assert.equal(upgraded.inventory.wood,0);assert.equal(upgraded.inventory.stone,0);
  assert.equal(upgraded.homeLevel,1);assert.equal(upgraded.homeFurnishings[0].x,1);
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  await button('アイランドノート').tap();await button('設定').tap();
  const quality=page.getByLabel('軽い画質にする');if(await quality.isChecked())await quality.uncheck();
- await button('閉じる').tap();
+ if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
+   await button('閉じる').tap();
  const walkHome=async()=>{
   const keys=await page.evaluate(async()=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');

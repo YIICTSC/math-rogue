@@ -103,7 +103,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
    {open&&<p>{furniture?L('店主のもく：見本の売り場へどうぞ。家具の向きと必要な広さを見てから選べます。','Host Moku: Visit a display to preview each item’s orientation and space.','てんしゅの もく：うりばの まえで、かぐの むきと ひろさを たしかめよう。'):
    L('店主のはな：作りたい料理を選ぶと、持っていない食材だけをまとめて買えます。','Host Hana: Choose a dish and buy only the ingredients you’re missing.','てんしゅの はな：つくる りょうりを えらんで、たりない ざいりょうだけ かおう。')}</p>}</IslandFacilityNotes>
    {!open?<p data-retail-closed>{L('営業時間外です。','Closed now.','いまは しまっています。')}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[...(furniture?headings:[0,1,2].map(i=>DISH_CATALOG[GROCERY_DISHES[i]].names[lang])),...(open?[{id:'season',label:L('季節のクイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={stand} preview={i=>furniture?<ul className="island-service-preview">{FURNITURE_DISPLAY[i].map(id=><li key={id}>{RETAIL_FURNITURE[id].names[lang]}</li>)}</ul>:<p>{L('足りない材料だけをまとめ買いできます。','Buy just the ingredients you need.','たりない ざいりょうだけ かえるよ。')}</p>} closed={!(open)}>{category=>category===3?<> {open&&<IslandShopSeason kind={furniture?'furniture':'market'} lang={lang} season={getConditions(state).season}/>} </>:
+   <IslandFacilityMenu status={notice&&<p role="status" data-retail-result={notice}>{notices[notice][lang]}</p>} lang={lang} rows={[...(furniture?headings:[0,1,2].map(i=>DISH_CATALOG[GROCERY_DISHES[i]].names[lang])),...(open?[{id:'season',label:L('季節のクイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={stand} preview={i=>furniture?<ul className="island-service-preview">{FURNITURE_DISPLAY[i].map(id=><li key={id}>{RETAIL_FURNITURE[id].names[lang]}</li>)}</ul>:<p>{L('足りない材料だけをまとめ買いできます。','Buy just the ingredients you need.','たりない ざいりょうだけ かえるよ。')}</p>} closed={!(open)}>{category=>category===3?<> {open&&<IslandShopSeason kind={furniture?'furniture':'market'} lang={lang} season={getConditions(state).season}/>} </>:
    !open?null:
     stand<0?<p>{L('気になる売り場の前まで歩きましょう。','Walk up to a display.','きになる うりばまで あるこう。')}</p>:
     <article className="island-dino-card" data-retail-stand={stand}>
@@ -130,7 +130,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
     </article>
    }</IslandFacilityMenu>
    <IslandDiningTheme kind={furniture?'furniture':'market'} lang={lang} enabled={Boolean(sound&&open&&!paused)}/>
-   {notice&&<p role="status" data-retail-result={notice}>{notices[notice][lang]}</p>}
+
    <button type="button" data-retail-back onClick={onBack}><ArrowLeft size={17}/>{L('外へ出る','Go outside','そとへ でる')}</button>
   </div>
  </section>;

@@ -28,11 +28,12 @@ export default function IslandStick({label,disabled,onVector}:{
    setHost(sheet?(sheet.hasAttribute('data-island-interior')?sheet:null):el?.closest<HTMLElement>('.gakuro-island[data-island-phase=field]')??null);
  },[]);
  useEffect(()=>{
+   window.addEventListener('island:facility-controls-reset',reset);
    window.addEventListener('blur',reset);
    window.addEventListener('pagehide',reset);
    window.addEventListener('resize',reset);
    document.addEventListener('visibilitychange',reset);
-   return()=>{window.removeEventListener('blur',reset);window.removeEventListener('pagehide',reset);window.removeEventListener('resize',reset);document.removeEventListener('visibilitychange',reset);reset();};
+   return()=>{window.removeEventListener('island:facility-controls-reset',reset);window.removeEventListener('blur',reset);window.removeEventListener('pagehide',reset);window.removeEventListener('resize',reset);document.removeEventListener('visibilitychange',reset);reset();};
  },[]);
  useEffect(()=>{if(disabled)reset();},[disabled]);
  const update=(clientX:number,clientY:number)=>{

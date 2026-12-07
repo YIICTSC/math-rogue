@@ -95,7 +95,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>10:00–20:00</b><b><Sparkles size={16}/>{event.names[lang]}</b></div>
    <p>{L('美容師のひまり：髪型はそのままで、髪飾りと色を自由に組み合わせてみよう。','Himari: Mix accessory shapes and colors without changing your hairstyle.','ひまり：かみがたは そのまま。かみかざりと いろを くみあわせよう。')}</p></IslandFacilityNotes>
    {!round.open?<p data-salon-closed>{status.closed}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[{id:'styling',label:L('髪飾りと色を選ぶ','Choose an accessory and color','かみかざりと いろを えらぶ'),icon:<Sparkles size={16}/>}]} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-salon-result={notice} role="status">{status[notice]}</p>} lang={lang} rows={[{id:'styling',label:L('髪飾りと色を選ぶ','Choose an accessory and color','かみかざりと いろを えらぶ'),icon:<Sparkles size={16}/>}]} closed={!(round.open)}>{()=>
    !round.open?null:active!==1?<p data-salon-far>{status['too-far']}</p>:<div className="island-dino-card">
     <h3>{L('髪飾りと色','Accessory and color','かみかざりと いろ')}</h3>
     <div className="salon-picks" role="group" aria-label={L('髪飾り','Accessory','かみかざり')}>
@@ -116,7 +116,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-salon-result={notice} role="status">{status[notice]}</p>}
+
    <button type="button" data-salon-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('美容室の曲を聴く','Play the salon theme','びようしつの おんがくを きく')}</button>
   </div>
  </section>;

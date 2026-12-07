@@ -64,7 +64,7 @@ export function IslandTailor({state,lang,paused,lowQuality,sound,onFit}:{state:I
 
    {open&&<p>{L('店主のつむぎ：試着台で、島のお出かけ用スカーフを選んでね。','Tsumugi: Try an island scarf at the fitting counter.','てんしゅの つむぎ：しちゃくだいで スカーフを えらぼう。')}</p>}</IslandFacilityNotes>
    {!open?<p>{notices.closed[lang]}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[{id:'fitting',label:L('スカーフを試着','Try on scarves','スカーフを ためす'),icon:<Scissors size={16}/>},...(open?[{id:'season',label:L('季節の柄合わせ','Seasonal quiz','きせつの がらあわせ'),independent:true}]:[])]} closed={!(open)}>{category=>category===1?<> {open&&<IslandShopSeason kind="tailor" lang={lang} season={getConditions(state).season}/>} </>:
+   <IslandFacilityMenu status={notice&&<p role="status" data-tailor-result={notice}>{notices[notice][lang]}</p>} lang={lang} rows={[{id:'fitting',label:L('スカーフを試着','Try on scarves','スカーフを ためす'),icon:<Scissors size={16}/>},...(open?[{id:'season',label:L('季節の柄合わせ','Seasonal quiz','きせつの がらあわせ'),independent:true}]:[])]} closed={!(open)}>{category=>category===1?<> {open&&<IslandShopSeason kind="tailor" lang={lang} season={getConditions(state).season}/>} </>:
    !open?null:!ready?<p>{notices.far[lang]}</p>:<article className="island-dino-card">
     <h3><Scissors size={18}/>{L('スカーフの試着','Scarf fitting','スカーフの しちゃく')}</h3>
     <div className="island-path-tools">{[...styles,'none' as const].map(s=><button key={s} data-tailor-style={s} type="button" aria-pressed={style===s} disabled={frozen} onClick={()=>{setStyle(s);setNotice(undefined);}}>{s==='none'?L('着けない','No scarf','つけない'):SCARVES[s].names[lang]}</button>)}</div>
@@ -81,6 +81,6 @@ export function IslandTailor({state,lang,paused,lowQuality,sound,onFit}:{state:I
    </article>
    }</IslandFacilityMenu>
    <IslandDiningTheme kind="tailor" lang={lang} enabled={Boolean(sound&&open&&!paused)}/>
-   {notice&&<p role="status" data-tailor-result={notice}>{notices[notice][lang]}</p>}
+
   </div></section>;
 }

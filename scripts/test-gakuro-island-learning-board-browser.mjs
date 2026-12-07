@@ -204,6 +204,7 @@ try{
    for(const k of ['coins','position','facilityConstruction','customPaths'])assert.deepEqual(crafted[k],before[k],k);
    assert.equal(await room.locator('[data-guide-hall-use=learningBoard]').count(),0,'board is no longer an indoor service');
    assert.notEqual(await pose(),'3.000,5.000','room position persists while crafting');
+   await hit(page.locator('[data-island-service-close]'));
    await closeGuide();
    await open();
    if(shots&&!fallback&&!seasonalProof)await civicScreenshot(context,page,shots,'outdoor-board-'+s.lang);

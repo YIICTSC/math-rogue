@@ -103,7 +103,7 @@ export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack
    <p className="island-bakery-inventory">{BAKERY_SHOP.map(i=><span key={i}>{BAKING_SUPPLIES[i].names[lang]} {state.inventory[i]}</span>)}<span>{BAKING_SUPPLIES.proofedDough.names[lang]} {state.inventory.proofedDough}</span></p></IslandFacilityNotes>
    <p data-bakery-dough={view.remaining===undefined?'empty':view.remaining?'rising':'ready'}>{view.remaining===undefined?L('仕込みなし','No dough in progress','しこみ なし'):view.remaining?L('発酵中 · あと '+view.remaining+'分','Proofing · '+view.remaining+' min left','はっこうちゅう · あと '+view.remaining+'ふん'):L('生地がふくらみました','Dough is ready','きじが ふくらんだよ')}</p>
    {!station&&<p>{L('使いたい作業台の下側か隣まで歩こう。','Walk to the station you want to use.','つかいたい つくえの となりまで あるこう。')}</p>}
-   <IslandFacilityMenu lang={lang} rows={(["pantry","mixer","oven"] as const).map(id=>({id,label:names[id]}))} nearby={station?["pantry","mixer","oven"].indexOf(station):-1} closed={!view.open}>{()=><>{station&&<div className="island-bakery-actions">
+   <IslandFacilityMenu status={<p role="status" className="bakery-notice">{notice&&notices[notice][lang]}</p>} lang={lang} rows={(["pantry","mixer","oven"] as const).map(id=>({id,label:names[id]}))} nearby={station?["pantry","mixer","oven"].indexOf(station):-1} closed={!view.open}>{()=><>{station&&<div className="island-bakery-actions">
     <h3>{station==='pantry'?<ShoppingBasket size={17}/>:station==='oven'?<Flame size={17}/>:<Cookie size={17}/>} {names[station]}</h3>
     {station==='pantry'&&BAKERY_SHOP.map(i=><button type="button" key={i} data-bakery-buy={i} disabled={!view.open} onClick={()=>act({kind:'buy',item:i,serial})}>{BAKING_SUPPLIES[i].names[lang]} · {BAKING_SUPPLIES[i].price} {L('島コイン','coins','しまコイン')}</button>)}
     {station==='mixer'&&<>
@@ -122,7 +122,7 @@ export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack
     </>}
    </div>}</>}</IslandFacilityMenu>
    {baked&&<div className="island-bakery-finished" data-bakery-finished={baked}><Preview dish={baked} label={DISH_CATALOG[baked].names[lang]} lang={lang} lowQuality={lowQuality}/></div>}
-   <p role="status" className="bakery-notice">{notice&&notices[notice][lang]}</p>
+
    <button type="button" data-bakery-leave onClick={()=>{stop();onBack();}}><ArrowLeft size={16}/>{L('建物の外へ','Go outside','たてものの そとへ')}</button>
   </div>
  </section>;

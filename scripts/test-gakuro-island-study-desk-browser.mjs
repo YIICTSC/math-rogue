@@ -60,6 +60,7 @@ try{
    const crafted=await read();
    assert.equal(crafted.inventory.studyDesk,1);assert.equal(crafted.inventory.wood,0);assert.equal(crafted.inventory.stone,0);
    assert.equal(crafted.coins,initial.coins);
+   if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
    await b('閉じる').click();
    const route=await page.evaluate(async()=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');

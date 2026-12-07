@@ -91,7 +91,7 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
 
    <ul className="lab-progress" aria-label={L('今日の観測','Today’s observations','きょうの かんそく')}>{LAB_STATIONS.map((s,i)=><li key={s.id} data-lab-complete={current[s.id]!==undefined} aria-current={s.id===station?'step':undefined}><b>{current[s.id]===undefined?i+1:'✓'}</b> {s.label[lang]}</li>)}</ul></IslandFacilityNotes>
    {!open?<p>{notices.closed?.[lang]}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={[...LAB_STATIONS.map(s=>s.label[lang]),...(open&&!paused?[{id:'season',label:L('季節の観測クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={active} closed={!open}>{category=>category===3?<> {open&&!paused&&<IslandCivicSeason kind="weatherLab" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!station?<p>{notices.far?.[lang]}</p>:<div className="island-dino-card lab-task">
+   <IslandFacilityMenu status={result&&<p role="status" data-lab-result={result}>{result==='read'?L('読み取れました。','Reading checked.','よみとれたよ。'):notices[result]?.[lang]}</p>} lang={lang} rows={[...LAB_STATIONS.map(s=>s.label[lang]),...(open&&!paused?[{id:'season',label:L('季節の観測クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={active} closed={!open}>{category=>category===3?<> {open&&!paused&&<IslandCivicSeason kind="weatherLab" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!station?<p>{notices.far?.[lang]}</p>:<div className="island-dino-card lab-task">
     <h3>{LAB_STATIONS[active].label[lang]}</h3>
     {station==='sky'?<div className="lab-instrument"><Sky aria-hidden="true" size={35}/><span>{L('空の様子に合う天気を選ぼう。','Match the sky symbol.','そらの しるしに あう てんきを えらぼう。')}</span><span className="lab-sr">{LAB_LABELS[sample.weather][lang]}</span></div>:
      station==='wind'?<div className="lab-instrument"><svg viewBox="0 0 90 90" role="img" aria-label={L('矢印の向き：','Arrow direction: ','やじるしの むき：')+compass[sample.wind][lang]}>
@@ -106,7 +106,7 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
     <div className="island-path-tools">{options.map(v=><button type="button" key={v} data-lab-answer={v} disabled={paused} aria-pressed={current[station]===v} onClick={()=>apply(station,v)}>{label(v)}</button>)}</div>
     <div className="island-path-tools"><button type="button" data-lab-record disabled={!finished||paused||recorded} onClick={()=>setResult(onRecord(pose.current,key,current))}>{recorded?L('今日の記録済み','Recorded for today','きょうは きろくずみ'):L('今日の観測を記録','Save today’s readings','きょうの かんそくを きろく')}</button></div>
    </div>}</>}</IslandFacilityMenu>
-   {result&&<p role="status" data-lab-result={result}>{result==='read'?L('読み取れました。','Reading checked.','よみとれたよ。'):notices[result]?.[lang]}</p>}
+
    {entries.length>0&&<details className="lab-journal"><summary>{L('前の日と比べる','Compare observation days','まえの ひと くらべる')}</summary>
     <ul>{entries.slice().reverse().map(r=><li key={r.day}><b>{L('島の'+r.day+'日目','Island day '+r.day,'しまの '+r.day+'にちめ')}</b> {LAB_LABELS[r.weather][lang]} · {compass[r.wind][lang]} · {r.rain} mm</li>)}</ul></details>}
    {open&&<button type="button" data-lab-music disabled={!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('観測テーマを聴く','Play the observation theme','かんそくの おんがくを きく')}</button>}

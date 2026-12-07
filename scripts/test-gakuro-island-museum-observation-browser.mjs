@@ -100,6 +100,7 @@ try{
     continue;
    }
    await page.locator('[data-museum-inspected=seaStar]').waitFor();
+   assert(await page.locator('[data-facility-inspection]').evaluate(el=>el.matches(':modal')));
    await card().waitFor();assert.equal(await card().getAttribute('data-museum-observation'),'blank');
    const initial=(await save()).state;
    const logs=await page.evaluate(key=>Object.keys(localStorage).filter(k=>k!==key&&k!=='gakuro-island-backup-v1'&&/math|correct|mastery|point|learn.*stats/i.test(k)).sort().map(k=>[k,localStorage.getItem(k)]),saveKey);
@@ -127,6 +128,7 @@ try{
    for(const name of ['coins','energy','inventory','seaLog','seaDonations'])assert.deepEqual(after.state[name],initial[name]);
    assert.deepEqual(await page.evaluate(items=>items.map(([k])=>[k,localStorage.getItem(k)]),logs),logs);
    if(process.env.QA_OUTPUT){await card().scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'museum-observation-saved-'+spec.lang+'.png')});}
+   await page.locator('[data-facility-inspection][open] [data-island-service-close]').click();
    await b(spec.leave).click();await page.locator('[data-island-museum]').waitFor({state:'detached'});
    await open();await enter();await inspect();
    await card().getByRole('status').getByText(spec.observed,{exact:true}).waitFor();

@@ -80,7 +80,7 @@ export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard}
   <div className="island-dino-content">
    <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>{L('案内 07:00–20:00','Desk 07:00–20:00','あんない 07:00–20:00')}</b><b><Compass size={16}/>{round.chart.title[lang]}</b></div>
    <ol className="island-camp-steps">{labels.map((name,i)=><li key={i} aria-current={active===i?'step':undefined}><span>{i+1}</span>{name}</li>)}</ol></IslandFacilityNotes>
-   <IslandFacilityMenu lang={lang} rows={labels} nearby={active}>{()=><>{active===0&&<div className="island-dino-card">
+   <IslandFacilityMenu status={notice&&<p data-harbor-notice role="status">{notice}</p>} lang={lang} rows={labels} nearby={active}>{()=><>{active===0&&<div className="island-dino-card">
     {round.deskOpen?<p>{L('案内役のしおり：竹の小島へは乗船口から。地図ではブイを読む練習もできるよ。','Shiori: Board for Bamboo Islet at the gate, or practice reading buoys at the map.','しおり：たけの こじまへは のりばから。ちずで ブイを よむ れんしゅうも できるよ。')}</p>:
      <p>{L('案内所の受付は終了しました。乗船口は利用できます。','The information desk is closed. The boarding gate still operates.','あんないは おわりました。のりばは つかえるよ。')}</p>}
     <p>{L('1日に1回。採った竹は本島へ帰ったときに持ち物に入ります。','One voyage per day. Gathered bamboo is added to your bag when you return.','ふねは 1にち 1かい。とった たけは かえったときに もちものに はいるよ。')}</p>
@@ -107,7 +107,7 @@ export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard}
      </div>)}
    </div>}
    {active<0&&<p>{L('左から案内、航路の地図、乗船口です。行きたい窓口まで歩こう。','Walk up to the information desk, route map, or boarding gate.','あんない、ふねの ちず、のりばが あるよ。すきな ところまで あるこう。')}</p>}</>}</IslandFacilityMenu>
-   {notice&&<p data-harbor-notice role="status">{notice}</p>}
+
    <button type="button" data-harbor-music disabled={!round.deskOpen||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('船着き場の曲を聴く','Play the pier theme','ふなつきばの おんがくを きく')}</button>
   </div>
  </section>;

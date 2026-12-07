@@ -100,7 +100,7 @@ export function IslandCamp({state,lang,paused,lowQuality,sound,onStep,onFinish}:
    <p>{L('案内係のなぎ：テントと明かりを準備したら、季節の見晴らし台へ。','Guide Nagi: Set up your tent and light, then visit the seasonal lookout.','あんないの なぎ：テントと あかりの あとは、きせつの みはらしだいへ。')}</p>
    <ul className="island-camp-steps">{CAMP_STEPS.map((name,i)=><li key={name} aria-current={task===name?'step':undefined}><span>{expected[name]?'✓':i+1}</span>{CAMP_FEATURES[i][lang]}</li>)}</ul></IslandFacilityNotes>
    {!round.open?<p data-camp-closed>{messages.closed[lang]}</p>:null}
-   <IslandFacilityMenu lang={lang} rows={CAMP_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
+   <IslandFacilityMenu status={notice&&<p data-camp-result={notice} role="status">{messages[notice][lang]}</p>} lang={lang} rows={CAMP_FEATURES.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:!task?<p>{messages['too-far'][lang]}</p>:<div className="island-dino-card">
     <h3>{CAMP_FEATURES[active][lang]}</h3>
     {task==='tent'?<p>{L('テントを置ける、平らでぬれていない場所はどこ？','Which place is level and dry enough for the tent?','テントを おける たいらで ぬれていない ばしょは どこ？')}</p>:
@@ -113,7 +113,7 @@ export function IslandCamp({state,lang,paused,lowQuality,sound,onStep,onFinish}:
    </div>
    }</IslandFacilityMenu>
 
-   {notice&&<p data-camp-result={notice} role="status">{messages[notice][lang]}</p>}
+
    <p className="island-camp-journal">{CAMP_SEASONS.map(s=><span key={s} data-stamped={stamped.includes(s)}>{stamped.includes(s)?'✓ ':''}{FARM_SEASON_NAMES[s][lang]}</span>)}</p>
    <button type="button" data-camp-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('潮風のテーマを聴く','Play the Sea Breeze theme','しおかぜの おんがくを きく')}</button>
   </div>

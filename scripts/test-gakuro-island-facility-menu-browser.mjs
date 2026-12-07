@@ -65,7 +65,16 @@ try{
    if(!q.touch){await page.screenshot({path:join(output,'facility-notebook-ja.png')});await page.keyboard.press('Escape');}
    else await act(notebook.locator('button'));
    assert.equal(await notebook.isVisible(),false);assert.equal(await room.isVisible(),true);
-   await act(seeds);assert.equal(await seeds.getAttribute('aria-expanded'),'true');
+   const action=room.locator('[data-island-service-interact]'),dialog=room.locator('[data-island-service-dialog]'),close=dialog.locator('[data-island-service-close]');
+   if(q.touch)await act(action);else await page.keyboard.press('KeyE');
+   await dialog.waitFor();
+   assert.equal(await dialog.evaluate(el=>el.matches(':modal')&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),true);
+   const bounds=await dialog.boundingBox();
+   assert(bounds&&Math.abs(bounds.x)<2&&Math.abs(bounds.y)<2&&Math.abs(bounds.width-q.width)<2&&Math.abs(bounds.height-q.height)<2,'modal fits the full screen on '+q.lang);
+   assert.equal(await seeds.getAttribute('aria-expanded'),'true');
+   const modalPose=await room.locator('[data-foyer-pose]').getAttribute('data-foyer-pose');
+   await page.keyboard.down('KeyA');await page.waitForTimeout(220);await page.keyboard.up('KeyA');
+   assert.equal(await room.locator('[data-foyer-pose]').getAttribute('data-foyer-pose'),modalPose,'Keyboard cannot move the hero underneath the full screen');
    assert(await room.locator('[data-farm-buy]').count()>3);
    await act(menu.locator('[data-island-service=pantry]'));
    assert.equal(await seeds.getAttribute('aria-expanded'),'false');
@@ -73,15 +82,20 @@ try{
    await act(seeds);await act(room.locator('[data-farm-buy]').first());
    const after=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    assert(after.coins<initial.coins);assert.equal(after.energy,initial.energy-1);
-   await room.locator('[data-island-service-menu]').scrollIntoViewIfNeeded();
+   assert.equal(await dialog.locator('.island-service-status [role=status]').count(),1);
    if(!q.touch){
-    await room.locator('[data-store-room=market][data-store-renderer=webgl] [data-room-hero=magic-minato][data-room-hero-render=model]').waitFor();
+    await room.locator('[data-store-room=market][data-store-renderer=webgl] [data-room-hero=magic-minato][data-room-hero-render=model]').waitFor({state:'attached'});
     await page.screenshot({path:join(output,'facility-services-ja.png')});
    }
    if(q.touch)await page.screenshot({path:join(output,'facility-services-'+q.lang+'.png')});
+   if(q.touch)await act(close);else await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   assert.equal(await room.locator('[data-foyer-pose]').getAttribute('data-foyer-pose'),modalPose);
+   assert.equal(await action.evaluate(el=>document.activeElement===el),true);
+   await page.screenshot({path:join(output,'facility-return-'+q.lang+'.png')});
    await page.keyboard.down('KeyS');try{await room.waitFor({state:'hidden'});}finally{await page.keyboard.up('KeyS');}
    assert.deepEqual(errors,[]);
    console.log('PASS '+q.lang+': notebook, focus, paused movement, progressive categories, seed purchase and doorway exit');
-  }catch(error){console.error((await page.locator('body').innerText()).slice(0,1500));await page.screenshot({path:join(output,'diagnostic-'+q.lang+'.png')});throw error;}finally{await page.close();}
+  }catch(error){console.error('FAIL',q.lang,error);console.error((await page.locator('body').innerText({timeout:2000}).catch(()=>'<unresponsive>')).slice(0,1500));await page.screenshot({timeout:3000,path:join(output,'diagnostic-'+q.lang+'.png')}).catch(()=>{});throw error;}finally{await page.close();}
  }
 }finally{await browser.close();await server.close();}
