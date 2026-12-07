@@ -30,8 +30,17 @@ try{
   const c=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.width,height:q.height},hasTouch:q.touch});
   try{
    await disableCivicWebgl(c);
-   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(38000);
-   await routeCivicHero(p,'magic-minato');await p.clock.setFixedTime(time);await p.goto(url+'?lang='+q.lang);
+   const errors=[];
+   const boot=async()=>{
+    const page=await c.newPage();
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(38000);
+    await routeCivicHero(page,'magic-minato');
+    await page.clock.setFixedTime(time);
+    await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
+    return page;
+   };
+   const p=await boot();
    const demo=await p.evaluate(async ({seed,key,time})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),t=await import('/src/mini-games/gakuro-island/terrainPlanActions.ts');
     const b=await import('/src/mini-games/gakuro-island/islandTerrainPlanBridges.ts');
@@ -45,19 +54,19 @@ try{
    const field=p.locator('[data-island-phase=field]'),plan=p.locator('[data-island-terrain-plan]');
    const pos=({x,z})=>field.and(p.locator('[data-island-position="'+x+','+z+'"]')).waitFor();
    const action=name=>act(plan.locator('[data-terrain-'+name+']'));
-   const audit=async expected=>{
-    const s=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
+   const audit=async (expected,page=p)=>{
+    const s=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
     for(const k of ['customBridges','customPaths','inventory','energy','coins','bambooExpedition'])assert.deepEqual(s[k],expected[k],k);
    };
-   const enter=async (reload=false)=>{
-    if(reload)await p.reload({waitUntil:'commit'});
-    await act(p.locator('button[data-mini-game-id=GAKURO_ISLAND]'));
-    const setup=p.locator('[data-island-problem-entry]');
+   const enter=async page=>{
+    await act(page.locator('button[data-mini-game-id=GAKURO_ISLAND]'));
+    const setup=page.locator('[data-island-problem-entry]');
     await act(setup.getByRole('button',{name:q.math,exact:true}));await act(setup.getByRole('button',{name:q.unit}).first());
-    await act(setup.getByRole('button',{name:q.start}));await act(p.getByRole('button',{name:q.resume}));await field.waitFor();
+    await act(setup.getByRole('button',{name:q.start}));await act(page.getByRole('button',{name:q.resume}));
+    await page.locator('[data-island-phase=field]').waitFor();
    };
    const open=async()=>{await act(p.getByRole('button',{name:q.map,exact:true}));await act(p.locator('[data-open-island-terrain-plan]'));await plan.waitFor();};
-   await enter();await pos(demo.choice.start);await open();
+   await enter(p);await pos(demo.choice.start);await open();
    await act(plan.locator('[data-terrain-tool=pave]'));await plan.locator('[data-terrain-paving]').selectOption('stone');
    const a=demo.start.position, b=demo.ops[0].point;
    await act(plan.locator('[data-terrain-cell="'+(b.x-a.x)+','+(b.z-a.z)+'"]'));
@@ -83,7 +92,14 @@ try{
    if(q.lang==='ja'){await p.waitForTimeout(280);await civicScreenshot(c,p,output,'bridge-crossing');}
    for(let i=0;i<demo.choice.water.length;i++)await p.keyboard.press(keys[direction]);
    await pos(demo.choice.end);
-   await enter(true);await audit(demo.expected);
+   // End the old document and start a fresh page on the same origin/browser
+   // profile. This tests persistent storage, not an in-memory game remount;
+   // it avoids coupling save verification to Chromium reloading active WebGL.
+   await p.close();
+   const reopened=await boot();
+   await audit(demo.expected,reopened); // before the game can write any default
+   await enter(reopened);
+   await audit(demo.expected,reopened);
    assert.deepEqual(errors,[]);
    console.log('PASS '+q.lang+' '+q.width+'x'+q.height+': beyond the grid, bridge and path in one plan; storage failure, undo/redo, crossing and reopen');
   }finally{await c.close();}
