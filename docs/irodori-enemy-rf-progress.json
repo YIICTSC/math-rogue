@@ -81526,6 +81526,228 @@
       },
       "reference_sha256": "1f09a2c47748ea8822d495d464782e935099f65395cc34eabe23de77f415ebaf",
       "sha256": "c9f57e22ed85f6562880c51f1181d1216d4e1d4c93bd1b5a9229611bac0b1540"
+    },
+    "standard-hs_15-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defense.ogg",
+      "text": "手帳で受けます。",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 1221431658,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "手帳で受けます。",
+      "raw": {
+        "passed": true,
+        "transcript": "手帳で受けます",
+        "reading": "てちょうでうけます",
+        "expected_reading": "てちょうでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1311110407114029,
+        "peak": 0.978118360042572,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8712679743766785
+          },
+          {
+            "text": "帳",
+            "start": 0.26,
+            "end": 0.44,
+            "probability": 0.8279434144496918
+          },
+          {
+            "text": "で",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.994491696357727
+          },
+          {
+            "text": "受",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9750974178314209
+          },
+          {
+            "text": "け",
+            "start": 0.76,
+            "end": 0.84,
+            "probability": 0.9992050528526306
+          },
+          {
+            "text": "ます",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9972367286682129
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "手帳で受けます",
+        "reading": "てちょうでうけます",
+        "expected_reading": "てちょうでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10591680556535721,
+        "peak": 0.756807804107666,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8423196077346802
+          },
+          {
+            "text": "帳",
+            "start": 0.26,
+            "end": 0.44,
+            "probability": 0.8198917508125305
+          },
+          {
+            "text": "で",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.9936972260475159
+          },
+          {
+            "text": "受",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.9810159802436829
+          },
+          {
+            "text": "け",
+            "start": 0.74,
+            "end": 0.84,
+            "probability": 0.99916672706604
+          },
+          {
+            "text": "ます",
+            "start": 0.84,
+            "end": 1.2,
+            "probability": 0.997210681438446
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "d78e8872c72c92783191262f4777ce27b907bfbe4723f0b2fa14a1786530da6f"
+    },
+    "standard-hs_43-attack": {
+      "path": "public/sfx/enemy-voices/high-school/hs_43/attack.ogg",
+      "text": "決定的瞬間。",
+      "speaker": "ENEMY_HS_43",
+      "gender": "female",
+      "seed": 1756113445,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決定的瞬間。",
+      "raw": {
+        "passed": true,
+        "transcript": "決定的瞬間",
+        "reading": "けっていてきしゅんかん",
+        "expected_reading": "けっていてきしゅんかん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12752728164196014,
+        "peak": 1.0090992450714111,
+        "clip_fraction": 9.615384615384615e-05,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9333351254463196
+          },
+          {
+            "text": "定",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9995375871658325
+          },
+          {
+            "text": "的",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9972339272499084
+          },
+          {
+            "text": "瞬",
+            "start": 1.02,
+            "end": 1.38,
+            "probability": 0.9991168677806854
+          },
+          {
+            "text": "間",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.9994416832923889
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決定的瞬間",
+        "reading": "けっていてきしゅんかん",
+        "expected_reading": "けっていてきしゅんかん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10750415176153183,
+        "peak": 0.8501623868942261,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9320476651191711
+          },
+          {
+            "text": "定",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9995490908622742
+          },
+          {
+            "text": "的",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9971945285797119
+          },
+          {
+            "text": "瞬",
+            "start": 1.02,
+            "end": 1.38,
+            "probability": 0.9992784857749939
+          },
+          {
+            "text": "間",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.9993690848350525
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "sha256": "3ae9028f322ba7cc9a8417a9179d6c5f4da602f09fa55b22724a347bc925ca27"
     }
   },
   "references": {
@@ -90798,6 +91020,174 @@
       },
       "seed": 927694,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は雷鳴の浜辺指揮者。外見は雷鳴の浜辺指揮者。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_11": {
+      "sha256": "e3787b264cb27cdd4bdaa65f7d10a9f18e662c792b9979c476310111b7c7cff4",
+      "text": "扇で受けます。",
+      "qa": {
+        "passed": true,
+        "transcript": "奥義で受けます",
+        "reading": "おうぎでうけます",
+        "expected_reading": "おうぎでうけます",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14276525378227234,
+        "peak": 0.8229163289070129,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "奥",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.777532547712326
+          },
+          {
+            "text": "義",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.969122052192688
+          },
+          {
+            "text": "で",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.9807940721511841
+          },
+          {
+            "text": "受",
+            "start": 0.86,
+            "end": 1.04,
+            "probability": 0.9289576411247253
+          },
+          {
+            "text": "け",
+            "start": 1.04,
+            "end": 1.18,
+            "probability": 0.9993427395820618
+          },
+          {
+            "text": "ます",
+            "start": 1.18,
+            "end": 1.48,
+            "probability": 0.9829607009887695
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "seed": 1534589933,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫扇の評議員。外見は紫の扇、上品な制服、評議札を操る役員。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_15": {
+      "sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "text": "手帳で受けます。",
+      "qa": {
+        "passed": true,
+        "transcript": "手帳で受けます",
+        "reading": "てちょうでうけます",
+        "expected_reading": "てちょうでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.13169588148593903,
+        "peak": 0.9928246736526489,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.7712182402610779
+          },
+          {
+            "text": "帳",
+            "start": 0.56,
+            "end": 0.82,
+            "probability": 0.8142694234848022
+          },
+          {
+            "text": "で",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9892706871032715
+          },
+          {
+            "text": "受",
+            "start": 1.02,
+            "end": 1.2,
+            "probability": 0.9634935259819031
+          },
+          {
+            "text": "け",
+            "start": 1.2,
+            "end": 1.32,
+            "probability": 0.9994901418685913
+          },
+          {
+            "text": "ます",
+            "start": 1.32,
+            "end": 1.66,
+            "probability": 0.9974587559700012
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.72,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "seed": 711116121,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_43": {
+      "sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "text": "決定的瞬間。",
+      "qa": {
+        "passed": true,
+        "transcript": "決定的瞬間",
+        "reading": "けっていてきしゅんかん",
+        "expected_reading": "けっていてきしゅんかん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12022899836301804,
+        "peak": 0.9650188088417053,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9588990211486816
+          },
+          {
+            "text": "定",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9995317459106445
+          },
+          {
+            "text": "的",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.9950320720672607
+          },
+          {
+            "text": "瞬",
+            "start": 1.02,
+            "end": 1.38,
+            "probability": 0.9990399181842804
+          },
+          {
+            "text": "間",
+            "start": 1.38,
+            "end": 1.66,
+            "probability": 0.9992625117301941
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "seed": 21088916,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -434857,7 +435247,496 @@
       },
       "reference_sha256": "1380775ef92e4cccfe0217ce14de051c7129e73f5934300b1817513b7ed1eaa6",
       "sha256": "fa60deb4979faa37df9537ccff4b6c751ee4bf78ea24b871b0f2fa126b7a93af"
+    },
+    "ENEMY_HS_11-ref-r2-0": {
+      "passed": true,
+      "transcript": "奥義で受けます",
+      "reading": "おうぎでうけます",
+      "expected_reading": "おうぎでうけます",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.14276525378227234,
+      "peak": 0.8229163289070129,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "奥",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.777532547712326
+        },
+        {
+          "text": "義",
+          "start": 0.54,
+          "end": 0.66,
+          "probability": 0.969122052192688
+        },
+        {
+          "text": "で",
+          "start": 0.66,
+          "end": 0.86,
+          "probability": 0.9807940721511841
+        },
+        {
+          "text": "受",
+          "start": 0.86,
+          "end": 1.04,
+          "probability": 0.9289576411247253
+        },
+        {
+          "text": "け",
+          "start": 1.04,
+          "end": 1.18,
+          "probability": 0.9993427395820618
+        },
+        {
+          "text": "ます",
+          "start": 1.18,
+          "end": 1.48,
+          "probability": 0.9829607009887695
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0
+    },
+    "standard-hs_11-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_11/defense.ogg",
+      "text": "扇で受けます。",
+      "speaker": "ENEMY_HS_11",
+      "gender": "female",
+      "seed": 1791243266,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫扇の評議員。外見は紫の扇、上品な制服、評議札を操る役員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "扇で受けます。",
+      "raw": {
+        "passed": false,
+        "transcript": "奉儀で受けます",
+        "reading": "ほうぎでうけます",
+        "expected_reading": "おうぎでうけます",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.14428740739822388,
+        "peak": 0.9350788593292236,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "奉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7456472516059875
+          },
+          {
+            "text": "儀",
+            "start": 0.52,
+            "end": 0.62,
+            "probability": 0.8783904910087585
+          },
+          {
+            "text": "で",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9915278553962708
+          },
+          {
+            "text": "受",
+            "start": 0.8,
+            "end": 0.98,
+            "probability": 0.9852525591850281
+          },
+          {
+            "text": "け",
+            "start": 0.98,
+            "end": 1.12,
+            "probability": 0.9992978572845459
+          },
+          {
+            "text": "ます",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9936819076538086
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "奉儀で受けます",
+        "reading": "ほうぎでうけます",
+        "expected_reading": "おうぎでうけます",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.10506179928779602,
+        "peak": 0.6828673481941223,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "奉",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7809983789920807
+          },
+          {
+            "text": "儀",
+            "start": 0.52,
+            "end": 0.62,
+            "probability": 0.9041046798229218
+          },
+          {
+            "text": "で",
+            "start": 0.62,
+            "end": 0.8,
+            "probability": 0.9898855686187744
+          },
+          {
+            "text": "受",
+            "start": 0.8,
+            "end": 1.0,
+            "probability": 0.9878102540969849
+          },
+          {
+            "text": "け",
+            "start": 1.0,
+            "end": 1.12,
+            "probability": 0.999164342880249
+          },
+          {
+            "text": "ます",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9927151799201965
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.1400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "e3787b264cb27cdd4bdaa65f7d10a9f18e662c792b9979c476310111b7c7cff4",
+      "sha256": "622d33ae17c91bba1f56e67ccceb053b701f2c249c86e32e17b5177459fdcaa6"
+    },
+    "ENEMY_HS_15-ref-r2-0": {
+      "passed": true,
+      "transcript": "手帳で受けます",
+      "reading": "てちょうでうけます",
+      "expected_reading": "てちょうでうけます",
+      "exact": true,
+      "duration": 1.95,
+      "rms": 0.13169588148593903,
+      "peak": 0.9928246736526489,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "手",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.7712182402610779
+        },
+        {
+          "text": "帳",
+          "start": 0.56,
+          "end": 0.82,
+          "probability": 0.8142694234848022
+        },
+        {
+          "text": "で",
+          "start": 0.82,
+          "end": 1.02,
+          "probability": 0.9892706871032715
+        },
+        {
+          "text": "受",
+          "start": 1.02,
+          "end": 1.2,
+          "probability": 0.9634935259819031
+        },
+        {
+          "text": "け",
+          "start": 1.2,
+          "end": 1.32,
+          "probability": 0.9994901418685913
+        },
+        {
+          "text": "ます",
+          "start": 1.32,
+          "end": 1.66,
+          "probability": 0.9974587559700012
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.72,
+      "tail_after_asr": 0.06000000000000005
+    },
+    "standard-hs_15-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defense.ogg",
+      "text": "手帳で受けます。",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 1221431658,
+      "seconds": 1.95,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "手帳で受けます。",
+      "raw": {
+        "passed": true,
+        "transcript": "手帳で受けます",
+        "reading": "てちょうでうけます",
+        "expected_reading": "てちょうでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.1311110407114029,
+        "peak": 0.978118360042572,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8712679743766785
+          },
+          {
+            "text": "帳",
+            "start": 0.26,
+            "end": 0.44,
+            "probability": 0.8279434144496918
+          },
+          {
+            "text": "で",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.994491696357727
+          },
+          {
+            "text": "受",
+            "start": 0.62,
+            "end": 0.76,
+            "probability": 0.9750974178314209
+          },
+          {
+            "text": "け",
+            "start": 0.76,
+            "end": 0.84,
+            "probability": 0.9992050528526306
+          },
+          {
+            "text": "ます",
+            "start": 0.84,
+            "end": 1.22,
+            "probability": 0.9972367286682129
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "手帳で受けます",
+        "reading": "てちょうでうけます",
+        "expected_reading": "てちょうでうけます",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10591680556535721,
+        "peak": 0.756807804107666,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "手",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.8423196077346802
+          },
+          {
+            "text": "帳",
+            "start": 0.26,
+            "end": 0.44,
+            "probability": 0.8198917508125305
+          },
+          {
+            "text": "で",
+            "start": 0.44,
+            "end": 0.62,
+            "probability": 0.9936972260475159
+          },
+          {
+            "text": "受",
+            "start": 0.62,
+            "end": 0.74,
+            "probability": 0.9810159802436829
+          },
+          {
+            "text": "け",
+            "start": 0.74,
+            "end": 0.84,
+            "probability": 0.99916672706604
+          },
+          {
+            "text": "ます",
+            "start": 0.84,
+            "end": 1.2,
+            "probability": 0.997210681438446
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "d78e8872c72c92783191262f4777ce27b907bfbe4723f0b2fa14a1786530da6f"
+    },
+    "ENEMY_HS_43-ref-r2-0": {
+      "passed": true,
+      "transcript": "決定的瞬間",
+      "reading": "けっていてきしゅんかん",
+      "expected_reading": "けっていてきしゅんかん",
+      "exact": true,
+      "duration": 1.95,
+      "rms": 0.12022899836301804,
+      "peak": 0.9650188088417053,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "決",
+          "start": 0.0,
+          "end": 0.58,
+          "probability": 0.9588990211486816
+        },
+        {
+          "text": "定",
+          "start": 0.58,
+          "end": 0.78,
+          "probability": 0.9995317459106445
+        },
+        {
+          "text": "的",
+          "start": 0.78,
+          "end": 1.02,
+          "probability": 0.9950320720672607
+        },
+        {
+          "text": "瞬",
+          "start": 1.02,
+          "end": 1.38,
+          "probability": 0.9990399181842804
+        },
+        {
+          "text": "間",
+          "start": 1.38,
+          "end": 1.66,
+          "probability": 0.9992625117301941
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.56,
+      "tail_after_asr": 0
+    },
+    "standard-hs_43-attack-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_43/attack.ogg",
+      "text": "決定的瞬間。",
+      "speaker": "ENEMY_HS_43",
+      "gender": "female",
+      "seed": 1756113445,
+      "seconds": 1.95,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "決定的瞬間。",
+      "raw": {
+        "passed": true,
+        "transcript": "決定的瞬間",
+        "reading": "けっていてきしゅんかん",
+        "expected_reading": "けっていてきしゅんかん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.12752728164196014,
+        "peak": 1.0090992450714111,
+        "clip_fraction": 9.615384615384615e-05,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9333351254463196
+          },
+          {
+            "text": "定",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9995375871658325
+          },
+          {
+            "text": "的",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9972339272499084
+          },
+          {
+            "text": "瞬",
+            "start": 1.02,
+            "end": 1.38,
+            "probability": 0.9991168677806854
+          },
+          {
+            "text": "間",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.9994416832923889
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "決定的瞬間",
+        "reading": "けっていてきしゅんかん",
+        "expected_reading": "けっていてきしゅんかん",
+        "exact": true,
+        "duration": 1.95,
+        "rms": 0.10750415176153183,
+        "peak": 0.8501623868942261,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "決",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.9320476651191711
+          },
+          {
+            "text": "定",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9995490908622742
+          },
+          {
+            "text": "的",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9971945285797119
+          },
+          {
+            "text": "瞬",
+            "start": 1.02,
+            "end": 1.38,
+            "probability": 0.9992784857749939
+          },
+          {
+            "text": "間",
+            "start": 1.38,
+            "end": 1.64,
+            "probability": 0.9993690848350525
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.56,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "sha256": "3ae9028f322ba7cc9a8417a9179d6c5f4da602f09fa55b22724a347bc925ca27"
     }
   },
-  "remaining": 356
+  "remaining": 354
 }
