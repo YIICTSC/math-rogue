@@ -8,6 +8,8 @@ import {createServer} from 'vite';
 
 const output=await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 let vite,browser;
+const launch=()=>chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+ args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
 const errors=[];
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
@@ -17,14 +19,14 @@ try{
    res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
   });}}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
- const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});
+ browser=await launch();
+ let page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
  await page.goto(url);
- const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
+ let card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  const kotoba=page.locator('button[data-mini-game-id=KOTOBA_LIFE]');
  const chooseIsland=async()=>{
    await card.click();
@@ -604,7 +606,24 @@ try{
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
  await walkTo('home');
- const outdoor=await pos(),openTent=page.locator('[data-island-enter-home]');
+ const outdoor=await pos(),savedEnergyBeforeTent=await energy();
+ // This scenario follows a deliberately lost museum WebGL context, several
+ // other rooms and a quality change. Start the tent stage with a fresh
+ // browser on the real persisted island, as when a player returns later.
+ const viewport=page.viewportSize(),islandNow=await page.evaluate(()=>Date.now());
+ await button('島のタイトルへ').tap();
+ await page.getByRole('button',{name:/つづきから/}).waitFor();
+ const savedContext=await page.context().storageState();
+ await browser.close();browser=await launch();
+ page=await browser.newPage({viewport,hasTouch:true,locale:'ja-JP',storageState:savedContext});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(40000);
+ await page.clock.setFixedTime(islandNow);
+ await page.goto(url);card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
+ await chooseIsland();await page.getByRole('button',{name:/つづきから/}).tap();
+ assert.equal(await pos(),outdoor,'Outdoor tile survives a fresh browser before entering the tent');
+ assert.equal(await energy(),savedEnergyBeforeTent,'Earned energy and crafting costs survive the fresh browser');
+ const openTent=page.locator('[data-island-enter-home]');
  await openTent.tap();
  const home=page.getByRole('dialog',{name:'マイテント'});
  await home.locator('[data-island-home-renderer=webgl] canvas').waitFor();
