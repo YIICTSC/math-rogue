@@ -287,7 +287,7 @@ import { sanitizeEnglishText, trans, transEventText } from './utils/textUtils';
 import { auditLateDomTranslation } from './utils/translationAudit';
 import { assetUrl } from './utils/assetPaths';
 import { getAssignmentFromUrl, getAssignmentModePool, getAssignmentRepresentativeMode } from './utils/assignmentUtils';
-import { createDailyAssignment, getCurrentSchoolYear, getStudentGradeOptions, isAdultProfile, promoteStudentProfileForSchoolYear } from './utils/dailyAssignmentUtils';
+import { createDailyAssignment, getCurrentSchoolYear, getStudentGradeOptions, isAdultProfile, isLowerElementaryGrade, promoteStudentProfileForSchoolYear } from './utils/dailyAssignmentUtils';
 import { getInitialLanguageMode } from './utils/localePreferences';
 import { getOnlineRankingLabel, getOnlineRankingPeriodLabel } from './data/onlineRankingDefinitions';
 import { formatProblemUnitName } from './utils/problemUnitName';
@@ -2068,6 +2068,7 @@ const App: React.FC = () => {
     ), [studentGradeMode, studentProfile]);
     const studentGradeOptions: readonly string[] = useMemo(() => getStudentGradeOptions(studentGradeMode), [studentGradeMode]);
     const isStudentGradeUnset = !studentProfile.grade?.trim();
+    const skipInitialRankingSetup = isLowerElementaryGrade(studentProfile.grade);
     const [showStudentGradeSurvey, setShowStudentGradeSurvey] = useState<boolean>(() => !storageService.getStudentProfile().grade?.trim());
     // 年齢そのものは収集しない。学習集計は管理者発行コードによる明示的な連携で制御する。
     const showAgePrivacySetup = false;
@@ -2176,11 +2177,12 @@ const App: React.FC = () => {
             && !showStudentGradeSurvey
             && !onlineRankingProfile
             && !onlineNamePromptDismissed
+            && !skipInitialRankingSetup
             && onlineRankingService.isAvailable()
             && childSafetyService.canSubmitRanking()) {
             setShowOnlineNameSetup(true);
         }
-    }, [gameState.screen, isUiPreviewMode, onlineNamePromptDismissed, onlineRankingProfile, showAgePrivacySetup, showStudentGradeSurvey]);
+    }, [gameState.screen, isUiPreviewMode, onlineNamePromptDismissed, onlineRankingProfile, showAgePrivacySetup, showStudentGradeSurvey, skipInitialRankingSetup]);
 
     useEffect(() => {
         if (gameState.screen !== GameScreen.START_MENU) {

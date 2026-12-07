@@ -41,7 +41,7 @@ try{
  }
  const titlePage=await browser.newPage({viewport:{width:1280,height:800}});titlePage.setDefaultTimeout(90000);
  await titlePage.addInitScript(()=>{localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',className:'1',number:'1',name:'Test',schoolYear:2026,dailyAssignmentLanguageMode:'JAPANESE'}));});
- await titlePage.goto('http://127.0.0.1:5192/');await titlePage.getByRole('button',{name:'あとで決める',exact:true}).first().click();await titlePage.getByRole('button',{name:'RPG',exact:true}).click();
+ await titlePage.goto('http://127.0.0.1:5192/');await titlePage.getByRole('button',{name:'RPG',exact:true}).click();
  await titlePage.getByRole('button',{name:'招待に参加する',exact:true}).click();
  await titlePage.locator('.rpg-entry-form').waitFor();
  assert.equal(await titlePage.locator('.rpg-entry-tabs button[aria-pressed="true"]').innerText(),'招待に参加する');

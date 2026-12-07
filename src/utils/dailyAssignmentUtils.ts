@@ -150,6 +150,13 @@ const getNativeEnglishGradeNumber = (grade: string): number | null => {
   return match ? Number(match[1]) : null;
 };
 
+// The two grade pickers store different labels for the same school year.
+export const isLowerElementaryGrade = (grade: string | undefined): boolean => {
+  const label = grade?.trim() ?? '';
+  const gradeNumber = getGradeNumber(label) ?? getNativeEnglishGradeNumber(label);
+  return gradeNumber !== null && gradeNumber >= 1 && gradeNumber <= 3;
+};
+
 const getDisplayGradeName = (gradeNumber: number) =>
   gradeNumber <= 6 ? `${gradeNumber}年生` : `中学${gradeNumber - 6}年生`;
 
