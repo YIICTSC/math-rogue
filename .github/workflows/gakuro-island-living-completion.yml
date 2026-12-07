@@ -95,6 +95,22 @@ jobs:
           path: ${{ runner.temp }}/island-path-inlays/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify the bakehouse seasonal board and regular oven
+        run: |
+          node scripts/test-gakuro-island-bakery-season.mjs
+          node scripts/test-gakuro-island-bakery.mjs
+          BAKERY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-bakery-season/ja" node scripts/test-gakuro-island-bakery-season-browser.mjs
+          CIVIC_FALLBACK=1 BAKERY_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-bakery-season/en" node scripts/test-gakuro-island-bakery-season-browser.mjs
+          CIVIC_FALLBACK=1 BAKERY_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-bakery-season/hi" node scripts/test-gakuro-island-bakery-season-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-bakery-season-proof
+          path: ${{ runner.temp }}/island-bakery-season/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk
