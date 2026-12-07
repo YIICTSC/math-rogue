@@ -1,3 +1,4 @@
+import {resumeAfterPathLesson} from './fixtures/island-path-lesson-state.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -39,6 +40,7 @@ try{
  await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
  await page.getByLabel('島の名前').fill('こみち島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]');await field.waitFor();
+ await resumeAfterPathLesson(page, chooseIsland);
  const notes=async()=>{
    await button('アイランドノート').click();
    await button('島の記録').click();

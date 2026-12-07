@@ -1,3 +1,4 @@
+import {resumeAfterPathLesson} from './fixtures/island-path-lesson-state.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -40,6 +41,7 @@ try{
  await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
  await page.getByLabel('島の名前').fill('こみち島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]');await field.waitFor();
+ await resumeAfterPathLesson(page, chooseIsland);
  const energy=()=>field.getAttribute('data-island-energy').then(Number);
  const position=()=>field.getAttribute('data-island-position');
  const read=()=>page.evaluate(async()=>{const e=await import('/src/mini-games/gakuro-island/engine.ts');return e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));});
