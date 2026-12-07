@@ -1800,8 +1800,6 @@ const App: React.FC = () => {
         actStats: { enemiesDefeated: 0, goldGained: 0, mathCorrect: 0 }
     });
     const [pendingMiniGameScreen, setPendingMiniGameScreen] = useState<GameScreen | null>(null);
-    const [pendingAssignmentStartScreen, setPendingAssignmentStartScreen] = useState<GameScreen | null>(null);
-    const [pendingRpgTitle, setPendingRpgTitle] = useState(false);
     // 「続きから」で読み込んだ本編の状態を、課題レターを確認してから
     // 適用するための一時保持。課題レターの既定値 START_MENU が本編の
     // 復帰先を上書きして、タイトル画面へ戻るループになるのを防ぐ。
@@ -2106,10 +2104,7 @@ const App: React.FC = () => {
     const [assignmentStartConfirmedId, setAssignmentStartConfirmedId] = useState<string | null>(null);
     const assignmentStartConfirmedIdRef = useRef<string | null>(null);
     const managedAssignmentCompletionSyncedRef = useRef<Set<string>>(new Set());
-    const [assignmentLetterSource, setAssignmentLetterSource] = useState<'title' | 'selection'>('title');
-    const [dismissedDailyAssignmentId, setDismissedDailyAssignmentId] = useState<string | null>(null);
     const [startedDailyAssignmentId, setStartedDailyAssignmentId] = useState<string | null>(null);
-    const dailyAssignmentNoticeTimerRef = useRef<number | null>(null);
     const [completedDailyAssignmentIds, setCompletedDailyAssignmentIds] = useState<string[]>(() => storageService.getCompletedDailyAssignmentIds());
     const [rewardCardAlbumVersion, setRewardCardAlbumVersion] = useState(0);
     const [pendingStarterRelic, setPendingStarterRelic] = useState<Relic | null>(null);
@@ -2260,7 +2255,6 @@ const App: React.FC = () => {
         assignmentStartConfirmedIdRef.current = null;
         setAssignmentStartConfirmedId(null);
         setPendingAssignmentResumeState(storageService.loadGame());
-        setAssignmentLetterSource('title');
         setShowAssignmentLetter(true);
         setGameState(prev => ({ ...prev, screen: GameScreen.START_MENU }));
         const url = new URL(window.location.href);
@@ -2362,7 +2356,6 @@ const App: React.FC = () => {
         setAssignmentStartConfirmedId(null);
         setPendingManagedAssignmentLetter(assignment);
         setPendingAssignmentResumeState(storageService.loadGame());
-        setAssignmentLetterSource('title');
         setShowAssignmentInbox(false);
         setShowAssignmentLetter(true);
         setGameState(prev => ({ ...prev, screen: GameScreen.START_MENU }));
@@ -2492,10 +2485,9 @@ const App: React.FC = () => {
         if (!assignmentId || !assignmentId.startsWith('daily-')) return;
         storageService.markDailyAssignmentCompleted(assignmentId);
         setCompletedDailyAssignmentIds(prev => prev.includes(assignmentId) ? prev : [...prev, assignmentId]);
-        if (dismissedDailyAssignmentId === assignmentId) setDismissedDailyAssignmentId(null);
         if (startedDailyAssignmentId === assignmentId) setStartedDailyAssignmentId(null);
         setShowAssignmentLetter(false);
-    }, [dismissedDailyAssignmentId, startedDailyAssignmentId]);
+    }, [startedDailyAssignmentId]);
 
     const syncManagedAssignmentCompletion = useCallback((assignment: AssignmentPayload | null | undefined) => {
         if (!assignment?.managementPortal) return;
@@ -2554,8 +2546,7 @@ const App: React.FC = () => {
             : null,
         [completedDailyAssignmentIds, generatedDailyAssignment]
     );
-    const isDailyAssignmentDismissed = !!dailyAssignment && dismissedDailyAssignmentId === dailyAssignment.id;
-    const isDailyAssignmentStarted = !!dailyAssignment && startedDailyAssignmentId === dailyAssignment.id && !isDailyAssignmentDismissed;
+    const isDailyAssignmentStarted = !!dailyAssignment && startedDailyAssignmentId === dailyAssignment.id;
     // Keep the assignment selected in the inbox as the letter source until its
     // modal closes. Otherwise the daily-assignment calculation from the render
     // that initiated the async selection can briefly replace a required task.
@@ -2652,23 +2643,6 @@ const App: React.FC = () => {
     const shouldSkipAssignmentModeSelection = activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline;
     const rewardCardAlbum = useMemo(() => storageService.getRewardCardAlbum(), [rewardCardAlbumVersion]);
 
-    const showDailyAssignmentNoticeForProblemSelection = useCallback(() => {
-        if (shouldPrioritizeCurrentAssignment || !dailyAssignment) return false;
-        if (dismissedDailyAssignmentId === dailyAssignment.id) return false;
-        if (startedDailyAssignmentId === dailyAssignment.id) return false;
-        if (dailyAssignmentNoticeTimerRef.current !== null) {
-            window.clearTimeout(dailyAssignmentNoticeTimerRef.current);
-        }
-        setAssignmentLetterSource('selection');
-        setShowAssignmentLetter(true);
-        dailyAssignmentNoticeTimerRef.current = window.setTimeout(() => {
-            setAssignmentLetterSource('selection');
-            setShowAssignmentLetter(true);
-            dailyAssignmentNoticeTimerRef.current = null;
-        }, 0);
-        return true;
-    }, [dailyAssignment, dismissedDailyAssignmentId, shouldPrioritizeCurrentAssignment, startedDailyAssignmentId]);
-
     const saveStudentGrade = useCallback((grade: string) => {
         const dailyAssignmentLanguageMode = studentGradeMode === 'ENGLISH' ? 'ENGLISH' : 'JAPANESE';
         const nextProfile: StudentProfile = {
@@ -2680,7 +2654,6 @@ const App: React.FC = () => {
         setStudentProfile(nextProfile);
         storageService.saveStudentProfile(nextProfile);
         setShowStudentGradeSurvey(false);
-        setDismissedDailyAssignmentId(null);
         setStartedDailyAssignmentId(null);
     }, [studentGradeMode, studentProfile]);
 
@@ -5522,7 +5495,6 @@ const App: React.FC = () => {
     };
 
     const returnToTitle = () => {
-        setPendingRpgTitle(false);
         if (stateRef.current.rpgOnline) {
             p2pService.setRoomTransport(null);rpgDuelRef.current=null;rpgDungeonRef.current=null;rpgDungeonMessagesRef.current=[];rpgArcadeTokenRef.current=null;
             rpgRoomRef.current?.close();
@@ -6918,16 +6890,11 @@ const App: React.FC = () => {
                 if (shouldHoldAssignmentResumeState) {
                     setPendingManagedAssignmentLetter(null);
                     setPendingMiniGameScreen(null);
-                    setPendingAssignmentStartScreen(null);
                     // Continue is intentionally paused at the assignment letter so the
                     // learner can see which sent task will be applied.  Keep the fully
                     // restored main-run state separate from gameState while the title
                     // screen is still visible; otherwise the assignment letter's
                     // START_MENU fallback can overwrite the saved resume point.
-                    setAssignmentLetterSource('title');
-                    setShowAssignmentLetter(true);
-                } else if (!isSentAssignment) {
-                    setAssignmentLetterSource('selection');
                     setShowAssignmentLetter(true);
                 }
                 if (assignmentForContinue.gameMode === 'CHALLENGE_ONLY') {
@@ -6974,22 +6941,11 @@ const App: React.FC = () => {
 
     const deferAssignmentAndContinue = () => {
         if (isBlockingTeacherAssignment) return;
-        if (dailyAssignmentNoticeTimerRef.current !== null) {
-            window.clearTimeout(dailyAssignmentNoticeTimerRef.current);
-            dailyAssignmentNoticeTimerRef.current = null;
-        }
-        if (!isTeacherAssignmentActive && assignmentLetter) {
-            setDismissedDailyAssignmentId(assignmentLetter.id);
-            setStartedDailyAssignmentId(null);
-        }
+        if (!isTeacherAssignmentActive) setStartedDailyAssignmentId(null);
         const resume = assignmentResumeRequestedRef.current ? pendingAssignmentResumeState : null;
         assignmentResumeRequestedRef.current = false;
         const miniGame = pendingMiniGameScreen;
-        const startScreen = pendingAssignmentStartScreen;
-        const resumeRpgTitle = pendingRpgTitle;
-        setPendingRpgTitle(false);
         setPendingManagedAssignmentLetter(null);
-        setPendingAssignmentStartScreen(null);
         setPendingAssignmentResumeState(null);
         setShowAssignmentLetter(false);
         if (resume) {
@@ -7006,31 +6962,21 @@ const App: React.FC = () => {
                 // Keep the chosen game until its normal problem selection finishes.
                 setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_MODE_SELECTION }));
             }
-        } else if (resumeRpgTitle) {
-            setPendingMiniGameScreen(null);
-            setRpgTitleOpen(true);
-        } else if (startScreen) {
-            setPendingMiniGameScreen(null);
-            setGameState(prev => ({ ...prev, screen: startScreen }));
         }
-        // Main-adventure/typing/problem setup already sits behind the notice.
         // A letter opened from the inbox has no requested launch to resume.
     };
 
     const startAssignmentFromLetter = (assignment: AssignmentPayload, isTeacherAssignment: boolean) => {
+        if (!isTeacherAssignment && (gameState.screen !== GameScreen.START_MENU || assignment.id !== dailyAssignment?.id)) return;
         assignmentResumeRequestedRef.current = false;
         audioService.playSound('select');
         if (!isAssignmentDeadlineActive(assignment)) {
-            setPendingRpgTitle(false);
             setPendingManagedAssignmentLetter(null);
             setPendingMiniGameScreen(null);
-            setPendingAssignmentStartScreen(null);
             setPendingAssignmentResumeState(null);
             setShowAssignmentLetter(false);
             return;
         }
-        const resumeRpgTitle = pendingRpgTitle;
-        setPendingRpgTitle(false);
         setShowAssignmentLetter(false);
 
         if (isTeacherAssignment) {
@@ -7043,7 +6989,6 @@ const App: React.FC = () => {
             assignmentStartConfirmedIdRef.current = assignment.id;
             setAssignmentStartConfirmedId(assignment.id);
             setPendingMiniGameScreen(null);
-            setPendingAssignmentStartScreen(null);
             const resumableMainState = pendingAssignmentResumeState || storageService.loadGame();
             if (resumableMainState && resumableMainState.screen !== GameScreen.START_MENU) {
                 setPendingAssignmentResumeState({ ...resumableMainState });
@@ -7059,65 +7004,25 @@ const App: React.FC = () => {
                 }));
             } else {
                 setGameState(prev => ({ ...prev, screen: GameScreen.START_MENU }));
-                if (resumeRpgTitle) {
-                    setFreeAssignmentStartGuide(null);
-                    setRpgTitleOpen(true);
-                } else if (assignment.enforcementLevel !== 'launch_lock') {
+                if (assignment.enforcementLevel !== 'launch_lock') {
                     setFreeAssignmentStartGuide(assignment);
                 }
             }
             return;
         }
 
-        // Daily assignment notices are contextual: preserve the mode the learner
-        // was already choosing when the notice appeared.
-        setDismissedDailyAssignmentId(null);
+        // Confirm only the daily task selected from the title; the mode is
+        // still chosen by the learner.
         setStartedDailyAssignmentId(assignment.id);
-        const resumeMiniGameScreen = pendingMiniGameScreen;
-        const resumeAssignmentScreen = pendingAssignmentStartScreen;
-        const assignmentResumeState = pendingAssignmentResumeState;
-        const resumeToCraneGame = !assignmentResumeState && resumeMiniGameScreen === GameScreen.MINI_GAME_CRANE;
-        if (assignment.gameMode === 'FREE' && resumeMiniGameScreen) {
-            const assignmentConfig = getAssignmentProblemConfig(assignment);
-            setMiniGameProblemMode(assignmentConfig.mode || GameMode.UPPER_TRIVIA);
-            setMiniGameProblemModePool(assignmentConfig.modePool);
-            setMiniGameAnswerMode(assignmentConfig.answerMode || 'CHOICE');
-        }
         setPendingMiniGameScreen(null);
-        setPendingAssignmentStartScreen(null);
         setPendingAssignmentResumeState(null);
+        const assignmentConfig = getAssignmentProblemConfig(assignment);
         setGameState(prev => ({
-            ...(assignmentResumeState || prev),
-            ...(assignment.gameMode === 'FREE'
-                ? (() => {
-                    const assignmentConfig = getAssignmentProblemConfig(assignment);
-                    return {
-                        mode: assignmentConfig.mode || prev.mode,
-                        modePool: assignmentConfig.modePool,
-                        answerMode: assignmentConfig.answerMode || prev.answerMode || 'CHOICE',
-                    };
-                })()
-                : {}),
-            screen: assignment.gameMode === 'CHALLENGE_ONLY'
-                ? GameScreen.PROBLEM_CHALLENGE
-                : assignmentResumeState
-                    ? assignmentResumeState.screen
-                    : resumeMiniGameScreen
-                        ? resumeMiniGameScreen
-                        : resumeAssignmentScreen
-                            ? resumeAssignmentScreen
-                            : prev.screen === GameScreen.MODE_SELECTION
-                            ? GameScreen.DIFFICULTY_SELECTION
-                                : prev.screen,
-            ...(resumeToCraneGame
-                ? {
-                    craneGameContext: 'TITLE' as const,
-                    currentEventTitle: undefined,
-                    challengeMode: undefined,
-                }
-                : {}),
+            ...prev,
+            mode: assignmentConfig.mode || prev.mode,
+            modePool: assignmentConfig.modePool,
+            answerMode: assignmentConfig.answerMode || prev.answerMode || 'CHOICE',
         }));
-        if (resumeRpgTitle && assignment.gameMode === 'FREE') setRpgTitleOpen(true);
     };
 
     const startFreeAssignmentInProblemChallenge = (assignment: AssignmentPayload) => {
@@ -7137,7 +7042,6 @@ const App: React.FC = () => {
 
     const launchNewAdventure = (themeOverride: VisualThemeId = visualTheme, rpgOnline = false, inviteByCode = false, entry: RpgStartIntent = 'solo', codeLabAssignment?:string) => {
         setRpgResumeSave(null);
-        setPendingRpgTitle(false);
         if(rpgOnline){setRpgPreparationComplete(false);rpgStarterRelicRef.current=null;rpgCustomHeroRef.current=null;rpgEditingProblemsRef.current=false;}
         const adventureTheme = VISUAL_THEMES.includes(themeOverride as VisualThemeId)
             ? themeOverride as VisualThemeId
@@ -7165,7 +7069,6 @@ const App: React.FC = () => {
         audioService.playSound('select');
         setIsLoading(false); // Ensure loading is reset
         if (rpgOnline) setShowAssignmentLetter(false);
-        else showDailyAssignmentNoticeForProblemSelection();
         setGameState({
             // A selected FREE assignment already supplies the problem source.
             rpgOnline,
@@ -7279,7 +7182,6 @@ const App: React.FC = () => {
         unlockGameAudio();
         audioService.playSound('select');
         setIsLoading(false);
-        showDailyAssignmentNoticeForProblemSelection();
         setGameState({
             screen: GameScreen.MODE_SELECTION,
             mode: GameMode.MULTIPLICATION,
@@ -7369,7 +7271,6 @@ const App: React.FC = () => {
         unlockGameAudio();
         audioService.playSound('select');
         setIsLoading(false);
-        showDailyAssignmentNoticeForProblemSelection();
         setGameState({
             screen: GameScreen.TYPING_MODE_SELECTION,
             mode: GameMode.MULTIPLICATION,
@@ -7439,7 +7340,6 @@ const App: React.FC = () => {
         if (e) e.stopPropagation();
         audioService.playSound('select');
         setUnlockCheckStartMathCorrect(totalMathCorrect);
-        showDailyAssignmentNoticeForProblemSelection();
         setGameState(prev => ({
             ...prev,
             screen: GameScreen.PROBLEM_CHALLENGE,
@@ -7477,9 +7377,6 @@ const App: React.FC = () => {
             return;
         }
         if (screen === GameScreen.MINI_GAME_CRANE) {
-            if (showDailyAssignmentNoticeForProblemSelection()) {
-                return;
-            }
             setPendingMiniGameScreen(null);
             setGameState(prev => ({
                 ...prev,
@@ -7488,9 +7385,6 @@ const App: React.FC = () => {
                 currentEventTitle: undefined,
                 challengeMode: undefined,
             }));
-            return;
-        }
-        if (showDailyAssignmentNoticeForProblemSelection()) {
             return;
         }
         // Story campaigns confirm problem selection before their dedicated titles.
@@ -19893,9 +19787,6 @@ const App: React.FC = () => {
                                         ) : (
                                             <button
                                                 onClick={() => {
-                                                    if (assignmentLetterSource === 'selection') {
-                                                        setDismissedDailyAssignmentId(assignmentLetter.id);
-                                                    }
                                                     setStartedDailyAssignmentId(null);
                                                     setShowAssignmentLetter(false);
                                                     setGameState(prev => ({ ...prev, screen: GameScreen.SUBMISSION }));
@@ -20132,7 +20023,6 @@ const App: React.FC = () => {
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                setAssignmentLetterSource('title');
                                                 setShowAssignmentLetter(true);
                                             }}
                                             className={`h-10 rounded-none border-2 px-3 text-xs font-black shadow-lg transition-colors ${
@@ -20211,9 +20101,6 @@ const App: React.FC = () => {
                                                         setShowTimeLimitModal(true);
                                                         return;
                                                     }
-                                                    setPendingAssignmentStartScreen(GameScreen.COOP_SETUP);
-                                                    if (showDailyAssignmentNoticeForProblemSelection()) return;
-                                                    setPendingAssignmentStartScreen(null);
                                                     setGameState(prev => ({ ...prev, screen: GameScreen.COOP_SETUP }));
                                                 }}
                                                 disabled={isAssignmentChallengeOnlyLocked}
@@ -20230,9 +20117,6 @@ const App: React.FC = () => {
                                                         setShowTimeLimitModal(true);
                                                         return;
                                                     }
-                                                    setPendingAssignmentStartScreen(GameScreen.RACE_SETUP);
-                                                    if (showDailyAssignmentNoticeForProblemSelection()) return;
-                                                    setPendingAssignmentStartScreen(null);
                                                     setGameState(prev => ({ ...prev, screen: GameScreen.RACE_SETUP }));
                                                 }}
                                                 disabled={isAssignmentChallengeOnlyLocked}
@@ -20262,9 +20146,6 @@ const App: React.FC = () => {
 
                                             if (!rpgInviteCode && redirectToAssignmentChallengeIfLocked()) return;
                                             if (!rpgInviteCode && isDailyLimitReached) { setShowTimeLimitModal(true); return; }
-                                            setPendingRpgTitle(true);
-                                            if (!rpgInviteCode && showDailyAssignmentNoticeForProblemSelection()) return;
-                                            setPendingRpgTitle(false);
                                             setRpgTitleOpen(true);
                                         }}
                                         className={`min-w-0 px-2 py-3 text-xs font-bold border border-amber-400/60 bg-emerald-950 text-amber-100 hover:bg-emerald-900 flex flex-col items-center justify-center gap-1 ${OFFLINE_DISTRIBUTABLE || (!rpgInviteCode && (isDailyLimitReached || isAssignmentChallengeOnlyLocked)) ? 'opacity-40 cursor-not-allowed' : ''}`}
@@ -20274,9 +20155,6 @@ const App: React.FC = () => {
                                     <button disabled={OFFLINE_DISTRIBUTABLE || isAssignmentChallengeOnlyLocked || isDailyLimitReached} title={OFFLINE_DISTRIBUTABLE ? trans(OFFLINE_NETWORK_FEATURE_MESSAGE, languageMode) : undefined} onClick={() => {
                                         if (redirectToAssignmentChallengeIfLocked()) return;
                                         if (isDailyLimitReached) { setShowTimeLimitModal(true); return; }
-                                        setPendingAssignmentStartScreen(GameScreen.MINI_GAME_GAKUROGEAR);
-                                        if (showDailyAssignmentNoticeForProblemSelection()) return;
-                                        setPendingAssignmentStartScreen(null);
                                         setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_GAKUROGEAR }));
                                     }} className="min-w-0 px-2 py-3 text-xs font-bold border border-amber-400/60 bg-emerald-950 text-amber-100 hover:bg-emerald-900 flex flex-col items-center justify-center gap-1 disabled:opacity-40">
                                         <span className="flex items-center gap-1"><Gamepad2 size={15} /> VR</span>
@@ -20287,9 +20165,6 @@ const App: React.FC = () => {
 
                                             if (redirectToAssignmentChallengeIfLocked()) return;
                                             if (isDailyLimitReached) { setShowTimeLimitModal(true); return; }
-                                            setPendingAssignmentStartScreen(GameScreen.GAKURO_KART);
-                                            if (showDailyAssignmentNoticeForProblemSelection()) return;
-                                            setPendingAssignmentStartScreen(null);
                                             setGameState(prev => ({ ...prev, screen: GameScreen.GAKURO_KART }));
                                         }}
                                         className="min-w-0 px-2 py-3 text-xs font-bold border border-amber-400/60 bg-emerald-950 text-amber-100 hover:bg-emerald-900 flex flex-col items-center justify-center gap-1 disabled:opacity-40"
@@ -20302,9 +20177,6 @@ const App: React.FC = () => {
                                         onClick={() => {
                                             if (redirectToAssignmentChallengeIfLocked()) return;
                                             if (isDailyLimitReached) { setShowTimeLimitModal(true); return; }
-                                            setPendingAssignmentStartScreen(GameScreen.GAKURO_GOLF);
-                                            if (showDailyAssignmentNoticeForProblemSelection()) return;
-                                            setPendingAssignmentStartScreen(null);
                                             setGameState(prev => ({ ...prev, screen: GameScreen.GAKURO_GOLF }));
                                         }}
                                         className="min-w-0 px-2 py-3 text-xs font-bold border border-amber-400/60 bg-emerald-950 text-amber-100 hover:bg-emerald-900 flex flex-col items-center justify-center gap-1 disabled:opacity-40"
@@ -20427,7 +20299,7 @@ const App: React.FC = () => {
                     </div>
                 )}
 
-                {gameState.screen !== GameScreen.START_MENU && assignmentLetter && showAssignmentLetter && (
+                {gameState.screen !== GameScreen.START_MENU && isTeacherAssignmentActive && assignmentLetter && showAssignmentLetter && (
                             <div
                                 className="assignment-letter-overlay fixed inset-0 z-[10030] flex items-center justify-center bg-black/80 p-2 sm:p-4"
                                 data-gamepad-modal
@@ -20512,9 +20384,6 @@ const App: React.FC = () => {
                                 ) : (
                                     <button
                                         onClick={() => {
-                                            if (assignmentLetterSource === 'selection') {
-                                                setDismissedDailyAssignmentId(assignmentLetter.id);
-                                            }
                                             setStartedDailyAssignmentId(null);
                                             setShowAssignmentLetter(false);
                                             setGameState(prev => ({ ...prev, screen: GameScreen.SUBMISSION }));
