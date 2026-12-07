@@ -33,6 +33,10 @@ try{
    const akariPon=/\/sfx\/mahjong\/magic-akari\/pon\.ogg(?:\?|$)/;
    const forceFallback=route=>route.fulfill({status:404});
    await context.route(akariPon,forceFallback);
+   // These two scenarios explicitly assert the legacy PCM path; with the
+   // complete real-voice roster their Ogg assets need to be unavailable too.
+   await context.route(/\/sfx\/mahjong\/magic-akari\/kan\.ogg(?:\?|$)/,forceFallback);
+   await context.route(/\/sfx\/mahjong\/high-school-warrior\/riichi\.ogg(?:\?|$)/,forceFallback);
    await context.route(/^https?:\/\/(?!127\.0\.0\.1(?::|\/))/,route=>route.abort());
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);

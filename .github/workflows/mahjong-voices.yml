@@ -6,12 +6,25 @@ on:
       - 'src/mini-games/mahjong/**'
       - 'scripts/test-mahjong*.mjs'
       - 'scripts/fixtures/mahjong-voice-entry.tsx'
+      - 'src/services/audioService.ts'
+      - 'docs/mahjong/irodori-voice-manifest.json'
+      - 'public/sfx/mahjong/**/*.ogg'
+      - '.github/workflows/mahjong-voices.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/mini-games/mahjong/**'
+      - 'src/services/audioService.ts'
+      - 'docs/mahjong/irodori-voice-manifest.json'
+      - 'public/sfx/mahjong/**/*.ogg'
+      - 'scripts/test-mahjong*.mjs'
+      - 'scripts/fixtures/mahjong-voice-entry.tsx'
       - '.github/workflows/mahjong-voices.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: mahjong-voices-${{ github.ref }}
+  group: mahjong-voices-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   verify:
