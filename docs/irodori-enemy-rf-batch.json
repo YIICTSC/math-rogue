@@ -7,15 +7,10 @@
   ],
   "round": 2,
   "attempts": 1,
-  "cycle": 94,
+  "cycle": 95,
   "utterances": [
-    "standard-hs_11-defense",
-    "standard-hs_15-defense",
-    "standard-hs_43-attack"
-  ],
-  "reference_anchors": {
-    "ENEMY_HS_11": "standard-hs_11-defense",
-    "ENEMY_HS_15": "standard-hs_15-defense",
-    "ENEMY_HS_43": "standard-hs_43-attack"
-  }
+    "standard-hs_11-defeat",
+    "standard-hs_15-defeat",
+    "standard-hs_43-defense"
+  ]
 }
