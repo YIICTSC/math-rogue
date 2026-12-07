@@ -1,3 +1,5 @@
+import type {IslandReward} from './islandActionFeedback';
+import {IslandRewardBubble} from './IslandRewardBubble';
 import {drawIslandFieldStation2d} from './islandFieldStationView';
 import {HAIR_TONES} from './islandSalonData';
 import {LOOKS} from './islandClothesData';
@@ -253,7 +255,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
   </>;
 }
 
-export default function IslandScene(current:IslandSceneProps){
+export default function IslandScene({reward,...current}:IslandSceneProps&{reward?:IslandReward}){
   const backdrop=useRef(current);
   if(!current.quietBackdrop)backdrop.current=current;
   // A map/planner or notebook uses its own view for live previews and commits. Do not rebuild
@@ -261,11 +263,12 @@ export default function IslandScene(current:IslandSceneProps){
   // The field receives the latest committed scene when the sheet is closed.
   const props=current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current;
   const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
+  const rewardPosition=useRef<HTMLDivElement>(null);
   const [fallback,setFallback]=useState(false);
   live.current=props;
   useEffect(()=>{
     if(fallback||!host.current||!labels.current)return;
-    try{return createIslandScene3d(host.current,labels.current,live.current,()=>live.current,()=>setFallback(true));}
+    try{return createIslandScene3d(host.current,labels.current,live.current,()=>live.current,()=>setFallback(true),()=>rewardPosition.current);}
     catch{
       host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);
     }
@@ -278,5 +281,9 @@ export default function IslandScene(current:IslandSceneProps){
       <div ref={host} className="gi-scene-host"/>
       <div ref={labels} className="gi-scene-labels" aria-hidden="true"/>
     </>}
+    {reward&&<div key={reward.id+':'+fallback} ref={rewardPosition}
+      className={'gi-reward-anchor'+(fallback?' gi-reward-flat':'')}>
+      <IslandRewardBubble reward={reward}/>
+    </div>}
   </div>;
 }

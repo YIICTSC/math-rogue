@@ -1,3 +1,5 @@
+import type {IslandReward} from './islandActionFeedback';
+import {IslandSvgReward} from './IslandRewardBubble';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Apple,Droplets,Shovel,Sprout} from 'lucide-react';
@@ -20,8 +22,8 @@ const notices:Record<OrchardCode,readonly [string,string,string]>={
  stale:['島の記録が変わりました。島を開き直してください。','The save changed. Reopen the island.','きろくが かわったよ。しまを ひらきなおそう。'],
  'save-failed':['保存できなかったため、果樹園も持ち物もそのままです。','Could not save. The orchard and bag are unchanged.','ほぞん できなかったので かじゅえんも もちものも そのままです。'],
 };
-type Props={state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
-export function IslandOrchard({state,lang,onAction,onBack}:Props){
+type Props={reward?:IslandReward;state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
+export function IslandOrchard({state,lang,onAction,onBack,reward}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(ORCHARD_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(ORCHARD_ENTRY),pose=useRef<IslandPoint>(ORCHARD_ENTRY);
@@ -86,6 +88,7 @@ export function IslandOrchard({state,lang,onAction,onBack}:Props){
     <ellipse cy="10" rx="12" ry="5" fill="#526945" opacity=".4"/><circle cy="3" r="9" fill="#2b746b" stroke="#fff0d9" strokeWidth="1.5"/>
     <circle cy="-6" r="7" fill="#f3bc92"/><path d="M-7-8q7-9 14 0l-7 2z" fill="#543b31"/>
    </g>
+   {reward&&<IslandSvgReward reward={reward} x={p.x*40+20} y={Math.max(26,p.z*40+4)}/>}
   </svg>
   <IslandStick disabled={clear} label={L('果樹園を歩く','Walk in the orchard','かじゅえんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
  </div>

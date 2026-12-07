@@ -147,7 +147,7 @@ export interface IslandResident extends IslandPoint {
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
-export interface IslandResult {state:IslandState;message:string;code:IslandResultCode}
+export interface IslandResult {state:IslandState;message:string;code:IslandResultCode;item?:Item}
 const FISH_ITEMS=Object.fromEntries(FISH_IDS.map(id=>[id,{name:FISH_CATALOG[id].names[0],price:FISH_CATALOG[id].price}])) as Record<FishId,{name:string;price:number}>;
 const BUG_ITEMS=Object.fromEntries(INSECT_IDS.map(id=>[id,{name:INSECTS[id].names[0],price:INSECTS[id].price}])) as Record<InsectId,{name:string;price:number}>;
 const SEA_ITEMS=Object.fromEntries(SEA_IDS.map(id=>[id,{name:SEA_CATALOG[id].names[0],price:SEA_CATALOG[id].price}])) as Record<SeaId,{name:string;price:number}>;
@@ -1011,7 +1011,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
     if(state.inventory[target.item]>=LIMIT)return result(state,'full','これ以上は持てません。商店で売ってみよう。');
     const inventory={...state.inventory,[target.item]:state.inventory[target.item]+1};
     const gathered={...state.gathered,[target.id]:getConditions(state).day};
-    return result({...state,inventory,gathered},'gathered',ISLAND_ITEMS[target.item].name+'を手に入れました。');
+    return {...result({...state,inventory,gathered},'gathered',ISLAND_ITEMS[target.item].name+'を手に入れました。'),item:target.item};
   }
   if(target.kind==='shop')return result(state,'shop','こもれび商店へようこそ。持ち物から材料や工作品を売れます。');
   if(target.kind==='hall')return result(state,'hall','島の案内所へようこそ。工作から材料を使って作品を作れます。');

@@ -1,3 +1,4 @@
+import type {IslandActionCue} from '../mini-games/gakuro-island/islandActionFeedback';
 import { PIXEL_RPG_MUSIC, PIXEL_RPG_MUSIC_FALLBACKS, type PixelRpgTrack } from '../mini-games/pixel-rpg/music';
 import { tableMaterialNames, nextMaterialTake, TABLE_MATERIAL_GAIN, materialFallback, type TableMaterial } from './traditionalTableSound';
 import academyBroadcastVoices from '../mini-games/academy-sports/broadcastVoices.generated.json';
@@ -3283,6 +3284,34 @@ class AudioService {
       this.traditionalSoundGeneration++;
       const names = new Set([...this.activeSfxSources.keys(), ...this.activeHtmlSfx.keys()]);
       for (const name of names) if (name.startsWith('traditional-table/')) this.stopActiveSfx(name);
+  }
+
+  /** Short original Island Foley, using the normal SFX volume and mute. */
+  public playIslandAction(cue: IslandActionCue) {
+      this.runSfxWhenReady(() => {
+          const ctx=this.ctx,bus=this.sfxGain;
+          if(!ctx||!bus)return;
+          const t=ctx.currentTime;
+          const tone=(hz:number,offset:number,length:number,shape:OscillatorType='sine',gain=.13)=>
+              this.playOsc(hz,t+offset,length,shape,gain,bus);
+          const foley=(offset:number,length:number,gain:number,shape:'kick'|'snare'|'hat'= 'hat')=>
+              this.playNoise(t+offset,length,gain,shape,bus);
+          switch(cue){
+              case 'wood': tone(152,0,.09,'triangle');tone(220,.046,.07,'triangle',.08);break;
+              case 'stone': tone(480,0,.12,'triangle');tone(1010,.025,.065,'sine',.07);break;
+              case 'pick': foley(0,.055,.065);tone(540,.04,.075);tone(725,.095,.10,'sine',.09);break;
+              case 'dig': foley(0,.105,.12,'snare');tone(170,0,.095,'triangle',.09);tone(660,.10,.11);break;
+              case 'net': foley(0,.082,.105);tone(590,.065,.085);tone(835,.123,.10);break;
+              case 'cast': foley(0,.095,.08);tone(340,.07,.105);tone(210,.13,.095,'sine',.08);break;
+              case 'bite': tone(510,0,.07);tone(295,.048,.095);break;
+              case 'fish': foley(0,.095,.10);tone(465,.025,.10);tone(622,.095,.11);tone(784,.16,.12);break;
+              case 'dive': foley(0,.105,.09,'snare');tone(290,.02,.12);tone(190,.084,.13);break;
+              case 'sea': tone(315,0,.11);tone(530,.064,.105);tone(710,.14,.12,'sine',.10);break;
+              case 'sow': foley(0,.04,.07);tone(305,.025,.08,'triangle',.10);break;
+              case 'water': foley(0,.135,.09);tone(540,.028,.058,'sine',.07);tone(408,.092,.08,'sine',.08);break;
+              case 'harvest': foley(0,.075,.075);tone(523,.03,.095);tone(659,.085,.095);tone(784,.15,.14);break;
+          }
+      }, cue==='bite'?220:450);
   }
 
   /** Original paper foley for the card anthology, on the common SFX/mute bus. */

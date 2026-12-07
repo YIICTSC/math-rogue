@@ -1,3 +1,4 @@
+import type {IslandReward} from './islandActionFeedback';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {BookOpen,DoorOpen,Sprout} from 'lucide-react';
@@ -12,7 +13,7 @@ import type {BedAction} from './farmBed';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import './islandGreenhouse.css';
 
-type Props={state:IslandState;lang:0|1|2;crops:readonly FarmPanelCrop[];notice:string;paused:boolean;lowQuality:boolean;
+type Props={reward?:IslandReward;state:IslandState;lang:0|1|2;crops:readonly FarmPanelCrop[];notice:string;paused:boolean;lowQuality:boolean;
  onBuild:()=>void;onUse:(pos:IslandPoint,id:GreenhouseBedId,action:BedAction)=>void;onStudy:()=>void;onLeave:()=>void};
 const input:Record<string,readonly [number,number]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
 const directions=[
@@ -21,7 +22,7 @@ const directions=[
  {id:'south-west',label:['南西','Southwest','なんせい']},
  {id:'south-east',label:['南東','Southeast','なんとう']},
 ] as const;
-export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave}:Props){
+export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave,reward}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(GREENHOUSE_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [confirm,setConfirm]=useState(false),[bed,setBed]=useState<GreenhouseBedId>();
@@ -98,7 +99,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
    </div>:<button type="button" disabled={paused} data-greenhouse-request onClick={()=>setConfirm(true)}>{L('温室をつくる','Build a greenhouse','おんしつを つくる')}</button>}
    <p role="status">{notice}</p>
   </>:<>
-   <IslandGreenhouseView avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
+   <IslandGreenhouseView reward={reward} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
    <div className="island-greenhouse-beds" role="list" aria-label={L('温室の栽培区画','Greenhouse beds','おんしつの はたけ')}>
     {plots.map(p=><span role="listitem" key={p.id} data-greenhouse-bed={p.id} data-growth-stage={p.stage}>
      <Sprout size={14} aria-hidden="true"/>{labels[p.id]} · {crops.find(c=>c.id===p.crop)?.label[lang]??L('空き','Empty','あき')}

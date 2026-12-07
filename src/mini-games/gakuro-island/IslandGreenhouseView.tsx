@@ -1,3 +1,5 @@
+import type {IslandReward} from './islandActionFeedback';
+import {IslandRewardBubble,IslandSvgReward} from './IslandRewardBubble';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {createClothesMesh} from './islandClothesMesh';
 import {createSalonMesh} from './islandSalonMesh';
@@ -14,9 +16,10 @@ import {CROP_CATALOG} from './farmCatalog';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {GREENHOUSE_ENTRY,GREENHOUSE_SIZE} from './islandGreenhouseData';
 
-type Props={avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];label:string;lowQuality:boolean};
+type Props={reward?:IslandReward;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];label:string;lowQuality:boolean};
 export function IslandGreenhouseView(props:Props){
  const host=useRef<HTMLDivElement>(null),view=useRef<((p:Props)=>void)|null>(null);
+ const rewardPosition=useRef<HTMLDivElement>(null);
  const [ready,setReady]=useState(false),current=useRef(props);current.current=props;
  useEffect(()=>{
   const el=host.current;if(!el||props.lowQuality)return;
@@ -26,6 +29,7 @@ export function IslandGreenhouseView(props:Props){
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');
   renderer.setClearColor('#d9eee2');el.appendChild(renderer.domElement);
   const scene=new T.Scene(),room=new T.Group(),beds=new T.Group(),avatar=new T.Group();scene.add(room,beds,avatar);
+  const rewardVector=new T.Vector3();
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,35);
   // Keep both keyboard axes aligned with the overhead floor plan.
   camera.position.set(3,8.9,11.6);camera.lookAt(3,.28,2.6);
@@ -85,6 +89,12 @@ export function IslandGreenhouseView(props:Props){
    el.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
    el.dataset.roomWear=scarf.visible?(wear??'none'):'none';
    renderer.render(scene,camera);
+   const bubble=rewardPosition.current;
+   if(bubble){
+    rewardVector.set(avatar.position.x,1.35,avatar.position.z).project(camera);
+    bubble.style.transform=`translate3d(${(rewardVector.x+1)*w/2}px,${(1-rewardVector.y)*h/2}px,0)`;
+    bubble.style.visibility='visible';
+   }
   };
   const hero=createIslandIndoorAvatar(()=>{
    native.visible=hero.style!=='model'&&hero.style!=='portrait';
@@ -129,6 +139,8 @@ export function IslandGreenhouseView(props:Props){
      fill={p.stage==='ripe'?CROP_CATALOG[p.crop].color:p.stage==='sprout'?'#5a9e69':'#ffe5a5'}/>}
    </g>)}
    <IslandIndoorMarker avatar={props.avatar} lang={props.lang} x={props.position.x} z={props.position.z} scale={.034}/>
+   {props.reward&&<IslandSvgReward reward={props.reward} x={props.position.x} y={Math.max(.12,props.position.z-.48)} scale={.031}/>}
   </svg>}
+  {webgl&&props.reward&&<div className="gi-reward-anchor" key={props.reward.id} ref={rewardPosition}><IslandRewardBubble reward={props.reward}/></div>}
  </div>;
 }

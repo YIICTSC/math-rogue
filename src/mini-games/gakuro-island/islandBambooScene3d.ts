@@ -26,7 +26,7 @@ async function readModel(name:string,signal:AbortSignal){
  if(signal.aborted){disposeModel(scene);throw Error('Island display closed');}
  return scene;
 }
-export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFallback:()=>void,signal:AbortSignal):Promise<BambooSceneView>{
+export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFallback:()=>void,signal:AbortSignal,rewardAnchor?:()=>HTMLElement|null):Promise<BambooSceneView>{
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(1.4,window.devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;
  const scene=new T.Scene();scene.background=new T.Color('#78c4c7');
@@ -100,12 +100,19 @@ export async function createBambooScene(host:HTMLDivElement,map:BambooMap,onFall
    const p=new T.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse);
    maxX=Math.max(maxX,Math.abs(p.x));maxY=Math.max(maxY,Math.abs(p.y));
   }
+  const rewardVector=new T.Vector3();
   const draw=()=>{
    frame=0;if(ended)return;
    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),ratio=w/h;
    const u=Math.max(maxX+.25,(maxY+.24)*ratio),v=u/ratio;
    camera.left=-u;camera.right=u;camera.bottom=-v;camera.top=v;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);renderer.render(scene,camera);
+   const reward=rewardAnchor?.();
+   if(reward){
+    rewardVector.set(token.position.x,token.position.y+1.02,token.position.z).project(camera);
+    reward.style.transform=`translate3d(${(rewardVector.x+1)*w/2}px,${(1-rewardVector.y)*h/2}px,0)`;
+    reward.style.visibility='visible';
+   }
    host.dataset.bambooDrawCalls=String(renderer.info.render.calls);
   };
   const schedule=()=>{if(!ended&&!frame)frame=requestAnimationFrame(draw);};

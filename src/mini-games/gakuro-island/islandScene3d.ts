@@ -52,7 +52,7 @@ export function islandViewExtent(aspect:number,low:boolean) {
 const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
-  onLost:()=>void) {
+  onLost:()=>void, rewardAnchor?:()=>HTMLElement|null) {
   const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
   const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
   renderer.domElement.className='gi-scene-canvas';
@@ -609,6 +609,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     player.mesh.visible=!showHero&&!ocean?.submerged;hero.root.visible=showHero&&!ocean?.submerged;
     if(ocean)player.mesh.position.y-=.38;
     if(ocean?.submerged)player.label.hidden=true;
+    const reward=rewardAnchor?.();
+    if(reward){
+      vector.set(player.x,player.mesh.position.y+(ocean?.submerged ? .88 : (player.labelHeight??1.12)+.27),player.z).project(camera);
+      reward.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0)';
+      reward.style.visibility=Math.abs(vector.x)>.96||Math.abs(vector.y)>.91?'hidden':'visible';
+    }
     if(showHero){
       hero.root.position.set(player.x,(player.groundY??0)-(ocean ? .41 : 0),player.z);
       hero.root.rotation.y=player.heading;

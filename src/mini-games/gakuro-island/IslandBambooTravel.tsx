@@ -1,3 +1,4 @@
+import type {IslandReward} from './islandActionFeedback';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Leaf,Ship,TreePalm} from 'lucide-react';
 import IslandStick from './IslandStick';
@@ -9,12 +10,12 @@ import './islandBambooTravel.css';
 type Lang=0|1|2;
 type Confirm='return'|'abandon';
 type Props={
- lang:Lang;trip:NonNullable<IslandState['bambooExpedition']['active']>;lowQuality:boolean;
+ reward?:IslandReward;lang:Lang;trip:NonNullable<IslandState['bambooExpedition']['active']>;lowQuality:boolean;
  notice:string;leftBehind:number;onMove:(dx:number,dz:number)=>void;onGather:(id:string)=>void;
  onReturn:(confirm:boolean)=>'done'|'confirm'|'failed';onAbandon:()=>boolean;onSaveAndLeave:()=>void;
 };
 const direction:Record<string,[number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowDown:[0,1],KeyS:[0,1],ArrowRight:[1,0],KeyD:[1,0]};
-export function IslandBambooTravel({lang,trip,lowQuality,notice,leftBehind,onMove,onGather,onReturn,onAbandon,onSaveAndLeave}:Props){
+export function IslandBambooTravel({lang,trip,lowQuality,notice,leftBehind,onMove,onGather,onReturn,onAbandon,onSaveAndLeave,reward}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [confirm,setConfirm]=useState<Confirm|null>(null);
  const map=useMemo(()=>bambooMap(trip.key),[trip.key]);
@@ -53,7 +54,7 @@ export function IslandBambooTravel({lang,trip,lowQuality,notice,leftBehind,onMov
   <header className="island-bamboo-trip-header"><div><p>ISLAND EXPEDITIONS</p><h2><TreePalm size={22}/>{title}</h2></div>
    <button onClick={onSaveAndLeave} disabled={Boolean(confirm)}>{L('保存してタイトルへ','Save and go to title','ほぞんして タイトルへ')}</button></header>
   <div className="island-bamboo-trip-body"><div className="island-bamboo-trip-map">
-   <IslandBambooScene map={map} position={trip.position} gathered={gathered} lowQuality={lowQuality} label={title}/>
+   <IslandBambooScene reward={confirm?undefined:reward} map={map} position={trip.position} gathered={gathered} lowQuality={lowQuality} label={title}/>
   </div><div className="island-bamboo-trip-controls">
    <div><strong><Leaf size={17}/>{L('旅の荷物','Trip cargo','たびの にもつ')} {gathered.size}/{map.harvests.length}</strong><p>{L('採った竹は、帰りの船で木材として持ち帰れます。','Return by boat to bring the bamboo home as wood.','たけは かえりの ふねで もくざいとして もちかえれるよ。')}</p></div>
    <div className="island-bamboo-trip-nav" aria-label={L('移動','Movement','いどう')}>

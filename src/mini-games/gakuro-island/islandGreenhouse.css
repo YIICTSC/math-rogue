@@ -3,7 +3,7 @@
 .island-greenhouse-top{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
 .island-greenhouse-top h3{margin-inline-end:auto}
 .gakuro-island .island-greenhouse-top button{display:inline-flex;align-items:center;gap:.22rem;padding:.3rem .48rem;min-height:44px}
-.island-greenhouse-scene{width:100%;height:clamp(170px,40vh,340px);border-radius:1rem;overflow:hidden;background:#d9eee2;border:1px solid #9ec3ad}
+.island-greenhouse-scene{position:relative;width:100%;height:clamp(170px,40vh,340px);border-radius:1rem;overflow:hidden;background:#d9eee2;border:1px solid #9ec3ad}
 .island-greenhouse-scene svg,.island-greenhouse-webgl,.island-greenhouse-webgl canvas{width:100%;height:100%;display:block}
 .island-greenhouse-webgl[hidden]{display:none}
 .island-greenhouse-beds,.island-greenhouse-cost{display:flex;flex-wrap:wrap;gap:.28rem;margin:.15rem 0}
