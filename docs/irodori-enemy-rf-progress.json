@@ -81748,6 +81748,111 @@
       },
       "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
       "sha256": "3ae9028f322ba7cc9a8417a9179d6c5f4da602f09fa55b22724a347bc925ca27"
+    },
+    "standard-hs_15-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defeat.ogg",
+      "text": "先輩、すみません。",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 523461592,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "先輩、すみません。",
+      "raw": {
+        "passed": true,
+        "transcript": "先輩、すみません。",
+        "reading": "せんぱいすみません",
+        "expected_reading": "せんぱいすみません",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1380506157875061,
+        "peak": 0.8658708333969116,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "先",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.4815901517868042
+          },
+          {
+            "text": "輩、",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.999723881483078
+          },
+          {
+            "text": "す",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9822032451629639
+          },
+          {
+            "text": "み",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9977074861526489
+          },
+          {
+            "text": "ません。",
+            "start": 1.44,
+            "end": 1.72,
+            "probability": 0.9889287352561951
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "先輩、すみません。",
+        "reading": "せんぱいすみません",
+        "expected_reading": "せんぱいすみません",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.11745990067720413,
+        "peak": 0.7225756645202637,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "先",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3845385015010834
+          },
+          {
+            "text": "輩、",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.9996737539768219
+          },
+          {
+            "text": "す",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9806373119354248
+          },
+          {
+            "text": "み",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9977133274078369
+          },
+          {
+            "text": "ません。",
+            "start": 1.44,
+            "end": 1.72,
+            "probability": 0.9893636703491211
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "e645b25ff15990f5c225309ef5dd905fb607db8e1b9d4ceeb915be91a5958465"
     }
   },
   "references": {
@@ -435736,7 +435841,394 @@
       },
       "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
       "sha256": "3ae9028f322ba7cc9a8417a9179d6c5f4da602f09fa55b22724a347bc925ca27"
+    },
+    "standard-hs_11-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_11/defeat.ogg",
+      "text": "負けたか、閉会します…",
+      "speaker": "ENEMY_HS_11",
+      "gender": "female",
+      "seed": 422724039,
+      "seconds": 2.23,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫扇の評議員。外見は紫の扇、上品な制服、評議札を操る役員。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、閉会します…",
+      "raw": {
+        "passed": false,
+        "transcript": "負けたか、迴回しまーす!",
+        "reading": "まけたかかいまわしまーす",
+        "expected_reading": "まけたかへいかいします",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.14691637456417084,
+        "peak": 0.8156952857971191,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9260348677635193
+          },
+          {
+            "text": "け",
+            "start": 0.3,
+            "end": 0.38,
+            "probability": 0.9994770884513855
+          },
+          {
+            "text": "た",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.9986670017242432
+          },
+          {
+            "text": "か、",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.9971281886100769
+          },
+          {
+            "text": "迴",
+            "start": 0.84,
+            "end": 1.24,
+            "probability": 0.45069313794374466
+          },
+          {
+            "text": "回",
+            "start": 1.24,
+            "end": 1.48,
+            "probability": 0.46576932072639465
+          },
+          {
+            "text": "しま",
+            "start": 1.48,
+            "end": 1.86,
+            "probability": 0.628596305847168
+          },
+          {
+            "text": "ー",
+            "start": 1.86,
+            "end": 2.1,
+            "probability": 0.8579559922218323
+          },
+          {
+            "text": "す!",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.9964638352394104
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.1,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "負けたか、迴回しまーす!",
+        "reading": "まけたかかいまわしまーす",
+        "expected_reading": "まけたかへいかいします",
+        "exact": false,
+        "duration": 2.23,
+        "rms": 0.1110968142747879,
+        "peak": 0.6296112537384033,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.9395994246006012
+          },
+          {
+            "text": "け",
+            "start": 0.3,
+            "end": 0.38,
+            "probability": 0.9994989633560181
+          },
+          {
+            "text": "た",
+            "start": 0.38,
+            "end": 0.58,
+            "probability": 0.9985849857330322
+          },
+          {
+            "text": "か、",
+            "start": 0.58,
+            "end": 0.82,
+            "probability": 0.9968649744987488
+          },
+          {
+            "text": "迴",
+            "start": 0.84,
+            "end": 1.26,
+            "probability": 0.4295891970396042
+          },
+          {
+            "text": "回",
+            "start": 1.26,
+            "end": 1.5,
+            "probability": 0.49620169401168823
+          },
+          {
+            "text": "しま",
+            "start": 1.5,
+            "end": 1.86,
+            "probability": 0.6690165400505066
+          },
+          {
+            "text": "ー",
+            "start": 1.86,
+            "end": 2.1,
+            "probability": 0.8299249410629272
+          },
+          {
+            "text": "す!",
+            "start": 2.1,
+            "end": 2.2,
+            "probability": 0.9964473843574524
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "e3787b264cb27cdd4bdaa65f7d10a9f18e662c792b9979c476310111b7c7cff4",
+      "sha256": "2f032d40f59a06d16bd61335b421fb7917307901b4f7be0eccdfec8207e989b7"
+    },
+    "standard-hs_15-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defeat.ogg",
+      "text": "先輩、すみません。",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 523461592,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "先輩、すみません。",
+      "raw": {
+        "passed": true,
+        "transcript": "先輩、すみません。",
+        "reading": "せんぱいすみません",
+        "expected_reading": "せんぱいすみません",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.1380506157875061,
+        "peak": 0.8658708333969116,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "先",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.4815901517868042
+          },
+          {
+            "text": "輩、",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.999723881483078
+          },
+          {
+            "text": "す",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9822032451629639
+          },
+          {
+            "text": "み",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9977074861526489
+          },
+          {
+            "text": "ません。",
+            "start": 1.44,
+            "end": 1.72,
+            "probability": 0.9889287352561951
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "先輩、すみません。",
+        "reading": "せんぱいすみません",
+        "expected_reading": "せんぱいすみません",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.11745990067720413,
+        "peak": 0.7225756645202637,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "先",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3845385015010834
+          },
+          {
+            "text": "輩、",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.9996737539768219
+          },
+          {
+            "text": "す",
+            "start": 1.24,
+            "end": 1.32,
+            "probability": 0.9806373119354248
+          },
+          {
+            "text": "み",
+            "start": 1.32,
+            "end": 1.44,
+            "probability": 0.9977133274078369
+          },
+          {
+            "text": "ません。",
+            "start": 1.44,
+            "end": 1.72,
+            "probability": 0.9893636703491211
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "e645b25ff15990f5c225309ef5dd905fb607db8e1b9d4ceeb915be91a5958465"
+    },
+    "standard-hs_43-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_43/defense.ogg",
+      "text": "レンズで受ける。",
+      "speaker": "ENEMY_HS_43",
+      "gender": "female",
+      "seed": 1074692540,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "レンズで受ける。",
+      "raw": {
+        "passed": false,
+        "transcript": "フェンズで受ける",
+        "reading": "ふぇんずでうける",
+        "expected_reading": "れんずでうける",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.15411308407783508,
+        "peak": 1.009159803390503,
+        "clip_fraction": 0.0001122754491017964,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.17045973241329193
+          },
+          {
+            "text": "ェ",
+            "start": 0.16,
+            "end": 0.28,
+            "probability": 0.6238393187522888
+          },
+          {
+            "text": "ン",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9762366414070129
+          },
+          {
+            "text": "ズ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.8847380876541138
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9541212320327759
+          },
+          {
+            "text": "受",
+            "start": 0.8,
+            "end": 1.06,
+            "probability": 0.960189938545227
+          },
+          {
+            "text": "ける",
+            "start": 1.06,
+            "end": 1.28,
+            "probability": 0.9942553639411926
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "フェンズで受ける",
+        "reading": "ふぇんずでうける",
+        "expected_reading": "れんずでうける",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.12342123687267303,
+        "peak": 0.7975666522979736,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.16,
+            "probability": 0.15866222977638245
+          },
+          {
+            "text": "ェ",
+            "start": 0.16,
+            "end": 0.28,
+            "probability": 0.7581570744514465
+          },
+          {
+            "text": "ン",
+            "start": 0.28,
+            "end": 0.4,
+            "probability": 0.9776931405067444
+          },
+          {
+            "text": "ズ",
+            "start": 0.4,
+            "end": 0.54,
+            "probability": 0.9021353125572205
+          },
+          {
+            "text": "で",
+            "start": 0.54,
+            "end": 0.8,
+            "probability": 0.9712415933609009
+          },
+          {
+            "text": "受",
+            "start": 0.8,
+            "end": 1.08,
+            "probability": 0.9668517708778381
+          },
+          {
+            "text": "ける",
+            "start": 1.08,
+            "end": 1.28,
+            "probability": 0.9944726824760437
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "sha256": "0060ee14987cce44090f33f2f4927406bcdf76bb2fe52efe355e441c4f6aa27a"
     }
   },
-  "remaining": 354
+  "remaining": 353
 }
