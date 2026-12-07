@@ -1,6 +1,7 @@
 // Mechanical sprite extraction only: all illustrated pixels originate in ImageGen.
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
+import {writeMahjongTileBounds} from './measure-mahjong-tile-bounds.mjs';
 const root = 'public/sprites/mahjong';
 await fs.mkdir(`${root}/tiles`, { recursive: true });
 const baseKeys = [...Array.from({ length: 9 }, (_, i) => `m${i + 1}`), ...Array.from({ length: 9 }, (_, i) => `p${i + 1}`), ...Array.from({ length: 9 }, (_, i) => `s${i + 1}`), ...Array.from({ length: 7 }, (_, i) => `z${i + 1}`), 'star', 'back'];
@@ -51,4 +52,5 @@ for (const [file, columns, rows, keys, include] of sheets) {
   }
 }
 await fs.writeFile(`${root}/tile-provenance.json`, JSON.stringify(manifest, null, 2) + '\n');
+await writeMahjongTileBounds();
 console.log(`Prepared ${Object.keys(manifest).length} ImageGen tile sprites.`);

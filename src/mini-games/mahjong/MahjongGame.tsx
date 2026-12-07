@@ -13,6 +13,7 @@ import { bankHint, bossRule, classify, createRogue, PATTERNS, RELICS, Rogue, Rog
 import {speakAuthoredConversation,unlockConversationSpeech} from '../../rpg/conversationSpeech';
 import {MAHJONG_DECLARATIONS,mahjongVoiceProfile,readMahjongHero,writeMahjongHero,type MahjongHero} from './mahjongVoices';
 import {MahjongHeroPortrait,MahjongHeroSetup,mahjongHeroName} from './MahjongHero';
+import { MAHJONG_TILE_FACE_BOUNDS } from './tileFaceBounds';
 import './mahjong.css';
 
 const SAVE = 'learning_rogue_mahjong_expedition_v2';
@@ -38,7 +39,15 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
   const previousRankedPhase = useRef<Rogue['phase'] | null>(null);
   const nameOf = (seat: number) => seat === 0 ? mahjongHeroName(hero,languageMode) : `CPU ${seat}`;
   const label = (t: Tile) => t.type >= 34 ? tr(FLOWERS[t.type - 34]) : languageMode === 'ENGLISH' ? t.type < 27 ? `${t.type % 9 + 1} ${['Characters', 'Dots', 'Bamboo'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : languageMode === 'HIRAGANA' ? t.type < 27 ? `${t.type % 9 + 1}${['まん', 'ぴん', 'そー'][Math.floor(t.type / 9)]}` : tr(HONORS[t.type - 27]) : tileName(t.type);
-  const art = (t: Tile, small = false) => <span className={`mj-tile-art ${small ? 'mj-tile-small' : ''} ${t.foil ? 'mj-foil' : ''}`}><img draggable={false} src={assetUrl(`sprites/mahjong/tiles/${t.type >= 34 ? `f${t.type - 33}` : tileKey(t.type)}.webp`)} alt="" />{t.foil && <span className="mj-foil-star" aria-hidden="true">✦</span>}</span>;
+  const tileArt = (key: string, small = false, foil = false) => {
+    const [left, top, width, height] = MAHJONG_TILE_FACE_BOUNDS[key] ?? [0, 0, 128, 176];
+    const crop = { left: `${-left * 100 / width}%`, top: `${-top * 100 / height}%`, width: `${12800 / width}%`, height: `${17600 / height}%` };
+    return <span className={`mj-tile-art ${small ? 'mj-tile-small' : ''} ${foil ? 'mj-foil' : ''}`}>
+      <span className="mj-tile-face"><img draggable={false} src={assetUrl(`sprites/mahjong/tiles/${key}.webp`)} style={crop} alt="" /></span>
+      {foil && <span className="mj-foil-star" aria-hidden="true">✦</span>}
+    </span>;
+  };
+  const art = (t: Tile, small = false) => tileArt(t.type >= 34 ? `f${t.type - 33}` : tileKey(t.type), small, t.foil);
   const openMode = (next: Mode, resume = false) => {
     speech.current?.abort();seenDeclaration.current=0;
     setSelection([]); setRiichi(false); notified.current = false;
@@ -120,7 +129,7 @@ export default function MahjongGame({ onBack, languageMode = 'JAPANESE', onMissi
     const p = table.players[seat];
     return <section className={`mj-seat mj-seat-${position} ${table.turn === seat && !['result', 'finished'].includes(table.phase) ? 'is-turn' : ''}`} aria-label={nameOf(seat)}>
       <div className="mj-seat-title">{seat===0&&<MahjongHeroPortrait hero={hero}/>}<b>{tr(HONORS[seatWind(table, seat) - 27])} · {nameOf(seat)}</b><strong>{p.points.toLocaleString()}</strong>{Boolean(p.riichi) && <em>{tr('リーチ')}</em>}</div>
-      {seat !== 0 && <div className="mj-hidden-hand" aria-label={`${tr('手牌')} ${p.hand.length}`}><img src={assetUrl('sprites/mahjong/tiles/back.webp')} alt="" /><span>×{p.hand.length}</span></div>}
+      {seat !== 0 && <div className="mj-hidden-hand" aria-label={`${tr('手牌')} ${p.hand.length}`}>{tileArt('back', true)}<span>×{p.hand.length}</span></div>}
       <div className="mj-river" aria-label={tr('捨て牌')}>{p.river.map(r => <span key={r.tile.id} title={label(r.tile)} className={`${r.called ? 'was-called' : ''} ${r.riichi ? 'was-riichi' : ''}`}>{art(r.tile, true)}</span>)}</div>
       {p.melds.length > 0 && <div className="mj-open-melds" aria-label={tr('固定面子')}>{p.melds.map((m, i) => <div key={i}>{m.tiles.map(t => <span title={label(t)} key={t.id}>{art(t, true)}</span>)}<small>{tr(m.kind === 'chi' ? 'チー' : m.kind === 'pon' ? 'ポン' : 'カン')}</small></div>)}</div>}
     </section>;

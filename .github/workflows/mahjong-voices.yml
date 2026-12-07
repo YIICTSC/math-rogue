@@ -36,3 +36,5 @@ jobs:
       - run: node scripts/test-mahjong-voices.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-mahjong-voices-browser.mjs
+      - run: node scripts/measure-mahjong-tile-bounds.mjs --check
+      - run: node scripts/test-mahjong-tile-alignment.mjs
