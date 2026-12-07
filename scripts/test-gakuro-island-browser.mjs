@@ -225,25 +225,28 @@ try{
  assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
  const walkTo=async target=>{
    const path=await page.evaluate(async target=>{
-     const {canWalk,getIsland,getResidents,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {canWalk,getIsland,getIslandForState,getResidents,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
      const {farmPlots}=await import('/src/mini-games/gakuro-island/farm.ts');
-     const {enterHome}=await import('/src/mini-games/gakuro-island/home.ts');
+     const {enterHome,homeEntrance}=await import('/src/mini-games/gakuro-island/home.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
-     const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)),map=getIsland(save.seed);
+     const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY));
+     const map=target==='home-side'?getIslandForState(save):getIsland(save.seed);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
+     const doorway=target==='home-side'?homeEntrance(save):null;
+     const isDoor=(x,z)=>doorway?.x===x&&doorway.z===z;
      const queue=[[x,z,[]]],seen=new Set([x+','+z]);
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if(target==='home'&&enterHome(simulated))return keys;
+       if(target==='home-side'&&!isDoor(px,pz)&&enterHome(simulated))return keys;
        if(target==='resident'&&getResidents(simulated).some(e=>Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))return keys;
        if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
-         if(!seen.has(id)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
+         if(!seen.has(id)&&!isDoor(px+dx,pz+dz)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
        }
      }
      return null;
@@ -605,8 +608,7 @@ try{
  if(await quality.isChecked())await quality.uncheck();
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
- await walkTo('home');
- const outdoor=await pos(),savedEnergyBeforeTent=await energy();
+ const beforeTentApproach=await pos(),savedEnergyBeforeTent=await energy();
  // This scenario follows a deliberately lost museum WebGL context, several
  // other rooms and a quality change. Start the tent stage with a fresh
  // browser on the real persisted island, as when a player returns later.
@@ -621,9 +623,20 @@ try{
  await page.clock.setFixedTime(islandNow);
  await page.goto(url);card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  await chooseIsland();await page.getByRole('button',{name:/つづきから/}).tap();
- assert.equal(await pos(),outdoor,'Outdoor tile survives a fresh browser before entering the tent');
+ assert.equal(await pos(),beforeTentApproach,'Outdoor tile survives a fresh browser before approaching the tent');
  assert.equal(await energy(),savedEnergyBeforeTent,'Earned energy and crafting costs survive the fresh browser');
+ // The exact doorstep is itself the automatic doorway. Exercise the explicit
+ // touchscreen entry from a neighboring tile, without triggering that route.
+ await walkTo('home-side');
+ const outdoor=await pos();
  const openTent=page.locator('[data-island-enter-home]');
+ const homeDoor=await page.evaluate(async()=>{
+  const {ISLAND_SAVE_KEY,readIslandSave}=await import('/src/mini-games/gakuro-island/engine.ts');
+  const {homeEntrance}=await import('/src/mini-games/gakuro-island/home.ts');
+  const {x,z}=homeEntrance(readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)));
+  return x+','+z;
+ });
+ assert.notEqual(outdoor,homeDoor,'The explicit entry button is tested without stepping into the automatic doorway');
  await openTent.tap();
  const home=page.getByRole('dialog',{name:'マイテント'});
  await home.locator('[data-island-home-renderer=webgl] canvas').waitFor();
