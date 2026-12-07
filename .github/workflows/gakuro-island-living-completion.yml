@@ -80,6 +80,21 @@ jobs:
           path: ${{ runner.temp }}/island-bridge-plan-proof/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify saved artwork on paths and in mixed construction
+        run: |
+          node scripts/test-gakuro-island-path-inlays.mjs
+          PATH_INLAY_LANG=ja QA_OUTPUT="$RUNNER_TEMP/island-path-inlays/ja" node scripts/test-gakuro-island-path-inlays-browser.mjs
+          CIVIC_FALLBACK=1 PATH_INLAY_LANG=en QA_OUTPUT="$RUNNER_TEMP/island-path-inlays/en" node scripts/test-gakuro-island-path-inlays-browser.mjs
+          CIVIC_FALLBACK=1 PATH_INLAY_LANG=hi QA_OUTPUT="$RUNNER_TEMP/island-path-inlays/hi" node scripts/test-gakuro-island-path-inlays-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-path-inlay-proof
+          path: ${{ runner.temp }}/island-path-inlays/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk

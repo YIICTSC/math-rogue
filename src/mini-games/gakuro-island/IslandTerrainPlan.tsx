@@ -1,3 +1,5 @@
+import {PathInlayToggle} from './PathInlayToggle';
+import {findPathInlay} from './islandPathInlays';
 import {OUTDOOR_FIXTURE_NAMES} from './IslandOutdoorPanel';
 import type {IslandOutdoorFixtureId} from './islandOutdoorTopology';
 import {useMemo,useState} from 'react';
@@ -12,7 +14,7 @@ import {getTerrainPlanBridges,type TerrainPlanBridge} from './islandTerrainPlanB
 import './islandPathPanel.css';
 
 type Tool='pave'|'unpath'|'dig'|'fill'|'raise'|'lower'|'channel'|'unchannel'|'place'|'rotate'|'remove'|'fall-build'|'fall-remove'|'slope'|'stairs'|'unaccess';
-type Cell={point:{x:number;z:number};tool:Tool;style:PathStyle;fixture:IslandOutdoorFixtureId;uphill:Direction};
+type Cell={point:{x:number;z:number};tool:Tool;style:PathStyle;design?:string;fixture:IslandOutdoorFixtureId;uphill:Direction};
 const advanced:readonly Tool[]=['fall-build','fall-remove','slope','stairs','unaccess'];
 const directions=[
  {dx:0,dz:-1,labels:['北 ↑','North ↑','きた ↑']},
@@ -44,6 +46,7 @@ export function islandTerrainPlanMessage(code:string,lang:0|1|2){
  if(code==='locked-style')return L('この舗装は暮らし相談で解放できます。','Unlock this paving at the guide hall.','この みちは くらしそうだんで つかえるよ。');
  if(code==='would-block')return L('通り道をふさぐため、この工事はできません。','This edit would block a route.','とおりみちが ふさがるから、ここでは こうじ できないよ。');
  if(code==='occupied')return L('このマスには建物や設備があります。','A building or fixture already occupies this tile.','この マスには たてものか どうぐが あるよ。');
+ if(code==='design-limit')return L('使える柄は24種類までです。','Up to 24 different designs can be used.','がらは 24しゅるいまで つかえるよ。');
  if(code==='too-far')return L('工事するマスの近くへ移動してください。','Move closer to the tile.','こうじする マスの そばに いこう。');
  if(code==='history-conflict')return L('この場所が変わったため工事履歴を使えません。','The site has changed; this edit cannot be replayed.','ばしょが かわったから、きろくを つかえないよ。');
  if(code==='already-placed')return L('すでに坂か階段があります。','A slope or stairs already exists.','もう さかか かいだんが あるよ。');
@@ -51,9 +54,9 @@ export function islandTerrainPlanMessage(code:string,lang:0|1|2){
  if(code==='remove-fall-first')return L('先に水路の滝を撤去してください。','Remove the waterfall first.','さきに たきを とりのぞこう。');
  return L('この工事は安全にできません。場所と順番を見直してください。','This edit is not safe. Check the tiles and order.','あんぜんに こうじ できないよ。ばしょや じゅんばんを かえよう。');
 }
-type Props={state:IslandState;lang:0|1|2;history:TerrainPlanHistory;blocked:boolean;notice:string;
+type Props={state:IslandState;lang:0|1|2;design?:string;history:TerrainPlanHistory;blocked:boolean;notice:string;
  onApply:(ops:readonly TerrainPlanOp[]|'undo'|'redo')=>boolean;onStudy:()=>void;onBack:()=>void};
-export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onStudy,onBack}:Props){
+export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onApply,onStudy,onBack}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [fixture,setFixture]=useState<IslandOutdoorFixtureId>('outdoor-bench');
  const [direction,setDirection]=useState(0);
@@ -61,11 +64,12 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
  const bridges=useMemo(()=>getTerrainPlanBridges(state),[state]);
  const [fall,setFall]=useState<{point:Cell['point'];mode:WaterfallAction}>();
  const [tool,setTool]=useState<Tool>('pave'),[style,setStyle]=useState<PathStyle>('dirt'),[cells,setCells]=useState<Cell[]>([]),[fill,setFill]=useState(false);
+ const [useDesign,setUseDesign]=useState(false);
  const ops=useMemo(()=>{
   const result:TerrainPlanOp[]=[],channel=cells.filter(c=>c.tool==='channel');
-  for(const {point,tool,style,fixture,uphill} of cells){
+  for(const {point,tool,style,design,fixture,uphill} of cells){
    if(tool==='channel'){if(key(channel[0].point)===key(point))result.push({kind:'channel',mode:'dig',cells:channel.map(c=>c.point)});}
-   else if(tool==='pave'||tool==='unpath')result.push({kind:'path',point,style:tool==='pave'?style:null});
+   else if(tool==='pave'||tool==='unpath')result.push({kind:'path',point,style:tool==='pave'?style:null,design});
    else if(tool==='dig'||tool==='fill')result.push({kind:'pond',point,mode:tool});
    else if(tool==='place')result.push({kind:'outdoor',mode:tool,point,fixture});
    else if(tool==='rotate'||tool==='remove')result.push({kind:'outdoor',mode:tool,point});
@@ -97,7 +101,7 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
   const fixture=s.outdoorFixtures?.find(f=>f.x===p.x&&f.z===p.z);
   if(fixture)return OUTDOOR_FIXTURE_NAMES[fixture.fixture][lang]+(fixture.rotation?' · '+fixture.rotation*90+'°':'');
   const path=s.customPaths[key(p)];
-  if(path)return PATH_STYLES[path].names[lang];
+  if(path)return PATH_STYLES[path].names[lang]+(findPathInlay(s.pathInlays,key(p))?' · '+L('マイデザイン','My Design','まいでざいん'):'');
   if(isIslandChannelTile(s,p))return L('水路','Channel','すいろ');
   if(isIslandPondTile(s,p))return L('池','Pond','いけ');
   if(isIslandHighlandTile(s,p))return L('高台','Highland','たかだい');
@@ -124,6 +128,7 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
    {tool==='place'&&<label>{L('屋外設備','Outdoor fixture','そとの どうぐ')} <select value={fixture} onChange={e=>setFixture(e.target.value as IslandOutdoorFixtureId)} data-terrain-fixture>
     {(Object.keys(OUTDOOR_FIXTURE_NAMES) as IslandOutdoorFixtureId[]).map(id=><option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}</select></label>}
   </div>
+  {tool==='pave'&&<PathInlayToggle pixels={design} enabled={useDesign} onChange={()=>setUseDesign(v=>!v)} lang={lang} blocked={blocked}/>}
   <details className="island-terrain-landmark-tools" data-terrain-advanced onToggle={e=>{if(!e.currentTarget.open&&advanced.includes(tool))setTool('pave');}}>
    <summary>{L('滝・坂・階段の工事','Waterfalls, slopes and stairs','たき・さか・かいだんの こうじ')}</summary>
    <div className="island-path-tools" role="group" aria-label={L('滝と高台への通路','Waterfall and highland tools','たきと たかだいの こうじ')}>
@@ -168,7 +173,7 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
       aria-label={`${x}, ${z} · ${here?L('足元','You','あしもと'):before}${change?' · '+change:''}`}
       onClick={()=>{
        if(tool==='fall-build'||tool==='fall-remove'){setFall(old=>old&&key(old.point)===id&&old.mode===tool?undefined:{point:p,mode:tool});return;}
-       setCells(old=>c?old.filter(t=>key(t.point)!==id):[...old,{point:p,tool,style,fixture,uphill:directions[direction]??directions[0]}]);
+       setCells(old=>c?old.filter(t=>key(t.point)!==id):[...old,{point:p,tool,style,fixture,uphill:directions[direction]??directions[0],design:tool==='pave'&&useDesign?design:undefined}]);
       }}>
       <span className="island-path-stencil-swatch" style={{background:color}}/>
       <small>{here?L('足元','You','あしもと'):before}</small>

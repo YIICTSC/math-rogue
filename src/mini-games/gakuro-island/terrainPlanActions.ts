@@ -15,7 +15,7 @@ import type {PathStyle} from './islandPathCatalog';
 
 export const TERRAIN_PLAN_LIMIT=8;
 export type TerrainPlanOp=
- |{kind:'path';point:IslandPoint;style:PathStyle|null}
+ |{kind:'path';point:IslandPoint;style:PathStyle|null;design?:string}
  |{kind:'pond';point:IslandPoint;mode:'dig'|'fill'}
  |{kind:'highland';point:IslandPoint;mode:'raise'|'lower'}
  |{kind:'channel';cells:readonly IslandPoint[];mode:'dig'|'fill'}
@@ -55,7 +55,7 @@ export function terrainPlanOpPoints(op:TerrainPlanOp):readonly IslandPoint[]{
 function stage(s:IslandState,op:TerrainPlanOp){
  switch(op.kind){
   case 'outdoor':{const r=editIslandOutdoor(s,createIslandOutdoorHistory(),op.mode==='place'?{kind:op.mode,point:op.point,fixture:op.fixture}:{kind:op.mode,point:op.point});return {...r,step:{kind:op.kind,history:r.history} as Step};}
-  case 'path':{const r=editIslandPathPlan(s,createIslandPathHistory(),[{position:op.point,style:op.style}]);return {...r,step:{kind:op.kind,history:r.history} as Step};}
+  case 'path':{const r=editIslandPathPlan(s,createIslandPathHistory(),[{position:op.point,style:op.style,design:op.design}]);return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'pond':{const r=recordIslandPondEdit(s,createIslandPondHistory(),op.point,op.mode);return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'highland':{const r=editIslandHighlands(s,createIslandHighlandHistory(),[op.point],op.mode);return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'bridge':{

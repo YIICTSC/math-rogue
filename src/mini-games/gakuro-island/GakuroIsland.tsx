@@ -144,6 +144,8 @@ import {canUseIslandFieldStation,islandFieldStations,islandFieldStationWorld} fr
 import {IslandLearningBoard} from './IslandLearningBoard';
 import {IslandLearningBoardVisual} from './IslandLearningBoardVisual';
 import {islandDesignFlagKey,loadIslandDesignFlag} from './islandDesignFlagData';
+import {loadIslandDesign} from './islandDesignCanvasData';
+import {validPathInlay} from './islandPathInlays';
 import {collectIslandSeasonalPickup,getIslandSeasonalPickups,nearbyIslandSeasonalPickup,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalPickups';
 import {isStaleIslandSeasonalLedger} from './islandSeasonalLedger';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -612,6 +614,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const pathHistory=useRef(createIslandPathHistory());
  const [pathStencil,setPathStencil]=useState<IslandPathStencil>([]);
  const [pathTarget,setPathTarget]=useState<IslandPoint|null>(null),[pathTool,setPathTool]=useState<IslandPathTool>('stone');
+ const [pathDesign,setPathDesign]=useState<string>(),[usePathDesign,setUsePathDesign]=useState(false);
  const [confirmHomeUpgrade,setConfirmHomeUpgrade]=useState(false);
  const [homeSession,setHomeSession]=useState<HomeSession|null>(null);
  const [neighborHome,setNeighborHome]=useState(0);
@@ -718,8 +721,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
  const houseBuilt=state?.homeLevel===1;
- const pathLayout=useMemo(()=>state?islandPaths(state):[],[state?.seed,state?.customPaths]);
- const pathTargetValid=state&&pathTarget&&panel==='paths'?previewIslandPath(state,pathTarget,pathTool==='remove'?null:pathTool,true):null;
+ const pathLayout=useMemo(()=>state?islandPaths(state):[],[state?.seed,state?.customPaths,state?.pathInlays]);
+ const pathTargetValid=state&&pathTarget&&panel==='paths'?previewIslandPath(state,pathTarget,pathTool==='remove'?null:pathTool,true,usePathDesign&&pathTool!=='remove'?pathDesign:undefined):null;
  const pathCursor=pathTarget&&pathTargetValid?{...pathTarget,style:pathTool,valid:Boolean(state&&!isIslandPondTile(state,pathTarget)&&!isIslandChannelTile(state,pathTarget)&&!isIslandOutdoorOccupied(state,pathTarget)&&!isIslandHighlandTile(state,pathTarget)&&(pathTargetValid.code==='placeable'||pathTargetValid.code==='removable'))}:undefined;
  const homeAnchor=state?homeEntrance(state):undefined;
  const canOpenMail=Boolean(state&&!cast&&!dive&&mailboxAvailable(state));
@@ -1741,10 +1744,18 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      L('橋づくりを1つやり直しました。','Redid one bridge edit.','はしづくりを ひとつ やりなおしたよ。'));
  };
  const pondConflict=()=>L('池があるため、この場所は変更できません。','An existing pond prevents this change.','いけが あるから、ここは かえられないよ。');
+ const capturePathDesign=(base:IslandState)=>{
+   let design:string|undefined;
+   try{
+    const saved=loadIslandDesign(window.localStorage,base);
+    if(saved.code==='loaded'&&validPathInlay(saved.pixels))design=saved.pixels;
+   }catch{/* Browser storage may be disabled. Ordinary paving is still available. */}
+   setPathDesign(design);setUsePathDesign(false);
+ };
  const openTerrainPlan=()=>{
    const base=current.current;
    if(phase!=='field'||panel!=='map'||!base||bridgeBlocked(base)||!islandConstructionToolUnlocked(base.constructionTutorial,'terrainPlan'))return;
-   clearControls();resetPose();setMessage('');setPanel('terrainPlan');
+   capturePathDesign(base);clearControls();resetPose();setMessage('');setPanel('terrainPlan');
  };
  const changeTerrainPlan=(work:readonly TerrainPlanOp[]|'undo'|'redo')=>{
    const base=current.current;
@@ -1914,13 +1925,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const openPaths=()=>{
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current||!islandConstructionToolUnlocked(base.constructionTutorial,'paths'))return;
-   clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
+   capturePathDesign(base);clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
  };
  const changePathHistory=(action:'edit'|'paste'|'undo'|'redo',points?:readonly IslandPoint[])=>{
    const base=current.current;if(!base||panel!=='paths'||!pathTarget||studyAt.current!==null)return false;
    const history=pathHistory.current;
    const style=pathTool==='remove'?null:pathTool;
-   const operation=action==='paste'?pasteIslandPathStencil(base,history,pathStencil):action==='edit'?(points?editIslandPathBatch(base,history,points,style):editIslandPath(base,history,pathTarget,style)):
+   const design=style!==null&&usePathDesign?pathDesign:undefined;
+   const operation=action==='paste'?pasteIslandPathStencil(base,history,pathStencil):action==='edit'?(points?editIslandPathBatch(base,history,points,style,design):editIslandPath(base,history,pathTarget,style,design)):
      action==='undo'?undoIslandPath(base,history):redoIslandPath(base,history);
    const notices={
      placed:L('道を敷きました。','Path laid.','みちを つくったよ。'),
@@ -1941,7 +1953,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
      return true;
    }else{
-     const failure=operation.code==='locked-style'?L('案内所の暮らし相談で使えるようになります。','Unlock this style at the guide hall consultation.','あんないじょの くらしそうだんで つかえるように なるよ。'):
+     const failure=operation.code==='design-limit'?L('使える柄は24種類までです。','Up to 24 different designs can be used.','がらは 24しゅるいまで つかえるよ。'):
+       operation.code==='locked-style'?L('案内所の暮らし相談で使えるようになります。','Unlock this style at the guide hall consultation.','あんないじょの くらしそうだんで つかえるように なるよ。'):
        operation.code==='too-far'?L('対象のマスに近づいてください。','Move closer to the target tile.','その マスの そばに いこう。'):
        operation.code==='energy-full'||operation.code==='material-full'?L('持ち物やエネルギーに空きが必要です。','You need space for the refund.','もちものや エネルギーに あきが いるよ。'):
        L('今はこの操作をやり直せません。','This edit can’t be changed right now.','いまは この そうさを かえられないよ。');
@@ -2647,7 +2660,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         canUndo={canUndoIslandBridge(bridgeHistory.current)} canRedo={canRedoIslandBridge(bridgeHistory.current)} onUndo={()=>editBridge('undo')} onRedo={()=>editBridge('redo')}/>
       </>}
       {panel==='construction'&&state&&<IslandFacilityConstruction state={state} lang={lang} onBuild={buildFacility} onBack={()=>{setMessage('');setPanel('workshop');}}/>}
-      {panel==='terrainPlan'&&state&&<IslandTerrainPlan state={state} lang={lang} history={terrainPlanHistory.current} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
+      {panel==='terrainPlan'&&state&&<IslandTerrainPlan state={state} lang={lang} design={pathDesign} history={terrainPlanHistory.current} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
        notice={message} onApply={changeTerrainPlan} onStudy={openStudy} onBack={()=>{setMessage('');setPanel('map');}}/>}
       {panel==='ponds'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('ponds')} ponds={state.customPonds} pondPreview={pondSelection}/>
@@ -2694,7 +2707,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={()=>{if(outdoorAction)changeOutdoorHistory(outdoorAction);}}
         onCancel={()=>{setOutdoorDirection(null);setMessage('');}} onBack={()=>{setOutdoorDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
       </>}
-      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
+      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} design={pathDesign} useDesign={usePathDesign} onDesignToggle={()=>{setUsePathDesign(v=>!v);setMessage('');}} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='flowerGarden'&&state&&<IslandFlowerGarden state={state} lowQuality={lowQuality} lang={lang} onAction={actInFlowerGarden} onBack={backFromCivicCounter}/>}
       {panel==='orchard'&&state&&<IslandOrchard reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
       {panel==='cafe'&&state&&<IslandCafe state={state} lang={lang} lowQuality={lowQuality} sound={sound} studyOpen={Boolean(study||facilityNotesOpen)} onServe={serveAtCafe} onBack={closeFacility}/>}

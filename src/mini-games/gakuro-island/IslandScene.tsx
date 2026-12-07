@@ -9,6 +9,7 @@ import {CROP_CATALOG,type CropId} from './farmCatalog';
 import {drawIslandWaterfallMark} from './islandWaterfallMap';
 import {drawIslandSeasonalPickup2d} from './islandSeasonalPickupVisual';
 import {isPatternPath,pathPattern,pathRotation,patternBase} from './islandPathPatterns';
+import {stampPathInlay} from './islandPathInlayCanvas';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {drawHighlandMapCell,drawHighlandMapRamp,highlandVisualCells,highlandVisualEdges,highlandVisualRamp} from './islandHighlandVisual';
 import {drawOutdoorFixture2d,outdoorVisualFixtures} from './islandOutdoorVisual';
@@ -128,7 +129,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
             ctx.beginPath();points.forEach(([dx,dz],i)=>i?ctx.lineTo(dx*unit,dz*unit):ctx.moveTo(dx*unit,dz*unit));
             ctx.closePath();ctx.fillStyle=color;ctx.fill();
           }
-          ctx.restore();continue;
+          ctx.restore();stampPathInlay(ctx,path.design,a,b,.90*unit);continue;
         }
         ctx.fillStyle=path.style==='stone'?'#a4a9af':'#ad7c53';ctx.fillRect(a,b,.90*unit,.90*unit);
         ctx.strokeStyle=path.style==='stone'?'#757d82':'#70452c';ctx.lineWidth=Math.max(1,.055*unit);
@@ -138,7 +139,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }else for(const row of [.225,.45,.675]){
           ctx.moveTo(a,b+row*unit);ctx.lineTo(a+.90*unit,b+row*unit);
         }
-        ctx.stroke();
+        ctx.stroke();stampPathInlay(ctx,path.design,a,b,.90*unit);
       }
       if(pathCursor){
         ctx.strokeStyle=pathCursor.valid?'#228e68':'#b9584c';ctx.lineWidth=Math.max(2,.10*unit);
@@ -245,7 +246,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
   },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels]);
-  return <><canvas className="gi-scene-canvas" data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-channel-2d={channel?.length||undefined} data-island-waterfall-2d={waterfall&&[waterfall.x,waterfall.z,waterfall.dx,waterfall.dz].join(",")} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-access-style={ramp&&(ramp.style??"slope")} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
+  return <><canvas className="gi-scene-canvas" data-island-path-inlays-2d={laidPaths?.filter(p=>p.design).length||undefined} data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-channel-2d={channel?.length||undefined} data-island-waterfall-2d={waterfall&&[waterfall.x,waterfall.z,waterfall.dx,waterfall.dz].join(",")} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-access-style={ramp&&(ramp.style??"slope")} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
     const a=Math.floor((event.clientX-box.left-x)/unit),b=Math.floor((event.clientY-box.top-z)/unit);
