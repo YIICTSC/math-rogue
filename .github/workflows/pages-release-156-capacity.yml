@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -27,8 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "0eb305ccd34656359a9ce9593023d7a9af95f56f"
-          git diff --name-only HEAD^ HEAD | diff -u <(printf '%s\n' .github/workflows/pages-release-156-capacity.yml scripts/measure-pages-release-156.mjs scripts/verify-pages-release-156-voices.mjs) -
+          test "$(git rev-parse HEAD~2)" = "0eb305ccd34656359a9ce9593023d7a9af95f56f"
+          git diff --name-only HEAD~2 HEAD | diff -u <(printf '%s\n' .github/workflows/pages-release-156-capacity.yml scripts/measure-pages-release-156.mjs scripts/pages-partition-island-protection.json scripts/pages-partition-rules.mjs scripts/smoke-split-pages.mjs scripts/stage-pages-partition.mjs scripts/verify-pages-release-156-voices.mjs) -
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build with current Pages flags
@@ -57,14 +57,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export AUDIT_INPUT_SHA="$(git rev-parse HEAD^)"
+          export AUDIT_INPUT_SHA="$(git rev-parse HEAD~2)"
           node scripts/measure-pages-release-156.mjs dist | tee pages-release-156-capacity.json
           node scripts/verify-pages-release-156-voices.mjs dist | tee pages-release-156-voices.json
           node -e "const a=require('./pages-release-156-capacity.json');const b=require('./pages-release-156-voices.json');if(a.total!==b.diskBytes||a.fileCount!==b.fileCount)throw Error('Independent total mismatch')"
+      - name: Build two isolated verification copies and preserve the entire source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/stage-pages-partition.mjs dist "$RUNNER_TEMP/pages-release-156-split" | tee pages-release-156-split.json
+          node scripts/verify-web-startup-budget.mjs "$RUNNER_TEMP/pages-release-156-split/primary"
+          node scripts/verify-pages-release-156-voices.mjs dist > original-release-156-verification.json
+          diff -u pages-release-156-voices.json original-release-156-verification.json
+      - name: Exercise actual Pages build under primary-only then offline conditions
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 150s node scripts/smoke-split-pages.mjs "$RUNNER_TEMP/pages-release-156-split" | tee pages-release-156-split-browser.log
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: pages-release-156-audit
           path: |
             pages-release-156-capacity.json
             pages-release-156-voices.json
+            pages-release-156-split.json
+            pages-release-156-split-browser.log
           retention-days: 7

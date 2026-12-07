@@ -1,0 +1,315 @@
+{
+  "sourceMain": "bb7c282457252a7fd13cdf5fa2009ae1f0ed7019",
+  "sourceManifestVersion": "89b9ff05061fcd89",
+  "sourceManifestSha256": "55c93ff8c4f5015826823f2dcaef6f28cf07714301aeeab09a26b256609a9cb0",
+  "entries": [
+    {
+      "path": "models/protagonists/high-school-warrior.glb",
+      "bytes": 304916
+    },
+    {
+      "path": "models/protagonists/high-school-warrior.png",
+      "bytes": 24415
+    },
+    {
+      "path": "models/protagonists/high-school-caretaker.glb",
+      "bytes": 312304
+    },
+    {
+      "path": "models/protagonists/high-school-caretaker.png",
+      "bytes": 27313
+    },
+    {
+      "path": "models/protagonists/high-school-assassin.glb",
+      "bytes": 241420
+    },
+    {
+      "path": "models/protagonists/high-school-assassin.png",
+      "bytes": 20712
+    },
+    {
+      "path": "models/protagonists/high-school-mage.glb",
+      "bytes": 311556
+    },
+    {
+      "path": "models/protagonists/high-school-mage.png",
+      "bytes": 28522
+    },
+    {
+      "path": "models/protagonists/high-school-dodgeball.glb",
+      "bytes": 296812
+    },
+    {
+      "path": "models/protagonists/high-school-dodgeball.png",
+      "bytes": 23792
+    },
+    {
+      "path": "models/protagonists/high-school-bard.glb",
+      "bytes": 353596
+    },
+    {
+      "path": "models/protagonists/high-school-bard.png",
+      "bytes": 27755
+    },
+    {
+      "path": "models/protagonists/high-school-librarian.glb",
+      "bytes": 365396
+    },
+    {
+      "path": "models/protagonists/high-school-librarian.png",
+      "bytes": 28139
+    },
+    {
+      "path": "models/protagonists/high-school-chef.glb",
+      "bytes": 291600
+    },
+    {
+      "path": "models/protagonists/high-school-chef.png",
+      "bytes": 24875
+    },
+    {
+      "path": "models/protagonists/high-school-gardener.glb",
+      "bytes": 286448
+    },
+    {
+      "path": "models/protagonists/high-school-gardener.png",
+      "bytes": 25327
+    },
+    {
+      "path": "models/protagonists/magic-akari.glb",
+      "bytes": 291644
+    },
+    {
+      "path": "models/protagonists/magic-akari.png",
+      "bytes": 25906
+    },
+    {
+      "path": "models/protagonists/magic-shizuku.glb",
+      "bytes": 360256
+    },
+    {
+      "path": "models/protagonists/magic-shizuku.png",
+      "bytes": 26966
+    },
+    {
+      "path": "models/protagonists/magic-hiyori.glb",
+      "bytes": 282784
+    },
+    {
+      "path": "models/protagonists/magic-hiyori.png",
+      "bytes": 25620
+    },
+    {
+      "path": "models/protagonists/magic-tsubasa.glb",
+      "bytes": 324136
+    },
+    {
+      "path": "models/protagonists/magic-tsubasa.png",
+      "bytes": 27876
+    },
+    {
+      "path": "models/protagonists/magic-rei.glb",
+      "bytes": 318936
+    },
+    {
+      "path": "models/protagonists/magic-rei.png",
+      "bytes": 25609
+    },
+    {
+      "path": "models/protagonists/magic-madoka.glb",
+      "bytes": 337408
+    },
+    {
+      "path": "models/protagonists/magic-madoka.png",
+      "bytes": 31901
+    },
+    {
+      "path": "models/protagonists/magic-koharu.glb",
+      "bytes": 339616
+    },
+    {
+      "path": "models/protagonists/magic-koharu.png",
+      "bytes": 26681
+    },
+    {
+      "path": "models/protagonists/magic-mirai.glb",
+      "bytes": 276884
+    },
+    {
+      "path": "models/protagonists/magic-mirai.png",
+      "bytes": 28322
+    },
+    {
+      "path": "models/protagonists/magic-sera.glb",
+      "bytes": 338864
+    },
+    {
+      "path": "models/protagonists/magic-sera.png",
+      "bytes": 26674
+    },
+    {
+      "path": "models/protagonists/magic-ren.glb",
+      "bytes": 247328
+    },
+    {
+      "path": "models/protagonists/magic-ren.png",
+      "bytes": 19969
+    },
+    {
+      "path": "models/protagonists/magic-soma.glb",
+      "bytes": 253272
+    },
+    {
+      "path": "models/protagonists/magic-soma.png",
+      "bytes": 21974
+    },
+    {
+      "path": "models/protagonists/magic-minato.glb",
+      "bytes": 259136
+    },
+    {
+      "path": "models/protagonists/magic-minato.png",
+      "bytes": 20732
+    },
+    {
+      "path": "models/protagonists/magic-riku.glb",
+      "bytes": 247332
+    },
+    {
+      "path": "models/protagonists/magic-riku.png",
+      "bytes": 20826
+    },
+    {
+      "path": "models/protagonists/magic-yamato.glb",
+      "bytes": 318940
+    },
+    {
+      "path": "models/protagonists/magic-yamato.png",
+      "bytes": 24326
+    },
+    {
+      "path": "models/protagonists/magic-leon.glb",
+      "bytes": 239960
+    },
+    {
+      "path": "models/protagonists/magic-leon.png",
+      "bytes": 21308
+    },
+    {
+      "path": "models/protagonists/magic-elliot.glb",
+      "bytes": 253300
+    },
+    {
+      "path": "models/protagonists/magic-elliot.png",
+      "bytes": 21922
+    },
+    {
+      "path": "models/protagonists/magic-sakuya.glb",
+      "bytes": 311556
+    },
+    {
+      "path": "models/protagonists/magic-sakuya.png",
+      "bytes": 23107
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-carrot-ripe.glb",
+      "bytes": 25064
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-carrot-sprout.glb",
+      "bytes": 13392
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-crop-planted.glb",
+      "bytes": 8640
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-tomato-ripe.glb",
+      "bytes": 39360
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-tomato-sprout.glb",
+      "bytes": 6068
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-tomisato-watermelon-ripe.glb",
+      "bytes": 41180
+    },
+    {
+      "path": "models/gakuro-island/farm/farm-tomisato-watermelon-sprout.glb",
+      "bytes": 7796
+    },
+    {
+      "path": "models/gakuro-island/farm/tool-round-watering-can.glb",
+      "bytes": 47188
+    },
+    {
+      "path": "models/gakuro-island/fossils/dig-marker.glb",
+      "bytes": 37000
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-ammonite.glb",
+      "bytes": 71344
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-fern-imprint.glb",
+      "bytes": 85280
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-shark-tooth.glb",
+      "bytes": 56392
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-trilobite.glb",
+      "bytes": 61740
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-unassessed-lump.glb",
+      "bytes": 36976
+    },
+    {
+      "path": "models/gakuro-island/fossils/fossil-vertebra.glb",
+      "bytes": 61780
+    },
+    {
+      "path": "models/gakuro-island/fossils/museum-identification-table.glb",
+      "bytes": 78956
+    },
+    {
+      "path": "models/gakuro-island/fossils/museum-small-plinth.glb",
+      "bytes": 41380
+    },
+    {
+      "path": "models/gakuro-island/fossils/tool-round-shovel.glb",
+      "bytes": 21116
+    },
+    {
+      "path": "models/gakuro-island/housing/island-home-canvas-tent.glb",
+      "bytes": 79600
+    },
+    {
+      "path": "models/gakuro-island/housing/island-home-mailbox.glb",
+      "bytes": 39380
+    },
+    {
+      "path": "models/gakuro-island/housing/island-home-starter-house.glb",
+      "bytes": 85612
+    },
+    {
+      "path": "models/gakuro-island/museum/museum-aquarium-module.glb",
+      "bytes": 79092
+    },
+    {
+      "path": "models/gakuro-island/museum/museum-insect-vitrine.glb",
+      "bytes": 47744
+    },
+    {
+      "path": "models/gakuro-island/museum/museum-label-lectern.glb",
+      "bytes": 17004
+    },
+    {
+      "path": "models/gakuro-island/museum/museum-skeleton-display.glb",
+      "bytes": 128940
+    }
+  ]
+}
