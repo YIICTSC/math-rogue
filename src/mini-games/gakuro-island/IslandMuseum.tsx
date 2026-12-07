@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandMuseumSpace} from './IslandMuseumSpace';
 import type {SpaceCode,SpaceId} from './museumSpaceData';
 import {IslandMuseumHometown} from './IslandMuseumHometown';
@@ -79,7 +80,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
   return()=>window.removeEventListener('keydown',escape,true);
  },[watch]);
  const update=(p:IslandPoint)=>{if(p!==current.current){current.current=p;live(p);}};
- const move=(dx:number,dz:number)=>{update(museumStep(current.current,dx,dz,stations));};
+ const exitThroughDoor=useIslandIndoorDoor(MUSEUM_ENTRY);
+ const move=(dx:number,dz:number)=>{if(!exitThroughDoor(current.current,dx,dz))update(museumStep(current.current,dx,dz,stations));};
  const stop=()=>{held.current.clear();stick.current={x:0,z:0};pad.current={x:0,z:0};};
  const inspect=(station:HallStation)=>{setWatch(false);const id=station.ids.find(x=>donated.has(x));if(!id)return;stop();setSelectedStation(station);setSelected(id);setMode('inspect');};
  const switchRoom=(next:MuseumRoom)=>{if(next===room)return;stop();setWatch(false);setSelected(null);setSelectedStation(null);setMode('walk');setRoom(next);update(MUSEUM_ENTRY);};

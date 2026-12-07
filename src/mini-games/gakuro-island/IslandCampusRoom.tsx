@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -67,7 +68,8 @@ function RoomStage({p,id,avatar,lang,marked,stamps,staffOpen}:{p:IslandPoint;id:
  </svg>;
 }
 export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction,onBack}:{state:IslandState;id:CampusFacilityId;lang:Lang;lowQuality?:boolean;sound?:boolean;paused:boolean;onAction:(p:IslandPoint,a:CampusAction)=>CampusCode;onBack:()=>void}){
- const school=id==='facility-school',L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(CAMPUS_ENTRY); const school=id==='facility-school',L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,setP]=useState<IslandPoint>(CAMPUS_ENTRY),position=useRef<IslandPoint>(CAMPUS_ENTRY),ref=useRef(state);ref.current=state;
  const pressed=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [topic,setTopic]=useState<SchoolTopic>(),[response,setResponse]=useState<CampusCode>();
@@ -92,7 +94,7 @@ export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction
    for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
    if(v.x||v.z){
-    const q=sweepFreeMovement(position.current,v.x*3.65*dt,v.z*3.65*dt,c=>insideCampus(id,c));
+    if(exitThroughDoor(position.current,v.x*3.65*dt,v.z*3.65*dt))return;const q=sweepFreeMovement(position.current,v.x*3.65*dt,v.z*3.65*dt,c=>insideCampus(id,c));
     if(q.x!==position.current.x||q.z!==position.current.z){position.current=q;setP(q);}
    }
    const live=course.current;

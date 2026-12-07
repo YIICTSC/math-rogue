@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,Check,RotateCcw,RotateCw,Search} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
@@ -74,7 +75,8 @@ function HometownModel({id,lang,low}:{id:HometownId;lang:Lang;low:boolean}){
  </div>}</>;
 }
 export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{state:IslandState;lang:Lang;low:boolean;paused:boolean;onAction:(p:IslandPoint,a:HometownAction)=>HometownCode;onBack:()=>void}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(HOMETOWN_DOOR,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pose,setPose]=useState(HOMETOWN_DOOR),position=useRef(HOMETOWN_DOOR),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [view,setView]=useState<HometownId>(),[confirm,setConfirm]=useState(false),[notice,setNotice]=useState<HometownCode>();
  const [question,setQuestion]=useState(false);
@@ -90,7 +92,7 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
    const dt=Math.min(.05,Math.max(0,(time-last)/1000));last=time;
    let x=0,z=0;for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const newPos=sweepFreeMovement(position.current,v.x*3.2*dt,v.z*3.2*dt,hometownWalkable);
+   if(v.x||v.z){if(exitThroughDoor(position.current,v.x*3.2*dt,v.z*3.2*dt))return;const newPos=sweepFreeMovement(position.current,v.x*3.2*dt,v.z*3.2*dt,hometownWalkable);
     if(newPos.x!==position.current.x||newPos.z!==position.current.z){position.current=newPos;setPose(newPos);}}
    frame=requestAnimationFrame(tick);
   };

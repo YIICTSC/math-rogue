@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {BookOpen,DoorOpen,Sprout} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
@@ -21,7 +22,8 @@ const directions=[
  {id:'south-east',label:['南東','Southeast','なんとう']},
 ] as const;
 export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(GREENHOUSE_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [confirm,setConfirm]=useState(false),[bed,setBed]=useState<GreenhouseBedId>();
  const [position,setPosition]=useState<IslandPoint>(GREENHOUSE_ENTRY);
  const live=useRef<IslandPoint>(GREENHOUSE_ENTRY),stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
@@ -37,7 +39,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
   requestAnimationFrame(()=>{if(lastBedButton.current?.isConnected)lastBedButton.current.focus();else walkHeading.current?.focus();});
  };
  const move=(dx:number,dz:number)=>{
-  const next=sweepFreeMovement(live.current,dx,dz,greenhouseWalkable);
+  if(exitThroughDoor(live.current,dx,dz))return;const next=sweepFreeMovement(live.current,dx,dz,greenhouseWalkable);
   if(next!==live.current){live.current=next;setPosition(next);}
  };
  useEffect(()=>{

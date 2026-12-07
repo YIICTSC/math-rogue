@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandShopSeason} from './IslandShopSeason';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -25,7 +26,8 @@ const notices:Record<FittingResult,readonly[string,string,string]>={
  'save-failed':['保存できず、衣装もコインも変えていません。','Could not save. Outfit and coins are unchanged.','ほぞん できず、ふくも コインも そのままだよ。'],
 };
 export function IslandTailor({state,lang,paused,lowQuality,sound,onFit}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound?:boolean;onFit:(p:IslandPoint,t:FittingTicket)=>FittingResult}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(start); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pose,setPose]=useState(start),pos=useRef(start),held=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [style,setStyle]=useState<Fitting>(state.wardrobe?.wear??'wave'),[pending,setPending]=useState<FittingTicket>(),[notice,setNotice]=useState<FittingResult>();
  const ready=fittingCounter(pose),open=fittingOpen(state),frozen=paused||!!pending;
@@ -38,7 +40,7 @@ export function IslandTailor({state,lang,paused,lowQuality,sound,onFit}:{state:I
   const tick=(t:number)=>{const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
    let x=0,z=0;for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const n=sweepFreeMovement(pos.current,v.x*3.1*dt,v.z*3.1*dt,walkable);pos.current=n;setPose(n);}
+   if(v.x||v.z){if(exitThroughDoor(pos.current,v.x*3.1*dt,v.z*3.1*dt))return;const n=sweepFreeMovement(pos.current,v.x*3.1*dt,v.z*3.1*dt,walkable);pos.current=n;setPose(n);}
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);

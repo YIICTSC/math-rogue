@@ -1,7 +1,7 @@
 import {isNearIslandChannel} from './islandChannel';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
-import {canWalk,getConditions,getIslandForState,getResidents,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getConditions,getIslandForState,getResidents,getTile,islandFarmSoil,islandHomeReservedCells,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {fossilSites} from './fossils';
 import {bridgeReachable,getIslandTraversal,islandBridges} from './islandBridgeTopology';
 
@@ -44,7 +44,7 @@ export function islandTerrainReservations(state:IslandState,extraReserved:readon
   const base=getIslandForState(state),walk=getIslandTraversal(state);
   const routes=scheduledTiles(state,base);if(!routes)return null;
   const occupied=new Set([...routes,...Object.keys(state.customPaths)]);
-  for(const p of [base.spawn,islandHomeEntrance(base),...islandFarmSoil(base),...extraReserved])occupied.add(key(p));
+  for(const p of [base.spawn,...islandHomeReservedCells(base),...islandFarmSoil(base),...extraReserved])occupied.add(key(p));
   // Protect all existing access sides, including approaches to solid resources.
   for(const entity of base.entities)for(const p of [entity,...adjacent(entity)])occupied.add(key(p));
   for(const b of islandBridges(state))for(const p of [b.start,b.end,...b.water])occupied.add(key(p));

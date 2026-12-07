@@ -1,3 +1,4 @@
+import type {IslandFieldStation} from './islandFieldStations';
 import type {HairLook} from './islandSalonData';
 import type {Look} from './islandClothesData';
 import type {Scarf} from "./islandTailorData";
@@ -62,6 +63,7 @@ export interface IslandSceneProps {
   quietBackdrop?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
   homeSite?:IslandHomeExterior;
+  fieldStations?:readonly IslandFieldStation[];
   /** Explicitly built NW tile; callers must not pass a surveyed/bookmarked site. */
   builtLodgeOrigin?:Readonly<IslandScenePoint>;
   laidPaths?:readonly IslandScenePath[];

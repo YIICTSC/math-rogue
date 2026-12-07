@@ -1,0 +1,14 @@
+.island-tent-site{box-sizing:border-box;min-width:0;margin:.7rem 0;padding:.5rem .75rem .65rem;border:1px solid #8cb398;border-radius:12px;color:#244d40;background:#f0f7e6;}
+.island-tent-site legend{padding:0 .4rem;font-weight:800}
+.island-tent-site legend svg{vertical-align:text-bottom;margin-inline-end:.35rem}
+.island-tent-site p{margin:0 0 .4rem;font-size:.84rem}
+.island-tent-map{position:relative;width:min(100%,390px);margin:auto;border-radius:9px;overflow:hidden;background:#78b9bb;isolation:isolate}
+.island-tent-map svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.gakuro-island .island-tent-map button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;box-sizing:border-box;width:clamp(32px,8vw,42px);height:clamp(32px,8vw,42px);min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #164736;background:#fff8e5;color:#1e523f;font-size:.85rem;font-weight:800;touch-action:manipulation}
+.gakuro-island .island-tent-map button[aria-pressed=true]{z-index:2;background:#20604d;color:#fffbed;border-color:#fdf4b7;box-shadow:0 0 0 2px #245d4c}
+.gakuro-island .island-tent-map button:focus-visible{z-index:3;outline:3px solid #edaa43;outline-offset:2px}
+.island-tent-legend{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.45rem;font-size:.75rem}
+.island-tent-legend span::before{content:'';display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-inline-end:.3rem;background:var(--island-tent-dot)}
+.island-tent-hall{--island-tent-dot:#5e4383}
+.island-tent-market{--island-tent-dot:#265e53}
+.island-tent-legend output{margin-inline-start:auto;font-weight:800}

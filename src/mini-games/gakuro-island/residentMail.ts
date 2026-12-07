@@ -1,7 +1,7 @@
 import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,type IslandState} from './engine';
 import {RESIDENT_IDS,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
-import {homeEntrance} from './home';
+import {canUseIslandFieldStation,islandFieldStationWorld} from './islandFieldStations';
 import {spendIslandEnergy} from './islandEnergy';
 import {isMailTemplate,MAIL_TEMPLATE_IDS,MAIL_LIMIT_PER_RESIDENT,type MailTemplate,type ResidentMailRecord} from './residentMailCatalog';
 export {MAIL_TEMPLATE_IDS,MAIL_LIMIT_PER_RESIDENT,type MailTemplate,type ResidentMailRecord} from './residentMailCatalog';
@@ -17,8 +17,7 @@ export type ResidentMailCode='post-closed'|'sent'|'read'|'need-mailbox'|'unknown
 export interface ResidentMailResult {state:IslandState;code:ResidentMailCode;letter?:ResidentMailLetter}
 const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
 export function mailboxAvailable(state:IslandState):boolean {
-  const {x,z}=homeEntrance(state),p=state.position;
-  return canWalk(getIslandForState(state),p)&&Math.abs(p.x-x)+Math.abs(p.z-z)<=1;
+  return !state.bambooExpedition.active&&canUseIslandFieldStation(islandFieldStationWorld(state),'mail',state.position);
 }
 export const POST_OFFICE_HOURS={open:9,close:18} as const;
 export type MailLocation='home'|'post';

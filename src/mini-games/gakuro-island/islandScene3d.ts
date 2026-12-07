@@ -11,6 +11,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {createIslandModelFactory,islandHash} from './islandSceneModels';
 import {createIslandTerrain,isWater,makeIslandWater,tileHeight,tileLookup} from './islandTerrain3d';
+import {makeIslandFieldStationView} from './islandFieldStationView';
 import {createIslandHomeExterior} from './islandHomeExterior';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {createOutdoorFixturesView} from './islandOutdoorScene3d';
@@ -282,6 +283,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   let viewW=1,viewH=1,lastDraw=0,frame=0,disposed=false,sizeDirty=true;const origin=performance.now();let bakedStats=false,previousGathered:unknown=null,previousDay=-1;
   const paintColors=PAINTS.midday.map(c=>new T.Color(c));
   const home=createIslandHomeExterior(low);scene.add(home.root);
+  const fieldStations={board:makeIslandFieldStationView('board',own,paint),mail:makeIslandFieldStationView('mail',own,paint)};
+  scene.add(fieldStations.board,fieldStations.mail);
   const paths=new T.Group();scene.add(paths);
   const pathPlate=own(new T.BoxGeometry(.90,.024,.90));
   const pathPaint={stone:paint(new T.MeshLambertMaterial({color:'#7a858b'})),wood:paint(new T.MeshLambertMaterial({color:'#755037'}))};
@@ -673,6 +676,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       updateActor(actor,resident,resident.name,dt,clock,.48);
     }
     for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh,actor.shade);actor.label.remove();residents.delete(id);}
+    for(const id of ['board','mail'] as const){
+      const point=props.fieldStations?.find(station=>station.id===id),model=fieldStations[id];
+      model.visible=Boolean(point);
+      if(point)model.position.set(point.x,tileHeight(get(point.x,point.z))+.018,point.z);
+    }
     const homeSite=props.homeSite;
     home.update(homeSite,homeSite?tileHeight(get(homeSite.x,homeSite.z))+.016:0,player,residents.values());
     const homeStatus=home.status();

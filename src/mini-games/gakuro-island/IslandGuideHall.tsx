@@ -1,5 +1,6 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
-import {BookOpen,Hammer,Sparkles} from 'lucide-react';
+import {Hammer,Sparkles} from 'lucide-react';
 import type {IslandState,Season} from './engine';
 import {CivicStaffMarker} from './IslandCivicSeason';
 import {IslandDiningTheme} from './IslandDiningTheme';
@@ -15,7 +16,8 @@ const KEYS:Record<string,readonly[number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],Ar
 export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:{
  state:IslandState;lang:0|1|2;mode:GuideHallStation;lowQuality:boolean;sound:boolean;paused:boolean;onUse:(station:GuideHallStation)=>void;
 }){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(GUIDE_HALL_DOOR); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pose,setPose]=useState(GUIDE_HALL_DOOR);
  const point=useRef(GUIDE_HALL_DOOR),pad=useRef({x:0,z:0}),active=useRef(new Set<string>());
  const current=useRef(onUse);current.current=onUse;
@@ -30,7 +32,7 @@ export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:
  useEffect(()=>{
   if(station!=='workshop'||paused)setProject(undefined);
  },[station,paused]);
- const name=(id:GuideHallStation)=>id==='learningBoard'?L('まなび掲示板','Learning board','まなび けいじばん'):L('工作台','Workshop','こうさくだい');
+ const name=L('工作台','Workshop','こうさくだい');
  const useStation=(id:GuideHallStation)=>{if(!paused&&guideHallStation(point.current)===id){active.current.clear();pad.current={x:0,z:0};onUse(id);}};
  useEffect(()=>{
   const stop=()=>{active.current.clear();pad.current={x:0,z:0};};
@@ -50,7 +52,7 @@ export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:
    let x=0,z=0;for(const key of active.current){x+=KEYS[key][0];z+=KEYS[key][1];}
    const v=limitMoveVector(Math.sign(x)+pad.current.x,Math.sign(z)+pad.current.z);
    if(v.x||v.z){
-    const next=sweepFreeMovement(point.current,v.x*3.3*dt,v.z*3.3*dt,walkGuideHall);
+    if(exitThroughDoor(point.current,v.x*3.3*dt,v.z*3.3*dt))return;const next=sweepFreeMovement(point.current,v.x*3.3*dt,v.z*3.3*dt,walkGuideHall);
     if(next.x!==point.current.x||next.z!==point.current.z){point.current=next;setPose(next);}
    }
    frame=requestAnimationFrame(tick);
@@ -62,13 +64,13 @@ export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:
  return <div className="island-guide-hall" data-island-guide-hall={mode} data-guide-hall-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)} data-guide-hall-station={station}>
   <div className="island-guide-hall-stage">
    <IslandRetailRoom3d kind="guideHall" avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look}
-    progress={model} staffVisible={shift.hasKeeper} active={station==='learningBoard'?0:station==='workshop'?1:-1} lowQuality={lowQuality} label={L('案内所の3D室内','3D resident services interior','あんないじょの 3Dしつない')}
+    progress={model} staffVisible={shift.hasKeeper} active={station==='workshop'?1:-1} lowQuality={lowQuality} label={L('案内所の3D室内','3D resident services interior','あんないじょの 3Dしつない')}
     fallback={<svg viewBox="0 0 350 300" role="img" aria-label={L('案内所の間取り','Resident services floor plan','あんないじょの まどり')}>
      <rect width="350" height="300" fill="#57786a" rx="10"/>
      {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*50+1} width="48" height="48" rx="5" fill={(i+Math.floor(i/7))%2?'#e0bd8d':'#edcf9e'}/>)}
-     {GUIDE_HALL_FURNITURE.map(p=><rect key={p.kind+p.x} x={p.x*50+3} y={p.z*50+5} rx="5" width="44" height="39" fill={p.kind==='board'||p.kind==='counter'?'#578d78':'#92604c'}/>)}
+     {GUIDE_HALL_FURNITURE.map(p=><rect key={p.x+','+p.z} x={p.x*50+3} y={p.z*50+5} rx="5" width="44" height="39" fill={p.kind==='wallInfo'||p.kind==='counter'?'#578d78':'#92604c'}/>)}
      {(Object.keys(GUIDE_HALL_STATIONS) as GuideHallStation[]).map(k=>{
-      const p=GUIDE_HALL_STATIONS[k];return <circle key={k} cx={p.x*50+25} cy={p.z*50+25} r="17" fill={station===k?'#f7e588':k==='learningBoard'?'#9ec8a3':'#d3a486'}/>;
+      const p=GUIDE_HALL_STATIONS[k];return <circle key={k} cx={p.x*50+25} cy={p.z*50+25} r="17" fill={station===k?'#f7e588':'#d3a486'}/>;
      })}
      {shift.hasKeeper&&<CivicStaffMarker kind="guideHall" tile={50}/>}
      {model!==0&&<g data-guide-hall-map-model={shift.season} aria-hidden="true"><rect x="309" y="56" width="32" height="33" rx="5" fill="#f6dfae"/><text x="325" y="80" textAnchor="middle" fontSize="23">{['↗','▱','▤','✦'][model-1]}</text></g>}
@@ -79,16 +81,16 @@ export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:
   <div className="island-guide-hall-panel">
    <div className="island-guide-hall-shift" data-guide-hall-open={shift.hasKeeper}>
     <span>{L('案内係 みちる','Guide Michiru','あんないの みちる')} · {GUIDE_HALL_HOURS[0]}:00–{GUIDE_HALL_HOURS[1]}:00</span>
-    {shift.hasKeeper?<IslandDiningTheme kind="guideHall" lang={lang} enabled={!paused&&sound}/>:<small>{L('受付時間外。掲示板と工作台は使えます。','Desk closed. The board and workshop stay open.','うけつけは おやすみ。けいじばんと こうさくだいは つかえるよ。')}</small>}
+    {shift.hasKeeper?<IslandDiningTheme kind="guideHall" lang={lang} enabled={!paused&&sound}/>:<small>{L('受付時間外。工作台は使えます。','Desk closed. The workshop stays open.','うけつけは おやすみ。こうさくだいは つかえるよ。')}</small>}
    </div>
    <b>{L('案内所','Resident services','あんないじょ')}</b>
-   <p>{L('左はまなび掲示板、右は工作台。近くへ歩いて、表示されるボタンか E キーで使えます。','The learning board is on the left and the workshop is on the right. Walk up and tap the action or press E.','ひだりは まなびけいじばん、みぎは こうさくだい。ちかくへ あるいて ボタンか E を おそう。')}</p>
-   <p className="island-guide-hall-touch-hint">{L('近づくと使えます。','Walk up to use either station.','ちかづくと つかえるよ。')}</p>
+   <p>{L('右の工作台に近づき、ボタンか E キーで使えます。まなび掲示板は外にあります。','Walk up to the workshop on the right, then tap or press E. The learning board is outside.','みぎの こうさくだいでは ボタンか E を おそう。まなびけいじばんは そとに あるよ。')}</p>
+   <p className="island-guide-hall-touch-hint">{L('近づくと使えます。','Walk up to use the workshop.','ちかづくと つかえるよ。')}</p>
    <div className="island-guide-hall-stations">
-    <span><BookOpen size={17} aria-hidden="true"/>{name('learningBoard')}</span><span><Hammer size={17} aria-hidden="true"/>{name('workshop')}</span>
+    <span><Hammer size={17} aria-hidden="true"/>{name}</span>
    </div>
    <div className="island-guide-hall-action">{station&&<button type="button" data-guide-hall-use={station} disabled={paused} onClick={()=>useStation(station)}>
-    {station==='learningBoard'?<BookOpen size={19}/>:<Hammer size={19}/>} {name(station)}{L('を使う','','を つかう')}
+    <Hammer size={19}/> {name}{L('を使う','','を つかう')}
    </button>}
    {station==='workshop'&&shift.hasKeeper&&<button type="button" data-guide-hall-start-project aria-expanded={project===projectKey} disabled={paused} onClick={()=>setProject(p=>p===projectKey?undefined:projectKey)}><Sparkles size={17} aria-hidden="true"/>{L('季節の工作体験','Try the seasonal workshop','きせつの こうさくたいけん')}</button>}
    </div>

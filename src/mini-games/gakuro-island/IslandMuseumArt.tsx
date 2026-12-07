@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Frame,Palette,ScanEye} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
@@ -43,7 +44,8 @@ function Artwork({id,lang,x,y,width,height}:{id:IslandArt;lang:0|1|2;x?:number;y
 }
 type Props={state:IslandState;lang:0|1|2;paused:boolean;onAction:(p:IslandPoint,a:MuseumArtAction)=>MuseumArtCode;onBack:()=>void};
 export function IslandMuseumArt({state,lang,paused,onAction,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(ART_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pos,setPos]=useState<IslandPoint>(ART_ENTRY),actual=useRef<IslandPoint>(ART_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [view,setView]=useState<IslandArt>(),[review,setReview]=useState<IslandArt>(),[notice,setNotice]=useState<MuseumArtCode>();
  const current=movementCell(pos),mounted=state.museumArt?.mounted??[],studied=state.museumArt?.studied??[];
@@ -60,7 +62,7 @@ export function IslandMuseumArt({state,lang,paused,onAction,onBack}:Props){
    const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;let x=0,z=0;
    for(const k of pressed.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z),p=actual.current;
-   if(v.x||v.z){const n=sweepFreeMovement(p,v.x*dt*3.2,v.z*dt*3.2,artWalkable);if(n.x!==p.x||n.z!==p.z){actual.current=n;setPos(n);}}
+   if(v.x||v.z){if(exitThroughDoor(p,v.x*dt*3.2,v.z*dt*3.2))return;const n=sweepFreeMovement(p,v.x*dt*3.2,v.z*dt*3.2,artWalkable);if(n.x!==p.x||n.z!==p.z){actual.current=n;setPos(n);}}
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);

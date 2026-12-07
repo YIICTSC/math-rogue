@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,RotateCw,Sparkles} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
@@ -40,7 +41,8 @@ function View({id,mode,lang}:{id:SpaceId;mode:number;lang:Lang}){
  </ol>;
 }
 export function IslandMuseumSpace({state,lang,low,paused,onRecord,onBack}:{state:IslandState;lang:Lang;low:boolean;paused:boolean;onRecord:(p:IslandPoint,id:SpaceId,answer:number)=>SpaceCode;onBack:()=>void}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(SPACE_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pos,setPos]=useState<IslandPoint>(SPACE_ENTRY),live=useRef<IslandPoint>(SPACE_ENTRY),held=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [id,setId]=useState<SpaceId>(),[mode,setMode]=useState(0),[notice,setNotice]=useState<SpaceCode>();
  const stop=()=>{held.current.clear();stick.current={x:0,z:0};};
@@ -55,7 +57,7 @@ export function IslandMuseumSpace({state,lang,low,paused,onRecord,onBack}:{state
    for(const code of held.current){x+=keys[code][0];z+=keys[code][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
    const prev=live.current;
-   if(v.x||v.z){const next=sweepFreeMovement(prev,v.x*3.2*dt,v.z*3.2*dt,spaceWalkable);if(next.x!==prev.x||next.z!==prev.z){live.current=next;setPos(next);}}
+   if(v.x||v.z){if(exitThroughDoor(prev,v.x*3.2*dt,v.z*3.2*dt))return;const next=sweepFreeMovement(prev,v.x*3.2*dt,v.z*3.2*dt,spaceWalkable);if(next.x!==prev.x||next.z!==prev.z){live.current=next;setPos(next);}}
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);

@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Music2,Shirt} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -16,7 +17,8 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
  state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;
  onSave:(p:IslandPoint,choice:ClothesChoice)=>ClothesResult;
 }){
- const L=(a:string,b:string,c:string)=>[a,b,c][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const [point,setPoint]=useState<IslandPoint>(RETAIL_ENTRY),pos=useRef<IslandPoint>(RETAIL_ENTRY);
  const stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const round=clothesRound(state),active=[0,1,2].find(i=>atRetailStand(point,i))??-1;
@@ -71,7 +73,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
    const dt=Math.min(.045,(time-last)/1000);last=time;let x=0,z=0;
    for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const next=sweepFreeMovement(pos.current,v.x*dt*3.05,v.z*dt*3.05,retailWalkable);if(next!==pos.current){pos.current=next;setPoint(next);}}
+   if(v.x||v.z){if(exitThroughDoor(pos.current,v.x*dt*3.05,v.z*dt*3.05))return;const next=sweepFreeMovement(pos.current,v.x*dt*3.05,v.z*dt*3.05,retailWalkable);if(next!==pos.current){pos.current=next;setPoint(next);}}
    frame=requestAnimationFrame(loop);
   };
   frame=requestAnimationFrame(loop);window.addEventListener('keydown',down);window.addEventListener('keyup',up);

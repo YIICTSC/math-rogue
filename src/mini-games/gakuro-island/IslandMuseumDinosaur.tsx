@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,Check,RotateCcw,RotateCw,Telescope,ZoomIn,ZoomOut} from 'lucide-react';
 import * as T from 'three';
@@ -84,7 +85,8 @@ function BoneModel({id,lang}:{id:DinosaurId;lang:Lang}){
  </>;
 }
 export function IslandMuseumDinosaur({state,lang,paused,onAction,onBack}:{state:IslandState;lang:Lang;paused:boolean;onAction:(p:IslandPoint,a:DinoAction)=>DinoCode;onBack:()=>void}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(DINO_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,setP]=useState<IslandPoint>(DINO_ENTRY),point=useRef<IslandPoint>(DINO_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [matching,setMatching]=useState<DinosaurId>(),[inspect,setInspect]=useState<DinosaurId>(),[message,setMessage]=useState<DinoCode>();
  const restored=state.dinoLedger?.restored??[],observed=state.dinoLedger?.observed??[];
@@ -99,7 +101,7 @@ export function IslandMuseumDinosaur({state,lang,paused,onAction,onBack}:{state:
    const dt=Math.min(.05,Math.max(0,(time-last)/1000));last=time;let x=0,z=0;
    for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const n=sweepFreeMovement(point.current,v.x*3.5*dt,v.z*3.5*dt,dinoWalkable);if(n.x!==point.current.x||n.z!==point.current.z){point.current=n;setP(n);}}
+   if(v.x||v.z){if(exitThroughDoor(point.current,v.x*3.5*dt,v.z*3.5*dt))return;const n=sweepFreeMovement(point.current,v.x*3.5*dt,v.z*3.5*dt,dinoWalkable);if(n.x!==point.current.x||n.z!==point.current.z){point.current=n;setP(n);}}
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);

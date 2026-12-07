@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -28,7 +29,8 @@ const notices:Record<LibraryCode,readonly[string,string,string]>={
 };
 type Props={state:IslandState;lang:0|1|2;lowQuality?:boolean;sound?:boolean;paused:boolean;onAction:(p:IslandPoint,a:LibraryAction)=>LibraryCode;onBack:()=>void};
 export function IslandLibraryRoom({state,lang,lowQuality,sound,paused,onAction,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(LIBRARY_DOOR); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [point,setPoint]=useState<IslandPoint>(LIBRARY_DOOR),live=useRef<IslandPoint>(LIBRARY_DOOR);
  const vector=useRef({x:0,z:0}),held=useRef(new Set<string>()),[notice,setNotice]=useState<LibraryCode>();
  const stop=()=>{held.current.clear();vector.current={x:0,z:0};};
@@ -52,7 +54,7 @@ export function IslandLibraryRoom({state,lang,lowQuality,sound,paused,onAction,o
    const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
    let x=0,z=0;for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+vector.current.x,Math.sign(z)+vector.current.z),p=live.current;
-   if(v.x||v.z){const next=sweepFreeMovement(p,v.x*dt*3.2,v.z*dt*3.2,libraryWalkable);
+   if(v.x||v.z){if(exitThroughDoor(p,v.x*dt*3.2,v.z*dt*3.2))return;const next=sweepFreeMovement(p,v.x*dt*3.2,v.z*dt*3.2,libraryWalkable);
     if(next.x!==p.x||next.z!==p.z){live.current=next;setPoint(next);}
    }
    frame=requestAnimationFrame(tick);

@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -40,7 +41,8 @@ function MoonDiagram({phase,label,caption,orbitCaption,lightCaption}:{phase:SkyP
 }
 type Props={state:IslandState;lang:0|1|2;lowQuality?:boolean;sound?:boolean;paused:boolean;onRecord:(p:IslandPoint,phase:SkyPhase)=>SkyCode;onBack:()=>void};
 export function IslandObservatory({state,lang,lowQuality,sound,paused,onRecord,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(SKY_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pos,setPos]=useState<IslandPoint>(SKY_ENTRY),actual=useRef<IslandPoint>(SKY_ENTRY),held=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [selected,select]=useState<SkyPhase>('new'),[using,useConsole]=useState(false),[result,setResult]=useState<SkyCode>();
  const point=movementCell(pos),near=besideSkyConsole(pos),open=skyOpen(state),recorded=state.skyLedger?.recorded??[];
@@ -55,7 +57,7 @@ export function IslandObservatory({state,lang,lowQuality,sound,paused,onRecord,o
    const elapsed=Math.max(0,Math.min(.05,(t-last)/1000));last=t;let x=0,z=0;
    for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z),p=actual.current;
-   if(v.x||v.z){const n=sweepFreeMovement(p,v.x*elapsed*3.2,v.z*elapsed*3.2,skyWalkable);if(n.x!==p.x||n.z!==p.z){actual.current=n;setPos(n);}}
+   if(v.x||v.z){if(exitThroughDoor(p,v.x*elapsed*3.2,v.z*elapsed*3.2))return;const n=sweepFreeMovement(p,v.x*elapsed*3.2,v.z*elapsed*3.2,skyWalkable);if(n.x!==p.x||n.z!==p.z){actual.current=n;setPos(n);}}
    ref=requestAnimationFrame(tick);
   };
   ref=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);

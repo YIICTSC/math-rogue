@@ -38,7 +38,7 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
   const projects:Piece[][]=[[],[],[],[]];
   const showAt=(index:number,...pieces:Piece[])=>{for(const m of pieces){retain(m);m.visible=false;projects[index].push(m);}};
   for(const {x,z,kind:fixture} of GUIDE_HALL_FURNITURE){
-   if(fixture==='board'){
+   if(fixture==='wallInfo'){
     box('#b57d55',x,.93,z,.87,.83,.13);box('#64917b',x,.93,z+.076,.76,.68,.032);
     for(const [dx,dy,color] of [[-.19,.11,'#fff0ca'],[.10,.045,'#eabba2'],[.22,-.105,'#edf0bd']] as const){
      box(color,x+dx,.95+dy,z+.10,.155,.19,.018);

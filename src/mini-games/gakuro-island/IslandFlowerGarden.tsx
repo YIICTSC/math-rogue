@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Droplets,Flower2,Sprout} from 'lucide-react';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
@@ -24,7 +25,8 @@ const notices:Record<GardenResult,readonly [string,string,string]>={
 };
 type Props={state:IslandState;lowQuality:boolean;lang:0|1|2;onAction:(p:IslandPoint,a:GardenAction)=>GardenResult;onBack:()=>void};
 export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(FLOWER_DOOR,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(FLOWER_DOOR),pose=useRef<IslandPoint>(FLOWER_DOOR);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [review,setReview]=useState<GardenAction>();
@@ -45,7 +47,7 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
    let x=0,z=0;
    for(const code of pressed.current){x+=keys[code][0];z+=keys[code][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,gardenWalkable);
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.3,v.z*dt*3.3))return;const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,gardenWalkable);
     if(moved.x!==pose.current.x||moved.z!==pose.current.z){pose.current=moved;paint(moved);}
    }
    frame=requestAnimationFrame(next);

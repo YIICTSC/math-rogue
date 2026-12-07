@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Clock3,Film as FilmIcon,Music2} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -32,7 +33,8 @@ function Clip({film,frame}:{film:Film;frame:number}){
  {frame===2&&[19,32,48,62].map(x=><circle key={x} cx={x} cy="35" r="3.3" fill="#fae3ba"/>)}</>}</svg>;
 }
 export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;onScreen:(p:IslandPoint,id:Film,order:readonly number[])=>CinemaResult}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(CINEMA_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [point,render]=useState(CINEMA_ENTRY),pose=useRef(CINEMA_ENTRY),held=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [film,select]=useState<Film>(()=>featuredFilm(state)),[order,cut]=useState<number[]>([]),[preview,show]=useState(-1),[screening,setScreening]=useState(false),[result,status]=useState<CinemaResult>();
  const music=useRef<AudioContext|null>(null),[playing,setPlaying]=useState(false);
@@ -62,7 +64,7 @@ export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{stat
   let frame=0,last=performance.now();
   const draw=(now:number)=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;let x=0,z=0;for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const p=sweepFreeMovement(pose.current,v.x*dt*3.05,v.z*dt*3.05,cinemaWalkable);pose.current=p;render(p);}
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.05,v.z*dt*3.05))return;const p=sweepFreeMovement(pose.current,v.x*dt*3.05,v.z*dt*3.05,cinemaWalkable);pose.current=p;render(p);}
    frame=requestAnimationFrame(draw);
   };
   frame=requestAnimationFrame(draw);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);

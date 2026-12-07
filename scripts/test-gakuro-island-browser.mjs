@@ -523,7 +523,8 @@ try{
  await kitchen.getByText('料理ができました！').waitFor();
  assert.equal(await energy(),energiesBeforeCook-1);
  await page.screenshot({path:join(output,'farm-kitchen-phone.png')});
- await button('閉じる').tap();
+ await kitchen.getByRole('button',{name:'外へ出る',exact:true}).tap();
+ await kitchen.waitFor({state:'hidden'});
  await walkTo('resident');
  const talkButton=page.locator('[data-island-talk]'),person=await talkButton.getAttribute('data-island-talk');
  assert(person);

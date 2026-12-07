@@ -88,9 +88,12 @@ export interface IslandWorld {
   tiles:readonly IslandTile[]; entities:readonly IslandEntity[];
   /** Old sea coordinates crossed by the civic boardwalk; not new fishing cells. */
   civicCauseway?:readonly IslandPoint[];
+  /** Optional permanent home socket. Absent in all legacy worlds. */
+  homeSite?:Readonly<IslandPoint>;
 }
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
+  homeSite?:IslandPoint;
   museumSeaStarObservation?:SeaStarObservation;
   seasonalPickups?:IslandSeasonalLedger;
   produceParcel?:ProduceParcel;
@@ -326,6 +329,7 @@ export function islandFarmSoil(world:IslandWorld) {
 
 const entrances=new WeakMap<IslandWorld,Readonly<IslandPoint>>();
 export function islandHomeEntrance(world:IslandWorld):Readonly<IslandPoint> {
+  if(world.homeSite)return world.homeSite;
   const entry=entrances.get(world);
   if(entry)return entry;
   const hall=world.entities.find(e=>e.id==='hall')??world.spawn;
@@ -337,13 +341,53 @@ export function islandHomeEntrance(world:IslandWorld):Readonly<IslandPoint> {
   const anchor=Object.freeze({x,z});
   entrances.set(world,anchor);return anchor;
 }
+/** The exterior's door opens toward +Z. Keep its landing and the next step clear. */
+export const islandHomeApproach=(site:IslandPoint):IslandPoint=>at(site.x,site.z+1);
+export function islandHomeReservedCells(world:IslandWorld):readonly IslandPoint[]{
+  const home=islandHomeEntrance(world);
+  return world.homeSite?[home,islandHomeApproach(home),at(home.x,home.z+2)]:[home];
+}
+const availableHomeCells=new WeakMap<IslandWorld,readonly IslandPoint[]>();
+function safeInitialHomeCells(world:IslandWorld):readonly IslandPoint[]{
+  const cached=availableHomeCells.get(world);if(cached)return cached;
+  const reachable=walkFlood(world,world.spawn);
+  const oldWorldWidth=world.civicCauseway?.length?WIDTH:world.width;
+  const village=world.entities.filter(e=>!e.item||e.kind==='flower'&&e.x===world.spawn.x);
+  const reserved=new Set([world.spawn,...islandFarmSoil(world),...world.entities].map(key));
+  const valid=(point:IslandPoint)=>{
+    const t=getTile(world,point.x,point.z);
+    return !!t&&(t.terrain==='grass'||t.terrain==='plaza'||t.terrain==='path')&&
+      !reserved.has(key(point))&&reachable.has(key(point))&&
+      village.every(e=>distance(e,point)>1);
+  };
+  const result=Object.freeze(world.tiles.filter(t=>
+    t.x<oldWorldWidth-1&&t.terrain==='grass'&&
+    [t,islandHomeApproach(t),at(t.x,t.z+2)].every(valid)
+  ).map(({x,z})=>Object.freeze({x,z})));
+  availableHomeCells.set(world,result);return result;
+}
+/** Offer clearly separated points with room for the tent and a south-facing entrance. */
+export function islandInitialHomeSites(world:IslandWorld):readonly IslandPoint[]{
+  const cells=[...safeInitialHomeCells(world)];
+  const hall=world.entities.find(e=>e.id==='hall')??world.spawn;
+  const result:IslandPoint[]=[];
+  while(cells.length&&result.length<8){
+    const spacing=(p:IslandPoint)=>result.length?Math.min(...result.map(q=>distance(p,q))):0;
+    // Prefer a nearby first suggestion; subsequent plots offer a distinct landscape.
+    cells.sort((a,b)=>spacing(b)-spacing(a)||distance(a,hall)-distance(b,hall)||a.z-b.z||a.x-b.x);
+    const point=cells.shift()!;
+    if(result.length&&spacing(point)<4)break;
+    result.push(point);
+  }
+  return Object.freeze(result);
+}
 const pathReservedByWorld=new WeakMap<IslandWorld,ReadonlySet<string>>();
 export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-tile'|'occupied'|null {
   const tile=getTile(world,p.x,p.z);
   if(!tile||(tile.terrain!=='grass'&&tile.terrain!=='plaza'))return 'invalid-tile';
   let reserved=pathReservedByWorld.get(world);
   if(!reserved){
-    reserved=new Set([...world.entities,...islandFarmSoil(world),world.spawn,islandHomeEntrance(world)].map(key));
+    reserved=new Set([...world.entities,...islandFarmSoil(world),world.spawn,...islandHomeReservedCells(world)].map(key));
     pathReservedByWorld.set(world,reserved);
   }
   return reserved.has(key(p))||!canWalk(world,p)?'occupied':null;
@@ -453,7 +497,7 @@ export function getIsland(seed:string):IslandWorld{
   return getIslandForState({seed});
 }
 const movedDistrictWorlds=new WeakMap<IslandDistrictLayout,{base:IslandWorld;world:IslandWorld}>();
-type WorldChoice=Pick<IslandState,'seed'|'shopLayout'|'districtLayout'|'campusSite'|'parkSite'|'windHallSite'|'retailSite'|'tailorSite'|'cinemaSite'|'weatherLabSite'|'facilityConstruction'>;
+type WorldChoice=Pick<IslandState,'seed'|'shopLayout'|'districtLayout'|'campusSite'|'parkSite'|'windHallSite'|'retailSite'|'tailorSite'|'cinemaSite'|'weatherLabSite'|'facilityConstruction'|'homeSite'>;
 function getIslandBeforeCampus(state:WorldChoice):IslandWorld{
   const natural=getLegacyIsland(state.seed);
   const shifted=state.shopLayout!=='legacy'&&MARKET_LAYOUT_SEEDS.has(cleanSeed(state.seed));
@@ -675,8 +719,30 @@ function legacyFacilityWorld(state:WorldChoice):IslandWorld{
  }))});
  cache.set(layout,out);return out;
 }
+const homeWorlds=new WeakMap<IslandWorld,Map<string,IslandWorld>>();
+function withIslandHomeSite(world:IslandWorld,site?:IslandPoint):IslandWorld{
+ if(!site)return world;
+ let cache=homeWorlds.get(world);
+ if(!cache){cache=new Map();homeWorlds.set(world,cache);}
+ const id=key(site),existing=cache.get(id);if(existing)return existing;
+ const placed=Object.freeze({...world,homeSite:Object.freeze({x:site.x,z:site.z})});
+ cache.set(id,placed);
+ return placed;
+}
+// Validate the founding plot against the unchanged new-game layout, not against
+// facilities built/relocated since that one-time choice. A valid save keeps its plot.
+const initialHomePlanByWorld=new WeakMap<IslandWorld,IslandWorld>();
+function islandFoundingLayout(seed:string,shopLayout?:IslandShopLayout):IslandWorld{
+ const base=getIslandBeforeCampus({seed,shopLayout});
+ const cached=initialHomePlanByWorld.get(base);if(cached)return cached;
+ const plan=newFacilityConstruction();
+ const layout=plannedFacilityWorld({seed,shopLayout},plan);
+ initialHomePlanByWorld.set(base,layout);
+ return layout;
+}
 export function getIslandForState(state:WorldChoice):IslandWorld{
- return state.facilityConstruction?plannedFacilityWorld(state,state.facilityConstruction):legacyFacilityWorld(state);
+ const world=state.facilityConstruction?plannedFacilityWorld(state,state.facilityConstruction):legacyFacilityWorld(state);
+ return withIslandHomeSite(world,state.homeSite);
 }
 // The additive plan may share a save with the original district layout, but
 // may never duplicate a legacy venue or reinterpret an earlier relocation.
@@ -832,10 +898,15 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
 }
 // Used by the interactive new-game flow. Legacy snapshots and fixture tooling can still
 // generate the original world; equipped islands never acquire a new planning policy on load.
-export function createIslandWithFacilityPlan(setup:IslandSetup,now=Date.now()):IslandState{
+export function createIslandWithFacilityPlan(setup:IslandSetup&{homeSite?:IslandPoint},now=Date.now()):IslandState{
  const state=createIsland(setup,now);
- return {...state,facilityConstruction:newFacilityConstruction(),campusSite:'deferred',parkSite:'deferred',
+ const planned:IslandState={...state,facilityConstruction:newFacilityConstruction(),campusSite:'deferred',parkSite:'deferred',
   windHallSite:'deferred',retailSite:'deferred',tailorSite:'deferred',cinemaSite:'deferred',weatherLabSite:'deferred'};
+ const site=setup.homeSite;
+ if(!site)return planned;
+ if(!safeInitialHomeCells(islandFoundingLayout(planned.seed,planned.shopLayout)).some(p=>p.x===site.x&&p.z===site.z))throw new Error('Invalid initial home site');
+ const homeSite={x:site.x,z:site.z};
+ return {...planned,homeSite,position:islandHomeApproach(homeSite)};
 }
 export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
   const clockMinutes=state.mode==='real'&&Number.isFinite(now)?epochMinute(now):state.mode==='play'&&Number.isFinite(elapsedMs)
@@ -1185,7 +1256,11 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if(d.campJournal!==undefined&&!camp)return null;
     const worldChoice={seed,shopLayout,districtLayout,campusSite,parkSite,windHallSite,retailSite,tailorSite,cinemaSite,weatherLabSite,facilityConstruction};
     if(facilityConstruction&&legacyPlanConflicts(worldChoice,facilityConstruction))return null;
-    const world=getIslandForState(worldChoice),validIds=new Set(world.entities.filter(e=>e.item).map(e=>e.id));
+    const initialWorld=getIslandForState(worldChoice);
+    const homeSite=d.homeSite;
+    const chosenHome=object(homeSite)?safeInitialHomeCells(islandFoundingLayout(seed,shopLayout)).find(p=>p.x===homeSite.x&&p.z===homeSite.z):undefined;
+    if(homeSite!==undefined&&!chosenHome)return null;
+    const world=withIslandHomeSite(initialWorld,chosenHome),validIds=new Set(world.entities.filter(e=>e.item).map(e=>e.id));
     const gathered:Record<string,number>={};
     for(const [id,day] of Object.entries(d.gathered))if(validIds.has(id)&&count(day,100_000))gathered[id]=day as number;
     const fishLog:Partial<Record<FishId,number>>={};
@@ -1328,7 +1403,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const position=canWalk(getIslandTraversal({seed,shopLayout,districtLayout,campusSite,parkSite,windHallSite,retailSite,tailorSite,cinemaSite,weatherLabSite,facilityConstruction,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     if((districtLayout||facilityConstruction)&&position!==savedPosition)return null;
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,tailorSite,cinemaSite,weatherLabSite,...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
+      position,tailorSite,cinemaSite,weatherLabSite,...(chosenHome?{homeSite:chosenHome}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,customBridges,bambooExpedition:emptyBambooExpedition()};
     const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);
     if(observation)state.museumSeaStarObservation=observation;
     const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);

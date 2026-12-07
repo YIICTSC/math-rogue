@@ -1,4 +1,4 @@
-import {canWalk,getIslandForState,getTile,islandFarmSoil,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getIslandForState,getTile,islandFarmSoil,islandHomeReservedCells,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {bridgeReachable,bridgeWorldServes,islandBridges,MAX_ISLAND_BRIDGES,projectIslandBridges,spanFromEndpoints,type IslandBridgePlacement,type IslandPlacedBridge} from './islandBridgeTopology';
 
 export const ISLAND_BRIDGE_DRAFT_COST={wood:6,stone:3,energy:4} as const;
@@ -11,10 +11,10 @@ type BridgeFailure='invalid-span'|'no-safe-bank'|'needs-river'|'reserved'|'not-a
 export type IslandBridgePreview={code:BridgeFailure}|(IslandPlacedBridge&{code:'preview';cost:typeof ISLAND_BRIDGE_DRAFT_COST});
 export type IslandBridgeResult={state:IslandState;code:BridgeFailure}|{state:IslandState;code:'placed'|'removed';bridge:IslandPlacedBridge};
 const anchors=(world:IslandWorld)=>[
-  ...world.entities.filter(e=>!e.item),world.spawn,islandHomeEntrance(world),...islandFarmSoil(world),
+  ...world.entities.filter(e=>!e.item),world.spawn,...islandHomeReservedCells(world),...islandFarmSoil(world),
 ];
 function occupied(world:IslandWorld,paths:Record<string,unknown>){
-  return new Set([key(world.spawn),key(islandHomeEntrance(world)),...world.entities.map(key),...islandFarmSoil(world).map(key),...Object.keys(paths)]);
+  return new Set([key(world.spawn),...islandHomeReservedCells(world).map(key),...world.entities.map(key),...islandFarmSoil(world).map(key),...Object.keys(paths)]);
 }
 const points=(span:IslandPlacedBridge)=>[span.start,span.end,...span.water];
 function siteIssue(world:IslandWorld,span:IslandPlacedBridge,reserved:ReadonlySet<string>):BridgeFailure|null {

@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Armchair,BedSingle,BookOpen,Footprints,Hammer,Lamp,LogOut,RotateCw,Table2} from 'lucide-react';
 import type {IslandPoint,IslandState,Item} from './engine';
@@ -19,6 +20,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
  const [mode,setMode]=useState<'walk'|'build'>('walk');
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
  const room=homeRoom(state),objects=useMemo(()=>homeFurniture(state),[state.homeFurnishings]),focused=homeFurnitureAt(state,selected.x,selected.z);
+ const exitThroughDoor=useIslandIndoorDoor(room.door,onExit);
  const pressed=useRef(new Set<keyof typeof steps>()),stick=useRef({x:0,z:0}),live=useRef({state,session,onMove});
  live.current={state,session,onMove};
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
@@ -40,7 +42,9 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
    // Holding both W and Up is one direction, not extra speed.
    const dir=limitMoveVector(x+Math.sign(keysX),z+Math.sign(keysZ));
    if(dir.x||dir.z){
-    const current=live.current,next=walkInHome(current.state,current.session,dir.x*delta*3.2,dir.z*delta*3.2);
+    const current=live.current,dx=dir.x*delta*3.2,dz=dir.z*delta*3.2;
+    if(exitThroughDoor(current.session.position,dx,dz))return;
+    const next=walkInHome(current.state,current.session,dx,dz);
     if(next!==current.session){live.current={...current,session:next};current.onMove(next);}
    }
    frame=requestAnimationFrame(tick);

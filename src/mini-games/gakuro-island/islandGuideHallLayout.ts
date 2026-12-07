@@ -2,11 +2,11 @@ import {movementCell} from './freeMovement';
 import type {IslandPoint} from './engine';
 
 export const GUIDE_HALL_FURNITURE=[
- {x:1,z:1,kind:'board'},{x:2,z:1,kind:'counter'},
+ {x:1,z:1,kind:'wallInfo'},{x:2,z:1,kind:'counter'},
  {x:4,z:1,kind:'shelf'},{x:5,z:1,kind:'bench'},{x:6,z:1,kind:'display'},
  {x:0,z:3,kind:'seat'},{x:6,z:3,kind:'seat'},
 ] as const;
-export const GUIDE_HALL_STATIONS={learningBoard:{x:1,z:2},workshop:{x:5,z:2}} as const;
+export const GUIDE_HALL_STATIONS={workshop:{x:5,z:2}} as const;
 export type GuideHallStation=keyof typeof GUIDE_HALL_STATIONS;
 export const GUIDE_HALL_DOOR={x:3,z:5};
 export function walkGuideHall({x,z}:IslandPoint){

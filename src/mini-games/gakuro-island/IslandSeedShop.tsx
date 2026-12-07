@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Coins,Music2,Sprout} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -25,7 +26,8 @@ const notices:Record<SeedResult,readonly [string,string,string]>={
 };
 
 export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{state:IslandState;lang:0|1|2;lowQuality?:boolean;paused:boolean;sound:boolean;onPurchase:(p:IslandPoint,q:SeedQuote)=>SeedResult}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [point,setPoint]=useState<IslandPoint>(RETAIL_ENTRY),pos=useRef<IslandPoint>(RETAIL_ENTRY),stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const [selection,select]=useState<CropId>(),[quantity,setQuantity]=useState<SeedPackSize>(1);
  const [pending,confirm]=useState<SeedQuote>(),[status,setStatus]=useState<SeedResult>();
@@ -60,7 +62,7 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
    const dt=Math.min(.045,(now-last)/1000);last=now;let x=0,z=0;
    for(const k of held.current){x+=keys[k][0];z+=keys[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const p=sweepFreeMovement(pos.current,v.x*dt*3.15,v.z*dt*3.15,retailWalkable);if(p!==pos.current){pos.current=p;setPoint(p);}}
+   if(v.x||v.z){if(exitThroughDoor(pos.current,v.x*dt*3.15,v.z*dt*3.15))return;const p=sweepFreeMovement(pos.current,v.x*dt*3.15,v.z*dt*3.15,retailWalkable);if(p!==pos.current){pos.current=p;setPoint(p);}}
    frame=requestAnimationFrame(step);
   };
   frame=requestAnimationFrame(step);window.addEventListener('keydown',down);window.addEventListener('keyup',up);

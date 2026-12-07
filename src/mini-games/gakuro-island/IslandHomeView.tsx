@@ -10,10 +10,11 @@ import {createHomeStudyDeskAsset} from './islandHomeStudyDesk';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import type {IslandAvatar} from './islandHeroes';
 
-type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;avatar?: IslandAvatar;selected:IslandPoint|null;label:string;lowQuality:boolean};
-export function IslandHomeView({room,furniture,position,avatar='islander',selected,label,lowQuality}:Props){
+type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;avatar?: IslandAvatar;selected:IslandPoint|null;label:string;lowQuality:boolean;onReady?:(ready:boolean)=>void};
+export function IslandHomeView({room,furniture,position,avatar='islander',selected,label,lowQuality,onReady}:Props){
  const host=useRef<HTMLDivElement>(null),world=useRef<null|{update:(props:Props)=>void}>(null);
  const [ready,setReady]=useState(false);
+ useEffect(()=>{onReady?.(ready);},[onReady,ready]);
  useEffect(()=>{
   const el=host.current;if(!el||lowQuality)return;
   let renderer:T.WebGLRenderer;

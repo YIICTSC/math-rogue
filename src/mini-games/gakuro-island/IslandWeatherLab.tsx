@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {Cloud,Clock3,Music2,Sun,Snowflake,CloudRain} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -26,7 +27,8 @@ const notices:Partial<Record<LabResult,readonly[string,string,string]>>={
  'save-failed':['保存できませんでした。観測を残したまま再試行できます。','Could not save. Your readings are kept for retry.','ほぞん できなかったよ。かんそくは そのまま。もういちど ためせるよ。'],
 };
 export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRecord}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;onRead:(p:IslandPoint,station:LabStation,key:string,value:string|number)=>LabResult;onRecord:(p:IslandPoint,key:string,answers:LabAnswers)=>LabResult}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(LAB_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [point,render]=useState(LAB_ENTRY),pose=useRef(LAB_ENTRY),held=useRef(new Set<string>()),stick=useRef({x:0,z:0});
  const [draft,setDraft]=useState<{key:string;answers:LabAnswers}>({key:'',answers:{}});
  const [result,setResult]=useState<LabResult>(),[playing,setPlaying]=useState(false),audio=useRef<AudioContext|null>(null);
@@ -60,7 +62,7 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
   const draw=(now:number)=>{const dt=Math.min(.045,Math.max(0,(now-last)/1000));last=now;let x=0,z=0;
    for(const k of held.current){x+=arrows[k][0];z+=arrows[k][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const p=sweepFreeMovement(pose.current,v.x*dt*3.10,v.z*dt*3.10,labWalkable);if(p!==pose.current){pose.current=p;render(p);}}
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.10,v.z*dt*3.10))return;const p=sweepFreeMovement(pose.current,v.x*dt*3.10,v.z*dt*3.10,labWalkable);if(p!==pose.current){pose.current=p;render(p);}}
    frame=requestAnimationFrame(draw);
   };
   frame=requestAnimationFrame(draw);window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);

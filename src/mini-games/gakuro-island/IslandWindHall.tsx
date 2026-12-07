@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Clock3,Music2,Play,RotateCcw} from 'lucide-react';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
@@ -24,7 +25,8 @@ const status:Record<WindHallCode,readonly[string,string,string]>={
 };
 type Props={state:IslandState;lang:0|1|2;sound:boolean;paused:boolean;lowQuality:boolean;onFinish:(point:IslandPoint,id:WindProgram,notes:readonly WindNote[])=>WindHallCode;onBack:()=>void};
 export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(WIND_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pose,setPose]=useState(WIND_ENTRY),point=useRef(WIND_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [program,setProgram]=useState<WindProgram>(),[played,setPlayed]=useState<WindNote[]>([]),[notice,setNotice]=useState<WindHallCode>();
  const [preview,setPreview]=useState<number>(),[hint,setHint]=useState(true);
@@ -63,7 +65,7 @@ export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onBa
    const dt=Math.min(.05,Math.max(0,(time-last)/1000));last=time;let x=0,z=0;
    for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const n=sweepFreeMovement(point.current,v.x*3.3*dt,v.z*3.3*dt,windWalkable);
+   if(v.x||v.z){if(exitThroughDoor(point.current,v.x*3.3*dt,v.z*3.3*dt))return;const n=sweepFreeMovement(point.current,v.x*3.3*dt,v.z*3.3*dt,windWalkable);
     if(n.x!==point.current.x||n.z!==point.current.z){point.current=n;setPose(n);}}
    frame=requestAnimationFrame(tick);
   };

@@ -1,7 +1,7 @@
 import {isIslandChannelTile} from './islandChannel';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
-import {canWalk,getConditions,getIslandForState,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {canWalk,getConditions,getIslandForState,islandHomeReservedCells,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {farmPlots} from './farm';
 import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
@@ -31,7 +31,7 @@ function candidates(world:IslandWorld) {
     const p={x:queue[i].x+dx,z:queue[i].z+dz};
     if(!reach.has(key(p))&&canWalk(world,p)){reach.add(key(p));queue.push(p);}
   }
-  const occupied=new Set(world.entities.map(key));
+  const occupied=new Set([...world.entities,...(world.homeSite?islandHomeReservedCells(world):[])].map(key));
   const result=world.tiles.filter(t=>(t.terrain==='grass'||t.terrain==='sand')&&reach.has(key(t))&&!occupied.has(key(t)));
   candidatesByWorld.set(world,result);return result;
 }

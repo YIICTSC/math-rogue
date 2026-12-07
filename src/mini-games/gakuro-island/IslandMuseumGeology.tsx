@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Layers,Mountain,Search} from 'lucide-react';
@@ -18,7 +19,8 @@ const noticeText:Partial<Record<GeologyCode,readonly [string,string,string]>>={
 };
 type Props={state:IslandState;lang:0|1|2;paused:boolean;low:boolean;onDonate:(p:IslandPoint,id:GeologyId)=>GeologyCode;onBack:()=>void};
 export function IslandMuseumGeology({state,lang,paused,low,onDonate,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(GEOLOGY_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(GEOLOGY_ENTRY),pose=useRef<IslandPoint>(GEOLOGY_ENTRY);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [notice,setNotice]=useState<GeologyCode>();
@@ -38,7 +40,7 @@ export function IslandMuseumGeology({state,lang,paused,low,onDonate,onBack}:Prop
    let x=0,z=0;
    for(const code of pressed.current){x+=keys[code][0];z+=keys[code][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,geologyWalkable);
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.3,v.z*dt*3.3))return;const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,geologyWalkable);
     if(moved.x!==pose.current.x||moved.z!==pose.current.z){pose.current=moved;paint(moved);}
    }
    frame=requestAnimationFrame(next);

@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Coins,Timer,Utensils} from 'lucide-react';
@@ -26,7 +27,8 @@ const notices:Record<LunchCode,readonly [string,string,string]>={
 };
 type Props={lowQuality?:boolean;sound:boolean;studyOpen:boolean;state:IslandState;lang:0|1|2;onServe:(p:IslandPoint,t:LunchTicket)=>LunchCode;onBack:()=>void};
 export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,studyOpen}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(LUNCH_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(LUNCH_ENTRY),pose=useRef<IslandPoint>(LUNCH_ENTRY);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>()),[ticket,review]=useState<LunchTicket>(),[notice,status]=useState<keyof typeof notices>();
  const [selected,setSelected]=useState<number>();
@@ -46,7 +48,7 @@ export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,stud
    let x=0,z=0;
    for(const code of pressed.current){x+=keys[code][0];z+=keys[code][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,lunchWalkable);
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.3,v.z*dt*3.3))return;const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,lunchWalkable);
     if(moved.x!==pose.current.x||moved.z!==pose.current.z){pose.current=moved;paint(moved);}
    }
    frame=requestAnimationFrame(next);

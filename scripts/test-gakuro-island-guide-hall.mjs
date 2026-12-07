@@ -17,4 +17,4 @@ for(const [id,point] of Object.entries(GUIDE_HALL_STATIONS)){
  const noClipping=sweepFreeMovement(point,0,-1.7,walkGuideHall);
  assert(noClipping.z>1.62);
 }
-console.log('PASS Guide hall bounds, furniture collision, two walkable station paths');
+console.log('PASS Guide hall bounds, furniture collision, walkable workshop path');

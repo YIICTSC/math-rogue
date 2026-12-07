@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandDiningTheme} from './IslandDiningTheme';
 import {IslandShopSeason} from './IslandShopSeason';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
@@ -45,7 +46,8 @@ function FurnitureArt({item}:{item:HomeItem}){
 }
 type Props={facility:RetailFacility;state:IslandState;lang:Lang;paused:boolean;lowQuality?:boolean;sound?:boolean;onPurchase:(p:IslandPoint,t:RetailQuote)=>RetailCode;onBack:()=>void};
 export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurchase,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],furniture=facility==='facility-furniture';
+
+ const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],furniture=facility==='facility-furniture';
  const [pose,setPose]=useState(RETAIL_ENTRY),pos=useRef(RETAIL_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [item,setItem]=useState<HomeItem>(),[rotation,setRotation]=useState<HomeRotation>(0);
  const [servings,setServings]=useState<RetailQuantity>(1),[pending,setPending]=useState<RetailQuote>(),[notice,setNotice]=useState<RetailCode>();
@@ -64,7 +66,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
   const tick=(time:number)=>{const dt=Math.min(.05,Math.max(0,(time-last)/1000));last=time;let x=0,z=0;
    for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const next=sweepFreeMovement(pos.current,v.x*3.2*dt,v.z*3.2*dt,retailWalkable);
+   if(v.x||v.z){if(exitThroughDoor(pos.current,v.x*3.2*dt,v.z*3.2*dt))return;const next=sweepFreeMovement(pos.current,v.x*3.2*dt,v.z*3.2*dt,retailWalkable);
     if(next.x!==pos.current.x||next.z!==pos.current.z){pos.current=next;setPose(next);}}
    frame=requestAnimationFrame(tick);
   };

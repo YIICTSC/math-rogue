@@ -79,12 +79,16 @@ try{
   }
   await page.evaluate(async({key,first,low,guideProof,hero})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
+   const {islandFieldStations}=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
    const now=new Date(first).getTime(),base=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',...(guideProof?{avatar:hero}:{})},now);
    const world=e.getIsland(base.seed),at=world.entities.find(p=>p.kind==='hall');
    const candidates=world.tiles.filter(p=>e.canWalk(world,p)&&Math.abs(at.x-p.x)+Math.abs(at.z-p.z)===1);
    const p=candidates.find(p=>p.x===at.x&&p.z>at.z)??candidates[0];
    if(!p)throw Error('No walkable tile at the hall');
-   const st={...base,position:{x:p.x,z:p.z},coins:19,energy:13};
+   const station=islandFieldStations(e.getIslandForState(base)).find(x=>x.id==='board');
+   if(!station)throw Error('Missing separate field board');
+   const pos=guideProof?p:station;
+   const st={...base,position:{x:pos.x,z:pos.z},coins:19,energy:13};
    if(guideProof){st.inventory.wood=4;st.inventory.stone=4;st.wardrobe={version:1,revision:1,owned:['petal'],wear:'petal'};st.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};st.salonStyle={version:1,revision:1,look:{shape:'clip',tone:'mint'}};}
    localStorage.setItem(key,e.writeIslandSave(st));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');return {x:at.x,z:at.z};
@@ -102,6 +106,8 @@ try{
   };
   const entry=page.locator('[data-island-learning-board-open]'),board=page.locator('[data-island-learning-board]');
   const open=async()=>{await hit(entry);await board.waitFor();};
+  const guideButton=page.getByRole('button',{name:{ja:'工作台を開く',en:'Open workshop',hi:'こうさくだいを ひらく'}[s.lang],exact:true});
+  const closeGuide=async()=>{await hit(page.locator('.island-guide-hall-sheet>header>button').first());await page.locator('[data-island-guide-hall]').waitFor({state:'detached'});};
   const visual=board.locator('[data-island-learning-board-visual]');
   let webglErrors=[];
   page.on('console',msg=>{if(msg.type()==='error'&&webglErrors.length<10)webglErrors.push(msg.text());});
@@ -126,7 +132,7 @@ try{
   if(guideProof){
    const fallback=s.fallback||fallbackAll,room=page.locator('[data-island-guide-hall]'),view=room.locator('[data-civic-room=guideHall]');
    const before=await snapshot();
-   await open();
+   await hit(guideButton);
    await view.and(room.locator('[data-store-renderer='+(fallback?'map':'webgl')+']')).waitFor();
    if(fallback)await view.locator('svg[role=img]').waitFor();
    else {
@@ -195,12 +201,11 @@ try{
    assert.equal(crafted.inventory.lantern,before.inventory.lantern+1);
    assert.equal(crafted.energy,before.energy-1);
    for(const k of ['coins','position','facilityConstruction','customPaths'])assert.deepEqual(crafted[k],before[k],k);
-   await room.evaluate(n=>n.scrollIntoView({block:'center'}));
-   await move(1,2,-1,0,'KeyA');
-   await room.locator('[data-guide-hall-use=learningBoard]').waitFor();
-   await hit(room.locator('[data-guide-hall-use=learningBoard]'));await board.waitFor();
-   if(shots&&!fallback&&!seasonalProof)await civicScreenshot(context,page,shots,'guide-hall-board-'+s.lang);
-   assert.notEqual(await pose(),'3.000,5.000','room position persists between functions inside one visit');
+   assert.equal(await room.locator('[data-guide-hall-use=learningBoard]').count(),0,'board is no longer an indoor service');
+   assert.notEqual(await pose(),'3.000,5.000','room position persists while crafting');
+   await closeGuide();
+   await open();
+   if(shots&&!fallback&&!seasonalProof)await civicScreenshot(context,page,shots,'outdoor-board-'+s.lang);
    await leave();
    await page.reload({waitUntil:'commit'});await enter();
    assert.deepEqual(await snapshot(),crafted,'workshop and return preserve island position and persist crafting');
@@ -292,13 +297,13 @@ try{
   assert.deepEqual(errors,[]);
   if(seasonalProof&&!s.fallback&&!fallbackAll){
    await page.clock.setFixedTime(new Date('2026-07-02T08:01:00+09:00'));
-   await open();
+   await hit(guideButton);
    const theme=page.locator('[data-dining-theme=guideHall]');
    await theme.waitFor();
    await page.evaluate(()=>window.armGuideTheme=true);await hit(theme);
    await page.evaluate(()=>window.armGuideTheme=false);
    await page.waitForFunction(()=>window.guideAudio.length===1&&window.guideAudio[0].state==='running');
-   await leave();
+   await closeGuide();
    await page.waitForFunction(()=>window.guideAudio[0].state==='closed');
    console.log('PASS theme starts after reopening and room exit closes AudioContext before natural ending');
   }

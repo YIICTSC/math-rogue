@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Clock3,Leaf,Recycle} from 'lucide-react';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
@@ -32,7 +33,8 @@ function ItemDrawing({item}:{item:ParkLitter}){
  return <><path d="M-4-11h8v4L8-2v9q0 3-4 3h-8q-4 0-4-3V-2l4-5z" fill="#9bcad0" stroke="#4f7882" strokeWidth="2"/><path d="M-4-13h8M-6 3H6" stroke="#3e7782" strokeWidth="2"/></>;
 }
 export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,onBack}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;sound:boolean;onAction:(p:IslandPoint,a:ParkAction)=>ParkCode;onBack:()=>void}){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],v=parkPlan(state);
+
+ const exitThroughDoor=useIslandIndoorDoor(PARK_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],v=parkPlan(state);
  const [p,setP]=useState<IslandPoint>(PARK_ENTRY),pos=useRef<IslandPoint>(PARK_ENTRY);
  const [sort,setSort]=useState<ParkLitter>(),[notice,setNotice]=useState<ParkCode>();
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
@@ -49,7 +51,7 @@ export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,on
    const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
    let x=0,z=0;for(const k of pressed.current){x+=keys[k][0];z+=keys[k][1];}
    const w=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(w.x||w.z){const q=sweepFreeMovement(pos.current,w.x*dt*3.55,w.z*dt*3.55,parkWalkable);if(q.x!==pos.current.x||q.z!==pos.current.z){pos.current=q;setP(q);}}
+   if(w.x||w.z){if(exitThroughDoor(pos.current,w.x*dt*3.55,w.z*dt*3.55))return;const q=sweepFreeMovement(pos.current,w.x*dt*3.55,w.z*dt*3.55,parkWalkable);if(q.x!==pos.current.x||q.z!==pos.current.z){pos.current=q;setP(q);}}
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);window.addEventListener('keydown',down);window.addEventListener('keyup',up);

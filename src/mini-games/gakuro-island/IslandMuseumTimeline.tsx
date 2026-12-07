@@ -1,3 +1,4 @@
+import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowDown,ArrowLeft,ArrowUp,BookOpen,Landmark,Search} from 'lucide-react';
@@ -39,7 +40,8 @@ function HistoryArtifact({id}:{id:HistorySource}){
 }
 type Props={state:IslandState;lang:0|1|2;paused:boolean;onAction:(p:IslandPoint,a:IslandHistoryAction)=>IslandHistoryCode;onBack:()=>void};
 export function IslandMuseumTimeline({state,lang,paused,onAction,onBack}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+
+ const exitThroughDoor=useIslandIndoorDoor(HISTORY_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(HISTORY_ENTRY),pose=useRef<IslandPoint>(HISTORY_ENTRY);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [notice,setNotice]=useState<IslandHistoryCode>();
@@ -59,7 +61,7 @@ export function IslandMuseumTimeline({state,lang,paused,onAction,onBack}:Props){
    let x=0,z=0;
    for(const code of pressed.current){x+=keys[code][0];z+=keys[code][1];}
    const v=limitMoveVector(Math.sign(x)+stick.current.x,Math.sign(z)+stick.current.z);
-   if(v.x||v.z){const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,islandHistoryWalkable);
+   if(v.x||v.z){if(exitThroughDoor(pose.current,v.x*dt*3.3,v.z*dt*3.3))return;const moved=sweepFreeMovement(pose.current,v.x*dt*3.3,v.z*dt*3.3,islandHistoryWalkable);
     if(moved.x!==pose.current.x||moved.z!==pose.current.z){pose.current=moved;paint(moved);}
    }
    frame=requestAnimationFrame(next);
