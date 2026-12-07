@@ -132,6 +132,10 @@ try{
     },initial,{timeout:7000});
    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
    await stick.locator('xpath=self::*[@data-active="false"]').waitFor({timeout:5000});
+   // The stick zeros its vector synchronously; React may still paint the pose
+   // already queued by the preceding frame. Read after two frames before
+   // asserting that the settled pose stays strictly unchanged after release.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const diagonal=await at();
    assert(diagonal[0]>initial[0]+.25&&diagonal[1]<initial[1]-.25,'touch diagonal moves along both axes '+diagonal);
    await page.waitForTimeout(120);assert.deepEqual(await at(),diagonal,'touch release stops movement');
