@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 // Development-only real build test; both origins are loopback and no external requests are allowed.
 const stage=resolve(process.argv[2]), scope='/math-rogue/';
+const shots=resolve(process.env.AUDIT_SCREENSHOTS_DIR || 'pages-release-156-browser');
+await mkdir(shots,{recursive:true});
 const route=JSON.parse(await readFile(join(stage,'routing-preview.json'),'utf8'));
 const summary=JSON.parse(await readFile(join(stage,'split-summary.json'),'utf8'));
 assert.equal(summary.mahjongKept,156);
@@ -96,11 +98,12 @@ const main=await serve('primary',async(p,req,res)=>{
 });
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const b=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+let diagnosticPage;
 try{
  const c=await b.newContext({locale:'ja-JP',viewport:{width:1360,height:900}});
  await c.route('**/*',r=>[main,side].includes(new URL(r.request().url()).origin)?r.continue():r.abort().catch(()=>{}));
  await c.addInitScript(()=>{if(!localStorage.getItem('pixel_spire_clear_count_v1'))localStorage.setItem('pixel_spire_clear_count_v1','4')});
- const p=await c.newPage();p.setDefaultTimeout(25000);
+ const p=diagnosticPage=await c.newPage();p.setDefaultTimeout(25000);
  const button=name=>p.getByRole('button',{name,exact:true}).first();
  await p.goto(main+scope,{waitUntil:'domcontentloaded'});
  await button('ミニゲーム').waitFor({timeout:65000});
@@ -119,12 +122,28 @@ try{
  assert.equal((await bytes(sideSamples[0])).status,503,'blocked secondary must not masquerade as a playable track');
  const played=await p.evaluate(async x=>{const el=new Audio(x);await el.play();el.pause();return el.currentSrc},scope+MP3);
  assert(played.endsWith(MP3));
+ // Grade selection schedules the first-time ranking modal in a subsequent effect.
+ // Dismiss it through its normal anonymous opt-out, never by bypassing the overlay.
+ const profile=p.locator('[data-gamepad-initial-scope="online-profile-register"]');
+ const optOut=profile.getByRole('button',{name:'ランキングに参加しない',exact:true});
+ const closeProfile=async()=>{
+  if(await profile.isVisible()){
+   await optOut.click();
+   await profile.waitFor({state:'hidden'});
+   console.log('PASS dismissed optional ranking enrollment without creating an account');
+  }
+ };
+ await closeProfile();
+ // A trial click waits for pointer readiness without changing app state.
+ try{await button('ミニゲーム').click({trial:true,timeout:3000})}
+ catch(error){if(!await profile.isVisible())throw error;await closeProfile()}
  await button('ミニゲーム').click();const tile=p.locator('[data-mini-game-id=MAHJONG]');await tile.click();
  const nav=p.locator('.illustrated-mini-entry nav button').first();
  const setup=p.locator('#mj-protagonist');
  const which=await Promise.race([nav.waitFor().then(()=>'nav'),setup.waitFor().then(()=>'setup')]);
  if(which==='nav')await nav.click();
  await setup.waitFor();assert.equal(await setup.locator('option').count(),26);
+ await p.screenshot({path:join(shots,'01-mahjong-primary-only.png'),timeout:8000});
  console.log('PASS actual Mahjong lobby shows 26 heroes without second origin; existing school BGM plays from primary');
  remoteBlocked=false;
  for(const p of sideSamples)assert.deepEqual(await bytes(p),{status:200,len:route[p].bytes,sha:route[p].sha});
@@ -133,7 +152,14 @@ try{
  for(const p of sideSamples)assert.deepEqual(await bytes(p),{status:200,len:route[p].bytes,sha:route[p].sha});
  assert.equal(secondaryHits,before);
  await p.reload({waitUntil:'domcontentloaded'});await button('ミニゲーム').waitFor({timeout:45000});
+ await p.screenshot({path:join(shots,'02-title-offline.png'),timeout:8000});
  console.log('PASS actual game reopens offline and cached split audio/image/3D bytes remain exact');
+}catch(error){
+ if(diagnosticPage){
+  console.error('visible audit buttons:',await diagnosticPage.getByRole('button').allTextContents().then(values=>values.slice(0,40)).catch(()=>[]));
+  await diagnosticPage.screenshot({path:join(shots,'failed-step.png'),timeout:5000}).catch(()=>{});
+ }
+ throw error;
 }finally{
  await b.close();for(const s of all){s.closeAllConnections();s.close()}
 }
