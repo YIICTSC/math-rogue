@@ -23,6 +23,7 @@ export function IslandCheckup({state,lang}:{state:IslandState;lang:0|1|2}) {
         <dt>{L('石造りの滝','Stone waterfalls','いしの たき')}</dt><dd data-island-checkup="waterfalls">{info.waterfalls}</dd>
         <dt>{L('高台のマス','Highland tiles','たかだいの マス')}</dt><dd data-island-checkup="highlands">{info.highlands}</dd>
         <dt>{L('坂','Ramps','さか')}</dt><dd data-island-checkup="ramps">{info.ramps}</dd>
+        <dt>{L('階段','Stairs','かいだん')}</dt><dd data-island-checkup="stairs">{info.stairs}</dd>
       </dl>,
       hint:L('島に最初からある橋や地形は数えていません。','The island’s original bridges and terrain are not counted.','はじめから ある はしや ちけいは かぞえて いないよ。')},
     {id:'landscape',Icon:TentTree,label:L('屋外に置いた設備','Fixtures placed outdoors','そとに おいた どうぐ'),value:info.outdoorFixtures,
@@ -31,7 +32,7 @@ export function IslandCheckup({state,lang}:{state:IslandState;lang:0|1|2}) {
       hint:info.outdoorFixtures===0?L('地図の「屋外設備」から、好きな場所を飾ってみよう。','Try decorating a spot using Outdoor fixtures on the map.','ちずの「そとの どうぐ」から、すきな ばしょを かざってみよう。'):undefined},
   ];
   const directions=[
-    {id:'connections',isMade:info.landscapeProgress.connections,label:L('行き来しやすい島','Paths between places','いきき しやすい しま'),idea:L('橋や坂をつくり、行き先をつなげる。','Connect places with a bridge or ramp.','はしや さかで ばしょを つなごう。')},
+    {id:'connections',isMade:info.landscapeProgress.connections,label:L('行き来しやすい島','Paths between places','いきき しやすい しま'),idea:L('橋や坂、階段で行き先をつなげる。','Connect places with a bridge, ramp or stairway.','はしや さか、かいだんで ばしょを つなごう。')},
     {id:'terrain',isMade:info.landscapeProgress.shapedTerrain,label:L('景色が変わる島','A changing landscape','けしきが かわる しま'),idea:L('池や高台をつくり、景色を変える。','Shape the scenery with a pond or highland.','いけや たかだいで けしきを かえよう。')},
     {id:'space',isMade:info.landscapeProgress.designedSpace,label:L('過ごしたくなる島','Places to spend time','すごしたくなる しま'),idea:L('小道と屋外設備でくつろげる場所を飾る。','Combine a path and outdoor fixture to make a spot of your own.','こみちと そとの どうぐで ばしょを かざろう。')},
   ];

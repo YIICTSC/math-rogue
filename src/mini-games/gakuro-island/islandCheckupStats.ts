@@ -23,15 +23,16 @@ export function islandCheckup(state: IslandState) {
   const waterfalls=state.customWaterfall?1:0;
   const channelTiles=state.customChannel?.length??0;
   const highlands=state.raisedTerrain?.length??0;
-  const ramps=state.highlandRamp?1:0;
+  const stairs=state.highlandRamp?.style==='stairs'?1:0;
+  const ramps=state.highlandRamp&&!stairs?1:0;
   const landscapeProgress={
-    connections:bridges+ramps>0,
+    connections:bridges+ramps+stairs>0,
     shapedTerrain:ponds+highlands+channelTiles>0,
     designedSpace:paths.length>0&&(state.outdoorFixtures?.length??0)>0,
   };
   return {
     parkCleanupDays:state.parkLedger?.finishedDays??0,
-    bridges,ponds,channelTiles,waterfalls,highlands,ramps,landscapeProgress,
+    bridges,ponds,channelTiles,waterfalls,highlands,ramps,stairs,landscapeProgress,
     paths:paths.length,
     pathStyles:new Set(paths.map(path=>path.style)).size,
     neighbors:RESIDENT_IDS.filter(id=>(state.friendships[id]?.points??0)>0).length,

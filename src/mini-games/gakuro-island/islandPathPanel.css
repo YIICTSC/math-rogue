@@ -22,3 +22,7 @@
 @media(max-width:480px){.island-path-stencil-body{grid-template-columns:1fr}.island-path-stencil-tiles [data-path-stencil-cell]{min-height:44px}}
 
 [data-island-terrain-plan] .island-path-tools button[aria-pressed=true]{background:#d5ecd7;border-color:#4d8e72}
+
+.island-terrain-landmark-tools{border-top:1px solid #cad5c0;margin:.35rem 0;padding-top:.2rem}
+.island-terrain-landmark-tools summary{width:fit-content;min-height:44px;padding:.58rem .7rem;cursor:pointer;border:1px solid #aec4ae;border-radius:.7rem;background:#e5efe1;color:#255949;font-weight:800}
+.island-terrain-landmark-tools[open] summary{margin-bottom:.25rem}
