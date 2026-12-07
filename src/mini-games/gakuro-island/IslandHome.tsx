@@ -90,7 +90,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
   </div>}
   {nearby.map(table=><IslandHomeDining key={table.x+','+table.z} state={state} table={table} lang={lang}
     onAction={action=>{stop();return onDining(table,action);}}/>)}
-  <div className="island-home-actions">
+  <div className="island-home-actions island-home-utility">
    <button type="button" onClick={()=>{stop();onStudy();}}><BookOpen size={16}/>{L('問題','Study','もんだい')}</button>
    <button type="button" className="island-home-exit" onClick={()=>{stop();onExit();}}><LogOut size={16}/>{L('島へ出る','Go outside','しまへ でる')}</button>
   </div>

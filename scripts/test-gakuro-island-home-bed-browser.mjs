@@ -62,7 +62,10 @@ try{
   await choose();
   if(mode==='normal'){
    await b('工作台を開く').click();
-   const recipe=page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'まるい島のベッド'});
+   const workbench=page.getByRole('dialog',{name:'工作台'});
+   assert.equal(await workbench.locator('[data-island-recipe=bed]').count(),0,'Craft actions are hidden until their category opens');
+   await workbench.getByRole('button',{name:'道具をつくる',exact:true}).click();
+   const recipe=workbench.locator('li').filter({hasText:'まるい島のベッド'});
    const craft=recipe.getByRole('button',{name:'作る',exact:true});
    await page.evaluate(()=>{
     const setItem=Storage.prototype.setItem;

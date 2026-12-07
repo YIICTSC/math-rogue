@@ -89,6 +89,8 @@
 .island-interior-sheet .island-home[data-home-mode=build] .island-home-view{height:clamp(155px,48dvh,460px)}
 .island-interior-sheet .island-home-stick{left:max(.5rem,env(safe-area-inset-left));bottom:.5rem;z-index:2}
 .island-interior-sheet .island-home-actions :is(button,select),.island-interior-sheet .island-home-modes button{min-height:42px}
+/* Leave the same lower-left touch area clear as on the island map. */
+.island-interior-sheet .island-home[data-home-mode=walk] .island-home-utility{justify-content:flex-end;padding-inline-start:min(50vw,160px)}
 @media(max-height:500px) and (orientation:landscape){
  .island-interior-sheet .island-home[data-home-mode=walk] .island-home-view{height:max(138px,calc(100dvh - 11rem))}
  .island-interior-sheet .island-home[data-home-mode=walk] .island-home-map{width:min(100%,max(136px,calc(100dvh - 10rem)))}

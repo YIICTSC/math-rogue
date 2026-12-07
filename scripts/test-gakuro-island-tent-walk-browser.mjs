@@ -113,10 +113,25 @@ try{
    const b=await stick.boundingBox();assert(b&&b.y>=0&&b.y+b.height<=height,'touch stick in viewport '+mode);
    const x=b.x+b.width*.69,y=b.y+b.height*.29;
    const initial=await at();
+   const buttons=await home.locator('.island-home-utility button').all();
+   for(const button of buttons){
+    const bounds=await button.boundingBox();
+    assert(bounds&&bounds.x>=b.x+b.width,'stay clear of the pinned movement pad');
+   }
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+20,y:y-20,id:1}]});
-   await page.waitForTimeout(430);
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   try{
+    await stick.locator('xpath=self::*[@data-active="true"]').waitFor({timeout:5000});
+    const floating=await stick.boundingBox();
+    assert(floating&&Math.abs(floating.x+floating.width/2-x)<2&&Math.abs(floating.y+floating.height/2-y)<2,'stick centers on the starting touch');
+    await page.waitForTimeout(100);
+    assert.deepEqual(await at(),initial,'touch without a drag does not move');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+26,y:y-26,id:1}]});
+    await page.waitForFunction(([x,z])=>{
+     const pose=document.querySelector('.island-home')?.getAttribute('data-island-home-pose')?.split(',').map(Number);
+     return pose&&pose[0]>x+.25&&pose[1]<z-.25;
+    },initial,{timeout:7000});
+   }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+   await stick.locator('xpath=self::*[@data-active="false"]').waitFor({timeout:5000});
    const diagonal=await at();
    assert(diagonal[0]>initial[0]+.25&&diagonal[1]<initial[1]-.25,'touch diagonal moves along both axes '+diagonal);
    await page.waitForTimeout(120);assert.deepEqual(await at(),diagonal,'touch release stops movement');
