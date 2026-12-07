@@ -351,6 +351,10 @@ def main():
                     try:
                         # Alternate orthography without changing the intended utterance.
                         variants = {
+                            "vacation-mg_08-skill": ("マリンドール劇場、みんな一緒に踊ろう？",) * 3,
+                            "vacation-hs_00-spawn": ("笛が鳴ったらそこまでだ、海でも規則は規則。",) * 3,
+                            "vacation-hs_18-spawn": ("灯台の影は静かに、本を濡らしたら罰よ。",) * 3,
+                            "vacation-hs_21-spawn": ("砂でも抜ける、止められるなら止めてみろ！",) * 3,
                             "vacation-hs_19-defense": ("ここが安全地帯だ、俺の後ろへ！",) * 3,
                             "vacation-hs_03-spawn": ("禁書は日陰で読むものよ、砂を挟まないで。",) * 3,
                             "vacation-hs_49-skill": ("管理者権限取得、ビーチネットを掌握する！",) * 3,
