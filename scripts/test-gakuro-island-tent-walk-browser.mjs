@@ -73,11 +73,24 @@ try{
    assert.equal(await home.count(),0,'leaving does not immediately re-enter the tent');
    await door.click();
    assert.deepEqual(await at(),[3,6]);
-   await hold('ArrowUp',1350);
+   const readPoseUntil=async(bounds)=>{
+    await page.waitForFunction(({xMin,zMax})=>{
+     const p=document.querySelector('.island-home')?.getAttribute('data-island-home-pose');
+     if(!p)return false;
+     const [x,z]=p.split(',').map(Number);
+     return x>xMin&&z<zMax;
+    },bounds,{timeout:15000});
+   };
+   await page.keyboard.down('ArrowUp');
+   try{
+    // Wait for the actual animation pose instead of assuming CI's rendering rate.
+    await readPoseUntil({xMin:2.9,zMax:3.87});
+    await page.waitForTimeout(450);
+   }finally{await page.keyboard.up('ArrowUp');}
    const hit=await at();
    assert(hit[1]>3.69&&hit[1]<3.87,'solid bench stops movement at '+hit);
    await page.keyboard.down('KeyW');await page.keyboard.down('KeyD');
-   await page.waitForTimeout(440);
+   await readPoseUntil({xMin:hit[0]+.35,zMax:hit[1]-.15});
    const diagonal=await at();
    assert(diagonal[0]>hit[0]+.35&&diagonal[1]<hit[1]-.15,'diagonal walks continuously around the bench '+diagonal);
    await build.click();
