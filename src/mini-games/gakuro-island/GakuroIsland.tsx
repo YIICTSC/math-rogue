@@ -29,6 +29,7 @@ import {checkAirRoute,type AirResult} from './islandAirportActions';
 import {IslandTownHall} from './IslandTownHall';
 import {TOWN_SITE,TOWN_NAME,sameTownJournal,type TownIdea} from './islandTownHallData';
 import {saveTownIdea,type TownResult} from './islandTownHallActions';
+import {advanceTownOuting,type OutingResult} from './islandTownOutingActions';
 import {IslandHotSpring} from './IslandHotSpring';
 import {SPRING_SITE,SPRING_NAME,sameSpringJournal,type SpringStep} from './islandSpringData';
 import {checkSpringStep,finishSpring,type SpringAnswers,type SpringResult} from './islandSpringActions';
@@ -1373,6 +1374,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(saved==='done'&&sound)audioService.playSound('select');
    return saved==='done'?result.code:saved;
  };
+ const playTownOuting=(p:IslandPoint,key:string):OutingResult=>{
+   const base=current.current;
+   if(!base||phase!=='field'||(panel!=='windHall'&&panel!=='park')||studyAt.current!==null||facilityNotesOpen||castRef.current||diveRef.current)return 'unavailable';
+   const result=advanceTownOuting(base,panel==='park'?'facility-park':'facility-wind-hall',p,key);if(!result.next)return result.code;
+   const saved=commitCivicChange(base,result.next,s=>sameTownJournal(s.townJournal,base.townJournal));
+   if(saved==='done'&&sound&&panel==='park')audioService.playSound('select');
+   return saved==='done'?result.code:saved;
+ };
  const actAtSpring=(p:IslandPoint,key:string,step:SpringStep,v:string,answers:SpringAnswers):SpringResult=>{
    const base=current.current;
    if(!base||phase!=='field'||panel!=='hotSpring'||studyAt.current!==null||castRef.current||diveRef.current)return 'unavailable';
@@ -2647,8 +2656,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='cinema'&&state&&<IslandCinema state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onScreen={actInCinema}/>}
       {panel==='tailor'&&state&&<IslandTailor sound={sound} state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)} onFit={actInTailor}/>}
       {(panel==='retailFurniture'||panel==='retailGrocery')&&state&&<IslandRetail sound={sound} key={panel} lowQuality={lowQuality} facility={panel==='retailFurniture'?'facility-furniture':'facility-grocery'} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onPurchase={actInRetail} onBack={closeFacility}/>}
-      {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onBack={closeFacility}/>}
-      {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onBack={closeFacility}/>}
+      {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
+      {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
       {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>

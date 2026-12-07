@@ -12,14 +12,30 @@ export const TOWN_IDEAS={
 } as const;
 export const TOWN_IDEA_IDS=['picnic','walk','music'] as const;
 export type TownIdea=(typeof TOWN_IDEA_IDS)[number];
-export type TownJournal=Readonly<{version:1;plans:Readonly<Partial<Record<Season,TownIdea>>>}>;
+export const TOWN_OUTING_STOPS=3;
+type OutingKey=`${Season}:${TownIdea}`;
+export type TownJournal=Readonly<{version:1;plans:Readonly<Partial<Record<Season,TownIdea>>>;outings?:Readonly<Partial<Record<OutingKey,number>>>}>;
+export const townOutingKey=(season:Season,idea:TownIdea):OutingKey=>`${season}:${idea}`;
 export function readTownJournal(raw:unknown):TownJournal|undefined{
- if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==2)return;
- const {version,plans}=raw as Partial<TownJournal>;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>k!=='version'&&k!=='plans'&&k!=='outings'))return;
+ const {version,plans,outings}=raw as Partial<TownJournal>;
  if(version!==1||!plans||typeof plans!=='object'||Array.isArray(plans))return;
- const keys=Object.keys(plans);if(!keys.length||keys.some(k=>!TOWN_SEASONS.some(s=>s===k)))return;
+ const keys=Object.keys(plans);if(keys.some(k=>!TOWN_SEASONS.some(s=>s===k)))return;
  const ordered:Partial<Record<Season,TownIdea>>={};
  for(const s of TOWN_SEASONS){if(Object.hasOwn(plans,s)){const v=plans[s];if(!v||!TOWN_IDEA_IDS.includes(v))return;ordered[s]=v;}}
- return Object.freeze({version:1,plans:Object.freeze(ordered)});
+ const route:Partial<Record<OutingKey,number>>={};
+ if(outings!==undefined){
+  if(!outings||typeof outings!=='object'||Array.isArray(outings))return;
+  let count=0;
+  for(const season of TOWN_SEASONS)for(const idea of TOWN_IDEA_IDS){
+   const key=townOutingKey(season,idea);
+   if(!Object.hasOwn(outings,key))continue;
+   const n=outings[key];if(typeof n!=='number'||!Number.isInteger(n)||n<1||n>TOWN_OUTING_STOPS)return;
+   route[key]=n;count++;
+  }
+  if(count!==Object.keys(outings).length)return;
+ }
+ if(!keys.length&&!Object.keys(route).length)return;
+ return Object.freeze({version:1,plans:Object.freeze(ordered),...(Object.keys(route).length?{outings:Object.freeze(route)}:{})});
 }
-export const sameTownJournal=(a:TownJournal|undefined,b:TownJournal|undefined)=>TOWN_SEASONS.every(s=>a?.plans[s]===b?.plans[s]);
+export const sameTownJournal=(a:TownJournal|undefined,b:TownJournal|undefined)=>TOWN_SEASONS.every(s=>a?.plans[s]===b?.plans[s]&&TOWN_IDEA_IDS.every(i=>a?.outings?.[townOutingKey(s,i)]===b?.outings?.[townOutingKey(s,i)]));

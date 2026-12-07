@@ -1,6 +1,6 @@
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {Clock3,Music2,Landmark} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
@@ -10,7 +10,8 @@ import {getIslandForState,ISLAND_FACILITY_NAMES,islandFacilityDoor,type IslandPo
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
 import {facilityAchievement,FACILITY_MILESTONES} from './islandFacilityConstructionActions';
 import {CONSTRUCTIBLE_FACILITIES,facilityTier} from './islandFacilityConstructionData';
-import {TOWN_HOURS,TOWN_NAME,TOWN_SEASONS,TOWN_STATIONS,TOWN_IDEAS,TOWN_IDEA_IDS,type TownIdea} from './islandTownHallData';
+import {TOWN_HOURS,TOWN_NAME,TOWN_SEASONS,TOWN_STATIONS,TOWN_IDEAS,TOWN_IDEA_IDS,townOutingKey,TOWN_OUTING_STOPS,type TownIdea} from './islandTownHallData';
+import {townVenue,townVenueDoor} from './islandTownOutingActions';
 import {townRound,type TownResult} from './islandTownHallActions';
 import {FARM_SEASON_NAMES} from './islandFarmSeasons';
 import './islandMuseumDinosaur.css';
@@ -28,6 +29,7 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
  const [notice,setNotice]=useState<TownResult>(),[filter,setFilter]=useState<'built'|'ready'|'locked'>('built');
  const round=townRound(state),seasonIndex=TOWN_SEASONS.indexOf(round.season),active=[0,1,2].find(i=>atRetailStand(point,i))??-1;
  const currentIdea=state.townJournal?.plans[round.season];
+ const outingDoor=useMemo(()=>currentIdea?townVenueDoor(state,currentIdea):undefined,[state,currentIdea]);
  const count=TOWN_SEASONS.filter(s=>state.townJournal?.plans[s]).length;
  const progress=facilityAchievement(state),world=getIslandForState(state);
  const rows=CONSTRUCTIBLE_FACILITIES.map(id=>({id,door:islandFacilityDoor(world,id),tier:facilityTier(id)}));
@@ -108,9 +110,10 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
      :active===1?<><div className="island-path-tools">{(['built','ready','locked'] as const).map((view,i)=><button key={view} data-town-filter={view} aria-pressed={filter===view} onClick={()=>setFilter(view)}>{[L('建設済み','Built','たてた'),L('建設可能','Ready','たてられる'),L('未解禁','Locked','まだ')][i]}</button>)}</div>
        {shown.length?<ul className="island-town-milestones" data-town-directory>{shown.map(row=><li key={row.id} data-town-building={row.id}>{ISLAND_FACILITY_NAMES[row.id][lang]} <b>{row.door?`${row.door.x+1}, ${row.door.z+1}`:filter==='locked'?FACILITY_MILESTONES[row.tier]:''}</b></li>)}</ul>:<p>{L('この一覧はまだ空です。','Nothing in this list yet.','いまは まだ ないよ。')}</p>}
        <p>{L('数字は地図の入口座標です。新設や移設は工作台の施設計画から。','Coordinates show the entrance on the island map. Use the workshop to build or move a facility.','すうじは ちずの いりぐち。たてる・うつす は こうさくだいから。')}</p></>
-     :<><p>{L('今の季節にやってみたい催しを、島の企画メモに残せます。選んでも催しは自動で始まりません。','Save a festival idea for this season. It’s a note for your island, not a scheduled event.','この きせつの おまつりの アイデアを メモできるよ。すぐには はじまらないよ。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
+     :<><p>{L('季節の催しを選んで、会場に行こう。費用はかかりません。','Choose a seasonal outing, then visit its venue. It’s free.','きせつの もよおしを えらんで、かいじょうへ。おかねは いらないよ。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
        <div className="island-town-ideas">{TOWN_IDEA_IDS.map(idea=><button key={idea} data-town-idea={idea} aria-pressed={currentIdea===idea} disabled={paused} onClick={()=>setNotice(onRecord(pos.current,round.key,idea))}>{TOWN_IDEAS[idea][seasonIndex][lang]}</button>)}
        {currentIdea&&<button data-town-idea="clear" disabled={paused} onClick={()=>setNotice(onRecord(pos.current,round.key,undefined))}>{L('今季のメモを消す','Clear this season’s note','こんきの メモを けす')}</button>}</div>
+       {currentIdea&&(outingDoor?<p data-town-outing-venue={townVenue(currentIdea)}><b>{ISLAND_FACILITY_NAMES[townVenue(currentIdea)][lang]} ({outingDoor.x+1}, {outingDoor.z+1})</b> · {state.townJournal?.outings?.[townOutingKey(round.season,currentIdea)]??0}/{TOWN_OUTING_STOPS}</p>:<p data-town-outing-unbuilt>{L('会場が建ち、入口から入れるようになると参加できます。メモは残ります。','Your note is saved. Join once the venue is built and its entrance is accessible.','メモは のこるよ。かいじょうに はいれる ように なったら さんか できるよ。')}</p>)}
        <ul className="island-town-milestones">{TOWN_SEASONS.map((s,i)=>{const idea=state.townJournal?.plans[s];return <li key={s}>{FARM_SEASON_NAMES[s][lang]}<b>{idea?TOWN_IDEAS[idea][i][lang]:'·'}</b></li>;})}</ul></>}
    </div>
    }</IslandFacilityMenu>

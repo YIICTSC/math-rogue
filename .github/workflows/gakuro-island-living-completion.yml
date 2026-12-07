@@ -111,6 +111,22 @@ jobs:
           path: ${{ runner.temp }}/island-bakery-season/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify seasonal town-hall outings and saved checkpoints
+        run: |
+          node scripts/test-gakuro-island-town-hall.mjs
+          node scripts/test-gakuro-island-town-outings.mjs
+          OUTING_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-town-outings/ja" node scripts/test-gakuro-island-town-outings-browser.mjs
+          CIVIC_FALLBACK=1 OUTING_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-town-outings/en" node scripts/test-gakuro-island-town-outings-browser.mjs
+          CIVIC_FALLBACK=1 OUTING_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-town-outings/hi" node scripts/test-gakuro-island-town-outings-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-town-outings-proof
+          path: ${{ runner.temp }}/island-town-outings/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk

@@ -17,7 +17,8 @@ import {buildFlowerRoom,type FlowerRoomPot} from './islandFlowerRoomMeshes';
 import './islandRetailRoom3d.css';
 
 type Kind='tailor'|'furniture'|'market'|'garden'|CivicRoom;
-type Props={kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
+type OutingMarker=Readonly<{point:IslandPoint;color:string;kind:"picnic"|"walk"|"music";step:number}>;
+type Props={outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
 const paint={
  guideHall:{floor:['#edcf9e','#dfbb8b'],wall:'#88a996',base:'#537c70',rug:'#a7b98b',window:'#c6e0db'},
  windHall:{floor:['#e5c399','#ddba92'],wall:'#b5869a',base:'#765169',rug:'#ad6176',window:'#ecccbd'},
@@ -178,12 +179,20 @@ export function IslandRetailRoom3d(props:Props){
   const legacyShop=kind==='tailor'||kind==='furniture'||kind==='market';
   const outfit=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery')?createClothesMesh():undefined;if(outfit)player.add(outfit.root);
   const salon=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='salon'||kind==='clothes'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery')?createSalonMesh():undefined;if(salon)player.add(salon.root);
+  // Keep the next stop independent of the room's usual props and interactions.
+  const marker=new T.Group();
+  const pad=mesh(marker,tube,'#fff0cf',0,.035,0,.82,.07,.82);
+  const post=mesh(marker,cube,'#855f4f',0,.33,0,.09,.59,.09);
+  const flag=mesh(marker,cube,'#fff0cf',.16,.60,0,.39,.27,.074);
+  const chime=mesh(marker,tube,'#fff0cf',0,.39,0,.24,.30,.24);
+  const basket=mesh(marker,cube,'#bd8355',0,.145,0,.43,.22,.34);
+  marker.visible=false;if(kind==='windHall'||kind==='park')room.add(marker);
   const avatar=createIslandIndoorAvatar(()=>requestDraw(),{height:1.19});player.add(avatar.root);
   let frame=0,stop=0,last=0,idleAt=0,rafMove=false,down=false,contextLost=false,mounted=true,previous:IslandPoint|undefined,heading=.42,lastSize='';
   function requestDraw(){if(mounted&&!contextLost&&!frame)frame=requestAnimationFrame(draw);}
   function draw(now:number){
     frame=0;if(!mounted||contextLost)return;
-    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,flowers}=live.current;
+    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,flowers,outing}=live.current;
     const width=Math.max(1,el!.clientWidth),height=Math.max(1,el!.clientHeight),ratio=width/height,tall=ratio<.9;
     const hw=tall?(campus?5.2:4.7):Math.max(campus?5.9:5.15,ratio*(garden?3.84:civic?3.13:3.25)),hh=hw/ratio;
     cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.position.set(mid+(cutaway?2.6:6.25),cutaway?8.7:9.2,garden?12.8:12);cam.lookAt(mid,cutaway?.43:.28,garden?3.00:2.29);cam.updateProjectionMatrix();
@@ -203,6 +212,14 @@ export function IslandRetailRoom3d(props:Props){
     if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
     if(kind==='guideHall'||kind==='cafe'||kind==='lunch'||kind==='bakery'||kind==='windHall'||kind==='park')el!.dataset.roomDisplay=String(progress);
     alert.forEach((m,i)=>m.visible=active===i);civicUpdate?.(active,progress);flowerUpdate?.(flowers,active);
+    marker.visible=!!outing;
+    if(outing){
+     marker.position.set(outing.point.x,0,outing.point.z);pad.material=get(outing.color);flag.material=get(outing.color);
+     flag.visible=post.visible=outing.kind!=='picnic'||outing.step===2;
+     chime.visible=outing.kind==='music';chime.material=get(outing.color);
+     basket.visible=outing.kind==='picnic'&&outing.step===1;
+    }
+    el!.dataset.roomOuting=outing?String(outing.step):'none';
     renderer.render(scene,cam);
     if(rafMove&&!down){down=true;stop=window.setTimeout(()=>{down=false;requestDraw();},110);}
   }
@@ -216,7 +233,7 @@ export function IslandRetailRoom3d(props:Props){
    salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
    scene.clear();renderer.dispose();if(kind==='windHall'||kind==='park')renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
  },[kind,lowQuality]);
- useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.flowers]);
+ useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.flowers,props.outing]);
  return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
   <div className="island-store-webgl" ref={host} aria-label={shown?label:undefined} role={shown?'img':undefined} hidden={!shown}/>
   {!shown&&fallback}
