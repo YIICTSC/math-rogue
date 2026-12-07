@@ -115,6 +115,41 @@ try{
    s=await payload();assert.equal(s.greenhouse.plants['south-west'].waterings,1);
    assert.deepEqual(s.farmPlants,setup.outdoor);assert.equal(s.energy,9);assert.equal(s.inventory.potatoSeed,0);
    await activate(greenhouse.locator('[data-greenhouse-back-walk]'));await cell('2,3');
+   const beforeObservation=await payload();
+   for(const direction of ['ArrowRight','ArrowUp','ArrowUp'])await page.keyboard.press(direction);
+   await cell('3,1');
+   assert.equal(await greenhouse.locator('[data-greenhouse-guide-open]').getAttribute('data-greenhouse-guide-open'),'true');
+   await greenhouse.locator('[data-greenhouse-keeper=present]').waitFor();
+   const compareButton=greenhouse.locator('[data-greenhouse-observe]');
+   await activate(compareButton);
+   const notes=page.locator('[data-facility-inspection][open]');
+   await notes.locator('[data-greenhouse-observation-results]').waitFor();
+   await activate(notes.locator('[data-greenhouse-observe-bed=south-west]'));
+   await notes.locator('[data-greenhouse-observation-stage=sprout]').waitFor();
+   const theme=notes.locator('[data-dining-theme=greenhouse]');
+   await activate(theme);
+   await theme.and(page.locator('[aria-pressed=true]')).waitFor();
+   await activate(theme);
+   await theme.and(page.locator('[aria-pressed=false]')).waitFor();
+   assert.equal(await notes.locator('[data-greenhouse-observation-stage]').count(),2);
+   await page.keyboard.press('ArrowUp');await cell('3,1');
+   if(show3d)await civicScreenshot(context,page,output,'greenhouse-observation-'+spec.lang);
+   await activate(notes.locator('[data-island-service-close]'));
+   await notes.waitFor({state:'hidden'});await cell('3,1');
+   const afterObservation=await payload();
+   assert.deepEqual(afterObservation.greenhouse,beforeObservation.greenhouse);
+   assert.deepEqual(afterObservation.inventory,beforeObservation.inventory);
+   assert.equal(afterObservation.energy,beforeObservation.energy);
+   if(show3d)await civicScreenshot(context,page,output,'greenhouse-guide-'+spec.lang);
+   await page.clock.setFixedTime(testTime+7*3_600_000);
+   await greenhouse.locator('[data-greenhouse-guide-open=false]').waitFor();
+   assert.equal(await compareButton.count(),0);
+   await greenhouse.locator('[data-greenhouse-keeper=away]').waitFor();
+   for(const direction of ['ArrowDown','ArrowDown','ArrowLeft'])await page.keyboard.press(direction);
+   await cell('2,3');
+   await activate(greenhouse.locator('[data-greenhouse-tend=south-west]'));
+   await greenhouse.locator('[data-island-farm-panel=south-west][data-farm-stage=sprout]').waitFor();
+   await activate(greenhouse.locator('[data-greenhouse-back-walk]'));await cell('2,3');
    await activate(greenhouse.locator('[data-greenhouse-leave]'));
    assert.equal(await page.locator('[data-island-phase=field]').getAttribute('data-island-position'),setup.position.x+','+setup.position.z);
    await page.clock.setFixedTime(testTime+86_400_000);
@@ -124,7 +159,7 @@ try{
    await activate(farm.locator('[data-farm-harvest]'));await greenhouse.locator('[data-farm-stage=empty]').waitFor();
    s=await payload();assert.equal(s.energy,7);assert.equal(s.inventory.potato,1);assert.equal(s.greenhouse.plants['south-west'],undefined);
    assert.deepEqual(s.position,setup.position);assert.deepEqual(s.farmPlants,setup.outdoor);assert.deepEqual(errors,[]);
-   console.log('PASS greenhouse '+spec.lang+' '+spec.width+'×'+spec.height+': real construction, rollback, physical indoor bed approach, watering day boundary and separate save.');
+   console.log('PASS greenhouse '+spec.lang+' '+spec.width+'×'+spec.height+': real construction, rollback, physical indoor bed approach, watering day boundary, dedicated staffed observation, nighttime access and separate save.');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

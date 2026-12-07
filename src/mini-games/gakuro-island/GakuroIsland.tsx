@@ -2637,7 +2637,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onBack={closeFacility}/>}
       {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
-      {panel==='museum'&&state&&<IslandMuseum onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
+      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
@@ -2723,7 +2723,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         if(saved&&crop&&count>0)setFarmHarvestReceipt({crop,count});
        }}/>}
       {panel==='bank'&&state&&<IslandBank state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onApply={saveBankTransfer} onBack={closeFacility}/>}
-      {panel==='greenhouse'&&state&&<IslandGreenhouse reward={reward?.place==='greenhouse'?reward:undefined} state={state} lang={lang} crops={farmOptions} notice={message}
+      {panel==='greenhouse'&&state&&<IslandGreenhouse reward={reward?.place==='greenhouse'?reward:undefined} state={state} lang={lang} crops={farmOptions} notice={message} sound={sound}
        paused={Boolean(study||facilityNotesOpen||cast||dive||bambooTrip)} lowQuality={lowQuality} onStudy={openStudy}
        onLeave={closeFacility}
        onBuild={()=>{if(panel==='greenhouse')useFarm(buildIslandGreenhouse,GREENHOUSE_COST.energy);}}

@@ -43,6 +43,17 @@ jobs:
             node "scripts/test-gakuro-island-${suite}.mjs"
           done
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify greenhouse guides and grow beds across screens
+        run: node scripts/test-gakuro-island-greenhouse-browser.mjs
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/island-greenhouse-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-greenhouse-proof
+          path: ${{ runner.temp }}/island-greenhouse-proof/greenhouse-*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk

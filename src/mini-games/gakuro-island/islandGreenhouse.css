@@ -21,3 +21,15 @@
 @media(min-width:760px) and (min-height:640px){
  .island-greenhouse-scene{height:clamp(290px,47dvh,440px)}
 }
+
+.island-greenhouse-observation-tabs,.island-greenhouse-observation-grid{display:grid;gap:.4rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.island-greenhouse-observation-tabs button{min-height:44px;border:1px solid #89a67e;background:#ecf2df;color:#23493b;border-radius:.65rem}
+.island-service-details .island-greenhouse-observation-tabs button[aria-pressed=true],
+.island-service-details .island-greenhouse-observation-tabs button[aria-pressed=true]:is(:hover,:focus,:focus-visible){background:#27634e;color:#fff;border-color:#27634e}
+.island-greenhouse-observation-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem}
+.island-service-details .island-greenhouse-observation-head button{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px;gap:.3rem;padding:.33rem .72rem}
+.island-greenhouse-observation-grid{margin-top:.35rem}
+.island-greenhouse-observation-grid article{min-width:0;background:#f5f4e6;border:1px solid #c1d5b8;border-radius:.7rem;padding:.55rem;color:#24483d}
+.island-greenhouse-observation-grid h4{margin:0 0 .3rem;font-weight:850}
+.island-greenhouse-observation-grid p{display:flex;align-items:flex-start;gap:.27rem;margin:.15rem 0;font-size:.9rem}
+.island-greenhouse-observation-grid svg{flex:none;margin-top:.08rem}

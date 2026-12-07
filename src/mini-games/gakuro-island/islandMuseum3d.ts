@@ -10,11 +10,13 @@ import type {IslandPoint} from './engine';
 import {habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
 import type {HallStation} from './museumHabitatLayouts';
 
+import {MUSEUM_GUIDE_MARKER} from './museumDailyTour';
+
 const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
 // Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
 const AQUARIUM_FLOOR=.345, AQUARIUM_MAX_CENTER=.47;
 
-export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null){
+export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false){
  const stations=MUSEUM_ROOM_STATIONS[kind];
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
@@ -53,6 +55,14 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  const headGeo=new T.SphereGeometry(.18,14,10);geos.add(headGeo);
  const head=new T.Mesh(headGeo,materials('#f1c48f'));head.position.y=.65;player.add(head);
  const cap=new T.Mesh(headGeo,materials('#394b4c'));cap.scale.set(1.14,.55,1.12);cap.position.y=.76;player.add(cap);
+ const guide=new T.Group();guide.position.set(MUSEUM_GUIDE_MARKER.x,0,MUSEUM_GUIDE_MARKER.z);room.add(guide);
+ const marker=(color:string,shape:T.BufferGeometry,x:number,y:number,z:number)=>{
+  const mesh=new T.Mesh(shape,materials(color));mesh.position.set(x,y,z);guide.add(mesh);return mesh;
+ };
+ marker('#397c83',bodyGeo,0,.30,0).scale.set(.9,1.12,.84);
+ marker('#e2ad85',headGeo,0,.59,.02).scale.setScalar(.94);
+ marker('#443751',headGeo,0,.68,-.016).scale.set(1.06,.55,1.08);
+ guide.visible=showGuide();
  const native=new T.Group();while(player.children.length)native.add(player.children[0]);player.add(native);
  const hero=createIslandIndoorAvatar(()=>{
   native.visible=hero.style!=='model'&&hero.style!=='portrait';
@@ -195,6 +205,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
    const p=read(),station=focus(),quiet=reduced.matches,animate=specimens.length>0&&!quiet;
    const targetZoom=station?1:0,following=focusAmount!==targetZoom||focusX!==(station?.x??4)||focusZ!==(station?station.z+.22:3.65);
    const lerp=(a:number,b:number)=>quiet||Math.abs(a-b)<.003?b:T.MathUtils.lerp(a,b,Math.min(1,dt*11));
+   const shown=showGuide();if(guide.visible!==shown){guide.visible=shown;dirty=true;}
    const moving=p.x!==player.position.x||p.z!==player.position.z;
    if(!dirty&&!animate&&!moving&&!following&&(quiet||hero.style!=='model'))return;
    if(moving)hero.root.rotation.y=Math.atan2(p.x-player.position.x,p.z-player.position.z);

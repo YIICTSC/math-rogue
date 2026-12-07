@@ -16,7 +16,7 @@ import {CROP_CATALOG} from './farmCatalog';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {GREENHOUSE_ENTRY,GREENHOUSE_SIZE} from './islandGreenhouseData';
 
-type Props={reward?:IslandReward;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];label:string;lowQuality:boolean};
+type Props={reward?:IslandReward;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];guideOpen?:boolean;label:string;lowQuality:boolean};
 export function IslandGreenhouseView(props:Props){
  const host=useRef<HTMLDivElement>(null),view=useRef<((p:Props)=>void)|null>(null);
  const rewardPosition=useRef<HTMLDivElement>(null);
@@ -28,7 +28,7 @@ export function IslandGreenhouseView(props:Props){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-hidden','true');
   renderer.setClearColor('#d9eee2');el.appendChild(renderer.domElement);
-  const scene=new T.Scene(),room=new T.Group(),beds=new T.Group(),avatar=new T.Group();scene.add(room,beds,avatar);
+  const scene=new T.Scene(),room=new T.Group(),beds=new T.Group(),avatar=new T.Group(),keeper=new T.Group();scene.add(room,beds,avatar,keeper);
   const rewardVector=new T.Vector3();
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,35);
   // Keep both keyboard axes aligned with the overhead floor plan.
@@ -64,6 +64,11 @@ export function IslandGreenhouseView(props:Props){
   mount(avatar,sphere,'#327c6b',0,.22,0,.44,.43,.39);
   mount(avatar,sphere,'#efba98',0,.49,0,.42,.46,.40);
   mount(avatar,sphere,'#4b4144',0,.65,-.04,.46,.17,.42);
+  keeper.position.set(2.96,0,-.18);
+  mount(keeper,sphere,'#a39b4d',0,.25,0,.41,.47,.36);
+  mount(keeper,sphere,'#e4b18e',0,.55,.03,.37,.38,.35);
+  mount(keeper,sphere,'#503d34',0,.66,-.02,.45,.24,.38);
+  mount(keeper,box,'#bd996d',.24,.52,.12,.15,.21,.055);
   const native=new T.Group();while(avatar.children.length)native.add(avatar.children[0]);avatar.add(native);
   const outfit=createClothesMesh(),salon=createSalonMesh(),extras=new T.Group();
   const scarf=new T.Group(),fabric=paint(new T.MeshLambertMaterial({color:'#aa5367'}));
@@ -82,7 +87,8 @@ export function IslandGreenhouseView(props:Props){
     camera.top=halfH;camera.bottom=-halfH;camera.left=-halfH*ratio;camera.right=halfH*ratio;camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);
    }
-   const {look,hair,wear}=current.current,usable=hero.style!=='portrait';
+   const {look,hair,wear,guideOpen}=current.current,usable=hero.style!=='portrait';
+   keeper.visible=guideOpen;
    outfit.show(usable?look:undefined);salon.show(usable?hair:undefined);
    scarf.visible=usable&&Boolean(wear);if(wear)fabric.color.set(SCARVES[wear].tone);
    el.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
@@ -127,7 +133,7 @@ export function IslandGreenhouseView(props:Props){
  },[props.lowQuality]);
  useEffect(()=>{if(ready)view.current?.(props);},[props,ready]);
  const webgl=ready&&!props.lowQuality;
- return <div className="island-greenhouse-scene" data-greenhouse-renderer={webgl?'webgl':'2d'} role="img" aria-label={props.label} data-island-room-avatar={String(props.avatar??"islander")}>
+ return <div className="island-greenhouse-scene" data-greenhouse-renderer={webgl?'webgl':'2d'} data-greenhouse-keeper={props.guideOpen?'present':'away'} role="img" aria-label={props.label} data-island-room-avatar={String(props.avatar??"islander")}>
   <div className="island-greenhouse-webgl" ref={host} aria-hidden="true" hidden={!webgl}/>
   {!webgl&&<svg viewBox="-0.6 -0.6 7.2 6.2" aria-hidden="true">
    <rect width="7.18" height="6.18" x="-.59" y="-.59" rx=".23" fill="#77a895"/>
@@ -138,6 +144,7 @@ export function IslandGreenhouseView(props:Props){
     {p.crop&&<circle cx={p.x} cy={p.z} r={p.stage==='ripe'?.26:p.stage==='sprout'?.16:.075}
      fill={p.stage==='ripe'?CROP_CATALOG[p.crop].color:p.stage==='sprout'?'#5a9e69':'#ffe5a5'}/>}
    </g>)}
+   {props.guideOpen&&<g transform="translate(2.96,-.10)"><ellipse cx="0" cy=".13" rx=".22" ry=".13" fill="#a39b4d"/><circle r=".12" fill="#e4b18e"/><path d="M-.13 0a.13.13 0 0 1 .26 0" fill="#503d34"/></g>}
    <IslandIndoorMarker avatar={props.avatar} lang={props.lang} x={props.position.x} z={props.position.z} scale={.034}/>
    {props.reward&&<IslandSvgReward reward={props.reward} x={props.position.x} y={Math.max(.12,props.position.z-.48)} scale={.031}/>}
   </svg>}
