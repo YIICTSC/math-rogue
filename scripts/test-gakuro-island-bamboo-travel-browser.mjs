@@ -63,7 +63,10 @@ try{
    await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
   };
   await step(3,2,0,-1,'KeyW');await step(5,2,1,0,'KeyD');
-  await pier.locator('[data-harbor-boarding='+(ready?'ready':'already-sailed')+']').waitFor();
+  await pier.and(page.locator('[data-harbor-station="2"]')).waitFor();
+  await pier.locator('[data-island-service-interact]').click();
+  const boardingMenu=pier.locator('[data-island-service-dialog][open]');
+  await boardingMenu.locator('[data-harbor-boarding='+(ready?'ready':'already-sailed')+']').waitFor();
   if(ready){await pier.locator('[data-harbor-review]').click();await depart.click();}
  };
  const position=()=>trip.getAttribute('data-trip-position');
