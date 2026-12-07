@@ -26,3 +26,12 @@
 .island-terrain-landmark-tools{border-top:1px solid #cad5c0;margin:.35rem 0;padding-top:.2rem}
 .island-terrain-landmark-tools summary{width:fit-content;min-height:44px;padding:.58rem .7rem;cursor:pointer;border:1px solid #aec4ae;border-radius:.7rem;background:#e5efe1;color:#255949;font-weight:800}
 .island-terrain-landmark-tools[open] summary{margin-bottom:.25rem}
+
+.island-terrain-bridge-picker{display:flex;flex-wrap:wrap;align-items:center;gap:.33rem}
+.island-terrain-bridge-picker select{max-width:100%;min-height:44px}
+.island-terrain-bridge-span{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;margin:.33rem 0;color:#294940;font-size:.82rem}
+.island-terrain-bridge-span span{padding:.25rem .36rem;border-radius:.44rem;background:#e4ebd9}
+.island-terrain-bridge-span .island-terrain-bridge-water{background:#dceff2;color:#326977}
+@media(min-width:740px) and (min-height:620px){
+ .island-sheet:has([data-terrain-bridges][open]){width:min(760px,100%)}
+}

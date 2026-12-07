@@ -7,7 +7,8 @@ import {isIslandPondTile} from './islandPondTopology';
 import {isIslandChannelTile,type WaterfallAction} from './islandChannel';
 import {sameWaterfallPoint} from './islandWaterfall';
 import {PATH_STYLES,PATH_STYLE_IDS,type PathStyle} from './islandPathCatalog';
-import {stageTerrainPlan,type TerrainPlanHistory,type TerrainPlanOp} from './terrainPlanActions';
+import {stageTerrainPlan,terrainPlanOpPoints,type TerrainPlanHistory,type TerrainPlanOp} from './terrainPlanActions';
+import {getTerrainPlanBridges,type TerrainPlanBridge} from './islandTerrainPlanBridges';
 import './islandPathPanel.css';
 
 type Tool='pave'|'unpath'|'dig'|'fill'|'raise'|'lower'|'channel'|'unchannel'|'place'|'rotate'|'remove'|'fall-build'|'fall-remove'|'slope'|'stairs'|'unaccess';
@@ -34,6 +35,9 @@ const tools:Record<Tool,readonly [string,string,string]>={
 };
 export function islandTerrainPlanMessage(code:string,lang:0|1|2){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ if(code==='not-enough')return L('橋の木材・石・エネルギーが足りません。','Not enough wood, stone or energy for the bridge.','はしの もくざい・いし・エネルギーが たりないよ。');
+ if(code==='not-at-bank'||code==='on-bridge')return L('渡る岸に立って橋を計画してください。','Stand on a riverbank to plan this bridge.','かわの きしに たって はしを きめよう。');
+ if(code==='reserved'||code==='overlap')return L('橋の工事が既存の道や設備と重なります。','This bridge overlaps an existing path or fixture.','はしが みちや どうぐと かさなるよ。');
  if(code==='need-energy')return L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。');
  if(code==='no-material'||code==='need-material')return L('材料が足りません。','Not enough materials.','ざいりょうが たりないよ。');
  if(code==='energy-full'||code==='material-full')return L('返却するエネルギー・材料の空きがありません。','No room for the refund.','もどす エネルギーや ざいりょうの あきが ないよ。');
@@ -53,6 +57,8 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [fixture,setFixture]=useState<IslandOutdoorFixtureId>('outdoor-bench');
  const [direction,setDirection]=useState(0);
+ const [bridge,setBridge]=useState<TerrainPlanBridge>();
+ const bridges=useMemo(()=>getTerrainPlanBridges(state),[state]);
  const [fall,setFall]=useState<{point:Cell['point'];mode:WaterfallAction}>();
  const [tool,setTool]=useState<Tool>('pave'),[style,setStyle]=useState<PathStyle>('dirt'),[cells,setCells]=useState<Cell[]>([]),[fill,setFill]=useState(false);
  const ops=useMemo(()=>{
@@ -73,11 +79,16 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
    if(fall.mode==='fall-remove')result.unshift(edit);
    else result.push(edit);
   }
+  if(bridge){
+   const op={kind:'bridge' as const,mode:bridge.mode,start:bridge.start,end:bridge.end};
+   if(bridge.mode==='bridge-remove')result.unshift(op);
+   else result.push(op);
+  }
   return result;
- },[cells,fill,fall,state.customChannel]);
+ },[cells,fill,fall,bridge,state.customChannel]);
  const preview=useMemo(()=>ops.length?stageTerrainPlan(state,history,ops):null,[state,ops,history]);
  const blockedStep=preview?.failedStep!==undefined?ops[preview.failedStep]:undefined;
- const blockedTiles=new Set(blockedStep?(blockedStep.kind==='channel'?blockedStep.cells:[blockedStep.point]).map(key):[]);
+ const blockedTiles=new Set(blockedStep?terrainPlanOpPoints(blockedStep).map(key):[]);
  const ready=preview?.code==='ready',next=ready?preview.state:state;
  const tileWorld=getIslandForState(state);
  const describe=(s:IslandState,p:Cell['point'])=>{
@@ -98,13 +109,13 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
  const charge=[{label:L('エネルギー','Energy','エネルギー'),count:state.energy-next.energy},
   {label:L('木材','Wood','もくざい'),count:state.inventory.wood-next.inventory.wood},
   {label:L('石','Stone','いし'),count:state.inventory.stone-next.inventory.stone}].filter(c=>c.count!==0);
- const reset=()=>{setCells([]);setFill(false);setFall(undefined);};
+ const reset=()=>{setCells([]);setFill(false);setFall(undefined);setBridge(undefined);};
  const renderTool=(t:Tool)=><button key={t} type="button" data-terrain-tool={t} aria-pressed={t==='unchannel'?fill:tool===t}
   disabled={blocked||t==='unchannel'&&!state.customChannel}
   onClick={()=>{setTool(t);if(t==='unchannel')setFill(v=>!v);}}>{tools[t][lang]}</button>;
  return <section className="island-path-stencil" data-island-terrain-plan>
-  <p>{L('道・水路・滝・高台・坂や階段・屋外設備をまとめて確認できます。確定するまでは島も持ち物も変わりません。',
-   'Plan paths, water, waterfalls, highland access and fixtures together. Nothing changes until you confirm.',
+  <p>{L('道・橋・水路・滝・高台・坂や階段・屋外設備をまとめて確認できます。確定するまでは島も持ち物も変わりません。',
+   'Plan paths, bridges, water, highland access and fixtures together. Nothing changes until you confirm.',
    'みち・みず・たき・たかだい・さか・そとの どうぐの こうじを えらぼう。きめるまで しまも もちものも そのままだよ。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('工事の種類','Edit tools','こうじの しゅるい')}>
    {(Object.keys(tools) as Tool[]).filter(t=>!advanced.includes(t)).map(renderTool)}
@@ -121,6 +132,23 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
      {directions.map((d,i)=><option value={i} key={i}>{d.labels[lang]}</option>)}</select></label>}
    </div>
   </details>
+  <details className="island-terrain-landmark-tools" data-terrain-bridges>
+   <summary>{L('橋の工事（9マスの外まで）','Bridge work beyond the grid','はしの こうじ（9マスの そとまで）')}</summary>
+   <p>{L('河岸に立ち、向こう岸までの区間を選びます。赤いマスと別の工事は重ねられません。',
+    'Stand on the bank and choose the stretch to the other side. Keep other edits off the marked span.',
+    'きしに たって、むこうぎしまで えらぼう。しるしの マスに べつの こうじは できないよ。')}</p>
+   {bridges.length>0||bridge?<label className="island-terrain-bridge-picker">{L('橋の計画','Bridge plan','はしの けいかく')}
+    <select data-terrain-bridge-select disabled={blocked} value={bridge?.key??''} onChange={e=>setBridge(bridges.find(b=>b.key===e.target.value))}>
+     <option value="">{L('橋の工事なし','No bridge work','はしの こうじ なし')}</option>
+     {bridge&&!bridges.some(b=>b.key===bridge.key)&&<option value={bridge.key}>{L('選んだ区間は再確認が必要','Resurvey the selected span','えらんだ ばしょを もういちど かくにん')}</option>}
+     {bridges.map(b=><option key={b.key} value={b.key}>{(b.mode==='bridge-place'?L('橋をかける','Build','はしを かける'):L('橋を撤去','Remove','はしを とる'))+' · '+directions[b.direction].labels[lang]+' · '+b.water.length+L('マス',' tiles','マス')}</option>)}
+    </select></label>:<p data-terrain-no-bridge>{L('この足場から工事できる橋はありません。','There are no bridge sites from this bank.','ここで こうじできる はしは ないよ。')}</p>}
+   {bridge&&<div className="island-terrain-bridge-span" data-terrain-bridge-preview={bridge.mode}>
+    <span>{L('こちら岸','Near bank','こっちの きし')} · {bridge.start.x+1}, {bridge.start.z+1}</span>
+    <span className="island-terrain-bridge-water">{bridge.water.length}{L('マスの水面',' water tiles','マスの みず')}</span>
+    <span>{L('向こう岸','Far bank','むこうの きし')} · {bridge.end.x+1}, {bridge.end.z+1}</span>
+   </div>}
+  </details>
   {(tool==='fall-build'||tool==='fall-remove')&&<small>{L('隣の水路の端を選択。作るときは水路のあと、撤去するときは埋め立ての前になります。','Select a neighboring channel end. Build follows digging; removal comes before filling.','となりの すいろの はしを えらぼう。つくるときは すいろの あと、とりのぞくときは うめる まえ。')}</small>}
   {(tool==='stairs'||tool==='slope'||tool==='unaccess')&&<small>{L('足元の隣に作ります。上る側には高台が必要です。','Build beside your feet, with high ground beyond it.','あしもとの となりに つくるよ。のぼる さきには たかだいが いるよ。')}</small>}
   {tool==='channel'&&<small>{L('水路は、隣接するマスを端から順に選んでください。','Select neighboring channel tiles in order from one end.','すいろは はしから となりの マスを じゅんに えらぼう。')}</small>}
@@ -133,9 +161,10 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
      const hasFixture=next.outdoorFixtures?.some(f=>key(f)===id);
      const isFall=sameWaterfallPoint(next.customWaterfall,p);
      const isAccess=next.highlandRamp&&key(next.highlandRamp)===id;
-     const color=isFall?'#2293b2':isAccess?'#bc8d5d':hasFixture?'#c58b56':after===PATH_STYLES[next.customPaths[id]]?.names[lang]?PATH_STYLES[next.customPaths[id]].color:
+     const bridgeTile=bridge&&[bridge.start,...bridge.water,bridge.end].some(x=>key(x)===id);
+     const color=bridgeTile?'#bf6760':isFall?'#2293b2':isAccess?'#bc8d5d':hasFixture?'#c58b56':after===PATH_STYLES[next.customPaths[id]]?.names[lang]?PATH_STYLES[next.customPaths[id]].color:
       isIslandPondTile(next,p)||isIslandChannelTile(next,p)?'#7acbe9':isIslandHighlandTile(next,p)?'#79a15c':here?'#f0bd6d':'#dce9c9';
-     return <button key={id} type="button" data-path-stencil-cell={id} data-path-stencil-selected={edited} data-path-stencil-blocked={blockedTiles.has(id)} data-terrain-cell={`${x},${z}`} aria-pressed={edited} disabled={blocked||here||tool==='unchannel'}
+     return <button key={id} type="button" data-path-stencil-cell={id} data-path-stencil-selected={edited} data-path-stencil-blocked={blockedTiles.has(id)} data-terrain-bridge-tile={bridgeTile?true:undefined} data-terrain-cell={`${x},${z}`} aria-pressed={edited} disabled={blocked||here||tool==='unchannel'}
       aria-label={`${x}, ${z} · ${here?L('足元','You','あしもと'):before}${change?' · '+change:''}`}
       onClick={()=>{
        if(tool==='fall-build'||tool==='fall-remove'){setFall(old=>old&&key(old.point)===id&&old.mode===tool?undefined:{point:p,mode:tool});return;}
@@ -152,7 +181,8 @@ export function IslandTerrainPlan({state,lang,history,blocked,notice,onApply,onS
      L('通り道の確認済み。すべての工事を確定できます。','Access checked. The full plan can be applied.','とおりみちを かくにんしたよ。まとめて こうじ できるよ。'):
      preview?(preview.failedStep!==undefined?`${preview.failedStep+1}. `:'')+islandTerrainPlanMessage(preview.code,lang):
      L('工事の種類を選び、マスを押してください。','Pick a tool and a tile.','こうじと マスを えらぼう。')}</p>
-    <ol>{ops.map((op,i)=><li key={i}>{tools[op.kind==='path'?(op.style?'pave':'unpath'):op.kind==='channel'?(op.mode==='dig'?'channel':'unchannel'):op.mode][lang]}{
+    <ol>{ops.map((op,i)=>op.kind==='bridge'?<li key={i}>{op.mode==='bridge-place'?L('橋をかける','Build bridge','はしを かける'):L('橋を撤去','Remove bridge','はしを とる')}{' · '+(op.start.x+1)+', '+(op.start.z+1)+' → '+(op.end.x+1)+', '+(op.end.z+1)}</li>:
+     <li key={i}>{tools[op.kind==='path'?(op.style?'pave':'unpath'):op.kind==='channel'?(op.mode==='dig'?'channel':'unchannel'):op.mode][lang]}{
      op.kind==='channel'?` ×${op.cells.length}`:` · ${op.point.x+1}, ${op.point.z+1}`}{op.kind==='outdoor'&&op.mode==='place'?' · '+OUTDOOR_FIXTURE_NAMES[op.fixture][lang]:''}</li>)}</ol>
     {ready&&<small data-terrain-cost>{charge.map(({label,count})=>label+' '+(count>0?'−':'+')+Math.abs(count)).join(' · ')}</small>}
     <button type="button" data-terrain-apply disabled={blocked||!ready} onClick={()=>{if(onApply(ops))reset();}}>{L('工事をまとめて確定','Apply full plan','まとめて こうじする')}</button>

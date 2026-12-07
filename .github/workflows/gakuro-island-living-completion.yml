@@ -67,6 +67,19 @@ jobs:
           path: ${{ runner.temp }}/island-landmark-plan-proof/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify mixed bridge plans across the river
+        run: |
+          node scripts/test-gakuro-island-terrain-bridge.mjs
+          node scripts/test-gakuro-island-terrain-bridge-browser.mjs
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/island-bridge-plan-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-bridge-plan-proof
+          path: ${{ runner.temp }}/island-bridge-plan-proof/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk
