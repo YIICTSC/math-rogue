@@ -1,0 +1,70 @@
+name: 'Pages release 156: exact capacity and protected audio (no deploy)'
+on:
+  push:
+    branches: ['codex/pages-release-156-capacity']
+permissions:
+  contents: read
+concurrency:
+  group: pages-release-156-capacity
+  cancel-in-progress: false
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Confirm unchanged release input
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "0eb305ccd34656359a9ce9593023d7a9af95f56f"
+          git diff --name-only HEAD^ HEAD | diff -u <(printf '%s\n' .github/workflows/pages-release-156-capacity.yml scripts/measure-pages-release-156.mjs scripts/verify-pages-release-156-voices.mjs) -
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build with current Pages flags
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+        run: pnpm run build
+      - run: node scripts/verify-web-startup-budget.mjs
+      - name: Apply current Pages post-processing
+        run: |
+          node --input-type=module <<'NODE'
+          import * as fs from 'node:fs';
+          import path from 'node:path';
+          for (const entry of fs.readdirSync('dist',{recursive:true,withFileTypes:true})) {
+            if (!entry.isFile() || !/\.(css|html|js)$/.test(entry.name)) continue;
+            const file=path.join(entry.parentPath,entry.name);
+            const before=fs.readFileSync(file,'utf8');
+            const after=before.replaceAll('/sprites/','/math-rogue/sprites/');
+            if (after!==before) fs.writeFileSync(file,after);
+          }
+          NODE
+          pnpm run cleanup:dist-assets
+      - name: Measure exact disk footprint and verify all 156 release recordings
+        shell: bash
+        run: |
+          set -euo pipefail
+          export AUDIT_INPUT_SHA="$(git rev-parse HEAD^)"
+          node scripts/measure-pages-release-156.mjs dist | tee pages-release-156-capacity.json
+          node scripts/verify-pages-release-156-voices.mjs dist | tee pages-release-156-voices.json
+          node -e "const a=require('./pages-release-156-capacity.json');const b=require('./pages-release-156-voices.json');if(a.total!==b.diskBytes||a.fileCount!==b.fileCount)throw Error('Independent total mismatch')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-release-156-audit
+          path: |
+            pages-release-156-capacity.json
+            pages-release-156-voices.json
+          retention-days: 7
