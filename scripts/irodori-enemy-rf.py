@@ -115,6 +115,7 @@ def validate():
         assert 0<=cfg["round"]<=20
         selected_utterances(groups,cfg)
     assert 1<=cfg["attempts"]<=3
+    validate_reference_anchors(groups,cfg)
     print(f"Manifest: {len(rows)} paths, {len(groups)} speakers",flush=True)
     return m,groups,cfg
 
@@ -129,6 +130,46 @@ def selected_utterances(groups,cfg):
     owners={r["id"]:speaker for speaker in cfg["speakers"] for r in groups[speaker]}
     assert set(ids)<=set(owners) and {owners[rid] for rid in ids}==set(cfg["speakers"])
     return frozenset(ids)
+
+
+def validate_reference_anchors(groups,cfg):
+    if "reference_anchors" not in cfg:
+        return
+    requested=cfg["reference_anchors"]
+    assert type(requested) is dict and 1<=len(requested)<=3
+    assert cfg.get("mode")=="manual" and cfg.get("attempts")==1
+    assert selected_utterances(groups,cfg) is not None
+    assert set(requested)<=set(cfg["speakers"])
+    for speaker,rid in requested.items():
+        assert type(rid) is str and any(r["id"]==rid for r in groups[speaker]),(speaker,rid)
+
+
+def reference_anchor(speaker,group,cfg):
+    # Select from all six canonical lines, not just the delivery subset.
+    chosen=cfg.get("reference_anchors",{}).get(speaker)
+    if chosen is not None:
+        return next(r for r in group if r["id"]==chosen)
+    return next(r for r in group if r["action"]==("defense" if speaker=="ENEMY_VACATION_HS_02" else "spawn"))
+
+
+def validate_scoped_reference_readiness(groups,cfg,ledger):
+    scope=selected_utterances(groups,cfg)
+    if scope is None:
+        return
+    explicit=cfg.get("reference_anchors",{})
+    for speaker in cfg["speakers"]:
+        if speaker in explicit:
+            for row in groups[speaker]:
+                rid=row["id"]
+                if rid in scope and rid not in ledger["accepted"]:
+                    key=f'{rid}-r{cfg["round"]}-0'
+                    assert key not in ledger["attempts"],f"Utterance seed already tried: {key}"
+        if speaker in ledger["references"]:
+            continue # A passing reference is always reused.
+        assert speaker in explicit, f"No approved or explicitly planned reference: {speaker}"
+        assert not any(r["id"] in ledger["accepted"] for r in groups[speaker]),f"Cannot alter a used reference: {speaker}"
+        key=f'{speaker}-ref-r{cfg["round"]}-0'
+        assert key not in ledger["attempts"],f"Reference seed already tried: {key}"
 
 
 def plan_batch(groups, cfg, ledger):
@@ -267,10 +308,12 @@ def main():
         assert sha(ROOT/entry["path"])==entry["sha256"],f"Accepted audio changed: {key}"
         assert entry["raw"]["passed"] and entry["encoded"]["passed"]
     scope=selected_utterances(groups,cfg)
-    if scope is not None:
-        assert all(speaker in ledger["references"] for speaker in cfg["speakers"])
+    validate_scoped_reference_readiness(groups,cfg,ledger)
     plan=plan_batch(groups,cfg,ledger)
     print(f"Accepted {len(ledger['accepted'])}/900; planned speaker rounds: {plan}",flush=True)
+    if cfg.get("reference_anchors"):
+        print("Explicit missing references:",[(speaker,reference_anchor(speaker,groups[speaker],cfg)["id"])
+              for speaker,_ in plan if speaker in cfg["reference_anchors"] and speaker not in ledger["references"]],flush=True)
     if a.plan or not plan: return
     assert a.upstream and a.asr_python and a.out
     upstream=a.upstream.resolve(); out=a.out.resolve(); out.mkdir(parents=True,exist_ok=True)
@@ -324,7 +367,7 @@ def main():
                 assert ref.is_file() and sha(ref)==ledger["references"][speaker]["sha256"]
                 run(["ffmpeg","-v","error","-y","-i",str(ref),str(refwav)])
             else:
-                anchor=next(r for r in group if r["action"]==("defense" if speaker=="ENEMY_VACATION_HS_02" else "spawn"))
+                anchor=reference_anchor(speaker,groups[speaker],cfg)
                 # Synthetic anchor from the same fictional character, no real-person cloning.
                 text=anchor["text"]
                 for i,scale in enumerate((1.0,0.88,1.12)[:cfg["attempts"]]):

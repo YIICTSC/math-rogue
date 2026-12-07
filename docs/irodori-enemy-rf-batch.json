@@ -1,18 +1,21 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_VACATION_MG_08",
-    "ENEMY_VACATION_HS_00",
-    "ENEMY_VACATION_HS_18",
-    "ENEMY_VACATION_HS_21"
+    "ENEMY_HS_11",
+    "ENEMY_HS_15",
+    "ENEMY_HS_43"
   ],
-  "round": 4,
+  "round": 2,
   "attempts": 1,
-  "cycle": 93,
+  "cycle": 94,
   "utterances": [
-    "vacation-mg_08-skill",
-    "vacation-hs_00-spawn",
-    "vacation-hs_18-spawn",
-    "vacation-hs_21-spawn"
-  ]
+    "standard-hs_11-defense",
+    "standard-hs_15-defense",
+    "standard-hs_43-attack"
+  ],
+  "reference_anchors": {
+    "ENEMY_HS_11": "standard-hs_11-defense",
+    "ENEMY_HS_15": "standard-hs_15-defense",
+    "ENEMY_HS_43": "standard-hs_43-attack"
+  }
 }
