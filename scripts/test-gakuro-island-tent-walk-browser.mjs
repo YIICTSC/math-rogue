@@ -65,7 +65,14 @@ try{
   if(mode==='desktop'){
    const hold=async(key,ms)=>{await page.keyboard.down(key);await page.waitForTimeout(ms);await page.keyboard.up(key);};
    await hold('ArrowDown',450);
-   assert((await at())[1]<6.30,'door does not permit wall crossing or implicit exit');
+   // Walking through the doorway returns to the same outdoor tile without using energy.
+   await home.waitFor({state:'hidden',timeout:5000});
+   assert.equal(await page.locator('[data-island-position]').getAttribute('data-island-position'),before.position);
+   assert.equal(await readEnergy(),before.energy);
+   await page.waitForTimeout(180);
+   assert.equal(await home.count(),0,'leaving does not immediately re-enter the tent');
+   await door.click();
+   assert.deepEqual(await at(),[3,6]);
    await hold('ArrowUp',1350);
    const hit=await at();
    assert(hit[1]>3.69&&hit[1]<3.87,'solid bench stops movement at '+hit);
