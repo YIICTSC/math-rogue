@@ -610,11 +610,18 @@ try{
    await button('閉じる').tap();
  const beforeTentApproach=await pos(),savedEnergyBeforeTent=await energy();
  // This scenario follows a deliberately lost museum WebGL context, several
- // other rooms and a quality change. Start the tent stage with a fresh
- // browser on the real persisted island, as when a player returns later.
+ // other rooms and a quality change. Leaving and re-entering the title has
+ // already been tested above and is tested again after furnishing the tent.
+ // Here emulate closing the tab: prove that the live outdoor state has
+ // already been persisted, then reopen that same save in a fresh browser.
  const viewport=page.viewportSize(),islandNow=await page.evaluate(()=>Date.now());
- await button('島のタイトルへ').tap();
- await page.getByRole('button',{name:/つづきから/}).waitFor();
+ const savedBeforeTent=await page.evaluate(async()=>{
+  const {readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+  const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY));
+  return save&&{pos:save.position.x+','+save.position.z,energy:save.energy,lanterns:save.inventory.lantern};
+ });
+ assert.deepEqual(savedBeforeTent,{pos:beforeTentApproach,energy:savedEnergyBeforeTent,lanterns:1},
+   'The outdoor tile, energy and crafted lantern are saved before the tab closes');
  const savedContext=await page.context().storageState();
  await browser.close();browser=await launch();
  page=await browser.newPage({viewport,hasTouch:true,locale:'ja-JP',storageState:savedContext});
