@@ -11,6 +11,7 @@ import {sameWaterfallPoint} from './islandWaterfall';
 import {PATH_STYLES,PATH_STYLE_IDS,type PathStyle} from './islandPathCatalog';
 import {stageTerrainPlan,terrainPlanOpPoints,type TerrainPlanHistory,type TerrainPlanOp} from './terrainPlanActions';
 import {getTerrainPlanBridges,type TerrainPlanBridge} from './islandTerrainPlanBridges';
+import {IslandTerrainPlanImpact} from './IslandTerrainPlanImpact';
 import './islandPathPanel.css';
 
 type Tool='pave'|'unpath'|'dig'|'fill'|'raise'|'lower'|'channel'|'unchannel'|'place'|'rotate'|'remove'|'fall-build'|'fall-remove'|'slope'|'stairs'|'unaccess';
@@ -195,6 +196,7 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
     {preview?.code==='need-energy'&&<button type="button" onClick={onStudy}>{L('問題','Study','もんだい')}</button>}
    </div>
   </div>
+  {ready&&<IslandTerrainPlanImpact before={state} after={next} lang={lang}/>}
   <div className="island-path-tools">
    <button type="button" data-terrain-undo disabled={blocked||!history.past.length} onClick={()=>{if(onApply('undo'))reset();}}>{L('工事一式を元に戻す','Undo full plan','こうじを まとめて もどす')}</button>
    <button type="button" data-terrain-redo disabled={blocked||!history.future.length} onClick={()=>{if(onApply('redo'))reset();}}>{L('工事一式をやり直す','Redo full plan','こうじを まとめて やりなおす')}</button>

@@ -88,8 +88,23 @@ try{
    const beforeView=fallback?null:await view.getAttribute('data-room-display');
    const sheet=await page.locator('[data-island-interior=lunch]').boundingBox();
    assert(sheet&&sheet.width>=spec.width-2&&sheet.height>=spec.height-2);
-   assert(await review.isDisabled());
-   await move(3,2,0,-1,'KeyW');assert(!await review.isDisabled());
+   await act(gallery.locator('[data-island-service-interact]'));assert(await review.isDisabled());await act(gallery.locator('[data-island-service-close]'));
+   await move(3,2,0,-1,'KeyW');
+   const seasonalCard=gallery.locator('[data-civic-season=lunch]');
+   await seasonalCard.waitFor();
+   assert.equal(await seasonalCard.getAttribute('data-civic-season-name'),'winter');
+   const seasonalStart=await payload();
+   const seasonalSummary=seasonalCard.locator('summary');
+   await act(seasonalSummary);
+   await act(seasonalCard.locator('[data-civic-answer="0"]'));
+   await seasonalCard.locator('[data-civic-answer-result=retry]').waitFor();
+   await act(seasonalCard.locator('[data-civic-answer="1"]'));
+   await seasonalCard.locator('[data-civic-answer-result=correct]').waitFor();
+   const seasonalEnd=await payload();
+   for(const key of ['coins','energy','inventory','cafe','lunchReceipt','position']) assert.deepEqual(seasonalEnd[key],seasonalStart[key],key);
+   if(spec.lang==='ja'&&!fallback&&process.env.CIVIC_DINING_CAPTURE==='1')await civicScreenshot(context,page,output,'lunch-season-ja');
+   await act(seasonalSummary);
+   await act(gallery.locator('[data-island-service-interact]'));assert(!await review.isDisabled());
    await act(review);await act(gallery.locator('[data-lunch-cancel]'));
    assert.equal((await payload()).lunchReceipt,undefined);
    await act(review);
@@ -107,6 +122,7 @@ try{
    const saved=await payload();
    assert.equal(saved.inventory[start.menu.tray],1);assert.equal(saved.inventory[start.menu.extra],1);
    assert.equal(saved.energy,17);assert.equal(saved.coins,40+start.reward);assert.deepEqual(saved.position,start.position);
+   await act(gallery.locator('[data-island-service-close]'));
    if(!fallback){
     await page.waitForFunction(({beforeView,kind})=>{
      const value=document.querySelector('[data-civic-room='+kind+'] .island-store-webgl')?.getAttribute('data-room-display');
@@ -125,8 +141,8 @@ try{
     console.log('PASS lunch 3D '+spec.lang+': protagonist and accessories, physical counter, save failure/retry (JA), plate state, currency and exit');
     continue;
    }
-   await open();await enterGallery();await gallery.locator('[data-lunch-served]').waitFor();assert.equal((await payload()).coins,saved.coins);
-   await page.clock.setFixedTime(time+86400000);await open();await enterGallery();assert.equal(await gallery.locator('[data-lunch-served]').count(),0);
+   await open();await enterGallery();await act(gallery.locator('[data-island-service-interact]'));await gallery.locator('[data-lunch-served]').waitFor();assert.equal((await payload()).coins,saved.coins);
+   await page.clock.setFixedTime(time+86400000);await open();await enterGallery();await act(gallery.locator('[data-island-service-interact]'));assert.equal(await gallery.locator('[data-lunch-served]').count(),0);
    assert.deepEqual(errors,[]);
    console.log('PASS lunch room '+spec.lang+' '+spec.width+'×'+spec.height+': real counter approach, review and cancel, exact two-dish portions, reward, one saved daily service.');
   }finally{await context.close();}

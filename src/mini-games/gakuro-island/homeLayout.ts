@@ -14,15 +14,38 @@ export const HOME_MEAL_MAX=3;
 export const HOME_ITEMS=['bench','lantern','studyDesk',HOME_BED_ITEM,HOME_DINING_TABLE] as const;
 export type HomeItem=typeof HOME_ITEMS[number];
 export type HomeRotation=0|1|2|3;
-export interface TableMeal {dish:DishId;servings:number}
+export interface TableMealPart {dish:DishId;servings:number}
+// Keep the v1 single-dish fields. Only a mixed meal has additional portions.
+export interface TableMeal extends TableMealPart {extra?:readonly TableMealPart[]}
 export interface HomeFurniture extends IslandPoint {item:HomeItem;rotation:HomeRotation;meal?:TableMeal}
-export function readTableMeal(input:unknown):TableMeal|undefined{
+function readMealPart(input:unknown):TableMealPart|undefined{
  if(!input||typeof input!=='object')return;
- const {dish,servings}=input as Partial<TableMeal>;
+ const {dish,servings}=input as Partial<TableMealPart>;
  if(typeof dish==='string'&&Object.hasOwn(DISH_CATALOG,dish)&&typeof servings==='number'&&Number.isInteger(servings)&&servings>=1&&servings<=HOME_MEAL_MAX)return {dish,servings};
 }
+export function readTableMeal(input:unknown):TableMeal|undefined{
+ const first=readMealPart(input);if(!first)return;
+ const {extra}=input as {extra?:unknown};
+ if(!Array.isArray(extra)||!extra.length||extra.length>=HOME_MEAL_MAX)return first;
+ const seen=new Set<DishId>([first.dish]),additional:TableMealPart[]=[];
+ let count=first.servings;
+ for(const raw of extra){
+  const next=readMealPart(raw);
+  if(!next||seen.has(next.dish)||count+next.servings>HOME_MEAL_MAX)return first;
+  seen.add(next.dish);count+=next.servings;additional.push(next);
+ }
+ return {...first,extra:additional};
+}
+export function tableMealParts(meal:TableMeal|undefined):TableMealPart[]{
+ return meal?[{dish:meal.dish,servings:meal.servings},...(meal.extra??[])]:[];
+}
+export function combineTableMealParts(parts:readonly TableMealPart[]):TableMeal|undefined{
+ const [first,...extra]=parts;
+ return first?(extra.length?{...first,extra}:{...first}):undefined;
+}
 export function sameHomeDining(a:readonly HomeFurniture[],b:readonly HomeFurniture[]){
- const key=(xs:readonly HomeFurniture[])=>JSON.stringify(xs.filter(f=>f.item===HOME_DINING_TABLE).sort((a,b)=>a.z-b.z||a.x-b.x).map(f=>[f.x,f.z,f.rotation,f.meal?.dish,f.meal?.servings]));
+ const key=(xs:readonly HomeFurniture[])=>JSON.stringify(xs.filter(f=>f.item===HOME_DINING_TABLE).sort((a,b)=>a.z-b.z||a.x-b.x)
+  .map(f=>[f.x,f.z,f.rotation,tableMealParts(f.meal).map(p=>[p.dish,p.servings])]));
  return a===b||key(a)===key(b);
 }
 const id=({x,z}:IslandPoint)=>x+','+z;

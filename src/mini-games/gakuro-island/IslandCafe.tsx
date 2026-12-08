@@ -3,7 +3,8 @@ import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,ChefHat,Clock3,Coffee,Coins,Footprints} from 'lucide-react';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {IslandCivicSeason} from './IslandCivicSeason';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import IslandStick from './IslandStick';
 import {DISH_CATALOG} from './farmCatalog';
@@ -95,6 +96,7 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
    <h3><ChefHat size={19}/>{L('店主ノワの注文メモ','Noa’s order board','ノワの ちゅうもんメモ')}</h3>
    <p>{today} · {L(view.completed.length+'/3件 配膳済み',view.completed.length+'/3 served',view.completed.length+'/3けん とどけたよ')}</p></IslandFacilityNotes>
    {!at&&<p className="island-cafe-guide"><Footprints size={16}/>{L('店内を歩いてカウンターへ。','Walk to the serving counter.','あるいて カウンターへ。')}</p>}
+   {at&&view.open&&!paused&&<IslandCivicSeason kind="cafe" lang={lang} season={getConditions(state).season}/>}
    <IslandFacilityMenu status={<p role="status" className="island-cafe-status" data-cafe-status>{notice?notices[notice][lang]:''}</p>} lang={lang} rows={[{id:'serve',label:L('注文を確認して配膳','See orders and serve','ちゅうもんを みて とどける')}]}>{()=><><ul className="island-cafe-orders">{view.orders.map(r=>{
     const done=view.completed.includes(r.order),stock=state.inventory[r.dish];
     return <li key={r.order} data-cafe-complete={done}>

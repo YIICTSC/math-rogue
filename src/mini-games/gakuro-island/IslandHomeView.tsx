@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
 import {HOME_BED_ITEM,homeRoom,type HomeFurniture} from './home';
-import {HOME_DINING_TABLE} from './homeLayout';
+import {HOME_DINING_TABLE,tableMealParts} from './homeLayout';
 import {makeIslandKitchenDish} from './islandKitchenDish3d';
 import {createHomeBedAsset} from './islandHomeBed';
 import {createHomeMintBenchAsset} from './islandHomeMintBench';
@@ -100,6 +100,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
    if(previous!==furniture){
     clearServings();live.clear();previous=furniture;
     let deskStatus='none',bedStatus='none',benchStatus='none';
+    const displayedMeals:string[]=[];
     for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
@@ -128,10 +129,12 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
      shape(root,sphere,'#c98157',0,.573,0,.94,.16,.87);
      shape(root,sphere,'#fff0c9',0,.64,0,.79,.045,.72);
      for(const dx of [-.27,.27])for(const dz of [-.23,.23])tile(root,'#9d633f',dx,.28,dz,.085,.56,.085);
-     if(f.meal)for(let i=0;i<f.meal.servings;i++){
-      const dish=makeIslandKitchenDish(f.meal.dish),n=f.meal.servings;
+     const meals=tableMealParts(f.meal).flatMap(p=>Array<typeof p.dish>(p.servings).fill(p.dish));
+     displayedMeals.push(...meals);
+     for(let i=0;i<meals.length;i++){
+      const dish=makeIslandKitchenDish(meals[i]),n=meals.length;
       dish.scale.setScalar(n===1?.78:.42);
-      dish.position.set(n===1?0:(i%2===0?-.19:.19),.671,n<3?0:i<2?-.16:.20);
+      dish.position.set(n===1||i===2?0:(i===0?-.19:.19),.671,n<3?0:i<2?-.16:.20);
       root.add(dish);servings.push(dish);
      }
     }else if(f.item===HOME_BED_ITEM){
@@ -156,6 +159,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
      tile(root,'#94662b',-.09,.17,.196,.09,.095,.055);
     }
    }
+    el.dataset.islandHomeMealModels=displayedMeals.join(',');
     el.dataset.islandHomeDeskModel=deskStatus;el.dataset.islandHomeBedModel=bedStatus;el.dataset.islandHomeBenchModel=benchStatus;
    }
    draw();

@@ -16,8 +16,10 @@ export const civicStaff={
  library:{x:3,z:.18,color:'#aa7354'},
  sky:{x:4.37,z:.46,color:'#6668a6'},
 } as const;
-export type CivicSeasonKind=Exclude<keyof typeof civicStaff,'guideHall'>;
+export type CivicSeasonKind=Exclude<keyof typeof civicStaff,'guideHall'>|'cafe'|'lunch';
 const names:Record<CivicSeasonKind,Words>={
+ cafe:['ノワの四季のメニュー便り','Noa’s seasonal menu board','ノワの しきの メニューだより'],
+ lunch:['季節の配膳リハーサル','Seasonal serving practice','きせつの はいぜん れんしゅう'],
  cinema:['四季の絵コンテ練習','Seasonal storyboard practice','しきの えコンテれんしゅう'],
  weatherLab:['季節の観測準備','Seasonal weather practice','きせつの かんそくじゅんび'],
  windHall:['季節の音色くらべ','Seasonal sound workshop','きせつの おとくらべ'],
@@ -28,6 +30,18 @@ const names:Record<CivicSeasonKind,Words>={
  sky:['季節の星空案内','Seasonal sky guide','きせつの ほしぞらあんない'],
 };
 const questions:Record<CivicSeasonKind,Record<Season,readonly[Words,0|1|2]>>={
+ cafe:{
+  spring:[['春の新メニュー。木いちごを炭酸水で割ると、どの一品？','Spring special: Which drink mixes berries and sparkling water?','はるの メニュー。きいちごに たんさんすいを まぜたら どれ？'],0],
+  summer:[['夏の冷たい一杯。果物入りでしゅわっとするのは？','Which chilled summer drink is fruity and fizzy?','なつの つめたい のみもの。くだものが はいって しゅわっとするのは？'],0],
+  autumn:[['秋のメニュー。オーブンを使う果物のおやつは？','Which autumn fruit snack is made in an oven?','あきの メニュー。オーブンで やく くだものの おやつは？'],1],
+  winter:[['冬のメニュー。カップから湯気の立つ、果物を使わない飲み物は？','Which winter drink is served steaming and contains no fruit?','ふゆの メニュー。ゆげが たち、くだものを つかわない のみものは？'],2],
+ },
+ lunch:{
+  spring:[['春の試食会。2卓に2皿ずつ並べると、全部で何皿？','Spring tasting: How many plates for 2 tables with 2 plates each?','はるの ししょくかい。2つの テーブルに 2さらずつ。ぜんぶで？'],0],
+  summer:[['夏の給食。3卓に2皿ずつ並べると、全部で何皿？','Summer lunch: How many plates for 3 tables with 2 plates each?','なつの きゅうしょく。3つの テーブルに 2さらずつ。ぜんぶで？'],1],
+  autumn:[['秋の収穫会。2卓に4皿ずつ並べると、全部で何皿？','Autumn harvest lunch: How many plates for 2 tables with 4 plates each?','あきの しゅうかくかい。2つの テーブルに 4さらずつ。ぜんぶで？'],2],
+  winter:[['冬の給食。2卓に3皿ずつ並べると、全部で何皿？','Winter lunch: How many plates for 2 tables with 3 plates each?','ふゆの きゅうしょく。2つの テーブルに 3さらずつ。ぜんぶで？'],1],
+ },
  cinema:{
   spring:[['種をまき、芽が出て、花が咲く。種をまく場面はどこに置く？','A seed is planted, sprouts, and blooms. Where does planting go?','たねを まき、めが でて、はなが さく。たねを まくのは どこ？'],0],
   summer:[['船を見送り、沖へ進み、やがて港に着く。沖へ進む場面は？','A boat leaves, crosses the water, then docks. Where does the crossing go?','ふねが でて、うみを すすみ、みなとに つく。うみを すすむのは どこ？'],1],
@@ -78,6 +92,8 @@ const questions:Record<CivicSeasonKind,Record<Season,readonly[Words,0|1|2]>>={
  },
 };
 const choices:Record<CivicSeasonKind,readonly[Words,Words,Words]>={
+ cafe:[['木いちごソーダ','Berry soda','きいちご ソーダ'],['焼きりんご','Baked apple','やきりんご'],['ホットミルク','Hot milk','ホットミルク']],
+ lunch:[['4皿','4 plates','4さら'],['6皿','6 plates','6さら'],['8皿','8 plates','8さら']],
  cinema:[['はじめ','Beginning','はじめ'],['まんなか','Middle','まんなか'],['おわり','Ending','おわり']],
  weatherLab:[['空の様子','The sky','そらの ようす'],['風向計','Wind vane','ふうこうけい'],['雨量計','Rain gauge','うりょうけい']],
  windHall:[['低い音','Low note','ひくい おと'],['まん中の音','Middle note','まんなかの おと'],['高い音','High note','たかい おと']],

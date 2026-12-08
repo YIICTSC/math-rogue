@@ -2040,7 +2040,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     served:['1皿食べてエネルギーが2増えました。','One serving restored 2 energy.','ひとさら たべて エネルギーが 2 ふえたよ。'],
     returned:['残りの料理を持ち物に戻しました。','Leftovers are back in your bag.','のこりの りょうりを もちものへ もどしたよ。'],
     'table-too-far':['食卓の隣に近づいてください。','Move next to the dining table.','しょくたくの となりへ いこう。'],
-    'table-full':['食卓には同じ料理を3皿まで並べられます。','The table holds up to three servings of one dish.','おなじ りょうりを 3さらまで ならべられるよ。'],
+    'table-full':['食卓には合わせて3皿まで並べられます。','The table holds three servings in total.','あわせて 3さらまで ならべられるよ。'],
     'no-meal':['使える料理がありません。','There are no servings available.','つかえる りょうりが ないよ。'],
     'bag-full':['持ち物に料理を戻す空きがありません。','Make room in your bag for the leftovers.','もちものに りょうりを もどす あきが ないよ。'],
     'invalid-serving':['料理と皿数を確認してください。','Check the dish and serving count.','りょうりと さらの かずを たしかめてね。'],

@@ -7,7 +7,7 @@ import {limitMoveVector,movementCell} from './freeMovement';
 import IslandStick from './IslandStick';
 import {IslandHomeView} from './IslandHomeView';
 import './islandHome.css';
-import {HOME_DINING_TABLE} from './homeLayout';
+import {HOME_DINING_TABLE,tableMealParts} from './homeLayout';
 import {adjacentDiningTables,type DiningAction} from './islandHomeDiningActions';
 import {IslandHomeDining} from './IslandHomeDining';
 import {islandAvatar,islandHeroName} from './islandHeroes';
@@ -73,7 +73,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
      const x=i%room.width,z=Math.floor(i/room.width),door=x===room.door.x&&z===room.door.z,here=x===cell.x&&z===cell.z;
      const piece=homeFurnitureAt(state,x,z);
      const kind=piece?.item??(door?'door':'empty');
-     const icon=piece?.meal?<span title={itemName(piece.meal.dish)} aria-hidden="true">🍽</span>:piece?furnitureIcon(piece.item):door?<LogOut size={14}/>:'·';
+     const icon=piece?.meal?<span title={tableMealParts(piece.meal).map(m=>itemName(m.dish)+' × '+m.servings).join(' / ')} aria-hidden="true">🍽</span>:piece?furnitureIcon(piece.item):door?<LogOut size={14}/>:'·';
      if(!build)return <span key={i} data-home-tile-kind={kind}>{icon}</span>;
      const label=here?L('現在地','Your location','いまの ばしょ'):piece?itemName(piece.item):door?L('出入口','Door','でいりぐち'):L('空き','Empty','あき');
      return <button type="button" key={i} data-home-tile={x+','+z} aria-pressed={x===selected.x&&z===selected.z} data-home-tile-kind={here?'player':kind}

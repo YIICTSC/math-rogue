@@ -214,7 +214,7 @@ try{
    await hit(water.kind==='pond'?'[data-terrain-tool=dig]':'[data-terrain-tool=channel]');
    if(water.kind==='pond'){
     const bad={x:setup.s.position.x-1,z:setup.s.position.z-1};
-    await act(tile(bad));await status('too-far').waitFor();assert(await apply.isDisabled());assert.equal(await tile(bad).getAttribute('data-path-stencil-blocked'),'true');await act(tile(bad));
+    await act(tile(bad));await status('too-far').waitFor();assert(await apply.isDisabled());assert.equal(await pane.locator('[data-terrain-impact]').count(),0);assert.equal(await tile(bad).getAttribute('data-path-stencil-blocked'),'true');await act(tile(bad));
     await act(tile(water.point));
    }else{
     await act(tile(water.cells[0]));await status('invalid').waitFor();assert(await apply.isDisabled());
@@ -231,6 +231,26 @@ try{
     await act(tile(outdoor.point));
    }
    await status('ready').waitFor();await expectSaved(setup.s);
+   const impact=pane.locator('[data-terrain-impact]');
+   await impact.waitFor();assert.equal(await impact.locator('[data-terrain-impact-comparison]').count(),0);
+   await act(impact.locator('summary'));await impact.locator('[data-terrain-impact-comparison]').waitFor();
+   const guideImpact=await page.evaluate(async ({s,expected})=>{
+    const {islandLifeGuide}=await import('/src/mini-games/gakuro-island/islandLifeGuideStats.ts');
+    const a=islandLifeGuide(s),b=islandLifeGuide(expected);
+    return {before:a,after:b,changed:b.areas.filter(id=>a.counts[id]!==b.counts[id])};
+   },setup);
+   const a=guideImpact.before,b=guideImpact.after;
+   assert.equal(await impact.locator('[data-terrain-impact-entrances]').textContent(),
+    `${a.entrances} / ${a.entries} → ${b.entrances} / ${b.entries}`);
+   assert.equal(await impact.locator('[data-terrain-impact-fixtures]').textContent(),`${a.decoratedPaths} → ${b.decoratedPaths}`);
+   assert.deepEqual(await impact.locator('[data-terrain-impact-area]').evaluateAll(rows=>rows.map(x=>x.dataset.terrainImpactArea)),guideImpact.changed);
+   assert.equal(await impact.locator('[data-terrain-impact-area=landscape]').textContent(),`0 → ${landscapeAfter}`);
+   assert.equal(a.progress.stage,b.progress.stage);await expectSaved(setup.s);
+   if(process.env.TERRAIN_IMPACT_SHOT==='1'){
+    await impact.scrollIntoViewIfNeeded();await civicScreenshot(context,page,output,'terrain-impact-'+q.lang);
+   }
+   await act(impact.locator('summary'));await impact.locator('[data-terrain-impact-comparison]').waitFor({state:'detached'});
+   console.log('IMPACT',q.lang,'existing entrances',a.entrances,'landscape 0 ->',landscapeAfter,'old save unchanged');
    if(access)await checkScene(false);
    if(screenshots&&q.lang==='ja'&&!fallback){
     await pane.locator('[data-terrain-cost]').scrollIntoViewIfNeeded();
@@ -242,7 +262,7 @@ try{
     assert(await pane.locator('[data-terrain-undo]').isDisabled());await status('ready').waitFor();await page.evaluate(()=>window.restorePlan());
    }
    if(q.touch)await act(apply);else{await apply.focus();await page.keyboard.press('Enter');}
-   await expectSaved(setup.expected);await assertSameBackdrop();
+   await expectSaved(setup.expected);await assertSameBackdrop();assert.equal(await impact.count(),0);
    if(outdoor){
     await hit('[data-terrain-tool=pave]');await act(tile(outdoor.point));
     assert(await apply.isDisabled());
