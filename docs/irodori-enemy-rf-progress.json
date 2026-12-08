@@ -83616,6 +83616,205 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "vacation-hs_19-defense": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/defense.ogg",
+      "text": "ここが安全地帯だ。俺の後ろへ！",
+      "speaker": "ENEMY_VACATION_HS_19",
+      "gender": "male",
+      "seed": 1424738369,
+      "seconds": 3.69,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は盾持ち救難員。外見は盾持ち救難員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ここが安全地帯だ、俺の後ろへ！",
+      "raw": {
+        "passed": true,
+        "transcript": "ここが安全地帯だ 俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 2.8191875,
+        "rms": 0.1446404606103897,
+        "peak": 0.9596384763717651,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9152168035507202
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9923872947692871
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9822220206260681
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9521639347076416
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9877619743347168
+          },
+          {
+            "text": "だ",
+            "start": 1.26,
+            "end": 1.88,
+            "probability": 0.9770542979240417
+          },
+          {
+            "text": " 俺",
+            "start": 2.04,
+            "end": 2.12,
+            "probability": 0.9729525446891785
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.36,
+            "probability": 0.9980705380439758
+          },
+          {
+            "text": "後",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9350985288619995
+          },
+          {
+            "text": "ろ",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.994429886341095
+          },
+          {
+            "text": "へ",
+            "start": 2.72,
+            "end": 2.78,
+            "probability": 0.9955801367759705
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ここが安全地帯だ俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 2.8191875,
+        "rms": 0.11305374652147293,
+        "peak": 0.6958031058311462,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9033615589141846
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9909977912902832
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9797751903533936
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9361518025398254
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9896047413349152
+          },
+          {
+            "text": "だ",
+            "start": 1.26,
+            "end": 1.88,
+            "probability": 0.9700191020965576
+          },
+          {
+            "text": "俺",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.3233495056629181
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.36,
+            "probability": 0.9974899291992188
+          },
+          {
+            "text": "後",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9459462761878967
+          },
+          {
+            "text": "ろ",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.9940595626831055
+          },
+          {
+            "text": "へ",
+            "start": 2.72,
+            "end": 2.78,
+            "probability": 0.9905597567558289
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "reference_sha256": "279f1b25b4e9841bb7782ec12f24d742c75cdc4bbb219f3b81f716cc6b1d5f39",
+      "sha256": "6998e675c945f50fa782b13c397f458aaa49e347a3c81225e60a39563e173576",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_19-defense-r4-0",
+        "source_artifact_id": 16011043172,
+        "source_artifact_sha256": "4af5530e671f077eba9a47540e383c418023e5645dd00500dd52a808f54f24c5",
+        "source_report_sha256": "34eaf1bc25ed78fc7eca8bd357a0a86c80c6e5eff1aab39255211f5a156106a2",
+        "source_wav_sha256": "52733afe066c95d18f7403b1ad3994520fdf9277457fc0f940d5a995e866103a",
+        "adjusted_wav_sha256": "7b7409daf618a64ea2730bc5a76499943bc25416d51bec7fc08b9f8794110130",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          78197,
+          119996
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 41799,
+        "qa_evidence_sha256": "6ecbf58ba616c51d00672bcf7e78db05ba253844a545b9a76f87d4b03f97d6ff",
+        "gameplay_browser_log_sha256": "23c28f41a923c0b7c419eb046ddeab95942fb5e8e62c5143618914eeb3c67125",
+        "asr_weights_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "qa_worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
   "references": {
@@ -442841,7 +443040,206 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "vacation-hs_19-defense-r4-0-silence-crossfade-41799": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/defense.ogg",
+      "text": "ここが安全地帯だ。俺の後ろへ！",
+      "speaker": "ENEMY_VACATION_HS_19",
+      "gender": "male",
+      "seed": 1424738369,
+      "seconds": 3.69,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は盾持ち救難員。外見は盾持ち救難員。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ここが安全地帯だ、俺の後ろへ！",
+      "raw": {
+        "passed": true,
+        "transcript": "ここが安全地帯だ 俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 2.8191875,
+        "rms": 0.1446404606103897,
+        "peak": 0.9596384763717651,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9152168035507202
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9923872947692871
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9822220206260681
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9521639347076416
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9877619743347168
+          },
+          {
+            "text": "だ",
+            "start": 1.26,
+            "end": 1.88,
+            "probability": 0.9770542979240417
+          },
+          {
+            "text": " 俺",
+            "start": 2.04,
+            "end": 2.12,
+            "probability": 0.9729525446891785
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.36,
+            "probability": 0.9980705380439758
+          },
+          {
+            "text": "後",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9350985288619995
+          },
+          {
+            "text": "ろ",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.994429886341095
+          },
+          {
+            "text": "へ",
+            "start": 2.72,
+            "end": 2.78,
+            "probability": 0.9955801367759705
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ここが安全地帯だ俺の後ろへ",
+        "reading": "ここがあんぜんちたいだおれのうしろへ",
+        "expected_reading": "ここがあんぜんちたいだおれのうしろへ",
+        "exact": true,
+        "duration": 2.8191875,
+        "rms": 0.11305374652147293,
+        "peak": 0.6958031058311462,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ここ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.9033615589141846
+          },
+          {
+            "text": "が",
+            "start": 0.32,
+            "end": 0.56,
+            "probability": 0.9909977912902832
+          },
+          {
+            "text": "安全",
+            "start": 0.56,
+            "end": 0.94,
+            "probability": 0.9797751903533936
+          },
+          {
+            "text": "地",
+            "start": 0.94,
+            "end": 1.14,
+            "probability": 0.9361518025398254
+          },
+          {
+            "text": "帯",
+            "start": 1.14,
+            "end": 1.26,
+            "probability": 0.9896047413349152
+          },
+          {
+            "text": "だ",
+            "start": 1.26,
+            "end": 1.88,
+            "probability": 0.9700191020965576
+          },
+          {
+            "text": "俺",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.3233495056629181
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.36,
+            "probability": 0.9974899291992188
+          },
+          {
+            "text": "後",
+            "start": 2.36,
+            "end": 2.6,
+            "probability": 0.9459462761878967
+          },
+          {
+            "text": "ろ",
+            "start": 2.6,
+            "end": 2.72,
+            "probability": 0.9940595626831055
+          },
+          {
+            "text": "へ",
+            "start": 2.72,
+            "end": 2.78,
+            "probability": 0.9905597567558289
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7800000000000002,
+        "tail_after_asr": 4.440892098500626e-16
+      },
+      "reference_sha256": "279f1b25b4e9841bb7782ec12f24d742c75cdc4bbb219f3b81f716cc6b1d5f39",
+      "sha256": "6998e675c945f50fa782b13c397f458aaa49e347a3c81225e60a39563e173576",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_19-defense-r4-0",
+        "source_artifact_id": 16011043172,
+        "source_artifact_sha256": "4af5530e671f077eba9a47540e383c418023e5645dd00500dd52a808f54f24c5",
+        "source_report_sha256": "34eaf1bc25ed78fc7eca8bd357a0a86c80c6e5eff1aab39255211f5a156106a2",
+        "source_wav_sha256": "52733afe066c95d18f7403b1ad3994520fdf9277457fc0f940d5a995e866103a",
+        "adjusted_wav_sha256": "7b7409daf618a64ea2730bc5a76499943bc25416d51bec7fc08b9f8794110130",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          78197,
+          119996
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 41799,
+        "qa_evidence_sha256": "6ecbf58ba616c51d00672bcf7e78db05ba253844a545b9a76f87d4b03f97d6ff",
+        "gameplay_browser_log_sha256": "23c28f41a923c0b7c419eb046ddeab95942fb5e8e62c5143618914eeb3c67125",
+        "asr_weights_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "qa_worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
-  "remaining": 338
+  "remaining": 337
 }
