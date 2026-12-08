@@ -82192,6 +82192,309 @@
       },
       "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
       "sha256": "fdaf886382aa656fd87681eee04244954489f0c3c943e8b543f357753f0e7a0e"
+    },
+    "standard-hs_27-skill": {
+      "path": "public/sfx/enemy-voices/high-school/hs_27/skill.ogg",
+      "text": "強制安静。",
+      "speaker": "ENEMY_HS_27",
+      "gender": "male",
+      "seed": 1232781488,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は保健委員の執行者。外見は救急箱、白い腕章、注射器型のペンを持つ執行者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "強制安静。",
+      "raw": {
+        "passed": true,
+        "transcript": "強制安静",
+        "reading": "きょうせいあんせい",
+        "expected_reading": "きょうせいあんせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.13068683445453644,
+        "peak": 0.7769478559494019,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "強",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.7148030400276184
+          },
+          {
+            "text": "制",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9975095987319946
+          },
+          {
+            "text": "安",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.6328083276748657
+          },
+          {
+            "text": "静",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9580206573009491
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "強制安静",
+        "reading": "きょうせいあんせい",
+        "expected_reading": "きょうせいあんせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10416708141565323,
+        "peak": 0.6071876287460327,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "強",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.709132730960846
+          },
+          {
+            "text": "制",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.99798583984375
+          },
+          {
+            "text": "安",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.6126928329467773
+          },
+          {
+            "text": "静",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9651013016700745
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "reference_sha256": "bc8a19be25f8e9c52cfae20f98ac9a0367bf45370fd2aacc60e0ee1cf4f38d6b",
+      "sha256": "59597f3d68da2f3985a57c9924642952a754fb12bcdbeef294479723715b1008"
+    },
+    "standard-mg_18-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_18/skill.ogg",
+      "text": "星座、連射。",
+      "speaker": "ENEMY_MG_18",
+      "gender": "male",
+      "seed": 364947975,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は星見台の弓術士。外見は星型の弓、夜空のケープ、星図を見上げる射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "星座、連射。",
+      "raw": {
+        "passed": true,
+        "transcript": "星座連射",
+        "reading": "せいざれんしゃ",
+        "expected_reading": "せいざれんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1361924111843109,
+        "peak": 0.6754875183105469,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5078043937683105
+          },
+          {
+            "text": "座",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9964874684810638
+          },
+          {
+            "text": "連",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9109297394752502
+          },
+          {
+            "text": "射",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.8664042949676514
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "星座連射",
+        "reading": "せいざれんしゃ",
+        "expected_reading": "せいざれんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11026716232299805,
+        "peak": 0.5549799203872681,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.4843035340309143
+          },
+          {
+            "text": "座",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9970676302909851
+          },
+          {
+            "text": "連",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9128836393356323
+          },
+          {
+            "text": "射",
+            "start": 1.0,
+            "end": 1.26,
+            "probability": 0.8782881796360016
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "57f87fa054f5a7728e95b3fc49d89d60c53e836654608b818bacf4b8a4f8ce83",
+      "sha256": "b25547ce6a98ca4f7551e75d4da3a03612abe574413634470f6b839d026c5dd0"
+    },
+    "standard-hs_00-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_00/defense.ogg",
+      "text": "出席簿で受ける。",
+      "speaker": "ENEMY_HS_00",
+      "gender": "male",
+      "seed": 1183671460,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は監督官の先輩。外見は腕章、出席簿、冷たい目線で廊下を見張る上級生。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "出席簿で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "出席簿で受ける",
+        "reading": "しゅっせきぼでうける",
+        "expected_reading": "しゅっせきぼでうける",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.15138505399227142,
+        "peak": 0.7843755483627319,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "出",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8841854929924011
+          },
+          {
+            "text": "席",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9679620862007141
+          },
+          {
+            "text": "簿",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.8026046454906464
+          },
+          {
+            "text": "で",
+            "start": 0.9,
+            "end": 1.34,
+            "probability": 0.9893988370895386
+          },
+          {
+            "text": "受",
+            "start": 1.34,
+            "end": 1.56,
+            "probability": 0.8179100155830383
+          },
+          {
+            "text": "ける",
+            "start": 1.56,
+            "end": 1.72,
+            "probability": 0.9824803471565247
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "出席簿で受ける",
+        "reading": "しゅっせきぼでうける",
+        "expected_reading": "しゅっせきぼでうける",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.12131524085998535,
+        "peak": 0.6320439577102661,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "出",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8632519245147705
+          },
+          {
+            "text": "席",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9260304570198059
+          },
+          {
+            "text": "簿",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.7879708409309387
+          },
+          {
+            "text": "で",
+            "start": 0.92,
+            "end": 1.34,
+            "probability": 0.9886156916618347
+          },
+          {
+            "text": "受",
+            "start": 1.34,
+            "end": 1.56,
+            "probability": 0.8523551225662231
+          },
+          {
+            "text": "ける",
+            "start": 1.56,
+            "end": 1.72,
+            "probability": 0.9821295142173767
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
+      "sha256": "cfd89b7443826d6dcd5bbe376c639ab73ccdd6868954b9ce74e211da78918243"
     }
   },
   "references": {
@@ -437212,7 +437515,310 @@
       },
       "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
       "sha256": "fdaf886382aa656fd87681eee04244954489f0c3c943e8b543f357753f0e7a0e"
+    },
+    "standard-hs_27-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_27/skill.ogg",
+      "text": "強制安静。",
+      "speaker": "ENEMY_HS_27",
+      "gender": "male",
+      "seed": 1232781488,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は保健委員の執行者。外見は救急箱、白い腕章、注射器型のペンを持つ執行者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "強制安静。",
+      "raw": {
+        "passed": true,
+        "transcript": "強制安静",
+        "reading": "きょうせいあんせい",
+        "expected_reading": "きょうせいあんせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.13068683445453644,
+        "peak": 0.7769478559494019,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "強",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.7148030400276184
+          },
+          {
+            "text": "制",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.9975095987319946
+          },
+          {
+            "text": "安",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.6328083276748657
+          },
+          {
+            "text": "静",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9580206573009491
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "強制安静",
+        "reading": "きょうせいあんせい",
+        "expected_reading": "きょうせいあんせい",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.10416708141565323,
+        "peak": 0.6071876287460327,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "強",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.709132730960846
+          },
+          {
+            "text": "制",
+            "start": 0.62,
+            "end": 0.82,
+            "probability": 0.99798583984375
+          },
+          {
+            "text": "安",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.6126928329467773
+          },
+          {
+            "text": "静",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9651013016700745
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "reference_sha256": "bc8a19be25f8e9c52cfae20f98ac9a0367bf45370fd2aacc60e0ee1cf4f38d6b",
+      "sha256": "59597f3d68da2f3985a57c9924642952a754fb12bcdbeef294479723715b1008"
+    },
+    "standard-mg_18-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_18/skill.ogg",
+      "text": "星座、連射。",
+      "speaker": "ENEMY_MG_18",
+      "gender": "male",
+      "seed": 364947975,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は星見台の弓術士。外見は星型の弓、夜空のケープ、星図を見上げる射手。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "星座、連射。",
+      "raw": {
+        "passed": true,
+        "transcript": "星座連射",
+        "reading": "せいざれんしゃ",
+        "expected_reading": "せいざれんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.1361924111843109,
+        "peak": 0.6754875183105469,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.5078043937683105
+          },
+          {
+            "text": "座",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9964874684810638
+          },
+          {
+            "text": "連",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9109297394752502
+          },
+          {
+            "text": "射",
+            "start": 1.0,
+            "end": 1.24,
+            "probability": 0.8664042949676514
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "星座連射",
+        "reading": "せいざれんしゃ",
+        "expected_reading": "せいざれんしゃ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11026716232299805,
+        "peak": 0.5549799203872681,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.4843035340309143
+          },
+          {
+            "text": "座",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9970676302909851
+          },
+          {
+            "text": "連",
+            "start": 0.72,
+            "end": 1.0,
+            "probability": 0.9128836393356323
+          },
+          {
+            "text": "射",
+            "start": 1.0,
+            "end": 1.26,
+            "probability": 0.8782881796360016
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "57f87fa054f5a7728e95b3fc49d89d60c53e836654608b818bacf4b8a4f8ce83",
+      "sha256": "b25547ce6a98ca4f7551e75d4da3a03612abe574413634470f6b839d026c5dd0"
+    },
+    "standard-hs_00-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_00/defense.ogg",
+      "text": "出席簿で受ける。",
+      "speaker": "ENEMY_HS_00",
+      "gender": "male",
+      "seed": 1183671460,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は監督官の先輩。外見は腕章、出席簿、冷たい目線で廊下を見張る上級生。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "出席簿で受ける。",
+      "raw": {
+        "passed": true,
+        "transcript": "出席簿で受ける",
+        "reading": "しゅっせきぼでうける",
+        "expected_reading": "しゅっせきぼでうける",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.15138505399227142,
+        "peak": 0.7843755483627319,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "出",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8841854929924011
+          },
+          {
+            "text": "席",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9679620862007141
+          },
+          {
+            "text": "簿",
+            "start": 0.74,
+            "end": 0.9,
+            "probability": 0.8026046454906464
+          },
+          {
+            "text": "で",
+            "start": 0.9,
+            "end": 1.34,
+            "probability": 0.9893988370895386
+          },
+          {
+            "text": "受",
+            "start": 1.34,
+            "end": 1.56,
+            "probability": 0.8179100155830383
+          },
+          {
+            "text": "ける",
+            "start": 1.56,
+            "end": 1.72,
+            "probability": 0.9824803471565247
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "出席簿で受ける",
+        "reading": "しゅっせきぼでうける",
+        "expected_reading": "しゅっせきぼでうける",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.12131524085998535,
+        "peak": 0.6320439577102661,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "出",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8632519245147705
+          },
+          {
+            "text": "席",
+            "start": 0.5,
+            "end": 0.74,
+            "probability": 0.9260304570198059
+          },
+          {
+            "text": "簿",
+            "start": 0.74,
+            "end": 0.92,
+            "probability": 0.7879708409309387
+          },
+          {
+            "text": "で",
+            "start": 0.92,
+            "end": 1.34,
+            "probability": 0.9886156916618347
+          },
+          {
+            "text": "受",
+            "start": 1.34,
+            "end": 1.56,
+            "probability": 0.8523551225662231
+          },
+          {
+            "text": "ける",
+            "start": 1.56,
+            "end": 1.72,
+            "probability": 0.9821295142173767
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
+      "sha256": "cfd89b7443826d6dcd5bbe376c639ab73ccdd6868954b9ce74e211da78918243"
     }
   },
-  "remaining": 350
+  "remaining": 347
 }
