@@ -91,3 +91,22 @@
 }
 .island-inspected-exhibit{display:grid;gap:.6rem;align-items:start}
 .island-inspected-exhibit>p{margin:.12rem 0}
+
+/* Keep all market categories visible independently of the scrolling details. */
+@media(max-height:480px) and (orientation:landscape){
+ .island-market-services .island-service-layout[data-facility-has-tabs=true]{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.35rem
+ }
+ .island-market-services .island-service-tabs{max-height:none;padding-bottom:3px}
+ .island-market-services .island-service-tabs .island-service-options{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;padding:0;width:100%
+ }
+ .gakuro-island .island-market-services .island-service-tabs .island-service-options>button{
+  display:flex;justify-content:center;width:100%;min-height:44px;padding:.22rem .28rem;text-align:center;font-size:.77rem
+ }
+ .island-market-services .island-service-tabs .island-service-options>button>.island-service-icon,
+ .island-market-services .island-service-tabs .island-service-options>button>svg{display:none}
+}
+@media(min-width:540px) and (max-height:480px) and (orientation:landscape){
+ .island-market-services .island-service-tabs .island-service-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
