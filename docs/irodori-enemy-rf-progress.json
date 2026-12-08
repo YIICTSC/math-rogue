@@ -82867,6 +82867,147 @@
       },
       "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
       "sha256": "08ce651b8acaa2998a805304c99a04238084cff4a3143bb7217912de690a0ac5"
+    },
+    "standard-hs_26-damage": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/damage.ogg",
+      "text": "鉢巻が裂けた。",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 461472644,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鉢巻が裂けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "はちまきが裂けた",
+        "reading": "はちまきがさけた",
+        "expected_reading": "はちまきがさけた",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.13702253997325897,
+        "peak": 0.9878767132759094,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.22349365055561066
+          },
+          {
+            "text": "ち",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.645221471786499
+          },
+          {
+            "text": "ま",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9683319330215454
+          },
+          {
+            "text": "き",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9976080656051636
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.8826967477798462
+          },
+          {
+            "text": "裂",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.7477274537086487
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9974293112754822
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9971538782119751
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はちまきが裂けた",
+        "reading": "はちまきがさけた",
+        "expected_reading": "はちまきがさけた",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10484505444765091,
+        "peak": 0.7451878786087036,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.23195813596248627
+          },
+          {
+            "text": "ち",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.6509965062141418
+          },
+          {
+            "text": "ま",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9544757604598999
+          },
+          {
+            "text": "き",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9976531863212585
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9060872197151184
+          },
+          {
+            "text": "裂",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.7279471457004547
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9974914789199829
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9970793724060059
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "f185ac7d1b3dc430a79a443fa9cfef49dced18923cd311b43b2b13c5d97570d4"
     }
   },
   "references": {
@@ -92613,6 +92754,76 @@
       },
       "seed": 1076785308,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は鎖の執行部員。外見は制服の上から鎖を巻き、処罰札を持つ執行役。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_26": {
+      "sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "text": "鉢巻が裂けた。",
+      "qa": {
+        "passed": true,
+        "transcript": "はちまきが裂けた",
+        "reading": "はちまきがさけた",
+        "expected_reading": "はちまきがさけた",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.12434583902359009,
+        "peak": 0.9787917137145996,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.2659341096878052
+          },
+          {
+            "text": "ち",
+            "start": 0.3,
+            "end": 0.44,
+            "probability": 0.9587336778640747
+          },
+          {
+            "text": "ま",
+            "start": 0.44,
+            "end": 0.52,
+            "probability": 0.9636494517326355
+          },
+          {
+            "text": "き",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.9973898530006409
+          },
+          {
+            "text": "が",
+            "start": 0.66,
+            "end": 0.84,
+            "probability": 0.951002299785614
+          },
+          {
+            "text": "裂",
+            "start": 0.84,
+            "end": 1.08,
+            "probability": 0.8016626834869385
+          },
+          {
+            "text": "け",
+            "start": 1.08,
+            "end": 1.28,
+            "probability": 0.9965988993644714
+          },
+          {
+            "text": "た",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.9693893790245056
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.4000000000000001,
+        "tail_after_asr": 0
+      },
+      "seed": 1139833556,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -439054,7 +439265,304 @@
       },
       "reference_sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
       "sha256": "73a715ac86ca39a1fce44cc816bd56e1d4847d2b90086eb87de7ec1b652d4204"
+    },
+    "ENEMY_MG_07-ref-r2-0": {
+      "passed": false,
+      "transcript": "病院だけ残る",
+      "reading": "びょういんだけのこる",
+      "expected_reading": "よいんだけのこる",
+      "exact": false,
+      "duration": 1.81,
+      "rms": 0.1790882647037506,
+      "peak": 0.7392199039459229,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "病",
+          "start": 0.0,
+          "end": 0.2,
+          "probability": 0.8275225758552551
+        },
+        {
+          "text": "院",
+          "start": 0.2,
+          "end": 0.44,
+          "probability": 0.9957661628723145
+        },
+        {
+          "text": "だけ",
+          "start": 0.44,
+          "end": 0.74,
+          "probability": 0.985240638256073
+        },
+        {
+          "text": "残",
+          "start": 0.74,
+          "end": 1.2,
+          "probability": 0.979361355304718
+        },
+        {
+          "text": "る",
+          "start": 1.2,
+          "end": 1.46,
+          "probability": 0.9944813251495361
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.68,
+      "tail_after_asr": 0.21999999999999997
+    },
+    "ENEMY_MG_13-ref-r2-0": {
+      "passed": false,
+      "transcript": "画面で防ぐ",
+      "reading": "がめんでふせぐ",
+      "expected_reading": "ふめんでふせぐ",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.14326375722885132,
+      "peak": 0.8428441286087036,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "画",
+          "start": 0.0,
+          "end": 0.22,
+          "probability": 0.12116377055644989
+        },
+        {
+          "text": "面",
+          "start": 0.22,
+          "end": 0.42,
+          "probability": 0.9996274709701538
+        },
+        {
+          "text": "で",
+          "start": 0.42,
+          "end": 0.64,
+          "probability": 0.9808943867683411
+        },
+        {
+          "text": "防",
+          "start": 0.64,
+          "end": 0.92,
+          "probability": 0.9063270688056946
+        },
+        {
+          "text": "ぐ",
+          "start": 0.92,
+          "end": 1.16,
+          "probability": 0.998078465461731
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.5000000000000002
+    },
+    "ENEMY_HS_26-ref-r2-0": {
+      "passed": true,
+      "transcript": "はちまきが裂けた",
+      "reading": "はちまきがさけた",
+      "expected_reading": "はちまきがさけた",
+      "exact": true,
+      "duration": 1.81,
+      "rms": 0.12434583902359009,
+      "peak": 0.9787917137145996,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "は",
+          "start": 0.0,
+          "end": 0.3,
+          "probability": 0.2659341096878052
+        },
+        {
+          "text": "ち",
+          "start": 0.3,
+          "end": 0.44,
+          "probability": 0.9587336778640747
+        },
+        {
+          "text": "ま",
+          "start": 0.44,
+          "end": 0.52,
+          "probability": 0.9636494517326355
+        },
+        {
+          "text": "き",
+          "start": 0.52,
+          "end": 0.66,
+          "probability": 0.9973898530006409
+        },
+        {
+          "text": "が",
+          "start": 0.66,
+          "end": 0.84,
+          "probability": 0.951002299785614
+        },
+        {
+          "text": "裂",
+          "start": 0.84,
+          "end": 1.08,
+          "probability": 0.8016626834869385
+        },
+        {
+          "text": "け",
+          "start": 1.08,
+          "end": 1.28,
+          "probability": 0.9965988993644714
+        },
+        {
+          "text": "た",
+          "start": 1.28,
+          "end": 1.44,
+          "probability": 0.9693893790245056
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.4000000000000001,
+      "tail_after_asr": 0
+    },
+    "standard-hs_26-damage-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/damage.ogg",
+      "text": "鉢巻が裂けた。",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 461472644,
+      "seconds": 1.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鉢巻が裂けた。",
+      "raw": {
+        "passed": true,
+        "transcript": "はちまきが裂けた",
+        "reading": "はちまきがさけた",
+        "expected_reading": "はちまきがさけた",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.13702253997325897,
+        "peak": 0.9878767132759094,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.22349365055561066
+          },
+          {
+            "text": "ち",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.645221471786499
+          },
+          {
+            "text": "ま",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9683319330215454
+          },
+          {
+            "text": "き",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9976080656051636
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.8826967477798462
+          },
+          {
+            "text": "裂",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.7477274537086487
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9974293112754822
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9971538782119751
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "はちまきが裂けた",
+        "reading": "はちまきがさけた",
+        "expected_reading": "はちまきがさけた",
+        "exact": true,
+        "duration": 1.81,
+        "rms": 0.10484505444765091,
+        "peak": 0.7451878786087036,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "は",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.23195813596248627
+          },
+          {
+            "text": "ち",
+            "start": 0.38,
+            "end": 0.56,
+            "probability": 0.6509965062141418
+          },
+          {
+            "text": "ま",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9544757604598999
+          },
+          {
+            "text": "き",
+            "start": 0.68,
+            "end": 0.84,
+            "probability": 0.9976531863212585
+          },
+          {
+            "text": "が",
+            "start": 0.84,
+            "end": 1.06,
+            "probability": 0.9060872197151184
+          },
+          {
+            "text": "裂",
+            "start": 1.06,
+            "end": 1.26,
+            "probability": 0.7279471457004547
+          },
+          {
+            "text": "け",
+            "start": 1.26,
+            "end": 1.48,
+            "probability": 0.9974914789199829
+          },
+          {
+            "text": "た",
+            "start": 1.48,
+            "end": 1.64,
+            "probability": 0.9970793724060059
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.62,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "f185ac7d1b3dc430a79a443fa9cfef49dced18923cd311b43b2b13c5d97570d4"
     }
   },
-  "remaining": 343
+  "remaining": 342
 }
