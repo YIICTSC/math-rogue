@@ -22,6 +22,14 @@ try{
  browser=await launch();
  let page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});
  page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  // Count actual draws on the outdoor canvas, not other overlays or browser
+  // frames, and never configure the application from this observer.
+  const draws=new WeakMap();
+  const proto=WebGL2RenderingContext.prototype,clear=proto.clear;
+  proto.clear=function(...args){draws.set(this.canvas,(draws.get(this.canvas)??0)+1);return clear.apply(this,args);};
+  window.islandDrawCount=canvas=>draws.get(canvas)??0;
+ });
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
@@ -85,8 +93,21 @@ try{
  const [studyBox,interactBox]=await Promise.all([button('問題').boundingBox(),button('しらべる').boundingBox()]);
  assert(studyBox&&interactBox&&studyBox.x<interactBox.x&&Math.abs(studyBox.y-interactBox.y)<4,'Study stays left of Interact on phones');
  const savedPlace=await page.locator('[data-island-position]').getAttribute('data-island-position');
+ const fieldCanvas=page.locator('[data-island-scene][data-island-renderer=webgl] canvas').first();
+ const sameCanvas=await fieldCanvas.elementHandle();
+ assert(sameCanvas);
+ const countFrames=async()=>fieldCanvas.evaluate(c=>new Promise(resolve=>{
+  requestAnimationFrame(()=>{const before=window.islandDrawCount(c);setTimeout(()=>resolve(window.islandDrawCount(c)-before),220);});
+ }));
+ const sceneFrame=(mode)=>page.locator('[data-island-scene] [data-island-frame-mode="'+mode+'"]');
+ await sceneFrame('active').waitFor();
+ const firstDraw=await fieldCanvas.evaluate(c=>window.islandDrawCount(c));
+ await page.waitForFunction(({canvas,count})=>window.islandDrawCount(canvas)>count,{canvas:sameCanvas,count:firstDraw});
  await button('問題').tap();
  const study=page.locator('[data-island-study]');
+ await sceneFrame('backdrop').waitFor();
+ assert.equal(await countFrames(),0,'A static outdoor backdrop avoids drawing during Study');
+ assert(await fieldCanvas.evaluate((c,first)=>c===first,sameCanvas),'Study keeps the visible outdoor canvas');
  const boardReturn=study.locator('.unit-board-return');
  if(await boardReturn.waitFor({timeout:2500}).then(()=>true,()=>false))await boardReturn.click();
  for(let index=1;index<=5;index++){
@@ -103,7 +124,12 @@ try{
    assert.equal(await energy(),energyBefore+3*Math.max(0,index-1));
  }
  await page.screenshot({path:join(output,'island-learning-phone.png')});
+ const pausedDraw=await fieldCanvas.evaluate(c=>window.islandDrawCount(c));
  await study.getByRole('button',{name:'島へ戻る'}).tap();
+ await sceneFrame('active').waitFor();
+ assert(await fieldCanvas.evaluate((c,first)=>c===first,sameCanvas),'Study resumes drawing on the original field');
+ await page.waitForFunction(({canvas,count})=>window.islandDrawCount(canvas)>count,{canvas:sameCanvas,count:pausedDraw});
+ await sameCanvas.dispose();
  await study.waitFor({state:'detached'});
  assert.equal(await page.locator('[data-island-position]').getAttribute('data-island-position'),savedPlace);
  await page.screenshot({path:join(output,'island-energy-phone.png')});
@@ -271,10 +297,11 @@ try{
  await page.getByText('早すぎた！ウキが沈むまで待とう。').waitFor();
  await page.setViewportSize({width:390,height:844});
  await button('つりをする').tap();
- await page.screenshot({path:join(output,'fishing-phone.png')});
+ // Capture proof after the input instead of using up the real bite window.
  await page.locator('[data-island-fishing=bite]').waitFor();
  await page.keyboard.press('KeyE');
  await page.getByText(/つれた！/).waitFor();
+ await page.screenshot({path:join(output,'fishing-phone.png')});
  await button('アイランドノート').tap();await button('魚図鑑').tap();
  assert.equal(await page.locator('[data-fish-discovered=true]').count(),1);
  await page.screenshot({path:join(output,'fish-guide-phone.png')});
@@ -562,6 +589,8 @@ try{
  const beforeTalk=await energy();
  await talkButton.tap();
  const friendDialog=page.getByRole('dialog',{name:'住民と話す'});
+ await sceneFrame('backdrop').waitFor();
+ assert.equal(await countFrames(),0,'Resident dialogue also reuses a static backdrop');
  const bond=friendDialog.locator('[data-island-resident="'+person+'"]');
  await friendDialog.locator('[data-resident-friendship="1"]').waitFor();
  assert.equal(await energy(),beforeTalk,'Talking does not spend energy');

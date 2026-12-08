@@ -259,9 +259,9 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
 export default function IslandScene({reward,...current}:IslandSceneProps&{reward?:IslandReward}){
   const backdrop=useRef(current);
   if(!current.quietBackdrop)backdrop.current=current;
-  // A map/planner or notebook uses its own view for live previews and commits. Do not rebuild
-  // the background's WebGL context per edit while the player is in the sheet.
-  // The field receives the latest committed scene when the sheet is closed.
+  // Menus, conversations, and Study don't need continuous outdoor drawing.
+  // Keep the visible field and its context instead of rebuilding per interaction.
+  // The field receives the latest committed scene when the overlay is closed.
   const props=current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current;
   const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
   const rewardPosition=useRef<HTMLDivElement>(null);

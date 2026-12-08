@@ -99,9 +99,22 @@ try{
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-25,id:1}]});
     await cell('3,4');
+    assert.equal(await stick.getAttribute('data-active'),'true','The move came from the held touch');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    const after=await greenhouse.getAttribute('data-greenhouse-position');
-    await page.waitForTimeout(155);assert.equal(await greenhouse.getAttribute('data-greenhouse-position'),after);
+    assert.equal(await stick.getAttribute('data-active'),'false','The actual touch end releases the floating stick');
+    // The last motion tick can already be queued in React when Chromium
+    // acknowledges touchEnd. Establish the painted stop position, then sample
+    // every rendered frame (not just its endpoint) for any further movement.
+    const positions=await greenhouse.evaluate(el=>new Promise(resolve=>{
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const samples=[el.dataset.greenhousePosition];
+      const until=performance.now()+155;
+      const step=()=>{samples.push(el.dataset.greenhousePosition);if(performance.now()<until)requestAnimationFrame(step);else resolve(samples);};
+      requestAnimationFrame(step);
+     }));
+    }));
+    assert(positions[0]&&positions.length>=2);
+    assert.deepEqual([...new Set(positions)],[positions[0]],'No greenhouse movement after releasing the stick');
     await activate(greenhouse.locator('[data-greenhouse-leave]'));
     await activate(page.locator('[data-island-facility-entry=facility-greenhouse]'));await cell('3,5');
    }
