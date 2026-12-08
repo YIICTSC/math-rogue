@@ -37,7 +37,7 @@ try{
  };
  await card.waitFor();await chooseIsland();
  await button('設定').tap();await page.getByRole('checkbox',{name:'軽い画質にする'}).uncheck();await button('閉じる').tap();
- await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
+ await button('はじめから').click();
  await page.getByLabel('島の名前').fill('こみち島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]');await field.waitFor();
  await resumeAfterPathLesson(page, chooseIsland);

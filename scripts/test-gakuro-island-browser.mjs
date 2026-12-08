@@ -70,9 +70,8 @@ try{
  await page.getByRole('heading',{name:'ひろがれ学ロアイランド'}).waitFor();
  await page.screenshot({path:join(output,'title.png')});
  await button('はじめから').click();
- const choices=page.getByRole('group',{name:'島候補'}).getByRole('button');
- assert.equal(await choices.count(),3);
- await choices.nth(1).click();
+ assert.equal(await page.getByRole('group',{name:'島候補'}).count(),0);
+ assert.equal(await page.locator('[data-island-tent-option]').count(),8);
  await page.getByLabel('島の名前').fill('はるかぜ島');
  await page.getByLabel('プレイヤーの名前').fill('せかい');
  const hero=page.getByRole('combobox',{name:'主人公を選ぶ'});

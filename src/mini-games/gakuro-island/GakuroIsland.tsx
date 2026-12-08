@@ -243,11 +243,8 @@ import './island.css';
 
 type Mode='real'|'play';
 type Panel='neighborHome'|'harbor'|'salon'|'clothes'|'resort'|'supermarket'|'fair'|'airport'|'townHall'|'hotSpring'|'camp'|'seedShop'|'construction'|'terrainPlan'|'weatherLab'|'cinema'|'tailor'|'retailFurniture'|'retailGrocery'|'windHall'|'park'|'school'|'gym'|'district'|'sky'|'library'|'design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'greenhouse'|'bank'|'post'|'cafe'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation'|'bakery'|'lunch'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'channel'|'outdoor'|'highlands';
-const PRESETS=[
- {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
- {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
- {seed:'clover-shores',ja:'クローバー浜',en:'Clover Shore',hint:['木立と海の景色を楽しむ島','A shore with woods and open sea','きと うみの けしきを たのしむ しま']},
-] as const;
+// New saves share one layout. Saved slots keep their own seed and geometry.
+const NEW_ISLAND_SEED='ribbon-river';
 const ART='sprites/mini-game-titles/gakuro-island-hero.webp';
 const NEIGHBOR_HOMES=[
  ['house-1','こむぎの家','Komugi’s home','こむぎの いえ'],
@@ -509,9 +506,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  useRecentMiniGameGameplay(phase === 'field');
  const [mode,setMode]=useState<Mode>('real');
- const [seed,setSeed]=useState<string>(PRESETS[0].seed);
  const [tentSite,setTentSite]=useState<IslandPoint>();
- const tentPreview=useMemo(()=>getIslandForState({seed,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),[seed]);
+ const tentPreview=useMemo(()=>getIslandForState({seed:NEW_ISLAND_SEED,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),[]);
  const tentSites=useMemo(()=>islandInitialHomeSites(tentPreview),[tentPreview]);
  const selectedTent=tentSites.find(p=>p.x===tentSite?.x&&p.z===tentSite?.z)??tentSites[0];
  const [islandName,setIslandName]=useState('');
@@ -662,8 +658,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const resetPose=useCallback(()=>{movement.current=null;setPose(null);},[]);
  const clearControls=useCallback(()=>{pressed.current.clear();touchVector.current={x:0,z:0};padVector.current={x:0,z:0};},[]);
  const setStickVector=useCallback((x:number,z:number)=>{touchVector.current={x,z};},[]);
- const world=useMemo(()=>state?islandFieldStationWorld(state):getIslandForState({seed,shopLayout:'south-one'}),
-   [seed,state?.seed,state?.homeSite,state?.shopLayout,state?.districtLayout,state?.facilityConstruction,state?.campusSite,state?.parkSite,state?.windHallSite,state?.retailSite,state?.tailorSite,state?.cinemaSite,state?.weatherLabSite,state?.customBridges,state?.customPaths,state?.customPonds,state?.customChannel]);
+ const world=useMemo(()=>state?islandFieldStationWorld(state):getIslandForState({seed:NEW_ISLAND_SEED,shopLayout:'south-one'}),
+   [state?.seed,state?.homeSite,state?.shopLayout,state?.districtLayout,state?.facilityConstruction,state?.campusSite,state?.parkSite,state?.windHallSite,state?.retailSite,state?.tailorSite,state?.cinemaSite,state?.weatherLabSite,state?.customBridges,state?.customPaths,state?.customPonds,state?.customChannel]);
  const channelTiles=channelFill?(state?.customChannel??[]):channelSelection;
  const waterfall=useMemo(()=>islandChannelWaterfall(state?.customChannel,state?.customWaterfall),[state?.customChannel,state?.customWaterfall]);
  const waterfallPlan=useMemo(()=>fallDraft&&islandChannelWaterfall(state?.customChannel,fallDraft.end),[state?.customChannel,fallDraft]);
@@ -2259,7 +2255,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const begin=()=>{
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
-   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
    const resetFrom=occupied&&confirmReset?occupied:undefined;
    if(!persistActiveSlot(next,undefined,resetFrom)){
      setSaveFailure(true);
@@ -2465,22 +2461,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    {phase==='setup'&&<main className="island-setup">
     <div className="island-setup-card">
      <button className="island-back" onClick={leave}><ArrowLeft size={17}/>{L('タイトルへ','Back to title','タイトルへ')}</button>
-     <h1>{L('住む島をえらぼう','Choose an island','すむ しまを えらぼう')}</h1>
-     <div className="island-presets" role="group" aria-label={L('島候補','Island choices','しまの こうほ')}>
-      {PRESETS.map(c=>{
-       const preview=getIslandForState({seed:c.seed,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),hall=preview.entities.find(entity=>entity.id==='hall'),shop=preview.entities.find(entity=>entity.id==='shop');
-       const gap=hall&&shop?Math.abs(hall.x-shop.x)+Math.abs(hall.z-shop.z):undefined;
-       return <button key={c.seed} aria-pressed={seed===c.seed} onClick={()=>{setSeed(c.seed);setTentSite(undefined);setConfirmReset(false);}}>
-        <IslandMap world={preview} title={lang===1?c.en:c.ja}/><strong>{lang===1?c.en:c.ja}</strong><small>{c.hint[lang]}</small>
-        {gap!==undefined&&<small className="island-preset-shop-gap" data-island-shop-gap={gap}>{L('案内所と商店の間隔：'+gap+'マス','Hall to shop: '+gap+' tiles','あんないじょと おみせ：'+gap+'マス')}</small>}
-       </button>;
-      })}
-     </div>
+     <h1>{L('島の暮らしをはじめよう','Start your island life','しまの くらしを はじめよう')}</h1>
+     <IslandTentSitePicker world={tentPreview} sites={tentSites} value={selectedTent} lang={lang} onChange={site=>{setTentSite(site);setConfirmReset(false);}}/>
      <div className="island-names">
       <label>{L('島の名前','Island name','しまの なまえ')}<input maxLength={24} value={islandName} placeholder={L('まなび島','Learning Isle','まなびしま')} onChange={e=>setIslandName(e.target.value)}/></label>
       <label>{L('プレイヤーの名前','Player name','プレイヤーの なまえ')}<input maxLength={20} value={playerName} placeholder={L('旅人','Traveler','たびびと')} onChange={e=>setPlayerName(e.target.value)}/></label>
      </div>
-     <IslandTentSitePicker world={tentPreview} sites={tentSites} value={selectedTent} lang={lang} onChange={site=>{setTentSite(site);setConfirmReset(false);}}/>
      <IslandHeroPicker lang={lang} value={avatar} onChange={id=>{setAvatar(id);setConfirmReset(false);}}/>
      {confirmReset&&<p role="alert">{L('この島のセーブを置き換えます。もう一度押すと確定します。','This replaces the save for this mode. Press again to confirm.','この モードの きろくを おきかえるよ。もういちど おしてね。')}</p>}
      <button className="island-primary" onClick={begin}>{confirmReset?L('新しい島に置き換える','Replace with new island','あたらしい しまに おきかえる'):L('島へ出発','Travel to the island','しまへ しゅっぱつ')}</button>

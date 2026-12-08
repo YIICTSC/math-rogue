@@ -51,7 +51,6 @@ try {
   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
  };
  await select();await b('はじめから').click();
- await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
  await b('島へ出発').click();await page.locator('[data-island-phase=field]').waitFor();
  const traces=()=>page.evaluate(()=>window.__islandVoiceTraces);
  const recent=(previous)=>page.waitForFunction(n=>window.__islandVoiceTraces.length>n,previous);

@@ -43,6 +43,17 @@ jobs:
             node "scripts/test-gakuro-island-${suite}.mjs"
           done
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify one island start and preserve older saved islands
+        run: node scripts/test-gakuro-island-tent-site-browser.mjs
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/island-single-start-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-single-start-proof
+          path: ${{ runner.temp }}/island-single-start-proof/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify greenhouse guides and grow beds across screens
         run: node scripts/test-gakuro-island-greenhouse-browser.mjs
         env:

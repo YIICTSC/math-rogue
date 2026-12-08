@@ -70,14 +70,13 @@ try{
    await act(picker.getByRole('button',{name:q.start}));
    if(q.name==='presets'){
     await act(page.getByRole('button',{name:'はじめから',exact:true}));
-    const presets=page.getByRole('group',{name:'島候補'});
-    assert.equal(await presets.locator('[data-island-shop-gap="3"]').count(),3);
-    for(const name of ['あさひ湾','クローバー浜']){
-     const choice=presets.getByRole('button',{name:new RegExp(name)});await act(choice);
-     assert.equal(await choice.getAttribute('aria-pressed'),'true');
-    }
-    assert.deepEqual(errors,[]);console.log('PASS all three real preset previews show the same 3-tile hall/shop separation');
-    await page.screenshot({path:join(out,'island-preset-shop-spacing.png')});
+    assert.equal(await page.getByRole('group',{name:'島候補'}).count(),0);
+    assert.equal(await page.locator('.island-tent-map').count(),1);
+    const options=page.locator('[data-island-tent-option]');
+    assert.equal(await options.count(),8);
+    await act(options.nth(5));assert.equal(await options.nth(5).getAttribute('aria-pressed'),'true');
+    assert.deepEqual(errors,[]);console.log('PASS one founding map with separate saved start spots');
+    await page.screenshot({path:join(out,'island-single-start-map.png')});
     continue;
    }
    await act(page.getByRole('button',{name:q.resume}));

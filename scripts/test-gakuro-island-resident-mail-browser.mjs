@@ -36,7 +36,7 @@ try{
    await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
  };
  await card.waitFor();await chooseIsland();
- await button('はじめから').click();await page.getByRole('group',{name:'島候補'}).getByRole('button').nth(1).click();
+ await button('はじめから').click();
  await page.getByLabel('島の名前').fill('ゆうびん島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]'),entry=page.locator('[data-island-mailbox-entry]');
  await field.waitFor();
