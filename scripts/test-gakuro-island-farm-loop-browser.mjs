@@ -111,7 +111,9 @@ try{
 
    await close();
    const hallSteps=await walkTo('hall');
-   await a(b(q.work));await a(b(q.kitchen));
+   await a(b(q.work));
+   await a(page.locator('[data-island-interior=workshop] [data-island-service=life]').filter({visible:true}));
+   await a(b(q.kitchen));
    const filter=page.locator('[data-island-kitchen-search]');
    await filter.fill(q.recipe);
    const cook=page.locator('[data-farm-cook='+q.dish+']');
@@ -137,9 +139,12 @@ try{
     await close();
    }
    const shopSteps=await walkTo('shop');
-   const openShop=async()=>{if(touch)await a(page.locator('.island-use'));else await page.keyboard.press('e');await page.locator('[data-island-produce-shipping]').waitFor();};
+   const shop=page.locator('[data-island-interior=market]');
+   const selectShop=id=>a(shop.locator('[data-island-service='+id+']').filter({visible:true}));
+   const openShop=async()=>{if(touch)await a(page.locator('.island-use'));else await page.keyboard.press('e');await shop.waitFor();};
    await openShop();
    if(q.action==='sell'){
+    await selectShop('meals');
     const persisted=(await read()).position;
     assert.notEqual(persisted.x+','+persisted.z,await field.getAttribute('data-island-position'),'prior autosave is intentionally still at the hall');
     await page.locator('[data-meal-sale-dish]').selectOption(q.dish);
@@ -157,12 +162,13 @@ try{
      await civicScreenshot(context,page,output,'farm-loop-sale-'+q.lang);
     }
    }
+   await selectShop('ship');
    const before=await read();
    await a(page.locator('[data-island-shipping-crop='+q.crop+']'));await a(page.locator('[data-island-shipping-review]'));
    await a(page.locator('[data-island-shipping-confirm]'));await page.locator('[data-island-shipping-status=shipped]').waitFor();
    const sent=await read();assert.equal(sent.inventory[q.crop],0);assert.equal(sent.coins,before.coins);
    assert.deepEqual(sent.produceParcel,{revision:1,crop:q.crop,day:fixture.wateringDays,status:'pending'});
-   await enter(true);await openShop();
+   await enter(true);await openShop();await selectShop('ship');
    assert.equal(await page.locator('[data-island-shipping-collect]').count(),0);
    await page.clock.setFixedTime(first+fixture.wateringDays*dayMs);
    await a(page.locator('[data-island-shipping-collect]'));
@@ -174,7 +180,7 @@ try{
     await page.locator('[data-island-shipping-status=collected]').scrollIntoViewIfNeeded();
     await civicScreenshot(context,page,output,'farm-loop-shipping-'+q.lang);
    }
-   await enter(true);await openShop();
+   await enter(true);await openShop();await selectShop('ship');
    const reopened=await read();
    for(const k of ['inventory','coins','produceParcel','bank','recipeJournal','farmPlants','farmWatered'])assert.deepEqual(reopened[k],paid[k],k);
    assert.equal(await page.locator('[data-island-shipping-collect]').count(),0);
