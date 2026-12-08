@@ -83928,6 +83928,1404 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "vacation-mg_08-skill": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 477653887,
+      "seconds": 4.17,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マリンドール劇場、みんな一緒に踊ろう？",
+      "raw": {
+        "passed": true,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.7631875,
+        "rms": 0.1492239087820053,
+        "peak": 0.9045348167419434,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.5933077335357666
+          },
+          {
+            "text": "リ",
+            "start": 0.34,
+            "end": 0.48,
+            "probability": 0.9959174990653992
+          },
+          {
+            "text": "ンド",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.6664304137229919
+          },
+          {
+            "text": "ール",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.970177412033081
+          },
+          {
+            "text": "劇",
+            "start": 0.92,
+            "end": 1.24,
+            "probability": 0.9942542314529419
+          },
+          {
+            "text": "場",
+            "start": 1.24,
+            "end": 1.84,
+            "probability": 0.9990459084510803
+          },
+          {
+            "text": " み",
+            "start": 1.84,
+            "end": 2.24,
+            "probability": 0.7235308289527893
+          },
+          {
+            "text": "んな",
+            "start": 2.24,
+            "end": 2.66,
+            "probability": 0.9883531928062439
+          },
+          {
+            "text": "一",
+            "start": 2.66,
+            "end": 3.04,
+            "probability": 0.7189816236495972
+          },
+          {
+            "text": "緒",
+            "start": 3.04,
+            "end": 3.2,
+            "probability": 0.9998899698257446
+          },
+          {
+            "text": "に",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9996602535247803
+          },
+          {
+            "text": "踊",
+            "start": 3.36,
+            "end": 3.56,
+            "probability": 0.9336983263492584
+          },
+          {
+            "text": "ろう",
+            "start": 3.56,
+            "end": 3.74,
+            "probability": 0.9537938237190247
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.7631875,
+        "rms": 0.12442602217197418,
+        "peak": 0.7632051706314087,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6581486463546753
+          },
+          {
+            "text": "リ",
+            "start": 0.34,
+            "end": 0.48,
+            "probability": 0.9941127896308899
+          },
+          {
+            "text": "ンド",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.6865657567977905
+          },
+          {
+            "text": "ール",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.9657824039459229
+          },
+          {
+            "text": "劇",
+            "start": 0.92,
+            "end": 1.24,
+            "probability": 0.9946490228176117
+          },
+          {
+            "text": "場",
+            "start": 1.24,
+            "end": 1.84,
+            "probability": 0.9989350438117981
+          },
+          {
+            "text": " み",
+            "start": 1.84,
+            "end": 2.24,
+            "probability": 0.7124939411878586
+          },
+          {
+            "text": "んな",
+            "start": 2.24,
+            "end": 2.66,
+            "probability": 0.9909433722496033
+          },
+          {
+            "text": "一",
+            "start": 2.66,
+            "end": 3.04,
+            "probability": 0.7153936624526978
+          },
+          {
+            "text": "緒",
+            "start": 3.04,
+            "end": 3.2,
+            "probability": 0.9998975992202759
+          },
+          {
+            "text": "に",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9996356964111328
+          },
+          {
+            "text": "踊",
+            "start": 3.36,
+            "end": 3.56,
+            "probability": 0.9434172213077545
+          },
+          {
+            "text": "ろう",
+            "start": 3.56,
+            "end": 3.74,
+            "probability": 0.9543545842170715
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "23a06746327971c243d61544533cfa07e0c9c682983d7e798c7e4314d1c44aaf",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-mg_08-skill-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "e861f3319c5c33313752e961e037e7668190c93a99777d86c056c38da45759a0",
+        "adjusted_wav_sha256": "0071e792dd80ebe14d8279abacf76e43935eaeca5b3b1fe30c0eeae1ef81f8a7",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          82966,
+          102493
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 19527,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "f399747352ea56371fb5e3ac91c68468e9df5dce423a6294fbeee9b7c3875e25",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_18-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/spawn.ogg",
+      "text": "灯台の影は静かに。本を濡らしたら罰よ。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 107667599,
+      "seconds": 4.5,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "灯台の影は静かに、本を濡らしたら罰よ。",
+      "raw": {
+        "passed": true,
+        "transcript": "灯台の影は静かに本を濡らしたら罰よ",
+        "reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "expected_reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "exact": true,
+        "duration": 4.039625,
+        "rms": 0.1566724330186844,
+        "peak": 0.7593669891357422,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "灯",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7808994054794312
+          },
+          {
+            "text": "台",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9613656997680664
+          },
+          {
+            "text": "の",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9934321045875549
+          },
+          {
+            "text": "影",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.8327353596687317
+          },
+          {
+            "text": "は",
+            "start": 0.98,
+            "end": 1.36,
+            "probability": 0.9949944019317627
+          },
+          {
+            "text": "静",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9805740714073181
+          },
+          {
+            "text": "か",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9992331266403198
+          },
+          {
+            "text": "に",
+            "start": 1.74,
+            "end": 2.22,
+            "probability": 0.9983972907066345
+          },
+          {
+            "text": "本",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.5323805212974548
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.66,
+            "probability": 0.9965096116065979
+          },
+          {
+            "text": "濡",
+            "start": 2.66,
+            "end": 2.9,
+            "probability": 0.9686317145824432
+          },
+          {
+            "text": "ら",
+            "start": 2.9,
+            "end": 3.0,
+            "probability": 0.9987261891365051
+          },
+          {
+            "text": "した",
+            "start": 3.0,
+            "end": 3.14,
+            "probability": 0.9869245290756226
+          },
+          {
+            "text": "ら",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.995587944984436
+          },
+          {
+            "text": "罰",
+            "start": 3.44,
+            "end": 3.72,
+            "probability": 0.8968487977981567
+          },
+          {
+            "text": "よ",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9044618010520935
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.98,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "灯台の影は静かに本を濡らしたら罰よ",
+        "reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "expected_reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "exact": true,
+        "duration": 4.039625,
+        "rms": 0.12296107411384583,
+        "peak": 0.603067934513092,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "灯",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7784400880336761
+          },
+          {
+            "text": "台",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9640914797782898
+          },
+          {
+            "text": "の",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9924964904785156
+          },
+          {
+            "text": "影",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.8055711984634399
+          },
+          {
+            "text": "は",
+            "start": 0.98,
+            "end": 1.36,
+            "probability": 0.9938564896583557
+          },
+          {
+            "text": "静",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.988311231136322
+          },
+          {
+            "text": "か",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9990381002426147
+          },
+          {
+            "text": "に",
+            "start": 1.74,
+            "end": 2.22,
+            "probability": 0.9983164072036743
+          },
+          {
+            "text": "本",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.5620602369308472
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.66,
+            "probability": 0.995750904083252
+          },
+          {
+            "text": "濡",
+            "start": 2.66,
+            "end": 2.9,
+            "probability": 0.965050995349884
+          },
+          {
+            "text": "ら",
+            "start": 2.9,
+            "end": 3.0,
+            "probability": 0.9985003471374512
+          },
+          {
+            "text": "した",
+            "start": 3.0,
+            "end": 3.14,
+            "probability": 0.9771382808685303
+          },
+          {
+            "text": "ら",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.993998646736145
+          },
+          {
+            "text": "罰",
+            "start": 3.44,
+            "end": 3.72,
+            "probability": 0.8954041004180908
+          },
+          {
+            "text": "よ",
+            "start": 3.72,
+            "end": 3.9,
+            "probability": 0.8651873469352722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.98,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "e9cc401523b9ea94a8e2e458793bc7a3e81e0d9545d32006c2d33991034482b1",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_18-spawn-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "52b19c303dbf2c10cf84c27b7b696def5bf0ce5f768e12b9f2285f40ca470361",
+        "adjusted_wav_sha256": "83e548340650e4d6e5f59173048cae796fb35b81075f28132ecf0a6975ad2abc",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          94213,
+          116312
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 22099,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "f52e0600acb1452329b0c9d9f2b1d0fb562ffd95b16f5817dadb522008f44662",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_21-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/skill.ogg",
+      "text": "ビーチドライブ！リングまで一直線！",
+      "speaker": "ENEMY_VACATION_HS_21",
+      "gender": "male",
+      "seed": 135882321,
+      "seconds": 3.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は砂浜バスケの切り込み役。外見は砂浜バスケの切り込み役。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ビーチドライブ、リングまで一直線！",
+      "raw": {
+        "passed": true,
+        "transcript": "ビーチドライブリングまでいっちょくせん",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.12125,
+        "rms": 0.14495360851287842,
+        "peak": 0.6864638328552246,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7226765155792236
+          },
+          {
+            "text": "ーチ",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9958620965480804
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9897661805152893
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9988166093826294
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9981228709220886
+          },
+          {
+            "text": "リ",
+            "start": 1.42,
+            "end": 1.7,
+            "probability": 0.33810892701148987
+          },
+          {
+            "text": "ング",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9884032607078552
+          },
+          {
+            "text": "まで",
+            "start": 1.88,
+            "end": 2.24,
+            "probability": 0.9772891998291016
+          },
+          {
+            "text": "い",
+            "start": 2.24,
+            "end": 2.58,
+            "probability": 0.23233380913734436
+          },
+          {
+            "text": "っ",
+            "start": 2.58,
+            "end": 2.62,
+            "probability": 0.9088643789291382
+          },
+          {
+            "text": "ちょ",
+            "start": 2.62,
+            "end": 2.7,
+            "probability": 0.9412340521812439
+          },
+          {
+            "text": "く",
+            "start": 2.7,
+            "end": 2.88,
+            "probability": 0.9721781015396118
+          },
+          {
+            "text": "せ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9558528065681458
+          },
+          {
+            "text": "ん",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.97368323802948
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ビーチドライブリングまでいっちょくせん",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.12125,
+        "rms": 0.12131383270025253,
+        "peak": 0.5662810206413269,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.69310462474823
+          },
+          {
+            "text": "ーチ",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9949119687080383
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9890592098236084
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9988678693771362
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9980430603027344
+          },
+          {
+            "text": "リ",
+            "start": 1.42,
+            "end": 1.7,
+            "probability": 0.38645124435424805
+          },
+          {
+            "text": "ング",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9893497824668884
+          },
+          {
+            "text": "まで",
+            "start": 1.88,
+            "end": 2.24,
+            "probability": 0.975376546382904
+          },
+          {
+            "text": "い",
+            "start": 2.24,
+            "end": 2.58,
+            "probability": 0.23357680439949036
+          },
+          {
+            "text": "っ",
+            "start": 2.58,
+            "end": 2.62,
+            "probability": 0.9080433249473572
+          },
+          {
+            "text": "ちょ",
+            "start": 2.62,
+            "end": 2.7,
+            "probability": 0.932590126991272
+          },
+          {
+            "text": "く",
+            "start": 2.7,
+            "end": 2.88,
+            "probability": 0.9545053243637085
+          },
+          {
+            "text": "せ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9513116478919983
+          },
+          {
+            "text": "ん",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9685906171798706
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1380775ef92e4cccfe0217ce14de051c7129e73f5934300b1817513b7ed1eaa6",
+      "sha256": "c26ab6c78a60c421c953130c2d8104be58ab9cb08a6474c9d7f9501b7a538969",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_21-skill-r4-0",
+        "source_artifact_id": 16008098359,
+        "source_artifact_sha256": "ec4db53a191b4222d346529e7afcb2ebf297548e5bb0b72850025e06237008d5",
+        "source_report_sha256": "781a111008a3fe05a92bccbf767c09016f755b1a297dd08c475de6a510bf74b6",
+        "source_wav_sha256": "8f2d18b3d5525eaff5e3a1321d8e5be82d93a3e224fbd478a0462675234d564b",
+        "adjusted_wav_sha256": "519d8886e55f635bb03bf7d58f9aec870f4c7f2b2cd113e3ca5f73145fd32d27",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          56112,
+          75731
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 19619,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "3244ce06ea1bbe5e589f67156966c1b95daedb9c61dbea7de91701fe7743efaf",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_18-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defeat.ogg",
+      "text": "閉館ね。続きはまた今度。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 1792576925,
+      "seconds": 3.05,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "閉館ね、続きはまた今度。",
+      "raw": {
+        "passed": true,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 2.7344375,
+        "rms": 0.1491316556930542,
+        "peak": 0.7216150164604187,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6419343650341034
+          },
+          {
+            "text": "館",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.9829777181148529
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.14,
+            "probability": 0.9892667531967163
+          },
+          {
+            "text": " 続",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.998134195804596
+          },
+          {
+            "text": "き",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.99896240234375
+          },
+          {
+            "text": "は",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9931856393814087
+          },
+          {
+            "text": "また",
+            "start": 1.94,
+            "end": 2.24,
+            "probability": 0.9764745831489563
+          },
+          {
+            "text": "今",
+            "start": 2.24,
+            "end": 2.5,
+            "probability": 0.9750211238861084
+          },
+          {
+            "text": "度",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.999300479888916
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 2.7344375,
+        "rms": 0.11283230781555176,
+        "peak": 0.5227025151252747,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.699144572019577
+          },
+          {
+            "text": "館",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.9846426248550415
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.16,
+            "probability": 0.9818845391273499
+          },
+          {
+            "text": " 続",
+            "start": 1.48,
+            "end": 1.6,
+            "probability": 0.9980675578117371
+          },
+          {
+            "text": "き",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.999153733253479
+          },
+          {
+            "text": "は",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9937751293182373
+          },
+          {
+            "text": "また",
+            "start": 1.94,
+            "end": 2.24,
+            "probability": 0.979860782623291
+          },
+          {
+            "text": "今",
+            "start": 2.24,
+            "end": 2.5,
+            "probability": 0.980204164981842
+          },
+          {
+            "text": "度",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.9992735981941223
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "d56780b8e74217877929b355da99d9e70d86a06f0dd216d670af5e00bdcb641a",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_18-defeat-r4-0",
+        "source_artifact_id": 16004969914,
+        "source_artifact_sha256": "145e469c04b1902678f19f904465c7aa63ab314fa14533a0ce5242583d306a0d",
+        "source_report_sha256": "9ace66960172ecd99ced41444986aa15a47390b0334e961bf45ba4f52130d80d",
+        "source_wav_sha256": "d128bb72432ee22cc412c806543856377bed40f564e880c021875ff7531214f5",
+        "adjusted_wav_sha256": "3e3e3a90ee6443ef0408bd286b7d2b4e44e74283c93cb2a625343354535acefd",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          47588,
+          62736
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 15148,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "b49bdbaa4e80e9d31b3695a01f5b3c219a5510bc8b546b414462b488ba6ab0c8",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_00-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/spawn.ogg",
+      "text": "笛が鳴ったらそこまでだ。海でも規則は規則。",
+      "speaker": "ENEMY_VACATION_HS_00",
+      "gender": "male",
+      "seed": 48128848,
+      "seconds": 4.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺の監督官。外見は浜辺の監督官。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "笛が鳴ったらそこまでだ、海でも規則は規則。",
+      "raw": {
+        "passed": true,
+        "transcript": "笛が鳴ったらそこまでだ 海でも規則は規則",
+        "reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "expected_reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "exact": true,
+        "duration": 4.5729375,
+        "rms": 0.14119262993335724,
+        "peak": 0.8766272664070129,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "笛",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.909932404756546
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9843006730079651
+          },
+          {
+            "text": "鳴",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.969496101140976
+          },
+          {
+            "text": "った",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.9964234232902527
+          },
+          {
+            "text": "ら",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.998149037361145
+          },
+          {
+            "text": "そ",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9346781969070435
+          },
+          {
+            "text": "こ",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9978731870651245
+          },
+          {
+            "text": "まで",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.992095410823822
+          },
+          {
+            "text": "だ",
+            "start": 1.66,
+            "end": 2.38,
+            "probability": 0.9966515898704529
+          },
+          {
+            "text": " 海",
+            "start": 2.66,
+            "end": 2.8,
+            "probability": 0.9819038510322571
+          },
+          {
+            "text": "でも",
+            "start": 2.8,
+            "end": 3.14,
+            "probability": 0.989232063293457
+          },
+          {
+            "text": "規",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.9536857604980469
+          },
+          {
+            "text": "則",
+            "start": 3.44,
+            "end": 3.62,
+            "probability": 0.9975985884666443
+          },
+          {
+            "text": "は",
+            "start": 3.62,
+            "end": 3.88,
+            "probability": 0.9884008169174194
+          },
+          {
+            "text": "規",
+            "start": 3.88,
+            "end": 4.1,
+            "probability": 0.9978987872600555
+          },
+          {
+            "text": "則",
+            "start": 4.1,
+            "end": 4.3,
+            "probability": 0.9987630844116211
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.5200000000000005,
+        "tail_after_asr": 0.22000000000000064
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "笛が鳴ったらそこまでだ 海でも規則は規則",
+        "reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "expected_reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "exact": true,
+        "duration": 4.5729375,
+        "rms": 0.10627902299165726,
+        "peak": 0.646445631980896,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "笛",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8607259094715118
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9837290644645691
+          },
+          {
+            "text": "鳴",
+            "start": 0.58,
+            "end": 0.76,
+            "probability": 0.9676219820976257
+          },
+          {
+            "text": "った",
+            "start": 0.76,
+            "end": 0.94,
+            "probability": 0.9967329502105713
+          },
+          {
+            "text": "ら",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.998403012752533
+          },
+          {
+            "text": "そ",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.944217324256897
+          },
+          {
+            "text": "こ",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9979273080825806
+          },
+          {
+            "text": "まで",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9913868308067322
+          },
+          {
+            "text": "だ",
+            "start": 1.66,
+            "end": 2.46,
+            "probability": 0.9963573813438416
+          },
+          {
+            "text": " 海",
+            "start": 2.66,
+            "end": 2.8,
+            "probability": 0.978525698184967
+          },
+          {
+            "text": "でも",
+            "start": 2.8,
+            "end": 3.14,
+            "probability": 0.9912021160125732
+          },
+          {
+            "text": "規",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.9554780423641205
+          },
+          {
+            "text": "則",
+            "start": 3.44,
+            "end": 3.62,
+            "probability": 0.9976089000701904
+          },
+          {
+            "text": "は",
+            "start": 3.62,
+            "end": 3.88,
+            "probability": 0.9859874844551086
+          },
+          {
+            "text": "規",
+            "start": 3.88,
+            "end": 4.1,
+            "probability": 0.9973725378513336
+          },
+          {
+            "text": "則",
+            "start": 4.1,
+            "end": 4.28,
+            "probability": 0.9989811778068542
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.5,
+        "tail_after_asr": 0.21999999999999975
+      },
+      "reference_sha256": "628a0ea69d462e507958fd80fb9ee8d7ff2dfa873297fef2f8aca5f38a3f0d78",
+      "sha256": "fe8667b82dc0593eeb333265c68ff7c62e3223f277f538dc1e658dba73a3735d",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_00-spawn-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "596b40a74fa5dd1c70a82e5170aeb33c4391b7282d02b82989c36d0a2fc16d26",
+        "adjusted_wav_sha256": "d519f8c3f837b853b93695a975931ae4d9f21facd13e3686c60fbbb454fc93bd",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          109660,
+          121520
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 11860,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "ace840e1ee8fbfa1a4f4462450b1c058347d27c8a89622f6ead62bbfa67d0c10",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_45-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1533864514,
+      "seconds": 4.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ、降参する席もね。",
+      "raw": {
+        "passed": true,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.593125,
+        "rms": 0.15803949534893036,
+        "peak": 0.9903178215026855,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8906774520874023
+          },
+          {
+            "text": "陰",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9742207825183868
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9594913125038147
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.988257110118866
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9972100853919983
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9492542147636414
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.988405704498291
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999300241470337
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9907599687576294
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.74,
+            "probability": 0.9783895015716553
+          },
+          {
+            "text": " 降",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.3541533648967743
+          },
+          {
+            "text": "参",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.9448498487472534
+          },
+          {
+            "text": "する",
+            "start": 3.44,
+            "end": 3.8,
+            "probability": 0.9981933236122131
+          },
+          {
+            "text": "席",
+            "start": 3.8,
+            "end": 4.14,
+            "probability": 0.9383834302425385
+          },
+          {
+            "text": "も",
+            "start": 4.14,
+            "end": 4.4,
+            "probability": 0.9966110587120056
+          },
+          {
+            "text": "ね",
+            "start": 4.4,
+            "end": 4.56,
+            "probability": 0.9879224896430969
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.58,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.593125,
+        "rms": 0.11856068670749664,
+        "peak": 0.7421829700469971,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8689356446266174
+          },
+          {
+            "text": "陰",
+            "start": 0.36,
+            "end": 0.54,
+            "probability": 0.970990777015686
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9523845911026001
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9856633543968201
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9973434805870056
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.947747528553009
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9854418039321899
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999277591705322
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9904553294181824
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.74,
+            "probability": 0.9798417091369629
+          },
+          {
+            "text": " 降",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.36447110772132874
+          },
+          {
+            "text": "参",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.9485584795475006
+          },
+          {
+            "text": "する",
+            "start": 3.44,
+            "end": 3.8,
+            "probability": 0.998285710811615
+          },
+          {
+            "text": "席",
+            "start": 3.8,
+            "end": 4.14,
+            "probability": 0.9312021732330322
+          },
+          {
+            "text": "も",
+            "start": 4.14,
+            "end": 4.4,
+            "probability": 0.9970424771308899
+          },
+          {
+            "text": "ね",
+            "start": 4.4,
+            "end": 4.56,
+            "probability": 0.98956698179245
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.58,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "624b72c9a1b2213de61f08c4be3f60626cf334706d785517296154dfbc7c4b91",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_45-spawn-r4-0",
+        "source_artifact_id": 16004969914,
+        "source_artifact_sha256": "145e469c04b1902678f19f904465c7aa63ab314fa14533a0ce5242583d306a0d",
+        "source_report_sha256": "9ace66960172ecd99ced41444986aa15a47390b0334e961bf45ba4f52130d80d",
+        "source_wav_sha256": "fed9cfa60fdf11ec13051f58da78bb38a4756b22b3c826c3785f53f362ad6a06",
+        "adjusted_wav_sha256": "3512a9bc35a81a1d568c54ecd5ef33dcb529f3071b6db85b45831df66b0e8017",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          122360,
+          133251
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 10891,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "16262a88272a3b66d5dc6e7866ff1c5b42226bc5a3e163363cd5e8bb56db9aae",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
   "references": {
@@ -443465,7 +444863,1405 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "vacation-mg_08-skill-r4-0-silence-crossfade-19527": {
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "text": "マリンドール劇場！みんな一緒に踊ろう？",
+      "speaker": "ENEMY_VACATION_MG_08",
+      "gender": "female",
+      "seed": 477653887,
+      "seconds": 4.17,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は浜辺の呪い人形師。外見は浜辺の呪い人形師。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "マリンドール劇場、みんな一緒に踊ろう？",
+      "raw": {
+        "passed": true,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.7631875,
+        "rms": 0.1492239087820053,
+        "peak": 0.9045348167419434,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.5933077335357666
+          },
+          {
+            "text": "リ",
+            "start": 0.34,
+            "end": 0.48,
+            "probability": 0.9959174990653992
+          },
+          {
+            "text": "ンド",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.6664304137229919
+          },
+          {
+            "text": "ール",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.970177412033081
+          },
+          {
+            "text": "劇",
+            "start": 0.92,
+            "end": 1.24,
+            "probability": 0.9942542314529419
+          },
+          {
+            "text": "場",
+            "start": 1.24,
+            "end": 1.84,
+            "probability": 0.9990459084510803
+          },
+          {
+            "text": " み",
+            "start": 1.84,
+            "end": 2.24,
+            "probability": 0.7235308289527893
+          },
+          {
+            "text": "んな",
+            "start": 2.24,
+            "end": 2.66,
+            "probability": 0.9883531928062439
+          },
+          {
+            "text": "一",
+            "start": 2.66,
+            "end": 3.04,
+            "probability": 0.7189816236495972
+          },
+          {
+            "text": "緒",
+            "start": 3.04,
+            "end": 3.2,
+            "probability": 0.9998899698257446
+          },
+          {
+            "text": "に",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9996602535247803
+          },
+          {
+            "text": "踊",
+            "start": 3.36,
+            "end": 3.56,
+            "probability": 0.9336983263492584
+          },
+          {
+            "text": "ろう",
+            "start": 3.56,
+            "end": 3.74,
+            "probability": 0.9537938237190247
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "マリンドール劇場 みんな一緒に踊ろう",
+        "reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "expected_reading": "まりんどーるげきじょうみんないっしょにおどろう",
+        "exact": true,
+        "duration": 3.7631875,
+        "rms": 0.12442602217197418,
+        "peak": 0.7632051706314087,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "マ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.6581486463546753
+          },
+          {
+            "text": "リ",
+            "start": 0.34,
+            "end": 0.48,
+            "probability": 0.9941127896308899
+          },
+          {
+            "text": "ンド",
+            "start": 0.48,
+            "end": 0.7,
+            "probability": 0.6865657567977905
+          },
+          {
+            "text": "ール",
+            "start": 0.7,
+            "end": 0.92,
+            "probability": 0.9657824039459229
+          },
+          {
+            "text": "劇",
+            "start": 0.92,
+            "end": 1.24,
+            "probability": 0.9946490228176117
+          },
+          {
+            "text": "場",
+            "start": 1.24,
+            "end": 1.84,
+            "probability": 0.9989350438117981
+          },
+          {
+            "text": " み",
+            "start": 1.84,
+            "end": 2.24,
+            "probability": 0.7124939411878586
+          },
+          {
+            "text": "んな",
+            "start": 2.24,
+            "end": 2.66,
+            "probability": 0.9909433722496033
+          },
+          {
+            "text": "一",
+            "start": 2.66,
+            "end": 3.04,
+            "probability": 0.7153936624526978
+          },
+          {
+            "text": "緒",
+            "start": 3.04,
+            "end": 3.2,
+            "probability": 0.9998975992202759
+          },
+          {
+            "text": "に",
+            "start": 3.2,
+            "end": 3.36,
+            "probability": 0.9996356964111328
+          },
+          {
+            "text": "踊",
+            "start": 3.36,
+            "end": 3.56,
+            "probability": 0.9434172213077545
+          },
+          {
+            "text": "ろう",
+            "start": 3.56,
+            "end": 3.74,
+            "probability": 0.9543545842170715
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "8eafbd4aedc20f97f48e86dbc722e2e205d6301095ab17b1f568989a604d1b2c",
+      "sha256": "23a06746327971c243d61544533cfa07e0c9c682983d7e798c7e4314d1c44aaf",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-mg_08-skill-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "e861f3319c5c33313752e961e037e7668190c93a99777d86c056c38da45759a0",
+        "adjusted_wav_sha256": "0071e792dd80ebe14d8279abacf76e43935eaeca5b3b1fe30c0eeae1ef81f8a7",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          82966,
+          102493
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 19527,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "f399747352ea56371fb5e3ac91c68468e9df5dce423a6294fbeee9b7c3875e25",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_18-spawn-r4-0-silence-crossfade-22099": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/spawn.ogg",
+      "text": "灯台の影は静かに。本を濡らしたら罰よ。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 107667599,
+      "seconds": 4.5,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "灯台の影は静かに、本を濡らしたら罰よ。",
+      "raw": {
+        "passed": true,
+        "transcript": "灯台の影は静かに本を濡らしたら罰よ",
+        "reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "expected_reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "exact": true,
+        "duration": 4.039625,
+        "rms": 0.1566724330186844,
+        "peak": 0.7593669891357422,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "灯",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7808994054794312
+          },
+          {
+            "text": "台",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9613656997680664
+          },
+          {
+            "text": "の",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9934321045875549
+          },
+          {
+            "text": "影",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.8327353596687317
+          },
+          {
+            "text": "は",
+            "start": 0.98,
+            "end": 1.36,
+            "probability": 0.9949944019317627
+          },
+          {
+            "text": "静",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.9805740714073181
+          },
+          {
+            "text": "か",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9992331266403198
+          },
+          {
+            "text": "に",
+            "start": 1.74,
+            "end": 2.22,
+            "probability": 0.9983972907066345
+          },
+          {
+            "text": "本",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.5323805212974548
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.66,
+            "probability": 0.9965096116065979
+          },
+          {
+            "text": "濡",
+            "start": 2.66,
+            "end": 2.9,
+            "probability": 0.9686317145824432
+          },
+          {
+            "text": "ら",
+            "start": 2.9,
+            "end": 3.0,
+            "probability": 0.9987261891365051
+          },
+          {
+            "text": "した",
+            "start": 3.0,
+            "end": 3.14,
+            "probability": 0.9869245290756226
+          },
+          {
+            "text": "ら",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.995587944984436
+          },
+          {
+            "text": "罰",
+            "start": 3.44,
+            "end": 3.72,
+            "probability": 0.8968487977981567
+          },
+          {
+            "text": "よ",
+            "start": 3.72,
+            "end": 3.92,
+            "probability": 0.9044618010520935
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.98,
+        "tail_after_asr": 0.06000000000000005
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "灯台の影は静かに本を濡らしたら罰よ",
+        "reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "expected_reading": "とうだいのかげはしずかにほんをぬらしたらばつよ",
+        "exact": true,
+        "duration": 4.039625,
+        "rms": 0.12296107411384583,
+        "peak": 0.603067934513092,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "灯",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.7784400880336761
+          },
+          {
+            "text": "台",
+            "start": 0.36,
+            "end": 0.56,
+            "probability": 0.9640914797782898
+          },
+          {
+            "text": "の",
+            "start": 0.56,
+            "end": 0.84,
+            "probability": 0.9924964904785156
+          },
+          {
+            "text": "影",
+            "start": 0.84,
+            "end": 0.98,
+            "probability": 0.8055711984634399
+          },
+          {
+            "text": "は",
+            "start": 0.98,
+            "end": 1.36,
+            "probability": 0.9938564896583557
+          },
+          {
+            "text": "静",
+            "start": 1.36,
+            "end": 1.58,
+            "probability": 0.988311231136322
+          },
+          {
+            "text": "か",
+            "start": 1.58,
+            "end": 1.74,
+            "probability": 0.9990381002426147
+          },
+          {
+            "text": "に",
+            "start": 1.74,
+            "end": 2.22,
+            "probability": 0.9983164072036743
+          },
+          {
+            "text": "本",
+            "start": 2.22,
+            "end": 2.5,
+            "probability": 0.5620602369308472
+          },
+          {
+            "text": "を",
+            "start": 2.5,
+            "end": 2.66,
+            "probability": 0.995750904083252
+          },
+          {
+            "text": "濡",
+            "start": 2.66,
+            "end": 2.9,
+            "probability": 0.965050995349884
+          },
+          {
+            "text": "ら",
+            "start": 2.9,
+            "end": 3.0,
+            "probability": 0.9985003471374512
+          },
+          {
+            "text": "した",
+            "start": 3.0,
+            "end": 3.14,
+            "probability": 0.9771382808685303
+          },
+          {
+            "text": "ら",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.993998646736145
+          },
+          {
+            "text": "罰",
+            "start": 3.44,
+            "end": 3.72,
+            "probability": 0.8954041004180908
+          },
+          {
+            "text": "よ",
+            "start": 3.72,
+            "end": 3.9,
+            "probability": 0.8651873469352722
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.98,
+        "tail_after_asr": 0.08000000000000007
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "e9cc401523b9ea94a8e2e458793bc7a3e81e0d9545d32006c2d33991034482b1",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_18-spawn-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "52b19c303dbf2c10cf84c27b7b696def5bf0ce5f768e12b9f2285f40ca470361",
+        "adjusted_wav_sha256": "83e548340650e4d6e5f59173048cae796fb35b81075f28132ecf0a6975ad2abc",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          94213,
+          116312
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 22099,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "f52e0600acb1452329b0c9d9f2b1d0fb562ffd95b16f5817dadb522008f44662",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_21-skill-r4-0-silence-crossfade-19619": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/skill.ogg",
+      "text": "ビーチドライブ！リングまで一直線！",
+      "speaker": "ENEMY_VACATION_HS_21",
+      "gender": "male",
+      "seed": 135882321,
+      "seconds": 3.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は砂浜バスケの切り込み役。外見は砂浜バスケの切り込み役。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ビーチドライブ、リングまで一直線！",
+      "raw": {
+        "passed": true,
+        "transcript": "ビーチドライブリングまでいっちょくせん",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.12125,
+        "rms": 0.14495360851287842,
+        "peak": 0.6864638328552246,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.7226765155792236
+          },
+          {
+            "text": "ーチ",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9958620965480804
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9897661805152893
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9988166093826294
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9981228709220886
+          },
+          {
+            "text": "リ",
+            "start": 1.42,
+            "end": 1.7,
+            "probability": 0.33810892701148987
+          },
+          {
+            "text": "ング",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9884032607078552
+          },
+          {
+            "text": "まで",
+            "start": 1.88,
+            "end": 2.24,
+            "probability": 0.9772891998291016
+          },
+          {
+            "text": "い",
+            "start": 2.24,
+            "end": 2.58,
+            "probability": 0.23233380913734436
+          },
+          {
+            "text": "っ",
+            "start": 2.58,
+            "end": 2.62,
+            "probability": 0.9088643789291382
+          },
+          {
+            "text": "ちょ",
+            "start": 2.62,
+            "end": 2.7,
+            "probability": 0.9412340521812439
+          },
+          {
+            "text": "く",
+            "start": 2.7,
+            "end": 2.88,
+            "probability": 0.9721781015396118
+          },
+          {
+            "text": "せ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9558528065681458
+          },
+          {
+            "text": "ん",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.97368323802948
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "ビーチドライブリングまでいっちょくせん",
+        "reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "expected_reading": "びーちどらいぶりんぐまでいっちょくせん",
+        "exact": true,
+        "duration": 3.12125,
+        "rms": 0.12131383270025253,
+        "peak": 0.5662810206413269,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ビ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.69310462474823
+          },
+          {
+            "text": "ーチ",
+            "start": 0.34,
+            "end": 0.56,
+            "probability": 0.9949119687080383
+          },
+          {
+            "text": "ド",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9890592098236084
+          },
+          {
+            "text": "ライ",
+            "start": 0.68,
+            "end": 0.82,
+            "probability": 0.9988678693771362
+          },
+          {
+            "text": "ブ",
+            "start": 0.82,
+            "end": 1.42,
+            "probability": 0.9980430603027344
+          },
+          {
+            "text": "リ",
+            "start": 1.42,
+            "end": 1.7,
+            "probability": 0.38645124435424805
+          },
+          {
+            "text": "ング",
+            "start": 1.7,
+            "end": 1.88,
+            "probability": 0.9893497824668884
+          },
+          {
+            "text": "まで",
+            "start": 1.88,
+            "end": 2.24,
+            "probability": 0.975376546382904
+          },
+          {
+            "text": "い",
+            "start": 2.24,
+            "end": 2.58,
+            "probability": 0.23357680439949036
+          },
+          {
+            "text": "っ",
+            "start": 2.58,
+            "end": 2.62,
+            "probability": 0.9080433249473572
+          },
+          {
+            "text": "ちょ",
+            "start": 2.62,
+            "end": 2.7,
+            "probability": 0.932590126991272
+          },
+          {
+            "text": "く",
+            "start": 2.7,
+            "end": 2.88,
+            "probability": 0.9545053243637085
+          },
+          {
+            "text": "せ",
+            "start": 2.88,
+            "end": 2.96,
+            "probability": 0.9513116478919983
+          },
+          {
+            "text": "ん",
+            "start": 2.96,
+            "end": 3.1,
+            "probability": 0.9685906171798706
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.08,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1380775ef92e4cccfe0217ce14de051c7129e73f5934300b1817513b7ed1eaa6",
+      "sha256": "c26ab6c78a60c421c953130c2d8104be58ab9cb08a6474c9d7f9501b7a538969",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_21-skill-r4-0",
+        "source_artifact_id": 16008098359,
+        "source_artifact_sha256": "ec4db53a191b4222d346529e7afcb2ebf297548e5bb0b72850025e06237008d5",
+        "source_report_sha256": "781a111008a3fe05a92bccbf767c09016f755b1a297dd08c475de6a510bf74b6",
+        "source_wav_sha256": "8f2d18b3d5525eaff5e3a1321d8e5be82d93a3e224fbd478a0462675234d564b",
+        "adjusted_wav_sha256": "519d8886e55f635bb03bf7d58f9aec870f4c7f2b2cd113e3ca5f73145fd32d27",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          56112,
+          75731
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 19619,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "3244ce06ea1bbe5e589f67156966c1b95daedb9c61dbea7de91701fe7743efaf",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_18-defeat-r4-0-silence-crossfade-15148": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defeat.ogg",
+      "text": "閉館ね。続きはまた今度。",
+      "speaker": "ENEMY_VACATION_HS_18",
+      "gender": "female",
+      "seed": 1792576925,
+      "seconds": 3.05,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は白帽子の浜辺司書。外見は白帽子の浜辺司書。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "閉館ね、続きはまた今度。",
+      "raw": {
+        "passed": true,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 2.7344375,
+        "rms": 0.1491316556930542,
+        "peak": 0.7216150164604187,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.6419343650341034
+          },
+          {
+            "text": "館",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.9829777181148529
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.14,
+            "probability": 0.9892667531967163
+          },
+          {
+            "text": " 続",
+            "start": 1.44,
+            "end": 1.6,
+            "probability": 0.998134195804596
+          },
+          {
+            "text": "き",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.99896240234375
+          },
+          {
+            "text": "は",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9931856393814087
+          },
+          {
+            "text": "また",
+            "start": 1.94,
+            "end": 2.24,
+            "probability": 0.9764745831489563
+          },
+          {
+            "text": "今",
+            "start": 2.24,
+            "end": 2.5,
+            "probability": 0.9750211238861084
+          },
+          {
+            "text": "度",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.999300479888916
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "閉館ね 続きはまた今度",
+        "reading": "へいかんねつづきはまたこんど",
+        "expected_reading": "へいかんねつづきはまたこんど",
+        "exact": true,
+        "duration": 2.7344375,
+        "rms": 0.11283230781555176,
+        "peak": 0.5227025151252747,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "閉",
+            "start": 0.0,
+            "end": 0.38,
+            "probability": 0.699144572019577
+          },
+          {
+            "text": "館",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.9846426248550415
+          },
+          {
+            "text": "ね",
+            "start": 0.52,
+            "end": 1.16,
+            "probability": 0.9818845391273499
+          },
+          {
+            "text": " 続",
+            "start": 1.48,
+            "end": 1.6,
+            "probability": 0.9980675578117371
+          },
+          {
+            "text": "き",
+            "start": 1.6,
+            "end": 1.8,
+            "probability": 0.999153733253479
+          },
+          {
+            "text": "は",
+            "start": 1.8,
+            "end": 1.94,
+            "probability": 0.9937751293182373
+          },
+          {
+            "text": "また",
+            "start": 1.94,
+            "end": 2.24,
+            "probability": 0.979860782623291
+          },
+          {
+            "text": "今",
+            "start": 2.24,
+            "end": 2.5,
+            "probability": 0.980204164981842
+          },
+          {
+            "text": "度",
+            "start": 2.5,
+            "end": 2.7,
+            "probability": 0.9992735981941223
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.7,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "0ded6ea723ef26f745f78970648892ace26aa467a8e4fdbb367505ff66c1f97e",
+      "sha256": "d56780b8e74217877929b355da99d9e70d86a06f0dd216d670af5e00bdcb641a",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_18-defeat-r4-0",
+        "source_artifact_id": 16004969914,
+        "source_artifact_sha256": "145e469c04b1902678f19f904465c7aa63ab314fa14533a0ce5242583d306a0d",
+        "source_report_sha256": "9ace66960172ecd99ced41444986aa15a47390b0334e961bf45ba4f52130d80d",
+        "source_wav_sha256": "d128bb72432ee22cc412c806543856377bed40f564e880c021875ff7531214f5",
+        "adjusted_wav_sha256": "3e3e3a90ee6443ef0408bd286b7d2b4e44e74283c93cb2a625343354535acefd",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          47588,
+          62736
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 15148,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "b49bdbaa4e80e9d31b3695a01f5b3c219a5510bc8b546b414462b488ba6ab0c8",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_00-spawn-r4-0-silence-crossfade-11860": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/spawn.ogg",
+      "text": "笛が鳴ったらそこまでだ。海でも規則は規則。",
+      "speaker": "ENEMY_VACATION_HS_00",
+      "gender": "male",
+      "seed": 48128848,
+      "seconds": 4.82,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は浜辺の監督官。外見は浜辺の監督官。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "笛が鳴ったらそこまでだ、海でも規則は規則。",
+      "raw": {
+        "passed": true,
+        "transcript": "笛が鳴ったらそこまでだ 海でも規則は規則",
+        "reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "expected_reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "exact": true,
+        "duration": 4.5729375,
+        "rms": 0.14119262993335724,
+        "peak": 0.8766272664070129,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "笛",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.909932404756546
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9843006730079651
+          },
+          {
+            "text": "鳴",
+            "start": 0.58,
+            "end": 0.74,
+            "probability": 0.969496101140976
+          },
+          {
+            "text": "った",
+            "start": 0.74,
+            "end": 0.94,
+            "probability": 0.9964234232902527
+          },
+          {
+            "text": "ら",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.998149037361145
+          },
+          {
+            "text": "そ",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.9346781969070435
+          },
+          {
+            "text": "こ",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9978731870651245
+          },
+          {
+            "text": "まで",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.992095410823822
+          },
+          {
+            "text": "だ",
+            "start": 1.66,
+            "end": 2.38,
+            "probability": 0.9966515898704529
+          },
+          {
+            "text": " 海",
+            "start": 2.66,
+            "end": 2.8,
+            "probability": 0.9819038510322571
+          },
+          {
+            "text": "でも",
+            "start": 2.8,
+            "end": 3.14,
+            "probability": 0.989232063293457
+          },
+          {
+            "text": "規",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.9536857604980469
+          },
+          {
+            "text": "則",
+            "start": 3.44,
+            "end": 3.62,
+            "probability": 0.9975985884666443
+          },
+          {
+            "text": "は",
+            "start": 3.62,
+            "end": 3.88,
+            "probability": 0.9884008169174194
+          },
+          {
+            "text": "規",
+            "start": 3.88,
+            "end": 4.1,
+            "probability": 0.9978987872600555
+          },
+          {
+            "text": "則",
+            "start": 4.1,
+            "end": 4.3,
+            "probability": 0.9987630844116211
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.5200000000000005,
+        "tail_after_asr": 0.22000000000000064
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "笛が鳴ったらそこまでだ 海でも規則は規則",
+        "reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "expected_reading": "ふえがなったらそこまでだうみでもきそくはきそく",
+        "exact": true,
+        "duration": 4.5729375,
+        "rms": 0.10627902299165726,
+        "peak": 0.646445631980896,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "笛",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8607259094715118
+          },
+          {
+            "text": "が",
+            "start": 0.4,
+            "end": 0.58,
+            "probability": 0.9837290644645691
+          },
+          {
+            "text": "鳴",
+            "start": 0.58,
+            "end": 0.76,
+            "probability": 0.9676219820976257
+          },
+          {
+            "text": "った",
+            "start": 0.76,
+            "end": 0.94,
+            "probability": 0.9967329502105713
+          },
+          {
+            "text": "ら",
+            "start": 0.94,
+            "end": 1.12,
+            "probability": 0.998403012752533
+          },
+          {
+            "text": "そ",
+            "start": 1.12,
+            "end": 1.34,
+            "probability": 0.944217324256897
+          },
+          {
+            "text": "こ",
+            "start": 1.34,
+            "end": 1.5,
+            "probability": 0.9979273080825806
+          },
+          {
+            "text": "まで",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.9913868308067322
+          },
+          {
+            "text": "だ",
+            "start": 1.66,
+            "end": 2.46,
+            "probability": 0.9963573813438416
+          },
+          {
+            "text": " 海",
+            "start": 2.66,
+            "end": 2.8,
+            "probability": 0.978525698184967
+          },
+          {
+            "text": "でも",
+            "start": 2.8,
+            "end": 3.14,
+            "probability": 0.9912021160125732
+          },
+          {
+            "text": "規",
+            "start": 3.14,
+            "end": 3.44,
+            "probability": 0.9554780423641205
+          },
+          {
+            "text": "則",
+            "start": 3.44,
+            "end": 3.62,
+            "probability": 0.9976089000701904
+          },
+          {
+            "text": "は",
+            "start": 3.62,
+            "end": 3.88,
+            "probability": 0.9859874844551086
+          },
+          {
+            "text": "規",
+            "start": 3.88,
+            "end": 4.1,
+            "probability": 0.9973725378513336
+          },
+          {
+            "text": "則",
+            "start": 4.1,
+            "end": 4.28,
+            "probability": 0.9989811778068542
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.5,
+        "tail_after_asr": 0.21999999999999975
+      },
+      "reference_sha256": "628a0ea69d462e507958fd80fb9ee8d7ff2dfa873297fef2f8aca5f38a3f0d78",
+      "sha256": "fe8667b82dc0593eeb333265c68ff7c62e3223f277f538dc1e658dba73a3735d",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_00-spawn-r4-0",
+        "source_artifact_id": 16099684390,
+        "source_artifact_sha256": "111262442114a613a992a0912710df99dcd522e038624acaef98d4f078c2278d",
+        "source_report_sha256": "6cfc805dd3587c9882403f30292274ad0cd1a5a116632e898b05e0edddf588de",
+        "source_wav_sha256": "596b40a74fa5dd1c70a82e5170aeb33c4391b7282d02b82989c36d0a2fc16d26",
+        "adjusted_wav_sha256": "d519f8c3f837b853b93695a975931ae4d9f21facd13e3686c60fbbb454fc93bd",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          109660,
+          121520
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 11860,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "ace840e1ee8fbfa1a4f4462450b1c058347d27c8a89622f6ead62bbfa67d0c10",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
+    },
+    "vacation-hs_45-spawn-r4-0-silence-crossfade-10891": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "text": "日陰とお茶は用意したわ。降参する席もね。",
+      "speaker": "ENEMY_VACATION_HS_45",
+      "gender": "female",
+      "seed": 1533864514,
+      "seconds": 4.82,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は日傘の茶屋令嬢。外見は日傘の茶屋令嬢。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "日陰とお茶は用意したわ、降参する席もね。",
+      "raw": {
+        "passed": true,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.593125,
+        "rms": 0.15803949534893036,
+        "peak": 0.9903178215026855,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8906774520874023
+          },
+          {
+            "text": "陰",
+            "start": 0.34,
+            "end": 0.54,
+            "probability": 0.9742207825183868
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9594913125038147
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.988257110118866
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9972100853919983
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9492542147636414
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.988405704498291
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999300241470337
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9907599687576294
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.74,
+            "probability": 0.9783895015716553
+          },
+          {
+            "text": " 降",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.3541533648967743
+          },
+          {
+            "text": "参",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.9448498487472534
+          },
+          {
+            "text": "する",
+            "start": 3.44,
+            "end": 3.8,
+            "probability": 0.9981933236122131
+          },
+          {
+            "text": "席",
+            "start": 3.8,
+            "end": 4.14,
+            "probability": 0.9383834302425385
+          },
+          {
+            "text": "も",
+            "start": 4.14,
+            "end": 4.4,
+            "probability": 0.9966110587120056
+          },
+          {
+            "text": "ね",
+            "start": 4.4,
+            "end": 4.56,
+            "probability": 0.9879224896430969
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.58,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "日陰とお茶は用意したわ 降参する席もね",
+        "reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "expected_reading": "ひかげとおちゃはよういしたわこうさんするせきもね",
+        "exact": true,
+        "duration": 4.593125,
+        "rms": 0.11856068670749664,
+        "peak": 0.7421829700469971,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "日",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8689356446266174
+          },
+          {
+            "text": "陰",
+            "start": 0.36,
+            "end": 0.54,
+            "probability": 0.970990777015686
+          },
+          {
+            "text": "と",
+            "start": 0.54,
+            "end": 0.82,
+            "probability": 0.9523845911026001
+          },
+          {
+            "text": "お",
+            "start": 0.82,
+            "end": 1.0,
+            "probability": 0.9856633543968201
+          },
+          {
+            "text": "茶",
+            "start": 1.0,
+            "end": 1.14,
+            "probability": 0.9973434805870056
+          },
+          {
+            "text": "は",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.947747528553009
+          },
+          {
+            "text": "用",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9854418039321899
+          },
+          {
+            "text": "意",
+            "start": 1.62,
+            "end": 1.8,
+            "probability": 0.9999277591705322
+          },
+          {
+            "text": "した",
+            "start": 1.8,
+            "end": 2.06,
+            "probability": 0.9904553294181824
+          },
+          {
+            "text": "わ",
+            "start": 2.06,
+            "end": 2.74,
+            "probability": 0.9798417091369629
+          },
+          {
+            "text": " 降",
+            "start": 3.02,
+            "end": 3.2,
+            "probability": 0.36447110772132874
+          },
+          {
+            "text": "参",
+            "start": 3.2,
+            "end": 3.44,
+            "probability": 0.9485584795475006
+          },
+          {
+            "text": "する",
+            "start": 3.44,
+            "end": 3.8,
+            "probability": 0.998285710811615
+          },
+          {
+            "text": "席",
+            "start": 3.8,
+            "end": 4.14,
+            "probability": 0.9312021732330322
+          },
+          {
+            "text": "も",
+            "start": 4.14,
+            "end": 4.4,
+            "probability": 0.9970424771308899
+          },
+          {
+            "text": "ね",
+            "start": 4.4,
+            "end": 4.56,
+            "probability": 0.98956698179245
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.58,
+        "tail_after_asr": 0.020000000000000462
+      },
+      "reference_sha256": "950bf4e4de37c3512d1e6754bfd7750b4a32ea3659232233ec79240b81bf007d",
+      "sha256": "624b72c9a1b2213de61f08c4be3f60626cf334706d785517296154dfbc7c4b91",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_45-spawn-r4-0",
+        "source_artifact_id": 16004969914,
+        "source_artifact_sha256": "145e469c04b1902678f19f904465c7aa63ab314fa14533a0ce5242583d306a0d",
+        "source_report_sha256": "9ace66960172ecd99ced41444986aa15a47390b0334e961bf45ba4f52130d80d",
+        "source_wav_sha256": "fed9cfa60fdf11ec13051f58da78bb38a4756b22b3c826c3785f53f362ad6a06",
+        "adjusted_wav_sha256": "3512a9bc35a81a1d568c54ecd5ef33dcb529f3071b6db85b45831df66b0e8017",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          122360,
+          133251
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 10891,
+        "qa_evidence_sha256": "c37215b3b73ae8c092efb7b2645c11964706c1005ac948d66fcbaea28585f2b3",
+        "gameplay_browser_log_sha256": "16262a88272a3b66d5dc6e7866ff1c5b42226bc5a3e163363cd5e8bb56db9aae",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
-  "remaining": 336
+  "remaining": 330
 }
