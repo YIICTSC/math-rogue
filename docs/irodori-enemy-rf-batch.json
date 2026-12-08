@@ -7,10 +7,10 @@
   ],
   "round": 3,
   "attempts": 1,
-  "cycle": 103,
+  "cycle": 104,
   "utterances": [
-    "standard-hs_03-spawn",
-    "standard-hs_26-defense",
-    "standard-mg_21-defense"
+    "standard-hs_03-skill",
+    "standard-hs_26-defeat",
+    "standard-mg_21-attack"
   ]
 }
