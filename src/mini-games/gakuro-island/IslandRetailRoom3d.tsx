@@ -1,4 +1,5 @@
 import {civicStaff} from './IslandCivicSeason';
+import {SEED_SHOP_KEEPER} from './islandSeedShopData';
 import {ORCHARD_KEEPER} from './IslandOrchardGuide';
 import {createSalonMesh} from './islandSalonMesh';
 import type {HairLook} from './islandSalonData';
@@ -106,7 +107,7 @@ export function IslandRetailRoom3d(props:Props){
    for(const v of [-.096,.096])body(ball,'#67443e',x+v,1.048,z+.24,.041,.049,.021);
    body(cube,'#f4ddb0',x,.64,z+.194,.23,.20,.033);
   };
-  const civicStaffSpot=kind==='orchard'?ORCHARD_KEEPER:Object.hasOwn(civicStaff,kind)?civicStaff[kind as keyof typeof civicStaff]:undefined;
+  const civicStaffSpot=kind==='orchard'?ORCHARD_KEEPER:kind==='seedShop'?SEED_SHOP_KEEPER:Object.hasOwn(civicStaff,kind)?civicStaff[kind as keyof typeof civicStaff]:undefined;
   if(civicStaffSpot)staff(civicStaffSpot.x,civicStaffSpot.z,civicStaffSpot.color);
   const stand=(x:number,z:number)=>{box(theme.base,x,.26,z,.90,.50,.88);box('#f4d4a3',x,.545,z,.99,.13,.96);};
   const mat=(x:number,z:number)=>box('#efcb73',x,.017,z,.92,.026,.92);

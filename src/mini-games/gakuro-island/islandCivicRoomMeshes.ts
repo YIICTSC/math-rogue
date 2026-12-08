@@ -666,10 +666,6 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
    orb(['#dfa07b','#c393a9','#aebf73'][i],x,1.28,-.269,.24,.25,.03);
    box(green,x,1.075,-.265,.34,.039,.028);
   }
-  orb('#754f44',.55,1.18,4.59,.46,.49,.42);
-  orb('#edba91',.55,1.10,4.69,.41,.39,.34);orb(green,.55,.69,4.64,.53,.50,.42);
-  for(const dx of [-.076,.076])orb('#52463b',.55+dx,1.11,4.854,.04,.047,.022);
-  box('#e8cda0',.55,.714,4.861,.25,.20,.024);
   return active=>cues.forEach((c,i)=>{c.visible=i===active;});
  }
  if(kind==='weatherLab'){

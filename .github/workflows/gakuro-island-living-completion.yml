@@ -65,6 +65,14 @@ jobs:
           path: ${{ runner.temp }}/island-greenhouse-proof/greenhouse-*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify nursery staff, opening hours and the original seasonal purchase
+        run: |
+          node scripts/test-gakuro-island-seed-shop.mjs
+          SEED_STAFF_PROOF=1 SEED_SHOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/ja" node scripts/test-gakuro-island-seed-shop-browser.mjs
+          CIVIC_FALLBACK=1 SEED_STAFF_PROOF=1 SEED_SHOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/en" node scripts/test-gakuro-island-seed-shop-browser.mjs
+          CIVIC_FALLBACK=1 SEED_STAFF_PROOF=1 SEED_SHOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/hi" node scripts/test-gakuro-island-seed-shop-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
       - name: Verify waterfall and highland routes in mixed construction plans
         run: |
           node scripts/test-gakuro-island-terrain-landmarks.mjs
