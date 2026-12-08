@@ -83008,6 +83008,99 @@
       },
       "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
       "sha256": "f185ac7d1b3dc430a79a443fa9cfef49dced18923cd311b43b2b13c5d97570d4"
+    },
+    "standard-hs_03-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/defeat.ogg",
+      "text": "目録、削除。",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 129038368,
+      "seconds": 1.92,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "目録、削除。",
+      "raw": {
+        "passed": true,
+        "transcript": "目録削除",
+        "reading": "もくろくさくじょ",
+        "expected_reading": "もくろくさくじょ",
+        "exact": true,
+        "duration": 1.92,
+        "rms": 0.14065006375312805,
+        "peak": 0.8897726535797119,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "目",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8865552544593811
+          },
+          {
+            "text": "録",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.8952810764312744
+          },
+          {
+            "text": "削",
+            "start": 0.88,
+            "end": 1.56,
+            "probability": 0.7847257852554321
+          },
+          {
+            "text": "除",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9998600482940674
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "目録削除",
+        "reading": "もくろくさくじょ",
+        "expected_reading": "もくろくさくじょ",
+        "exact": true,
+        "duration": 1.92,
+        "rms": 0.11622755974531174,
+        "peak": 0.7242538332939148,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "目",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8875669240951538
+          },
+          {
+            "text": "録",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.8819878697395325
+          },
+          {
+            "text": "削",
+            "start": 0.88,
+            "end": 1.54,
+            "probability": 0.798200935125351
+          },
+          {
+            "text": "除",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9998785257339478
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "c8f2c079d2b8323e93220a5bac3f42b29c43e8db095f749535aa7571b17f7ad5"
     }
   },
   "references": {
@@ -92876,6 +92969,52 @@
       },
       "seed": 1503677681,
       "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_03": {
+      "sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "text": "目録、削除。",
+      "qa": {
+        "passed": true,
+        "transcript": "目録削除",
+        "reading": "もくろくさくじょ",
+        "expected_reading": "もくろくさくじょ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.112136609852314,
+        "peak": 0.9737743139266968,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "目",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.7295150756835938
+          },
+          {
+            "text": "録",
+            "start": 0.56,
+            "end": 0.8,
+            "probability": 0.8671281337738037
+          },
+          {
+            "text": "削",
+            "start": 0.8,
+            "end": 1.16,
+            "probability": 0.9773935675621033
+          },
+          {
+            "text": "除",
+            "start": 1.16,
+            "end": 1.34,
+            "probability": 0.9998137354850769
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.24,
+        "tail_after_asr": 0
+      },
+      "seed": 771932496,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -439850,7 +439989,372 @@
       },
       "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
       "sha256": "49f273d421151c99e604d68bef30647894431cabfdece9469b2b90441b2ea930"
+    },
+    "standard-mg_21-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/defeat.ogg",
+      "text": "夜空へ還る。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 1657375923,
+      "seconds": 1.92,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "夜空へ還る。",
+      "raw": {
+        "passed": false,
+        "transcript": "夜空へ帰る",
+        "reading": "よぞらへかえる",
+        "expected_reading": "よぞらへかんる",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.14797016978263855,
+        "peak": 1.0015157461166382,
+        "clip_fraction": 3.255208333333333e-05,
+        "words": [
+          {
+            "text": "夜",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9653652310371399
+          },
+          {
+            "text": "空",
+            "start": 0.5,
+            "end": 0.82,
+            "probability": 0.9989757537841797
+          },
+          {
+            "text": "へ",
+            "start": 0.82,
+            "end": 1.12,
+            "probability": 0.9303480386734009
+          },
+          {
+            "text": "帰",
+            "start": 1.12,
+            "end": 1.36,
+            "probability": 0.9012744724750519
+          },
+          {
+            "text": "る",
+            "start": 1.36,
+            "end": 1.62,
+            "probability": 0.9971338510513306
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "夜空へ帰る",
+        "reading": "よぞらへかえる",
+        "expected_reading": "よぞらへかんる",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.10924311727285385,
+        "peak": 0.7346394062042236,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "夜",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.9621520042419434
+          },
+          {
+            "text": "空",
+            "start": 0.5,
+            "end": 0.82,
+            "probability": 0.9992555975914001
+          },
+          {
+            "text": "へ",
+            "start": 0.82,
+            "end": 1.1,
+            "probability": 0.900102972984314
+          },
+          {
+            "text": "帰",
+            "start": 1.1,
+            "end": 1.38,
+            "probability": 0.932243287563324
+          },
+          {
+            "text": "る",
+            "start": 1.38,
+            "end": 1.62,
+            "probability": 0.9969310164451599
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "0d628f368797632e80a1367b0c8f159245df7f3ef0532ee6bb221f39da36e6a8"
+    },
+    "standard-hs_26-attack-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/attack.ogg",
+      "text": "たあっ！気合い一発！",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 721903362,
+      "seconds": 2.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！気合い一発！",
+      "raw": {
+        "passed": false,
+        "transcript": "タ!気合い一発!",
+        "reading": "たきあいいっぱつ",
+        "expected_reading": "たあっきあいいっぱつ",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.128789022564888,
+        "peak": 0.9926073551177979,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ!",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.3429774045944214
+          },
+          {
+            "text": "気",
+            "start": 1.06,
+            "end": 1.32,
+            "probability": 0.7555216550827026
+          },
+          {
+            "text": "合",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9876192808151245
+          },
+          {
+            "text": "い",
+            "start": 1.5,
+            "end": 1.66,
+            "probability": 0.5339733958244324
+          },
+          {
+            "text": "一",
+            "start": 1.66,
+            "end": 1.92,
+            "probability": 0.8992734551429749
+          },
+          {
+            "text": "発!",
+            "start": 1.92,
+            "end": 2.16,
+            "probability": 0.9759660959243774
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.3425,
+            "end": 0.975458
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "タ!気合い一発!",
+        "reading": "たきあいいっぱつ",
+        "expected_reading": "たあっきあいいっぱつ",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.10271555930376053,
+        "peak": 0.7599660158157349,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ!",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.3329543471336365
+          },
+          {
+            "text": "気",
+            "start": 1.04,
+            "end": 1.32,
+            "probability": 0.7519163489341736
+          },
+          {
+            "text": "合",
+            "start": 1.32,
+            "end": 1.5,
+            "probability": 0.9888368844985962
+          },
+          {
+            "text": "い",
+            "start": 1.5,
+            "end": 1.82,
+            "probability": 0.5932247638702393
+          },
+          {
+            "text": "一",
+            "start": 1.82,
+            "end": 1.92,
+            "probability": 0.9008561968803406
+          },
+          {
+            "text": "発!",
+            "start": 1.92,
+            "end": 2.16,
+            "probability": 0.9800395369529724
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.338875,
+            "end": 0.975083
+          }
+        ],
+        "last_sound": 2.2600000000000002,
+        "tail_after_asr": 0.10000000000000009
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "755ba50845281a78f770a8e4b2042648cc196558b77ed1fd8e66bfc94f551906"
+    },
+    "ENEMY_HS_03-ref-r3-0": {
+      "passed": true,
+      "transcript": "目録削除",
+      "reading": "もくろくさくじょ",
+      "expected_reading": "もくろくさくじょ",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.112136609852314,
+      "peak": 0.9737743139266968,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "目",
+          "start": 0.0,
+          "end": 0.56,
+          "probability": 0.7295150756835938
+        },
+        {
+          "text": "録",
+          "start": 0.56,
+          "end": 0.8,
+          "probability": 0.8671281337738037
+        },
+        {
+          "text": "削",
+          "start": 0.8,
+          "end": 1.16,
+          "probability": 0.9773935675621033
+        },
+        {
+          "text": "除",
+          "start": 1.16,
+          "end": 1.34,
+          "probability": 0.9998137354850769
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.24,
+      "tail_after_asr": 0
+    },
+    "standard-hs_03-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/defeat.ogg",
+      "text": "目録、削除。",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 129038368,
+      "seconds": 1.92,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "目録、削除。",
+      "raw": {
+        "passed": true,
+        "transcript": "目録削除",
+        "reading": "もくろくさくじょ",
+        "expected_reading": "もくろくさくじょ",
+        "exact": true,
+        "duration": 1.92,
+        "rms": 0.14065006375312805,
+        "peak": 0.8897726535797119,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "目",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8865552544593811
+          },
+          {
+            "text": "録",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.8952810764312744
+          },
+          {
+            "text": "削",
+            "start": 0.88,
+            "end": 1.56,
+            "probability": 0.7847257852554321
+          },
+          {
+            "text": "除",
+            "start": 1.56,
+            "end": 1.76,
+            "probability": 0.9998600482940674
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "目録削除",
+        "reading": "もくろくさくじょ",
+        "expected_reading": "もくろくさくじょ",
+        "exact": true,
+        "duration": 1.92,
+        "rms": 0.11622755974531174,
+        "peak": 0.7242538332939148,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "目",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8875669240951538
+          },
+          {
+            "text": "録",
+            "start": 0.5,
+            "end": 0.88,
+            "probability": 0.8819878697395325
+          },
+          {
+            "text": "削",
+            "start": 0.88,
+            "end": 1.54,
+            "probability": 0.798200935125351
+          },
+          {
+            "text": "除",
+            "start": 1.54,
+            "end": 1.76,
+            "probability": 0.9998785257339478
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.68,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "c8f2c079d2b8323e93220a5bac3f42b29c43e8db095f749535aa7571b17f7ad5"
     }
   },
-  "remaining": 342
+  "remaining": 341
 }
