@@ -1,3 +1,4 @@
+import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as Blockly from 'blockly/core';
 import * as ja from 'blockly/msg/ja';
@@ -637,8 +638,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         {status&&<span role="status">{status}</span>}
         {visibleError&&<b role="alert">{l(errors[visibleError.code]??errors.program)} {visibleError.detail}</b>}
         {displayed&&<span>{displayed.steps} {t('命令','steps','めいれい')} · {(displayed.activeMs/1000).toFixed(1)} s</span>}
-        <form onSubmit={e=>{e.preventDefault();if(command.trim())dispatch({type:'code-lab',command:'chat',value:command.replace(/^\/lab\s+/, '')});setCommand('');}}>
-          <label><span>/lab</span><input placeholder="build 4" maxLength={130} aria-label={t('チャットコマンド','Chat command','チャット コマンド')} value={command} onChange={e=>setCommand(e.target.value)}/></label>
+        <form onSubmit={e=>{e.preventDefault();const value=labChatValue(command);if(value)dispatch({type:'code-lab',command:'chat',value});setCommand('');}}>
+          <label><span>/lab</span><input placeholder="build 4" maxLength={LAB_CHAT_MAX_LENGTH+5} aria-label={t('チャットコマンド','Chat command','チャット コマンド')} value={command} onChange={e=>setCommand(e.target.value)}/></label>
           <button aria-label={t('送信','Send','おくる')}><ChevronRight size={16}/></button>
         </form>
       </div>

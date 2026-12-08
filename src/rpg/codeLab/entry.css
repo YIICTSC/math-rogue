@@ -47,3 +47,21 @@
 .rpg-code-lab-course section > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .rpg-code-lab-course button { min-height: 34px; }
 .rpg-code-lab-course-results { max-height: min(180px, 33dvh); overflow: auto; margin: 4px 0; padding-left: 23px; }
+
+.rpg-world-lab-chat {
+  width:min(30rem,calc(100vw - 1.4rem));max-height:calc(100dvh - 1rem);
+  box-sizing:border-box;border:1px solid #94bbad;border-radius:14px;padding:1rem;
+  background:#172f36;color:#f8efdb;font:600 15px/1.45 system-ui,sans-serif;
+}
+.rpg-world-lab-chat::backdrop {background:#0d191dbb}
+.rpg-world-lab-chat form {display:grid;gap:.65rem}
+.rpg-world-lab-chat h2,.rpg-world-lab-chat p {margin:0}
+.rpg-world-lab-chat h2 {font-size:1.2rem}
+.rpg-world-lab-chat label {display:flex;align-items:center;gap:.55rem}
+.rpg-world-lab-chat label span {font-family:monospace;padding:.4rem;background:#223f45;border-radius:.35rem}
+.rpg-world-lab-chat input {min-width:0;flex:1;font:inherit;color:#f8efdb;background:#10232a;border:1px solid #94bbad;border-radius:.4rem;padding:.55rem}
+.rpg-world-lab-chat-actions {display:flex;justify-content:flex-end;gap:.5rem}
+.rpg-world-lab-chat button {min-height:44px;padding:.35rem .8rem;border-radius:.4rem;border:1px solid #94bbad;color:#f8efdb;background:#214648}
+.rpg-world-lab-chat button[type=submit] {background:#2d614f}
+.rpg-world-lab-chat button:disabled {opacity:.5}
+.rpg-world-lab-chat :is(button,input):focus-visible {outline:2px solid #ffe2a3;outline-offset:2px}

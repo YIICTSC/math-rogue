@@ -84,8 +84,8 @@ try{
   await button('2D / 3D').click();
   const canvas=page.getByTestId('rpg-world-3d');
   await canvas.waitFor();
-  const upper=await altitude();await page.keyboard.down('c');
-  await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))<=value,upper-1);await page.keyboard.up('c');
+  const upper=await altitude();await page.keyboard.down('Shift');await page.keyboard.down('c');
+  await page.waitForFunction(value=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))<=value,upper-1);await page.keyboard.up('c');await page.keyboard.up('Shift');
   await page.waitForTimeout(180);const lower=await altitude();await page.waitForTimeout(240);assert.equal(await altitude(),lower,'Released key stops descent');
   const measured=Number(await canvas.getAttribute('data-camera-y'));
   assert(Number.isFinite(measured));

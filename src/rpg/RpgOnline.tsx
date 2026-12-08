@@ -4,6 +4,8 @@ import CreatureJournal from './lifestyle/CreatureJournal';
 import {createPortal} from 'react-dom';
 import {canReceiveLabSubmissions,type CodeLabReport} from './codeLab/authority';
 import {codeLabKey} from './codeLab/program';
+import {canUseCodeLab} from './codeLab/worldApi';
+import {WorldLabChat} from './codeLab/WorldLabChat';
 import CourseHud from './codeLab/CourseHud';
 import {courseGame} from './codeLab/sharedCourse';
 import { useMachineNotes } from './useMachineNotes';
@@ -254,7 +256,9 @@ export default function RpgOnline({
   const room = useRef<RpgRoom | null>(null);
   const soloStarted=useRef(false);
   const [labOpen,setLabOpen]=useState(false);
+  const [labChatOpen,setLabChatOpen]=useState(false);
   const openedAssignment=useRef<string>(undefined);
+  const labChatRoom=useRef<RpgRoom|null>(null);
   const [labReport,setLabReport]=useState<CodeLabReport>();
   const labStatusRef=useRef<CodeLabReport['status']>(undefined);
   labStatusRef.current=labReport?.status;
@@ -265,7 +269,9 @@ export default function RpgOnline({
   const walkingRoute = useRef<Array<{x:number;y:number}>>([]);
   const labRoom=room.current;
   useEffect(()=>labRoom?.watchCodeLab(setLabReport),[labRoom]);
+  const closeLabChat=()=>{labChatRoom.current=null;setLabChatOpen(false);};
   const openLab=()=>{
+    closeLabChat();
     destination.current=null;
     walkingRoute.current=[];
     if(document.pointerLockElement)document.exitPointerLock();
@@ -282,7 +288,7 @@ export default function RpgOnline({
   useEffect(()=>{if(settingsOpen||cityOpen||farmOpen){destination.current=null;walkingRoute.current=[];}},[settingsOpen,cityOpen,farmOpen]);
   const fishing=useFishingCollection(world?.players[room.current?.selfId||'']?.life?.fishRecords,world?.players[room.current?.selfId||'']?.life?.lastCatch,world?.players[room.current?.selfId||'']?`${world.seed}:${room.current?.selfId}`:undefined);
   useFishingAudio(world?.players[room.current?.selfId||'']?.life,world?.players[room.current?.selfId||'']?.message||'',active&&!interactionBlocked&&!world?.ended,fishing.result);
-  latest.current = { world, active: active && !labOpen && !atlasOpen && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
+  latest.current = { world, active: active && !labOpen && !labChatOpen && !atlasOpen && preparationComplete && !!player.id && !(world?.won&&world.endReason==='clear'&&(world.endingProgress?.[room.current?.selfId||'']||0)<6) && !residentTarget && !farmOpen && !settingsOpen && !cityOpen && !fishing.result && !interactionBlocked && !detail && !heroOpen && !world?.players[room.current?.selfId || ""]?.life?.work && !storySiteId && !roamingNpcSiteId && !lifeOpen && !world?.players[room.current?.selfId || ""]?.life?.indoors && !world?.players[room.current?.selfId || ""]?.spectator };
   useEffect(()=>{if(world?.players[room.current?.selfId||'']?.life?.indoors){destination.current=null;walkingRoute.current=[];setLifeOpen(false);}},[world?.players[room.current?.selfId||'']?.life?.indoors]);
   const selfId = room.current?.selfId || "",
     me = world?.players[selfId];
@@ -562,15 +568,25 @@ export default function RpgOnline({
     const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
     const key = (e: KeyboardEvent) => {
       if (
-        blocked() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+        e.defaultPrevented || blocked() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof HTMLElement && !!e.target.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))
       )
         return;
+      if(e.code==='KeyC'&&!e.shiftKey&&latest.current.world?.started&&!latest.current.world.ended&&
+        latest.current.world.gameMode==='COOP'&&room.current){
+        e.preventDefault();
+        if(!e.repeat){
+          stop();destination.current=null;walkingRoute.current=[];
+          if(document.pointerLockElement)document.exitPointerLock();
+          labChatRoom.current=room.current;setLabChatOpen(true);
+        }
+        return;
+      }
       if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
         latest.current.world?.gameMode==='COOP'&&!latest.current.world?.players[room.current?.selfId??'']?.spectator){
         e.preventDefault();openLab();return;
       }
-      if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
+      if(!e.repeat&&!(e.code==='KeyC'&&e.shiftKey)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
         ['armed','running','waiting'].includes(labStatusRef.current??''))room.current?.send({type:'code-lab',command:'key',value:e.code});
       const dirs: Record<string, number[]> = {
         arrowup: [0, -1],
@@ -605,7 +621,7 @@ export default function RpgOnline({
         else if(navigation.current.threeD)room.current?.send({type:'voxel-jump'});
         return;
       }
-      if(flight&&e.code==='KeyC'){
+      if(flight&&e.code==='KeyC'&&e.shiftKey){
         e.preventDefault();
         if(!e.repeat){verticalHeld.add(e.code);verticalStep();}
         return;
@@ -669,6 +685,10 @@ export default function RpgOnline({
       clearInterval(timer);
     };
   }, [active, interactionBlocked, interact,setDriveTouch]);
+  useEffect(()=>{
+    if(labChatOpen&&(!active||interactionBlocked||labOpen||!world?.started||world.ended||
+      world.gameMode!=='COOP'||!me||me.spectator||room.current!==labChatRoom.current))closeLabChat();
+  },[labChatOpen,active,interactionBlocked,labOpen,world?.started,world?.ended,world?.gameMode,me?.id,me?.spectator]);
   const hasActivityDialog=!!world&&!!me&&(world.activities.trades.some(t=>t.from===selfId||t.to===selfId)||world.duels.some(d=>d.id===me.duelId&&d.status==='request')||world.activities.dungeons.some(d=>d.id===me.dungeonId&&d.status==='lobby'));
   if(hasActivityDialog)latest.current.active=false;
   const openDetail=(id:string)=>{destination.current=null;walkingRoute.current=[];setDetail(id);};
@@ -745,6 +765,21 @@ export default function RpgOnline({
   return (
     <TranslatedUiTree mode={languageMode}>
 
+      {labChatOpen&&active&&!interactionBlocked&&room.current===labChatRoom.current&&
+        world?.started&&!world.ended&&world.gameMode==='COOP'&&me&&!me.spectator&&createPortal(
+        <WorldLabChat ready={!!sharedWorld&&canUseCodeLab(sharedWorld,me)&&!sharedWorld.codeLabClass?.paused}
+          onClose={closeLabChat} onSend={command=>{
+            if(room.current===labChatRoom.current)room.current?.send({type:'code-lab',command:'chat',value:command});
+            closeLabChat();
+          }} text={{
+            title:L('Code Lab チャット','Code Lab chat','Code Lab チャット'),
+            intro:L('実ワールドで実行中のプログラムにコマンドを送ります。Enterで送信、Escで閉じます。','Send a command to the program running in this world. Enter sends; Esc closes.','いまの ワールドの プログラムに おくります。Enterで おくる、Escで とじる。'),
+            command:L('チャットコマンド','Chat command','チャット コマンド'),
+            notReady:L('飛行中や授業の一時停止中などは送信できません。通常の操作に戻ってから試してください。','Commands are unavailable during flight or a paused class. Resume normal play and try again.','いまは おくれません。いつもの あそびに もどってから ためしてね。'),
+            send:L('送信','Send','おくる'),
+            cancel:L('閉じる','Close','とじる'),
+            invalid:L('半角英字で始まるコマンド名を入力してください。','Enter a command name that starts with a letter A–Z.','はんかくの えいじで はじまる コマンドを いれてね。'),
+          }}/>,document.body)}
       {settingsOpen&&<RpgSettings languageMode={languageMode} onClose={()=>setSettingsOpen(false)}/>}
       {labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator&&createPortal(
         <Suspense fallback={<div className="rpg-solo-loading" role="status" onClick={closeLab}>Code Lab…</div>}>
@@ -958,7 +993,7 @@ export default function RpgOnline({
                     <span>{viewedWorld?.dimensionId?realmName(viewedWorld.dimensionId,languageMode):trans(watched?.position3D&&!legacyRegion(watched.position3D.x,watched.position3D.z)?LANDSCAPE_BIOME_NAMES[landscapeEnvironment(world.seed,watched.position3D.x,watched.position3D.z).biome]:biomeAt(watched?.x??me.x,watched?.y??me.y).name,languageMode)}</span>
                   </div>
                   {!spectating && <div className="rpg-map-bottom">
-                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる</span><TouchPad driveInput={prefs.mapView==='3D'&&!overview&&world.roadVehicle?.riderId===me.id?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
+                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる{world.gameMode==='COOP'&&L(' · C チャット',' · C Chat',' · C チャット')}{me.creativeFlight&&L(' · Shift+C 下降',' · Shift+C Descend',' · Shift+C かこう')}</span><TouchPad driveInput={prefs.mapView==='3D'&&!overview&&world.roadVehicle?.riderId===me.id?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
                     <div className="rpg-map-actions">
                      {!overview&&room.current?.isLocalRoadVehicleWorld()&&<RoadVehicleDock world={world} player={me} languageMode={languageMode} disabled={!latest.current.active||hasActivityDialog} send={command=>{destination.current=null;walkingRoute.current=[];return room.current?.roadVehicleCommand(command)??false;}}/>}
                     {!dimension&&LANDMARKS.some(l=>Math.hypot(l.x-(me.position3D?.x??me.x),l.z-(me.position3D?.z??me.y))<Math.max(l.width,l.depth)/2+6)&&<button className="rpg-landmark-action" {...multiTouchAction(()=>room.current?.send({type:'voxel-landmark'}))}>🧭 {trans('調べる',languageMode)}</button>}

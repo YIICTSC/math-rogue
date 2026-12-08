@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - chatgpt/code-lab-modal-directions
+      - codex/code-lab-world-chat-c
 permissions:
   contents: read
 jobs:
@@ -41,3 +42,4 @@ jobs:
           for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
           node scripts/test-rpg-code-lab-modal.mjs
+          node scripts/test-rpg-code-lab-world-chat-browser.mjs
