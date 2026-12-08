@@ -29,6 +29,7 @@ import {checkAirRoute,type AirResult} from './islandAirportActions';
 import {IslandTownHall} from './IslandTownHall';
 import {TOWN_SITE,TOWN_NAME,sameTownJournal,type TownIdea} from './islandTownHallData';
 import {saveTownIdea,type TownResult} from './islandTownHallActions';
+import {advanceTownOuting,type OutingResult} from './islandTownOutingActions';
 import {IslandHotSpring} from './IslandHotSpring';
 import {SPRING_SITE,SPRING_NAME,sameSpringJournal,type SpringStep} from './islandSpringData';
 import {checkSpringStep,finishSpring,type SpringAnswers,type SpringResult} from './islandSpringActions';
@@ -133,6 +134,8 @@ import {drawIslandWaterfallMark} from './islandWaterfallMap';
 import {islandChannelWaterfall,sameWaterfallPoint,type IslandWaterfallView} from './islandWaterfall';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {IslandProduceShippingPanel} from './IslandProduceShippingPanel';
+import {IslandMarketHarvestBoard} from './IslandMarketHarvestBoard';
+import {IslandDiningTheme} from './IslandDiningTheme';
 import {prepareProduceShipping,type ProduceShippingAction,type ProduceShippingTicket} from './islandProduceShipping';
 import {sameProduceParcel} from './islandProduceShippingData';
 import {completeWinterResidentEvent,type WinterResidentTicket} from './islandWinterResidentEvent';
@@ -144,6 +147,8 @@ import {canUseIslandFieldStation,islandFieldStations,islandFieldStationWorld} fr
 import {IslandLearningBoard} from './IslandLearningBoard';
 import {IslandLearningBoardVisual} from './IslandLearningBoardVisual';
 import {islandDesignFlagKey,loadIslandDesignFlag} from './islandDesignFlagData';
+import {loadIslandDesign} from './islandDesignCanvasData';
+import {validPathInlay} from './islandPathInlays';
 import {collectIslandSeasonalPickup,getIslandSeasonalPickups,nearbyIslandSeasonalPickup,SEASONAL_PICKUP_ITEMS,type IslandSeasonalKind} from './islandSeasonalPickups';
 import {isStaleIslandSeasonalLedger} from './islandSeasonalLedger';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -238,11 +243,8 @@ import './island.css';
 
 type Mode='real'|'play';
 type Panel='neighborHome'|'harbor'|'salon'|'clothes'|'resort'|'supermarket'|'fair'|'airport'|'townHall'|'hotSpring'|'camp'|'seedShop'|'construction'|'terrainPlan'|'weatherLab'|'cinema'|'tailor'|'retailFurniture'|'retailGrocery'|'windHall'|'park'|'school'|'gym'|'district'|'sky'|'library'|'design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'greenhouse'|'bank'|'post'|'cafe'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation'|'bakery'|'lunch'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'channel'|'outdoor'|'highlands';
-const PRESETS=[
- {seed:'sunrise-mile',ja:'あさひ湾',en:'Sunrise Cove',hint:['海辺から歩きやすい入り江','An easygoing coast by the bay','うみべを あるきやすい いりえ']},
- {seed:'ribbon-river',ja:'リボン川',en:'Ribbon River',hint:['橋を渡って川の両岸を探索','Explore both banks across the bridge','はしを わたって かわを たんけん']},
- {seed:'clover-shores',ja:'クローバー浜',en:'Clover Shore',hint:['木立と海の景色を楽しむ島','A shore with woods and open sea','きと うみの けしきを たのしむ しま']},
-] as const;
+// New saves share one layout. Saved slots keep their own seed and geometry.
+const NEW_ISLAND_SEED='ribbon-river';
 const ART='sprites/mini-game-titles/gakuro-island-hero.webp';
 const NEIGHBOR_HOMES=[
  ['house-1','こむぎの家','Komugi’s home','こむぎの いえ'],
@@ -252,7 +254,7 @@ const NEIGHBOR_HOMES=[
 ] as const;
 type WorkshopSubpanel='district'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation';
 const isWorkshopSubpanel=(p:Panel|null):p is WorkshopSubpanel=>p==='district'||p==='orchard'||p==='flowerGarden'||p==='lodgeMove'||p==='consultation';
-const INTERIOR_PANELS=new Set<Panel>(['neighborHome','workshop','harbor','salon','clothes','resort','supermarket','fair','airport','townHall','hotSpring','camp','seedShop','weatherLab','cinema','tailor','retailFurniture','retailGrocery','windHall','park','school','gym','sky','library','home','lodge','market','museum','greenhouse','bakery','lunch','kitchen','villa','cafe','post','bank']);
+const INTERIOR_PANELS=new Set<Panel>(['neighborHome','workshop','harbor','salon','clothes','resort','supermarket','fair','airport','townHall','hotSpring','camp','seedShop','weatherLab','cinema','tailor','retailFurniture','retailGrocery','windHall','park','school','gym','sky','library','home','lodge','market','museum','greenhouse','bakery','lunch','kitchen','villa','cafe','post','bank','orchard']);
 const FACILITY_PANEL:Record<IslandFacilityId,Panel>={
  [SALON]:'salon',[CLOTHES]:'clothes',[RESORT_SITE]:'resort',[SUPER_SITE]:'supermarket',[FAIR_SITE]:'fair',[AIR_SITE]:'airport',[TOWN_SITE]:'townHall',[SPRING_SITE]:'hotSpring',[CAMP_SITE]:'camp',[SEED_SHOP]:'seedShop','facility-weather-lab':'weatherLab','facility-cinema':'cinema','facility-tailor':'tailor','facility-furniture':'retailFurniture','facility-grocery':'retailGrocery',
  'facility-wind-hall':'windHall',
@@ -504,9 +506,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  useRecentMiniGameGameplay(phase === 'field');
  const [mode,setMode]=useState<Mode>('real');
- const [seed,setSeed]=useState<string>(PRESETS[0].seed);
  const [tentSite,setTentSite]=useState<IslandPoint>();
- const tentPreview=useMemo(()=>getIslandForState({seed,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),[seed]);
+ const tentPreview=useMemo(()=>getIslandForState({seed:NEW_ISLAND_SEED,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),[]);
  const tentSites=useMemo(()=>islandInitialHomeSites(tentPreview),[tentPreview]);
  const selectedTent=tentSites.find(p=>p.x===tentSite?.x&&p.z===tentSite?.z)??tentSites[0];
  const [islandName,setIslandName]=useState('');
@@ -612,6 +613,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const pathHistory=useRef(createIslandPathHistory());
  const [pathStencil,setPathStencil]=useState<IslandPathStencil>([]);
  const [pathTarget,setPathTarget]=useState<IslandPoint|null>(null),[pathTool,setPathTool]=useState<IslandPathTool>('stone');
+ const [pathDesign,setPathDesign]=useState<string>(),[usePathDesign,setUsePathDesign]=useState(false);
  const [confirmHomeUpgrade,setConfirmHomeUpgrade]=useState(false);
  const [homeSession,setHomeSession]=useState<HomeSession|null>(null);
  const [neighborHome,setNeighborHome]=useState(0);
@@ -656,8 +658,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const resetPose=useCallback(()=>{movement.current=null;setPose(null);},[]);
  const clearControls=useCallback(()=>{pressed.current.clear();touchVector.current={x:0,z:0};padVector.current={x:0,z:0};},[]);
  const setStickVector=useCallback((x:number,z:number)=>{touchVector.current={x,z};},[]);
- const world=useMemo(()=>state?islandFieldStationWorld(state):getIslandForState({seed,shopLayout:'south-one'}),
-   [seed,state?.seed,state?.homeSite,state?.shopLayout,state?.districtLayout,state?.facilityConstruction,state?.campusSite,state?.parkSite,state?.windHallSite,state?.retailSite,state?.tailorSite,state?.cinemaSite,state?.weatherLabSite,state?.customBridges,state?.customPaths,state?.customPonds,state?.customChannel]);
+ const world=useMemo(()=>state?islandFieldStationWorld(state):getIslandForState({seed:NEW_ISLAND_SEED,shopLayout:'south-one'}),
+   [state?.seed,state?.homeSite,state?.shopLayout,state?.districtLayout,state?.facilityConstruction,state?.campusSite,state?.parkSite,state?.windHallSite,state?.retailSite,state?.tailorSite,state?.cinemaSite,state?.weatherLabSite,state?.customBridges,state?.customPaths,state?.customPonds,state?.customChannel]);
  const channelTiles=channelFill?(state?.customChannel??[]):channelSelection;
  const waterfall=useMemo(()=>islandChannelWaterfall(state?.customChannel,state?.customWaterfall),[state?.customChannel,state?.customWaterfall]);
  const waterfallPlan=useMemo(()=>fallDraft&&islandChannelWaterfall(state?.customChannel,fallDraft.end),[state?.customChannel,fallDraft]);
@@ -718,8 +720,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
  const houseBuilt=state?.homeLevel===1;
- const pathLayout=useMemo(()=>state?islandPaths(state):[],[state?.seed,state?.customPaths]);
- const pathTargetValid=state&&pathTarget&&panel==='paths'?previewIslandPath(state,pathTarget,pathTool==='remove'?null:pathTool,true):null;
+ const pathLayout=useMemo(()=>state?islandPaths(state):[],[state?.seed,state?.customPaths,state?.pathInlays]);
+ const pathTargetValid=state&&pathTarget&&panel==='paths'?previewIslandPath(state,pathTarget,pathTool==='remove'?null:pathTool,true,usePathDesign&&pathTool!=='remove'?pathDesign:undefined):null;
  const pathCursor=pathTarget&&pathTargetValid?{...pathTarget,style:pathTool,valid:Boolean(state&&!isIslandPondTile(state,pathTarget)&&!isIslandChannelTile(state,pathTarget)&&!isIslandOutdoorOccupied(state,pathTarget)&&!isIslandHighlandTile(state,pathTarget)&&(pathTargetValid.code==='placeable'||pathTargetValid.code==='removable'))}:undefined;
  const homeAnchor=state?homeEntrance(state):undefined;
  const canOpenMail=Boolean(state&&!cast&&!dive&&mailboxAvailable(state));
@@ -1370,6 +1372,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(saved==='done'&&sound)audioService.playSound('select');
    return saved==='done'?result.code:saved;
  };
+ const playTownOuting=(p:IslandPoint,key:string):OutingResult=>{
+   const base=current.current;
+   if(!base||phase!=='field'||(panel!=='windHall'&&panel!=='park')||studyAt.current!==null||facilityNotesOpen||castRef.current||diveRef.current)return 'unavailable';
+   const result=advanceTownOuting(base,panel==='park'?'facility-park':'facility-wind-hall',p,key);if(!result.next)return result.code;
+   const saved=commitCivicChange(base,result.next,s=>sameTownJournal(s.townJournal,base.townJournal));
+   if(saved==='done'&&sound&&panel==='park')audioService.playSound('select');
+   return saved==='done'?result.code:saved;
+ };
  const actAtSpring=(p:IslandPoint,key:string,step:SpringStep,v:string,answers:SpringAnswers):SpringResult=>{
    const base=current.current;
    if(!base||phase!=='field'||panel!=='hotSpring'||studyAt.current!==null||castRef.current||diveRef.current)return 'unavailable';
@@ -1741,10 +1751,18 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      L('橋づくりを1つやり直しました。','Redid one bridge edit.','はしづくりを ひとつ やりなおしたよ。'));
  };
  const pondConflict=()=>L('池があるため、この場所は変更できません。','An existing pond prevents this change.','いけが あるから、ここは かえられないよ。');
+ const capturePathDesign=(base:IslandState)=>{
+   let design:string|undefined;
+   try{
+    const saved=loadIslandDesign(window.localStorage,base);
+    if(saved.code==='loaded'&&validPathInlay(saved.pixels))design=saved.pixels;
+   }catch{/* Browser storage may be disabled. Ordinary paving is still available. */}
+   setPathDesign(design);setUsePathDesign(false);
+ };
  const openTerrainPlan=()=>{
    const base=current.current;
    if(phase!=='field'||panel!=='map'||!base||bridgeBlocked(base)||!islandConstructionToolUnlocked(base.constructionTutorial,'terrainPlan'))return;
-   clearControls();resetPose();setMessage('');setPanel('terrainPlan');
+   capturePathDesign(base);clearControls();resetPose();setMessage('');setPanel('terrainPlan');
  };
  const changeTerrainPlan=(work:readonly TerrainPlanOp[]|'undo'|'redo')=>{
    const base=current.current;
@@ -1914,13 +1932,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const openPaths=()=>{
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current||!islandConstructionToolUnlocked(base.constructionTutorial,'paths'))return;
-   clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
+   capturePathDesign(base);clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
  };
  const changePathHistory=(action:'edit'|'paste'|'undo'|'redo',points?:readonly IslandPoint[])=>{
    const base=current.current;if(!base||panel!=='paths'||!pathTarget||studyAt.current!==null)return false;
    const history=pathHistory.current;
    const style=pathTool==='remove'?null:pathTool;
-   const operation=action==='paste'?pasteIslandPathStencil(base,history,pathStencil):action==='edit'?(points?editIslandPathBatch(base,history,points,style):editIslandPath(base,history,pathTarget,style)):
+   const design=style!==null&&usePathDesign?pathDesign:undefined;
+   const operation=action==='paste'?pasteIslandPathStencil(base,history,pathStencil):action==='edit'?(points?editIslandPathBatch(base,history,points,style,design):editIslandPath(base,history,pathTarget,style,design)):
      action==='undo'?undoIslandPath(base,history):redoIslandPath(base,history);
    const notices={
      placed:L('道を敷きました。','Path laid.','みちを つくったよ。'),
@@ -1941,7 +1960,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
      return true;
    }else{
-     const failure=operation.code==='locked-style'?L('案内所の暮らし相談で使えるようになります。','Unlock this style at the guide hall consultation.','あんないじょの くらしそうだんで つかえるように なるよ。'):
+     const failure=operation.code==='design-limit'?L('使える柄は24種類までです。','Up to 24 different designs can be used.','がらは 24しゅるいまで つかえるよ。'):
+       operation.code==='locked-style'?L('案内所の暮らし相談で使えるようになります。','Unlock this style at the guide hall consultation.','あんないじょの くらしそうだんで つかえるように なるよ。'):
        operation.code==='too-far'?L('対象のマスに近づいてください。','Move closer to the target tile.','その マスの そばに いこう。'):
        operation.code==='energy-full'||operation.code==='material-full'?L('持ち物やエネルギーに空きが必要です。','You need space for the refund.','もちものや エネルギーに あきが いるよ。'):
        L('今はこの操作をやり直せません。','This edit can’t be changed right now.','いまは この そうさを かえられないよ。');
@@ -2235,7 +2255,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const begin=()=>{
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
-   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
    const resetFrom=occupied&&confirmReset?occupied:undefined;
    if(!persistActiveSlot(next,undefined,resetFrom)){
      setSaveFailure(true);
@@ -2441,22 +2461,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    {phase==='setup'&&<main className="island-setup">
     <div className="island-setup-card">
      <button className="island-back" onClick={leave}><ArrowLeft size={17}/>{L('タイトルへ','Back to title','タイトルへ')}</button>
-     <h1>{L('住む島をえらぼう','Choose an island','すむ しまを えらぼう')}</h1>
-     <div className="island-presets" role="group" aria-label={L('島候補','Island choices','しまの こうほ')}>
-      {PRESETS.map(c=>{
-       const preview=getIslandForState({seed:c.seed,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()}),hall=preview.entities.find(entity=>entity.id==='hall'),shop=preview.entities.find(entity=>entity.id==='shop');
-       const gap=hall&&shop?Math.abs(hall.x-shop.x)+Math.abs(hall.z-shop.z):undefined;
-       return <button key={c.seed} aria-pressed={seed===c.seed} onClick={()=>{setSeed(c.seed);setTentSite(undefined);setConfirmReset(false);}}>
-        <IslandMap world={preview} title={lang===1?c.en:c.ja}/><strong>{lang===1?c.en:c.ja}</strong><small>{c.hint[lang]}</small>
-        {gap!==undefined&&<small className="island-preset-shop-gap" data-island-shop-gap={gap}>{L('案内所と商店の間隔：'+gap+'マス','Hall to shop: '+gap+' tiles','あんないじょと おみせ：'+gap+'マス')}</small>}
-       </button>;
-      })}
-     </div>
+     <h1>{L('島の暮らしをはじめよう','Start your island life','しまの くらしを はじめよう')}</h1>
+     <IslandTentSitePicker world={tentPreview} sites={tentSites} value={selectedTent} lang={lang} onChange={site=>{setTentSite(site);setConfirmReset(false);}}/>
      <div className="island-names">
       <label>{L('島の名前','Island name','しまの なまえ')}<input maxLength={24} value={islandName} placeholder={L('まなび島','Learning Isle','まなびしま')} onChange={e=>setIslandName(e.target.value)}/></label>
       <label>{L('プレイヤーの名前','Player name','プレイヤーの なまえ')}<input maxLength={20} value={playerName} placeholder={L('旅人','Traveler','たびびと')} onChange={e=>setPlayerName(e.target.value)}/></label>
      </div>
-     <IslandTentSitePicker world={tentPreview} sites={tentSites} value={selectedTent} lang={lang} onChange={site=>{setTentSite(site);setConfirmReset(false);}}/>
      <IslandHeroPicker lang={lang} value={avatar} onChange={id=>{setAvatar(id);setConfirmReset(false);}}/>
      {confirmReset&&<p role="alert">{L('この島のセーブを置き換えます。もう一度押すと確定します。','This replaces the save for this mode. Press again to confirm.','この モードの きろくを おきかえるよ。もういちど おしてね。')}</p>}
      <button className="island-primary" onClick={begin}>{confirmReset?L('新しい島に置き換える','Replace with new island','あたらしい しまに おきかえる'):L('島へ出発','Travel to the island','しまへ しゅっぱつ')}</button>
@@ -2466,7 +2476,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      reward={reward?.place==='bamboo'?reward:undefined} onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
    {phase==='field'&&!bambooTrip&&state&&conditions&&<>
       <IslandScene reward={!panel&&!study&&reward?.place==='field'?reward:undefined} world={world} fieldStations={dive?undefined:islandFieldStations(world)} islandFlagPixels={displayIslandFlag(customFlagPixels,shownCareFlag)} builtLodgeOrigin={builtLodgeOrigin} getVisitorPoses={visitorRoute&&!visitorPresentation.current.paused?getVisitorPoses:undefined} onVisitorPresented={visitorPresented} seasonalPickups={seasonalPickups} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} channel={state.customChannel} waterfall={waterfall} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
-        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} quietBackdrop={fullInterior||panel==='map'||panel==='terrainPlan'||panel==='inventory'||panel==='records'} paused={inGuideHall||panel==='harbor'||panel==='salon'||panel==='clothes'||panel==='resort'||panel==='supermarket'||panel==='fair'||panel==='airport'||panel==='townHall'||panel==='hotSpring'||panel==='camp'||panel==='seedShop'||panel==='weatherLab'||panel==='cinema'||panel==='tailor'||panel==='retailFurniture'||panel==='retailGrocery'||panel==='windHall'||panel==='park'||panel==='school'||panel==='gym'||panel==='district'||panel==='sky'||panel==='library'||panel==='museum'||panel==='home'||panel==='villa'||panel==='design'||panel==='greenhouse'||panel==='cafe'||panel==='orchard'||panel==='flowerGarden'||panel==='lodgeMove'||panel==='consultation'||panel==='bakery'||panel==='lunch'}
+        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} quietBackdrop={fullInterior||Boolean(study)||panel==='resident'||panel==='map'||panel==='terrainPlan'||panel==='inventory'||panel==='records'} paused={inGuideHall||panel==='market'||panel==='lodge'||panel==='harbor'||panel==='salon'||panel==='clothes'||panel==='resort'||panel==='supermarket'||panel==='fair'||panel==='airport'||panel==='townHall'||panel==='hotSpring'||panel==='camp'||panel==='seedShop'||panel==='weatherLab'||panel==='cinema'||panel==='tailor'||panel==='retailFurniture'||panel==='retailGrocery'||panel==='windHall'||panel==='park'||panel==='school'||panel==='gym'||panel==='district'||panel==='sky'||panel==='library'||panel==='museum'||panel==='home'||panel==='villa'||panel==='design'||panel==='greenhouse'||panel==='cafe'||panel==='orchard'||panel==='flowerGarden'||panel==='lodgeMove'||panel==='consultation'||panel==='bakery'||panel==='lunch'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
@@ -2546,7 +2556,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     <section className={'island-sheet'+(fullInterior?' island-interior-sheet':'')+(inGuideHall?' island-guide-hall-sheet':'')+(panel==='museum'?' island-museum-sheet':panel==='kitchen'?' island-kitchen-sheet':panel==='greenhouse'?' island-greenhouse-sheet':panel==='flowerGarden'?' island-flower-sheet':panel==='paths'?' island-path-sheet':(panel==='home'||panel==='villa')?' island-home-sheet':panel==='records'?' island-records-sheet':'')} data-island-interior={fullInterior?panel:undefined} inert={Boolean(study)} role="dialog" aria-modal="true" aria-label={panelTitle(panel)} data-gamepad-modal>
       <IslandDoorwayContext.Provider value={leaveThroughDoor}>
       <IslandFacilityNotesTarget.Provider value={notesTarget}>
-      <header data-facility-header={fullInterior||undefined}><p className="island-eyebrow">{(panel==='retailFurniture'||panel==='retailGrocery')?'EAST DISTRICT SHOPS':panel==='windHall'?'EAST DISTRICT MUSIC HALL':panel==='park'?'EAST DISTRICT PARK':panel==='museum'?'ISLAND MUSEUM':inGuideHall?'ISLAND HALL':fullInterior?'ISLAND INTERIOR':'ISLAND NOTEBOOK'}</p><h2>{inGuideHall?L('案内所','Resident services','あんないじょ'):panelTitle(panel)}{fullInterior&&state&&<span className="island-interior-avatar"><IslandIndoorPortrait avatar={state.avatar} lang={lang}/></span>}</h2>{fullInterior&&<span className="island-facility-note-action"><button type="button" data-island-facility-note-open aria-haspopup="dialog" aria-expanded={facilityNotesOpen} aria-label={L('施設の手帳','Facility notebook','しせつの てちょう')} onClick={()=>{clearControls();setNotebookPanel(panel);}}><BookOpen size={20}/></button></span>}<button ref={isWorkshopSubpanel(panel)?civicClose:undefined} autoFocus onClick={()=>{if(physicalInterior){closeFacility();return;}if(panel==='home'){closeHome();return;}if(panel==='lodge'){exitBuiltLodge();return;}if(panel==='visitor'){closeVisitorDialogue();return;}if(panel==='learningBoard'){closeLearningBoard();return;}if(isWorkshopSubpanel(panel)){backFromCivicCounter();return;}setMessage('');setPanel(null);}} aria-label={panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):fullInterior&&!inGuideHall?L('外へ出る','Go outside','そとへ でる'):panel==='records'?L('戻る','Back','もどる'):L('閉じる','Close','とじる')}>{fullInterior?<><ArrowLeft size={20}/>{L('外へ','Exit','そとへ')}</>:panel==='records'?L('戻る','Back','もどる'):'×'}</button></header>
+      <header data-facility-header={fullInterior||undefined}><p className="island-eyebrow">{(panel==='retailFurniture'||panel==='retailGrocery')?'EAST DISTRICT SHOPS':panel==='windHall'?'EAST DISTRICT MUSIC HALL':panel==='park'?'EAST DISTRICT PARK':panel==='museum'?'ISLAND MUSEUM':inGuideHall?'ISLAND HALL':fullInterior?'ISLAND INTERIOR':'ISLAND NOTEBOOK'}</p><h2>{inGuideHall?L('案内所','Resident services','あんないじょ'):panelTitle(panel)}{fullInterior&&state&&<span className="island-interior-avatar"><IslandIndoorPortrait avatar={state.avatar} lang={lang}/></span>}</h2>{fullInterior&&<span className="island-facility-note-action"><button type="button" data-island-facility-note-open aria-haspopup="dialog" aria-expanded={facilityNotesOpen} aria-label={L('施設の手帳','Facility notebook','しせつの てちょう')} onClick={()=>{clearControls();setNotebookPanel(panel);}}><BookOpen size={20}/></button></span>}<button ref={isWorkshopSubpanel(panel)?civicClose:undefined} autoFocus onClick={()=>{if(physicalInterior){closeFacility();return;}if(panel==='home'){closeHome();return;}if(panel==='lodge'){exitBuiltLodge();return;}if(panel==='visitor'){closeVisitorDialogue();return;}if(panel==='learningBoard'){closeLearningBoard();return;}if(isWorkshopSubpanel(panel)){backFromCivicCounter();return;}setMessage('');setPanel(null);}} aria-label={panel==='orchard'?L('工作台に戻る','Return to workshop','こうさくだいに もどる'):panel==='museum'?L('島へ出る','Leave museum','しまへ でる'):fullInterior&&!inGuideHall?L('外へ出る','Go outside','そとへ でる'):panel==='records'?L('戻る','Back','もどる'):L('閉じる','Close','とじる')}>{fullInterior?<><ArrowLeft size={20}/>{panel==='orchard'?L('戻る','Back','もどる'):L('外へ','Exit','そとへ')}</>:panel==='records'?L('戻る','Back','もどる'):'×'}</button></header>
       {phase==='field'&&!fullInterior&&panel!=='neighborHome'&&panel!=='harbor'&&panel!=='salon'&&panel!=='clothes'&&panel!=='resort'&&panel!=='supermarket'&&panel!=='fair'&&panel!=='airport'&&panel!=='townHall'&&panel!=='hotSpring'&&panel!=='camp'&&panel!=='seedShop'&&panel!=='weatherLab'&&panel!=='cinema'&&panel!=='tailor'&&panel!=='retailFurniture'&&panel!=='retailGrocery'&&panel!=='windHall'&&panel!=='park'&&panel!=='school'&&panel!=='gym'&&panel!=='construction'&&panel!=='district'&&panel!=='sky'&&panel!=='library'&&panel!=='museum'&&panel!=='lodge'&&panel!=='visitor'&&panel!=='resident'&&panel!=='villa'&&panel!=='home'&&panel!=='mail'&&panel!=='paths'&&panel!=='bridges'&&panel!=='ponds'&&panel!=='terrainPlan'&&panel!=='channel'&&panel!=='outdoor'&&panel!=='highlands'&&panel!=='learningBoard'&&panel!=='kitchen'&&panel!=='greenhouse'&&panel!=='bank'&&panel!=='post'&&panel!=='cafe'&&panel!=='orchard'&&panel!=='flowerGarden'&&panel!=='lodgeMove'&&panel!=='consultation'&&panel!=='bakery'&&panel!=='lunch'&&<nav aria-label="Island notebook">{(['inventory','map','residents','fish','insects','sea','fossils','records','settings'] as const).map(p=><button key={p} aria-pressed={p===panel} onClick={()=>setPanel(p)}>{panelTitle(p)}</button>)}
        {state&&!cast&&!dive&&<button type="button" ref={designEntryButton} data-island-design-open onClick={()=>{
          if(studyAt.current!==null||castRef.current||diveRef.current||current.current?.bambooExpedition.active)return;
@@ -2634,10 +2644,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='cinema'&&state&&<IslandCinema state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onScreen={actInCinema}/>}
       {panel==='tailor'&&state&&<IslandTailor sound={sound} state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)} onFit={actInTailor}/>}
       {(panel==='retailFurniture'||panel==='retailGrocery')&&state&&<IslandRetail sound={sound} key={panel} lowQuality={lowQuality} facility={panel==='retailFurniture'?'facility-furniture':'facility-grocery'} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onPurchase={actInRetail} onBack={closeFacility}/>}
-      {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onBack={closeFacility}/>}
-      {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onBack={closeFacility}/>}
+      {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
+      {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
-      {panel==='museum'&&state&&<IslandMuseum onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
+      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
@@ -2647,7 +2657,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         canUndo={canUndoIslandBridge(bridgeHistory.current)} canRedo={canRedoIslandBridge(bridgeHistory.current)} onUndo={()=>editBridge('undo')} onRedo={()=>editBridge('redo')}/>
       </>}
       {panel==='construction'&&state&&<IslandFacilityConstruction state={state} lang={lang} onBuild={buildFacility} onBack={()=>{setMessage('');setPanel('workshop');}}/>}
-      {panel==='terrainPlan'&&state&&<IslandTerrainPlan state={state} lang={lang} history={terrainPlanHistory.current} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
+      {panel==='terrainPlan'&&state&&<IslandTerrainPlan state={state} lang={lang} design={pathDesign} history={terrainPlanHistory.current} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
        notice={message} onApply={changeTerrainPlan} onStudy={openStudy} onBack={()=>{setMessage('');setPanel('map');}}/>}
       {panel==='ponds'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('ponds')} ponds={state.customPonds} pondPreview={pondSelection}/>
@@ -2694,9 +2704,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={()=>{if(outdoorAction)changeOutdoorHistory(outdoorAction);}}
         onCancel={()=>{setOutdoorDirection(null);setMessage('');}} onBack={()=>{setOutdoorDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
       </>}
-      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
+      {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} design={pathDesign} useDesign={usePathDesign} onDesignToggle={()=>{setUsePathDesign(v=>!v);setMessage('');}} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='flowerGarden'&&state&&<IslandFlowerGarden state={state} lowQuality={lowQuality} lang={lang} onAction={actInFlowerGarden} onBack={backFromCivicCounter}/>}
-      {panel==='orchard'&&state&&<IslandOrchard reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
+      {panel==='orchard'&&state&&<IslandOrchard lowQuality={lowQuality} controlsPaused={Boolean(study||facilityNotesOpen)} reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
       {panel==='cafe'&&state&&<IslandCafe state={state} lang={lang} lowQuality={lowQuality} sound={sound} studyOpen={Boolean(study||facilityNotesOpen)} onServe={serveAtCafe} onBack={closeFacility}/>}
       {panel==='post'&&state&&<IslandPostOffice state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy} onBack={closeFacility}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
@@ -2723,7 +2733,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         if(saved&&crop&&count>0)setFarmHarvestReceipt({crop,count});
        }}/>}
       {panel==='bank'&&state&&<IslandBank state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onApply={saveBankTransfer} onBack={closeFacility}/>}
-      {panel==='greenhouse'&&state&&<IslandGreenhouse reward={reward?.place==='greenhouse'?reward:undefined} state={state} lang={lang} crops={farmOptions} notice={message}
+      {panel==='greenhouse'&&state&&<IslandGreenhouse reward={reward?.place==='greenhouse'?reward:undefined} state={state} lang={lang} crops={farmOptions} notice={message} sound={sound}
        paused={Boolean(study||facilityNotesOpen||cast||dive||bambooTrip)} lowQuality={lowQuality} onStudy={openStudy}
        onLeave={closeFacility}
        onBuild={()=>{if(panel==='greenhouse')useFarm(buildIslandGreenhouse,GREENHOUSE_COST.energy);}}
@@ -2799,17 +2809,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='market'&&state&&<div className="island-market-facility">
        <IslandWalkingFoyer kind="market" state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality}/>
        <IslandFacilityNotes><p>{L('種と食材を買ったり、島で集めたものを売ったりできます。','Buy seeds and ingredients or sell what you gathered on the island.','たねや ざいりょうを かったり、しまの ものを うったり できるよ。')}</p></IslandFacilityNotes>
-       <div className="island-market-services"><IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} rows={[
+       <div className="island-market-services"><IslandDiningTheme kind="islandMarket" lang={lang} enabled={sound&&!study&&!facilityNotesOpen}/>
+       <IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} rows={[
         {id:'seeds',label:L('種を買う','Buy seeds','たねを かう'),icon:<Sprout size={16}/>},
         {id:'pantry',label:L('食材を買う','Buy ingredients','ざいりょうを かう'),icon:<CookingPot size={16}/>},
         {id:'sell',label:L('持ち物を売る','Sell items','もちものを うる'),icon:<Coins size={16}/>},
         {id:'meals',label:L('料理を売る','Sell meals','りょうりを うる'),icon:<CookingPot size={16}/>},
         {id:'ship',label:L('作物を出荷','Ship crops','さくもつを しゅっか'),icon:<Sprout size={16}/>},
+        {id:'harvest-board',label:L('島の旬だより','Island harvest board','しまの しゅんだより'),icon:<Sprout size={16}/>},
        ]}>{category=>category===0?
         <ul className="island-list">{CROP_IDS.map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}<button data-farm-buy={id} onClick={()=>useFarm(s=>buyCropSeed(s,id))}>{L('種を買う','Buy seed','たねを かう')} · {CROP_CATALOG[id].seedPrice}</button></li>)}</ul>:
         category===1?<IslandPantryShelf state={state} lang={lang} onBuy={applyPantryPurchase}/>:
         category===3?<IslandMealSale state={state} lang={lang} itemName={item} onSell={applyMealSale}/>:
         category===4?<IslandProduceShippingPanel state={state} lang={lang} onApply={applyProduceShipment}/>:
+        category===5?<IslandMarketHarvestBoard state={state} lang={lang} onApply={applyProduceShipment}/>:
         <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
          const count=state.inventory[id as Item]??0;if(count<=0||isIslandDish(id)||id===UNASSESSED_FOSSIL||id==='studyDesk'||id===HOME_DINING_TABLE||id===HOME_BED_ITEM)return null;
          return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;
@@ -2825,8 +2838,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='consultation'&&state&&<IslandConsultation state={state} lang={lang} onStamp={stampConsultation} onBack={backFromCivicCounter}/>}
       {panel==='district'&&state&&<IslandDistrictPlanner state={state} lang={lang} history={districtHistory.current} onMove={moveDistrict} onBack={backFromCivicCounter}/>}
       {panel==='lodgeMove'&&state&&<IslandLodgeMove state={state} lang={lang} lowQuality={lowQuality} history={lodgeMoveHistory.current} onMove={moveBuiltLodge} onBack={backFromCivicCounter}/>}
-      {panel==='lodge'&&state&&<IslandWalkingFoyer kind="lodge" state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality}/>}
       {panel==='lodge'&&state&&<IslandLodgeAtHall lang={lang} avatar={state.avatar} lowQuality={lowQuality} onExit={exitBuiltLodge}
+       lodgeState={state} lodgePaused={Boolean(study||facilityNotesOpen)}
        guestStay={<IslandLodgeStayPanel lang={lang} receipt={islandLodgeStayReceipt(state,lodgeView)} latest={state.lodgeStay} history={state.lodgeStayHistory} onStay={stayAtBuiltLodge} souvenir={lodgePostcardOffer(state,lodgeView)} onSouvenir={takeLodgePostcard}/>}/>}
       {panel==='map'&&<>{state&&<IslandConstructionLesson state={state} lang={lang} view="map"/>}<div className="island-facility-legend">
        <h3>{L('東の施設エリア','East district','ひがしの しせつ エリア')}</h3>

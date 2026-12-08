@@ -1,3 +1,4 @@
+import {PathInlayToggle} from './PathInlayToggle';
 import {consultationPathRequirement,hasConsultationPath} from './islandConsultationData';
 import {isIslandChannelTile} from './islandChannel';
 import React,{useState} from 'react';
@@ -13,28 +14,29 @@ import type {IslandPathStencil} from './islandPathStencil';
 import './islandPathPanel.css';
 
 export type IslandPathTool=PathStyle|'remove';
-type Props={state:IslandState;target:IslandPoint;tool:IslandPathTool;lang:0|1|2;notice:string;onTarget:(p:IslandPoint)=>void;onTool:(tool:IslandPathTool)=>void;onConfirm:()=>void;onBatchConfirm:(points:readonly IslandPoint[])=>boolean;stencil:IslandPathStencil;onCopy:(s:IslandPathStencil)=>void;onPaste:()=>boolean;onStudy:()=>void;canUndo:boolean;canRedo:boolean;onUndo:()=>void;onRedo:()=>void};
+type Props={state:IslandState;target:IslandPoint;tool:IslandPathTool;lang:0|1|2;design?:string;useDesign:boolean;onDesignToggle:()=>void;notice:string;onTarget:(p:IslandPoint)=>void;onTool:(tool:IslandPathTool)=>void;onConfirm:()=>void;onBatchConfirm:(points:readonly IslandPoint[])=>boolean;stencil:IslandPathStencil;onCopy:(s:IslandPathStencil)=>void;onPaste:()=>boolean;onStudy:()=>void;canUndo:boolean;canRedo:boolean;onUndo:()=>void;onRedo:()=>void};
 const directions=[{x:0,z:-1,place:2,Icon:ArrowUp,names:['上','North','うえ']},{x:-1,z:0,place:4,Icon:ArrowLeft,names:['左','West','ひだり']},
  {x:0,z:0,place:5,Icon:Footprints,names:['足元','Here','あしもと']},{x:1,z:0,place:6,Icon:ArrowRight,names:['右','East','みぎ']},
  {x:0,z:1,place:8,Icon:ArrowDown,names:['下','South','した']}];
 const diagonal=[{x:-1,z:-1,place:1,Icon:ArrowLeft,names:['左上','NW','ひだりうえ']},{x:1,z:-1,place:3,Icon:ArrowUp,names:['右上','NE','みぎうえ']},
  {x:-1,z:1,place:7,Icon:ArrowDown,names:['左下','SW','ひだりした']},{x:1,z:1,place:9,Icon:ArrowRight,names:['右下','SE','みぎした']}];
-export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,onConfirm,onBatchConfirm,stencil,onCopy,onPaste,onStudy,canUndo,canRedo,onUndo,onRedo}:Props){
+export function IslandPathPanel({state,target,tool,lang,design,useDesign,onDesignToggle,notice,onTarget,onTool,onConfirm,onBatchConfirm,stencil,onCopy,onPaste,onStudy,canUndo,canRedo,onUndo,onRedo}:Props){
  const [showStencil,setShowStencil]=useState(Boolean(stencil.length));
  const [batch,setBatch]=useState(false),[selected,setSelected]=useState<IslandPoint[]>([]);
  const idOf=(p:IslandPoint)=>p.x+','+p.z;
  const contains=(p:IslandPoint)=>selected.some(q=>idOf(q)===idOf(p));
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
  const pond=isIslandPondTile(state,target),channel=isIslandChannelTile(state,target),outdoor=isIslandOutdoorOccupied(state,target),highland=isIslandHighlandTile(state,target);
- const shape=tool==='remove'?null:tool,preview=previewIslandPath(state,target,shape),ready=!pond&&!channel&&!outdoor&&!highland&&(preview.code==='placeable'||preview.code==='removable');
+ const shape=tool==='remove'?null:tool,inlay=shape&&useDesign?design:undefined,preview=previewIslandPath(state,target,shape,false,inlay),ready=!pond&&!channel&&!outdoor&&!highland&&(preview.code==='placeable'||preview.code==='removable');
  const label=outdoor?L('屋外設備には道を敷けません。','A fixture occupies this tile.','そとの どうぐが ある マスには みちを つくれないよ。'):pond?L('池には道を敷けません。','You cannot lay a path in a pond.','いけには みちを つくれないよ。'):preview.code==='placeable'?L('この場所に道を敷けます。','You can lay a path here.','ここに みちを つくれるよ。'):
   preview.code==='removable'?L('ここの道をはがせます。','You can remove this path.','ここの みちを はがせるよ。'):
   preview.code==='no-material'?L('材料が1個必要です。','You need one material.','ざいりょうが ひとつ いるよ。'):
   preview.code==='need-energy'?L('エネルギーが足りません。','Not enough energy.','エネルギーが たりないよ。'):
   preview.code==='already-paved'?L('ここには道があります。','There is already a path here.','ここには みちが あるよ。'):
+  preview.code==='design-limit'?L('使える柄は24種類までです。','Up to 24 different designs can be used.','がらは 24しゅるいまで つかえるよ。'):
   preview.code==='no-path'?L('ここに道はありません。','There is no path here.','ここに みちは ないよ。'):
   L('この場所の地面は変えられません。','You can’t change this spot.','この ばしょは かえられないよ。');
- const groupPreview=batch&&selected.length?editIslandPathBatch(state,createIslandPathHistory(),selected,shape):null;
+ const groupPreview=batch&&selected.length?editIslandPathBatch(state,createIslandPathHistory(),selected,shape,inlay):null;
  const groupReady=groupPreview?.code==='placed'||groupPreview?.code==='removed';
  const batchLabel=!selected.length?L('足元を中心に、3×3マスから選んでください。','Choose from the 3×3 grid around you.','あしもとを まんなかに、3×3マスから えらぼう。'):
    groupReady?L('選んだマスをまとめて編集できます。','All selected tiles are ready.','えらんだ マスを まとめて かえられるよ。'):
@@ -52,6 +54,7 @@ export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,o
    {PATH_STYLE_IDS.map(t=><button type="button" key={t} data-path-tool={t} aria-pressed={t===tool} disabled={!hasConsultationPath(state.consultation,t)} onClick={()=>onTool(t)}>{PATH_STYLES[t].names[lang]}{!hasConsultationPath(state.consultation,t)&&<small> · {['暮らし相談','Consultation','くらしそうだん'][lang]} {consultationPathRequirement(t)}</small>}</button>)}
    <button type="button" data-path-tool="remove" aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}><Pickaxe size={15}/>{L('はがす','Remove','はがす')}</button>
   </div>
+  {tool!=='remove'&&<PathInlayToggle pixels={design} enabled={useDesign} onChange={onDesignToggle} lang={lang}/>}
   <div className="island-path-tools">
    <button type="button" data-path-batch aria-pressed={batch} onClick={()=>{setBatch(!batch);setSelected([]);onTarget(state.position);}}>
     {L('まとめて編集','Edit several tiles','まとめて かえる')}
@@ -61,7 +64,7 @@ export function IslandPathPanel({state,target,tool,lang,notice,onTarget,onTool,o
   <div className="island-path-layout">
    <div className="island-path-dirs" role="group" aria-label={L('場所を選ぶ','Choose a tile','ばしょを えらぶ')}>
     {(batch?[...directions,...diagonal].sort((a,b)=>a.place-b.place):directions).map(d=>{
-     const p={x:state.position.x+d.x,z:state.position.z+d.z},c=previewIslandPath(state,p,shape,batch).code;
+     const p={x:state.position.x+d.x,z:state.position.z+d.z},c=previewIslandPath(state,p,shape,batch,inlay).code;
      return <button type="button" style={{gridArea:`${Math.floor((d.place-1)/3)+1} / ${(d.place-1)%3+1}`}} key={d.place} data-path-target={p.x+','+p.z} data-path-position-ok={!isIslandPondTile(state,p)&&!isIslandChannelTile(state,p)&&!isIslandOutdoorOccupied(state,p)&&!isIslandHighlandTile(state,p)&&(c==='placeable'||c==='removable')} aria-pressed={batch?contains(p):target.x===p.x&&target.z===p.z} onClick={()=>{onTarget(p);if(batch)setSelected(old=>old.some(q=>idOf(q)===idOf(p))?old.filter(q=>idOf(q)!==idOf(p)):[...old,p]);}}><d.Icon size={17}/><small>{d.names[lang]}</small></button>;
     })}
    </div>

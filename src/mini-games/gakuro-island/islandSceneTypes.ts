@@ -33,7 +33,7 @@ export interface IslandSceneConditions {
 export interface IslandFarmMarker extends IslandScenePoint {
   id:string;stage:'empty'|'planted'|'sprout'|'ripe';crop?:string;wet?:boolean;
 }
-export interface IslandScenePath extends IslandScenePoint {style:PathStyle}
+export interface IslandScenePath extends IslandScenePoint {style:PathStyle;design?:string}
 export interface IslandPathCursor extends IslandScenePoint {valid:boolean;style:PathStyle|'remove'}
 export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
 export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number;style?:'stairs'}

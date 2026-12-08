@@ -22,3 +22,20 @@
 @media(max-width:480px){.island-path-stencil-body{grid-template-columns:1fr}.island-path-stencil-tiles [data-path-stencil-cell]{min-height:44px}}
 
 [data-island-terrain-plan] .island-path-tools button[aria-pressed=true]{background:#d5ecd7;border-color:#4d8e72}
+
+.island-terrain-landmark-tools{border-top:1px solid #cad5c0;margin:.35rem 0;padding-top:.2rem}
+.island-terrain-landmark-tools summary{width:fit-content;min-height:44px;padding:.58rem .7rem;cursor:pointer;border:1px solid #aec4ae;border-radius:.7rem;background:#e5efe1;color:#255949;font-weight:800}
+.island-terrain-landmark-tools[open] summary{margin-bottom:.25rem}
+
+.island-terrain-bridge-picker{display:flex;flex-wrap:wrap;align-items:center;gap:.33rem}
+.island-terrain-bridge-picker select{max-width:100%;min-height:44px}
+.island-terrain-bridge-span{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;margin:.33rem 0;color:#294940;font-size:.82rem}
+.island-terrain-bridge-span span{padding:.25rem .36rem;border-radius:.44rem;background:#e4ebd9}
+.island-terrain-bridge-span .island-terrain-bridge-water{background:#dceff2;color:#326977}
+@media(min-width:740px) and (min-height:620px){
+ .island-sheet:has([data-terrain-bridges][open]){width:min(760px,100%)}
+}
+
+.island-path-design-choice{display:flex;gap:.65rem;align-items:center;padding:.45rem .55rem;border:1px solid #a2bdf1;border-radius:.75rem;background:#edf5ff;margin:.3rem 0}
+.island-path-design-choice canvas{width:2.25rem;height:2.25rem;flex:0 0 auto;border-radius:.33rem;image-rendering:pixelated;background:#e1d7c9}
+.island-path-design-choice small{display:block;line-height:1.35;margin-top:.23rem}

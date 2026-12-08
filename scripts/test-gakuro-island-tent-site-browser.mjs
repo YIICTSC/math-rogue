@@ -15,8 +15,18 @@ const bundle=await build({stdin:{contents:`
  import {createRoot} from 'react-dom/client';
  import GakuroIsland from './src/mini-games/gakuro-island/GakuroIsland.tsx';
  import {GameMode} from './src/types.ts';
- import {createIsland,getIslandForState,writeIslandSave,ISLAND_SAVE_KEY} from './src/mini-games/gakuro-island/engine.ts';
+ import {createIsland,createIslandWithFacilityPlan,getIslandForState,islandInitialHomeSites,writeIslandSave,ISLAND_SAVE_KEY} from './src/mini-games/gakuro-island/engine.ts';
+ import {newFacilityConstruction} from './src/mini-games/gakuro-island/islandFacilityConstructionData.ts';
  import {islandFieldStations} from './src/mini-games/gakuro-island/islandFieldStations.ts';
+ window.stageLegacyStart=(seed)=>{
+  const map=getIslandForState({seed,shopLayout:'south-one',facilityConstruction:newFacilityConstruction()});
+  const homeSite=islandInitialHomeSites(map)[1];
+  if(!homeSite)throw Error('No older home slot');
+  const s=createIslandWithFacilityPlan({seed,homeSite,mode:'real',name:'Legacy '+seed,playerName:'QA'});
+  s.coins=31;s.inventory.wood=7;
+  localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave(s));
+  return {seed,homeSite:s.homeSite,position:s.position,coins:s.coins,wood:s.inventory.wood};
+ };
  window.stageFieldStation=(id)=>{
   const state=createIsland({seed:'ribbon-river',mode:'real',name:'QA',playerName:'QA'});
   const site=islandFieldStations(getIslandForState(state)).find(x=>x.id===id);
@@ -68,11 +78,12 @@ try{
   };
   await enter();
   await press(button('はじめから'));
-  const choices=page.getByRole('group',{name:'島候補'}).getByRole('button');
-  await press(choices.nth(i));
-  const pins=page.locator('[data-island-tent-pin]');
-  assert.equal(await pins.count(),8);
-  const selectable=pins.nth(2+i), coordinate=await selectable.getAttribute('data-island-tent-pin');
+  assert.equal(await page.getByRole('group',{name:'島候補'}).count(),0);
+  assert.equal(await page.locator('.island-tent-map').count(),1);
+  const pins=page.locator('[data-island-tent-pin]'),options=page.locator('[data-island-tent-option]');
+  assert.equal(await pins.count(),8);assert.equal(await options.count(),8);
+  const selectable=(i?options:pins).nth(2+i);
+  const coordinate=await selectable.getAttribute(i?'data-island-tent-option':'data-island-tent-pin');
   const [x,z]=coordinate.split(',').map(Number);
   await press(selectable);
   assert.equal(await selectable.getAttribute('aria-pressed'),'true');
@@ -85,7 +96,9 @@ try{
   const scene=page.locator('[data-island-scene]');
   assert.equal(await scene.getAttribute('data-island-home-anchor'),coordinate,'real renderer selects the chosen model anchor');
   assert.equal(await field.getAttribute('data-island-position'),x+','+(z+1),'spawn in front of tent');
-  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.homeSite),{x,z});
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
+  assert.equal(stored.seed,'ribbon-river','Every newly started spot uses one shared island layout');
+  assert.equal(stored.mode,'real');assert.deepEqual(stored.homeSite,{x,z});
   await page.screenshot({path:join(out,'home-base-'+i+'.png')});
   await press(page.getByRole('button',{name:'島のタイトルへ',exact:true}));
   await enter();
@@ -94,7 +107,36 @@ try{
   assert.equal(await scene.getAttribute('data-island-home-anchor'),coordinate);
   assert.equal(await field.getAttribute('data-island-position'),x+','+(z+1));
   assert.deepEqual(errors,[]);
-  console.log('PASS',view.width+'x'+view.height,'selected tent plot, real spawn, persisted coordinates, and reload');
+  console.log('PASS',view.width+'x'+view.height,'single shared island, selected tent plot, real spawn, and reload');
+  await press(button('島のタイトルへ'));
+  await page.locator('[data-island-phase=title]').waitFor();
+  const legacy=await page.evaluate(seed=>window.stageLegacyStart(seed),['sunrise-mile','ribbon-river','clover-shores'][i]);
+  await enter();
+  await press(button('はじめから'));
+  await press(page.locator('[data-island-tent-option]').nth(7));
+  await press(button('島へ出発'));
+  await page.getByRole('alert').filter({hasText:'置き換え'}).waitFor();
+  await press(button('タイトルへ'));
+  await press(page.getByRole('button',{name:/つづきから/}));
+  await field.waitFor();
+  const old=await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
+  assert.deepEqual({seed:old.seed,homeSite:old.homeSite,position:old.position,coins:old.coins,wood:old.inventory.wood},legacy,
+   'Cancelling a confirmed start prompt never replaces an older island or its tent, inventory or position');
+  assert.equal(await scene.getAttribute('data-island-home-anchor'),legacy.homeSite.x+','+legacy.homeSite.z);
+  await press(button('島のタイトルへ'));
+  await page.locator('[data-island-phase=title]').waitFor();
+  await press(button('練習の島'));
+  const practice=page.locator('[data-island-tent-option]').nth(1);
+  const practiceSite=await practice.getAttribute('data-island-tent-option');
+  await press(practice);await press(button('島へ出発'));await field.waitFor();
+  assert.equal(await scene.getAttribute('data-island-home-anchor'),practiceSite,'Practice uses the same starting picker');
+  const [px,pz]=practiceSite.split(',').map(Number);
+  assert.equal(await field.getAttribute('data-island-position'),px+','+(pz+1));
+  const slots=await page.evaluate(()=>[JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state,JSON.parse(localStorage.getItem('gakuro-island-save-v1:play')).state]);
+  assert.deepEqual({seed:slots[1].seed,mode:slots[1].mode,homeSite:slots[1].homeSite},{seed:'ribbon-river',mode:'play',homeSite:{x:px,z:pz}});
+  assert.deepEqual({seed:slots[0].seed,homeSite:slots[0].homeSite,position:slots[0].position,coins:slots[0].coins,wood:slots[0].inventory.wood},legacy,
+   'Practice must not modify the real island');
+  console.log('PASS',view.width+'x'+view.height,legacy.seed,'kept legacy position and tent after cancel; Practice uses the shared map');
   for(const id of ['board','mail']){
    const sheet=page.locator('.island-sheet');
    if(await sheet.isVisible())await press(sheet.locator('header button').first());

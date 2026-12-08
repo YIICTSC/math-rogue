@@ -1,3 +1,4 @@
+import {findPathInlay,MAX_PATH_INLAY_DESIGNS,replacePathInlay,withPathInlays} from './islandPathInlays';
 import {hasConsultationPath} from './islandConsultationData';
 import {isIslandChannelTile} from './islandChannel';
 import type {IslandPoint,IslandState} from './engine';
@@ -35,16 +36,16 @@ function reject(state:IslandState,history:IslandPathHistory,code:PathHistoryCode
 const protectedTile=(state:IslandState,p:IslandPoint)=>
   isIslandPondTile(state,p)||isIslandChannelTile(state,p)||isIslandOutdoorOccupied(state,p)||isIslandHighlandTile(state,p);
 
-export function editIslandPath(state:IslandState,history:IslandPathHistory,position:IslandPoint,style:string|null):PathHistoryResult {
-  return editIslandPathPlan(state,history,[{position,style}],false);
+export function editIslandPath(state:IslandState,history:IslandPathHistory,position:IslandPoint,style:string|null,design?:string):PathHistoryResult {
+  return editIslandPathPlan(state,history,[{position,style,design}],false);
 }
 
 // Stage the whole selection in memory and commit once in the caller. No failed
 // selection returns an intermediate state or partially consumes resources.
-export function editIslandPathBatch(state:IslandState,history:IslandPathHistory,positions:readonly IslandPoint[],style:string|null):PathHistoryResult {
-  return editIslandPathPlan(state,history,positions.map(position=>({position,style})));
+export function editIslandPathBatch(state:IslandState,history:IslandPathHistory,positions:readonly IslandPoint[],style:string|null,design?:string):PathHistoryResult {
+  return editIslandPathPlan(state,history,positions.map(position=>({position,style,design})));
 }
-type PathPlan=readonly Readonly<{position:IslandPoint;style:string|null}>[];
+type PathPlan=readonly Readonly<{position:IslandPoint;style:string|null;design?:string}>[];
 export function editIslandPathPlan(state:IslandState,history:IslandPathHistory,plan:PathPlan,square=true):PathHistoryResult {
   if(!ownerMatches(state,history.owner))return reject(state,history,'history-conflict');
   if(!plan.length||plan.length>ISLAND_PATH_BATCH_LIMIT||
@@ -52,9 +53,10 @@ export function editIslandPathPlan(state:IslandState,history:IslandPathHistory,p
      plan.some(({style})=>(style===null)!==(plan[0].style===null)))return reject(state,history,'invalid-batch');
   let candidate=state;
   const edits:PathEdit[]=[];
-  for(const {position,style} of plan){
+  for(const {position,style,design} of plan){
+    if(style===null&&design!==undefined)return reject(state,history,'invalid-design');
     if(protectedTile(candidate,position))return reject(state,history,'occupied');
-    const result=style===null?removeIslandPath(candidate,position,square):placeIslandPath(candidate,position,style,square);
+    const result=style===null?removeIslandPath(candidate,position,square):placeIslandPath(candidate,position,style,square,design);
     if((result.code!=='placed'&&result.code!=='removed')||!result.path)return reject(state,history,result.code,result.path);
     edits.push({kind:result.code,path:Object.freeze({...result.path})});
     candidate=result.state;
@@ -70,7 +72,7 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
   if(!entry)return reject(state,history,'no-history');
   // Apply recorded deltas to local copies. Reject the entire group if a current
   // point is blocked, stale, out of reach or cannot be charged/refunded.
-  let energy=state.energy,inventory=state.inventory;
+  let energy=state.energy,inventory=state.inventory,inlays=state.pathInlays;
   const customPaths={...state.customPaths};
   for(const {path,kind} of entry.edits){
     const issue=islandPathTargetIssue(state,path,entry.square);
@@ -79,7 +81,8 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
     const putting=undo?kind==='removed':kind==='placed';
     if(putting&&!hasConsultationPath(state.consultation,path.style))return reject(state,history,'locked-style',path);
     const expected=putting?undefined:path.style;
-    if(customPaths[path.id]!==expected)return reject(state,history,'history-conflict',path);
+    if(customPaths[path.id]!==expected||findPathInlay(inlays,path.id)!==(putting?undefined:path.design))return reject(state,history,'history-conflict',path);
+    if(putting&&path.design&&(inlays?.length??0)>=MAX_PATH_INLAY_DESIGNS&&!inlays?.some(entry=>entry.pixels===path.design))return reject(state,history,'design-limit',path);
     energy+=undo?ENERGY_PER_ACTION:-ENERGY_PER_ACTION;
     if(energy<0)return reject(state,history,'need-energy',path);
     if(!Number.isSafeInteger(energy))return reject(state,history,'energy-full',path);
@@ -92,11 +95,12 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
     }
     if(putting)customPaths[path.id]=path.style;
     else delete customPaths[path.id];
+    inlays=replacePathInlay(inlays,path.id,putting?path.design:undefined);
   }
   const next:IslandPathHistory=undo
     ?{owner:history.owner,past:history.past.slice(0,-1),future:[...history.future,entry]}
     :{owner:history.owner,past:[...history.past,entry],future:history.future.slice(0,-1)};
-  return {state:{...state,energy,inventory,customPaths},history:next,code:undo?'undone':'redone',path:entry.edits[0].path,count:entry.edits.length};
+  return {state:withPathInlays({...state,energy,inventory,customPaths},inlays),history:next,code:undo?'undone':'redone',path:entry.edits[0].path,count:entry.edits.length};
 }
 export const undoIslandPath=(state:IslandState,history:IslandPathHistory)=>replay(state,history,true);
 export const redoIslandPath=(state:IslandState,history:IslandPathHistory)=>replay(state,history,false);

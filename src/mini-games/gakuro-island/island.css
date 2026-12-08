@@ -29,12 +29,7 @@
 .island-setup-card{position:relative;width:min(830px,100%);border-radius:22px;padding:clamp(.7rem,2vw,1.45rem);background:#fff8e9f5;border:1px solid #c0e1c8;box-shadow:0 12px 42px #25463b85;}
 .island-setup-card .island-back{position:static;margin-bottom:.45rem;}
 .island-setup-card h1{font-size:clamp(1.25rem,4vw,2rem);margin-bottom:.55rem;}
-.island-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.6rem;}
-.island-presets button{display:grid;gap:3px;min-width:0;text-align:left;padding:5px;}
-.island-presets button[aria-pressed=true]{background:#d8efca;border-color:#348969;box-shadow:0 0 0 1px #55b18b;}
 .island-map{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:7px;background:#76b9bd;}
-.island-presets .island-map{max-height:115px;object-fit:cover;}
-.island-presets small{font-size:.7rem;line-height:1.15;}
 .island-names{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.5rem;}
 .island-names label{display:grid;gap:4px;min-width:0;}
 .island-names input{width:100%;padding:.5rem;border-radius:8px;border:1px solid #8faf97;background:white;}
@@ -83,7 +78,6 @@
  .island-title-menu .island-primary{grid-column:1/-1;}
  .island-title-menu button{min-height:38px;padding:.25rem .4rem;}
  .island-title-copy h1{font-size:clamp(1.45rem,5vw,2.8rem);margin:.25rem 0 .5rem;}
- .island-presets .island-map{max-height:75px;}
 }
 @media(prefers-reduced-motion:reduce){.gakuro-island .island-hero{animation:none;}}
 
@@ -186,8 +180,6 @@
  .island-interior-avatar,.island-interior-avatar img{height:1.55rem;width:1.55rem;}
 }
 
-.island-presets .island-map{object-fit:contain;}
-.island-preset-shop-gap{color:#33594d;font-weight:800;}
 /* One swipeable room rail keeps the walking stick on-screen on phones. */
 .gakuro-island .island-interior-sheet .island-museum-rooms{
  flex-wrap:nowrap;min-width:0;margin-bottom:0;overflow-x:auto;overscroll-behavior-inline:contain;

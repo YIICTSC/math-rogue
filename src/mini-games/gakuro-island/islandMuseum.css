@@ -61,3 +61,12 @@
 @media(max-width:420px){.island-museum-watch strong,.island-museum-watch button,.island-museum-direction [data-museum-watch-open]{font-size:.84rem;padding:.46rem .55rem}}
 
 .island-museum-wing{display:grid;min-width:0;gap:.45rem}.island-museum-wing-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .65rem}.island-museum-wing-tools button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px}.island-museum-wing-tools small{color:#36645a}
+
+.island-museum-tour{display:grid;gap:.65rem;padding:clamp(.55rem,2vw,1rem);max-width:48rem;margin:clamp(.15rem,2vh,.8rem) auto;background:#f4f4e7;border:1px solid #aec6ba;border-radius:1rem;color:#173e36}
+.island-museum-tour header{display:flex;align-items:center;gap:.63rem;padding:.55rem .65rem;background:#dceee5;border-radius:.7rem}
+.island-museum-tour header svg{flex:none;color:#27634e}
+.island-museum-tour h4{margin:0;font-size:1.21rem;color:#1c584c}
+.island-museum-tour header small{font-size:.72rem;font-weight:900;letter-spacing:.06em}
+.island-museum-tour p{margin:0 .13rem;line-height:1.45}
+.island-museum-tour-actions{display:flex;flex-wrap:wrap;gap:.42rem}
+.island-service-details .island-museum-tour-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;width:fit-content;min-height:44px}

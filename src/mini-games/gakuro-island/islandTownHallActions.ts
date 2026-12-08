@@ -17,6 +17,6 @@ export function saveTownIdea(s:IslandState,p:IslandPoint,key:string,idea:TownIde
  const plans={...s.townJournal?.plans};
  if(plans[today.season]===idea)return {code:'unchanged'};
  if(idea)plans[today.season]=idea;else delete plans[today.season];
- const townJournal=readTownJournal({version:1,plans});
+ const townJournal=readTownJournal({version:1,plans,outings:s.townJournal?.outings});
  return {code:'recorded',next:{...s,townJournal}};
 }

@@ -10,6 +10,7 @@ import {SPACE_PLANETS,SPACE_STANDS} from './museumSpaceData';
 import {CAFE_COUNTER,CAFE_FURNITURE} from './islandCafeActions';
 import {LUNCH_COUNTER,LUNCH_TABLES} from './islandLunchActions';
 import {BAKERY_STATIONS} from './islandBakeryActions';
+import {BAKERY_KEEPER,BAKERY_SHOWCASE} from './islandBakerySeason';
 import {WIND_BENCHES,WIND_STAGE} from './islandWindHallActions';
 import {WIND_NOTES} from './islandWindHallData';
 import {PARK_POND,PARK_SCATTER,PARK_STATION} from './islandParkActions';
@@ -171,16 +172,28 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
   const flame=tip('#ffe39b',oven.x+.029,.714,oven.z+.37,.133,.22,.073);
   const loaf=orb('#c57944',oven.x,.551,oven.z+.46,.39,.13,.22);
   const score=box('#ffd796',oven.x,.609,oven.z+.46,.2,.02,.03);score.rotation.y=.38;
-  const staff=[orb('#714c3f',2.02,1.04,.42,.44,.41,.38),orb('#e7b895',2.02,1.035,.54,.43,.34,.34),
-   orb('#8b7466',2.02,.68,.42,.45,.50,.41),box(white,2.02,.72,.63,.21,.23,.035),
-   orb('#fff0cf',2.02,1.282,.43,.48,.22,.43),...[-.082,.082].map(dx=>orb('#432d26',2.02+dx,1.073,.705,.04,.045,.025))];
-  [dough,ready,fire,flame,loaf,score,...staff].forEach(retain);
+  const k=BAKERY_KEEPER,d=BAKERY_SHOWCASE;
+  const staff=[orb('#714c3f',k.x,1.04,k.z-.06,.44,.41,.38),orb('#e7b895',k.x,1.035,k.z+.06,.43,.34,.34),
+   orb('#8b7466',k.x,.68,k.z-.06,.45,.50,.41),box(white,k.x,.72,k.z+.15,.21,.23,.035),
+   orb('#fff0cf',k.x,1.282,k.z-.05,.48,.22,.43),...[-.082,.082].map(dx=>orb('#432d26',k.x+dx,1.073,k.z+.225,.04,.045,.025))];
+  box('#a97657',d.x,.30,d.z,.64,.60,.48);
+  box('#edd4ab',d.x,.64,d.z,.72,.08,.56);
+  const samples=['#d96567','#efbf55','#d88949','#76a66a'].map((color,index)=>{
+   const tray=roll('#fff0cd',d.x,.714,d.z,.57,.034,.44);
+   const loaf=orb('#c88a4b',d.x,.815,d.z,index===3?.45:.36,.19,index===0?.34:.28);
+   const filling=orb(color,d.x,.88,d.z+.065,index===3?.36:.24,.073,.11);
+   const scores=[-.08,.08].map(x=>box('#ffe0a5',d.x+x,.90,d.z-.035,.021,.027,.11));
+   return [tray,loaf,filling,...scores];
+  });
+  [dough,ready,fire,flame,loaf,score,...staff,...samples.flat()].forEach(retain);
   return (active,progress)=>{
    const open=(progress&1)===1,stage=(progress>>1)&3,baked=(progress&8)!==0;
    cues.forEach((o,i)=>{o.visible=i===active;});
    dough.visible=stage===1;ready.visible=stage===2;
    fire.visible=open&&!baked;flame.visible=fire.visible;loaf.visible=baked;score.visible=baked;
    staff.forEach(o=>{o.visible=open;});
+   const showcase=progress>>4;
+   samples.forEach((group,i)=>{for(const part of group)part.visible=open&&showcase===i+1;});
   };
  }
  if(kind==='cafe'||kind==='lunch'){

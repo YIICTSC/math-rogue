@@ -1,9 +1,12 @@
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import type {Material,Texture,Object3D,WebGLRenderer} from 'three';
 import type {LodgeRoomTheme} from './islandLodgeThemes';
 import {assetUrl} from '../../utils/assetPaths';
+
+import type {IslandPoint} from './engine';
+import {LODGE_LOBBY_SEAT,LODGE_LOBBY_SOUVENIRS,lodgeLobbyWorld} from './islandLodgeLobby';
 
 export type LodgeScene='reception'|'room'|'site';
 const models={reception:'island-hotel-reception-counter.glb',room:'island-home-round-bed.glb',site:'island-hotel-seaside-inn.glb'} as const;
@@ -44,7 +47,11 @@ function Placeholder({scene,theme,avatar,lang}:{scene:LodgeScene;theme:LodgeRoom
  </svg>;
 }
 
-export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel,avatar,lang=0}:{scene:LodgeScene;avatar?:import("./islandHeroes").IslandAvatar;lang?:0|1|2;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string}){
+export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel,avatar,lang=0,walk,fallback}:{scene:LodgeScene;avatar?:import("./islandHeroes").IslandAvatar;lang?:0|1|2;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string;walk?:IslandPoint;fallback?:ReactNode}){
+ const walks=Boolean(walk);
+ const liveWalk=useRef(walk);liveWalk.current=walk;
+ const updateWalk=useRef<(()=>void)|null>(null);
+ useEffect(()=>{updateWalk.current?.();},[walk]);
  const host=useRef<HTMLDivElement>(null);
  const latest=useRef(theme);latest.current=theme;
  const updateTheme=useRef<((theme:LodgeRoomTheme)=>void)|null>(null);
@@ -70,9 +77,10 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
   const release=()=>{
    observer?.disconnect();observer=undefined;
    if(updateTheme.current===applyTheme){updateTheme.current=null;delete el.dataset.islandLodgeRenderedTheme;}
+   updateWalk.current=null;delete el.dataset.lodgeHeroStyle;delete el.dataset.lodgeHeroPose;
    for(const d of disposables)d.dispose();
    disposables.clear();
-   if(renderer){delete el.dataset.islandLodgeGuestbookModel;delete el.dataset.islandLodgePostcardModel;renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();renderer.domElement.remove();renderer=undefined;}
+   if(renderer){delete el.dataset.islandLodgeGuestbookModel;delete el.dataset.islandLodgePostcardModel;renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();renderer=undefined;}
   };
   const fail=()=>{if(!control.signal.aborted){setStatus('fallback');setPostcardReady(false);}control.abort();release();};
   const lost=(e:Event)=>{e.preventDefault();fail();};
@@ -88,6 +96,7 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
    renderer.domElement.addEventListener('webglcontextlost',lost);
    const world=new T.Scene(),camera=new T.OrthographicCamera(-1,1,.53,-.53,.01,18);
    if(scene==='site'){camera.position.set(3.6,3.0,5.4);camera.lookAt(0,.86,0);}
+   else if(walks){camera.position.set(3.65,6.5,9.2);camera.lookAt(0,.28,1.40);}
    else{camera.position.set(2.65,2.35,4);camera.lookAt(0,.48,0);}
    world.add(new T.HemisphereLight('#fff1de','#9eadb0',2.2));
    const key=new T.DirectionalLight('#fff4dc',2.15);key.position.set(3,5,4);world.add(key);
@@ -113,7 +122,26 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     disposables.add(geometry);disposables.add(mat);
     const mesh=new T.Mesh(geometry,mat);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
    };
-   piece(new T.BoxGeometry(3.25,.10,2.30),'#c6b391',0,-.07,0);
+   if(walks){
+    piece(new T.BoxGeometry(5.10,.12,4.38),'#d2b08a',0,-.08,1.08);
+    for(let i=0;i<8;i++)piece(new T.BoxGeometry(.63,.025,4.31),i%2?'#dcc29b':'#d2b78f',-2.20+i*.63,-.025,1.08);
+    piece(new T.BoxGeometry(1.64,.018,2.7),'#78a298',0,-.003,2.19);
+    piece(new T.BoxGeometry(5.12,1.66,.14),'#d0dcba',0,.80,-1.08);
+    for(const x of [-2.48,2.48])piece(new T.BoxGeometry(.15,1.50,1.94),'#abc5af',x,.72,-.15);
+    for(const x of [-1.66,1.66]){
+     piece(new T.BoxGeometry(.92,.63,.08),'#ecd6a5',x,1.12,-.988);
+     piece(new T.BoxGeometry(.76,.47,.09),'#76abae',x,1.12,-.937);
+     piece(new T.BoxGeometry(.044,.49,.025),'#eddab3',x,1.12,-.87);
+     piece(new T.BoxGeometry(.80,.047,.025),'#eddab3',x,1.12,-.87);
+    }
+    piece(new T.BoxGeometry(1.10,.29,.105),'#669383',0,1.35,-.994);
+    for(const x of [-.28,0,.28])piece(new T.SphereGeometry(.064,10,8),'#f4d690',x,1.35,-.923);
+    for(const x of [-.47,.47])piece(new T.BoxGeometry(.046,.045,.64),'#f1deae',x,.025,3.18);
+    const [seatX,seatZ]=lodgeLobbyWorld(LODGE_LOBBY_SEAT);
+    piece(new T.BoxGeometry(.62,.24,.54),'#a5724a',seatX,.17,seatZ);
+    piece(new T.BoxGeometry(.62,.16,.54),'#829956',seatX,.36,seatZ);
+    piece(new T.BoxGeometry(.62,.36,.11),'#8ba563',seatX,.46,seatZ-.24);
+   }else piece(new T.BoxGeometry(3.25,.10,2.30),'#c6b391',0,-.07,0);
    const lamp=new T.Group(),plant=new T.Group();
    let tint:InstanceType<typeof T.Color>|undefined;
    if(scene==='room'){
@@ -134,16 +162,33 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
      leaf.scale.set(xScale,yScale,.039);leaf.rotation.z=angle;
     }
    }
+   let oldWidth=0,oldHeight=0;
    const draw=()=>{
     if(!renderer||control.signal.aborted)return;
     const width=Math.max(1,el.clientWidth),height=Math.max(1,el.clientHeight),aspect=width/height;
-    const half=scene==='site'?Math.max(1.27,2.28/aspect):Math.max(.80,1.62/aspect);
+    const half=walks?Math.max(2.70,2.88/aspect):scene==='site'?Math.max(1.27,2.28/aspect):Math.max(.80,1.62/aspect);
     camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;
-    camera.updateProjectionMatrix();renderer.setSize(width,height,false);renderer.render(world,camera);
+    camera.updateProjectionMatrix();
+    if(width!==oldWidth||height!==oldHeight){renderer.setSize(width,height,false);oldWidth=width;oldHeight=height;}
+    renderer.render(world,camera);
    };
    if(scene!=='site'&&avatar){
-    const hero=createIslandIndoorAvatar(()=>draw(),{height:.57});
-    hero.root.position.set(scene==='room'?.29:.58,0,.60);world.add(hero.root);
+    const hero=createIslandIndoorAvatar(()=>{
+     if(walks&&!control.signal.aborted)el.dataset.lodgeHeroStyle=hero.style;
+     draw();
+    },{height:walks?.78:.57});
+    if(walks){
+     updateWalk.current=()=>{
+      const p=liveWalk.current;if(!p)return;
+      const [x,z]=lodgeLobbyWorld(p),dx=x-hero.root.position.x,dz=z-hero.root.position.z;
+      if(hero.root.parent&&Math.hypot(dx,dz)>.001)hero.root.rotation.y=Math.atan2(dx,dz);
+      hero.root.position.set(x,0,z);
+      el.dataset.lodgeHeroPose=[hero.root.position.x,hero.root.position.z].map(n=>n.toFixed(3)).join(',');
+      draw();
+     };
+     updateWalk.current();
+    }else hero.root.position.set(scene==='room'?.29:.58,0,.60);
+    world.add(hero.root);
     if(avatar==='islander'){
      piece(new T.SphereGeometry(.125,10,8),'#388272',0,.16,0,hero.root);
      piece(new T.SphereGeometry(.108,10,8),'#efba96',0,.36,0,hero.root);
@@ -194,7 +239,8 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     // The freestanding souvenir shelf is in front of the left edge of the desk.
     // Surface .78 × .46, top .56; GLB origin sits on the surface (not the floor).
     const shelf=new T.Group();
-    shelf.position.set(-1.10,0,.67);
+    if(walks){const [x,z]=lodgeLobbyWorld(LODGE_LOBBY_SOUVENIRS);shelf.position.set(x,0,z);}
+    else shelf.position.set(-1.10,0,.67);
     const surface=piece(new T.BoxGeometry(.78,.065,.46),'#b8794e',0,.5275,0,shelf);
     piece(new T.BoxGeometry(.70,.09,.39),'#ab6d47',0,.045,0,shelf);
     piece(new T.BoxGeometry(.60,.41,.34),'#63958a',0,.285,0,shelf);
@@ -202,16 +248,16 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     postcard.scene.position.set(0,surface.position.y+.0325,0);
     shelf.add(postcard.scene);
     world.add(shelf);
-    camera.lookAt(-.24,.48,0);
+    if(!walks)camera.lookAt(-.24,.48,0);
     draw();
     el.dataset.islandLodgePostcardModel='ready';
     setPostcardReady(true);
    })().catch(()=>{/* Never replace the desk, bell, or guestbook on a souvenir error. */});
   })().catch(fail);
   return()=>{control.abort();release();};
- },[scene,visible,low,showGuestbook,postcardLabel,avatar]);
+ },[scene,visible,low,showGuestbook,postcardLabel,avatar,walks]);
  const mode=low?'low':!visible?'hidden':status;
- return <div className="island-lodge-stage" ref={host} role="img" aria-label={mode==='ready'&&postcardReady&&postcardLabel?label+' / '+postcardLabel:label} data-island-lodge-model={mode} data-island-lodge-scene={scene}>
-  {mode!=='ready'&&<Placeholder scene={scene} theme={theme} avatar={avatar} lang={lang}/>}
+ return <div className={'island-lodge-stage'+(walks?' island-lodge-stage-walk':'')} ref={host} role="img" aria-label={mode==='ready'&&postcardReady&&postcardLabel?label+' / '+postcardLabel:label} data-island-lodge-model={mode} data-island-lodge-scene={scene}>
+  {mode!=='ready'&&(fallback??<Placeholder scene={scene} theme={theme} avatar={avatar} lang={lang}/>)}
  </div>;
 }

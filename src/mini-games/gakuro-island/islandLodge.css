@@ -29,3 +29,39 @@
 .island-lodge-site-exterior { margin:0; min-width:0; }
 .island-lodge-site-exterior figcaption { margin-top:.28rem; }
 @media(max-width:480px) and (orientation:portrait){ .island-lodge-site-grid { grid-template-columns:minmax(0,1fr); } }
+
+.island-lodge-stage.island-lodge-stage-walk {
+ height:clamp(212px,44dvh,460px);
+ background:linear-gradient(155deg,#e7e9d7,#c2d8c9);
+}
+.island-lodge-stage.island-lodge-stage-walk svg { max-height:none!important; }
+.gakuro-island .island-interior-sheet[data-island-interior=lodge] {
+ padding-bottom:max(7rem,calc(6rem + env(safe-area-inset-bottom)));
+}
+@media(max-height:460px) and (orientation:landscape){
+ .island-lodge-stage.island-lodge-stage-walk {height:clamp(136px,51dvh,230px);}
+}
+.island-lodge-counter-menu {display:grid;gap:.62rem;min-width:0;}
+@media(min-width:720px){
+ .island-lodge-walk-reception{
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  align-items:start;
+ }
+ .island-lodge-walk-reception > :is(header,small){grid-column:1 / -1;}
+ .island-lodge-walk-reception .island-lodge-counter-menu{
+  max-height:clamp(132px,49dvh,465px); overflow:auto; overscroll-behavior:contain;
+  padding:0 .35rem .35rem 0;
+ }
+}
+.island-lodge-walk-reception .island-lodge-head h3:focus { outline:none; }
+.island-lodge-walk-reception .island-lodge-head h3 { font-size:1.12rem; }
+
+/* Keep the floating stick in the same clear lower-left area as outdoors,
+   even when tall content needs to scroll on touch displays. */
+.gakuro-island .island-interior-sheet[data-island-interior=lodge]:has(>.island-lodge-walk-reception) {
+ display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+ padding-bottom:max(7rem,calc(6rem + env(safe-area-inset-bottom)));
+}
+.island-lodge-walk-reception {
+ min-height:0; overflow:auto; overscroll-behavior:contain; padding-inline-end:.25rem;
+}

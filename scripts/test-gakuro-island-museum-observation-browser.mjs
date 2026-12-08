@@ -34,14 +34,15 @@ try{
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja',locale:spec.lang==='en'?'en-US':'ja-JP'});
   const errors=[];let page;
   try{
+   const noon=new Date(2026,11,5,12).valueOf();
    const open=async()=>{
-    await page?.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(38000);
+    await page?.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(38000);await page.clock.setFixedTime(noon);
     await page.goto(url+'?lang='+spec.lang,{waitUntil:'commit'});await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').waitFor();
    };
    await open();
    await page.evaluate(async({donated,saveKey,low})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
-    const state=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた'});
+    const state=e.createIsland({mode:'real',seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',avatar:'magic-minato'});
     const world=e.getIslandForState(state);
     state.position=e.islandFacilityDoor(world,'facility-museum');
     if(!state.position)throw Error('Could not find a walkable hall tile');
@@ -70,6 +71,36 @@ try{
      return {...stable,position:{x:position.x,z:position.z}};
     },saveKey);
     const startSave=await savedContent();
+    const use=loc=>spec.lang==='ja'?loc.click():loc.tap();
+    const staff=hall.locator('[data-museum-tour-open]');
+    await staff.waitFor();
+    const from=await hall.getAttribute('data-museum-position');
+    if(process.env.QA_OUTPUT&&spec.lang==='ja'&&spec.donated){
+     await hall.locator('[data-island-room-avatar-style=model]').waitFor();
+     await page.screenshot({path:join(output,'phase4-museum-staff-ja.png')});
+    }
+    await use(staff);const tour=page.locator('[data-facility-inspection][open]');
+    const feature=tour.locator('[data-museum-tour-feature=sea]');
+    await feature.waitFor();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await hall.getAttribute('data-museum-position'),from);
+    assert.deepEqual(await savedContent(),startSave);
+    if(process.env.QA_OUTPUT&&spec.lang==='ja'&&spec.donated)await page.screenshot({path:join(output,'phase4-museum-tour-ja.png')});
+    await use(tour.locator('[data-island-service-close]'));
+    await tour.waitFor({state:'hidden'});
+    assert.equal(await hall.getAttribute('data-museum-position'),from);
+    await use(staff);
+    await use(tour.locator('[data-museum-tour-visit]'));
+    await hall.and(page.locator('[data-museum-room=sea]')).waitFor();
+    await tour.waitFor({state:'hidden'});
+    assert.equal(await hall.getAttribute('data-museum-position'),from);
+    assert.deepEqual(await savedContent(),startSave);
+    await use(hall.locator('.island-museum-rooms button').first());
+    await hall.and(page.locator('[data-museum-room=fossil]')).waitFor();
+    await page.clock.setFixedTime(noon+6*3_600_000);
+    await page.locator('[data-museum-keeper=away]').waitFor();
+    assert.equal(await staff.count(),0);
+    // Ordinary guide and donations remain available outside staff hours.
     const opener=hall.locator('[data-museum-guide-open]');
     await (spec.lang==='ja'?opener.click():opener.tap());
     const guide=hall.locator('[data-museum-guide]');

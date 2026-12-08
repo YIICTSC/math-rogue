@@ -11,9 +11,11 @@ import {greenhousePlots} from './greenhouseActions';
 import {GREENHOUSE_COST,GREENHOUSE_ENTRY,greenhouseNearby,greenhouseWalkable,type GreenhouseBedId} from './islandGreenhouseData';
 import type {BedAction} from './farmBed';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
+import {IslandGreenhouseObservation} from './IslandGreenhouseObservation';
+import {GREENHOUSE_GUIDE_HOURS,greenhouseGuideOpen} from './greenhouseObservation';
 import './islandGreenhouse.css';
 
-type Props={reward?:IslandReward;state:IslandState;lang:0|1|2;crops:readonly FarmPanelCrop[];notice:string;paused:boolean;lowQuality:boolean;
+type Props={reward?:IslandReward;state:IslandState;lang:0|1|2;crops:readonly FarmPanelCrop[];notice:string;paused:boolean;lowQuality:boolean;sound?:boolean;
  onBuild:()=>void;onUse:(pos:IslandPoint,id:GreenhouseBedId,action:BedAction)=>void;onStudy:()=>void;onLeave:()=>void};
 const input:Record<string,readonly [number,number]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
 const directions=[
@@ -22,15 +24,25 @@ const directions=[
  {id:'south-west',label:['南西','Southwest','なんせい']},
  {id:'south-east',label:['南東','Southeast','なんとう']},
 ] as const;
-export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave,reward}:Props){
+export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave,reward,sound=false}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(GREENHOUSE_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [confirm,setConfirm]=useState(false),[bed,setBed]=useState<GreenhouseBedId>();
+ const [observing,setObserving]=useState(false);
  const [position,setPosition]=useState<IslandPoint>(GREENHOUSE_ENTRY);
  const live=useRef<IslandPoint>(GREENHOUSE_ENTRY),stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
+ const guideButton=useRef<HTMLButtonElement>(null);
  const walkHeading=useRef<HTMLHeadingElement>(null),lastBedButton=useRef<HTMLButtonElement|null>(null);
  const entranceOpen=!!state.greenhouse;
- const day=getConditions(state).day;
+ const {day,hour}=getConditions(state);
+ const guideOpen=entranceOpen&&greenhouseGuideOpen(hour);
+ const floorCell=movementCell(position);
+ const nearGuide=guideOpen&&floorCell.z<=1&&floorCell.x===3;
+ const closeObservation=()=>{
+  setObserving(false);
+  requestAnimationFrame(()=>{if(guideButton.current?.isConnected)guideButton.current.focus();else walkHeading.current?.focus();});
+ };
+ useEffect(()=>{if(observing&&!guideOpen)closeObservation();},[guideOpen,observing]);
  const plots=useMemo(()=>greenhousePlots(state),[state.greenhouse,day]);
  const nearby=greenhouseNearby(movementCell(position)),active=plots.find(p=>p.id===bed);
  const reset=()=>{held.current.clear();stick.current={x:0,z:0};};
@@ -44,12 +56,14 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
   if(next!==live.current){live.current=next;setPosition(next);}
  };
  useEffect(()=>{
-  if(!entranceOpen||paused||bed){reset();return;}
+  if(!entranceOpen||paused||bed||observing){reset();return;}
   let frame=0,prev=performance.now();
   const down=(e:KeyboardEvent)=>{
    if(e.metaKey||e.altKey||e.ctrlKey||e.target instanceof HTMLElement&&e.target.closest('input,textarea,select'))return;
    if(e.code==='KeyE'&&!e.repeat){
-    const [nearest]=greenhouseNearby(movementCell(live.current));
+    const here=movementCell(live.current);
+    if(guideOpen&&here.z<=1&&here.x===3){e.preventDefault();reset();setObserving(true);return;}
+    const [nearest]=greenhouseNearby(here);
     if(nearest){e.preventDefault();pickup(nearest.id);}
     return;
    }
@@ -71,7 +85,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
   };
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset);frame=requestAnimationFrame(step);
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset);cancelAnimationFrame(frame);reset();};
- },[entranceOpen,paused,bed]);
+ },[entranceOpen,paused,bed,observing,guideOpen]);
  const labels=Object.fromEntries(directions.map(x=>[x.id,x.label[lang]]));
  const plantAction=(action:BedAction)=>{
   if(!bed||paused)return;onUse(movementCell(live.current),bed,action);
@@ -99,7 +113,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
    </div>:<button type="button" disabled={paused} data-greenhouse-request onClick={()=>setConfirm(true)}>{L('温室をつくる','Build a greenhouse','おんしつを つくる')}</button>}
    <p role="status">{notice}</p>
   </>:<>
-   <IslandGreenhouseView reward={reward} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
+   <IslandGreenhouseView reward={reward} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} guideOpen={guideOpen} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
    <div className="island-greenhouse-beds" role="list" aria-label={L('温室の栽培区画','Greenhouse beds','おんしつの はたけ')}>
     {plots.map(p=><span role="listitem" key={p.id} data-greenhouse-bed={p.id} data-growth-stage={p.stage}>
      <Sprout size={14} aria-hidden="true"/>{labels[p.id]} · {crops.find(c=>c.id===p.crop)?.label[lang]??L('空き','Empty','あき')}
@@ -113,6 +127,12 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
     <IslandStick label={L('温室の移動','Greenhouse movement','おんしつの いどう')} disabled={paused} onVector={(x,z)=>{stick.current={x,z};}}/>
     <div>
      <p>{L('矢印・WASD・スティックで、畑の隣まで歩こう。','Use arrows, WASD or the stick to walk to a bed.','やじるし・WASD・スティックで はたけの となりへ いこう。')}</p>
+     <p className="island-greenhouse-guide-note" data-greenhouse-guide-open={guideOpen}>
+      {guideOpen?L('案内係のさなえは温室の奥にいます。','The guide, Sanae, is at the back of the greenhouse.','あんないがかりの さなえは おんしつの おくに いるよ。'):
+       L(`案内は ${GREENHOUSE_GUIDE_HOURS[0]}:00〜${GREENHOUSE_GUIDE_HOURS[1]}:00。畑はいつでも世話できます。`,'Guide hours: 08:00–18:00. You can tend beds any time.','あんないは 8じから18じ。はたけの せわは いつでも できるよ。')}
+     </p>
+     {nearGuide&&<button ref={guideButton} type="button" data-greenhouse-observe disabled={paused}
+       onClick={()=>{reset();setObserving(true);}}>{L('さなえと観察する','Observe with Sanae','さなえと かんさつする')}</button>}
      {nearby.map(p=><button key={p.id} type="button" data-greenhouse-tend={p.id} disabled={paused}
        onClick={e=>{lastBedButton.current=e.currentTarget;pickup(p.id);}}>
        {labels[p.id]} · {L('畑をみる','Tend bed','はたけを みる')}
@@ -120,6 +140,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
      <p role="status">{notice}</p>
     </div>
    </div>}
+   {observing&&guideOpen&&<IslandGreenhouseObservation lang={lang} plots={plots} labels={labels} crops={crops} sound={sound&&!paused} onClose={closeObservation}/>}
   </>}
  </section>;
 }
