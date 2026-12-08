@@ -1025,7 +1025,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const base=current.current;if(!base||studyAt.current!==null)return;
    const result=room==='fossil'?donateFossil(base,id):donateHabitatSpecimen(base,room,id);
    if(result.code==='donated'){
-     if(!commitPaid(result.state))return;
+     if(!commitPaid(result.state,true))return;
      setMessage(L('寄贈しました。展示室で見られます。','Donated! You can see it in the gallery.','きぞうしたよ。てんじしつで みられるよ。'));
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='already-donated'?L('この種類はすでに寄贈済みです。','This type has already been donated.','この しゅるいは もう てんじしているよ。'):

@@ -98,10 +98,30 @@ try{
     await visit(room);await a(b(q.counter,hall));
     for(const id of ids){
      assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false');
-     const before=await save();await a(hall.locator('[data-museum-donate='+id+']'));
+     const before=await save(), beforeStable=await stable();
+     const donation=hall.locator('[data-museum-donate='+id+']'), flag=room+'Donations';
+     await page.evaluate(({key,id,flag})=>{
+      const set=Storage.prototype.setItem;
+      window.restoreMuseumStorageForTest=()=>{Storage.prototype.setItem=set;};
+      Storage.prototype.setItem=function(k,value){
+       if(k===key&&JSON.parse(value).state[flag]?.[id]===true)throw new DOMException('Synthetic write failure','QuotaExceededError');
+       return set.call(this,k,value);
+      };
+     },{key,id,flag});
+     await a(donation);
+     const notice=hall.getByRole('status').filter({hasText:/保存できなかったため変更していません|Nothing changed because saving failed|ほぞんできなかったので/});
+     // A thrown write must neither place a specimen in memory nor consume a resource.
+     assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false','uncommitted donation showed a display');
+     await notice.waitFor({timeout:4000});
+     assert(await donation.isEnabled(),'failed write must leave a retry button');
+     assert.deepEqual(await stable(),beforeStable);
+     if(room==='fossil'&&process.env.MUSEUM_DONATION_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-retry-'+q.lang);
+     await page.evaluate(()=>window.restoreMuseumStorageForTest());
+     await a(donation);
      await hall.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor();
      const after=await save();assert.equal(before.inventory[id]-after.inventory[id],1);assert.equal(before.energy-after.energy,1);
      assert.equal(await hall.locator('[data-museum-donate='+id+']').count(),0);
+     if(room==='fossil'&&process.env.MUSEUM_DONATION_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-saved-'+q.lang);
     }
     await a(b(q.back,hall));
    }
@@ -167,7 +187,7 @@ try{
    }
    assert.equal((await save()).museumSeaStarObservation,'tips');
    assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
+   console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations with failed-write retry, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}
