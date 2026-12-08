@@ -143,6 +143,17 @@ jobs:
           path: ${{ runner.temp }}/island-orchard-table/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify repeated facility transitions retire old WebGL contexts
+        run: |
+          ISLAND_ROOM_DETECT_CASE=touch QA_OUTPUT="$RUNNER_TEMP/island-room-lifecycle/touch" node scripts/test-gakuro-island-room-lifecycle-browser.mjs
+          ISLAND_ROOM_DETECT_CASE=mouse QA_OUTPUT="$RUNNER_TEMP/island-room-lifecycle/mouse" node scripts/test-gakuro-island-room-lifecycle-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-room-lifecycle-proof
+          path: ${{ runner.temp }}/island-room-lifecycle/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk

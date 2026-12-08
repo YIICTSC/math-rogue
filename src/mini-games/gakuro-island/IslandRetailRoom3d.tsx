@@ -244,7 +244,10 @@ export function IslandRetailRoom3d(props:Props){
   return()=>{mounted=false;render.current=undefined;resize.disconnect();cancelAnimationFrame(frame);clearTimeout(stop);
    renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restore);
    salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
-   scene.clear();renderer.dispose();if(kind==='windHall'||kind==='park'||orchard)renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
+   // The canvas is leaving the page for good. dispose() frees Three.js objects
+   // but does not release the canvas's WebGL context. Retire every room, not
+   // only some venues, so repeated shop/guide visits don't wait on browser GC.
+   scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
  },[kind,lowQuality]);
  useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.flowers,props.outing,props.orchard,props.reward,shown]);
  return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'||kind==='orchard'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'||kind==='orchard'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
