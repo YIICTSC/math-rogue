@@ -6,7 +6,8 @@ import {IslandLodgeSite,type LodgeSiteSelection,type LodgeSiteSnapshot} from './
 import type {LodgeConstructionConsent,LodgeConstructionPreview} from './islandLodgeConstruction';
 import type {LodgeBookmarkChange} from './islandLodgeBookmark';
 import {sameIslandLodgeBookmark} from './islandLodgeBookmarkData';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {IslandLodgeSeason,LODGE_POSTCARD_SEASONS,lodgeConciergeOpen} from './IslandLodgeSeason';
 import {IslandFacilityNotes} from './IslandFacilityMenu';
 import {IslandWalkingFoyer} from './IslandWalkingFoyer';
 import {LODGE_LOBBY_ENTRY} from './islandLodgeLobby';
@@ -14,13 +15,18 @@ import './islandLodge.css';
 
 type BookmarkResult='saved'|'removed'|'stale'|'unavailable'|'save-failed';
 type BuildResult='built'|'already-built'|'stale'|'save-failed';
-export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children,lodgeState,lodgePaused}:{
+export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children,lodgeState,lodgePaused,sound=false}:{
  lang:0|1|2;avatar?:import("./islandHeroes").IslandAvatar;lowQuality:boolean;onSurvey?:(selection?:LodgeSiteSelection)=>LodgeSiteSnapshot|null;
  onBookmark?:(change:LodgeBookmarkChange)=>BookmarkResult;onBuild?:(claim:LodgeConstructionConsent)=>BuildResult;
- construction?:LodgeConstructionPreview['code'];onExit?:()=>void;guestStay?:ReactNode;children?:ReactNode;lodgeState?:IslandState;lodgePaused?:boolean;
+ construction?:LodgeConstructionPreview['code'];onExit?:()=>void;guestStay?:ReactNode;children?:ReactNode;lodgeState?:IslandState;lodgePaused?:boolean;sound?:boolean;
 }){
  const [area,setArea]=useState<LodgeScene|null>(onExit?'reception':null);
  const lobbyPosition=useRef<IslandPoint>(LODGE_LOBBY_ENTRY);
+ const [nearDesk,setNearDesk]=useState(false),[choice,setChoice]=useState<0|1|2|null>(null);
+ const conditions=lodgeState?getConditions(lodgeState):null;
+ const season=conditions?.season??'spring',concierge=Boolean(conditions&&lodgeConciergeOpen(conditions.hour));
+ const visual=choice===null?null:{id:season+'-'+choice,...LODGE_POSTCARD_SEASONS[season][choice]};
+ useEffect(()=>{setChoice(null);},[concierge,season]);
  const [claim,setClaim]=useState<LodgeConstructionConsent|null>(null);
  const [buildNotice,setBuildNotice]=useState<BuildResult|null>(null);
  const buildButton=useRef<HTMLButtonElement>(null),cancelBuild=useRef<HTMLButtonElement>(null);
@@ -133,9 +139,9 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
     aria-pressed={theme===id} onClick={()=>setTheme(id)}>{LODGE_ROOM_DETAILS[id].name[lang]}</button>)}
   </div>}
   {area==='reception'&&onExit&&lodgeState?<IslandWalkingFoyer kind="lodge" state={lodgeState} lang={lang}
-   paused={Boolean(lodgePaused)} lowQuality={lowQuality} lobbyStart={lobbyPosition.current} onLobbyPoint={p=>{lobbyPosition.current=p;}}
+   paused={Boolean(lodgePaused)} lowQuality={lowQuality} lobbyConcierge={concierge} lobbyDisplay={concierge?visual:null} lobbyStart={lobbyPosition.current} onLobbyPoint={p=>{lobbyPosition.current=p;setNearDesk(Math.abs(p.x-3)<.85&&p.z>=1.5&&p.z<2.7);}}
    renderLobby={(point,map)=><IslandLodgeView scene="reception" avatar={avatar} lang={lang} theme={theme} low={lowQuality}
-    walk={point} fallback={map} showGuestbook postcardLabel={L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき')}
+    walk={point} fallback={map} concierge={concierge} seasonalDisplay={concierge?visual:null} showGuestbook postcardLabel={L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき')}
     label={L('主人公で歩ける島の宿のロビー','Walkable lodge reception with your protagonist','しゅじんこうで あるける しまの やど')}/>}/>:
   <IslandLodgeView key={area} scene={area} avatar={avatar} lang={lang} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
    postcardLabel={onExit&&area==='reception'?L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき'):undefined}
@@ -150,6 +156,11 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
    <p>{onExit?L('島の宿へようこそ。客室の見本を見られます。','Welcome to the island lodge. You can preview a guest room.','しまの やどへ ようこそ。きゃくしつの みほんを みられるよ。'):
     L('案内所で、島の宿の客室見本を見られます。','See what an island guest room looks like here at the guide hall.',
     'あんないじょで、しまの やどの きゃくしつを みられるよ。')}</p>
+   {physicalLobby&&<p className="island-lodge-concierge" data-lodge-concierge={concierge?'present':'away'}>{concierge?
+    L('案内係：ミナギ（8:00〜20:00）','Concierge: Minagi (8:00–20:00)','あんないがかり：ミナギ（8じから20じ）'):
+    L('案内は8:00〜20:00。客室の見本と宿帳はいつでも利用できます。','Concierge hours: 8:00–20:00. Room previews and the guest book remain available.','あんないは8じから20じ。へやの みほんと やどちょうは いつでも つかえるよ。')}</p>}
+   {physicalLobby&&concierge&&nearDesk&&<IslandLodgeSeason key={season} season={season} lang={lang} enabled={!lodgePaused}
+    sound={sound} selected={choice} onChoose={setChoice}/>}
    <div className="island-lodge-actions">
     <button type="button" data-island-lodge-bell onClick={()=>setGreeted(true)}>
      <Bell size={16} aria-hidden="true"/>{L('ベルを鳴らす','Ring the bell','ベルを ならす')}

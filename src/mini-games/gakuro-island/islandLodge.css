@@ -65,3 +65,9 @@
 .island-lodge-walk-reception {
  min-height:0; overflow:auto; overscroll-behavior:contain; padding-inline-end:.25rem;
 }
+
+.island-lodge-season { margin-block: .5rem; min-width: 0; }
+.island-lodge-season .island-lodge-actions { flex-wrap: wrap; }
+.island-lodge-season .island-lodge-actions button { display:inline-flex; align-items:center; gap:.36rem; min-height:44px; }
+.island-lodge-season [aria-pressed="true"] { outline: 2px solid #457763; outline-offset: -2px; }
+.island-lodge-scene-swatch { display:inline-block; width: 1.2rem; height: .84rem; border: 2px solid; border-radius: .24rem; flex: none; }

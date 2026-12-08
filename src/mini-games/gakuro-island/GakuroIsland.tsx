@@ -2838,7 +2838,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='consultation'&&state&&<IslandConsultation state={state} lang={lang} onStamp={stampConsultation} onBack={backFromCivicCounter}/>}
       {panel==='district'&&state&&<IslandDistrictPlanner state={state} lang={lang} history={districtHistory.current} onMove={moveDistrict} onBack={backFromCivicCounter}/>}
       {panel==='lodgeMove'&&state&&<IslandLodgeMove state={state} lang={lang} lowQuality={lowQuality} history={lodgeMoveHistory.current} onMove={moveBuiltLodge} onBack={backFromCivicCounter}/>}
-      {panel==='lodge'&&state&&<IslandLodgeAtHall lang={lang} avatar={state.avatar} lowQuality={lowQuality} onExit={exitBuiltLodge}
+      {panel==='lodge'&&state&&<IslandLodgeAtHall sound={sound} lang={lang} avatar={state.avatar} lowQuality={lowQuality} onExit={exitBuiltLodge}
        lodgeState={state} lodgePaused={Boolean(study||facilityNotesOpen)}
        guestStay={<IslandLodgeStayPanel lang={lang} receipt={islandLodgeStayReceipt(state,lodgeView)} latest={state.lodgeStay} history={state.lodgeStayHistory} onStay={stayAtBuiltLodge} souvenir={lodgePostcardOffer(state,lodgeView)} onSouvenir={takeLodgePostcard}/>}/>}
       {panel==='map'&&<>{state&&<IslandConstructionLesson state={state} lang={lang} view="map"/>}<div className="island-facility-legend">

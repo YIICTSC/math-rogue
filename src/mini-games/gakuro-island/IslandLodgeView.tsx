@@ -47,10 +47,14 @@ function Placeholder({scene,theme,avatar,lang}:{scene:LodgeScene;theme:LodgeRoom
  </svg>;
 }
 
-export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel,avatar,lang=0,walk,fallback}:{scene:LodgeScene;avatar?:import("./islandHeroes").IslandAvatar;lang?:0|1|2;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string;walk?:IslandPoint;fallback?:ReactNode}){
+type SeasonalDisplay=Readonly<{id:string;color:string;accent:string}>;
+export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postcardLabel,avatar,lang=0,walk,fallback,concierge=false,seasonalDisplay=null}:{scene:LodgeScene;concierge?:boolean;seasonalDisplay?:SeasonalDisplay|null;avatar?:import("./islandHeroes").IslandAvatar;lang?:0|1|2;theme:LodgeRoomTheme;low:boolean;label:string;showGuestbook?:boolean;postcardLabel?:string;walk?:IslandPoint;fallback?:ReactNode}){
  const walks=Boolean(walk);
  const liveWalk=useRef(walk);liveWalk.current=walk;
  const updateWalk=useRef<(()=>void)|null>(null);
+ const scenery=useRef({concierge,seasonalDisplay});scenery.current={concierge,seasonalDisplay};
+ const updateScenery=useRef<(()=>void)|null>(null);
+ useEffect(()=>{updateScenery.current?.();},[concierge,seasonalDisplay?.id]);
  useEffect(()=>{updateWalk.current?.();},[walk]);
  const host=useRef<HTMLDivElement>(null);
  const latest=useRef(theme);latest.current=theme;
@@ -77,7 +81,7 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
   const release=()=>{
    observer?.disconnect();observer=undefined;
    if(updateTheme.current===applyTheme){updateTheme.current=null;delete el.dataset.islandLodgeRenderedTheme;}
-   updateWalk.current=null;delete el.dataset.lodgeHeroStyle;delete el.dataset.lodgeHeroPose;
+   updateWalk.current=null;updateScenery.current=null;delete el.dataset.lodgeDecorVisual;delete el.dataset.lodgeStaffVisual;delete el.dataset.lodgeHeroStyle;delete el.dataset.lodgeHeroPose;
    for(const d of disposables)d.dispose();
    disposables.clear();
    if(renderer){delete el.dataset.islandLodgeGuestbookModel;delete el.dataset.islandLodgePostcardModel;renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();renderer=undefined;}
@@ -142,6 +146,20 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     piece(new T.BoxGeometry(.62,.16,.54),'#829956',seatX,.36,seatZ);
     piece(new T.BoxGeometry(.62,.36,.11),'#8ba563',seatX,.46,seatZ-.24);
    }else piece(new T.BoxGeometry(3.25,.10,2.30),'#c6b391',0,-.07,0);
+   const staff=new T.Group(),display=new T.Group();world.add(staff,display);
+   let sky:InstanceType<typeof T.Color>|undefined,moon:InstanceType<typeof T.Color>|undefined;
+   if(walks){
+    staff.position.set(.40,0,-.53);
+    piece(new T.SphereGeometry(.18,12,10),'#526b82',0,.88,0,staff);
+    piece(new T.SphereGeometry(.13,12,10),'#e7b98d',0,1.14,.038,staff);
+    piece(new T.SphereGeometry(.141,12,10),'#614d45',0,1.227,.011,staff);
+    piece(new T.BoxGeometry(.15,.095,.022),'#edd6a7',0,.94,.159,staff);
+    display.position.set(-.64,1.10,-.965);
+    piece(new T.BoxGeometry(.65,.47,.12),'#785e40',0,0,0,display);
+    sky=piece(new T.BoxGeometry(.53,.35,.032),'#d1e2cf',0,0,.076,display).material.color;
+    moon=piece(new T.SphereGeometry(.077,12,8),'#e8dcb0',.112,.060,.102,display).material.color;
+    piece(new T.BoxGeometry(.51,.073,.020),'#5f786b',0,-.123,.100,display);
+   }
    const lamp=new T.Group(),plant=new T.Group();
    let tint:InstanceType<typeof T.Color>|undefined;
    if(scene==='room'){
@@ -172,6 +190,16 @@ export function IslandLodgeView({scene,theme,low,label,showGuestbook=false,postc
     if(width!==oldWidth||height!==oldHeight){renderer.setSize(width,height,false);oldWidth=width;oldHeight=height;}
     renderer.render(world,camera);
    };
+   if(walks){
+    updateScenery.current=()=>{
+     const {concierge:present,seasonalDisplay:shown}=scenery.current;
+     staff.visible=present;display.visible=shown!==null;
+     if(shown){sky?.set(shown.color);moon?.set(shown.accent);}
+     el.dataset.lodgeStaffVisual=present?'present':'away';
+     el.dataset.lodgeDecorVisual=shown?.id??'none';draw();
+    };
+    updateScenery.current();
+   }
    if(scene!=='site'&&avatar){
     const hero=createIslandIndoorAvatar(()=>{
      if(walks&&!control.signal.aborted)el.dataset.lodgeHeroStyle=hero.style;
