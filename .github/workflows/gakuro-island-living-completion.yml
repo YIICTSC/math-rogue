@@ -191,3 +191,18 @@ jobs:
           path: ${{ runner.temp }}/island-lodge-lobby/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Verify the seasonal market board and original shipping counter
+        run: |
+          MARKET_BOARD_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-market-board/ja" node scripts/test-gakuro-island-market-harvest-browser.mjs
+          MARKET_BOARD_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-market-board/en" node scripts/test-gakuro-island-market-harvest-browser.mjs
+          MARKET_BOARD_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-market-board/hi" node scripts/test-gakuro-island-market-harvest-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-market-board-proof
+          path: ${{ runner.temp }}/island-market-board/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7

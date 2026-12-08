@@ -134,6 +134,8 @@ import {drawIslandWaterfallMark} from './islandWaterfallMap';
 import {islandChannelWaterfall,sameWaterfallPoint,type IslandWaterfallView} from './islandWaterfall';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import {IslandProduceShippingPanel} from './IslandProduceShippingPanel';
+import {IslandMarketHarvestBoard} from './IslandMarketHarvestBoard';
+import {IslandDiningTheme} from './IslandDiningTheme';
 import {prepareProduceShipping,type ProduceShippingAction,type ProduceShippingTicket} from './islandProduceShipping';
 import {sameProduceParcel} from './islandProduceShippingData';
 import {completeWinterResidentEvent,type WinterResidentTicket} from './islandWinterResidentEvent';
@@ -2488,7 +2490,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      reward={reward?.place==='bamboo'?reward:undefined} onMove={moveOnBamboo} onGather={collectBamboo} onReturn={returnFromBamboo} onAbandon={()=>returnFromBamboo(true,true)==='done'} onSaveAndLeave={leave}/>}
    {phase==='field'&&!bambooTrip&&state&&conditions&&<>
       <IslandScene reward={!panel&&!study&&reward?.place==='field'?reward:undefined} world={world} fieldStations={dive?undefined:islandFieldStations(world)} islandFlagPixels={displayIslandFlag(customFlagPixels,shownCareFlag)} builtLodgeOrigin={builtLodgeOrigin} getVisitorPoses={visitorRoute&&!visitorPresentation.current.paused?getVisitorPoses:undefined} onVisitorPresented={visitorPresented} seasonalPickups={seasonalPickups} highlandRamp={state.highlandRamp} highlands={state.raisedTerrain} ponds={state.customPonds} channel={state.customChannel} waterfall={waterfall} outdoorFixtures={state.outdoorFixtures} state={renderPosition?{...state,position:renderPosition}:state} residents={residents} conditions={conditions} lowQuality={lowQuality} label={L('島の風景','Island scenery','しまの ふうけい')}
-        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} quietBackdrop={fullInterior||Boolean(study)||panel==='resident'||panel==='map'||panel==='terrainPlan'||panel==='inventory'||panel==='records'} paused={inGuideHall||panel==='lodge'||panel==='harbor'||panel==='salon'||panel==='clothes'||panel==='resort'||panel==='supermarket'||panel==='fair'||panel==='airport'||panel==='townHall'||panel==='hotSpring'||panel==='camp'||panel==='seedShop'||panel==='weatherLab'||panel==='cinema'||panel==='tailor'||panel==='retailFurniture'||panel==='retailGrocery'||panel==='windHall'||panel==='park'||panel==='school'||panel==='gym'||panel==='district'||panel==='sky'||panel==='library'||panel==='museum'||panel==='home'||panel==='villa'||panel==='design'||panel==='greenhouse'||panel==='cafe'||panel==='orchard'||panel==='flowerGarden'||panel==='lodgeMove'||panel==='consultation'||panel==='bakery'||panel==='lunch'}
+        continuousMovement={Boolean(pose)} bridgeAxes={bridgeAxes} fossilSites={digSites} farmPlots={farmVisual} laidPaths={pathLayout} pathCursor={pathCursor} homeSite={homeAnchor?{...homeAnchor,level:houseBuilt?1:0}:undefined} quietBackdrop={fullInterior||Boolean(study)||panel==='resident'||panel==='map'||panel==='terrainPlan'||panel==='inventory'||panel==='records'} paused={inGuideHall||panel==='market'||panel==='lodge'||panel==='harbor'||panel==='salon'||panel==='clothes'||panel==='resort'||panel==='supermarket'||panel==='fair'||panel==='airport'||panel==='townHall'||panel==='hotSpring'||panel==='camp'||panel==='seedShop'||panel==='weatherLab'||panel==='cinema'||panel==='tailor'||panel==='retailFurniture'||panel==='retailGrocery'||panel==='windHall'||panel==='park'||panel==='school'||panel==='gym'||panel==='district'||panel==='sky'||panel==='library'||panel==='museum'||panel==='home'||panel==='villa'||panel==='design'||panel==='greenhouse'||panel==='cafe'||panel==='orchard'||panel==='flowerGarden'||panel==='lodgeMove'||panel==='consultation'||panel==='bakery'||panel==='lunch'}
         oceanDive={dive?{submerged:dive.submergedAt!==null,spots:bubbles}:undefined}
         nearbyBug={insect?{...insect,color:INSECTS[insect.insect].color,winged:INSECTS[insect.insect].winged}:undefined}
         fishingFloat={cast?{...cast.spot,biting}:undefined}
@@ -2821,17 +2823,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='market'&&state&&<div className="island-market-facility">
        <IslandWalkingFoyer kind="market" state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality}/>
        <IslandFacilityNotes><p>{L('種と食材を買ったり、島で集めたものを売ったりできます。','Buy seeds and ingredients or sell what you gathered on the island.','たねや ざいりょうを かったり、しまの ものを うったり できるよ。')}</p></IslandFacilityNotes>
-       <div className="island-market-services"><IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} rows={[
+       <div className="island-market-services"><IslandDiningTheme kind="islandMarket" lang={lang} enabled={sound&&!study&&!facilityNotesOpen}/>
+       <IslandFacilityMenu status={message?<p role="status">{message}</p>:undefined} lang={lang} rows={[
         {id:'seeds',label:L('種を買う','Buy seeds','たねを かう'),icon:<Sprout size={16}/>},
         {id:'pantry',label:L('食材を買う','Buy ingredients','ざいりょうを かう'),icon:<CookingPot size={16}/>},
         {id:'sell',label:L('持ち物を売る','Sell items','もちものを うる'),icon:<Coins size={16}/>},
         {id:'meals',label:L('料理を売る','Sell meals','りょうりを うる'),icon:<CookingPot size={16}/>},
         {id:'ship',label:L('作物を出荷','Ship crops','さくもつを しゅっか'),icon:<Sprout size={16}/>},
+        {id:'harvest-board',label:L('島の旬だより','Island harvest board','しまの しゅんだより'),icon:<Sprout size={16}/>},
        ]}>{category=>category===0?
         <ul className="island-list">{CROP_IDS.map(id=><li key={id}>{CROP_CATALOG[id].names[lang]}<button data-farm-buy={id} onClick={()=>useFarm(s=>buyCropSeed(s,id))}>{L('種を買う','Buy seed','たねを かう')} · {CROP_CATALOG[id].seedPrice}</button></li>)}</ul>:
         category===1?<IslandPantryShelf state={state} lang={lang} onBuy={applyPantryPurchase}/>:
         category===3?<IslandMealSale state={state} lang={lang} itemName={item} onSell={applyMealSale}/>:
         category===4?<IslandProduceShippingPanel state={state} lang={lang} onApply={applyProduceShipment}/>:
+        category===5?<IslandMarketHarvestBoard state={state} lang={lang} onApply={applyProduceShipment}/>:
         <ul className="island-list">{Object.entries(ISLAND_ITEMS).map(([id,meta])=>{
          const count=state.inventory[id as Item]??0;if(count<=0||isIslandDish(id)||id===UNASSESSED_FOSSIL||id==='studyDesk'||id===HOME_DINING_TABLE||id===HOME_BED_ITEM)return null;
          return <li key={id}>{item(id)} × {count}<button onClick={()=>{if(current.current)useResult(sellItem(current.current,id as Item));}}>{L('1個売る','Sell one','ひとつ うる')} · {meta.price}</button></li>;

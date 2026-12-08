@@ -5,11 +5,11 @@ import {inspectProduceShipping,type ProduceShippingAction,type ProduceShippingCo
 import type {IslandState} from './engine';
 
 type Result=ProduceShippingCode|'save-failed';
-export function IslandProduceShippingPanel({state,lang,onApply}:{state:IslandState;lang:0|1|2;
+export function IslandProduceShippingPanel({state,lang,onApply,featuredCrop}:{state:IslandState;lang:0|1|2;featuredCrop?:CropId;
  onApply:(ticket:ProduceShippingTicket,action:ProduceShippingAction)=>Result;
 }){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
- const [crop,setCrop]=useState<CropId|null>(null),[review,setReview]=useState<{crop:CropId;ticket:ProduceShippingTicket}|null>(null);
+ const [crop,setCrop]=useState<CropId|null>(()=>featuredCrop&&state.inventory[featuredCrop]>0?featuredCrop:null),[review,setReview]=useState<{crop:CropId;ticket:ProduceShippingTicket}|null>(null);
  const [notice,setNotice]=useState<Result|null>(null);
  const view=inspectProduceShipping(state);
  if(view.code==='unavailable')return null;
@@ -45,7 +45,7 @@ export function IslandProduceShippingPanel({state,lang,onApply}:{state:IslandSta
   {view.code==='ready'&&<button type="button" data-island-shipping-collect onClick={()=>submit(view.ticket,{kind:'collect'})}>
    {L('島コインを受け取る','Collect island coins','しまコインを うけとる')}</button>}
   {view.code==='available'&&!review&&<div className="island-villa-actions">
-   {CROP_IDS.map(id=><button key={id} type="button" data-island-shipping-crop={id} aria-pressed={crop===id}
+   {(featuredCrop?[featuredCrop]:CROP_IDS).map(id=><button key={id} type="button" data-island-shipping-crop={id} aria-pressed={crop===id}
     disabled={state.inventory[id]<1} onClick={()=>{setCrop(id);setNotice(null);}}>
     {CROP_CATALOG[id].names[lang]} · {CROP_CATALOG[id].price}</button>)}
    <button type="button" data-island-shipping-review disabled={!crop||state.inventory[crop]<1} onClick={()=>{
