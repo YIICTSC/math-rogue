@@ -441299,6 +441299,355 @@
       },
       "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
       "sha256": "fc43a906ca5d00cd6e08b4a2ed3bc35271405c6904b03eebdb79bc68213177cd"
+    },
+    "standard-hs_03-damage-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/damage.ogg",
+      "text": "うわっ、栞が落ちた。",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 697458917,
+      "seconds": 2.24,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "うわっ、栞が落ちた。",
+      "raw": {
+        "passed": false,
+        "transcript": "うわっ、しおりが落ちた",
+        "reading": "うわっしおりがおちた",
+        "expected_reading": "うわっしおりがおちた",
+        "exact": true,
+        "duration": 2.24,
+        "rms": 0.12517258524894714,
+        "peak": 0.8656705617904663,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.841264545917511
+          },
+          {
+            "text": "っ、",
+            "start": 0.46,
+            "end": 1.26,
+            "probability": 0.46405544877052307
+          },
+          {
+            "text": "し",
+            "start": 1.36,
+            "end": 1.42,
+            "probability": 0.4417833983898163
+          },
+          {
+            "text": "お",
+            "start": 1.42,
+            "end": 1.52,
+            "probability": 0.8666304349899292
+          },
+          {
+            "text": "り",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9996427297592163
+          },
+          {
+            "text": "が",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.995545506477356
+          },
+          {
+            "text": "落",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9333787560462952
+          },
+          {
+            "text": "ち",
+            "start": 1.9,
+            "end": 2.02,
+            "probability": 0.9997578263282776
+          },
+          {
+            "text": "た",
+            "start": 2.02,
+            "end": 2.14,
+            "probability": 0.997017502784729
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.349625,
+            "end": 0.962562
+          }
+        ],
+        "last_sound": 2.02,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "うわっ、しおりが落ちた",
+        "reading": "うわっしおりがおちた",
+        "expected_reading": "うわっしおりがおちた",
+        "exact": true,
+        "duration": 2.24,
+        "rms": 0.11668885499238968,
+        "peak": 0.8026392459869385,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "うわ",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8553608059883118
+          },
+          {
+            "text": "っ、",
+            "start": 0.46,
+            "end": 1.24,
+            "probability": 0.5236512422561646
+          },
+          {
+            "text": "し",
+            "start": 1.36,
+            "end": 1.42,
+            "probability": 0.4502604603767395
+          },
+          {
+            "text": "お",
+            "start": 1.42,
+            "end": 1.52,
+            "probability": 0.8862832188606262
+          },
+          {
+            "text": "り",
+            "start": 1.52,
+            "end": 1.64,
+            "probability": 0.9995927214622498
+          },
+          {
+            "text": "が",
+            "start": 1.64,
+            "end": 1.74,
+            "probability": 0.9959749579429626
+          },
+          {
+            "text": "落",
+            "start": 1.74,
+            "end": 1.9,
+            "probability": 0.9314111471176147
+          },
+          {
+            "text": "ち",
+            "start": 1.9,
+            "end": 2.02,
+            "probability": 0.9997839331626892
+          },
+          {
+            "text": "た",
+            "start": 2.02,
+            "end": 2.14,
+            "probability": 0.9970508813858032
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.349646,
+            "end": 0.962562
+          }
+        ],
+        "last_sound": 2.02,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "0d2de42df13fb67adda93094815fc58145dec2883c24d5dc27ef3353b52c97cf"
+    },
+    "standard-hs_26-spawn-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/spawn.ogg",
+      "text": "押忍、入場。",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 387824378,
+      "seconds": 1.92,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "押忍、入場。",
+      "raw": {
+        "passed": false,
+        "transcript": "押忍入者",
+        "reading": "おうにんにゅうもの",
+        "expected_reading": "おうにんにゅうじょう",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.14412687718868256,
+        "peak": 0.864370584487915,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "押",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5305127669125795
+          },
+          {
+            "text": "忍",
+            "start": 0.44,
+            "end": 1.08,
+            "probability": 0.823961615562439
+          },
+          {
+            "text": "入",
+            "start": 1.08,
+            "end": 1.36,
+            "probability": 0.3928423523902893
+          },
+          {
+            "text": "者",
+            "start": 1.36,
+            "end": 1.78,
+            "probability": 0.13597244024276733
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.82,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "押忍入者",
+        "reading": "おうにんにゅうもの",
+        "expected_reading": "おうにんにゅうじょう",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.10818353295326233,
+        "peak": 0.6591219902038574,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "押",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.5397205650806427
+          },
+          {
+            "text": "忍",
+            "start": 0.44,
+            "end": 1.08,
+            "probability": 0.8382123410701752
+          },
+          {
+            "text": "入",
+            "start": 1.08,
+            "end": 1.38,
+            "probability": 0.43148136138916016
+          },
+          {
+            "text": "者",
+            "start": 1.38,
+            "end": 1.78,
+            "probability": 0.10741668939590454
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.8,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "f417d6106f80691aacd7ae54be0ed1d00d234dd91c13e758e14cfcadc7d1a600"
+    },
+    "standard-mg_21-skill-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/skill.ogg",
+      "text": "災星、開花。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 1220951470,
+      "seconds": 1.92,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "災星、開花。",
+      "raw": {
+        "passed": false,
+        "transcript": "再生開花",
+        "reading": "さいせいかいか",
+        "expected_reading": "さいほしかいか",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.11785148084163666,
+        "peak": 0.9770324230194092,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "再",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.9724215269088745
+          },
+          {
+            "text": "生",
+            "start": 0.68,
+            "end": 1.04,
+            "probability": 0.9937872886657715
+          },
+          {
+            "text": "開",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.3432741165161133
+          },
+          {
+            "text": "花",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.8973867297172546
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.84,
+        "tail_after_asr": 0.21999999999999997
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "再生開花",
+        "reading": "さいせいかいか",
+        "expected_reading": "さいほしかいか",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.09855431318283081,
+        "peak": 0.7913471460342407,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "再",
+            "start": 0.0,
+            "end": 0.68,
+            "probability": 0.9729855060577393
+          },
+          {
+            "text": "生",
+            "start": 0.68,
+            "end": 1.04,
+            "probability": 0.9942680597305298
+          },
+          {
+            "text": "開",
+            "start": 1.04,
+            "end": 1.4,
+            "probability": 0.2931623160839081
+          },
+          {
+            "text": "花",
+            "start": 1.4,
+            "end": 1.62,
+            "probability": 0.8752955794334412
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "760318a0c7826c0764d91c33599ead495d864bffca16af9ea33affd2b4d9876f"
     }
   },
   "remaining": 340
