@@ -7,15 +7,10 @@
   ],
   "round": 2,
   "attempts": 1,
-  "cycle": 98,
+  "cycle": 99,
   "utterances": [
-    "standard-mg_02-defense",
-    "standard-mg_06-defeat",
-    "standard-hs_05-defeat"
-  ],
-  "reference_anchors": {
-    "ENEMY_MG_02": "standard-mg_02-defense",
-    "ENEMY_MG_06": "standard-mg_06-defeat",
-    "ENEMY_HS_05": "standard-hs_05-defeat"
-  }
+    "standard-mg_02-defeat",
+    "standard-mg_06-skill",
+    "standard-hs_05-defense"
+  ]
 }
