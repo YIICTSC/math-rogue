@@ -82693,6 +82693,180 @@
       },
       "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
       "sha256": "3c176a9e0a4681c7caf7ca361f54610ac21dd53546b3f32c216f7396686e3092"
+    },
+    "standard-mg_02-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_02/defeat.ogg",
+      "text": "返却します。",
+      "speaker": "ENEMY_MG_02",
+      "gender": "male",
+      "seed": 1738320683,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "返却します。",
+      "raw": {
+        "passed": true,
+        "transcript": "返却します",
+        "reading": "へんきゃくします",
+        "expected_reading": "へんきゃくします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.13697479665279388,
+        "peak": 0.8608955144882202,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "返",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.6807506382465363
+          },
+          {
+            "text": "却",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.997266411781311
+          },
+          {
+            "text": "します",
+            "start": 0.88,
+            "end": 1.3,
+            "probability": 0.7980197668075562
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.21999999999999997
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "返却します",
+        "reading": "へんきゃくします",
+        "expected_reading": "へんきゃくします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1080627292394638,
+        "peak": 0.6852535009384155,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "返",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.6494944095611572
+          },
+          {
+            "text": "却",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9971844851970673
+          },
+          {
+            "text": "します",
+            "start": 0.88,
+            "end": 1.28,
+            "probability": 0.8236778378486633
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.24
+      },
+      "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "sha256": "414717a7ef7b13020f26dd96f22ff110016f2b548b441120620463de7e35e04c"
+    },
+    "standard-mg_06-skill": {
+      "path": "public/sfx/enemy-voices/magic/mg_06/skill.ogg",
+      "text": "庭園、封鎖。",
+      "speaker": "ENEMY_MG_06",
+      "gender": "female",
+      "seed": 215336830,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "庭園、封鎖。",
+      "raw": {
+        "passed": true,
+        "transcript": "庭園封鎖",
+        "reading": "ていえんふうさ",
+        "expected_reading": "ていえんふうさ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11515269428491592,
+        "peak": 0.8168189525604248,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.9225051701068878
+          },
+          {
+            "text": "園",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.9960249364376068
+          },
+          {
+            "text": "封",
+            "start": 0.84,
+            "end": 1.16,
+            "probability": 0.9214470982551575
+          },
+          {
+            "text": "鎖",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9952518343925476
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "庭園封鎖",
+        "reading": "ていえんふうさ",
+        "expected_reading": "ていえんふうさ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09421098977327347,
+        "peak": 0.6567765474319458,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8883395493030548
+          },
+          {
+            "text": "園",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.9958694279193878
+          },
+          {
+            "text": "封",
+            "start": 0.84,
+            "end": 1.16,
+            "probability": 0.9143176972866058
+          },
+          {
+            "text": "鎖",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9948248267173767
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "sha256": "08ce651b8acaa2998a805304c99a04238084cff4a3143bb7217912de690a0ac5"
     }
   },
   "references": {
@@ -438577,7 +438751,310 @@
       },
       "reference_sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
       "sha256": "24703eac4b625daf92c46387afac407432c9fc8ac5e1a830e82e0be1b76f2ad6"
+    },
+    "standard-mg_02-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_02/defeat.ogg",
+      "text": "返却します。",
+      "speaker": "ENEMY_MG_02",
+      "gender": "male",
+      "seed": 1738320683,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "返却します。",
+      "raw": {
+        "passed": true,
+        "transcript": "返却します",
+        "reading": "へんきゃくします",
+        "expected_reading": "へんきゃくします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.13697479665279388,
+        "peak": 0.8608955144882202,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "返",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.6807506382465363
+          },
+          {
+            "text": "却",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.997266411781311
+          },
+          {
+            "text": "します",
+            "start": 0.88,
+            "end": 1.3,
+            "probability": 0.7980197668075562
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.21999999999999997
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "返却します",
+        "reading": "へんきゃくします",
+        "expected_reading": "へんきゃくします",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1080627292394638,
+        "peak": 0.6852535009384155,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "返",
+            "start": 0.0,
+            "end": 0.62,
+            "probability": 0.6494944095611572
+          },
+          {
+            "text": "却",
+            "start": 0.62,
+            "end": 0.88,
+            "probability": 0.9971844851970673
+          },
+          {
+            "text": "します",
+            "start": 0.88,
+            "end": 1.28,
+            "probability": 0.8236778378486633
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.24
+      },
+      "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "sha256": "414717a7ef7b13020f26dd96f22ff110016f2b548b441120620463de7e35e04c"
+    },
+    "standard-mg_06-skill-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_06/skill.ogg",
+      "text": "庭園、封鎖。",
+      "speaker": "ENEMY_MG_06",
+      "gender": "female",
+      "seed": 215336830,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "庭園、封鎖。",
+      "raw": {
+        "passed": true,
+        "transcript": "庭園封鎖",
+        "reading": "ていえんふうさ",
+        "expected_reading": "ていえんふうさ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.11515269428491592,
+        "peak": 0.8168189525604248,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.9225051701068878
+          },
+          {
+            "text": "園",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.9960249364376068
+          },
+          {
+            "text": "封",
+            "start": 0.84,
+            "end": 1.16,
+            "probability": 0.9214470982551575
+          },
+          {
+            "text": "鎖",
+            "start": 1.16,
+            "end": 1.38,
+            "probability": 0.9952518343925476
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "庭園封鎖",
+        "reading": "ていえんふうさ",
+        "expected_reading": "ていえんふうさ",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.09421098977327347,
+        "peak": 0.6567765474319458,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "庭",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.8883395493030548
+          },
+          {
+            "text": "園",
+            "start": 0.46,
+            "end": 0.84,
+            "probability": 0.9958694279193878
+          },
+          {
+            "text": "封",
+            "start": 0.84,
+            "end": 1.16,
+            "probability": 0.9143176972866058
+          },
+          {
+            "text": "鎖",
+            "start": 1.16,
+            "end": 1.36,
+            "probability": 0.9948248267173767
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "sha256": "08ce651b8acaa2998a805304c99a04238084cff4a3143bb7217912de690a0ac5"
+    },
+    "standard-hs_05-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_05/defense.ogg",
+      "text": "鎖壁、展開。",
+      "speaker": "ENEMY_HS_05",
+      "gender": "male",
+      "seed": 334745260,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鎖の執行部員。外見は制服の上から鎖を巻き、処罰札を持つ執行役。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "鎖壁、展開。",
+      "raw": {
+        "passed": false,
+        "transcript": "サクサヘキ 展開",
+        "reading": "さくさへきてんかい",
+        "expected_reading": "くさりかべてんかい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.1604597121477127,
+        "peak": 0.9657951593399048,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.038518328219652176
+          },
+          {
+            "text": "ク",
+            "start": 0.2,
+            "end": 0.2,
+            "probability": 0.623615562915802
+          },
+          {
+            "text": "サ",
+            "start": 0.2,
+            "end": 0.38,
+            "probability": 0.9693339467048645
+          },
+          {
+            "text": "ヘ",
+            "start": 0.38,
+            "end": 0.52,
+            "probability": 0.731709823012352
+          },
+          {
+            "text": "キ",
+            "start": 0.52,
+            "end": 0.96,
+            "probability": 0.9841651916503906
+          },
+          {
+            "text": " 展",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.7669251561164856
+          },
+          {
+            "text": "開",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9991328120231628
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "サクサヘキ 展開",
+        "reading": "さくさへきてんかい",
+        "expected_reading": "くさりかべてんかい",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.12066330760717392,
+        "peak": 0.7257954478263855,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "サ",
+            "start": 0.0,
+            "end": 0.2,
+            "probability": 0.04478537291288376
+          },
+          {
+            "text": "ク",
+            "start": 0.2,
+            "end": 0.2,
+            "probability": 0.4339866638183594
+          },
+          {
+            "text": "サ",
+            "start": 0.2,
+            "end": 0.38,
+            "probability": 0.9709509015083313
+          },
+          {
+            "text": "ヘ",
+            "start": 0.38,
+            "end": 0.5,
+            "probability": 0.7354064136743546
+          },
+          {
+            "text": "キ",
+            "start": 0.5,
+            "end": 0.96,
+            "probability": 0.9813727140426636
+          },
+          {
+            "text": " 展",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.7930425405502319
+          },
+          {
+            "text": "開",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9991908669471741
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.5,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "reference_sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
+      "sha256": "73a715ac86ca39a1fce44cc816bd56e1d4847d2b90086eb87de7ec1b652d4204"
     }
   },
-  "remaining": 345
+  "remaining": 343
 }
