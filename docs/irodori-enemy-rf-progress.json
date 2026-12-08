@@ -85714,6 +85714,181 @@
         "qa_evidence_sha256": "bacb11e0864e3354e031370220cd8196398b19bef3ea7272c86a2ba62943780a",
         "actual_battle_evidence_sha256": "48b9594be272a95f52e5865130da1f5fce76df807398f3cc5fa9b9fa8525cdfc"
       }
+    },
+    "standard-mg_18-defeat": {
+      "text": "負けたか、星が沈む…",
+      "speaker": "ENEMY_MG_18",
+      "gender": "male",
+      "seed": 1720896126,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は星見台の弓術士。外見は星型の弓、夜空のケープ、星図を見上げる射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "reference_sha256": "57f87fa054f5a7728e95b3fc49d89d60c53e836654608b818bacf4b8a4f8ce83",
+      "path": "public/sfx/enemy-voices/magic/mg_18/defeat.ogg",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、星が沈む…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか星が沈む",
+        "reading": "まけたかほしがしずむ",
+        "expected_reading": "まけたかほしがしずむ",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.16389904916286469,
+        "peak": 0.8139359354972839,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9235846102237701
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.6,
+            "probability": 0.9995515942573547
+          },
+          {
+            "text": "た",
+            "start": 0.6,
+            "end": 0.78,
+            "probability": 0.9990383386611938
+          },
+          {
+            "text": "か",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.9975932240486145
+          },
+          {
+            "text": "星",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.8218548893928528
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.58,
+            "probability": 0.9942004680633545
+          },
+          {
+            "text": "沈",
+            "start": 1.58,
+            "end": 1.88,
+            "probability": 0.9935785531997681
+          },
+          {
+            "text": "む",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9981069564819336
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか星が沈む",
+        "reading": "まけたかほしがしずむ",
+        "expected_reading": "まけたかほしがしずむ",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.13194046914577484,
+        "peak": 0.6457685232162476,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.93198561668396
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995498061180115
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9990975856781006
+          },
+          {
+            "text": "か",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.9977046847343445
+          },
+          {
+            "text": "星",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.8258043527603149
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.58,
+            "probability": 0.9937531352043152
+          },
+          {
+            "text": "沈",
+            "start": 1.58,
+            "end": 1.88,
+            "probability": 0.9938358068466187
+          },
+          {
+            "text": "む",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9984304308891296
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0
+      },
+      "sha256": "c3a4c4d86e6d9c9911520ab8f55b9c556427bfad977d707e49c84baa25e09186",
+      "provenance": {
+        "runtime_commit": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
+        "checkpoint_sha256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
+        "codec_revision": "47376ee24834d7a05a48ebabfe3cde29b3c5e214",
+        "codec_sha256": "db120339c5ee7eca1912cdf29bc612b947a0808e69c3cebfb4936b45a762c1d5",
+        "reference_wav_sha256": "18d2baf60e5f285e81f0e54d54377c75229dda6913719134c5e6c583e8e7e90f",
+        "canonical_head": "10e9cf6e7e8775395ee90eadb3b90ba3aaa08848",
+        "watermark": {
+          "payload": "IRDTS",
+          "model": "sony/silentcipher",
+          "revision": "a1c4d021905e0dc5b24be5f68db5fc4dba410ee1",
+          "source_raw_wav_sha256": "fbe37b5d5821ae335077b6d8cabb8487f75cf1208e22ff146ec92a21693c9b6b",
+          "applied_before_game_encoding": true
+        },
+        "wav_sha256": "892f95df785ccd5e517cd3157d089340989482904acbfa0e2b7142a030b86ef2",
+        "reference_artifact": 16117274723,
+        "worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "official_qa_sha256": "96df337dcfaf4fc564aaa7afcf99f1ce39ae52496684e4fe1c3f3c81dbe4631a",
+        "gameplay_log_sha256": "3aac7586adef77cda27f4f9ef42b1bd908e10f81860dd951478cd4694d23a4ae",
+        "watermark_verification": [
+          {
+            "file": "standard-mg_18-defeat-r1-0.ogg",
+            "detected": false,
+            "status": false,
+            "confidence": []
+          },
+          {
+            "file": "standard-mg_18-defeat-r1-0.wav",
+            "detected": false,
+            "status": false,
+            "confidence": []
+          }
+        ]
+      }
     }
   },
   "references": {
@@ -446649,7 +446824,182 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "standard-mg_18-defeat-r1-0": {
+      "text": "負けたか、星が沈む…",
+      "speaker": "ENEMY_MG_18",
+      "gender": "male",
+      "seed": 1720896126,
+      "seconds": 2.09,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は星見台の弓術士。外見は星型の弓、夜空のケープ、星図を見上げる射手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "reference_sha256": "57f87fa054f5a7728e95b3fc49d89d60c53e836654608b818bacf4b8a4f8ce83",
+      "path": "public/sfx/enemy-voices/magic/mg_18/defeat.ogg",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、星が沈む…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか星が沈む",
+        "reading": "まけたかほしがしずむ",
+        "expected_reading": "まけたかほしがしずむ",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.16389904916286469,
+        "peak": 0.8139359354972839,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9235846102237701
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.6,
+            "probability": 0.9995515942573547
+          },
+          {
+            "text": "た",
+            "start": 0.6,
+            "end": 0.78,
+            "probability": 0.9990383386611938
+          },
+          {
+            "text": "か",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.9975932240486145
+          },
+          {
+            "text": "星",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.8218548893928528
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.58,
+            "probability": 0.9942004680633545
+          },
+          {
+            "text": "沈",
+            "start": 1.58,
+            "end": 1.88,
+            "probability": 0.9935785531997681
+          },
+          {
+            "text": "む",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9981069564819336
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.06,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか星が沈む",
+        "reading": "まけたかほしがしずむ",
+        "expected_reading": "まけたかほしがしずむ",
+        "exact": true,
+        "duration": 2.09,
+        "rms": 0.13194046914577484,
+        "peak": 0.6457685232162476,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.93198561668396
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995498061180115
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.78,
+            "probability": 0.9990975856781006
+          },
+          {
+            "text": "か",
+            "start": 0.78,
+            "end": 0.94,
+            "probability": 0.9977046847343445
+          },
+          {
+            "text": "星",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.8258043527603149
+          },
+          {
+            "text": "が",
+            "start": 1.28,
+            "end": 1.58,
+            "probability": 0.9937531352043152
+          },
+          {
+            "text": "沈",
+            "start": 1.58,
+            "end": 1.88,
+            "probability": 0.9938358068466187
+          },
+          {
+            "text": "む",
+            "start": 1.88,
+            "end": 2.06,
+            "probability": 0.9984304308891296
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.04,
+        "tail_after_asr": 0
+      },
+      "sha256": "c3a4c4d86e6d9c9911520ab8f55b9c556427bfad977d707e49c84baa25e09186",
+      "provenance": {
+        "runtime_commit": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
+        "checkpoint_sha256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
+        "codec_revision": "47376ee24834d7a05a48ebabfe3cde29b3c5e214",
+        "codec_sha256": "db120339c5ee7eca1912cdf29bc612b947a0808e69c3cebfb4936b45a762c1d5",
+        "reference_wav_sha256": "18d2baf60e5f285e81f0e54d54377c75229dda6913719134c5e6c583e8e7e90f",
+        "canonical_head": "10e9cf6e7e8775395ee90eadb3b90ba3aaa08848",
+        "watermark": {
+          "payload": "IRDTS",
+          "model": "sony/silentcipher",
+          "revision": "a1c4d021905e0dc5b24be5f68db5fc4dba410ee1",
+          "source_raw_wav_sha256": "fbe37b5d5821ae335077b6d8cabb8487f75cf1208e22ff146ec92a21693c9b6b",
+          "applied_before_game_encoding": true
+        },
+        "wav_sha256": "892f95df785ccd5e517cd3157d089340989482904acbfa0e2b7142a030b86ef2",
+        "reference_artifact": 16117274723,
+        "worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "official_qa_sha256": "96df337dcfaf4fc564aaa7afcf99f1ce39ae52496684e4fe1c3f3c81dbe4631a",
+        "gameplay_log_sha256": "3aac7586adef77cda27f4f9ef42b1bd908e10f81860dd951478cd4694d23a4ae",
+        "watermark_verification": [
+          {
+            "file": "standard-mg_18-defeat-r1-0.ogg",
+            "detected": false,
+            "status": false,
+            "confidence": []
+          },
+          {
+            "file": "standard-mg_18-defeat-r1-0.wav",
+            "detected": false,
+            "status": false,
+            "confidence": []
+          }
+        ]
+      }
     }
   },
-  "remaining": 328
+  "remaining": 327
 }
