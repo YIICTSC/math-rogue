@@ -440880,6 +440880,425 @@
       },
       "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
       "sha256": "22c9d854d345f103d3d28a4920d64dbc5ebb92330e53e723d5c4941cdc989eba"
+    },
+    "standard-hs_03-skill-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/skill.ogg",
+      "text": "延滞罰、発動。",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 894417932,
+      "seconds": 2.24,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "延滞罰、発動。",
+      "raw": {
+        "passed": false,
+        "transcript": "エンタイバス、発動!",
+        "reading": "えんたいばすはつどう",
+        "expected_reading": "えんたいばつはつどう",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.11829540878534317,
+        "peak": 0.7951658964157104,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.16669310629367828
+          },
+          {
+            "text": "ンタ",
+            "start": 0.3,
+            "end": 0.5,
+            "probability": 0.9019588828086853
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9863831996917725
+          },
+          {
+            "text": "バ",
+            "start": 0.66,
+            "end": 0.76,
+            "probability": 0.9415034055709839
+          },
+          {
+            "text": "ス、",
+            "start": 0.76,
+            "end": 1.64,
+            "probability": 0.803928792476654
+          },
+          {
+            "text": "発",
+            "start": 1.84,
+            "end": 1.98,
+            "probability": 0.9918450713157654
+          },
+          {
+            "text": "動!",
+            "start": 1.98,
+            "end": 2.16,
+            "probability": 0.9985678195953369
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.859583,
+            "end": 1.648354
+          }
+        ],
+        "last_sound": 2.16,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "エンタイバス、発動!",
+        "reading": "えんたいばすはつどう",
+        "expected_reading": "えんたいばつはつどう",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.10105261206626892,
+        "peak": 0.6778745651245117,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "エ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.10685791075229645
+          },
+          {
+            "text": "ンタ",
+            "start": 0.3,
+            "end": 0.5,
+            "probability": 0.8975697755813599
+          },
+          {
+            "text": "イ",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9873318076133728
+          },
+          {
+            "text": "バ",
+            "start": 0.66,
+            "end": 0.74,
+            "probability": 0.9120423197746277
+          },
+          {
+            "text": "ス、",
+            "start": 0.74,
+            "end": 1.62,
+            "probability": 0.7097491025924683
+          },
+          {
+            "text": "発",
+            "start": 1.82,
+            "end": 1.98,
+            "probability": 0.990730345249176
+          },
+          {
+            "text": "動!",
+            "start": 1.98,
+            "end": 2.16,
+            "probability": 0.9983658194541931
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.860625,
+            "end": 1.648354
+          }
+        ],
+        "last_sound": 2.16,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "2eed01a08af7a11fcd53971cd15769e65117008651f4fd4b727361756ece4986"
+    },
+    "standard-hs_26-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/defeat.ogg",
+      "text": "負けたか、声が枯れたぜ…",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 98381667,
+      "seconds": 2.73,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、声が枯れたぜ…",
+      "raw": {
+        "passed": false,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.73,
+        "rms": 0.13986708223819733,
+        "peak": 0.9873812198638916,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.919408768415451
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995473027229309
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9986082911491394
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.28,
+            "probability": 0.9975541234016418
+          },
+          {
+            "text": "声",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.9848583936691284
+          },
+          {
+            "text": "が",
+            "start": 1.76,
+            "end": 2.08,
+            "probability": 0.9962159991264343
+          },
+          {
+            "text": "枯",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.8524945974349976
+          },
+          {
+            "text": "れた",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9976359605789185
+          },
+          {
+            "text": "ぜ",
+            "start": 2.42,
+            "end": 2.66,
+            "probability": 0.9827460050582886
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.898562,
+            "end": 1.449812
+          }
+        ],
+        "last_sound": 2.68,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.73,
+        "rms": 0.10721167922019958,
+        "peak": 0.7728482484817505,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9085392653942108
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995903372764587
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9984287619590759
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.28,
+            "probability": 0.9973621964454651
+          },
+          {
+            "text": "声",
+            "start": 1.64,
+            "end": 1.76,
+            "probability": 0.9807249307632446
+          },
+          {
+            "text": "が",
+            "start": 1.76,
+            "end": 2.08,
+            "probability": 0.9974188804626465
+          },
+          {
+            "text": "枯",
+            "start": 2.08,
+            "end": 2.22,
+            "probability": 0.878185510635376
+          },
+          {
+            "text": "れた",
+            "start": 2.22,
+            "end": 2.42,
+            "probability": 0.9978105425834656
+          },
+          {
+            "text": "ぜ",
+            "start": 2.42,
+            "end": 2.66,
+            "probability": 0.9868664741516113
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.897833,
+            "end": 1.449854
+          }
+        ],
+        "last_sound": 2.68,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "04b3dde0c29294351c80ffec3fabfa33c1ee30148999679e1dea614f1e83a63e"
+    },
+    "standard-mg_21-attack-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/attack.ogg",
+      "text": "そこっ！落星、砕け！",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 201654922,
+      "seconds": 2.24,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！落星、砕け！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、落成砕け!",
+        "reading": "そこらくせいくだけ",
+        "expected_reading": "そこっらくほしくだけ",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.14229272305965424,
+        "peak": 0.8982529044151306,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8789145946502686
+          },
+          {
+            "text": "こ、",
+            "start": 0.4,
+            "end": 0.9,
+            "probability": 0.9967471361160278
+          },
+          {
+            "text": "落",
+            "start": 1.2,
+            "end": 1.2,
+            "probability": 0.8200987577438354
+          },
+          {
+            "text": "成",
+            "start": 1.2,
+            "end": 1.62,
+            "probability": 0.2791341543197632
+          },
+          {
+            "text": "砕",
+            "start": 1.62,
+            "end": 1.94,
+            "probability": 0.8180405795574188
+          },
+          {
+            "text": "け!",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.996392548084259
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.18,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、落成砕け!",
+        "reading": "そこらくせいくだけ",
+        "expected_reading": "そこっらくほしくだけ",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.10694362223148346,
+        "peak": 0.6697490811347961,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.8784663677215576
+          },
+          {
+            "text": "こ、",
+            "start": 0.4,
+            "end": 0.92,
+            "probability": 0.9959760308265686
+          },
+          {
+            "text": "落",
+            "start": 1.2,
+            "end": 1.2,
+            "probability": 0.8538651466369629
+          },
+          {
+            "text": "成",
+            "start": 1.2,
+            "end": 1.62,
+            "probability": 0.25411832332611084
+          },
+          {
+            "text": "砕",
+            "start": 1.62,
+            "end": 1.94,
+            "probability": 0.8407140672206879
+          },
+          {
+            "text": "け!",
+            "start": 1.94,
+            "end": 2.14,
+            "probability": 0.9961340427398682
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.16,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "fc43a906ca5d00cd6e08b4a2ed3bc35271405c6904b03eebdb79bc68213177cd"
     }
   },
   "remaining": 340
