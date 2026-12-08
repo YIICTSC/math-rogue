@@ -83815,6 +83815,119 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "standard-hs_44-defense": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "text": "盤面、読んだ。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1369654370,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盤面、読んだ。",
+      "raw": {
+        "passed": true,
+        "transcript": "盤面読んだ",
+        "reading": "ばんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": true,
+        "duration": 1.57025,
+        "rms": 0.141486257314682,
+        "peak": 0.7612472176551819,
+        "clip_fraction": 0,
+        "words": [
+          {
+            "text": "盤",
+            "start": 0,
+            "end": 0.44,
+            "probability": 0.5136568769812584
+          },
+          {
+            "text": "面",
+            "start": 0.44,
+            "end": 0.92,
+            "probability": 0.9991759657859802
+          },
+          {
+            "text": "読",
+            "start": 0.92,
+            "end": 1.28,
+            "probability": 0.6142548993229866
+          },
+          {
+            "text": "んだ",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9760293364524841
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "盤面読んだ",
+        "reading": "ばんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": true,
+        "duration": 1.57025,
+        "rms": 0.10122255235910416,
+        "peak": 0.531810998916626,
+        "clip_fraction": 0,
+        "words": [
+          {
+            "text": "盤",
+            "start": 0,
+            "end": 0.44,
+            "probability": 0.5115723982453346
+          },
+          {
+            "text": "面",
+            "start": 0.44,
+            "end": 0.94,
+            "probability": 0.9992627501487732
+          },
+          {
+            "text": "読",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.6023492366075516
+          },
+          {
+            "text": "んだ",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9792484045028687
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "be487177024542d652eef96a88ccc874421b1ce788ee3012b8a78d377b18c515",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "standard-hs_44-defense-r1-0",
+        "source_artifact_id": 15672496048,
+        "source_artifact_sha256": "b80a60afbcb679633e9ad378c41029fb9806f652afdfdd1b78c968a1b2d689bd",
+        "source_report_sha256": "e6540e557e535e6a218eef528a2733b1348bf0d53bcd56d43e7175c1f8babff7",
+        "source_wav_sha256": "71e7bd8893e95216df61bf644942dbc054256736e2f6a1995dc0e3e39b0a41fb",
+        "adjusted_wav_sha256": "9032ac8d4417dd4bdec51a68cff80834bcc1d92ac0a62f4dbd4131666722add0",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          38823,
+          43612
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 4789,
+        "qa_evidence_sha256": "77ead7609cdd1b921ab3ec5667525ed2301f239051978cf637841727f62345d3",
+        "gameplay_browser_log_sha256": "a8447fffb4a080ec82dce9e2041c2964356fa730d54704fafc3a6903eebaba90",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
   "references": {
@@ -443239,7 +443352,120 @@
         "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
         "encoder_bitexact": true
       }
+    },
+    "standard-hs_44-defense-r1-0-silence-crossfade-4789": {
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "text": "盤面、読んだ。",
+      "speaker": "ENEMY_HS_44",
+      "gender": "female",
+      "seed": 1369654370,
+      "seconds": 1.67,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は生徒会の策士。外見は眼鏡、議案カード、指先で盤面を読む策士。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "盤面、読んだ。",
+      "raw": {
+        "passed": true,
+        "transcript": "盤面読んだ",
+        "reading": "ばんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": true,
+        "duration": 1.57025,
+        "rms": 0.141486257314682,
+        "peak": 0.7612472176551819,
+        "clip_fraction": 0,
+        "words": [
+          {
+            "text": "盤",
+            "start": 0,
+            "end": 0.44,
+            "probability": 0.5136568769812584
+          },
+          {
+            "text": "面",
+            "start": 0.44,
+            "end": 0.92,
+            "probability": 0.9991759657859802
+          },
+          {
+            "text": "読",
+            "start": 0.92,
+            "end": 1.28,
+            "probability": 0.6142548993229866
+          },
+          {
+            "text": "んだ",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9760293364524841
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.48,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "盤面読んだ",
+        "reading": "ばんめんよんだ",
+        "expected_reading": "ばんめんよんだ",
+        "exact": true,
+        "duration": 1.57025,
+        "rms": 0.10122255235910416,
+        "peak": 0.531810998916626,
+        "clip_fraction": 0,
+        "words": [
+          {
+            "text": "盤",
+            "start": 0,
+            "end": 0.44,
+            "probability": 0.5115723982453346
+          },
+          {
+            "text": "面",
+            "start": 0.44,
+            "end": 0.94,
+            "probability": 0.9992627501487732
+          },
+          {
+            "text": "読",
+            "start": 0.94,
+            "end": 1.28,
+            "probability": 0.6023492366075516
+          },
+          {
+            "text": "んだ",
+            "start": 1.28,
+            "end": 1.46,
+            "probability": 0.9792484045028687
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.46,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "37aa3cbd4fde2d8cb063dc650c8189775a9729d64391a9662c053d56c66b15d0",
+      "sha256": "be487177024542d652eef96a88ccc874421b1ce788ee3012b8a78d377b18c515",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "standard-hs_44-defense-r1-0",
+        "source_artifact_id": 15672496048,
+        "source_artifact_sha256": "b80a60afbcb679633e9ad378c41029fb9806f652afdfdd1b78c968a1b2d689bd",
+        "source_report_sha256": "e6540e557e535e6a218eef528a2733b1348bf0d53bcd56d43e7175c1f8babff7",
+        "source_wav_sha256": "71e7bd8893e95216df61bf644942dbc054256736e2f6a1995dc0e3e39b0a41fb",
+        "adjusted_wav_sha256": "9032ac8d4417dd4bdec51a68cff80834bcc1d92ac0a62f4dbd4131666722add0",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          38823,
+          43612
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 4789,
+        "qa_evidence_sha256": "77ead7609cdd1b921ab3ec5667525ed2301f239051978cf637841727f62345d3",
+        "gameplay_browser_log_sha256": "a8447fffb4a080ec82dce9e2041c2964356fa730d54704fafc3a6903eebaba90",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
-  "remaining": 337
+  "remaining": 336
 }
