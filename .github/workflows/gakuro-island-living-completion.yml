@@ -176,3 +176,18 @@ jobs:
         run: node scripts/test-gakuro-island-villa-garden-browser.mjs
         env:
           VILLA_NO_WEBGL: '1'
+
+      - name: Verify the walkable lodge lobby and original saved stay
+        run: |
+          LODGE_LOBBY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/ja" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_LOBBY_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/en" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_LOBBY_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/hi" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-lodge-lobby-proof
+          path: ${{ runner.temp }}/island-lodge-lobby/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7

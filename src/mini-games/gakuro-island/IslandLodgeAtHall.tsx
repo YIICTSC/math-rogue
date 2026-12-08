@@ -6,16 +6,21 @@ import {IslandLodgeSite,type LodgeSiteSelection,type LodgeSiteSnapshot} from './
 import type {LodgeConstructionConsent,LodgeConstructionPreview} from './islandLodgeConstruction';
 import type {LodgeBookmarkChange} from './islandLodgeBookmark';
 import {sameIslandLodgeBookmark} from './islandLodgeBookmarkData';
+import type {IslandPoint,IslandState} from './engine';
+import {IslandFacilityNotes} from './IslandFacilityMenu';
+import {IslandWalkingFoyer} from './IslandWalkingFoyer';
+import {LODGE_LOBBY_ENTRY} from './islandLodgeLobby';
 import './islandLodge.css';
 
 type BookmarkResult='saved'|'removed'|'stale'|'unavailable'|'save-failed';
 type BuildResult='built'|'already-built'|'stale'|'save-failed';
-export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children}:{
+export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,onBuild,construction,onExit,guestStay,children,lodgeState,lodgePaused}:{
  lang:0|1|2;avatar?:import("./islandHeroes").IslandAvatar;lowQuality:boolean;onSurvey?:(selection?:LodgeSiteSelection)=>LodgeSiteSnapshot|null;
  onBookmark?:(change:LodgeBookmarkChange)=>BookmarkResult;onBuild?:(claim:LodgeConstructionConsent)=>BuildResult;
- construction?:LodgeConstructionPreview['code'];onExit?:()=>void;guestStay?:ReactNode;children?:ReactNode;
+ construction?:LodgeConstructionPreview['code'];onExit?:()=>void;guestStay?:ReactNode;children?:ReactNode;lodgeState?:IslandState;lodgePaused?:boolean;
 }){
  const [area,setArea]=useState<LodgeScene|null>(onExit?'reception':null);
+ const lobbyPosition=useRef<IslandPoint>(LODGE_LOBBY_ENTRY);
  const [claim,setClaim]=useState<LodgeConstructionConsent|null>(null);
  const [buildNotice,setBuildNotice]=useState<BuildResult|null>(null);
  const buildButton=useRef<HTMLButtonElement>(null),cancelBuild=useRef<HTMLButtonElement>(null);
@@ -32,6 +37,7 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
  const openedFrom=useRef<'reception'|'site'|null>(null);
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const isRoom=area==='room';
+ const physicalLobby=area==='reception'&&Boolean(onExit&&lodgeState);
  const current=LODGE_ROOM_DETAILS[theme];
  const reception=L('宿の受付','Lodge desk','やどの うけつけ');
  const siteTitle=L('宿の候補地を見る','Preview a lodge site','やどの こうほちを みる');
@@ -112,7 +118,7 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
    bookmarkNotice==='save-failed'?L('保存できませんでした。記録は変えていません。もう一度試せます。','Could not save. The bookmark did not change. You can try again.','ほぞん できなかったよ。きろくは かわらないよ。もういちど ためせるよ。'):
    bookmarkNotice?L('島の状態が変わりました。候補地をもう一度調べてください。','The island changed. Survey the site again.','しまの ようすが かわったよ。こうほちを もういちど しらべてね。'):''}</p>
  </section>;
- return <section className="island-lodge" data-island-lodge={area}>
+ return <section className={'island-lodge'+(physicalLobby?' island-lodge-walk-reception':'')} data-island-lodge={area}>
   <header className="island-lodge-head">
    <div><small>{onExit?L('島の宿','Island lodge','しまの やど'):L('案内所から','At the guide hall','あんないじょで')}</small>
     <h3 tabIndex={-1} ref={head}>{isRoom?current.name[lang]:reception}</h3>
@@ -126,13 +132,21 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
    {LODGE_ROOM_THEMES.map(id=><button type="button" key={id} data-island-lodge-theme-choice={id}
     aria-pressed={theme===id} onClick={()=>setTheme(id)}>{LODGE_ROOM_DETAILS[id].name[lang]}</button>)}
   </div>}
+  {area==='reception'&&onExit&&lodgeState?<IslandWalkingFoyer kind="lodge" state={lodgeState} lang={lang}
+   paused={Boolean(lodgePaused)} lowQuality={lowQuality} lobbyStart={lobbyPosition.current} onLobbyPoint={p=>{lobbyPosition.current=p;}}
+   renderLobby={(point,map)=><IslandLodgeView scene="reception" avatar={avatar} lang={lang} theme={theme} low={lowQuality}
+    walk={point} fallback={map} showGuestbook postcardLabel={L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき')}
+    label={L('主人公で歩ける島の宿のロビー','Walkable lodge reception with your protagonist','しゅじんこうで あるける しまの やど')}/>}/>:
   <IslandLodgeView key={area} scene={area} avatar={avatar} lang={lang} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
    postcardLabel={onExit&&area==='reception'?L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき'):undefined}
-   label={isRoom?current.image[lang]:L('ベルを置いたミント色の受付台','Mint reception counter with a bell','ベルを おいた ミントいろの うけつけだい')}/>
+   label={isRoom?current.image[lang]:L('ベルを置いたミント色の受付台','Mint reception counter with a bell','ベルを おいた ミントいろの うけつけだい')}/>}
   {isRoom?<div role="status" data-island-lodge-current-theme={theme}>
    <p>{current.detail[lang]}</p>
    {greeted&&<p data-island-lodge-theme-guest={theme}><strong>{L('旅人のハル','Haru, a traveler','たびびとの ハル')}</strong> · {current.haru[lang]}</p>}
-  </div>:<>
+  </div>:<div className="island-lodge-counter-menu">
+   {physicalLobby&&<IslandFacilityNotes><p>{L('ロビーを歩いたり、受付で旅人の話を聞いたりできます。客室の見本から戻ると同じ場所に立っています。',
+    'Walk the lobby and hear from travelers at the desk. You will return to the same spot after the room preview.',
+    'ロビーを あるいたり、たびびとの はなしを きいたり できるよ。へやの みほんからは おなじ ばしょに もどるよ。')}</p></IslandFacilityNotes>}
    <p>{onExit?L('島の宿へようこそ。客室の見本を見られます。','Welcome to the island lodge. You can preview a guest room.','しまの やどへ ようこそ。きゃくしつの みほんを みられるよ。'):
     L('案内所で、島の宿の客室見本を見られます。','See what an island guest room looks like here at the guide hall.',
     'あんないじょで、しまの やどの きゃくしつを みられるよ。')}</p>
@@ -154,7 +168,7 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
        'こんにちは。よるは なみの おとを ききながら、あの ランプの したで ほんを よみたいな。')}</p>
     </div>}
    </div>
-  </>}
+  </div>}
   <small>{onExit?L('島の中だけの体験です。実際の予約や支払いはありません。','This happens only in the game. There is no real booking or payment.','ゲームの なかだけの たいけんだよ。ほんとうの よやくや おかねは いらないよ。'):
    L('島の中の見本です。宿泊の予約や支払いはありません。','This is an in-game preview, with no booking or payment.',
    'しまの なかの みほんだよ。よやくや おかねは いらないよ。')}</small>
