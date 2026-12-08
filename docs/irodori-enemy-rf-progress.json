@@ -83101,6 +83101,111 @@
       },
       "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
       "sha256": "c8f2c079d2b8323e93220a5bac3f42b29c43e8db095f749535aa7571b17f7ad5"
+    },
+    "standard-mg_21-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/defense.ogg",
+      "text": "星屑の玉座。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 573159775,
+      "seconds": 2.08,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "星屑の玉座。",
+      "raw": {
+        "passed": true,
+        "transcript": "星屑の玉座",
+        "reading": "ほしくずのぎょくざ",
+        "expected_reading": "ほしくずのぎょくざ",
+        "exact": true,
+        "duration": 2.08,
+        "rms": 0.1591300666332245,
+        "peak": 1.0013720989227295,
+        "clip_fraction": 6.009615384615385e-05,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.634199321269989
+          },
+          {
+            "text": "屑",
+            "start": 0.56,
+            "end": 0.86,
+            "probability": 0.8919999599456787
+          },
+          {
+            "text": "の",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.9546928405761719
+          },
+          {
+            "text": "玉",
+            "start": 1.18,
+            "end": 1.46,
+            "probability": 0.9661430418491364
+          },
+          {
+            "text": "座",
+            "start": 1.46,
+            "end": 1.72,
+            "probability": 0.96737340092659
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "星屑の玉座",
+        "reading": "ほしくずのぎょくざ",
+        "expected_reading": "ほしくずのぎょくざ",
+        "exact": true,
+        "duration": 2.08,
+        "rms": 0.12180408835411072,
+        "peak": 0.7699532508850098,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5649291276931763
+          },
+          {
+            "text": "屑",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.8917409181594849
+          },
+          {
+            "text": "の",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.9572397470474243
+          },
+          {
+            "text": "玉",
+            "start": 1.18,
+            "end": 1.46,
+            "probability": 0.9771361351013184
+          },
+          {
+            "text": "座",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9647440612316132
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "22c9d854d345f103d3d28a4920d64dbc5ebb92330e53e723d5c4941cdc989eba"
     }
   },
   "references": {
@@ -440354,7 +440459,428 @@
       },
       "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
       "sha256": "c8f2c079d2b8323e93220a5bac3f42b29c43e8db095f749535aa7571b17f7ad5"
+    },
+    "standard-hs_03-spawn-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/spawn.ogg",
+      "text": "さあ、貸出不可です。",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 1585065791,
+      "seconds": 2.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "さあ、貸出不可です。",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、貸し出し付加です",
+        "reading": "さあかしだしふかです",
+        "expected_reading": "さあたいしゅつふかです",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.10110539942979813,
+        "peak": 0.8676137924194336,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7163541913032532
+          },
+          {
+            "text": "あ、",
+            "start": 0.44,
+            "end": 1.36,
+            "probability": 0.8431612849235535
+          },
+          {
+            "text": "貸",
+            "start": 1.56,
+            "end": 1.66,
+            "probability": 0.9617451429367065
+          },
+          {
+            "text": "し",
+            "start": 1.66,
+            "end": 1.78,
+            "probability": 0.7908833026885986
+          },
+          {
+            "text": "出",
+            "start": 1.78,
+            "end": 1.84,
+            "probability": 0.9884479641914368
+          },
+          {
+            "text": "し",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.9982648491859436
+          },
+          {
+            "text": "付",
+            "start": 2.0,
+            "end": 2.14,
+            "probability": 0.6426041126251221
+          },
+          {
+            "text": "加",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.7584901452064514
+          },
+          {
+            "text": "です",
+            "start": 2.26,
+            "end": 2.46,
+            "probability": 0.9869995713233948
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.611083,
+            "end": 1.3595
+          }
+        ],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ 貸し出し付加です",
+        "reading": "さあかしだしふかです",
+        "expected_reading": "さあたいしゅつふかです",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.08839432895183563,
+        "peak": 0.7447366714477539,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7404366731643677
+          },
+          {
+            "text": "あ",
+            "start": 0.44,
+            "end": 1.36,
+            "probability": 0.8523710370063782
+          },
+          {
+            "text": " 貸",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9552213847637177
+          },
+          {
+            "text": "し",
+            "start": 1.66,
+            "end": 1.76,
+            "probability": 0.8424698710441589
+          },
+          {
+            "text": "出",
+            "start": 1.76,
+            "end": 1.86,
+            "probability": 0.984282910823822
+          },
+          {
+            "text": "し",
+            "start": 1.86,
+            "end": 2.0,
+            "probability": 0.9981550574302673
+          },
+          {
+            "text": "付",
+            "start": 2.0,
+            "end": 2.14,
+            "probability": 0.5175780057907104
+          },
+          {
+            "text": "加",
+            "start": 2.14,
+            "end": 2.26,
+            "probability": 0.7979492545127869
+          },
+          {
+            "text": "です",
+            "start": 2.26,
+            "end": 2.48,
+            "probability": 0.9665138721466064
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.504583,
+            "end": 1.359771
+          }
+        ],
+        "last_sound": 2.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "d1a2df8163aa6be7cccf0766179dd890fd8486333da9976ea76ed7a2b52338d4"
+    },
+    "standard-hs_26-defense-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/defense.ogg",
+      "text": "長ラン防御。",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 1002674248,
+      "seconds": 1.92,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "長ラン防御。",
+      "raw": {
+        "passed": false,
+        "transcript": "チョーランボーギャー",
+        "reading": "ちょーらんぼーぎゃー",
+        "expected_reading": "ちょうらんぼうぎょ",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.1360381543636322,
+        "peak": 0.9223355054855347,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "チ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.2647818326950073
+          },
+          {
+            "text": "ョ",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9835712909698486
+          },
+          {
+            "text": "ー",
+            "start": 0.5,
+            "end": 0.56,
+            "probability": 0.7787407636642456
+          },
+          {
+            "text": "ラ",
+            "start": 0.56,
+            "end": 0.66,
+            "probability": 0.9313436150550842
+          },
+          {
+            "text": "ンボ",
+            "start": 0.66,
+            "end": 1.1,
+            "probability": 0.9465311169624329
+          },
+          {
+            "text": "ー",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.8910812139511108
+          },
+          {
+            "text": "ギ",
+            "start": 1.26,
+            "end": 1.32,
+            "probability": 0.8801526129245758
+          },
+          {
+            "text": "ャ",
+            "start": 1.32,
+            "end": 1.4,
+            "probability": 0.6438277959823608
+          },
+          {
+            "text": "ー",
+            "start": 1.4,
+            "end": 1.7,
+            "probability": 0.7646245360374451
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "チョーランボーギャー",
+        "reading": "ちょーらんぼーぎゃー",
+        "expected_reading": "ちょうらんぼうぎょ",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.1083003506064415,
+        "peak": 0.7188314199447632,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "チ",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.24318285286426544
+          },
+          {
+            "text": "ョ",
+            "start": 0.36,
+            "end": 0.52,
+            "probability": 0.9829217195510864
+          },
+          {
+            "text": "ー",
+            "start": 0.52,
+            "end": 0.56,
+            "probability": 0.7835193872451782
+          },
+          {
+            "text": "ラ",
+            "start": 0.56,
+            "end": 0.68,
+            "probability": 0.9348546862602234
+          },
+          {
+            "text": "ンボ",
+            "start": 0.68,
+            "end": 1.1,
+            "probability": 0.9650275707244873
+          },
+          {
+            "text": "ー",
+            "start": 1.1,
+            "end": 1.26,
+            "probability": 0.8503596782684326
+          },
+          {
+            "text": "ギ",
+            "start": 1.26,
+            "end": 1.32,
+            "probability": 0.8858171999454498
+          },
+          {
+            "text": "ャ",
+            "start": 1.32,
+            "end": 1.4,
+            "probability": 0.5326307415962219
+          },
+          {
+            "text": "ー",
+            "start": 1.4,
+            "end": 1.76,
+            "probability": 0.6850988864898682
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "5e059dab3737bc698fc4bb60e9af0e9d0b5ae67c700abd1aef81b891b3a02922"
+    },
+    "standard-mg_21-defense-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/defense.ogg",
+      "text": "星屑の玉座。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 573159775,
+      "seconds": 2.08,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "星屑の玉座。",
+      "raw": {
+        "passed": true,
+        "transcript": "星屑の玉座",
+        "reading": "ほしくずのぎょくざ",
+        "expected_reading": "ほしくずのぎょくざ",
+        "exact": true,
+        "duration": 2.08,
+        "rms": 0.1591300666332245,
+        "peak": 1.0013720989227295,
+        "clip_fraction": 6.009615384615385e-05,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.56,
+            "probability": 0.634199321269989
+          },
+          {
+            "text": "屑",
+            "start": 0.56,
+            "end": 0.86,
+            "probability": 0.8919999599456787
+          },
+          {
+            "text": "の",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.9546928405761719
+          },
+          {
+            "text": "玉",
+            "start": 1.18,
+            "end": 1.46,
+            "probability": 0.9661430418491364
+          },
+          {
+            "text": "座",
+            "start": 1.46,
+            "end": 1.72,
+            "probability": 0.96737340092659
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "星屑の玉座",
+        "reading": "ほしくずのぎょくざ",
+        "expected_reading": "ほしくずのぎょくざ",
+        "exact": true,
+        "duration": 2.08,
+        "rms": 0.12180408835411072,
+        "peak": 0.7699532508850098,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "星",
+            "start": 0.0,
+            "end": 0.58,
+            "probability": 0.5649291276931763
+          },
+          {
+            "text": "屑",
+            "start": 0.58,
+            "end": 0.86,
+            "probability": 0.8917409181594849
+          },
+          {
+            "text": "の",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.9572397470474243
+          },
+          {
+            "text": "玉",
+            "start": 1.18,
+            "end": 1.46,
+            "probability": 0.9771361351013184
+          },
+          {
+            "text": "座",
+            "start": 1.46,
+            "end": 1.74,
+            "probability": 0.9647440612316132
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "22c9d854d345f103d3d28a4920d64dbc5ebb92330e53e723d5c4941cdc989eba"
     }
   },
-  "remaining": 341
+  "remaining": 340
 }
