@@ -91,17 +91,38 @@ try{
   await lobby.locator('[data-island-lodge-guestbook-model=ready][data-island-lodge-postcard-model=ready]').waitFor();
  }
  assert.deepEqual(await coords(),[3,5]);
+ // Observe every committed pose from the actual held input, not a guessed
+ // time window in which SwiftShader may have delivered only one or two frames.
+ await lobby.evaluate(el=>{
+  const poses=[el.dataset.foyerPose];
+  const observer=new MutationObserver(records=>{
+   for(const record of records)if(record.oldValue!==null)poses.push(record.oldValue);
+   poses.push(el.dataset.foyerPose);
+  });
+  observer.observe(el,{attributes:true,attributeFilter:['data-foyer-pose'],attributeOldValue:true});
+  window.__lodgeCounterTrial={poses,observer,previous:null,same:0};
+ });
  if(touch)await moveTouch(-28);else await page.keyboard.down('KeyW');
  await waitZ(1.83,'below');
- // Keep the real input held against the counter. Movement must stop before
- // its occupied cell, not just because the test let go early.
- await page.waitForTimeout(265);
- const blocked=await coords();
- await page.waitForTimeout(125);
- assert.deepEqual(await coords(),blocked,'Continuous movement cannot pass through the counter');
+ // Twelve physical browser animation frames with the input still held. A
+ // delayed final approach frame resets the run; it is not clipping.
+ await page.waitForFunction(()=>{
+  const q=window.__lodgeCounterTrial;
+  const value=document.querySelector('[data-island-walking-foyer=lodge]')?.dataset.foyerPose;
+  if(!q||!value)return false;
+  q.same=q.previous===value?q.same+1:0;q.previous=value;
+  return q.same>=12;
+ },null,{polling:'raf'});
  if(touch)await release();else await page.keyboard.up('KeyW');
  const afterWalk=await coords();assert.equal(afterWalk[0],3);
- assert(afterWalk[1]>=1.66&&afterWalk[1]<1.83,'The counter footprint is solid');
+ const trace=await lobby.evaluate(el=>{
+  const q=window.__lodgeCounterTrial;q.observer.disconnect();
+  delete window.__lodgeCounterTrial;
+  return [...q.poses,el.dataset.foyerPose].map(p=>p.split(',').map(Number));
+ });
+ assert(trace.some(([,z])=>z>3&&z<4.9)&&trace.every(([x,z])=>x===3&&z>=1.709&&z<=5),
+  'Each committed position traverses the aisle without entering the counter radius');
+ assert(afterWalk[1]>=1.709&&afterWalk[1]<1.83,'Held movement stops at the solid counter');
  if(!flat){
   await page.waitForFunction(z=>{
    const pose=document.querySelector('[data-lodge-hero-pose]')?.dataset.lodgeHeroPose.split(',').map(Number);
