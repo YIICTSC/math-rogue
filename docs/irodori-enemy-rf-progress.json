@@ -83206,6 +83206,416 @@
       },
       "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
       "sha256": "22c9d854d345f103d3d28a4920d64dbc5ebb92330e53e723d5c4941cdc989eba"
+    },
+    "standard-hs_26-defeat": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/defeat.ogg",
+      "text": "負けたか、声が枯れたぜ…",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 98381667,
+      "seconds": 2.73,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、声が枯れたぜ…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.63,
+        "rms": 0.1425013244152069,
+        "peak": 0.9873812198638916,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9223634898662567
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995343685150146
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9985822439193726
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.24,
+            "probability": 0.9976536631584167
+          },
+          {
+            "text": "声",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9834852814674377
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.98,
+            "probability": 0.9964805245399475
+          },
+          {
+            "text": "枯",
+            "start": 1.98,
+            "end": 2.12,
+            "probability": 0.9156761467456818
+          },
+          {
+            "text": "れた",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9980568289756775
+          },
+          {
+            "text": "ぜ",
+            "start": 2.32,
+            "end": 2.56,
+            "probability": 0.9820080995559692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.63,
+        "rms": 0.10920362919569016,
+        "peak": 0.7379988431930542,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.929779052734375
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9996008276939392
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.998556911945343
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.24,
+            "probability": 0.997384250164032
+          },
+          {
+            "text": "声",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9824678301811218
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.98,
+            "probability": 0.9968379735946655
+          },
+          {
+            "text": "枯",
+            "start": 1.98,
+            "end": 2.12,
+            "probability": 0.8919016420841217
+          },
+          {
+            "text": "れた",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9982389211654663
+          },
+          {
+            "text": "ぜ",
+            "start": 2.32,
+            "end": 2.56,
+            "probability": 0.9853426218032837
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "d4305f5c80cf0376b9cfe67d66240cc68c81e019ddec0e1dcd6ae6f15b9145aa",
+      "postprocess": {
+        "kind": "internal-silence-trim",
+        "source_attempt": "standard-hs_26-defeat-r3-0",
+        "source_artifact_id": 16146053008,
+        "source_artifact_sha256": "a2baf53f4aaf68b2041f5131329a9b200cf49f080c309f1e74dd28bddcf5d1a0",
+        "source_report_sha256": "405953447691a62ec9e467817e9e867a0d781d6aa0d58c2644c3930c9caaa9aa",
+        "source_wav_sha256": "93c4f19700a15fe56ba3464554858021af32361314b63a1413c25a3f74dfd408",
+        "adjusted_wav_sha256": "89907d56e403c7ca6ec43f3de5ff8b5620b9324b0532129fadb5f7c83b50a2ea",
+        "source_sample_rate_hz": 48000,
+        "removed_frames_half_open": [
+          52824,
+          57624
+        ],
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true,
+        "qa_worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "qa_evidence_sha256": "f0a3b262acb2b652f829ae38bc0f39d302a0d1c690d543952f74da6b506f6aeb",
+        "qa_model_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+        "gameplay_checks": {
+          "desktop_log_sha256": "5b38f0e14f253ef487b480e7a0fa3885036aff10441d72ba206cdb5f1db76c7a",
+          "touch_log_sha256": "7823c2cba23933e96c0086e5c31a4af54591a5f85b6a9a94dc01c0fdb375c67f"
+        }
+      }
+    },
+    "vacation-hs_48-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1338364942,
+      "seconds": 4.17,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス、仮面の主役はここにいる！",
+      "raw": {
+        "passed": true,
+        "transcript": "クライマックス!仮面の主役はここにいる!",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.97925,
+        "rms": 0.13182123005390167,
+        "peak": 0.8965510129928589,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8780481815338135
+          },
+          {
+            "text": "ライ",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.9956222176551819
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9964330196380615
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.999782383441925
+          },
+          {
+            "text": "ス!",
+            "start": 1.02,
+            "end": 1.58,
+            "probability": 0.9918056726455688
+          },
+          {
+            "text": "仮",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.7386630028486252
+          },
+          {
+            "text": "面",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.999301552772522
+          },
+          {
+            "text": "の",
+            "start": 2.1,
+            "end": 2.36,
+            "probability": 0.9600735306739807
+          },
+          {
+            "text": "主",
+            "start": 2.36,
+            "end": 2.48,
+            "probability": 0.9992751479148865
+          },
+          {
+            "text": "役",
+            "start": 2.48,
+            "end": 2.68,
+            "probability": 0.9993298947811127
+          },
+          {
+            "text": "は",
+            "start": 2.68,
+            "end": 3.04,
+            "probability": 0.9958494901657104
+          },
+          {
+            "text": "ここ",
+            "start": 3.04,
+            "end": 3.36,
+            "probability": 0.8060671091079712
+          },
+          {
+            "text": "に",
+            "start": 3.36,
+            "end": 3.66,
+            "probability": 0.9974599480628967
+          },
+          {
+            "text": "いる!",
+            "start": 3.66,
+            "end": 3.86,
+            "probability": 0.9120984673500061
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.9,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.97925,
+        "rms": 0.1199646145105362,
+        "peak": 0.822280764579773,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8937590718269348
+          },
+          {
+            "text": "ライ",
+            "start": 0.34,
+            "end": 0.6,
+            "probability": 0.9957608580589294
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9959262609481812
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9997966885566711
+          },
+          {
+            "text": "ス",
+            "start": 1.02,
+            "end": 1.58,
+            "probability": 0.9920084476470947
+          },
+          {
+            "text": " 仮",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.8660860359668732
+          },
+          {
+            "text": "面",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.9992210865020752
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.976840615272522
+          },
+          {
+            "text": "主",
+            "start": 2.36,
+            "end": 2.48,
+            "probability": 0.999333918094635
+          },
+          {
+            "text": "役",
+            "start": 2.48,
+            "end": 2.68,
+            "probability": 0.9994003474712372
+          },
+          {
+            "text": "は",
+            "start": 2.68,
+            "end": 3.06,
+            "probability": 0.9943819642066956
+          },
+          {
+            "text": "ここ",
+            "start": 3.06,
+            "end": 3.38,
+            "probability": 0.8426186442375183
+          },
+          {
+            "text": "に",
+            "start": 3.38,
+            "end": 3.66,
+            "probability": 0.9982548356056213
+          },
+          {
+            "text": "いる",
+            "start": 3.66,
+            "end": 3.88,
+            "probability": 0.9489061236381531
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.9,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "aa9a6b53189fb44b254ada72d4020bc996126903a060b331ef069d268f87f537",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_48-skill-r4-0",
+        "source_artifact_id": 16011043172,
+        "source_artifact_sha256": "4af5530e671f077eba9a47540e383c418023e5645dd00500dd52a808f54f24c5",
+        "source_report_sha256": "34eaf1bc25ed78fc7eca8bd357a0a86c80c6e5eff1aab39255211f5a156106a2",
+        "source_wav_sha256": "b1976a77b162ae93830cc17dc064207d4e50c060c5e900c655ace702369dc884",
+        "adjusted_wav_sha256": "5c65fa8267b0a9d74af4fa759d15c1d397fc1479442bdf07104673c1e5e6479a",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          63554,
+          72711
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 9157,
+        "qa_evidence_sha256": "96a17113f4e6e37bf3c35a7f298fe47a9fb6154d4783d80f05a583bfd0aa13d8",
+        "second_asr_evidence_sha256": "993a631bcf86daaf9a6e29690b807955feb618dc5fd30db8ccb2bd4889ee16d5",
+        "audio_service_browser_log_sha256": "93d74f2b88fa1821163b9364880724be232b1fcdb1439e690088ac6bab5223e9",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
   "references": {
@@ -442021,7 +442431,417 @@
       },
       "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
       "sha256": "411c4ebf96a5af1e8d9d356a38dc6511e5203f2ca608e7f492184b4d3c5f194b"
+    },
+    "standard-hs_26-defeat-r3-0-silence-trim-100ms": {
+      "path": "public/sfx/enemy-voices/high-school/hs_26/defeat.ogg",
+      "text": "負けたか、声が枯れたぜ…",
+      "speaker": "ENEMY_HS_26",
+      "gender": "male",
+      "seed": 98381667,
+      "seconds": 2.73,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "負けたか、声が枯れたぜ…",
+      "raw": {
+        "passed": true,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.63,
+        "rms": 0.1425013244152069,
+        "peak": 0.9873812198638916,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9223634898662567
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9995343685150146
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.9985822439193726
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.24,
+            "probability": 0.9976536631584167
+          },
+          {
+            "text": "声",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9834852814674377
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.98,
+            "probability": 0.9964805245399475
+          },
+          {
+            "text": "枯",
+            "start": 1.98,
+            "end": 2.12,
+            "probability": 0.9156761467456818
+          },
+          {
+            "text": "れた",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9980568289756775
+          },
+          {
+            "text": "ぜ",
+            "start": 2.32,
+            "end": 2.56,
+            "probability": 0.9820080995559692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "負けたか、声が枯れたぜ",
+        "reading": "まけたかこえがかれたぜ",
+        "expected_reading": "まけたかこえがかれたぜ",
+        "exact": true,
+        "duration": 2.63,
+        "rms": 0.10920362919569016,
+        "peak": 0.7379988431930542,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "負",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.929779052734375
+          },
+          {
+            "text": "け",
+            "start": 0.48,
+            "end": 0.58,
+            "probability": 0.9996008276939392
+          },
+          {
+            "text": "た",
+            "start": 0.58,
+            "end": 0.8,
+            "probability": 0.998556911945343
+          },
+          {
+            "text": "か、",
+            "start": 0.8,
+            "end": 1.24,
+            "probability": 0.997384250164032
+          },
+          {
+            "text": "声",
+            "start": 1.54,
+            "end": 1.66,
+            "probability": 0.9824678301811218
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.98,
+            "probability": 0.9968379735946655
+          },
+          {
+            "text": "枯",
+            "start": 1.98,
+            "end": 2.12,
+            "probability": 0.8919016420841217
+          },
+          {
+            "text": "れた",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9982389211654663
+          },
+          {
+            "text": "ぜ",
+            "start": 2.32,
+            "end": 2.56,
+            "probability": 0.9853426218032837
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.58,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
+      "sha256": "d4305f5c80cf0376b9cfe67d66240cc68c81e019ddec0e1dcd6ae6f15b9145aa",
+      "postprocess": {
+        "kind": "internal-silence-trim",
+        "source_attempt": "standard-hs_26-defeat-r3-0",
+        "source_artifact_id": 16146053008,
+        "source_artifact_sha256": "a2baf53f4aaf68b2041f5131329a9b200cf49f080c309f1e74dd28bddcf5d1a0",
+        "source_report_sha256": "405953447691a62ec9e467817e9e867a0d781d6aa0d58c2644c3930c9caaa9aa",
+        "source_wav_sha256": "93c4f19700a15fe56ba3464554858021af32361314b63a1413c25a3f74dfd408",
+        "adjusted_wav_sha256": "89907d56e403c7ca6ec43f3de5ff8b5620b9324b0532129fadb5f7c83b50a2ea",
+        "source_sample_rate_hz": 48000,
+        "removed_frames_half_open": [
+          52824,
+          57624
+        ],
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true,
+        "qa_worker_sha256": "eb8962d4a5f362263cfd1268c57f3244b3d24216b57be52b565644ae9879246e",
+        "qa_evidence_sha256": "f0a3b262acb2b652f829ae38bc0f39d302a0d1c690d543952f74da6b506f6aeb",
+        "qa_model_revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+        "gameplay_checks": {
+          "desktop_log_sha256": "5b38f0e14f253ef487b480e7a0fa3885036aff10441d72ba206cdb5f1db76c7a",
+          "touch_log_sha256": "7823c2cba23933e96c0086e5c31a4af54591a5f85b6a9a94dc01c0fdb375c67f"
+        }
+      }
+    },
+    "vacation-hs_48-skill-r4-0-silence-crossfade-9157": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "text": "クライマックス！仮面の主役はここにいる！",
+      "speaker": "ENEMY_VACATION_HS_48",
+      "gender": "male",
+      "seed": 1338364942,
+      "seconds": 4.17,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面舞台の浜辺役者。外見は仮面舞台の浜辺役者。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "クライマックス、仮面の主役はここにいる！",
+      "raw": {
+        "passed": true,
+        "transcript": "クライマックス!仮面の主役はここにいる!",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.97925,
+        "rms": 0.13182123005390167,
+        "peak": 0.8965510129928589,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.36,
+            "probability": 0.8780481815338135
+          },
+          {
+            "text": "ライ",
+            "start": 0.36,
+            "end": 0.6,
+            "probability": 0.9956222176551819
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9964330196380615
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.999782383441925
+          },
+          {
+            "text": "ス!",
+            "start": 1.02,
+            "end": 1.58,
+            "probability": 0.9918056726455688
+          },
+          {
+            "text": "仮",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.7386630028486252
+          },
+          {
+            "text": "面",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.999301552772522
+          },
+          {
+            "text": "の",
+            "start": 2.1,
+            "end": 2.36,
+            "probability": 0.9600735306739807
+          },
+          {
+            "text": "主",
+            "start": 2.36,
+            "end": 2.48,
+            "probability": 0.9992751479148865
+          },
+          {
+            "text": "役",
+            "start": 2.48,
+            "end": 2.68,
+            "probability": 0.9993298947811127
+          },
+          {
+            "text": "は",
+            "start": 2.68,
+            "end": 3.04,
+            "probability": 0.9958494901657104
+          },
+          {
+            "text": "ここ",
+            "start": 3.04,
+            "end": 3.36,
+            "probability": 0.8060671091079712
+          },
+          {
+            "text": "に",
+            "start": 3.36,
+            "end": 3.66,
+            "probability": 0.9974599480628967
+          },
+          {
+            "text": "いる!",
+            "start": 3.66,
+            "end": 3.86,
+            "probability": 0.9120984673500061
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.9,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "クライマックス 仮面の主役はここにいる",
+        "reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "expected_reading": "くらいまっくすかめんのしゅやくはここにいる",
+        "exact": true,
+        "duration": 3.97925,
+        "rms": 0.1199646145105362,
+        "peak": 0.822280764579773,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ク",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.8937590718269348
+          },
+          {
+            "text": "ライ",
+            "start": 0.34,
+            "end": 0.6,
+            "probability": 0.9957608580589294
+          },
+          {
+            "text": "マ",
+            "start": 0.6,
+            "end": 0.82,
+            "probability": 0.9959262609481812
+          },
+          {
+            "text": "ック",
+            "start": 0.82,
+            "end": 1.02,
+            "probability": 0.9997966885566711
+          },
+          {
+            "text": "ス",
+            "start": 1.02,
+            "end": 1.58,
+            "probability": 0.9920084476470947
+          },
+          {
+            "text": " 仮",
+            "start": 1.8,
+            "end": 1.88,
+            "probability": 0.8660860359668732
+          },
+          {
+            "text": "面",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.9992210865020752
+          },
+          {
+            "text": "の",
+            "start": 2.08,
+            "end": 2.36,
+            "probability": 0.976840615272522
+          },
+          {
+            "text": "主",
+            "start": 2.36,
+            "end": 2.48,
+            "probability": 0.999333918094635
+          },
+          {
+            "text": "役",
+            "start": 2.48,
+            "end": 2.68,
+            "probability": 0.9994003474712372
+          },
+          {
+            "text": "は",
+            "start": 2.68,
+            "end": 3.06,
+            "probability": 0.9943819642066956
+          },
+          {
+            "text": "ここ",
+            "start": 3.06,
+            "end": 3.38,
+            "probability": 0.8426186442375183
+          },
+          {
+            "text": "に",
+            "start": 3.38,
+            "end": 3.66,
+            "probability": 0.9982548356056213
+          },
+          {
+            "text": "いる",
+            "start": 3.66,
+            "end": 3.88,
+            "probability": 0.9489061236381531
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.9,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "1b9ce86a496c474bb65511060848bdc2b4db4e76c002310193056e7418712e00",
+      "sha256": "aa9a6b53189fb44b254ada72d4020bc996126903a060b331ef069d268f87f537",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_48-skill-r4-0",
+        "source_artifact_id": 16011043172,
+        "source_artifact_sha256": "4af5530e671f077eba9a47540e383c418023e5645dd00500dd52a808f54f24c5",
+        "source_report_sha256": "34eaf1bc25ed78fc7eca8bd357a0a86c80c6e5eff1aab39255211f5a156106a2",
+        "source_wav_sha256": "b1976a77b162ae93830cc17dc064207d4e50c060c5e900c655ace702369dc884",
+        "adjusted_wav_sha256": "5c65fa8267b0a9d74af4fa759d15c1d397fc1479442bdf07104673c1e5e6479a",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          63554,
+          72711
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 9157,
+        "qa_evidence_sha256": "96a17113f4e6e37bf3c35a7f298fe47a9fb6154d4783d80f05a583bfd0aa13d8",
+        "second_asr_evidence_sha256": "993a631bcf86daaf9a6e29690b807955feb618dc5fd30db8ccb2bd4889ee16d5",
+        "audio_service_browser_log_sha256": "93d74f2b88fa1821163b9364880724be232b1fcdb1439e690088ac6bab5223e9",
+        "encoder_version": "ffmpeg 7.1.5-0+deb13u1",
+        "encoder_bitexact": true
+      }
     }
   },
-  "remaining": 340
+  "remaining": 338
 }
