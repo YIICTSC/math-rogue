@@ -107,6 +107,17 @@ try{
     await page.keyboard.down(key);
     try{await plantAxis(axis,cut,less);}finally{await page.keyboard.up(key);}
    };
+   // A held key can advance several frames after the position poll on a busy WebGL runner.
+   // Align from the released-key position with short inputs before crossing the narrow doorway.
+   const alignPlantDoor=async()=>{
+    const center=4,tolerance=.15;
+    for(let i=0;i<32;i++){
+     const [x]=await roomPoint();
+     if(Math.abs(x-center)<=tolerance)return;
+     await page.keyboard.press(x<center?'ArrowRight':'ArrowLeft',{delay:Math.min(125,Math.max(34,Math.round(Math.abs(x-center)*220)))});
+    }
+    assert.fail('could not align with the plant room doorway: '+(await roomPoint()).join(','));
+   };
    const openRoom=async()=>{
     await a(hall.locator('[data-plant-room-open]'));await plantRoom.waitFor();
     await plantRoom.locator('[data-store-room=plantGallery][data-store-renderer='+(fallback?'map':'webgl')+']').waitFor();
@@ -201,7 +212,13 @@ try{
      }
      await a(room.getByRole('button',{name:/準備室に戻る|Back to the preparation room|じゅんびしつに もどる/}));
      assert.deepEqual(await roomPoint(),exhibitPoint);
-     await walkPlant('ArrowRight',0,3.96,false);
+     if(!fallback){
+      await walkPlant('ArrowRight',0,5.2,false);
+      assert((await roomPoint())[0]>=5.2,'WebGL test must exercise correcting an eastward overshoot');
+     }
+     await alignPlantDoor();
+     const [exitX,exitZ]=await roomPoint();
+     assert(Math.abs(exitX-4)<=.15&&exitZ<8.22,'walk toward the south door from inside its lane');
      await page.keyboard.down('ArrowDown');try{await room.waitFor({state:'detached'});}finally{await page.keyboard.up('ArrowDown');}
      await hall.waitFor();
      assert.equal(await hall.getAttribute('data-museum-position'),at);
