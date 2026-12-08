@@ -1963,3 +1963,23 @@
 .rpg-map-title .rpg-build-energy,.rpg-compact-hud .rpg-build-energy{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #9e965b;border-radius:8px;padding:5px 8px;background:#3b4b34;color:#f7dfa0;white-space:nowrap}
 .rpg-build-energy:disabled{opacity:.55}
 @media(max-width:500px){.rpg-compact-hud .rpg-build-energy span{display:none}}
+
+.rpg-local-save-dialog {
+  width: min(calc(100% - 1.5rem), 29rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid #668483;
+  border-radius: .9rem;
+  background: #152b30;
+  color: #f2faf9;
+}
+.rpg-local-save-dialog::backdrop { background: #071014b8; }
+.rpg-local-save-dialog h2 { margin: 0 0 .65rem; font-size: clamp(1.05rem, 4vw, 1.35rem); }
+.rpg-local-save-dialog p { line-height: 1.45; }
+.rpg-local-save-dialog .rpg-local-save-name { overflow-wrap: anywhere; }
+.rpg-local-save-actions { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: flex-end; }
+.rpg-local-save-actions button { min-height: 44px; padding: .45rem .8rem; border: 1px solid #75908e; border-radius: .55rem; background: #25434a; color: #fff; }
+button.rpg-local-save-danger { color: #ffd8d8; border-color: #c97777; }
+.rpg-local-save-actions button.rpg-local-save-danger { background: #773e44; color: #fff; }

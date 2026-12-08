@@ -145,6 +145,7 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await openTitle();
   await workshop.click();
+  await button('再開').click();
   await button('飛行',flight).waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS production Creative Workshop title, hero selection, 2D/3D flight, landing, separate IndexedDB save and resume.');

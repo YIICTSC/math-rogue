@@ -6,6 +6,7 @@ import {assetUrl} from '../../utils/assetPaths';
 import {copy} from '../town/catalog';
 import {listEarthAtlasProjects, readWorldSave, type EarthAtlasSummary, type RpgWorldSave} from '../worldSave';
 import AtlasMap from './AtlasMap';
+import LocalWorldDeleteDialog from '../LocalWorldDeleteDialog';
 import {EARTH_QUALITIES, EARTH_SIZES, earthGeo, makeEarthProject, type EarthDraft, type EarthQuality, type EarthSize, type GeoPoint} from './atlas';
 import {atlasRasterStats, clearAtlasCache, EARTH_CACHE_PRESETS, earthCacheBudget, setEarthCacheBudget} from './atlasCache';
 import {closestVectorRegion, EARTH_DEMOS, EARTH_VECTOR_LIMIT, EARTH_VECTOR_PATH, readVectorManifest, type VectorManifest} from './vectorAtlas';
@@ -28,11 +29,9 @@ type MenuProps = {
   onStart: (draft: EarthDraft) => void;
   onLaunch: (save: RpgWorldSave) => void;
   onNewLocal?: (draft: LocalEarthDraft) => void;
-  earthSave: RpgWorldSave | null;
-  earthLoading: boolean;
 };
 
-export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, onNewLocal, earthSave, earthLoading}: MenuProps) {
+export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, onNewLocal}: MenuProps) {
   const L = (ja:string,en:string,hi:string) => copy({ja,en,hi},languageMode);
   const [legacy,setLegacy] = useState(() => !!pendingEarthTravel());
   const [point,setPoint] = useState<GeoPoint>(defaultPoint);
@@ -47,6 +46,8 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [layer,setLayer] = useState<'map'|'photo'|'relief'>('map');
   const [offline,setOffline] = useState(!navigator.onLine);
   const [saved,setSaved] = useState<EarthAtlasSummary[]>();
+  const [deleteTarget,setDeleteTarget]=useState<EarthAtlasSummary>();
+  const [saveNotice,setSaveNotice]=useState('');
   const [manifest,setManifest] = useState<VectorManifest>();
   const [pending,setPending] = useState<{draft:EarthDraft;nearby?:string}>();
   const [busy,setBusy] = useState(false);
@@ -74,7 +75,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   useEffect(() => {
     alive.current=true;
     const controller=new AbortController();
-    void loadSaves().catch(()=>{});
+    void loadSaves().catch(()=>{if(alive.current)setSaveNotice(L('保存したワールドの一覧を読み込めませんでした。','Could not list saved worlds.','ほぞんしたワールドの いちらんを よみこめませんでした。'));});
     void loadStorage().catch(()=>{});
     fetch(assetUrl(`${EARTH_VECTOR_PATH}/manifest.json`),{signal:controller.signal})
       .then(response=>{if(!response.ok)throw new Error('Missing manifest');return response.json();})
@@ -190,12 +191,26 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     }catch{setMessage(L('バックアップを書き出せませんでした','Could not export the backup','バックアップをつくれませんでした'));}
   };
 
-  if(legacy)return <Suspense fallback={null}><GeoPreview languageMode={languageMode} onClose={()=>setLegacy(false)} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onLaunch} onNewLocal={onNewLocal}/></Suspense>;
+  if(legacy)return <Suspense fallback={null}><GeoPreview languageMode={languageMode} onClose={()=>setLegacy(false)} onLaunch={onLaunch} onNewLocal={onNewLocal}/></Suspense>;
   return <main className="earth-atlas">
     <header className="earth-atlas-heading">
       <button onClick={onClose}><ArrowLeft size={18}/>{L('RPGタイトルへ','RPG title','RPGタイトルへ')}</button>
       <h1><Globe2 size={27}/>{L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ')}</h1>
     </header>
+    <section className="earth-atlas-controls" aria-labelledby="earth-saved-worlds">
+      <h2 id="earth-saved-worlds">{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
+      {saved&&saved.length===0&&<p>{L('この端末に保存したワールドはまだありません。','No worlds are saved on this device yet.','このたんまつには まだ ほぞんしたワールドがありません。')}</p>}
+      {saveNotice&&<p role="status">{saveNotice}</p>}
+      <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
+        <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
+        <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
+        <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
+        <button disabled={busy} className="rpg-local-save-danger" onClick={()=>setDeleteTarget(row)}>{L('削除','Delete','けす')}</button>
+      </li>)}</ul>
+      <button disabled={busy} onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
+    </section>
+    {deleteTarget&&<LocalWorldDeleteDialog languageMode={languageMode} name={deleteTarget.project.name} slot={deleteTarget.slot} savedAt={deleteTarget.savedAt}
+      onClose={()=>setDeleteTarget(undefined)} onDeleted={()=>{setSaved(rows=>rows?.filter(row=>row.slot!==deleteTarget.slot));setDeleteTarget(undefined);setSaveNotice(L('ワールドを削除しました。','World deleted.','ワールドを けしました。'));}}/>}
     <div className="earth-atlas-layout">
       <section className="earth-atlas-map-panel" aria-label={L('開始地点と範囲','Starting point and area','はじめるばしょとはんい')}>
         <div className="earth-atlas-chips">{EARTH_DEMOS.map(demo=><button key={demo.id} disabled={busy} aria-pressed={Math.abs(demo.lat-point.lat)<.000001&&Math.abs(demo.lon-point.lon)<.000001} onClick={()=>select(demo,L(demo.ja,demo.en,demo.hi))}>{L(demo.ja,demo.en,demo.hi)}</button>)}</div>
@@ -257,13 +272,6 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           {pending&&import.meta.env.VITE_ONLINE_SERVER_URL&&!offline&&!source&&!build&&<button disabled={busy} onClick={()=>void openServerWorld(pending.draft)}>{L('サーバーで新規共同部屋','New shared world on server','サーバーにあたらしいへやをつくる')}</button>}</div>
       </section>
     </div>
-    {!!saved?.length&&<section className="earth-atlas-controls"><h2>{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
-      <ul className="earth-atlas-saves">{saved.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
-        <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
-        <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
-        <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
-      </li>)}</ul>
-    </section>}
     <details className="earth-atlas-controls"><summary>{L('データ・インポート・旧ワールド','Data, importing and legacy worlds','データ・よみこみ・まえのワールド')}</summary>
       <label className="earth-atlas-check"><input type="checkbox" checked={offline} disabled={busy} onChange={e=>{setOffline(e.target.checked);setPending(undefined);}}/>{L('保存済みの地形をオフラインで利用','Use cached terrain offline','ほぞんしたちけいをオフラインでつかう')}</label>
       <div className="earth-atlas-chips">
@@ -297,7 +305,6 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
             .then(()=>setMessage(L('ワールドを復元しました','World restored','ワールドをもどしました')))
             .catch(()=>setMessage(L('バックアップを復元できませんでした','Could not restore the backup','バックアップをもどせませんでした')));
         }}/></label>
-      <button onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
       <p>{L('外観や水深は、現地データにない部分をゲーム用に補っています。','The game estimates building details and water depth where source data is unavailable.','たてもののこまかいかたちやみずのふかさは、データがないぶぶんをゲームでつくります。')}</p>
     </details>
     <footer><a href="https://www.gsi.go.jp/" target="_blank" rel="noreferrer">{L('国土地理院','Geospatial Information Authority of Japan','こくどちりいん')}</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://versatiles.org/" target="_blank" rel="noreferrer">VersaTiles</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Mapzen Terrain Tiles</a></footer>

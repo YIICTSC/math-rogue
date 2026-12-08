@@ -6,6 +6,7 @@ import { assetUrl } from '../utils/assetPaths';
 import { trans } from '../utils/textUtils';
 import MenuSelection from './MenuSelection';
 import MiniGameLab from './MiniGameLab';
+import LocalWorldDeleteDialog from './LocalWorldDeleteDialog';
 import RpgSettings from './RpgSettings';
 import type { RpgStartIntent } from './creative';
 import { useRpgMusic } from './music';
@@ -31,8 +32,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [settings,setSettings]=useState(false);
   const [lab,setLab]=useState(false);
   const [earth,setEarth]=useState(()=>!!pendingEarthTravel());
-  const [earthSave,setEarthSave]=useState<RpgWorldSave|null>(null);
-  const [earthLoading,setEarthLoading]=useState(true);
+  const [workshop,setWorkshop]=useState(false);
+  const [workshopDelete,setWorkshopDelete]=useState(false);
+  const [workshopStatus,setWorkshopStatus]=useState('');
   const [save,setSave]=useState<RpgWorldSave|null>(null);
   const [creative,setCreative]=useState<RpgWorldSave|null>(null);
   const [loading,setLoading]=useState(true);
@@ -46,17 +48,43 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       .catch(()=>{if(live)setError(true);}).finally(()=>{if(live)setLoading(false);});
     readWorldSave('creative').then(value=>{if(live)setCreative(value);})
       .catch(()=>{if(live)setCreativeError(true);}).finally(()=>{if(live)setCreativeLoading(false);});
-    readWorldSave('earth').then(value=>{if(live)setEarthSave(value);}).catch(()=>{}).finally(()=>{if(live)setEarthLoading(false);});
     return()=>{live=false;};
   },[]);
 
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
-  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue} onNewLocal={onNewLocal} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
+  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
 
   const finished=save?.world.ended&&save.world.endReason!=='clear';
   const title=t('異世界転生したら学力で無双した件');
   const subtitle=t('学習ローグRPG');
+  const workshopTitle=L('創造工房','Creative Workshop','そうぞうこうぼう');
+  if(workshop)return <>
+    <MenuSelection/>
+    <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
+      languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{setWorkshop(false);setWorkshopStatus('');}}
+      backdrop={<img src={assetUrl('sprites/rpg/title/frontier.webp')} alt=""/>}
+      actions={creative?[
+        {label:L('再開','Resume','さいかい'),disabled:creativeLoading,onClick:()=>{
+          setCreativeLoading(true);
+          void readWorldSave('creative').then(value=>{
+            setCreative(value);
+            if(value)onContinue(value);
+            else setWorkshopStatus(L('保存データがありません。','No saved world found.','ほぞんデータがありません。'));
+          }).catch(()=>setWorkshopStatus(L('保存データを開けませんでした。','Could not open the saved world.','ほぞんデータをひらけませんでした。')))
+          .finally(()=>setCreativeLoading(false));
+        }},
+        {label:L('保存データを削除','Delete save','ほぞんデータをけす'),disabled:creativeLoading,onClick:()=>setWorkshopDelete(true)},
+      ]:[{label:L('はじめから','Start new','はじめから'),onClick:()=>onNew('creative')}]}>
+      {creative&&<><strong>{creative.world.players[creative.selfId].name}</strong>
+        <span>{new Date(creative.savedAt).toLocaleString(languageMode==='ENGLISH'?'en-US':'ja-JP')}</span></>}
+      {workshopStatus&&<p role="status">{workshopStatus}</p>}
+    </GameTitleScreen>
+    {workshopDelete&&creative&&<LocalWorldDeleteDialog languageMode={languageMode} slot="creative" savedAt={creative.savedAt}
+      name={workshopTitle+' · '+creative.world.players[creative.selfId].name}
+      onClose={()=>setWorkshopDelete(false)} onDeleted={()=>{setWorkshopDelete(false);setCreative(null);setWorkshopStatus(L('創造工房の保存データを削除しました。','Creative Workshop save deleted.','そうぞうこうぼうの ほぞんデータを けしました。'));}}/>}
+  </>;
+
   return <>
     <MenuSelection/>
     {settings&&<RpgSettings languageMode={languageMode} onClose={()=>setSettings(false)}/>}
@@ -68,7 +96,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         {label:'ひとりで遊ぶ',onClick:()=>onNew('solo')},
         {label:'続きから',disabled:loading||!save||finished,onClick:()=>save&&onContinue(save)},
         {label:L('創造工房','Creative Workshop','そうぞうこうぼう'),disabled:creativeLoading||creativeError,
-          onClick:()=>creative?onContinue(creative):onNew('creative')},
+          onClick:()=>creative?setWorkshop(true):onNew('creative')},
         {label:'オンラインで遊ぶ',onClick:()=>onNew('online')},
         {label:'招待に参加する',onClick:()=>onNew('join')},
         {label:'RPG設定',onClick:()=>setSettings(true)},

@@ -10,6 +10,8 @@ on:
       - 'scripts/test-rpg-camera-*.mjs'
       - 'scripts/test-rpg-flight-controls.mjs'
       - 'scripts/test-rpg-creative-browser.mjs'
+      - 'scripts/test-rpg-local-saves-browser.mjs'
+      - 'scripts/fixtures/rpg-local-saves.tsx'
       - '.github/workflows/earth-world-development.yml'
   workflow_dispatch:
 permissions:
@@ -101,6 +103,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-earth-spawn-browser.mjs
       - run: node scripts/test-rpg-earth-browser.mjs
+      - run: node scripts/test-rpg-local-saves-browser.mjs
       - run: node scripts/test-rpg-camera-browser.mjs
       - run: node scripts/test-rpg-camera-desktop-controls.mjs
       - run: node scripts/test-rpg-earth-drive-controls.mjs

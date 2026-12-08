@@ -43,6 +43,36 @@ type EarthDelta=Partial<Pick<NonNullable<World['voxels']>,typeof partitioned[num
 type AtlasHeader=RpgWorldSave & {earthEditCount?:number};
 const earthKeys=(id:string)=>IDBKeyRange.bound(id+':',id+':\uffff');
 
+// Deleting a slot also prevents an already-open copy from restoring itself
+// via autosave. Keep only an identity marker, not any of the deleted data.
+const removedKey=(slot:SaveSlot,save:RpgWorldSave):IDBValidKey=>[
+ 'deleted-local-world',slot,save.world.earthProject?.id??save.world.localSaveId??`legacy:${save.world.seed}:${save.selfId}`
+];
+
+export async function deleteLocalWorldSave(slot:SaveSlot,expectedSavedAt:number):Promise<void>{
+ if(!Number.isFinite(expectedSavedAt)||!(slot==='creative'||slot==='earth'||/^earth(?:-atlas)?:.+$/.test(slot)))throw Error('Invalid local-world slot');
+ const db=await database();
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction([STORE,EARTH_EDITS,EARTH_SOURCES],'readwrite');
+   const store=tx.objectStore(STORE),before=store.get(slot);
+   before.onsuccess=()=>{
+    const saved=before.result;
+    if(!validateWorldSave(saved)||saved.earthOnline||slotOf(saved.world)!==slot||saved.savedAt!==expectedSavedAt){tx.abort();return;}
+    store.put(true,removedKey(slot,saved));
+    store.delete(slot);
+    if(saved.world.earthProject){
+     const {id}=saved.world.earthProject;
+     tx.objectStore(EARTH_EDITS).delete(earthKeys(id));
+     tx.objectStore(EARTH_SOURCES).delete(id);
+    }
+   };
+   tx.oncomplete=()=>resolve();
+   tx.onabort=()=>reject(tx.error??Error('Local save changed or is no longer available'));
+  });
+ }finally{db.close();}
+}
+
 function splitEarthEdits(world:World) {
  const groups=new Map<string,EarthDelta>();
  const project=world.earthProject;
@@ -71,13 +101,13 @@ async function writeAtlasSave(save:RpgWorldSave,source?:string,createOnly=false)
   return await new Promise<number>((resolve,reject)=>{
    const tx=db.transaction([STORE,EARTH_EDITS,EARTH_SOURCES],'readwrite');
    const index=tx.objectStore(STORE),chunks=tx.objectStore(EARTH_EDITS);
-   const key=slotOf(world),before=index.get(key);
+   const key=slotOf(world),before=index.get(key),removed=index.get(removedKey(key,save));
    let generation=0;
    let conflict=false;
-   before.onsuccess=()=>{
+   removed.onsuccess=()=>{
     const existing=before.result as AtlasHeader|undefined;
     const expected=world.earthSaveGeneration??0;
-    if((createOnly&&existing)||(existing?.world.earthSaveGeneration??0)!==expected){conflict=true;tx.abort();return;}
+    if(removed.result||(createOnly&&existing)||(existing?.world.earthSaveGeneration??0)!==expected){conflict=true;tx.abort();return;}
     generation=expected+1;
     header.world.earthSaveGeneration=generation;
     index.put(header,key);
@@ -133,10 +163,15 @@ export async function writeWorldSave(save:RpgWorldSave){
  try{
   await new Promise<void>((resolve,reject)=>{
    const tx=db.transaction(STORE,'readwrite');
-   tx.objectStore(STORE).put(save,slotOf(save.world));
+   const store=tx.objectStore(STORE), slot=slotOf(save.world);
+   if(slot==='latest')store.put(save,slot);
+   else{
+    const removed=store.get(removedKey(slot,save));
+    removed.onsuccess=()=>{if(removed.result)tx.abort();else store.put(save,slot);};
+   }
    tx.oncomplete=()=>resolve();
    tx.onerror=()=>reject(tx.error);
-   tx.onabort=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??Error('Save is no longer available'));
   });
  }finally{db.close();}
 }
@@ -144,7 +179,7 @@ export async function writeWorldSave(save:RpgWorldSave){
 /** Create, never replace, the dedicated Earth save. The check and add share one transaction. */
 export async function createEarthWorldSave(save:RpgWorldSave){
  if(!validateWorldSave(save)||save.earthOnline||!save.world.earthTerrain)throw Error('Invalid Earth save');
- const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),keys=store.getAllKeys();keys.onsuccess=()=>{const count=keys.result.filter(isEarthKey).length;if(count>=MAX_EARTH_REGIONS){tx.abort();return;}store.add(save,slotOf(save.world));};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Earth save aborted'));});}finally{db.close();}
+ const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),keys=store.getAllKeys(),slot=slotOf(save.world),removed=store.get(removedKey(slot,save));removed.onsuccess=()=>{const count=keys.result.filter(isEarthKey).length;if(removed.result||count>=MAX_EARTH_REGIONS){tx.abort();return;}store.add(save,slot);};tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??Error('Earth save aborted'));});}finally{db.close();}
 }
 
 export async function createAtlasProjectSave(save:RpgWorldSave, source?:string) {
@@ -173,7 +208,7 @@ export async function listEarthAtlasProjects():Promise<EarthAtlasSummary[]> {
    if(!row)return;
    const save=row.value as AtlasHeader;
    const project=readEarthProject(save?.world?.earthProject);
-   if(project)rows.push({slot:`earth-atlas:${project.id}`,project,savedAt:save.savedAt,edits:save.earthEditCount??0});
+   if(project&&row.key===`earth-atlas:${project.id}`&&Number.isFinite(save.savedAt))rows.push({slot:`earth-atlas:${project.id}`,project,savedAt:save.savedAt,edits:save.earthEditCount??0});
    row.continue();
   };
   tx.oncomplete=()=>resolve(rows.sort((a,b)=>b.savedAt-a.savedAt));

@@ -14,6 +14,7 @@ export type LocalEarthDraft={terrain:EarthTerrain;build?:ImportBuild['blueprint'
 export function prepareLocalEarthSave(draft:LocalEarthDraft,player:Player,profile:NativeProfile,name:string,setup?:RpgAdventureSetup,now=Date.now()):RpgWorldSave{
  const terrain=draft.terrain,selfId='local';
  const world=createWorld(Math.round((terrain.lat+90)*1e6)^Math.round((terrain.lon+180)*1e6),setup,0,now,'COOP');
+ world.localSaveId=crypto.getRandomValues(new Uint32Array(4)).join('-');
  if(!addPlayer(world,selfId,name))throw Error('Could not initialize player');
  const p=world.players[selfId];openCreativeWorld(world,p);const {x,z}=installLocalTerrain(world,terrain);
  p.x=x;p.y=z;p.position3D={x:x+.5,y:terrain.heights[z*MAP_WIDTH+x],z:z+.5,surface2D:true,layered2D:true};

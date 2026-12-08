@@ -326,6 +326,7 @@ export class RpgRoom {
     );
     addPlayer(this.world, this.selfId, name);
     if(creative){
+      this.world.localSaveId=crypto.getRandomValues(new Uint32Array(4)).join('-');
       if(codeLabPractice)this.world.codeLabPractice=true;
       openCreativeWorld(this.world,this.world.players[this.selfId]);
       applyAction(this.world,this.selfId,{type:'rpg-start'});

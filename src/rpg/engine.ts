@@ -175,6 +175,8 @@ export interface Adventurer {
 export interface World {
   earthProject?: import('./earthWorld/atlas').EarthProject;
   earthSaveGeneration?: number;
+  /** Identifies a device-local world even after its slot is reused. */
+  localSaveId?: string;
   /** Local solo Earth vehicle only; stripped on online host restore. */
   roadVehicle?: import('./earthWorld/roadVehicle').RoadVehicleState;
   earthTerrain?:EarthTerrain;
