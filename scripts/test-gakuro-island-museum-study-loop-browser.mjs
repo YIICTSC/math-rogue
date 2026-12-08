@@ -8,6 +8,8 @@ import {civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/islan
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-museum-study-loop-'));
 await mkdir(output,{recursive:true});
 const key='gakuro-island-save-v1',now=Date.parse('2026-12-05T10:00:00+09:00');
+const plantProof=process.env.PLANT_COUNTER_PROOF==='1';
+if(plantProof)process.env.VITE_ISLAND_PLANT_COUNTER_PREVIEW='1';
 const spec=[
  {lang:'ja',w:1200,h:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,counter:'寄贈カウンター',back:'展示室に戻る',wings:['history','geology','deep']},
  {lang:'en',w:390,h:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,counter:'Donation desk',back:'Back to gallery',wings:['hometown','space']},
@@ -47,6 +49,7 @@ try{
     s.position=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');s.energy=24;s.coins=17;
     const ids={fossil:['fossil-vertebra'],fish:h.MUSEUM_ROOM_STATIONS.fish.map(t=>t.ids[0]),insect:['butterfly'],sea:['seaStar']};
     for(const id of Object.values(ids).flat())s.inventory[id]=1;
+    s.inventory.tomatoSeed=2;s.inventory.tomato=3;s.inventory.carrotSeed=0;
     const old=JSON.parse(e.writeIslandSave(s));delete old.state.museumSeaStarObservation;delete old.state.recipeJournal;delete old.state.townJournal;delete old.state.facilityConstruction;
     old.state.bank={version:1,balance:12,revision:1,receipts:[{action:'deposit',amount:12,day:1,minute:600,balance:12}]};
     localStorage.setItem(key,JSON.stringify(old));
@@ -92,7 +95,47 @@ try{
     }))));
     const after=await stable();assert.deepEqual(after,{...before,energy:before.energy+(answer?3:0)});
    }
+   const plantCounter=hall.locator('[data-island-plant-counter]');
+   const openPlants=()=>a(hall.locator('[data-plant-counter-open]'));
    await enter();
+   if(plantProof){
+    const at=await hall.getAttribute('data-museum-position');
+    await openPlants();
+    await plantCounter.waitFor();
+    assert.equal(await plantCounter.locator('[data-plant-row]').count(),9);
+    assert(await plantCounter.locator('[data-plant-donate=carrot]').isDisabled());
+    const before=await stable(), donate=plantCounter.locator('[data-plant-donate=tomato]');
+    await page.evaluate(k=>{
+     const set=Storage.prototype.setItem;
+     window.restorePlantStorageForTest=()=>{Storage.prototype.setItem=set;};
+     Storage.prototype.setItem=function(key,value){
+      if(key===k&&JSON.parse(value).state.plantDonations?.tomato)throw new DOMException('Synthetic write failure','QuotaExceededError');
+      return set.call(this,key,value);
+     };
+    },key);
+    await a(donate);
+    await plantCounter.getByRole('status').filter({hasText:/保存できなかったため変更していません|Nothing changed because saving failed|ほぞんできなかったので/}).waitFor();
+    assert(await donate.isEnabled());
+    assert.deepEqual(await stable(),before);
+    assert.equal(await plantCounter.locator('[data-plant-donation-count]').getAttribute('data-plant-donation-count'),'0');
+    await page.evaluate(()=>window.restorePlantStorageForTest());
+    await a(donate);
+    await plantCounter.locator('[data-plant-row=tomato][data-plant-donated=true]').waitFor();
+    assert.equal(await donate.count(),0,'a second tomato seed cannot be donated');
+    assert.deepEqual(await stable(),{...before,inventory:{...before.inventory,tomatoSeed:1},energy:before.energy-1,plantDonations:{tomato:true}});
+    await a(plantCounter.locator('[data-plant-observe=tomato]'));
+    const selected=plantCounter.locator('[data-plant-selected=tomato]');
+    await selected.waitFor();
+    const btn=hall.locator('[data-museum-study=plant-preview]');
+    const snapshot=await openStudy(btn);
+    await returnStudy(btn,snapshot);
+    await selected.waitFor();
+    await a(hall.locator('[data-facility-inspection]').getByRole('button',{name:/台帳に戻る|Back to the register|きろくに もどる/}));
+    await a(b(q.back,hall));
+    assert.equal(await hall.getAttribute('data-museum-position'),at);
+    await plantCounter.waitFor({state:'detached'});
+    console.log('PASS',q.lang,'seed donation, failed save, retry, duplicate guard and same plant after study');
+   }else assert.equal(await hall.locator('[data-plant-counter-open]').count(),0,'ordinary build has no prototype counter');
    // Use the real museum counter; none of the specimens start donated.
    for(const [room,ids] of Object.entries(fixture.ids)){
     await visit(room);await a(b(q.counter,hall));
@@ -186,6 +229,13 @@ try{
     await visit(room);for(const id of ids)assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'true');
    }
    assert.equal((await save()).museumSeaStarObservation,'tips');
+   if(plantProof){
+    await openPlants();await plantCounter.locator('[data-plant-donation-count="1"]').waitFor();
+    assert.equal(await plantCounter.locator('[data-plant-donate=tomato]').count(),0);
+    assert.equal((await save()).inventory.tomatoSeed,1);
+    assert.equal((await save()).inventory.tomato,3);
+    await a(b(q.back,hall));
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations with failed-write retry, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
   }finally{await context.close();}

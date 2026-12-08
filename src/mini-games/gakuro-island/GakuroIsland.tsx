@@ -217,6 +217,7 @@ import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
 import {IslandKitchenVisual} from './IslandKitchenVisual';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,type CropId,type DishId} from './farmCatalog';
+import {prepareMuseumPlantDonation} from './museumPlantDonations';
 import {farmPlots,claimFarmStarter,buyCropSeed,sowCrop,waterCrop,harvestCrop,cookIslandDish} from './farm';
 import type {IslandFarmMarker} from './islandSceneTypes';
 import {IslandProblemPicker,IslandStudy,type IslandProblemChoice} from './IslandLearning';
@@ -481,6 +482,7 @@ export default function GakuroIsland(props:MiniGameComponentProps){
    modeCorrectCounts={props.modeCorrectCounts} modeMasteryMap={props.modeMasteryMap} onChoose={setChoice} onBack={props.onBack}/>;
  return <IslandGame {...props} choice={choice}/>;
 }
+const PLANT_COUNTER_PREVIEW=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_PLANT_COUNTER_PREVIEW==='1';
 const ISLAND_QUALITY_KEY='learning-rogue:gakuro-island:quality:v2';
 
 function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,choice}:MiniGameComponentProps&{choice:IslandProblemChoice}) {
@@ -1030,6 +1032,16 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='already-donated'?L('この種類はすでに寄贈済みです。','This type has already been donated.','この しゅるいは もう てんじしているよ。'):
      L('この標本は今は寄贈できません。','This specimen cannot be donated right now.','この ひょうほんは いまは わたせないよ。'));
+ };
+ const makePlantDonation=(id:CropId)=>{
+   const base=current.current;
+   if(!PLANT_COUNTER_PREVIEW||!base||panel!=='museum'||studyAt.current!==null)return;
+   const result=prepareMuseumPlantDonation(base,id);
+   if(result.code==='donated'){
+     if(!commitPaid(result.state,true))return;
+     setMessage(L('種を寄贈しました。植物台帳で見られます。','Seed donated. You can see it in the plant register.','たねを わたしたよ。しょくぶつの きろくで みられるよ。'));
+   }else setMessage(result.code==='already-donated'?L('この種類は寄贈済みです。','This plant has already been donated.','この しゅるいは きぞうずみだよ。'):
+     L('今はこの種を寄贈できません。','This seed cannot be donated right now.','いまは この たねを わたせないよ。'));
  };
  const observeSeaStar=(choice:unknown)=>{
    const base=current.current;if(!base||panel!=='museum'||studyAt.current!==null)return false;
@@ -2647,7 +2659,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
       {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
-      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
+      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onPlantDonate={PLANT_COUNTER_PREVIEW?makePlantDonation:undefined} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
