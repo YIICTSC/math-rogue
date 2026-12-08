@@ -8,7 +8,7 @@ import {civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/islan
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-museum-study-loop-'));
 await mkdir(output,{recursive:true});
 const key='gakuro-island-save-v1',now=Date.parse('2026-12-05T10:00:00+09:00');
-const plantProof=process.env.PLANT_COUNTER_PROOF==='1';
+const plantProof=process.env.PLANT_COUNTER_PROOF==='1',roomProof=plantProof&&process.env.PLANT_ROOM_PROOF==='1';
 if(plantProof)process.env.VITE_ISLAND_PLANT_COUNTER_PREVIEW='1';
 const spec=[
  {lang:'ja',w:1200,h:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,counter:'寄贈カウンター',back:'展示室に戻る',wings:['history','geology','deep']},
@@ -97,6 +97,26 @@ try{
    }
    const plantCounter=hall.locator('[data-island-plant-counter]');
    const openPlants=()=>a(hall.locator('[data-plant-counter-open]'));
+   const plantRoom=page.locator('[data-plant-room]');
+   const roomPoint=async()=>(await plantRoom.getAttribute('data-plant-room-pos')).split(',').map(Number);
+   const plantAxis=(axis,cut,less)=>page.waitForFunction(({axis,cut,less})=>{
+    const value=Number(document.querySelector('[data-plant-room]')?.getAttribute('data-plant-room-pos')?.split(',')[axis]);
+    return Number.isFinite(value)&&(less?value<=cut:value>=cut);
+   },{axis,cut,less});
+   const walkPlant=async(key,axis,cut,less)=>{
+    await page.keyboard.down(key);
+    try{await plantAxis(axis,cut,less);}finally{await page.keyboard.up(key);}
+   };
+   const openRoom=async()=>{
+    await a(hall.locator('[data-plant-room-open]'));await plantRoom.waitFor();
+    await plantRoom.locator('[data-store-room=plantGallery][data-store-renderer='+(fallback?'map':'webgl')+']').waitFor();
+   };
+   const openTomatoRecord=async()=>{
+    await walkPlant('ArrowUp',1,2.06,true);await walkPlant('ArrowLeft',0,2.14,true);
+    await plantRoom.and(page.locator('[data-plant-nearby=tomato]')).waitFor();
+    await a(plantRoom.locator('[data-plant-room-action]'));
+    await plantRoom.locator('[data-plant-room-record=tomato]').waitFor();
+   };
    await enter();
    if(plantProof){
     const at=await hall.getAttribute('data-museum-position');
@@ -135,24 +155,13 @@ try{
     assert.equal(await hall.getAttribute('data-museum-position'),at);
     await plantCounter.waitFor({state:'detached'});
     console.log('PASS',q.lang,'seed donation, failed save, retry, duplicate guard and same plant after study');
-    if(process.env.PLANT_ROOM_PROOF==='1'){
+    if(roomProof){
      const beforeRoom=await stable();
-     await a(hall.locator('[data-plant-room-open]'));
-     const room=page.locator('[data-plant-room]');await room.waitFor();
-     await room.locator('[data-store-room=plantGallery][data-store-renderer='+(fallback?'map':'webgl')+']').waitFor();
+     await openRoom();const room=plantRoom;
      if(!fallback&&process.env.ISLAND_HERO_ASSETS)await room.locator('[data-room-hero=magic-minato][data-room-hero-render=model]').waitFor();
      if(fallback)await room.locator('[data-island-room-avatar=magic-minato]').waitFor();
-     const readPoint=async()=>(await room.getAttribute('data-plant-room-pos')).split(',').map(Number);
-     const initial=await readPoint(), action=room.locator('[data-plant-room-action]');
+     const initial=await roomPoint(),action=room.locator('[data-plant-room-action]');
      assert.equal(await room.getAttribute('data-plant-nearby'),'exit');
-     const waitForAxis=(axis,cut,less)=>page.waitForFunction(({axis,cut,less})=>{
-      const value=Number(document.querySelector('[data-plant-room]')?.getAttribute('data-plant-room-pos')?.split(',')[axis]);
-      return less?value<=cut:value>=cut;
-     },{axis,cut,less});
-     const keyMove=async(key,axis,cut,less)=>{
-      await page.keyboard.down(key);
-      try{await waitForAxis(axis,cut,less);}finally{await page.keyboard.up(key);}
-     };
      if(touch){
       const stick=room.locator('[data-island-stick]');
       const r=await stick.boundingBox();
@@ -162,37 +171,41 @@ try{
        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
        await stick.and(room.locator('[data-active=true]')).waitFor();
        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-42,id:1}]});
-       await waitForAxis(1,7.2,true);
+       await plantAxis(1,7.2,true);
       }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
-      assert((await readPoint())[1]<initial[1]-.7);
-     }else await keyMove('ArrowUp',1,7.2,true);
-     await keyMove('ArrowLeft',0,3.08,true);
+      assert((await roomPoint())[1]<initial[1]-.7);
+     }else await walkPlant('ArrowUp',1,7.2,true);
+     await walkPlant('ArrowLeft',0,3.08,true);
      await room.and(page.locator('[data-plant-nearby=desk]')).waitFor();
      await a(action);
      const counter=room.locator('[data-island-plant-counter]');
      await counter.locator('[data-plant-donation-count="1"]').waitFor();
      await a(room.getByRole('button',{name:q.back,exact:true}));
-     const deskPoint=await readPoint();
+     const deskPoint=await roomPoint();
      assert(Math.abs(deskPoint[0]-3.08)<.36);
-     await keyMove('ArrowUp',1,2.06,true);
-     await keyMove('ArrowLeft',0,2.14,true);
-     await room.and(page.locator('[data-plant-nearby=tomato]')).waitFor();
-     await a(action);
-     const record=room.locator('[data-plant-room-record=tomato]');await record.waitFor();
-     const exhibitPoint=await readPoint();
+     await openTomatoRecord();
+     const record=room.locator('[data-plant-room-record=tomato]');
+     const exhibitPoint=await roomPoint();
      const learn=room.locator('[data-museum-study=plant-room]');
      const beforeLesson=await openStudy(learn);
      await page.keyboard.down('ArrowDown');await page.waitForTimeout(270);await page.keyboard.up('ArrowDown');
-     assert.deepEqual(await readPoint(),exhibitPoint);
+     assert.deepEqual(await roomPoint(),exhibitPoint);
      await returnStudy(learn,beforeLesson);
      await record.waitFor();
+     const answerInRoom=q.lang==='ja';
+     if(answerInRoom){
+      const beforeAnswer=await openStudy(learn,true);
+      await returnStudy(learn,beforeAnswer,true);
+      await record.waitFor();
+      assert.deepEqual(await roomPoint(),exhibitPoint,'answering must return to the same plant');
+     }
      await a(room.getByRole('button',{name:/準備室に戻る|Back to the preparation room|じゅんびしつに もどる/}));
-     assert.deepEqual(await readPoint(),exhibitPoint);
-     await keyMove('ArrowRight',0,3.96,false);
+     assert.deepEqual(await roomPoint(),exhibitPoint);
+     await walkPlant('ArrowRight',0,3.96,false);
      await page.keyboard.down('ArrowDown');try{await room.waitFor({state:'detached'});}finally{await page.keyboard.up('ArrowDown');}
      await hall.waitFor();
      assert.equal(await hall.getAttribute('data-museum-position'),at);
-     assert.deepEqual(await stable(),beforeRoom,'walking and reading records cannot mutate game state');
+     assert.deepEqual(await stable(),{...beforeRoom,energy:beforeRoom.energy+(answerInRoom?3:0)},'only a correct answer can change energy');
      console.log('PASS',q.lang,'walkable plant preparation room, desk, same 3D/2D room position on study, and real doorway exit');
     }
    }else assert.equal(await hall.locator('[data-plant-counter-open]').count(),0,'ordinary build has no prototype counter');
@@ -295,6 +308,13 @@ try{
     assert.equal((await save()).inventory.tomatoSeed,1);
     assert.equal((await save()).inventory.tomato,3);
     await a(b(q.back,hall));
+    if(roomProof){
+     await openRoom();
+     await walkPlant('ArrowUp',1,7.2,true);await walkPlant('ArrowLeft',0,3.08,true);
+     await openTomatoRecord();
+     assert.deepEqual(await stable(),paid,'the same donated record remains readable after restarting without charging the player again');
+     console.log('PASS',q.lang,'the donated specimen record can be revisited from the preparation room after restarting');
+    }
    }
    assert.deepEqual(errors,[]);
    console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations with failed-write retry, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
