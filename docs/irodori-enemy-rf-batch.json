@@ -1,16 +1,21 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_HS_27",
-    "ENEMY_MG_18",
-    "ENEMY_HS_00"
+    "ENEMY_MG_02",
+    "ENEMY_MG_06",
+    "ENEMY_HS_05"
   ],
   "round": 2,
   "attempts": 1,
-  "cycle": 97,
+  "cycle": 98,
   "utterances": [
-    "standard-hs_27-skill",
-    "standard-mg_18-skill",
-    "standard-hs_00-defense"
-  ]
+    "standard-mg_02-defense",
+    "standard-mg_06-defeat",
+    "standard-hs_05-defeat"
+  ],
+  "reference_anchors": {
+    "ENEMY_MG_02": "standard-mg_02-defense",
+    "ENEMY_MG_06": "standard-mg_06-defeat",
+    "ENEMY_HS_05": "standard-hs_05-defeat"
+  }
 }
