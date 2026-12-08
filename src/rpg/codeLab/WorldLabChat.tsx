@@ -1,9 +1,9 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 
-export function WorldLabChat({text,ready,onSend,onClose}:{
+export function WorldLabChat({text,ready,airborne=false,onSend,onClose}:{
   text:{title:string;intro:string;command:string;notReady:string;send:string;cancel:string;invalid:string};
-  ready:boolean;onSend:(command:string)=>void;onClose:()=>void;
+  airborne?:boolean;ready:boolean;onSend:(command:string)=>void;onClose:()=>void;
 }){
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null);
   const [raw,setRaw]=useState(''),[error,setError]=useState(false);
@@ -24,7 +24,7 @@ export function WorldLabChat({text,ready,onSend,onClose}:{
     sent.current=true;onSend(value);
   };
   return <dialog ref={dialog} className="rpg-world-lab-chat" aria-label={text.title}
-    data-gamepad-modal onCancel={e=>{e.preventDefault();onClose();}}>
+    data-gamepad-modal data-lab-airborne={airborne?true:undefined} onCancel={e=>{e.preventDefault();onClose();}}>
     <form onSubmit={e=>{e.preventDefault();submit();}}>
       <h2>{text.title}</h2>
       <p>{text.intro}</p>

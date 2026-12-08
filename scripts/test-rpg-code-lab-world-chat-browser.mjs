@@ -20,6 +20,22 @@ try{
   });
   page.setDefaultTimeout(35_000);
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
+  const testFlight=process.env.RPG_CODE_LAB_FLIGHT==='1';
+  if(testFlight){
+    // Use production save/resume, with the existing flat lesson terrain to make
+    // this test independent of random spawn sites, trees and protected buildings.
+    await page.evaluate(async()=>{
+      const {createLabLessonWorld}=await import('/src/rpg/codeLab/simulation.ts');
+      const {writeWorldSave}=await import('/src/rpg/worldSave.ts');
+      const now=Date.now(), selfId='flight-qa';
+      const world=createLabLessonWorld(selfId,'俯瞰テスト', 'flat',now);
+      await writeWorldSave({version:1,savedAt:now,selfId,world,
+        player:{id:'WARRIOR',currentHp:80,maxHp:80,currentEnergy:3,maxEnergy:3,block:0,strength:0,gold:0,
+          deck:[],hand:[],discardPile:[],drawPile:[],relics:[],potions:[],powers:{},echoes:0,
+          cardsPlayedThisTurn:0,cardsPlayedThisBattle:0,attacksPlayedThisTurn:0,typesPlayedThisTurn:[],
+          relicCounters:{},turnFlags:{},imageData:'',floatingText:null,nextTurnEnergy:0,nextTurnDraw:0,codexBuffer:[]}});
+    });
+  }
   await page.getByRole('button',{name:'RPG',exact:true}).click();
   const title=page.locator('[data-game-title="rpg"]'),later=page.getByRole('button',{name:'あとで',exact:true});
   await title.or(later).first().waitFor();
@@ -28,20 +44,42 @@ try{
   await page.keyboard.press('c');
   assert.equal(await chat.count(),0,'C does not open chat from the title screen');
   await page.getByRole('button',{name:'創造工房',exact:true}).click();
-  await chooseRpgLearning(page);
-  await page.locator('.rpg-hero-content .character-selection-card[role=button]').first().press('Enter');
+  if(testFlight)await page.getByRole('button',{name:'再開',exact:true}).click();
+  else {
+    await chooseRpgLearning(page);
+    await page.locator('.rpg-hero-content .character-selection-card[role=button]').first().press('Enter');
+  }
   const entry=page.getByRole('button',{name:'Code Lab',exact:true}),lab=page.getByRole('dialog',{name:'Code Lab',exact:true});
+  if(testFlight){
+    const course=page.getByRole('button',{name:'計算',exact:true}).first();
+    await course.or(entry).first().waitFor({timeout:15000}).catch(async error=>{console.error(errors,(await page.locator('body').innerText()).slice(-2200));throw error;});
+    if(await course.isVisible()){
+      await chooseRpgLearning(page);
+      const hero=page.locator('.rpg-hero-content .character-selection-card[role=button]').first();
+      if(await hero.isVisible())await hero.press('Enter');
+    }
+  }
   await entry.click();
   await lab.getByTestId('code-lab-workspace').locator('svg.blocklySvg').waitFor();
   const button=name=>lab.getByRole('button',{name,exact:true});
   await button('ワールド').click();
   await button('JavaScript').click();
   const source=lab.getByLabel('JavaScript',{exact:true});
-  await source.fill('lab.on("chat", "build", (v_event_args, v_event_position) => {\n  lab.message(lab.item(v_event_args, 0));\n});');
+  const program=`lab.on("chat", "build", (v_event_args, v_event_position) => {
+  lab.message(lab.item(v_event_args, 0));
+});
+lab.on("chat", "watch", (v_event_args, v_event_position) => {
+  lab.summon();
+  lab.placeAt(lab.relative(-1, 0, -4), "yellowwool");
+  lab.placeAt(lab.relative(0, 0, -4), "redwool");
+  lab.placeAt(lab.relative(1, 0, -4), "bluewool");
+  lab.message("Airborne work complete");
+});`;
+  await source.fill(program);
   await source.press('c');
   assert.equal(await chat.count(),0,'typing C in the editor is not intercepted');
   // Restore the edited example after typing the avoidance probe.
-  await source.fill('lab.on("chat", "build", (v_event_args, v_event_position) => {\n  lab.message(lab.item(v_event_args, 0));\n});');
+  await source.fill(program);
   await button('実行').click();
   await lab.locator('.code-lab-runtime-state').filter({hasText:/イベント待ち/}).waitFor();
   await button('ゲームへ').click();
@@ -73,6 +111,65 @@ try{
   await button('ゲームへ').click();
   await page.keyboard.press('Shift+c');
   assert.equal(await chat.count(),0,'Shift+C remains reserved for descending');
+  if(testFlight){
+    await page.getByRole('button',{name:'2D / 3D',exact:true}).click();
+    const canvas=page.getByTestId('rpg-world-3d'), flight=page.locator('.rpg-creative-controls');
+    await canvas.waitFor();
+    const flightButton=name=>flight.getByRole('button',{name,exact:true});
+    const altitude=async()=>Number((await flight.locator('span').innerText()).split(' ').at(-1));
+    const heightAtLeast=lower=>page.waitForFunction(min=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))>=min,lower);
+    await flightButton('飛行').click();
+    await flightButton('着地').waitFor();
+    await flightButton('着地').evaluate(el=>el.blur());
+    const startY=await altitude();
+    await page.keyboard.down('Space');
+    await heightAtLeast(startY+5);
+    await page.keyboard.up('Space');
+    await page.waitForTimeout(300);
+    const hover=await altitude();
+    const rect=await canvas.boundingBox();
+    assert(rect);
+    const x=rect.x+rect.width*.60,y=rect.y+rect.height*.25;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x,y+Math.min(158,rect.height*.43),{steps:6});
+    await page.mouse.up();
+    await page.waitForTimeout(500); // Wait for the final drag event and a settled WebGL frame.
+    // Keep the chase-camera attitude intact while the input layer opens and closes.
+    const pitch=Number(await canvas.getAttribute('data-pitch'));
+    const cameraY=Number(await canvas.getAttribute('data-camera-y'));
+    assert(Number.isFinite(pitch)&&Math.abs(pitch)>.14);
+    assert.equal(await canvas.getAttribute('data-lab-work-material'),'');
+    await page.keyboard.press('c');
+    await chat.waitFor();
+    assert.equal(await chat.getAttribute('data-lab-airborne'),'true');
+    assert.equal(await altitude(),hover);
+    assert(await chat.getByRole('button',{name:'送信'}).isDisabled(),'blank command does not submit');
+    await command.fill('/lab watch');
+    assert(await chat.getByRole('button',{name:'送信'}).isEnabled(),'an airborne command can be sent');
+    await page.screenshot({path:join(output,'code-lab-flight-chat.png')});
+    await command.press('Enter');
+    await chat.waitFor({state:'detached'});
+    await page.locator('[data-lab-work=build][data-lab-work-material=yellowwool]').waitFor();
+    await page.screenshot({path:join(output,'code-lab-flight-working.png')});
+    assert.equal(await altitude(),hover,'chat did not move or land the player');
+    assert.equal(Number(await canvas.getAttribute('data-pitch')),pitch);
+    assert(Math.abs(Number(await canvas.getAttribute('data-camera-y'))-cameraY)<1.5);
+    await page.locator('[data-lab-work-material=bluewool]').waitFor();
+    await page.screenshot({path:join(output,'code-lab-flight-result.png')});
+    await entry.click();
+    await button('ワールド').click();
+    await lab.getByText('Airborne work complete',{exact:true}).waitFor();
+    assert.equal(await lab.getByText('Airborne work complete',{exact:true}).count(),1);
+    for(const material of ['yellowwool','redwool','bluewool'])await lab.getByText(material+' × 1',{exact:true}).waitFor();
+    await button('ゲームへ').click();
+    await page.keyboard.down('Shift');await page.keyboard.down('c');
+    await page.waitForFunction(max=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))<=max,hover-1);
+    await page.keyboard.up('c');await page.keyboard.up('Shift');
+    assert.equal(await chat.count(),0);
+    await flightButton('着地').click();await flightButton('飛行').waitFor();
+    console.log('PASS flight chat: three placed blocks, one real handler, stable height and pitch, Shift+C descent, landing');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS C from the live world, input focus, invalid/cancel, /lab command argument and actual event handler once');
 }finally{await browser.close();}

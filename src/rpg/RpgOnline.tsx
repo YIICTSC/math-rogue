@@ -767,7 +767,7 @@ export default function RpgOnline({
 
       {labChatOpen&&active&&!interactionBlocked&&room.current===labChatRoom.current&&
         world?.started&&!world.ended&&world.gameMode==='COOP'&&me&&!me.spectator&&createPortal(
-        <WorldLabChat ready={!!sharedWorld&&canUseCodeLab(sharedWorld,me)&&!sharedWorld.codeLabClass?.paused}
+        <WorldLabChat airborne={!!me.creativeFlight} ready={!!sharedWorld&&canUseCodeLab(sharedWorld,me,true)&&!sharedWorld.codeLabClass?.paused}
           onClose={closeLabChat} onSend={command=>{
             if(room.current===labChatRoom.current)room.current?.send({type:'code-lab',command:'chat',value:command});
             closeLabChat();
@@ -775,7 +775,7 @@ export default function RpgOnline({
             title:L('Code Lab チャット','Code Lab chat','Code Lab チャット'),
             intro:L('実ワールドで実行中のプログラムにコマンドを送ります。Enterで送信、Escで閉じます。','Send a command to the program running in this world. Enter sends; Esc closes.','いまの ワールドの プログラムに おくります。Enterで おくる、Escで とじる。'),
             command:L('チャットコマンド','Chat command','チャット コマンド'),
-            notReady:L('飛行中や授業の一時停止中などは送信できません。通常の操作に戻ってから試してください。','Commands are unavailable during flight or a paused class. Resume normal play and try again.','いまは おくれません。いつもの あそびに もどってから ためしてね。'),
+            notReady:L('授業の一時停止中や別の活動中は送信できません。','Commands are unavailable during a paused class or another activity.','じゅぎょうの いちじていしちゅうや、べつの かつどうちゅうは おくれません。'),
             send:L('送信','Send','おくる'),
             cancel:L('閉じる','Close','とじる'),
             invalid:L('半角英字で始まるコマンド名を入力してください。','Enter a command name that starts with a letter A–Z.','はんかくの えいじで はじまる コマンドを いれてね。'),

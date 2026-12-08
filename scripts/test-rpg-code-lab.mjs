@@ -109,6 +109,31 @@ try {
     }
     return report;
   };
+  {
+    const aerial=fixture('flat'), owner=aerial.players.lab, ground=D.labPlayerPosition(aerial,owner);
+    const cell={x:ground.x,y:ground.y,z:ground.z-2};
+    const airProgram={version:1,functions:[],handlers:[{event:'chat',key:'watch',body:[
+      step('summon'),step('placeAt',cell,'yellowwool'),step('message','from-above'),
+    ]}]};
+    assert.equal(play(aerial,airProgram).status,'armed');
+    owner.creativeFlight=true;
+    owner.position3D={...owner.position3D,x:ground.x+.5,y:ground.y+32,z:ground.z+.5};
+    const elevated={...owner.position3D};
+    assert(!D.canUseCodeLab(aerial,owner),'the ground-only rules for classroom/course/device operations are unchanged');
+    assert(D.canUseCodeLab(aerial,owner,true));
+    assert(!D.canUseCodeLab(aerial,{...owner,spectator:true},true));
+    assert(!D.canUseCodeLab({...aerial,creative:undefined},owner,true));
+    assert(E.applyAction(aerial,'lab',{type:'code-lab',command:'chat',value:'watch'},now+=500));
+    for(let i=0;i<30&&!A.codeLabReport(aerial,'lab').logs.includes('from-above');i++)A.advanceCodeLab(aerial,now+=500);
+    assert.equal(V.blockAt(aerial,cell.x,cell.y,cell.z),'yellowwool');
+    assert.equal(A.codeLabReport(aerial,'lab').logs.filter(x=>x==='from-above').length,1);
+    assert.deepEqual(owner.position3D,elevated);assert.equal(owner.creativeFlight,true);
+    assert.equal(D.labPlayerPosition(aerial,owner).y,ground.y+32,'the real player coordinate is not projected');
+    assert.equal(new D.LabWorld(aerial,owner).position.y,ground.y,'ground operations keep their working height');
+    aerial.codeLabClass={paused:true};
+    assert(!E.applyAction(aerial,'lab',{type:'code-lab',command:'chat',value:'watch'},now+=500),'paused class cannot run chat');
+    console.log('PASS airborne command keeps its flight, uses a ground work origin and keeps class and action limits');
+  }
   const lessons=C.LAB_LESSONS;
   const motions=await loader.ssrLoadModule('/src/rpg/codeLab/agentSprite.ts');
   const sculpture=fixture('flat');

@@ -54,6 +54,10 @@
   background:#172f36;color:#f8efdb;font:600 15px/1.45 system-ui,sans-serif;
 }
 .rpg-world-lab-chat::backdrop {background:#0d191dbb}
+/* Keep the area under the flying player visible while entering a command. */
+.rpg-world-lab-chat[data-lab-airborne] { inset-block-start:auto; inset-block-end:max(.65rem,env(safe-area-inset-bottom)); margin-block-end:0 }
+.rpg-world-lab-chat[data-lab-airborne]::backdrop {background:#0d191d38}
+
 .rpg-world-lab-chat form {display:grid;gap:.65rem}
 .rpg-world-lab-chat h2,.rpg-world-lab-chat p {margin:0}
 .rpg-world-lab-chat h2 {font-size:1.2rem}

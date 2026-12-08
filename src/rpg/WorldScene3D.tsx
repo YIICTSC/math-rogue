@@ -1079,6 +1079,9 @@ export default function WorldScene3D(props: SceneProps) {
       renderer.domElement.dataset.facing = String(latest.current.facing);renderer.domElement.dataset.voxelBlocks=String(voxelGroup.children.reduce((n,o)=>n+(o instanceof THREE.InstancedMesh?o.count:0),0));
       const w: World = latest.current.world,
         a = w.players[latest.current.selfId];
+      const labAgent=a?.codeLabAgent?.realm===w.dimensionId?a?.codeLabAgent:undefined;
+      renderer.domElement.dataset.labWork=labAgent?.workGesture?.kind??'';
+      renderer.domElement.dataset.labWorkMaterial=labAgent?.workGesture?.block??'';
       const newBlueprint=preview.current;
       if(shownBlueprint!==newBlueprint || newBlueprint && previewRevision!==w.voxels?.revision){
         shownBlueprint=newBlueprint;

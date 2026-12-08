@@ -377,14 +377,14 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     return true;
   }
   if(action.command==='pause'||action.command==='resume'||action.command==='step'){
-    if(!session||world.codeLabClass?.paused||!canUseCodeLab(world,p))return false;
+    if(!session||world.codeLabClass?.paused||!canUseCodeLab(world,p,!session.controller))return false;
     state.errors.delete(p.id);
     if(action.command!=='resume')session.vm.pause(now);
     if(action.command!=='pause')session.vm.resume(action.command==='step',now);
     return true;
   }
   if(action.command==='key'||action.command==='chat'){
-    if(!session||world.codeLabClass?.paused||now-(state.input.get(p.id)??-1000)<200||!canUseCodeLab(world,p))return false;
+    if(!session||world.codeLabClass?.paused||now-(state.input.get(p.id)??-1000)<200||!canUseCodeLab(world,p,action.command==='chat'&&!session.controller))return false;
     state.input.set(p.id,now);
     if(action.command==='key')return codeLabKey(action.value)&&session.vm.trigger({event:'key',key:action.value});
     const command=commands(action.value);
@@ -539,7 +539,7 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
   if(action.command!=='run'&&action.command!=='controller-start')return false;
   try {
     if(world.codeLabClass?.paused)labError('classroom');
-    if(!canUseCodeLab(world,p))labError('busy');
+    if(!canUseCodeLab(world,p,action.command==='run'))labError('busy');
     let source:ProgramInput;
     let controller:Session['controller'];
     let recovered:SavedController[]|undefined;
@@ -640,7 +640,7 @@ function sensors(session:Session) {
       session.sensed.set(index,[...values]);
       if(port>=0&&vm.event!=='controllerInput')vm.trigger(event([port,values[port],previous![port]]),h);
     }else if(h.event==='arrive'){
-      sensedEvent(session,index,()=>sameCell(gridCell(api.position),cell!),value=>value?event():undefined);
+      sensedEvent(session,index,()=>sameCell(gridCell(api.playerPosition),cell!),value=>value?event():undefined);
     }else if(h.event==='station'){
       sensedEvent(session,index,()=>api.stationCart(cell!),value=>value?event([String(value)]):undefined);
     }else if(h.event==='crop'){
@@ -664,7 +664,7 @@ export function advanceCodeLab(world:World,now:number) {
     const p=world.players[id],{api,vm}=session;
     if(now<session.next)continue;
     session.next=now+Math.max(LAB_LIMITS.tickMs,500/vm.speed);
-    if(p!==api.owner||p.realm?.id!==api.realm||!canUseCodeLab(world,p)||
+    if(p!==api.owner||p.realm?.id!==api.realm||!canUseCodeLab(world,p,!session.controller)||
       api.agent&&labDistance(api.agent.cell,api.position)>LAB_LIMITS.radius+4){
       if(vm.status!=='stopped')stop(session,now);
       continue;

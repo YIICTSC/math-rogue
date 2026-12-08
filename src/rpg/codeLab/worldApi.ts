@@ -93,9 +93,9 @@ const materialItem = (id:unknown): id is VoxelItem => typeof id==='string' && Ob
 export function inLabWorld(world:World,{x,y,z}:LabPosition) {
   return voxelWorldContains(world,x,z) && y>worldMinY(world) && y<=worldMaxY(world);
 }
-export function canUseCodeLab(world:World, player:Adventurer) {
+export function canUseCodeLab(world:World, player:Adventurer, allowFlight=false) {
   return world.started&&!world.ended&&world.gameMode==='COOP'&&!player.spectator&&!player.nativeScene&&
-    !player.life?.indoors&&!player.creativeFlight&&!farmBusy(world,player)&&!activityBusy(world,player)&&
+    !player.life?.indoors&&(!player.creativeFlight||(allowFlight&&!!world.creative))&&!farmBusy(world,player)&&!activityBusy(world,player)&&
     !traveling(world,player)&&!ridingCart(world,player.id)&&!world.town?.encounters?.[player.id]&&
     !world.town?.cooking[player.id]&&!(world.town?.dreams[player.id]&&!world.town.dreams[player.id].finished);
 }
@@ -128,7 +128,15 @@ export class LabWorld {
   }
   get world() { return realmView(this.root,this.realm); }
   get agent() { return this.owner.codeLabAgent?.realm===this.realm?this.owner.codeLabAgent:undefined; }
-  get position() { return labPlayerPosition(this.world,this.owner); }
+  get playerPosition() { return labPlayerPosition(this.world,this.owner); }
+  // Flight is an observation camera: keep the work radius around the nearby ground,
+  // never around unsupported air. Horizontal distance and all edit rules still apply.
+  get position() {
+    const world=this.world,actual=labPlayerPosition(world,this.owner);
+    if(!world.creative||!this.owner.creativeFlight)return actual;
+    const terrain=terrainHeight(world,actual.x,actual.z);
+    return {...actual,y:floorAt(world,actual.x,actual.z,Math.min(actual.y,terrain+1))??terrain};
+  }
   get builderPosition() { return this.builder??this.position; }
   setPose(pose:AgentPose,now:number,block?:CatalogBlock) {
     const agent=this.agent;
@@ -156,7 +164,7 @@ export class LabWorld {
   private readable(cell:LabPosition) {
     const world=this.world,p=this.owner;
     if(!inLabWorld(world,cell)||!sandboxAllows(world,p.id,gridCell(cell),'device'))return false;
-    const position=labPlayerPosition(world,p), agent=this.agent?.cell;
+    const position=this.position, agent=this.agent?.cell;
     return labDistance(cell,position)<=LAB_LIMITS.radius || !!agent&&
       labDistance(agent,position)<=LAB_LIMITS.radius&&labDistance(cell,agent)<=4.5;
   }
@@ -514,9 +522,9 @@ export class LabWorld {
       case 'bag': return materialItem(text())?p.life?.bag[text() as VoxelItem]??0:0;
       case 'deposit':
       case 'withdraw': return this.storage(pos(),text(1),n(2),name==='deposit',vm);
-      case 'playerCell': return gridCell(this.position);
+      case 'playerCell': return gridCell(this.playerPosition);
       case 'playerFacing': return p.codeLabFacing??0;
-      case 'playerFront': return forwardCell(this.position,p.codeLabFacing??0);
+      case 'playerFront': return forwardCell(this.playerPosition,p.codeLabFacing??0);
       case 'hp': return p.hp;
       case 'energy': return energyOf(p.life);
       case 'message': vm.log(text());return null;
@@ -524,6 +532,7 @@ export class LabWorld {
       case 'emote': this.setPose('cheer',vm.now);return this.pause(vm.now+500);
       case 'teleport': {
         if(!world.creative)labError('creative');
+        if(p.creativeFlight)labError('busy');
         const target=this.requireCell(pos(),true);
         if(!bodyClear(world,target.x,target.z,target.y))labError('blocked');
         p.position3D={...centered(target),layered2D:true,surface2D:true};
@@ -738,7 +747,7 @@ export class LabWorld {
       case 'goal':
         if(!this.game)labError('notReady');
         this.game.goal=cell();return null;
-      case 'reached': return sameCell(gridCell(this.position),cell());
+      case 'reached': return sameCell(gridCell(this.playerPosition),cell());
       case 'result': return this.game?.outcome??'';
       default: return labError('unsupported',name);
     }
