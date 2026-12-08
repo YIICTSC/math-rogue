@@ -148,6 +148,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
  const label=(id:ExhibitId)=>EXHIBIT_INFO[id].names[lang];
  const categoryIcon=room==='fish'?<Fish size={36}/>:room==='insect'?<Bug size={36}/>:<Waves size={36}/>;
  const inBag=exhibits.filter(r=>!r.donated&&(state.inventory[r.id]??0)>0);
+ const studyAction=<button type="button" data-museum-study={mode} onClick={onStudy} disabled={study}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>;
+ const insideInspection=mode==='inspect'||mode==='counter'||mode==='tour';
  const withStudy=(content:ReactNode)=><div className="island-museum-wing" data-island-museum-wing={mode}>
   <div className="island-museum-wing-tools"><button type="button" data-museum-study={mode} onClick={onStudy} disabled={study}>
    <BookOpen size={17} aria-hidden="true"/>{L('問題を解く','Study','もんだいを とく')}
@@ -174,13 +176,13 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
   </nav>
   <div className="island-museum-toolbar"><strong><Landmark size={17}/>{MUSEUM_ROOM_NAMES[room][lang]}</strong>
    <span data-museum-count={donated.size}>{donated.size} / {exhibits.length}</span>
-   <button data-museum-study={mode} onClick={onStudy} disabled={study}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>
+   {!insideInspection&&studyAction}
    {mode==='walk'?<>
      <button ref={counterButton} onClick={openCounter}>{L('寄贈カウンター','Donation desk','きぞう カウンター')}</button>
      {room==='fish'&&!study&&<button type="button" ref={labButton} data-aquarium-lab-open onClick={()=>{stop();setWatch(false);setMode('fish-lab');}}>
       {L('魚の観察台','Fish observation station','さかなの かんさつだい')}</button>}
      <button ref={guideButton} type="button" data-museum-guide-open onClick={showGuide}><Compass size={15} aria-hidden="true"/>{L('館内ガイド','Museum guide','かんない ガイド')}</button>
-   </>:mode==='inspect'||mode==='counter'||mode==='tour'?null:<button onClick={back}>{L('展示室に戻る','Back to gallery','てんじしつに もどる')}</button>}
+   </>:insideInspection?null:<button onClick={back}>{L('展示室に戻る','Back to gallery','てんじしつに もどる')}</button>}
   </div>
   <div className="island-museum-room">
    <div ref={canvas} data-museum-renderer={renderFallback?'2d':'webgl'} className="island-museum-canvas" aria-hidden="true"/>
@@ -243,7 +245,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
       <button type="button" onClick={()=>{stop();setWatch(false);setMode('deep');}}>{L('深海観測室へ','Visit the deep sea gallery','しんかい かんそくしつへ')}</button>
      </li></ul>
     </section>:mode==='tour'?<IslandFacilityInspection lang={lang} title={L('しおりの館内ツアー','Shiori’s museum tour','しおりの かんないツアー')}
-     back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back}>
+     back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back} action={studyAction}>
      <article className="island-museum-tour" data-museum-tour-feature={feature}>
       <header><Compass aria-hidden="true" size={30}/><div>
        <small>{L('今日の見どころ','TODAY’S HIGHLIGHT','きょうの みどころ')}</small>
@@ -263,13 +265,13 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onObserveSeaStar,
       </div>
      </article>
     </IslandFacilityInspection>:mode==='fish-lab'?<IslandAquariumLab state={state} lang={lang} heading={labHeading} onClose={back}/>:mode==='counter'?<IslandFacilityInspection lang={lang}
-     title={L('標本を寄贈する','Donate a specimen','ひょうほんを きぞうする')} back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back}>
+     title={L('標本を寄贈する','Donate a specimen','ひょうほんを きぞうする')} back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back} action={studyAction}>
      <p>{L('持ち物から1つ寄贈すると、展示室に並びます。同じ種類は1度だけ寄贈できます。','Donate one specimen from your bag to display it. Each kind can be donated once.','もちものから ひとつ わたすと、てんじできます。おなじ しゅるいは いちどだけ。')}</p>
      <p role="status">{notice}</p>
      <ul className="island-list">{inBag.map(r=><li key={r.id}><span>{label(r.id)} × {state.inventory[r.id]}</span><button data-museum-donate={r.id} onClick={()=>onDonate(room,r.id)}>{L('寄贈する','Donate','きぞうする')}</button></li>)}</ul>
      {!inBag.length&&<p>{L('今はこの展示室に寄贈できるものがありません。','Nothing in your bag can be donated to this gallery.','この てんじしつに わたせる ものは ありません。')}</p>}
     </IslandFacilityInspection>:selected&&<IslandFacilityInspection lang={lang} title={label(selected)}
-     back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back}>
+     back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back} action={studyAction}>
      <div data-museum-inspected={selected} className="island-inspected-exhibit">
      {room==='fossil'?<><IslandFossilPreview model={selected} label={label(selected)}/><p>{notes[selected as FossilId][lang]}</p></>:<>
       {room==='sea'&&selectedStation?.id==='shore'&&!study&&donated.has('manilaClam')&&donated.has('seaStar')&&

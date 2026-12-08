@@ -71,7 +71,12 @@ try{
    }
    async function openStudy(button,answer=false){
     const before=await stable();await a(button);await study.waitFor();
+    assert(await study.evaluate(el=>el.matches(':modal')),'Study is the active native layer');
     if(answer){
+     const board=study.locator('[data-gamepad-zone=unit-board-return]');
+     const answers=study.locator('[data-gamepad-zone=challenge-options]');
+     await board.or(answers.first()).first().waitFor();
+     if(await board.isVisible())await a(board);
      const stem=await study.locator('.basic-challenge-question h3').innerText();
      const [x,y]=stem.match(/\d+/g).map(Number);
      await a(study.locator('[data-gamepad-zone=challenge-options]').filter({hasText:new RegExp('^'+(x+y)+'$')}));
@@ -113,9 +118,16 @@ try{
    const pos=await hall.getAttribute('data-museum-position');
    await a(card.locator('[data-museum-observation-choice=tips]'));
    await card.and(hall.locator('[data-museum-observation=tips]')).waitFor();
-   const inspectStudy=hall.locator('[data-museum-study=inspect]');
+   const inspection=hall.locator('[data-facility-inspection]:modal');
+   const inspectStudy=inspection.locator('[data-museum-study=inspect]');
+   assert.equal(await inspectStudy.count(),1);
+   const area=await inspectStudy.boundingBox();
+   assert(area&&area.height>=44&&area.x>=0&&area.y>=0&&area.y+area.height<=q.h, 'Study stays on screen outside the scrolling specimen');
+   if(process.env.MUSEUM_STUDY_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-study-inspect-'+q.lang);
    const before=await openStudy(inspectStudy,q.lang==='ja');
+   if(process.env.MUSEUM_STUDY_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-study-active-'+q.lang);
    await returnStudy(inspectStudy,before,q.lang==='ja');
+   await inspection.waitFor();
    assert.equal(await hall.getAttribute('data-museum-position'),pos);
    assert.equal(await card.getAttribute('data-museum-observation'),'tips');
    await a(b(q.back,hall));
