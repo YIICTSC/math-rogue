@@ -34,6 +34,7 @@ import IslandStick from './IslandStick';
 import './islandMuseum.css';
 import {HABITAT_WATCH,habitatMove} from './museumHabitatMotion';
 import {IslandMuseumObservation} from './IslandMuseumObservation';
+import {IslandMuseumSpecimenCard} from './IslandMuseumSpecimenCard';
 import {IslandMuseumSeaComparison} from './IslandMuseumSeaComparison';
 import type {SeaStarObservation} from './museumObservationCard';
 import {IslandMuseumPlantPreview} from './IslandMuseumPlantPreview';
@@ -293,6 +294,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
       <p data-museum-watch-card={habitatMove(room,selected)}>{HABITAT_WATCH[habitatMove(room,selected)][lang]}</p>
       <div className="island-museum-habitat-choices">{selectedStation?.ids.filter(id=>donated.has(id)).map(id=><button key={id} onClick={()=>setSelected(id)} aria-pressed={id===selected}>{label(id)}</button>)}</div>
      </>}
+     {selected!=='seaStar'&&donated.has(selected)&&<IslandMuseumSpecimenCard key={selected} id={selected} lang={lang}/>}
     </div></IslandFacilityInspection>}
    </div>}
   </div>

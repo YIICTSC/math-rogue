@@ -43,19 +43,20 @@ try{
    page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));
    const url='http://127.0.0.1:'+vite.httpServer.address().port+'/museum-study-loop?lang='+q.lang;
    await page.clock.setFixedTime(now);await page.goto(url,{waitUntil:'domcontentloaded'});
-   const fixture=await page.evaluate(async({key,now,fallback})=>{
+   const fixture=await page.evaluate(async({key,now,fallback,cardProof})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'しおかぜ島',playerName:'ひなた',avatar:'magic-minato'},now);
     s.position=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');s.energy=24;s.coins=17;
     const ids={fossil:['fossil-vertebra'],fish:h.MUSEUM_ROOM_STATIONS.fish.map(t=>t.ids[0]),insect:['butterfly'],sea:['seaStar']};
     for(const id of Object.values(ids).flat())s.inventory[id]=1;
+    if(cardProof){ids.fish.push('medaka');ids.sea.push('octopus');s.inventory.medaka=1;s.inventory.octopus=1;}
     s.inventory.tomatoSeed=2;s.inventory.tomato=3;s.inventory.carrotSeed=0;
     const old=JSON.parse(e.writeIslandSave(s));delete old.state.museumSeaStarObservation;delete old.state.recipeJournal;delete old.state.townJournal;delete old.state.facilityConstruction;
     old.state.bank={version:1,balance:12,revision:1,receipts:[{action:'deposit',amount:12,day:1,minute:600,balance:12}]};
     localStorage.setItem(key,JSON.stringify(old));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',fallback?'low':'normal');
-    return {ids};
-   },{key,now,fallback});
+    return {ids,extra:cardProof?['medaka']:[]};
+   },{key,now,fallback,cardProof:process.env.SPECIMEN_CARDS_PROOF==='1'});
    const a=l=>touch?l.tap():l.click(),b=(name,root=page)=>root.getByRole('button',{name,exact:typeof name==='string'});
    const hall=page.locator('[data-island-museum]'),study=page.locator('[data-island-study]');
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -258,6 +259,83 @@ try{
     }
     await a(b(q.back,hall));
    }
+   if(process.env.SPECIMEN_CARDS_PROOF==='1'){
+    const data=await page.evaluate(async()=>{
+     const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
+     const {specimenObservation}=await import('/src/mini-games/gakuro-island/museumSpecimenCards.ts');
+     const all=Object.values(MUSEUM_ROOM_STATIONS).flatMap(stations=>stations.flatMap(s=>s.ids)).filter(id=>id!=='seaStar');
+     return all.map(id=>({id,...specimenObservation(id)}));
+    });
+    assert.equal(data.length,28);assert.equal(new Set(data.map(c=>c.id)).size,28);
+    for(const item of data){
+     assert.equal(item.choices.length,3); assert([0,1,2].includes(item.correct));
+     for(const lang of [0,1,2]){
+      assert.equal(new Set(item.choices.map(a=>a[lang])).size,3);
+      assert(item.choices.every(a=>a[lang].length>3));assert(item.detail[lang].length>10);
+     }
+    }
+    const route=[
+     ['fossil',fixture.ids.fossil[0],[]],
+     ['fish',fixture.ids.fish[0],['ArrowLeft']],
+     ['fish',fixture.extra[0],['ArrowLeft']],
+     ['fish',fixture.ids.fish[1],['ArrowRight']],
+     ['insect',fixture.ids.insect[0],[]],
+     ['sea',fixture.ids.sea[1],['ArrowRight']],
+    ];
+    for(const [room,id,offset] of route){
+     // Re-enter each physical display from the gallery entrance, using the normal walking controls.
+     if(await hall.getAttribute('data-museum-room')===room)await visit(room==='fossil'?'fish':'fossil');
+     await visit(room);
+     for(const direction of [...offset,...Array(room==='fossil'?1:3).fill('ArrowUp')])await page.keyboard.press(direction);
+     await a(hall.locator('.island-museum-direction .island-primary'));
+     if(room==='fish'&&id===fixture.extra[0]){
+      const other=hall.locator('[data-museum-specimen-card='+fixture.ids.fish[0]+']');
+      await a(other.locator(':scope > summary'));
+      const correct=data.find(c=>c.id===fixture.ids.fish[0]).correct;
+      await a(other.locator('[data-museum-specimen-choice="'+correct+'"]'));
+      const name=await page.evaluate(async id=>(await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts')).EXHIBIT_INFO[id].names[{ja:0,en:1,hi:2}[document.location.search.split('=')[1]]],id);
+      await a(b(name,hall.locator('.island-museum-habitat-choices')));
+      await other.waitFor({state:'detached'});
+     }
+     const newCard=hall.locator('[data-museum-specimen-card='+id+']');
+     await newCard.waitFor();
+     assert.equal(await newCard.getAttribute('open'),null);
+     assert.equal(await newCard.locator('[data-museum-specimen-result]').count(),0);
+     const where=await hall.getAttribute('data-museum-position'),pre=await stable();
+     const index=data.find(c=>c.id===id).correct;
+     await a(newCard.locator(':scope > summary'));
+     const textClue=newCard.locator('.island-specimen-hint');
+     const clueText=data.find(c=>c.id===id).detail[{ja:0,en:1,hi:2}[q.lang]];
+     if(fallback){
+      await hall.locator('[data-island-fossil-model='+id+'][data-island-fossil-renderer=fallback]').waitFor();
+      await a(textClue.locator('summary'));
+      assert.equal(await textClue.locator('p').innerText(),clueText);
+      await a(textClue.locator('summary'));
+     }else{
+      await hall.locator('[data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]').waitFor();
+     }
+     await a(newCard.locator('[data-museum-specimen-choice="'+((index+1)%3)+'"]'));
+     await newCard.locator('[data-museum-specimen-result=retry]').waitFor();
+     await a(newCard.locator('[data-museum-specimen-choice="'+index+'"]'));
+     const correctButton=newCard.locator('[data-museum-specimen-choice="'+index+'"]');
+     const hit=newCard.locator('[data-museum-specimen-result=found]');
+     await hit.waitFor();
+     assert.deepEqual(await stable(),pre);
+     if(process.env.SPECIMEN_CAPTURE==='1'&&room!=='fossil'&&id!==fixture.extra[0]){
+      await newCard.locator(':scope > summary').scrollIntoViewIfNeeded();
+      await civicScreenshot(context,page,output,'museum-specimen-'+q.lang+'-'+id);
+     }
+     const studyButton=hall.locator('[data-museum-study=inspect]');
+     const snap=await openStudy(studyButton,q.lang==='ja'&&room==='fossil');
+     await returnStudy(studyButton,snap,q.lang==='ja'&&room==='fossil');
+     await hit.waitFor();assert.equal(await correctButton.getAttribute('aria-pressed'),'true');
+     assert.notEqual(await newCard.getAttribute('open'),null);
+     assert.equal(await hall.getAttribute('data-museum-position'),where);
+     await a(b(q.back,hall));
+    }
+    await visit('fossil');await visit('sea');
+    console.log('PASS',q.lang,fallback?'2D':'WebGL','28 multilingual observation cards; six live exhibit paths; wrong/retry; correct; no charge; same opened card and location after learning');
+   }
    for(const arrow of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(arrow);
    const inspect=hall.locator('.island-museum-direction .island-primary');
    if(!fallback&&q.lang==='ja'){
@@ -334,7 +412,7 @@ try{
     }
    }
    assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,fallback?'2D':'WebGL','five actual donations with failed-write retry, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
+   console.log('PASS',q.lang,fallback?'2D':'WebGL','actual donations with failed-write retry, saved observation, study return and frozen movement in',q.wings,'same save after reopening');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

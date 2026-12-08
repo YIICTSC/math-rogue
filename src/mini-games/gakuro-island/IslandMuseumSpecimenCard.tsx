@@ -1,0 +1,25 @@
+import {useState} from 'react';
+import {specimenObservation} from './museumSpecimenCards';
+import type {ExhibitId} from './museumHabitatLayouts';
+
+export function IslandMuseumSpecimenCard({id,lang}:{id:Exclude<ExhibitId,'seaStar'>;lang:0|1|2}){
+ const [answered,choose]=useState<number>();
+ const {choices,correct,detail}=specimenObservation(id);
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ return <details className="island-specimen-card" data-museum-specimen-card={id}>
+  <summary>{L('観察カード','Observation card','かんさつカード')}</summary>
+  <div className="island-specimen-content">
+   <p>{L('この展示の模型で見つけられる特徴はどれ？','Which feature can you spot on this exhibit model?','この もけいで みつけられる とくちょうは どれ？')}</p>
+   <details className="island-specimen-hint">
+    <summary>{L('文字でヒントを見る','Read a text clue','もじで ヒントを みる')}</summary>
+    <p>{detail[lang]}</p>
+   </details>
+   <div className="island-specimen-choices">{choices.map((option,i)=><button type="button" key={i} onClick={()=>choose(i)}
+    aria-pressed={answered===i} data-museum-specimen-choice={i}>{option[lang]}</button>)}</div>
+   {answered!==undefined&&<p role="status" data-museum-specimen-result={answered===correct?'found':'retry'}>
+    {answered===correct?L('見つけたね！','You found it!','みつけたね！'):L('もう一度、模型をよく見てみよう。','Take another look at the model and try again.','もういちど、もけいを よく みてみよう。')}
+    {answered===correct&&<> {detail[lang]}</>}
+   </p>}
+  </div>
+ </details>;
+}
