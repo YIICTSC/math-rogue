@@ -1,3 +1,4 @@
+import {chooseRpgLearning} from './fixtures/rpg-learning-selection.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -66,6 +67,7 @@ try{
   await page.screenshot({path:join(output,'creative-title-landscape.png')});
   await page.setViewportSize({width:390,height:844});
   await workshop.click();
+  await chooseRpgLearning(page);
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await button('飛行',flight).waitFor();
   await page.keyboard.press('Space');await page.waitForTimeout(70);assert.equal(await button('飛行',flight).isVisible(),true,'A single Space press does not enable flight');

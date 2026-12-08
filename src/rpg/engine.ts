@@ -181,6 +181,7 @@ export interface World {
   creative?:true;
   codeLabClass?: LabClassRules;
   codeLabClassroom?: LabClassroom;
+  codeLabPractice?: true;
   codeLabCourse?: SharedLabCourse;
   realms?:Partial<Record<RealmId,RealmState>>;
   dimensionId?:RealmId;
@@ -781,7 +782,7 @@ export function applyAction(
   if(action.type==='code-lab')return applyCodeLabAction(w,p,action,now);
   const observed=captureLabPlayerAction(w,p,action);
   const changed=applyWorldAction(w,p,action,now);
-  if(changed&&w.creative&&!['move','voxel-move','voxel-jump','voxel-dive','voxel-snap'].includes(action.type))fillCreativeStock(p);
+  if(changed&&w.creative&&!['move','voxel-move','voxel-jump','voxel-dive','voxel-snap'].includes(action.type))fillCreativeStock(p,Boolean(w.codeLabClassroom||w.codeLabPractice));
   if(changed&&observed)observeLabPlayerAction(w,p,action,observed);
   return changed;
 }
@@ -789,7 +790,7 @@ export function applyAction(
 function applyWorldAction(w:World,p:Adventurer,action:Action,now:number) {
   if(w.codeLabClassroom&&w.started&&action.type!=='move'&&action.type!=='native-profile'&&
     action.type!=='hero-set'&&action.type!=='life-craft'&&!action.type.startsWith('voxel-')&&!action.type.startsWith('farm-'))return false;
-  if(w.creative&&action.type!=='native-profile'&&
+  if(w.creative&&action.type!=='native-profile'&&action.type!=='native-learning'&&
     (action.type.startsWith('native-')||action.type.startsWith('duel-')||action.type.startsWith('dungeon-')||
        action.type.startsWith('arcade-')||action.type==='life-game'||action.type==='ending-progress'||
        action.type==='voxel-cave'&&action.command==='challenge'))return false;

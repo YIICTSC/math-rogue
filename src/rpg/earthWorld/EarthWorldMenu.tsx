@@ -1,3 +1,4 @@
+import type {LocalEarthDraft} from './localWorld';
 import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, Download, Globe2, MapPin} from 'lucide-react';
 import type {LanguageMode} from '../../types';
@@ -26,12 +27,12 @@ type MenuProps = {
   onClose: () => void;
   onStart: (draft: EarthDraft) => void;
   onLaunch: (save: RpgWorldSave) => void;
-  creativeSave: RpgWorldSave | null;
+  onNewLocal?: (draft: LocalEarthDraft) => void;
   earthSave: RpgWorldSave | null;
   earthLoading: boolean;
 };
 
-export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, creativeSave, earthSave, earthLoading}: MenuProps) {
+export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, onNewLocal, earthSave, earthLoading}: MenuProps) {
   const L = (ja:string,en:string,hi:string) => copy({ja,en,hi},languageMode);
   const [legacy,setLegacy] = useState(() => !!pendingEarthTravel());
   const [point,setPoint] = useState<GeoPoint>(defaultPoint);
@@ -189,7 +190,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     }catch{setMessage(L('バックアップを書き出せませんでした','Could not export the backup','バックアップをつくれませんでした'));}
   };
 
-  if(legacy)return <Suspense fallback={null}><GeoPreview languageMode={languageMode} onClose={()=>setLegacy(false)} creativeSave={creativeSave} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onLaunch}/></Suspense>;
+  if(legacy)return <Suspense fallback={null}><GeoPreview languageMode={languageMode} onClose={()=>setLegacy(false)} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onLaunch} onNewLocal={onNewLocal}/></Suspense>;
   return <main className="earth-atlas">
     <header className="earth-atlas-heading">
       <button onClick={onClose}><ArrowLeft size={18}/>{L('RPGタイトルへ','RPG title','RPGタイトルへ')}</button>

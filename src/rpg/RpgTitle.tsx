@@ -1,3 +1,4 @@
+import type {LocalEarthDraft} from './earthWorld/localWorld';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import GameTitleScreen from '../mini-games/shared/GameTitleScreen';
 import type { LanguageMode } from '../types';
@@ -19,11 +20,12 @@ type Props = {
   languageMode: LanguageMode;
   onNew: (mode: RpgStartIntent, earth?: EarthDraft) => void;
   onContinue: (save: RpgWorldSave) => void;
+  onNewLocal?: (draft: LocalEarthDraft) => void;
   onClose: () => void;
   debugEnabled?: boolean;
 };
 
-export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEnabled=false}:Props) {
+export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClose,debugEnabled=false}:Props) {
   const t=(s:string)=>trans(s,languageMode);
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const [settings,setSettings]=useState(false);
@@ -49,7 +51,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onClose,debugEna
   },[]);
 
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
-  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} creativeSave={creative} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
+  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} earthSave={earthSave} earthLoading={earthLoading} onLaunch={onContinue} onNewLocal={onNewLocal} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
 
   const finished=save?.world.ended&&save.world.endReason!=='clear';

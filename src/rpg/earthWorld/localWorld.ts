@@ -1,10 +1,28 @@
-import {createWorld,addPlayer,type World} from '../engine';
+import {createWorld,addPlayer,type World,type NativeProfile} from '../engine';
+import type {Player} from '../../types';
+import type {RpgAdventureSetup} from '../setup';
+import type {ImportBuild} from './LargeBuildPicker';
 import {openCreativeWorld} from '../creative';
 import {MAP_WIDTH,MAP_HEIGHT} from '../worldDimensions';
 import {validateWorldSave,type RpgWorldSave} from '../worldSave';
 import {createRegion,toGeo} from './core.mjs';
 import {loadTerrain} from './providers/gsi.mjs';
 import {earthRegionId,validEarthTerrain,type EarthTerrain} from './localTerrain';
+export type LocalEarthDraft={terrain:EarthTerrain;build?:ImportBuild['blueprint']['cells']};
+
+/** A new geographic region uses the hero and learning setup just chosen at entry. */
+export function prepareLocalEarthSave(draft:LocalEarthDraft,player:Player,profile:NativeProfile,name:string,setup?:RpgAdventureSetup,now=Date.now()):RpgWorldSave{
+ const terrain=draft.terrain,selfId='local';
+ const world=createWorld(Math.round((terrain.lat+90)*1e6)^Math.round((terrain.lon+180)*1e6),setup,0,now,'COOP');
+ if(!addPlayer(world,selfId,name))throw Error('Could not initialize player');
+ const p=world.players[selfId];openCreativeWorld(world,p);const {x,z}=installLocalTerrain(world,terrain);
+ p.x=x;p.y=z;p.position3D={x:x+.5,y:terrain.heights[z*MAP_WIDTH+x],z:z+.5,surface2D:true,layered2D:true};
+ p.profile=profile;p.hp=profile.hp;p.maxHp=profile.maxHp;p.gold=profile.gold;p.mutationRevision=profile.mutationRevision||0;
+ if(player.customHero)p.hero=player.customHero;
+ p.message='Earth World';world.revision++;
+ return {version:1,savedAt:now,selfId,world,player};
+}
+
 type Feature={kind:string;path:{x:number;z:number}[];polygon:boolean;height:number};
 export function rasterizeFeatures(features:Feature[],offset:{x:number;z:number}){
  const count=MAP_WIDTH*MAP_HEIGHT,kinds=new Array<number>(count).fill(0),buildingHeights=new Array<number>(count).fill(0);

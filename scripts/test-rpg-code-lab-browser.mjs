@@ -1,3 +1,4 @@
+import {chooseRpgLearning} from './fixtures/rpg-learning-selection.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -37,6 +38,7 @@ try{
   await title.or(later).first().waitFor();
   if(await later.isVisible())await later.click();
   await page.getByRole('button',{name:'創造工房',exact:true}).click();
+  await chooseRpgLearning(page);
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await page.getByRole('button',{name:'Code Lab',exact:true}).click();
   const lab=page.getByRole('dialog',{name:'Code Lab'});
@@ -313,6 +315,7 @@ try{
     await creative.or(skip).first().waitFor();
     if(await skip.isVisible())await skip.click();
     await creative.click();
+    await chooseRpgLearning(page);
     await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
     await page.getByRole('button',{name:'Code Lab',exact:true}).click();
     const editor=page.getByRole('dialog',{name:'Code Lab'});

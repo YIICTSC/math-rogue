@@ -1,3 +1,4 @@
+import type {LocalEarthDraft} from './rpg/earthWorld/localWorld';
 import { traditionalInviteCode, TRADITIONAL_ROOM_PARAM } from './mini-games/traditional-games/invite';
 import {cardClubInviteCode,CARD_CLUB_ROOM_PARAM} from './mini-games/card-club/invite';
 import {academyInvitation} from './mini-games/academy-sports/onlineInvite';
@@ -1709,6 +1710,7 @@ const App: React.FC = () => {
     const rpgEditingProblemsRef=useRef(false);
     const [rpgStartIntent,setRpgStartIntent]=useState<RpgStartIntent>('solo');
     const [earthDraft,setEarthDraft]=useState<EarthDraft>();
+    const [localEarthDraft,setLocalEarthDraft]=useState<LocalEarthDraft>();
     const [rpgCodeLabAssignment,setRpgCodeLabAssignment]=useState<string>();
     const [rpgResumeSave,setRpgResumeSave]=useState<RpgWorldSave|null>(null);
     const [rpgSceneError, setRpgSceneError] = useState('');
@@ -7040,7 +7042,7 @@ const App: React.FC = () => {
         }));
     };
 
-    const launchNewAdventure = (themeOverride: VisualThemeId = visualTheme, rpgOnline = false, inviteByCode = false, entry: RpgStartIntent = 'solo', codeLabAssignment?:string) => {
+    const launchNewAdventure = (themeOverride: VisualThemeId = visualTheme, rpgOnline = false, inviteByCode = false, entry: RpgStartIntent = 'solo', codeLabAssignment?:string, newEarth=false) => {
         setRpgResumeSave(null);
         if(rpgOnline){setRpgPreparationComplete(false);rpgStarterRelicRef.current=null;rpgCustomHeroRef.current=null;rpgEditingProblemsRef.current=false;}
         const adventureTheme = VISUAL_THEMES.includes(themeOverride as VisualThemeId)
@@ -7075,7 +7077,7 @@ const App: React.FC = () => {
             // Skip the separate problem/mode selector and continue with the
             // adventure-specific difficulty selection instead.
             screen: rpgOnline
-                ? (entry==='creative' ? GameScreen.CHARACTER_SELECTION : entry==='solo'&&!isRpgInviteParticipant
+                ? (codeLabAssignment ? GameScreen.CHARACTER_SELECTION : (entry==='solo'||entry==='creative'||newEarth)&&!isRpgInviteParticipant
                     ? (shouldSkipAssignmentModeSelection ? GameScreen.DIFFICULTY_SELECTION : GameScreen.MODE_SELECTION)
                     : GameScreen.MAP)
                 : shouldSkipAssignmentModeSelection
@@ -7134,7 +7136,7 @@ const App: React.FC = () => {
     };
 
     const resumeRpgAdventure = (save: RpgWorldSave) => {
-        setEarthDraft(undefined);
+        setEarthDraft(undefined);setLocalEarthDraft(undefined);
         setRpgCodeLabAssignment(undefined);
         const setup: RpgAdventureSetup|undefined = shouldSkipAssignmentModeSelection && assignmentProblemSource?.gameMode==='FREE'
             ? {
@@ -21885,7 +21887,7 @@ const App: React.FC = () => {
                         />
                     </div>
                 )}
-                {rpgTitleOpen && <React.Suspense fallback={null}><RpgTitle debugEnabled={isDebugModeActive} languageMode={languageMode} onClose={()=>setRpgTitleOpen(false)} onNew={(mode,draft)=>{setEarthDraft(draft);setRpgResumeSave(null);setRpgStartIntent(mode);setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,mode==='join',mode);}} onContinue={resumeRpgAdventure}/></React.Suspense>}
+                {rpgTitleOpen && <React.Suspense fallback={null}><RpgTitle debugEnabled={isDebugModeActive} languageMode={languageMode} onClose={()=>setRpgTitleOpen(false)} onNew={(mode,draft)=>{setEarthDraft(draft);setLocalEarthDraft(undefined);setRpgResumeSave(null);setRpgStartIntent(mode);setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,mode==='join',mode,undefined,Boolean(draft));}} onNewLocal={draft=>{setEarthDraft(undefined);setLocalEarthDraft(draft);setRpgStartIntent('creative');setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,false,'creative');}} onContinue={resumeRpgAdventure}/></React.Suspense>}
                 {!OFFLINE_DISTRIBUTABLE && canRunRpgOnline && gameState.rpgOnline && rpgMounted && (
                     <React.Suspense fallback={null}>
                         <div className="absolute inset-0" style={{ display: gameState.screen === GameScreen.MAP && !rpgDungeonRef.current ? undefined : 'none' }}>
@@ -21910,9 +21912,10 @@ const App: React.FC = () => {
                                 autoJoinInvite={rpgInviteParticipantRef.current && Boolean(rpgInviteCode)}
                                 initialIntent={rpgStartIntent}
                                 earthDraft={earthDraft}
+                                localEarthDraft={localEarthDraft}
                                 codeLabAssignment={rpgCodeLabAssignment}
                                 resumeSave={rpgResumeSave}
-                                onTitle={()=>{returnToTitle();setEarthDraft(undefined);setRpgResumeSave(null);setRpgTitleOpen(true);}}
+                                onTitle={()=>{returnToTitle();setEarthDraft(undefined);setLocalEarthDraft(undefined);setRpgResumeSave(null);setRpgTitleOpen(true);}}
                                 onEnergyRequest={()=>{const snapshot=rpgSnapshotRef.current,me=snapshot?.world.players[snapshot.selfId];if(!me||snapshot?.world.ended||me.spectator||me.life?.work||me.nativeScene||me.duelId||me.dungeonId||me.arcadePending)return;setRpgEnergyLearning(true);setGameState(prev=>({...prev,eventLearningPending:undefined,screen:getChallengeScreenForMode(localAssignmentProblemConfig?.mode||prev.mode)}));audioService.playBGM('math');}}
                                 onRoom={attachRpgRoom}
                                 onSnapshot={receiveRpgSnapshot}
@@ -22990,7 +22993,7 @@ const App: React.FC = () => {
                     onSelect={openManagedAssignment}
                     onOpenCodeLab={canRunRpgOnline ? id => {
                         setShowAssignmentInbox(false);
-                        setRpgStartIntent('creative');
+                        setRpgStartIntent('creative');setEarthDraft(undefined);setLocalEarthDraft(undefined);
                         launchNewAdventure(visualTheme, true, false, 'creative', id);
                     } : undefined}
                     onProfileChange={setManagementProfile}

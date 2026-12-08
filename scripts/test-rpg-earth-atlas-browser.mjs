@@ -1,3 +1,4 @@
+import {chooseRpgLearning} from './fixtures/rpg-learning-selection.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -104,6 +105,7 @@ try {
   });
   await step('Launch shared 2D world',async()=>{
     await startPrepared().click();
+    await chooseRpgLearning(page);
     await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
     await button('2D / 3D').waitFor({timeout:50000});
     assert.equal(await page.locator('.rpg-connection-error').count(),0);

@@ -215,7 +215,7 @@ export class LabWorld {
       this.breaks.add(cellKey(cell));
       this.placements.delete(cellKey(cell));
     }
-    if(world.creative)fillCreativeStock(p);
+    if(world.creative)fillCreativeStock(p,Boolean(world.codeLabClassroom||world.codeLabPractice));
     this.commit(world);
     this.setPose(what?'build':'mine',now,what);
   }
@@ -418,7 +418,7 @@ export class LabWorld {
     if(!applyVoxel(world,this.owner,{type:'voxel-blueprint',command:'place',...origin,pattern},vm.now))labError('blueprint',pattern.name);
     for(const cell of pattern.cells)this.placements.set(cellKey(cellPlus(origin,cell)),cell.block);
     for(const [block,n] of Object.entries(blueprintCost(pattern)))this.materials.set(block,(this.materials.get(block)??0)+n!);
-    if(world.creative)fillCreativeStock(this.owner);
+    if(world.creative)fillCreativeStock(this.owner,Boolean(world.codeLabClassroom||world.codeLabPractice));
     this.commit(world);
     this.setPose('build',vm.now);
     return null;

@@ -40,6 +40,8 @@ jobs:
           node scripts/test-rpg-earth-schematic.mjs
           node scripts/test-rpg-earth-places.mjs
       - run: node scripts/test-rpg-earth-local.mjs
+      - run: node scripts/test-rpg-earth-learning-energy.mjs
+      - run: node scripts/test-rpg-gather-energy.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs
       - run: node scripts/test-rpg-earth-heritage-pyramid.mjs
       - run: node scripts/test-rpg-earth-building-lod.mjs
@@ -134,6 +136,7 @@ jobs:
           for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/creative-flight-vite.log; exit 1; }
           node scripts/test-rpg-creative-browser.mjs
+          node scripts/test-rpg-earth-learning-browser.mjs
       - name: Save creative flight diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
@@ -142,6 +145,7 @@ jobs:
           path: |
             /tmp/creative-flight-vite.log
             tmp/rpg-creative-qa/
+            tmp/rpg-build-learning/
             test-results/
             playwright-report/
           if-no-files-found: warn

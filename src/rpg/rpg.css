@@ -1958,3 +1958,8 @@
  .rpg-room-setup .rpg-waiting-mini-heading h2{font-size:12px}
  .rpg-room-setup .rpg-waiting-mini-heading p,.rpg-room-setup .rpg-waiting-mini-heading>span{display:none}
 }
+
+/* Keep energy reachable even where there are no nearby natural resources. */
+.rpg-map-title .rpg-build-energy,.rpg-compact-hud .rpg-build-energy{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #9e965b;border-radius:8px;padding:5px 8px;background:#3b4b34;color:#f7dfa0;white-space:nowrap}
+.rpg-build-energy:disabled{opacity:.55}
+@media(max-width:500px){.rpg-compact-hud .rpg-build-energy span{display:none}}

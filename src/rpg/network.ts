@@ -315,7 +315,7 @@ export class RpgRoom {
     this.atlas?.dataset.retry();
     this.atlas?.stream.retry();
   }
-  practice(name: string, setup?: RpgAdventureSetup, timeLimitMinutes = 30, gameMode: World["gameMode"] = "COOP", creative=false) {
+  practice(name: string, setup?: RpgAdventureSetup, timeLimitMinutes = 30, gameMode: World["gameMode"] = "COOP", creative=false, codeLabPractice=false) {
     this.host = true;
     this.world = createWorld(
       crypto.getRandomValues(new Uint32Array(1))[0],
@@ -326,6 +326,7 @@ export class RpgRoom {
     );
     addPlayer(this.world, this.selfId, name);
     if(creative){
+      if(codeLabPractice)this.world.codeLabPractice=true;
       openCreativeWorld(this.world,this.world.players[this.selfId]);
       applyAction(this.world,this.selfId,{type:'rpg-start'});
     }

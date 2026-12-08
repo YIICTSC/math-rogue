@@ -1,3 +1,4 @@
+import type {LocalEarthDraft} from './earthWorld/localWorld';
 import {preserveKhufuSavedY} from './earthWorld/atlasHeritage';
 import CreatureJournal from './lifestyle/CreatureJournal';
 import {createPortal} from 'react-dom';
@@ -42,7 +43,7 @@ import {calendar,nearbyFlowers,residentActionEnergyCost} from './town/model';
 import {copy,SEASONS,RESIDENTS} from './town/catalog';
 import {FlowerSprite} from './town/Sprites';
 import {assetUrl} from '../utils/assetPaths';
-import {makeWorldSave,writeWorldSave,restoreWorldSave,canSaveWorld,createAtlasProjectSave,readAtlasProjectSource,type RpgWorldSave} from './worldSave';
+import {makeWorldSave,writeWorldSave,restoreWorldSave,canSaveWorld,createAtlasProjectSave,createEarthWorldSave,readAtlasProjectSource,type RpgWorldSave} from './worldSave';
 import type {EarthDraft} from './earthWorld/atlas';
 import useConversationVoice from './useConversationVoice';
 import { defaultHeroVoice, loadConversationVoice, saveConversationVoice } from './conversationVoice';
@@ -180,7 +181,7 @@ export default function RpgOnline({
   sceneError,
   adventureSetup,
   autoJoinInvite = false,
-  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,earthDraft,
+  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,earthDraft,localEarthDraft,
   onRoom,
   onSnapshot,
   onEnergyRequest,
@@ -200,7 +201,7 @@ export default function RpgOnline({
   autoJoinInvite?: boolean;
   initialIntent?:RpgStartIntent;resumeSave?:RpgWorldSave|null;onTitle?:()=>void;
   codeLabAssignment?:string;
-  earthDraft?:EarthDraft;
+  earthDraft?:EarthDraft;localEarthDraft?:LocalEarthDraft;
   onRoom: (room: RpgRoom) => void;
   onSnapshot: (snapshot: RpgSnapshot) => void;
   onEnergyRequest?:()=>void;
@@ -390,7 +391,18 @@ export default function RpgOnline({
     onRoom(r);
     try {
       if (mode === "practice" && earthDraft) await r.practiceAtlas(name,earthDraft.project,adventureSetup,earthDraft.offline,earthDraft.source?JSON.parse(earthDraft.source):undefined,earthDraft.build);
-      else if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative);
+      else if (mode === "practice" && localEarthDraft) {
+        const {prepareLocalEarthSave}=await import('./earthWorld/localWorld');
+        const save=prepareLocalEarthSave(localEarthDraft,player,{...nativeProfile(player),visualTheme:previewTheme},name,adventureSetup);
+        if(localEarthDraft.build?.length){
+          const {installImportedBuild}=await import('./earthWorld/importedBuild');
+          installImportedBuild(save,localEarthDraft.build);
+        }
+        if(room.current!==r)return;
+        await createEarthWorldSave(save);
+        if(room.current===r)r.resume(restoreWorldSave(save),save.selfId);
+      }
+      else if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative,Boolean(codeLabAssignment));
       else if (mode === "create"&&earthDraft?.server) await r.createAtlasOnServer(name,earthDraft.project,adventureSetup);
       else if (mode === "create") await r.create(name, adventureSetup, timeLimitMinutes,gameMode);
       else {
@@ -666,7 +678,14 @@ export default function RpgOnline({
     .filter(([id])=>!world?.creative||['player','journal','menu'].includes(id));
   const detailKeyDown=(e:React.KeyboardEvent)=>{if(!compact||!detail)return;if(e.key==='Escape'){e.stopPropagation();setDetail(null);}if(e.key==='Tab'){const buttons=Array.from(detailRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,select,summary,[tabindex="0"]')||[]).filter(el=>el.getClientRects().length>0);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
   useEffect(()=>{if(!me?.life?.lastAction){setQuickReady(true);return;}setQuickReady(false);const timer=setTimeout(()=>setQuickReady(true),350);return()=>clearTimeout(timer);},[me?.life?.lastAction]);
-  const requestEnergy=()=>{if(!active||interactionBlocked||me?.life?.work||hasActivityDialog||world?.creative)return;destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);onEnergyRequest?.();};
+  const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
+  const requestEnergy=()=>{if(!active||interactionBlocked||me?.life?.work||me?.spectator||hasActivityDialog||world?.codeLabClassroom||world?.codeLabPractice)return;destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);onEnergyRequest?.();};
+  const energyButton=world&&me&&(world.creative||world.earthProject||world.earthTerrain)&&!spectating&&!world.codeLabClassroom&&!world.codeLabPractice
+    ? <button type="button" className="rpg-build-energy" data-rpg-build-energy={energyOf(me.life)}
+        aria-label={L('問題を解いてエネルギー回復','Solve problems to restore energy','もんだいを といて エネルギーかいふく')}
+        disabled={!onEnergyRequest||!active||interactionBlocked||!!me.life?.work||hasActivityDialog}
+        {...multiTouchAction(requestEnergy)}><Zap size={15} aria-hidden="true"/><b>{energyOf(me.life)}/{GATHER_ENERGY_MAX}</b><span>{L('問題で回復','Solve to refill','もんだいで かいふく')}</span></button>
+    : null;
   const sendTownAction=(action:Action)=>{const w=latest.current.world,p=w?.players[room.current?.selfId||''];if(!w||!p)return;if(residentActionEnergyCost(w,p.id,action)>energyOf(p.life)){requestEnergy();return;}room.current?.send(action);};
   const quickGather=(tile:number)=>{if(!latest.current.active||!world||!me||!quickReady)return;const fish=world.tiles[tile]==='water';if(energyOf(me.life)<gatherCost(world,me,fish)){requestEnergy();return;}destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);if(fish)void audioService.preloadRpgFishingSounds();room.current?.send({type:fish?'life-cast':'life-work',tile});};
   const continueFishing=()=>{
@@ -679,7 +698,7 @@ export default function RpgOnline({
     void audioService.preloadRpgFishingSounds();
     room.current?.send({type:'life-cast',tile});
   };
-  const quickTiles=compact&&world&&me&&!world.creative&&!dimension&&!exterior&&!spectating&&!me.life?.indoors&&!currentCavern(world,me)?nearbyResources(world,me).filter((tile,index,all)=>world.tiles[tile]!=='water'||all.find(t=>world.tiles[t]==='water')===tile):[];
+  const quickTiles=compact&&world&&me&&!dimension&&!exterior&&!spectating&&!me.life?.indoors&&!currentCavern(world,me)?nearbyResources(world,me).filter((tile,index,all)=>world.tiles[tile]!=='water'||all.find(t=>world.tiles[t]==='water')===tile):[];
   useEffect(()=>{if(compact&&me?.life?.work){destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);}},[compact,me?.life?.work?.started]);
   const openLife=()=>{destination.current=null;walkingRoute.current=[];setDetail(null);setLifeTarget(null);if(exterior)setLifeInitialTab('craft');setLifeOpen(true);};
   const move=(dx:number,dy:number,flightDash=false)=>{if(!latest.current.active)return;destination.current=null;walkingRoute.current=[];const step=navigation.current.threeD?relativeMove(dx,dy,navigation.current.facing):{dx,dy};if(!navigation.current.threeD)lastDirection.current={dx,dy};const dash=flightDash&&!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;const speed=dash?.64:.32;room.current?.send(navigation.current.threeD?{type:'voxel-move',dx:step.dx*speed,dy:step.dy*speed,...(dash?{flightDash:true as const}:{})}:{type:'move',...step,...(dash?{flightDash:true as const}:{})});};
@@ -715,7 +734,6 @@ export default function RpgOnline({
     }
   });
   const musicScene:RpgMusicScene = !world||!world.started?'setup':world.ended?(world.endReason==='clear'?'clear':'ended'):homeRoom?'home':'map';
-  const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const worldTitle=world?.codeLabClassroom?L('Code Lab 授業ワールド','Code Lab Classroom','Code Lab じゅぎょうワールド'):
     world?.earthProject?.name || (world?.earthTerrain?L('地球ワールド（地域版）','Earth World (local)','ちきゅうワールド（ちいきばん）'):
     world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode));
@@ -866,12 +884,13 @@ export default function RpgOnline({
                 {compact&&<div className="rpg-compact-hud" aria-label="冒険の重要情報">
                   <button className="rpg-compact-menu" aria-label="部屋と操作の詳細" onClick={()=>openDetail('menu')}><Compass size={19}/><span className="rpg-desktop-title">{worldTitle}</span></button>
                   <button className="rpg-compact-health" aria-label="プレイヤーの状態" onClick={()=>openDetail('player')}><Heart size={15}/><span>HP <b>{hudHp}/{hudMaxHp}</b><i><em style={{width:`${Math.max(0,Math.min(100,hudHp/Math.max(1,hudMaxHp)*100))}%`}}/></i></span></button>
+                  {energyButton}
                   {!world.creative&&<><button className="rpg-compact-clock" aria-label="制限時間と冒険の目標" onClick={()=>openDetail('goal')}><Clock size={15}/><b>{world.timeLimitMinutes===0?'∞':`${Math.floor((remainingSeconds||0)/60)}:${String((remainingSeconds||0)%60).padStart(2,'0')}`}</b></button>
                   <button className="rpg-compact-members" aria-label="参加者とチーム" onClick={()=>openDetail('team')}><Users size={16}/><span>{members.length}/40</span></button></>}
                 </div>}
 
                 <div className="rpg-map-title">
-                  <h1>{worldTitle}</h1><span>{world.creative?L('素材 ∞','Materials ∞','そざい ∞'):world.gameMode === "BATTLE_ROYALE" ? "バトルロイヤル" : "協力"}</span>
+                  <h1>{worldTitle}</h1>{!compact&&energyButton}<span>{world.creative?L('素材 ∞','Materials ∞','そざい ∞'):world.gameMode === "BATTLE_ROYALE" ? "バトルロイヤル" : "協力"}</span>
                   {!world.creative&&<span>
                     戦闘勝利 {watched?.completedBattles || 0}
                     {remainingSeconds !== null && (
@@ -950,7 +969,7 @@ export default function RpgOnline({
                     {!spectating&&!me.life?.indoors&&nearbyFlowers(world,me).length>0&&<div className="rpg-flower-quick" aria-label={trans('近くの花',languageMode)}>{nearbyFlowers(world,me).slice(0,3).map(({tile,flower})=><button key={tile} disabled={!quickReady||!active||interactionBlocked||!!me.life?.work||lifeOpen||!!detail||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog||energyOf(me.life)<1} {...multiTouchAction(()=>room.current?.send({type:'town-flower-pick',tile}))} aria-label={copy(flower.name,languageMode)+' '+trans('花を摘む',languageMode)}><FlowerSprite id={flower.id}/><span>{trans('花を摘む',languageMode)}<small> −1</small></span></button>)}</div>}
                     {!spectating&&!me.life?.indoors&&!detail&&!lifeOpen&&!farmOpen&&!cityOpen&&<VoxelRoomPanel active={active&&!interactionBlocked} world={world} selfId={selfId} facing={prefs.mapView==='3D'?facing:lastDirection.current.dx===1?1:lastDirection.current.dx===-1?3:lastDirection.current.dy===1?2:0} languageMode={languageMode} send={a=>room.current?.send(a)}/>}
                     {!spectating&&!me.life?.indoors&&me.life?.hoe&&<button className="rpg-till-quick" disabled={!active||interactionBlocked||!!detail||lifeOpen||!!me.life?.work} {...multiTouchAction(()=>{if(energyOf(me.life)<farmTillCost(world,me)){requestEnergy();return;}const d=prefs.mapView==='3D'?relativeMove(0,-1,facing):lastDirection.current;const step=Math.abs(d.dx)>Math.abs(d.dy)?{dx:Math.sign(d.dx),dy:0}:{dx:0,dy:Math.sign(d.dy)};room.current?.send({type:'farm-till',...step});})}>🌱 {trans('耕す',languageMode)} −{farmTillCost(world,me)}</button>}
-                    {compact&&quickTiles.length>0&&<div className="rpg-quick-resources" role="group" aria-label="近くの採取"><button className="rpg-energy-button" disabled={!onEnergyRequest||!active||interactionBlocked||!!me.life?.work||lifeOpen||!!detail||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} {...multiTouchAction(requestEnergy)}><Zap size={14}/><b>{energyOf(me.life)}/{GATHER_ENERGY_MAX}</b><span>問題で回復</span></button><div>{quickTiles.map(tile=>{const fish=world.tiles[tile]==='water',node=natureAt(world,tile),label=fish?'川釣り':node!.name;return <button key={tile} disabled={!quickReady||!active||interactionBlocked||!!me.life?.work||lifeOpen||!!detail||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} aria-label={label} title={label} {...multiTouchAction(()=>quickGather(tile))}>{fish?<FishingFrame index={0}/>:<LifeSprite index={node!.sprite}/>}<span>{fish?'釣り':node!.rock?'採掘':'採取'}</span><small>−{gatherCost(world,me,fish)}</small></button>;})}</div></div>}
+                    {compact&&quickTiles.length>0&&<div className="rpg-quick-resources" role="group" aria-label="近くの採取">{!energyButton&&<button className="rpg-energy-button" disabled={!onEnergyRequest||!active||interactionBlocked||!!me.life?.work||lifeOpen||!!detail||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} {...multiTouchAction(requestEnergy)}><Zap size={14}/><b>{energyOf(me.life)}/{GATHER_ENERGY_MAX}</b><span>問題で回復</span></button>}<div>{quickTiles.map(tile=>{const fish=world.tiles[tile]==='water',node=natureAt(world,tile),label=fish?'川釣り':node!.name;return <button key={tile} disabled={!quickReady||!active||interactionBlocked||!!me.life?.work||lifeOpen||!!detail||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} aria-label={label} title={label} {...multiTouchAction(()=>quickGather(tile))}>{fish?<FishingFrame index={0}/>:<LifeSprite index={node!.sprite}/>}<span>{fish?'釣り':node!.rock?'採掘':'採取'}</span><small>−{gatherCost(world,me,fish)}</small></button>;})}</div></div>}
                     {near && (
                       <button className="rpg-interact" {...multiTouchAction(interact)}>
                         <span>

@@ -20,7 +20,7 @@ function App() {
   };
   return <>
     <EarthWorldMenu languageMode="JAPANESE" onClose={()=>{}} onStart={launch} onLaunch={()=>{}}
-      creativeSave={null} earthSave={null} earthLoading={false}/>
+      earthSave={null} earthLoading={false}/>
     <output hidden data-testid="earth-spawn-result">{result}</output>
   </>;
 }

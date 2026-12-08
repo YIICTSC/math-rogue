@@ -13,10 +13,10 @@ export type CreativeAction={type:'voxel-creative-flight'};
 const materials=Object.keys(ALL_MATERIAL_NAMES) as VoxelItem[];
 const availableStock=512;
 
-export function fillCreativeStock(p:Adventurer) {
+export function fillCreativeStock(p:Adventurer,refillEnergy=false) {
   const lp=lifePlayer(p);
   for(const item of materials)if((lp.bag[item]??0)<availableStock)lp.bag[item]=availableStock;
-  lp.energy=GATHER_ENERGY_MAX;
+  if(refillEnergy)lp.energy=GATHER_ENERGY_MAX;
 }
 
 export function openCreativeWorld(w:World,p:Adventurer) {
