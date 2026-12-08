@@ -43,7 +43,8 @@ try{
   const chat=page.getByRole('dialog',{name:'Code Lab チャット'});
   await page.keyboard.press('c');
   assert.equal(await chat.count(),0,'C does not open chat from the title screen');
-  await page.getByRole('button',{name:'創造工房',exact:true}).click();
+  await page.getByRole('button',{name:'クリエイトモード',exact:true}).click();
+  await page.getByRole('button',{name:'はじめから',exact:true}).click();
   if(testFlight)await page.getByRole('button',{name:'再開',exact:true}).click();
   else {
     await chooseRpgLearning(page);

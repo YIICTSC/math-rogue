@@ -11,6 +11,8 @@ on:
       - 'scripts/test-rpg-flight-controls.mjs'
       - 'scripts/test-rpg-creative-browser.mjs'
       - 'scripts/test-rpg-local-saves-browser.mjs'
+      - 'scripts/test-rpg-build-room-browser.mjs'
+      - 'scripts/fixtures/rpg-build-room-entry.tsx'
       - 'scripts/fixtures/rpg-local-saves.tsx'
       - '.github/workflows/earth-world-development.yml'
   workflow_dispatch:
@@ -273,3 +275,12 @@ jobs:
           export RPG_EARTH_TURN_URL='turn:127.0.0.1:9048?transport=tcp'
           export RPG_EARTH_PEERS=2
           RPG_EARTH_PEER_MODE=wide node scripts/test-rpg-earth-peer-load.mjs
+          RPG_BUILD_ROOM_QA=tmp/rpg-build-room node scripts/test-rpg-build-room-browser.mjs
+      - name: Save build-room browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpg-build-room-browser
+          path: tmp/rpg-build-room/*.png
+          if-no-files-found: ignore
+          retention-days: 7

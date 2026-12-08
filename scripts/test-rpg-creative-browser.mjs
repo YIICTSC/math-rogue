@@ -57,7 +57,7 @@ try{
     if(await later.isVisible())await later.click();
     await title.waitFor();
   }
-  const workshop=page.getByRole('button',{name:'創造工房',exact:true});
+  const workshop=page.getByRole('button',{name:'クリエイトモード',exact:true});
   const flight=page.locator('.rpg-creative-controls');
   const button=(name,region=page)=>region.getByRole('button',{name,exact:true});
   const altitude=async()=>Number((await flight.locator('span').innerText()).split(' ').at(-1));
@@ -67,6 +67,7 @@ try{
   await page.screenshot({path:join(output,'creative-title-landscape.png')});
   await page.setViewportSize({width:390,height:844});
   await workshop.click();
+  await page.getByRole('button',{name:'はじめから',exact:true}).click();
   await chooseRpgLearning(page);
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await button('飛行',flight).waitFor();
@@ -148,7 +149,7 @@ try{
   await button('再開').click();
   await button('飛行',flight).waitFor();
   assert.deepEqual(errors,[]);
-  console.log('PASS production Creative Workshop title, hero selection, 2D/3D flight, landing, separate IndexedDB save and resume.');
+  console.log('PASS production Create Mode title, hero selection, 2D/3D flight, landing, separate IndexedDB save and resume.');
 }catch(error){
   console.error(errors,(await page?.locator('body').innerText({timeout:3000}).catch(()=>''))?.slice(0,900));
   if(page){console.error('3D Space input trace:',await page.evaluate(()=>window.__creativeSpaceEvents??[]).catch(()=>[]));await page.screenshot({path:join(output,'creative-flight-failure.png')}).catch(()=>{});}

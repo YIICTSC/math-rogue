@@ -8,7 +8,7 @@ import { ALL_MATERIAL_NAMES, type VoxelItem } from './voxelCatalog';
 import { inRealm } from './realmTerrain';
 import { legacyRegion, WORLD_SCALE } from './worldLandscape';
 
-export type RpgStartIntent='solo'|'online'|'join'|'creative';
+export type RpgStartIntent='solo'|'online'|'join'|'creative'|'creative-online';
 export type CreativeAction={type:'voxel-creative-flight'};
 const materials=Object.keys(ALL_MATERIAL_NAMES) as VoxelItem[];
 const availableStock=512;

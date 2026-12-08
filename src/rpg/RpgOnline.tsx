@@ -228,7 +228,10 @@ export default function RpgOnline({
   const [residentTarget,setResidentTarget]=useState<string|null>(null);
   const [npcChoicePending, setNpcChoicePending] = useState(false);
   const [selectedPeer, setSelectedPeer] = useState<string | null>(null);
-  const [transport,setTransport]=useState<OnlineTransport>(()=>earthDraft?.server?'server':initialTransport());
+  const workshopOnline=initialIntent==='creative-online';
+  const atlasOnline=initialIntent==='online'&&!!earthDraft;
+  const fixedTransport=workshopOnline||atlasOnline;
+  const [transport,setTransport]=useState<OnlineTransport>(()=>earthDraft?.server?'server':fixedTransport?'host':initialTransport());
   const [sharedWorld, setWorld] = useState<World | null>(null);
   const inviteCode = useMemo(
     () =>
@@ -242,7 +245,7 @@ export default function RpgOnline({
     [inviteCopied, setInviteCopied] = useState(false);
   const [gameMode,setGameMode]=useState<World["gameMode"]>("COOP");
   const creative=initialIntent==='creative';
-  const [timeLimitMinutes, setTimeLimitMinutes] = useState(initialIntent==='solo'||creative?0:30);
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState(initialIntent==='solo'||creative||fixedTransport?0:30);
   const [intent]=useState<'practice'|'create'|'join'>(autoJoinInvite||initialIntent==='join'?'join':initialIntent==='solo'||creative?'practice':'create');
   const [saveStatus,setSaveStatus]=useState(''),[saving,setSaving]=useState(false);
   const playerLatest=useRef(player);playerLatest.current=player;
@@ -410,7 +413,8 @@ export default function RpgOnline({
       }
       else if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative,Boolean(codeLabAssignment));
       else if (mode === "create"&&earthDraft?.server) await r.createAtlasOnServer(name,earthDraft.project,adventureSetup);
-      else if (mode === "create") await r.create(name, adventureSetup, timeLimitMinutes,gameMode);
+      else if (mode === "create"&&earthDraft) await r.createAtlas(name,earthDraft.project,adventureSetup,earthDraft.source?JSON.parse(earthDraft.source):undefined,undefined,undefined,earthDraft.build);
+      else if (mode === "create") await r.create(name, adventureSetup, timeLimitMinutes,gameMode,workshopOnline);
       else {
         // Normal admission resolves only after the host has registered this player.
         await r.join(code, name.trim());
@@ -756,7 +760,7 @@ export default function RpgOnline({
   const musicScene:RpgMusicScene = !world||!world.started?'setup':world.ended?(world.endReason==='clear'?'clear':'ended'):homeRoom?'home':'map';
   const worldTitle=world?.codeLabClassroom?L('Code Lab 授業ワールド','Code Lab Classroom','Code Lab じゅぎょうワールド'):
     world?.earthProject?.name || (world?.earthTerrain?L('地球ワールド（地域版）','Earth World (local)','ちきゅうワールド（ちいきばん）'):
-    world?.creative?L('創造工房','Creative Workshop','そうぞうこうぼう'):trans('木漏れ日のフロンティア',languageMode));
+    world?.creative?L('クリエイトモード','Create Mode','クリエイトモード'):trans('木漏れ日のフロンティア',languageMode));
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
   if(resumeSave?.earthOnline&&!world)return <div className="rpg-solo-loading" role="status">{L('地球ワールドの接続','Earth World connection','ちきゅうワールドのせつぞく')} {error&&trans(error,languageMode)}<button onClick={()=>{room.current?.close();(onTitle??onClose)();}}>{L('戻る','Back','もどる')}</button></div>;
@@ -826,13 +830,14 @@ export default function RpgOnline({
             <section className="rpg-lobby-form rpg-entry-form">
               <div className="rpg-entry-heading"><h1>{copy({ja:'オンラインの部屋を作る',en:'Create an online room',hi:'オンラインのへやをつくる'},languageMode)}</h1></div>
               <label>{copy({ja:'冒険者の名前',en:'Adventurer’s name',hi:'ぼうけんしゃのなまえ'},languageMode)}<input value={name} maxLength={16} autoComplete="nickname" onChange={e=>setName(e.target.value)}/></label>
-              <div className="rpg-entry-options">
+              {fixedTransport&&<p>{workshopOnline?L('クリエイトモード','Create Mode','クリエイトモード'):earthDraft?.project.name} · {L('協力・制限時間なし','Co-op · No time limit','きょうりょく・じかんせいげんなし')}</p>}
+              {!fixedTransport&&<div className="rpg-entry-options">
                 <label>ゲームモード<select value={gameMode} onChange={e=>setGameMode(e.target.value as World['gameMode'])}><option value="COOP">協力</option><option value="BATTLE_ROYALE">バトルロイヤル</option></select></label>
                 <label>制限時間<select value={timeLimitMinutes} onChange={e=>setTimeLimitMinutes(Number(e.target.value))}><option value={0}>制限時間なし</option>{[5,15,30,60,90,120,180].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>
-              </div>
-              <TransportPicker game="online" value={transport} onChange={setTransport} disabled={busy} languageMode={languageMode}/>
-              <button className="rpg-join-button" disabled={busy||!name.trim()} onClick={()=>start('create')}>{busy?'接続中…':'オンラインの部屋を作る'}</button>
-              <small>ホスト通信は少人数向け。サーバー通信はbeta・大人数非推奨。</small>
+              </div>}
+              {!fixedTransport&&<TransportPicker game="online" value={transport} onChange={setTransport} disabled={busy} languageMode={languageMode}/>}
+              <button className="rpg-join-button" disabled={busy||!name.trim()} onClick={()=>start('create')}>{busy?L('接続中…','Connecting…','せつぞくちゅう…'):L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる')}</button>
+              <small>{fixedTransport?(transport==='server'?L('サーバー通信（β）','Server connection (beta)','サーバーつうしん（ベータ）'):L('少人数向けのホスト通信。ホストの画面を開いたまま遊んでください。','Peer hosting for small groups. Keep the host’s game open.','すくないにんずうむけです。ホストは ゲームをひらいたまま あそんでね。')):'ホスト通信は少人数向け。サーバー通信はbeta・大人数非推奨。'}</small>
             </section>
           </div>
         ) : !world.started || !preparationComplete ? (
@@ -840,7 +845,7 @@ export default function RpgOnline({
             <section className="rpg-waiting-panel"><div className="rpg-room-actions">{room.current?.host&&!world.started&&onChooseProblems&&<button onClick={onChooseProblems}>問題の設定</button>}{onChooseCharacter&&<button className="rpg-primary" onClick={onChooseCharacter}>{player.id ? "編と主人公を選び直す" : "主人公を選ぶ"}</button>}</div>
               <div className="rpg-waiting-heading">
                 <div>
-                  <h1>ROOM</h1>
+                  <h1>{world.earthProject||world.earthTerrain||world.creative?worldTitle:'ROOM'}</h1>
                   <p>ホストが開始すると、全員でワールドへ移動します。</p>
                 </div>
                 <strong>{members.length} / 40</strong>

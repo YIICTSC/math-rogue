@@ -55,7 +55,7 @@ const errors:Record<LabErrorCode,LabWords>={
   blueprint:label('設計図の名前、設置場所、必要素材を確認してください。','Check the blueprint name, location, and materials.','せっけいずの なまえ、おく ばしょ、そざいを みよう。'),
   limit:label('処理上限に達しました。回数や建築範囲を見直してください。','The work limit was reached. Reduce repeats or the build area.','くりかえす かずや つくる はんいを へらそう。'),
   timeout:label('実行時間の上限です。条件や待ち時間を確認してください。','Time limit reached. Check the conditions and waiting time.','うごける じかんを すぎたよ。じょうけんや まちじかんを みよう。'),
-  creative:label('この操作は創造工房で使えます。','This action is available in Creative Workshop.','これは そうぞうこうぼうで つかえるよ。'),
+  creative:label('この操作はクリエイトモードで使えます。','This action is available in Create Mode.','これは クリエイトモードで つかえるよ。'),
   notReady:label('先にガクロイドを呼ぶか、ゲームを開始してください。','Call Gakuroid or start the game first.','さきに ガクロイドを よぶか、ゲームを はじめよう。'),
   disabled:label('この機能は停止中です。','This feature is paused.','いまは おやすみ ちゅうだよ。'),
   classroom:label('授業の設定でこの操作は使えません。','The class settings restrict this operation.','じゅぎょうの きまりで、この めいれいは つかえないよ。'),

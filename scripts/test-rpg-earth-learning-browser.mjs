@@ -48,7 +48,7 @@ try{
   await act(button('RPG'));
   const title=page.locator('[data-game-title=rpg]'),later=button('あとで');
   await title.or(later).first().waitFor();if(await later.isVisible())await act(later);
-  if(label==='workshop')await act(button('創造工房'));
+  if(label==='workshop'){await act(button('クリエイトモード'));await act(button('はじめから'));}
   else {
    await act(button('地球ワールド 2.0 β'));
    if(label==='legacy'){

@@ -432,7 +432,8 @@ export class RpgRoom {
     );
     return peer;
   }
-  async create(name: string, setup?: RpgAdventureSetup, timeLimitMinutes = 30, gameMode: World["gameMode"] = "COOP") {
+  async create(name: string, setup?: RpgAdventureSetup, timeLimitMinutes = 30, gameMode: World["gameMode"] = "COOP", creative=false) {
+    if(creative){this.transport='host';timeLimitMinutes=0;gameMode='COOP';}
     if(this.transport==='server'){await this.connectServer({create:true,name,setup:normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({}),minutes:timeLimitMinutes,gameMode});return;}
     this.host = true;
     this.code = createHostRoomCode();
@@ -448,6 +449,7 @@ export class RpgRoom {
     this.world.started = false;
     addPlayer(this.world, this.selfId, name);
     this.world.hostId=this.selfId;
+    if(creative)openCreativeWorld(this.world,this.world.players[this.selfId]);
     this.listenAsPeerHost(peer);
   }
 
@@ -465,12 +467,18 @@ export class RpgRoom {
     await this.connectServer({create:true,name,setup:normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({}),minutes:0,gameMode:'COOP',earthProject:project});
   }
 
-  async createAtlas(name:string,project:EarthProject,setup?:RpgAdventureSetup,features?:unknown,saved?:World,previousId?:string){
+  async createAtlas(name:string,project:EarthProject,setup?:RpgAdventureSetup,features?:unknown,saved?:World,previousId?:string,build?:import('./earthWorld/atlas').EarthDraft['build']){
     const {createEarthWorld,addEarthPlayer,restoreEarthHost}=await import('./earthWorld/atlasWorld');
     const stream=await this.openAtlas(project,false,features);
     const location=previousId&&saved?.players[previousId]?.position3D;
     if (location) await stream.preload(location.x,location.z,1);
     else await stream.prepareStart();
+    if(build?.length){
+      const {atlasImportPlan}=await import('./earthWorld/importedBuild');
+      const plan=atlasImportPlan(project,build);
+      await stream.preloadArea(plan.minCX,plan.minCZ,plan.maxCX,plan.maxCZ);
+    }
+    if(this.closed)throw new Error('Earth room has closed');
     const world=saved??createEarthWorld(project,normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined);
     attachEarthChunks(world,stream.chunks);
     this.transport='host';
@@ -484,11 +492,16 @@ export class RpgRoom {
       restoreEarthHost(world,previousId,this.selfId);
       restoreCodeLab(world);
       restoreControllerPrograms(world,this.selfId,programs);
-      world.started=false;
     } else {
       world.hostId=this.selfId;
       if(!addEarthPlayer(world,this.selfId,name))throw new Error('No playable land in the start area');
+      if(build?.length){
+        const {installAtlasBuild}=await import('./earthWorld/importedBuild');
+        await installAtlasBuild(world,this.selfId,build);
+      }
     }
+    if(this.closed)throw new Error('Earth room has closed');
+    world.started=false;
     this.centerAtlas();
     this.listenAsPeerHost(peer);
   }
@@ -506,8 +519,8 @@ export class RpgRoom {
         if(!host?.position3D){removePlayer(world,id);return false;}
         guest.position3D={...host.position3D,vy:undefined,surface2D:true,layered2D:true};
         guest.x=host.x;guest.y=host.y;
-        if(world.creative)fillCreativeStock(guest);
       }
+      if(world.creative)fillCreativeStock(world.players[id]);
       return true;
     };
     const atlasCenter=(id:string)=>{

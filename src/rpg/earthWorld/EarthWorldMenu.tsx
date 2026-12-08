@@ -26,12 +26,13 @@ const storageText = (bytes:number) => bytes >= 1024*m ? `${number(bytes/(1024*m)
 type MenuProps = {
   languageMode: LanguageMode;
   onClose: () => void;
-  onStart: (draft: EarthDraft) => void;
+  onStart: (draft: EarthDraft, online?:boolean) => void;
+  onJoin: () => void;
   onLaunch: (save: RpgWorldSave) => void;
   onNewLocal?: (draft: LocalEarthDraft) => void;
 };
 
-export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, onNewLocal}: MenuProps) {
+export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch, onNewLocal, onJoin}: MenuProps) {
   const L = (ja:string,en:string,hi:string) => copy({ja,en,hi},languageMode);
   const [legacy,setLegacy] = useState(() => !!pendingEarthTravel());
   const [point,setPoint] = useState<GeoPoint>(defaultPoint);
@@ -51,6 +52,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [manifest,setManifest] = useState<VectorManifest>();
   const [pending,setPending] = useState<{draft:EarthDraft;nearby?:string}>();
   const [busy,setBusy] = useState(false);
+  const [preparingOnline,setPreparingOnline] = useState(false);
   const [pinPreparing,setPinPreparing] = useState(false);
   const [pinError,setPinError] = useState('');
   const [message,setMessage] = useState('');
@@ -97,10 +99,11 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     L('高精細','High detail','こうせいさい'),
     L('都市モデル優先','Prefer city models','としモデルをゆうせん'),
   ];
-  const prepare = async (startFromPin=false) => {
+  const prepare = async (startFromPin=false, online=false) => {
+    if(online&&(offline||!navigator.onLine))return;
     const position=startFromPin?point:coordinates();
     if(!position||preparing.current||busy)return;
-    preparing.current=true;setPinPreparing(startFromPin);setPinError('');
+    preparing.current=true;setPreparingOnline(online);setPinPreparing(startFromPin);setPinError('');
     setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress({done:0,total:9});
     try {
       const project=makeEarthProject(name,position,size,quality,style);
@@ -131,7 +134,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         `ピンのばしょに たてないので、やく ${offset} m はなれた あんぜんな ばしょから はじめられます。`)+
         (geo?` (${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)})`:''):undefined;
       setPending({draft,nearby});void loadStorage().catch(()=>{});
-      if(startFromPin&&!moved)onStart(draft);
+      if((startFromPin||online)&&!moved)onStart(draft,online);
     } catch {
       if(alive.current)(startFromPin?setPinError:setMessage)(L('開始地点を生成できませんでした。座標、通信、標高の提供範囲を確認してください。','Could not prepare the start. Check coordinates, connectivity and elevation coverage.','はじめのばしょをつくれませんでした。ざひょう、つうしん、ひょうこうがあるはんいをたしかめてね。'));
     } finally {
@@ -140,7 +143,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     }
   };
   const openSaved = async (row:EarthAtlasSummary, online=false) => {
-    setMessage('');setBusy(true);
+    setPreparingOnline(false);setMessage('');setBusy(true);
     try {
       const save=await readWorldSave(row.slot);
       if(!save)throw new Error('Missing save');
@@ -171,7 +174,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const openServerWorld=async(draft:EarthDraft)=>{
     const base=import.meta.env.VITE_ONLINE_SERVER_URL;
     if(!base)return;
-    setBusy(true);setMessage('');
+    setPreparingOnline(false);setBusy(true);setMessage('');
     try{
       const health=new URL('/health',base);
       health.protocol=health.protocol==='ws:'?'http:':health.protocol==='wss:'?'https:':health.protocol;
@@ -197,6 +200,17 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       <button onClick={onClose}><ArrowLeft size={18}/>{L('RPGタイトルへ','RPG title','RPGタイトルへ')}</button>
       <h1><Globe2 size={27}/>{L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ')}</h1>
     </header>
+    <section className="earth-atlas-controls" aria-labelledby="earth-online-rooms">
+      <h2 id="earth-online-rooms">{L('オンラインで遊ぶ','Play online','オンラインであそぶ')}</h2>
+      <div className="earth-atlas-chips">
+        <button disabled={busy||offline||!name.trim()} onClick={()=>pending?onStart(pending.draft,true):void prepare(false,true)}>{pending?.nearby?L('近くの安全な地点でオンラインの部屋を作る','Create an online room on nearby safe ground','ちかくの あんぜんな ばしょで オンラインのへやをつくる'):L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる')}</button>
+        <button disabled={busy} onClick={onJoin}>{L('招待に参加する','Join with an invite','しょうたいにさんかする')}</button>
+      </div>
+      <p>{L('地図で開始地点を決めてから部屋を作れます。招待から入るとホストと同じワールドで遊べます。','Pick a starting point on the map before creating a room. Joining an invite opens the host’s world.','ちずで はじめるばしょを えらんでから へやをつくれます。しょうたいから ホストと おなじワールドに はいれます。')}</p>
+      {preparingOnline&&busy&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+      {preparingOnline&&message&&<p role="alert">{message}</p>}
+      {preparingOnline&&pending?.nearby&&<p role="status">{pending.nearby}</p>}
+    </section>
     <section className="earth-atlas-controls" aria-labelledby="earth-saved-worlds">
       <h2 id="earth-saved-worlds">{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
       {saved&&saved.length===0&&<p>{L('この端末に保存したワールドはまだありません。','No worlds are saved on this device yet.','このたんまつには まだ ほぞんしたワールドがありません。')}</p>}
@@ -259,14 +273,14 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('周辺の地物を取得','Loads nearby map features','まわりのちぶつをよみこみます')}</span>
           <span>{L('ストレージ','Storage','ストレージ')} · {storage?storageText(storage.bytes):'—'}{storage?.free!==undefined?` · ${L('空き','Free','あき')} ${storageText(storage.free)}`:''}</span>
         </div>
-        {busy&&!pinPreparing&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
+        {busy&&!pinPreparing&&!preparingOnline&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}
         {summary&&<div className="earth-atlas-data" role="status">
           <strong>{summary.features}</strong>
           <span>{L('標高取得','Elevation coverage','ひょうこうがとれたかず')} {number(summary.ground)} / {number(summary.total)}{summary.ground>0?` · ${summary.min}–${summary.max} m`:''}</span>
           <span>{L('建物のマス','Building cells','たてもののマス')} {number(summary.buildings)} · {L('道路・鉄道のマス','Road and rail cells','どうろとてつどうのマス')} {number(summary.transport)}</span>
           <span>{L('今回の取得量','Downloaded in this session','こんかいよみこんだりょう')} {storageText(summary.bytes)}</span>
         </div>}
-        {message&&<p role="alert">{message}</p>}
+        {!preparingOnline&&message&&<p role="alert">{message}</p>}
         <div className="earth-atlas-chips"><button className={!pending?'earth-atlas-primary':''} disabled={busy||!name.trim()} onClick={()=>void prepare()}>{L('開始地点を生成','Prepare starting area','はじめのばしょをつくる')}</button>
           {pending&&<button className="earth-atlas-primary" onClick={()=>onStart(pending.draft)}>{pending.nearby?L('近くの安全な地点でゲームを始める','Start the world on nearby safe ground','ちかくの あんぜんな ばしょで ゲームをはじめる'):L('ゲームを始める','Start world','ゲームをはじめる')}</button>}
           {pending&&import.meta.env.VITE_ONLINE_SERVER_URL&&!offline&&!source&&!build&&<button disabled={busy} onClick={()=>void openServerWorld(pending.draft)}>{L('サーバーで新規共同部屋','New shared world on server','サーバーにあたらしいへやをつくる')}</button>}</div>

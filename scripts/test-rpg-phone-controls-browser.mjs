@@ -29,7 +29,8 @@ try {
   const later = page.getByRole('button', { name: 'あとで', exact: true });
   await title.or(later).first().waitFor();
   if (await later.isVisible()) await later.click();
-  await page.getByRole('button', { name: '創造工房', exact: true }).click();
+  await page.getByRole('button', { name: 'クリエイトモード', exact: true }).click();
+  await page.getByRole('button',{name:'はじめから',exact:true}).click();
   await chooseRpgLearning(page);
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await page.getByTestId('rpg-world-3d').waitFor();

@@ -52,19 +52,19 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   },[]);
 
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
-  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onStart={draft=>onNew(draft.server?'online':'creative',draft)}/></Suspense>;
+  if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onJoin={()=>onNew('join')} onStart={(draft,online)=>onNew(online||draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
 
   const finished=save?.world.ended&&save.world.endReason!=='clear';
   const title=t('異世界転生したら学力で無双した件');
   const subtitle=t('学習ローグRPG');
-  const workshopTitle=L('創造工房','Creative Workshop','そうぞうこうぼう');
+  const workshopTitle=L('クリエイトモード','Create Mode','クリエイトモード');
   if(workshop)return <>
     <MenuSelection/>
     <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
       languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{setWorkshop(false);setWorkshopStatus('');}}
       backdrop={<img src={assetUrl('sprites/rpg/title/frontier.webp')} alt=""/>}
-      actions={creative?[
+      actions={[...(creative?[
         {label:L('再開','Resume','さいかい'),disabled:creativeLoading,onClick:()=>{
           setCreativeLoading(true);
           void readWorldSave('creative').then(value=>{
@@ -75,14 +75,18 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
           .finally(()=>setCreativeLoading(false));
         }},
         {label:L('保存データを削除','Delete save','ほぞんデータをけす'),disabled:creativeLoading,onClick:()=>setWorkshopDelete(true)},
-      ]:[{label:L('はじめから','Start new','はじめから'),onClick:()=>onNew('creative')}]}>
+      ]:[{label:L('はじめから','Start new','はじめから'),disabled:creativeLoading||creativeError,onClick:()=>onNew('creative')}]),
+        {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
+        {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
+      ]}>
       {creative&&<><strong>{creative.world.players[creative.selfId].name}</strong>
         <span>{new Date(creative.savedAt).toLocaleString(languageMode==='ENGLISH'?'en-US':'ja-JP')}</span></>}
+      {creativeError&&<p role="status">{L('クリエイトモードの保存データを読み込めませんでした。','The Create Mode save could not be loaded.','クリエイトモードの ほぞんデータを よみこめませんでした。')}</p>}
       {workshopStatus&&<p role="status">{workshopStatus}</p>}
     </GameTitleScreen>
     {workshopDelete&&creative&&<LocalWorldDeleteDialog languageMode={languageMode} slot="creative" savedAt={creative.savedAt}
       name={workshopTitle+' · '+creative.world.players[creative.selfId].name}
-      onClose={()=>setWorkshopDelete(false)} onDeleted={()=>{setWorkshopDelete(false);setCreative(null);setWorkshopStatus(L('創造工房の保存データを削除しました。','Creative Workshop save deleted.','そうぞうこうぼうの ほぞんデータを けしました。'));}}/>}
+      onClose={()=>setWorkshopDelete(false)} onDeleted={()=>{setWorkshopDelete(false);setCreative(null);setWorkshopStatus(L('クリエイトモードの保存データを削除しました。','Create Mode save deleted.','クリエイトモードの ほぞんデータを けしました。'));}}/>}
   </>;
 
   return <>
@@ -95,8 +99,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       actions={[
         {label:'ひとりで遊ぶ',onClick:()=>onNew('solo')},
         {label:'続きから',disabled:loading||!save||finished,onClick:()=>save&&onContinue(save)},
-        {label:L('創造工房','Creative Workshop','そうぞうこうぼう'),disabled:creativeLoading||creativeError,
-          onClick:()=>creative?setWorkshop(true):onNew('creative')},
+        {label:L('クリエイトモード','Create Mode','クリエイトモード'),onClick:()=>setWorkshop(true)},
         {label:'オンラインで遊ぶ',onClick:()=>onNew('online')},
         {label:'招待に参加する',onClick:()=>onNew('join')},
         {label:'RPG設定',onClick:()=>setSettings(true)},
@@ -109,7 +112,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         <span>{t('戦闘勝利')} {save.world.players[save.selfId].completedBattles} · {t('家')} {save.world.life.houses.length}</span>
       </>:t('この端末に保存した冒険はまだありません。')}
       {finished&&<p>{t('この冒険は終了しました。新しい冒険を始めましょう。')}</p>}
-      {creativeError&&<p>{L('創造工房の保存データを読み込めませんでした。','The Creative Workshop save could not be loaded.','そうぞうこうぼうのほぞんデータをよみこめませんでした。')}</p>}
+      {creativeError&&<p>{L('クリエイトモードの保存データを読み込めませんでした。','The Create Mode save could not be loaded.','クリエイトモードのほぞんデータをよみこめませんでした。')}</p>}
       <p>{t('ひとり用ワールドは自動保存。制限時間なしで遊べます。')}</p>
     </GameTitleScreen>
   </>;

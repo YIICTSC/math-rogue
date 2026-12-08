@@ -71,7 +71,7 @@ try{
    const b=(name,inScope=page)=>inScope.getByRole('button',{name,exact:true});
    const act=x=>mobile?x.tap():x.click();
    const go=async()=>{
-    if(q.mode==='workshop'){await act(b('創造工房'));return page.locator('[data-game-title=rpg]');}
+    if(q.mode==='workshop'){await act(b('クリエイトモード'));return page.locator('[data-game-title=rpg]');}
     await act(b('地球ワールド 2.0 β'));
     if(q.mode==='legacy'){await act(b('旧地域ワールドを開く'));return page.locator('.earth-library>div').filter({hasText:'35.70000, 140.30000'});}
     return page.locator('.earth-atlas-saves li').filter({hasText:'富里の建築'});
@@ -110,7 +110,7 @@ try{
    assert.deepEqual(outcome,{protectedNormal:true,stale:true,deleted:true,seeds:expected,source:q.mode==='atlas'?undefined:'[]',otherSource:'[]',
     ownChunks:q.mode==='atlas'?0:1,otherChunks:1});
    await page.reload({waitUntil:'domcontentloaded'});
-   if(q.mode==='workshop'){await act(b('創造工房'));await chosen.waitFor();assert.deepEqual(JSON.parse(await chosen.innerText()),{newWorld:true});}
+   if(q.mode==='workshop'){await act(b('クリエイトモード'));await act(b('はじめから'));await chosen.waitFor();assert.deepEqual(JSON.parse(await chosen.innerText()),{newWorld:true});}
    else{row=await go();await row.waitFor({state:'detached'});await (q.mode==='atlas'?page.getByText('成田の建築',{exact:true}):page.getByText(/35\.80000, 140\.30000/)).waitFor();}
    assert.deepEqual(errors,[]);
    console.log('PASS',q.mode,'saved-world resume, cancellation, exact local deletion, stale-tab guard, other saves, and reload');

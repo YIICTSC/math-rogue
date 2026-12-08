@@ -46,7 +46,7 @@ export async function fetchLocalTerrain(region:ReturnType<typeof createRegion>,c
  const data:EarthTerrain={version:1,regionId:earthRegionId(anchor.lat,anchor.lon),lat:anchor.lat,lon:anchor.lon,source:mode,baseElevation,heights:heights.map(h=>h-baseElevation),...rasterizeFeatures(features,center)};if(!validEarthTerrain(data))throw Error('Invalid terrain');return data;
 }
 export function makeLocalEarthSave(template:RpgWorldSave,terrain:EarthTerrain,now=Date.now()):RpgWorldSave{
- if(!validateWorldSave(template)||!template.world.creative||template.world.earthTerrain||template.world.ended||!validEarthTerrain(terrain))throw Error('A valid Creative Workshop save is required');
+ if(!validateWorldSave(template)||!template.world.creative||template.world.earthTerrain||template.world.ended||!validEarthTerrain(terrain))throw Error('A valid Create Mode save is required');
  const player=structuredClone(template.player),selfId=template.selfId,old=template.world.players[selfId];if(!old.profile)throw Error('Creative character profile missing');
  const world=createWorld(template.world.seed,template.world.setup,0,now,'COOP');if(!addPlayer(world,selfId,old.name))throw Error('Could not initialize player');
  const p=world.players[selfId];openCreativeWorld(world,p);const {x,z}=installLocalTerrain(world,terrain);

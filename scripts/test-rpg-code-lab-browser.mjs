@@ -37,7 +37,8 @@ try{
   const title=page.locator('[data-game-title="rpg"]'),later=page.getByRole('button',{name:'あとで',exact:true});
   await title.or(later).first().waitFor();
   if(await later.isVisible())await later.click();
-  await page.getByRole('button',{name:'創造工房',exact:true}).click();
+  await page.getByRole('button',{name:'クリエイトモード',exact:true}).click();
+  await page.getByRole('button',{name:'はじめから',exact:true}).click();
   await chooseRpgLearning(page);
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await page.getByRole('button',{name:'Code Lab',exact:true}).click();
@@ -295,8 +296,8 @@ try{
   console.log('PASS local assets, coursework inbox, isolated simulation, and progress submission to the test API');
 
   for(const locale of [
-    {mode:'ENGLISH',workshop:'Creative Workshop',run:'Run',library:'Block library',search:'Find a block',policy:'Class settings',groups:'Blocks, materials, and group areas'},
-    {mode:'HIRAGANA',workshop:'そうぞうこうぼう',run:'うごかす',library:'ブロック おきば',search:'ブロックを さがす',policy:'じゅぎょうの せってい',groups:'めいれい・そざい・はんの ばしょ'},
+    {mode:'ENGLISH',workshop:'Create Mode',run:'Run',library:'Block library',search:'Find a block',policy:'Class settings',groups:'Blocks, materials, and group areas'},
+    {mode:'HIRAGANA',workshop:'クリエイトモード',run:'うごかす',library:'ブロック おきば',search:'ブロックを さがす',policy:'じゅぎょうの せってい',groups:'めいれい・そざい・はんの ばしょ'},
   ]){
     await page.close();
     page=await browser.newPage({viewport:{width:1280,height:800}});
@@ -315,6 +316,7 @@ try{
     await creative.or(skip).first().waitFor();
     if(await skip.isVisible())await skip.click();
     await creative.click();
+    await page.getByRole('button',{name:locale.mode==='ENGLISH'?'Start new':'はじめから',exact:true}).click();
     await chooseRpgLearning(page);
     await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
     await page.getByRole('button',{name:'Code Lab',exact:true}).click();
