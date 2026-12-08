@@ -1,19 +1,16 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_MG_21",
+    "ENEMY_HS_03",
     "ENEMY_HS_26",
-    "ENEMY_HS_03"
+    "ENEMY_MG_21"
   ],
   "round": 3,
   "attempts": 1,
-  "cycle": 102,
+  "cycle": 103,
   "utterances": [
-    "standard-mg_21-defeat",
-    "standard-hs_26-attack",
-    "standard-hs_03-defeat"
-  ],
-  "reference_anchors": {
-    "ENEMY_HS_03": "standard-hs_03-defeat"
-  }
+    "standard-hs_03-spawn",
+    "standard-hs_26-defense",
+    "standard-mg_21-defense"
+  ]
 }
