@@ -441648,6 +441648,379 @@
       },
       "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
       "sha256": "760318a0c7826c0764d91c33599ead495d864bffca16af9ea33affd2b4d9876f"
+    },
+    "standard-hs_15-spawn-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/spawn.ogg",
+      "text": "腕章、曲がってない。",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 643440093,
+      "seconds": 2.4,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "腕章、曲がってない。",
+      "raw": {
+        "passed": false,
+        "transcript": "ワンショー曲がってない",
+        "reading": "わんしょーまがってない",
+        "expected_reading": "わんしょうまがってない",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.14970120787620544,
+        "peak": 0.8643962144851685,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ワ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.24255751073360443
+          },
+          {
+            "text": "ン",
+            "start": 0.26,
+            "end": 0.5,
+            "probability": 0.9962660670280457
+          },
+          {
+            "text": "ショ",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.9321808815002441
+          },
+          {
+            "text": "ー",
+            "start": 0.64,
+            "end": 1.4,
+            "probability": 0.6994917392730713
+          },
+          {
+            "text": "曲",
+            "start": 1.4,
+            "end": 1.66,
+            "probability": 0.40741389989852905
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.92,
+            "probability": 0.9306847453117371
+          },
+          {
+            "text": "って",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9967076778411865
+          },
+          {
+            "text": "ない",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9806853532791138
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.750729,
+            "end": 1.365729
+          }
+        ],
+        "last_sound": 2.2,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ワンショー曲がってない",
+        "reading": "わんしょーまがってない",
+        "expected_reading": "わんしょうまがってない",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.11762148141860962,
+        "peak": 0.6625410318374634,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ワ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.17006154358386993
+          },
+          {
+            "text": "ン",
+            "start": 0.26,
+            "end": 0.52,
+            "probability": 0.9972444772720337
+          },
+          {
+            "text": "ショ",
+            "start": 0.52,
+            "end": 0.64,
+            "probability": 0.9383369088172913
+          },
+          {
+            "text": "ー",
+            "start": 0.64,
+            "end": 1.4,
+            "probability": 0.7396073937416077
+          },
+          {
+            "text": "曲",
+            "start": 1.4,
+            "end": 1.66,
+            "probability": 0.3707953691482544
+          },
+          {
+            "text": "が",
+            "start": 1.66,
+            "end": 1.92,
+            "probability": 0.9518860578536987
+          },
+          {
+            "text": "って",
+            "start": 1.92,
+            "end": 2.08,
+            "probability": 0.9968536496162415
+          },
+          {
+            "text": "ない",
+            "start": 2.08,
+            "end": 2.2,
+            "probability": 0.9818668365478516
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.744625,
+            "end": 1.377021
+          }
+        ],
+        "last_sound": 2.18,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "9a49e371614a754ae5be8ff92a547bfe617b41ca253c77df3396ffad68e593c9"
+    },
+    "standard-hs_43-defeat-r3-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_43/defeat.ogg",
+      "text": "フィルム切れ。",
+      "speaker": "ENEMY_HS_43",
+      "gender": "female",
+      "seed": 1170631667,
+      "seconds": 1.76,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "フィルム切れ。",
+      "raw": {
+        "passed": false,
+        "transcript": "フィルムギで",
+        "reading": "ふぃるむぎで",
+        "expected_reading": "ふぃるむきれ",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.14446260035037994,
+        "peak": 0.855172872543335,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5421269536018372
+          },
+          {
+            "text": "ィ",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.9906420111656189
+          },
+          {
+            "text": "ル",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.996492326259613
+          },
+          {
+            "text": "ム",
+            "start": 0.72,
+            "end": 0.98,
+            "probability": 0.9977008700370789
+          },
+          {
+            "text": "ギ",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.7793532311916351
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.4208526015281677
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "フィルムギで",
+        "reading": "ふぃるむぎで",
+        "expected_reading": "ふぃるむきれ",
+        "exact": false,
+        "duration": 1.76,
+        "rms": 0.11298195272684097,
+        "peak": 0.6667218208312988,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "フ",
+            "start": 0.0,
+            "end": 0.42,
+            "probability": 0.5117191672325134
+          },
+          {
+            "text": "ィ",
+            "start": 0.42,
+            "end": 0.6,
+            "probability": 0.9910913109779358
+          },
+          {
+            "text": "ル",
+            "start": 0.6,
+            "end": 0.72,
+            "probability": 0.9966112971305847
+          },
+          {
+            "text": "ム",
+            "start": 0.72,
+            "end": 0.98,
+            "probability": 0.9972416162490845
+          },
+          {
+            "text": "ギ",
+            "start": 0.98,
+            "end": 1.16,
+            "probability": 0.781405508518219
+          },
+          {
+            "text": "で",
+            "start": 1.16,
+            "end": 1.42,
+            "probability": 0.46709486842155457
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.34,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "sha256": "e1aac4e34a8293ad46cd9c81e293e2c0c918972c12d53a652a350ea921747877"
+    },
+    "standard-mg_02-attack-r3-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_02/attack.ogg",
+      "text": "ルーン、刻む。",
+      "speaker": "ENEMY_MG_02",
+      "gender": "male",
+      "seed": 184514126,
+      "seconds": 1.6,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "ルーン、刻む。",
+      "raw": {
+        "passed": false,
+        "transcript": "ルーンキゾム",
+        "reading": "るーんきぞむ",
+        "expected_reading": "るーんきざむ",
+        "exact": false,
+        "duration": 1.6,
+        "rms": 0.16564756631851196,
+        "peak": 0.8971946239471436,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ル",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8072497248649597
+          },
+          {
+            "text": "ーン",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.8154325485229492
+          },
+          {
+            "text": "キ",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.2382056713104248
+          },
+          {
+            "text": "ゾ",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9160731434822083
+          },
+          {
+            "text": "ム",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.8525873422622681
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ルーンキゾム",
+        "reading": "るーんきぞむ",
+        "expected_reading": "るーんきざむ",
+        "exact": false,
+        "duration": 1.6,
+        "rms": 0.12813854217529297,
+        "peak": 0.6825244426727295,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ル",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.8278151154518127
+          },
+          {
+            "text": "ーン",
+            "start": 0.6,
+            "end": 0.9,
+            "probability": 0.8953574895858765
+          },
+          {
+            "text": "キ",
+            "start": 0.9,
+            "end": 1.12,
+            "probability": 0.11504899710416794
+          },
+          {
+            "text": "ゾ",
+            "start": 1.12,
+            "end": 1.28,
+            "probability": 0.9196898639202118
+          },
+          {
+            "text": "ム",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.8419985771179199
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.42,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "sha256": "411c4ebf96a5af1e8d9d356a38dc6511e5203f2ca608e7f492184b4d3c5f194b"
     }
   },
   "remaining": 340
