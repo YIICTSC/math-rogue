@@ -92824,6 +92824,58 @@
       },
       "seed": 1139833556,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は応援団の番長。外見は長ラン、鉢巻、太い声で場を支配する応援団長。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_21": {
+      "sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "text": "王冠にひび。",
+      "qa": {
+        "passed": true,
+        "transcript": "王冠にひび",
+        "reading": "おうかんにひび",
+        "expected_reading": "おうかんにひび",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.17577281594276428,
+        "peak": 0.9273039698600769,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "王",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.782662570476532
+          },
+          {
+            "text": "冠",
+            "start": 0.48,
+            "end": 0.68,
+            "probability": 0.9817833304405212
+          },
+          {
+            "text": "に",
+            "start": 0.68,
+            "end": 0.94,
+            "probability": 0.9742436408996582
+          },
+          {
+            "text": "ひ",
+            "start": 0.94,
+            "end": 1.08,
+            "probability": 0.37232014536857605
+          },
+          {
+            "text": "び",
+            "start": 1.08,
+            "end": 1.22,
+            "probability": 0.9960916638374329
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.30000000000000004
+      },
+      "seed": 1503677681,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -439562,6 +439614,242 @@
       },
       "reference_sha256": "b75a965f807b8aca56d413c18a01790b9da5f752a1692490a12a274e330990c6",
       "sha256": "f185ac7d1b3dc430a79a443fa9cfef49dced18923cd311b43b2b13c5d97570d4"
+    },
+    "ENEMY_HS_03-ref-r2-0": {
+      "passed": false,
+      "transcript": "金賞封印",
+      "reading": "きんしょうふういん",
+      "expected_reading": "きんしょふういん",
+      "exact": false,
+      "duration": 1.67,
+      "rms": 0.14640802145004272,
+      "peak": 0.8413679599761963,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "金",
+          "start": 0.0,
+          "end": 0.36,
+          "probability": 0.1788415014743805
+        },
+        {
+          "text": "賞",
+          "start": 0.36,
+          "end": 1.2,
+          "probability": 0.6764345318078995
+        },
+        {
+          "text": "封",
+          "start": 1.2,
+          "end": 1.56,
+          "probability": 0.6732484251260757
+        },
+        {
+          "text": "印",
+          "start": 1.56,
+          "end": 1.64,
+          "probability": 0.9087713956832886
+        }
+      ],
+      "gaps": [
+        {
+          "start": 0.636458,
+          "end": 1.239854
+        }
+      ],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.02000000000000024
+    },
+    "ENEMY_MG_15-ref-r2-0": {
+      "passed": false,
+      "transcript": "死へ沈む",
+      "reading": "しへしずむ",
+      "expected_reading": "ちへしずむ",
+      "exact": false,
+      "duration": 1.39,
+      "rms": 0.13543273508548737,
+      "peak": 0.8006682991981506,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "死",
+          "start": 0.0,
+          "end": 0.24,
+          "probability": 0.04717908799648285
+        },
+        {
+          "text": "へ",
+          "start": 0.24,
+          "end": 0.48,
+          "probability": 0.9758743643760681
+        },
+        {
+          "text": "沈",
+          "start": 0.48,
+          "end": 0.7,
+          "probability": 0.9971294701099396
+        },
+        {
+          "text": "む",
+          "start": 0.7,
+          "end": 0.96,
+          "probability": 0.9987385869026184
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.28,
+      "tail_after_asr": 0.32000000000000006
+    },
+    "ENEMY_MG_21-ref-r2-0": {
+      "passed": true,
+      "transcript": "王冠にひび",
+      "reading": "おうかんにひび",
+      "expected_reading": "おうかんにひび",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.17577281594276428,
+      "peak": 0.9273039698600769,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "王",
+          "start": 0.0,
+          "end": 0.48,
+          "probability": 0.782662570476532
+        },
+        {
+          "text": "冠",
+          "start": 0.48,
+          "end": 0.68,
+          "probability": 0.9817833304405212
+        },
+        {
+          "text": "に",
+          "start": 0.68,
+          "end": 0.94,
+          "probability": 0.9742436408996582
+        },
+        {
+          "text": "ひ",
+          "start": 0.94,
+          "end": 1.08,
+          "probability": 0.37232014536857605
+        },
+        {
+          "text": "び",
+          "start": 1.08,
+          "end": 1.22,
+          "probability": 0.9960916638374329
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.52,
+      "tail_after_asr": 0.30000000000000004
+    },
+    "standard-mg_21-damage-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/damage.ogg",
+      "text": "王冠にひび。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 1808822670,
+      "seconds": 1.53,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "王冠にひび。",
+      "raw": {
+        "passed": true,
+        "transcript": "王冠にひび",
+        "reading": "おうかんにひび",
+        "expected_reading": "おうかんにひび",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1854805201292038,
+        "peak": 0.992945671081543,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "王",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.41185471415519714
+          },
+          {
+            "text": "冠",
+            "start": 0.52,
+            "end": 0.86,
+            "probability": 0.9732809066772461
+          },
+          {
+            "text": "に",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.7668126821517944
+          },
+          {
+            "text": "ひ",
+            "start": 1.16,
+            "end": 1.28,
+            "probability": 0.441383957862854
+          },
+          {
+            "text": "び",
+            "start": 1.28,
+            "end": 1.44,
+            "probability": 0.7530323266983032
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "王冠にひり",
+        "reading": "おうかんにひり",
+        "expected_reading": "おうかんにひび",
+        "exact": false,
+        "duration": 1.53,
+        "rms": 0.14031915366649628,
+        "peak": 0.7463576793670654,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "王",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.34806135296821594
+          },
+          {
+            "text": "冠",
+            "start": 0.52,
+            "end": 0.86,
+            "probability": 0.973417729139328
+          },
+          {
+            "text": "に",
+            "start": 0.86,
+            "end": 1.18,
+            "probability": 0.6471109986305237
+          },
+          {
+            "text": "ひ",
+            "start": 1.18,
+            "end": 1.28,
+            "probability": 0.44260767102241516
+          },
+          {
+            "text": "り",
+            "start": 1.28,
+            "end": 1.42,
+            "probability": 0.534492552280426
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.3800000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "49f273d421151c99e604d68bef30647894431cabfdece9469b2b90441b2ea930"
     }
   },
   "remaining": 342
