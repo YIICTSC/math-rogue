@@ -82495,6 +82495,204 @@
       },
       "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
       "sha256": "cfd89b7443826d6dcd5bbe376c639ab73ccdd6868954b9ce74e211da78918243"
+    },
+    "standard-mg_02-defense": {
+      "path": "public/sfx/enemy-voices/magic/mg_02/defense.ogg",
+      "text": "本を閉じる。",
+      "speaker": "ENEMY_MG_02",
+      "gender": "male",
+      "seed": 840188299,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "本を閉じる。",
+      "raw": {
+        "passed": true,
+        "transcript": "本を閉じる",
+        "reading": "ほんをとじる",
+        "expected_reading": "ほんをとじる",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.15115444362163544,
+        "peak": 0.6756152510643005,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9320089221000671
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.78,
+            "probability": 0.9925166964530945
+          },
+          {
+            "text": "閉",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.8689949810504913
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9996212720870972
+          },
+          {
+            "text": "る",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9954442977905273
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "本を閉じる",
+        "reading": "ほんをとじる",
+        "expected_reading": "ほんをとじる",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11547282338142395,
+        "peak": 0.5149756073951721,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9403736591339111
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9914165139198303
+          },
+          {
+            "text": "閉",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.8960992395877838
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.08,
+            "probability": 0.9995958209037781
+          },
+          {
+            "text": "る",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.9948114156723022
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "sha256": "bfa29459d2c281ca2b4efa96f950674959c7cddb95623b38f6bb8c419972531e"
+    },
+    "standard-mg_06-defeat": {
+      "path": "public/sfx/enemy-voices/magic/mg_06/defeat.ogg",
+      "text": "根が切れた。",
+      "speaker": "ENEMY_MG_06",
+      "gender": "female",
+      "seed": 312105303,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "根が切れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "寝が切れた",
+        "reading": "ねがきれた",
+        "expected_reading": "ねがきれた",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12565794587135315,
+        "peak": 0.8535909652709961,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "寝",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7119860649108887
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9758284687995911
+          },
+          {
+            "text": "切",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.6944324374198914
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9926532506942749
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "寝が切れた",
+        "reading": "ねがきれた",
+        "expected_reading": "ねがきれた",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.09351391345262527,
+        "peak": 0.6279337406158447,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "寝",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7152779996395111
+          },
+          {
+            "text": "が",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.9763092398643494
+          },
+          {
+            "text": "切",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.7065819501876831
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9934608936309814
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "sha256": "3c176a9e0a4681c7caf7ca361f54610ac21dd53546b3f32c216f7396686e3092"
     }
   },
   "references": {
@@ -92097,6 +92295,150 @@
       },
       "seed": 507959404,
       "caption": "男性の架空のアニメRPGキャラクター。役柄は監督官の先輩。外見は腕章、出席簿、冷たい目線で廊下を見張る上級生。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_02": {
+      "sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "text": "本を閉じる。",
+      "qa": {
+        "passed": true,
+        "transcript": "本を閉じる",
+        "reading": "ほんをとじる",
+        "expected_reading": "ほんをとじる",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1483382284641266,
+        "peak": 0.8433338403701782,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.9094933271408081
+          },
+          {
+            "text": "を",
+            "start": 0.44,
+            "end": 0.78,
+            "probability": 0.9904725551605225
+          },
+          {
+            "text": "閉",
+            "start": 0.78,
+            "end": 1.0,
+            "probability": 0.8044752180576324
+          },
+          {
+            "text": "じ",
+            "start": 1.0,
+            "end": 1.08,
+            "probability": 0.9996616840362549
+          },
+          {
+            "text": "る",
+            "start": 1.08,
+            "end": 1.26,
+            "probability": 0.9983148574829102
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.16,
+        "tail_after_asr": 0
+      },
+      "seed": 1649462854,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_MG_06": {
+      "sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "text": "根が切れた。",
+      "qa": {
+        "passed": true,
+        "transcript": "寝が切れた",
+        "reading": "ねがきれた",
+        "expected_reading": "ねがきれた",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.1333135962486267,
+        "peak": 0.9442877769470215,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "寝",
+            "start": 0.0,
+            "end": 0.54,
+            "probability": 0.625422865152359
+          },
+          {
+            "text": "が",
+            "start": 0.54,
+            "end": 0.66,
+            "probability": 0.9581072330474854
+          },
+          {
+            "text": "切",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.7710015773773193
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9936308264732361
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.52,
+        "tail_after_asr": 0.41999999999999993
+      },
+      "seed": 1875324983,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
+    },
+    "ENEMY_HS_05": {
+      "sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
+      "text": "執行、保留。",
+      "qa": {
+        "passed": true,
+        "transcript": "執行捕竜",
+        "reading": "しっこうほりゅう",
+        "expected_reading": "しっこうほりゅう",
+        "exact": true,
+        "duration": 1.67,
+        "rms": 0.14058464765548706,
+        "peak": 0.851229190826416,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "執",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7304587215185165
+          },
+          {
+            "text": "行",
+            "start": 0.52,
+            "end": 0.72,
+            "probability": 0.9910315275192261
+          },
+          {
+            "text": "捕",
+            "start": 0.72,
+            "end": 0.98,
+            "probability": 0.5782870575785637
+          },
+          {
+            "text": "竜",
+            "start": 0.98,
+            "end": 1.3,
+            "probability": 0.8383505046367645
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6600000000000001,
+        "tail_after_asr": 0.3600000000000001
+      },
+      "seed": 1076785308,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鎖の執行部員。外見は制服の上から鎖を巻き、処罰札を持つ執行役。役柄に合う年齢感と声の高さ、明瞭な日本語。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。"
     }
   },
   "attempts": {
@@ -437818,7 +438160,424 @@
       },
       "reference_sha256": "ad6901038aba9433faebb9a3daf71e869e06abd61784b7e081efe465afe4f7cc",
       "sha256": "cfd89b7443826d6dcd5bbe376c639ab73ccdd6868954b9ce74e211da78918243"
+    },
+    "ENEMY_MG_02-ref-r2-0": {
+      "passed": true,
+      "transcript": "本を閉じる",
+      "reading": "ほんをとじる",
+      "expected_reading": "ほんをとじる",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.1483382284641266,
+      "peak": 0.8433338403701782,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "本",
+          "start": 0.0,
+          "end": 0.44,
+          "probability": 0.9094933271408081
+        },
+        {
+          "text": "を",
+          "start": 0.44,
+          "end": 0.78,
+          "probability": 0.9904725551605225
+        },
+        {
+          "text": "閉",
+          "start": 0.78,
+          "end": 1.0,
+          "probability": 0.8044752180576324
+        },
+        {
+          "text": "じ",
+          "start": 1.0,
+          "end": 1.08,
+          "probability": 0.9996616840362549
+        },
+        {
+          "text": "る",
+          "start": 1.08,
+          "end": 1.26,
+          "probability": 0.9983148574829102
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.16,
+      "tail_after_asr": 0
+    },
+    "standard-mg_02-defense-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_02/defense.ogg",
+      "text": "本を閉じる。",
+      "speaker": "ENEMY_MG_02",
+      "gender": "male",
+      "seed": 840188299,
+      "seconds": 1.53,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄はルーン図書委員。外見はルーン文字の本、丸眼鏡、浮遊する貸出票。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "本を閉じる。",
+      "raw": {
+        "passed": true,
+        "transcript": "本を閉じる",
+        "reading": "ほんをとじる",
+        "expected_reading": "ほんをとじる",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.15115444362163544,
+        "peak": 0.6756152510643005,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9320089221000671
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.78,
+            "probability": 0.9925166964530945
+          },
+          {
+            "text": "閉",
+            "start": 0.78,
+            "end": 1.02,
+            "probability": 0.8689949810504913
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.1,
+            "probability": 0.9996212720870972
+          },
+          {
+            "text": "る",
+            "start": 1.1,
+            "end": 1.24,
+            "probability": 0.9954442977905273
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "本を閉じる",
+        "reading": "ほんをとじる",
+        "expected_reading": "ほんをとじる",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.11547282338142395,
+        "peak": 0.5149756073951721,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "本",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.9403736591339111
+          },
+          {
+            "text": "を",
+            "start": 0.48,
+            "end": 0.8,
+            "probability": 0.9914165139198303
+          },
+          {
+            "text": "閉",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.8960992395877838
+          },
+          {
+            "text": "じ",
+            "start": 1.02,
+            "end": 1.08,
+            "probability": 0.9995958209037781
+          },
+          {
+            "text": "る",
+            "start": 1.08,
+            "end": 1.24,
+            "probability": 0.9948114156723022
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
+      "sha256": "bfa29459d2c281ca2b4efa96f950674959c7cddb95623b38f6bb8c419972531e"
+    },
+    "ENEMY_MG_06-ref-r2-0": {
+      "passed": true,
+      "transcript": "寝が切れた",
+      "reading": "ねがきれた",
+      "expected_reading": "ねがきれた",
+      "exact": true,
+      "duration": 1.53,
+      "rms": 0.1333135962486267,
+      "peak": 0.9442877769470215,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "寝",
+          "start": 0.0,
+          "end": 0.54,
+          "probability": 0.625422865152359
+        },
+        {
+          "text": "が",
+          "start": 0.54,
+          "end": 0.66,
+          "probability": 0.9581072330474854
+        },
+        {
+          "text": "切",
+          "start": 0.66,
+          "end": 0.86,
+          "probability": 0.7710015773773193
+        },
+        {
+          "text": "れた",
+          "start": 0.86,
+          "end": 1.1,
+          "probability": 0.9936308264732361
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.52,
+      "tail_after_asr": 0.41999999999999993
+    },
+    "standard-mg_06-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_06/defeat.ogg",
+      "text": "根が切れた。",
+      "speaker": "ENEMY_MG_06",
+      "gender": "female",
+      "seed": 312105303,
+      "seconds": 1.53,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "根が切れた。",
+      "raw": {
+        "passed": true,
+        "transcript": "寝が切れた",
+        "reading": "ねがきれた",
+        "expected_reading": "ねがきれた",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.12565794587135315,
+        "peak": 0.8535909652709961,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "寝",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.7119860649108887
+          },
+          {
+            "text": "が",
+            "start": 0.5,
+            "end": 0.66,
+            "probability": 0.9758284687995911
+          },
+          {
+            "text": "切",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.6944324374198914
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9926532506942749
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "寝が切れた",
+        "reading": "ねがきれた",
+        "expected_reading": "ねがきれた",
+        "exact": true,
+        "duration": 1.53,
+        "rms": 0.09351391345262527,
+        "peak": 0.6279337406158447,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "寝",
+            "start": 0.0,
+            "end": 0.52,
+            "probability": 0.7152779996395111
+          },
+          {
+            "text": "が",
+            "start": 0.52,
+            "end": 0.66,
+            "probability": 0.9763092398643494
+          },
+          {
+            "text": "切",
+            "start": 0.66,
+            "end": 0.86,
+            "probability": 0.7065819501876831
+          },
+          {
+            "text": "れた",
+            "start": 0.86,
+            "end": 1.1,
+            "probability": 0.9934608936309814
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.12,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "sha256": "3c176a9e0a4681c7caf7ca361f54610ac21dd53546b3f32c216f7396686e3092"
+    },
+    "ENEMY_HS_05-ref-r2-0": {
+      "passed": true,
+      "transcript": "執行捕竜",
+      "reading": "しっこうほりゅう",
+      "expected_reading": "しっこうほりゅう",
+      "exact": true,
+      "duration": 1.67,
+      "rms": 0.14058464765548706,
+      "peak": 0.851229190826416,
+      "clip_fraction": 0.0,
+      "words": [
+        {
+          "text": "執",
+          "start": 0.0,
+          "end": 0.52,
+          "probability": 0.7304587215185165
+        },
+        {
+          "text": "行",
+          "start": 0.52,
+          "end": 0.72,
+          "probability": 0.9910315275192261
+        },
+        {
+          "text": "捕",
+          "start": 0.72,
+          "end": 0.98,
+          "probability": 0.5782870575785637
+        },
+        {
+          "text": "竜",
+          "start": 0.98,
+          "end": 1.3,
+          "probability": 0.8383505046367645
+        }
+      ],
+      "gaps": [],
+      "last_sound": 1.6600000000000001,
+      "tail_after_asr": 0.3600000000000001
+    },
+    "standard-hs_05-defeat-r2-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_05/defeat.ogg",
+      "text": "執行、保留。",
+      "speaker": "ENEMY_HS_05",
+      "gender": "male",
+      "seed": 249151972,
+      "seconds": 1.67,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鎖の執行部員。外見は制服の上から鎖を巻き、処罰札を持つ執行役。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "執行、保留。",
+      "raw": {
+        "passed": false,
+        "transcript": "執行捕虜",
+        "reading": "しっこうほりょ",
+        "expected_reading": "しっこうほりゅう",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.15276102721691132,
+        "peak": 0.8008296489715576,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "執",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7053814679384232
+          },
+          {
+            "text": "行",
+            "start": 0.44,
+            "end": 0.76,
+            "probability": 0.984248697757721
+          },
+          {
+            "text": "捕",
+            "start": 0.76,
+            "end": 1.08,
+            "probability": 0.5769987106323242
+          },
+          {
+            "text": "虜",
+            "start": 1.08,
+            "end": 1.38,
+            "probability": 0.6566570848226547
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.28,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "執行滅亡",
+        "reading": "しっこうめつぼう",
+        "expected_reading": "しっこうほりゅう",
+        "exact": false,
+        "duration": 1.67,
+        "rms": 0.11650638282299042,
+        "peak": 0.6134980916976929,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "執",
+            "start": 0.0,
+            "end": 0.44,
+            "probability": 0.7254891842603683
+          },
+          {
+            "text": "行",
+            "start": 0.44,
+            "end": 0.76,
+            "probability": 0.9829094409942627
+          },
+          {
+            "text": "滅",
+            "start": 0.76,
+            "end": 1.08,
+            "probability": 0.47584832459688187
+          },
+          {
+            "text": "亡",
+            "start": 1.08,
+            "end": 1.3,
+            "probability": 0.8817016184329987
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.26,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
+      "sha256": "24703eac4b625daf92c46387afac407432c9fc8ac5e1a830e82e0be1b76f2ad6"
     }
   },
-  "remaining": 347
+  "remaining": 345
 }
