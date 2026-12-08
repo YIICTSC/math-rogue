@@ -135,6 +135,66 @@ try{
     assert.equal(await hall.getAttribute('data-museum-position'),at);
     await plantCounter.waitFor({state:'detached'});
     console.log('PASS',q.lang,'seed donation, failed save, retry, duplicate guard and same plant after study');
+    if(process.env.PLANT_ROOM_PROOF==='1'){
+     const beforeRoom=await stable();
+     await a(hall.locator('[data-plant-room-open]'));
+     const room=page.locator('[data-plant-room]');await room.waitFor();
+     await room.locator('[data-store-room=plantGallery][data-store-renderer='+(fallback?'map':'webgl')+']').waitFor();
+     if(!fallback&&process.env.ISLAND_HERO_ASSETS)await room.locator('[data-room-hero=magic-minato][data-room-hero-render=model]').waitFor();
+     if(fallback)await room.locator('[data-island-room-avatar=magic-minato]').waitFor();
+     const readPoint=async()=>(await room.getAttribute('data-plant-room-pos')).split(',').map(Number);
+     const initial=await readPoint(), action=room.locator('[data-plant-room-action]');
+     assert.equal(await room.getAttribute('data-plant-nearby'),'exit');
+     const waitForAxis=(axis,cut,less)=>page.waitForFunction(({axis,cut,less})=>{
+      const value=Number(document.querySelector('[data-plant-room]')?.getAttribute('data-plant-room-pos')?.split(',')[axis]);
+      return less?value<=cut:value>=cut;
+     },{axis,cut,less});
+     const keyMove=async(key,axis,cut,less)=>{
+      await page.keyboard.down(key);
+      try{await waitForAxis(axis,cut,less);}finally{await page.keyboard.up(key);}
+     };
+     if(touch){
+      const stick=room.locator('[data-island-stick]');
+      const r=await stick.boundingBox();
+      assert(r&&r.width>20&&r.height>20);
+      const cdp=await context.newCDPSession(page), x=r.x+r.width*.5,y=r.y+r.height*.5;
+      try{
+       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+       await stick.and(room.locator('[data-active=true]')).waitFor();
+       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-42,id:1}]});
+       await waitForAxis(1,7.2,true);
+      }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+      assert((await readPoint())[1]<initial[1]-.7);
+     }else await keyMove('ArrowUp',1,7.2,true);
+     await keyMove('ArrowLeft',0,3.08,true);
+     await room.and(page.locator('[data-plant-nearby=desk]')).waitFor();
+     await a(action);
+     const counter=room.locator('[data-island-plant-counter]');
+     await counter.locator('[data-plant-donation-count="1"]').waitFor();
+     await a(room.getByRole('button',{name:q.back,exact:true}));
+     const deskPoint=await readPoint();
+     assert(Math.abs(deskPoint[0]-3.08)<.36);
+     await keyMove('ArrowUp',1,2.06,true);
+     await keyMove('ArrowLeft',0,2.14,true);
+     await room.and(page.locator('[data-plant-nearby=tomato]')).waitFor();
+     await a(action);
+     const record=room.locator('[data-plant-room-record=tomato]');await record.waitFor();
+     const exhibitPoint=await readPoint();
+     const learn=room.locator('[data-museum-study=plant-room]');
+     const beforeLesson=await openStudy(learn);
+     await page.keyboard.down('ArrowDown');await page.waitForTimeout(270);await page.keyboard.up('ArrowDown');
+     assert.deepEqual(await readPoint(),exhibitPoint);
+     await returnStudy(learn,beforeLesson);
+     await record.waitFor();
+     await a(room.getByRole('button',{name:/準備室に戻る|Back to the preparation room|じゅんびしつに もどる/}));
+     assert.deepEqual(await readPoint(),exhibitPoint);
+     await keyMove('ArrowRight',0,3.96,false);
+     await page.keyboard.down('ArrowDown');try{await room.waitFor({state:'detached'});}finally{await page.keyboard.up('ArrowDown');}
+     await hall.waitFor();
+     assert.equal(await hall.getAttribute('data-museum-position'),at);
+     assert.deepEqual(await stable(),beforeRoom,'walking and reading records cannot mutate game state');
+     console.log('PASS',q.lang,'walkable plant preparation room, desk, same 3D/2D room position on study, and real doorway exit');
+    }
    }else assert.equal(await hall.locator('[data-plant-counter-open]').count(),0,'ordinary build has no prototype counter');
    // Use the real museum counter; none of the specimens start donated.
    for(const [room,ids] of Object.entries(fixture.ids)){
