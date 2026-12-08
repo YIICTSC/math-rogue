@@ -1,11 +1,15 @@
 import type {IslandReward} from './islandActionFeedback';
 import {IslandSvgReward} from './IslandRewardBubble';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,Apple,Droplets,Shovel,Sprout} from 'lucide-react';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import IslandStick from './IslandStick';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
+import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandFacilityNotes} from './IslandFacilityMenu';
+import type {OrchardPlot} from './islandOrchardRoomMeshes';
 import {FRUIT,FRUITS,ORCHARD_COUNTER,ORCHARD_ENTRY,ORCHARD_SITES,fruitStage,type Fruit} from './orchardData';
 import {orchardNearby,orchardWalkable,type OrchardAction,type OrchardCode} from './orchardActions';
 import './islandOrchard.css';
@@ -22,15 +26,15 @@ const notices:Record<OrchardCode,readonly [string,string,string]>={
  stale:['島の記録が変わりました。島を開き直してください。','The save changed. Reopen the island.','きろくが かわったよ。しまを ひらきなおそう。'],
  'save-failed':['保存できなかったため、果樹園も持ち物もそのままです。','Could not save. The orchard and bag are unchanged.','ほぞん できなかったので かじゅえんも もちものも そのままです。'],
 };
-type Props={reward?:IslandReward;state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
-export function IslandOrchard({state,lang,onAction,onBack,reward}:Props){
+type Props={lowQuality?:boolean;controlsPaused?:boolean;reward?:IslandReward;state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
+export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,controlsPaused}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(ORCHARD_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(ORCHARD_ENTRY),pose=useRef<IslandPoint>(ORCHARD_ENTRY);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [clear,setClear]=useState(false),[notice,setNotice]=useState<OrchardCode>();
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
- const paused=clear;
+ const paused=clear||Boolean(controlsPaused);
  useEffect(()=>{
   if(paused)return;
   let frame=0,last=performance.now();
@@ -56,6 +60,10 @@ export function IslandOrchard({state,lang,onAction,onBack,reward}:Props){
    document.removeEventListener('visibilitychange',stop);cancelAnimationFrame(frame);stop();};
  },[paused]);
  const {day}=getConditions(state),cell=movementCell(p);
+ const plots=useMemo(()=>ORCHARD_SITES.map((_,i):OrchardPlot=>{
+  const tree=state.orchard?.trees[i];
+  return tree?{fruit:tree.fruit,stage:fruitStage(tree,day)}:{stage:'empty'};
+ }),[state.orchard,day]);
  const site=ORCHARD_SITES.findIndex(s=>orchardNearby(p,s)),nursery=orchardNearby(p,ORCHARD_COUNTER),t=state.orchard?.trees[site];
  const [choice,choose]=useState<Fruit>('apple');
  const act=(a:OrchardAction)=>{const r=onAction(pose.current,a);setNotice(r);if(r==='done')setClear(false);};
@@ -65,9 +73,12 @@ export function IslandOrchard({state,lang,onAction,onBack,reward}:Props){
   const stage=fruitStage(tree,day);
   return stage==='ripe'?L('収穫できます','Ready to pick','しゅうかく できるよ'):stage==='sapling'?L('水やり '+tree.watered+'/2','Watered '+tree.watered+'/2','みずやり '+tree.watered+'/2'):L('実が育っています','Fruit growing','みが そだっているよ');
  };
- return <section className="island-orchard" data-island-orchard data-orchard-position={cell.x+','+cell.z}>
+ return <section className="island-orchard" data-island-orchard data-orchard-position={cell.x+','+cell.z} data-orchard-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
  <div className="orchard-map">
   <strong><Sprout size={19}/>{L('こもれび果樹園','Sunbeam Orchard','こもれび かじゅえん')}</strong>
+  <IslandRetailRoom3d kind="orchard" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+   look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={site} orchard={plots} reward={reward}
+   lowQuality={lowQuality} label={L('果樹と苗売り場の3D果樹園','3D orchard with fruit trees and a nursery','くだものの きと なえうりばの 3Dかじゅえん')} fallback={
   <svg className="orchard-field" viewBox="0 0 280 280" role="img" aria-label={L('果樹園の地図','Orchard map','かじゅえんの ちず')}>
    <rect width="280" height="280" fill="#b9d49b" rx="14"/>
    {Array.from({length:49},(_,id)=>{const x=id%7,z=Math.floor(id/7);return <rect key={id} x={x*40+1} y={z*40+1} width="38" height="38" rx="5" fill={x===3||z===2||z===5?'#e9d6a3':(x+z)%2?'#afca91':'#c0dca0'}/>;})}
@@ -84,16 +95,13 @@ export function IslandOrchard({state,lang,onAction,onBack,reward}:Props){
      {stage==='ripe'&&[[-9,-10],[3,-17],[9,-7]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3.4" fill={FRUIT[tree.fruit].color} stroke="#fbe1a0" strokeWidth=".65"/>)}</g>}
    </g>;})}
    <path d="M128 272v-12q12-19 24 0v12" stroke="#8b6543" strokeWidth="3" fill="none"/>
-   <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true">
-    <ellipse cy="10" rx="12" ry="5" fill="#526945" opacity=".4"/><circle cy="3" r="9" fill="#2b746b" stroke="#fff0d9" strokeWidth="1.5"/>
-    <circle cy="-6" r="7" fill="#f3bc92"/><path d="M-7-8q7-9 14 0l-7 2z" fill="#543b31"/>
-   </g>
+   <IslandIndoorMarker avatar={state.avatar} lang={lang} x={p.x*40+20} z={p.z*40+20}/>
    {reward&&<IslandSvgReward reward={reward} x={p.x*40+20} y={Math.max(26,p.z*40+4)}/>}
-  </svg>
-  <IslandStick disabled={clear} label={L('果樹園を歩く','Walk in the orchard','かじゅえんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
+  </svg>}/>
+  <IslandStick disabled={paused} label={L('果樹園を歩く','Walk in the orchard','かじゅえんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
  </div>
  <div className="orchard-controls">
-  <p>{L('島の日付','Island day','しまの ひづけ')} {day} · {state.coins} {L('島コイン','coins','しまコイン')}</p>
+  <IslandFacilityNotes><p>{L('果樹園の日付','Orchard day','かじゅえんの ひづけ')} {day}</p></IslandFacilityNotes>
   <p>{L('別々の日に2回水をやると木に成長。収穫後も島の日数でまた実がなります。','Water on two different days. Mature trees regrow fruit after harvest.','べつの ひに 2かい みずを やろう。とった あとも また みが なるよ。')}</p>
   <ul className="orchard-ledger">{ORCHARD_SITES.map((_,i)=><li key={i} data-orchard-site={i} data-stage={state.orchard?.trees[i]?fruitStage(state.orchard.trees[i],day):'empty'} aria-current={site===i?'location':undefined}>
    <span>{i+1}. {state.orchard?.trees[i]?FRUIT[state.orchard.trees[i].fruit].names[lang]:L('植え穴','Planting bed','うえあな')}</span><small>{badge(i)}</small>

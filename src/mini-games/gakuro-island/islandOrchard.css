@@ -3,7 +3,6 @@
 .orchard-map{background:linear-gradient(135deg,#edf4d9,#e3f1d4);border:1px solid #abc397;border-radius:14px;padding:8px;display:grid;justify-items:center;align-content:start;gap:6px}
 .orchard-map strong,.orchard-buttons,.orchard-choice,.island-orchard button{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .orchard-field{width:min(100%,285px);display:block;height:auto}
-.orchard-map .island-stick{--stick-size:72px}
 .orchard-controls{display:grid;align-content:start;gap:7px}
 .orchard-controls>button{justify-self:start}
 .orchard-ledger{padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -19,3 +18,23 @@
 .orchard-notice:empty{display:none}
 @media(max-width:520px){.island-orchard{grid-template-columns:minmax(0,1fr)}.orchard-map{grid-template-columns:minmax(0,1fr) auto}.orchard-map strong{grid-column:1/-1}.orchard-map .island-stick{align-self:center}}
 @media(max-height:490px) and (orientation:landscape){.orchard-field{width:min(100%,177px)}.island-orchard{gap:7px}}
+.orchard-map .island-store-view[data-civic-room=orchard]{position:relative;background:#dceacb}
+.orchard-map .island-store-view[data-civic-room=orchard]>svg{margin:auto}
+@media(max-width:520px){
+ .orchard-map .island-store-view[data-civic-room=orchard]{align-self:center}
+}
+.island-sheet[data-island-interior=orchard] .island-orchard{padding:.35rem .5rem;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.island-sheet[data-island-interior=orchard] .orchard-map{grid-template-columns:minmax(0,1fr)}
+.island-sheet[data-island-interior=orchard] .orchard-map .island-store-webgl{height:clamp(175px,52dvh,470px)}
+@media(pointer:coarse){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=orchard]{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:max(7rem,env(safe-area-inset-bottom))}
+ .island-sheet[data-island-interior=orchard] .orchard-controls{overflow-y:auto;min-height:0;overscroll-behavior:contain;scroll-padding-block:.4rem}
+}
+@media(max-width:580px) and (orientation:portrait){
+ .island-sheet[data-island-interior=orchard] .island-orchard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .island-sheet[data-island-interior=orchard] .orchard-map :is(.island-store-webgl,.island-store-view>svg){height:clamp(165px,28dvh,245px)}
+}
+@media (max-height:480px) and (orientation:landscape){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=orchard]{padding-bottom:max(6rem,env(safe-area-inset-bottom))}
+ .island-sheet[data-island-interior=orchard] .orchard-map :is(.island-store-webgl,.island-store-view>svg){height:clamp(126px,40dvh,167px)}
+}

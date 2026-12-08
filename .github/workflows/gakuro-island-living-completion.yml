@@ -127,6 +127,22 @@ jobs:
           path: ${{ runner.temp }}/island-town-outings/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify the orchard-to-home table loop on one older island
+        run: |
+          node scripts/test-gakuro-island-orchard.mjs
+          node scripts/test-gakuro-island-home-dining.mjs
+          ORCHARD_TABLE_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/ja" node scripts/test-gakuro-island-orchard-table-browser.mjs
+          CIVIC_FALLBACK=1 ORCHARD_TABLE_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/en" node scripts/test-gakuro-island-orchard-table-browser.mjs
+          CIVIC_FALLBACK=1 ORCHARD_TABLE_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/hi" node scripts/test-gakuro-island-orchard-table-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-orchard-table-proof
+          path: ${{ runner.temp }}/island-orchard-table/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify shared winter, villa and lodge progression
         run: node scripts/test-gakuro-island-p5-combined-browser.mjs
       - name: Verify indoor study desk
