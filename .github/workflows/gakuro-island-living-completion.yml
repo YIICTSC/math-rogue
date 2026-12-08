@@ -52,6 +52,17 @@ jobs:
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-study/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-museum-study/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-museum-study/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+      - name: Verify the development-only plant donation counter
+        shell: bash
+        env:
+          PLANT_COUNTER_PROOF: '1'
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          node scripts/test-gakuro-island-museum-plant-donations.mjs
+          MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/ja" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
       - name: Verify one island start and preserve older saved islands
         run: node scripts/test-gakuro-island-tent-site-browser.mjs
         env:
