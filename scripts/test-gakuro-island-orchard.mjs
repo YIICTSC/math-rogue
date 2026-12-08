@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const out=await build({stdin:{contents:`
 export * from './src/mini-games/gakuro-island/engine';
+export * from './src/mini-games/gakuro-island/IslandOrchardGuide';
 export * from './src/mini-games/gakuro-island/orchardActions';
 export * from './src/mini-games/gakuro-island/orchardData';
-export * from './src/mini-games/gakuro-island/farm';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+export * from './src/mini-games/gakuro-island/farm';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node',jsx:'automatic'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const time=new Date(2026,11,5,11).valueOf(),counter={x:5,z:3},bed={x:3,z:5};
 for(const mode of ['real','play'])for(let i=0;i<8;i++)for(const fruit of m.FRUITS){
@@ -46,3 +47,14 @@ for(const mode of ['real','play'])for(let i=0;i<8;i++)for(const fruit of m.FRUIT
  assert.equal(m.readIslandSave(JSON.stringify(old)).inventory[key],0);
 }
 console.log('PASS orchard 16 seeded slots × 4 fruit: nursery, separate growth, two watering days, regrowth, propagation, bounds, rollback and v1 saves.');
+
+for(let hour=0;hour<24;hour++)assert.equal(m.orchardGuideOpen(hour),hour>=8&&hour<18);
+assert.deepEqual(Object.keys(m.ORCHARD_GUIDE),['spring','summer','autumn','winter']);
+for(const card of Object.values(m.ORCHARD_GUIDE)){
+ assert.equal(card.choices.length,3);assert(card.choices[card.correct]);
+ for(const lang of [0,1,2]){
+  assert(card.prompt[lang]&&card.tip[lang]);
+  assert.equal(new Set(card.choices.map(words=>words[lang])).size,3);
+ }
+}
+console.log('PASS optional orchard guide: 24 hours, four seasons × three languages, stable nursery transactions.');

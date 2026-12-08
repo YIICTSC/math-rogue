@@ -12,6 +12,7 @@ import {IslandFacilityNotes} from './IslandFacilityMenu';
 import type {OrchardPlot} from './islandOrchardRoomMeshes';
 import {FRUIT,FRUITS,ORCHARD_COUNTER,ORCHARD_ENTRY,ORCHARD_SITES,fruitStage,type Fruit} from './orchardData';
 import {orchardNearby,orchardWalkable,type OrchardAction,type OrchardCode} from './orchardActions';
+import {IslandOrchardGuide,ORCHARD_KEEPER,orchardGuideOpen} from './IslandOrchardGuide';
 import './islandOrchard.css';
 const keys:Record<string,readonly [number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 const notices:Record<OrchardCode,readonly [string,string,string]>={
@@ -26,8 +27,8 @@ const notices:Record<OrchardCode,readonly [string,string,string]>={
  stale:['島の記録が変わりました。島を開き直してください。','The save changed. Reopen the island.','きろくが かわったよ。しまを ひらきなおそう。'],
  'save-failed':['保存できなかったため、果樹園も持ち物もそのままです。','Could not save. The orchard and bag are unchanged.','ほぞん できなかったので かじゅえんも もちものも そのままです。'],
 };
-type Props={lowQuality?:boolean;controlsPaused?:boolean;reward?:IslandReward;state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
-export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,controlsPaused}:Props){
+type Props={sound?:boolean;lowQuality?:boolean;controlsPaused?:boolean;reward?:IslandReward;state:IslandState;lang:0|1|2;onAction:(p:IslandPoint,a:OrchardAction)=>OrchardCode;onBack:()=>void};
+export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,controlsPaused,sound=false}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(ORCHARD_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(ORCHARD_ENTRY),pose=useRef<IslandPoint>(ORCHARD_ENTRY);
@@ -59,7 +60,7 @@ export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,cont
   return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',release);window.removeEventListener('blur',stop);
    document.removeEventListener('visibilitychange',stop);cancelAnimationFrame(frame);stop();};
  },[paused]);
- const {day}=getConditions(state),cell=movementCell(p);
+ const {day,hour,season}=getConditions(state),cell=movementCell(p),guideOpen=orchardGuideOpen(hour);
  const plots=useMemo(()=>ORCHARD_SITES.map((_,i):OrchardPlot=>{
   const tree=state.orchard?.trees[i];
   return tree?{fruit:tree.fruit,stage:fruitStage(tree,day)}:{stage:'empty'};
@@ -77,7 +78,7 @@ export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,cont
  <div className="orchard-map">
   <strong><Sprout size={19}/>{L('こもれび果樹園','Sunbeam Orchard','こもれび かじゅえん')}</strong>
   <IslandRetailRoom3d kind="orchard" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
-   look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={site} orchard={plots} reward={reward}
+   look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={guideOpen} active={site} orchard={plots} reward={reward}
    lowQuality={lowQuality} label={L('果樹と苗売り場の3D果樹園','3D orchard with fruit trees and a nursery','くだものの きと なえうりばの 3Dかじゅえん')} fallback={
   <svg className="orchard-field" viewBox="0 0 280 280" role="img" aria-label={L('果樹園の地図','Orchard map','かじゅえんの ちず')}>
    <rect width="280" height="280" fill="#b9d49b" rx="14"/>
@@ -87,6 +88,10 @@ export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,cont
     <circle cx="15" cy={i*40+12} r="2" fill="#fff3c7"/><circle cx="270" cy={i*40+9} r="2" fill="#fff3c7"/>
    </g>)}
    <g transform="translate(260 140)"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#9e633e"/><path d="M-19-11h38v10h-38z" fill="#f3c178"/><path d="M-15-10v8m10-8v8m10-8v8m10-8v8" stroke="#e59363" strokeWidth="4"/><path d="M0 10v-6m0 3q-7 -6 -7 -2q2 4 7 4m0 -2q7 -6 7 -2q-2 4-7 4" fill="#bbdb9e" stroke="#bbdb9e"/></g>
+   {guideOpen&&<g data-orchard-keeper-map aria-hidden="true" transform={'translate('+(ORCHARD_KEEPER.x*40+20)+' '+(ORCHARD_KEEPER.z*40+20)+')'}>
+    <ellipse cy="9" rx="10" ry="4" fill="#737950"/><rect x="-8" y="0" width="16" height="11" rx="5" fill={ORCHARD_KEEPER.color}/>
+    <circle cy="-3" r="7" fill="#e9b894"/><path d="M-9-6h18m-12-1v-4h6v4" stroke="#745332" strokeWidth="3" fill="none"/>
+   </g>}
    {ORCHARD_SITES.map((s,i)=>{const tree=state.orchard?.trees[i],stage=tree?fruitStage(tree,day):null;return <g key={i} transform={'translate('+(s.x*40+20)+' '+(s.z*40+20)+')'}>
     <ellipse cy="9" rx="18" ry="12" fill={site===i?'#fff1b1':'#906941'} stroke={site===i?'#51764d':'#b28b5a'} strokeWidth="2"/>
     {!tree?<path d="M-10 7h20M-8 12h16" stroke="#d1a776" strokeWidth="2" strokeLinecap="round"/>:stage==='sapling'?
@@ -107,6 +112,8 @@ export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,cont
    <span>{i+1}. {state.orchard?.trees[i]?FRUIT[state.orchard.trees[i].fruit].names[lang]:L('植え穴','Planting bed','うえあな')}</span><small>{badge(i)}</small>
   </li>)}</ul>
   {nursery&&<div className="orchard-actions" data-orchard-nursery><h3>{L('苗売り場','Nursery','なえうりば')}</h3>
+   <small data-orchard-keeper={guideOpen?'present':'away'}>{guideOpen?L('案内係：こなつ','Guide: Konatsu','あんないがかり：こなつ'):L('案内 8:00〜18:00。苗の購入とお世話はいつでもできます。','Guide: 8:00–18:00. Buying and tending remain available.','あんないは 8じから18じ。なえや おせわは いつでも できるよ。')}</small>
+   {guideOpen&&<IslandOrchardGuide key={season} season={season} lang={lang} active={!paused} sound={sound}/>}
    {FRUITS.map(f=><div key={f} className="orchard-choice"><b>{FRUIT[f].names[lang]}</b>
     <button type="button" data-orchard-buy={f} onClick={()=>act({kind:'buy',fruit:f,day})}>{L('苗を買う','Buy sapling','なえを かう')} · {FRUIT[f].cost}</button>
     <button type="button" data-orchard-propagate={f} disabled={state.inventory[f]<2} onClick={()=>act({kind:'propagate',fruit:f,day})}>{L('実2個で苗を増やす','Grow a sapling from 2 fruit','み 2こで なえを ふやす')}</button>
