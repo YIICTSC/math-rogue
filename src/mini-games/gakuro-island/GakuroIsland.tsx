@@ -2569,8 +2569,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const mappedVilla=panel&&Object.hasOwn(villaByPanel,panel)?villaByPanel[panel as keyof typeof villaByPanel]:undefined;
  const physicalInterior=!!mappedVilla||panel==='clinic'||panel==='neighborHome'||panel==='harbor'||panel==='salon'||panel==='clothes'||panel==='resort'||panel==='supermarket'||panel==='fair'||panel==='airport'||panel==='townHall'||panel==='hotSpring'||panel==='camp'||panel==='seedShop'||panel==='weatherLab'||panel==='cinema'||panel==='tailor'||panel==='retailFurniture'||panel==='retailGrocery'||panel==='windHall'||panel==='park'||panel==='school'||panel==='gym'||panel==='sky'||panel==='library'||panel==='museum'||panel==='greenhouse'||panel==='bakery'||panel==='lunch'||panel==='bank'||panel==='post'||panel==='cafe';
  const inGuideHall=panel==='workshop';
+ const leaveVacationVilla=()=>{
+   const base=current.current;
+   if(base)setSaveFailure(!persistActiveSlot(base,base));
+   closeFacility();
+ };
  const leaveThroughDoor=panel==='home'?closeHome:panel==='lodge'?exitBuiltLodge:
-   panel==='kitchen'?backFromCivicCounter:physicalInterior?closeFacility:
+   panel==='kitchen'?backFromCivicCounter:mappedVilla?leaveVacationVilla:physicalInterior?closeFacility:
    panel==='workshop'||panel==='market'?()=>{clearControls();resetPose();setMessage('');setPanel(null);}:null;
  const fullInterior=Boolean(panel&&INTERIOR_PANELS.has(panel));
  const nearbyFarm=state&&!cast&&!dive?plots.find(p=>Math.abs(p.x-state.position.x)+Math.abs(p.z-state.position.z)<=1):undefined;
