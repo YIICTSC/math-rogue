@@ -3,6 +3,8 @@ export const FESTIVAL_FURNITURE={
  festivalBlossomVase:{event:'sakura',name:['桜あかりの花器','Blossom lantern vase','さくらあかりの かき'],icon:'🌸'},
  festivalFireworkFrame:{event:'fireworks',name:['港の花火かざり','Harbor firework display','みなとの はなびかざり'],icon:'🎆'},
  festivalMapleStand:{event:'autumn',name:['紅葉の標本台','Maple-leaf display stand','こうようの ひょうほんだい'],icon:'🍁'},
+ festivalMelonStand:{event:'watermelon',name:['富里スイカの配り台','Tomisato melon stand','とみさと スイカの くばりだい'],icon:'🍉'},
+ festivalTideFrame:{event:'sea-opening',name:['潮だまりの貝飾り','Tide-pool shell display','しおだまりの かいかざり'],icon:'🐚'},
  festivalWinterLantern:{event:'winter-festival',name:['冬の森のランタン','Winter forest lantern','ふゆの もりの ランタン'],icon:'🕯️'},
 } as const;
 export type FestivalFurniture=keyof typeof FESTIVAL_FURNITURE;
@@ -30,6 +32,20 @@ export function buildFestivalFurniture(id:FestivalFurniture,box:Piece,orb:Piece)
    orb('#fff6d9',x,y,.051,.047,.047,.038);
   }
   box('#29485e',0,.22,.04,.51,.05,.045);
+ }else if(id==='festivalMelonStand'){
+  box('#835e47',0,.095,0,.70,.18,.49);box('#a77657',0,.34,0,.58,.39,.43);
+  box('#f3dfb4',0,.58,0,.71,.14,.56);box('#fff1ce',0,.66,.02,.63,.034,.49);
+  orb('#39845b',-.18,.77,0,.31,.23,.26);orb('#739e5f',-.20,.83,.026,.24,.09,.16);
+  orb('#448962',.15,.74,-.01,.26,.18,.25);orb('#f79789',.15,.79,.01,.215,.085,.205);
+  for(const x of [.08,.15,.22])orb('#65383c',x,.832,.03,.022,.018,.016);
+  box('#72a7a0',0,.27,.223,.46,.105,.025);
+ }else if(id==='festivalTideFrame'){
+  box('#6e6552',0,.095,0,.73,.18,.50);box('#836752',0,.48,-.10,.61,.60,.085);
+  box('#b5dbca',0,.50,-.049,.52,.52,.035);box('#639eab',0,.29,-.024,.51,.10,.027);
+  for(const [x,y,c] of [[-.13,.51,'#fff1cd'],[.13,.59,'#e5b1ab'],[.09,.40,'#ecd8b1']] as const){
+   orb(c,x,y,-.01,.16,.12,.11);
+   for(const dx of [-.038,0,.038])box('#ba8d6f',x+dx,y,.04,.012,.067,.023);
+  }
  }else if(id==='festivalMapleStand'){
   box('#7a4937',0,.12,0,.63,.23,.53);box('#e1ab72',0,.245,0,.67,.06,.57);
   box('#a9653e',0,.53,-.12,.41,.58,.08);box('#fff0c4',0,.54,-.069,.35,.50,.032);
