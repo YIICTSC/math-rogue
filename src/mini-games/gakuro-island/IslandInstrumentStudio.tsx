@@ -11,7 +11,7 @@ export function IslandInstrumentStudio({lang,sound,paused}:{lang:0|1|2;sound:boo
  const room=useRef<HTMLElement>(null);
  const current=useRef<{ctx:AudioContext;bus:DynamicsCompressorNode;gain:GainNode;noise:AudioBuffer}|null>(null);
  const voices=useRef(new Map<number,{stop:()=>void;timer:ReturnType<typeof setTimeout>}>()),sequence=useRef(0);
- const flash=useRef<ReturnType<typeof setTimeout>>();
+ const flash=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const selected=INSTRUMENTS.find(i=>i.id===id)??INSTRUMENTS[0];
  const cancelVoices=()=>{
   for(const entry of voices.current.values()){clearTimeout(entry.timer);entry.stop();}
