@@ -1,3 +1,5 @@
+import {IslandFestivalNature} from './IslandFestivalNature';
+import {isNatureFestival} from './islandFestivalNatureRules';
 import {HarborSummerBackdrop,IslandFestivalHarbor} from './IslandFestivalHarbor';
 import {isHarborChallenge,isSummerHarborEvent} from './islandFestivalHarbor';
 import {FESTIVAL_FURNITURE,festivalFurnitureFor} from './islandFestivalFurniture';
@@ -64,7 +66,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
      <span aria-hidden="true">{e.icon}</span><span>{e.name[lang]}<small>{song===id?L('停止','Stop','とめる'):stamps.includes(id)?L('曲を聴く','Play theme','きょくを きく'):L('行事をクリアで解放','Clear event to unlock','もよおしで ひらく')}</small></span>
     </button><button type="button" data-festival-ribbon={id} disabled={!stamps.includes(id)||!onWear} aria-pressed={state.festivalJournal?.wear===id} onClick={()=>onWear&&setWearResult(onWear(state.festivalJournal?.wear===id?undefined:id))}>{FESTIVAL_RIBBONS[id].name[lang]} · {state.festivalJournal?.wear===id?L('外す','Take off','はずす'):L('つける','Wear','つける')}</button></li>;
    })}</ul>:<ul className="gf-festival-list">{list.map(e=><li key={e.id}><button type="button" data-festival-event={e.id} onClick={()=>begin(e)}>
-    <span aria-hidden="true">{e.icon}</span><span>{e.name[lang]}<small>{isSummerHarborEvent(e.id)?L('港の夏便り','Summer on the harbor','みなとの なつだより')+' · ':''}{festivalIsLive(e,now)?L('開催中','Live now','かいさいちゅう'):L('再体験','Replay','もういちど')}{e.visitor?' · '+e.visitor[lang]:''}</small></span>
+    <span aria-hidden="true">{e.icon}</span><span>{e.name[lang]}<small>{isSummerHarborEvent(e.id)?L('港の夏便り','Summer on the harbor','みなとの なつだより')+' · ':isNatureFestival(e.id)?L('三季の観察会','Three-season nature fair','さんきの かんさつかい')+' · ':''}{festivalIsLive(e,now)?L('開催中','Live now','かいさいちゅう'):L('再体験','Replay','もういちど')}{e.visitor?' · '+e.visitor[lang]:''}</small></span>
     {stamps.includes(e.id)&&<span aria-label={L('スタンプ獲得済み','Stamp earned','スタンプ あり')}>✓</span>}</button></li>)}</ul>}
    {tab==='music'&&wearResult&&<p role="status" data-festival-wear-result={wearResult}>{wearResult==='done'?L('リボンの設定を保存しました。','Ribbon choice saved.','リボンを きろく したよ。'):L('保存できませんでした。','Could not save.','ほぞん できなかったよ。')}</p>}
    {tab!=='music'&&!list.length&&<p>{L('今日の催しはありません。「年間」や「日常」から遊べます。','Nothing is live today. Try Year or Daily.','きょうは おやすみ。「いちねん」や「にちじょう」で あそべるよ。')}</p>}
@@ -73,7 +75,9 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
    <div className="gf-festival-scene" data-festival-kind={pick.kind}><span aria-hidden="true">{pick.icon}</span><div><h3>{pick.name[lang]}</h3>
     {pick.visitor&&<strong>{pick.visitor[lang]}</strong>}</div></div>
    {isHarborChallenge(pick.id)?<IslandFestivalHarbor key={pick.id+':'+harborTrial} event={pick.id} day={variant} lang={lang}
-     locked={!!result} onAnswer={answer=>{setMoves([...answer]);confirm(answer);}}/>:pick.visitor&&!greet?<button type="button" data-festival-visitor-talk onClick={()=>setGreet(true)}>{L('話しかける','Say hello','はなしかける')}</button>:<>
+     locked={!!result} onAnswer={answer=>{setMoves([...answer]);confirm(answer);}}/>:isNatureFestival(pick.id)?
+     <IslandFestivalNature key={pick.id+':'+harborTrial} event={pick.id} day={variant} lang={lang} locked={!!result}
+      complete={result==='recorded'||result==='replayed'} onAnswer={answer=>{setMoves([...answer]);confirm(answer);}}/>:pick.visitor&&!greet?<button type="button" data-festival-visitor-talk onClick={()=>setGreet(true)}>{L('話しかける','Say hello','はなしかける')}</button>:<>
     <p>{pick.visitor?L('「目印を覚えるのを手伝ってくれる？」','“Could you help me remember this order?”','「じゅんばんを おぼえるのを てつだってね。」'):
       pick.kind==='order'?L('最初にすることから、順番に選ぼう。','Choose the actions from first to last.','はじめに することから えらぼう。'):
       L('見本を覚え、同じ順番を選ぼう。','Remember and repeat the pattern.','おてほんを おぼえ、おなじ じゅんばんに えらぼう。')}</p>
@@ -92,7 +96,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
    {result&&<div className="gf-festival-result" data-festival-result={result} role="status">
     {result==='recorded'?L('クリア！スタンプを保存しました。','Clear! Stamp saved.','できた！スタンプを おしたよ。'):
     result==='replayed'?L('再体験クリア！','Replay complete!','もういちど できた！'):
-    result==='retry'?(isHarborChallenge(pick.id)?L('条件を見直して、もう一度。','Check the condition and try again.','じょうけんを みて、もういちど。'):L('順番が違います。','That wasn’t the order.','じゅんばんが ちがうよ。')):
+    result==='retry'?((isHarborChallenge(pick.id)||isNatureFestival(pick.id))?L('条件を見直して、もう一度。','Check the condition and try again.','じょうけんを みて、もういちど。'):L('順番が違います。','That wasn’t the order.','じゅんばんが ちがうよ。')):
     result==='stale'?L('島を開き直してください。','Reopen the island.','しまを ひらきなおしてね。'):
     L('保存できませんでした。報酬はまだ受け取っていません。','Could not save. No reward was granted.','ほぞん できなかったよ。ごほうびは まだだよ。')}
     {result==='save-failed'?<button type="button" data-festival-save-retry onClick={()=>confirm(moves)}>{L('再保存','Retry saving','もういちど ほぞん')}</button>:
