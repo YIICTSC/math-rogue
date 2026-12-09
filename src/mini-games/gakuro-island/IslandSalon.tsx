@@ -20,6 +20,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
 }){
 
  const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(a:string,b:string,c:string)=>[a,b,c][lang];
+ const section=useRef<HTMLElement>(null);
  const [point,setPoint]=useState<IslandPoint>(RETAIL_ENTRY),pos=useRef<IslandPoint>(RETAIL_ENTRY);
  const stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const round=salonRound(state),active=[0,1,2].find(i=>atRetailStand(point,i))??-1;
@@ -47,6 +48,14 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
   'save-failed':L('保存できませんでした。元のスタイルはそのままです。','Save failed. Your previous look is unchanged.','ほぞん できなかったよ。まえの すがたは そのまま。'),
  };
  useEffect(()=>{setDraft(undefined);setNotice(undefined);},[active,paused,round.open]);
+ useEffect(()=>{
+  const dialog=section.current?.querySelector('[data-island-service-dialog]');
+  if(!dialog)return;
+  const abandon=()=>{setDraft(undefined);setComparison('after');};
+  dialog.addEventListener('close',abandon);
+  return()=>dialog.removeEventListener('close',abandon);
+ },[]);
+
  function choose(look?:HairLook){
   const normalized=readHairLook(look);
   setDraft({key:round.key,look:sameHairLook(normalized,undefined)?undefined:normalized});
@@ -94,7 +103,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
  },[paused]);
 
 
- return <section className="island-dino-wing island-camp island-salon" data-island-salon data-salon-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-salon-station={active} data-salon-view={edit?comparison:'saved'} data-salon-style={preview?.style??'original'} data-salon-makeup={preview?.makeup??'none'}>
+ return <section ref={section} className="island-dino-wing island-camp island-salon" data-island-salon data-salon-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-salon-station={active} data-salon-view={edit?comparison:'saved'} data-salon-style={preview?.style??'original'} data-salon-makeup={preview?.makeup??'none'}>
   <div className="island-dino-stage"><b>{SALON_NAME[lang]}</b>
    <IslandRetailRoom3d kind="salon" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={preview} point={point} active={active} lowQuality={lowQuality}
     label={L('鏡と美容台のある3D店内','3D salon with styling mirrors','かがみと びようだいが ある おみせ')}

@@ -50,6 +50,12 @@ try{
    }else await hit('[data-salon-compare=after]');
    assert.equal(await room.getAttribute('data-salon-style'),'bob');assert.equal(await current(),undefined);
    await hit('[data-salon-cancel]');assert.equal(await room.getAttribute('data-salon-style'),'original');assert.equal(await current(),undefined);
+   await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick=short]');
+   await hit('[data-island-service-close]');
+   await room.and(p.locator('[data-salon-view=saved]')).waitFor();
+   assert.equal(await room.getAttribute('data-salon-style'),'original');
+   assert.equal(await current(),undefined);
+   await hit('[data-island-service=styling]');
    await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick=ponytail]');
    await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=lapis]');
    await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick=stage]');
