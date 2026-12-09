@@ -936,6 +936,7 @@ export default function WorldScene3D(props: SceneProps) {
         target.set(x, y, z);
         model.root.position.lerp(target, smooth);
         const id = rpgProtagonist(peer.profile, !!peer.hero);
+        model.setStandingHeight(w.earthProject?.scale==='real'?WORLD_SCALE.playerHeight:undefined);
         model.set(id);
         const spot=cast?.get(peer.id);
         if(spot){
@@ -1437,6 +1438,7 @@ export default function WorldScene3D(props: SceneProps) {
         const reduced=options.current.reducedMotion,airborne=!!a.position3D?.vy;
         const motion=reduced?'Idle':work?.kind==='mine'?'Mine':work?.kind==='build'?'Build':airborne?'Jump':moving?'Walk':'Idle';
         avatar.update(time/1000,moving?1:0,airborne,reduced,work?{kind:work.kind,progress:Math.max(0,age)/(work.kind==='mine'?580:500)}:undefined);
+        protagonist.setStandingHeight(w.earthProject?.scale==='real'?WORLD_SCALE.playerHeight:undefined);
         protagonist.set(rpgProtagonist(a.profile,!!a.hero));protagonist.root.position.copy(avatar.root.position);protagonist.root.rotation.copy(avatar.root.rotation);
         if(cast)protagonist.root.rotation.y=Math.atan2(camera.position.x-feet.x,camera.position.z-feet.z);
         warmup(protagonist,castShot?opening?.elapsed:undefined);
@@ -1444,6 +1446,7 @@ export default function WorldScene3D(props: SceneProps) {
         protagonist.root.visible=avatar.root.visible&&protagonist.ready;if(protagonist.ready)avatar.root.visible=false;
         renderer.domElement.dataset.protagonist=protagonist.root.userData.protagonist||'';renderer.domElement.dataset.protagonistReady=String(protagonist.ready);
         renderer.domElement.dataset.protagonistAction=motion;
+        if(w.earthProject)renderer.domElement.dataset.earthScale=w.earthProject.scale??'standard';else delete renderer.domElement.dataset.earthScale;
         previousActor.copy(focus);
         renderer.domElement.dataset.cameraMode=third?'third-person':'first-person';
         renderer.domElement.dataset.cameraDistance=String(camera.position.distanceTo(focus));

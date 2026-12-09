@@ -7,7 +7,7 @@ import {copy} from '../town/catalog';
 import {listEarthAtlasProjects, readWorldSave, type EarthAtlasSummary, type RpgWorldSave} from '../worldSave';
 import AtlasMap from './AtlasMap';
 import LocalWorldDeleteDialog from '../LocalWorldDeleteDialog';
-import {EARTH_QUALITIES, EARTH_SIZES, earthGeo, makeEarthProject, type EarthDraft, type EarthQuality, type EarthSize, type GeoPoint} from './atlas';
+import {EARTH_QUALITIES, EARTH_SIZES, earthGeo, makeEarthProject, type EarthDraft, type EarthQuality, type EarthScale, type EarthSize, type GeoPoint} from './atlas';
 import {atlasRasterStats, clearAtlasCache, EARTH_CACHE_PRESETS, earthCacheBudget, setEarthCacheBudget} from './atlasCache';
 import {closestVectorRegion, EARTH_DEMOS, EARTH_VECTOR_LIMIT, EARTH_VECTOR_PATH, readVectorManifest, type VectorManifest} from './vectorAtlas';
 import {pendingEarthTravel} from './regionTravel';
@@ -49,6 +49,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const manualQueryRevision=useRef(0);
   const [size,setSize] = useState<EarthSize>(4000);
   const [style,setStyle]=useState<'creative'|'adventure'>('creative');
+  const [scale,setScale]=useState<EarthScale>('standard');
   const [quality,setQuality] = useState<EarthQuality>('standard');
   const [layer,setLayer] = useState<'map'|'photo'|'relief'>('map');
   const [offline,setOffline] = useState(!navigator.onLine);
@@ -136,7 +137,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     preparing.current=true;setPreparingOnline(online);setPinPreparing(startFromPin);setPinError('');
     setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress({done:0,total:9});
     try {
-      const project=makeEarthProject(name,position,size,quality,style);
+      const project=makeEarthProject(name,position,size,quality,style,scale);
       if(!startFromPin&&(point.lat.toFixed(7)!==position.lat.toFixed(7)||point.lon.toFixed(7)!==position.lon.toFixed(7)))select(position);
       const {openBrowserEarth}=await import('./atlasBrowser');
       const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress({done:atlas.stream.chunks.size,total:(atlas.stream.startRadius*2+1)**2});},{offline,features:source?JSON.parse(source):undefined});
@@ -245,7 +246,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       <h2 id="earth-saved-worlds">{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
       {saved&&saved.length===0&&<p>{L('この端末に保存したワールドはまだありません。','No worlds are saved on this device yet.','このたんまつには まだ ほぞんしたワールドがありません。')}</p>}
       {saveNotice&&<p role="status">{saveNotice}</p>}
-      <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
+      <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {row.project.scale==='real'?L('実寸','Life-size','じっすん'):L('通常','Normal','ふつう')} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
         <div className="rpg-local-save-primary-actions">
           <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
           <button disabled={busy} onClick={()=>setRestartTarget(row)}>{L('はじめから','Start over','はじめから')}</button>
@@ -263,7 +264,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         preview.current?.close();preview.current=undefined;
         importEpoch.current++;setDraftEpoch(++restartEpoch.current);setSource(undefined);setBuild(null);
         select(project,project.name);
-        setSize(project.size);setQuality(project.quality);setStyle(project.mode==='adventure'?'adventure':'creative');
+        setSize(project.size);setQuality(project.quality);setScale(project.scale??'standard');setStyle(project.mode==='adventure'?'adventure':'creative');
         setSaveNotice(L('開始地点を選んで、新しいワールドを作れます。','Choose a starting point for your new world.','はじめるばしょをえらんで、あたらしいワールドをつくれます。'));
         requestAnimationFrame(()=>startPanel.current?.focus());
       }}/>}
@@ -305,6 +306,13 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           <label>{L('再現精度','Reconstruction quality','さいげんのこまかさ')}<select value={quality} disabled={busy} onChange={e=>{setQuality(e.target.value as EarthQuality);setPending(undefined);}}>
             {EARTH_QUALITIES.map((k,i)=><option value={k} key={k}>{qualityNames[i]}</option>)}</select></label>
         </div>
+        <label>{L('再現の縮尺','World scale','さいげんの しゅくしゃく')}<select aria-label={L('再現の縮尺','World scale','さいげんの しゅくしゃく')} value={scale} disabled={busy} onChange={e=>{setScale(e.target.value==='real'?'real':'standard');setPending(undefined);setSummary(undefined);}}>
+          <option value="standard">{L('通常（今までどおり）','Normal (as before)','ふつう（いままで どおり）')}</option>
+          <option value="real">{L('実寸（主人公 約1.78 m）','Life-size (player ≈ 1.78 m)','じっすん（しゅじんこう やく1.78 m）')}</option>
+        </select></label>
+        {scale==='real'&&<p className="earth-atlas-map-hint">{L('地図の距離・標高と、分かる建物の高さを実寸で再現します。高さの情報がない建物は、階数や用途から推定します。',
+          'Use mapped distances, elevations, and known building heights. Estimate missing heights from storeys or use.',
+          'ちずの きょり・たかさと、わかる たてものの たかさを じっすんで つくります。わからない たかさは、かいすうや つかいかたから きめます。')}</p>}
         <label>{L('遊び方','Play style','あそびかた')}<select value={style} disabled={busy} onChange={e=>{setStyle(e.target.value==='adventure'?'adventure':'creative');setPending(undefined);}}>
           <option value="creative">{L('創造モード · 素材無制限・飛行','Creative · unlimited materials and flight','そうぞう · そざいむげん・ひこう')}</option>
           <option value="adventure">{L('探索モード · 採掘・資材消費','Exploration · gather and spend materials','たんさく · そざいをあつめてつかう')}</option>

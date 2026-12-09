@@ -9,6 +9,7 @@ export const EARTH_DATA_VERSION = 'gsi-atlas-2026-11-v1';
 export const EARTH_VECTOR_VERSION = '20261027';
 export type EarthSize = typeof EARTH_SIZES[number];
 export type EarthQuality = typeof EARTH_QUALITIES[number];
+export type EarthScale = 'standard'|'real';
 export type GeoPoint = {lat: number; lon: number};
 export type EarthPoint = {x: number; z: number};
 export type EarthDraft = {project: EarthProject; offline?: boolean; source?: string; server?: boolean; build?: import('./LargeBuildPicker').ImportBuild['blueprint']['cells']};
@@ -23,6 +24,7 @@ export type EarthProject = GeoPoint & {
   dataVersion: typeof EARTH_DATA_VERSION;
   vectorVersion?: typeof EARTH_VECTOR_VERSION;
   designVersion?: 1;
+  scale?: EarthScale;
 };
 
 const DEG = Math.PI / 180;
@@ -41,15 +43,16 @@ export function readEarthProject(value: unknown): EarthProject | undefined {
     !EARTH_SIZES.includes(p.size) || !EARTH_QUALITIES.includes(p.quality) ||
     p.vectorVersion!==undefined&&p.vectorVersion!==EARTH_VECTOR_VERSION||
     p.designVersion!==undefined&&p.designVersion!==1||
+    p.scale!==undefined&&p.scale!=='standard'&&p.scale!=='real'||
     p.mode!==undefined&&p.mode!=='creative'&&p.mode!=='adventure'||
     !Number.isInteger(p.datum) || Math.abs(p.datum) > 9000) return undefined;
   return {version: 2, id: p.id, name: p.name, lat: p.lat, lon: wrap(p.lon), size: p.size,
     quality: p.quality, datum: p.datum, ...(p.mode?{mode:p.mode}:{}), dataVersion: EARTH_DATA_VERSION,
-    ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{}), ...(p.designVersion?{designVersion:p.designVersion}:{})};
+    ...(p.scale==='real'?{scale:p.scale}:{}), ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{}), ...(p.designVersion?{designVersion:p.designVersion}:{})};
 }
 
-export function makeEarthProject(name: string, origin: GeoPoint, size: EarthSize = 4000, quality: EarthQuality = 'standard',mode?:EarthProject['mode']) {
-  const p = readEarthProject({id: crypto.randomUUID(), name: name.trim(), lat:origin.lat, lon:origin.lon, size, quality, mode,
+export function makeEarthProject(name: string, origin: GeoPoint, size: EarthSize = 4000, quality: EarthQuality = 'standard',mode?:EarthProject['mode'],scale:EarthScale='standard') {
+  const p = readEarthProject({id: crypto.randomUUID(), name: name.trim(), lat:origin.lat, lon:origin.lon, size, quality, mode, scale,
     version: 2, datum: 0, dataVersion: EARTH_DATA_VERSION, vectorVersion:EARTH_VECTOR_VERSION, designVersion:1});
   if (!p) throw new RangeError('Invalid Earth world settings');
   return p;

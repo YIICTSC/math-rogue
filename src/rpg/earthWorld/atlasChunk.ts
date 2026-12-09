@@ -5,7 +5,7 @@ import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
-import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
+import {earthHumanBuildingEnvelope,earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 import {continuousEarthBridges,sampleContinuousEarthBridge,continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
 
 export const EarthCover = {
@@ -391,12 +391,15 @@ export async function generateEarthChunk(
     const shape = footprints[j], y = shape && structures.get(shape);
     if (!shape || y === undefined || chunk.heights[i] === MISSING_HEIGHT) continue;
     const style = buildingStyle(shape.tags);
-    const meters = buildingHeight(shape.tags, style);
-    const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + Math.max(0, Math.round(metres(shape.tags.min_height) || 0));
+    const offset=Math.max(0,Math.round(metres(shape.tags.min_height)||0));
+    const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + offset;
+    const real=project.scale==='real'?earthHumanBuildingEnvelope(shape.tags,style,
+      metres(shape.tags.height??shape.tags.measuredHeight??shape.tags['bldg:measuredHeight']),offset,metres(shape.tags['roof:height'])):undefined;
+    const meters = real?.total??buildingHeight(shape.tags, style);
     const [minX, minZ, maxX, maxZ] = shape.bounds;
     const edge = [j - 1, j + 1, j - halo, j + halo].some(n => !sameFootprint(footprints[n],shape));
     const gx = left + x + .5, gz = front + z + .5;
-    const entry = !sameFootprint(footprints[j + halo],shape) && Math.abs(gx - (minX + maxX) / 2) <= 1.2;
+    const entry = !sameFootprint(footprints[j + halo],shape) && (real?Math.floor(gx)===Math.floor((minX+maxX)/2):Math.abs(gx - (minX + maxX) / 2) <= 1.2);
     const pitched = ['gabled','hipped','pyramidal','skillion'].includes(normalized(shape.tags['roof:shape'])) ||
       (!shape.tags['roof:shape'] && [1,6,7].includes(style));
     const wide = maxX - minX > maxZ - minZ;
@@ -404,7 +407,7 @@ export async function generateEarthChunk(
     const pitch = Math.min(12, Math.max(1, metres(shape.tags['roof:height']) || Math.min(4, meters / 3)));
     const profile=roofProfiles[j];
     const surface=profile&&sameFootprint(shape,profile)?roofHeight(profile.rings[0],gx,gz):shape.tags['plateau:roof']===true?roofHeight(shape.rings[0],gx,gz):undefined;
-    const revised=project.designVersion===1?earthRoofProfile(shape.tags,style,meters,metres(shape.tags['roof:height']),
+    const revised=project.designVersion===1||real?earthRoofProfile(real?{...shape.tags,'roof:shape':real.shape}:shape.tags,style,meters,real?.pitch??metres(shape.tags['roof:height']),
       (gx-minX)/Math.max(.001,maxX-minX),(gz-minZ)/Math.max(.001,maxZ-minZ),wide,project.quality==='light'):undefined;
     const roof = Math.min(EARTH_MAX_Y, surface!==undefined ? Math.round(surface)-project.datum : bottom+(revised??(meters+(pitched&&project.quality!=='light' ?
       Math.round(pitch*Math.max(0,1-Math.abs(2*fraction-1))) : 0))));
@@ -500,10 +503,11 @@ export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: nu
   if (style && y >= base && y < roof) {
     const storey = y - base;
     if (y === roof - 1) return defaultRoofs[style];
-    if (storey % 4 === 0 && !((chunk.walls[i] & EarthWalls.entry) && storey === 0 && base === ground)) return 'stonebrick';
+    const floorSpacing=project?.scale==='real'?3:4;
+    if (storey % floorSpacing === 0 && !((chunk.walls[i] & EarthWalls.entry) && storey === 0 && base === ground)) return 'stonebrick';
     if (chunk.walls[i] & EarthWalls.edge) {
-      if ((chunk.walls[i] & EarthWalls.entry) && storey < 3) return null;
-      if (storey % 4 === 2 && mod(x + z, 5) < 3 && style !== 4 && style !== 6) return 'glass';
+      if ((chunk.walls[i] & EarthWalls.entry) && storey < (project?.scale==='real'?2:3)) return null;
+      if (storey % floorSpacing === (project?.scale==='real'?1:2) && mod(x + z, 5) < 3 && style !== 4 && style !== 6) return 'glass';
       return walls[style];
     }
   }

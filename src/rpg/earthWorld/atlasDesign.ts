@@ -3,6 +3,25 @@ type Tags=VectorShape['tags'];
 const word=(value:unknown)=>String(value??'').toLowerCase();
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 
+/** In the human-scale option measured heights win. In their absence use
+ * purpose, known storeys and a restrained estimated roof pitch. */
+export function earthHumanBuildingEnvelope(tags:Tags,style:number,height:number,baseOffset:number,requestedRoof:number){
+ const identity=[tags.building,tags.amenity,tags.shop,tags.office].map(word).join(' ');
+ const home=/house|detached|semidetached|bungalow|cabin|hut|cottage|farm(?: |$)/.test(identity);
+ const outbuilding=/garage|shed|hut|carport|bunker|toilets/.test(identity);
+ const styleHeight=[3,2.8,3.5,2.9,4.3,3.55,3.3,3][style]??3;
+ const levels=Number(tags['building:levels']);
+ const defaultLevels=outbuilding?1:/bungalow|cabin|cottage/.test(identity)?1:home?1.5:style===2?2:style===3||style===5?3:1;
+ const floorCount=levels>0&&levels<=250?levels:defaultLevels;
+ const floorHeight=outbuilding?2.5:styleHeight;
+ const explicitShape=word(tags['roof:shape']);
+ const shape=explicitShape||((home&&!/bungalow/.test(identity)||style===6||style===7)?'gabled':'flat');
+ const pitched=['gabled','hipped','pyramidal','skillion'].includes(shape);
+ const known=height>0?height-Math.max(0,baseOffset):NaN;
+ const pitch=pitched?(requestedRoof>0?requestedRoof:known>0?Math.min(2,known/4):outbuilding?.6:1.3):0;
+ return {total:Math.max(2,Math.round(known>0?known:floorCount*floorHeight+pitch)), shape, pitch};
+}
+
 /** Height is the total envelope, not the wall height. Roof shape changes the profile within it. */
 export function earthRoofProfile(tags:Tags,style:number,total:number,requested:number,fx:number,fz:number,wide:boolean,light:boolean){
  const shape=word(tags['roof:shape'])||([1,6,7].includes(style)?'gabled':'flat');

@@ -252,7 +252,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
             const block = naturalEarthBlock(chunk, i, x, y, z,w.earthProject);
             if (!block || edits[`${x},${y},${z}`] === null) continue;
             const storey=y-base;
-            const paint=storey%4!==0&&block!=='glass'?earthPaintCss(chunk.paint?.[i*2]):undefined;
+            const paint=storey%(w.earthProject?.scale==='real'?3:4)!==0&&block!=='glass'?earthPaintCss(chunk.paint?.[i*2]):undefined;
             const tint=y===roof-1?earthPaintCss(chunk.paint?.[i*2+1]):paint;
             const facade=tint??(detailed?earthFacadeTint(chunk.building[i],storey,block,VOXEL_COLORS[block]):VOXEL_COLORS[block]);
             if (sameWall) {
@@ -263,7 +263,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
           }
         }
       } else if (step === 1) {
-        for (let y = Math.max(base, height); y < roof - 1; y += 4) if (edits[`${x},${y},${z}`] !== null) {
+        for (let y = Math.max(base, height); y < roof - 1; y += w.earthProject?.scale==='real'?3:4) if (edits[`${x},${y},${z}`] !== null) {
           dry.top(dx, y + 1, dz, step, '#b0a799');
           dry.top(dx, y, dz, step, '#a1978b', true);
         }
