@@ -57,13 +57,15 @@ try{
     if(!pick)throw Error('Could not build real outfit shop fixture');
     const built=a.prepareFacilityConstruction(loaded,a.constructionChoice(loaded,id,pick.lot));
     if(built.code!=='built')throw Error('Could not place outfit shop');
-    const ready={...built.next,position:built.door,clothesWardrobe:{version:1,revision:1,owned:['satchel','apron'],wear:'apron'}};
+    const ready={...built.next,position:built.door,clothesWardrobe:{version:1,revision:2,owned:['satchel','apron'],wear:'apron'}};
     const design=await import('/src/mini-games/gakuro-island/islandDesignCanvasData.ts');
     const decor=await import('/src/mini-games/gakuro-island/islandWearableDesignData.ts');
     const art=Array.from({length:32**2},(_,i)=>((i%32>>2)+(Math.floor(i/32)>>2))%2?'1':'4').join('');
     const editorKey=design.islandDesignCanvasKey(ready),ledgerKey=decor.wearableKey(ready);
     localStorage.setItem(editorKey,design.serializeIslandDesign(art));
-    localStorage.setItem(key,e.writeIslandSave(ready));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
+    const serialized=e.writeIslandSave(ready);
+    if(!serialized||!e.readIslandSave(serialized))throw Error('Fixture could not serialize the built shop and owned wardrobe');
+    localStorage.setItem(key,serialized);localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {editorKey,ledgerKey,art,door:built.door,coins:ready.coins,energy:ready.energy};
    },{key,time,hero,wear,low:fallback,id});
    const act=l=>q.touch?l.tap():l.click(),field=page.locator('[data-island-phase=field]'),door=page.locator('[data-island-facility-entry='+id+']');
@@ -124,7 +126,7 @@ try{
     if(!fallback)await scene.locator('[data-island-look-mesh=satchel][data-island-umbrella-mesh=patterned][data-island-hero-ready='+hero+'][data-island-scarf-mesh='+wear+']').waitFor();
     assert.equal((await save()).avatar,hero);
    };
-   stage='resume';await resume();const before=await save();
+   stage='resume';await resume(true);const before=await save();
    stage='32 apron at fitting mirror';await enter('apron');
    const plain=!fallback?await canvas.screenshot():null;
    await chooseDesign('apron');
