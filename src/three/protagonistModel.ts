@@ -6,6 +6,7 @@ import {dressHero, avatarHero, type Sport} from './sportsWardrobe';
 import type {KartAvatar} from '../mini-games/gakuro-kart/avatar';
 import {isProtagonistId} from './protagonistCatalog';
 import {protagonistWorkClips} from './protagonistWorkAnimation';
+import {applyCourseWarmupPose} from './protagonistCourseWarmup';
 type ProtagonistMotion='Idle'|'Walk'|'Jump'|'Attack'|'Mine'|'Build';
 const cache=new Map<string,Promise<GLTF>>();
 function load(id:string){let promise=cache.get(id);if(!promise){promise=new GLTFLoader().loadAsync(assetUrl(id.startsWith('wardrobe/')?`models/sports-wardrobe/${id.slice(9)}.glb`:`models/protagonists/${id}.glb`));cache.set(id,promise);if(cache.size>8)cache.delete(cache.keys().next().value!);promise.catch(()=>cache.delete(id));}return promise;}
@@ -15,6 +16,7 @@ export class ProtagonistModel {
  readonly root=new T.Group();private model?:T.Group;private rests=new Map<string,T.Quaternion>();private mixer?:T.AnimationMixer;private action?:T.AnimationAction;private clips:T.AnimationClip[]=[];private request=0;private id?:string;private disposed=false;private elapsed=0;
  private lookKey='';private look?:KartAvatar;private sport?:Sport;private hair?:ProtagonistModel;private hairOnly=false;private gestureAt?:number;
  private pending:Promise<void>=Promise.resolve();
+ private courseWarmup?:number;
  constructor(readonly seated=false){this.root.name='LearningRogueProtagonist';}
  setAvatar(avatar:KartAvatar,sport?:Sport){
   const key=JSON.stringify([avatar,sport]);if(key===this.lookKey)return this.pending;this.lookKey=key;
@@ -24,6 +26,7 @@ export class ProtagonistModel {
   if(this.model&&wardrobe)dressHero(this.model,avatar,sport,this.hairOnly);
   if(avatar.customBase&&avatar.customHair&&!this.hairOnly){
    this.hair??=new ProtagonistModel(this.seated);this.hair.hairOnly=true;this.root.add(this.hair.root);
+   this.hair.setCourseWarmup(this.courseWarmup);
    pending=Promise.all([pending,this.hair.setAvatar({...avatar,customBase:avatar.customHair,customHair:undefined},sport)]).then(()=>undefined);
   }else if(this.hair){this.hair.dispose();this.root.remove(this.hair.root);this.hair=undefined;}
   return pending;
@@ -34,12 +37,12 @@ export class ProtagonistModel {
    model.traverse(o=>{if(o instanceof T.Mesh){o.geometry=o.geometry.clone();o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.castShadow=true;o.receiveShadow=true;}});
    // Physics owns vertical displacement. Keep the visual jump pose, without doubling the jump height.
    this.clips=gltf.animations.map(c=>new T.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!t.name.endsWith('root.position')).map(t=>t.clone())));
-   model.traverse(o=>{if(o instanceof T.Bone)this.rests.set(o.name,o.quaternion.clone());});this.model=model;if(wardrobe&&this.look)dressHero(model,this.look,this.sport,this.hairOnly);this.root.add(model);this.mixer=new T.AnimationMixer(model);this.root.userData.ready=true;this.update(0);}).catch(()=>{if(request===this.request)this.root.userData.failed=true;});
+   model.traverse(o=>{if(o instanceof T.Bone)this.rests.set(o.name,o.quaternion.clone());});this.model=model;if(wardrobe&&this.look)dressHero(model,this.look,this.sport,this.hairOnly);this.root.add(model);this.mixer=new T.AnimationMixer(model);this.root.userData.ready=true;if(this.courseWarmup===undefined)this.update(0);else this.applyCourseWarmup(this.courseWarmup);}).catch(()=>{if(request===this.request)this.root.userData.failed=true;});
  }
  get ready(){return !!this.model;}
  update(dt:number,motion:ProtagonistMotion='Idle',reduced=false,gestureAt?:number){
   this.hair?.update(dt,motion,reduced,gestureAt);
-  if(!this.model||!this.mixer)return;
+  if(!this.model||!this.mixer||this.courseWarmup!==undefined)return;
   const work=motion==='Mine'||motion==='Build';
   if(work&&!this.clips.some(c=>c.name===motion))this.clips.push(...protagonistWorkClips(this.rests));
   const clip=this.clips.find(c=>c.name===(this.seated?'Idle':motion));
@@ -55,10 +58,34 @@ export class ProtagonistModel {
   this.elapsed+=Math.max(0,Math.min(dt,.1));if(reduced)this.mixer.setTime(0);else this.mixer.update(Math.max(0,Math.min(dt,.1)));
   if(this.seated){this.model.scale.setScalar(1.3);this.model.position.set(0,.1,-.1);this.pose('thigh.L',-.95);this.pose('thigh.R',-.95);this.pose('shin.L',1.25);this.pose('shin.R',1.25);this.pose('upper_arm.L',-.8);this.pose('upper_arm.R',-.8);this.pose('forearm.L',-.4);this.pose('forearm.R',-.4);}
  }
- pose(name:string,x:number,z=0,y=0){this.hair?.pose(name,x,z,y);const bone=this.model?.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));if(bone){const rest=this.rests.get(bone.name);if(rest)bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)));}}
+ /** Suspend normal clips for the opening shot, or release the pose before normal movement resumes. */
+ setCourseWarmup(elapsed:number|undefined){
+  const next=elapsed!==undefined&&Number.isFinite(elapsed)&&!this.seated?Math.max(0,elapsed):undefined;
+  const previous=this.courseWarmup;
+  if(next===previous)return;
+  this.courseWarmup=next;
+  this.hair?.setCourseWarmup(next);
+  if(previous===undefined){
+   // Deactivate bindings once, so Jump/Walk/work blends cannot overwrite the cutscene.
+   this.mixer?.stopAllAction();
+   this.action=undefined;
+   this.gestureAt=undefined;
+   this.restoreRestRotations();
+  }
+  if(next!==undefined)this.applyCourseWarmup(next);
+  else this.restoreRestRotations();
+ }
+ private restoreRestRotations(){
+  this.model?.traverse(node=>{if(node instanceof T.Bone){const rest=this.rests.get(node.name);if(rest)node.quaternion.copy(rest);}});
+ }
+ private applyCourseWarmup(seconds:number){
+  if(this.model)applyCourseWarmupPose(seconds,(name,x,z,y)=>this.poseOwnBone(name,x,z,y));
+ }
+ pose(name:string,x:number,z=0,y=0){this.hair?.pose(name,x,z,y);this.poseOwnBone(name,x,z,y);}
+ private poseOwnBone(name:string,x:number,z=0,y=0){const bone=this.model?.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));if(bone){const rest=this.rests.get(bone.name);if(rest)bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)));}}
  grip(target:T.Object3D){if(!this.model||!target.parent)return;const points=['forearmL','forearmR'].map(name=>{const bone=this.model!.getObjectByName(name);return bone?bone.localToWorld(new T.Vector3(0,.24,0)):undefined;});if(points[0]&&points[1]){target.parent.updateWorldMatrix(true,false);target.position.copy(target.parent.worldToLocal(points[0].add(points[1]).multiplyScalar(.5)));}}
  private clear(){if(this.model){this.mixer?.stopAllAction();this.mixer?.uncacheRoot(this.model);this.model.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose();if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose();}});this.root.remove(this.model);}this.rests.clear();this.model=undefined;this.mixer=undefined;this.action=undefined;this.root.userData.ready=false;this.root.userData.failed=false;}
- dispose(){this.hair?.dispose();this.hair=undefined;this.disposed=true;++this.request;this.clear();}
+ dispose(){this.hair?.dispose();this.hair=undefined;this.disposed=true;this.courseWarmup=undefined;++this.request;this.clear();}
 }
 /** Update and dispose nested mini-game avatars through their owning scene. */
 export function updateProtagonists(root:T.Object3D,dt:number){root.traverse(o=>{const hero=o.userData.protagonistModel as ProtagonistModel|undefined;if(hero){const previous=o.userData.protagonistPosition as T.Vector3|undefined;const moving=previous&&previous.distanceToSquared(o.position)>.000001;hero.update(dt,moving?'Walk':'Idle');o.userData.protagonistPosition??=new T.Vector3();o.userData.protagonistPosition.copy(o.position);o.userData.protagonistUpdate?.();}});}

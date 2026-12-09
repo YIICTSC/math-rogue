@@ -1,3 +1,4 @@
+import {courseBuildBox,courseFrame,courseMapCamera,type CourseCinematic} from './courseCinematic';
 import {earthMapColor} from './earthWorld/localTerrain';
 import {atlasMapColor,earthEditedBlocks} from './earthWorld/atlasRuntime';
 import {EARTH_COORDINATE_LIMIT,earthChunkAt} from './earthWorld/atlas';
@@ -269,6 +270,7 @@ export default function WorldCanvas({
   overview = false,
   machineLayer,
   labGame,
+  courseCinematic,
   labDaylight=false,
   languageMode = "JAPANESE",
   visualTheme = world.setup?.visualTheme || "elementary",
@@ -280,13 +282,16 @@ export default function WorldCanvas({
   overview?: boolean;
   machineLayer?: MachineLayer;
   labGame?: LabGame;
+  courseCinematic?:CourseCinematic;
   labDaylight?: boolean;
   languageMode?: LanguageMode;
   visualTheme?: VisualThemeId;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
+    introRef=useRef(courseCinematic),
     camera = useRef({ x: 0, y: 0, scale: 1 }),
     latest = useRef(world), layerRef = useRef(machineLayer), gameRef=useRef(labGame),daylightRef=useRef(labDaylight);
+  introRef.current=courseCinematic;
   daylightRef.current=labDaylight;
   gameRef.current=labGame;
   latest.current = world;
@@ -316,13 +321,19 @@ export default function WorldCanvas({
       const height=earth?earthOverview:realm?REALM_EDGE.back-REALM_EDGE.front+1:expanded?1280:HEIGHT;
       const originX=earth?Math.floor(pos.x-earthOverview/2):realm?REALM_EDGE.left:expanded?-512:0;
       const originZ=earth?Math.floor(pos.z-earthOverview/2):realm?REALM_EDGE.front:expanded?-512:0;
-      const scale = overview
+      const opening=!overview&&courseFrame(introRef.current,Date.now());
+      const fixed=prefs.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cinematic=opening&&introRef.current?courseMapCamera(opening,introRef.current,{x:pos.x,y:0,z:pos.z},
+        Object.values(w.players).filter(peer=>peer.id!==selfId&&Object.hasOwn(introRef.current!.course.players,peer.id))
+          .map(peer=>{const q=mapPosition(peer);return {x:q.x,y:0,z:q.z};}),sw,sh,fixed):undefined;
+      if(opening)canvas.dataset.courseShot=opening.shot;else delete canvas.dataset.courseShot;
+      const scale = cinematic?cinematic.zoom:overview
         ? Math.min(sw / (width * T), sh / (height * T))
         : phoneLandscape.matches || sw < 600 || sh < 350
           ? 2*prefs.zoom
           : 3*prefs.zoom;
-      const cx=overview?originX*T+(width*T-sw/scale)/2:pos.x*T-sw/scale/2;
-      const cy=overview?originZ*T+(height*T-sh/scale)/2:pos.z*T-sh/scale/2;
+      const cx=overview?originX*T+(width*T-sw/scale)/2:(cinematic?.aim.x??pos.x)*T-sw/scale/2;
+      const cy=overview?originZ*T+(height*T-sh/scale)/2:(cinematic?.aim.z??pos.z)*T-sh/scale/2;
       camera.current = { x: cx, y: cy, scale };
       c.imageSmoothingEnabled = false;
       c.fillStyle = "#101f24";
@@ -465,7 +476,17 @@ export default function WorldCanvas({
       }
       drawFarms(c,w,time,!prefs.reducedMotion,{minX,maxX,minY,maxY});
       if(!overview)drawGakuroids(c,w,T,{minX,maxX,minY,maxY},layerRef.current?.height??playerHeight(w,p),prefs.reducedMotion,time);
-      if(!overview)drawLabGameMarkers(c,gameRef.current,T,layerRef.current?.height??playerHeight(w,p));
+      if(!overview){
+        const area=courseBuildBox(gameRef.current)??(opening?courseBuildBox(introRef.current?.course):undefined);
+        if(area&&!gameRef.current?.outcome){
+          const x=area.min.x*T,z=area.min.z*T,width=(area.max.x-area.min.x)*T,depth=(area.max.z-area.min.z)*T;
+          c.save();c.fillStyle='#12d7c12e';c.fillRect(x,z,width,depth);
+          c.strokeStyle='#183833';c.lineWidth=3;c.strokeRect(x,z,width,depth);
+          c.strokeStyle='#76ffec';c.lineWidth=1.5;c.setLineDash([5,3]);c.strokeRect(x,z,width,depth);c.restore();
+          canvas.dataset.courseBuildingGuide='visible';
+        }else delete canvas.dataset.courseBuildingGuide;
+        drawLabGameMarkers(c,gameRef.current,T,layerRef.current?.height??playerHeight(w,p));
+      }
       if (!overview) {
         const viewer=mapPosition(p);
         const feet=playerHeight(w,p);
@@ -607,6 +628,7 @@ export default function WorldCanvas({
         languageMode,
       )}
       onClick={(e) => {
+        if(courseFrame(introRef.current,Date.now()))return;
         const r = e.currentTarget.getBoundingClientRect(),
           v = camera.current;
         const tx = Math.floor((e.clientX-r.left)/v.scale/16+v.x/16);

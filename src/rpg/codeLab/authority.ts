@@ -1,3 +1,4 @@
+import {buildEarthCourseSample, EARTH_COURSE_SAMPLES, isEarthCourseSample} from './earthCourseSamples';
 import {labChatKey,labChatValueHasKey} from './chatCommand';
 import { advanceWorld, type Action, type Adventurer, type World } from '../engine';
 import { normalizeBlueprint, type Blueprint } from '../blueprints';
@@ -451,8 +452,18 @@ export function applyCodeLabAction(world:World,p:Adventurer,action:LabAction,now
     }
     return true;
   }
+  if(action.command==='course-sample'){
+    if(!isEarthCourseSample(action.sample)||typeof action.solo!=='boolean')return false;
+    const language=action.language===1||action.language===2?action.language:0;
+    const game=buildEarthCourseSample(world,p,action.sample,now,language);
+    if(!game||!applyLabCourse(world,p,{command:'course-publish',title:EARTH_COURSE_SAMPLES[action.sample].title[language],mode:action.sample,materials:action.materials},now,game))return false;
+    const course=world.codeLabCourse!.id;
+    applyLabCourse(world,p,{command:'course-join',course},now);
+    if(action.solo)applyLabCourse(world,p,{command:'course-start',course},now);
+    return true;
+  }
   if(action.command==='course-publish'||action.command==='course-join'||action.command==='course-leave'||
-    action.command==='course-start'||action.command==='course-close'||action.command==='course-talk'){
+    action.command==='course-start'||action.command==='course-close'||action.command==='course-talk'||action.command==='course-materials'){
     if(action.command==='course-publish'&&session?.api.realm!==p.realm?.id)return false;
     return applyLabCourse(world,p,action,now,session?.api.game);
   }

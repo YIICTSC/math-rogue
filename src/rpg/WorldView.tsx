@@ -39,23 +39,24 @@ export default function WorldView(
 ) {
   const prefs = useRpgPreferences(),
     [failed, setFailed] = useState(false);
+  const cinematic = !!props.courseCinematic;
   const unavailable = () => {
     setFailed(true);
-    updateRpgPreferences({ mapView: "2D" });
+    if (!cinematic) updateRpgPreferences({ mapView: "2D" });
   };
   if (props.paused) return null;
   return (
     <>
-      {prefs.mapView === "3D" && !props.overview ? (
+      {!failed && (cinematic || prefs.mapView === "3D") && !props.overview ? (
         <Boundary onFailure={unavailable}>
           <Suspense fallback={<WorldCanvas {...props} />}>
             <Scene {...props} onUnavailable={unavailable} />
           </Suspense>
         </Boundary>
       ) : (
-        <MachineLayerView {...props} />
+        cinematic ? <WorldCanvas {...props} /> : <MachineLayerView {...props} />
       )}{" "}
-      {prefs.mapView==='2D'&&props.world.players[props.selfId]?.position3D&&(()=>{const pos=props.world.players[props.selfId].position3D!;return !legacyRegion(pos.x,pos.z)?<LandscapeCompass x={pos.x} z={pos.z} languageMode={props.languageMode}/>:null;})()}
+      {!cinematic&&prefs.mapView==='2D'&&props.world.players[props.selfId]?.position3D&&(()=>{const pos=props.world.players[props.selfId].position3D!;return !legacyRegion(pos.x,pos.z)?<LandscapeCompass x={pos.x} z={pos.z} languageMode={props.languageMode}/>:null;})()}
       {!props.overview&&!props.inputBlocked&&props.world.earthProject&&<EarthCrossingNotice world={props.world} selfId={props.selfId} languageMode={props.languageMode}/>}
       {!props.overview && props.onVoxelAction && <TransportDock world={props.world} selfId={props.selfId}
         languageMode={props.languageMode} facing={props.facing} disabled={props.inputBlocked} send={props.onVoxelAction}/>}

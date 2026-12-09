@@ -1,3 +1,5 @@
+import {activeCourseMaterials, adjustCourseMaterial, availableCourseMaterial} from './codeLab/courseMaterials';
+import { recordLabCourseBuildingEdit } from './codeLab/courseBuilding';
 import {earthHeight,earthBlock} from './earthWorld/localTerrain';
 import {inEarthWorld} from './earthWorld/atlas';
 import {atlasBlock,atlasFloorHint,atlasWater,earthColumn,earthLoaded,voxelMaxY,voxelMinY} from './earthWorld/atlasRuntime';
@@ -235,13 +237,13 @@ export function miningCost(block:TerrainBlock,p:Adventurer,w?:World){
 export const voxelPlaceCost=(w:World,p:Adventurer)=>activeBeaconAt(w,p)>=3?.08:.1;
 export function voxelWalkable(w:World,x:number,z:number,maxTop=terrainHeight(w,Math.floor(x),Math.floor(z))+1){return floorAt(w,Math.floor(x),Math.floor(z),maxTop)!==null;}
 function upgrade(w:World){const v=w.voxels??={edits:{},revision:0,terrainVersion:2};if(!v.terrainVersion){v.legacyFlat=[...new Set(Object.keys(v.edits).map(k=>{const [x,,z]=k.split(',');return `${x},${z}`;}))];v.terrainVersion=2;}return v;}
-function undoSandboxPlacement(w:World,p:Adventurer,number:number) {
+function undoSandboxPlacement(w:World,p:Adventurer,number:number,now:number) {
  const recent=w.sandbox?.history, voxels=w.voxels;
- if(!recent||!voxels||!sandboxHost(w,p.id)||!Number.isSafeInteger(number))return false;
+ if(!recent||!voxels||!sandboxHost(w,p.id)||!Number.isSafeInteger(number)||activeCourseMaterials(w,p,now))return false;
  const event=recent.find(row=>row.id===number);
  if(event?.kind!=='place'||event.undone||!event.tile||!event.block)return false;
  const {x,y,z}=event.tile, id=voxelKey(x,y,z), block=voxels.edits[id], builder=w.players[event.actor];
- if(!builder||!block||block!==event.block||isMachinePart(block)||machineStorage(block)||block==='door'||
+ if(!builder||activeCourseMaterials(w,builder,now)||!block||block!==event.block||isMachinePart(block)||machineStorage(block)||block==='door'||
   protectedVoxel(w,x,z)||voxels.placedBy?.[id]!==event.actor||!sandboxAllows(w,builder.id,event.tile,'build'))return false;
  if(recent.some(row=>row.id>number&&row.tile&&voxelKey(row.tile.x,row.tile.y,row.tile.z)===id))return false;
  if(Object.values(w.players).some(other=>Math.floor(other.position3D?.x??other.x)===x&&
@@ -251,8 +253,9 @@ function undoSandboxPlacement(w:World,p:Adventurer,number:number) {
  else delete voxels.edits[id];
  delete voxels.placedBy![id];if(voxels.rotations)delete voxels.rotations[id];
  recordBuildingEdit(w,id,null);
- const inventory=lifePlayer(builder).bag;
- inventory[block]=(inventory[block]??0)+1;
+ if(!event.courseMaterialId){
+  const inventory=lifePlayer(builder).bag;inventory[block]=(inventory[block]??0)+1;
+ }
  event.undone=true;voxels.revision++;w.revision++;
  recordSandboxEvent(w,p,{kind:'undo',tile:event.tile,block});
  return true;
@@ -273,8 +276,10 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
  if(a.type==='voxel-climb'||a.type==='voxel-sign')return !ridingCart(w,p.id)&&!farmBusy(w,p)&&applyBuildingAction(w,p,a,now);
  if(a.type==='voxel-cave')return !farmBusy(w,p)&&applyCavern(w,p,a);
  if(a.type==='voxel-transport')return !farmBusy(w,p)&&applyTransport(w,p,a,now);
- if(a.type==='voxel-admin')return a.command==='undo'?undoSandboxPlacement(w,p,a.id):applySandboxSettings(w,p,a);
+ if(a.type==='voxel-admin')return a.command==='undo'?undoSandboxPlacement(w,p,a.id,now):applySandboxSettings(w,p,a);
  if(a.type==='voxel-blueprint'){
+  // Blueprint receipts and their undo are tied to permanent stock.
+  if(activeCourseMaterials(w,p,now))return false;
   const changed=!ridingCart(w,p.id)&&applyBlueprint(w,p,a,now);
   if(changed)recordSandboxEvent(w,p,{kind:'blueprint',tile:a.command==='undo'?undefined:{x:a.x,y:a.y,z:a.z}});
   return changed;
@@ -388,6 +393,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
  const pos=workOrigin??p.position3D??{x:p.x+.5,y:playerHeight(w,p),z:p.y+.5};if(Math.hypot(x+.5-pos.x,y+.5-(pos.y+EYE_HEIGHT),z+.5-pos.z)>4.5)return false;
  if(!sandboxAllows(w,p.id,{x,y,z},a.type==='voxel-break'?'break':'build'))return false;
  const lp=lifePlayer(p),existing=blockAt(w,x,y,z),state=upgrade(w);
+ const course=activeCourseMaterials(w,p,now);
  const cost=a.type==='voxel-break'&&existing?miningCost(existing,p,w):voxelPlaceCost(w,p);
  const before=state.edits[voxelKey(x,y,z)]===null?null:undefined;
  if(!w.earthProject&&Object.keys(state.edits).length>=18000&&!Object.hasOwn(state.edits,voxelKey(x,y,z)))return tell('このワールドのブロック編集上限に達しました。');
@@ -402,7 +408,8 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
    (lp.toolWear?.[tool]??0)<toolLimit(p,tool,tier)&&!Object.hasOwn(state.edits,id)&&
    (existing==='ore'||existing==='crystal'||existing.endsWith('_ore'))&&(landscapeHash(x+y*17,z,w.seed)<.25);
   const drop=BLOCK_DROPS[existing as Block]??existing as Material;
-  lp.bag[drop]=(lp.bag[drop]||0)+(fortune?2:1);
+  if(course)adjustCourseMaterial(course,p.id,drop,fortune?2:1);
+  else lp.bag[drop]=(lp.bag[drop]||0)+(fortune?2:1);
   if(w.gameMode==='COOP')wearTool(p,tool,tier,activeBeaconAt(w,p)>=2?.75:1);
   state.edits[id]=null;if(state.placedBy)delete state.placedBy[id];
   if(state.rotations)delete state.rotations[voxelKey(x,y,z)];if(state.containers)delete state.containers[voxelKey(x,y,z)];
@@ -415,7 +422,7 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
   if(a.block==='door'&&(y>=worldMaxY(w)||blockAt(w,x,y+1,z)||!solid(blockAt(w,x,y-1,z))))return false;
   const inRiver=legacyRegion(x,z)&&w.tiles[z*WIDTH+x]==='water';
   const bridge=a.block==='drawbridge'&&y>=(naturalVoxelWater(w,x,z)?.surface??0);
-  if(existing||occupiedByBoat(w,x,y,z)||state.fluids?.sources[voxelKey(x,y,z)]||!a.block||!BLOCKS.includes(a.block)||(lp.bag[a.block]||0)<1||inRiver&&!bridge)return false;
+  if(existing||occupiedByBoat(w,x,y,z)||state.fluids?.sources[voxelKey(x,y,z)]||!a.block||!BLOCKS.includes(a.block)||(availableCourseMaterial(course,p.id,a.block)??lp.bag[a.block]??0)<1||inRiver&&!bridge)return false;
   if(energyOf(lp)+1e-8<cost)return tell('エネルギーが足りません。問題に正解して回復しましょう。');
   const anchor=[[x,y-1,z],[x-1,y,z],[x+1,y,z],[x,y,z-1],[x,y,z+1]];
   if(a.block==='hanging_rope'||a.block==='hanging_sign'||a.block==='chain')anchor.push([x,y+1,z]);
@@ -423,10 +430,13 @@ export function applyVoxel(w:World,p:Adventurer,a:VoxelAction,now:number,workOri
   if(!anchor.some(([bx,by,bz])=>buildingSupport(blockAt(w,bx,by,bz))))return false;
   if(Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2))return false;
   if(a.rotation!==undefined&&(!Number.isInteger(a.rotation)||a.rotation<0||a.rotation>3))return false;
-  lp.bag[a.block]=(lp.bag[a.block]||0)-1;state.edits[voxelKey(x,y,z)]=a.block;(state.placedBy??={})[voxelKey(x,y,z)]=p.id;(state.rotations??={})[voxelKey(x,y,z)]=a.rotation??0;
+  if(course)adjustCourseMaterial(course,p.id,a.block,-1);
+  else lp.bag[a.block]=(lp.bag[a.block]||0)-1;
+  state.edits[voxelKey(x,y,z)]=a.block;(state.placedBy??={})[voxelKey(x,y,z)]=p.id;(state.rotations??={})[voxelKey(x,y,z)]=a.rotation??0;
  }
  recordMachineEdit(w,x,y,z,existing,a.type==='voxel-place'?a.block!:null);
- recordSandboxEvent(w,p,{kind:a.type==='voxel-place'?'place':'break',tile:{x,y,z},block:existing??a.block,before});
+ recordLabCourseBuildingEdit(w,p.id,{x,y,z},a.type==='voxel-place'?a.block!:null,now);
+ recordSandboxEvent(w,p,{kind:a.type==='voxel-place'?'place':'break',tile:{x,y,z},block:existing??a.block,before,...(course&&a.type==='voxel-place'?{courseMaterialId:course.id}:{})});
  lp.energy=Math.round((energyOf(lp)-cost)*100)/100;p.message=a.type==='voxel-break'?(existing==='steel'?'未知の鋼材ブロックを発見しました！':'ブロックから素材を獲得しました。'):'ブロックを設置しました。';p.voxelAt=now;state.revision++;w.revision++;
  // Mining under one's feet causes a fall to the next solid floor.
  for(const q of Object.values(w.players))if(q.position3D&&!(w.creative&&q.creativeFlight)){const next=floorAt(w,Math.floor(q.position3D.x),Math.floor(q.position3D.z),playerHeight(w,q));if(next!==null&&!q.position3D.vy&&!voxelWater(w,q.position3D.x,q.position3D.z))q.position3D.y=next;}

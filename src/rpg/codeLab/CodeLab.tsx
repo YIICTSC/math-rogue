@@ -1,3 +1,4 @@
+import {EarthCourseSamplePanel} from './EarthCourseSamplePanel';
 import {toWorldXYZ} from './worldAxes';
 import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -99,6 +100,7 @@ interface Props {
   world: World;
   selfId: string;
   peerRoom: boolean;
+  sharedGameRoom?: boolean;
   roomAcceptsSubmissions: boolean;
   report?: CodeLabReport;
   initialAssignment?: string;
@@ -114,7 +116,7 @@ function download(value:unknown,name:string) {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsSubmissions,report,send,renderWorld,onClose,initialAssignment}:Props) {
+export default function CodeLab({languageMode,world,selfId,peerRoom,sharedGameRoom=peerRoom,roomAcceptsSubmissions,report,send,renderWorld,onClose,initialAssignment}:Props) {
   const language=labLanguage(languageMode), l=(words:LabWords)=>labText(words,language), t=(ja:string,en:string,kana:string)=>l(label(ja,en,kana));
   const prefs=useRpgPreferences();
   const taskForRoom=world.codeLabClass?.assignment;
@@ -132,6 +134,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [flyoutVisible,setFlyoutVisible]=useState(false);
   const [toolbar,setToolbar]=useState<'projects'|'lessons'|'samples'|'controllers'|'class'|'course'|null>(initialAssignment?'lessons':null);
   const [courseMode,setCourseMode]=useState<'race'|'coop'>('race');
+  const [courseMaterials,setCourseMaterials]=useState<'gather'|'infinite'>('gather');
   const [screen,setScreen]=useState<'edit'|'world'>('edit');
   const [tab,setTab]=useState<'blocks'|CodeLanguage>('blocks');
   const [full,setFull]=useState(false);
@@ -757,6 +760,10 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
             <b>★ {displayed.game.score}</b>
             <span>{displayed.game.outcome?t(displayed.game.outcome==='won'?'クリア':'時間切れ',displayed.game.outcome==='won'?'Complete':'Time up',displayed.game.outcome==='won'?'できた':'じかんぎれ'):
               Math.max(0,Math.ceil((displayed.game.endsAt-Date.now())/1000))+'s'}</span>
+            {displayed.game.building&&<small>
+              {t('建築目標','Building objective','けんちくの もくひょう')}{' '}
+              {displayed.game.building.width} × {displayed.game.building.depth} × {displayed.game.building.height}
+            </small>}
             {displayed.game.targets.filter(o=>!o.collected).map(o=><small key={o.name}>{o.name} · {o.cell.x}, {o.cell.y}, {o.cell.z}</small>)}
           </div>}
         </div>
@@ -870,18 +877,31 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           {LAB_SAMPLES.map((sample,index)=><li key={sample.id}><button onClick={()=>loadSample(index)}><Blocks size={16}/>{l(sample.name)}</button></li>)}
         </ul>}
         {toolbar==='course'&&<section className="code-lab-assignment">
-          <p>{t('ゲーム開始ブロックと目標物またはゴールを組み合わせ、ワールドで実行すると公開できます。',
-            'Run Game start and add targets or a goal in the live world to make a course.',
-            'ゲームを はじめる ブロックに、もくひょうか ゴールを つなごう。せかいで うごかすと こうかい できるよ。')}</p>
-          <label>{t('遊び方','Game mode','あそびかた')}
-            <select value={courseMode} onChange={event=>setCourseMode(event.target.value==='coop'?'coop':'race')}>
-              <option value="race">{t('対戦 · 各自でゴールを目指す','Race · everyone aims for the goal','たいせん · それぞれ ゴールを めざす')}</option>
-              <option value="coop">{t('協力 · 目標を全員で集める','Co-op · collect targets together','きょうりょく · みんなで もくひょうを あつめる')}</option>
+          <label>{t('建築素材','Building materials','けんちくの そざい')}
+            <select aria-label={t('建築素材','Building materials','けんちくの そざい')} value={courseMaterials} onChange={event=>setCourseMaterials(event.target.value==='infinite'?'infinite':'gather')}>
+              <option value="gather">{t('現地調達','Gather in the world','げんちで あつめる')}</option>
+              <option value="infinite">{t('無限','Unlimited','むげん')}</option>
             </select>
           </label>
-          <button disabled={!report?.game?.duration||!report.game.goal&&!report.game.targets.length||
+          <p>{t('設定は見本ゲームにも、自分で公開するゲームにも適用されます。','This setting applies to both sample games and courses you publish.','みほんゲームにも、じぶんで こうかいする ゲームにも つかわれるよ。')}</p>
+          <EarthCourseSamplePanel world={world} selfId={selfId} online={sharedGameRoom} materials={courseMaterials} t={t} send={send} onClose={onClose}/>
+          <p>{t('「ゲーム開始」の後に、目標物・到着ゴール・建築目標のいずれかをつなぎ、「ワールド」に切り替えて「実行」を押してから公開します。',
+            'Connect a target, destination or building objective after Start a game, then run it in the live world before publishing.',
+            '「ゲームを はじめる」の あとに、もくひょう・ゴール・けんちくの どれかを つなごう。せかいで うごかしてから こうかい するよ。')}</p>
+          <p>{t('建築目標は協力モード専用で、1人でも参加できます。「ゲーム開始」の制限時間内に完成を目指します。南西下の角から、東へ横、北へ奥行、上へ高さを各2〜12マスで指定します。',
+            'Building objectives use co-op and can be played solo. Finish within the time set in Start a game. From the bottom southwest corner, set the width east, depth north and height up, 2–12 blocks each.',
+            'けんちくの ゲームは きょうりょくで あそぶよ。1人でも だいじょうぶ。きめた じかんまでに つくろう。みなみにし・したの かどから、ひがし・きた・うえに 2〜12マスずつ きめよう。')}</p>
+          {report?.game?.building&&<p><b>{t('建築目標','Building objective','けんちくの もくひょう')}</b>{' '}
+            {report.game.building.width} × {report.game.building.depth} × {report.game.building.height}</p>}
+          <label>{t('遊び方','Game mode','あそびかた')}
+            <select value={report?.game?.building?'coop':courseMode} disabled={!!report?.game?.building} onChange={event=>setCourseMode(event.target.value==='coop'?'coop':'race')}>
+              <option value="race">{t('対戦 · 各自でゴールを目指す','Race · everyone aims for the goal','たいせん · それぞれ ゴールを めざす')}</option>
+              <option value="coop">{t('協力 · 全員でクリアを目指す','Co-op · work together to clear','きょうりょく · みんなで クリアを めざす')}</option>
+            </select>
+          </label>
+          <button disabled={!report?.game?.duration||!report.game.goal&&!report.game.targets.length&&!report.game.building||
             !!world.codeLabClass?.paused||!!world.codeLabCourse&&world.codeLabCourse.phase!=='finished'||!project.name.trim()}
-            onClick={()=>send({type:'code-lab',command:'course-publish',mode:courseMode,title:project.name})}>
+            onClick={()=>send({type:'code-lab',command:'course-publish',mode:report?.game?.building?'coop':courseMode,title:project.name,materials:courseMaterials})}>
             {t('ルームで公開','Publish to room','へやに こうかい')}
           </button>
           {world.codeLabCourse&&<p role="status"><span data-allow-japanese translate="no">{world.codeLabCourse.title}</span> · {t('ゲーム画面から参加できます。',

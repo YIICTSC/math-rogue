@@ -85,7 +85,7 @@ export function decodeEarthVectorTile(project:EarthProject,at:VectorTilePosition
         wrapCoordinates(geometry.coordinates);
       }
       const identity=feature.id===undefined?undefined:`${name}:${feature.id}`;
-      features.push({geometry,properties:{...tags,'earth:vector-id':identity}});
+      features.push({geometry,properties:{name:feature.properties.name,'name:ja':feature.properties['name:ja']??feature.properties.name_ja,'name:en':feature.properties['name:en']??feature.properties.name_en,...tags,'earth:vector-id':identity}});
     }
   }
   return new VectorIndex(project,{type:'FeatureCollection',features});

@@ -16,7 +16,7 @@ export type ZoneAccess='private'|'shared'|'protected';
 export type ZoneInput={name:string;left:number;right:number;front:number;back:number;access:ZoneAccess;owner?:string};
 type Zone=ZoneInput&{id:string};
 export type SandboxEvent={id:number;name:string;actor:string;kind:'place'|'break'|'device'|'storage'|'fluid'|'blueprint'|'undo';
-  tile?:{x:number;y:number;z:number};block?:string;undone?:true;before?:null};
+  tile?:{x:number;y:number;z:number};block?:string;undone?:true;before?:null;courseMaterialId?:string};
 export type SandboxState={options:Partial<Record<SandboxOption,true>>;zones:Zone[];history:SandboxEvent[];sequence:number};
 export type SandboxAction=
   | {type:'voxel-admin';command:'option';option:SandboxOption;enabled:boolean}

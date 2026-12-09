@@ -138,6 +138,7 @@ const initialValues: Partial<Record<string, LabExpr[]>>={
   message:[{kind:'value',value:'Hello, Gakuroid!'}],
   delay:[{kind:'op',name:'front',args:[]},{kind:'value',value:2}],
   gameStart:[{kind:'value',value:45}],
+  gameBuild:[{kind:'op',name:'front',args:[]},{kind:'value',value:4},{kind:'value',value:3},{kind:'value',value:3}],
 };
 function valueBlock(value:LabValue):BlockState {
   if(typeof value==='number')return numberBlock(value);
@@ -218,10 +219,22 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
       });
       const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name)||
         group==='coordinates'&&['pos','relative','y','z'].includes(name);
-      add(id,legacyDirection?'advanced':group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
+      const sockets=op.inputs.map((type,i)=>blockValue('A'+i,type));
+      const inputRows=name==='gameBuild'?{
+        ...row(op.label),
+        message1:labText(['南西下の角','Bottom southwest corner','みなみにし・したの かど'],language)+' %1',args1:[sockets[0]],
+        message2:labText(['横（東）','Width (east)','よこ（ひがし）'],language)+' %1',args2:[sockets[1]],
+        message3:labText(['奥行（北）','Depth (north)','おくゆき（きた）'],language)+' %1',args3:[sockets[2]],
+        message4:labText(['高さ（上）','Height (up)','たかさ（うえ）'],language)+' %1',args4:[sockets[3]],
+      }:row(op.label,sockets);
+      add(id,legacyDirection?'advanced':group,op.label,{...inputRows,inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
         type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'||b.type==='lab_build_material'||b.type==='lab_stock_material'||b.type.startsWith('lab_nature_')?'shadow':'block']:b}])),
-      });
+      },name==='gameBuild'?[
+        'ゲーム開始の後につなぎます。横・奥行・高さは各2〜12マス。',
+        'Connect after Start a game. Width, depth and height are 2–12 blocks each.',
+        'ゲームを はじめる ブロックの あとに つなごう。よこ・おくゆき・たかさは 2〜12マス。',
+      ]:undefined);
     }
   }
   for(const [event,title] of Object.entries(LAB_EVENTS) as [LabEvent,LabWords][]){

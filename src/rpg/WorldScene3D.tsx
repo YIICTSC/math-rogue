@@ -1,3 +1,5 @@
+import {labCourseBlockStock} from './codeLab/courseMaterials';
+import {courseBuildBox,courseCamera,courseCastSpots,courseFrame,type CourseCinematic} from './courseCinematic';
 import {RaceWorldMarkers,type RaceWorldMarker} from './createMode2/RaceWorldMarkers';
 import { sandboxAllows } from './sandboxAccess';
 import { CreatureModels } from './lifestyle/creatureModels';
@@ -79,6 +81,7 @@ export interface SceneProps {
   onEnergyRequest?:()=>void;
   hiddenActors?: string[];
   labGame?: LabGame;
+  courseCinematic?: CourseCinematic;
   inputBlocked?: boolean;
   raceOverlay?: Readonly<{
     markers:readonly RaceWorldMarker[];
@@ -93,6 +96,9 @@ export interface SceneProps {
   facing: number;
   onFacing: (n: number) => void;
   onUnavailable: () => void;
+}
+function shownBlockStock(world:World,player:World['players'][string]|undefined,block:Block) {
+  return player?(labCourseBlockStock(world,player,block,Date.now())??player.life?.bag[block]??0):0;
 }
 /** Adventure camera presentation of the authoritative grid; never maintains a second simulation. */
 export default function WorldScene3D(props: SceneProps) {
@@ -190,6 +196,12 @@ export default function WorldScene3D(props: SceneProps) {
     const targetMaterial=new THREE.MeshBasicMaterial({color:'#fff7ce'});
     const labTargets=new THREE.InstancedMesh(targetShape,targetMaterial,33);
     labTargets.count=0;labTargets.frustumCulled=false;scene.add(labTargets);
+    const unitBuildBox=new THREE.BoxGeometry(1,1,1);
+    const buildEdges=new THREE.EdgesGeometry(unitBuildBox);
+    unitBuildBox.dispose();
+    const buildLine=new THREE.LineBasicMaterial({color:'#64f7eb'});
+    const buildGuide=new THREE.LineSegments(buildEdges,buildLine);
+    buildGuide.visible=false;scene.add(buildGuide);
     let displayedGame:LabGame|undefined;
     let shownBlueprint:BlueprintPreview|null=null,previewRevision=-1;
     const terrain = new THREE.Group(),
@@ -888,7 +900,11 @@ export default function WorldScene3D(props: SceneProps) {
       model: ProtagonistModel; fallback?: THREE.Sprite; image?: string;
       target: THREE.Vector3; strideUntil: number;
     }>();
-    function updateRemoteAvatars(w: World, self: World['players'][string], time: number, dt: number, smooth: number) {
+    const warmup=(model:ProtagonistModel,elapsed:number|undefined)=>{
+      (model as ProtagonistModel&{setCourseWarmup?:(seconds:number|undefined)=>void}).setCourseWarmup?.(elapsed);
+    };
+    function updateRemoteAvatars(w: World, self: World['players'][string], time: number, dt: number, smooth: number,
+      cast:ReturnType<typeof courseCastSpots>|undefined, warmupElapsed:number|undefined, castEye:THREE.Vector3|undefined) {
       const reduced = options.current.reducedMotion;
       const present = new Set<string>();
       const models: string[] = [];
@@ -921,7 +937,13 @@ export default function WorldScene3D(props: SceneProps) {
         model.root.position.lerp(target, smooth);
         const id = rpgProtagonist(peer.profile, !!peer.hero);
         model.set(id);
-        const visible = Math.hypot(x - selfX, z - selfZ) > .5;
+        const spot=cast?.get(peer.id);
+        if(spot){
+          model.root.position.set(spot.x,spot.y,spot.z);
+          if(castEye)model.root.rotation.y=Math.atan2(castEye.x-spot.x,castEye.z-spot.z);
+        }
+        warmup(model,spot?warmupElapsed:undefined);
+        const visible = !!spot||Math.hypot(x - selfX, z - selfZ) > .5;
         model.root.visible = visible && model.ready;
         if (model.root.visible && id) {
           models.push(id);
@@ -1158,6 +1180,26 @@ export default function WorldScene3D(props: SceneProps) {
     if(!trialCamera)renderer.domElement.addEventListener("pointercancel", end);
     if(!trialCamera)renderer.domElement.addEventListener("lostpointercapture", end);
     let lastTarget="";
+    const originalCamera=new THREE.Vector3();
+    let wasOpening=false;
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cinematicClearance=(w:World,p:THREE.Vector3)=>{
+      // Probe the actual surface below the camera, including the four near-plane corners.
+      let floor=-Infinity;
+      for(const [x,z] of [[0,0],[.5,.5],[.5,-.5],[-.5,.5],[-.5,-.5]]){
+        const xx=p.x+x,zz=p.z+z;
+        floor=Math.max(floor,terrainHeight(w,Math.floor(xx),Math.floor(zz)),voxelWater(w,xx,zz,p.y)?.surface??-Infinity);
+      }
+      for(const box of buildingColliders)if(p.x>box.min.x-.5&&p.x<box.max.x+.5&&p.z>box.min.z-.5&&p.z<box.max.z+.5)floor=Math.max(floor,box.max.y);
+      let height=Math.max(p.y,floor+1.3);
+      // A player-built overhang may not be part of the natural height map.
+      for(let lift=0;lift<16;lift++,height++){
+        if(![[0,0],[.42,.42],[.42,-.42],[-.42,.42],[-.42,-.42]].some(([x,z])=>
+          solid(blockAt(w,Math.floor(p.x+x),Math.floor(height),Math.floor(p.z+z)))||
+          solid(blockAt(w,Math.floor(p.x+x),Math.floor(height-.35),Math.floor(p.z+z)))))break;
+      }
+      return height;
+    };
     const draw = (time: number) => {
       if (disposed) return;
       if (locked() && lookBlocked()) unlock();
@@ -1200,13 +1242,42 @@ export default function WorldScene3D(props: SceneProps) {
         labTargets.instanceMatrix.needsUpdate=true;
         if(labTargets.instanceColor)labTargets.instanceColor.needsUpdate=true;
       }
+      const intro=latest.current.courseCinematic;
+      const opening=courseFrame(intro,Date.now());
+      const fixed=options.current.reducedMotion||reducedMotion.matches;
+      const castShot=opening?.shot==='cast'&&!fixed;
+      if(wasOpening)camera.position.copy(originalCamera);
+      wasOpening=!!opening;
+      if(opening){
+        renderer.domElement.dataset.courseShot=opening.shot;
+        renderer.domElement.dataset.courseCameraMotion=fixed?'fixed':'cinematic';
+      }else{
+        delete renderer.domElement.dataset.courseShot;
+        delete renderer.domElement.dataset.courseCameraMotion;
+      }
+      const area=courseBuildBox(latest.current.labGame)??(opening?courseBuildBox(intro?.course):undefined);
+      buildGuide.visible=!!area&&!latest.current.labGame?.outcome;
+      if(area){
+        buildGuide.position.set(area.center.x,area.center.y+.018,area.center.z);
+        buildGuide.scale.set(area.max.x-area.min.x,area.max.y-area.min.y,area.max.z-area.min.z);
+      }
+      if(buildGuide.visible)renderer.domElement.dataset.courseBuildingGuide='visible';
+      else delete renderer.domElement.dataset.courseBuildingGuide;
+      let cinematicFov:number|undefined;
       let headlightPose:ReturnType<typeof roadVehiclePose>|undefined;
       if (a) {
         const roadNow=Date.now();
         const roadRider=w.roadVehicle?.riderId===a.id?roadVehiclePose(w.roadVehicle,roadNow,options.current.reducedMotion):undefined;
         const focusPoint=new THREE.Vector3(a.position3D?.x??a.x,a.position3D?.y??0,a.position3D?.z??a.y);
+        const asPoint=(p:typeof a)=>({x:p.position3D?.x??p.x+.5,y:playerHeight(w,p),z:p.position3D?.z??p.y+.5});
+        const selfPoint=asPoint(a);
+        const party=intro&&opening?Object.values(w.players).filter(p=>p.id!==a.id&&!p.spectator&&!p.life?.indoors&&
+          !roadCarHidesRider(w,p.id)&&Object.hasOwn(intro.course.players,p.id)).map(p=>({id:p.id,point:asPoint(p)})):[];
+        const cast=castShot?courseCastSpots([{id:a.id,point:selfPoint},...party.filter(({point})=>Math.hypot(point.x-selfPoint.x,point.z-selfPoint.z)<18)]):undefined;
+        const cinematic=opening&&intro?courseCamera(opening,intro,selfPoint,cast?Array.from(cast.values()).slice(1):party.map(p=>p.point),camera.aspect,fixed):undefined;
+        const sceneFocus=cinematic?cinematic.aim:focusPoint;
         if(atlas){
-          atlas.update(w,focusPoint.x,focusPoint.z);
+          atlas.update(w,sceneFocus.x,sceneFocus.z);
           renderer.domElement.dataset.earthMeshes=String(atlas.stats.meshes);
           renderer.domElement.dataset.earthFaces=String(atlas.stats.faces);
         }
@@ -1251,11 +1322,11 @@ export default function WorldScene3D(props: SceneProps) {
             )
             .join("|");
         }
-        const nextKey = w.earthProject?[activeEarthChunks(w)?.revision,w.voxels?.revision,Math.floor(focusPoint.x/8),Math.floor(focusPoint.z/8)].join(':')
-          : `${w.voxelRooms?.map(r=>r.revision).join(',')||''}:${w.voxels?.revision||0}:${Math.floor((a.position3D?.x??a.x) / 4)}:${Math.floor((a.position3D?.z??a.y) / 4)}:${w.city?.revision || 0}:${w.life.houses.length}:${resourceStamp}:${farmStamp}:${Math.floor(w.life.time / (Object.values(w.farm?.people||{}).some(f=>f.pets.some(p=>w.voxelRooms?.some(r=>r.id===p.homeId)))?2:8))}`;
+        const nextKey = w.earthProject?[activeEarthChunks(w)?.revision,w.voxels?.revision,Math.floor(sceneFocus.x/8),Math.floor(sceneFocus.z/8)].join(':')
+          : `${w.voxelRooms?.map(r=>r.revision).join(',')||''}:${w.voxels?.revision||0}:${Math.floor(sceneFocus.x / 4)}:${Math.floor(sceneFocus.z / 4)}:${w.city?.revision || 0}:${w.life.houses.length}:${resourceStamp}:${farmStamp}:${Math.floor(w.life.time / (Object.values(w.farm?.people||{}).some(f=>f.pets.some(p=>w.voxelRooms?.some(r=>r.id===p.homeId)))?2:8))}`;
         if (nextKey !== key) {
           key = nextKey;
-          rebuild(w, Math.floor(a.position3D?.x??a.x), Math.floor(a.position3D?.z??a.y));
+          rebuild(w, Math.floor(sceneFocus.x), Math.floor(sceneFocus.z));
         }
         // Device motion changes its nearby instance without rebuilding the terrain mesh.
         for (const mesh of voxelGroup.children) {
@@ -1295,7 +1366,7 @@ export default function WorldScene3D(props: SceneProps) {
           updateActors(w);
         }
         const smooth = options.current.reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
-        updateRemoteAvatars(w, a, time, dt, smooth);
+
         const third=thirdRef.current&&latest.current.presentation!=='conversation';
         const focus=new THREE.Vector3(roadRider?.x??a.position3D?.x??a.x+.5,(roadRider?.y??playerHeight(w,a))+EYE_HEIGHT+(third?.45:0),roadRider?.z??a.position3D?.z??a.y+.5);
         yaw += shortestTurn(yaw, compassAngle(latest.current.facing)) * smooth;
@@ -1328,6 +1399,23 @@ export default function WorldScene3D(props: SceneProps) {
           renderer.domElement.dataset.labCameraDistance=camera.position.distanceTo(new THREE.Vector3(aim.x,aim.y,aim.z)).toFixed(2);
           renderer.domElement.dataset.labCameraTarget='player';
         }
+        if(cinematic){
+          originalCamera.copy(camera.position);
+          const aim=new THREE.Vector3(cinematic.aim.x,cinematic.aim.y,cinematic.aim.z);
+          const eye=new THREE.Vector3(cinematic.position.x,cinematic.position.y,cinematic.position.z);
+          eye.y=cinematicClearance(w,eye);
+          const offset=eye.clone().sub(aim),length=offset.length();
+          if(length>1&&(opening?.shot==='cast'||opening?.shot==='ready')){
+            // Keep close shots in front of intervening terrain; if the subject is
+            // itself near a collider, lift the eye rather than clip into it.
+            const clear=cameraBoom(w,aim,offset.divideScalar(length),length,buildingColliders);
+            if(clear>2&&clear<length){eye.copy(aim).addScaledVector(offset,clear);eye.y=cinematicClearance(w,eye);}
+            else if(clear<=2)eye.y=Math.max(eye.y,aim.y+3);
+          }
+          camera.position.copy(eye);camera.lookAt(aim);cinematicFov=cinematic.fov;
+          renderer.domElement.dataset.courseCameraAim=[aim.x,aim.y,aim.z].map(n=>n.toFixed(2)).join(',');
+        }else delete renderer.domElement.dataset.courseCameraAim;
+        updateRemoteAvatars(w,a,time,dt,smooth,cast,castShot?opening?.elapsed:undefined,cast?camera.position:undefined);
         const stepX=focus.x-previousActor.x,stepZ=focus.z-previousActor.z;
         const distance=Math.hypot(stepX,stepZ);
         const relocate=!actorReady||distance>3;
@@ -1345,11 +1433,13 @@ export default function WorldScene3D(props: SceneProps) {
         if(relocate)avatar.root.position.copy(feet);
         else avatar.root.position.lerp(feet,smooth);
         actorReady=true;
-        avatar.root.visible=third&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors&&!roadCarHidesRider(w,a.id);
+        avatar.root.visible=(third||!!cinematic)&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors&&!roadCarHidesRider(w,a.id);
         const reduced=options.current.reducedMotion,airborne=!!a.position3D?.vy;
         const motion=reduced?'Idle':work?.kind==='mine'?'Mine':work?.kind==='build'?'Build':airborne?'Jump':moving?'Walk':'Idle';
         avatar.update(time/1000,moving?1:0,airborne,reduced,work?{kind:work.kind,progress:Math.max(0,age)/(work.kind==='mine'?580:500)}:undefined);
         protagonist.set(rpgProtagonist(a.profile,!!a.hero));protagonist.root.position.copy(avatar.root.position);protagonist.root.rotation.copy(avatar.root.rotation);
+        if(cast)protagonist.root.rotation.y=Math.atan2(camera.position.x-feet.x,camera.position.z-feet.z);
+        warmup(protagonist,castShot?opening?.elapsed:undefined);
         protagonist.update(dt,motion,reduced,work?.at);
         protagonist.root.visible=avatar.root.visible&&protagonist.ready;if(protagonist.ready)avatar.root.visible=false;
         renderer.domElement.dataset.protagonist=protagonist.root.userData.protagonist||'';renderer.domElement.dataset.protagonistReady=String(protagonist.ready);
@@ -1450,14 +1540,14 @@ export default function WorldScene3D(props: SceneProps) {
       sun.intensity = underground?.08:phase === 3 ? .35 : phase===2?1.6:2.1;
       sun.color.set(phase===3?"#a7bce8":phase===2?"#ffc58e":"#fff0cc");
       hemisphere.intensity=underground?.18:phase===3?.55:1.65;
-      camera.fov = trialCamera?65:72 / options.current.zoom;
+      camera.fov = cinematicFov??(trialCamera?65:72 / options.current.zoom);
       camera.updateProjectionMatrix();
       models.update(Math.min(.1,(time-last)/1000||.016),options.current.reducedMotion);animatedWater.update(options.current.reducedMotion?0:time/1000);
       renderer.domElement.dataset.workshopModels=String(construction.readyShapes);renderer.domElement.dataset.eyeHeight=String(EYE_HEIGHT);renderer.domElement.dataset.pitch=String(buildRef.current.pitch);renderer.domElement.dataset.facing=String(latest.current.facing);renderer.domElement.dataset.cameraY=String(camera.position.y);renderer.domElement.dataset.artStyle='storybook-fantasy';renderer.domElement.dataset.blenderModels=String(models.ready?models.group.userData.models:0);renderer.domElement.dataset.blenderAnimations=String(models.group.userData.animations||0);
       outline.visible=false;ghost.visible=false;
       if(buildRef.current.building){ray.setFromCamera(new THREE.Vector2(0,0),camera);const h=buildHit(w);let t:{block:TerrainBlock;cost:number}|null=null;
         if(h){outline.position.set(h.x+.5,h.y+.5,h.z+.5);outline.visible=true;t={block:h.block,cost:miningCost(h.block,w.players[latest.current.selfId],w)};
-          if(!buildRef.current.panel){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&voxelWorldReady(w,x,z)&&y>worldMinY(w)&&y<=worldMaxY(w)&&(w.players[latest.current.selfId].life?.bag[chosen]||0)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
+          if(!buildRef.current.panel){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&voxelWorldReady(w,x,z)&&y>worldMinY(w)&&y<=worldMaxY(w)&&shownBlockStock(w,w.players[latest.current.selfId],chosen)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
         const k=t?t.block+':'+t.cost:'';if(k!==lastTarget){lastTarget=k;setTarget(t);}}
 
       windClock.value=options.current.reducedMotion?0:time/1000;
@@ -1493,7 +1583,7 @@ export default function WorldScene3D(props: SceneProps) {
       roadCarModel.dispose();earthLighting?.dispose();
       creatures.dispose();
       gakuroids.dispose();
-      labTargets.dispose();targetMaterial.dispose();targetShape.dispose();
+      labTargets.dispose();targetMaterial.dispose();targetShape.dispose();buildEdges.dispose();buildLine.dispose();
       lockTarget.current = null;
       document.removeEventListener('pointerlockchange', lockChanged);
       document.removeEventListener('mousemove', lockedLook);
@@ -1565,7 +1655,7 @@ export default function WorldScene3D(props: SceneProps) {
     }}/ >}{building&&<div className="rpg-voxel-dock" data-palette-open={paletteOpen} onPointerDown={e=>e.stopPropagation()}>
     <div className="rpg-voxel-palette" id={paletteId}>
     <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {feet.toFixed(1)}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...buildTap(()=>setEditSlot(!editSlot))}>⚙</button></header>
-    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}>{blockIcon(b)}<small>{sandboxItemName(b,props.languageMode)}</small><b>{me?.life?.bag[b]||0}</b></button>)}</div>
+    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}>{blockIcon(b)}<small>{sandboxItemName(b,props.languageMode)}</small><b>{shownBlockStock(props.world,me,b)===Infinity?'∞':shownBlockStock(props.world,me,b)}</b></button>)}</div>
     <div className="rpg-workshop-actions"><button {...buildTap(()=>setEditSlot(true))}>{text("建築工房")}</button><button {...buildTap(()=>command('inspect'))}>{L('調べる','Inspect','しらべる')} <kbd>F</kbd></button><button aria-label={text("建材を回転")} {...buildTap(()=>setRotation(r=>(r+1)%4))}>↻ {rotation*90}°</button></div>
     {me?.life && (me.life.bag.bucket || me.life.bag.water_bucket || me.life.bag.lava_bucket) ? <div className="rpg-workshop-actions">
       {!!me.life.bag.bucket && <button {...buildTap(()=>command('scoop'))}>{L('くむ','Fill bucket','くむ')}</button>}
@@ -1588,7 +1678,7 @@ export default function WorldScene3D(props: SceneProps) {
       <FlightVerticalButton className="rpg-voxel-dive" label={L('下降','Descend','かこう')} disabled={props.inputBlocked||editSlot||!!showDevice} onStep={()=>props.onVoxelAction?.({type:'voxel-dive'})}>↓</FlightVerticalButton></>:<><button aria-label={L('ジャンプ・浮上','Jump / Swim up','ジャンプ・うきあがる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button>
       <button className="rpg-voxel-dive" aria-label={L('潜る','Dive','もぐる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button></>}
       <button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button>
-      <button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&(me.life?.bag[selected]||0)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>
+      <button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&shownBlockStock(props.world,me,selected)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>
     </div>
   </div>}
   </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={preview=>{setBlueprint(preview);if(preview)setPaletteOpen(true);}} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>

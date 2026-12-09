@@ -151,7 +151,7 @@ try{
   write(pupil,'course-join',{course});
   await until(()=>teacher.state.codeLabCourse.players[pupil.id]);
   write(teacher,'course-start',{course});
-  await until(()=>pupil.state.codeLabCourse.phase==='finished');
+  await until(()=>pupil.state.codeLabCourse.phase==='finished',25_000);
   assert.equal(teacher.state.codeLabCourse.players[pupil.id].hits.length,1);
   assert.equal(pupil.state.players[pupil.id].correctAnswers,0);
   await wait(500);

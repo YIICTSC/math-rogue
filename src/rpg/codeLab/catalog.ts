@@ -166,6 +166,7 @@ export const LAB_CATALOG = {
   },
   game: {
     gameStart: op(['ゲーム開始（制限秒）', 'Start a game (seconds)', 'ゲームを はじめる（びょう）'], ['number']),
+    gameBuild: op(['指定サイズの建物をたてよう', 'Build to the specified dimensions', 'きめられた おおきさの たてものを つくろう'], ['position','number','number','number']),
     gameEnd: op(['ゲーム終了（成功？）', 'End the game (success?)', 'ゲームを おえる（せいこう？）'], ['boolean']),
     score: op(['得点', 'Game score', 'とくてん'], [], 'number'),
     setScore: op(['得点を設定', 'Set game score', 'とくてんを きめる'], ['number']),

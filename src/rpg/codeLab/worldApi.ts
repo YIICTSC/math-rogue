@@ -1,3 +1,4 @@
+import { activeCourseMaterials, availableCourseMaterial } from './courseMaterials';
 import {fromWorldXYZ,toWorldXYZ} from './worldAxes';
 import type { Adventurer, World } from '../engine';
 import { activityBusy } from '../activities';
@@ -55,12 +56,14 @@ export interface CodeLabAgent {
 }
 export type LabGameTarget = { cell: LabPosition; name: string; collected?: true };
 export type LabGameNpc = { cell:LabPosition; name:string; dialogue:string };
+export type LabBuildingGoal = {origin:LabPosition;width:number;depth:number;height:number};
 export interface LabGame {
   endsAt: number;
   score: number;
   outcome: '' | 'won' | 'lost';
   targets: LabGameTarget[];
   goal?: LabPosition;
+  building?: LabBuildingGoal;
   duration?: number;
   requiredScore?:number;
   npcs?:LabGameNpc[];
@@ -208,9 +211,10 @@ export class LabWorld {
     if(!what&&wasMachineOwnedByOther(world,cell,p.id))labError('protected');
     const current=blockAt(world,cell.x,cell.y,cell.z);
     const bag=lifePlayer(p).bag;
+    const course=activeCourseMaterials(world,p,now);
     if(what&&current)labError('blocked',current);
     if(!what&&!current)labError('empty');
-    if(what&&!(bag[what]??0))labError('materials',what);
+    if(what&&!(availableCourseMaterial(course,p.id,what)??bag[what]??0))labError('materials',what);
     const need=what?voxelPlaceCost(world,p):current?miningCost(current,p,world):0;
     if(energyOf(p.life)+1e-8<need)labError('energy');
     const agent=this.agent;
@@ -224,7 +228,7 @@ export class LabWorld {
       this.breaks.add(cellKey(cell));
       this.placements.delete(cellKey(cell));
     }
-    if(world.creative)fillCreativeStock(p,Boolean(world.codeLabClassroom||world.codeLabPractice));
+    if(world.creative&&!course)fillCreativeStock(p,Boolean(world.codeLabClassroom||world.codeLabPractice));
     this.commit(world);
     this.setPose(what?'build':'mine',now,what);
   }
@@ -242,7 +246,9 @@ export class LabWorld {
     const block=this.material(id);
     const targets=cells.filter(cell=>replace===undefined||blockAt(this.world,cell.x,cell.y,cell.z)===replace);
     if(targets.length+this.placements.size>LAB_LIMITS.buildCells)labError('limit');
-    if(!this.world.creative&&(this.owner.life?.bag[block]??0)<targets.length)labError('materials',block);
+    const world=this.world,p=this.owner;
+    const stock=availableCourseMaterial(activeCourseMaterials(world,p,vm.now),p.id,block);
+    if((stock!==undefined||!world.creative)&&(stock??p.life?.bag[block]??0)<targets.length)labError('materials',block);
     // Check the whole target set for permissions before making any edits.
     for(const cell of targets){this.requireCell(cell,true);if(protectedVoxel(this.world,cell.x,cell.z))labError('protected');}
     let waiting=targets;
@@ -520,7 +526,12 @@ export class LabWorld {
           return null;
         })();
       }
-      case 'bag': return materialItem(text())?p.life?.bag[text() as VoxelItem]??0:0;
+      case 'bag': {
+        const item=text();
+        if(!materialItem(item))return 0;
+        const stock=availableCourseMaterial(activeCourseMaterials(world,p,vm.now),p.id,item);
+        return stock===Infinity?Number.MAX_SAFE_INTEGER:stock??p.life?.bag[item]??0;
+      }
       case 'deposit':
       case 'withdraw': return this.storage(pos(),text(1),n(2),name==='deposit',vm);
       case 'playerCell': return gridCell(this.playerPosition);
@@ -727,6 +738,14 @@ export class LabWorld {
       case 'gameStart': {
         const duration=count(n(),1,3600);
         this.game={duration,endsAt:vm.now+duration*1000,score:0,outcome:'',targets:[]};return null;
+      }
+      case 'gameBuild': {
+        if(!this.game)labError('notReady');
+        const [width,depth,height]=[n(1),n(2),n(3)];
+        if(![width,depth,height].every(value=>Number.isInteger(value)&&value>=2&&value<=12))labError('limit');
+        const origin=this.requireCell(pos(),true);
+        this.requireCell({x:origin.x+width-1,y:origin.y+height-1,z:origin.z-depth+1},true);
+        this.game.building={origin,width,depth,height};return null;
       }
       case 'gameEnd':
         if(!this.game)labError('notReady');

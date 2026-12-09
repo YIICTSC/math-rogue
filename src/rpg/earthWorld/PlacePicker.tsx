@@ -2,9 +2,10 @@ import React,{useEffect,useRef,useState} from 'react';
 import type {LanguageMode} from '../../types';
 import {copy} from '../town/catalog';
 import {mapLinkCoordinates,searchPlaces} from './providers/places.mjs';
-export default function PlacePicker({languageMode,offline,disabled,onSelect,worldwide=false}:{languageMode:LanguageMode;offline:boolean;disabled:boolean;onSelect:(lat:number,lon:number,name?:string)=>void;worldwide?:boolean}){
+export default function PlacePicker({languageMode,offline,disabled,onSelect,worldwide=false,query,onQueryChange}:{languageMode:LanguageMode;offline:boolean;disabled:boolean;onSelect:(lat:number,lon:number,name?:string)=>void;worldwide?:boolean;query?:string;onQueryChange?:(query:string)=>void}){
  const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
- const [q,setQ]=useState(''),[results,setResults]=useState<{name:string;lat:number;lon:number}[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [localQuery,setLocalQuery]=useState(''),[results,setResults]=useState<{name:string;lat:number;lon:number}[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const q=query??localQuery;
  const [world,setWorld]=useState(false);
  const controller=useRef<AbortController|null>(null);useEffect(()=>()=>controller.current?.abort(),[]);
  const search=async()=>{
@@ -27,7 +28,7 @@ export default function PlacePicker({languageMode,offline,disabled,onSelect,worl
          <option value="japan">{L('日本','Japan','にほん')}</option><option value="world">{L('世界','World','せかい')}</option>
        </select>
      </label>}
-     <label>{L('地名・施設名','Place or landmark','ちめい・しせつめい')}<input value={q} maxLength={400} onChange={e=>setQ(e.target.value)} /></label>
+     <label>{L('地名・施設名','Place or landmark','ちめい・しせつめい')}<input value={q} maxLength={400} onChange={e=>(onQueryChange??setLocalQuery)(e.target.value)} /></label>
      <button disabled={disabled||busy||offline||q.trim().length<2||q.trim().length>80}>{L('地名検索','Search places','ちめいけんさく')}</button>
      <button type="button" disabled={disabled||busy||!q} onClick={()=>{
        try{const p=mapLinkCoordinates(q);onSelect(p.lat,p.lon);setMessage('');}
