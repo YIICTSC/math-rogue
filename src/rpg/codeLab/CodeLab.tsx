@@ -21,6 +21,7 @@ import ClassroomLayoutPanel from './ClassroomLayoutPanel';
 import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import LabMaterialPicker from './LabMaterialPicker';
+import CoordinateIntro from './CoordinateIntro';
 import { labMaterialPickEvent, type LabMaterialField, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
@@ -117,6 +118,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const teacher=canTeachCodeLab(world,selfId);
   const assignment=taskForRoom&&(!taskForRoom.recipients||taskForRoom.recipients.includes(selfId))?taskForRoom:undefined;
   const classroomLesson=assignment?resolveClassroomLesson(assignment):undefined;
+  const isCoordinateLesson=(item?:LabLesson)=>!!item&&(item.id===LAB_WORLD_FLOOR_LESSON.id||
+    item.id===classroomLesson?.id&&assignment?.lesson===LAB_WORLD_FLOOR_LESSON.id);
   const findLesson=(id:string|undefined)=>classroomLesson?.id===id?classroomLesson:LAB_LESSONS.find(row=>row.id===id);
   const [projects,setProjects]=useState<LabProject[]>(initialProjects);
   const [project,setProject]=useState(()=>projects[0]??newLabProject(t('はじめてのプログラム','My first program','はじめての プログラム'),programWorkspace(starter)));
@@ -131,6 +134,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [full,setFull]=useState(false);
   const [mode,setMode]=useState<'preview'|'live'>('preview');
   const [lesson,setLesson]=useState<LabLesson|undefined>(()=>findLesson(project.lesson));
+  const [coordinateIntro,setCoordinateIntro]=useState<'start'|'review'|null>(
+    ()=>isCoordinateLesson(lesson)?'start':null);
   const [level,setLevel]=useState(1);
   const [fixture,setFixture]=useState<LessonFixture|undefined>(lesson?.fixture);
   const [preview,setPreview]=useState<World>();
@@ -493,16 +498,18 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     install({...fresh,lesson:item.id,description:l(item.goal)});
     setManagedId('');
     setLesson(item);setFixture(item.fixture);setMode('preview');resetTrial(item.fixture,item);
+    setCoordinateIntro(isCoordinateLesson(item)?'start':null);
   };
   const loadSample=(index:number)=>{
     const sample=LAB_SAMPLES[index];
     install(newLabProject(l(sample.name),programWorkspace(sample.program)));
-    setLesson(undefined);setFixture(sample.fixture);setMode('preview');resetTrial(sample.fixture,null);
+    setLesson(undefined);setCoordinateIntro(null);setFixture(sample.fixture);setMode('preview');resetTrial(sample.fixture,null);
   };
   const openProject=(doc:LabProject)=>{
     install(doc);
     const row=findLesson(doc.lesson);
     setLesson(row);setFixture(row?.fixture);
+    setCoordinateIntro(isCoordinateLesson(row)?'start':null);
     if(row){setMode('preview');resetTrial(row.fixture,row);}
     else {sim.current=undefined;setPreview(undefined);setPreviewReport(undefined);}
   };
@@ -583,7 +590,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
   return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}${toolbar?' code-lab-modal-open':''}`} role="dialog" aria-modal="true"
-    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else if(!exitChat&&!celebration&&!materialField)goBack();}}}>
+    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else if(!exitChat&&!celebration&&!materialField&&!coordinateIntro)goBack();}}}>
     <header className="code-lab-header">
       <button ref={focusRef} onClick={goBack}><ArrowLeft size={18}/>{t('ゲームへ','Back to world','ゲームへ')}</button>
       <div className="code-lab-brand"><img src={gakuroidPortrait()} alt=""/><div><h1 id="code-lab-title">Code Lab</h1><input maxLength={72}
@@ -616,7 +623,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     </div>
     {lesson&&<div className="code-lab-lesson">
       <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
-      {lesson.id===LAB_WORLD_FLOOR_LESSON.id&&<figure className="code-lab-xyz-guide">
+      {isCoordinateLesson(lesson)&&<figure className="code-lab-xyz-guide">
         <svg viewBox="0 0 142 74" aria-hidden="true" focusable="false">
           <path d="M36 40H116L100 60H20Z" fill="#9b774e" stroke="#fff0c0"/>
           <path d="M56 40L40 60M76 40L60 60M96 40L80 60M28 50H108" stroke="#fff0c0" opacity=".8"/>
@@ -634,6 +641,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           <span>{t('Y：高さ・上へ','Y: height · up','Y：たかさ・うえへ')}</span>
           <span>{t('Z：奥行き・南へ','Z: depth · south','Z：おくゆき・みなみへ')}</span>
         </figcaption>
+        <button type="button" onClick={()=>setCoordinateIntro('review')}>{t('XYZの図解を見る','Review the XYZ guide','XYZ の ずを みる')}</button>
       </figure>}
       <details><summary>{t('ヒント','Hint','ヒント')}</summary><p>{l(lesson.hint)}</p></details>
       {managed&&preview&&lessonPassed(lesson,preview,selfId,previewReport)&&<button onClick={()=>{
@@ -952,6 +960,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         {visibleError&&<p role="alert">{l(errors[visibleError.code]??errors.program)} {visibleError.detail}</p>}
       </section>
     </div>}
+    {coordinateIntro&&<CoordinateIntro languageMode={languageMode} review={coordinateIntro==='review'}
+      onClose={()=>setCoordinateIntro(null)}/>}
     {materialField&&<LabMaterialPicker languageMode={languageMode} field={materialField}
       onClose={()=>setMaterialField(undefined)} onSelect={value=>{
         if(materialField.getSourceBlock()?.workspace===workspace.current)materialField.setValue(value);

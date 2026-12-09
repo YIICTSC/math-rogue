@@ -121,6 +121,37 @@ try{
   await menu.getByRole('button',{name:'黄色い羊毛',exact:true}).tap();
   await btn(phone,'JavaScript').tap();
   assert.match(await phone.getByLabel('JavaScript',{exact:true}).inputValue(),/lab\.select\("yellowwool"\)/);
+  for(const [device,viewport,touch] of [
+    ['pc',{width:1200,height:800},false],
+    ['phone',{width:390,height:844},true],
+    ['landscape',{width:844,height:390},true],
+  ]){
+    const page=await browser.newPage({viewport,hasTouch:touch,isMobile:touch});
+    page.on('pageerror',error=>errors.push(error.message));
+    const hit=control=>touch?control.tap():control.click();
+    await page.goto(url);
+    const intro=page.getByRole('dialog',{name:'XYZは、場所を表す3つの数字',exact:true});
+    await hit(btn(page,'教材'));
+    await hit(page.getByRole('button',{name:/はじめの一歩/}));
+    assert.equal(await intro.count(),0,'direction-only lesson has no XYZ pop-up');
+    await hit(btn(page,'教材'));
+    await hit(btn(page,'2'));
+    await hit(page.getByRole('button',{name:/作業小屋の床：世界のXYZ/}));
+    await intro.waitFor();
+    const starts=btn(intro,'教材を始める');
+    await intro.getByText(/東へ2、上へ1、南へ1/).waitFor();
+    assert(await intro.evaluate(node=>{
+      const r=node.getBoundingClientRect();
+      return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;
+    }));
+    await page.screenshot({path:join(output,'xyz-intro-'+device+'.png')});
+    await hit(starts);
+    await intro.waitFor({state:'detached'});
+    await hit(btn(page,'XYZの図解を見る'));
+    await hit(btn(intro,'教材に戻る'));
+    await intro.waitFor({state:'detached'});
+    await page.close();
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS one-click live readiness with numeric chat, touch palette add, pinch both directions, repeat/next, simulation daylight toggle and material round-trip');
 }finally{await browser?.close();await server.close();}
