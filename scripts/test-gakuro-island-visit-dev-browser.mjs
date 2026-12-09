@@ -110,7 +110,7 @@ try{
  await g('[data-visit-code-input]').fill(code);await guest.hit(g('[data-visit-request]'));await guest.at('waiting');
  assert.equal(await g('[data-visit-map]').count(),0);
  assert.equal(await g('[data-visit-garden]').count(),0);
- assert.equal(await g('[data-visit-supper]').count(),0);
+ assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);
  await host.hit(h('[data-visit-approve]'));await guest.at('view');
  await g('[data-visit-map]').waitFor();assert(await g('[data-visit-map] rect').count()>0);
  assert.doesNotMatch(await guest.panel.innerText(),/ひなた島|ホストのみ/);
@@ -148,32 +148,45 @@ try{
   assert.equal(await g('[data-visit-supper] [data-visit-fish-count="0"]').count(),2);
   assert(await g('[data-visit-cook]').isDisabled());
   await g('[data-visit-supper]').screenshot({path:join(output,'island-shared-supper-phone.png')});
+  await g('[data-visit-survey="0"]').waitFor();
+  const surveyButton=(scope,i,a)=>scope(`[data-visit-survey-spot="${i}"] [data-visit-survey-act="${a}"]`);
+  const surveySpot=(scope,rev,i,state)=>scope(`[data-visit-survey="${rev}"] [data-visit-survey-spot="${i}"][data-survey-state="${state}"]`);
+  await host.hit(surveyButton(h,0,'inspect'));await surveySpot(g,1,0,'wings').waitFor();
+  await guest.hit(surveyButton(g,0,'dig'));await g('[data-visit-survey] [role=status]').filter({hasText:'Try the other tool'}).waitFor();
+  await guest.hit(surveyButton(g,0,'net'));await surveySpot(h,2,0,'butterfly').waitFor();
+  await guest.hit(surveyButton(g,3,'inspect'));await surveySpot(h,3,3,'shine').waitFor();
+  await h('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-pc.png')});
+  await host.hit(surveyButton(h,3,'dig'));await surveySpot(g,4,3,'shell').waitFor();
+  await g('[data-visit-survey] [data-visit-finds="2"]').waitFor();
+  await g('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-phone.png')});
  }else {
   assert.equal(await g('[data-visit-gifts]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);
  }
  await guest.p.evaluate(()=>window.visitSockets.at(-1).close());await guest.at('offline');
  await guest.hit(g('[data-visit-resume]'));await guest.at('view');
- if(gardenProof){await g('[data-visit-garden="3"]').waitFor();await g('[data-visit-gift-count="2"]').waitFor();await g('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();}
+ if(gardenProof){await g('[data-visit-garden="3"]').waitFor();await g('[data-visit-gift-count="2"]').waitFor();await g('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();await g('[data-visit-survey="4"] [data-visit-finds="2"]').waitFor();}
  await host.p.evaluate(()=>window.visitSockets.at(-1).close());await host.at('offline');await guest.at('paused');
- assert.equal(await g('[data-visit-map]').count(),0);assert.equal(await g('[data-visit-garden]').count(),0);assert.equal(await g('[data-visit-supper]').count(),0);
+ assert.equal(await g('[data-visit-map]').count(),0);assert.equal(await g('[data-visit-garden]').count(),0);assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);
  await host.hit(h('[data-visit-resume]'));await host.at('host');await guest.at('view');
  await host.hit(h('[data-visit-remove]'));await guest.at('closed');assert.equal(await g('[data-visit-map]').count(),0);
  await host.hit(h('[data-visit-close]'));await host.at('closed');
  await g('[data-visit-code-input]').fill(code);await guest.hit(g('[data-visit-request]'));await guest.at('denied');
  if(gardenProof){
   assert.equal(await g('[data-visit-garden]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);
   await host.hit(h('[data-visit-consent]'));await host.hit(h('[data-visit-garden-restore]'));await host.at('host');
   await h('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   const nextCode=await h('[data-visit-code]').textContent();assert.notEqual(nextCode,code);
   await g('[data-visit-code-input]').fill(nextCode);await guest.hit(g('[data-visit-request]'));await guest.at('waiting');
   assert.equal(await g('[data-visit-garden]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);
   await host.hit(h('[data-visit-approve]'));await guest.at('view');
   await g('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   await g('[data-visit-gift-count="1"]').waitFor();
   await g('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();
+  await g('[data-visit-survey="4"] [data-visit-finds="2"]').waitFor();
+  console.log('PASS two real clients investigate clues, correct a wrong tool, split the insect and treasure hunt, and restore discoveries.');
   console.log('PASS two real clients split fishing steps and use the shared recipe, with reconnect, host pause and restored progress.');
   console.log('PASS consensual trial gift transfer, declined item refunded, reconnect retained the balance; new session starts with fresh trial stock.');
   console.log('PASS two-screen shared practice garden: sow → water by guest → harvest, reopen with a fresh invitation, revocation.');

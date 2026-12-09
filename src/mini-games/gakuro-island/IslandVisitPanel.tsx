@@ -4,6 +4,8 @@ import {readIslandVisitWire,visitRecord,VISIT_CODE,VISIT_SESSION} from './island
 import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
 import {canCookSupper,nextFishingAction,readSupperView,SUPPER_LIMIT,type SupperAction,type SupperView} from './islandSharedSupper';
+import {readSurveyView,type SurveyAction,type SurveyView} from './islandSharedSurvey';
+import {IslandSurveyPanel} from './IslandSurveyPanel';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -41,7 +43,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const [garden,setGarden]=useState<GardenView|null>(null),[pending,setPending]=useState(false),[gardenResult,setGardenResult]=useState('');
  const [gifts,setGifts]=useState<GiftView|null>(null),[giftFailed,setGiftFailed]=useState(false);
  const [supper,setSupper]=useState<SupperView|null>(null),[supperPending,setSupperPending]=useState(false),[supperResult,setSupperResult]=useState('');
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');};
+ const [survey,setSurvey]=useState<SurveyView|null>(null),[surveyPending,setSurveyPending]=useState(false),[surveyResult,setSurveyResult]=useState('');
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -77,6 +80,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    if(d.type==='garden'&&key.current){const next=readGardenView(d.board);if(next)setGarden(current=>!current||next.rev>=current.rev?next:current);}
    if(d.type==='supper'&&key.current){const next=readSupperView(d.board);if(next)setSupper(current=>!current||next.rev>=current.rev?next:current);}
    if(d.type==='supper-result'&&typeof d.result==='string'){setSupperPending(false);setSupperResult(d.result);}
+   if(d.type==='survey'&&key.current){const next=readSurveyView(d.board);if(next)setSurvey(current=>!current||next.rev>=current.rev?next:current);}
+   if(d.type==='survey-result'&&typeof d.result==='string'){setSurveyPending(false);setSurveyResult(d.result);}
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -97,6 +102,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  function actSupper(action:SupperAction){
   if(!supper||supperPending||!globalThis.crypto?.randomUUID)return;
   setSupperPending(true);setSupperResult('');send({type:'supper-act',command:{id:crypto.randomUUID(),rev:supper.rev,action}});
+ }
+ function actSurvey(action:SurveyAction,spot?:number){
+  if(!survey||surveyPending||!globalThis.crypto?.randomUUID)return;
+  setSurveyPending(true);setSurveyResult('');send({type:'survey-act',command:{id:crypto.randomUUID(),rev:survey.rev,action,spot}});
  }
  const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
  const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
@@ -168,6 +177,7 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    {supperResult==='stale'&&<p role="status">{L('仲間が先に作業しました。今の状態から続けてね。','Someone took a turn first. Continue from the current state.','なかまが さきに さぎょうしました。いまの じょうたいから つづけてね。')}</p>}
    {supper.rev===SUPPER_LIMIT&&<p role="status">{L('この試遊の作業上限に達しました。','This trial reached its action limit.','この おためしで できる さぎょうの かずに たっしました。')}</p>}
   </section>}
+  {survey&&(state==='host'||state==='view')&&<IslandSurveyPanel board={survey} lang={lang} pending={surveyPending} result={surveyResult} act={actSurvey}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
    <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>
    <p>{L('この部屋だけで使う贈りものです。受け取るまでは、相手には渡りません。','These gifts belong to this room only. They transfer only after the recipient accepts.','この へやだけの おくりものです。あいてが うけとると わたります。')}</p>

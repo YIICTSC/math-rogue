@@ -28,3 +28,18 @@
 .island-visit-supper-kitchen output{font-family:inherit;letter-spacing:normal}
 .island-visit-supper-kitchen button{margin-inline-start:auto}
 .island-visit-supper button:focus-visible{outline:3px solid #235c65;outline-offset:2px}
+.island-visit-survey{margin:.8rem 0;padding:.72rem;background:#f2f5dc;border:1px solid #a9bc85;border-radius:12px;color:#233d2a}
+.island-visit-survey header,.island-visit-survey footer{display:flex;align-items:center;justify-content:space-between;gap:.35rem .65rem;flex-wrap:wrap}
+.island-visit-survey h3{margin:0;font-size:1.08rem}
+.island-visit-survey header span{background:#deebc5;border-radius:14px;padding:.18rem .52rem}
+.island-visit-survey p{margin:.45rem 0 .65rem}
+.island-visit-survey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
+.island-visit-survey-spot{display:grid;align-content:start;gap:.3rem;min-width:0;padding:.48rem;border-radius:9px;background:#fff9e8;border:1px solid #d9d2a7}
+.island-visit-survey-spot[data-survey-state=wings],.island-visit-survey-spot[data-survey-state=shine]{border-color:#809d43;background:#fffade}
+.island-visit-survey-spot>div:first-child span{font-size:1.3rem}
+.island-visit-survey-clue{font-size:.92em;min-height:1.3em}
+.island-visit-survey-tools{display:flex;gap:.26rem;flex-wrap:wrap}
+.island-visit-survey-tools button{flex:1;padding-inline:.35rem}
+.island-visit-survey footer{padding:.5rem .55rem;margin-top:.5rem;background:#e1eecb;border-radius:9px;min-height:37px}
+.island-visit-survey output{font-family:inherit;letter-spacing:normal}
+.island-visit-survey button:focus-visible{outline:3px solid #426629;outline-offset:2px}
