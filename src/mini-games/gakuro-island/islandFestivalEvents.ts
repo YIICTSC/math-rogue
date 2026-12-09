@@ -39,17 +39,26 @@ export const FESTIVALS:readonly Festival[]=[
  {...row('traveling-merchant',0,w('旅商人の道具見本','Traveling merchant’s display','たびしょうにんの どうぐ みほん'),'🛒','memory',w('ランタン','Lantern','らんたん'),w('糸巻き','Spool','いとまき'),w('木箱','Crate','きばこ')),weekday:2,visitor:w('旅商人ハル','Haru the merchant','たびしょうにん ハル')},
  {...row('wayfarer',0,w('旅人の道案内','Directions for a traveler','たびびとの みちあんない'),'🧳','memory',w('桟橋','Pier','さんばし'),w('広場','Plaza','ひろば'),w('博物館','Museum','はくぶつかん')),weekday:5,visitor:w('旅人ナギ','Nagi the traveler','たびびと ナギ')},
 ];
-export type FestivalLedger={version:1;stamps:string[]};
+export const FESTIVAL_RIBBONS={
+ sakura:{name:['花だよりのリボン','Blossom ribbon','はなだよりの リボン'],tone:'#af3c6e',trim:'#fae0ad'},
+ fireworks:{name:['花火の夜のリボン','Fireworks ribbon','はなびの よるの リボン'],tone:'#23518f',trim:'#ffd870'},
+ autumn:{name:['紅葉のリボン','Maple ribbon','こうようの リボン'],tone:'#9d4428',trim:'#e8a956'},
+ 'winter-festival':{name:['冬灯りのリボン','Winter ribbon','ふゆあかりの リボン'],tone:'#3c656a',trim:'#e8fbf2'},
+} as const;
+export type FestivalRibbon=keyof typeof FESTIVAL_RIBBONS;
+export const isFestivalRibbon=(v:unknown):v is FestivalRibbon=>typeof v==='string'&&Object.hasOwn(FESTIVAL_RIBBONS,v);
+export type FestivalLedger={version:1;stamps:string[];wear?:FestivalRibbon};
 export type FestivalDateSource={mode:'real'|'play';clockMinutes:number;createdAt:number};
 const validIds=new Set(FESTIVALS.map(e=>e.id));
 export function parseFestivalLedger(raw:unknown):FestivalLedger|undefined{
  if(!raw||typeof raw!=='object'||!('version' in raw)||raw.version!==1||!('stamps' in raw)||!Array.isArray(raw.stamps))return;
  const selected=new Set(raw.stamps.slice(0,70).filter((id:unknown)=>typeof id==='string'&&validIds.has(id)));
  const stamps=FESTIVALS.flatMap(e=>selected.has(e.id)?[e.id]:[]);
- return stamps.length?{version:1,stamps}:undefined;
+ const wear='wear' in raw&&isFestivalRibbon(raw.wear)&&stamps.includes(raw.wear)?raw.wear:undefined;
+ return stamps.length?{version:1,stamps,...(wear?{wear}:{})}:undefined;
 }
 export const sameFestivalLedger=(a:FestivalLedger|undefined,b:FestivalLedger|undefined)=>
- a===b||!!a&&!!b&&a.stamps.length===b.stamps.length&&a.stamps.every((id,i)=>id===b.stamps[i]);
+ a===b||!!a&&!!b&&a.wear===b.wear&&a.stamps.length===b.stamps.length&&a.stamps.every((id,i)=>id===b.stamps[i]);
 export function festivalDate(s:FestivalDateSource){
  const time=Number.isFinite(s.clockMinutes)?Math.max(0,Math.min(100000000,Math.floor(s.clockMinutes))):0;
  if(s.mode==='play'){
@@ -80,5 +89,5 @@ export function scoreFestival(raw:unknown,id:string,variant:number,moves:readonl
  const p=festivalPattern(e,variant);
  if(p.length!==moves.length||p.some((a,i)=>moves[i]!==a))return {code:'retry'} as const;
  if(ledger?.stamps.includes(id))return {code:'replayed'} as const;
- return {code:'recorded',ledger:parseFestivalLedger({version:1,stamps:[...ledger?.stamps??[],id]})!} as const;
+ return {code:'recorded',ledger:parseFestivalLedger({version:1,stamps:[...ledger?.stamps??[],id],wear:ledger?.wear})!} as const;
 }

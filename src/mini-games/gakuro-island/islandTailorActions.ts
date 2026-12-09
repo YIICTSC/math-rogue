@@ -7,7 +7,7 @@ export type FittingResult='fitted'|'same'|'poor'|'closed'|'far'|'stale'|'invalid
 export const fittingOpen=(s:IslandState)=>{const h=getConditions(s).hour;return h>=9&&h<18;};
 export const fittingCounter=(p:IslandPoint)=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x-3)<.62&&p.z>=2.65&&p.z<3.45;
 export function fittingQuote(s:IslandState,style:Fitting):FittingTicket|undefined{
- if(style!=='none'&&!isScarf(style))return;
+ if(style!=='none'&&(!isScarf(style)||style.startsWith('festival-')))return;
  return {style,cost:style==='none'||s.wardrobe?.owned.includes(style)?0:SCARVES[style].price,revision:s.wardrobe?.revision??0,coins:s.coins};
 }
 export const sameFitting=(a:FittingTicket|undefined,b:FittingTicket)=>!!a&&a.style===b.style&&a.cost===b.cost&&a.revision===b.revision&&a.coins===b.coins;

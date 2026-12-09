@@ -22,3 +22,5 @@
 .gf-festival-pattern li{padding:.23rem .34rem;background:#e8efd9;border-radius:.32rem;font-size:.84rem}
 .gf-festival-result{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.4rem;border-radius:.54rem;background:#e4edcf;font-weight:720}
 @container(max-width:340px){.gf-festival-tabs button,.gf-festival-months button{font-size:.72rem;padding:.2rem .1rem}.gf-festival-list{grid-template-columns:1fr}}
+
+.island-festival button[data-festival-ribbon]{margin-top:.26rem;font-size:.74rem;width:100%;min-height:40px}

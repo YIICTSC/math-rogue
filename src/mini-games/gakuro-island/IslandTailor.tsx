@@ -13,7 +13,7 @@ import {fittingCounter,fittingOpen,fittingQuote,type Fitting,type FittingResult,
 import {SCARVES,TAILOR_NAME,type Scarf} from './islandTailorData';
 import './islandMuseumDinosaur.css';
 import './islandTailor.css';
-const start={x:3,z:5.05}, styles=Object.keys(SCARVES) as Scarf[];
+const start={x:3,z:5.05}, styles=(Object.keys(SCARVES) as Scarf[]).filter(id=>!id.startsWith('festival-'));
 const keys:Record<string,[number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 const walkable=(p:IslandPoint)=>p.x>=.5&&p.x<=5.5&&p.z>=2.5&&p.z<=5.5;
 const notices:Record<FittingResult,readonly[string,string,string]>={

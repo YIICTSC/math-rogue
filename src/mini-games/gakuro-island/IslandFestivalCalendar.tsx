@@ -1,12 +1,12 @@
 import {FESTIVAL_FURNITURE,festivalFurnitureFor} from './islandFestivalFurniture';
 import {useEffect,useRef,useState} from 'react';
-import {FESTIVALS,festivalDate,festivalIsLive,festivalPattern,type Festival,type FestivalDateSource,type FestivalLedger} from './islandFestivalEvents';
+import {FESTIVALS,festivalDate,festivalIsLive,festivalPattern,type Festival,type FestivalDateSource,type FestivalLedger,FESTIVAL_RIBBONS,type FestivalRibbon} from './islandFestivalEvents';
 import {FESTIVAL_MUSIC,scheduleFestivalMusic,type FestivalMusicId} from './islandFestivalMusic';
 import './islandFestivalCalendar.css';
 export type Result='recorded'|'replayed'|'retry'|'stale'|'save-failed';
 type Props={state:FestivalDateSource&{festivalJournal?:FestivalLedger};lang:0|1|2;sound:boolean;
- onFinish:(id:string,variant:number,moves:readonly number[])=>Result;initial?:string;onLocate?:(id:string)=>void};
-export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLocate}:Props){
+ onFinish:(id:string,variant:number,moves:readonly number[])=>Result;initial?:string;onLocate?:(id:string)=>void;onWear?:(value:FestivalRibbon|undefined)=>'done'|'stale'|'save-failed'};
+export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLocate,onWear}:Props){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang],now=festivalDate(state);
  const [tab,setTab]=useState('today'),[month,setMonth]=useState(now.month);
  const [pick,select]=useState<Festival>(),[variant,setVariant]=useState(now.day);
@@ -14,6 +14,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
  const [song,setSong]=useState<string>(),audio=useRef<AudioContext>(undefined),stop=useRef<()=>void>(undefined);
  useEffect(()=>()=>{stop.current?.();void audio.current?.close().catch(()=>{});},[]);
  useEffect(()=>{if(!sound){stop.current?.();setSong(undefined);}},[sound]);
+ const [wearResult,setWearResult]=useState<'done'|'stale'|'save-failed'>();
  const stamps=state.festivalJournal?.stamps??[];
  const begin=(e:Festival,met=false)=>{
   select(e);setVariant(now.day);show(true);setMoves([]);report(undefined);setGreet(met);
@@ -47,7 +48,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
    <p>{L('時期を逃しても再体験できます。島の時計は変わりません。','Replay events any time without changing the island clock.','いつでも あそべるよ。しまの とけいは かわらないよ。')}</p></div>
    <span aria-label={L('記念スタンプ','Stamps','スタンプ')}>{stamps.length}/{FESTIVALS.length}</span></div>
    <div className="gf-festival-tabs" role="group" aria-label={L('表示切替','Calendar view','ひょうじ')}>
-    {([['today','今日','Today','きょう'],['year','年間','Year','いちねん'],['daily','日常','Daily','にちじょう'],['visitors','来訪者','Visitors','らいほうしゃ'],['music','記念曲','Music','きねんきょく']] as const).map(([id,a,b,c])=>
+    {([['today','今日','Today','きょう'],['year','年間','Year','いちねん'],['daily','日常','Daily','にちじょう'],['visitors','来訪者','Visitors','らいほうしゃ'],['music','記念品','Keepsakes','きねんひん']] as const).map(([id,a,b,c])=>
      <button type="button" key={id} aria-pressed={tab===id} data-festival-view={id} onClick={()=>setTab(id)}>{L(a,b,c)}</button>)}
    </div>
    {tab==='year'&&<div className="gf-festival-months" role="group" aria-label={L('月','Month','つき')}>
@@ -57,10 +58,11 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
     const id=k as FestivalMusicId,e=FESTIVALS.find(x=>x.id===id)!;
     return <li key={id}><button type="button" data-festival-theme={id} disabled={!stamps.includes(id)||!sound} aria-pressed={song===id} onClick={()=>play(id)}>
      <span aria-hidden="true">{e.icon}</span><span>{e.name[lang]}<small>{song===id?L('停止','Stop','とめる'):stamps.includes(id)?L('曲を聴く','Play theme','きょくを きく'):L('行事をクリアで解放','Clear event to unlock','もよおしで ひらく')}</small></span>
-    </button></li>;
+    </button><button type="button" data-festival-ribbon={id} disabled={!stamps.includes(id)||!onWear} aria-pressed={state.festivalJournal?.wear===id} onClick={()=>onWear&&setWearResult(onWear(state.festivalJournal?.wear===id?undefined:id))}>{FESTIVAL_RIBBONS[id].name[lang]} · {state.festivalJournal?.wear===id?L('外す','Take off','はずす'):L('つける','Wear','つける')}</button></li>;
    })}</ul>:<ul className="gf-festival-list">{list.map(e=><li key={e.id}><button type="button" data-festival-event={e.id} onClick={()=>begin(e)}>
     <span aria-hidden="true">{e.icon}</span><span>{e.name[lang]}<small>{festivalIsLive(e,now)?L('開催中','Live now','かいさいちゅう'):L('再体験','Replay','もういちど')}{e.visitor?' · '+e.visitor[lang]:''}</small></span>
     {stamps.includes(e.id)&&<span aria-label={L('スタンプ獲得済み','Stamp earned','スタンプ あり')}>✓</span>}</button></li>)}</ul>}
+   {tab==='music'&&wearResult&&<p role="status" data-festival-wear-result={wearResult}>{wearResult==='done'?L('リボンの設定を保存しました。','Ribbon choice saved.','リボンを きろく したよ。'):L('保存できませんでした。','Could not save.','ほぞん できなかったよ。')}</p>}
    {tab!=='music'&&!list.length&&<p>{L('今日の催しはありません。「年間」や「日常」から遊べます。','Nothing is live today. Try Year or Daily.','きょうは おやすみ。「いちねん」や「にちじょう」で あそべるよ。')}</p>}
   </>:<article className="gf-festival-game" data-festival-playing={pick.id}>
    <button type="button" data-festival-back onClick={()=>select(undefined)}>‹ {L('カレンダーへ','Back to calendar','カレンダーへ')}</button>
