@@ -34,9 +34,9 @@ function parkAvailable(s:IslandState){
  const v=parkPlan(s);
  return !s.bambooExpedition.active&&!s.voyages?.active&&v.open&&!v.blocked;
 }
-export function planHotelParkEscort(s:IslandState,guest:ParkTourGuest,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock):HotelParkEscort|undefined{
- const booking=hotelParkBooking(s,guest),world=getIslandForState(s),door=islandFacilityDoor(world,PARK_FACILITY);
- if(!booking||!door||!parkAvailable(s))return;
+export function findHotelParkPath(s:IslandState,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock){
+ const world=getIslandForState(s),door=islandFacilityDoor(world,PARK_FACILITY);
+ if(!door||!parkAvailable(s))return;
  const entry=movementCell(start),head=key(entry),tail=key(door),q=[entry];
  const previous=new Map<string,IslandPoint|null>([[head,null]]);
  for(let i=0;i<q.length&&i<world.width*world.height;i++){
@@ -49,7 +49,12 @@ export function planHotelParkEscort(s:IslandState,guest:ParkTourGuest,start:Read
  if(!previous.has(tail)||head===tail)return;
  const route=[door];for(let p=previous.get(tail);p;p=previous.get(key(p)))route.unshift(p);
  if(route.length>160)return;
- return {guest,day:booking.day,seed:s.seed,createdAt:s.createdAt,mode:s.mode,door,route,progress:0,lead:0,inside:false,blocked:false};
+ return {door,route};
+}
+export function planHotelParkEscort(s:IslandState,guest:ParkTourGuest,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock):HotelParkEscort|undefined{
+ const booking=hotelParkBooking(s,guest);if(!booking)return;
+ const path=findHotelParkPath(s,start,blocks);if(!path)return;
+ return {guest,day:booking.day,seed:s.seed,createdAt:s.createdAt,mode:s.mode,...path,progress:0,lead:0,inside:false,blocked:false};
 }
 function sameEscortIsland(s:IslandState,e:HotelParkEscort){
  return s.seed===e.seed&&s.createdAt===e.createdAt&&s.mode===e.mode&&getConditions(s).day===e.day;
