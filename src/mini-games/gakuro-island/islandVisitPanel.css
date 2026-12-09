@@ -1,0 +1,10 @@
+.island-visit-dev{margin:.6rem 0;padding:.8rem;border:1px solid #a6ba9f;border-radius:14px;background:#f6f3df;color:#254334}
+.island-visit-dev summary{font-weight:800;cursor:pointer;padding:.45rem 0}
+.island-visit-dev button,.island-visit-dev input:not([type=checkbox]){color:#254334;background:#fffaf0;border:1px solid #a6ba9f;border-radius:9px;min-height:44px;padding:.38rem .72rem}
+.island-visit-dev button:disabled{opacity:.53}
+.island-visit-dev form,.island-visit-dev label,.island-visit-dev li span{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.island-visit-dev form{margin-top:.7rem}
+.island-visit-consent{min-height:44px}
+.island-visit-dev ul{display:grid;gap:.4rem;padding-inline-start:1.25rem}
+.island-visit-dev svg{display:block;width:min(100%,420px);max-height:42dvh;background:#478ea7;border-radius:10px;margin-block:.5rem}
+.island-visit-dev output{font-family:monospace;letter-spacing:.07em;overflow-wrap:anywhere}
