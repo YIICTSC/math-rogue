@@ -50,6 +50,7 @@ try{
  await sameSize(row);
  await page.screenshot({path:shots+'/earth-restart-atlas-list.png'});
  await row.getByRole('button',{name:'再開',exact:true}).click();
+ await page.waitForFunction(()=>!!document.querySelector('[data-testid="earth-restart-launch"]')?.textContent);
  assert.equal(JSON.parse(await launch.textContent()).kind,'resume');
  await page.reload();
  await row.getByRole('button',{name:'はじめから',exact:true}).click();
