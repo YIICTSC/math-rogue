@@ -116,7 +116,7 @@ for(const id of ['rod','aji','saba','suzuki','hirame','funa','medaka','ayu','doj
 assert.deepEqual(m.readIslandSave(JSON.stringify(oldSave)),start,'Older island saves gain empty fishing data');
 const bugBundle=await build({entryPoints:['src/mini-games/gakuro-island/insects.ts'],bundle:true,write:false,format:'esm',platform:'node'});
 const bugs=await import('data:text/javascript;base64,'+Buffer.from(bugBundle.outputFiles[0].text).toString('base64'));
-assert.deepEqual(bugs.insectsFor('tree',{...conditions,season:'summer',hour:21,weather:'clear'}),['beetle']);
+assert.deepEqual(bugs.insectsFor('tree',{...conditions,season:'summer',hour:21,weather:'clear'}),['beetle','islandStagBeetle']);
 assert.deepEqual(bugs.insectsFor('tree',{...conditions,season:'summer',hour:21,weather:'rain'}),[]);
 assert.deepEqual(bugs.insectsFor('rock',{...conditions,season:'winter'}),['pillbug']);
 const net=m.craftItem(atEntity({...start,inventory:{...start.inventory,wood:1}},hall),'net').state;

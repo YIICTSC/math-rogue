@@ -11,6 +11,14 @@ const ERRAND_ITEMS={
   natsume:['flower','wood','stone'],
   kokage:['stone','shell','wood'],
   azuki:['flower','shell','wood'],
+  takumi:["wood","stone","shell"],
+  mizuame:["stone","shell","flower"],
+  komore:["flower","wood","stone"],
+  chokora:["stone","wood","flower"],
+  sango:["shell","wood","stone"],
+  kinari:["flower","shell","wood"],
+  suzuna:["flower","stone","shell"],
+  tsumugi:["stone","shell","wood"],
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrandRecord {day:number;completed:boolean}

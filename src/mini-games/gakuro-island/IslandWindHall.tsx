@@ -6,6 +6,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Clock3,Music2,Play,RotateCcw} from 'lucide-react';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
+import {IslandInstrumentStudio} from './IslandInstrumentStudio';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import IslandStick from './IslandStick';
@@ -111,7 +112,7 @@ export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onOu
    </IslandFacilityNotes>
    {!open?<p data-wind-closed>{L('ただいま閉館中です。開館時間に演奏できます。','The hall is closed. Come back during opening hours.','いまは しまっています。あいている ときに えんそうしよう。')}</p>:null}
    {!program&&<IslandTownOuting state={state} venue={WIND_HALL} point={pose} paused={paused} lang={lang} onAction={onOuting} play={play}/>}
-   <IslandFacilityMenu status={notice&&<p role="status" data-wind-result={notice}>{status[notice][lang]}</p>} lang={lang} rows={[{id:'play',label:L('曲を選んで演奏','Choose and play a song','きょくを えらんで ならす')},...(open&&!paused&&!program?[{id:'season',label:L('季節の音クイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]}>{category=>category===1?<> {open&&!paused&&!program&&<IslandCivicSeason kind="windHall" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!ready?<p>{L('舞台の前まで歩いてください。','Walk to the stage.','ぶたいの まえまで あるこう。')}</p>:!program?
+   <IslandFacilityMenu status={notice&&<p role="status" data-wind-result={notice}>{status[notice][lang]}</p>} lang={lang} rows={[{id:'play',label:L('曲を選んで演奏','Choose and play a song','きょくを えらんで ならす')},...(open&&!paused&&!program?[{id:'season',label:L('季節の音クイズ','Seasonal quiz','きせつの クイズ'),independent:true},{id:'studio',label:L('楽器で自由に演奏','Play instruments freely','がっきで じゆうに えんそう'),icon:<Music2 size={16}/>,independent:true}]:[])]}>{category=>category===2?<IslandInstrumentStudio lang={lang} sound={sound} paused={paused||!open}/>:category===1?<> {open&&!paused&&!program&&<IslandCivicSeason kind="windHall" season={getConditions(state).season} lang={lang}/>} </>:<>{!open?null:!ready?<p>{L('舞台の前まで歩いてください。','Walk to the stage.','ぶたいの まえまで あるこう。')}</p>:!program?
      <div className="island-wind-programs">{WIND_PROGRAM_IDS.map(id=><button type="button" key={id} data-wind-program={id} onClick={()=>{stop();setNotice(undefined);setProgram(id);setHint(true);}}>
       {found.includes(id)?<Check size={17}/>:<Music2 size={17}/>} {WIND_PROGRAMS[id].title[lang]} <small>{WIND_PROGRAMS[id].notes.length} {L('音','notes','おと')}</small>
      </button>)}</div>:null}

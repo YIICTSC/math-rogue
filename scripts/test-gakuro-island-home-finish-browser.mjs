@@ -65,13 +65,13 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),16);
-  const wall=mode==='fallback'?'nordic-sprigs':'paper-lattice';
+  assert.equal(await catalog.locator('select option').count(),28);
+  const wall=mode==='fallback'?'flask-sketches':'sheet-staves';
   await catalog.locator('select').selectOption(wall);
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),16);
-  const pattern=mode==='fallback'?'limestone-blocks':'tatami-weave';
+  assert.equal(await catalog.locator('select option').count(),28);
+  const pattern=mode==='fallback'?'mineral-slices':'piano-keys';
   await catalog.locator('select').selectOption(pattern);
   await tap(catalog.locator('[data-home-finish-apply='+pattern+']'));
   await home.locator('[data-home-design-status=preset-applied]').waitFor();
@@ -79,12 +79,13 @@ try{
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.inventory),original);
   await catalog.locator('summary').click();
   await tap(home.getByRole('button',{name:'室内を歩く',exact:true}));
-  const image=mode==='fallback'?home.locator('.island-home-layout'):home.locator('[data-island-home-renderer=webgl]');
-  await image.screenshot({path:join(output,'home-finish-'+mode+'.png')});
+  const screenshot=join(output,'home-finish-'+mode+'.png');
+  if(mode==='fallback')await page.screenshot({path:screenshot});
+  else await home.locator('[data-island-home-renderer=webgl]').screenshot({path:screenshot});
   await tap(home.getByRole('button',{name:'島へ出る',exact:true}));
   await door.click();await check();
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS desktop 3D and portrait low-quality touch: actual home, 32 catalog options, apply two, exit/reopen, inventory unchanged '+output);
+ console.log('PASS desktop 3D and portrait low-quality touch: actual home, 56 catalog options, apply two, exit/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}

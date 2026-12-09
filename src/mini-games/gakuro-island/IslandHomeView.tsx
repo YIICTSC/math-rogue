@@ -1,3 +1,4 @@
+import {buildIndoorFurniture,isIndoorFurniture} from './islandIndoorFurniture';
 import {buildFestivalFurniture,isFestivalFurniture} from './islandFestivalFurniture';
 import React,{useEffect,useRef,useState} from 'react';
 import * as T from 'three';
@@ -108,7 +109,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',owner,
    if(previous!==furniture){
     clearServings();live.clear();clearTimeout(resetMotion);hero.dispose();previous=furniture;
     let deskStatus='none',bedStatus='none',benchStatus='none';
-    const displayedMeals:string[]=[],festivalModels:string[]=[];
+    const displayedMeals:string[]=[],festivalModels:string[]=[],indoorModels:string[]=[];
     for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
@@ -146,6 +147,9 @@ export function IslandHomeView({room,furniture,position,avatar='islander',owner,
       dish.position.set(n===1||i===2?0:(i===0?-.19:.19),.671,n<3?0:i<2?-.16:.20);
       root.add(dish);servings.push(dish);
      }
+    }else if(isIndoorFurniture(f.item)){
+     const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
+     indoorModels.push(f.item);buildIndoorFurniture(f.item,(...args)=>tile(root,...args),(...args)=>shape(root,sphere,...args));
     }else if(isFestivalFurniture(f.item)){
      const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      festivalModels.push(f.item);
@@ -175,6 +179,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',owner,
    }
     el.dataset.islandHomeMealModels=displayedMeals.join(',');
     el.dataset.islandHomeFestivalModels=festivalModels.join(',');
+    el.dataset.islandHomeIndoorModels=indoorModels.join(",");
     el.dataset.islandHomeDeskModel=deskStatus;el.dataset.islandHomeBedModel=bedStatus;el.dataset.islandHomeBenchModel=benchStatus;
    }
    draw();

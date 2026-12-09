@@ -1,0 +1,74 @@
+name: Gakuro Island catalog wave 2
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-catalog-wave2']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*'
+      - 'scripts/test-island-field-tools-browser.mjs'
+      - '.github/workflows/gakuro-island-catalog-wave-two.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-catalog-wave-two-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-wave-two:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, instruments-tools, world-render, home-finishes]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: ${{ runner.temp }}/island-wave2-${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.scope == 'logic'
+        name: Verify real catalog items, old saves, game logic and types
+        run: |
+          pnpm run typecheck
+          for name in engine indoor-furniture home home-design-surfaces retail outdoor-themed insects-wave2 museum-motion item-models resident-wave-two friendship resident-mail resident-voice; do
+            node "scripts/test-gakuro-island-$name.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'instruments-tools'
+        name: Play each distinct instrument and use tools in game
+        run: |
+          node scripts/test-gakuro-island-instruments-browser.mjs
+          ISLAND_TOOL_ARTIFACTS="$QA_OUTPUT/tools" node scripts/test-island-field-tools-browser.mjs
+      - if: matrix.scope == 'world-render'
+        name: Verify newly authored outdoor assets and residents
+        run: |
+          node scripts/test-gakuro-island-outdoor-wave-two-gallery.mjs
+          node scripts/test-gakuro-island-resident-wave-two-browser.mjs
+      - if: matrix.scope == 'home-finishes'
+        name: Apply and preserve the additional finishes in actual homes
+        run: ISLAND_HOME_SCREENSHOTS="$QA_OUTPUT" node scripts/test-gakuro-island-home-finish-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-two-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore

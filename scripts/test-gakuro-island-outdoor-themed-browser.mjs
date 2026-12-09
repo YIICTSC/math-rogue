@@ -8,7 +8,7 @@ import {createServer} from 'vite';
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
 let vite,browser;
-const errors=[],fallback=process.env.ISLAND_OUTDOOR_2D==='1';
+const errors=[],fallback=process.env.ISLAND_OUTDOOR_2D==='1',waveTwo=process.env.ISLAND_OUTDOOR_WAVE_TWO==='1';
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
@@ -81,7 +81,7 @@ try{
  const hit=()=>page.keyboard.press(onward);
  const select=(tool)=>editor.locator('[data-outdoor-tool="'+tool+'"]').click();
  const status=(label)=>editor.getByRole('status').filter({hasText:label}).waitFor();
- const id=fallback?'harvest-cart':'courtyard-gate';
+ const id=waveTwo?(fallback?'festival-popcorn-cart':'garden-weather-vane'):(fallback?'harvest-cart':'courtyard-gate');
  const placed={...fixture.target,fixture:id,rotation:0};
  await choose();await field.waitFor();await scene.locator('canvas').waitFor();
  assert.equal(await scene.getAttribute('data-island-renderer'),fallback?'2d':'webgl');
@@ -90,27 +90,27 @@ try{
  const gesture=(loc)=>fallback?loc.tap():loc.click();
  await gesture(target);
  const theme=editor.locator('[data-outdoor-theme]');
- assert.equal(await theme.locator('option:not(:disabled)').count(),8);
+ assert.equal(await theme.locator('option:not(:disabled)').count(),20);
  await theme.selectOption(id);
  assert(await confirm.isEnabled());
  await assertSave([],20,8,9);
  await gesture(confirm);await status('屋外設備を設置しました');
- const wood=fallback?3:4;
- await assertSave([placed],19,wood,8);
+ const wood=waveTwo?(fallback?3:5):(fallback?3:4),stone=waveTwo?6:8;
+ await assertSave([placed],19,wood,stone);
  await gesture(target);
  assert.equal(await editor.locator('[data-outdoor-theme]').count(),0);
- await gesture(confirm);await status('設備を90°回しました');await assertSave([{...placed,rotation:1}],18,wood,8);
+ await gesture(confirm);await status('設備を90°回しました');await assertSave([{...placed,rotation:1}],18,wood,stone);
  await close();
- if(!fallback)await scene.locator('[data-island-outdoor-themed=courtyard-gate]').waitFor();
+ if(!fallback)await scene.locator('[data-island-outdoor-themed='+id+']').waitFor();
  else await scene.locator('canvas[data-island-outdoor-2d="1"]').waitFor();
- const out=join(output,fallback?'outdoor-themed-phone.png':'outdoor-themed-pc.png');
+ const out=join(output,(waveTwo?'wave2-':'')+(fallback?'outdoor-themed-phone.png':'outdoor-themed-pc.png'));
  if(!fallback)await scene.locator('canvas').screenshot({path:out});
  else await page.screenshot({path:out});
  await hit();assert.equal(await position(),pkey(fixture.bank),'new item collision');
- await page.reload();await choose();await field.waitFor();await assertSave([{...placed,rotation:1}],18,wood,8);
+ await page.reload();await choose();await field.waitFor();await assertSave([{...placed,rotation:1}],18,wood,stone);
  await open();await gesture(target);await select('remove');
  await gesture(confirm);await status('屋外設備を撤去しました');
- await assertSave([],17,wood,8);
+ await assertSave([],17,wood,stone);
  assert.deepEqual(errors,[]);
- console.log('PASS eight themed catalog entries; actual '+id+' place, rotate, reload, remove, resources and collision; '+out);
+ console.log('PASS twenty themed catalog entries; actual '+id+' place, rotate, reload, remove, resources and collision; '+out);
 }finally{await browser?.close();await vite?.close();}

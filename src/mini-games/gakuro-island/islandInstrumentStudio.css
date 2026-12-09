@@ -1,0 +1,26 @@
+.island-instrument-studio{display:grid;gap:12px;max-width:800px;margin-inline:auto;padding:8px 0 12px;color:#392c3d}
+.island-instrument-studio :is(h3,h4,p){margin:0}
+.island-instrument-heading{display:flex;gap:10px;align-items:start}
+.island-instrument-heading svg,.island-instrument-volume svg{width:18px;height:18px;flex:none}
+.island-instrument-heading h3{font-size:clamp(17px,3vw,23px)}
+.island-instrument-heading p,.island-instrument-feature p{font-size:13px;line-height:1.5}
+.island-instrument-choices,.island-instrument-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.island-instrument-studio button{font:inherit;font-size:13px;line-height:1.2;min-height:44px;min-width:0;overflow-wrap:anywhere;border:1px solid #ded2dc;border-radius:10px;color:#392c3d;background:#fffaf4;cursor:pointer}
+.island-instrument-choices button{padding:5px 3px}
+.island-instrument-choices i{display:inline-block;margin-inline-end:4px;width:7px;height:7px;border-radius:50%}
+.gakuro-island .island-instrument-studio .island-instrument-choices button[aria-pressed=true]{background:#5a3e66;color:#fff;border-color:transparent;box-shadow:0 2px 0 #36223f}
+.island-instrument-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(135deg,#f5e4f0,#fbf1dc);border:1px solid #eee2e9;padding:7px;border-radius:13px}
+.island-instrument-feature h4{font-size:clamp(16px,2.5vw,21px)}
+.island-instrument-stage{height:clamp(100px,19vw,156px);position:relative;display:grid;place-items:center;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#fff7d9,#ead4e6)}
+.island-instrument-stage canvas{width:100%;height:100%;position:absolute;inset:0;display:none}
+.island-instrument-stage[data-instrument3d=true] canvas{display:block}
+.island-instrument-stage[data-instrument3d=true] span{display:none}
+.island-instrument-stage span{font-size:42px;color:#73547e}
+.island-instrument-volume{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;margin-top:6px}
+.island-instrument-volume input{min-width:45px;width:35%;max-width:115px;accent-color:#65436f}
+.island-instrument-keys{grid-template-columns:repeat(8,minmax(0,1fr))}
+.island-instrument-keys button{display:grid;align-content:space-around;place-items:center;gap:3px;padding:4px 2px;border-bottom-width:3px}
+.gakuro-island .island-instrument-studio .island-instrument-keys button[data-hit=true]{background:#e6b662;color:#302038;border-color:#8e6031}
+.island-instrument-keys kbd{font:inherit;font-size:10px;color:inherit;opacity:.8}
+.island-instrument-studio button:focus-visible,.island-instrument-volume input:focus-visible{outline:2px solid #674178;outline-offset:2px}
+@media(max-width:480px){.island-instrument-studio{gap:8px}.island-instrument-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.island-instrument-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.island-instrument-choices i{display:none}}

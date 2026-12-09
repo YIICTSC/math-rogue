@@ -29,5 +29,5 @@ for(const [room,stations] of Object.entries(MUSEUM_ROOM_STATIONS)){
   }
  });
 }
-assert.deepEqual(tallies,{swim:9,bottom:4,hover:1,still:11,flutter:2,perch:1,sway:1,pulse:1});
+assert.deepEqual(tallies,{swim:9,bottom:4,hover:1,still:19,flutter:2,perch:1,sway:1,pulse:1});
 console.log('PASS',frames,'bounded frames including swim, bottom, butterfly, octopus, plant, perched/still, reduced motion, no instant flips');
