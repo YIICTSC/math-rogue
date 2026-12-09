@@ -1,0 +1,38 @@
+import {createServer,type IncomingMessage} from 'node:http';
+import {createIslandClassroomAuthority,type ClassroomStore,type SchoolIdentityVerifier} from './islandClassroomCore';
+
+const MAX_BODY=4096;
+async function body(req:IncomingMessage):Promise<unknown>{
+ const chunks:Buffer[]=[];let size=0;
+ for await(const chunk of req){
+  const buf=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);
+  size+=buf.length;if(size>MAX_BODY)throw Error('Classroom request exceeds its body limit');
+  chunks.push(buf);
+ }
+ return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+/** Deliberately no launcher or normal game-server registration. The caller must supply
+ * a verified school identity adapter, dedicated HTTPS origin and isolated store. */
+export function createIslandClassroomTrialHttp(origin:string,store:ClassroomStore,verify:SchoolIdentityVerifier){
+ const url=new URL(origin);
+ if(url.protocol!=='https:'||url.origin!==origin)throw Error('One exact HTTPS origin is required');
+ const authority=createIslandClassroomAuthority(store,verify);
+ const server=createServer({requestTimeout:12_000,headersTimeout:6000},(req,res)=>{
+  const send=(status:number,result:unknown)=>{
+   if(res.destroyed)return;
+   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(JSON.stringify(result));
+  };
+  if(req.url!=='/island-classroom-trial'||req.method!=='POST'){send(404,{kind:'denied'});return;}
+  const credential=req.headers.authorization;
+  if(req.headers.origin!==origin||typeof credential!=='string'||!credential.startsWith('Bearer ')||
+   !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??'')){send(403,{kind:'denied'});return;}
+  if(Number(req.headers['content-length']??0)>MAX_BODY){send(413,{kind:'invalid'});return;}
+  void body(req).then(data=>authority(credential.slice(7),data)).then(result=>send(result.kind==='denied'?403:result.kind==='storage'?503:200,result),
+   ()=>send(400,{kind:'invalid'}));
+ });
+ server.maxConnections=56;
+ return {listen(port=0){return new Promise<number>((resolve,reject)=>{
+  server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.off('error',reject);const address=server.address();if(address&&typeof address!=='string')resolve(address.port);else reject(Error('No address'));});
+ });},close(){return new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}};
+}

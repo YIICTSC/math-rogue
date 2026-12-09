@@ -1,0 +1,164 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {
+ CLASS_CAP,CLASS_TEAM_CAP,CLASS_TEAMS,CLASS_TILES,CLASS_HISTORY,CLASS_ID,CLASS_IDENT,CLASS_INVITE,MAX_CLASS_REV,
+ classSubject,classKit,classExhibit,isInt,readClassAssignments,readClassExhibits,readClassGroups,type ClassroomAssignment,
+ type ClassroomDisplay,type ClassroomEvent,type ClassroomRole,type ClassroomRoster,type ClassroomTeam,type ClassroomView,
+} from '../src/mini-games/gakuro-island/islandClassroomWire';
+import {GARDEN_OP} from '../src/mini-games/gakuro-island/islandSharedGarden';
+import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
+
+type VerifiedIdentity=Readonly<{issuer:string;tenant:string;subject:string;role:ClassroomRole}>;
+export type SchoolIdentityVerifier=(credential:string)=>Promise<VerifiedIdentity|null>;
+type Person=ClassroomRoster&Readonly<{id:string}>;
+type Op=Readonly<{id:string;actor:string}>;
+type Backup=Readonly<{rev:number;groups:readonly ClassroomTeam[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[]}>;
+export type ClassroomState=Readonly<{
+ v:1;id:string;owner:string;school:string;code:string;joinOpen:boolean;rev:number;roster:readonly Person[];
+ groups:readonly ClassroomTeam[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
+ audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
+}>;
+type Actor=Readonly<{id:string;school:string;role:ClassroomRole}>;
+type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage';classroom?:ClassroomView}>;
+export type ClassroomStore={
+ get:(id:string)=>ClassroomState|null;
+ find:(code:string)=>ClassroomState|null;
+ insert:(record:ClassroomState)=>boolean;
+ commit:(id:string,expected:number,next:ClassroomState)=>boolean;
+};
+const kinds=new Set(['join','move-team','swap-teams','enable','lock','paint','exhibit','assignment','delete-assignment','backup','restore','join-policy']);
+const hash=(label:string,data:readonly string[])=>createHash('sha256').update(label+'\0'+JSON.stringify(data)).digest('hex');
+const exact=(v:unknown,test:RegExp):v is string=>typeof v==='string'&&test.test(v);
+const classroomGroups=()=>Array.from({length:CLASS_TEAMS},()=>({edit:false,tiles:Array(CLASS_TILES).fill('grass')} as ClassroomTeam));
+const teamsFit=(roster:readonly ClassroomRoster[])=>Array.from({length:CLASS_TEAMS},(_,n)=>roster.filter(p=>p.team===n).length)
+ .every(count=>count<=CLASS_TEAM_CAP);
+
+export function readClassroomState(raw:unknown):ClassroomState|null{
+ const d=visitRecord(raw);
+ if(!d||d.v!==1||!exact(d.id,CLASS_ID)||!exact(d.owner,CLASS_IDENT)||!exact(d.school,CLASS_IDENT)||!exact(d.code,CLASS_INVITE)
+  ||typeof d.joinOpen!=='boolean'||!isInt(d.rev,MAX_CLASS_REV)||!Array.isArray(d.roster)||d.roster.length>CLASS_CAP
+  ||!Array.isArray(d.audit)||d.audit.length!==Math.min(CLASS_HISTORY,d.rev)||!Array.isArray(d.ops)||d.ops.length!==d.audit.length
+  ||!Array.isArray(d.backups)||d.backups.length>4)return null;
+ const groups=readClassGroups(d.groups),assignments=readClassAssignments(d.assignments,d.rev),exhibits=readClassExhibits(d.exhibits);
+ if(!groups||!assignments||!exhibits)return null;
+ const roster:Person[]=[],audit:ClassroomEvent[]=[],ops:Op[]=[],backups:Backup[]=[];
+ const ids=new Set<string>(),seats=new Set<number>(),keys=new Set<string>();
+ for(const x of d.roster){
+  const p=visitRecord(x);
+  if(!p||!exact(p.id,CLASS_IDENT)||p.id===d.owner||ids.has(p.id)||!isInt(p.seat,CLASS_CAP)||p.seat===0||seats.has(p.seat)
+    ||!isInt(p.team,CLASS_TEAMS-1)||typeof p.enabled!=='boolean')return null;
+  ids.add(p.id);seats.add(p.seat);roster.push({id:p.id,seat:p.seat,team:p.team,enabled:p.enabled});
+ }
+ if(!teamsFit(roster))return null;
+ for(let i=0;i<d.audit.length;i++){
+  const e=visitRecord(d.audit[i]),op=visitRecord(d.ops[i]),rev=d.rev-d.audit.length+i+1;
+  if(!e||e.rev!==rev||!isInt(e.seat,CLASS_CAP)||e.seat!==0&&!seats.has(e.seat)||typeof e.kind!=='string'||!kinds.has(e.kind)
+   ||!op||!exact(op.id,GARDEN_OP)||!exact(op.actor,CLASS_IDENT)||keys.has(op.id)
+   ||op.actor!==(e.seat===0?d.owner:roster.find(p=>p.seat===e.seat)?.id))return null;
+  keys.add(op.id);audit.push({rev,seat:e.seat,kind:e.kind});ops.push({id:op.id,actor:op.actor});
+ }
+ let previous=0;
+ for(const raw of d.backups){
+  const b=visitRecord(raw);
+  if(!b||!isInt(b.rev,d.rev)||b.rev<=previous)return null;
+  const g=readClassGroups(b.groups),a=readClassAssignments(b.assignments,b.rev),e=readClassExhibits(b.exhibits);
+  if(!g||!a||!e)return null;
+  backups.push({rev:b.rev,groups:g,assignments:a,exhibits:e});previous=b.rev;
+ }
+ return {v:1,id:d.id,owner:d.owner,school:d.school,code:d.code,joinOpen:d.joinOpen,rev:d.rev,roster,groups,assignments,exhibits,audit,ops,backups};
+}
+function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
+ if(s.school!==actor.school)return undefined;
+ const teacher=actor.role==='teacher'&&s.owner===actor.id;
+ const own=actor.role==='learner'?s.roster.find(p=>p.enabled&&p.id===actor.id):undefined;
+ if(!teacher&&!own)return undefined;
+ return {id:s.id,rev:s.rev,role:teacher?'teacher':'learner',team:own?.team??null,groups:s.groups,active:s.roster.filter(p=>p.enabled).length,
+  assignments:s.assignments.filter(t=>teacher||t.team===null||t.team===own?.team),exhibits:s.exhibits,
+  ...(teacher?{code:s.code,joinOpen:s.joinOpen,roster:s.roster.map(({seat,team,enabled})=>({seat,team,enabled})),events:s.audit,backups:s.backups.map(b=>b.rev)}:{})};
+}
+function identity(v:VerifiedIdentity|null):Actor|null{
+ if(!v||typeof v.tenant!=='string'||!/^[A-Za-z0-9_-]{1,96}$/.test(v.tenant)||typeof v.subject!=='string'
+  ||v.subject.length<1||v.subject.length>256||(v.role!=='teacher'&&v.role!=='learner'))return null;
+ let url:URL;try{url=new URL(v.issuer);}catch{return null;}
+ if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||v.issuer.length>250)return null;
+ return {id:hash('class-member',[v.issuer,v.tenant,v.subject]),school:hash('class-tenant',[v.issuer,v.tenant]),role:v.role};
+}
+function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:ClassroomState|null;kind:Reply['kind']}{
+ if(s.school!==actor.school||typeof d.action!=='string'||!kinds.has(d.action))return {next:null,kind:'denied'};
+ const action=d.action,admin=actor.role==='teacher'&&actor.id===s.owner,
+ self=actor.role==='learner'?s.roster.find(p=>p.id===actor.id):undefined;
+ if(action==='join'){
+  if(actor.role!=='learner'||!s.joinOpen||self&&!self.enabled)return {next:null,kind:'denied'};
+ }else if(!admin&&(!self?.enabled||action!=='paint'&&action!=='exhibit'))return {next:null,kind:'denied'};
+ if(!exact(d.op,GARDEN_OP)||!isInt(d.rev,MAX_CLASS_REV))return {next:null,kind:'invalid'};
+ const prior=s.ops.find(o=>o.id===d.op);
+ if(prior)return {next:null,kind:prior.actor===actor.id?'duplicate':'invalid'};
+ if(s.rev!==d.rev)return {next:null,kind:'stale'};
+ if(s.rev>=MAX_CLASS_REV)return {next:null,kind:'full'};
+ const rev=s.rev+1;
+ let roster=[...s.roster],groups=[...s.groups],assignments=[...s.assignments],exhibits=[...s.exhibits],backups=[...s.backups],joinOpen=s.joinOpen;
+ let seat=self?.seat??0;
+ if(action==='join'){
+  if(self)return {next:null,kind:'duplicate'};
+  if(roster.length>=CLASS_CAP)return {next:null,kind:'full'};
+  const team=Array.from({length:CLASS_TEAMS},(_,j)=>({j,n:roster.filter(p=>p.team===j).length})).sort((a,b)=>a.n-b.n)[0];
+  seat=roster.length+1;roster.push({id:actor.id,seat,team:team.j,enabled:true});
+ }else if(action==='join-policy'&&typeof d.open==='boolean')joinOpen=d.open;
+ else if(action==='move-team'&&isInt(d.team,CLASS_TEAMS-1)&&isInt(d.seat,CLASS_CAP)&&roster.some(p=>p.seat===d.seat)){
+  roster=roster.map(p=>p.seat===d.seat?{...p,team:d.team as number}:p);
+  if(!teamsFit(roster))return {next:null,kind:'full'};
+ }else if(action==='swap-teams'&&isInt(d.seat,CLASS_CAP)&&isInt(d.other,CLASS_CAP)&&d.seat!==d.other){
+  const a=roster.find(p=>p.seat===d.seat),b=roster.find(p=>p.seat===d.other);
+  if(!a||!b||a.team===b.team)return {next:null,kind:'invalid'};
+  roster=roster.map(p=>p===a?{...p,team:b.team}:p===b?{...p,team:a.team}:p);
+ }else if(action==='enable'&&typeof d.enabled==='boolean'&&isInt(d.seat,CLASS_CAP)&&roster.some(p=>p.seat===d.seat)){
+  roster=roster.map(p=>p.seat===d.seat?{...p,enabled:d.enabled as boolean}:p);
+ }else if(action==='lock'&&isInt(d.team,CLASS_TEAMS-1)&&typeof d.edit==='boolean')groups[d.team]={...groups[d.team],edit:d.edit};
+ else if(action==='paint'&&isInt(d.team,CLASS_TEAMS-1)&&isInt(d.i,CLASS_TILES-1)&&classKit(d.kit)){
+  if(!admin&&(self?.team!==d.team||!groups[d.team].edit))return {next:null,kind:'denied'};
+  const tiles=[...groups[d.team].tiles];tiles[d.i]=d.kit;groups[d.team]={...groups[d.team],tiles};
+ }else if(action==='exhibit'&&isInt(d.team,CLASS_TEAMS-1)&&classExhibit(d.item)){
+  if(!admin&&(self?.team!==d.team||!groups[d.team].edit))return {next:null,kind:'denied'};
+  exhibits=exhibits.filter(x=>x.team!==d.team);exhibits.push({team:d.team,item:d.item});
+ }else if(action==='assignment'&&classSubject(d.subject)&&(d.team===null||isInt(d.team,CLASS_TEAMS-1))&&isInt(d.target,20)&&d.target>0){
+  if(assignments.length>=16)return {next:null,kind:'full'};
+  assignments.push({id:rev,subject:d.subject,team:d.team as number|null,target:d.target});
+ }else if(action==='delete-assignment'&&isInt(d.id,s.rev)&&assignments.some(x=>x.id===d.id))assignments=assignments.filter(x=>x.id!==d.id);
+ else if(action==='backup'){
+  if(backups.length===4)return {next:null,kind:'full'};
+  backups.push({rev,groups,assignments,exhibits});
+ }else if(action==='restore'&&isInt(d.id,s.rev)){
+  const backup=backups.find(b=>b.rev===d.id);if(!backup)return {next:null,kind:'invalid'};
+  groups=groups.map((g,i)=>({...g,tiles:backup.groups[i].tiles}));assignments=[...backup.assignments];exhibits=[...backup.exhibits];
+ }else return {next:null,kind:'invalid'};
+ const next=readClassroomState({...s,rev,roster,groups,assignments,exhibits,backups,joinOpen,
+  audit:[...s.audit,{rev,seat,kind:action}].slice(-CLASS_HISTORY),ops:[...s.ops,{id:d.op,actor:actor.id}].slice(-CLASS_HISTORY)});
+ return next?{next,kind:'ok'}:{next:null,kind:'invalid'};
+}
+
+/** Auth boundary: only the operator-supplied school identity verifier may produce a principal.
+ * Closed-visit keys, UI-submitted roles and display names are not accepted here. */
+export function createIslandClassroomAuthority(store:ClassroomStore,verify:SchoolIdentityVerifier){
+ if(typeof verify!=='function')throw Error('A school identity verifier is required');
+ return async (credential:unknown,raw:unknown):Promise<Reply>=>{
+  if(typeof credential!=='string'||credential.length<10||credential.length>4096)return {kind:'denied'};
+  let actor:Actor|null=null;try{actor=identity(await verify(credential));}catch{}
+  if(!actor)return {kind:'denied'};
+  const d=visitRecord(raw);if(!d)return {kind:'invalid'};
+  if(d.action==='create'){
+   if(actor.role!=='teacher')return {kind:'denied'};
+   const room:ClassroomState={v:1,id:randomBytes(16).toString('hex'),owner:actor.id,school:actor.school,code:randomBytes(6).toString('hex').toUpperCase(),
+    joinOpen:true,rev:0,roster:[],groups:classroomGroups(),assignments:[],exhibits:[],audit:[],ops:[],backups:[]};
+   return store.insert(room)?{kind:'ok',classroom:project(room,actor)}:{kind:'storage'};
+  }
+  const room=d.action==='join'&&exact(d.code,CLASS_INVITE)?store.find(d.code):exact(d.classroom,CLASS_ID)?store.get(d.classroom):null;
+  if(!room||room.school!==actor.school)return {kind:'denied'};
+  const current=project(room,actor);
+  if(d.action==='read')return current?{kind:'ok',classroom:current}:{kind:'denied'};
+  // Joining uses the invitation only. Knowing a class ID never creates membership.
+  if(d.action==='join'&&(!exact(d.code,CLASS_INVITE)||d.code!==room.code))return {kind:'denied'};
+  const change=mutate(room,actor,d.action==='join'?{...d,rev:room.rev}:d);
+  if(!change.next)return {kind:change.kind,...(change.kind==='denied'?{}:{classroom:current})};
+  if(!store.commit(room.id,room.rev,change.next))return {kind:'storage',classroom:current};
+  return {kind:'ok',classroom:project(change.next,actor)};
+ };
+}

@@ -1,0 +1,25 @@
+.island-classroom-trial{color:#233b32;background:linear-gradient(155deg,#d6ecde 0%,#f4f3df 58%,#e8d8bf 100%);width:min(900px,100%);margin:auto;padding:clamp(.65rem,3vw,1.5rem);border-radius:21px;box-sizing:border-box;font:600 15px/1.5 system-ui,sans-serif}
+.island-classroom-trial h2,.island-classroom-trial h3,.island-classroom-trial p{margin:.28rem 0 .62rem}
+.island-classroom-trial h2{font-size:clamp(1.45rem,5vw,2.05rem);letter-spacing:.06em}
+.island-classroom-trial header,.island-classroom-meta,.island-classroom-row,.island-classroom-trial nav{display:flex;align-items:center;justify-content:space-between;gap:.45rem .65rem;flex-wrap:wrap}
+.island-classroom-trial header strong{background:#286751;color:#fff;border-radius:24px;padding:.45rem .85rem}
+.island-classroom-trial button,.island-classroom-trial select,.island-classroom-trial input{min-height:44px;color:#20392e;background:#fffdf0;border:1px solid #9ab29a;border-radius:9px;padding:.33rem .58rem;box-sizing:border-box;font:inherit}
+.island-classroom-trial button:focus-visible,.island-classroom-trial select:focus-visible,.island-classroom-trial input:focus-visible{outline:3px solid #336e56;outline-offset:2px}
+.island-classroom-trial nav{justify-content:flex-start;margin:.6rem 0}
+.island-classroom-trial nav button[aria-pressed=true]{background:#286751;color:#fff}
+.island-classroom-trial label{display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.island-classroom-trial input[type=number]{width:4.6rem}
+.island-classroom-trial button:disabled{opacity:.58}
+.island-classroom-card{background:#fffdf1;border:1px solid #d1d5ba;border-radius:14px;padding:.65rem}
+.island-classroom-meta{background:#fff6de;border-radius:9px;padding:.32rem .55rem;justify-content:flex-start}
+.island-classroom-select{margin:.48rem 0}
+.island-classroom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.28rem;background:#b9c9a4;max-width:365px;margin:.25rem auto;border-radius:12px;padding:.35rem}
+.island-classroom-grid button{background:#c2d6ae;border-color:#9bb588;aspect-ratio:1;font-size:clamp(1rem,4.3vw,1.6rem)}
+.island-classroom-grid button:disabled{opacity:.75}
+.island-classroom-grid button[data-classroom-item=pond]{background:#aed6e3;border-color:#90adc0}
+.island-classroom-grid button[data-classroom-item=path]{background:#edcba7;border-color:#b9936e}
+.island-classroom-trial ul,.island-classroom-trial ol{padding-inline-start:1.35rem;margin:.45rem 0}
+.island-classroom-trial li{margin-bottom:.28rem}
+.island-classroom-trial li button{margin-inline-start:.4rem}
+.island-classroom-roster,.island-classroom-history{max-height:21rem;overflow:auto}
+@media(max-width:420px){.island-classroom-row{justify-content:flex-start}.island-classroom-grid button{min-height:42px}}

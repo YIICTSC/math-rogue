@@ -1,0 +1,187 @@
+import assert from 'node:assert/strict';
+import {createHash,generateKeyPairSync,randomUUID,sign,X509Certificate} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {request as httpsRequest} from 'node:https';
+import {createServer as netServer} from 'node:net';
+import {mkdtemp,mkdir,readdir,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {build} from 'esbuild';
+import {createServer} from 'vite';
+import {chromium} from 'playwright';
+
+const work=await mkdtemp(join(process.cwd(),'.island-classroom-'));
+const browserProof=process.env.ISLAND_CLASSROOM_BROWSER_PROOF==='1',output=process.env.QA_OUTPUT;
+let api,vite,browser,failSave=false;
+try{
+ await build({entryPoints:['server/islandClassroomTrialHttp.ts','server/islandClassroomStore.ts','server/islandClassroomTokenVerifier.ts'],outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
+ const {createIslandClassroomTrialHttp}=await import(pathToFileURL(join(work,'islandClassroomTrialHttp.mjs')).href);
+ const {createIslandClassroomStore}=await import(pathToFileURL(join(work,'islandClassroomStore.mjs')).href);
+ const {createSchoolAccessTokenVerifier}=await import(pathToFileURL(join(work,'islandClassroomTokenVerifier.mjs')).href);
+ const certPath=join(work,'cert.pem'),keyPath=join(work,'key.pem');
+ execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-days','1','-keyout',keyPath,'-out',certPath,'-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
+ const https={cert:await readFile(certPath),key:await readFile(keyPath)};
+ const lease=netServer();await new Promise((ok,no)=>{lease.once('error',no);lease.listen(0,'127.0.0.1',ok);});
+ const port=lease.address().port;await new Promise(ok=>lease.close(ok));
+ const origin='https://127.0.0.1:'+port;
+ const issuer='https://fixture.invalid',audience=origin+'/island-classroom-trial',clientId='isolated-test-client';
+ const signed=generateKeyPairSync('rsa',{modulusLength:2048});
+ const primary='isolated-school-01',secondary='separate-school';
+ const teacherSubjects={primary:['fixture-owner','fixture-other-teacher','fixture-browser-teacher'],secondary:['fixture-foreign-teacher']};
+ const verify=createSchoolAccessTokenVerifier({issuer,audience,clientId,keys:[{kid:'fixture-issuer',jwk:signed.publicKey.export({format:'jwk'})}],
+  schools:[{tenant:primary,teachers:teacherSubjects.primary},{tenant:secondary,teachers:teacherSubjects.secondary}]});
+ const segment=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+ function testIdentity(role,tenant=primary,subject='fixture-'+randomUUID()){
+  const issued=Math.floor(Date.now()/1000);
+  const h=segment({typ:'at+jwt',alg:'RS256',kid:'fixture-issuer'}),p=segment({iss:issuer,aud:audience,client_id:clientId,
+   sub:subject,jti:randomUUID(),tenant,roles:['gakuro.'+role],scope:'island:classroom',iat:issued,exp:issued+300});
+  const body=h+'.'+p;
+  return {token:body+'.'+sign('RSA-SHA256',Buffer.from(body),signed.privateKey).toString('base64url'),subject,role};
+ }
+ const storage=join(work,'records');
+ let store=createIslandClassroomStore(storage);
+ const start=async(port=0)=>{api=createIslandClassroomTrialHttp(origin,{...store,commit(...args){return !failSave&&store.commit(...args);}},verify);return api.listen(port);};
+ const upstream=await start();
+ const fixture='/classroom-trial-fixture';
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(work,'vite'),logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime']},
+  server:{host:'127.0.0.1',port,strictPort:true,watch:null,hmr:false,https,proxy:{'/island-classroom-trial':{
+   target:'http://127.0.0.1:'+upstream,configure(proxy){
+    proxy.on('proxyReq',p=>p.setHeader('x-isolated-fixture','1'));
+   },
+  }}},plugins:[{name:'class-trial-fixture',configureServer(s){
+   s.middlewares.use(fixture,async(_req,res)=>{res.setHeader('Content-Type','text/html');
+    res.end(await s.transformIndexHtml(fixture,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#e4eee7}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-classroom.tsx"></script>'));
+   });
+  }}]});
+ await vite.listen();
+ function send(user,data,from=origin){
+  const payload=JSON.stringify(data);
+  return new Promise((resolve,reject)=>{
+   const req=httpsRequest(origin+'/island-classroom-trial',{method:'POST',ca:https.cert,headers:{origin:from,
+     Authorization:'Bearer '+user.token,'Content-Type':'application/json','Content-Length':Buffer.byteLength(payload)}},res=>{
+    let body='';res.on('data',c=>body+=c);res.on('end',()=>{try{resolve(JSON.parse(body));}catch(err){reject(err);}});
+   });
+   req.on('error',reject);req.end(payload);
+  });
+ }
+ const owner=testIdentity('teacher',primary,'fixture-owner'),differentTeacher=testIdentity('teacher',primary,'fixture-other-teacher'),foreign=testIdentity('teacher',secondary,'fixture-foreign-teacher');
+ const learners=Array.from({length:41},()=>testIdentity('learner'));
+ const created=await send(owner,{action:'create'});assert.equal(created.kind,'ok');
+ const id=created.classroom.id,code=created.classroom.code;
+ const task=(actor,rev,action,args={},op=randomUUID())=>send(actor,{classroom:id,rev,action,op,...args});
+ assert.equal((await send(learners[0],{action:'create',role:'teacher'})).kind,'denied');
+ assert.equal((await send(testIdentity('teacher'),{action:'create'})).kind,'denied');
+ assert.equal((await send({token:'a-synthetic-unrecognized-credential'},{action:'create'})).kind,'denied');
+ assert.equal((await send(differentTeacher,{classroom:id,action:'read'})).kind,'denied');
+ assert.equal((await send(foreign,{classroom:id,action:'read'})).kind,'denied');
+ assert.equal((await send(owner,{action:'create'},'https://other-origin.invalid')).kind,'denied');
+ assert.equal((await task(learners[0],0,'join')).kind,'denied');
+ assert.equal((await task(testIdentity('learner','separate-school'),undefined,'join',{code})).kind,'denied');
+ const started=performance.now();
+ const admitted=await Promise.all(learners.slice(0,40).map(p=>task(p,undefined,'join',{code})));
+ assert(admitted.every(r=>r.kind==='ok'));
+ let page=await task(owner,0,'read');assert.equal(page.classroom.active,40);
+ assert.equal((await task(learners[40],undefined,'join',{code})).kind,'full');
+ assert.equal(new Set(page.classroom.roster.map(x=>x.team)).size,8);
+ assert(!admitted.some(r=>r.classroom.roster||r.classroom.events||r.classroom.code||r.classroom.backups));
+ for(let t=0;t<8;t++)assert.equal(page.classroom.roster.filter(x=>x.team===t).length,5);
+ const initial=admitted[0].classroom;
+ const member=learners[0],team=initial.team;
+ const otherI=admitted.findIndex(r=>r.classroom.team!==team),other=learners[otherI],otherTeam=admitted[otherI].classroom.team;
+ let rev=page.classroom.rev;
+ const write=async(actor,action,args={})=>{
+  const r=await task(actor,rev,action,args);assert.equal(r.kind,'ok',JSON.stringify(r));rev++;return r.classroom;
+ };
+ assert.equal((await task(member,rev,'paint',{team,i:0,kit:'path'})).kind,'denied');
+ await write(owner,'lock',{team,edit:true});
+ assert.equal((await task(other,rev,'paint',{team,i:0,kit:'house'})).kind,'denied');
+ const op=randomUUID();failSave=true;
+ assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'storage');
+ assert.equal((await task(member,rev,'read')).classroom.groups[team].tiles[0],'grass');
+ failSave=false;
+ assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'ok');rev++;
+ assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'duplicate');
+ await write(member,'exhibit',{team,item:'pond'});
+ const one=await write(owner,'assignment',{team,subject:'science',target:4});
+ assert.equal((await task(member,rev,'read')).classroom.assignments[0].target,4);
+ assert.equal((await task(other,rev,'read')).classroom.assignments.length,0);
+ const saved=await write(owner,'backup');const checkpoint=saved.backups[0];
+ assert.equal((await task(member,rev,'backup')).kind,'denied');
+ await write(member,'paint',{team,i:0,kit:'bench'});
+ await write(owner,'delete-assignment',{id:one.assignments[0].id});
+ await write(owner,'lock',{team,edit:false});
+ const restored=await write(owner,'restore',{id:checkpoint});
+ assert.equal(restored.groups[team].tiles[0],'pond');
+ assert.equal(restored.groups[team].edit,false);
+ assert.equal(restored.assignments.length,1);
+ assert.equal(restored.events.at(-1).kind,'restore');
+ const a=admitted[0].classroom,b=admitted[otherI].classroom;
+ const seatA=restored.roster.find(p=>p.seat===a.active)?.seat; // Each first join view reports the increasing active seat number.
+ const seatB=restored.roster.find(p=>p.seat===b.active)?.seat;
+ assert(seatA&&seatB);await write(owner,'swap-teams',{seat:seatA,other:seatB});
+ assert.equal((await task(member,rev,'read')).classroom.team,otherTeam);
+ await write(owner,'enable',{seat:seatA,enabled:false});
+ assert.equal((await task(member,rev,'read')).kind,'denied');
+ assert.equal((await task(member,undefined,'join',{code})).kind,'denied');
+ const simultaneous=await Promise.all(Array.from({length:40},(_,i)=>task(owner,rev,'paint',{team:0,i:i%16,kit:'lantern'})));
+ assert.equal(simultaneous.filter(r=>r.kind==='ok').length,1);assert.equal(simultaneous.filter(r=>r.kind==='stale').length,39);rev++;
+ const beforeRestart=(await task(owner,rev,'read')).classroom;
+ const raw=await readFile(join(storage,(await readdir(storage))[0]),'utf8');
+ assert(!raw.includes(owner.token)&&!raw.includes(owner.subject)&&!raw.includes(member.subject));
+ // Restart the HTTP service and reopen the private files, not a cached state.
+ await api.close();api=null;store=createIslandClassroomStore(storage);await start(upstream);
+ assert.deepEqual((await task(owner,rev,'read')).classroom,beforeRestart);
+ assert.equal((await task(member,rev,'read')).kind,'denied');
+ const smaller=(await send(differentTeacher,{action:'create'})).classroom;
+ const thirty=await Promise.all(learners.slice(0,30).map(actor=>send(actor,{action:'join',op:randomUUID(),code:smaller.code})));
+ assert(thirty.every(r=>r.kind==='ok'));
+ const readThirty=await send(differentTeacher,{action:'read',classroom:smaller.id});assert.equal(readThirty.classroom.active,30);
+ const sizes=Array.from({length:8},(_,team)=>readThirty.classroom.roster.filter(member=>member.team===team).length);
+ assert.equal(Math.max(...sizes)-Math.min(...sizes),1);
+ const readConcurrent=await Promise.all(learners.slice(0,30).map(actor=>send(actor,{action:'read',classroom:smaller.id})));
+ assert(readConcurrent.every(r=>r.kind==='ok'&&r.classroom.active===30));
+ console.log(JSON.stringify({scope:'isolated HTTPS, synthetic signed identities',learners:[30,40],excessRefusedAt41:true,concurrentWrites:40,milliseconds:Math.round(performance.now()-started)}));
+ console.log('PASS classroom authority, membership, 8 balanced plots, teacher-only permissions/history, separated assignment audience, failed-write recovery and durable backup/restore.');
+ if(browserProof){
+  assert(output);await mkdir(output,{recursive:true});
+  const spki=createHash('sha256').update(new X509Certificate(https.cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors-spki-list='+spki]});
+  async function pageFor(user,lang,viewport){
+   const touch=lang===1,ctx=await browser.newContext({viewport,hasTouch:touch});
+   await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const p=await ctx.newPage();await p.addInitScript(session=>{window.classroomTestSession=session;},{token:user.token,role:user.role,lang});
+   await p.goto(origin+fixture);return {p,hit:s=>touch?p.locator(s).tap():p.locator(s).click()};
+  }
+  const teacherUI=await pageFor(testIdentity('teacher',primary,'fixture-browser-teacher'),0,{width:1100,height:780});
+  const learnerUI=await pageFor(testIdentity('learner'),1,{width:390,height:844});
+  await teacherUI.hit('[data-classroom-create]');
+  const uiCode=await teacherUI.p.locator('[data-classroom-code]').innerText();
+  await learnerUI.p.locator('[data-classroom-code-input]').fill(uiCode);
+  await learnerUI.hit('[data-classroom-join]');
+  await learnerUI.p.locator('[data-classroom-view=learner]').waitFor();
+  assert(await learnerUI.p.locator('[data-classroom-cell="0"]').isDisabled());
+  await teacherUI.hit('[data-classroom-refresh]');
+  await teacherUI.p.locator('[data-classroom-seats="1"]').waitFor();
+  await teacherUI.hit('[data-classroom-lock]');
+  await learnerUI.hit('[data-classroom-refresh]');
+  await learnerUI.p.locator('[data-classroom-kit]').selectOption('house');
+  await learnerUI.hit('[data-classroom-cell="0"]');
+  await learnerUI.p.locator('[data-classroom-cell="0"][data-classroom-item=house]').waitFor();
+  await learnerUI.p.locator('[data-classroom-view=learner]').screenshot({path:join(output,'island-classroom-learner.png')});
+  await learnerUI.hit('[data-classroom-tab=work]');
+  await learnerUI.p.locator('[data-classroom-exhibit]').selectOption('garden');await learnerUI.hit('[data-classroom-exhibit-submit]');
+  await learnerUI.p.locator('[data-classroom-exhibit-item=garden]').waitFor();
+  await teacherUI.hit('[data-classroom-refresh]');await teacherUI.hit('[data-classroom-tab=work]');
+  await teacherUI.p.locator('[data-classroom-subject]').selectOption('science');
+  await teacherUI.p.locator('[data-classroom-audience]').selectOption('0');
+  await teacherUI.hit('[data-classroom-assign]');await teacherUI.p.locator('[data-classroom-assignment]').waitFor();
+  await learnerUI.hit('[data-classroom-refresh]');await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+  assert.equal(await learnerUI.p.locator('[data-classroom-tab=tools]').count(),0);
+  await teacherUI.p.locator('.island-classroom-card').screenshot({path:join(output,'island-classroom-teacher.png')});
+  await teacherUI.hit('[data-classroom-tab=tools]');await teacherUI.hit('[data-classroom-backup]');
+  await teacherUI.hit('[data-classroom-restore]');await teacherUI.hit('[data-classroom-restore-confirm]');
+  await teacherUI.p.locator('[data-classroom-history]').getByText('復元',{exact:false}).waitFor();
+  console.log('PASS isolated teacher and touch learner UI: create, join, unlock, build, exhibit, assign, teacher-only backup and restore.');
+ }
+}finally{await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}

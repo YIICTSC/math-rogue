@@ -105,3 +105,13 @@
 
 - `node scripts/test-gakuro-island-plaza-facilities.mjs`：入場許可、入口からの距離、建物間の表示分離、同じ室内での位置同期、施設撤去時の退出。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで、別々の施設から同じ博物館に集まり、歩行を同期して広場へ戻る。
+
+## クラス島の隔離試作
+
+教員はクラスコードを発行し、8班の区画、班員の入れ替え・参加停止、編集許可を管理する。学習者は自班の許可済み区画だけを編集でき、公開チャットや個人の学びの記録は扱わない。教員は班指定またはクラス全体の課題カードを配信し、班の展示・区画をバックアップから復元できる。復元しても現行の参加者・編集権限・監査履歴は巻き戻さない。専用HTTPSの試作と実操作用フィクスチャは、通常のゲーム入口・公開配信には登録していない。課題の出題画面への接続、共同施設の本番展開、管理者の運用設定は未検収。
+
+認証の境界では、明示して登録した学校の発行者・宛先・クライアント・公開鍵と有効期限を検証する。教員は署名済みの役割と登録済みの教員リストの両方が必要。島の招待キー、画面から送った役割、表示名のみは受け入れない。アクセストークンとIDトークンは区別する（[RFC 9068 §4](https://www.rfc-editor.org/rfc/rfc9068.html#section-4)、[RFC 8725 §3](https://www.rfc-editor.org/rfc/rfc8725.html#section-3)）。現時点では隔離試験の発行鍵だけを使用し、実学校のIDプロバイダーや本番の教員設定は使用していない。
+
+- `node scripts/test-gakuro-island-classroom-token-verifier.mjs`：教員登録、役割、発行者、宛先、期限、鍵の有効性を分離して検証。
+- `node scripts/test-gakuro-island-classroom-trial.mjs`：合成した署名済み資格で30・40のHTTPS要求、40名を8班へ、41人目の入室拒否、40件の同時書き込みと不一致拒否、別の学校・班への権限分離、保存失敗、教師の復元、サーバー再起動時の永続性。30〜40人の長時間プレイ、学校回線や実教員の検証ではない。
+- `ISLAND_CLASSROOM_BROWSER_PROOF=1 node scripts/test-gakuro-island-classroom-trial.mjs`：日本語PCの教員と英語縦タッチの学習者を別ブラウザで操作。クラス開設・参加、許可前後の区画づくり、班の学習課題、展示、教員ツールのバックアップと復元。
