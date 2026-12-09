@@ -123,7 +123,7 @@ try{
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
     assert.equal(await choices.count(),15);
     assert.equal(await choices.locator('svg').count(),15);
-    await page.screenshot({path:join(output,'islandcraft-shop-'+q.lang+'.png')});
+    await civicScreenshot(context,page,output,'islandcraft-shop-'+q.lang);
     const chosen=q.lang==='en'?'orbitHarness':'festivalHappi',before=await save();
     await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
     await hit('[data-clothes-cancel]');await shown('none');

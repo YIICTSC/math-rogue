@@ -55,7 +55,7 @@ try{
  });assert(path);for(const key of path)await page.keyboard.press(key);
  await entry.tap();
  const mailbox=page.getByRole('dialog',{name:'郵便ポスト'});
- assert.equal(await mailbox.locator('[data-mail-resident]').count(),4);
+ assert.equal(await mailbox.locator('[data-mail-resident]').count(),8);
  assert.equal(await mailbox.locator('[data-mail-template]').count(),3);
  await mailbox.locator('[data-mail-resident=komugi]').tap();await mailbox.locator('[data-mail-template=islandNews]').tap();
  const sent=await energy();

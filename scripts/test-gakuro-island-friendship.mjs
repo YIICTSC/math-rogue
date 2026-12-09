@@ -18,7 +18,7 @@ for(let i=0;i<20;i++){
  let state=m.createIsland({seed:'friendship-'+i,name:'学ロア島',playerName:'みずき',mode:'play'});
  const fresh=state;
  const people=Object.keys(m.RESIDENT_LIKES);
- assert.equal(people.length,4);
+ assert.equal(people.length,8);
  reject(state,'unknown-resident',s=>m.talkToResident(s,'__proto__'));
  reject({...state,position:{x:-9,z:-9}},'too-far',s=>m.talkToResident(s,'komugi'));
  for(const id of people){
@@ -29,7 +29,7 @@ for(let i=0;i<20;i++){
    assert.equal(talk.delta,1);assert.equal(talk.state.energy,person.energy);assert(talk.message.includes(talk.resident.name));
    assert(reject(talk.state,'already-talked',s=>m.talkToResident(s,id)).message);
    reject(talk.state,'invalid-gift',s=>m.giveResidentGift(s,id,'wateringCan'));
-   reject(talk.state,'no-item',s=>m.giveResidentGift(s,id,item));
+   reject({...talk.state,inventory:{...talk.state.inventory,[item]:0}},'no-item',s=>m.giveResidentGift(s,id,item));
    const stock={...talk.state,inventory:{...talk.state.inventory,[item]:2}};
    reject({...stock,energy:0},'need-energy',s=>m.giveResidentGift(s,id,item));
    reject({...stock,position:{x:0,z:0}},'too-far',s=>m.giveResidentGift(s,id,item));
