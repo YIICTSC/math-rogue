@@ -31,6 +31,28 @@ try{
   assert.deepEqual(info.signature,[137,80,78,71,13,10,26,10]);assert(info.size>512);
  }
  await page.goto(url+'?snow&hero='+high);
+ await page.evaluate(async()=>{
+  const {captureStudioScene}=await import('/src/mini-games/gakuro-island/islandStudioCapture.ts');
+  const original=document.createElement('canvas');original.width=2;original.height=1;
+  const originalContext=original.getContext('2d');originalContext.fillStyle='#ff0000';originalContext.fillRect(0,0,2,1);
+  const body=document.createElement('div');body.style.cssText='position:absolute;left:-2000px;top:0;width:128px;height:96px';
+  body.innerHTML='<div data-studio-render="2d"><svg class="island-studio-flat" width="128" height="96" viewBox="0 0 32 24"><rect width="32" height="24" fill="#0000ff"/><g transform="translate(1 0)"><title>HERO</title><image x="12" y="10" width="8" height="12" preserveAspectRatio="xMidYMax meet"/></g></svg></div>';
+  body.querySelector('image').setAttribute('href',original.toDataURL('image/png'));document.body.append(body);
+  try{
+   const photo=await captureStudioScene(body);
+   if(!photo||photo.source!=='2d')throw Error('No composited lightweight portrait PNG');
+   const bitmap=await createImageBitmap(photo.blob);
+   try{
+    if(bitmap.width!==128||bitmap.height!==96)throw Error('Unexpected canvas resolution');
+    const inspect=document.createElement('canvas');inspect.width=128;inspect.height=96;
+    const ctx=inspect.getContext('2d');ctx.drawImage(bitmap,0,0);
+    const rgb=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data.slice(0,3)).join();
+    if(rgb(67,79)!=='255,0,0'||rgb(67,56)!=='0,0,255'||rgb(49,79)!=='0,0,255')throw Error('The portrait did not preserve alignment, offset, and size.');
+   }finally{bitmap.close();}
+   const unsafe=body.cloneNode(true);unsafe.querySelector('image').setAttribute('href','https://example.invalid/forbidden.png');
+   if(await captureStudioScene(unsafe))throw Error('External portrait was not rejected');
+  }finally{body.remove();}
+ });
  await page.locator('[data-studio-avatar="'+high+'"][data-studio-avatar-render="model"]').waitFor();
  assert(seen.has(high));await camera.tap();
  assert.equal(await view.getAttribute('data-studio-camera'),'hero');
