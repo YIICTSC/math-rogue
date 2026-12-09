@@ -79,6 +79,10 @@ try{
  await activate(voyage.locator('[data-voyage-observe]'));
  await voyage.locator('[data-voyage-journal]').waitFor();
  assert.deepEqual((await saved()).voyages.active.seen,['tropic-bird']);
+ if(!render3d){
+  const pad=await voyage.locator('[data-island-stick]').boundingBox(),journal=await voyage.locator('[data-voyage-journal]').boundingBox();
+  assert(pad&&journal&&(pad.x+pad.width<=journal.x||pad.y>=journal.y+journal.height),'touch pad must not cover the journal');
+ }
  await page.screenshot({path:join(dir,render3d?'coral-cove-3d.png':'coral-cove.png')});
  await resume(true);
  await voyage.and(page.locator('[data-voyage-picked="1"]')).waitFor();

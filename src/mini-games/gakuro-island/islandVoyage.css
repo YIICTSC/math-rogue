@@ -26,3 +26,9 @@
 .island-voyage-canvas{position:absolute;inset:0;pointer-events:none;visibility:hidden}
 .island-voyage-canvas[data-visible=true]{visibility:visible}
 .island-voyage-canvas canvas{display:block;width:100%;height:100%}
+/* The shared floating pad uses an invisible layout slot outdoors, but the
+   voyage panel already reserves a clear touch corner. */
+.island-voyage aside>.island-stick-slot{display:none}
+@media(max-width:650px) and (orientation:portrait){
+ .island-voyage aside>p:not(:first-of-type){margin-inline-start:clamp(5rem,27vw,7rem)}
+}
