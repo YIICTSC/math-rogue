@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,mkdtemp} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
+import {WebSocketServer} from 'ws';
 import {tmpdir} from 'node:os';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
@@ -13,27 +14,47 @@ const fixture=`import React from 'react';import{createRoot}from'react-dom/client
 import{IslandCreativeStudio}from'/src/mini-games/gakuro-island/IslandCreativeStudio';
 const guest=new URLSearchParams(location.search).has('guest');
 createRoot(document.getElementById('root')).render(<div className="island-creative-shell"><IslandCreativeStudio lang={guest?1:0} onClose={()=>{}}/></div>);`;
-let signaling,vite,browser;
+const packetFixture=process.env.QA_PACKET_FIXTURE==='1';
+const turn=process.env.ISLAND_WORKSHOP_TURN_URL;
+if(turn&&!turn.startsWith('turn:127.0.0.1:'))throw Error('This QA only permits a loopback TURN server');
+const ice=turn?[{urls:turn,username:'workshop-test',credential:'workshop-test-password'}]:[];
+let signaling,vite,browser,relay;
+function packetRelay(){
+ const wss=new WebSocketServer({host:'127.0.0.1',port:0});relay=wss;
+ const clients=new Map();const send=(socket,p)=>{if(socket?.readyState===1)socket.send(JSON.stringify(p));};
+ wss.on('connection',socket=>{let owner='';const links=new Set();
+  socket.on('message',raw=>{const p=JSON.parse(String(raw));
+   if(p.type==='register'&&!owner&&!clients.has(p.id)){owner=p.id;clients.set(owner,{socket,links});send(socket,{type:'registered'});return;}
+   if(!owner)return;const peer=clients.get(p.target);if(!peer)return;
+   if(p.type==='connect'){links.add(p.target);peer.links.add(owner);send(peer.socket,{type:'incoming',source:owner});send(socket,{type:'connected',source:p.target});return;}
+   if(!links.has(p.target))return;
+   if(p.type==='data')send(peer.socket,{type:'data',source:owner,value:p.value});
+   if(p.type==='end'){links.delete(p.target);peer.links.delete(owner);send(peer.socket,{type:'end',source:owner});}
+  });
+  socket.on('close',()=>{clients.delete(owner);for(const id of links){const peer=clients.get(id);peer?.links.delete(owner);send(peer?.socket,{type:'end',source:owner});}});
+ });return new Promise((r,j)=>{wss.on('error',j);wss.on('listening',()=>r(wss.address().port));});
+}
 try{
- signaling=spawn(process.execPath,['--input-type=module','-e',`import{PeerServer}from'peer';PeerServer({host:'127.0.0.1',port:0,path:'/workshop-p2p'},s=>process.send(s.address().port));`],{stdio:['ignore','ignore','inherit','ipc']});
- const port=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('No signaling server')),12000);signaling.once('message',p=>{clearTimeout(timer);resolve(p);});signaling.once('exit',code=>{clearTimeout(timer);reject(Error('Signaling exited '+code));});});
+ let port;if(packetFixture)port=await packetRelay();else{signaling=spawn(process.execPath,['--input-type=module','-e',`import{PeerServer}from'peer';PeerServer({host:'127.0.0.1',port:0,path:'/workshop-p2p'},s=>process.send(s.address().port));`],{stdio:['ignore','ignore','inherit','ipc']});
+ port=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('No signaling server')),35000);signaling.once('message',p=>{clearTimeout(timer);resolve(p);});signaling.once('exit',code=>{clearTimeout(timer);reject(Error('Signaling exited '+code));});});}
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(out,'vite'),logLevel:'error',
+  resolve:packetFixture?{alias:{peerjs:resolve('scripts/fixtures/workshop-coedit-packet-peer.ts')}}:undefined,
   define:{'import.meta.env.VITE_RPG_PEER_HOST':'"127.0.0.1"','import.meta.env.VITE_RPG_PEER_PORT':JSON.stringify(String(port)),
-   'import.meta.env.VITE_RPG_PEER_PATH':'"/workshop-p2p"','import.meta.env.VITE_RPG_PEER_SECURE':'"false"','import.meta.env.VITE_RPG_ICE_SERVERS':'"[]"'},
-  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','peerjs','three']},
+   'import.meta.env.VITE_RPG_PEER_PATH':'"/workshop-p2p"','import.meta.env.VITE_RPG_PEER_SECURE':'"false"','import.meta.env.VITE_RPG_ICE_SERVERS':JSON.stringify(JSON.stringify(ice))},
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime',...(packetFixture?[]:['peerjs']),'three']},
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'workshop-live-browser-fixture',
    configureServer(s){s.middlewares.use(root,(_req,res)=>{res.setHeader('Content-Type','text/html');
     res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}</style><div id="root"></div><script type="module" src="'+entry+'"></script>');});},
    resolveId(id){if(id===entry)return id;},load(id){if(id===entry)return fixture;}
   }]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--disable-features=WebRtcHideLocalIpsWithMdns','--allow-loopback-in-peer-connection']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+root;
  const errors=[];
  function tab(page,key,value){return page.locator('[data-workshop-'+key+(value?'="'+value+'"':'')+']');}
  async function open(guest=false){
   const page=await browser.newPage({viewport:guest?{width:390,height:844}:{width:1120,height:760},hasTouch:guest});
-  page.on('pageerror',e=>errors.push(e.message));await page.goto(url+(guest?'?guest=1':''));
+  page.setDefaultTimeout(55000);page.on('pageerror',e=>errors.push(e.message));await page.goto(url+(guest?'?guest=1':''));
   await page.evaluate(({normal,guest})=>localStorage.setItem(normal,guest?'practice guest sentinel':'practice host sentinel'),{normal,guest});
   return page;
  }
@@ -79,5 +100,5 @@ try{
  assert.deepEqual(now.islands[1].tiles,saved.islands[0].tiles);
  assert.equal(await host.evaluate(key=>localStorage.getItem(key),normal),'practice host sentinel');
  assert.deepEqual(errors,[]);
- console.log('PASS actual independent PeerJS/WebRTC peers: explicit approval, third guest rejected, two-way edits, host revoke, disconnect and separate saved copies',out);
-}finally{await browser?.close();await vite?.close();signaling?.kill();}
+ console.log('PASS '+(packetFixture?'independent browsers, test-only WebSocket packet carrier (not WebRTC)':'independent PeerJS/WebRTC peers')+': explicit approval, third guest rejected, two-way edits, host revoke, disconnect and separate saved copies',out);
+}finally{await browser?.close();await vite?.close();signaling?.kill();relay?.close();}

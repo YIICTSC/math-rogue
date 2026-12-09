@@ -64,7 +64,7 @@ export class WorkshopPeer {
    this.authority=new WorkshopAuthority(source);
    this.publish({role:'host',phase:'connecting',code,snapshot:this.authority.snapshot()});
    const peer=this.setupPeer(peerId(code));
-   this.timeOut(15000,()=>this.fail('timeout'));
+   this.timeOut(30000,()=>this.fail('timeout'));
    peer.on('open',()=>{if(this.stopped)return;this.clearTimeout();this.publish({phase:'waiting'});});
    peer.on('connection',c=>{
     if(this.stopped){c.close();return;}
@@ -74,7 +74,7 @@ export class WorkshopPeer {
      return;
     }
     this.attach(c);
-    this.timeOut(15000,()=>{if(this.channel===c)c.close();});
+    this.timeOut(30000,()=>{if(this.channel===c)c.close();});
    });
   }catch{this.fail('connection');}
  }
@@ -83,8 +83,8 @@ export class WorkshopPeer {
   if(!code){this.publish({role:'guest',phase:'error',notice:'invalid-invite'});return;}
   try{
    this.publish({role:'guest',phase:'connecting',code});
-   const peer=this.setupPeer();
-   this.timeOut(15000,()=>this.fail('timeout'));
+   const peer=this.setupPeer('gakuro-workshop-guest-v1-'+newWorkshopInvite());
+   this.timeOut(30000,()=>this.fail('timeout'));
    peer.on('open',()=>{if(!this.stopped)this.attach(peer.connect(peerId(code),{reliable:true,serialization:'raw'}));});
   }catch{this.fail('connection');}
  }
