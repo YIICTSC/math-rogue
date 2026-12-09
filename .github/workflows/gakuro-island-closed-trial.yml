@@ -45,7 +45,7 @@ jobs:
       - name: Type check and verify all isolated services
         run: |
           pnpm run typecheck
-          for suite in visit-dev-service visit-trial-stage visit-trial-build shared-garden-service shared-survey shared-album shared-build plaza-presence plaza-facilities shared-exchange closed-trial-capacity classroom-token-verifier classroom-launcher; do
+          for suite in visit-dev-service visit-trial-stage visit-trial-build shared-garden-service shared-survey shared-album shared-build plaza-presence plaza-facilities shared-exchange closed-trial-capacity classroom-token-verifier classroom-launcher classroom-main-bank; do
             node "scripts/test-gakuro-island-${suite}.mjs"
           done
       - run: pnpm exec playwright install --with-deps chromium

@@ -3,6 +3,7 @@ import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
  readClassroomWalk,type ClassroomWalk,type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
 } from './islandClassroomWire';
+import {CLASSROOM_MAIN_UNITS,readClassroomUnit} from './islandClassroomCatalog';
 import {nextGardenAction} from './islandSharedGarden';
 import {classroomMap,classNearbyDoors} from './islandClassroomMap';
 import './islandClassroomTrial.css';
@@ -49,7 +50,7 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
   {x:18,z:10,label:['商店','Shop','しょうてん'][lang]},
  ],[lang]);
  const [kit,setKit]=useState<ClassroomKit>('path'),[exhibit,setExhibit]=useState<ClassroomExhibit>('garden');
- const [subject,setSubject]=useState<ClassroomSubject>('math'),[target,setTarget]=useState('3'),[audience,setAudience]=useState('all');
+ const [subject,setSubject]=useState<ClassroomSubject>('math'),[target,setTarget]=useState('3'),[audience,setAudience]=useState('all'),[unit,setUnit]=useState('');
  const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
  const [confirmRestore,setConfirmRestore]=useState<number|null>(null);
  const [swapFrom,setSwapFrom]=useState(1),[swapTo,setSwapTo]=useState(2);
@@ -142,18 +143,23 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
    </div>}
    {tab==='work'&&<div className="island-classroom-card">
     <h3>{L('学びの課題','Learning assignments','まなびの かだい')}</h3>
-    {teacher&&<form className="island-classroom-row" onSubmit={e=>{e.preventDefault();void call('assignment',{subject,team:audience==='all'?null:Number(audience),target:Number(target)});}}>
-     <label>{L('教科','Subject','きょうか')} <select data-classroom-subject value={subject} onChange={e=>setSubject(e.target.value as ClassroomSubject)}>
+    {teacher&&<form className="island-classroom-row" onSubmit={e=>{e.preventDefault();void call('assignment',{subject,team:audience==='all'?null:Number(audience),target:Number(target),...(unit?{unit}:{})});}}>
+     <label>{L('教科','Subject','きょうか')} <select data-classroom-subject value={subject} onChange={e=>{setSubject(e.target.value as ClassroomSubject);setUnit('');}}>
       {CLASS_SUBJECTS.map(s=><option value={s} key={s}>{subjects[s][lang]}</option>)}
+     </select></label>
+     <label>{L('単元','Unit','たんげん')} <select data-classroom-unit value={unit} onChange={e=>{const selected=e.target.value;setUnit(selected);setTarget(current=>String(Math.min(Number(current)||1,readClassroomUnit(selected,subject)?.max??20)));}}>
+      <option value="">{L('試験問題セット','Trial practice','おためし もんだい')}</option>
+      {CLASSROOM_MAIN_UNITS.filter(x=>x.subject===subject).map(x=><option key={x.id} value={x.id}>{x.label[lang]}</option>)}
      </select></label>
      <label>{L('配信先','Audience','はいしんさき')} <select data-classroom-audience value={audience} onChange={e=>setAudience(e.target.value)}>
       <option value="all">{L('クラス全員','Everyone','クラスぜんいん')}</option>{view.groups.map((_,i)=><option value={i} key={i}>{tName(i)}</option>)}
      </select></label>
-     <label>{L('目標数','Goal','もくひょう')} <input data-classroom-target type="number" min="1" max="20" value={target} onChange={e=>setTarget(e.target.value)}/></label>
+     <label>{L('目標数','Goal','もくひょう')} <input data-classroom-target type="number" min="1" max={readClassroomUnit(unit,subject)?.max??20} value={target} onChange={e=>setTarget(e.target.value)}/></label>
      <button type="submit" disabled={pending} data-classroom-assign>{L('課題を配信','Send assignment','かだいを はいしん')}</button>
     </form>}
     {question&&view.assignments.some(a=>a.id===question.id)&&<section className="island-classroom-question" data-classroom-question={question.id}>
-     <h4>{subjects[question.subject][lang]} · {L('問題','Question','もんだい')} {question.turn+1}</h4>
+     <h4>{(question.unit?readClassroomUnit(question.unit)?.label[lang]:null)??subjects[question.subject][lang]} · {L('問題','Question','もんだい')} {question.turn+1}</h4>
+     {question.unit&&<small data-classroom-bank-label>{L('学習ローグ本編の問題（日本語）','Main-game question (Japanese)','がくしゅうローグの もんだい（にほんご）')}</small>}
      <p>{question.prompt[lang]}</p>
      <div>{question.choices.map((choice,i)=><button key={i} type="button" disabled={pending} data-classroom-answer={i}
       onClick={()=>void call('answer',{id:question.id,turn:question.turn,choice:i})}>{choice[lang]}</button>)}</div>
@@ -162,7 +168,7 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
     {answerNote&&<p role="status" data-classroom-answer-note={answerNote}>{answerNote==='correct'?L('正解！ 進み具合を保存しました。','Correct! Your progress was saved.','せいかい！ すすみぐあいを ほぞんしたよ。'):
      L('もう一度考えてみよう。','Try another answer.','もういちど かんがえてみよう。')}</p>}
     {view.assignments.length?<ul>{view.assignments.map(a=><li key={a.id} data-classroom-assignment={a.id}>
-     <b>{subjects[a.subject][lang]}</b> · {a.team===null?L('全員','Everyone','ぜんいん'):tName(a.team)} · {a.target}{L('問が目標',' questions','もんが もくひょう')}
+     <b>{(a.unit?readClassroomUnit(a.unit)?.label[lang]:null)??subjects[a.subject][lang]}</b> · {a.team===null?L('全員','Everyone','ぜんいん'):tName(a.team)} · {a.target}{L('問が目標',' questions','もんが もくひょう')}
      {teacher?<><span data-classroom-report={a.id}> · {L('達成','Completed','たっせい')} {view.reports?.find(r=>r.id===a.id)?.done??0}/{view.reports?.find(r=>r.id===a.id)?.total??0}</span>
       <button type="button" disabled={pending} onClick={()=>void call('delete-assignment',{id:a.id})}>{L('取り消す','Withdraw','とりけす')}</button></>:
       <><span data-classroom-progress={a.id}> · {view.progress?.find(p=>p.id===a.id)?.correct??0}/{a.target}</span>

@@ -4,7 +4,7 @@ import {join,resolve} from 'node:path';
 import {CLASS_ID,CLASS_INVITE} from '../src/mini-games/gakuro-island/islandClassroomWire';
 import {readClassroomState,type ClassroomState,type ClassroomStore} from './islandClassroomCore';
 
-const CAP=24,MAX_BYTES=200_000;
+const CAP=24,MAX_BYTES=1_500_000;
 const record=/^([a-f0-9]{32})\.json$/;
 /** Isolated single-process durable classroom records. Do not share this directory across service replicas. */
 export function createIslandClassroomStore(directory:string):ClassroomStore{

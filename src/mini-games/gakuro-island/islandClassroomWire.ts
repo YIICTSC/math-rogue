@@ -1,4 +1,5 @@
 import type {GardenView} from './islandSharedGarden';
+import {readClassroomUnit} from './islandClassroomCatalog';
 import {visitRecord} from './islandVisitWire';
 
 export const CLASS_CAP=40,CLASS_TEAMS=8,CLASS_TEAM_CAP=5,CLASS_TILES=16,CLASS_HISTORY=256;
@@ -9,13 +10,13 @@ export type ClassroomSubject=typeof CLASS_SUBJECTS[number];
 export type ClassroomKit=typeof CLASS_KITS[number];
 export type ClassroomExhibit=typeof CLASS_EXHIBITS[number];
 export type ClassroomRole='teacher'|'learner';
-export type ClassroomAssignment=Readonly<{id:number;subject:ClassroomSubject;team:number|null;target:number}>;
+export type ClassroomAssignment=Readonly<{id:number;subject:ClassroomSubject;team:number|null;target:number;unit?:string}>;
 export type ClassroomDisplay=Readonly<{team:number;item:ClassroomExhibit}>;
 export type ClassroomTeam=Readonly<{edit:boolean;tiles:readonly ClassroomKit[]}>;
 export type ClassroomRoster=Readonly<{seat:number;team:number;enabled:boolean}>;
 export type ClassroomEvent=Readonly<{rev:number;seat:number;kind:string}>;
 export type LocalizedClassroomText=readonly [string,string,string];
-export type ClassroomQuestion=Readonly<{id:number;turn:number;subject:ClassroomSubject;prompt:LocalizedClassroomText;choices:readonly LocalizedClassroomText[]}>;
+export type ClassroomQuestion=Readonly<{id:number;turn:number;subject:ClassroomSubject;prompt:LocalizedClassroomText;unit?:string;choices:readonly LocalizedClassroomText[]}>;
 export type ClassroomReport=Readonly<{id:number;done:number;total:number}>;
 export type ClassroomView=Readonly<{
  id:string;rev:number;role:ClassroomRole;seat:number;team:number|null;groups:readonly ClassroomTeam[];
@@ -48,7 +49,9 @@ export function readClassAssignments(value:unknown,rev:number):ClassroomAssignme
   const d=visitRecord(x);
   if(!d||!isInt(d.id,rev)||d.id===0||seen.has(d.id)||!classSubject(d.subject)
    ||d.team!==null&&!isInt(d.team,CLASS_TEAMS-1)||!isInt(d.target,20)||d.target===0)return null;
-  seen.add(d.id);list.push({id:d.id,subject:d.subject,team:d.team as number|null,target:d.target});
+  const unit=d.unit===undefined?undefined:readClassroomUnit(d.unit,d.subject);
+  if(d.unit!==undefined&&!unit)return null;
+  seen.add(d.id);list.push({id:d.id,subject:d.subject,team:d.team as number|null,target:d.target,...(unit?{unit:unit.id}:{})});
  }
  return list;
 }

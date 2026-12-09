@@ -15,10 +15,11 @@ const work=await mkdtemp(join(process.cwd(),'.island-classroom-'));
 const browserProof=process.env.ISLAND_CLASSROOM_BROWSER_PROOF==='1',mapProof=process.env.ISLAND_CLASSROOM_3D_PROOF==='1',output=process.env.QA_OUTPUT;
 let api,vite,browser,failSave=false;const sockets=[];
 try{
- await build({entryPoints:['server/islandClassroomTrialHttp.ts','server/islandClassroomStore.ts','server/islandClassroomTokenVerifier.ts'],outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
+ await build({entryPoints:['server/islandClassroomTrialHttp.ts','server/islandClassroomStore.ts','server/islandClassroomTokenVerifier.ts','server/islandClassroomMainBank.ts'],outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
  const {createIslandClassroomTrialHttp}=await import(pathToFileURL(join(work,'islandClassroomTrialHttp.mjs')).href);
  const {createIslandClassroomStore}=await import(pathToFileURL(join(work,'islandClassroomStore.mjs')).href);
  const {createSchoolAccessTokenVerifier}=await import(pathToFileURL(join(work,'islandClassroomTokenVerifier.mjs')).href);
+ const {availableClassroomCards}=await import(pathToFileURL(join(work,'islandClassroomMainBank.mjs')).href);
  const certPath=join(work,'cert.pem'),keyPath=join(work,'key.pem');
  execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-days','1','-keyout',keyPath,'-out',certPath,'-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
  const https={cert:await readFile(certPath),key:await readFile(keyPath)};
@@ -187,6 +188,17 @@ try{
  const aggregate=(await task(owner,rev,'read')).classroom;
  assert.deepEqual(aggregate.reports,[{id:assignmentId,total:5,done:1}]);assert.equal(aggregate.progress,undefined);
 
+ assert.equal((await task(owner,rev,'assignment',{team,subject:'science',unit:'MATH_G1_U05',target:3})).kind,'invalid');
+ assert.equal((await task(owner,rev,'assignment',{team,subject:'math',unit:'MATH_G1_U01',target:12})).kind,'invalid');
+ const bankSet=await write(owner,'assignment',{team,subject:'math',unit:'MATH_G1_U05',target:3});
+ const bankId=bankSet.assignments.at(-1).id;
+ assert(!('decks' in bankSet));
+ const canonical=(await task(member,rev,'question',{id:bankId})).question;
+ const source=availableClassroomCards('MATH_G1_U05').find(v=>v.text===canonical.prompt[0]);assert(source);
+ assert.equal(canonical.unit,'MATH_G1_U05');assert(!('answer' in canonical));
+ const expected=source.choices[source.answer],guess=canonical.choices.findIndex(c=>c[0]===expected);assert(guess>=0);
+ const fromBank=await task(member,rev,'answer',{id:bankId,turn:0,choice:guess});assert.equal(fromBank.kind,'correct');rev++;
+ const secondFromBank=(await task(member,rev,'question',{id:bankId})).question;
  const saved=await write(owner,'backup');const checkpoint=saved.backups[0];
  assert.equal((await task(member,rev,'backup')).kind,'denied');
  await write(member,'paint',{team,i:0,kit:'bench'});
@@ -195,8 +207,9 @@ try{
  const restored=await write(owner,'restore',{id:checkpoint});
  assert.equal(restored.groups[team].tiles[0],'pond');
  assert.equal(restored.groups[team].edit,false);
- assert.equal(restored.assignments.length,1);
+ assert.equal(restored.assignments.length,2);
  assert.equal((await task(member,rev,'read')).classroom.progress.find(x=>x.id===assignmentId)?.correct,4);
+ assert.deepEqual((await task(member,rev,'question',{id:bankId})).question,secondFromBank);
  assert.equal(restored.events.at(-1).kind,'restore');
  const a=admitted[0].classroom,b=admitted[otherI].classroom;
  const seatA=restored.roster.find(p=>p.seat===a.active)?.seat; // Each first join view reports the increasing active seat number.
@@ -281,6 +294,15 @@ try{
   await learnerUI.p.locator('[data-classroom-progress]').filter({hasText:'1/3'}).waitFor();
   await learnerUI.hit('[data-classroom-question-start]');await question.waitFor();
   await learnerUI.p.locator('[data-classroom-view=learner]').screenshot({path:join(output,'island-classroom-question.png')});
+  await teacherUI.p.locator('[data-classroom-subject]').selectOption('math');await teacherUI.p.locator('[data-classroom-unit]').selectOption('MATH_G1_U05');
+  await teacherUI.hit('[data-classroom-assign]');
+  const bankCard=learnerUI.p.locator('[data-classroom-assignment]').filter({hasText:'Grade 1 · Addition'});
+  await bankCard.waitFor();
+  await bankCard.locator('[data-classroom-question-start]').tap();
+  await learnerUI.p.locator('[data-classroom-bank-label]').waitFor();
+  const jpText=await question.locator('p').innerText();
+  assert(availableClassroomCards('MATH_G1_U05').some(x=>x.text===jpText));
+  await learnerUI.p.locator('[data-classroom-view=learner]').screenshot({path:join(output,'island-classroom-main-bank.png')});
   await learnerUI.hit('[data-classroom-tab=plots]');await learnerUI.hit('[data-classroom-tab=work]');
   assert.equal(await learnerUI.p.locator('[data-classroom-tab=tools]').count(),0);
   await teacherUI.p.locator('.island-classroom-card').screenshot({path:join(output,'island-classroom-teacher.png')});
