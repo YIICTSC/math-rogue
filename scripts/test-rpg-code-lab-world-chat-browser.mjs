@@ -21,6 +21,13 @@ try{
   page.setDefaultTimeout(35_000);
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
   const testFlight=process.env.RPG_CODE_LAB_FLIGHT==='1';
+  const verifyBgm=process.env.RPG_CODE_LAB_BGM==='1';
+  const bgm=async(type)=>page.waitForFunction(async type=>{
+    const {audioService}=await import('/src/services/audioService.ts');
+    return audioService.getCurrentBgmType()===type&&
+      (type!=='math'||audioService.getCurrentBgmPlayback()?.options===undefined);
+  },type);
+
   await page.getByRole('button',{name:'RPG',exact:true}).waitFor();
   if(testFlight){
     // Use production save/resume, with the existing flat lesson terrain to make
@@ -63,9 +70,23 @@ try{
     }
   }
   await entry.waitFor();
+  if(verifyBgm){
+    await bgm('map');
+    await page.evaluate(async()=>{
+      const {audioService}=await import('/src/services/audioService.ts');
+      await audioService.setBgmMode('NEW');
+    });
+  }
   await page.keyboard.press('c');
   assert.equal(await entry.getAttribute('aria-keyshortcuts'),'C');
   await lab.getByTestId('code-lab-workspace').locator('svg.blocklySvg').waitFor();
+  if(verifyBgm){
+    await bgm('math');
+    await page.waitForFunction(async()=>{
+      const {audioService}=await import('/src/services/audioService.ts');
+      return audioService.getBgmMode()==='NEW'&&audioService.currentHtmlAudio?.src.includes('/bgm-new/math.')&&audioService.currentHtmlAudio.currentTime>0;
+    });
+  }
   const button=name=>lab.getByRole('button',{name,exact:true});
   const exitHelp=page.getByRole('dialog',{name:'ワールドでチャットコマンドを使う',exact:true});
   const leaveWithoutRun=async()=>{
@@ -107,6 +128,7 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   await page.screenshot({path:join(output,'code-lab-chat-ready-guide.png')});
   await exitHelp.getByRole('button',{name:'イベント待ちにしてゲームへ',exact:true}).click();
   await lab.waitFor({state:'detached'});
+  if(verifyBgm){await bgm('map');console.log('PASS real Code Lab switches from map to main-game problem music and restores the map');}
 
   await entry.evaluate(el=>el.blur());
   await page.keyboard.press('Enter');

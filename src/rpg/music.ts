@@ -26,3 +26,9 @@ export function useRpgMusic(scene:RpgMusicScene|null,priority=10,surrounding:Rpg
  const resolved=scene&&RPG_PASSIVE_MUSIC_SCENES.has(scene)?null:resolveRpgMusicScene(scene,surrounding);
  useLayoutEffect(()=>{if(!resolved)return;const song=RPG_MUSIC[resolved==='home'?homeTrack:resolved];return audioService.acquireBgmScene(song.type,song.options,priority);},[resolved,priority,homeTrack]);
 }
+
+/** Use exactly the learning screens' music, honoring the player's soundtrack
+ * and volume settings. Releasing this scope restores the existing RPG scene. */
+export function useCodeLabMusic(open:boolean){
+ useLayoutEffect(()=>open?audioService.acquireBgmScene('math',{},30):undefined,[open]);
+}

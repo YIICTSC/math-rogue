@@ -33,7 +33,7 @@ import CampaignEnding from './CampaignEnding';
 import ResidentScene from './town/ResidentScene';
 import {nearbyResidents,residentNear,residentPosition} from './town/worldResidents';
 import FarmQuickActions from './farm/QuickActions';
-import {useRpgMusic,type RpgMusicScene} from './music';
+import {useCodeLabMusic,useRpgMusic,type RpgMusicScene} from './music';
 import FarmPanel from './farm/Panel';
 import { farmTillCost } from './farm/model';
 import RpgSettings from './RpgSettings';
@@ -783,6 +783,8 @@ export default function RpgOnline({
     world?.creative?L('クリエイトモード','Create Mode','クリエイトモード'):trans('木漏れ日のフロンティア',languageMode));
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
+  const labVisible=labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator;
+  useCodeLabMusic(!!labVisible);
   if(resumeSave?.earthOnline&&!world)return <div className="rpg-solo-loading" role="status">{L('地球ワールドの接続','Earth World connection','ちきゅうワールドのせつぞく')} {error&&trans(error,languageMode)}<button onClick={()=>{room.current?.close();(onTitle??onClose)();}}>{L('戻る','Back','もどる')}</button></div>;
   if(intent==='practice'&&!world)return <div className="rpg-solo-loading" role="status">{trans(error||'保存データを確認中…',languageMode)}{error&&<button onClick={()=>{soloStarted.current=false;void start('practice');}}>{trans('もう一度試す',languageMode)}</button>}</div>;
   if((autoJoinInvite||intent==='join')&&!world)return <InviteJoin title={trans("学習ローグRPG",languageMode)} name={name} onName={setName} code={code} onCode={autoJoinInvite?undefined:setCode} onJoin={()=>start("invite")} onClose={autoJoinInvite?close:()=>{room.current?.close();(onTitle??onClose)();}} busy={busy} error={trans(error,languageMode)} languageMode={languageMode}/>;
@@ -805,7 +807,7 @@ export default function RpgOnline({
             invalid:L('半角英字で始まる名前か、数字だけのコマンドを入力してください。','Enter a command starting with a letter A–Z, or use only digits.','はんかくの えいじで はじまる なまえか、すうじだけの コマンドを いれてね。'),
           }}/>,document.body)}
       {settingsOpen&&<RpgSettings languageMode={languageMode} onClose={()=>setSettingsOpen(false)}/>}
-      {labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator&&createPortal(
+      {labVisible&&createPortal(
         <Suspense fallback={<div className="rpg-solo-loading" role="status" onClick={closeLab}>Code Lab…</div>}>
           <CodeLabEditor languageMode={languageMode} selfId={selfId} world={sharedWorld}
             peerRoom={!!room.current?.code&&room.current.transport==='host'}
