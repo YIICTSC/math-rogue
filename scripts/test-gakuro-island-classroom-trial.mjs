@@ -377,7 +377,9 @@ try{
    await teacherUI.p.locator('[data-plaza-interior-count="2"]').waitFor();
    await learnerUI.p.locator('canvas[data-plaza-interior-webgl=school]').waitFor();
    await teacherUI.p.locator('[data-plaza-interior=school]').screenshot({path:join(output,'island-classroom-collab-school.png')});
-   await learnerUI.hit('[data-classroom-open-schoolwork]');await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+   await learnerUI.hit('[data-classroom-open-schoolwork]');
+   await learnerUI.p.locator('[data-classroom-assignment]').filter({hasText:'Science · Team 1'}).waitFor();
+   await bankCard.waitFor();
    await teacherUI.p.locator('[data-plaza-interior-count="1"]').waitFor();
    await teacherUI.hit('[data-plaza-room-exit]');await teacherUI.p.locator('[data-classroom-walkers="1"]').waitFor();
    await learnerUI.hit('[data-classroom-tab=farm]');await teacherUI.hit('[data-classroom-tab=farm]');
