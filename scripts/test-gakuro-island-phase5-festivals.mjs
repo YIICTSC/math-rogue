@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+const loader=await createServer({configFile:false,appType:'custom',publicDir:false,logLevel:'error',
+ optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null}});
+try{
+ const base='/src/mini-games/gakuro-island/';
+ const [e,h,f,m,r,v]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts']
+   .map(path=>loader.ssrLoadModule(base+path)));
+ const now=new Date(2026,7,5,10,0).getTime();
+ const world=e.createIsland({seed:'ribbon-river',name:'季節の島',playerName:'旅人',mode:'real'},now);
+ assert.equal(f.FESTIVALS.length,35);
+ assert.equal(new Set(f.FESTIVALS.map(e=>e.id)).size,35);
+ for(let month=1;month<=12;month++)assert.equal(f.FESTIVALS.filter(x=>x.month===month).length,2);
+ assert.equal(f.festivalDate(world).month,8);
+ assert.equal(e.readIslandSave(e.writeIslandSave(world)).festivalJournal,undefined);
+ const selected=f.FESTIVALS.find(x=>x.id==='fireworks'),day=f.festivalDate(world).day;
+ const correct=f.festivalPattern(selected,day);
+ assert.equal(correct.length,5);
+ assert.equal(f.scoreFestival(undefined,selected.id,day,[0]).code,'retry');
+ const award=f.scoreFestival(undefined,selected.id,day,correct);
+ assert.equal(award.code,'recorded');
+ assert.equal(f.scoreFestival(award.ledger,selected.id,day,correct).code,'replayed');
+ assert.deepEqual(f.parseFestivalLedger({version:1,stamps:['fireworks','unknown','fireworks'],wear:'sakura'}),award.ledger);
+ const ribbon=f.parseFestivalLedger({...award.ledger,wear:'fireworks'});
+ assert(!f.sameFestivalLedger(ribbon,award.ledger));
+ assert.deepEqual(e.readIslandSave(e.writeIslandSave({...world,festivalJournal:ribbon})).festivalJournal,ribbon);
+ const placed={...world,position:h.homeEntrance(world),inventory:{...world.inventory}};
+ for(const id of m.FESTIVAL_FURNITURE_IDS)placed.inventory[id]=1;
+ const session=h.enterHome(placed);assert(session);
+ for(const [i,id] of m.FESTIVAL_FURNITURE_IDS.entries()){
+   const x=i+1;
+   assert.equal(h.placeHomeFurniture(placed,session,id,session.position.x,session.position.z).code,'blocked-door');
+   const put=h.placeHomeFurniture(placed,session,id,x,1);assert.equal(put.code,'placed');
+   const turn=h.rotateHomeFurniture(put.state,session,x,1);assert.equal(turn.code,'rotated');
+   const restored=e.readIslandSave(e.writeIslandSave(turn.state));
+   assert.equal(h.homeFurnitureAt(restored,x,1)?.item,id);
+   assert.equal(h.homeFurnitureAt(restored,x,1)?.rotation,1);
+   assert.equal(restored.inventory[id],0);
+   const removed=h.removeHomeFurniture(restored,session,x,1);assert.equal(removed.code,'removed');
+   assert.equal(removed.state.inventory[id],1);
+   let shapes=0;m.buildFestivalFurniture(id,()=>shapes++,()=>shapes++);assert(shapes>6);
+ }
+ for(const id of Object.keys(r.FESTIVAL_MUSIC)){
+  const score=r.arrangeFestivalMusic(id);assert(score.duration>=17&&score.notes.length>=32);
+  assert(score.notes.every(note=>Number.isFinite(note.at)&&note.length>0));
+ }
+ const visitBase={...world,clockMinutes:new Date(2026,7,4,10,0).getTime()/60000};
+ const visit=v.festivalVisitor(visitBase,0);assert.equal(visit?.event,'traveling-merchant');
+ assert.equal(v.nearbyFestivalVisitor({...visitBase,position:visit.actor},0)?.actor.name,'旅商人ハル');
+ assert.equal(v.festivalVisitor({...visitBase,clockMinutes:visitBase.clockMinutes+8*60},0),undefined);
+ console.log('PASS 35 events, one stamp, replay, four 8-bar scores, four home furnishings, wear persistence, visitor schedule');
+}finally{await loader.close();}

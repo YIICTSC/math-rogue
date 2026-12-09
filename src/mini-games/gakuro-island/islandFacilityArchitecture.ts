@@ -3,6 +3,7 @@ export type ExteriorShape='ball'|'cube'|'cyl'|'cone'|'flat'|'roof';
 export type ExteriorAdd=(shape:ExteriorShape,hex:string|number,x:number,y:number,z:number,sx:number,sy:number,sz:number,rx?:number,ry?:number,rz?:number)=>void;
 type Facade=readonly[number,number,'gable'|'arched'|'hip'|'flat'|'dome'|'open'];
 export const FACADES={
+ 'facility-clinic':[1.24,.94,'flat'],
  'facility-salon':[1.18,.93,'arched'],
  'facility-clothes':[1.34,.87,'hip'],
  'facility-resort':[1.38,.70,'open'],
@@ -46,6 +47,16 @@ export function addFacilityArchitecture(add:ExteriorAdd,id:string,skin:{wall:str
  };
  const object=(x:number,y:number,z:number,r:number,c:string)=>add('ball',c,x,y,z,r,r,.05);
  switch(id){
+  case 'facility-clinic':{
+   add('cube','#eff7ea',0,.98,.523,.51,.34,.055);
+   add('cube','#397e73',0,.98,.555,.33,.077,.024);
+   add('cube','#397e73',0,.98,.556,.077,.25,.025);
+   display(-.40,.56,.495,.31,.29,'#d3eee9');
+   display(.40,.56,.495,.31,.29,'#d3eee9');
+   add('cube','#83b4aa',.41,.18,.63,.30,.13,.23);
+   add('ball','#83a679',-.48,.18,.61,.18,.24,.17);
+   break;
+  }
   case 'facility-salon':{
    const gold='#e9bb84',wine='#9c5f84',rose='#e1a4aa';
    add('ball',gold,.37,.61,.495,.15,.28,.058);

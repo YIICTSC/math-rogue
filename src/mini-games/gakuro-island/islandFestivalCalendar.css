@@ -1,0 +1,26 @@
+.island-festival{display:grid;gap:.55rem;container-type:inline-size;min-width:0;color:#27473d}
+.island-festival button{min-height:44px;line-height:1.2;border:1px solid #97b19b;border-radius:.65rem;padding:.32rem .48rem;background:#fff9e9;color:#284a3c;font-weight:700;white-space:normal}
+.island-sheet .island-festival button[aria-pressed=true],.island-sheet .island-festival button[aria-pressed=true]:hover{background:#20594a;color:#fff9e4}
+.island-festival button:focus-visible{outline:3px solid #226858;outline-offset:2px}
+.island-festival button:disabled{opacity:.55}
+.gf-festival-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.55rem;padding:.65rem;background:radial-gradient(ellipse at 90% 0%,#586890,transparent 66%),#24544d;color:#fffae5;border-radius:.9rem}
+.gf-festival-hero>span:first-child{font-size:1.6rem;color:#f6d78a}.gf-festival-hero>span:last-child{font-size:.78rem}
+.gf-festival-hero small,.gf-festival-hero strong,.gf-festival-list small{display:block}.gf-festival-hero p{margin:.12rem 0;font-size:.74rem;color:#e4f0df}
+.gf-festival-hero strong{font-size:clamp(.97rem,3.8vw,1.32rem);line-height:1.18}
+.gf-festival-tabs,.gf-festival-months,.gf-festival-choices{display:grid;gap:.27rem;grid-template-columns:repeat(5,minmax(0,1fr))}
+.gf-festival-months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gf-festival-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));list-style:none;gap:.35rem;margin:0;padding:0}
+.gf-festival-list button{display:flex;width:100%;height:100%;min-height:48px;align-items:center;gap:.35rem;justify-content:flex-start;text-align:left}
+.gf-festival-list button span:first-child{font-size:1.32rem}.gf-festival-list button small{line-height:1.15;color:inherit;opacity:.78;margin-top:.16rem}
+.gf-festival-game{display:grid;gap:.28rem}.gf-festival-game p,.island-festival>p{margin:.15rem 0;font-size:.84rem}
+.gf-festival-scene{display:flex;align-items:center;gap:.65rem;padding:.5rem;background:linear-gradient(135deg,#f4e9ba,#cde2bf);border:1px solid #a5bc94;border-radius:.78rem}
+.gf-festival-scene[data-festival-kind=memory]{background:linear-gradient(135deg,#dce9ee,#b8d8df)}
+.gf-festival-scene[data-festival-kind=music]{background:linear-gradient(135deg,#f4dbc2,#e6b6cf)}
+.gf-festival-scene>span{font-size:clamp(2rem,9vw,3.5rem)}.gf-festival-scene h3{margin:.1rem 0}
+.gf-festival-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gf-festival-pattern{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style-position:inside}
+.gf-festival-pattern li{padding:.23rem .34rem;background:#e8efd9;border-radius:.32rem;font-size:.84rem}
+.gf-festival-result{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.4rem;border-radius:.54rem;background:#e4edcf;font-weight:720}
+@container(max-width:340px){.gf-festival-tabs button,.gf-festival-months button{font-size:.72rem;padding:.2rem .1rem}.gf-festival-list{grid-template-columns:1fr}}
+
+.island-festival button[data-festival-ribbon]{margin-top:.26rem;font-size:.74rem;width:100%;min-height:40px}

@@ -11,7 +11,7 @@ export const ISLAND_BASE_FACILITY_IDS=[
 export const ISLAND_LEGACY_FACILITY_IDS=[...ISLAND_BASE_FACILITY_IDS,
  'facility-school','facility-gym','facility-park','facility-wind-hall','facility-furniture','facility-grocery','facility-tailor','facility-cinema','facility-weather-lab',
 ] as const;
-export const ISLAND_FACILITY_IDS=[...ISLAND_LEGACY_FACILITY_IDS,'facility-seed-shop','facility-camp','facility-hot-spring','facility-town-hall','facility-airport','facility-fair','facility-supermarket','facility-resort','facility-clothes','facility-salon'] as const;
+export const ISLAND_FACILITY_IDS=[...ISLAND_LEGACY_FACILITY_IDS,'facility-seed-shop','facility-camp','facility-hot-spring','facility-town-hall','facility-airport','facility-fair','facility-supermarket','facility-resort','facility-clothes','facility-salon','facility-clinic'] as const;
 export type IslandFacilityId=(typeof ISLAND_FACILITY_IDS)[number];
 export type IslandDistrictLayout=Readonly<{version:1;revision:number;sites:Readonly<Partial<Record<IslandFacilityId,DistrictLot>>>}>;
 export const DISTRICT_REVISION_MAX=1_000_000_000;

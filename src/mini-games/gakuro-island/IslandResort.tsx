@@ -1,3 +1,6 @@
+import {hotelCareRound,type HotelCareCommand,type HotelCareResult} from './islandHotelCare';
+import {IslandHotel} from './IslandHotel';
+import type {HotelCommand,HotelResult} from './islandHotelActions';
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
@@ -6,7 +9,7 @@ import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
 import {FARM_SEASON_NAMES} from './islandFarmSeasons';
 import {RESORT_NAME,RESORT_SEASONS,RESORT_EVENTS,RESORT_VIEWS,RESORT_VIEW_IDS,RESORT_MOOD_IDS,RESORT_MOODS,type ResortView,type ResortMood,type ResortCard} from './islandResortData';
@@ -30,11 +33,14 @@ function Postcard({card,lang}:{card:ResortCard;lang:0|1|2}){
  </figure>;
 }
 
-export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
+export function IslandResort({state,lang,paused:externalPause,lowQuality,sound,onSave,onHotelAction,onHotelCare}:{
  state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;
+ onHotelCare?:(key:string,command:HotelCareCommand,p?:IslandPoint)=>HotelCareResult|'save-failed';
+ onHotelAction?:(key:string,command:HotelCommand)=>HotelResult;
  onSave:(p:IslandPoint,key:string,v:ResortView,m:ResortMood)=>ResortResult;
 }){
 
+ const [visitingRoom,setVisitingRoom]=useState(false);const paused=externalPause||visitingRoom;
  const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const [point,setPoint]=useState<IslandPoint>(RETAIL_ENTRY),pos=useRef<IslandPoint>(RETAIL_ENTRY);
  const stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
@@ -43,6 +49,10 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
  const [confirm,setConfirm]=useState(false);
  const seasonalCard=state.resortAlbum?.cards.find(c=>c.season===round.season);
  const view=RESORT_VIEW_IDS[active],chosen=RESORT_MOODS[mood],cards=state.resortAlbum?.cards??[];
+ const care=hotelCareRound(state.hotel?.care,getConditions(state).day);
+ const excursions=care.ledger.guests.filter(g=>g.state==='prepared'&&g.station===view);
+ const [careResult,careNotice]=useState<HotelCareResult|'save-failed'>();
+
  const changed=!!seasonalCard&&(view!==seasonalCard.view||mood!==seasonalCard.mood);
  useEffect(()=>{setNotice(undefined);setConfirm(false);},[active,round.key,round.open]);
  const choose=(next:ResortMood)=>{setMood(next);setNotice(undefined);setConfirm(false);};
@@ -96,8 +106,8 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);clear();};
  },[paused]);
- return <section className="island-dino-wing island-camp island-resort" data-island-resort data-resort-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-resort-station={active} data-resort-mood={mood}>
-  <div className="island-dino-stage"><b>{RESORT_NAME[lang]}</b>
+ return <section className="island-dino-wing island-camp island-resort" data-island-resort data-resort-room={visitingRoom?'guest':undefined} data-resort-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-resort-station={active} data-resort-mood={mood}>
+  {!visitingRoom&&<div className="island-dino-stage"><b>{RESORT_NAME[lang]}</b>
    <IslandRetailRoom3d kind="resort" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={RESORT_MOOD_IDS.indexOf(mood)} lowQuality={lowQuality}
     label={L('季節の景色を眺める3Dテラス','3D scenic terrace','きせつの けしきを ながめる テラス')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('展望テラスの平面図','Terrace floor plan','テラスの ちず')}>
@@ -106,9 +116,9 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*45+23}/>
     </svg>}/>
    <IslandStick disabled={paused} label={L('展望テラスを歩く','Walk around the terrace','テラスを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
-  </div>
+  </div>}
   <div className="island-dino-content">
-   <IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>07:00–22:00</b><b><Picture size={16}/>{L('絵はがき','Postcards','はがき')} {cards.length}/4</b></div>
+   {!visitingRoom&&<><IslandFacilityNotes><div className="island-dino-count"><b><Clock3 size={15}/>07:00–22:00</b><b><Picture size={16}/>{L('絵はがき','Postcards','はがき')} {cards.length}/4</b></div>
    <p><b><Waves size={15}/> {RESORT_EVENTS[RESORT_SEASONS.indexOf(round.season)][lang]}</b></p>
    <p>{L('案内係のなぎさ：お気に入りの席まで歩いて、好きな光の景色を絵はがきにしよう。島の時刻は変わらないよ。','Nagisa: Walk up to a favorite viewpoint and choose its light for a postcard. The island clock won’t change.','あんないの なぎさ：すきな せきまで あるいて、けしきを はがきに しよう。しまの とけいは かわらないよ。')}</p>
    <ol className="island-camp-steps">{RESORT_VIEW_IDS.map((id,i)=><li key={id} aria-current={active===i?'step':undefined}><span>{i+1}</span>{RESORT_VIEWS[id].label[lang]}</li>)}</ol></IslandFacilityNotes>
@@ -116,6 +126,10 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandFacilityMenu status={notice&&<p data-resort-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={RESORT_VIEW_IDS.map(id=>RESORT_VIEWS[id].label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:!view?<p>{L('好きな展望席の前へ歩いてください。','Walk up to a viewpoint.','すきな てんぼうせきの まえへ あるこう。')}</p>:<div className="island-dino-card">
     <h3>{RESORT_VIEWS[view].label[lang]}</h3>
+    {onHotelCare&&excursions.map(v=><button key={v.guest} type="button" data-hotel-tour-complete={v.guest} disabled={paused} onClick={()=>careNotice(onHotelCare(care.key,{kind:'complete',guest:v.guest,station:v.station},pos.current))}>
+      {L('お客さまに景色を案内する','Show the guest this viewpoint','おきゃくさんに けしきを あんないする')}</button>)}
+    {careResult&&<p data-hotel-tour-result={careResult} role="status">{careResult==='done'?L('案内を終え、ホテルの記録に残しました。','Tour completed and saved in the hotel log.','あんないを おえて、ホテルに きろくしたよ。'):L('案内を保存できませんでした。','The tour was not saved.','あんないを ほぞんできなかったよ。')}</p>}
+
     <p>{L('景色の明るさを変えて見比べてみよう。','Try the three lighting previews.','みっつの あかるさを みくらべよう。')}</p>
     <div className="resort-picks">{RESORT_MOOD_IDS.map(id=><button key={id} data-resort-pick={id} aria-pressed={mood===id} disabled={paused} onClick={()=>choose(id)}>
      <span aria-hidden="true">{RESORT_MOODS[id].mark} </span>{RESORT_MOODS[id].label[lang]}
@@ -126,14 +140,15 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
      <button data-resort-record disabled={paused} onClick={capture}>{confirm?L('入れ替える','Replace','いれかえる'):L('この眺めを絵はがきに','Save this view as a postcard','この ながめを はがきに')}</button>
     </div>
    </div>
-   }</IslandFacilityMenu>
+   }</IslandFacilityMenu></>}
 
 
-   {cards.length>0&&<details className="resort-album" open={notice==='recorded'||notice==='updated'||undefined}>
+   {onHotelAction&&<IslandHotel state={state} lang={lang} paused={externalPause} lowQuality={lowQuality} onRoomOpen={setVisitingRoom} onAction={onHotelAction} onCare={onHotelCare}/>}
+   {!visitingRoom&&cards.length>0&&<details className="resort-album" open={notice==='recorded'||notice==='updated'||undefined}>
     <summary>{L('絵はがき帳を見る','Open postcard album','はがきちょうを みる')}</summary>
     <div className="resort-cards">{cards.map(c=><Postcard key={c.season} card={c} lang={lang}/>)}</div>
    </details>}
-   <button type="button" data-resort-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('リゾートの曲を聴く','Play the resort theme','リゾートの おんがくを きく')}</button>
+   {!visitingRoom&&<button type="button" data-resort-music disabled={!round.open||!sound||paused} aria-pressed={playing} onClick={theme}><Music2 size={15}/>{playing?L('音楽を止める','Stop music','おんがくを とめる'):L('リゾートの曲を聴く','Play the resort theme','リゾートの おんがくを きく')}</button>}
   </div>
  </section>;
 }

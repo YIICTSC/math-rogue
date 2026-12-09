@@ -1,3 +1,4 @@
+import {FESTIVAL_FURNITURE,isFestivalFurniture} from './islandFestivalFurniture';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Armchair,BedSingle,BookOpen,Footprints,Hammer,Lamp,LogOut,RotateCw,Table2} from 'lucide-react';
@@ -58,7 +59,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
  const nearby=build||study||!objects.some(f=>f.item===HOME_DINING_TABLE)?[]:adjacentDiningTables(state,session);
  const roomLabel=L('室内','Room','へや'),avatar=islandAvatar(state.avatar);
  const hero=avatar==='islander'?undefined:islandHeroName(avatar,lang);
- const furnitureIcon=(item:HomeItem)=>item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:item===HOME_BED_ITEM?<BedSingle size={15}/>:<Table2 size={15}/>;
+ const furnitureIcon=(item:HomeItem)=>isFestivalFurniture(item)?<span aria-hidden="true">{FESTIVAL_FURNITURE[item].icon}</span>:item==='bench'?<Armchair size={15}/>:item==='lantern'?<Lamp size={15}/>:item===HOME_BED_ITEM?<BedSingle size={15}/>:<Table2 size={15}/>;
  return <div className="island-home" data-home-mode={mode} data-island-home-position={cell.x+','+cell.z} data-island-home-pose={session.position.x.toFixed(4)+','+session.position.z.toFixed(4)} data-island-home-placed={objects.length} data-island-home-level={room.level} data-island-home-character={avatar}>
   <nav className="island-home-modes" aria-label={L('室内の操作モード','Room mode','へやの そうさ')}>
    <button type="button" aria-pressed={!build} onClick={()=>switchMode('walk')}><Footprints size={16}/>{L('室内を歩く','Walk','へやを あるく')}</button>
@@ -86,7 +87,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
   <p role="status" className="island-home-notice">{notice}</p>
   {build&&<div className="island-home-actions island-home-furniture" aria-label={L('家具の操作','Furniture controls','かぐの そうさ')} role="group">
    {focused?<><button type="button" onClick={()=>onRotate(selected)} data-home-action="rotate"><RotateCw size={16}/>{L('回す','Rotate','まわす')}</button><button type="button" onClick={()=>onRemove(selected)} data-home-action="remove">{L('片づける','Put away','かたづける')}</button></>:
-    HOME_ITEMS.map(item=><button type="button" data-home-place={item} key={item} disabled={state.inventory[item]<1} onClick={()=>onPlace(item,selected)}>{furnitureIcon(item)} {itemName(item)} × {state.inventory[item]} · {L('置く','Place','おく')}</button>)}
+    HOME_ITEMS.filter(item=>!isFestivalFurniture(item)||state.inventory[item]>0).map(item=><button type="button" data-home-place={item} key={item} disabled={state.inventory[item]<1} onClick={()=>onPlace(item,selected)}>{furnitureIcon(item)} {itemName(item)} × {state.inventory[item]} · {L('置く','Place','おく')}</button>)}
   </div>}
   {nearby.map(table=><IslandHomeDining key={table.x+','+table.z} state={state} table={table} lang={lang}
     onAction={action=>{stop();return onDining(table,action);}}/>)}

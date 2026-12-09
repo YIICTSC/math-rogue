@@ -1,3 +1,5 @@
+import type {VoyageDestination} from './islandVoyages';
+import {IslandVoyageBoard} from './IslandVoyage';
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
@@ -16,8 +18,9 @@ import './islandAirport.css';
 const keys:Record<string,readonly [number,number]>={KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1]};
 type Draft={key:string;route:number;cargo:readonly AirCargo[];stage:0|1|2};
 const fresh=(key:string):Draft=>({key,route:-1,cargo:[],stage:0});
-export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck}:{
+export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck,onVoyage,voyageNotice}:{
  state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;
+ onVoyage?:(d:VoyageDestination)=>void;voyageNotice?:string;
  onCheck:(p:IslandPoint,key:string,route:number,cargo:readonly AirCargo[],station:0|1|2)=>AirResult;
 }){
 
@@ -112,7 +115,7 @@ export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck}:{
    <IslandFacilityMenu status={notice&&<p data-air-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={AIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:active<0?<p>{L('窓口の前へ歩くと調べられます。','Walk up to a station to use it.','まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{AIR_STATIONS[active][lang]}</h3>
-    {active===0?<><p>{L('今季の行き先を選ぼう。','Find the route for the current season.','いまの きせつの いきさきを えらぼう。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
+    {active===0?<>{onVoyage&&<IslandVoyageBoard lang={lang} state={state} transport="plane" onSail={d=>{if(!paused&&atRetailStand(pos.current,0))onVoyage(d);}} disabled={paused}/>}{voyageNotice&&<p role="status">{voyageNotice}</p>}<p>{L('今季の行き先を選ぼう。','Find the route for the current season.','いまの きせつの いきさきを えらぼう。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
      <div className="air-options">{AIR_ROUTES.map((r,i)=><button key={r[1]} data-air-route={i} aria-pressed={draft.route===i} disabled={paused} onClick={()=>edit({...fresh(round.key),route:i})}>{FARM_SEASON_NAMES[AIR_SEASONS[i]][lang]} · {r[lang]}</button>)}</div>
      <button data-air-check="route" disabled={paused||draft.route<0} onClick={()=>check(0)}>{L('ルートを確認','Check route','いきさきの かくにん')}</button></>
     :active===1?(draft.stage<1?<p>{L('先に飛行案内で行き先を選んでください。','Choose a destination at the route desk first.','さきに ひこう あんないへ。')}</p>:<>
