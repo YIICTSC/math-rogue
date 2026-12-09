@@ -13,6 +13,7 @@ type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
 type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'|'walk-exited'}|{kind:'walkers';walk:ClassroomWalk};
 type Channel={stop:()=>void;send:(data:Record<string,unknown>)=>void};
 type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>;
+ resumeRoom?:string;onClassroom?:(id:string)=>void;
  subscribe?:(classroom:string,receive:(event:Live)=>void)=>Channel};
 const icons:Record<ClassroomKit,string>={grass:'🌱',path:'🟫',flower:'🌷',pond:'💧',bench:'🪑',lantern:'💡',house:'🏡'};
 const kitNames:Record<ClassroomKit,readonly [string,string,string]>={
@@ -32,9 +33,9 @@ const events:Record<string,readonly [string,string,string]>={
  answer:['課題の正解','Correct answer','せいかい'],
  'join-policy':['受付設定','Join policy','うけつけ'],
 };
-export function IslandClassroomTrialPanel({role,lang,request,subscribe}:Props){
+export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoom,onClassroom}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
- const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState('');
+ const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState(resumeRoom??'');
  const [pending,setPending]=useState(false),[result,setResult]=useState(''),[team,setTeam]=useState(0);
  const [tab,setTab]=useState<'plots'|'work'|'tools'|'walk'>('plots');
  const map=useMemo(()=>view?classroomMap(view.groups):null,[view?.groups]);
@@ -76,7 +77,7 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe}:Props){
   try{
    const r=await request({classroom:view?.id??roomId,rev:view?.rev,op:crypto.randomUUID(),action,...args});
    if(r.classroom){
-    const next=r.classroom;setView(current=>!current||current.id!==next.id||next.rev>=current.rev?next:current);setRoomId(next.id);
+    const next=r.classroom;setView(current=>!current||current.id!==next.id||next.rev>=current.rev?next:current);setRoomId(next.id);onClassroom?.(next.id);
    }
    if(r.kind==='denied'&&action==='read'){setView(null);setQuestion(null);}
    if(action==='question'&&r.question){setQuestion(r.question);setAnswerNote('');}

@@ -10,6 +10,8 @@ on:
       - 'server/build-island*'
       - 'scripts/test-gakuro-island-*'
       - 'scripts/fixtures/gakuro-*'
+      - 'build-tools/vite-classroom-closed-stage.ts'
+      - 'classroom-trial.html'
       - 'pnpm-lock.yaml'
 permissions:
   contents: read
@@ -49,6 +51,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Exercise teacher and learner with synthetic signed credentials only
         run: ISLAND_CLASSROOM_BROWSER_PROOF=1 ISLAND_CLASSROOM_3D_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-classroom" node scripts/test-gakuro-island-classroom-trial.mjs
+      - name: Check the built classroom client behind an isolated authenticated proxy
+        run: QA_OUTPUT="$RUNNER_TEMP/island-classroom" node scripts/test-gakuro-island-classroom-stage-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

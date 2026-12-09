@@ -18,7 +18,7 @@ async function body(req:IncomingMessage):Promise<unknown>{
 
 /** Deliberately no launcher or normal game-server registration. The caller must supply
  * a verified school identity adapter, dedicated HTTPS origin and isolated store. */
-export function createIslandClassroomTrialHttp(origin:string,store:ClassroomStore,verify:SchoolIdentityVerifier){
+export function createIslandClassroomTrialHttp(origin:string,store:ClassroomStore,verify:SchoolIdentityVerifier,options:{upstreamOnly?:boolean}={}){
  const url=new URL(origin);
  if(url.protocol!=='https:'||url.origin!==origin)throw Error('One exact HTTPS origin is required');
  const authority=createIslandClassroomAuthority(store,verify);
@@ -39,7 +39,7 @@ export function createIslandClassroomTrialHttp(origin:string,store:ClassroomStor
   },()=>send(400,{kind:'invalid'})).catch(()=>send(500,{kind:'storage'}));
  });
  server.maxConnections=100;
- const stream=attachClassroomStream(server,origin,authority,verify);
+ const stream=attachClassroomStream(server,origin,authority,verify,options.upstreamOnly);
  return {listen(port=0){return new Promise<number>((resolve,reject)=>{
   server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.off('error',reject);const address=server.address();if(address&&typeof address!=='string')resolve(address.port);else reject(Error('No address'));});
  });},close(){stream.close();return new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}};

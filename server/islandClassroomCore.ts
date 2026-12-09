@@ -20,7 +20,7 @@ export type ClassroomState=Readonly<{
  progress?:readonly Progress[];audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
 }>;
 type Actor=Readonly<{id:string;school:string;role:ClassroomRole}>;
-type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage'|'correct'|'retry';classroom?:ClassroomView;question?:ClassroomQuestion}>;
+type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage'|'correct'|'retry';classroom?:ClassroomView;role?:ClassroomRole;question?:ClassroomQuestion}>;
 export type ClassroomStore={
  get:(id:string)=>ClassroomState|null;
  find:(code:string)=>ClassroomState|null;
@@ -169,6 +169,7 @@ export function createIslandClassroomAuthority(store:ClassroomStore,verify:Schoo
   let actor:Actor|null=null;try{actor=identity(await verify(credential));}catch{}
   if(!actor)return {kind:'denied'};
   const d=visitRecord(raw);if(!d)return {kind:'invalid'};
+  if(d.action==='profile')return {kind:'ok',role:actor.role};
   if(d.action==='create'){
    if(actor.role!=='teacher')return {kind:'denied'};
    const room:ClassroomState={v:1,id:randomBytes(16).toString('hex'),owner:actor.id,school:actor.school,code:randomBytes(6).toString('hex').toUpperCase(),

@@ -23,7 +23,7 @@ async function launch(){
  const port=portText===undefined?4208:Number(portText);
  if(portText!==undefined&&(!/^\d{4,5}$/.test(portText)||String(port)!==portText)||!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid classroom staging port');
  const verify=createSchoolAccessTokenVerifier(readTrust(trust));
- const service=createIslandClassroomTrialHttp(origin,createIslandClassroomStore(dir),verify);
+ const service=createIslandClassroomTrialHttp(origin,createIslandClassroomStore(dir),verify,{upstreamOnly:true});
  const bound=await service.listen(port);
  console.log('Classroom trial listening on loopback port '+bound);
  let stopping=false;

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
-import type {Server} from 'node:http';
+import type {Server,IncomingMessage} from 'node:http';
 import {CLASS_CAP,CLASS_ID,type ClassroomView} from '../src/mini-games/gakuro-island/islandClassroomWire';
 import {classroomMap} from '../src/mini-games/gakuro-island/islandClassroomMap';
 import {canWalk,type Island,type Point} from '../src/mini-games/gakuro-island/islandCreativeStudioData';
@@ -11,7 +11,7 @@ import {createIslandClassroomAuthority,type SchoolIdentityVerifier} from './isla
 type Authority=ReturnType<typeof createIslandClassroomAuthority>;
 type Subscription={credential:string;actor:string;classroom:string;rev:number;publishing:boolean;again:boolean;walking?:{seat:number;point:Point};busy?:boolean;motionEpoch?:number;limit?:{since:number;count:number}};
 
-export function attachClassroomStream(server:Server,origin:string,authority:Authority,verify:SchoolIdentityVerifier){
+export function attachClassroomStream(server:Server,origin:string,authority:Authority,verify:SchoolIdentityVerifier,upstreamOnly=false){
  const book=new Map<WebSocket,Subscription>();
  const requiredRevision=new Map<string,number>();
  const maps=new Map<string,{rev:number;world:Island}>();
@@ -90,9 +90,11 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
  }
  server.on('upgrade',(req,socket,head)=>{
   if(closing||req.url!=='/island-classroom-stream'||req.headers.origin!==origin||wss.clients.size>=54){socket.destroy();return;}
-  wss.handleUpgrade(req,socket,head,client=>wss.emit('connection',client));
+  if(upstreamOnly&&!req.headers.authorization?.startsWith('Bearer ')){socket.destroy();return;}
+  wss.handleUpgrade(req,socket,head,client=>wss.emit('connection',client,req));
  });
- wss.on('connection',(socket:WebSocket)=>{
+ wss.on('connection',(socket:WebSocket,req:IncomingMessage)=>{
+  const upstream=upstreamOnly?req.headers.authorization?.slice(7):undefined;
   let received=false;
   const timer=setTimeout(()=>socket.close(1008),7500);timer.unref();
   socket.on('error',()=>{});
@@ -109,10 +111,11 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
     if(active){if(data)void movement(socket,data,active);return;}
     if(received){socket.close(1008);return;}
     received=true;
-    if(!data||data.type!=='subscribe'||typeof data.credential!=='string'||data.credential.length>4096
-      ||typeof data.classroom!=='string'||!CLASS_ID.test(data.classroom)){socket.close(1008);return;}
-    const identity=await verify(data.credential);
-    const initial=identity?await authority(data.credential,{action:'read',classroom:data.classroom}):null;
+    const token=upstreamOnly?upstream:data?.credential;
+    if(!data||data.type!=='subscribe'||typeof token!=='string'||token.length>4096
+      ||upstreamOnly&&'credential' in data||typeof data.classroom!=='string'||!CLASS_ID.test(data.classroom)){socket.close(1008);return;}
+    const identity=await verify(token);
+    const initial=identity?await authority(token,{action:'read',classroom:data.classroom}):null;
     if(closing||socket.readyState!==WebSocket.OPEN)return;
     if(!identity||initial?.kind!=='ok'||!initial.classroom){send(socket,{type:'denied'});socket.close(1008);return;}
     const actor=createHash('sha256').update(JSON.stringify([identity.issuer,identity.tenant,identity.subject])).digest('hex');
@@ -121,7 +124,7 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
      send(socket,{type:'unavailable'});socket.close(1008);return;
     }
     clearTimeout(timer);
-    const entry={credential:data.credential,actor,classroom:data.classroom,rev:-1,publishing:false,again:false};
+    const entry={credential:token,actor,classroom:data.classroom,rev:-1,publishing:false,again:false};
     book.set(socket,entry);
     // Re-check after placing the subscriber to avoid a missed mutation during authentication.
     void deliver(socket,entry);
