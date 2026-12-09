@@ -1,3 +1,4 @@
+import {FESTIVAL_FURNITURE,FESTIVAL_FURNITURE_IDS,festivalFurnitureFor,isFestivalFurniture} from './islandFestivalFurniture';
 import {IslandFestivalCalendar,type Result as FestivalResult} from './IslandFestivalCalendar';
 import {sameFestivalLedger,scoreFestival} from './islandFestivalEvents';
 import {MAX_COINS} from './engine';
@@ -308,6 +309,10 @@ function lodgeTravelKey(s:IslandState) {
   return [s.mode,s.seed,s.createdAt,s.lodgeConstruction,s.districtLayout,s.facilityConstruction,s.campusSite,s.parkSite,s.windHallSite,s.retailSite,s.cinemaSite,s.weatherLabSite,s.customPaths,s.customBridges,s.customPonds,s.customChannel,
     s.outdoorFixtures,s.raisedTerrain,s.highlandRamp,Boolean(s.bambooExpedition.active)] as const;
 }
+function sameFestivalHome(a:IslandState,b:IslandState){
+  const items=(s:IslandState)=>s.homeFurnishings.filter(f=>isFestivalFurniture(f.item)).map(f=>[f.item,f.x,f.z,f.rotation]);
+  return FESTIVAL_FURNITURE_IDS.every(id=>(a.inventory[id]??0)===(b.inventory[id]??0))&&JSON.stringify(items(a))===JSON.stringify(items(b));
+}
 function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandState,checkFarm=false,verifyExisting?:(saved:IslandState)=>boolean) {
   const voyageKey=(s:IslandState)=>JSON.stringify([s.bambooExpedition.lastDay,s.bambooExpedition.active?.key,s.bambooExpedition.active?.revision]);
   const farmKeys=<T,>(record:Record<string,T>)=>Object.entries(record).sort(([a],[b])=>a.localeCompare(b));
@@ -321,7 +326,7 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     const basisForHome=resetFrom??expected??state;
     if(existing&&(resetFrom||existing.seed===basisForHome.seed&&existing.createdAt===basisForHome.createdAt)&&
        (existing.homeSite?.x!==basisForHome.homeSite?.x||existing.homeSite?.z!==basisForHome.homeSite?.z))return false;
-    if(existing&&!sameFestivalLedger(existing.festivalJournal,(resetFrom??expected??state).festivalJournal))return false;
+    if(existing&&(!sameFestivalLedger(existing.festivalJournal,(resetFrom??expected??state).festivalJournal)||!sameFestivalHome(existing,resetFrom??expected??state)))return false;
     if(verifyExisting&&(!existing||!verifyExisting(existing)))return false;
     if(checkFarm&&(!existing||!expected||existing.mode!==expected.mode||existing.seed!==expected.seed||
        existing.createdAt!==expected.createdAt||existing.energy!==expected.energy||existing.coins!==expected.coins||
@@ -506,7 +511,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
    const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
  };
- const item=(value:string)=>value===HOME_DINING_TABLE?L('島の食卓','Island dining table','しまの しょくたく'):value===HOME_BED_ITEM?L('まるい島のベッド','Round island bed','まるい しまの ベッド'):value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
+ const item=(value:string)=>isFestivalFurniture(value)?FESTIVAL_FURNITURE[value].name[lang]:value===HOME_DINING_TABLE?L('島の食卓','Island dining table','しまの しょくたく'):value===HOME_BED_ITEM?L('まるい島のベッド','Round island bed','まるい しまの ベッド'):value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  useRecentMiniGameGameplay(phase === 'field');
@@ -1132,7 +1137,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(!base||phase!=='field'||panel!=='festival'||studyAt.current!==null||castRef.current||diveRef.current||base.bambooExpedition.active)return 'stale';
    const result=scoreFestival(base.festivalJournal,id,variant,moves);
    if(result.code!=='recorded')return result.code;
-   const saved=commitCivicChange(base,{...base,festivalJournal:result.ledger,coins:Math.min(MAX_COINS,base.coins+3)},
+   const gift=festivalFurnitureFor(id);
+   const inventory=gift?{...base.inventory,[gift]:Math.max(1,base.inventory[gift]??0)}:base.inventory;
+   const saved=commitCivicChange(base,{...base,inventory,festivalJournal:result.ledger,coins:Math.min(MAX_COINS,base.coins+3)},
      old=>sameFestivalLedger(old.festivalJournal,base.festivalJournal));
    if(saved==='done'&&sound)audioService.playSound('select');
    return saved==='done'?'recorded':saved;
@@ -2075,7 +2082,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     'occupied-by-player':['立っているマスには置けません。','Move away from that tile first.','たっている マスには おけないよ。'],
    };
    if(result.state!==base){
-     if(result.furniture?.item===HOME_DINING_TABLE){
+     if(isFestivalFurniture(result.furniture?.item)){
+       const saved=commitCivicChange(base,result.state,persisted=>sameFestivalHome(persisted,base));
+       if(saved!=='done'){setMessage(L('保存できなかったため変更していません。','Nothing changed because saving failed.','ほぞんできなかったので へんこうしていないよ。'));return;}
+     }else if(result.furniture?.item===HOME_DINING_TABLE){
        const saved=commitCivicChange(base,result.state,persisted=>sameHomeDining(persisted.homeFurnishings,base.homeFurnishings));
        if(saved!=='done'){setMessage(L('保存できなかったため変更していません。','Nothing changed because saving failed.','ほぞんできなかったので へんこうしていないよ。'));return;}
      }else if(!(result.furniture?.item===HOME_BED_ITEM?commitMaterialOnly(result.state):commitPaid(result.state)))return;

@@ -1,3 +1,4 @@
+import {FESTIVAL_INVENTORY,isFestivalFurniture} from './islandFestivalFurniture';
 import {parseFestivalLedger,type FestivalLedger} from './islandFestivalEvents';
 import {parsePathInlays,type PathInlays} from './islandPathInlays';
 import {newConstructionTutorial,parseConstructionTutorial,type ConstructionTutorial} from './islandConstructionTutorialData';
@@ -163,6 +164,7 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 })) as Record<CropId|CropSeed,{name:string;price:number}>;
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...FESTIVAL_INVENTORY,
   ...SEASONAL_PICKUP_ITEMS,
   ...Object.fromEntries(PANTRY_IDS.map(id=>[id,{name:PANTRY_STOCK[id].names[0],price:Math.floor(PANTRY_STOCK[id].price/2)}])) as Record<PantryItem,{name:string;price:number}>,
   wheatFlour:{name:BAKING_SUPPLIES.wheatFlour.names[0],price:4},islandMilk:{name:BAKING_SUPPLIES.islandMilk.names[0],price:5},proofedDough:{name:BAKING_SUPPLIES.proofedDough.names[0],price:0},
@@ -1027,7 +1029,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
 const nearEntity=(state:IslandState,id:string)=>getIslandForState(state).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
 export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
   if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
-  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
+  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||isFestivalFurniture(item)||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
     return result(state,'not-enough-items','売る品物が足りません。');
   const earned=ISLAND_ITEMS[item].price*amount;
   if(state.coins+earned>MAX_COINS)return result(state,'full','コインをこれ以上持てません。');

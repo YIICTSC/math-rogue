@@ -1,3 +1,4 @@
+import {FESTIVAL_FURNITURE,festivalFurnitureFor} from './islandFestivalFurniture';
 import {useEffect,useRef,useState} from 'react';
 import {FESTIVALS,festivalDate,festivalIsLive,festivalPattern,type Festival,type FestivalDateSource,type FestivalLedger} from './islandFestivalEvents';
 import {FESTIVAL_MUSIC,scheduleFestivalMusic,type FestivalMusicId} from './islandFestivalMusic';
@@ -20,7 +21,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
  useEffect(()=>{const e=FESTIVALS.find(row=>row.id===initial);if(e)begin(e,true);},[initial]);
  const monthName=(n:number)=>lang===1?new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2026,n-1))):n+'月';
  const list=FESTIVALS.filter(e=>tab==='visitors'?!!e.visitor:tab==='year'?e.month===month:tab==='daily'?!e.visitor&&!e.month:festivalIsLive(e,now));
- const pattern=pick?festivalPattern(pick,variant):[];
+ const pattern=pick?festivalPattern(pick,variant):[],gift=pick?festivalFurnitureFor(pick.id):undefined;
  const confirm=(candidate:readonly number[])=>{if(pick)report(onFinish(pick.id,variant,candidate));};
  const context=()=>{
   if(!sound||!window.AudioContext)return;
@@ -79,6 +80,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
    {['winter-stars','spring-flowers','culture','fishing','sea-opening','watermelon','cooking','outfit','sports-day','ensemble'].includes(pick.id)&&onLocate&&
     <button type="button" data-festival-find-venue onClick={()=>onLocate(pick.id)}>{L('会場の場所','Find the venue','かいじょうの ばしょ')}</button>}
    <p>{stamps.includes(pick.id)?L('スタンプ獲得済み','Stamp earned','スタンプ あり'):L('初回クリアで記念スタンプと島コイン','First clear earns a stamp and island coins','はじめて できたら スタンプと コイン')}</p>
+   {gift&&<p data-festival-furniture-reward={gift}>{FESTIVAL_FURNITURE[gift].icon} {FESTIVAL_FURNITURE[gift].name[lang]} · {L('マイテント・マイハウスで飾れます。','Place it in your tent or cottage.','おうちに かざれるよ。')}</p>}
    {result&&<div className="gf-festival-result" data-festival-result={result} role="status">
     {result==='recorded'?L('クリア！スタンプを保存しました。','Clear! Stamp saved.','できた！スタンプを おしたよ。'):
     result==='replayed'?L('再体験クリア！','Replay complete!','もういちど できた！'):

@@ -1,3 +1,4 @@
+import {FESTIVAL_FURNITURE_IDS,isFestivalFurniture} from './islandFestivalFurniture';
 import type {IslandPoint} from './engine';
 import {DISH_CATALOG,type DishId} from './farmCatalog';
 
@@ -11,7 +12,7 @@ export const roomForHomeLevel=(level:HomeLevel):HomeRoom=>level===1?HOUSE:TENT;
 export const HOME_BED_ITEM='bed' as const;
 export const HOME_DINING_TABLE='diningTable' as const;
 export const HOME_MEAL_MAX=3;
-export const HOME_ITEMS=['bench','lantern','studyDesk',HOME_BED_ITEM,HOME_DINING_TABLE] as const;
+export const HOME_ITEMS=['bench','lantern','studyDesk',HOME_BED_ITEM,HOME_DINING_TABLE,...FESTIVAL_FURNITURE_IDS] as const;
 export type HomeItem=typeof HOME_ITEMS[number];
 export type HomeRotation=0|1|2|3;
 export interface TableMealPart {dish:DishId;servings:number}
@@ -49,7 +50,7 @@ export function sameHomeDining(a:readonly HomeFurniture[],b:readonly HomeFurnitu
  return a===b||key(a)===key(b);
 }
 const id=({x,z}:IslandPoint)=>x+','+z;
-export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern'||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE;
+export const isHomeItem=(item:unknown):item is HomeItem=>item==='bench'||item==='lantern'||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||isFestivalFurniture(item);
 export const isHomeRotation=(rotation:unknown):rotation is HomeRotation=>rotation===0||rotation===1||rotation===2||rotation===3;
 export const inHome=(p:IslandPoint,room:HomeRoom=TENT)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<room.width&&p.z<room.depth;
 const BED_FOOT=[[0,1],[-1,0],[0,-1],[1,0]] as const;

@@ -1,3 +1,4 @@
+import {buildFestivalFurniture,isFestivalFurniture} from './islandFestivalFurniture';
 import React,{useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
@@ -100,7 +101,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
    if(previous!==furniture){
     clearServings();live.clear();previous=furniture;
     let deskStatus='none',bedStatus='none',benchStatus='none';
-    const displayedMeals:string[]=[];
+    const displayedMeals:string[]=[],festivalModels:string[]=[];
     for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
@@ -137,6 +138,10 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
       dish.position.set(n===1||i===2?0:(i===0?-.19:.19),.671,n<3?0:i<2?-.16:.20);
       root.add(dish);servings.push(dish);
      }
+    }else if(isFestivalFurniture(f.item)){
+     const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
+     festivalModels.push(f.item);
+     buildFestivalFurniture(f.item,(...args)=>tile(root,...args),(...args)=>shape(root,sphere,...args));
     }else if(f.item===HOME_BED_ITEM){
      const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      const model=bed.clone();
@@ -160,6 +165,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
     }
    }
     el.dataset.islandHomeMealModels=displayedMeals.join(',');
+    el.dataset.islandHomeFestivalModels=festivalModels.join(',');
     el.dataset.islandHomeDeskModel=deskStatus;el.dataset.islandHomeBedModel=bedStatus;el.dataset.islandHomeBenchModel=benchStatus;
    }
    draw();
