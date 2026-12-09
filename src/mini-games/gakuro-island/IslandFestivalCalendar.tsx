@@ -1,5 +1,5 @@
 import {HarborSummerBackdrop,IslandFestivalHarbor} from './IslandFestivalHarbor';
-import {isHarborChallenge,isSummerHarborEvent} from './islandFestivalHarbor';
+import {isHarborChallenge,isSummerHarborEvent} from './islandFestivalHarborRules';
 import {FESTIVAL_FURNITURE,festivalFurnitureFor} from './islandFestivalFurniture';
 import {useEffect,useRef,useState} from 'react';
 import {FESTIVALS,festivalDate,festivalIsLive,festivalPattern,type Festival,type FestivalDateSource,type FestivalLedger,FESTIVAL_RIBBONS,type FestivalRibbon} from './islandFestivalEvents';

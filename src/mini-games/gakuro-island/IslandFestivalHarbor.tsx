@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Anchor,Check,ChevronDown,ChevronUp,RotateCcw} from 'lucide-react';
-import {fishingBite,melonChallenge,shellChallenge,type HarborChallenge} from './islandFestivalHarbor';
+import {fishingBite,melonChallenge,shellChallenge,type HarborChallenge} from './islandFestivalHarborRules';
 
 type Words=readonly [string,string,string];
 type Props={event:HarborChallenge;day:number;lang:0|1|2;locked:boolean;onAnswer:(moves:readonly number[])=>void};

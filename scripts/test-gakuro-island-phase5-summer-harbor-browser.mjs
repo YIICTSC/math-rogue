@@ -61,7 +61,7 @@ try{
  await enter();await book();const before=await read();
  const plan=await page.evaluate(async({key})=>{
   const f=await import('/src/mini-games/gakuro-island/islandFestivalEvents.ts');
-  const h=await import('/src/mini-games/gakuro-island/islandFestivalHarbor.ts');
+  const h=await import('/src/mini-games/gakuro-island/islandFestivalHarborRules.ts');
   const {day}=f.festivalDate(JSON.parse(localStorage.getItem(key)).state),shells=h.shellChallenge(day);
   return {melon:h.melonChallenge(day),wrongShell:shells.cards.find(c=>c.pattern===shells.targetPattern&&c.silhouette!==shells.targetSilhouette).slot,correctShell:shells.matches[0],bite:h.fishingBite(day)};
  },{key});

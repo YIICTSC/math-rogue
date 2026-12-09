@@ -1,4 +1,4 @@
-import {isHarborChallenge,matchesHarborChallenge} from './islandFestivalHarbor';
+import {isHarborChallenge,matchesHarborChallenge} from './islandFestivalHarborRules';
 export type W=readonly [string,string,string];
 export type Festival={id:string;month:number;name:W;icon:string;kind:'order'|'memory'|'music';steps:readonly W[];visitor?:W;weekday?:number};
 const w=(ja:string,en:string,hi:string):W=>[ja,en,hi];

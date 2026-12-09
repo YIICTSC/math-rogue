@@ -4,7 +4,7 @@ const loader=await createServer({configFile:false,appType:'custom',publicDir:fal
  optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null}});
 try{
  const base='/src/mini-games/gakuro-island/';
- const [e,h,f,m,r,v,harbor]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarbor.ts']
+ const [e,h,f,m,r,v,harbor]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarborRules.ts']
    .map(path=>loader.ssrLoadModule(base+path)));
  const now=new Date(2026,7,5,10,0).getTime();
  const world=e.createIsland({seed:'ribbon-river',name:'季節の島',playerName:'旅人',mode:'real'},now);
