@@ -124,7 +124,7 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
     resident(t.prop,x,y,z,i);
    }
   }
-  const meshes=[...transforms.values()].map(({shape,color,matrices})=>{
+  const meshes:THREE.InstancedMesh[]=[...transforms.values()].map(({shape,color,matrices})=>{
    const mesh=new THREE.InstancedMesh(shape,material(color),matrices.length);matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));scene.add(mesh);return mesh;
   });
   if(lampGlow&&lightAnchors.length){
