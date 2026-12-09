@@ -172,3 +172,46 @@ jobs:
       - run: OUTDOOR_SCENE_FURNITURE=1 node scripts/test-island-outdoor-scene-browser.mjs
       - run: node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
       - run: ISLAND_FURNITURE_2D=1 node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+  verify-3d-display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate types and model coverage
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-shipped-glb.mjs
+          node scripts/test-gakuro-island-item-models.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Inspect items and the same protagonist inside and outside
+        shell: bash
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/island-display/items" node scripts/test-gakuro-island-item-models-browser.mjs
+          for locale in ja en; do
+            CAMPUS_CASE="school-$locale" CAMPUS_HERO_PARITY=only QA_OUTPUT="$RUNNER_TEMP/island-display/school-$locale" node scripts/test-gakuro-island-campus-browser.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-3d-display-screenshots
+          path: ${{ runner.temp }}/island-display
+          if-no-files-found: ignore

@@ -6,4 +6,4 @@
 - 料理台／パン工房の既存プレビューは維持。従来似て見えた献立には、中身・食材色・切り分け・盛り付けや器の違いが出る。例：イチゴジャムは瓶、サンデーは盛り皿。
 - 3D表示は選択した品だけ。閉じる／画面を切り替えるとGPU資源を破棄する。軽量画質は従来どおり名称・個数と操作を表示する。
 
-検査: `node scripts/test-gakuro-island-item-models.mjs` は全カタログのモデル割当、GLB 2.0の構造、新規メッシュと料理全品の有限XYZ・三角形・上限・組み合わせを検査。 `node scripts/test-gakuro-island-item-models-browser.mjs` は既存ミニゲーム選択→島→手帳で、PCとタッチの実描画、視点・図鑑・軽量画質切替を検査。
+検査: `node scripts/test-gakuro-island-item-models.mjs` は全カタログのモデル割当、GLB 2.0の構造、新規メッシュと料理全品の有限XYZ・三角形・上限・組み合わせを検査。 `node scripts/test-gakuro-island-item-models-browser.mjs` は既存ミニゲーム選択→島→手帳で、PCとタッチの実描画、視点・図鑑・軽量画質を検査。
