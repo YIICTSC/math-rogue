@@ -5,8 +5,9 @@ import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
 import './islandVisitPanel.css';
 
-const trial=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_TRIAL==='1'
- &&typeof location!=='undefined'&&location.protocol==='https:'&&location.origin!=='null';
+const closedBuild=import.meta.env.MODE==='island-closed-trial';
+const trial=import.meta.env.VITE_ISLAND_VISIT_TRIAL==='1'&&typeof location!=='undefined'&&location.protocol==='https:'
+ &&(import.meta.env.DEV||closedBuild&&location.origin===import.meta.env.VITE_ISLAND_VISIT_TRIAL_ORIGIN);
 const endpoint=trial?'wss://'+location.host+'/island-visit-trial':import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_DEV==='1'
  ?String(import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT??''):'';
 export const islandVisitDevAvailable=trial||/^ws:\/\/127\.0\.0\.1:\d{1,5}\/island-visit-dev$/.test(endpoint);

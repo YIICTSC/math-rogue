@@ -43,3 +43,7 @@
 
 - `ISLAND_VISIT_TLS_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：日本語PC・英語スマホ縦相当。招待、別資格での認証、承認、共同畑、贈りもの、復帰、取消を検証。
 - `node scripts/test-gakuro-island-visit-practice-gifts.mjs`：受取前は保留、二重操作は無効、見送り・取消・期限・参加取消で返ることを確認。
+
+閉鎖ステージを起動する場合は、通常の公開先とは別の HTTPS オリジンと保存先を使う。クライアントの専用ビルドは `--mode island-closed-trial`、`VITE_ISLAND_VISIT_TRIAL=1` と `VITE_ISLAND_VISIT_TRIAL_ORIGIN`（厳密一致）がすべて必要。通常の production ビルドにフラグだけを付けても開かない。外部の試験先はまだ作成していない。
+
+試験サーバーは `node server/build-island-visit-trial.mjs` の独立成果物を使用する。運用者は有効化フラグ、厳密な HTTPS オリジン、閉鎖試験専用の鍵、私有の保存先をサーバー環境に設定する。リスナーはループバックのみで、専用 HTTPS リバースプロキシが WSS パスを転送する想定。参加キーは運用者が独立した発行コマンドで短期発行し、URLやログの公開領域へ置かない。再発行は試験用の匿名識別子を引き継げるが、教員本人確認ではない。`node scripts/test-gakuro-island-visit-trial-build.mjs` で普通の本番ビルド、別オリジン、HTTPでの非表示、設定不足での起動拒否と試験資格の発行を検証する。
