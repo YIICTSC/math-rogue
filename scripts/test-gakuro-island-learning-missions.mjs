@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {completeIslandMission,ISLAND_MISSIONS,ISLAND_MISSION_IDS,islandMissionsForLocation,modeMatchesIslandMission,parseIslandMissionLedger} from '../src/mini-games/gakuro-island/islandLearningMissions.ts';
+import {completeIslandMission,ISLAND_MISSIONS,ISLAND_MISSION_IDS,islandMissionsForLocation,modeMatchesIslandMission,parseIslandMissionLedger} from '../src/mini-games/gakuro-island/islandLearningMissionRules.ts';
 test('the actual question modes match the named curriculum, not unrelated modes',()=>{
  const examples=['ADDITION','KOKUGO_G2_1','SCIENCE_3_U03','SOCIAL_3_U02','ENGLISH_CONV_1'];
  assert.deepEqual(ISLAND_MISSION_IDS.slice(0,5).map(id=>examples.filter(mode=>modeMatchesIslandMission(id,mode))),examples.map(mode=>[mode]));

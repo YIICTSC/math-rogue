@@ -2,7 +2,7 @@ import React,{useLayoutEffect,useRef,useState} from 'react';
 import {GameMode,type LanguageMode} from '../../types';
 import {IslandProblemPicker,type IslandProblemChoice} from './IslandLearning';
 import {ISLAND_MISSIONS, ISLAND_MISSION_IDS, MISSION_BONUS_ENERGY, islandMissionsForLocation, modeMatchesIslandMission,
- type IslandMissionId, type IslandMissionLedger} from './islandLearningMissions';
+ type IslandMissionId, type IslandMissionLedger} from './islandLearningMissionRules';
 import './islandLearningMissions.css';
 
 const subjects={

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseWorkshopLedger, recordIslandProgram, runIslandWorkshop } from '../src/mini-games/gakuro-island/islandCodeWorkshop.ts';
+import { parseWorkshopLedger, recordIslandProgram, runIslandWorkshop } from '../src/mini-games/gakuro-island/islandCodeWorkshopRules.ts';
 test('in-order watering reaches marker, reversed order leaves a dry plot', () => {
  assert.equal(runIslandWorkshop('water',['water','step','step']).status,'complete');
  assert.equal(runIslandWorkshop('water',['step','step','water']).status,'not-yet');

@@ -1,4 +1,4 @@
-import type {ProgramLesson,WorkshopProgram} from './islandCodeWorkshop';
+import type {ProgramLesson,WorkshopProgram} from './islandCodeWorkshopRules';
 import {IslandLearningShowcase} from './IslandLearningMissions';
 import {IslandCodeWorkshop} from './IslandCodeWorkshop';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';

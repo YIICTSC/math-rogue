@@ -1,5 +1,5 @@
-import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshop';
-import {parseIslandMissionLedger,type IslandMissionLedger} from './islandLearningMissions';
+import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshopRules';
+import {parseIslandMissionLedger,type IslandMissionLedger} from './islandLearningMissionRules';
 import {VOYAGE_ITEMS} from './islandVoyageItems';
 import {readVoyages,type VoyageLedger} from './islandVoyages';
 import {FESTIVAL_INVENTORY,isFestivalFurniture} from './islandFestivalFurniture';

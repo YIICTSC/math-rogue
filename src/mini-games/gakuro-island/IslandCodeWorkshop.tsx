@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {MAX_PROGRAM_BLOCKS, PROGRAM_LESSONS, WORKSHOP_LESSONS, runIslandWorkshop,
- type ProgramBlock, type ProgramLesson, type ProgramResult, type WorkshopLedger, type WorkshopProgram} from './islandCodeWorkshop';
+ type ProgramBlock, type ProgramLesson, type ProgramResult, type WorkshopLedger, type WorkshopProgram} from './islandCodeWorkshopRules';
 import './islandCodeWorkshop.css';
 
 const names={
