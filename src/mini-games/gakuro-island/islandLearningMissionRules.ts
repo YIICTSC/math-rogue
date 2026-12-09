@@ -1,4 +1,4 @@
-export const ISLAND_MISSION_IDS=['harvest','letter','garden','routes','shop','recipe','workbench','sign','journal','weather','water-sky','safety','specialties','directions','greeting'] as const;
+export const ISLAND_MISSION_IDS=['harvest','letter','garden','routes','shop','recipe','workbench','sign','journal','weather','water-sky','safety','specialties','directions','greeting','forage','build','sales','timetable','kanji','reading','introduce','classify','habitat','jobs','planning','vocabulary'] as const;
 export type IslandMissionId=typeof ISLAND_MISSION_IDS[number];
 export type IslandMissionLedger=Readonly<{version:1;completed:readonly IslandMissionId[]}>;
 export const MISSION_BONUS_ENERGY=2;
@@ -20,12 +20,24 @@ export const ISLAND_MISSIONS={
  specialties:{title:['島の特産が届くまで','From island farms to shops','とくさんひんが とどくまで'],location:'harbor',subject:'social',clue:['作り手、運ぶ人、店の人がつながって、島の野菜や果物がほかの地域へ届きます。','Growers, transport workers and shops connect to bring island produce to other places.','そだてる ひと、はこぶ ひと、おみせの ひとが つながり、やさいや くだものが とどくよ。']},
  directions:{title:['英語で道案内','Give directions in English','えいごで みちあんない'],location:'school',subject:'english',clue:['“Go straight, then turn left.” は「まっすぐ進んで、左に曲がって」です。','Use “Go straight, then turn left” to give two directions in order.','“Go straight, then turn left.” は、まっすぐ すすんで、ひだりに まがって、だよ。']},
  greeting:{title:['来島した友だちにあいさつ','Greet an island visitor','きた ともだちに あいさつ'],location:'airport',subject:'english',clue:['“Welcome to our island!” と伝え、相手の話を聞いてから返事をしてみよう。','Say “Welcome to our island!” and listen before giving your reply.','“Welcome to our island!” と いって、あいての はなしを きいてから へんじしよう。']},
+ forage:{title:['採集を数えて見比べる','Compare collected items','ひろった ものを くらべる'],location:'orchard',subject:'math',clue:['木の実と小枝を拾って分け、どちらが何個多いかを引き算で表しましょう。','Sort the nuts and twigs. Use subtraction to find how many more are in one group.','ひろった みと えだを わけて、どちらが なんこ おおいか ひきざんで みよう。']},
+ build:{title:['建築予定地の広さ','Measure a building site','たてる ばしょの ひろさ'],location:'construction',subject:'math',clue:['幅4マス、奥行き3マスの長方形なら、4×3で12マスです。','A rectangular site four squares wide and three deep covers 12 squares: 4 × 3.','よこ 4マス、たて 3マスなら、4×3で 12マス だね。']},
+ sales:{title:['売上を比べよう','Compare shop sales','うりあげを くらべよう'],location:'market',subject:'math',clue:['数が同じでも、1つの値段が違うと売上は変わります。単価に売れた数をかけます。','The same quantity can earn different totals. Multiply the price per item by the number sold.','おなじ かずでも、ねだんが ちがうと うりあげは かわるよ。ねだんに かずを かけよう。']},
+ timetable:{title:['船まであと何分？','How long until the ferry?','ふねまで あと なんぷん？'],location:'harbor',subject:'math',clue:['10時45分から11時10分までは、11時までの15分とその後の10分を足して25分です。','From 10:45 to 11:10, add 15 minutes to reach 11:00 and 10 more minutes: 25 minutes.','10じ45ふんから 11じ10ぷんまでは、15ふんと 10ぷんを たして 25ふん。']},
+ kanji:{title:['看板のことばと漢字','Words and kanji on signs','かんばんの ことばと かんじ'],location:'library',subject:'language',clue:['案内の「港」と「海」はどちらも水に関係しています。ことばの意味を手がかりに読み解きましょう。','The kanji 港 (port) and 海 (sea) both relate to water. Use context to read the signs.','「みなと」と「うみ」は、どちらも みずに かかわるよ。ことばの いみを てがかりに よもう。']},
+ reading:{title:['住人からの手紙を読む','Read a resident’s letter','じゅうにんの てがみを よむ'],location:'mail',subject:'language',clue:['待ち合わせの手紙では、「いつ」「どこで」「何をする」の順に取り出すと大事なことを見落としません。','In an invitation, look for when, where and what to do.','てがみの「いつ」「どこで」「なにをする」を さがそう。']},
+ introduce:{title:['初めて来た友だちに島を紹介','Introduce the island','しまを しょうかいしよう'],location:'airport',subject:'language',clue:['場所を一つ選び、名前・見どころ・おすすめする理由を順に話すと伝わりやすくなります。','Pick one place and explain its name, what to see and why you recommend it.','ばしょを ひとつ えらび、なまえ、みどころ、すすめる わけを はなそう。']},
+ classify:{title:['生き物を分ける手がかり','Classify living things','いきものを わける てがかり'],location:'museum',subject:'science',clue:['魚と貝はどちらも水辺にいます。住む場所だけでなく、体の形や動き方も観察しましょう。','Fish and shellfish can share a habitat. Compare body shapes and movement as well as where they live.','さかなも かいも みずべに いるね。すむ ばしょだけでなく、からだや うごきも みよう。']},
+ habitat:{title:['池と海の生き物を見比べる','Compare pond and sea life','いけと うみの いきもの'],location:'museum',subject:'science',clue:['池と海では水の塩分や深さなどが異なります。どんな生き物がどこで見られたかを記録します。','Ponds and seas differ in salinity and depth. Record which creatures you can find in each.','いけと うみでは みずが ちがうよ。どこで なにを みつけたか、きろくしよう。']},
+ jobs:{title:['施設ではたらく人を知ろう','Meet the people who run facilities','しせつで はたらく ひと'],location:'post',subject:'social',clue:['郵便局では宛先を分ける人、運ぶ人、受け取る人が協力して手紙を届けます。','Postal workers sort letters, transport them and deliver them to the recipient.','てがみを わける ひとや、はこぶ ひとが きょうりょくして とどけるよ。']},
+ planning:{title:['みんなが行きやすい施設を計画','Plan accessible island facilities','いきやすい しせつを かんがえる'],location:'townHall',subject:'social',clue:['学校や病院の場所を考えるときは、家からの距離だけでなく橋や坂、歩道も地図で確かめます。','When siting a school or clinic, check bridges, slopes and paths as well as distance from homes.','がっこうや びょういんを おく ときは、いえからの きょり、はし、さか、みちを みてね。']},
+ vocabulary:{title:['港にある物を英語で言おう','Name things at the harbor in English','みなとの ものを えいごで'],location:'harbor',subject:'english',clue:['船は “boat”、港は “harbor”。名前を声に出して、絵と結びつけてみましょう。','A boat is a vessel; a harbor is where boats can shelter. Say the words while looking at the scene.','ふねは “boat”、みなとは “harbor”。えを みながら いってみよう。']},
 } as const satisfies Record<IslandMissionId,{title:readonly [string,string,string];location:string;subject:string;clue:readonly [string,string,string]}>;
 const RELATED_MISSION_TOPICS:Readonly<Record<string,readonly IslandMissionId[]>>={
  greenhouse:['harvest','garden'], museum:['garden','water-sky'], orchard:['harvest','garden'],
  bakery:['recipe','workbench'], lunch:['recipe'], cafe:['recipe','shop'], mail:['letter'],
  airport:['greeting','directions'], school:['routes','sign','directions'], library:['journal','letter'],
- shop:['shop'], supermarket:['shop','specialties'], retailGrocery:['shop','specialties'],
+ shop:['shop','sales'], supermarket:['shop','specialties','sales'], retailGrocery:['shop','specialties','sales'],
 };
 export function islandMissionsForLocation(location:string):readonly IslandMissionId[]{
  const related=Object.hasOwn(RELATED_MISSION_TOPICS,location)?RELATED_MISSION_TOPICS[location]:[];

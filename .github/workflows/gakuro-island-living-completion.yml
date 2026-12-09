@@ -51,7 +51,9 @@ jobs:
         shell: bash
         run: |
           node scripts/test-gakuro-island-code-workshop-browser.mjs
-          ISLAND_BOARD_CASE=en ISLAND_MISSION_ENTRY_PROOF=1 ISLAND_MISSION_CATALOG_PROOF=1 ISLAND_MISSION_REWARD_PROOF=1 ISLAND_CODE_ENTRY_PROOF=1 ISLAND_CODE_SAVE_PROOF=1 node scripts/test-gakuro-island-learning-board-browser.mjs
+          ISLAND_BOARD_CASE=en ISLAND_MISSION_ENTRY_PROOF=1 ISLAND_MISSION_CATALOG_PROOF=1 ISLAND_MISSION_ENGLISH_PROOF=1 ISLAND_MISSION_REWARD_PROOF=1 ISLAND_CODE_ENTRY_PROOF=1 ISLAND_CODE_SAVE_PROOF=1 node scripts/test-gakuro-island-learning-board-browser.mjs
+          ISLAND_BOARD_CASE=ja,hi ISLAND_MISSION_ENTRY_PROOF=1 ISLAND_MISSION_SUBJECT_PROOF=1 ISLAND_BOARD_FORCE_2D=1 node scripts/test-gakuro-island-learning-board-browser.mjs
+          ISLAND_BOARD_CASE=en ISLAND_MISSION_ASSIGNMENT_PROOF=1 node scripts/test-gakuro-island-learning-board-browser.mjs
           CIVIC_FALLBACK=1 CAMPUS_CASE=school-en CAMPUS_PHASE6_PROOF=1 CAMPUS_CONTEXT_MISSIONS=1 node scripts/test-gakuro-island-campus-browser.mjs
           ISLAND_TOMATO_CASE=hi ISLAND_FARM_ROBOT_PROOF=1 node scripts/test-gakuro-island-tomato-growth-browser.mjs
           ISLAND_FURNITURE_2D=1 ISLAND_LANTERN_PROGRAM_PROOF=1 node scripts/test-gakuro-island-outdoor-furniture-browser.mjs

@@ -7,7 +7,7 @@ import {createServer} from 'vite';
 import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 const seasonalProof=process.env.ISLAND_GUIDE_SEASON_PROOF==='1';
 const guideProof=seasonalProof||process.env.ISLAND_GUIDE_HALL_PROOF==='1';
-const fallbackAll=guideProof&&process.env.CIVIC_FALLBACK==='1';
+const fallbackAll=process.env.ISLAND_BOARD_FORCE_2D==='1'||guideProof&&process.env.CIVIC_FALLBACK==='1';
 
 const work=await mkdtemp(join(tmpdir(),'island-learning-board-'));
 const shots=process.env.ISLAND_BOARD_SHOTS;
@@ -72,7 +72,7 @@ try{
    };
   },{fallback:s.fallback||fallbackAll,seasonalProof});
   await page.clock.setFixedTime(new Date(first));
-  await page.goto(url+titleURL+'?lang='+s.lang,{waitUntil:'commit'});
+  await page.goto(url+titleURL+'?lang='+s.lang+(process.env.ISLAND_MISSION_ASSIGNMENT_PROOF==='1'?'&mission-assignment=1':''),{waitUntil:'commit'});
   const card=page.locator('[data-mini-game-id=GAKURO_ISLAND]');
   try{await card.waitFor();}catch(e){
    console.error('Launcher did not appear',errors,await page.locator('body').innerText().catch(()=>''));throw e;
@@ -129,6 +129,26 @@ try{
    return localStorage.getItem(storageKey);
   },key);
   await enter();
+  if(process.env.ISLAND_MISSION_ASSIGNMENT_PROOF==='1'){
+   const before=await snapshot();
+   await open();
+   const missions=page.locator('[data-island-missions]');
+   await hit(missions.locator('summary'));
+   assert.equal(await missions.locator('[data-island-mission] button:disabled').count(),7);
+   assert.equal(await page.locator('[data-island-mission-picker]').count(),0);
+   await leave();
+   await hit(page.locator('.island-study-start'));
+   const study=page.locator('[data-island-study]');
+   await study.waitFor();
+   const fromBoard=study.locator('.unit-board-return');
+   if(await fromBoard.waitFor({timeout:1800}).then(()=>true,()=>false))await hit(fromBoard);
+   await study.locator('[data-gamepad-zone=challenge-options]').first().waitFor();
+   await hit(study.locator('header button'));
+   assert.deepEqual(await snapshot(),before);
+   assert.deepEqual(errors,[]);
+   console.log('PASS assigned mode hides mission access and normal Study still opens assignment questions');
+   await context.close();continue;
+  }
   if(guideProof){
    const fallback=s.fallback||fallbackAll,room=page.locator('[data-island-guide-hall]'),view=room.locator('[data-civic-room=guideHall]');
    const before=await snapshot();
@@ -311,9 +331,9 @@ try{
    await hit(missions.locator('summary'));
    if(process.env.ISLAND_MISSION_CATALOG_PROOF==='1'&&s.lang==='en'){
     const tabs=missions.locator('.island-mission-subjects');
-    for(const [label,example] of [['Math','recipe'],['Language arts','journal'],['Science','weather'],['Social studies','safety'],['English','directions']]){
+    for(const [label,example,count] of [['Math','recipe',7],['Language arts','journal',6],['Science','weather',5],['Social studies','safety',5],['English','directions',4]]){
      await hit(tabs.getByRole('button',{name:label,exact:true}));
-     assert.equal(await missions.locator('[data-island-mission]').count(),3);
+     assert.equal(await missions.locator('[data-island-mission]').count(),count);
      await missions.locator('[data-island-mission='+example+']').waitFor();
     }
     await hit(tabs.getByRole('button',{name:'Math',exact:true}));
@@ -331,6 +351,44 @@ try{
    assert.deepEqual(await snapshot(),original,'leaving an unanswered mission cannot grant rewards or alter the island');
    if(shots)await page.screenshot({path:join(shots,'island-mission-entry-'+s.lang+'.png')});
    console.log('PASS optional mission opens real question bank and cancels without mutation',s.lang);
+   if(process.env.ISLAND_MISSION_SUBJECT_PROOF==='1'&&s.lang==='ja'){
+    const chooseSubject=label=>hit(missions.locator('.island-mission-subjects').getByRole('button',{name:label,exact:true}));
+    for(const [label,id,category,unit] of [['国語','journal','国語',/かんたんなにっき/],['生活・理科','garden','理科',/しょくぶつのせい長/],['社会','routes','社会',/地図の見方/]]){
+     await chooseSubject(label);
+     await hit(missions.locator('[data-island-mission='+id+'] button'));
+     await picker.waitFor();
+     await hit(picker.getByRole('button',{name:category,exact:true}));
+     if(category!=='国語'){
+      const thirdGrade=picker.getByRole('button',{name:/^(小学)?3年(生)?$/});
+      if(await thirdGrade.count())await hit(thirdGrade.first());
+     }
+     await hit(picker.getByRole('button',{name:unit}).first());
+     await hit(picker.getByRole('button',{name:s.start}));
+     await study.waitFor();
+     const returnFromBoard=study.locator('.unit-board-return');
+     if(await returnFromBoard.waitFor({timeout:1800}).then(()=>true,()=>false))await hit(returnFromBoard);
+     await study.locator('[data-gamepad-zone=challenge-options]').first().waitFor();
+     await hit(study.locator('header button'));await study.waitFor({state:'detached'});
+     assert.deepEqual(await snapshot(),original);
+     console.log('PASS Japanese mission question bank',category);
+    }
+    await chooseSubject('算数');
+   }
+   if(process.env.ISLAND_MISSION_ENGLISH_PROOF==='1'&&s.lang==='en'){
+    await hit(missions.locator('.island-mission-subjects').getByRole('button',{name:'English',exact:true}));
+    await hit(missions.locator('[data-island-mission=directions] button'));
+    await picker.waitFor();
+    await hit(picker.getByRole('button',{name:'Grade 5',exact:true}));
+    await study.waitFor();
+    const options=study.locator('[data-gamepad-zone=challenge-options]').first();
+    const returnFromBoard=study.locator('.unit-board-return');
+    if(await returnFromBoard.waitFor({timeout:1800}).then(()=>true,()=>false))await hit(returnFromBoard);
+    await options.waitFor();
+    await hit(study.locator('header button'));
+    assert.deepEqual(await snapshot(),original,'English language mission does not grant rewards until answered');
+    await hit(missions.locator('.island-mission-subjects').getByRole('button',{name:'Math',exact:true}));
+    console.log('PASS English-localized EFL route opens the existing Grade 5 bank');
+   }
    if(process.env.ISLAND_MISSION_REWARD_PROOF==='1'&&s.lang==='en'){
     const startMission=async()=>{
      await hit(mission.getByRole('button'));await picker.waitFor();
