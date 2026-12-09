@@ -69,8 +69,9 @@ export type ClassroomWalk=Readonly<{self:number;facility:ClassroomFacility|null;
 export function readClassroomWalk(input:unknown):ClassroomWalk|null{
  const d=visitRecord(input);
  if(!d||!isInt(d.self,CLASS_CAP)||!Array.isArray(d.walkers)||d.walkers.length>CLASS_CAP+1)return null;
- const place=d.facility===undefined||d.facility===null?null:d.facility;
- if(place!==null&&place!=='museum'&&place!=='school'&&place!=='shop')return null;
+ let place:ClassroomFacility|null=null;
+ if(d.facility==='museum'||d.facility==='school'||d.facility==='shop')place=d.facility;
+ else if(d.facility!=null)return null;
  const min=place===null?23:6;
  const people:ClassroomWalker[]=[],seen=new Set<number>();
  for(const value of d.walkers){
