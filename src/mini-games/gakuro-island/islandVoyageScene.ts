@@ -26,6 +26,7 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
  const forest=snow?'snow':initial.trip.destination==='tropical'?'palm':'grove';
  const points=[[3,1.25],[6.1,1.27],[9.4,1.42],[10.1,6.12]];
  for(const [x,z] of points){
+  if(map.landmarks.some(m=>Math.hypot(m.at.x-x,m.at.z-z)<1.2))continue;
   mesh(scene,0,'#886149',x,.24,z,.13,.50,.14);
   if(forest==='snow')for(const [y,w] of [[.48,.57],[.75,.48],[.99,.34]]){mesh(scene,2,'#42617e',x,y,z,w,.47,w);mesh(scene,2,'#f1fbff',x,y+.13,z,w*.67,.32,w*.67);}
   else for(let i=0;i<5;i++){const a=i*2*Math.PI/5,node=mesh(scene,1,forest==='palm'?'#428c67':'#758247',x+.22*Math.cos(a),.65,z+.22*Math.sin(a),.7,forest==='palm'?.15:.35,.33);node.rotation.y=-a;}
@@ -39,6 +40,72 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
   const mark=mesh(scene,1,'#ffedb4',s.approach.x,.014,s.approach.z,.42,.022,.42);
   return {id:s.id,collectible,mark};
  });
+ const fieldMarks=map.landmarks.map(m=>{
+  const g=new T.Group();g.name='voyage-landmark:'+m.id;g.position.set(m.at.x,.018,m.at.z);scene.add(g);
+  const add=(f:number,color:string,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(g,f,color,x,y,z,w,h,d);
+  const slate='#736776',sand='#dfbb8f',gold='#fee78f';
+  switch(m.kind){
+   case 'footprint':{
+    add(1,'#886551',0,.05,0,1.27,.11,1.38);
+    add(1,'#4e3842',0,.108,.16,.43,.05,.53);
+    for(const [x,z,angle] of [[-.28,-.26,.53],[0,-.38,0],[.28,-.26,-.53]]){
+     add(1,'#4e3842',x,.114,z,.14,.037,.49).rotation.y=angle;
+    }
+    break;
+   }
+   case 'fossilWall':{
+    add(0,'#6c5360',0,.55,0,1.46,1.1,.51);add(0,sand,0,.7,.18,1.48,.25,.28);
+    add(0,'#a18881',0,.26,.18,1.49,.20,.28);add(0,'#a4867c',0,1.01,.18,1.49,.16,.28);
+    for(const [x,y] of [[-.42,.67],[-.17,.69],[.08,.72],[.34,.735]]){
+     add(1,'#fff4d1',x,y,.341,.32,.058,.085);add(1,'#fff4d1',x+.04,y-.07,.346,.055,.145,.071);
+    }
+    break;
+   }
+   case 'crystal':{
+    add(1,'#60577c',0,.07,0,1.35,.14,1.24);add(1,'#668fbd',0,.126,0,1.11,.03,.99);
+    add(3,'#b28ae2',.07,.58,.02,.48,1.0,.42);
+    add(3,'#abdaf2',-.31,.30,-.12,.38,.54,.32);
+    add(3,'#abdff4',.42,.27,.22,.26,.43,.30);
+    break;
+   }
+   case 'gate':case 'runeArch':{
+    const rune=m.kind==='runeArch',color=rune?'#5b578e':slate;
+    for(const x of [-.54,.54]){add(0,color,x,.49,0,.26,.96,.32);add(0,'#a09290',x,.06,0,.36,.12,.42);}
+    add(0,color,0,1.01,0,1.43,.24,.38);add(0,rune?'#84729d':'#82727b',0,1.18,0,1.56,.08,.43);
+    if(rune){for(const x of [-.37,.37]){add(1,gold,x,1.009,.214,.19,.15,.041);add(1,color,x+.054,1.036,.232,.115,.11,.034);}add(3,gold,0,1.014,.24,.156,.16,.062);}
+    break;
+   }
+   case 'telescope':{
+    add(1,'#4d6284',0,.06,0,1.28,.13,1.19);
+    for(const x of [-.23,.23])add(0,'#907758',x,.27,.04,.067,.59,.069).rotation.z=x*.84;
+    add(0,'#907758',0,.28,-.18,.057,.58,.065).rotation.x=-.41;
+    const barrel=new T.Group();barrel.position.set(0,.55,0);barrel.rotation.z=.31;g.add(barrel);
+    mesh(barrel,1,'#87d4e3',0,0,0,1.11,.31,.30);
+    mesh(barrel,1,'#f3e1a0',.45,0,0,.16,.34,.33);mesh(barrel,1,'#344b6f',-.46,0,0,.15,.23,.23);
+    break;
+   }
+   case 'starDial':{
+    add(1,'#446b88',0,.04,0,1.30,.14,1.27);add(1,'#20364d',0,.112,0,1.13,.062,1.10);
+    add(3,gold,0,.157,0,.20,.10,.78);add(3,gold,0,.16,0,.76,.1,.20);
+    add(3,'#fffbdd',0,.22,-.47,.18,.12,.18);break;
+   }
+   case 'lantern':case 'beacon':{
+    const height=m.kind==='beacon'?1.34:.83;
+    add(1,slate,0,.06,0,.84,.16,.8);add(0,'#806674',0,height/2,0,.26,height,.26);
+    add(0,gold,0,height+.12,0,.35,.26,.35);add(2,'#615568',0,height+.36,0,.55,.28,.55);
+    break;
+   }
+   case 'tidePool':{
+    add(1,slate,0,.02,0,1.42,.11,1.10);add(1,'#6cafc6',0,.078,0,1.10,.036,.83);
+    add(1,'#eadcab',.28,.103,-.13,.19,.044,.162);
+    for(let j=0;j<8;j++){const angle=j*Math.PI/4;add(1,'#aa8f83',.61*Math.cos(angle),.09,.43*Math.sin(angle),.25,.16,.20);}
+    break;
+   }
+  }
+  const ink=mesh(scene,3,'#ffe3a0',m.approach.x,.055,m.approach.z,.29,.075,.29);
+  return {id:m.id,ink};
+ });
+ host.dataset.voyageLandmarks=String(fieldMarks.length);
  const token=new T.Group();scene.add(token);
  const fallback=new T.Group();token.add(fallback);
  mesh(fallback,1,'#3b738c',0,.24,0,.40,.46,.37);mesh(fallback,1,'#f2c8a4',0,.56,0,.38,.39,.38);
@@ -62,6 +129,7 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
  const update=({trip,actors,hour}:Frame)=>{
   token.position.set(trip.position.x,.05,trip.position.z);
   const band=voyageBand(hour);sun.intensity=band==='night'?.65:band==='dusk'?1.4:2.4;sky.intensity=band==='night'?.9:1.68;
+  for(const m of fieldMarks)m.ink.visible=!trip.inspected?.includes(m.id);
   for(const el of pickups)el.mark.visible=el.collectible.visible=!trip.picked.includes(el.id);
   for(const group of actorMeshes.values())group.visible=false;
   for(const a of actors){

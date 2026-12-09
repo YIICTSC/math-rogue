@@ -32,3 +32,8 @@
 @media(max-width:650px) and (orientation:portrait){
  .island-voyage aside>p:not(:first-of-type){margin-inline-start:clamp(5rem,27vw,7rem)}
 }
+.island-voyage-survey{position:absolute;inset:auto .5rem .5rem;z-index:3;display:grid;gap:.5rem;border:1px solid #e2c89a;background:#102d3aee;border-radius:.7rem;padding:.55rem .72rem;box-sizing:border-box;max-height:calc(100% - 1rem);overflow:auto;box-shadow:0 0 .5rem #0008}
+.island-voyage-survey h3,.island-voyage-survey p{margin:0;font-size:clamp(.82rem,1.8vw,1.07rem)}
+.island-voyage-survey>svg{display:block;width:4.5rem;height:3.2rem;margin-inline:auto}
+.island-voyage-survey>div{display:flex;gap:.35rem;flex-wrap:wrap}
+.island-voyage-survey [data-voyage-field-result]{color:#b6edca}
