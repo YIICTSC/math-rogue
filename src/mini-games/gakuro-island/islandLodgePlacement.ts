@@ -8,6 +8,12 @@ import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
 type Point=Readonly<IslandPoint>;
 const WIDTH=3,DEPTH=2;
 const key=(p:Point)=>p.x+','+p.z;
+export function lodgeAreaAt(origin:Point){
+ return {
+  footprint:Array.from({length:WIDTH*DEPTH},(_,i)=>({x:origin.x+i%WIDTH,z:origin.z+Math.floor(i/WIDTH)})),
+  front:{x:origin.x+1,z:origin.z+DEPTH},
+ };
+}
 const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 const adjacent=(p:Point):Point[]=>[{x:p.x-1,z:p.z},{x:p.x+1,z:p.z},{x:p.x,z:p.z-1},{x:p.x,z:p.z+1}];
 
@@ -73,8 +79,7 @@ type Context=NonNullable<ReturnType<typeof makeContext>>;
 function assess(ctx:Context,origin:Point):IslandLodgeSurvey{
  const {state,base,can,occupied,before,lowBank,entrances,sameBank}=ctx;
  if(origin.x+WIDTH>base.width||origin.z+DEPTH>=base.height)return {code:'invalid-origin'};
- const footprint=Array.from({length:WIDTH*DEPTH},(_,i)=>({x:origin.x+i%WIDTH,z:origin.z+Math.floor(i/WIDTH)}));
- const front={x:origin.x+1,z:origin.z+DEPTH};
+ const {footprint,front}=lodgeAreaAt(origin);
  if(footprint.some(p=>getTile(base,p.x,p.z)?.terrain!=='grass'||!lowBank(p)||occupied.has(key(p)))||
     !lowBank(front)||occupied.has(key(front)))return {code:'occupied'};
  if(!sameBank.has(key(front))||footprint.some(p=>!before.has(key(p))))return {code:'disconnected'};

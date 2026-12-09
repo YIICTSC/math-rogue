@@ -39,3 +39,7 @@
 .island-path-design-choice{display:flex;gap:.65rem;align-items:center;padding:.45rem .55rem;border:1px solid #a2bdf1;border-radius:.75rem;background:#edf5ff;margin:.3rem 0}
 .island-path-design-choice canvas{width:2.25rem;height:2.25rem;flex:0 0 auto;border-radius:.33rem;image-rendering:pixelated;background:#e1d7c9}
 .island-path-design-choice small{display:block;line-height:1.35;margin-top:.23rem}
+
+.island-terrain-impact dl { display: grid; gap: .45rem .8rem; grid-template-columns: minmax(0, 1fr) auto; margin: .45rem 0; }
+.island-terrain-impact dl > div { display: contents; }
+.island-terrain-impact dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }

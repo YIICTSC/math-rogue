@@ -7,14 +7,22 @@ import {createIslandPathHistory,editIslandPathPlan,redoIslandPath,undoIslandPath
 import {createIslandPondHistory,recordIslandPondEdit,replayIslandPondEdit} from './islandPondEdit';
 import {wouldPreserveIslandPonds} from './islandPondTopology';
 import {guardIslandLodgeGeometryEdit} from './islandLodgeRuntimeSafety';
+import {lodgeAreaAt} from './islandLodgePlacement';
+import {inspectIslandLodgeConstruction} from './islandLodgeConstruction';
+import {sameIslandLodgeBookmark,type IslandLodgeBookmark} from './islandLodgeBookmarkData';
+import {lodgeMoveChoice,newLodgeMoveHistory,prepareLodgeMove,type LodgeMoveHistory} from './islandLodgeMoveActions';
 import {districtLayoutIssue} from './islandDistrictActions';
 import {createHighlandAccessHistory,recordHighlandAccess,replayHighlandAccess} from './islandHighlandRampEdit';
 import {spanFromEndpoints} from './islandBridgeTopology';
 import {createIslandBridgeHistory,editIslandBridge,redoIslandBridge,undoIslandBridge} from './islandBridgeHistory';
+import {constructionChoice,listConstructionParcels,prepareFacilityConstruction} from './islandFacilityConstructionActions';
+import type {IslandFacilityId} from './islandDistrictLayout';
 import type {PathStyle} from './islandPathCatalog';
 
 export const TERRAIN_PLAN_LIMIT=8;
 export type TerrainPlanOp=
+ |{kind:'lodge-move';from:IslandLodgeBookmark;point:IslandLodgeBookmark}
+ |{kind:'facility-move';id:IslandFacilityId;from:number;to:number;point:IslandPoint}
  |{kind:'path';point:IslandPoint;style:PathStyle|null;design?:string}
  |{kind:'pond';point:IslandPoint;mode:'dig'|'fill'}
  |{kind:'highland';point:IslandPoint;mode:'raise'|'lower'}
@@ -24,8 +32,11 @@ export type TerrainPlanOp=
  |{kind:'access';point:IslandPoint;mode:'slope'|'stairs';uphill:{dx:number;dz:number}}
  |{kind:'access';point:IslandPoint;mode:'unaccess'}
  |{kind:'outdoor';point:IslandPoint;mode:'place';fixture:IslandOutdoorFixtureId}
+ |{kind:'outdoor';point:IslandPoint;mode:'move-fixture';destination:IslandPoint}
  |{kind:'outdoor';point:IslandPoint;mode:'rotate'|'remove'};
 type Step=
+ |{kind:'lodge-move';history:LodgeMoveHistory}
+ |{kind:'facility-move';id:IslandFacilityId;from:number;to:number}
  |{kind:'path';history:ReturnType<typeof createIslandPathHistory>}
  |{kind:'pond';history:ReturnType<typeof createIslandPondHistory>}
  |{kind:'highland';history:ReturnType<typeof createIslandHighlandHistory>}
@@ -39,22 +50,44 @@ export type TerrainPlanHistory=Readonly<{owner?:Owner;past:readonly Entry[];futu
 export type TerrainPlanResult={state:IslandState;history:TerrainPlanHistory;code:string;failedStep?:number};
 export const createTerrainPlanHistory=():TerrainPlanHistory=>({past:[],future:[]});
 const owns=(s:IslandState,h:TerrainPlanHistory)=>!h.owner||s.seed===h.owner.seed&&s.mode===h.owner.mode&&s.createdAt===h.owner.createdAt;
-const safe=(before:IslandState,after:IslandState)=>
+const safe=(before:IslandState,after:IslandState,lodgeMove:boolean)=>
  wouldPreserveIslandOutdoorFixtures(after)&&wouldPreserveIslandPonds(after)&&wouldPreserveIslandHighlands(after)&&
- wouldPreserveIslandChannel(after)&&guardIslandLodgeGeometryEdit(before,null,after,null).code==='ready';
+ wouldPreserveIslandChannel(after)&&(lodgeMove?inspectIslandLodgeConstruction(after).code==='active':
+  guardIslandLodgeGeometryEdit(before,null,after,null).code==='ready');
 
 export function terrainPlanOpPoints(op:TerrainPlanOp):readonly IslandPoint[]{
  if(op.kind==='channel')return op.cells;
+ if(op.kind==='lodge-move'){
+  const p=op.point;if(!p||!Number.isSafeInteger(p.x)||!Number.isSafeInteger(p.z))return [];
+  const {footprint,front}=lodgeAreaAt(p);return [...footprint,front];
+ }
+ if(op.kind==='facility-move')return op.point?[op.point,{x:op.point.x,z:op.point.z+1}]:[];
  if(op.kind==='bridge'){
   const span=spanFromEndpoints(op.start,op.end);
   return span?[span.start,...span.water,span.end]:[];
  }
+ if(op.kind==='outdoor'&&op.mode==='move-fixture')return [op.point,op.destination];
  return [op.point];
 }
 
 function stage(s:IslandState,op:TerrainPlanOp){
  switch(op.kind){
-  case 'outdoor':{const r=editIslandOutdoor(s,createIslandOutdoorHistory(),op.mode==='place'?{kind:op.mode,point:op.point,fixture:op.fixture}:{kind:op.mode,point:op.point});return {...r,step:{kind:op.kind,history:r.history} as Step};}
+  case 'lodge-move':{
+   const history=newLodgeMoveHistory(),step:Step={kind:op.kind,history};
+   if(!op.from||!s.lodgeConstruction||!sameIslandLodgeBookmark(s.lodgeConstruction.origin,op.from))return {state:s,code:'history-conflict',step};
+   const r=prepareLodgeMove(s,history,lodgeMoveChoice(s,op.from,op.point));
+   if(r.code!=='moved'||!('next'in r))return {state:s,code:r.code==='stale'?'history-conflict':r.code,step};
+   return {state:r.next,code:r.code,step:{kind:op.kind,history:r.history} as Step};
+  }
+  case 'facility-move':{
+   const step:Step={kind:op.kind,id:op.id,from:op.from,to:op.to};
+   const target=listConstructionParcels(s,op.id).find(p=>p.lot===op.to);
+   if(!Number.isSafeInteger(op.from)||s.facilityConstruction?.lots[op.id]!==op.from||
+    !target||target.x!==op.point.x||target.z!==op.point.z)return {state:s,code:'history-conflict',step};
+   const r=prepareFacilityConstruction(s,constructionChoice(s,op.id,op.to));
+   return r.code==='moved'?{state:r.next,code:r.code,step}:{state:s,code:r.code,step};
+  }
+  case 'outdoor':{const r=editIslandOutdoor(s,createIslandOutdoorHistory(),op.mode==='place'?{kind:op.mode,point:op.point,fixture:op.fixture}:op.mode==='move-fixture'?{kind:'move',point:op.point,destination:op.destination}:{kind:op.mode,point:op.point});return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'path':{const r=editIslandPathPlan(s,createIslandPathHistory(),[{position:op.point,style:op.style,design:op.design}]);return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'pond':{const r=recordIslandPondEdit(s,createIslandPondHistory(),op.point,op.mode);return {...r,step:{kind:op.kind,history:r.history} as Step};}
   case 'highland':{const r=editIslandHighlands(s,createIslandHighlandHistory(),[op.point],op.mode);return {...r,step:{kind:op.kind,history:r.history} as Step};}
@@ -73,6 +106,19 @@ function stage(s:IslandState,op:TerrainPlanOp){
 }
 function restage(s:IslandState,step:Step,direction:'undo'|'redo'){
  switch(step.kind){
+  case 'lodge-move':{
+   const record=(direction==='undo'?step.history.past:step.history.future).at(-1);
+   if(!record)return {state:s,code:'history-conflict',step};
+   const r=prepareLodgeMove(s,step.history,{kind:direction,step:record});
+   if(!('next'in r))return {state:s,code:r.code==='stale'?'history-conflict':r.code,step};
+   return {state:r.next,code:r.code,step:{kind:step.kind,history:r.history} as Step};
+  }
+  case 'facility-move':{
+   const undo=direction==='undo',from=undo?step.to:step.from,to=undo?step.from:step.to;
+   if(s.facilityConstruction?.lots[step.id]!==from)return {state:s,code:'history-conflict',step};
+   const r=prepareFacilityConstruction(s,constructionChoice(s,step.id,to));
+   return r.code==='moved'?{state:r.next,code:r.code,step}:{state:s,code:r.code,step};
+  }
   case 'outdoor':{const r=(direction==='undo'?undoIslandOutdoor:redoIslandOutdoor)(s,step.history);return {...r,step:{kind:step.kind,history:r.history} as Step};}
   case 'path':{const r=(direction==='undo'?undoIslandPath:redoIslandPath)(s,step.history);return {...r,step:{kind:step.kind,history:r.history} as Step};}
   case 'pond':{const r=replayIslandPondEdit(s,step.history,direction);return {...r,step:{kind:step.kind,history:r.history} as Step};}
@@ -90,27 +136,30 @@ export function stageTerrainPlan(state:IslandState,history:TerrainPlanHistory,op
  if(!Number.isSafeInteger(state.energy)||!ops.length||ops.length>TERRAIN_PLAN_LIMIT)return fail('invalid-plan');
  const pointKey=({x,z}:IslandPoint)=>x+','+z;
  const ground=new Map<string,TerrainPlanOp['kind']>();
- const overlays=new Set<string>();
+ const overlays=new Set<string>(),lodgeFootprint=new Set<string>();
  for(const op of ops){
   const points=terrainPlanOpPoints(op);
   if(!points.length)return fail(op.kind==='bridge'?'invalid-span':'invalid-plan');
   for(const p of points){
    if(!p||!Number.isSafeInteger(p.x)||!Number.isSafeInteger(p.z))return fail('invalid-plan');
    const k=pointKey(p);
-   if(op.kind==='waterfall'){if(overlays.size)return fail('invalid-plan');overlays.add(k);}
+   if(op.kind==='lodge-move'){if(lodgeFootprint.has(k))return fail('invalid-plan');lodgeFootprint.add(k);}
+   else if(op.kind==='waterfall'){if(overlays.size)return fail('invalid-plan');overlays.add(k);}
    else{if(ground.has(k))return fail('invalid-plan');ground.set(k,op.kind);}
   }
  }
  // A waterfall is the one layer allowed to share a tile with a channel.
  // Spatial overlap with every unrelated terrain operation is still rejected.
  if(new Set([...ground.keys(),...overlays]).size>TERRAIN_PLAN_LIMIT||
-  [...overlays].some(k=>ground.has(k)&&ground.get(k)!=='channel'))return fail('invalid-plan');
+  [...overlays].some(k=>ground.has(k)&&ground.get(k)!=='channel')||
+  [...lodgeFootprint].some(k=>ground.has(k)||overlays.has(k))||
+  ops.filter(o=>o.kind==='lodge-move').length>1)return fail('invalid-plan');
  let candidate=state;
  const steps:Step[]=[];
  for(const [i,op] of ops.entries()){
   const r=stage(candidate,op);
   if(r.state===candidate)return fail(r.code,i);
-  if(!safe(candidate,r.state))return fail('would-block',i);
+  if(!safe(candidate,r.state,op.kind==='lodge-move'))return fail('would-block',i);
   candidate=r.state;steps.push(r.step);
  }
  if(!districtLayoutIssue(state)&&districtLayoutIssue(candidate))return fail('would-block');
@@ -128,7 +177,7 @@ export function replayTerrainPlan(state:IslandState,history:TerrainPlanHistory,d
  for(const step of undo?[...entry.steps].reverse():entry.steps){
   const r=restage(candidate,step,direction);
   if(r.state===candidate)return fail(r.code);
-  if(!safe(candidate,r.state))return fail('would-block');
+  if(!safe(candidate,r.state,step.kind==='lodge-move'))return fail('would-block');
   candidate=r.state;
   if(undo)steps.unshift(r.step);else steps.push(r.step);
  }

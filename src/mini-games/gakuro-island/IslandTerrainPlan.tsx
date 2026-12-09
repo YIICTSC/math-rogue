@@ -3,7 +3,7 @@ import {findPathInlay} from './islandPathInlays';
 import {OUTDOOR_FIXTURE_NAMES} from './IslandOutdoorPanel';
 import type {IslandOutdoorFixtureId} from './islandOutdoorTopology';
 import {useMemo,useState} from 'react';
-import {getIslandForState,getTile,type IslandState} from './engine';
+import {getIslandForState,getTile,islandFacilityDoor,ISLAND_FACILITY_NAMES,type IslandState} from './engine';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {isIslandPondTile} from './islandPondTopology';
 import {isIslandChannelTile,type WaterfallAction} from './islandChannel';
@@ -11,9 +11,15 @@ import {sameWaterfallPoint} from './islandWaterfall';
 import {PATH_STYLES,PATH_STYLE_IDS,type PathStyle} from './islandPathCatalog';
 import {stageTerrainPlan,terrainPlanOpPoints,type TerrainPlanHistory,type TerrainPlanOp} from './terrainPlanActions';
 import {getTerrainPlanBridges,type TerrainPlanBridge} from './islandTerrainPlanBridges';
+import {canPlanFacilities,listConstructionParcels} from './islandFacilityConstructionActions';
+import {CONSTRUCTIBLE_FACILITIES} from './islandFacilityConstructionData';
+import type {IslandFacilityId} from './islandDistrictLayout';
+import {lodgeAreaAt} from './islandLodgePlacement';
+import {surveyIslandLodgeMoves} from './islandLodgeMoveActions';
+import {IslandTerrainPlanImpact} from './IslandTerrainPlanImpact';
 import './islandPathPanel.css';
 
-type Tool='pave'|'unpath'|'dig'|'fill'|'raise'|'lower'|'channel'|'unchannel'|'place'|'rotate'|'remove'|'fall-build'|'fall-remove'|'slope'|'stairs'|'unaccess';
+type Tool='pave'|'unpath'|'dig'|'fill'|'raise'|'lower'|'channel'|'unchannel'|'place'|'move-fixture'|'rotate'|'remove'|'fall-build'|'fall-remove'|'slope'|'stairs'|'unaccess';
 type Cell={point:{x:number;z:number};tool:Tool;style:PathStyle;design?:string;fixture:IslandOutdoorFixtureId;uphill:Direction};
 const advanced:readonly Tool[]=['fall-build','fall-remove','slope','stairs','unaccess'];
 const directions=[
@@ -29,7 +35,7 @@ const tools:Record<Tool,readonly [string,string,string]>={
  pave:['道を敷く','Lay a path','みちを おく'],unpath:['道をはがす','Remove path','みちを はがす'],
  dig:['池を掘る','Dig a pond','いけを ほる'],fill:['池を埋める','Fill a pond','いけを うめる'],
  raise:['高台にする','Raise ground','たかく する'],lower:['平らに戻す','Level ground','たいらに する'],
- place:['屋外設備を置く','Place outdoor fixture','そとの どうぐを おく'],rotate:['屋外設備を回す','Rotate outdoor fixture','そとの どうぐを まわす'],remove:['屋外設備を撤去','Remove outdoor fixture','そとの どうぐを とりのぞく'],
+ place:['屋外設備を置く','Place outdoor fixture','そとの どうぐを おく'],'move-fixture':['屋外設備を移す','Move outdoor fixture','そとの どうぐを うつす'],rotate:['屋外設備を回す','Rotate outdoor fixture','そとの どうぐを まわす'],remove:['屋外設備を撤去','Remove outdoor fixture','そとの どうぐを とりのぞく'],
  'fall-build':['滝を作る','Build waterfall','たきを つくる'],'fall-remove':['滝を撤去','Remove waterfall','たきを とりのぞく'],
  slope:['坂をかける','Build slope','さかを つくる'],stairs:['階段を作る','Build stairs','かいだんを つくる'],
  unaccess:['坂・階段を撤去','Remove slope or stairs','さか・かいだんを とりのぞく'],
@@ -48,6 +54,7 @@ export function islandTerrainPlanMessage(code:string,lang:0|1|2){
  if(code==='occupied')return L('このマスには建物や設備があります。','A building or fixture already occupies this tile.','この マスには たてものか どうぐが あるよ。');
  if(code==='design-limit')return L('使える柄は24種類までです。','Up to 24 different designs can be used.','がらは 24しゅるいまで つかえるよ。');
  if(code==='too-far')return L('工事するマスの近くへ移動してください。','Move closer to the tile.','こうじする マスの そばに いこう。');
+ if(code==='unavailable'||code==='blocked')return L('宿の移設先や入口を確認してください。','Check the lodge site and its entrance.','やどを うつす ばしょと いりぐちを たしかめよう。');
  if(code==='history-conflict')return L('この場所が変わったため工事履歴を使えません。','The site has changed; this edit cannot be replayed.','ばしょが かわったから、きろくを つかえないよ。');
  if(code==='already-placed')return L('すでに坂か階段があります。','A slope or stairs already exists.','もう さかか かいだんが あるよ。');
  if(code==='not-found')return L('そのマスに坂や階段はありません。','There is no slope or stair on this tile.','この マスに さかや かいだんは ないよ。');
@@ -65,6 +72,19 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
  const [fall,setFall]=useState<{point:Cell['point'];mode:WaterfallAction}>();
  const [tool,setTool]=useState<Tool>('pave'),[style,setStyle]=useState<PathStyle>('dirt'),[cells,setCells]=useState<Cell[]>([]),[fill,setFill]=useState(false);
  const [useDesign,setUseDesign]=useState(false);
+ const [fixtureFrom,setFixtureFrom]=useState<Cell['point']>();
+ const [fixtureTo,setFixtureTo]=useState<Cell['point']>();
+ const canMoveFixtures=state.outdoorFixtures?.some(p=>Math.abs(p.x-state.position.x)+Math.abs(p.z-state.position.z)===1);
+ const fixtureSource=fixtureFrom&&state.outdoorFixtures?.find(p=>key(p)===key(fixtureFrom));
+ const clearFixtureMove=()=>{setFixtureFrom(undefined);setFixtureTo(undefined);};
+ const [lodgeMove,setLodgeMove]=useState<Extract<TerrainPlanOp,{kind:'lodge-move'}>>();
+ const lodge=useMemo(()=>state.lodgeConstruction?surveyIslandLodgeMoves(state):null,[state]);
+ const [facilityId,setFacilityId]=useState<IslandFacilityId>();
+ const [facilityMove,setFacilityMove]=useState<Extract<TerrainPlanOp,{kind:'facility-move'}>>();
+ const movable=canPlanFacilities(state)?CONSTRUCTIBLE_FACILITIES.filter(id=>state.facilityConstruction?.lots[id]!==undefined):[];
+ const chosenFacility=facilityId&&movable.some(id=>id===facilityId)?facilityId:movable[0];
+ const facilityLots=chosenFacility?listConstructionParcels(state,chosenFacility):[];
+
  const ops=useMemo(()=>{
   const result:TerrainPlanOp[]=[],channel=cells.filter(c=>c.tool==='channel');
   for(const {point,tool,style,design,fixture,uphill} of cells){
@@ -88,8 +108,11 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
    if(bridge.mode==='bridge-remove')result.unshift(op);
    else result.push(op);
   }
+  if(fixtureFrom&&fixtureTo)result.push({kind:'outdoor',mode:'move-fixture',point:fixtureFrom,destination:fixtureTo});
+  if(facilityMove)result.push(facilityMove);
+  if(lodgeMove)result.push(lodgeMove);
   return result;
- },[cells,fill,fall,bridge,state.customChannel]);
+ },[cells,fill,fall,bridge,facilityMove,lodgeMove,state.customChannel,fixtureFrom,fixtureTo]);
  const preview=useMemo(()=>ops.length?stageTerrainPlan(state,history,ops):null,[state,ops,history]);
  const blockedStep=preview?.failedStep!==undefined?ops[preview.failedStep]:undefined;
  const blockedTiles=new Set(blockedStep?terrainPlanOpPoints(blockedStep).map(key):[]);
@@ -113,13 +136,13 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
  const charge=[{label:L('エネルギー','Energy','エネルギー'),count:state.energy-next.energy},
   {label:L('木材','Wood','もくざい'),count:state.inventory.wood-next.inventory.wood},
   {label:L('石','Stone','いし'),count:state.inventory.stone-next.inventory.stone}].filter(c=>c.count!==0);
- const reset=()=>{setCells([]);setFill(false);setFall(undefined);setBridge(undefined);};
+ const reset=()=>{setCells([]);setFill(false);setFall(undefined);setBridge(undefined);setFacilityMove(undefined);setLodgeMove(undefined);clearFixtureMove();};
  const renderTool=(t:Tool)=><button key={t} type="button" data-terrain-tool={t} aria-pressed={t==='unchannel'?fill:tool===t}
-  disabled={blocked||t==='unchannel'&&!state.customChannel}
+  disabled={blocked||t==='unchannel'&&!state.customChannel||t==='move-fixture'&&!canMoveFixtures}
   onClick={()=>{setTool(t);if(t==='unchannel')setFill(v=>!v);}}>{tools[t][lang]}</button>;
  return <section className="island-path-stencil" data-island-terrain-plan>
-  <p>{L('道・橋・水路・滝・高台・坂や階段・屋外設備をまとめて確認できます。確定するまでは島も持ち物も変わりません。',
-   'Plan paths, bridges, water, highland access and fixtures together. Nothing changes until you confirm.',
+  <p>{L('道・橋・水路・滝・高台・屋外設備・建物の移設をまとめて確認できます。確定するまでは島も持ち物も変わりません。',
+   'Plan paths, bridges, water, highland access, fixtures and facility moves together. Nothing changes until you confirm.',
    'みち・みず・たき・たかだい・さか・そとの どうぐの こうじを えらぼう。きめるまで しまも もちものも そのままだよ。')}</p>
   <div className="island-path-tools" role="group" aria-label={L('工事の種類','Edit tools','こうじの しゅるい')}>
    {(Object.keys(tools) as Tool[]).filter(t=>!advanced.includes(t)).map(renderTool)}
@@ -154,24 +177,77 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
     <span>{L('向こう岸','Far bank','むこうの きし')} · {bridge.end.x+1}, {bridge.end.z+1}</span>
    </div>}
   </details>
+  {(movable.length>0||facilityMove)&&<details className="island-terrain-landmark-tools" data-terrain-facility-move>
+   <summary>{L('建物の移設を組み合わせる','Combine a facility move','たてものを うつす こうじ')}</summary>
+   <p>{L('案内所のそばで、すでに区画に建てた施設を1つ移せます。中の記録は残ります。',
+    'From beside Resident Services, move one facility already on a numbered plot without losing its records.',
+    'あんないじょの そばで、くかくに たてた しせつを 1つ うつせるよ。なかの きろくは のこるよ。')}</p>
+   <div className="island-path-tools">
+    <label>{L('移す施設','Facility to move','うつす しせつ')} <select data-terrain-facility-select
+     value={chosenFacility??''} disabled={blocked||!movable.length} onChange={e=>{setFacilityId(e.target.value as IslandFacilityId);setFacilityMove(undefined);}}>
+     {!movable.length&&<option value="">{L('移設できる施設がありません','No facilities available','うつせる しせつが ないよ')}</option>}
+     {movable.map(id=><option key={id} value={id}>{ISLAND_FACILITY_NAMES[id][lang]}</option>)}
+    </select></label>
+    <label>{L('移設先','Destination plot','うつす くかく')} <select data-terrain-facility-lot
+     value={facilityMove?.to??''} disabled={blocked||!chosenFacility} onChange={e=>{
+      const lot=e.target.value===''?undefined:facilityLots.find(x=>x.lot===Number(e.target.value));
+      const from=chosenFacility?state.facilityConstruction?.lots[chosenFacility]:undefined;
+      setFacilityMove(lot&&chosenFacility&&from!==undefined?{kind:'facility-move',id:chosenFacility,from,to:lot.lot,point:{x:lot.x,z:lot.z}}:undefined);
+     }}>
+     <option value="">{L('移設しない','No move','うつさない')}</option>
+     {facilityLots.map(lot=><option key={lot.lot} value={lot.lot} disabled={Object.values(state.facilityConstruction?.lots??{}).includes(lot.lot)}>
+      {L('区画','Plot','くかく')} {lot.lot+1} · {lot.x+1}, {lot.z+1}
+     </option>)}
+    </select></label>
+   </div>
+  </details>}
+  {(lodge||lodgeMove)&&<details className="island-terrain-landmark-tools" data-terrain-lodge-move>
+   <summary>{L('島の宿の移設を組み合わせる','Combine a lodge move','しまの やどを うつす こうじ')}</summary>
+   <p>{L('宿泊やおみやげの記録はそのまま。新しい入口への通り道を残せる場所だけ選べます。',
+    'Stay and souvenir records are kept. Pick a site with a clear route to its new entrance.',
+    'やどや おみやげの きろくは そのまま。あたらしい いりぐちまで あるける ばしょを えらぼう。')}</p>
+   <label>{L('宿の移設先','New lodge site','やどの あたらしい ばしょ')} <select data-terrain-lodge-destination
+    value={lodgeMove?key(lodgeMove.point):''} disabled={blocked||!lodge?.choices.length} onChange={e=>{
+     const choice=lodge?.choices.find(c=>key(c.origin)===e.target.value);
+     setLodgeMove(lodge&&choice?{kind:'lodge-move',from:lodge.before.origin,point:choice.origin}:undefined);
+    }}>
+     <option value="">{L('移設しない','No move','うつさない')}</option>
+     {lodge?.choices.map((c,i)=><option key={key(c.origin)} value={key(c.origin)}>{L('候補','Site','こうほ')} {i+1} · {c.origin.x+1}, {c.origin.z+1}</option>)}
+   </select></label>
+  </details>}
   {(tool==='fall-build'||tool==='fall-remove')&&<small>{L('隣の水路の端を選択。作るときは水路のあと、撤去するときは埋め立ての前になります。','Select a neighboring channel end. Build follows digging; removal comes before filling.','となりの すいろの はしを えらぼう。つくるときは すいろの あと、とりのぞくときは うめる まえ。')}</small>}
   {(tool==='stairs'||tool==='slope'||tool==='unaccess')&&<small>{L('足元の隣に作ります。上る側には高台が必要です。','Build beside your feet, with high ground beyond it.','あしもとの となりに つくるよ。のぼる さきには たかだいが いるよ。')}</small>}
+  {tool==='move-fixture'&&<div className="island-path-tools" data-terrain-fixture-move>
+   <small>{fixtureSource?
+    L('移す先の空いたマスを選んでください。設備の向きや明かりはそのままです。','Choose an empty neighboring tile. The fixture keeps its direction and light.','うつす さきの あいている マスを えらぼう。むきや あかりは そのままだよ。'):
+    L('足元の隣にある、移したい屋外設備を選んでください。','Select a fixture next to you to move it.','あしもとの となりの うつしたい どうぐを えらぼう。')}</small>
+   {fixtureFrom&&<button type="button" disabled={blocked} onClick={clearFixtureMove}>{L('移設の選択をやめる','Clear fixture move','うつすのを やめる')}</button>}
+  </div>}
   {tool==='channel'&&<small>{L('水路は、隣接するマスを端から順に選んでください。','Select neighboring channel tiles in order from one end.','すいろは はしから となりの マスを じゅんに えらぼう。')}</small>}
   <div className="island-path-stencil-body">
    <div className="island-path-stencil-tiles" role="group" aria-label={L('近くの9マス','Nine nearby tiles','ちかくの 9マス')}>
     {offsets.map(({x,z})=>{
      const p={x:state.position.x+x,z:state.position.z+z},id=key(p),here=!x&&!z,c=cells.find(t=>key(t.point)===id);
-     const before=describe(state,p),after=describe(next,p),pendingFill=fill&&isIslandChannelTile(state,p),hereFall=fall&&key(fall.point)===id?fall:undefined,edited=!!c||pendingFill||!!hereFall;
-     const change=ready&&before!==after?L('変更後：','After: ','こうじの あと：')+after:hereFall?tools[hereFall.mode][lang]:c?tools[c.tool][lang]:pendingFill?tools.unchannel[lang]:'';
+     const moveFrom=fixtureFrom&&key(fixtureFrom)===id,moveTo=fixtureTo&&key(fixtureTo)===id;
+     const adjacent=Math.abs(x)+Math.abs(z)===1;
+     const sourceHere=state.outdoorFixtures?.some(f=>key(f)===id);
+     const before=describe(state,p),after=describe(next,p),pendingFill=fill&&isIslandChannelTile(state,p),hereFall=fall&&key(fall.point)===id?fall:undefined,edited=!!c||pendingFill||!!hereFall||!!moveFrom||!!moveTo;
+     const change=ready&&before!==after?L('変更後：','After: ','こうじの あと：')+after:moveFrom?L('移設元','Move from','うつす もと'):moveTo?L('移設先','Move to','うつす さき'):hereFall?tools[hereFall.mode][lang]:c?tools[c.tool][lang]:pendingFill?tools.unchannel[lang]:'';
      const hasFixture=next.outdoorFixtures?.some(f=>key(f)===id);
      const isFall=sameWaterfallPoint(next.customWaterfall,p);
      const isAccess=next.highlandRamp&&key(next.highlandRamp)===id;
      const bridgeTile=bridge&&[bridge.start,...bridge.water,bridge.end].some(x=>key(x)===id);
      const color=bridgeTile?'#bf6760':isFall?'#2293b2':isAccess?'#bc8d5d':hasFixture?'#c58b56':after===PATH_STYLES[next.customPaths[id]]?.names[lang]?PATH_STYLES[next.customPaths[id]].color:
       isIslandPondTile(next,p)||isIslandChannelTile(next,p)?'#7acbe9':isIslandHighlandTile(next,p)?'#79a15c':here?'#f0bd6d':'#dce9c9';
-     return <button key={id} type="button" data-path-stencil-cell={id} data-path-stencil-selected={edited} data-path-stencil-blocked={blockedTiles.has(id)} data-terrain-bridge-tile={bridgeTile?true:undefined} data-terrain-cell={`${x},${z}`} aria-pressed={edited} disabled={blocked||here||tool==='unchannel'}
+     return <button key={id} type="button" data-path-stencil-cell={id} data-path-stencil-selected={edited} data-path-stencil-blocked={blockedTiles.has(id)} data-terrain-bridge-tile={bridgeTile?true:undefined} data-terrain-cell={`${x},${z}`} data-terrain-fixture-site={moveFrom?'from':moveTo?'to':undefined} aria-pressed={edited} disabled={blocked||here||tool==='unchannel'||tool==='move-fixture'&&(!adjacent||!fixtureSource&&!sourceHere)}
       aria-label={`${x}, ${z} · ${here?L('足元','You','あしもと'):before}${change?' · '+change:''}`}
       onClick={()=>{
+       if(tool==='move-fixture'){
+        if(moveFrom){clearFixtureMove();return;}
+        if(sourceHere){setFixtureFrom(p);setFixtureTo(undefined);return;}
+        if(fixtureSource)setFixtureTo(moveTo?undefined:p);
+        return;
+       }
        if(tool==='fall-build'||tool==='fall-remove'){setFall(old=>old&&key(old.point)===id&&old.mode===tool?undefined:{point:p,mode:tool});return;}
        setCells(old=>c?old.filter(t=>key(t.point)!==id):[...old,{point:p,tool,style,fixture,uphill:directions[direction]??directions[0],design:tool==='pave'&&useDesign?design:undefined}]);
       }}>
@@ -186,15 +262,23 @@ export function IslandTerrainPlan({state,lang,design,history,blocked,notice,onAp
      L('通り道の確認済み。すべての工事を確定できます。','Access checked. The full plan can be applied.','とおりみちを かくにんしたよ。まとめて こうじ できるよ。'):
      preview?(preview.failedStep!==undefined?`${preview.failedStep+1}. `:'')+islandTerrainPlanMessage(preview.code,lang):
      L('工事の種類を選び、マスを押してください。','Pick a tool and a tile.','こうじと マスを えらぼう。')}</p>
-    <ol>{ops.map((op,i)=>op.kind==='bridge'?<li key={i}>{op.mode==='bridge-place'?L('橋をかける','Build bridge','はしを かける'):L('橋を撤去','Remove bridge','はしを とる')}{' · '+(op.start.x+1)+', '+(op.start.z+1)+' → '+(op.end.x+1)+', '+(op.end.z+1)}</li>:
+    <ol>{ops.map((op,i)=>op.kind==='facility-move'?<li key={i} data-terrain-facility-summary>
+     {ISLAND_FACILITY_NAMES[op.id][lang]} · {L('区画','Plot','くかく')} {op.from+1} → {op.to+1}
+     {ready&&(()=>{const door=islandFacilityDoor(getIslandForState(next),op.id);return door?
+      <small> · {L('新しい入口','New entrance','あたらしい いりぐち')} {door.x+1}, {door.z+1}</small>:null;})()}
+    </li>:op.kind==='lodge-move'?<li key={i} data-terrain-lodge-summary>
+     {L('島の宿','Island lodge','しまの やど')} · {op.from.x+1}, {op.from.z+1} → {op.point.x+1}, {op.point.z+1}
+     <small> · {L('新しい入口','New entrance','あたらしい いりぐち')} {lodgeAreaAt(op.point).front.x+1}, {lodgeAreaAt(op.point).front.z+1}</small>
+    </li>:op.kind==='bridge'?<li key={i}>{op.mode==='bridge-place'?L('橋をかける','Build bridge','はしを かける'):L('橋を撤去','Remove bridge','はしを とる')}{' · '+(op.start.x+1)+', '+(op.start.z+1)+' → '+(op.end.x+1)+', '+(op.end.z+1)}</li>:
      <li key={i}>{tools[op.kind==='path'?(op.style?'pave':'unpath'):op.kind==='channel'?(op.mode==='dig'?'channel':'unchannel'):op.mode][lang]}{
-     op.kind==='channel'?` ×${op.cells.length}`:` · ${op.point.x+1}, ${op.point.z+1}`}{op.kind==='outdoor'&&op.mode==='place'?' · '+OUTDOOR_FIXTURE_NAMES[op.fixture][lang]:''}</li>)}</ol>
+     op.kind==='channel'?` ×${op.cells.length}`:` · ${op.point.x+1}, ${op.point.z+1}`}{op.kind==='outdoor'&&op.mode==='move-fixture'?` → ${op.destination.x+1}, ${op.destination.z+1}`:''}{op.kind==='outdoor'&&op.mode==='place'?' · '+OUTDOOR_FIXTURE_NAMES[op.fixture][lang]:''}</li>)}</ol>
     {ready&&<small data-terrain-cost>{charge.map(({label,count})=>label+' '+(count>0?'−':'+')+Math.abs(count)).join(' · ')}</small>}
     <button type="button" data-terrain-apply disabled={blocked||!ready} onClick={()=>{if(onApply(ops))reset();}}>{L('工事をまとめて確定','Apply full plan','まとめて こうじする')}</button>
-    <button type="button" data-terrain-clear disabled={blocked||!ops.length} onClick={reset}>{L('下書きを消す','Clear plan','したがきを けす')}</button>
+    <button type="button" data-terrain-clear disabled={blocked||!ops.length&&!fixtureFrom} onClick={reset}>{L('下書きを消す','Clear plan','したがきを けす')}</button>
     {preview?.code==='need-energy'&&<button type="button" onClick={onStudy}>{L('問題','Study','もんだい')}</button>}
    </div>
   </div>
+  {ready&&<IslandTerrainPlanImpact before={state} after={next} lang={lang}/>}
   <div className="island-path-tools">
    <button type="button" data-terrain-undo disabled={blocked||!history.past.length} onClick={()=>{if(onApply('undo'))reset();}}>{L('工事一式を元に戻す','Undo full plan','こうじを まとめて もどす')}</button>
    <button type="button" data-terrain-redo disabled={blocked||!history.future.length} onClick={()=>{if(onApply('redo'))reset();}}>{L('工事一式をやり直す','Redo full plan','こうじを まとめて やりなおす')}</button>

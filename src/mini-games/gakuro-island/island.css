@@ -104,7 +104,7 @@
 .island-core-actions{display:flex;align-items:stretch;gap:.3rem;}
 .island-field-actions>button{align-self:end;}
 .gakuro-island .island-study-start{background:#fff1ba;border-color:#c4a352;padding-inline:.49rem;}
-.island-study{position:absolute;z-index:30;inset:0;display:flex;flex-direction:column;background:#12242b;color:#fff4d7;isolation:isolate;}
+.island-study[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;box-sizing:border-box;display:flex;flex-direction:column;background:#12242b;color:#fff4d7;isolation:isolate;}
 .island-study>header{z-index:2;position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:var(--safe-y) var(--safe-x) 8px;background:#214e47;font-size:clamp(.72rem,2.7vw,1rem);}
 .island-study>header>*{display:flex;align-items:center;gap:.22rem;}
 .island-study>header>span{color:#ffedab;text-align:right;}

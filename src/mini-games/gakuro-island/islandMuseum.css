@@ -70,3 +70,20 @@
 .island-museum-tour p{margin:0 .13rem;line-height:1.45}
 .island-museum-tour-actions{display:flex;flex-wrap:wrap;gap:.42rem}
 .island-service-details .island-museum-tour-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;width:fit-content;min-height:44px}
+
+.island-specimen-card{border:1px solid #9dbcb3;border-radius:12px;background:#edf7f2;color:#193934;margin:.65rem 0;overflow:hidden}
+.island-specimen-card summary{box-sizing:border-box;min-height:44px;padding:.65rem .8rem;font-weight:700;cursor:pointer}
+.island-specimen-card summary:focus-visible{outline:2px solid #176b62;outline-offset:-3px}
+.island-specimen-content{display:grid;gap:.5rem;padding:0 .8rem .8rem}
+.island-specimen-content p{margin:0}
+.island-specimen-choices{display:flex;flex-wrap:wrap;gap:.4rem}
+.island-specimen-choices button{min-height:44px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.island-specimen-choices button[aria-pressed=true]{outline:2px solid #176b62;outline-offset:-2px}
+.island-specimen-card .island-specimen-hint summary{padding:.4rem .2rem;font-size:.9em;font-weight:600}
+.island-specimen-hint > p{padding:.1rem .25rem .5rem}
+
+/* Optional exhibit controls sit below the canvas, not over the model. */
+.island-specimen-viewer-angles{display:flex;flex-wrap:wrap;gap:.4rem;margin:.42rem 0 .2rem;}
+.island-specimen-viewer-angles button{min-height:44px;flex:1 0 auto;padding:.34rem .65rem;border-radius:.64rem;}
+.island-specimen-viewer-angles button[aria-pressed="true"]{background:#d2e9dc;color:#21463b;}
+.island-specimen-viewer-angles button:focus-visible{outline:2px solid #368675;outline-offset:2px;}

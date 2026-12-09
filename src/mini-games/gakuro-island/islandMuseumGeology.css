@@ -24,3 +24,7 @@
 .geology-notice:empty{display:none}
 @media(max-width:560px){.island-geology{grid-template-columns:minmax(0,1fr)}.island-geology-room{grid-template-columns:minmax(0,1fr) auto}.island-geology-room strong{grid-column:1/-1}.island-geology-room .island-stick{align-self:center}}
 @media(max-height:490px) and (orientation:landscape){.island-geology-floor{width:min(100%,170px)}}
+
+.island-geology-room>.island-store-view{grid-column:1/-1}
+.island-geology-room .island-store-webgl{height:clamp(150px,40dvh,320px)}
+@media(max-height:490px) and (orientation:landscape){.island-geology-room .island-store-webgl{height:clamp(128px,41dvh,175px)}}

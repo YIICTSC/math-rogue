@@ -5,6 +5,7 @@ import type {IslandPoint,IslandState} from './engine';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import {ART_ENTRY,ART_CURATOR,ART_FRAMES,artWalkable,byArt,type MuseumArtAction,type MuseumArtCode} from './museumArtActions';
 import {ART_IDS,ISLAND_ART,type IslandArt} from './museumArtData';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
 import './islandLibrary.css';
@@ -42,12 +43,24 @@ function Artwork({id,lang,x,y,width,height}:{id:IslandArt;lang:0|1|2;x?:number;y
   </>}
  </svg>;
 }
-type Props={state:IslandState;lang:0|1|2;paused:boolean;onAction:(p:IslandPoint,a:MuseumArtAction)=>MuseumArtCode;onBack:()=>void};
-export function IslandMuseumArt({state,lang,paused,onAction,onBack}:Props){
+type Props={state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;onAction:(p:IslandPoint,a:MuseumArtAction)=>MuseumArtCode;onBack:()=>void};
+export function IslandMuseumArt({state,lang,paused,lowQuality,onAction,onBack}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(ART_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [pos,setPos]=useState<IslandPoint>(ART_ENTRY),actual=useRef<IslandPoint>(ART_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const [view,setView]=useState<IslandArt>(),[review,setReview]=useState<IslandArt>(),[notice,setNotice]=useState<MuseumArtCode>();
+ const originals=useRef<HTMLDivElement>(null),[artSources,setArtSources]=useState<readonly string[]>();
+ useEffect(()=>{
+  // The displayed paint and the close-up are the same four in-repo SVG works.
+  const elements=originals.current?.querySelectorAll('svg[data-island-art-image]');
+  if(!elements||elements.length!==ART_IDS.length)return;
+  const serializer=new XMLSerializer();
+  setArtSources(Array.from(elements,el=>{
+   const image=el.cloneNode(true) as SVGElement;
+   image.setAttribute('width','240');image.setAttribute('height','150');
+   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(serializer.serializeToString(image));
+  }));
+ },[]);
  const current=movementCell(pos),mounted=state.museumArt?.mounted??[],studied=state.museumArt?.studied??[];
  const nearby=ART_FRAMES.find(f=>byArt(pos,f)),curator=byArt(pos,ART_CURATOR),blocked=paused||!!review||!!view;
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
@@ -71,8 +84,13 @@ export function IslandMuseumArt({state,lang,paused,onAction,onBack}:Props){
  const act=(a:MuseumArtAction)=>{const r=onAction(actual.current,a);setNotice(r);return r;};
  return <section className="island-art-room" data-island-art-gallery data-art-position={current.x+','+current.z} data-art-pose={pos.x.toFixed(3)+','+pos.z.toFixed(3)}>
   <div className="island-art-stage">
+   <div ref={originals} hidden aria-hidden="true">{ART_IDS.map(id=><Artwork key={id} id={id} lang={0}/>)}</div>
    <strong>{L('島の美術展示室','Island art gallery','しまの びじゅつ てんじしつ')}</strong>
-   <svg viewBox="0 0 360 240" role="img" aria-label={L('展示額と学芸員の受付','Gallery frames and curator desk','てんじがくと がくげいいんの うけつけ')}>
+   <IslandRetailRoom3d kind="artGallery" point={pos} avatar={state.avatar} wear={state.wardrobe?.wear}
+    look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality} artwork={artSources}
+    active={nearby?ART_IDS.indexOf(nearby.id):-1} progress={ART_IDS.reduce((mask,id,i)=>mounted.includes(id)?mask|(1<<i):mask,0)}
+    label={L('学芸員と島の原画がある展示室','Gallery with a curator and island originals','がくげいいんと しまの げんがが ある へや')}
+    fallback={<svg viewBox="0 0 360 240" role="img" aria-label={L('展示額と学芸員の受付','Gallery frames and curator desk','てんじがくと がくげいいんの うけつけ')}>
     <rect width="360" height="240" rx="12" fill="#bb9278"/>
     {Array.from({length:54},(_,i)=><rect key={i} x={i%9*40+1} y={Math.floor(i/9)*40+1} width="38" height="38" rx="4" fill={(i+Math.floor(i/9))%2?'#ecd0af':'#e1be9b'}/>)}
     <rect x="16" y="15" width="328" height="33" rx="5" fill="#8ca99b"/>
@@ -85,7 +103,7 @@ export function IslandMuseumArt({state,lang,paused,onAction,onBack}:Props){
     <g transform="translate(180 140)"><rect x="-24" y="-13" width="48" height="28" rx="5" fill="#6c8577"/><rect x="-23" y="-15" width="46" height="8" rx="3" fill="#cbaf8a"/>
      <circle cy="-24" r="8" fill="#eabe9d"/><path d="M-8-26q8-10 16 0" fill="#695b65"/></g>
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={pos.x*40+20} z={pos.z*40+20}/>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={blocked} label={L('展示室を歩く','Walk in the art gallery','てんじしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-art-content">

@@ -89,6 +89,8 @@
  .island-service-header h3{font-size:1.02rem}
  .gakuro-island .island-service-close{min-height:40px}
 }
+.island-inspection-action{justify-content:flex-end}
+.gakuro-island .island-inspection-action>button{display:flex;align-items:center;gap:.3rem;min-height:44px}
 .island-inspected-exhibit{display:grid;gap:.6rem;align-items:start}
 .island-inspected-exhibit>p{margin:.12rem 0}
 

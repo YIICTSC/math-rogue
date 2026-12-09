@@ -217,6 +217,7 @@ import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
 import {IslandKitchenVisual} from './IslandKitchenVisual';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,type CropId,type DishId} from './farmCatalog';
+import {prepareMuseumPlantDonation} from './museumPlantDonations';
 import {farmPlots,claimFarmStarter,buyCropSeed,sowCrop,waterCrop,harvestCrop,cookIslandDish} from './farm';
 import type {IslandFarmMarker} from './islandSceneTypes';
 import {IslandProblemPicker,IslandStudy,type IslandProblemChoice} from './IslandLearning';
@@ -1025,11 +1026,21 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const base=current.current;if(!base||studyAt.current!==null)return;
    const result=room==='fossil'?donateFossil(base,id):donateHabitatSpecimen(base,room,id);
    if(result.code==='donated'){
-     if(!commitPaid(result.state))return;
+     if(!commitPaid(result.state,true))return;
      setMessage(L('寄贈しました。展示室で見られます。','Donated! You can see it in the gallery.','きぞうしたよ。てんじしつで みられるよ。'));
      if(sound)audioService.playSound('select');
    }else setMessage(result.code==='already-donated'?L('この種類はすでに寄贈済みです。','This type has already been donated.','この しゅるいは もう てんじしているよ。'):
      L('この標本は今は寄贈できません。','This specimen cannot be donated right now.','この ひょうほんは いまは わたせないよ。'));
+ };
+ const makePlantDonation=(id:CropId)=>{
+   const base=current.current;
+   if(!base||panel!=='museum'||studyAt.current!==null)return;
+   const result=prepareMuseumPlantDonation(base,id);
+   if(result.code==='donated'){
+     if(!commitPaid(result.state,true))return;
+     setMessage(L('種を寄贈しました。植物展示室で標本を見られます。','Seed donated! See its specimen in the plant gallery.','たねを わたしたよ。てんじしつで ひょうほんを みられるよ。'));
+   }else setMessage(result.code==='already-donated'?L('この種類は寄贈済みです。','This plant has already been donated.','この しゅるいは きぞうずみだよ。'):
+     L('今はこの種を寄贈できません。','This seed cannot be donated right now.','いまは この たねを わたせないよ。'));
  };
  const observeSeaStar=(choice:unknown)=>{
    const base=current.current;if(!base||panel!=='museum'||studyAt.current!==null)return false;
@@ -2028,7 +2039,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     served:['1皿食べてエネルギーが2増えました。','One serving restored 2 energy.','ひとさら たべて エネルギーが 2 ふえたよ。'],
     returned:['残りの料理を持ち物に戻しました。','Leftovers are back in your bag.','のこりの りょうりを もちものへ もどしたよ。'],
     'table-too-far':['食卓の隣に近づいてください。','Move next to the dining table.','しょくたくの となりへ いこう。'],
-    'table-full':['食卓には同じ料理を3皿まで並べられます。','The table holds up to three servings of one dish.','おなじ りょうりを 3さらまで ならべられるよ。'],
+    'table-full':['食卓には合わせて3皿まで並べられます。','The table holds three servings in total.','あわせて 3さらまで ならべられるよ。'],
     'no-meal':['使える料理がありません。','There are no servings available.','つかえる りょうりが ないよ。'],
     'bag-full':['持ち物に料理を戻す空きがありません。','Make room in your bag for the leftovers.','もちものに りょうりを もどす あきが ないよ。'],
     'invalid-serving':['料理と皿数を確認してください。','Check the dish and serving count.','りょうりと さらの かずを たしかめてね。'],
@@ -2293,11 +2304,15 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  },[sound]);
  useEffect(()=>{
    if(sound&&panel==='sky')return audioService.acquireBgmScene('star_tide_sky',{theme:'elementary'},32);
-   if(sound&&panel==='library')return audioService.acquireBgmScene('dungeon_library',{theme:'elementary'},32);
+   if(sound&&(panel==='library'||panel==='museum'))return audioService.acquireBgmScene('dungeon_library',{theme:'elementary'},32);
    if(sound&&panel==='school')return audioService.acquireBgmScene('dungeon_library',{theme:'elementary'},32);
    if(sound&&panel==='gym')return audioService.acquireBgmScene('dungeon_gym',{theme:'elementary'},32);
    if(sound&&(panel==='cafe'||panel==='bakery'||panel==='lunch'))return audioService.acquireBgmScene('shop',{theme:'elementary'},30);
  },[sound,panel]);
+ const museumStudyMusic=sound&&panel==='museum'&&study!==0;
+ useEffect(()=>{
+   if(museumStudyMusic)return audioService.acquireBgmScene('math',{},40);
+ },[museumStudyMusic]);
  useEffect(()=>{
    if(phase!=='field')return;
    let last=Date.now();
@@ -2647,7 +2662,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
       {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
-      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
+      {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onPlantDonate={makePlantDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>
        <IslandBridgePanel lang={lang} nearby={bridgeCandidates} removable={bridgeRemovable} available={{wood:state.inventory.wood,stone:state.inventory.stone,energy:state.energy}}
@@ -2706,7 +2721,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       </>}
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} design={pathDesign} useDesign={usePathDesign} onDesignToggle={()=>{setUsePathDesign(v=>!v);setMessage('');}} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='flowerGarden'&&state&&<IslandFlowerGarden state={state} lowQuality={lowQuality} lang={lang} onAction={actInFlowerGarden} onBack={backFromCivicCounter}/>}
-      {panel==='orchard'&&state&&<IslandOrchard lowQuality={lowQuality} controlsPaused={Boolean(study||facilityNotesOpen)} reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
+      {panel==='orchard'&&state&&<IslandOrchard sound={sound} lowQuality={lowQuality} controlsPaused={Boolean(study||facilityNotesOpen)} reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
       {panel==='cafe'&&state&&<IslandCafe state={state} lang={lang} lowQuality={lowQuality} sound={sound} studyOpen={Boolean(study||facilityNotesOpen)} onServe={serveAtCafe} onBack={closeFacility}/>}
       {panel==='post'&&state&&<IslandPostOffice state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy} onBack={closeFacility}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
@@ -2838,7 +2853,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='consultation'&&state&&<IslandConsultation state={state} lang={lang} onStamp={stampConsultation} onBack={backFromCivicCounter}/>}
       {panel==='district'&&state&&<IslandDistrictPlanner state={state} lang={lang} history={districtHistory.current} onMove={moveDistrict} onBack={backFromCivicCounter}/>}
       {panel==='lodgeMove'&&state&&<IslandLodgeMove state={state} lang={lang} lowQuality={lowQuality} history={lodgeMoveHistory.current} onMove={moveBuiltLodge} onBack={backFromCivicCounter}/>}
-      {panel==='lodge'&&state&&<IslandLodgeAtHall lang={lang} avatar={state.avatar} lowQuality={lowQuality} onExit={exitBuiltLodge}
+      {panel==='lodge'&&state&&<IslandLodgeAtHall sound={sound} lang={lang} avatar={state.avatar} lowQuality={lowQuality} onExit={exitBuiltLodge}
        lodgeState={state} lodgePaused={Boolean(study||facilityNotesOpen)}
        guestStay={<IslandLodgeStayPanel lang={lang} receipt={islandLodgeStayReceipt(state,lodgeView)} latest={state.lodgeStay} history={state.lodgeStayHistory} onStay={stayAtBuiltLodge} souvenir={lodgePostcardOffer(state,lodgeView)} onSouvenir={takeLodgePostcard}/>}/>}
       {panel==='map'&&<>{state&&<IslandConstructionLesson state={state} lang={lang} view="map"/>}<div className="island-facility-legend">
