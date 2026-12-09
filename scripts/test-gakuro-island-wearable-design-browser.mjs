@@ -71,7 +71,6 @@ try{
    const act=l=>q.touch?l.tap():l.click(),field=page.locator('[data-island-phase=field]'),door=page.locator('[data-island-facility-entry='+id+']');
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-clothes]');
-   const hit=s=>act(room.locator(s)),result=v=>room.locator('[data-clothes-result='+v+']');
    const shot=n=>civicScreenshot(context,page,output,n+'-'+q.lang);
    async function resume(reload=false){
     if(reload)await page.reload({waitUntil:'domcontentloaded'});
@@ -110,16 +109,29 @@ try{
     if(fallback)await room.locator('[data-clothes-fallback-wear='+id+']').waitFor();
     else await visual.locator('[data-room-look='+id+']').waitFor();
    };
+   const service=room.locator('dialog[data-island-service-dialog]');
+   const showMirrorControls=async()=>{
+    if(!(await service.isVisible()))await act(room.locator('[data-island-service-interact][data-island-service=fitting]'));
+    await service.and(room.locator('dialog[open]')).waitFor();
+    await service.locator('[data-clothes-design-controls]').waitFor();
+   };
+   const hideMirrorControls=async()=>{
+    if(await service.isVisible())await act(service.locator('[data-island-service-close]'));
+    await service.waitFor({state:'hidden'});
+   };
+   const mirrorHit=selector=>act(service.locator(selector));
    const chooseDesign=async target=>{
-    await hit('[data-clothes-design-apply='+target+']');
-    await room.locator('[data-clothes-design-status=applied]').waitFor();
+    await showMirrorControls();
+    await mirrorHit('[data-clothes-design-apply='+target+']');
+    await service.locator('[data-clothes-design-status=applied]').waitFor();
+    await hideMirrorControls();
    };
    const enter=async (look)=>{
     await door.waitFor();await act(door);await checkCivicView(room,'clothes',hero,wear);
     await steer(3,2,0,-1,'KeyW');await room.and(page.locator('[data-clothes-station="1"]')).waitFor();
     await shown(look);
    };
-   const leave=async()=>{await act(page.locator('.island-sheet[data-island-interior=clothes] > header button').first());await door.waitFor();};
+   const leave=async()=>{await hideMirrorControls();await act(page.locator('.island-sheet[data-island-interior=clothes] > header button').first());await door.waitFor();};
    const outside=async()=>{
     const scene=field.locator('[data-island-scene][data-island-look=satchel][data-island-umbrella=open]');
     await scene.waitFor();
@@ -148,18 +160,25 @@ try{
    await act(design.locator('[data-island-design-close]'));
    await act(page.locator('.island-sheet > header > button').first());
    stage='64 satchel and umbrella fitting';await enter('apron');
-   await hit('[data-clothes-pick=satchel]');
-   await room.locator('[data-clothes-quote="0"]').waitFor();
-   await hit('[data-clothes-confirm]');await result('equipped').waitFor();
+   await showMirrorControls();
+   await mirrorHit('[data-clothes-pick=satchel]');
+   await service.locator('[data-clothes-quote="0"]').waitFor();
+   await mirrorHit('[data-clothes-confirm]');await service.locator('[data-clothes-result=equipped]').waitFor();
+   await hideMirrorControls();
    await shown('satchel');const secondPlain=!fallback?await canvas.screenshot():null;
    await chooseDesign('satchel');
    if(secondPlain)assert(!(await canvas.screenshot()).equals(secondPlain),'Applying a 64×64 satchel must change visible pixels');
    await chooseDesign('umbrella');
-   await hit('[data-clothes-umbrella-preview]');
+   await showMirrorControls();
+   await mirrorHit('[data-clothes-umbrella-preview]');
+   await hideMirrorControls();
    assert.equal((await ledger()).umbrellaOpen,false,'Fitting preview must not equip the umbrella');
    if(fallback)await room.locator('[data-clothes-fallback-umbrella-pattern]').waitFor();
    else await visual.locator('[data-room-umbrella=open]').waitFor();
-   await hit('[data-clothes-umbrella-toggle]');
+   await showMirrorControls();
+   await mirrorHit('[data-clothes-umbrella-toggle]');
+   await service.locator('[data-clothes-design-status=opened]').waitFor();
+   await hideMirrorControls();
    const persisted=await ledger();
    assert.deepEqual(persisted.patterns,{apron:fixture.art,satchel:upgraded.pixels,umbrella:upgraded.pixels});
    assert.equal(persisted.umbrellaOpen,true);
