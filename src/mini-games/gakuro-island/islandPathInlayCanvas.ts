@@ -1,15 +1,16 @@
-import {DESIGN_PALETTE,DESIGN_SIZE} from './islandDesignCanvasData';
+import {DESIGN_PALETTE,designSize} from './islandDesignCanvasData';
 import {MAX_PATH_INLAY_DESIGNS,validPathInlay} from './islandPathInlays';
 
 export function pathInlayCanvas(pixels:string):HTMLCanvasElement|null{
  if(!validPathInlay(pixels)||typeof document==='undefined')return null;
  const canvas=document.createElement('canvas');
- canvas.width=canvas.height=DESIGN_SIZE;
+ const size=designSize(pixels);
+ canvas.width=canvas.height=size;
  const ctx=canvas.getContext('2d');if(!ctx)return null;
  for(let i=0;i<pixels.length;i++){
   if(pixels[i]==='.')continue;
   ctx.fillStyle=DESIGN_PALETTE[Number(pixels[i])];
-  ctx.fillRect(i%DESIGN_SIZE,Math.floor(i/DESIGN_SIZE),1,1);
+  ctx.fillRect(i%size,Math.floor(i/size),1,1);
  }
  return canvas;
 }
