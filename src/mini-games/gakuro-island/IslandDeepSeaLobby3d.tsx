@@ -1,12 +1,12 @@
 import {useEffect,useRef,type ReactNode} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
-import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {islandAvatar} from './islandHeroes';
 import {DEEP_ROOM_ENTRY,DEEP_ROOM_SIZE,DEEP_ROOM_WINDOWS} from './museumDeepSeaRoom';
 import type {DeepSeaStop} from './museumDeepSeaData';
 
-type Props={point:IslandPoint;avatar:unknown;near?:DeepSeaStop;observed:readonly DeepSeaStop[];label:string;lowQuality?:boolean;fallback:ReactNode};
+type Props={point:IslandPoint;avatar:unknown;owner?:IndoorAppearanceOwner;near?:DeepSeaStop;observed:readonly DeepSeaStop[];label:string;lowQuality?:boolean;fallback:ReactNode};
 
 /** Small cutaway room. The marine models still render only inside the inspected window. */
 export function IslandDeepSeaLobby3d(props:Props){
@@ -68,7 +68,7 @@ export function IslandDeepSeaLobby3d(props:Props){
    }
    const dx=prev?point.x-prev.x:0,dz=prev?point.z-prev.z:0,moving=dx*dx+dz*dz>1e-5;prev=point;
    if(moving)heading=Math.atan2(dx,dz);
-   hero.set(avatar);player.position.set(point.x,0,point.z);player.rotation.y=heading;
+   hero.setOwner(latest.current.owner);hero.set(avatar);player.position.set(point.x,0,point.z);player.rotation.y=heading;
    hero.update(last?Math.min(.045,(now-last)/1000):0,moving,Boolean(lowQuality)||matchMedia('(prefers-reduced-motion: reduce)').matches);last=now;
    resident.visible=hero.style!=='model'&&hero.style!=='portrait';
    el.dataset.deepHero=islandAvatar(avatar);el.dataset.deepHeroRender=hero.style;

@@ -108,7 +108,7 @@ export function IslandResort({state,lang,paused:externalPause,lowQuality,sound,o
  },[paused]);
  return <section className="island-dino-wing island-camp island-resort" data-island-resort data-resort-room={visitingRoom?'guest':undefined} data-resort-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-resort-station={active} data-resort-mood={mood}>
   {!visitingRoom&&<div className="island-dino-stage"><b>{RESORT_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="resort" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={RESORT_MOOD_IDS.indexOf(mood)} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="resort" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={RESORT_MOOD_IDS.indexOf(mood)} lowQuality={lowQuality}
     label={L('季節の景色を眺める3Dテラス','3D scenic terrace','きせつの けしきを ながめる テラス')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('展望テラスの平面図','Terrace floor plan','テラスの ちず')}>
      <rect width="350" height="270" rx="14" fill="#ead2a2"/><path d="M0 79H350V131H0z" fill={chosen.sea}/><rect width="350" height="79" fill={chosen.sky}/>

@@ -106,7 +106,7 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
  return <section className="island-dino-wing island-hometown-wing" data-island-hometown-wing data-hometown-cell={cell.x+','+cell.z} data-hometown-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)}>
   <div className="island-dino-stage">
    <b>{L('富里と島のくらし','Tomisato and island life','とみさとと しまの くらし')}</b>
-   <IslandHometownGallery3d point={pose} avatar={state.avatar} active={nearby?.id} donated={!!state.hometown?.donated} recorded={recorded} low={low}
+   <IslandHometownGallery3d point={pose} avatar={state.avatar} owner={state} active={nearby?.id} donated={!!state.hometown?.donated} recorded={recorded} low={low}
     label={L('三つの立体展示がある郷土展示室','Local-history room with three 3D displays','みっつの りったい てんじが ある へや')}
     fallback={<svg viewBox="0 0 350 270" aria-label={L('三つの展示がある郷土展示室','Local-history room with three exhibits','みっつの てんじが ある へや')} role="img">
     <rect width="350" height="270" rx="15" fill="#577865"/>

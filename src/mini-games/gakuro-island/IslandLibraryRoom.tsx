@@ -71,7 +71,7 @@ export function IslandLibraryRoom({state,lang,lowQuality,sound,paused,onAction,o
  return <section className="island-library-room" data-island-library data-library-position={cell.x+','+cell.z} data-library-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-library-zone={zone??''} data-library-open={view.open}>
   <div className="island-library-stage">
    <div className="island-library-stage-title"><LibraryBig size={18}/>{L('潮風図書館','Sea Breeze Library','しおかぜ としょかん')}</div>
-   <IslandRetailRoom3d kind="library" point={point} active={zone?zones.indexOf(zone):-1} label={L('図書館の3D表示','3D library','としょかんの 3Dひょうじ')} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={view.open} lowQuality={lowQuality} fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('本棚・受付・窓ぎわの読書席のある図書館','Library with bookshelves, desk and a window reading seat','ほんだな・うけつけ・まどぎわの せきが ある としょかん')}>
+   <IslandRetailRoom3d kind="library" point={point} active={zone?zones.indexOf(zone):-1} label={L('図書館の3D表示','3D library','としょかんの 3Dひょうじ')} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={view.open} lowQuality={lowQuality} fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('本棚・受付・窓ぎわの読書席のある図書館','Library with bookshelves, desk and a window reading seat','ほんだな・うけつけ・まどぎわの せきが ある としょかん')}>
     <rect width="280" height="240" rx="13" fill="#b88b70"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={(i+Math.floor(i/7))%2?'#f0ca9e':'#e6bb90'}/>)}
     <path d="M110 81h60v108q-30 18-60 0z" fill="#5e917e"/>

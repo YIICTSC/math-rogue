@@ -5,7 +5,7 @@ import {makeIslandWaterfall} from './islandWaterfall3d';
 import {createIslandSeasonalPickupView} from './islandSeasonalPickupVisual3d';
 import {createIslandDesignFlag3d,islandDesignFlagAnchor} from './islandDesignFlagVisual';
 import {ProtagonistModel} from '../../three/protagonistModel';
-import {islandAvatar,type IslandAvatar} from './islandHeroes';
+import {ISLAND_PROTAGONIST_SCALE,islandAppearanceScale,islandScarfHeight,islandAvatar,type IslandAvatar} from './islandHeroes';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
@@ -445,7 +445,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   }
   const player=createActor('player','player',spawn,initial.state.playerName??'');
   const hero=new ProtagonistModel(),heroSize=new T.Vector3(),heroBounds=new T.Box3();
-  hero.root.scale.setScalar(.83);scene.add(hero.root);
+  hero.root.scale.setScalar(ISLAND_PROTAGONIST_SCALE);scene.add(hero.root);
   let heroId:IslandAvatar='islander',readyId:IslandAvatar='islander';
   hero.root.visible=false;
   const residents=new Map<string,VisualActor>();
@@ -621,15 +621,15 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const selected=islandAvatar(props.state.avatar);
     if(selected!==heroId){
       heroId=selected;readyId='islander';player.labelHeight=undefined;
-      delete host.dataset.islandHeroReady;
+      delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
       void hero.set(selected==='islander'?undefined:selected);
     }
     const showHero=selected!=='islander'&&hero.ready;
     if(showHero&&readyId!==selected){
       hero.root.updateMatrixWorld(true);
-      heroBounds.setFromObject(hero.root).getSize(heroSize);
+      heroBounds.setFromObject(hero.root,true).getSize(heroSize);
       player.labelHeight=Math.max(1.12,Math.min(2.6,heroSize.y+.17));
-      readyId=selected;host.dataset.islandHeroReady=selected;
+      readyId=selected;host.dataset.islandHeroReady=selected;host.dataset.islandHeroHeight=heroSize.y.toFixed(3);
     }
     updateActor(player,pos,props.state.playerName??'',dt,clock,1,props.continuousMovement,props);
     const ocean=props.oceanDive;
@@ -653,7 +653,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       host.dataset.islandScarfMesh=scarf;
       const variant=SCARVES[scarf];
       scarfCloth.color.set(variant.tone);scarfTrim.color.set(variant.trim);
-      scarfVisual.position.set(player.x,(player.groundY??0)+(showHero?Math.min(1.8,Math.max(.46,heroSize.y*.73)):.66)-(ocean ? .4 : 0),player.z);
+      scarfVisual.position.set(player.x,(player.groundY??0)+(showHero?islandScarfHeight(heroSize.y):.66)-(ocean ? .4 : 0),player.z);
       scarfVisual.rotation.y=player.heading;
     }else delete host.dataset.islandScarfMesh;
     const look=ocean?.submerged?undefined:props.state.clothesWardrobe?.wear,wearable=props.wearableDesigns;
@@ -665,7 +665,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(outfit.root.visible){
       outfit.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
       outfit.root.rotation.y=player.heading;
-      outfit.root.scale.setScalar(showHero?Math.max(.50,Math.min(1.55,heroSize.y/1.19)):1.01);
+      outfit.root.scale.setScalar(showHero?islandAppearanceScale(heroSize.y):1.01);
     }
     const hair=props.state.salonStyle?.look;
     salon.show(ocean?.submerged?undefined:hair);
@@ -673,7 +673,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       host.dataset.islandHairMesh=hair.shape+'-'+hair.tone;
       salon.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
       salon.root.rotation.y=player.heading;
-      salon.root.scale.setScalar(showHero?Math.max(.50,Math.min(1.55,heroSize.y/1.19)):.86);
+      salon.root.scale.setScalar(showHero?islandAppearanceScale(heroSize.y):.86);
     }else delete host.dataset.islandHairMesh;
     marker.position.set(player.x,ocean?-.115:player.shade.position.y+.009,player.z);markerMat.opacity=.89;
     diveMarkers.count=Math.min(diveMarkers.instanceMatrix.count,ocean?.spots.length??0);
@@ -780,7 +780,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('pointercancel',pointerCancel);
     renderer.domElement.removeEventListener('pointerleave',pointerCancel);
     renderer.domElement.removeEventListener('webglcontextlost',lost);
-    hero.dispose();delete host.dataset.islandHeroReady;
+    hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();

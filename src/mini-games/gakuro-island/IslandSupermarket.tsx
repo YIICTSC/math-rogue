@@ -94,7 +94,7 @@ export function IslandSupermarket({state,lang,paused,lowQuality,sound,onBuy}:{
  </div>;
  return <section className="island-dino-wing island-camp island-supermarket" data-island-supermarket data-super-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-super-station={active} data-super-quantity={count}>
   <div className="island-dino-stage"><b>{SUPER_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="supermarket" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={notice==='bought'?2:ticket?1:0} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="supermarket" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={notice==='bought'?2:ticket?1:0} lowQuality={lowQuality}
     label={L('食材の棚・冷蔵ケース・レジの3D売り場','3D shop with pantry shelves, a chilled case and checkout','しょくざいの たな・れいぞうケース・レジの うりば')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('売り場の平面図','Supermarket floor plan','うりばの ちず')}>
      <rect width="350" height="270" rx="14" fill="#f3eddb"/><path d="M5 140H345v60H5zM145 47h60v223h-60z" fill="#c7d7b8"/>

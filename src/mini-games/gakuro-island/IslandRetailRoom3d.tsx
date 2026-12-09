@@ -9,9 +9,11 @@ import type {Look} from './islandClothesData';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import type {IslandPoint} from './engine';
+import type {IslandPoint,IslandState} from './engine';
+import {useWearableDesign} from './useIslandWearableDesign';
+import {wearableAppearance} from './islandWearableDesignData';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
-import {islandAvatar} from './islandHeroes';
+import {islandAppearanceScale,islandScarfHeight,islandAvatar} from './islandHeroes';
 import {RETAIL_STANDS} from './islandRetailActions';
 import {SCARVES,type Scarf} from './islandTailorData';
 import {RESORT_MOOD_IDS,RESORT_MOODS} from "./islandResortData";
@@ -29,7 +31,7 @@ import './islandRetailRoom3d.css';
 
 type Kind='tailor'|'furniture'|'market'|'garden'|'orchard'|'plantGallery'|'geology'|'artGallery'|'history'|CivicRoom;
 type OutingMarker=Readonly<{point:IslandPoint;color:string;kind:"picnic"|"walk"|"music";step:number}>;
-type Props={hotelVisitor?:IslandVisitorVisualPose;orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;lookPattern?:string;umbrella?:boolean;umbrellaPattern?:string;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; artwork?:readonly string[]; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
+type Props={owner?:Pick<IslandState,'mode'|'seed'|'createdAt'|'clothesWardrobe'|'salonStyle'>;hotelVisitor?:IslandVisitorVisualPose;orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;lookPattern?:string;umbrella?:boolean;umbrellaPattern?:string;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; artwork?:readonly string[]; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
 const paint={
  history:{floor:['#eadbc5','#e4d0b5'],wall:'#e0bea0',base:'#90705a',rug:'#c8b09a',window:'#9bb5a7'},
  artGallery:{floor:['#e9d9b9','#dfcba6'],wall:'#e6dac3',base:'#6e6650',rug:'#b9856c',window:'#e4ece1'},
@@ -72,8 +74,15 @@ const civicKind=(kind:Kind):kind is CivicRoom=>kind==='guideHall'||kind==='windH
 
 export function IslandRetailRoom3d(props:Props){
  const {kind,lowQuality,label,fallback}=props;
- const host=useRef<HTMLDivElement>(null),rewardAnchor=useRef<HTMLDivElement>(null),live=useRef(props),render=useRef<()=>void>(undefined);
- const [shown,setShown]=useState(false);live.current=props;
+ const designs=useWearableDesign(props.owner);
+ const look=props.kind==='clothes'?props.look:(props.look??props.owner?.clothesWardrobe?.wear);
+ const appearance=wearableAppearance(designs,look);
+ const wearer={...props,look,lookPattern:props.kind==='clothes'?props.lookPattern:(props.lookPattern??appearance.pattern),
+  hair:props.kind==='salon'?props.hair:(props.hair??props.owner?.salonStyle?.look),
+  // Do not display an open umbrella indoors; preserve the clothes shop's intentional preview.
+  umbrella:props.umbrella,umbrellaPattern:props.umbrellaPattern};
+ const host=useRef<HTMLDivElement>(null),rewardAnchor=useRef<HTMLDivElement>(null),live=useRef(wearer),render=useRef<()=>void>(undefined);
+ const [shown,setShown]=useState(false);live.current=wearer;
  useEffect(()=>{
   const el=host.current;if(!el)return;let renderer:T.WebGLRenderer;
   try{renderer=new T.WebGLRenderer({antialias:!lowQuality,alpha:false,powerPreference:'low-power'});}catch{return;}
@@ -300,8 +309,7 @@ export function IslandRetailRoom3d(props:Props){
   const loose=new T.Mesh(cone,cloth);loose.scale.set(.225,.23,.075);loose.position.set(.053,.625,.181);loose.rotation.z=Math.PI+.17;scarf.add(loose);
   const fleck=new T.Mesh(ball,trim);fleck.scale.set(.041,.042,.020);fleck.position.set(.058,.657,.229);scarf.add(fleck);player.add(scarf);
   const legacyShop=kind==='tailor'||kind==='furniture'||kind==='market';
-  const outfit=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery||geology||artGallery||history)?createClothesMesh():undefined;if(outfit)player.add(outfit.root);
-  const salon=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='salon'||kind==='clothes'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery||geology||artGallery||history)?createSalonMesh():undefined;if(salon)player.add(salon.root);
+  const outfit=createClothesMesh(),salon=createSalonMesh();player.add(outfit.root,salon.root);
   // Keep the next stop independent of the room's usual props and interactions.
   const marker=new T.Group();
   const pad=mesh(marker,tube,'#fff0cf',0,.035,0,.82,.07,.82);
@@ -312,7 +320,7 @@ export function IslandRetailRoom3d(props:Props){
   marker.visible=false;if(kind==='windHall'||kind==='park')room.add(marker);
   const avatar=createIslandIndoorAvatar(()=>requestDraw(),{height:1.19});player.add(avatar.root);
   const anchorPoint=new T.Vector3();
-  let frame=0,stop=0,last=0,idleAt=0,rafMove=false,down=false,contextLost=false,mounted=true,previous:IslandPoint|undefined,heading=.42,lastSize='';
+  let frame=0,last=0,idleAt=0,movementTimer=0,rafMove=false,contextLost=false,mounted=true,previous:IslandPoint|undefined,heading=.42,lastSize='';
   let hotelVisitorLayer:ReturnType<typeof import('./islandVisitorVisual3d')['createIslandVisitorView']>|undefined;
   let hotelVisitorLoading=false;
   function requestDraw(){if(mounted&&!contextLost&&!frame)frame=requestAnimationFrame(draw);}
@@ -337,15 +345,22 @@ export function IslandRetailRoom3d(props:Props){
     previous=point;rafMove=now<idleAt;player.position.set(point.x,0,point.z);player.rotation.y=(kind==='clothes'||kind==='salon')&&active===1?.44:heading;shadow.position.set(point.x,.018,point.z);
     const desired=islandAvatar(wanted);avatar.set(desired);avatar.update(last?Math.min(.033,(now-last)/1000):0,rafMove,lowQuality);last=now;
     local.visible=avatar.style!=='model'&&avatar.style!=='portrait';el!.dataset.roomHero=desired;el!.dataset.roomHeroRender=avatar.style;
+    const modelHeight=avatar.modelHeight;
+    const hasModel=avatar.style==='model',appearanceScale=hasModel?islandAppearanceScale(modelHeight):1;
+    el!.dataset.roomHeroHeight=hasModel?modelHeight.toFixed(3):'';
     scarf.visible=!!wear&&avatar.style!=='portrait';
+    scarf.position.y=hasModel?islandScarfHeight(modelHeight)-.765:-.105;
     if(wear){const c=SCARVES[wear];cloth.color.set(c.tone);trim.color.set(c.trim);}
     if(legacyShop||civicStaffSpot){shopkeeper.visible=staffVisible;el!.dataset.roomKeeper=staffVisible?'present':'away';}
     el!.dataset.roomWear=scarf.visible?(wear??'none'):'none';
     const body=avatar.style!=='portrait';
-    outfit?.show(body?look:undefined,body?lookPattern:undefined,Boolean(umbrella),umbrellaPattern);
-    if(outfit){el!.dataset.roomLook=body?(look??'none'):'none';el!.dataset.roomUmbrella=umbrella?'open':'closed';}
-    salon?.show(avatar.style==='portrait'?undefined:hair);
-    if(salon)el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
+    outfit.show(body?look:undefined,body?lookPattern:undefined,Boolean(umbrella),umbrellaPattern);
+    outfit.root.scale.setScalar(hasModel?appearanceScale:1.01);
+    el!.dataset.roomLook=body?(look??'none'):'none';el!.dataset.roomUmbrella=umbrella?'open':'closed';
+    el!.dataset.roomLookPattern=body&&look&&lookPattern?'custom':'plain';
+    salon.show(avatar.style==='portrait'?undefined:hair);
+    salon.root.scale.setScalar(hasModel?appearanceScale:.86);
+    el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
     if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
     if(kind==='guideHall'||kind==='cafe'||kind==='lunch'||kind==='bakery'||kind==='windHall'||kind==='park')el!.dataset.roomDisplay=String(progress);
     if(plantGallery){
@@ -396,14 +411,14 @@ export function IslandRetailRoom3d(props:Props){
     }
     el!.dataset.roomOuting=outing?String(outing.step):'none';
     renderer.render(scene,cam);
-    if(rafMove&&!down){down=true;stop=window.setTimeout(()=>{down=false;requestDraw();},110);}
+    if(rafMove&&!lowQuality&&!movementTimer)movementTimer=window.setTimeout(()=>{movementTimer=0;requestDraw();},32);
   }
   render.current=requestDraw;const resize=new ResizeObserver(requestDraw);resize.observe(el);
   const lost=(e:Event)=>{e.preventDefault();contextLost=true;setShown(false);};
   const restore=()=>{contextLost=false;lastSize='';requestDraw();setShown(true);};
   renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restore);
   requestDraw();setShown(true);
-  return()=>{mounted=false;render.current=undefined;resize.disconnect();cancelAnimationFrame(frame);clearTimeout(stop);
+  return()=>{mounted=false;render.current=undefined;resize.disconnect();cancelAnimationFrame(frame);clearTimeout(movementTimer);
    renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restore);
    hotelVisitorLayer?.dispose();salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const m of plantModels)m.geometry.dispose();plantMaterial?.dispose();rock?.dispose();artPlane?.dispose();for(const t of artTextures.values())t.dispose();for(const m of artMaterials)m.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
    // The canvas is leaving the page for good. dispose() frees Three.js objects
@@ -411,7 +426,7 @@ export function IslandRetailRoom3d(props:Props){
    // only some venues, so repeated shop/guide visits don't wait on browser GC.
    scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
  },[kind,lowQuality]);
- useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.lookPattern,props.umbrella,props.umbrellaPattern,props.hair,props.active,props.staffVisible,props.progress,props.artwork,props.flowers,props.outing,props.hotelVisitor,props.orchard,props.reward,shown]);
+ useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,wearer.look,wearer.lookPattern,props.umbrella,props.umbrellaPattern,wearer.hair,props.active,props.staffVisible,props.progress,props.artwork,props.flowers,props.outing,props.hotelVisitor,props.orchard,props.reward,shown]);
  return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'||kind==='orchard'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'||kind==='orchard'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
   <div className="island-store-webgl" ref={host} aria-label={shown?label:undefined} role={shown?'img':undefined} hidden={!shown}/>
   {shown&&props.reward&&<div className="gi-reward-anchor" ref={rewardAnchor}><IslandRewardBubble key={props.reward.id} reward={props.reward}/></div>}

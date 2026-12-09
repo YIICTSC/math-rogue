@@ -63,7 +63,7 @@ export function IslandGuideHall({state,lang,mode,lowQuality,sound,paused,onUse}:
  },[paused]);
  return <div className="island-guide-hall" data-island-guide-hall={mode} data-guide-hall-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)} data-guide-hall-station={station}>
   <div className="island-guide-hall-stage">
-   <IslandRetailRoom3d kind="guideHall" avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look}
+   <IslandRetailRoom3d kind="guideHall" owner={state} avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look}
     progress={model} staffVisible={shift.hasKeeper} active={station==='workshop'?1:-1} lowQuality={lowQuality} label={L('案内所の3D室内','3D resident services interior','あんないじょの 3Dしつない')}
     fallback={<svg viewBox="0 0 350 300" role="img" aria-label={L('案内所の間取り','Resident services floor plan','あんないじょの まどり')}>
      <rect width="350" height="300" fill="#57786a" rx="10"/>

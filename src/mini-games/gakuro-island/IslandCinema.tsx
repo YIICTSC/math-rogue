@@ -73,7 +73,7 @@ export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{stat
  },[paused]);
  return <section className="island-dino-wing island-cinema" data-island-cinema data-cinema-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-cinema-ready={ready} data-cinema-records={watched.length} data-cinema-open={open}>
    <div className="island-dino-stage"><b>{CINEMA_NAME[lang]}</b>
-    <IslandRetailRoom3d kind="cinema" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={ready?FILM_IDS.indexOf(film):-1} progress={ready?preview+1:0} lowQuality={lowQuality} label={L('客席とスクリーンのある3D映画館','3D cinema with seats and screen','きゃくせきと スクリーンのある 3Dえいがかん')}
+    <IslandRetailRoom3d kind="cinema" owner={state} avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={ready?FILM_IDS.indexOf(film):-1} progress={ready?preview+1:0} lowQuality={lowQuality} label={L('客席とスクリーンのある3D映画館','3D cinema with seats and screen','きゃくせきと スクリーンのある 3Dえいがかん')}
      fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('映画館の平面図','Cinema floor plan','えいがかんの ちず')}><rect width="350" height="270" rx="13" fill="#53436b"/><rect x="22" y="16" width="306" height="28" rx="7" fill={preview>=0?movie.tone:'#cddde3'}/>
        <rect x="154" y="51" width="42" height="205" fill="#992e62" opacity=".65"/>
        {CINEMA_SEATS.map(({x,z})=><rect key={x+':'+z} x={x*50+5} y={z*45+4} width="40" height="33" rx="8" fill="#c46583"/>)}

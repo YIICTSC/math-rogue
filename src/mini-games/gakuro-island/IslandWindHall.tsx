@@ -89,7 +89,7 @@ export function IslandWindHall({state,lang,sound,paused,lowQuality,onFinish,onOu
  return <section className="island-dino-wing island-wind-hall" data-island-wind-hall data-wind-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)} data-wind-tile={cell.x+','+cell.z}>
   <div className="island-dino-stage">
    <b>{WIND_HALL_NAMES[lang]}</b>
-   <IslandRetailRoom3d kind="windHall" avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="windHall" owner={state} avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
     outing={outing?.open&&outing.spot?{point:outing.spot.point,color:outingColor(outing),kind:outing.idea,step:outing.count}:undefined}
     staffVisible={open} active={preview!==undefined?(prepared?.[preview]??-1):(played.at(-1)??-1)} progress={Number(open)+2*Number(ready)} label={L('風鈴の舞台と客席の3Dホール','3D wind chime stage and seats','ふうりんの ぶたいと きゃくせきの 3Dホール')} fallback={
    <svg viewBox="0 0 360 240" role="img" aria-label={L('舞台と観客席','Stage and seats','ぶたいと きゃくせき')}>

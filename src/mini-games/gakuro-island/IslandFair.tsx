@@ -95,7 +95,7 @@ export function IslandFair({state,lang,paused,lowQuality,sound,onCheck}:{
  const festival=FAIR_EVENTS[FAIR_SEASONS.indexOf(round.season)][lang];
  return <section className="island-dino-wing island-camp island-fair" data-island-fair data-fair-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-fair-station={active} data-fair-badges={count} data-fair-ride={rideActive?'moving':'rest'}>
   <div className="island-dino-stage"><b>{FAIR_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="fair" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={rideActive?ride:collect?3:draft.stage} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="fair" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={rideActive?ride:collect?3:draft.stage} lowQuality={lowQuality}
     label={L('回転木馬とランタンがある3D遊園地','3D fairground with lanterns and a carousel','かいてんもくばと ランタンが ある ゆうえんち')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('遊園地の平面図','Fairground floor plan','ゆうえんちの ちず')}>
      <rect width="350" height="270" rx="14" fill="#fae7c6"/><path d="M10 143H340v54H10zM150 56h50v206h-50z" fill="#d68d85"/>

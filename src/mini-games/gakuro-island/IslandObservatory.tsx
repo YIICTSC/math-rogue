@@ -68,7 +68,7 @@ export function IslandObservatory({state,lang,lowQuality,sound,paused,onRecord,o
  return <section className="island-library-room island-sky-room" data-island-sky data-sky-position={point.x+','+point.z} data-sky-pose={pos.x.toFixed(3)+','+pos.z.toFixed(3)}>
   <div className="island-library-stage island-sky-stage">
    <div className="island-library-stage-title"><Telescope size={17}/>{L('月あかり天文台','Moonlight Observatory','つきあかり てんもんだい')}</div>
-   <IslandRetailRoom3d kind="sky" point={pos} active={near?0:-1} progress={index} label={L('天文台の3D表示','3D observatory','てんもんだいの 3Dひょうじ')} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} lowQuality={lowQuality} fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('天文台の観測台','Observatory console','てんもんだいの かんそくだい')}>
+   <IslandRetailRoom3d kind="sky" point={pos} active={near?0:-1} progress={index} label={L('天文台の3D表示','3D observatory','てんもんだいの 3Dひょうじ')} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} lowQuality={lowQuality} fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('天文台の観測台','Observatory console','てんもんだいの かんそくだい')}>
     <rect width="280" height="240" rx="12" fill="#465b74"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={(i+Math.floor(i/7))%2?'#8197a6':'#718699'}/>)}
     <path d="M106 77h68v150h-68z" fill="#4f687a"/><rect x="122" y="204" width="36" height="33" rx="6" fill="#9b8d79"/>

@@ -84,7 +84,7 @@ export function IslandMuseumTimeline({state,lang,paused,lowQuality,onAction,onBa
  return <section className="island-history-gallery" data-island-history-gallery data-history-position={cell.x+','+cell.z} data-history-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-history-map">
    <strong ref={title} tabIndex={-1}><Landmark size={18}/>{L('島の歴史展示室','Island history gallery','しまの れきし てんじしつ')}</strong>
-   <IslandRetailRoom3d kind="history" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+   <IslandRetailRoom3d kind="history" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear}
     look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
     active={neighbor?HISTORY_SOURCES_IDS.indexOf(neighbor):atTable?HISTORY_SOURCES_IDS.length:-1}
     progress={HISTORY_SOURCES_IDS.reduce((mask,id,i)=>read.includes(id)?mask|(1<<i):mask,done?8:0)}

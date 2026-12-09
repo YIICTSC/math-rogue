@@ -134,7 +134,7 @@ export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction
   data-campus-active={Boolean(run)} data-campus-cones={run?.marks.length??0}>
   <div className="island-campus-stage">
    <div className="island-campus-sign"><span>{school?'01 / STUDY':'02 / RELAY'}</span><strong>{CAMPUS_NAMES[id][lang]}</strong></div>
-   <IslandRetailRoom3d kind={kind} point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind={kind} point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} lowQuality={lowQuality}
     active={near?SCHOOL_STATIONS.indexOf(near):-1} progress={school?SCHOOL_STATIONS.reduce((v,s,i)=>v|(stamps.includes(s.topic)?1<<i:0),0):pending||response==='saved'?4:run?.marks.length??0}
     label={school?L('教室の3D表示','3D classroom','きょうしつの 3Dひょうじ'):L('体育館の3D表示','3D gym','たいいくかんの 3Dひょうじ')}
     fallback={<RoomStage p={p} id={id} avatar={state.avatar} lang={lang} marked={pending||response==='saved'?4:run?.marks.length??0} stamps={stamps} staffOpen={open}/>}/>

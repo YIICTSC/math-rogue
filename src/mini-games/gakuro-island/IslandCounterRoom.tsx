@@ -63,7 +63,7 @@ export function IslandCounterRoom({kind,state,lang,open,sound,paused,lowQuality,
  const first=3+season;
  return <div className="island-counter-room" data-counter-kind={kind} data-counter-station={active} data-counter-pose={point.x.toFixed(3)+','+point.z.toFixed(3)}>
   <div className="island-counter-stage">
-   <IslandRetailRoom3d kind={kind} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} point={point} active={active} progress={open?1:0} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind={kind} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} point={point} active={active} progress={open?1:0} lowQuality={lowQuality}
     label={bank?L('銀行の金庫と窓口','Bank vault and counters','ぎんこうの きんこと まどぐち'):L('郵便局の仕分け棚と窓口','Post office shelves and counters','ゆうびんきょくの しわけだなと まどぐち')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('施設の平面図','Facility floor plan','しせつの ちず')}>
      <rect width="350" height="270" rx="14" fill={bank?'#e3ddaa':'#eac7ac'}/>

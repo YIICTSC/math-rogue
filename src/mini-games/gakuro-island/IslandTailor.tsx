@@ -50,7 +50,7 @@ export function IslandTailor({state,lang,paused,lowQuality,sound,onFit}:{state:I
  },[frozen]);
  const quote=fittingQuote(state,style),scarf=style==='none'?undefined:SCARVES[style],wear=state.wardrobe?.wear;
  return <section className="island-dino-wing island-tailor" data-island-tailor data-tailor-ready={ready} data-tailor-wear={wear??'none'} data-tailor-pose={pose.x.toFixed(2)+','+pose.z.toFixed(2)}>
-  <div className="island-dino-stage"><b>{TAILOR_NAME[lang]}</b><IslandRetailRoom3d kind="tailor" avatar={state.avatar} point={pose} wear={wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={ready?0:-1} lowQuality={lowQuality} label={L('仕立て屋の3D店内','3D tailor interior','したてやの 3Dてんない')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('仕立て屋の店内','Tailor shop floor','したてやの なか')}>
+  <div className="island-dino-stage"><b>{TAILOR_NAME[lang]}</b><IslandRetailRoom3d kind="tailor" owner={state} avatar={state.avatar} point={pose} wear={wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={ready?0:-1} lowQuality={lowQuality} label={L('仕立て屋の3D店内','3D tailor interior','したてやの 3Dてんない')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('仕立て屋の店内','Tailor shop floor','したてやの なか')}>
    <rect width="350" height="270" rx="15" fill="#6e4d67"/>
    {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*45+1} width="48" height="43" rx="4" fill={(i+Math.floor(i/7))%2?'#ccb4a5':'#dcc5aa'}/>)}
    <rect x="106" y="90" width="138" height="37" rx="7" fill="#8c586b"/><rect x="138" y="123" width="74" height="40" rx="9" fill={ready?'#fbdfa0':'#ad8ca4'}/>

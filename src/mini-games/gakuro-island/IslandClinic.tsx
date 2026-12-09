@@ -27,7 +27,7 @@ export function IslandClinic({state,lang,lowQuality,paused}:{state:IslandState;l
  return <section className="island-design-studio" data-island-clinic data-clinic-position={visit.tile} tabIndex={0} onKeyDown={onKeyDown}>
   <h3>{CLINIC_NAME[lang]}</h3>
   <p data-studio-visit-climate>{L('診療所の設計：','Clinic design: ','しんりょうじょの せっけい：')}{studioClimateLabels(appearance,lang).join(' · ')}</p>
-  <IslandStudioView job="clinic" plan={appearance} inside visit={visit} avatar={state.avatar} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
+  <IslandStudioView job="clinic" plan={appearance} inside visit={visit} avatar={state.avatar} owner={state} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
   <div className="island-studio-row">
    {([[0,-1,'↑','北','North','きた'],[-1,0,'←','西','West','にし'],[0,1,'↓','南','South','みなみ'],[1,0,'→','東','East','ひがし']] as const).map(([dx,dz,icon,...names])=>
     <button type="button" key={icon} aria-label={names[lang]} disabled={paused||round!==null} onClick={()=>move(dx,dz)}>{icon}</button>)}

@@ -151,7 +151,7 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
   renderer.render(scene,camera);
  }
  function schedule(){if(!ended&&!animation)animation=requestAnimationFrame(draw);}
- const hero=createIslandIndoorAvatar(schedule,{height:.91});token.add(hero.root);
+ const hero=createIslandIndoorAvatar(schedule,{height:.91,fitModel:true});token.add(hero.root);
  const observer=new ResizeObserver(schedule);
  const dispose=()=>{if(ended)return;ended=true;cancelAnimationFrame(animation);observer.disconnect();
   renderer.domElement.removeEventListener('webglcontextlost',lost);hero.dispose();scene.clear();for(const g of shapes)g.dispose();for(const m of paints.values())m.dispose();

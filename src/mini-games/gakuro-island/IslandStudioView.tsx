@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
-import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {studioClimate} from './islandStudioClimate';
 import {islandAvatar,islandHeroName,type IslandAvatar} from './islandHeroes';
 import {loadStudioPortrait} from './islandStudioPortrait';
 import type {StudioJob,StudioPlan,StudioVisit} from './islandDesignStudio.ts';
-type View={plan:StudioPlan;job:StudioJob;inside:boolean;visit:StudioVisit|null;avatar?:IslandAvatar;closeAvatar?:boolean;lang?:0|1|2};
+type View={plan:StudioPlan;job:StudioJob;inside:boolean;visit:StudioVisit|null;owner?:IndoorAppearanceOwner;avatar?:IslandAvatar;closeAvatar?:boolean;lang?:0|1|2};
 const terrain=['#9cb982','#7bb48e','#be9f73','#e2edef'];
 const building=['#f7d4a9','#c6dfed','#d5e4b3'],roof=['#ba665d','#6783a0','#6c8662'];
 const lighting=['transparent','#f7b13d','#82aaf2'];
@@ -42,7 +42,7 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
   const hero=createIslandIndoorAvatar(()=>{if(!rerender)render.current();},{height:1.12});scene.add(hero.root);
   function build(){
    rerender=true;
-   const {plan:{options:o,pieces},job,inside,visit,avatar,closeAvatar}=latest.current;
+   const {plan:{options:o,pieces},job,inside,visit,avatar,owner,closeAvatar}=latest.current;
    const climate=studioClimate(o);
    group.clear();scene.background=new T.Color(climate.sky);sun.intensity=climate.brightness;
    sun.color.set(inside?['#fff1ce','#ffc06b','#a0cbfe'][o.light]:'#fff1ce');
@@ -93,7 +93,7 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
    }
    hero.root.visible=Boolean(visit);
    if(visit){
-    const [x,z]=xyz(visit.tile);hero.root.position.set(x,.03,z);hero.root.rotation.y=visit.facing;hero.set(avatar);
+    const [x,z]=xyz(visit.tile);hero.root.position.set(x,.03,z);hero.root.rotation.y=visit.facing;hero.setOwner(owner);hero.set(avatar);
     hero.update(0);
     el!.dataset.studioAvatar=String(islandAvatar(avatar));el!.dataset.studioAvatarRender=hero.style;
     if(hero.style!=='model'&&hero.style!=='portrait'){
@@ -116,7 +116,7 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
   const observer=new ResizeObserver(()=>render.current());observer.observe(el);
   return()=>{observer.disconnect();render.current=()=>{};screen.removeEventListener('webglcontextlost',lost);screen.removeEventListener('webglcontextrestored',restored);hero.dispose();box.dispose();ball.dispose();gable.dispose();mats.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();screen.remove();};
  },[lowQuality]);
- useEffect(()=>render.current(),[props.plan,props.inside,props.job,props.visit,props.avatar,props.closeAvatar]);
+ useEffect(()=>render.current(),[props.plan,props.inside,props.job,props.visit,props.avatar,props.owner,props.closeAvatar]);
  const {inside,plan:{options:o,pieces},visit}=props,climate=studioClimate(o);
  const portrait=flatPortrait?.id===selected?flatPortrait.data:undefined;
  const name=selected==='islander'?undefined:islandHeroName(selected,props.lang??0);

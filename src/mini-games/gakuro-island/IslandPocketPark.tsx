@@ -72,7 +72,7 @@ export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,on
  return <section className="island-pocket-park" data-island-pocket-park data-park-pose={p.x.toFixed(3)+','+p.z.toFixed(3)} data-park-position={cell.x+','+cell.z}>
   <div className="island-park-stage">
    <strong><Leaf size={17}/>{PARK_NAMES[lang]}</strong>
-   <IslandRetailRoom3d kind="park" avatar={state.avatar} point={p} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="park" owner={state} avatar={state.avatar} point={p} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
     hotelVisitor={hotelGuest===undefined?sightseer?.pose:{id:HOTEL_WALKERS[hotelGuest],position:HOTEL_PARK_MEETING,heading:0}}
     outing={outing?.open&&outing.spot?{point:outing.spot.point,color:outingColor(outing),kind:outing.idea,step:outing.count}:undefined}
     staffVisible={v.open} active={ready&&station?0:-1} progress={v.pattern*8+PARK_LITTER.reduce((mask,id,i)=>mask+(v.picked.includes(id)?1<<i:0),0)}

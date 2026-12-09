@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
-import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
@@ -13,7 +13,7 @@ const start={x:2,z:3};
 const targets=[{x:0,z:0},{x:4,z:0},{x:4,z:3}];
 const walkable=({x,z}:IslandPoint)=>x>=0&&x<=4&&z>=0&&z<=3&&!targets.some(p=>p.x===x&&p.z===z);
 
-export function IslandHotelGuestRoom({avatar,theme,stay,lang,paused,lowQuality,onBack}:{avatar:unknown;theme:HotelTheme;stay?:HotelStay;lang:0|1|2;paused:boolean;lowQuality?:boolean;onBack:()=>void}){
+export function IslandHotelGuestRoom({avatar,owner,theme,stay,lang,paused,lowQuality,onBack}:{avatar:unknown;owner?:IndoorAppearanceOwner;theme:HotelTheme;stay?:HotelStay;lang:0|1|2;paused:boolean;lowQuality?:boolean;onBack:()=>void}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const host=useRef<HTMLDivElement>(null),stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const pose=useRef({point:start,heading:Math.PI,moving:false}),draw=useRef<(dt:number)=>void>(undefined);
@@ -75,9 +75,9 @@ export function IslandHotelGuestRoom({avatar,theme,stay,lang,paused,lowQuality,o
   const stop=(event:Event)=>{event.preventDefault();lost=true;M('map');};
   const restore=()=>{lost=false;resize();M('webgl');};
   canvas.addEventListener('webglcontextlost',stop);canvas.addEventListener('webglcontextrestored',restore);
-  person.set(avatar);resize();M('webgl');
+  person.setOwner(owner);person.set(avatar);resize();M('webgl');
   return()=>{draw.current=undefined;obs.disconnect();canvas.removeEventListener('webglcontextlost',stop);canvas.removeEventListener('webglcontextrestored',restore);person.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());gl.dispose();gl.forceContextLoss();canvas.remove();};
- },[avatar,theme,guest,lowQuality]);
+ },[avatar,owner,theme,guest,lowQuality]);
  useEffect(()=>{
   const clear=()=>{held.current.clear();stick.current={x:0,z:0};pose.current.moving=false;draw.current?.(0);};clear();if(paused)return;
   const down=(e:KeyboardEvent)=>{if(!Object.hasOwn(dirs,e.code)||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLSelectElement)return;e.preventDefault();held.current.add(e.code);};

@@ -87,10 +87,10 @@ export function IslandWalkingFoyer({kind,state,lang,paused,lowQuality,neighbor=0
  </svg>;
  return <section data-island-walking-foyer={kind} data-foyer-pose={point.x.toFixed(3)+','+point.z.toFixed(3)}>
   {isNeighbor?<div className="island-home-foyer" data-neighbor-furnishings={furniture.length}>
-    <IslandHomeView room={neighborRoom} furniture={furniture} position={point} avatar={state.avatar} selected={null}
+    <IslandHomeView room={neighborRoom} furniture={furniture} position={point} avatar={state.avatar} owner={state} selected={null}
      label={moveLabel} lowQuality={lowQuality} onReady={setHomeDisplayed}/>
     {!homeDisplayed&&map}
-   </div>:isLobby&&renderLobby?renderLobby(point,map):kind!=='market'?map:<IslandRetailRoom3d kind="market" avatar={state.avatar} point={point}
+   </div>:isLobby&&renderLobby?renderLobby(point,map):kind!=='market'?map:<IslandRetailRoom3d kind="market" owner={state} avatar={state.avatar} point={point}
    wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={-1}
    label={moveLabel} lowQuality={lowQuality} fallback={map}/>}
   <IslandStick disabled={paused} label={moveLabel} onVector={(x,z)=>{stick.current={x,z};}}/>

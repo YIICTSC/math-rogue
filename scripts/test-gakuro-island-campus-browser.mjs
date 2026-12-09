@@ -49,12 +49,19 @@ try{
    },{key,time,id,low:q.touch,hero,wear});
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const door=page.locator('[data-island-facility-entry='+id+']');
+   let outdoorHeroHeight;
    async function open(reload=false){
     if(reload)await page.reload({waitUntil:'domcontentloaded'});
     await act(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
     const picker=page.locator('[data-island-problem-entry]');
     await act(picker.getByRole('button',{name:q.math,exact:true}));await act(picker.getByRole('button',{name:q.unit}).first());await act(picker.getByRole('button',{name:q.start}));
-    await act(page.getByRole('button',{name:q.resume}));await act(door);
+    await act(page.getByRole('button',{name:q.resume}));
+    if(Boolean(process.env.CAMPUS_HERO_PARITY)){
+     const heroView=page.locator('[data-island-hero-ready='+hero+'][data-island-scarf-mesh=petal][data-island-look-mesh=satchel][data-island-hair-mesh=clip-mint]');
+     await heroView.waitFor();outdoorHeroHeight=Number(await heroView.getAttribute('data-island-hero-height'));assert(outdoorHeroHeight>.5);
+     if(!reload)await civicScreenshot(context,page,output,'parity-field-'+q.lang);
+    }
+    await act(door);
    }
    const room=page.locator('[data-campus-room='+id+']');
    async function walk(x,z,dx,dz,label){
@@ -80,6 +87,32 @@ try{
    const dialog=page.locator('[data-island-interior='+mode+']'),b=await dialog.boundingBox();
    assert(b&&b.width>=q.w-2&&b.height>=q.h-2);
    await checkCivicView(room,mode,hero,wear);
+   if(Boolean(process.env.CAMPUS_HERO_PARITY)){
+    const avatar=room.locator('[data-room-hero='+hero+'][data-room-hero-render=model][data-room-wear=petal][data-room-look=satchel][data-room-hair=clip-mint]');
+    await avatar.waitFor();
+    const roomHeight=Number(await avatar.getAttribute('data-room-hero-height'));
+    assert(Math.abs(outdoorHeroHeight-roomHeight)<.03,'same GLB standing height in map and room: '+outdoorHeroHeight+' / '+roomHeight);
+    await civicScreenshot(context,page,output,'parity-'+mode+'-'+q.lang);
+    if(process.env.CAMPUS_HERO_PARITY==='only'){
+     // Use real controls; wait for a small relative move, not a tightly timed room waypoint.
+     const previous=await room.getAttribute('data-campus-pose');
+     const changed=()=>page.waitForFunction(old=>document.querySelector('[data-campus-pose]')?.getAttribute('data-campus-pose')!==old,previous,{timeout:6000});
+     if(!q.touch){
+      await page.keyboard.down('KeyW');try{await changed();}finally{await page.keyboard.up('KeyW');}
+     }else{
+      const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();const b=await stick.boundingBox();assert(b);
+      const client=await context.newCDPSession(page),x=b.x+b.width/2,y=b.y+b.height/2;
+      await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-27,id:1}]});
+      try{await changed();}finally{await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await client.detach();}
+     }
+     await act(dialog.locator(':scope > header > button').filter({hasNot:page.locator('[data-island-facility-note-open]')}).last());
+     await page.locator('[data-island-phase=field]').waitFor();
+     assert.equal((await save()).avatar,hero);await invariant();assert.deepEqual(errors,[]);
+     console.log('PASS map and room real GLB, standing height, outfit, walk and exit',q.lang,hero,outdoorHeroHeight,roomHeight);
+     continue;
+    }
+   }
    if(process.env.CIVIC_SEASON_PROOF==='1')await verifyCivicSeason({context,page,room,kind:mode,act,save,time,hero,lang:q.lang,output});
    if(mode==='school'){
     if(process.env.CAMPUS_PHASE6_PROOF==='1'){

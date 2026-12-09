@@ -51,6 +51,8 @@ jobs:
       - run: node scripts/test-gakuro-island-engine.mjs
       - run: node scripts/test-gakuro-island-diving.mjs
       - run: node scripts/test-gakuro-island-fossils.mjs
+      - run: node scripts/test-gakuro-island-shipped-glb.mjs
+      - run: node scripts/test-gakuro-island-item-models.mjs
       - run: node scripts/test-gakuro-island-museum.mjs
       - run: node scripts/test-gakuro-island-museum-habitats.mjs
       - run: node scripts/test-gakuro-island-museum-observation.mjs

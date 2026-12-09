@@ -66,7 +66,7 @@ export function IslandMuseumSpace({state,lang,low,paused,onRecord,onBack}:{state
  const title=L('星めぐり展示室','Starlight Gallery','ほしめぐり てんじしつ'),record=id?SPACE_EXHIBITS[id]:undefined;
  return <section className="island-dino-wing island-space-wing" data-island-space data-space-pose={pos.x.toFixed(3)+','+pos.z.toFixed(3)} data-space-variant={mode}>
   <div className="island-dino-stage"><b><Sparkles size={16}/>{title}</b>
-   <IslandRetailRoom3d kind="space" point={pos} avatar={state.avatar} wear={state.wardrobe?.wear} active={near?SPACE_STANDS.indexOf(near):-1} progress={mode} lowQuality={low} label={title} fallback={
+   <IslandRetailRoom3d kind="space" point={pos} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} active={near?SPACE_STANDS.indexOf(near):-1} progress={mode} lowQuality={low} label={title} fallback={
     <svg viewBox="0 0 350 270" role="img" aria-label={L('星めぐり展示室の地図','Starlight Gallery map','ほしめぐり てんじしつの ちず')}>
      <rect width="350" height="270" rx="13" fill="#304970"/>
      {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*45+1} width="48" height="43" rx="4" fill={(i+Math.floor(i/7))%2?'#6580a3':'#586e95'}/>)}

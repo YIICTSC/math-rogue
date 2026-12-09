@@ -114,9 +114,9 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  useEffect(()=>{if(mode==='guide')guideTitle.current?.focus();if(mode==='fish-lab')labHeading.current?.focus();},[mode]);
  useEffect(()=>{
   if(!canvas.current||renderFallback||mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room')return;
-  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality,state.avatar,()=>watchFocus.current,()=>liveKeeper.current);}
+  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality,state.avatar,()=>watchFocus.current,()=>liveKeeper.current,state);}
   catch{setRenderFallback(true);}
- },[donated,renderFallback,room,lowQuality,mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room',state.avatar]);
+ },[donated,renderFallback,room,lowQuality,mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room',state.avatar,state.wardrobe,state.clothesWardrobe,state.salonStyle]);
  useEffect(()=>{
   if(study||mode!=='walk'||watch){stop();return;}
   let frame=0,lastT=performance.now();

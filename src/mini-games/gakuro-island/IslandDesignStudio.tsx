@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {Camera,ChevronLeft,Flower2,House,Volume2} from 'lucide-react';
+import type {IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {IslandStudioView} from './IslandStudioView';
 import {IslandStudioComparison} from './IslandStudioComparison';
 import {newStudio,publishedStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio.ts';
@@ -23,7 +24,7 @@ function ambientSound(mode:number){
  src.connect(filter).connect(gain).connect(audio.destination);src.start();void audio.resume().catch(()=>{});
  return ()=>{src.stop();void audio.close().catch(()=>{});};
 }
-export function IslandDesignStudio({identity,avatar,lang,lowQuality,tour,initialJob,onBack}:{identity:VillaIdentity;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;tour?:StudioJob;initialJob?:StudioJob;onBack:()=>void}){
+export function IslandDesignStudio({identity,avatar,owner,lang,lowQuality,tour,initialJob,onBack}:{identity:VillaIdentity;owner?:IndoorAppearanceOwner;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;tour?:StudioJob;initialJob?:StudioJob;onBack:()=>void}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang],root=useRef<HTMLElement>(null);
  const [session,setSession]=useState<Session|null>(()=>{
   const requested=tour??initialJob;if(!requested)return null;
@@ -82,7 +83,7 @@ export function IslandDesignStudio({identity,avatar,lang,lowQuality,tour,initial
     <div className="island-studio-row"><button type="button" aria-pressed={!inside} onClick={()=>view(false)}>{L('外と庭','Outside & garden','そとと にわ')}</button>
       <button type="button" aria-pressed={inside} onClick={()=>view(true)}>{L('室内','Interior','しつない')}</button></div>
     <div className="island-studio-split">
-     <div><IslandStudioView job={session.job} plan={plan} inside={inside} lowQuality={lowQuality} avatar={avatar} visit={visit}/>
+     <div><IslandStudioView job={session.job} plan={plan} inside={inside} lowQuality={lowQuality} avatar={avatar} owner={owner} visit={visit}/>
       {visit&&<div className="island-studio-row" role="group" aria-label={L('見学中の移動','Walk the design','けんがくの いどう')} tabIndex={0} onKeyDown={keyWalk} data-studio-position={visit.tile}>
        {([[0,-1,'↑','北','North','きた'],[-1,0,'←','西','West','にし'],[0,1,'↓','南','South','みなみ'],[1,0,'→','東','East','ひがし']] as const).map(([dx,dz,arrow,...labels])=>
         <button type="button" aria-label={labels[lang]} key={arrow} onClick={()=>walk(dx,dz)}>{arrow}</button>)}
