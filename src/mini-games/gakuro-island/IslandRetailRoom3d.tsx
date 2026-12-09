@@ -29,7 +29,7 @@ import './islandRetailRoom3d.css';
 
 type Kind='tailor'|'furniture'|'market'|'garden'|'orchard'|'plantGallery'|'geology'|'artGallery'|'history'|CivicRoom;
 type OutingMarker=Readonly<{point:IslandPoint;color:string;kind:"picnic"|"walk"|"music";step:number}>;
-type Props={hotelVisitor?:IslandVisitorVisualPose;orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; artwork?:readonly string[]; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
+type Props={hotelVisitor?:IslandVisitorVisualPose;orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;lookPattern?:string;umbrella?:boolean;umbrellaPattern?:string;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; artwork?:readonly string[]; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
 const paint={
  history:{floor:['#eadbc5','#e4d0b5'],wall:'#e0bea0',base:'#90705a',rug:'#c8b09a',window:'#9bb5a7'},
  artGallery:{floor:['#e9d9b9','#dfcba6'],wall:'#e6dac3',base:'#6e6650',rug:'#b9856c',window:'#e4ece1'},
@@ -318,7 +318,7 @@ export function IslandRetailRoom3d(props:Props){
   function requestDraw(){if(mounted&&!contextLost&&!frame)frame=requestAnimationFrame(draw);}
   function draw(now:number){
     frame=0;if(!mounted||contextLost)return;
-    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,artwork,flowers,outing,orchard:plots,reward}=live.current;
+    const {point,avatar:wanted,wear,look,lookPattern,umbrella,umbrellaPattern,hair,active,staffVisible=true,progress=0,artwork,flowers,outing,orchard:plots,reward}=live.current;
     const visitor=kind==='park'?live.current.hotelVisitor:undefined;
     if(visitor&&!hotelVisitorLayer&&!hotelVisitorLoading){
      hotelVisitorLoading=true;void import('./islandVisitorVisual3d').then(m=>{
@@ -341,8 +341,9 @@ export function IslandRetailRoom3d(props:Props){
     if(wear){const c=SCARVES[wear];cloth.color.set(c.tone);trim.color.set(c.trim);}
     if(legacyShop||civicStaffSpot){shopkeeper.visible=staffVisible;el!.dataset.roomKeeper=staffVisible?'present':'away';}
     el!.dataset.roomWear=scarf.visible?(wear??'none'):'none';
-    outfit?.show(avatar.style==='portrait'?undefined:look);
-    if(outfit)el!.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
+    const body=avatar.style!=='portrait';
+    outfit?.show(body?look:undefined,body?lookPattern:undefined,Boolean(umbrella),umbrellaPattern);
+    if(outfit){el!.dataset.roomLook=body?(look??'none'):'none';el!.dataset.roomUmbrella=umbrella?'open':'closed';}
     salon?.show(avatar.style==='portrait'?undefined:hair);
     if(salon)el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
     if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
@@ -410,7 +411,7 @@ export function IslandRetailRoom3d(props:Props){
    // only some venues, so repeated shop/guide visits don't wait on browser GC.
    scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
  },[kind,lowQuality]);
- useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.artwork,props.flowers,props.outing,props.hotelVisitor,props.orchard,props.reward,shown]);
+ useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.lookPattern,props.umbrella,props.umbrellaPattern,props.hair,props.active,props.staffVisible,props.progress,props.artwork,props.flowers,props.outing,props.hotelVisitor,props.orchard,props.reward,shown]);
  return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'||kind==='orchard'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'||kind==='orchard'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
   <div className="island-store-webgl" ref={host} aria-label={shown?label:undefined} role={shown?'img':undefined} hidden={!shown}/>
   {shown&&props.reward&&<div className="gi-reward-anchor" ref={rewardAnchor}><IslandRewardBubble key={props.reward.id} reward={props.reward}/></div>}

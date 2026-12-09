@@ -2,6 +2,8 @@ import type {IslandReward} from './islandActionFeedback';
 import {IslandRewardBubble} from './IslandRewardBubble';
 import {drawIslandFieldStation2d} from './islandFieldStationView';
 import {HAIR_TONES} from './islandSalonData';
+import {useWearableDesign} from './useIslandWearableDesign';
+import {drawWearableDesign2d,drawWearablePattern2d} from './islandWearableDesign2d';
 import {LOOKS} from './islandClothesData';
 import {SCARVES} from './islandTailorData';
 import {islandFacilityVisual} from './islandFacilityVisual';
@@ -71,7 +73,7 @@ function IslandVisitorCanvas({source,projection,world,ponds,paused,presented}:{
 }
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels}:IslandSceneProps){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels,wearableDesigns}:IslandSceneProps){
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef<VisitorProjection>({unit:1,x:0,z:0,width:1,height:1,ratio:1});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
   const fixtures=useMemo(()=>outdoorFixtures?.length?outdoorVisualFixtures(world,outdoorFixtures):undefined,[world,outdoorFixtures]);
@@ -235,7 +237,9 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         ctx.fillStyle=LOOKS[look].tone;ctx.strokeStyle=LOOKS[look].trim;ctx.lineWidth=Math.max(1,unit*.045);
         const left=cx+unit*(look==='satchel'?-.31:look==='apron'?-.18:.09),w=unit*(look==='apron'?.36:.23),h=unit*(look==='apron'?.26:.17);
         ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);
+        drawWearablePattern2d(ctx,wearableDesigns?.patterns[look],left,cy,w,h);
       }
+      if(wearableDesigns?.umbrellaOpen&&!oceanDive?.submerged)drawWearableDesign2d(ctx,x+(state.position.x+.5)*unit,z+(state.position.z+.23)*unit,unit,undefined,true,wearableDesigns.patterns.umbrella);
       const hair=state.salonStyle?.look;
       if(hair&&!oceanDive?.submerged){
         const cx=x+(state.position.x+.69)*unit,cy=z+(state.position.z-.22)*unit;
@@ -245,7 +249,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels,wearableDesigns]);
   return <><canvas className="gi-scene-canvas" data-island-path-inlays-2d={laidPaths?.filter(p=>p.design).length||undefined} data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-channel-2d={channel?.length||undefined} data-island-waterfall-2d={waterfall&&[waterfall.x,waterfall.z,waterfall.dx,waterfall.dz].join(",")} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-access-style={ramp&&(ramp.style??"slope")} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
@@ -262,7 +266,9 @@ export default function IslandScene({reward,...current}:IslandSceneProps&{reward
   // Menus, conversations, and Study don't need continuous outdoor drawing.
   // Keep the visible field and its context instead of rebuilding per interaction.
   // The field receives the latest committed scene when the overlay is closed.
-  const props=current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current;
+  const {mode,seed,createdAt}=current.state;
+  const wearableDesigns=useWearableDesign(mode&&seed&&createdAt!==undefined?{mode,seed,createdAt}:undefined);
+  const props={...(current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current),wearableDesigns};
   const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
   const rewardPosition=useRef<HTMLDivElement>(null);
   const [fallback,setFallback]=useState(false);
@@ -275,7 +281,7 @@ export default function IslandScene({reward,...current}:IslandSceneProps&{reward
     }
   },[props.world,props.waterfall,props.lowQuality,props.conditions.season,fallback]);
   const station=(id:'board'|'mail')=>{const p=props.fieldStations?.find(item=>item.id===id);return p?p.x+','+p.z:undefined;};
-  return <div className="gi-scene" data-island-scene data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
+  return <div className="gi-scene" data-island-scene data-island-umbrella={!props.oceanDive?.submerged&&wearableDesigns.umbrellaOpen?'open':'closed'} data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
     data-island-board-location={station('board')} data-island-mail-location={station('mail')}
     data-island-seasonal-count={props.seasonalPickups?.length??0} data-island-hair={props.state.salonStyle?.look?props.state.salonStyle.look.shape+"-"+props.state.salonStyle.look.tone:"none"} data-island-look={props.state.clothesWardrobe?.wear??'none'} data-island-wear={props.state.wardrobe?.wear??'none'} data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
     {fallback?<IslandFallback {...props}/>:<>

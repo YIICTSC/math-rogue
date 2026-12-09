@@ -1,5 +1,6 @@
 import type {IslandFieldStation} from './islandFieldStations';
 import type {HairLook} from './islandSalonData';
+import type {WearableDesigns} from './islandWearableDesignData';
 import type {Look} from './islandClothesData';
 import type {Scarf} from "./islandTailorData";
 import type {IslandVisitorVisualPose} from './islandVisitorVisual';
@@ -39,7 +40,7 @@ export interface IslandHomeExterior extends IslandScenePoint {level:0|1}
 export interface IslandHighlandRampVisual extends IslandScenePoint {dx:number;dz:number;style?:'stairs'}
 export interface IslandSceneProps {
   world:IslandSceneWorld;
-  state:{position:IslandScenePoint;playerName?:string;gathered?:unknown;avatar?:string;wardrobe?:{wear?:Scarf};clothesWardrobe?:{wear?:Look};salonStyle?:{look?:HairLook}};
+  state:{position:IslandScenePoint;seed?:string;mode?:'real'|'play';createdAt?:number;playerName?:string;gathered?:unknown;avatar?:string;wardrobe?:{wear?:Scarf};clothesWardrobe?:{wear?:Look};salonStyle?:{look?:HairLook}};
   residents:readonly IslandSceneResident[];
   conditions:IslandSceneConditions;
   lowQuality?:boolean;
@@ -51,6 +52,8 @@ export interface IslandSceneProps {
   seasonalPickups?:readonly IslandSeasonalPickup[];
   /** Local 32×32 design snapshot displayed on the hall flag; read-only. */
   islandFlagPixels?:string;
+  /** Read-only local design ledger; unrelated to the world save. */
+  wearableDesigns?:WearableDesigns;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
   ponds?:readonly IslandPoint[];
   channel?:readonly IslandPoint[];
