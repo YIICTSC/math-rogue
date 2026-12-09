@@ -9939,9 +9939,9 @@ const App: React.FC = () => {
         } catch (e) {
             console.error(e);
             if (rpgEncounter && rpgEncounterRef.current?.token === rpgEncounter.token) {
-                rpgEncounterRef.current = null;
-                rpgRoomRef.current?.send({ type: 'native-finish', token: rpgEncounter.token, outcome: 'complete', battleDamage: rpgEncounter.localDamage, profile: nativeProfile(gameState.player, { correctAnswers: rpgCorrectAnswersRef.current }) });
-                setRpgSceneError('シーンを開始できませんでした。部屋に入り直してください。');
+                rpgEncounter.entered=true;
+                rpgEncounter.outcome='complete';
+                setRpgSceneError('シーンを開始できませんでした。探索への復帰を確認しています。');
                 setGameState(prev => ({ ...prev, screen: GameScreen.MAP }));
             }
         } finally {
@@ -10037,7 +10037,15 @@ const App: React.FC = () => {
             return;
         }
         if (encounter?.entered && gameState.screen === GameScreen.MAP) {
-            if((gameState.player.rpgMutationRevision||0)<(me.mutationRevision||0))return;
+            if(me.nativeScene?.token!==encounter.token){
+                rpgEncounterRef.current=null;
+                audioService.playBGM('map');
+                return;
+            }
+            if((gameState.player.rpgMutationRevision||0)!==(me.mutationRevision||0))return;
+            const finishKey=`${encounter.token}:${encounter.outcome}:${gameState.player.rpgMutationRevision||0}`;
+            if(encounter.finishKey===finishKey)return;
+            encounter.finishKey=finishKey;
             rpgRoomRef.current?.send({
                 type: 'native-finish',
                 token: encounter.token,
@@ -10045,8 +10053,6 @@ const App: React.FC = () => {
                 battleDamage: isSharedSite(encounter.site) ? 0 : encounter.localDamage,
                 profile: nativeProfile(gameState.player, { correctAnswers: rpgCorrectAnswersRef.current }),
             });
-            rpgEncounterRef.current = null;
-            audioService.playBGM('map');
         }
     }, [gameState.screen, gameState.rpgOnline, gameState.player, rpgSnapshot, rpgMounted]);
 

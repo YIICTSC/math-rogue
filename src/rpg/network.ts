@@ -1,3 +1,5 @@
+import {isNativeSceneDelivery,isRpgMovementAction,NativeSceneDelivery,RpgNativeCommandBudget} from './nativeSceneDelivery';
+import {resolveWorldSite} from './realms';
 import {DedicatedConnection} from '../services/dedicatedConnection';
 import { canReceiveLabSubmissions, codeLabReport, codeLabSubmissionCopies, readControllerCopy, readLabSubmissionCopy,
   restoreCodeLab, restoreControllerPrograms, restoreLabSubmissions, saveControllerPrograms, suspendCodeLabPlayer,
@@ -211,6 +213,21 @@ export class RpgRoom {
     this.emit();
   }
   private commands = new Map<string, { time: number; count: number }>();
+  private battleCommands=new WeakMap<DataConnection,RpgNativeCommandBudget>();
+  private nativeDelivery=new NativeSceneDelivery();
+  private nativeTimer?:ReturnType<typeof setInterval>;
+  private flushNativeDelivery(){
+    if(this.closed||!this.world)return;
+    const scene=this.world.players[this.selfId]?.nativeScene;
+    this.nativeDelivery.flush(scene?{scene,site:resolveWorldSite(this.world,scene.siteId)}:undefined,Date.now(),action=>{
+      if(this.serverConnection)return this.serverSend({type:'action',action});
+      if(this.host&&this.world){if(applyAction(this.world,this.selfId,action))this.emit();return true;}
+      const c=this.connections.get('host');
+      if(!c?.open||c.dataChannel.bufferedAmount>65536)return false;
+      c.send({type:'action',action});return true;
+    });
+    if(!this.nativeDelivery.waiting){clearInterval(this.nativeTimer);this.nativeTimer=undefined;}
+  }
   constructor(
     private update: (world: World) => void,
     private notifyStatus: (message: string) => void,
@@ -713,14 +730,19 @@ export class RpgRoom {
           admitted &&
           this.world.players[conn.peer]
         ) {
-          const now = Date.now(),
-            rate = this.commands.get(conn.peer);
-          if (!rate || now - rate.time > 1000)
-            this.commands.set(conn.peer, { time: now, count: 1 });
-          else if (++rate.count > 24) return;
+          const now=Date.now();
+          if(isNativeSceneDelivery(data.action)){
+            let limiter=this.battleCommands.get(conn);
+            if(!limiter){limiter=new RpgNativeCommandBudget();this.battleCommands.set(conn,limiter);}
+            if(!limiter.accepts(now))return;
+          }else{
+            const rate=this.commands.get(conn.peer);
+            if(!rate||now-rate.time>=1000)this.commands.set(conn.peer,{time:now,count:1});
+            else if(++rate.count>24)return;
+          }
           if(data.action.type==='code-lab'&&data.action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
           if(data.action.type==='voxel-earth-warp'&&this.world.earthProject){void this.goToEarth(data.action.x,data.action.z,conn.peer).catch(()=>{});return;}
-          if (applyAction(this.world, conn.peer, data.action)) this.emit();
+          if (applyAction(this.world, conn.peer, data.action)&&!isRpgMovementAction(data.action.type)) this.emit();
         }
       });
       const drop = () => {
@@ -801,18 +823,15 @@ export class RpgRoom {
         if(Object.keys(heroes).length)conn.send({type:'heroes',heroes});
         if(conn.dataChannel.bufferedAmount>131072)continue;
         const center=atlasCenter(conn.peer);
-        const alreadyAnnounced=!!center&&announcedAtlasCenters.get(conn.peer)===center;
-        // Give the already announced neighborhood bandwidth before the next large party snapshot.
-        if(alreadyAnnounced)sendAtlas(conn);
         if(sent.get(conn.peer)!==revision){
           conn.send(delta&&sent.get(conn.peer)===delta.base?delta:{type:'state',state});
           sent.set(conn.peer,revision);
           if(center)announcedAtlasCenters.set(conn.peer,center);
         }
-        if(!alreadyAnnounced)sendAtlas(conn);
+        sendAtlas(conn);
       }
       sendLabCopies(this.world);
-    }, 250);
+    }, 125);
     this.emit();
   }
   async join(code: string, name: string) {
@@ -997,6 +1016,13 @@ export class RpgRoom {
   stopRoadVehicleDrive(){stopRoadVehicleDrive(this.world?.roadVehicle);}
   send(action: Action) {
     if (this.closed) return;
+    if((this.serverConnection||!this.host)&&isNativeSceneDelivery(action)){
+      if(this.world?.players[this.selfId]?.nativeScene?.token!==action.token)return;
+      this.nativeDelivery.offer(action);
+      this.flushNativeDelivery();
+      if(this.nativeDelivery.waiting&&!this.nativeTimer)this.nativeTimer=setInterval(()=>this.flushNativeDelivery(),180);
+      return;
+    }
     if(this.serverConnection){this.serverSend({type:'action',action});return;}
     if(action.type==='code-lab'&&this.world){
       if(action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
@@ -1011,13 +1037,18 @@ export class RpgRoom {
       if(!p||!this.isLocalRoadVehicleWorld()||!routeLocalRoadVehicleAction(this.world,p,action,Date.now()))applyAction(this.world, this.selfId, action);
       this.publishCodeLab(codeLabReport(this.world,this.selfId));
       if(this.world.revision!==revision)this.emit();
-    } else this.connections.get("host")?.send({ type: "action", action });
+    }else{
+      const c=this.connections.get('host');
+      if(!c?.open||isRpgMovementAction(action.type)&&c.dataChannel.bufferedAmount>16384)return;
+      c.send({type:'action',action});
+    }
   }
   close(results = true) {
     if (this.closed) return;
     if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
       packet => sendFinalResult([...this.connections.values()].filter(conn=>this.admittedPeers.has(conn)), packet, true))) return;
     this.closed = true;
+    clearInterval(this.nativeTimer);this.nativeTimer=undefined;this.nativeDelivery.clear();
     clearTimeout(this.atlasTimer);
     this.atlas?.close();
     this.receivedAtlas=undefined;

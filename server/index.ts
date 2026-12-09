@@ -1,3 +1,4 @@
+import {isNativeSceneDelivery,RpgNativeCommandBudget} from '../src/rpg/nativeSceneDelivery';
 import { isMachinePart } from '../src/rpg/machineryParts';
 import { ARCHITECTURAL_MATERIALS, DETAIL_BLOCKS } from '../src/rpg/architecturalMaterials';
 import { closeSecretMissionRooms, secretMissionUpgrade } from './secretMissionRooms';
@@ -24,7 +25,7 @@ import {addEarthPlayer,createEarthWorld} from '../src/rpg/earthWorld/atlasWorld'
 import {EarthChunkWriter} from '../src/rpg/earthWorld/atlasWire';
 import {createServerEarth} from './earthRooms';
 
-type Member = { socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport; earthChunks?:EarthChunkWriter; earthSentAt?:number };
+type Member = { battleBudget?:RpgNativeCommandBudget; socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport; earthChunks?:EarthChunkWriter; earthSentAt?:number };
 type Reservation = {id:string; spectator?:boolean; expiresAt:number};
 type Room = {machineryProtocol?:1; world: World; host: string; members: Map<string, Member>; revision: number; emptyAt: number; reservations:Map<string,Reservation>; residentCache?:Map<string,CreatedResident>; heroCache?: Map<string,World["players"][string]["hero"]>; deltas?:WorldDeltaWriter; atlas?:ReturnType<typeof createServerEarth> };
 const REJOIN_MS = 120_000;
@@ -73,7 +74,10 @@ sockets.on('connection',(socket,request)=>{
   socket.on('message',async raw=>{
     let d: any;try{d=JSON.parse(raw.toString());}catch{return;}
     if(!d || typeof d !== 'object' || Array.isArray(d))return;
-    const now=Date.now();if(now-m.at>=1000){m.at=now;m.count=0;}if(++m.count>35)return;
+    const now=Date.now();
+    if(m.admitted&&d.type==='action'&&d.action&&isNativeSceneDelivery(d.action)){
+      m.battleBudget??=new RpgNativeCommandBudget();if(!m.battleBudget.accepts(now))return;
+    }else{if(now-m.at>=1000){m.at=now;m.count=0;}if(++m.count>35)return;}
     if(d.type==='ping'){send(m,{type:'pong',at:d.at});return;}
     if(preparingAtlas)return;
     if(!room){

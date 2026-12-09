@@ -10,6 +10,7 @@ export interface RpgEncounter {
   site: Site;
   outcome: "complete" | "victory" | "defeat";
   entered: boolean;
+  finishKey?: string;
   lastHp?: number;
   lastLocalHp?: number;
   localDamage: number;
