@@ -1,3 +1,6 @@
+import ProjectFoundationPanel from './createMode2/ProjectFoundationPanel';
+import {importLegacyCreativeProject,type CreateProjectDefinition} from './createMode2/projectDefinition';
+import {listCreateProjects,saveCreateProject} from './createMode2/projectStorage';
 import {deleteCreativeScenarioProject,duplicateCreativeScenarioProject,listCreativeScenarioProjects,saveCreativeScenarioProject,type CreativeScenarioProject} from './creativeScenarioStorage';
 import type {CreativeScenarioV1} from './creativeScenario';
 import {readCreativeScenarioSource} from './creativeScenarioSource';
@@ -39,6 +42,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [workshop,setWorkshop]=useState(false);
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
+  const [foundationLibrary,setFoundationLibrary]=useState(false);
+  const [foundationEditor,setFoundationEditor]=useState<{definition:CreateProjectDefinition;id?:string;revision?:number}>();
+
   const [projectToDelete,setProjectToDelete]=useState<string>();
   const [projectToEdit,setProjectToEdit]=useState<CreativeScenarioProject>();
   const [projectsRevision,setProjectsRevision]=useState(0);
@@ -60,6 +66,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     return()=>{live=false;};
   },[]);
 
+  const foundationProjects=foundationLibrary?listCreateProjects():null;
   const projectList=React.useMemo(()=>myGames?listCreativeScenarioProjects():null,[myGames,projectsRevision]);
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
   if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onJoin={()=>onNew('join')} onStart={(draft,online)=>onNew(online||draft.server?'online':'creative',draft)}/></Suspense>;
@@ -74,6 +81,34 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     else setWorkshopStatus(L('保存データを更新できませんでした。','Could not update the saved games.','ほぞんデータを かえられませんでした。'));
     return result.ok;
   };
+  const startFoundationImport=async()=>{
+    try{
+      const source=readCreativeScenarioSource(await readWorldSave('creative'));
+      const definition=source.code==='ready'?importLegacyCreativeProject({
+        version:1,world:source.world,rules:{materials:'gather',allowFlight:false,goal:null,combat:'off'},
+      },source.name):null;
+      if(definition){setFoundationEditor({definition});setWorkshopStatus('');return;}
+    }catch{/* do not modify the source on read error */}
+    setWorkshopStatus(L('自由クリエイトの保存を取り込めませんでした。','The Free Create save could not be imported.','じゆうクリエイトの ほぞんを うつせませんでした。'));
+  };
+  if(debugEnabled&&workshop&&foundationEditor)return <ProjectFoundationPanel languageMode={languageMode} initial={foundationEditor.definition}
+      onBack={()=>{setFoundationEditor(undefined);setFoundationLibrary(true);}}
+      onSave={definition=>{
+        const saved=saveCreateProject({id:foundationEditor.id,definition,expectedRevision:foundationEditor.revision});
+        if(saved.ok)setFoundationEditor({id:saved.value.id,definition:saved.value.definition,revision:saved.value.revision});
+        return saved.ok;
+      }}/>;
+  if(debugEnabled&&workshop&&foundationLibrary)return <section className="creative-scenario-setup" aria-label={L('制作プロジェクト','Author projects','せいさく プロジェクト')}>
+    <div className="creative-scenario-header">
+      <button onClick={()=>{setFoundationLibrary(false);setWorkshopStatus('');}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
+      <h1>{L('制作プロジェクト（開発版）','Author projects (development)','せいさく プロジェクト（かいはつばん）')}</h1>
+      <button disabled={!creative||creativeLoading} onClick={()=>void startFoundationImport()}>{L('保存済みワールドをコピー','Copy a saved world','ほぞんした ワールドを うつす')}</button>
+      {!foundationProjects?.ok?<p role="alert">{L('プロジェクトを読み込めませんでした。','Could not load projects.','プロジェクトを よみこめませんでした。')}</p>:
+        <ul className="creative-projects">{foundationProjects.value.map(project=><li className="creative-scenario-source" key={project.id}><strong>{project.definition.metadata.title}</strong>
+          <button onClick={()=>{setWorkshopStatus('');setFoundationEditor(project);}}>{L('設定を開く','Open settings','せっていを ひらく')}</button></li>)}</ul>}
+      {workshopStatus&&<p role="status">{workshopStatus}</p>}
+    </div>
+  </section>;
   if(workshop&&scenarioEditor)return <CreativeScenarioSetup languageMode={languageMode} world={scenarioEditor.world} name={scenarioEditor.name}
     initialRules={projectToEdit?.scenario.rules}
     supported={{goal:false,pvp:false}} onBack={()=>{setScenarioEditor(null);setProjectToEdit(undefined);}}
@@ -120,7 +155,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
             else if(result.code==='invalid-edits')setWorkshopStatus(L('建築データの形式や量が、今の開発版の取り込み範囲外です。元の保存は変わりません。','This development build cannot import these edits. The original save was not changed.','この ワールドの たてものは まだ うつせません。もとの ほぞんは かわりません。'));
             else setWorkshopStatus(L('このワールドは取り込めません。自由クリエイトの保存データを選んでください。','Choose a supported Free Create save.','じゆうクリエイトの ほぞんデータを えらんでください。'));
           }).catch(()=>setWorkshopStatus(L('保存データを開けませんでした。','Could not open the saved world.','ほぞんデータを ひらけませんでした。')));
-        }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}}]:[]),
+        }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}},{label:L('制作プロジェクト（開発版）','Author projects (development)','せいさく プロジェクト（かいはつばん）'),onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}}]:[]),
         {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
         {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
       ]}>

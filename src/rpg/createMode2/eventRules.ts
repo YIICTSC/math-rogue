@@ -111,7 +111,7 @@ export function validateEventRules(raw:unknown, objects:readonly RuleObjectRef[]
     }
     if(kind==='item-acquired'){
       if(!only(value,['kind','itemId'])||(value.itemId!==undefined&&!validId(value.itemId)))return issue(path);
-      return value.itemId===undefined?{kind}:{kind,itemId:value.itemId};
+      return validId(value.itemId)?{kind,itemId:value.itemId}:{kind};
     }
     return only(value,['kind'])?{kind}:issue(path);
   }

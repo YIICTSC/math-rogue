@@ -33,5 +33,5 @@ export function parseCreateProjectMetadata(raw:unknown):CreateProjectMetadata|nu
     (typeof genre!=='string'||!genres.has(genre))||
     !integer(minPlayers,1,CREATE_PROJECT_MAX_PLAYERS)||!integer(maxPlayers,minPlayers,CREATE_PROJECT_MAX_PLAYERS)||
     (timeLimitSeconds!==null&&!integer(timeLimitSeconds,10,7200)))return null;
-  return Object.freeze({version:1,title,description,thumbnailKey,genre:genre as Genre,minPlayers,maxPlayers,timeLimitSeconds});
+  return Object.freeze({version:1,title,description,thumbnailKey:typeof thumbnailKey==='string'?thumbnailKey:null,genre:genre as Genre,minPlayers,maxPlayers,timeLimitSeconds:typeof timeLimitSeconds==='number'?timeLimitSeconds:null});
 }

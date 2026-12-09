@@ -38,7 +38,7 @@ export function parseCreateProjectDefinition(input:unknown):CreateProjectDefinit
     // Do not accept two contradictory values for settings already enforced by the old room runtime.
     if(a.flight!==r.allowFlight||a.blockPlace!==(r.allowBuild!==false)||
       a.blockBreak!==(r.allowBreak!==false)||a.playerCombat!==(r.combat!=='off')||
-      (a.friendlyFire&&!a.playerCombat))return null;
+      (a.friendlyFire&&!a.playerCombat)||(a.doubleJump&&!a.jump))return null;
     return Object.freeze({version:2,metadata,scenario,actionPolicy});
   } catch {
     return null;
