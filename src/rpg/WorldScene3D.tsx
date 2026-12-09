@@ -17,7 +17,7 @@ import { blueprintPoint, type BlueprintPreview } from './blueprints';
 import { multiTouchAction } from '../utils/multiTouchAction';
 import FlightVerticalButton from './FlightVerticalButton';
 import {ProtagonistModel} from '../three/protagonistModel';
-import {rpgProtagonist} from '../three/protagonistCatalog';
+import {isProtagonistId,rpgProtagonist} from '../three/protagonistCatalog';
 import {AdventureNature} from './adventureNature';
 import {adventureSurface,adventureAvatar,adventureMasonry,adventureWater} from './adventureStyle';
 import {LabPreviewOrbit,bindLabPreviewOrbit,frameLabPreview} from './codeLab/previewCamera';
@@ -919,7 +919,7 @@ export default function WorldScene3D(props: SceneProps) {
         }
         target.set(x, y, z);
         model.root.position.lerp(target, smooth);
-        const id = rpgProtagonist(peer.profile, !!peer.hero);
+        const id = isProtagonistId(peer.publishedBuildProtagonist) ? peer.publishedBuildProtagonist : rpgProtagonist(peer.profile, !!peer.hero);
         model.set(id);
         const visible = Math.hypot(x - selfX, z - selfZ) > .5;
         model.root.visible = visible && model.ready;
@@ -1349,7 +1349,7 @@ export default function WorldScene3D(props: SceneProps) {
         const reduced=options.current.reducedMotion,airborne=!!a.position3D?.vy;
         const motion=reduced?'Idle':work?.kind==='mine'?'Mine':work?.kind==='build'?'Build':airborne?'Jump':moving?'Walk':'Idle';
         avatar.update(time/1000,moving?1:0,airborne,reduced,work?{kind:work.kind,progress:Math.max(0,age)/(work.kind==='mine'?580:500)}:undefined);
-        protagonist.set(rpgProtagonist(a.profile,!!a.hero));protagonist.root.position.copy(avatar.root.position);protagonist.root.rotation.copy(avatar.root.rotation);
+        protagonist.set(isProtagonistId(a.publishedBuildProtagonist) ? a.publishedBuildProtagonist : rpgProtagonist(a.profile,!!a.hero));protagonist.root.position.copy(avatar.root.position);protagonist.root.rotation.copy(avatar.root.rotation);
         protagonist.update(dt,motion,reduced,work?.at);
         protagonist.root.visible=avatar.root.visible&&protagonist.ready;if(protagonist.ready)avatar.root.visible=false;
         renderer.domElement.dataset.protagonist=protagonist.root.userData.protagonist||'';renderer.domElement.dataset.protagonistReady=String(protagonist.ready);

@@ -4,8 +4,8 @@ import {createLocalProjectTrial,type ProjectTrial} from './createMode2/projectTr
 import ProjectFoundationPanel from './createMode2/ProjectFoundationPanel';
 import {importLegacyCreativeProject,type CreateProjectDefinition} from './createMode2/projectDefinition';
 import {listCreateProjects,saveCreateProject} from './createMode2/projectStorage';
+import {prepareOnlineBuildLaunch,type CreativeLaunchInput,type OnlineBuildLaunch} from './createMode2/onlineBuildLaunch';
 import {deleteCreativeScenarioProject,duplicateCreativeScenarioProject,listCreativeScenarioProjects,saveCreativeScenarioProject,type CreativeScenarioProject} from './creativeScenarioStorage';
-import type {CreativeScenarioV1} from './creativeScenario';
 import {readCreativeScenarioSource} from './creativeScenarioSource';
 import CreativeScenarioSetup from './CreativeScenarioSetup';
 import type {LocalEarthDraft} from './earthWorld/localWorld';
@@ -28,10 +28,11 @@ import type {EarthDraft} from './earthWorld/atlas';
 const RaceTrialScreen=lazy(()=>import('./createMode2/RaceTrialScreen'));
 const ProjectTrialPanel=lazy(()=>import('./createMode2/ProjectTrialPanel'));
 const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
+const HostProjectConfirmation=lazy(()=>import('./createMode2/HostProjectConfirmation'));
 
 type Props = {
   languageMode: LanguageMode;
-  onNew: (mode: RpgStartIntent, earth?: EarthDraft, scenario?:CreativeScenarioV1) => void;
+  onNew: (mode: RpgStartIntent, earth?: EarthDraft, scenario?:CreativeLaunchInput) => void;
   onContinue: (save: RpgWorldSave) => void;
   onNewLocal?: (draft: LocalEarthDraft) => void;
   onClose: () => void;
@@ -50,6 +51,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
   const [foundationLibrary,setFoundationLibrary]=useState(false);
+  const [publishedBuild,setPublishedBuild]=useState<OnlineBuildLaunch>();
   const [foundationRace,setFoundationRace]=useState<true|CreateModeTemplateV1>();
   const [foundationTrial,setFoundationTrial]=useState<{title:string;trial:ProjectTrial}>();
   const [foundationEditor,setFoundationEditor]=useState<{definition:CreateProjectDefinition;id?:string;revision?:number}>();
@@ -175,8 +177,18 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       <button disabled={!creative||creativeLoading} onClick={()=>void startFoundationImport()}>{L('保存済みワールドをコピー','Copy a saved world','ほぞんした ワールドを うつす')}</button>
       {!foundationProjects?.ok?<p role="alert">{L('プロジェクトを読み込めませんでした。','Could not load projects.','プロジェクトを よみこめませんでした。')}</p>:
         <ul className="creative-projects">{foundationProjects.value.map(project=><li className="creative-scenario-source" key={project.id}><strong>{project.definition.metadata.title}</strong>
-          <button onClick={()=>{setWorkshopStatus('');setFoundationEditor(project);}}>{L('設定を開く','Open settings','せっていを ひらく')}</button><button onClick={()=>startFoundationTrial(project.definition)}>{L('試運転','Test play','ためして あそぶ')}</button></li>)}</ul>}
+          <button onClick={()=>{setWorkshopStatus('');setFoundationEditor(project);}}>{L('設定を開く','Open settings','せっていを ひらく')}</button><button onClick={()=>startFoundationTrial(project.definition)}>{L('試運転','Test play','ためして あそぶ')}</button>
+          {debugEnabled&&<button onClick={()=>{
+            const draft=prepareOnlineBuildLaunch(project.definition);
+            if(draft){setWorkshopStatus('');setPublishedBuild(draft);}
+            else setWorkshopStatus(L('オンライン開催は、建築・採取だけの作品が対象です。','Hosting currently supports building and gathering projects only.','みんなで あそべるのは、けんちく・さいしゅ の さくひんです。'));
+          }}>{L('作品をオンラインで開催','Host this project online','さくひんで へやを つくる')}</button>}
+        </li>)}</ul>}
       {workshopStatus&&<p role="status">{workshopStatus}</p>}
+      {publishedBuild&&<Suspense fallback={<button type="button" onClick={()=>setPublishedBuild(undefined)}>{L('キャンセル','Cancel','キャンセル')}</button>}>
+        <HostProjectConfirmation open publication={publishedBuild.publication} languageMode={languageMode} pending={false}
+          onCancel={()=>setPublishedBuild(undefined)} onConfirm={()=>{const draft=publishedBuild;setPublishedBuild(undefined);onNew('creative-custom',undefined,draft);}}/>
+      </Suspense>}
     </div>
   </section>;
   if(workshop&&scenarioEditor)return <CreativeScenarioSetup languageMode={languageMode} world={scenarioEditor.world} name={scenarioEditor.name}

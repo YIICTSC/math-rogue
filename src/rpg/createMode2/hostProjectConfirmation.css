@@ -1,0 +1,27 @@
+dialog.rpg-host-confirmation{box-sizing:border-box;width:min(34rem,calc(100vw - 1.5rem));max-height:min(92dvh,48rem);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #86a9a9;border-radius:1rem;background:#102b30;color:#fff4d7;box-shadow:0 18px 60px #0008}
+.rpg-host-confirmation::backdrop{background:#030e14ba}
+.rpg-host-confirmation form{display:grid;gap:.75rem;padding:clamp(.85rem,3vw,1.3rem)}
+.rpg-host-confirmation h2,.rpg-host-confirmation h3,.rpg-host-confirmation p,.rpg-host-confirmation dl,.rpg-host-confirmation ul,.rpg-host-confirmation dd{margin:0}
+.rpg-host-confirmation h2{font-size:clamp(1.1rem,4vw,1.4rem);line-height:1.25}
+.rpg-host-confirmation header>span{color:#b5d3ce;font-size:.68rem;letter-spacing:.12em;font-weight:700}
+.rpg-host-confirmation .rpg-host-project-name{font-size:1.02rem;font-weight:750;overflow-wrap:anywhere}
+.rpg-host-confirmation dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem}
+.rpg-host-confirmation dl div,.rpg-host-sharing{border:1px solid #83abab59;border-radius:.55rem;padding:.45rem .55rem;background:#1c3b3d}
+.rpg-host-confirmation dt{font-size:.75rem;color:#d5e4e0;line-height:1.2}
+.rpg-host-confirmation dd{font-weight:700;line-height:1.45}
+.rpg-host-confirmation section{display:grid;gap:.375rem}
+.rpg-host-confirmation h3{font-size:.91rem}
+.rpg-host-confirmation section p{font-size:.82rem;line-height:1.4}
+.rpg-host-confirmation ul{display:flex;gap:.35rem;flex-wrap:wrap;padding:0;list-style:none}
+.rpg-host-confirmation li{font-size:.76rem;border-radius:.4rem;background:#244d4d;padding:.3rem .48rem}
+.rpg-host-confirmation li[data-enabled=false]{background:#29363b}
+.rpg-host-confirmation li span{font-weight:750}
+.rpg-host-agreement{min-height:44px;display:flex;align-items:center;gap:.65rem;font-size:.9rem;cursor:pointer}
+.rpg-host-agreement input{width:20px;height:20px;margin:0;flex:none;accent-color:#f3cc78}
+.rpg-host-confirmation footer{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.rpg-host-confirmation button{min-height:44px;border:1px solid #9dbbbb;border-radius:.5rem;background:#234448;color:#fff6dc;padding:.35rem .6rem;font-weight:750}
+.rpg-host-confirmation button[type=submit]{background:#f2cf84;color:#202b26}
+.rpg-host-confirmation button:disabled{opacity:.5;cursor:not-allowed}
+.rpg-host-confirmation :focus-visible{outline:2px solid #ffdc8b;outline-offset:2px}
+.rpg-host-error{color:#ffd1cc}
+@media(max-width:365px){.rpg-host-confirmation dl{grid-template-columns:1fr 1fr}.rpg-host-confirmation dl div:first-child{grid-column:1/-1}}

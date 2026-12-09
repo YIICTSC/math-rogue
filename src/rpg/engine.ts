@@ -1,3 +1,4 @@
+import type {ProtagonistId} from '../three/protagonistCatalog';
 import type {EarthTerrain} from './earthWorld/localTerrain';
 import { advanceFluids, fluidAt } from './placedFluids';
 import { advanceCodeLab, applyCodeLabAction, captureLabPlayerAction, observeLabPlayerAction, suspendCodeLabPlayer, type LabAction, type LabClassRules } from './codeLab/authority';
@@ -121,6 +122,8 @@ export interface NativeScene {
   teamPower: number;
 }
 export interface Adventurer {
+  /** Public cosmetic only for authored online build rooms; no player profile. */
+  publishedBuildProtagonist?:ProtagonistId;
   creativeFlight?:true;
   voxelGesture?: {kind:'mine'|'build'; x:number; z:number; at:number; realm?: World['dimensionId']};
   realm?:RealmVisit;
