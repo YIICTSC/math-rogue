@@ -71,11 +71,23 @@ export function readStudio(id:VillaIdentity,job:StudioJob,db?:Pick<Storage,'getI
   const raw=(db??localStorage).getItem(studioKey(id,job));return {raw,plan:parseStudio(raw,job)};
  }catch{return {raw:null,plan:null};}
 }
+export function publishedStudio(id:VillaIdentity,job:StudioJob,db?:Pick<Storage,'getItem'>){
+ const {raw,plan}=readStudio(id,job,db);
+ if(plan?.finished)return plan;
+ if(!raw||!plan)return null;
+ try{
+  const saved=JSON.parse(raw).published;
+  if(!saved||typeof saved!=='object')return null;
+  const parsed=parseStudio(JSON.stringify({v:1,job,finished:true,options:saved.options,pieces:saved.pieces}),job);
+  return parsed?.finished?parsed:null;
+ }catch{return null;}
+}
 export function saveStudio(id:VillaIdentity,job:StudioJob,expected:string|null,plan:StudioPlan,db?:DB){
  try{
   const store=db??localStorage,key=studioKey(id,job);
   if(store.getItem(key)!==expected)return null;
-  const next=JSON.stringify({v:1,job,...plan});
+  const last=plan.finished?null:publishedStudio(id,job,store);
+  const next=JSON.stringify({v:1,job,...plan,...(last?{published:{options:last.options,pieces:last.pieces}}:{})});
   if(!parseStudio(next,job))return null;
   store.setItem(key,next);return next;
  }catch{return null;}
@@ -84,7 +96,7 @@ export const STUDIO_FACILITIES={school:'school',clinic:'clinic',cafe:'cafe',lunc
 export function finishedStudioAtFacility(identity:VillaIdentity,panel:string,store?:Pick<Storage,'getItem'>){
  if(!Object.hasOwn(STUDIO_FACILITIES,panel))return;
  const job=STUDIO_FACILITIES[panel as keyof typeof STUDIO_FACILITIES];
- return readStudio(identity,job,store).plan?.finished?job:undefined;
+ return publishedStudio(identity,job,store)?job:undefined;
 }
 
 export type StudioVisit={inside:boolean;tile:number;facing:number};

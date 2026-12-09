@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {Camera,ChevronLeft,Flower2,House,Volume2} from 'lucide-react';
 import {IslandStudioView} from './IslandStudioView';
-import {newStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio.ts';
+import {newStudio,publishedStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio.ts';
 import type {VillaIdentity} from './islandVillaLayout';
 import type {IslandAvatar} from './islandHeroes';
 import './islandDesignStudio.css';
@@ -22,10 +22,13 @@ function ambientSound(mode:number){
  src.connect(filter).connect(gain).connect(audio.destination);src.start();void audio.resume().catch(()=>{});
  return ()=>{src.stop();void audio.close().catch(()=>{});};
 }
-export function IslandDesignStudio({identity,avatar,lang,lowQuality,tour,onBack}:{identity:VillaIdentity;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;tour?:StudioJob;onBack:()=>void}){
+export function IslandDesignStudio({identity,avatar,lang,lowQuality,tour,initialJob,onBack}:{identity:VillaIdentity;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;tour?:StudioJob;initialJob?:StudioJob;onBack:()=>void}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang],root=useRef<HTMLElement>(null);
  const [session,setSession]=useState<Session|null>(()=>{
-  if(!tour)return null;const saved=readStudio(identity,tour);return saved.plan?.finished?{job:tour,raw:saved.raw,plan:saved.plan}:null;
+  const requested=tour??initialJob;if(!requested)return null;
+  const saved=readStudio(identity,requested);
+  if(tour){const plan=publishedStudio(identity,tour);return plan?{job:tour,raw:saved.raw,plan}:null;}
+  return {job:requested,raw:saved.raw,plan:saved.plan??newStudio()};
  });
  const [inside,setInside]=useState(Boolean(tour)),[visit,setVisit]=useState<StudioVisit|null>(()=>session?studioArrival(session.plan,true):null);
  const [notice,setNotice]=useState(''),[item,setItem]=useState<StudioItem|null>(null),[listening,setListening]=useState(false),audio=useRef<(()=>void)|null>(null);
@@ -62,7 +65,7 @@ export function IslandDesignStudio({identity,avatar,lang,lowQuality,tour,onBack}
  };
  const plan=session?.plan,job=session&&STUDIO_JOBS[session.job];
  return <section ref={root} className="island-design-studio" data-island-design-studio>
-  <header><button type="button" onClick={()=>{stop();setNotice('');if(session&&!tour)setSession(null);else onBack();}}><ChevronLeft size={17}/>{tour?L('施設に戻る','Back to the facility','しせつに もどる'):session?L('案件一覧','All requests','おねがい いちらん'):L('別荘に戻る','Back to the villa','べっそうに もどる')}</button>
+  <header><button type="button" onClick={()=>{stop();setNotice('');if(session&&!tour&&!initialJob)setSession(null);else onBack();}}><ChevronLeft size={17}/>{initialJob?L('別荘に戻る','Back to the villa','べっそうに もどる'):tour?L('施設に戻る','Back to the facility','しせつに もどる'):session?L('案件一覧','All requests','おねがい いちらん'):L('別荘に戻る','Back to the villa','べっそうに もどる')}</button>
    <h3>{job?.name[lang]??L('島の設計工房','Island design studio','しまの せっけいこうぼう')}</h3></header>
   {!session&&tour?<p>{L('この設計はまだ完成していません。','The design is not finished.','この せっけいは まだ かんせい していません。')}</p>:!session?
    <div className="island-studio-jobs">{(Object.keys(STUDIO_JOBS) as StudioJob[]).map((id,i)=>{

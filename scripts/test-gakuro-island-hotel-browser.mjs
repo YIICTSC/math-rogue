@@ -52,8 +52,11 @@ try{
     const plots=a.listConstructionParcels(loaded,id).filter(p=>a.prepareFacilityConstruction(loaded,a.constructionChoice(loaded,id,p.lot)).code==='built');
     const pick=plots.find(p=>p.lot===12)??plots[0];
     const built=a.prepareFacilityConstruction(s,a.constructionChoice(s,id,pick.lot));
+    const park='facility-park';
+    const parkFit=a.listConstructionParcels(built.next,park).map(p=>a.prepareFacilityConstruction(built.next,a.constructionChoice(built.next,park,p.lot))).find(p=>p.code==='built');
+    if(!parkFit)throw Error('No real park site found');
     const h=await import('/src/mini-games/gakuro-island/islandHotelActions.ts');
-    let next={...built.next,position:built.door,inventory:{...built.next.inventory,wood:6,stone:6,shell:2},coins:240};
+    let next={...parkFit.next,position:built.door,inventory:{...built.next.inventory,wood:6,stone:6,shell:2},coins:240};
     next=h.applyIslandHotel(next,h.hotelRound(next).key,{kind:'staff',staff:'porter'}).next;
     next=h.applyIslandHotel(next,h.hotelRound(next).key,{kind:'host',guest:0,room:0}).next;
     localStorage.setItem(key,e.writeIslandSave(next));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
@@ -96,8 +99,9 @@ try{
    await resume();await walkToIslandFacility(page,id);
    await page.locator('[data-island-visitors]').first().waitFor();
    await shot('tourist-outside');
+   let pads=[];const talk=page.locator('[data-island-visitor-id=hotel-sora]');
    if (q.lang==='ja'){
-    const pads=await page.evaluate(async key=>{
+    pads=await page.evaluate(async key=>{
      const e=await import('/src/mini-games/gakuro-island/engine.ts');
      const a=await import('/src/mini-games/gakuro-island/islandHotelTourists.ts');
      const b=await import('/src/mini-games/gakuro-island/freeMovement.ts');
@@ -111,7 +115,6 @@ try{
      });
      return candidates;
     },key);
-    const talk=page.locator('[data-island-visitor-id=hotel-sora]');
     for(const target of pads){
      try{await walkToIslandFacility(page,id,{target});}catch{continue;}
      await page.waitForTimeout(250);
@@ -161,6 +164,41 @@ try{
     assert.equal(after.hotel.care.bonus,1);assert.equal(after.hotel.stays[0].stars,4);
     assert.equal(after.coins,fixture.coins);
     await shot('tour-complete');
+    await hit('[data-island-service-close]');
+    await act(page.locator('.island-sheet[data-island-interior=resort] > header > button').last());
+    await room.waitFor({state:'hidden'});
+    for(const target of pads){
+     try{await walkToIslandFacility(page,id,{target});}catch{continue;}
+     await page.waitForTimeout(250);
+     if(await talk.isVisible())break;
+    }
+    await talk.waitFor({timeout:6000});await act(talk);
+    await act(page.locator('[data-hotel-park-invite]'));
+    const escort=page.locator('[data-hotel-park-escort]');
+    await escort.waitFor();
+    for(let i=0;i<160&&(await escort.getAttribute('data-hotel-escort-stage'))==='walk';i++){
+     const tile=await escort.getAttribute('data-hotel-escort-next'),[x,z]=tile.split(',').map(Number);
+     await walkToIslandFacility(page,'facility-park',{target:{x,z}});
+     await page.waitForFunction(old=>document.querySelector('[data-hotel-park-escort]')?.getAttribute('data-hotel-escort-next')!==old||
+      document.querySelector('[data-hotel-park-escort]')?.getAttribute('data-hotel-escort-stage')==='meet',tile,{timeout:4200});
+    }
+    assert.equal(await escort.getAttribute('data-hotel-escort-stage'),'meet');
+    await shot('park-escort');
+    const parkDoor=page.locator('[data-island-facility-entry=facility-park]');
+    const park=page.locator('[data-island-pocket-park]');
+    for(let i=0;i<20&&!await park.isVisible();i++){await act(parkDoor);await page.waitForTimeout(450);}
+    await park.waitFor();
+    await park.locator('[data-room-hotel-guest=hotel-sora]').waitFor();
+    const finish=park.locator('[data-hotel-park-complete]');
+    assert(await finish.isDisabled());
+    const n=await armCivicStop(page,{attr:'data-park-pose',x:4,z:3.7,dx:0,dz:-1,key:'KeyW',touch:false,tolerance:.1,axisTolerance:.28});
+    await page.keyboard.down('KeyW');try{await n();}finally{await page.keyboard.up('KeyW');}
+    const e=await armCivicStop(page,{attr:'data-park-pose',x:5,z:3.7,dx:1,dz:0,key:'KeyD',touch:false,tolerance:.12,axisTolerance:.28});
+    await page.keyboard.down('KeyD');try{await e();}finally{await page.keyboard.up('KeyD');}
+    await act(finish);await park.locator('[data-hotel-park-result=done]').waitFor();
+    assert.equal((await save()).hotel.park.visits,1);
+    assert.equal((await save()).coins,fixture.coins);
+    await shot('park-visit-complete');
    }
    assert.deepEqual(errors,[]);
    console.log('PASS '+q.lang+': outside tourists, themed guest room'+(q.lang==='ja'?', real conversation, staff prep, actual terrace approach, saved bonus and no second payment':''));

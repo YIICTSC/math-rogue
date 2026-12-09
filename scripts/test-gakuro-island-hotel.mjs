@@ -6,6 +6,7 @@ export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions'
 export * from './src/mini-games/gakuro-island/islandHotelData';
 export * from './src/mini-games/gakuro-island/islandHotelActions';
 export * from './src/mini-games/gakuro-island/islandHotelCare';
+export * from './src/mini-games/gakuro-island/islandHotelParkTour';
 export {DISH_IDS} from './src/mini-games/gakuro-island/farmCatalog';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(js.text).toString('base64'));
@@ -46,6 +47,31 @@ assert.equal(careCmd({kind:'complete',guest:0,station:'bay'},{nearStation:'bay'}
 s=e.readIslandSave(e.writeIslandSave({...s,hotel:{...s.hotel,care}}));assert(s);
 assert.equal(e.islandHotelRating(s.hotel),5);
 assert.equal(s.coins,opening.coins+54);assert.equal(s.hotel.stays[0].reward,54);
+assert.equal(e.planHotelParkEscort(s,0,built.door),undefined);
+const parked=e.listConstructionParcels({...s,position:{x,z}},'facility-park').map(({lot})=>e.prepareFacilityConstruction({...s,position:{x,z}},e.constructionChoice({...s,position:{x,z}},'facility-park',lot))).find(p=>p.code==='built');
+assert(parked,'existence of actual public park');
+const withPark={...parked.next,position:built.door};
+const escort=e.planHotelParkEscort(withPark,0,built.door);assert(escort);
+assert.equal(e.enterHotelParkEscort({...withPark,position:parked.door},escort),false);
+assert.equal(e.finishHotelParkEscort({...withPark,position:parked.door},escort,e.HOTEL_PARK_MEETING).code,'unavailable');
+assert(e.sampleHotelParkEscort(withPark,escort,built.door,0));
+let timing=0;
+for(const pos of escort.route){
+ for(let i=0;i<14;i++){timing+=60;e.sampleHotelParkEscort(withPark,escort,pos,timing);}
+}
+const atPark={...withPark,position:parked.door};
+assert(e.enterHotelParkEscort(atPark,escort));
+escort.inside=true;
+assert.equal(e.finishHotelParkEscort(atPark,escort,{x:4,z:5}).code,'incomplete');
+const visited=e.finishHotelParkEscort(atPark,escort,e.HOTEL_PARK_MEETING);
+assert.equal(visited.code,'done');
+assert.equal(visited.next.hotel.park.visits,1);
+assert.equal(visited.next.hotel.park.bonus,0);
+assert.equal(visited.next.coins,withPark.coins);
+assert.deepEqual(visited.next.inventory,withPark.inventory);
+assert.equal(e.finishHotelParkEscort(visited.next,escort,e.HOTEL_PARK_MEETING).code,'duplicate');
+assert.equal(e.readIslandSave(e.writeIslandSave(visited.next)).hotel.park.guest,0);
+
 next({kind:'ship',item:'shell'});assert.equal(s.inventory.shell,2);
 assert.equal(cmd({kind:'ship',item:'shell'}).code,'duplicate');
 s={...s,clockMinutes:s.clockMinutes+24*60};
