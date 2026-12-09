@@ -23,6 +23,7 @@ import { readWorldSave, type RpgWorldSave } from './worldSave';
 import {pendingEarthTravel} from './earthWorld/regionTravel';
 import type {EarthDraft} from './earthWorld/atlas';
 
+const RaceTrialScreen=lazy(()=>import('./createMode2/RaceTrialScreen'));
 const ProjectTrialPanel=lazy(()=>import('./createMode2/ProjectTrialPanel'));
 const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
 
@@ -45,6 +46,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
   const [foundationLibrary,setFoundationLibrary]=useState(false);
+  const [foundationRace,setFoundationRace]=useState(false);
   const [foundationTrial,setFoundationTrial]=useState<{title:string;trial:ProjectTrial}>();
   const [foundationEditor,setFoundationEditor]=useState<{definition:CreateProjectDefinition;id?:string;revision?:number}>();
 
@@ -110,6 +112,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     }catch{/* do not modify the source on read error */}
     setWorkshopStatus(L('自由クリエイトの保存を取り込めませんでした。','The Free Create save could not be imported.','じゆうクリエイトの ほぞんを うつせませんでした。'));
   };
+  if(workshop&&foundationRace)return <Suspense fallback={<p role="status">{L('コースを準備中…','Preparing course…','コースを じゅんびちゅう…')}</p>}>
+    <RaceTrialScreen languageMode={languageMode} onBack={()=>{setFoundationRace(false);setFoundationLibrary(true);}}/>
+  </Suspense>;
   if(workshop&&foundationTrial)return <Suspense fallback={<p role="status">{L('試運転を準備中…','Preparing trial…','じゅんびちゅう…')}</p>}>
      <ProjectTrialPanel title={foundationTrial.title} trial={foundationTrial.trial} languageMode={languageMode}
        onBack={()=>{setFoundationTrial(undefined);setFoundationLibrary(true);}}/>
@@ -125,8 +130,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     <div className="creative-scenario-header">
       <button onClick={()=>{setFoundationLibrary(false);setWorkshopStatus('');}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
       <h1>{L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）')}</h1>
-      <p>{L('このβ版は、1人で建築と採取を試せます。公開ルームや勝敗ルールは準備中です。','Try building and gathering on your own. Public rooms and match rules are not yet available here.','ひとりで けんちくと さいしゅを ためせます。みんなで あそぶ へやは じゅんびちゅうです。')}</p>
+      <p>{L('このβ版は、1人で建築・採取と天空アスレチックを試せます。オンライン開催は準備中です。','Try building, gathering and Sky Athletics on your own. Online hosting is not yet available here.','ひとりで けんちく・さいしゅと てんくう アスレチックを ためせます。みんなで あそぶ へやは じゅんびちゅうです。')}</p>
       <button onClick={startFoundationSample}>{L('建築サンプルから作る','Use the building sample','けんちくの みほんから つくる')}</button>
+      <button onClick={()=>setFoundationRace(true)}>{L('天空アスレチックを試す','Try Sky Athletics','てんくう アスレチックを ためす')}</button>
       <button disabled={!creative||creativeLoading} onClick={()=>void startFoundationImport()}>{L('保存済みワールドをコピー','Copy a saved world','ほぞんした ワールドを うつす')}</button>
       {!foundationProjects?.ok?<p role="alert">{L('プロジェクトを読み込めませんでした。','Could not load projects.','プロジェクトを よみこめませんでした。')}</p>:
         <ul className="creative-projects">{foundationProjects.value.map(project=><li className="creative-scenario-source" key={project.id}><strong>{project.definition.metadata.title}</strong>
