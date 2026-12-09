@@ -31,6 +31,7 @@ import {applyHotelCare,hotelCareRound,type HotelCareCommand,type HotelCareResult
 import {atIslandFacility as hotelAtFacility} from './islandFacilityApproach';
 import {atRetailStand as hotelAtStand} from './islandRetailActions';
 import {hotelWalkerGuest,planHotelTourists,sampleHotelTourist} from './islandHotelTourists';
+import {canPresentHotelSightseer,hotelSightseeingMinute,planHotelSightseeing,sampleHotelSightseeing} from './islandHotelSightseeing';
 import {enterHotelParkEscort,finishHotelParkEscort,hotelParkBooking,planHotelParkEscort,sampleHotelParkEscort,type HotelParkEscort,type HotelParkResult} from './islandHotelParkTour';
 import {IslandSupermarket} from './IslandSupermarket';
 import {SUPER_SITE,SUPER_NAME,sameSuperReceipt} from './islandSupermarketData';
@@ -803,10 +804,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    [lodgeView,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.fossilDays,state?.seasonalPickups]);
  const hotelRoutes=useMemo(()=>state?planHotelTourists(state):[],[world,state?.hotel,state?.seed,state?.mode,state?.createdAt,
    visitorMinute,state?.seasonalPickups,state?.fossilDays,state?.raisedTerrain,state?.highlandRamp,state?.outdoorFixtures,state?.customPonds,state?.customChannel]);
- const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour)?
-   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest]):null;
- const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,paused:false,key:visitorKey});
- visitorPresentation.current={route:visitorRoute,hotelRoutes,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip||islandVoyage)};
+ const hotelSightseeing=useMemo(()=>state?planHotelSightseeing(state,lodgeView?.code==='active'?lodgeTravel(state)?.blocks:undefined):undefined,
+   [world,lodgeView,state?.hotel,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.raisedTerrain,state?.highlandRamp,
+    state?.outdoorFixtures,state?.customPonds,state?.customChannel,state?.bambooExpedition?.active,state?.voyages?.active,lodgeTravel]);
+ const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour||hotelSightseeing)?
+   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest,hotelSightseeing]):null;
+ const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,hotelSightseeing,paused:false,key:visitorKey});
+ visitorPresentation.current={route:visitorRoute,hotelRoutes,hotelSightseeing,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip||islandVoyage)};
  const visitorClock=useRef<{key:string|null;elapsed:number;last:number|null;reduced:boolean}>({key:null,elapsed:0,last:null,reduced:false});
  useEffect(()=>{
    if(!visitorKey)return;
@@ -839,11 +843,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const beforeLead=escort?.lead,beforeBlocked=escort?.blocked;
    const companion=escort&&base&&at?sampleHotelParkEscort(base,escort,at,now,lodgeTravel(base)?.blocks):undefined;
    if(escort&&(beforeLead!==escort.lead||beforeBlocked!==escort.blocked))setParkTour({...escort});
+   const sightseer=!escort&&base?sampleHotelSightseeing(view.hotelSightseeing,hotelSightseeingMinute(base)):undefined;
    const tourists=view.hotelRoutes.flatMap(route=>{
-     if(companion?.id===route.id)return [];
+     if(companion?.id===route.id||sightseer?.pose.id===route.id)return [];
      const pose=sampleHotelTourist(route,t,at);return pose?[pose]:[];
    });
    if(companion)tourists.push(companion);
+   if(sightseer?.zone==='outside'&&base&&view.hotelSightseeing&&canPresentHotelSightseer(base,view.hotelSightseeing,sightseer,lodgeTravel(base)?.blocks)&&
+      (!at||Math.hypot(at.x-sightseer.pose.position.x,at.z-sightseer.pose.position.z)>=.85))tourists.push(sightseer.pose);
    const shown=traveler?[traveler,...tourists]:tourists;
    if(at&&shown.length>1)shown.sort((a,b)=>Math.hypot(a.position.x-at.x,a.position.z-at.z)-Math.hypot(b.position.x-at.x,b.position.z-at.z));
    return clock.reduced?shown.map(pose=>({...pose,moving:false})):shown;
@@ -2861,7 +2868,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='tailor'&&state&&<IslandTailor sound={sound} state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)} onFit={actInTailor}/>}
       {(panel==='retailFurniture'||panel==='retailGrocery')&&state&&<IslandRetail sound={sound} key={panel} lowQuality={lowQuality} facility={panel==='retailFurniture'?'facility-furniture':'facility-grocery'} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onPurchase={actInRetail} onBack={closeFacility}/>}
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
-      {panel==='park'&&state&&<IslandPocketPark hotelGuest={parkTour?.inside?parkTour.guest:undefined} onHotelVisit={completeHotelPark} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
+      {panel==='park'&&state&&<IslandPocketPark hotelSightseeing={parkTour?undefined:hotelSightseeing} hotelGuest={parkTour?.inside?parkTour.guest:undefined} onHotelVisit={completeHotelPark} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&!touringStudio&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
       {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onPlantDonate={makePlantDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
