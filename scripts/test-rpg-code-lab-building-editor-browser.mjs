@@ -16,7 +16,6 @@ function Fixture(){
  const [report,setReport]=useState();
  useEffect(()=>{const timer=setInterval(()=>{sim.tick();setReport(sim.report);},55);return ()=>clearInterval(timer);},[sim]);
  const send=action=>{window.lastAction=action;sim.send(action);setReport(sim.report);};
- useEffect(()=>{window.closeCourse=()=>send({type:'code-lab',command:'course-close',course:sim.world.codeLabCourse?.id});},[sim]);
  useEffect(()=>{window.report=report;},[report]);
  return <CodeLab languageMode="JAPANESE" world={sim.world} selfId="qa" peerRoom={false} roomAcceptsSubmissions={false}
   report={report} send={send} onClose={()=>{}} renderWorld={()=> <div style={{padding:20}}>QA playfield</div>}/>;
@@ -81,8 +80,8 @@ try{
    await page.screenshot({path:join(output,'course-building-publish-'+(mobile?'portrait':'desktop')+'.png')});
    await btn('ルームで公開').click();
    assert.deepEqual(await page.evaluate(()=>[window.lastAction.command,window.lastAction.mode,window.lastAction.materials]),['course-publish','coop','infinite']);
-   await page.evaluate(()=>window.closeCourse());
-   await btn('閉じる').click();
+   await page.reload();
+   await btn('ワールド').click();
    await run('lab.gameStart(45);\nlab.goal(lab.worldXYZ(31, -28, 0));');
    await page.waitForFunction(()=>window.report?.game?.goal&&!window.report?.game?.building);
    await btn('共同ゲーム').click();
