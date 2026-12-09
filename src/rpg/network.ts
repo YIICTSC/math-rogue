@@ -1,3 +1,6 @@
+import {applyOnlineBuildAction,isOnlineBuildActionType,prepareOnlineBuildWorld} from './createMode2/onlineBuildAuthority';
+import {advanceOnlineRoom,applyOnlineRoomEvent,createOnlineRoomLifecycle,inspectOnlineRoom,readOnlineRoomTitle,type OnlineRoomEvent,type OnlineRoomState,type OnlineRoomSummary} from './createMode2/onlineRoomLifecycle';
+import type {OnlinePublicationV1} from './createMode2/onlinePublication';
 import {DedicatedConnection} from '../services/dedicatedConnection';
 import { canReceiveLabSubmissions, codeLabReport, codeLabSubmissionCopies, readControllerCopy, readLabSubmissionCopy,
   restoreCodeLab, restoreControllerPrograms, restoreLabSubmissions, saveControllerPrograms, suspendCodeLabPlayer,
@@ -135,7 +138,7 @@ export class RpgRoom {
     return true;
   }
   sendDungeonEvent(event: P2PEvent, target?: string): boolean {
-    if (this.closed) return false;
+    if (this.closed||this.publishedBuild||this.guestBuild) return false;
     if(this.serverConnection)return this.serverSend({type:'dungeon-event',event,target});
     if (this.host) return this.relayDungeon(this.selfId,event,target);
     const conn=this.connections.get('host');
@@ -453,6 +456,85 @@ export class RpgRoom {
     this.listenAsPeerHost(peer);
   }
 
+  /** Published building-only projects use explicit Peer room authority. */
+  async createPublishedBuildRoom(input:{scenario:unknown;publication:unknown},name:string,setup?:RpgAdventureSetup){
+    if(this.closed||this.world||this.peer||this.publishedBuildOpening)throw new Error('公開用の建築ワールドを開けませんでした。');
+    const prepared=prepareOnlineBuildWorld(input.scenario,input.publication,setup);
+    if(!prepared)throw new Error('公開用の建築ワールドを開けませんでした。');
+    this.publishedBuildOpening=true;
+    const {world,publication}=prepared;
+    try{
+      this.transport='host';this.host=true;this.code=createHostRoomCode();
+      const peer=await this.open('learning-rogue-rpg-'+this.code);
+      this.selfId=peer.id;world.hostId=this.selfId;
+      const lifecycle=createOnlineRoomLifecycle(publication.seating,this.selfId,40,Date.now(),publication.title);
+      if(this.closed||!lifecycle||!addPlayer(world,this.selfId,name))throw new Error('開始地点を確保できませんでした。');
+      this.world=world;
+      this.publishedBuild={policy:publication.actionPolicy,lifecycle};
+      this.listenAsPeerHost(peer);
+    }catch(error){this.close(false);throw error;}
+    finally{this.publishedBuildOpening=false;}
+  }
+
+  private publishedBuildOpening=false;
+  private publishedBuild?:{policy:OnlinePublicationV1['actionPolicy'];lifecycle:OnlineRoomState};
+  private guestBuild?:{summary:OnlineRoomSummary;ready:boolean};
+  get publishedBuildStatus():OnlineRoomSummary|undefined{
+    return this.publishedBuild?inspectOnlineRoom(this.publishedBuild.lifecycle,Date.now()):this.guestBuild?.summary;
+  }
+  get publishedBuildTitle():string|undefined{
+    return this.publishedBuild?.lifecycle.title??readOnlineRoomTitle(this.guestBuild?.summary.title);
+  }
+  get publishedBuildReady(){
+    return this.publishedBuild?.lifecycle.occupants.find(s=>s.id===this.selfId)?.ready??this.guestBuild?.ready??false;
+  }
+  private editPublishedBuild(event:OnlineRoomEvent){
+    const room=this.publishedBuild;
+    if(!room)return undefined;
+    const result=applyOnlineRoomEvent(room.lifecycle,event,Math.max(Date.now(),room.lifecycle.checkedAt));
+    room.lifecycle=result.state;
+    return result;
+  }
+  private pushPublishedBuildStatus(){
+    const room=this.publishedBuild;
+    if(!room)return;
+    const summary=inspectOnlineRoom(room.lifecycle);
+    for(const conn of this.connections.values()){
+      if(!conn.open||!this.admittedPeers.has(conn))continue;
+      const seat=room.lifecycle.occupants.find(s=>s.connected&&s.id===conn.peer);
+      if(seat)conn.send({type:'published-build-status',summary,ready:seat.ready});
+    }
+    this.emit();
+  }
+  private setSeatReady(id:string,ready:boolean){
+    if(this.publishedBuild?.lifecycle.occupants.find(s=>s.id===id)?.ready===ready)return true;
+    if(!this.editPublishedBuild({type:'ready',id,ready})?.ok)return false;
+    this.pushPublishedBuildStatus();return true;
+  }
+  setPublishedBuildReady(ready:boolean){
+    if(this.closed||typeof ready!=='boolean'||this.publishedBuildStatus?.phase!=='lobby'||!this.world?.players[this.selfId])return false;
+    if(this.publishedBuild)return this.setSeatReady(this.selfId,ready);
+    const conn=this.connections.get('host');
+    if(!this.guestBuild||!conn?.open)return false;
+    conn.send({type:'published-build-ready',ready});return true;
+  }
+  private publishedBuildAction(id:string,action:Action){
+    const room=this.publishedBuild,world=this.world;
+    if(!room||!world)return false;
+    if(action.type==='rpg-start'){
+      if(world.started||world.ended||id!==this.selfId)return false;
+      const before=room.lifecycle;
+      const started=this.editPublishedBuild({type:'start',id});
+      if(!started?.ok||!applyAction(world,id,action)){
+        if(started?.ok)room.lifecycle=before;
+        return false;
+      }
+      this.pushPublishedBuildStatus();return true;
+    }
+    const seat=room.lifecycle.occupants.find(s=>s.connected&&s.role==='player'&&s.id===id);
+    return room.lifecycle.phase==='playing'&&!!seat&&applyOnlineBuildAction(world,room.policy,id,action);
+  }
+
   /** Peer-hosted only; the manifest stays local, and only the fresh room syncs. */
   async createCreativeScenario(input:unknown,name:string,setup?:RpgAdventureSetup){
     const world=buildCreativeScenarioWorld(input,normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined);
@@ -521,9 +603,21 @@ export class RpgRoom {
     const atlasWriters=new Map<string,EarthChunkWriter>();
     const announcedAtlasCenters=new Map<string,string>();
     const deltas=new WorldDeltaWriter();
+    const denyBuildJoin=(conn:DataConnection)=>{
+      const summary=this.publishedBuildStatus;
+      if(!summary||summary.admission!=='none')return false;
+      conn.send({type:'error',message:summary.status==='full'?'部屋が満員です。':'この建築ワールドは新しく参加できません。'});
+      setTimeout(()=>conn.close(),300);
+      return true;
+    };
     const admitPlayer=(id:string,name:string)=>{
       const world=this.world;
-      if(!world||!addPlayer(world,id,name))return false;
+      if(!world)return false;
+      const room=this.publishedBuild,old=room?.lifecycle;
+      const seat=room?this.editPublishedBuild({type:'join',id}):undefined;
+      if(room&&(!seat?.ok||seat.outcome==='resumed')){if(seat?.ok&&old)room.lifecycle=old;return false;}
+      if(!addPlayer(world,id,name)){if(room&&old)room.lifecycle=old;return false;}
+      if(seat?.ok&&seat.outcome==='joined-spectator')world.players[id].spectator=true;
       if(world.earthProject){
         const host=world.players[this.selfId],guest=world.players[id];
         if(!host?.position3D){removePlayer(world,id);return false;}
@@ -552,7 +646,8 @@ export class RpgRoom {
     const init=(conn:DataConnection)=>{
       const world=this.world;
       if(!world)return;
-      conn.send({type:'init',world:{...world,tiles:world.tiles.join(',')}});
+      const build=this.publishedBuild;
+      conn.send({type:'init',world:{...world,tiles:world.tiles.join(',')},...(build?{publishedBuild:inspectOnlineRoom(build.lifecycle),ready:build.lifecycle.occupants.find(s=>s.id===conn.peer)?.ready??false}:{})});
       sent.set(conn.peer,world.revision);
       const center=atlasCenter(conn.peer);
       if(center)announcedAtlasCenters.set(conn.peer,center);
@@ -585,13 +680,14 @@ export class RpgRoom {
         admitted=true;
         this.admittedPeers.add(conn);
         init(conn);
-        this.emit();
+        if(this.publishedBuild)this.pushPublishedBuildStatus();else this.emit();
       };
       conn.on("data", async (raw: unknown) => {
         if (!raw || typeof raw !== "object" || !this.world || this.closed || left) return;
+        if(this.publishedBuild&&(!conn.open||this.connections.get(conn.peer)!==conn))return;
         const dungeonPacket = raw as {type?: string;event?: P2PEvent;target?: string};
         if (dungeonPacket.type === 'dungeon-event') {
-          if (admitted&&dungeonPacket.event) this.relayDungeon(conn.peer,dungeonPacket.event,dungeonPacket.target);
+          if (!this.publishedBuild&&admitted&&dungeonPacket.event) this.relayDungeon(conn.peer,dungeonPacket.event,dungeonPacket.target);
           return;
         }
         const data = raw as {
@@ -602,6 +698,8 @@ export class RpgRoom {
           earthWorld?:number;
           earthAtlas?:number;
           creativeScenario?:number;
+          createBuild?:number;
+          ready?:unknown;
           admission?: string;
           profile?: unknown;
           credential?:unknown;
@@ -609,7 +707,7 @@ export class RpgRoom {
         };
         if(data.type==='hello'||data.type==='resume'){
           if(admitted||checkingIdentity)return;
-          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1||this.world.earthProject&&data.earthAtlas!==2||this.world.creativeScenario&&data.creativeScenario!==1){
+          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1||this.world.earthProject&&data.earthAtlas!==2||this.world.creativeScenario&&data.creativeScenario!==1||this.publishedBuild&&data.createBuild!==1){
             conn.send({type:'error',message:'同じバージョンのRPGオンラインで参加してください。'});
             return;
           }
@@ -626,6 +724,13 @@ export class RpgRoom {
             conn.send({type:'error',message:'参加者の状態を復元できませんでした。'});
             return;
           }
+          if(this.publishedBuild&&!this.world.players[conn.peer]){
+            const seat=this.editPublishedBuild({type:'join',id:conn.peer});
+            if(!seat?.ok||seat.outcome!=='resumed'){
+              conn.send({type:'error',message:'参加者の状態を復元できませんでした。'});
+              return;
+            }
+          }
           if(!this.world.players[conn.peer]&&saved){
             this.world.players[conn.peer]=saved.player;
             this.world.revision++;
@@ -639,8 +744,19 @@ export class RpgRoom {
           left=true;
           this.admittedPeers.delete(conn);
           this.peerReservations.delete(conn.peer);
+          this.editPublishedBuild({type:'leave',id:conn.peer});
           removePlayer(this.world,conn.peer);
-          this.emit();
+          if(this.publishedBuild){conn.send({type:'published-build-left'});this.pushPublishedBuildStatus();}
+          else this.emit();
+          return;
+        }
+        if(data.type==='published-build-ready'){
+          if(this.publishedBuild&&admitted&&typeof data.ready==='boolean'){
+            const now=Date.now(),rate=this.commands.get(conn.peer);
+            if(!rate||now-rate.time>1000)this.commands.set(conn.peer,{time:now,count:1});
+            else if(++rate.count>24)return;
+            this.setSeatReady(conn.peer,data.ready);
+          }
           return;
         }
         if (
@@ -655,9 +771,11 @@ export class RpgRoom {
             setTimeout(() => conn.close(), 300);
             return;
           }
+          if(denyBuildJoin(conn))return;
           const name = data.name.trim().slice(0, 16) || "冒険者";
           if (data.admission === "prepare") {
-            if (!this.world.setup) {
+            const setup=this.publishedBuild?normalizeRpgAdventureSetup({}):this.world.setup;
+            if (!setup) {
               conn.send({
                 type: "error",
                 message: "ホストの冒険設定を受け取れませんでした。",
@@ -670,7 +788,8 @@ export class RpgRoom {
             }, 5 * 60 * 1000);
             conn.send({
               type: "lobby",
-              setup: this.world.setup,
+              setup,
+              ...(this.publishedBuild?{publishedBuild:inspectOnlineRoom(this.publishedBuild.lifecycle)}:{}),
             });
             return;
           }
@@ -682,7 +801,7 @@ export class RpgRoom {
         } else if (
           data.type === "enter" &&
           this.pendingInviteNames.has(conn.peer) &&
-          isNativeProfile(data.profile)
+          (this.publishedBuild ? data.profile===undefined : isNativeProfile(data.profile))
         ) {
           clearTimeout(handshake);
           if (this.world.ended) {
@@ -692,16 +811,19 @@ export class RpgRoom {
             return;
           }
           const name = this.pendingInviteNames.get(conn.peer)!;
+          if(denyBuildJoin(conn))return;
           if (!admitPlayer(conn.peer, name)) {
             conn.send({ type: "error", message: "部屋が満員です。" });
             return;
           }
           this.pendingInviteNames.delete(conn.peer);
           const participant = this.world.players[conn.peer];
-          participant.profile = data.profile;
-          participant.hp = data.profile.hp;
-          participant.maxHp = data.profile.maxHp;
-          participant.gold = data.profile.gold;
+          if(!this.publishedBuild&&isNativeProfile(data.profile)){
+            participant.profile = data.profile;
+            participant.hp = data.profile.hp;
+            participant.maxHp = data.profile.maxHp;
+            participant.gold = data.profile.gold;
+          }
           admit();
         } else if(data.type==='state-resync'&&admitted&&this.world.players[conn.peer]) {
           sent.delete(conn.peer);
@@ -718,6 +840,7 @@ export class RpgRoom {
           if (!rate || now - rate.time > 1000)
             this.commands.set(conn.peer, { time: now, count: 1 });
           else if (++rate.count > 24) return;
+          if(this.publishedBuild){if(this.publishedBuildAction(conn.peer,data.action))this.emit();return;}
           if(data.action.type==='code-lab'&&data.action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
           if(data.action.type==='voxel-earth-warp'&&this.world.earthProject){void this.goToEarth(data.action.x,data.action.z,conn.peer).catch(()=>{});return;}
           if (applyAction(this.world, conn.peer, data.action)) this.emit();
@@ -735,15 +858,16 @@ export class RpgRoom {
         this.commands.delete(conn.peer);
         if (this.world&&admitted&&!left&&!this.closed) {
           const player=this.world.players[conn.peer];
-          if(player&&this.world.started&&!this.world.ended){
+          if(player&&(this.world.started||this.publishedBuild)&&!this.world.ended){
             const now=Date.now();
             suspendCodeLabPlayer(this.world,conn.peer,now);
             const resume=structuredClone(player);
             delete resume.duelId;delete resume.dungeonId;resume.team=null;
             this.peerReservations.set(conn.peer,{player:resume,expires:now+PEER_REJOIN_MS});
           }
+          this.editPublishedBuild({type:'disconnect',id:conn.peer});
           removePlayer(this.world, conn.peer);
-          this.emit();
+          if(this.publishedBuild)this.pushPublishedBuildStatus();else this.emit();
         }
       };
       conn.on("close", drop);
@@ -768,6 +892,12 @@ export class RpgRoom {
       if (!this.world) return;
       this.centerAtlas();
       for(const [id,entry] of this.peerReservations)if(entry.expires<Date.now())this.peerReservations.delete(id);
+      if(this.publishedBuild){
+        const before=this.publishedBuild.lifecycle;
+        const next=advanceOnlineRoom(before,Date.now());
+        this.publishedBuild.lifecycle=next;
+        if(next.occupants.length!==before.occupants.length)this.pushPublishedBuildStatus();
+      }
       advanceWorld(this.world);
       this.publishCodeLab(codeLabReport(this.world,this.selfId));
       for(const conn of this.connections.values()){
@@ -866,12 +996,12 @@ export class RpgRoom {
         else if(!resume)this.status('ホストとの接続が途切れました。');
       };
       conn.on('open',()=>conn.send(resume
-        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,seed:this.world?.seed,credential:this.peerSecret}
-        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
+        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,createBuild:1,seed:this.world?.seed,credential:this.peerSecret}
+        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,createBuild:1,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;
-        const data=raw as {type:string;world?:WireWorld;setup?:unknown;message?:string};
+        const data=raw as {type:string;world?:WireWorld;setup?:unknown;message?:string;publishedBuild?:OnlineRoomSummary;summary?:OnlineRoomSummary;ready?:boolean};
         if(data.type==='error'){
           const error=new Error(data.message??'通信エラー');
           finish(error);
@@ -882,6 +1012,7 @@ export class RpgRoom {
         if(data.type==='lobby'&&onSetup){
           const setup=normalizeRpgAdventureSetup(data.setup);
           if(!setup){finish(new Error('ホストの冒険設定を読み込めませんでした。'));return;}
+          if(data.publishedBuild)this.guestBuild={summary:data.publishedBuild,ready:false};
           onSetup(setup);finish();return;
         }
         if(data.type==='init'){
@@ -890,6 +1021,7 @@ export class RpgRoom {
           }
           const current=this.world;
           this.world=unpackWorld(data.world);
+          this.guestBuild=data.publishedBuild?{summary:data.publishedBuild,ready:data.ready===true}:undefined;
           this.setPeerLabScope(current,this.world);
           this.publishCodeLab(undefined);
           active=true;
@@ -899,6 +1031,10 @@ export class RpgRoom {
           return;
         }
         if(!active)return;
+        if(data.type==='published-build-status'){
+          if(this.guestBuild&&data.summary){this.guestBuild={summary:data.summary,ready:data.ready===true};this.emit();}
+          return;
+        }
         if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data)||this.receiveLabCopy(data)||this.receiveAtlas(data))return;
         this.receiveSharedWorld(data,()=>conn.send({type:'state-resync'}));
       });
@@ -916,7 +1052,7 @@ export class RpgRoom {
     const priority=substitute&&candidates.includes(substitute)?substitute:undefined;
     // Custom rules stay with the original authority; a guest may reconnect but
     // cannot take over the room from an independently modified replica.
-    const rank=snapshot.creativeScenario?-1:candidates.indexOf(this.selfId), started=Date.now();
+    const rank=snapshot.creativeScenario||this.guestBuild?-1:candidates.indexOf(this.selfId), started=Date.now();
     this.reconnecting=true;
     this.status('接続を復旧しています。');
     try {
@@ -972,10 +1108,10 @@ export class RpgRoom {
   enterWorld(profile: NativeProfile) {
     if (this.closed) return;
     if(this.serverConnection){this.serverSend({type:'enter',profile});return;}
-    this.connections.get("host")?.send({ type: "enter", profile });
+    this.connections.get("host")?.send(this.guestBuild?{type:"enter"}:{type:"enter",profile});
   }
   setSpectator(enabled: boolean) {
-    if (this.closed || !this.host || !this.world || this.world.started) return;
+    if (this.closed || !this.host || !this.world || this.world.started || this.publishedBuild) return;
     if (this.serverConnection) { this.serverSend({ type: 'spectator', enabled }); return; }
     if (setSpectator(this.world, this.selfId, enabled)) this.emit();
   }
@@ -998,6 +1134,14 @@ export class RpgRoom {
   send(action: Action) {
     if (this.closed) return;
     if(this.serverConnection){this.serverSend({type:'action',action});return;}
+    if(this.guestBuild&&(!this.world||!isOnlineBuildActionType(action.type)))return;
+    if(this.host&&this.publishedBuild){
+      const changed=this.publishedBuildAction(this.selfId,action);
+      if(action.type==='rpg-start'){
+        if(!changed)this.status('必要な人数がそろい、全員が準備できたら開始できます。');
+      }else if(changed)this.emit();
+      return;
+    }
     if(action.type==='code-lab'&&this.world){
       if(action.command==='submit'&&!canReceiveLabSubmissions(this.world))return;
       if(action.command==='controller-start'||action.command==='controller-export'){
@@ -1015,23 +1159,41 @@ export class RpgRoom {
   }
   close(results = true) {
     if (this.closed) return;
-    if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
+    if (results && !this.publishedBuild && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
       packet => sendFinalResult([...this.connections.values()].filter(conn=>this.admittedPeers.has(conn)), packet, true))) return;
+    const publishedGuest=!!this.guestBuild;
     this.closed = true;
+    this.publishedBuild=undefined;this.guestBuild=undefined;
     clearTimeout(this.atlasTimer);
     this.atlas?.close();
     this.receivedAtlas=undefined;
     const host=this.connections.get('host');
-    if(!this.host&&host?.open)host.send({type:'leave'});
+    const deferPeerClose=publishedGuest&&!this.host&&!!host?.open;
+    if(deferPeerClose&&host){
+      // Let the authority release the seat before tearing down the only channel
+      // that carries the explicit leave. A lost packet still has a short bound.
+      const peer=this.peer;
+      const release=()=>{
+        clearTimeout(deadline);
+        host.off('data',ack);host.off('close',release);
+        host.close();peer?.destroy();
+      };
+      const ack=(raw:unknown)=>{
+        if(raw&&typeof raw==='object'&&(raw as {type?:unknown}).type==='published-build-left')release();
+      };
+      const deadline=setTimeout(release,500);
+      host.on('data',ack);host.on('close',release);
+      host.send({type:'leave'});
+    }else if(!this.host&&host?.open)host.send({type:'leave'});
     this.hostingCandidate?.destroy();this.hostingCandidate=null;
     this.serverConnection?.close();
     this.serverSocket?.close();this.serverSocket=null;
     if (this.timer) clearInterval(this.timer);
-    this.connections.forEach((c) => c.close());
+    this.connections.forEach((c)=>{if(!deferPeerClose||c!==host)c.close();});
     this.connections.clear();
     this.pendingInviteNames.clear();
     this.peerReservations.clear();
-    this.peer?.destroy();
+    if(!deferPeerClose)this.peer?.destroy();
     this.world = null;
     this.heroAssets.clear();this.residentAssets.clear();
     this.labControllerCopies.clear();this.labSubmissionCopies.clear();

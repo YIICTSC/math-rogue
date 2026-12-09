@@ -15,7 +15,7 @@ import {prepareCraftedFirstStrike,craftedFirstStrikeActive,consumeCraftedFirstSt
 import {golfInviteCode} from './mini-games/gakuro-golf/invite';
 import type {RpgWorldSave} from './rpg/worldSave';
 import type {EarthDraft} from './rpg/earthWorld/atlas';
-import type {CreativeScenarioV1} from './rpg/creativeScenario';
+import type {CreativeLaunchInput} from './rpg/createMode2/onlineBuildLaunch';
 import type {RpgStartIntent} from './rpg/creative';
 import {homeBattleBonus,applyHomeBattleBonus} from './rpg/furnitureBenefits';
 import RpgHeroSelection from "./rpg/HeroSelection";
@@ -1709,7 +1709,7 @@ const App: React.FC = () => {
     const rpgStarterRelicRef=useRef<Relic|null>(null);
     const rpgCustomHeroRef=useRef<import("./rpg/customHero").CustomHero|null>(null);
     const rpgEditingProblemsRef=useRef(false);
-    const [rpgCreativeScenario,setRpgCreativeScenario]=useState<CreativeScenarioV1>();
+    const [rpgCreativeScenario,setRpgCreativeScenario]=useState<CreativeLaunchInput>();
     const [rpgStartIntent,setRpgStartIntent]=useState<RpgStartIntent>('solo');
     const [earthDraft,setEarthDraft]=useState<EarthDraft>();
     const [localEarthDraft,setLocalEarthDraft]=useState<LocalEarthDraft>();
