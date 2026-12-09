@@ -1,6 +1,6 @@
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {Clock3,Music2,Shirt} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
@@ -12,6 +12,9 @@ import {CLOTHES_NAME,LOOKS,LOOK_IDS,SEASON_LOOKS,type Look} from './islandClothe
 import {clothesQuote,clothesRound,type ClothesResult,type ClothesChoice} from './islandClothesActions';
 import './islandMuseumDinosaur.css';
 import './islandClothes.css';
+import {isBlankDesign,loadIslandDesign} from './islandDesignCanvasData';
+import {loadWearableDesigns,updateWearableDesigns,wearableAppearance,wearableKey,WEARABLE_EVENT,type WearableAction,type WearableRecord,type WearableResult} from './islandWearableDesignData';
+import {wearableSwatch} from './islandWearableDesignSvg';
 const keys:Record<string,readonly [number,number]>={KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1]};
 
 export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
@@ -27,6 +30,35 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
  const [choice,setChoice]=useState<ClothesChoice>(),[notice,setNotice]=useState<ClothesResult>();
  const draft=choice?.key===round.key&&round.open&&active===1&&!paused?choice:undefined;
  const preview=draft?(draft.look==='none'?undefined:draft.look):wear;
+ const key=wearableKey(state);
+ const readDesign=():WearableRecord=>{try{return loadWearableDesigns(window.localStorage,state);}catch{return {code:'unavailable',raw:null,designs:{patterns:{},umbrellaOpen:false}};}};
+ const [design,setDesign]=useState(()=>({key,record:readDesign()})),[designNotice,setDesignNotice]=useState<WearableResult['code']>();
+ const [tryUmbrella,setTryUmbrella]=useState(false);
+ const record=design.key===key?design.record:readDesign();
+ const visual=wearableAppearance(record.designs,preview);
+ const umbrellaPreview=active===1&&(tryUmbrella||visual.umbrella);
+ const source=useMemo(()=>{try{return loadIslandDesign(window.localStorage,state);}catch{return undefined;}},[key,record.raw,active]);
+ const canCopy=source?.code==='loaded'&&!isBlankDesign(source.pixels);
+ const canEdit=round.open&&active===1&&!paused&&record.code!=='damaged'&&record.code!=='unavailable';
+ const ownedPreview=preview&&wardrobe?.owned.includes(preview)?preview:undefined;
+ const changeDesign=(action:WearableAction)=>{
+  if(!canEdit||(action.kind!=='umbrella'&&action.target!=='umbrella'&&!wardrobe?.owned.includes(action.target)))return;
+  let res:WearableResult;
+  try{res=updateWearableDesigns(window.localStorage,state,record.raw,action);}catch{res={code:'save-failed'};}
+  setDesignNotice(res.code);
+  if('record' in res){setDesign({key,record:res.record});window.dispatchEvent(new Event(WEARABLE_EVENT));}
+ };
+ const designStatus:Record<WearableResult['code'],string>={
+  applied:L('保存済みの絵を写しました。','Copied the saved design.','ほぞんした えを うつしたよ。'),
+  removed:L('模様を外しました。','Removed the pattern.','もようを はずしたよ。'),
+  opened:L('島で傘をさします。','Carry an open umbrella outdoors.','しまでは かさを さすよ。'),
+  closed:L('傘をしまいました。','Umbrella put away.','かさを しまったよ。'),
+  'no-design':L('先にマイデザインを保存してください。','Save a drawing in My Design first.','マイデザインで えを ほぞんしてね。'),
+  stale:L('別の画面で更新されました。入店し直してください。','Another tab changed the pattern. Reopen the shop.','べつの がめんで かわったよ。はいりなおしてね。'),
+  damaged:L('元の記録を読み込めません。上書きはしていません。','The record could not be read. Nothing was overwritten.','もとの きろくは うわがきしていないよ。'),
+  unavailable:L('この端末では保存できません。','Saving is unavailable on this device.','この たんまつでは ほぞんできないよ。'),
+  'save-failed':L('保存できませんでした。服と傘は変更していません。','Could not save. Your outfit and umbrella did not change.','ほぞん できなかったよ。ふくと かさは そのままだよ。')
+ };
  const name=(id:Look|'none')=>id==='none'?L('外す','Remove','はずす'):LOOKS[id].names[lang];
  const status:Record<ClothesResult,string>={
   bought:L('購入して身につけました。','Purchased and equipped.','かって みにつけたよ。'),
@@ -40,7 +72,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
   unavailable:L('今は試着できません。','Fitting is unavailable.','いまは しちゃく できないよ。'),
   'save-failed':L('保存できませんでした。服もコインも変更していません。','Save failed. Your clothes and coins did not change.','ほぞん できなかったよ。ふくも コインも そのまま。'),
  };
- useEffect(()=>{setChoice(undefined);setNotice(undefined);},[active,paused,round.open]);
+ useEffect(()=>{setChoice(undefined);setNotice(undefined);setTryUmbrella(false);},[active,paused,round.open]);
  function choose(look:Look|'none'){setChoice(clothesQuote(state,look));setNotice(undefined);}
  function apply(){
   if(!draft)return;
@@ -84,13 +116,19 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
 
  return <section className="island-dino-wing island-camp island-clothes" data-island-clothes data-clothes-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-clothes-station={active}>
   <div className="island-dino-stage"><b>{CLOTHES_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="clothes" avatar={state.avatar} wear={state.wardrobe?.wear} look={preview} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="clothes" avatar={state.avatar} wear={state.wardrobe?.wear} look={preview} lookPattern={visual.pattern} umbrella={umbrellaPreview} umbrellaPattern={visual.umbrellaPattern} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
     label={L('鏡と洋服棚のある3D店内','3D outfit shop and fitting mirror','かがみと ふくの たなが ある おみせ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('洋服店の平面図','Outfit shop floor plan','ようふくやの ちず')}>
      <rect width="350" height="270" rx="14" fill="#edc4a6"/>
      {[1,3,5].map((x,i)=><g key={x}><rect x={x*50} y={46} width="50" height="57" rx="8" fill={active===i?'#f3cd78':'#51747b'}/><text x={x*50+25} y={81} textAnchor="middle" fill={active===i?'#3e3022':'#fff7e3'}>{i===1?'◇':'▤'}</text></g>)}
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*45+23}/>
      {preview&&<rect data-clothes-fallback-wear={preview} x={point.x*50+33} y={point.z*45+24} width="11" height="7" rx="2" stroke={LOOKS[preview].trim} fill={LOOKS[preview].tone}/>}
+     {visual.pattern&&<image data-clothes-fallback-pattern href={wearableSwatch(visual.pattern)} x={point.x*50+35} y={point.z*45+25} width="7" height="5"/>}
+     {umbrellaPreview&&<g data-clothes-fallback-umbrella transform={`translate(${point.x*50+26},${point.z*45+7})`}>
+      <path d="M5 -1V16q0 4-3 4" fill="none" stroke="#634637" strokeWidth="2"/>
+      <path d="M-15 0Q0-20 15 0Z" fill={visual.umbrellaPattern?'#fff0c9':'#608ea6'} stroke="#526b78"/>
+      {visual.umbrellaPattern&&<image data-clothes-fallback-umbrella-pattern href={wearableSwatch(visual.umbrellaPattern)} x="-7" y="-8" width="14" height="7"/>}
+     </g>}
     </svg>}/>
    <IslandStick disabled={paused} label={L('洋服店を歩く','Walk around the outfit shop','ようふくてんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
@@ -113,6 +151,23 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
      <button type="button" data-clothes-confirm onClick={apply}>{draft.price?L('購入して着る','Buy and wear','かって きる'):L('この姿にする','Apply this look','この すがたに する')}</button>
      <button type="button" data-clothes-cancel onClick={()=>{setChoice(undefined);setNotice(undefined);}}>{L('試着をやめる','Cancel preview','しちゃくを やめる')}</button>
     </div>}
+    <section className="island-clothes-design" data-clothes-design-controls>
+     <h4>{L('服と傘のマイデザイン','My Design: outfit and umbrella','ふくと かさの マイデザイン')}</h4>
+     <p>{L('保存済みの絵をコピーします。','Copies the saved drawing.','ほぞんした えを コピーするよ。')}</p>
+     {ownedPreview?<div className="clothes-picks" data-clothes-design-target={ownedPreview}>
+      <strong>{name(ownedPreview)}</strong>
+      <button type="button" data-clothes-design-apply={ownedPreview} disabled={!canEdit||!canCopy} onClick={()=>changeDesign({kind:'apply',target:ownedPreview,expectedDesign:source?.raw??null})}>{L('模様をつける','Apply pattern','もようを つける')}</button>
+      <button type="button" data-clothes-design-remove={ownedPreview} disabled={!canEdit||!visual.pattern} onClick={()=>changeDesign({kind:'remove',target:ownedPreview})}>{L('模様を外す','Remove pattern','もようを はずす')}</button>
+     </div>:<p>{L('持っている服を試着すると、模様をつけられます。','Try on an owned outfit to apply a pattern.','もっている ふくに もようを つけられるよ。')}</p>}
+     <div className="clothes-picks" data-clothes-design-target="umbrella">
+      <strong>{L('傘','Umbrella','かさ')}</strong>
+      <button type="button" data-clothes-umbrella-preview aria-pressed={tryUmbrella} disabled={paused} onClick={()=>setTryUmbrella(v=>!v)}>{L('傘を試す','Preview umbrella','かさを ためす')}</button>
+      <button type="button" data-clothes-design-apply="umbrella" disabled={!canEdit||!canCopy} onClick={()=>changeDesign({kind:'apply',target:'umbrella',expectedDesign:source?.raw??null})}>{L('傘に模様をつける','Pattern the umbrella','かさに もようを つける')}</button>
+      <button type="button" data-clothes-design-remove="umbrella" disabled={!canEdit||!visual.umbrellaPattern} onClick={()=>changeDesign({kind:'remove',target:'umbrella'})}>{L('傘の模様を外す','Remove umbrella pattern','かさの もようを はずす')}</button>
+      <button type="button" data-clothes-umbrella-toggle aria-pressed={visual.umbrella} disabled={!canEdit} onClick={()=>{setTryUmbrella(false);changeDesign({kind:'umbrella',open:!visual.umbrella});}}>{visual.umbrella?L('傘をしまう','Put away umbrella','かさを しまう'):L('島で傘をさす','Carry umbrella outdoors','しまでは かさを さす')}</button>
+     </div>
+     <p role="status" data-clothes-design-status={designNotice??record.code}>{designNotice?designStatus[designNotice]:record.code==='damaged'||record.code==='unavailable'?designStatus[record.code]:!canCopy?designStatus['no-design']:''}</p>
+    </section>
    </div>
    }</IslandFacilityMenu>
 
