@@ -40,11 +40,13 @@ for(const quality of ['standard','light']){
  }
  assert(edges[0]<=edges[1]&&edges[1]<=edges[2]&&edges[2]-edges[0]<=3,'No roof seam at chunk boundary');
 }
+// Vector IDs seed paint variation, not structure/geometry or traversal.
+const structuralChunk=({paint,...chunk})=>chunk;
 const west=make('buildings:44203973',-353,-116,-128,115),westOld=await column(p,west,-140,0);
-assert.deepEqual(westOld.c,await gen(p,{...west,tags:{...west.tags,'earth:vector-id':'legacy'}},Math.floor(-140/16),0));
+assert.deepEqual(structuralChunk(westOld.c),structuralChunk(await gen(p,{...west,tags:{...west.tags,'earth:vector-id':'legacy'}},Math.floor(-140/16),0)));
 const rome=A.makeEarthProject('Rome',{lat:41.8902,lon:12.4922},1000,'standard');
 const colosseum=make('buildings:18348273',-75,-79,103,27,{height:49});
-assert.deepEqual((await column(rome,colosseum,4,0)).c,(await column(rome, {...colosseum,tags:{...colosseum.tags,'earth:vector-id':'legacy'}},4,0)).c);
+assert.deepEqual(structuralChunk((await column(rome,colosseum,4,0)).c),structuralChunk((await column(rome, {...colosseum,tags:{...colosseum.tags,'earth:vector-id':'legacy'}},4,0)).c));
 
 // Saved host stood on the erroneous former roof. No position is edited until
 // the building's authenticated loaded column and its former floor are proven.
