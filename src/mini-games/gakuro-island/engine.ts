@@ -408,6 +408,9 @@ export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-ti
 }
 
 export const ISLAND_FACILITY_NAMES={
+  'facility-villa-yuzuha':['ゆずはの花の別荘','Yuzuha’s flower villa','ゆずはの はなの べっそう'],
+  'facility-villa-mameta':['まめたの星見別荘','Mameta’s stargazing villa','まめたの ほしみ べっそう'],
+  'facility-villa-shion':['しおんの海辺の別荘','Shion’s seaside villa','しおんの うみべの べっそう'],
   'facility-clinic':['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ'],
   'facility-museum':['島の博物館','Island Museum','しまの はくぶつかん'],
   'facility-greenhouse':['島の温室','Island Greenhouse','しまの おんしつ'],

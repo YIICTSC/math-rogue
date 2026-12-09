@@ -3,6 +3,9 @@ export type ExteriorShape='ball'|'cube'|'cyl'|'cone'|'flat'|'roof';
 export type ExteriorAdd=(shape:ExteriorShape,hex:string|number,x:number,y:number,z:number,sx:number,sy:number,sz:number,rx?:number,ry?:number,rz?:number)=>void;
 type Facade=readonly[number,number,'gable'|'arched'|'hip'|'flat'|'dome'|'open'];
 export const FACADES={
+ 'facility-villa-yuzuha':[1.10,.85,'gable'],
+ 'facility-villa-mameta':[1.16,.96,'hip'],
+ 'facility-villa-shion':[1.23,.84,'flat'],
  'facility-clinic':[1.24,.94,'flat'],
  'facility-salon':[1.18,.93,'arched'],
  'facility-clothes':[1.34,.87,'hip'],
@@ -47,6 +50,19 @@ export function addFacilityArchitecture(add:ExteriorAdd,id:string,skin:{wall:str
  };
  const object=(x:number,y:number,z:number,r:number,c:string)=>add('ball',c,x,y,z,r,r,.05);
  switch(id){
+  case 'facility-villa-yuzuha':
+   for(const x of [-.47,.45]){
+    add('cyl','#ad7c58',x,.117,.56,.22,.18,.20);
+    for(const dx of [-.07,.08])add('ball','#ed9db5',x+dx,.259,.56,.14,.17,.135);
+   }
+   display(-.36,.55,.51,.30,.30,'#f6dfb5');break;
+  case 'facility-villa-mameta':
+   add('cyl','#bc946d',.47,.17,.59,.10,.29,.10);
+   add('cube','#7189b7',.47,.36,.59,.31,.105,.10,0,0,.28);
+   add('ball','#ffdc8f',0,1.02,.52,.23,.23,.08);display(-.35,.54,.51,.30,.26,'#c2d4ee');break;
+  case 'facility-villa-shion':
+   for(let i=0;i<3;i++)add('cube',i%2?'#e8dfad':'#79b7b0',0,.16-i*.05,.56+i*.09,.64,.06,.18);
+   display(-.34,.56,.51,.32,.26,'#bcdfd4');break;
   case 'facility-clinic':{
    add('cube','#eff7ea',0,.98,.523,.51,.34,.055);
    add('cube','#397e73',0,.98,.555,.33,.077,.024);
