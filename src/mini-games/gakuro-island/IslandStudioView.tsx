@@ -6,6 +6,7 @@ import type {StudioJob,StudioPlan,StudioVisit} from './islandDesignStudio.ts';
 type View={plan:StudioPlan;job:StudioJob;inside:boolean;visit:StudioVisit|null;avatar?:IslandAvatar};
 const terrain=['#9cb982','#7bb48e','#be9f73','#e2edef'],sky=['#d7efec','#f1b4a3','#384465'];
 const building=['#f7d4a9','#c6dfed','#d5e4b3'],roof=['#ba665d','#6783a0','#6c8662'];
+const lighting=['transparent','#f7b13d','#82aaf2'];
 const walls=['#f0e0bc','#91ad99','#666a86'],floors=[['#cf9e6c','#e7bf89'],['#99b5ad','#ecdfc0'],['#a5b6be','#c9d1d1']];
 const xyz=(tile:number)=>[tile%5-2,Math.floor(tile/5)-2];
 const furnitureColor=(id:string)=>({bed:'#c6ede3',lamp:'#ffdb7e',bench:'#a87955',flower:'#dc90ab',bookcase:'#926746',rack:'#a985bc',rug:'#d38191',telescope:'#637ea5',desk:'#dca163',counter:'#70a6a0',table:'#c18858'}[id]??'#92755b');
@@ -90,10 +91,12 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
   <svg aria-hidden="true" viewBox="0 0 240 156" className="island-studio-flat">
    <rect width="240" height="156" rx="12" fill={inside?floors[o.floor][1]:sky[o.time]}/>
    {inside?<><path d="M35 126V34H205" stroke={walls[o.wall]} strokeWidth="15" fill="none"/><rect x="113" y="129" width="25" height="10" rx="3" fill="#e5d487"/>
-    {Object.entries(pieces).map(([id,n])=><rect key={id} x={57+n%5*27} y={43+Math.floor(n/5)*18} rx="4" width="18" height="12" fill={furnitureColor(id)}/>)}</>:
+    {Object.entries(pieces).map(([id,n])=><rect key={id} x={57+n%5*27} y={43+Math.floor(n/5)*18} rx="4" width="18" height="12" fill={furnitureColor(id)}/>)}
+    <rect x="35" y="34" width="171" height="103" fill={lighting[o.light]} opacity=".22"/></>:
     <><ellipse cx="124" cy="130" rx="94" ry="15" fill={terrain[o.season]}/><rect x="69" y="63" width="108" height="63" rx="5" fill={building[o.exterior]}/>
      <path d={o.exterior===1?'M62 68V55h122v13z':'M56 68l67-44 66 44z'} fill={roof[o.exterior]}/><rect x="109" y="92" width="25" height="34" rx="3" fill="#896b53"/>
      {o.site===1&&<ellipse cx="194" cy="130" rx="28" ry="8" fill="#84bfce"/>}
+     {o.site===2&&[48,191].map(x=><g key={x}><path d={'M'+x+' 121v-20'} stroke="#8b6e57" strokeWidth="5"/><circle cx={x} cy="99" r="14" fill={['#bb98a7','#719d71','#b98668','#afcbd1'][o.season]}/></g>)}
      {o.garden===1?<ellipse cx="61" cy="131" rx="19" ry="6" fill="#83bbc9"/>:<path d={o.garden===2?'M122 128v14':'M47 128h19'} stroke={o.garden===2?'#c9b79d':'#cd89a1'} strokeWidth="8"/>}
      {o.weather!==0&&[22,42,67,159,184,209].map((x,i)=><path key={x} d={'M'+x+' '+(24+i*4)+'l-2 '+(o.weather===1?7:2)} stroke={o.weather===1?'#85a9bd':'white'} strokeWidth="2"/>)}</>}
    {visit&&<circle cx={65+visit.tile%5*27} cy={(inside?48:54)+Math.floor(visit.tile/5)*18} r="5" fill="#246759" stroke="white" strokeWidth="2"/>}
