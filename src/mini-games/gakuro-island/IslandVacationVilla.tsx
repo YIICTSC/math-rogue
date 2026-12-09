@@ -35,7 +35,7 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
   <header><House size={19}/><h3>{villa.name[lang]}</h3></header>
   {published&&<p data-studio-visit-climate>{L('別荘の設計：','Villa design: ','べっそうの せっけい：')}{studioClimateLabels(plan,lang).join(' · ')}</p>}
   <div ref={scene} data-villa-published={!!published} data-villa-position={visit.tile}>
-   <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
+   <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} owner={state} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
   </div>
   <div className="island-studio-row"><button type="button" aria-pressed={visit.inside} onClick={()=>setVisit(studioArrival(plan,true))}>{L('室内','Interior','しつない')}</button>
    <button type="button" aria-pressed={!visit.inside} onClick={()=>setVisit(studioArrival(plan,false))}>{L('庭を見る','Visit the garden','にわを みる')}</button>

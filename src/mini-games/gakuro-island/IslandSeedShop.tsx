@@ -72,7 +72,7 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
  },[frozen]);
  return <section className="island-dino-wing" data-island-seed-shop data-seed-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-seed-stand={index}>
   <div className="island-dino-stage"><b>{SEED_SHOP_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="seedShop" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} lowQuality={lowQuality} active={index} staffVisible={open}
+   <IslandRetailRoom3d kind="seedShop" owner={state} avatar={state.avatar} point={point} wear={state.wardrobe?.wear} lowQuality={lowQuality} active={index} staffVisible={open}
     label={L('種と苗が並ぶ3D園芸店','3D nursery with seed and plant displays','たねと なえが ならぶ 3Dのおみせ')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('園芸店の平面図','Nursery floor plan','おみせの ちず')}>
      <rect width="350" height="270" rx="12" fill="#d4ddba"/><rect x="9" y="9" width="332" height="21" rx="7" fill="#728959"/>
      {RETAIL_STANDS.map((p,i)=><g key={i}><rect x={p.x*50+2} y={p.z*45+3} width="46" height="40" rx="8" fill={i===index?'#f4c551':'#639477'}/>

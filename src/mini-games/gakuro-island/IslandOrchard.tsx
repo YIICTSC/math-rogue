@@ -77,7 +77,7 @@ export function IslandOrchard({state,lang,onAction,onBack,reward,lowQuality,cont
  return <section className="island-orchard" data-island-orchard data-orchard-position={cell.x+','+cell.z} data-orchard-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
  <div className="orchard-map">
   <strong><Sprout size={19}/>{L('こもれび果樹園','Sunbeam Orchard','こもれび かじゅえん')}</strong>
-  <IslandRetailRoom3d kind="orchard" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+  <IslandRetailRoom3d kind="orchard" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear}
    look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={guideOpen} active={site} orchard={plots} reward={reward}
    lowQuality={lowQuality} label={L('果樹と苗売り場の3D果樹園','3D orchard with fruit trees and a nursery','くだものの きと なえうりばの 3Dかじゅえん')} fallback={
   <svg className="orchard-field" viewBox="0 0 280 280" role="img" aria-label={L('果樹園の地図','Orchard map','かじゅえんの ちず')}>

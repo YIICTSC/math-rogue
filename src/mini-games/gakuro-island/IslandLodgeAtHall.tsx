@@ -140,10 +140,10 @@ export function IslandLodgeAtHall({lang,avatar,lowQuality,onSurvey,onBookmark,on
   </div>}
   {area==='reception'&&onExit&&lodgeState?<IslandWalkingFoyer kind="lodge" state={lodgeState} lang={lang}
    paused={Boolean(lodgePaused)} lowQuality={lowQuality} lobbyConcierge={concierge} lobbyDisplay={concierge?visual:null} lobbyStart={lobbyPosition.current} onLobbyPoint={p=>{lobbyPosition.current=p;setNearDesk(Math.abs(p.x-3)<.85&&p.z>=1.5&&p.z<2.7);}}
-   renderLobby={(point,map)=><IslandLodgeView scene="reception" avatar={avatar} lang={lang} theme={theme} low={lowQuality}
+   renderLobby={(point,map)=><IslandLodgeView scene="reception" avatar={avatar} owner={lodgeState} lang={lang} theme={theme} low={lowQuality}
     walk={point} fallback={map} concierge={concierge} seasonalDisplay={concierge?visual:null} showGuestbook postcardLabel={L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき')}
     label={L('主人公で歩ける島の宿のロビー','Walkable lodge reception with your protagonist','しゅじんこうで あるける しまの やど')}/>}/>:
-  <IslandLodgeView key={area} scene={area} avatar={avatar} lang={lang} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
+  <IslandLodgeView key={area} scene={area} avatar={avatar} owner={lodgeState} lang={lang} theme={theme} low={lowQuality} showGuestbook={Boolean(onExit)&&area==='reception'}
    postcardLabel={onExit&&area==='reception'?L('土産の見本：浜辺の絵はがき','Souvenir sample: seaside postcard','おみやげの みほん：はまべの えはがき'):undefined}
    label={isRoom?current.image[lang]:L('ベルを置いたミント色の受付台','Mint reception counter with a bell','ベルを おいた ミントいろの うけつけだい')}/>}
   {isRoom?<div role="status" data-island-lodge-current-theme={theme}>

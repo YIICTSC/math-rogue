@@ -5,6 +5,7 @@ import {
 } from './islandClassroomWire';
 import {CLASSROOM_MAIN_UNITS,readClassroomUnit} from './islandClassroomCatalog';
 import {nextGardenAction} from './islandSharedGarden';
+import {ISLAND_HEROES,islandAvatar,islandHeroName} from './islandHeroes';
 import {classroomMap,classNearbyDoors} from './islandClassroomMap';
 import './islandClassroomTrial.css';
 import './islandCreativeStudio.css';
@@ -43,6 +44,8 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState(resumeRoom??'');
  const [pending,setPending]=useState(false),[result,setResult]=useState(''),[team,setTeam]=useState(0);
+ // Appearance is local to this browser session; never sent with class requests or presence.
+ const [selfAvatar,setSelfAvatar]=useState(islandAvatar(undefined));
  const [tab,setTab]=useState<'plots'|'work'|'tools'|'walk'|'farm'>('plots');
  const map=useMemo(()=>view?classroomMap(view.groups):null,[view?.groups]);
  const landmarks=useMemo(()=>[
@@ -220,13 +223,19 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
    {tab==='walk'&&map&&<div className="island-classroom-card" data-classroom-walk>
     <h3>{L('みんなのクラス島','Our Class Island','みんなの クラスじま')}</h3>
     <p>{L('各班の区画と、学校・博物館・商店の目印を見て回れます。','Walk around the team plots and spot the school, museum and shop.','はんの くかくや、がっこう・はくぶつかん・しょうてんを みて まわろう。')}</p>
+    <label>{L('自分の主人公','Your protagonist','じぶんの しゅじんこう')}
+     <select data-classroom-avatar={selfAvatar} value={selfAvatar} onChange={e=>setSelfAvatar(islandAvatar(e.target.value))}>
+      <option value="islander">{L('島の住人','Islander','しまの じゅうにん')}</option>
+      {ISLAND_HEROES.map(h=><option value={h.id} key={h.id}>{islandHeroName(h.id,lang)}</option>)}
+     </select>
+    </label>
     {walk&&<p data-classroom-walkers={walk.walkers.length}>{L('いっしょに散策','Walking together','いっしょに さんさく')} <b>{walk.walkers.length}</b></p>}
     <Suspense fallback={<p role="status">{L('島を準備中…','Preparing the island…','しまを じゅんびちゅう…')}</p>}>
-     {walk?.facility?<><CampusRoom facility={{kind:walk.facility}} presence={{walkers:walk.walkers}} lang={lang} capacity={CLASS_CAP+1}
+     {walk?.facility?<><CampusRoom avatar={selfAvatar} facility={{kind:walk.facility}} presence={{walkers:walk.walkers,self:walk.self}} lang={lang} capacity={CLASS_CAP+1}
       step={(dx,dz)=>stream.current?.send({type:'walk-step',dx,dz})} exit={()=>stream.current?.send({type:'class-out'})}/>
       {walk.facility==='school'&&<button type="button" data-classroom-open-schoolwork onClick={()=>setTab('work')}>{L('教室の課題を見る','Open classroom assignments','きょうしつの かだいを みる')}</button>}
       {walk.facility==='museum'&&<ul data-classroom-museum-exhibits>{view.exhibits.map(r=><li key={r.team}>{tName(r.team)} · {displays[r.item][lang]}</li>)}</ul>}
-     </>:<><IslandWalk island={map} lang={lang} landmarks={landmarks}
+     </>:<><IslandWalk avatar={selfAvatar} island={map} lang={lang} landmarks={landmarks}
       party={subscribe?{position:self??null,walkers:walk?.walkers.filter(w=>w.seat!==walk.self)??[],
        maxPeers:CLASS_CAP,step:(x,z)=>stream.current?.send({type:'walk-step',dx:x,dz:z})}:undefined} onBack={()=>setTab('plots')}/>
       {doors.map(kind=><button key={kind} data-classroom-door={kind} onClick={()=>stream.current?.send({type:'class-door',facility:kind})} type="button">

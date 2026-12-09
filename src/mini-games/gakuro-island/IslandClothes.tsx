@@ -116,7 +116,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
 
  return <section className="island-dino-wing island-camp island-clothes" data-island-clothes data-clothes-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-clothes-station={active}>
   <div className="island-dino-stage"><b>{CLOTHES_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="clothes" avatar={state.avatar} wear={state.wardrobe?.wear} look={preview} lookPattern={visual.pattern} umbrella={umbrellaPreview} umbrellaPattern={visual.umbrellaPattern} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="clothes" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={preview} lookPattern={visual.pattern} umbrella={umbrellaPreview} umbrellaPattern={visual.umbrellaPattern} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
     label={L('鏡と洋服棚のある3D店内','3D outfit shop and fitting mirror','かがみと ふくの たなが ある おみせ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('洋服店の平面図','Outfit shop floor plan','ようふくやの ちず')}>
      <rect width="350" height="270" rx="14" fill="#edc4a6"/>

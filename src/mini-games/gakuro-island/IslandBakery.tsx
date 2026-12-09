@@ -90,7 +90,7 @@ export function IslandBakery({state,lang,lowQuality,sound,paused,onAction,onBack
  return <section className="island-bakery" data-island-bakery data-bakery-pos={cell.x+','+cell.z} data-bakery-pose={p.x.toFixed(3)+','+p.z.toFixed(3)} data-bakery-station={station??''} data-bakery-showcase={showcases?season:undefined}>
   <div className="island-bakery-map">
    <b><Cookie size={18}/> {L('朝やけパン工房','Sunrise Bakehouse','あさやけ パンこうぼう')}</b>
-   <IslandRetailRoom3d kind="bakery" point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={station?['pantry','mixer','oven'].indexOf(station):-1}
+   <IslandRetailRoom3d kind="bakery" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={station?['pantry','mixer','oven'].indexOf(station):-1}
     progress={Number(view.open)+(view.remaining===undefined?0:view.remaining===0?4:2)+(baked?8:0)+(showcases?16*(BAKERY_SHOWCASE_SEASONS.indexOf(season)+1):0)} lowQuality={lowQuality}
     label={L('材料棚、仕込み台、石窯のある3Dパン工房','3D bakehouse with pantry, mixing bench and oven','ざいりょうだな、しこみだい、いしがまの ある 3D こうぼう')}
     fallback={<svg viewBox="0 0 280 240" role="img" aria-label={L('材料棚、仕込み台、石窯のあるパン工房','Bakehouse with pantry, mixing bench and oven','ざいりょうだな、しこみだい、いしがまの ある こうぼう')}>

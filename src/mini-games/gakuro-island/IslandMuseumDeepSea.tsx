@@ -146,7 +146,7 @@ export function IslandMuseumDeepSea({state,lang,paused=false,lowQuality,action:s
   <header><h3 ref={head} tabIndex={-1}><Waves size={19}/>{L('深海観測室','Deep sea observation gallery','しんかい かんそくしつ')}</h3>
    <p>{L('3つの窓の近くまで歩いて、光と生き物の違いを比べよう。','Walk up to each of the three windows to compare light and sea life.','3つの まどの そばを あるいて、ひかりと いきものを くらべよう。')}</p>
   </header>
-  <IslandDeepSeaLobby3d point={point} avatar={state.avatar} near={near} observed={observed} label={L('3つの観測窓がある深海ロビー','Deep sea lobby with three observation windows','3つの まどが ある しんかい ロビー')} lowQuality={lowQuality} fallback={plan}/>
+  <IslandDeepSeaLobby3d point={point} avatar={state.avatar} owner={state} near={near} observed={observed} label={L('3つの観測窓がある深海ロビー','Deep sea lobby with three observation windows','3つの まどが ある しんかい ロビー')} lowQuality={lowQuality} fallback={plan}/>
   <IslandStick label={L('深海観測室を歩く','Walk around the deep sea gallery','しんかい かんそくしつを あるく')} disabled={blocked} onVector={(x,z)=>{stick.current={x,z};}}/>
   <div className="island-deep-room-actions">
    <div className="island-deep-walk-controls" role="group" aria-label={L('一歩ずつ歩く','Walk one step','いっぽずつ あるく')}>

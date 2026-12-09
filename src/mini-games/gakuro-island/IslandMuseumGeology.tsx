@@ -61,7 +61,7 @@ export function IslandMuseumGeology({state,lang,paused,low,onDonate,onBack}:Prop
  return <section className="island-geology" data-island-geology data-geology-pos={cell.x+','+cell.z} data-geology-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-geology-room">
    <strong ref={title} tabIndex={-1}><Mountain size={18}/> {L('岩石・地層展示室','Rocks and layers gallery','がんせき・ちそう てんじしつ')}</strong>
-   <IslandRetailRoom3d kind="geology" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+   <IslandRetailRoom3d kind="geology" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear}
     look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={near?GEOLOGY_IDS.indexOf(near):-1} progress={progress}
     lowQuality={low} label={L('岩石標本と地層模型がある展示室','Gallery with rock specimens and a sediment model','いわと ちそうの もけいが ある てんじしつ')}
     fallback={<svg className="island-geology-floor" viewBox="0 0 280 240" role="img" aria-label={L('寄贈台と3つの標本ケース、地層模型がある展示室','Gallery with donation desk, three specimen cases and a layers model','きぞうだいと 3つの ひょうほん、ちそうの もけいの ある へや')}>

@@ -1,14 +1,16 @@
 import React,{useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import {PLAZA_COLORS,type PlazaWalker} from './islandPlazaPresence';
 import {ROOM_SIDE,type InteriorKind} from './islandPlazaRoomState';
 
-type Props={facility:{kind:InteriorKind};presence:{walkers:readonly PlazaWalker[]};lang:0|1|2;step:(x:number,z:number)=>void;exit:()=>void;capacity?:number};
+type Props={avatar?:IslandAvatar;facility:{kind:InteriorKind};presence:{walkers:readonly PlazaWalker[];self?:number};lang:0|1|2;step:(x:number,z:number)=>void;exit:()=>void;capacity?:number};
 const controls=[['↑',0,-1,'ArrowUp'],['←',-1,0,'ArrowLeft'],['↓',0,1,'ArrowDown'],['→',1,0,'ArrowRight']] as const;
-export default function IslandPlazaRoom({facility,presence,lang,step,exit,capacity=PLAZA_COLORS.length}:Props){
+export default function IslandPlazaRoom({avatar,facility,presence,lang,step,exit,capacity=PLAZA_COLORS.length}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],museum=facility.kind==='museum',school=facility.kind==='school';
- const host=useRef<HTMLDivElement|null>(null),draw=useRef<(()=>void)|null>(null),state=useRef(presence);
- state.current=presence;
+ const host=useRef<HTMLDivElement|null>(null),draw=useRef<(()=>void)|null>(null),state=useRef({presence,avatar});
+ state.current={presence,avatar};
  const [fallback,setFallback]=useState(false);
  useEffect(()=>{
   const el=host.current;if(!el)return;
@@ -80,16 +82,31 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit,capaci
    part(g,sphere,shade,0,.91,0,.58,.21,.51);
    return g;
   });
-  let lost=false;
+  let lost=false,frame=0,previous:PlazaWalker|undefined,movingUntil=0,last=0;
+  const local=createIslandIndoorAvatar(schedule);scene.add(local.root);
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function schedule(){if(!frame&&!lost)frame=requestAnimationFrame(()=>{frame=0;repaint();});}
   const repaint=()=>{
    if(lost)return;
    const width=Math.max(1,el.clientWidth),height=Math.max(1,el.clientHeight),aspect=width/height;
    const frame=Math.max(4.6,4.3/aspect);
    camera.left=-frame*aspect;camera.right=frame*aspect;camera.top=frame;camera.bottom=-frame;camera.updateProjectionMatrix();
    r.setSize(width,height,false);
-   const current=state.current;
+   const {presence:current,avatar:wanted}=state.current;
+   const self=current.walkers.find(w=>w.seat===current.self);
+   local.root.visible=Boolean(self);
+   if(self){
+    const now=performance.now(),dx=previous?self.x-previous.x:0,dz=previous?self.z-previous.z:0;
+    if(dx||dz){local.root.rotation.y=Math.atan2(dx,dz);movingUntil=now+175;}
+    const moving=now<movingUntil;previous=self;
+    local.root.position.set(self.x,.001,self.z);
+    local.set(wanted);local.update(last?(now-last)/1000:0,moving,reduced.matches);last=now;
+    r.domElement.dataset.plazaInteriorAvatar=islandAvatar(wanted);
+    r.domElement.dataset.plazaInteriorAvatarRender=local.style;
+    if(moving&&!reduced.matches)schedule();
+   }
    people.forEach((g,i)=>{
-    const w=current.walkers[i];g.visible=Boolean(w);
+    const w=current.walkers[i];g.visible=Boolean(w)&&!(w===self&&(local.style==='model'||local.style==='portrait'));
     if(w){
      g.position.set(w.x,0,w.z);const color=material(PLAZA_COLORS[w.seat%PLAZA_COLORS.length]);
      (g.children[0] as THREE.Mesh).material=color;(g.children[2] as THREE.Mesh).material=color;
@@ -101,10 +118,10 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit,capaci
   const resize=new ResizeObserver(repaint);resize.observe(el);draw.current=repaint;repaint();
   const error=(e:Event)=>{e.preventDefault();lost=true;setFallback(true);};
   r.domElement.addEventListener('webglcontextlost',error);
-  return ()=>{resize.disconnect();draw.current=null;r.domElement.removeEventListener('webglcontextlost',error);r.domElement.remove();
+  return ()=>{lost=true;cancelAnimationFrame(frame);local.dispose();resize.disconnect();draw.current=null;r.domElement.removeEventListener('webglcontextlost',error);r.domElement.remove();
    for(const m of mats.values())m.dispose();box.dispose();sphere.dispose();ring.dispose();r.dispose();};
  },[facility.kind,museum,school,capacity]);
- useEffect(()=>draw.current?.(),[presence]);
+ useEffect(()=>draw.current?.(),[presence,avatar]);
  return <section data-plaza-interior={facility.kind} className="island-plaza-interior">
   <h4>{school?L('クラス島の学校','Class Island school','クラスじまの がっこう'):museum?L('広場の博物館','Plaza museum','ひろばの はくぶつかん'):L('広場の商店','Plaza shop','ひろばの しょうてん')}</h4>
   <p data-plaza-interior-count={presence.walkers.length}>{L('館内の仲間','Together inside','なかに いる なかま')} <strong>{presence.walkers.length}</strong></p>

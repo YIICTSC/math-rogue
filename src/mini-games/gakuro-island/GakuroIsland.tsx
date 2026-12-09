@@ -269,6 +269,7 @@ import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
 import {digFossil,fossilSites,identifyFossil} from './fossils';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {IslandFossilPreview} from './IslandFossilPreview';
+import {IslandItemModelPreview} from './IslandItemModelPreview';
 import {IslandMuseum} from './IslandMuseum';
 import {donateFossil,donateHabitatSpecimen,recordSeaStarObservation} from './museum';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
@@ -685,6 +686,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [saveFailure,setSaveFailure]=useState(false);
  // v2 defaults to standard graphics, ignoring old lightweight preferences once. New choices are kept.
  const [lowQuality,setLowQuality]=useState(()=>{try{return localStorage.getItem(ISLAND_QUALITY_KEY)==='low';}catch{return false;}});
+ const [itemModel,setItemModel]=useState<Item>();
+ useEffect(()=>{setItemModel(undefined);},[panel,lowQuality]);
+ const itemModelView=itemModel&&<IslandItemModelPreview id={itemModel} name={item(itemModel)} lang={lang}
+  lowQuality={lowQuality} onClose={()=>setItemModel(undefined)}/>;
+ const inspectItem=(id:Item)=>!lowQuality&&<button type="button" className="island-item-inspect" data-island-item-inspect={id}
+  aria-label={L(`${item(id)}を3Dで見る`,`Inspect ${item(id)} in 3D`,`${item(id)}を 3Dで みる`)}
+  aria-pressed={itemModel===id} onClick={()=>setItemModel(prior=>prior===id?undefined:id)}>{L('3Dで見る','View 3D','3Dで みる')}</button>;
  const [sound,setSound]=useState(true);
  const soundOn=useRef(sound);soundOn.current=sound;
  const cue=(action:IslandActionCue)=>{if(soundOn.current)audioService.playIslandAction(action);};
@@ -2824,7 +2832,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
        <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>
        <IslandCodeWorkshop lang={lang} ledger={state.workshopLessons} onSave={saveWorkshopLesson}/>
-       {islandVisitDevAvailable&&<IslandVisitPanel world={world} lang={lang}/>}</>}
+       {islandVisitDevAvailable&&<IslandVisitPanel world={world} lang={lang} selfAvatar={state.avatar}/>}</>}
       {inGuideHall&&state&&<div className="island-guide-hall-layout"><IslandGuideHall state={state} lang={lang} mode={panel} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)}
        onUse={()=>{if(!besideHall||studyAt.current!==null||castRef.current||diveRef.current||state.bambooExpedition.active)return;
         requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-island-guide-workbench]')?.focus());
@@ -2892,7 +2900,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='harbor'&&state&&<IslandHarbor state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} notice={message} onBoard={sailToBamboo} onVoyage={setOutVoyage}/>}
       {panel==='salon'&&state&&<IslandSalon state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onSave={applySalon}/>}
       {facilityStudio&&!touringStudio&&!facilityNotesOpen&&!study&&<button type="button" data-island-facility-studio onClick={()=>{clearControls();setStudioTour(facilityStudio);}}>{L('完成した設計を見学','Visit your finished design','かんせいした せっけいを けんがく')}</button>}
-      {touringStudio&&facilityStudio&&state&&<IslandDesignStudio key={facilityStudio} identity={state} avatar={state.avatar} tour={facilityStudio} lang={lang} lowQuality={lowQuality} onBack={()=>setStudioTour(null)}/>}
+      {touringStudio&&facilityStudio&&state&&<IslandDesignStudio key={facilityStudio} identity={state} avatar={state.avatar} owner={state} tour={facilityStudio} lang={lang} lowQuality={lowQuality} onBack={()=>setStudioTour(null)}/>}
       {mappedVilla&&state&&<IslandVacationVilla key={mappedVilla} id={mappedVilla} state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)} onExit={leaveThroughDoor}/>}
       {panel==='clinic'&&!touringStudio&&state&&<IslandClinic state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)}/>}
       {panel==='clothes'&&!touringStudio&&state&&<IslandClothes state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} onSave={buyClothes}/>}
@@ -2984,7 +2992,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} study={Boolean(study||facilityNotesOpen)} notice={message} itemName={item}
        onDining={onHomeDining} onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
        onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
-      {panel==='villa'&&state&&<IslandVilla identity={state} avatar={state.avatar} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
+      {panel==='villa'&&state&&<IslandVilla identity={state} avatar={state.avatar} owner={state} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
       {panel==='resident'&&state&&activeResident?.id==='komugi'&&<button type="button" data-open-island-villa onClick={()=>{clearControls();setMessage('');setPanel('villa');}}>{L('別荘の話をする','Talk about the villa','べっそうの はなしを する')}</button>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?activeResident.dialogue:lang===1?islandResidentVoiceLine(activeResident)?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):islandResidentVoiceLine(activeResident)?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
@@ -3041,8 +3049,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         <button type="button" data-island-meal-confirm onClick={()=>takeMeal(mealChoice)}>{L('食べる','Eat','たべる')}</button>
         <button type="button" data-island-meal-cancel onClick={()=>setMealChoice(undefined)}>{L('やめる','Cancel','やめる')}</button>
        </section>}
+       {itemModelView}
        <ul className="island-list">{Object.entries(state?.inventory??{}).filter(([,n])=>Number(n)>0).map(([k,n])=><li key={k}>
         <span>{item(k)} × <b>{String(n)}</b></span>
+        {Object.hasOwn(ISLAND_ITEMS,k)&&inspectItem(k as Item)}
         {phase==='field'&&!bambooTrip&&isIslandDish(k)&&<button type="button" data-island-meal-select={k} aria-pressed={mealChoice===k}
          onClick={()=>{setMessage('');setMealChoice(k);}}>{L('食べる…','Eat…','たべる…')}</button>}
        </li>)}</ul>
@@ -3050,24 +3060,27 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       </>}
       {panel==='fish'&&state&&<>
        <p className="island-fish-count"><Fish size={16}/>{Object.keys(state.fishLog).length} / {FISH_IDS.length}</p>
+       {itemModelView}
        <ul className="island-fish-list">{FISH_IDS.map(id=>{
          const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
-         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<b>× {n}</b>}</li>;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='insects'&&state&&<>
        <p className="island-fish-count"><Bug size={16}/>{Object.keys(state.insectLog).length} / {INSECT_IDS.length}</p>
+       {itemModelView}
        <ul className="island-fish-list">{INSECT_IDS.map(id=>{
          const bug=INSECTS[id],n=state.insectLog[id]??0;
          const place=bug.habitat==='rock'?L('岩のそば','Near rocks','いわの そば'):bug.habitat==='tree'?L('木のそば','Near trees','きの そば'):L('花のそば','Near flowers','はなの そば');
-         return <li key={id} data-island-bug-found={n>0}><Bug size={21} color={n?bug.color:undefined}/><span><strong>{n?bugName(id):'???'}</strong><small>{place}</small></span>{n>0&&<b>× {n}</b>}</li>;
+         return <li key={id} data-island-bug-found={n>0}><Bug size={21} color={n?bug.color:undefined}/><span><strong>{n?bugName(id):'???'}</strong><small>{place}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='sea'&&state&&<>
        <p className="island-fish-count"><Waves size={16}/>{Object.keys(state.seaLog).length} / {SEA_IDS.length}</p>
+       {itemModelView}
        <ul className="island-fish-list">{SEA_IDS.map(id=>{
          const n=state.seaLog[id]??0;
-         return <li key={id} data-island-sea-found={n>0}><Waves size={21}/><span><strong>{n?seaName(id):'???'}</strong><small>{L('海','Sea','うみ')}</small></span>{n>0&&<b>× {n}</b>}</li>;
+         return <li key={id} data-island-sea-found={n>0}><Waves size={21}/><span><strong>{n?seaName(id):'???'}</strong><small>{L('海','Sea','うみ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='fossils'&&state&&<>

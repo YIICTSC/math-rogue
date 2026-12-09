@@ -81,7 +81,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
 
  return <section className="island-dino-wing island-camp island-salon" data-island-salon data-salon-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-salon-station={active}>
   <div className="island-dino-stage"><b>{SALON_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="salon" avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={preview} point={point} active={active} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="salon" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={preview} point={point} active={active} lowQuality={lowQuality}
     label={L('鏡と美容台のある3D店内','3D salon with styling mirrors','かがみと びようだいが ある おみせ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('美容室の平面図','Salon floor plan','びようしつの ちず')}>
      <rect width="350" height="270" rx="14" fill="#edd5cf"/>

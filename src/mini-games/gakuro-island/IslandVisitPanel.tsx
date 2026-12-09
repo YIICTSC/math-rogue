@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createIslandVisitPreview,type IslandVisitPreview} from './islandVisitPreview';
 import {readIslandVisitWire,visitRecord,VISIT_CODE,VISIT_SESSION,VISIT_MAX_GUESTS,VISIT_TRIAL_MAX_GUESTS,readVisitTrialSize} from './islandVisitWire';
+import type {IslandAvatar} from './islandHeroes';
 import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
 import {canCookSupper,nextFishingAction,readSupperView,SUPPER_LIMIT,type SupperAction,type SupperView} from './islandSharedSupper';
@@ -40,7 +41,7 @@ const recoveryKey=trial?'island-visit-trial:shared-garden':'island-visit-dev:sha
 function readRecovery(){try{const v=sessionStorage.getItem(recoveryKey);return v&&GARDEN_PROOF.test(v)?v:null;}catch{return null;}}
 const colors:Record<Terrain,string>={grass:'#7eb263',sand:'#e6cc86',sea:'#478ea7',river:'#64bbd6',bridge:'#ab754b',plaza:'#c5ab84',path:'#d7b282'};
 
-export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'height'|'tiles'>;lang:0|1|2}){
+export function IslandVisitPanel({world,lang,selfAvatar}:{world:Pick<IslandWorld,'width'|'height'|'tiles'>;lang:0|1|2;selfAvatar?:IslandAvatar}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [state,setState]=useState<Status>('idle'),[code,setCode]=useState(''),[approved,setApproved]=useState(false);
  const [session,setSession]=useState<Session|null>(null),[roster,setRoster]=useState<Seat[]>([]),[map,setMap]=useState<IslandVisitPreview|null>(null);
@@ -229,7 +230,7 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   {survey&&(state==='host'||state==='view')&&<IslandSurveyPanel board={survey} lang={lang} pending={surveyPending} result={surveyResult} act={actSurvey}/>}
   {album&&map&&(state==='host'||state==='view')&&<IslandVisitAlbum map={map} album={album} host={state==='host'} lang={lang}
    pending={albumPending} result={albumResult} take={frame=>actAlbum('take',{frame})} remove={photo=>actAlbum('remove',{photo})}/>}
-  {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild board={plaza} editable={builder} host={state==='host'} lang={lang}
+  {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild selfAvatar={selfAvatar} board={plaza} editable={builder} host={state==='host'} lang={lang}
    pending={buildPending} result={buildResult} act={actBuild} presence={presence}
    enter={()=>send({type:'plaza-enter'})} exit={()=>{setPresence(null);send({type:'plaza-exit'});}}
    step={(dx,dz)=>send({type:'plaza-walk',dx,dz})}

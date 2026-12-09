@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import {canWalk,SEASONS,WEATHER,startWalk,type Island,type Point} from './islandCreativeStudioData';
 import {isStudioResident,nearestStudioResident,studioAtmosphere,STUDIO_PHASE_TEXT,STUDIO_RESIDENT_LABELS,type StudioResident} from './islandCreativeStudioAtmosphere';
 
+import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {islandAvatar,type IslandAvatar} from './islandHeroes';
 import {PLAZA_COLORS,type PlazaWalker} from './islandPlazaPresence';
 
 const ground={water:'#4999a4',grass:'#81b46a',sand:'#e8c88a',path:'#bd8c65',hill:'#6e925f',bridge:'#a07150'};
@@ -20,14 +22,14 @@ const h=(tile:Island['tiles'][number])=>tile.ground==='hill'?.5:tile.ground==='b
 const walking={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]} as const;
 type Landmark=Point&Readonly<{label:string}>;
 type Party={position:Point|null;walkers:readonly PlazaWalker[];step:(dx:number,dz:number)=>void;maxPeers?:number};
-export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party,landmarks}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party;landmarks?:readonly Landmark[]}){
+export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party,landmarks,avatar}:{island:Island;avatar?:IslandAvatar;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party;landmarks?:readonly Landmark[]}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [soloPosition,setPosition]=useState(()=>startWalk(island)),[angle,setAngle]=useState(.56),[zoom,setZoom]=useState(2),[failed,setFailed]=useState(false);
  const position=party?party.position??undefined:soloPosition;
  const mood=studioAtmosphere(island.hour,island.weather);
  const near=nearestStudioResident(island,position);
  const host=useRef<HTMLDivElement>(null),redraw=useRef<(() => void)|undefined>(undefined),gesture=useRef<{id:number;start:number;angle:number}|undefined>(undefined);
- const pose=useRef({position,angle,zoom,remote:party?.walkers});pose.current={position,angle,zoom,remote:party?.walkers};
+ const pose=useRef({position,angle,zoom,avatar,remote:party?.walkers});pose.current={position,angle,zoom,avatar,remote:party?.walkers};
  const step=(dx:number,dz:number)=>{
   if(party){if(party.position)party.step(dx,dz);return;}
   setPosition(p=>{if(!p)return p;const next={x:p.x+dx,z:p.z+dz};return canWalk(island,next)?next:p;});
@@ -176,6 +178,10 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    const mesh=new THREE.Mesh(sphere,material(color));mesh.position.y=y;mesh.scale.set(size[0],size[1],size[2]);walker.add(mesh);
   }
   scene.add(walker);
+  let heroFrame=0,previous:Point|undefined,movingUntil=0,lastHeroFrame=0;
+  const nativeWalker=new THREE.Group();nativeWalker.add(...walker.children.slice());walker.add(nativeWalker);
+  const hero=createIslandIndoorAvatar(scheduleHero);walker.add(hero.root);
+  function scheduleHero(){if(!heroFrame)heroFrame=requestAnimationFrame(()=>{heroFrame=0;render();});}
   const visiting=party?Array.from({length:party.maxPeers??PLAZA_COLORS.length},(_,i)=>{
    const color=PLAZA_COLORS[i%PLAZA_COLORS.length];
    const body=new THREE.Group();
@@ -213,7 +219,17 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    const distance=overview?Math.max(13,island.size*.84)*Math.max(1,.78/camera.aspect):current.zoom===1?8:4.4;
    camera.position.set(x+Math.sin(current.angle)*distance,y+distance*(overview?1.02:.68),z+Math.cos(current.angle)*distance);
    camera.lookAt(x,y+(overview?0:.43),z);
-   walker.visible=Boolean(current.position);if(current.position){walker.position.set(p.x,y,p.z);renderer.domElement.dataset.workshopWalk=p.x+','+p.z;}
+   walker.visible=Boolean(current.position);if(current.position){
+    const now=performance.now(),dx=previous?p.x-previous.x:0,dz=previous?p.z-previous.z:0;
+    if(dx||dz){walker.rotation.y=Math.atan2(dx,dz);movingUntil=now+175;}
+    const moving=now<movingUntil;previous=p;
+    walker.position.set(p.x,y,p.z);renderer.domElement.dataset.workshopWalk=p.x+','+p.z;
+    hero.set(current.avatar);hero.update(lastHeroFrame?(now-lastHeroFrame)/1000:0,moving,reduced.matches);lastHeroFrame=now;
+    nativeWalker.visible=hero.style!=='model'&&hero.style!=='portrait';
+    renderer.domElement.dataset.workshopAvatar=islandAvatar(current.avatar);
+    renderer.domElement.dataset.workshopAvatarRender=hero.style;
+    if(moving&&!reduced.matches)scheduleHero();
+   }
    for(let i=0;i<visiting.length;i++){
     const m=visiting[i],other=current.remote?.[i];
     m.visible=Boolean(other);
@@ -256,9 +272,9 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
   return ()=>{redraw.current=undefined;observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',loss);renderer.domElement.remove();
    if(frame)cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',motion);reduced.removeEventListener('change',motion);
    weatherGeometry.dispose();weatherMaterial.dispose();accents.forEach(m=>m.dispose());
-   meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());signs.forEach(s=>s.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
+   cancelAnimationFrame(heroFrame);hero.dispose();meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());signs.forEach(s=>s.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
  },[island,lang,Boolean(party),party?.maxPeers,landmarks]);
- useEffect(()=>redraw.current?.(),[position,angle,zoom,party?.walkers]);
+ useEffect(()=>redraw.current?.(),[position,angle,zoom,avatar,party?.walkers]);
  const key=(e:KeyboardEvent)=>{const d=walking[e.key as keyof typeof walking];if(!d||failed)return;e.preventDefault();e.stopPropagation();step(d[0],d[1]);setZoom(0);};
  return <div className="workshop-3d">
   <div className="workshop-3d-frame" ref={host} data-workshop-walker={position?position.x+','+position.z:undefined} tabIndex={0} onKeyDown={key}

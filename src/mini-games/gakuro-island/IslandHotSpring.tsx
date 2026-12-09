@@ -85,7 +85,7 @@ export function IslandHotSpring({state,lang,paused,lowQuality,sound,onStep,onFin
  }
  return <section className="island-dino-wing island-camp island-hot-spring" data-island-hot-spring data-spring-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-spring-step={task??'none'} data-spring-stage={stage} data-spring-postcards={recordedSeasons.length}>
   <div className="island-dino-stage"><b>{SPRING_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="hotSpring" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={stage+8*seasonIndex} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="hotSpring" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={stage+8*seasonIndex} lowQuality={lowQuality}
     label={L('かけ湯台と石の足湯がある温泉の3D室内','3D bathhouse with a stone footbath','かけゆだいと いしの あしゆが ある おんせん')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('温泉の平面図','Bathhouse floor plan','おんせんの ちず')}>
      <rect width="350" height="270" rx="14" fill="#ccb990"/><path d="M12 151h326v40H12zM155 88h40v170h-40z" fill="#e9dbb7"/>

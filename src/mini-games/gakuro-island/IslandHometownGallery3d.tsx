@@ -1,12 +1,12 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
-import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {islandAvatar} from './islandHeroes';
 import {makeHometownDiorama} from './museumHometown3d';
 import {HOMETOWN_DOOR,HOMETOWN_STANDS,type HometownId} from './museumHometownData';
 
-type Props={point:IslandPoint;avatar:unknown;active?:HometownId;donated:boolean;recorded:readonly HometownId[];low:boolean;label:string;fallback:ReactNode};
+type Props={point:IslandPoint;avatar:unknown;owner?:IndoorAppearanceOwner;active?:HometownId;donated:boolean;recorded:readonly HometownId[];low:boolean;label:string;fallback:ReactNode};
 
 /** Uses the same room coordinates and displayed dioramas as the map and the close-up. */
 export function IslandHometownGallery3d(props:Props){
@@ -69,7 +69,7 @@ export function IslandHometownGallery3d(props:Props){
    if(previous&&Math.hypot(point.x-previous.x,point.z-previous.z)>.002){heading=Math.atan2(point.x-previous.x,point.z-previous.z);movingUntil=t+145;}
    previous=point;player.position.set(point.x,0,point.z);player.rotation.y=heading;shadow.rotation.y=-heading;
    const moving=t<movingUntil;
-   avatar.set(hero);avatar.update(last?Math.min(.04,(t-last)/1000):0,moving,low);last=t;
+   avatar.setOwner(latest.current.owner);avatar.set(hero);avatar.update(last?Math.min(.04,(t-last)/1000):0,moving,low);last=t;
    fallback.visible=avatar.style!=='model'&&avatar.style!=='portrait';
    for(const {id,diorama,tile,badge} of exhibits){
     const displayed=id!=='watermelon'||donated;

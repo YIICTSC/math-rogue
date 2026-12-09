@@ -6,6 +6,7 @@ import type {IslandPoint,IslandState} from './engine';
 import {getConditions} from './engine';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
 import IslandStick from './IslandStick';
+import {useWearableDesign} from './useIslandWearableDesign';
 import {IslandGreenhouseView} from './IslandGreenhouseView';
 import {greenhousePlots} from './greenhouseActions';
 import {GREENHOUSE_COST,GREENHOUSE_ENTRY,greenhouseNearby,greenhouseWalkable,type GreenhouseBedId} from './islandGreenhouseData';
@@ -26,6 +27,7 @@ const directions=[
 ] as const;
 export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBuild,onUse,onStudy,onLeave,reward,sound=false}:Props){
 
+ const designs=useWearableDesign(state),look=state.clothesWardrobe?.wear,wearablePattern=look?designs.patterns[look]:undefined;
  const exitThroughDoor=useIslandIndoorDoor(GREENHOUSE_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [confirm,setConfirm]=useState(false),[bed,setBed]=useState<GreenhouseBedId>();
  const [observing,setObserving]=useState(false);
@@ -113,7 +115,7 @@ export function IslandGreenhouse({state,lang,crops,notice,paused,lowQuality,onBu
    </div>:<button type="button" disabled={paused} data-greenhouse-request onClick={()=>setConfirm(true)}>{L('温室をつくる','Build a greenhouse','おんしつを つくる')}</button>}
    <p role="status">{notice}</p>
   </>:<>
-   <IslandGreenhouseView reward={reward} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} guideOpen={guideOpen} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
+   <IslandGreenhouseView lookPattern={wearablePattern} reward={reward} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lang={lang} position={position} plots={plots} guideOpen={guideOpen} lowQuality={lowQuality} label={L('ガラス窓のある温室と室内の畑','Indoor greenhouse with four growing beds','ガラスまどの おんしつと 4つの はたけ')}/>
    <div className="island-greenhouse-beds" role="list" aria-label={L('温室の栽培区画','Greenhouse beds','おんしつの はたけ')}>
     {plots.map(p=><span role="listitem" key={p.id} data-greenhouse-bed={p.id} data-growth-stage={p.stage}>
      <Sprout size={14} aria-hidden="true"/>{labels[p.id]} · {crops.find(c=>c.id===p.crop)?.label[lang]??L('空き','Empty','あき')}

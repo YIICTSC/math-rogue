@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash,X509Certificate} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {createServer as netServer} from 'node:net';
-import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,readdir,rm} from 'node:fs/promises';
 import {extname,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {build as esbuild} from 'esbuild';
@@ -57,20 +57,25 @@ try{
   proxy.on('proxyReq',inject);proxy.on('proxyReqWs',inject);
  }
  const proxied={target:'http://127.0.0.1:'+apiPort,configure:bridge,changeOrigin:false};
- const media={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css'};
+ const models=await readdir(join(assets,'models/protagonists'));
+ assert.equal(models.filter(name=>name.endsWith('.glb')).length,26);
+ assert.equal(models.filter(name=>name.endsWith('.png')).length,26);
+ assert(models.every(name=>/^(?:magic|high-school)-[a-z-]+\.(?:glb|png)$/.test(name)));
+ const heroRoutes=new Set(models.map(name=>'/models/protagonists/'+name));
+ const media={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png'};
  vite=await createServer({configFile:false,logLevel:'error',appType:'custom',
   server:{host:'127.0.0.1',port,strictPort:true,watch:null,hmr:false,https:{cert,key},
    proxy:{'/island-classroom-trial':proxied,'/island-classroom-stream':{...proxied,ws:true,rewriteWsOrigin:false}}},
   plugins:[{name:'built-classroom-static-only',configureServer(s){s.middlewares.use(async(req,res,next)=>{
    const path=req.url?.split('?')[0]??'';
    if(path==='/island-classroom-trial')return next();
-   if(path!=='/classroom-trial.html'&&!/^\/assets\/[A-Za-z0-9._-]+\.(?:js|css)$/.test(path)){res.statusCode=404;res.end();return;}
+   if(path!=='/classroom-trial.html'&&!heroRoutes.has(path)&&!/^\/assets\/[A-Za-z0-9._-]+\.(?:js|css)$/.test(path)){res.statusCode=404;res.end();return;}
    try{res.setHeader('Content-Type',media[extname(path)]);res.end(await readFile(join(assets,path)));}
    catch{res.statusCode=404;res.end();}
   });}}]});
  await vite.listen();
  const spki=createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors-spki-list='+spki]});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--num-raster-threads=1','--ignore-certificate-errors-spki-list='+spki]});
  async function open(role,lang,viewport,target=origin){
   const ctx=await browser.newContext({locale:lang,viewport,hasTouch:lang==='en-US'});
   if(role)await ctx.addCookies([{name:'synthetic-role',value:role,url:origin,httpOnly:true,secure:true,sameSite:'Strict'}]);
@@ -96,6 +101,28 @@ try{
  await teacher.hit('[data-classroom-lock]');await learner.page.locator('[data-classroom-kit]').waitFor();
  await teacher.hit('[data-classroom-tab=work]');await teacher.hit('[data-classroom-assign]');
  await learner.hit('[data-classroom-tab=work]');await learner.page.locator('[data-classroom-assignment]').waitFor();
+ await teacher.hit('[data-classroom-tab=walk]');
+ const actualHero='magic-minato';
+ await teacher.page.locator('[data-classroom-avatar]').selectOption(actualHero);
+ const walk=teacher.page.locator('[data-classroom-walk]');
+ await walk.locator('canvas[data-workshop-avatar="'+actualHero+'"][data-workshop-avatar-render=model]').waitFor();
+ const school=walk.locator('[data-classroom-door=school]');
+ const walker=walk.locator('.workshop-3d-frame');
+ for(let n=0;n<12&&!await school.isVisible();n++){
+  const before=await walker.getAttribute('data-workshop-walker');
+  const [x,z]=before.split(',').map(Number);
+  const dir=x<12?'ArrowRight':x>12?'ArrowLeft':z>11?'ArrowUp':'ArrowDown';
+  await teacher.hit('[data-workshop-step='+dir+']');
+  await walker.locator('canvas[data-workshop-walk]:not([data-workshop-walk="'+before+'"])').waitFor();
+ }
+ await school.click();
+ const interior=walk.locator('canvas[data-plaza-interior-webgl=school][data-plaza-interior-avatar="'+actualHero+'"][data-plaza-interior-avatar-render=model]');
+ await interior.waitFor();
+ assert(!teacher.wire.some(frame=>frame.includes(actualHero)),'the selected protagonist stays local');
+ if(process.env.QA_OUTPUT){
+  await mkdir(process.env.QA_OUTPUT,{recursive:true});
+  await walk.locator('[data-plaza-interior=school]').screenshot({path:join(process.env.QA_OUTPUT,'classroom-stage-same-protagonist.png')});
+ }
  assert(learner.wire.some(frame=>JSON.parse(frame).type==='subscribe'));
  for(const client of [teacher,learner]){
   assert(!client.wire.some(frame=>frame.includes('credential')||frame.includes('Bearer')));

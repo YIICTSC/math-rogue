@@ -72,7 +72,7 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
  return <section className="island-orchard island-flower-garden" data-flower-garden data-flower-pos={cell.x+','+cell.z} data-flower-point={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="orchard-map flower-map">
    <strong><Flower2 size={18}/>{L('花の交配ガーデン','Flower breeding garden','はなの こうはい ガーデン')}</strong>
-   <IslandRetailRoom3d kind="garden" point={p} avatar={state.avatar} wear={state.wardrobe?.wear} active={site} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="garden" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} active={site} lowQuality={lowQuality}
     flowers={FLOWER_POTS.map((_,i)=>{
      const plant=state.flowerGarden?.plants[i],bush=state.flowerGarden?.shrubs?.[i];
      return {plant,shrub:bush?{ink:GARDEN_SHRUBS[bush.species].ink,mature:shrubMature(bush,day)}:undefined,

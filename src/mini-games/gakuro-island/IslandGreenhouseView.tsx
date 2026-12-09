@@ -6,6 +6,7 @@ import {createSalonMesh} from './islandSalonMesh';
 import type {Look} from './islandClothesData';
 import type {HairLook} from './islandSalonData';
 import {SCARVES,type Scarf} from './islandTailorData';
+import {islandAppearanceScale,islandScarfHeight} from './islandHeroes';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
@@ -16,7 +17,7 @@ import {CROP_CATALOG} from './farmCatalog';
 import {createFarmMarkerFactory} from './islandFarmModels3d';
 import {GREENHOUSE_ENTRY,GREENHOUSE_SIZE} from './islandGreenhouseData';
 
-type Props={reward?:IslandReward;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];guideOpen?:boolean;label:string;lowQuality:boolean};
+type Props={reward?:IslandReward;avatar:unknown;wear?:Scarf;look?:Look;lookPattern?:string;hair?:HairLook;lang:0|1|2;position:IslandPoint;plots:readonly FarmPlot[];guideOpen?:boolean;label:string;lowQuality:boolean};
 export function IslandGreenhouseView(props:Props){
  const host=useRef<HTMLDivElement>(null),view=useRef<((p:Props)=>void)|null>(null);
  const rewardPosition=useRef<HTMLDivElement>(null);
@@ -77,7 +78,7 @@ export function IslandGreenhouseView(props:Props){
   tail.position.set(.053,.625,.181);tail.scale.set(.225,.23,.075);tail.rotation.z=Math.PI+.17;
   scarf.add(band,tail);extras.add(outfit.root,salon.root,scarf);extras.scale.setScalar(1.05/1.19);avatar.add(extras);
   const crops=createFarmMarkerFactory(own,paint,false);
-  let previous:readonly FarmPlot[]|undefined,loss=false,lastW=0,lastH=0;
+  let previous:readonly FarmPlot[]|undefined,loss=false,lastW=0,lastH=0,lastMove=performance.now();
   const draw=()=>{
    if(loss)return;
    const w=el.clientWidth,h=el.clientHeight;if(w<1||h<1)return;
@@ -87,9 +88,12 @@ export function IslandGreenhouseView(props:Props){
     camera.top=halfH;camera.bottom=-halfH;camera.left=-halfH*ratio;camera.right=halfH*ratio;camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);
    }
-   const {look,hair,wear,guideOpen}=current.current,usable=hero.style!=='portrait';
+   const {look,lookPattern,hair,wear,guideOpen}=current.current,usable=hero.style!=='portrait';
    keeper.visible=guideOpen;
-   outfit.show(usable?look:undefined);salon.show(usable?hair:undefined);
+   const height=hero.modelHeight,has=hero.style==='model';
+   outfit.show(usable?look:undefined,usable?lookPattern:undefined);outfit.root.scale.setScalar(has?islandAppearanceScale(height):1.01);
+   salon.show(usable?hair:undefined);salon.root.scale.setScalar(has?islandAppearanceScale(height):.86);
+   scarf.position.y=has?islandScarfHeight(height):.66;
    scarf.visible=usable&&Boolean(wear);if(wear)fabric.color.set(SCARVES[wear].tone);
    el.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
    el.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
@@ -111,7 +115,9 @@ export function IslandGreenhouseView(props:Props){
   view.current=({position,plots,avatar:chosen})=>{
    hero.set(chosen);
    const dx=position.x-avatar.position.x,dz=position.z-avatar.position.z;
-   if(avatar.userData.placed&&dx*dx+dz*dz>.00009)avatar.rotation.y=Math.atan2(dx,dz);
+   const now=performance.now(),moving=!!avatar.userData.placed&&dx*dx+dz*dz>.00009;
+   if(moving)avatar.rotation.y=Math.atan2(dx,dz);
+   hero.update((now-lastMove)/1000,moving,matchMedia('(prefers-reduced-motion: reduce)').matches);lastMove=now;
    avatar.position.set(position.x,0,position.z);avatar.userData.placed=true;
    if(plots!==previous){
     previous=plots;beds.clear();

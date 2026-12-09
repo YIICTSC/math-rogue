@@ -86,7 +86,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
   </nav>
   <p className="island-home-help">{build?L('マスを選んで家具を置いたり、向きを変えたりできます。','Select a tile to place or rotate furniture.','マスを えらんで、かぐを おいたり まわしたり できるよ。'):L('スティック・WASD・矢印キーで歩けます。','Move with the stick, WASD, or arrow keys.','スティック・WASD・やじるしで あるけるよ。')}</p>
   <div className="island-home-layout">
-   <IslandHomeView room={room} furniture={objects} position={session.position} selected={build?selected:null} avatar={avatar} label={hero?roomLabel+' · '+hero:roomLabel} lowQuality={lowQuality} designs={designs} onReady={setViewReady}/>
+   <IslandHomeView room={room} furniture={objects} position={session.position} selected={build?selected:null} avatar={avatar} owner={state} label={hero?roomLabel+' · '+hero:roomLabel} lowQuality={lowQuality} designs={designs} onReady={setViewReady}/>
    {!viewReady&&designs.wall&&<div className="island-home-design-wall" data-home-wall-design aria-hidden="true">
     {Array.from({length:room.width},(_,i)=><HomeDesignStamp key={i} pixels={designs.wall!}/>)}
    </div>}

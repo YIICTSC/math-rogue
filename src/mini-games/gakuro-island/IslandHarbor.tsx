@@ -70,7 +70,7 @@ export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard,
 
  return <section className="island-dino-wing island-camp island-harbor" data-island-harbor data-harbor-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-harbor-station={active}>
   <div className="island-dino-stage"><b>{HARBOR_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="harbor" avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="harbor" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} point={point} active={active} lowQuality={lowQuality}
     label={L('船と待合所の3D表示','3D pier and waiting room','ふねと まちあいしょ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('船着き場の平面図','Pier floor plan','ふなつきばの ちず')}>
      <rect width="350" height="270" rx="14" fill="#e6c7a0"/><path d="M0 0H350V53H0Z" fill="#60a6ae"/><path d="M228 41l12-15h58l10 15z" fill="#fbede2"/>

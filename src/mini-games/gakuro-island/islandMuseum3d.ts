@@ -1,4 +1,4 @@
-import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -16,7 +16,7 @@ const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
 // Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
 const AQUARIUM_FLOOR=.345, AQUARIUM_MAX_CENTER=.47;
 
-export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false){
+export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner){
  const stations=MUSEUM_ROOM_STATIONS[kind];
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
@@ -68,7 +68,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   native.visible=hero.style!=='model'&&hero.style!=='portrait';
   host.dataset.islandRoomAvatarStyle=hero.style;host.dataset.islandRoomAvatar=String(avatar??'islander');dirty=true;
  },{height:.95});
- player.add(hero.root);hero.set(avatar);
+ player.add(hero.root);hero.setOwner(owner);hero.set(avatar);
  const loader=new GLTFLoader();
  const seaRequests=new AbortController();
  let replacementCount=0;

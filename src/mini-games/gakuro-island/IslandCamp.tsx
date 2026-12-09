@@ -86,7 +86,7 @@ export function IslandCamp({state,lang,paused,lowQuality,sound,onStep,onFinish}:
  }
  return <section className="island-dino-wing island-camp" data-island-camp data-camp-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-camp-step={task??'none'} data-camp-stage={stage} data-camp-stamps={stamped.length}>
   <div className="island-dino-stage"><b>{CAMP_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="camp" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={stage+8*look.count+64*seasonIndex} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="camp" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={stage+8*look.count+64*seasonIndex} lowQuality={lowQuality}
     label={L('テントと見晴らし台のある3Dキャンプ場','3D campsite with a tent and lookout','テントと みはらしだいの 3Dキャンプじょう')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('キャンプ場の平面図','Campground map','キャンプじょうの ちず')}>
      <rect width="350" height="270" rx="14" fill="#aaba73"/><path d="M12 170h326v42H12zM155 85h40v173h-40z" fill="#e5cc90"/>

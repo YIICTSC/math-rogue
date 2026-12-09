@@ -76,7 +76,7 @@ export function IslandWeatherLab({state,lang,paused,lowQuality,sound,onRead,onRe
  const label=(value:number|string)=>typeof value==='string'?LAB_LABELS[value as keyof typeof LAB_LABELS][lang]:station==='wind'?compass[value][lang]:value+' mm';
  return <section className="island-dino-wing island-weather-lab" data-island-weather-lab data-lab-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-lab-station={station??'none'} data-lab-open={open} data-lab-records={entries.length}>
   <div className="island-dino-stage"><b>{LAB_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="weatherLab" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={active} progress={LAB_WEATHERS.indexOf(sample.weather)+sample.wind*4+sample.rain*16} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="weatherLab" owner={state} avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={active} progress={LAB_WEATHERS.indexOf(sample.weather)+sample.wind*4+sample.rain*16} lowQuality={lowQuality}
     label={L('気象計器が並ぶ3D研究所','3D lab with weather instruments','きしょう けいきが ならぶ 3Dけんきゅうじょ')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('研究所の平面図','Lab floor plan','けんきゅうじょの ちず')}><rect width="350" height="270" rx="13" fill="#a7cad2"/>
      <rect x="17" y="15" width="316" height="29" rx="7" fill="#6fa7ba"/>

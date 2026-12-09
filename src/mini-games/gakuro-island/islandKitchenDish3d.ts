@@ -19,7 +19,13 @@ export function makeIslandKitchenDish(id:DishId){
   const piece=new T.Mesh(geometry,material(color));piece.position.set(x,y,z);piece.rotation.y=rotation;root.add(piece);
  };
  const plate=group==='soup'?'#88bdb7':group==='hot'?'#d49b6e':group==='fresh'?'#abd0a2':'#d6acd0';
- const colors=meal.ingredients.flatMap(([crop,count])=>Array.from({length:count},()=>(isFruit(crop)?FRUIT[crop].color:isPantryItem(crop)?PANTRY_STOCK[crop].color:Object.hasOwn(FISH_CATALOG,crop)?FISH_CATALOG[crop as FishId].color:Object.hasOwn(SEA_CATALOG,crop)?SEA_CATALOG[crop as SeaId].color:Object.hasOwn(BAKING_SUPPLIES,crop)?BAKING_SUPPLIES[crop as BakingSupply].color:Object.hasOwn(CROP_CATALOG,crop)?CROP_CATALOG[crop as keyof typeof CROP_CATALOG].color:'#d5b981')));
+ const servingColor=(crop:(typeof meal.ingredients)[number][0])=>
+  isFruit(crop)?FRUIT[crop].color:isPantryItem(crop)?PANTRY_STOCK[crop].color:Object.hasOwn(FISH_CATALOG,crop)?FISH_CATALOG[crop as FishId].color:
+  Object.hasOwn(SEA_CATALOG,crop)?SEA_CATALOG[crop as SeaId].color:Object.hasOwn(BAKING_SUPPLIES,crop)?BAKING_SUPPLIES[crop as BakingSupply].color:
+  Object.hasOwn(CROP_CATALOG,crop)?CROP_CATALOG[crop as keyof typeof CROP_CATALOG].color:'#d5b981';
+ const colors=meal.ingredients.flatMap(([crop,count])=>Array.from({length:count},()=>servingColor(crop)));
+ const ingredientColors=meal.ingredients.map(([crop])=>servingColor(crop));
+ const garnishColor=(index:number)=>ingredientColors[index%ingredientColors.length]??'#d5b981';
  if('vessel'in meal){
   const orb=(x:number,y:number,z:number,w:number,h:number,d:number,color:string)=>place(new T.SphereGeometry(1,12,8).scale(w,h,d),color,x,y,z);
   const oval=(w:number,d:number,h:number,y:number,c:string)=>place(new T.CylinderGeometry(w,w*.88,h,24).scale(1,1,d/w),c,0,y,0);
@@ -59,8 +65,16 @@ export function makeIslandKitchenDish(id:DishId){
   }else if(meal.vessel==='glass'||meal.vessel==='mug'){
    oval(.27,.27,.055,.035,'#d4ad83');oval(.128,.128,.226,.165,meal.vessel==='glass'?'#d9e8df':'#82a69a');
    const liquid=id==='watermelonJuice'?'#e57668':id==='peachMilkDrink'?'#fed7b2':id==='islandGreenTea'?'#8ea75b':
-    id==='applePearJuice'?'#d6b66c':id==='mandarinGingerTea'?'#ddac60':'#b9864e';
+    id==='applePearJuice'?'#d6b66c':id==='mandarinGingerTea'?'#ddac60':
+     new T.Color(garnishColor(0)).lerp(new T.Color(garnishColor(1)),.44).lerp(new T.Color('#e4ba83'),.28).getStyle();
    oval(.111,.111,.008,.281,liquid);
+   // Reading a recipe in 3D should distinguish the fruit, leaves, or grains used in the drink.
+   for(const [i,[ingredient,count]] of meal.ingredients.slice(0,3).entries()){
+    const t=(i-1)*1.1,x=.074*Math.sin(t),z=.063*Math.cos(t);
+    if(ingredient==='greenTeaLeaves')orb(x,.291,z,.037,.008,.071,garnishColor(i));
+    else if(ingredient==='islandMilk')for(let n=0;n<count;n++)orb(x+(n-1)*.02,.292,z,.027,.008,.015,'#fff0d3');
+    else for(let n=0;n<count;n++)orb(x+(n-1)*.026,.291,z,.024,.012,.031,garnishColor(i));
+   }
    place(new T.TorusGeometry(.119,.013,6,20).rotateX(-Math.PI/2),'#e9f2dd',0,.282,0);
    if(meal.vessel==='mug')place(new T.TorusGeometry(.061,.017,8,16),'#82a69a',.135,.174,0);
    else{
@@ -73,7 +87,7 @@ export function makeIslandKitchenDish(id:DishId){
    const piece=new T.ExtrudeGeometry(tri,{steps:1,depth:.083,bevelEnabled:true,bevelThickness:.018,bevelSize:.015,bevelSegments:1}).rotateX(-Math.PI/2);
    place(piece,'#f6eacb',0,.065,0);
    place(new T.BoxGeometry(.114,.016,.110),'#44685c',0,.162,.064);
-   for(let i=0;i<7;i++)orb(-.076+i*.025,.162,.015-(i%2)*.05,.016,.012,.012,colors[1+(i%2)]);
+   for(let i=0;i<7;i++)orb(-.076+i*.025,.162,.015-(i%2)*.05,.016,.012,.012,garnishColor(i));
   }else if(meal.vessel==='fish'){
    oval(.35,.29,.056,.044,'#a9bdac');
    const fillet=new T.Shape().moveTo(-.27,0).lineTo(-.34,-.12).lineTo(-.31,.12).lineTo(-.25,.04).quadraticCurveTo(-.12,.17,.25,.066).quadraticCurveTo(.34,0,.24,-.07).quadraticCurveTo(-.10,-.16,-.27,0).closePath();
@@ -82,10 +96,10 @@ export function makeIslandKitchenDish(id:DishId){
    orb(.273,.139,-.016,.017,.014,.012,'#52443a');
   }else if(meal.vessel==='roll'){
    oval(.35,.30,.052,.042,'#cfb98f');
-   for(const x of [-.18,0,.18]){
+   for(const [i,x] of [-.18,0,.18].entries()){
     place(new T.CylinderGeometry(.082,.08,.078,18),'#3f725d',x,.115,0);
     place(new T.CylinderGeometry(.067,.067,.010,18),'#efe4c5',x,.157,0);
-    orb(x,.164,0,.036,.012,.032,colors[0]);
+    orb(x,.164,0,.036,.012,.032,garnishColor(i));
    }
   }else if(meal.vessel==='noodle'||meal.vessel==='noodlePan'){
    const pan=meal.vessel==='noodlePan';
@@ -119,7 +133,7 @@ export function makeIslandKitchenDish(id:DishId){
     if(meal.vessel==='skewer')place(new T.BoxGeometry(.55,.012,.020),'#b58e64',0,.113,0);
     for(const [i,x]of [-.172,0,.172].entries()){
      orb(x,.123,0,.080,.074,.086,i===1?colors[1]:'#f8e9cc');
-     orb(x,.185,-.014,.028,.016,.024,colors[(i+1)%colors.length]);
+     orb(x,.185,-.014,.028,.016,.024,garnishColor(i));
     }
    }
   }else if(meal.vessel==='rice'||meal.vessel==='ricePan'||meal.vessel==='broth'){
@@ -128,14 +142,17 @@ export function makeIslandKitchenDish(id:DishId){
    oval(.257,.245,.02,.174,broth?colors.at(-1)??'#9e6f48':id==='pumpkinRicePorridge'?'#dca46d':'#f2e4bd');
    for(let i=0;i<12;i++){
     const t=i*2.4,r=.209*Math.sqrt((i+1)/12);
-    const tint=colors.length>1&&i%3!==0?colors[1+i%(colors.length-1)]:'#faf0d4';
+    const tint=ingredientColors.length>1&&i%3!==0?garnishColor(i-Math.floor(i/3)):'#faf0d4';
     orb(Math.cos(t)*r,.181,Math.sin(t)*r,broth ? .029 : .026,.014,.020,tint);
    }
   }else{
    oval(.35,.28,.050,.039,'#b7c3a3');oval(.267,.205,.021,.070,'#fcecd2');
    for(let i=0;i<8;i++){
     const t=i*2.4,r=.168*Math.sqrt((i+1)/8);
-    orb(Math.cos(t)*r,.112,Math.sin(t)*r,.066,.057,.048,colors[i%colors.length]);
+    orb(Math.cos(t)*r,.112,Math.sin(t)*r,.066,.057,.048,garnishColor(i));
+    if(i<meal.ingredients.length){
+     const [,count]=meal.ingredients[i];for(let j=0;j<count;j++)orb(Math.cos(t)*r+(j-1)*.036,.148,Math.sin(t)*r,.021,.015,.016,garnishColor(i+1));
+    }
    }
   }
   return root;
@@ -169,7 +186,7 @@ export function makeIslandKitchenDish(id:DishId){
     for(let i=0;i<8;i++){const x=-.184+i*.052;oval(x,.168,.008+(1-Math.abs(x)*4)*.038,.025,.010,.023,i%2?crust:colors[1]);}
     if(form==='pocket')for(let i=0;i<4;i++)oval(-.075+i*.05,.179,-.083,.034,.016,.028,colors[1+i%(colors.length-1)]);
    }else if(form==='pull'){
-    for(let i=0;i<6;i++){const x=(i%3-1)*.10,z=(Math.floor(i/3)-.5)*.105;oval(x,.146,z,.095,.085,.082,i%2?crust:top);oval(x,.217,z,.024,.01,.018,colors[1]);}
+    for(let i=0;i<6;i++){const x=(i%3-1)*.10,z=(Math.floor(i/3)-.5)*.105;oval(x,.146,z,.095,.085,.082,i%2?crust:top);oval(x,.217,z,.024,.01,.018,garnishColor(i));}
    }else{
     oval(0,.15,0,.247,.101,.092,crust);oval(0,.178,0,.229,.075,.087,top);
     for(let i=0;i<5;i++)oval(-.156+i*.078,.224,.014,.037,.010,.039,colors[1+i%(colors.length-1)]);
@@ -198,6 +215,14 @@ export function makeIslandKitchenDish(id:DishId){
   return root;
  }
 
+ if(id==='strawberryJam'){
+  place(new T.CylinderGeometry(.175,.207,.235,22),'#ad4a62',0,.179,0);
+  place(new T.CylinderGeometry(.199,.199,.059,22),'#f7cca1',0,.324,0);
+  place(new T.CylinderGeometry(.206,.206,.061,16),'#be697b',0,.371,0);
+  place(new T.TorusGeometry(.166,.012,8,22).rotateX(-Math.PI/2),'#ffd8b6',0,.407,0);
+  for(let i=0;i<6;i++){const theta=i*2.40;place(new T.SphereGeometry(.023,8,6).scale(1,.25,1),i%2?'#fde3ca':'#8e4658',.107*Math.cos(theta),.406,.107*Math.sin(theta));}
+  return root;
+ }
  if(group==='soup'){
   place(new T.CylinderGeometry(.32,.24,.13,24),plate,0,.104,0);
   place(new T.CylinderGeometry(.279,.279,.014,24),colors[0],0,.174,0);

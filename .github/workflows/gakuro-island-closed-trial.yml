@@ -34,6 +34,7 @@ jobs:
             scripts
             build-tools
             docs
+            public/models/protagonists
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0

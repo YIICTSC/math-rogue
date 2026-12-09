@@ -79,7 +79,7 @@ export function IslandMuseumPlantRoom({state,lang,study,lowQuality,notice,onDona
  return <section className="island-dino-wing" data-plant-room data-plant-room-pos={point.x.toFixed(3)+','+point.z.toFixed(3)} data-plant-nearby={scope?.kind==='specimen'?scope.id:scope?.kind}>
   <div className="island-dino-stage" inert={panel?true:undefined}>
    <b>{L('植物展示室','Plant gallery','しょくぶつ てんじしつ')}</b>
-   <IslandRetailRoom3d kind="plantGallery" avatar={state.avatar} point={point} active={active} progress={progress}
+   <IslandRetailRoom3d kind="plantGallery" owner={state} avatar={state.avatar} point={point} active={active} progress={progress}
     wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
     label={L('寄贈された植物の標本展示室','Gallery of donated plant specimens','きぞうした しょくぶつの てんじしつ')} fallback={floor}/>
    <IslandStick label={L('室内の移動','Walk indoors','へやの いどう')} disabled={paused} onVector={(x,z)=>{stick.current={x,z};}}/>

@@ -98,7 +98,7 @@ export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck,onVoya
  },[paused]);
  return <section className="island-dino-wing island-camp island-airport" data-island-airport data-air-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-air-station={active} data-air-postcards={count} data-air-flight={flightActive?'launching':'rest'}>
   <div className="island-dino-stage"><b>{AIR_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="airport" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={flightActive?flight:collect?3:draft.stage} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="airport" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={flightActive?flight:collect?3:draft.stage} lowQuality={lowQuality}
     label={L('飛行機と荷物のはかりがある3Dターミナル','3D terminal with an airplane and luggage scales','ひこうきと はかりが ある ターミナル')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('飛行場の平面図','Airfield floor plan','ひこうじょうの ちず')}>
      <rect width="350" height="270" rx="14" fill="#e6eff7"/><path d="M10 143H340v54H10zM150 56h50v206h-50z" fill="#9dbbd0"/>

@@ -1,5 +1,10 @@
 import {PROTAGONISTS,type ProtagonistId} from '../../three/protagonistCatalog';
 
+// Keep the selected model and attachments at the same tile scale in every walkable scene.
+export const ISLAND_PROTAGONIST_SCALE=.83;
+export const islandScarfHeight=(modelHeight:number)=>Math.min(1.8,Math.max(.46,modelHeight*.73));
+export const islandAppearanceScale=(modelHeight:number)=>Math.max(.50,Math.min(1.55,modelHeight/1.19));
+
 /** Island selection is the same roster and asset IDs as RPG Online / sports. */
 export type IslandProtagonistId=Extract<ProtagonistId,`high-school-${string}`|`magic-${string}`>;
 export type IslandAvatar='islander'|IslandProtagonistId;

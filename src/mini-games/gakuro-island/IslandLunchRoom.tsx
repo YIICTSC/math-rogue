@@ -69,7 +69,7 @@ export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,stud
  return <section className="island-lunch" data-island-lunch data-lunch-pos={cell.x+','+cell.z}>
   <div className="lunch-room">
    <strong><Utensils size={18}/>{L('島の給食室','Island lunch room','しまの きゅうしょくしつ')}</strong>
-   <IslandRetailRoom3d kind="lunch" point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(v.open,v.served?1:0,v.index)} lowQuality={lowQuality} label={L('給食室の3D配膳台とテーブル','3D lunch counter and tables','きゅうしょくしつの 3D はいぜんだいと テーブル')}
+   <IslandRetailRoom3d kind="lunch" point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(v.open,v.served?1:0,v.index)} lowQuality={lowQuality} label={L('給食室の3D配膳台とテーブル','3D lunch counter and tables','きゅうしょくしつの 3D はいぜんだいと テーブル')}
     fallback={<svg viewBox="0 0 280 240" className="lunch-floor" role="img" aria-label={L('配膳台と給食のテーブルがある部屋','Room with serving counter and lunch tables','はいぜんだいと テーブルの ある へや')}>
     <rect width="280" height="240" rx="14" fill="#e9dcb3"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={i%2?'#dfcc9f':'#eddab2'}/>)}

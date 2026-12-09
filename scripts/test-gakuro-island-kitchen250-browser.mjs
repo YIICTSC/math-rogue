@@ -62,6 +62,7 @@ try{
    }
    async function kitchen(){
     await act(page.getByRole('button',{name:labels.work,exact:true}));
+    await act(page.locator('[data-island-guide-workbench] [data-island-service=life]').filter({visible:true}));
     await act(page.getByRole('button',{name:labels.kitchen,exact:true}));
     await page.locator('[data-island-recipes-total="250"]').waitFor();
    }

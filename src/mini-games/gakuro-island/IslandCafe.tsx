@@ -75,7 +75,7 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
  return <section className="island-cafe" data-island-cafe={view.open?'open':'closed'} data-cafe-position={cell.x+','+cell.z}>
   <div className="island-cafe-room">
    <div className="island-cafe-sign"><Coffee size={18}/>{L('こもれび喫茶','Sunbeam Café','こもれび きっさ')}</div>
-   <IslandRetailRoom3d kind="cafe" hotelVisitor={sightseeing?.pose} point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(view.open,view.completed.length,view.menu)} lowQuality={lowQuality} label={L('喫茶店の3D客席とカウンター','3D café seats and serving counter','きっさの 3D きゃくせきと カウンター')}
+   <IslandRetailRoom3d kind="cafe" hotelVisitor={sightseeing?.pose} point={p} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(view.open,view.completed.length,view.menu)} lowQuality={lowQuality} label={L('喫茶店の3D客席とカウンター','3D café seats and serving counter','きっさの 3D きゃくせきと カウンター')}
     fallback={<svg viewBox="0 0 280 240" aria-label={L('喫茶店の客席とカウンター','Café interior and serving counter','きっさの きゃくせきと カウンター')} role="img">
     <rect width="280" height="240" rx="12" fill="#f4dbad"/>
     {Array.from({length:CAFE_WIDTH*CAFE_DEPTH},(_,i)=><rect key={i} x={i%CAFE_WIDTH*40+1} y={Math.floor(i/CAFE_WIDTH)*40+1} width="38" height="38" rx="3" fill={i%2?'#e6be87':'#f2d3a0'}/>)}

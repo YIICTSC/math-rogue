@@ -36,7 +36,7 @@ export function IslandHotel({state,lang,paused,onAction,onRoomOpen,lowQuality,on
  return <details className="island-hotel" data-island-hotel data-hotel-rooms={h.rooms.length} onToggle={e=>{if(!e.currentTarget.open)showRoom(undefined);}}>
   <summary><b>{L('凪の岬ホテル','Stillwater Cape Hotel','なぎの みさき ホテル')}</b><span>{h.rooms.length} {L('室','rooms','しつ')} ・ ★ {h.guests?islandHotelRating(h).toFixed(1):'—'}</span></summary>
   <div className="island-hotel-body">
-   {preview!==undefined&&h.rooms[preview]?<IslandHotelGuestRoom key={preview} avatar={state.avatar} theme={h.rooms[preview]} stay={h.stays.find(s=>s.room===preview)} lang={lang} paused={paused} lowQuality={lowQuality} onBack={()=>showRoom(undefined)}/>:<>
+   {preview!==undefined&&h.rooms[preview]?<IslandHotelGuestRoom key={preview} owner={state} avatar={state.avatar} theme={h.rooms[preview]} stay={h.stays.find(s=>s.room===preview)} lang={lang} paused={paused} lowQuality={lowQuality} onBack={()=>showRoom(undefined)}/>:<>
    <p>{L('お客さまの希望に合った客室とスタッフを用意しよう。','Match rooms and staff to your visitors.','おきゃくさんの きぼうに あう へやと スタッフを よういしよう。')}</p>
    <nav aria-label={L('ホテルの操作','Hotel sections','ホテルの そうさ')}>{tabs.map((label,i)=><button key={i} type="button" data-hotel-tab={i} aria-pressed={i===tab} onClick={()=>{T(i);N(undefined);C(false);}}>{label}</button>)}</nav>
    {!open&&<p>{results.closed}</p>}

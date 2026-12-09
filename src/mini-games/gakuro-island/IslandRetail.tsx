@@ -81,7 +81,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
   data-retail-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)} data-retail-cell={cell.x+','+cell.z}>
   <div className="island-dino-stage">
    <b>{RETAIL_NAMES[facility][lang]}</b>
-   <IslandRetailRoom3d kind={furniture?'furniture':'market'} avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={stand} lowQuality={lowQuality} label={L('売り場の3D店内','3D shop interior','うりばの 3Dてんない')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('売り場の地図','Shop floor','うりばの ちず')}>
+   <IslandRetailRoom3d kind={furniture?'furniture':'market'} owner={state} avatar={state.avatar} point={pose} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={stand} lowQuality={lowQuality} label={L('売り場の3D店内','3D shop interior','うりばの 3Dてんない')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('売り場の地図','Shop floor','うりばの ちず')}>
     <rect width="350" height="270" rx="14" fill="#517361"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*45+1} width="48" height="43" rx="5" fill={(i+Math.floor(i/7))%2?'#c7bd97':'#d2c6a4'}/>)}
     <rect x="20" y="9" width="310" height="19" rx="7" fill={furniture?'#875b48':'#537a4c'}/>

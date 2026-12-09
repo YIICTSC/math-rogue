@@ -87,7 +87,7 @@ export function IslandTownHall({state,lang,paused,lowQuality,sound,onRecord}:{
  },[paused]);
  return <section className="island-dino-wing island-camp island-town-hall" data-island-town-hall data-town-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-town-station={active} data-town-plans={count} data-town-current={currentIdea??'none'}>
   <div className="island-dino-stage"><b>{TOWN_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="townHall" avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={TOWN_IDEA_IDS.findIndex(i=>i===currentIdea)+1} lowQuality={lowQuality}
+   <IslandRetailRoom3d kind="townHall" owner={state} avatar={state.avatar} wear={state.wardrobe?.wear} point={point} active={active} progress={TOWN_IDEA_IDS.findIndex(i=>i===currentIdea)+1} lowQuality={lowQuality}
     label={L('木と緑の時計台がある役場の3D室内','3D town hall with a green civic clock','きと みどりの とけいが ある やくば')}
     fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('役場の平面図','Town hall floor plan','やくばの ちず')}>
      <rect width="350" height="270" rx="14" fill="#d8cba6"/><path d="M16 145h318v52H16zM151 50h48v209h-48z" fill="#acc1a7"/>
