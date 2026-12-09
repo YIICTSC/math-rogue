@@ -19,3 +19,12 @@
 
 - 通信単体の検証: `node scripts/test-gakuro-island-visit-dev-service.mjs`
 - 実ゲームの2ブラウザの検証: `node scripts/test-gakuro-island-visit-dev-browser.mjs`（Playwright Chromium。必要なら `CHROMIUM_PATH`）
+
+## 少人数の共同練習畑（開発用の縦切り）
+
+招待の際、希望したホストだけが別の練習畑を用意する。承認済みの訪問者は種まき・水やり・収穫を分担できる。公開するのは地形と練習畑の状態だけで、自分の島のセーブ・エネルギー・持ち物を変えない。変更はサーバーが検証し、保存成功後に全員へ通知する。同期が衝突したときは先着の一件を保存し、他の参加者は最新状態から操作を続ける。
+
+復旧用の控えはホストの同じブラウザータブにだけ保持し、島セーブや招待コードとは分離する。控えはゲストに送らない。前の畑を再開しても前回の招待や参加者は引き継がない。検査用の単一プロセス・ローカル保存であり、ホスト本人確認、実サービスの永続ストレージ、授業の監査・復元・負荷には未接続。
+
+- 通信と保存: `node scripts/test-gakuro-island-shared-garden-service.mjs`。未承認の操作、再送、競合、保存不成立、4クライアントの同期、再起動復旧を確認。
+- 実ゲームの2画面: `ISLAND_SHARED_GARDEN_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`。控えと表示名には試験データのみを使う。

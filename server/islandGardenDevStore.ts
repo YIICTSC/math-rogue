@@ -1,0 +1,60 @@
+import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+import {closeSync,fsyncSync,lstatSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {emptyGarden,GARDEN_ID,GARDEN_PROOF,readGardenState,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
+import {readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
+import type {IslandVisitPreview} from '../src/mini-games/gakuro-island/islandVisitPreview';
+
+type Saved={v:1;proofHash:string;map:IslandVisitPreview;state:GardenState};
+const digest=(secret:string)=>createHash('sha256').update(secret).digest('hex');
+export type IslandGardenDevStore=ReturnType<typeof createIslandGardenDevStore>;
+
+/** Single-process, isolated development store. Not the player's save, nor school persistence. */
+export function createIslandGardenDevStore(directory:string){
+ const dir=resolve(directory);mkdirSync(dir,{recursive:true,mode:0o700});
+ if(!lstatSync(dir).isDirectory())throw Error('Garden store must be a regular directory');
+ const file=(id:string)=>join(dir,id+'.json');
+ function read(id:string):Saved|null{
+  if(!GARDEN_ID.test(id))return null;
+  try{
+   const stat=lstatSync(file(id));if(!stat.isFile()||stat.size>48_000)return null;
+   const raw=visitRecord(JSON.parse(readFileSync(file(id),'utf8')));
+   if(!raw||raw.v!==1||typeof raw.proofHash!=='string'||!/^[a-f0-9]{64}$/.test(raw.proofHash))return null;
+   const map=readIslandVisitWire(raw.map),state=readGardenState(raw.state);
+   return map&&state?{v:1,proofHash:raw.proofHash,map,state}:null;
+  }catch{return null;}
+ }
+ function write(id:string,value:Saved){
+  const temp=join(dir,'.'+id+'.'+randomBytes(8).toString('hex')+'.tmp');
+  let fd:number|undefined;
+  try{
+   fd=openSync(temp,'wx',0o600);writeFileSync(fd,JSON.stringify(value));fsyncSync(fd);
+   closeSync(fd);fd=undefined;renameSync(temp,file(id));return true;
+  }catch{
+   try{if(fd!==undefined)closeSync(fd);rmSync(temp,{force:true});}catch{}
+   return false;
+  }
+ }
+ return {
+  create(map:IslandVisitPreview){
+   try{
+    if(readdirSync(dir).filter(f=>/^[a-f0-9]{32}\.json$/.test(f)).length>=48)return null;
+    let id:string;do{id=randomBytes(16).toString('hex');}while(lstatSync(file(id),{throwIfNoEntry:false}));
+    const secret=randomBytes(32).toString('base64url'),state=emptyGarden();
+    if(!write(id,{v:1,proofHash:digest(secret),map,state}))return null;
+    return {id,state,proof:id+'.'+secret};
+   }catch{return null;}
+  },
+  recover(proof:string){
+   if(!GARDEN_PROOF.test(proof))return null;
+   const [id,secret]=proof.split('.'),saved=read(id);
+   if(!saved||!timingSafeEqual(Buffer.from(saved.proofHash,'hex'),Buffer.from(digest(secret),'hex')))return null;
+   return {id,state:saved.state,map:saved.map};
+  },
+  commit(id:string,expected:number,state:GardenState){
+   const saved=read(id);
+   if(!saved||saved.state.rev!==expected||state.rev!==expected+1||!readGardenState(state))return false;
+   return write(id,{...saved,state});
+  }
+ };
+}
