@@ -2,10 +2,11 @@ import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {closeSync,fsyncSync,lstatSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {emptyGarden,GARDEN_ID,GARDEN_PROOF,readGardenState,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
+import {emptySupper,readSupperState,type SupperState} from '../src/mini-games/gakuro-island/islandSharedSupper';
 import {readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import type {IslandVisitPreview} from '../src/mini-games/gakuro-island/islandVisitPreview';
 
-type Saved={v:1;proofHash:string;ownerHash?:string;map:IslandVisitPreview;state:GardenState};
+type Saved={v:1;proofHash:string;ownerHash?:string;map:IslandVisitPreview;state:GardenState;supper?:SupperState};
 const digest=(secret:string)=>createHash('sha256').update(secret).digest('hex');
 const ownerDigest=(s:string|undefined)=>s===undefined?undefined:digest('learning-rogue:island-test-owner:'+s);
 export type IslandGardenDevStore=ReturnType<typeof createIslandGardenDevStore>;
@@ -18,12 +19,13 @@ export function createIslandGardenDevStore(directory:string){
  function read(id:string):Saved|null{
   if(!GARDEN_ID.test(id))return null;
   try{
-   const stat=lstatSync(file(id));if(!stat.isFile()||stat.size>48_000)return null;
+   const stat=lstatSync(file(id));if(!stat.isFile()||stat.size>64_000)return null;
    const raw=visitRecord(JSON.parse(readFileSync(file(id),'utf8')));
    if(!raw||raw.v!==1||typeof raw.proofHash!=='string'||!/^[a-f0-9]{64}$/.test(raw.proofHash))return null;
    if(raw.ownerHash!==undefined&&(typeof raw.ownerHash!=='string'||!/^[a-f0-9]{64}$/.test(raw.ownerHash)))return null;
    const map=readIslandVisitWire(raw.map),state=readGardenState(raw.state);
-   return map&&state?{v:1,proofHash:raw.proofHash,ownerHash:raw.ownerHash as string|undefined,map,state}:null;
+   const supper=raw.supper===undefined?emptySupper():readSupperState(raw.supper);
+   return map&&state&&supper?{v:1,proofHash:raw.proofHash,ownerHash:raw.ownerHash as string|undefined,map,state,supper}:null;
   }catch{return null;}
  }
  function write(id:string,value:Saved){
@@ -44,19 +46,24 @@ export function createIslandGardenDevStore(directory:string){
     let id:string;do{id=randomBytes(16).toString('hex');}while(lstatSync(file(id),{throwIfNoEntry:false}));
     const secret=randomBytes(32).toString('base64url'),state=emptyGarden();
     if(!write(id,{v:1,proofHash:digest(secret),ownerHash:ownerDigest(owner),map,state}))return null;
-    return {id,state,proof:id+'.'+secret};
+    return {id,state,supper:emptySupper(),proof:id+'.'+secret};
    }catch{return null;}
   },
   recover(proof:string,owner?:string){
    if(!GARDEN_PROOF.test(proof))return null;
    const [id,secret]=proof.split('.'),saved=read(id);
    if(!saved||saved.ownerHash!==ownerDigest(owner)||!timingSafeEqual(Buffer.from(saved.proofHash,'hex'),Buffer.from(digest(secret),'hex')))return null;
-   return {id,state:saved.state,map:saved.map};
+   return {id,state:saved.state,map:saved.map,supper:saved.supper??emptySupper()};
   },
   commit(id:string,expected:number,state:GardenState){
    const saved=read(id);
    if(!saved||saved.state.rev!==expected||state.rev!==expected+1||!readGardenState(state))return false;
    return write(id,{...saved,state});
+  },
+  commitSupper(id:string,expected:number,supper:SupperState){
+   const saved=read(id);
+   if(!saved||(saved.supper?.rev??0)!==expected||supper.rev!==expected+1||!readSupperState(supper))return false;
+   return write(id,{...saved,supper});
   }
  };
 }

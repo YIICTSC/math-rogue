@@ -3,6 +3,7 @@ import {createIslandVisitPreview,type IslandVisitPreview} from './islandVisitPre
 import {readIslandVisitWire,visitRecord,VISIT_CODE,VISIT_SESSION} from './islandVisitWire';
 import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
+import {canCookSupper,nextFishingAction,readSupperView,SUPPER_LIMIT,type SupperAction,type SupperView} from './islandSharedSupper';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -39,7 +40,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const [cooperative,setCooperative]=useState(false),[recovery,setRecovery]=useState(readRecovery);
  const [garden,setGarden]=useState<GardenView|null>(null),[pending,setPending]=useState(false),[gardenResult,setGardenResult]=useState('');
  const [gifts,setGifts]=useState<GiftView|null>(null),[giftFailed,setGiftFailed]=useState(false);
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);};
+ const [supper,setSupper]=useState<SupperView|null>(null),[supperPending,setSupperPending]=useState(false),[supperResult,setSupperResult]=useState('');
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -73,6 +75,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    }
    if((d.type==='waiting'||d.type==='paused')&&key.current?.role==='guest'){setMap(null);clearGarden();setState(d.type);}
    if(d.type==='garden'&&key.current){const next=readGardenView(d.board);if(next)setGarden(current=>!current||next.rev>=current.rev?next:current);}
+   if(d.type==='supper'&&key.current){const next=readSupperView(d.board);if(next)setSupper(current=>!current||next.rev>=current.rev?next:current);}
+   if(d.type==='supper-result'&&typeof d.result==='string'){setSupperPending(false);setSupperResult(d.result);}
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -90,6 +94,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   if(!garden||pending||!globalThis.crypto?.randomUUID)return;
   setPending(true);setGardenResult('');send({type:'garden-act',command:{id:crypto.randomUUID(),rev:garden.rev,plot:i,action:nextGardenAction(garden.plots[i])}});
  }
+ function actSupper(action:SupperAction){
+  if(!supper||supperPending||!globalThis.crypto?.randomUUID)return;
+  setSupperPending(true);setSupperResult('');send({type:'supper-act',command:{id:crypto.randomUUID(),rev:supper.rev,action}});
+ }
  const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
  const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
  const busy=Boolean(session)||state==='connecting';
@@ -103,8 +111,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   </label>}
   {!busy&&<><label className="island-visit-consent"><input data-visit-consent type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>{L('地形だけの見学を許可する','Allow a terrain-only visit','ちけいだけの けんがくを ゆるす')}</label>
    <button type="button" data-visit-open disabled={!approved||!usable} onClick={begin}>{L('招待コードを作る','Create invite code','しょうたいコードを つくる')}</button>
-   <label className="island-visit-consent"><input data-visit-garden-opt type="checkbox" disabled={!approved} checked={cooperative} onChange={e=>setCooperative(e.target.checked)}/>{L('共同の練習畑も開く','Add a shared practice garden','いっしょに つかう れんしゅうばたけも ひらく')}</label>
-   {recovery&&<button type="button" data-visit-garden-restore disabled={!approved||!usable} onClick={()=>connect({type:'restore-garden',confirmed:true,proof:recovery})}>{L('前の練習畑を再開','Reopen the previous garden','まえの れんしゅうばたけを つづける')}</button>}
+   <label className="island-visit-consent"><input data-visit-garden-opt type="checkbox" disabled={!approved} checked={cooperative} onChange={e=>setCooperative(e.target.checked)}/>{L('共同の練習広場も開く','Add a shared practice area','いっしょに つかう れんしゅうひろばも ひらく')}</label>
+   {recovery&&<button type="button" data-visit-garden-restore disabled={!approved||!usable} onClick={()=>connect({type:'restore-garden',confirmed:true,proof:recovery})}>{L('前の練習広場を再開','Reopen the previous practice area','まえの れんしゅうひろばを つづける')}</button>}
    <form onSubmit={e=>{e.preventDefault();if(VISIT_CODE.test(normalized))connect({type:'request',code:normalized});}}>
     <label>{L('招待コード','Invite code','しょうたいコード')}<input data-visit-code-input value={code} maxLength={16} onChange={e=>setCode(e.target.value)} autoComplete="off" spellCheck={false}/></label>
     <button type="submit" data-visit-request disabled={!usable||!VISIT_CODE.test(normalized)}>{L('見学を申し込む','Request a visit','けんがくを もうしこむ')}</button>
@@ -135,6 +143,30 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    {gardenResult==='storage'&&<p role="status">{L('保存できなかったので、畑は変えていません。','Could not save. The garden did not change.','ほぞんできなかったので、はたけは かわっていません。')}</p>}
    {gardenResult==='stale'&&<p role="status">{L('先に誰かが作業しました。新しい状態から続けてください。','Someone worked first. Continue from the latest garden.','さきに だれかが さぎょうしました。あたらしい はたけで つづけてね。')}</p>}
    {gardenResult==='limit'&&<p role="status">{L('この試遊の作業上限に達しました。','This trial reached its action limit.','この おためしで できる さぎょうの かずに たっしました。')}</p>}
+  </section>}
+  {supper&&(state==='host'||state==='view')&&<section className="island-visit-supper" data-visit-supper={supper.rev} aria-labelledby="island-visit-supper-title">
+   <h3 id="island-visit-supper-title">{L('共同の釣り場と台所','Shared fishing and kitchen','いっしょに つりと りょうり')}</h3>
+   <p>{L('川と海で1匹ずつ釣って、みんなの魚スープを作ろう。竿は仲間が引き上げてもOK！','Catch one fish each from the river and sea to make fish soup. Anyone can reel in either line.','かわと うみで 1ぴきずつ つって、みんなの スープを つくろう。なかまが さおを あげても いいよ。')}</p>
+   <div className="island-visit-supper-spots">{(['river','sea'] as const).map(spot=>{
+    const river=spot==='river',line=river?supper.riverLine:supper.seaLine;
+    const count=river?supper.riverFish:supper.seaFish;
+    return <div key={spot} data-visit-fishing-spot={spot} data-line-cast={line}>
+     <span className="island-visit-supper-icon" aria-hidden="true">{river?'🏞️':'🌊'}</span>
+     <strong>{river?L('川の釣り場','River','かわ'):L('海の釣り場','Sea','うみ')}</strong>
+     <span data-visit-fish-count={count}>{L('釣れた魚','Fish caught','つれた さかな')} <b>{count}</b></span>
+     <button type="button" data-visit-fish={spot} aria-label={(river?L('川','River','かわ'):L('海','Sea','うみ'))+'：'+(line?L('引き上げる','Reel in','ひきあげる'):L('糸をたらす','Cast','いとを たらす'))}
+       disabled={supperPending||supper.rev===SUPPER_LIMIT} onClick={()=>actSupper(nextFishingAction(supper,spot))}>
+      {line?L('引き上げる','Reel in','ひきあげる'):L('糸をたらす','Cast','いとを たらす')}
+     </button>
+    </div>;
+   })}</div>
+   <div className="island-visit-supper-kitchen"><span aria-hidden="true">🍲</span> <strong>{L('魚スープ','Fish soup','さかなの スープ')}</strong>
+    <output aria-live="polite" data-visit-bowls={supper.bowls}>{L('できあがり','Bowls made','できあがり')} <b>{supper.bowls}</b></output>
+    <button type="button" data-visit-cook disabled={supperPending||!canCookSupper(supper)||supper.rev===SUPPER_LIMIT} onClick={()=>actSupper('cook')}>{L('スープを作る','Make soup','スープを つくる')}</button>
+   </div>
+   {supperResult==='storage'&&<p role="status">{L('保存できなかったので、魚や料理の数は変えていません。','Could not save. Fish and soup counts did not change.','ほぞんできなかったので、さかなや スープの かずは かわっていません。')}</p>}
+   {supperResult==='stale'&&<p role="status">{L('仲間が先に作業しました。今の状態から続けてね。','Someone took a turn first. Continue from the current state.','なかまが さきに さぎょうしました。いまの じょうたいから つづけてね。')}</p>}
+   {supper.rev===SUPPER_LIMIT&&<p role="status">{L('この試遊の作業上限に達しました。','This trial reached its action limit.','この おためしで できる さぎょうの かずに たっしました。')}</p>}
   </section>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
    <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>

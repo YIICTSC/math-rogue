@@ -4,12 +4,13 @@ import {WebSocket,WebSocketServer} from 'ws';
 import {VISIT_CODE,VISIT_REJOIN_MS,VISIT_MAX_MS,VISIT_SESSION,VISIT_MAX_GUESTS,readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import type {IslandVisitPreview} from '../src/mini-games/gakuro-island/islandVisitPreview';
 import {applyGardenCommand,gardenView,GARDEN_PROOF,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
+import {applySupperCommand,supperView,type SupperState} from '../src/mini-games/gakuro-island/islandSharedSupper';
 import type {IslandGardenDevStore} from './islandGardenDevStore';
 import {createVisitPracticeGifts,type IslandVisitPracticeGifts} from './islandVisitPracticeGifts';
 import {createIslandVisitTrialGate,type IslandTrialAdmission} from './islandVisitTrialGate';
 
 type Participant={id:number;socket:WebSocket|null;token:string;absentUntil:number;approved:boolean;subject?:string};
-type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState};gifts?:IslandVisitPracticeGifts};
+type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState};gifts?:IslandVisitPracticeGifts};
 type Connection={room:Room;member:Participant;role:'host'|'guest'};
 const newToken=()=>randomBytes(32).toString('base64url');
 function send(socket:WebSocket|null,data:unknown){
@@ -45,6 +46,12 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   send(room.host.socket,packet);
   for(const p of room.guests.values())if(p.approved)send(p.socket,packet);
  }
+ function publishSupper(room:Room){
+  if(!room.garden||room.host.socket?.readyState!==WebSocket.OPEN)return;
+  const packet={type:'supper',board:supperView(room.garden.supper)};
+  send(room.host.socket,packet);
+  for(const p of room.guests.values())if(p.approved)send(p.socket,packet);
+ }
  function publishGifts(room:Room){
   if(!room.gifts||room.host.socket?.readyState!==WebSocket.OPEN)return;
   const peers=[room.host,...[...room.guests.values()].filter(p=>p.approved&&p.socket?.readyState===WebSocket.OPEN)];
@@ -56,7 +63,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   for(const p of room.guests.values())send(p.socket,room.host.socket
     ?p.approved?{type:'view',map:room.map}:{type:'waiting'}
     :{type:'paused'});
-  publishGarden(room);publishGifts(room);
+  publishGarden(room);publishSupper(room);publishGifts(room);
  }
  function goodbye(p:Participant){
   send(p.socket,{type:'closed'});
@@ -111,14 +118,14 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
       if(typeof data.proof==='string'&&GARDEN_PROOF.test(data.proof)){
        const saved=gardenStore?.recover(data.proof,admission?.subject);
        if(saved&&![...rooms.values()].some(r=>r.garden?.id===saved.id)){
-        publicMap=saved.map;garden={id:saved.id,state:saved.state};recovery=data.proof;
+        publicMap=saved.map;garden={id:saved.id,state:saved.state,supper:saved.supper};recovery=data.proof;
        }
       }
      }else{
       publicMap=readIslandVisitWire(data.map);
       if(publicMap&&data.sharedGarden===true){
        const created=gardenStore?.create(publicMap,admission?.subject);
-       if(created){garden={id:created.id,state:created.state};recovery=created.proof;}
+       if(created){garden={id:created.id,state:created.state,supper:created.supper};recovery=created.proof;}
        else publicMap=null;
       }
      }
@@ -155,6 +162,19 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     }
     send(socket,{type:'garden-result',result:next.result});
     publishGarden(room);return;
+   }
+   if(data.type==='supper-act'){
+    const g=room.garden;
+    if(!g||!member.approved||room.host.socket?.readyState!==WebSocket.OPEN){
+     send(socket,{type:'supper-result',result:'unavailable'});return;
+    }
+    const next=applySupperCommand(g.supper,data.command);
+    if(next.result==='accepted'){
+     if(!gardenStore?.commitSupper(g.id,g.supper.rev,next.state)){send(socket,{type:'supper-result',result:'storage'});return;}
+     g.supper=next.state;
+    }
+    send(socket,{type:'supper-result',result:next.result});
+    publishSupper(room);return;
    }
    if(data.type==='gift-offer'||data.type==='gift-answer'||data.type==='gift-cancel'){
     if(!member.approved||room.host.socket?.readyState!==WebSocket.OPEN||!room.gifts?.change(member.id,data,t)){

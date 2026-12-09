@@ -18,3 +18,13 @@
 .island-visit-gifts{margin:.8rem 0;padding:.7rem;background:#f7edda;border:1px solid #c6a882;border-radius:12px}
 .island-visit-gifts h3{margin:.15rem 0;font-size:1.08rem}
 .island-visit-gift-buttons{display:flex;gap:.45rem;flex-wrap:wrap}
+.island-visit-supper{margin:.8rem 0;padding:.7rem;background:#eaf6f7;border:1px solid #89b3bb;border-radius:12px;color:#173b42}
+.island-visit-supper h3{margin:.15rem 0;font-size:1.08rem}
+.island-visit-supper-spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.island-visit-supper-spots>div{display:grid;gap:.22rem;background:#f9feff;padding:.45rem;border-radius:9px;min-width:0}
+.island-visit-supper-icon{font-size:1.4rem;line-height:1.2}
+.island-visit-supper-spots [data-line-cast=true]{box-shadow:inset 0 0 0 2px #4c8f99}
+.island-visit-supper-kitchen{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.55rem;padding:.45rem;background:#fff3d7;border-radius:9px}
+.island-visit-supper-kitchen output{font-family:inherit;letter-spacing:normal}
+.island-visit-supper-kitchen button{margin-inline-start:auto}
+.island-visit-supper button:focus-visible{outline:3px solid #235c65;outline-offset:2px}
