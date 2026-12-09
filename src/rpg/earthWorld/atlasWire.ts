@@ -1,5 +1,6 @@
 import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
 import { type EarthChunk, type VectorState } from './atlasChunk';
+import {maxGroundPaint} from './groundPaint';
 import type { EarthChunks } from './atlasRuntime';
 
 const signed = ['heights', 'water', 'deck', 'base', 'roof'] as const;
@@ -8,7 +9,7 @@ const cells = EARTH_CHUNK ** 2;
 const paintMaskBytes=Math.ceil(cells/8), paintBytes=paintMaskBytes+cells*6;
 const bytesPerChunk = cells * (signed.length * 2 + unsigned.length);
 const statuses = new Set<VectorState>(['ready','imported','failed','unmapped']);
-export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string};
+export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string; groundPaint?: string};
 export type EarthChunkPacket = {type: 'earth-atlas-chunks'; id: string; chunks: EarthChunkWire[]};
 const packed = new WeakMap<EarthChunk, EarthChunkWire>();
 
@@ -39,6 +40,7 @@ function encode(chunk: EarthChunk) {
     }
     cached.paint=btoa(String.fromCharCode(...paint));
   }
+  if(chunk.groundPaint)cached.groundPaint=btoa(String.fromCharCode(...chunk.groundPaint));
   packed.set(chunk, cached);
   return cached;
 }
@@ -73,6 +75,10 @@ function decode(project: EarthProject, row: EarthChunkWire, around: {cx: number;
       if(paint.some(Boolean))chunk.paint=paint;
     }
   }catch{ /* Malformed optional paint never discards terrain. */ }
+  if(typeof row.groundPaint==='string'&&row.groundPaint.length===Math.ceil(cells/3)*4)try{
+    const ground=Uint8Array.from(atob(row.groundPaint),char=>char.charCodeAt(0));
+    if(ground.length===cells&&ground.every(code=>code<=maxGroundPaint))chunk.groundPaint=ground;
+  }catch{ /* Legacy and malformed optional data use the normal terrain colors. */ }
   return chunk;
 }
 

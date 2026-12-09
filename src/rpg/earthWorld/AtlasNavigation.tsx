@@ -62,7 +62,7 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       eachEarthCell(chunk,(wx,wz,index)=>{
         const px=wx-x+radius,pz=wz-z+radius;
         if(px<0||pz<0||px>=size||pz>=size)return;
-        const color=local==='connected-road'?(connected?.cells.has(wx+','+wz)?'#50e7b0':earthColumnColor(chunk,index,'transport')):earthColumnColor(chunk,index,local);
+        const color=local==='connected-road'?(connected?.cells.has(wx+','+wz)?'#50e7b0':earthColumnColor(chunk,index,'transport')):earthColumnColor(chunk,index,local,chunks.project);
         if(color){control.fillStyle=color;control.fillRect(px,pz,1,1);}
       });
     }

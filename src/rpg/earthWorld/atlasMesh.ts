@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { World } from '../engine';
 import { blockAt, solid, VOXEL_COLORS } from '../voxel';
 import { EARTH_CHUNK, earthChunkAt, earthChunkKey } from './atlas';
-import { EarthCover, EarthWalls, earthColumnColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
+import { EarthCover, EarthWalls, earthColumnColor, earthGroundColor, earthDecoration, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { activeEarthChunks, earthColumn, earthEditedBlocks } from './atlasRuntime';
 import { hasKhufuMasonry,isKhufuMasonry } from './atlasHeritage';
 import { MISSING_HEIGHT } from './rasterAtlas';
@@ -153,7 +153,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     const tint = earthColumnColor(chunk, i, 'land',w.earthProject);
     const slab = grade !== MISSING_HEIGHT && grade !== height;
     dry.top(dx, height, dz, step, slab || lake !== MISSING_HEIGHT ? soil : tint);
-    if (lake !== MISSING_HEIGHT) wet.top(dx, lake - .05, dz, step, '#3989aa');
+    if (lake !== MISSING_HEIGHT) wet.top(dx, lake - .05, dz, step, earthGroundColor(chunk,i,w.earthProject)??'#3989aa');
     for (const {side, dx:ox, dz:oz} of sides) {
       const otherX = x + ox * step, otherZ = z + oz * step;
       const other = earthColumn(w, otherX, otherZ);

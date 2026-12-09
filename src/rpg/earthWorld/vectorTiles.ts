@@ -50,16 +50,18 @@ function mapProperties(layer:typeof selectedLayers[number], properties:TilePrope
       return properties.rail===true||['rail','light_rail','subway','tram','narrow_gauge','monorail'].includes(kind)
         ? {kind:'rail',railway:kind,bridge,tunnel,layer:properties.layer}
         : {kind:'road',highway:kind.replace(/_link$/,''),width,lanes,bridge,tunnel,oneway:properties.oneway,sidewalk:properties.sidewalk,'sidewalk:left':properties.sidewalk_left,'sidewalk:right':properties.sidewalk_right,markings:properties.markings,layer:properties.layer};
-    case 'street_polygons': return tunnel?undefined:{kind:'parking'};
+    case 'street_polygons': return tunnel?undefined:{kind:'parking',surface:properties.surface};
     case 'ocean': return {kind:'water',ocean:true};
-    case 'water_polygons': return {kind:'water',ocean:kind==='ocean'||kind==='sea'};
+    case 'water_polygons': return {kind:'water',water:properties.water??kind,ocean:kind==='ocean'||kind==='sea'};
     case 'water_lines': return tunnel||bridge?undefined:{kind:'water',waterway:kind};
     default:
-      if (kind==='parking') return {kind:'parking'};
-      if (kind==='platform') return {kind:'platform'};
+      if (kind==='parking') return {kind:'parking',surface:properties.surface};
+      if (kind==='platform') return {kind:'platform',surface:properties.surface};
       if (['park','garden','recreation_ground','sports_centre','pitch','playground','track','golf_course'].includes(kind)) return {kind:'land',leisure:kind,surface:properties.surface};
-      if (['wood','scrub','beach','sand','bare_rock'].includes(kind)) return {kind:'land',natural:kind};
-      if (['forest','farmland','farmyard','orchard','vineyard','greenhouse_horticulture','meadow','grass'].includes(kind)) return {kind:'land',landuse:kind};
+      if (['wood','scrub','heath','grassland','beach','sand','bare_rock','scree','shingle','wetland'].includes(kind))
+       return {kind:'land',natural:kind,leaf_type:properties.leaf_type,surface:properties.surface,'earth:color-only':!['wood','scrub','beach','sand','bare_rock'].includes(kind)};
+      if (['forest','farmland','paddy','farmyard','orchard','vineyard','greenhouse_horticulture','meadow','grass','village_green','allotments','residential','commercial','retail','institutional','education','industrial','railway','garages','construction','quarry'].includes(kind))
+       return {kind:'land',landuse:kind,crop:properties.crop,leaf_type:properties.leaf_type,surface:properties.surface,'earth:color-only':!['forest','farmland','farmyard','orchard','vineyard','greenhouse_horticulture','meadow','grass'].includes(kind)};
       return undefined;
   }
 }

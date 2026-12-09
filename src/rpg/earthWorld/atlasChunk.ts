@@ -3,6 +3,7 @@ import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
+import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 import {continuousEarthBridges,sampleContinuousEarthBridge,continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
@@ -34,6 +35,7 @@ export type EarthChunk = {
   building: Uint8Array;
   walls: Uint8Array;
   paint?: Uint32Array;
+  groundPaint?: Uint8Array;
   status: VectorState;
   failures: number;
 };
@@ -162,13 +164,21 @@ export async function generateEarthChunk(
   const coastal = new Float32Array(CHUNK_CELLS).fill(Infinity);
   const coastID = new Uint8Array(CHUNK_CELLS);
   const priorities = new Uint8Array(CHUNK_CELLS);
-  const asWater = (index: number, depth: number, sea = false) => {
+  const paintRanks = new Uint8Array(CHUNK_CELLS);
+  const paintAreas = new Float32Array(CHUNK_CELLS).fill(Infinity);
+  const paintAt=(i:number,code:number,rank:number,area:number)=>{
+    if(rank<paintRanks[i]||rank===paintRanks[i]&&(area>paintAreas[i]||area===paintAreas[i]&&code<=(chunk.groundPaint?.[i]??0)))return;
+    chunk.groundPaint??=new Uint8Array(CHUNK_CELLS);
+    chunk.groundPaint[i]=code;paintRanks[i]=rank;paintAreas[i]=area;
+  };
+  const asWater = (index: number, depth: number, sea = false, visual: number = sea ? GroundPaint.sea : GroundPaint.lake) => {
     const ground = chunk.heights[index];
     if (ground === MISSING_HEIGHT || chunk.water[index] !== MISSING_HEIGHT) return;
     const surface = sea ? -project.datum : ground;
     chunk.water[index] = surface;
     chunk.heights[index] = sea ? Math.min(ground, surface - 1) : ground - depth;
     chunk.cover[index] = EarthCover.water;
+    paintAt(index,visual,60,0);
   };
   for (const shape of shapes) {
     if (shape.type !== 'area') continue;
@@ -178,9 +188,14 @@ export async function generateEarthChunk(
         else footprints[i]=shape;
       });
     } else {
+      const visual=mappedGroundPaint(shape);
+      const [l,f,r,b]=shape.bounds,area=Math.fround((r-l)*(b-f));
       putArea(shape, left, front, EARTH_CHUNK, i => {
-        if (shape.kind === 'water') asWater(i, 2, shape.tags.ocean === true);
-        else if (chunk.water[i] === MISSING_HEIGHT) chunk.cover[i] = landCover(shape,project);
+        if (shape.kind === 'water') asWater(i, 2, shape.tags.ocean === true,visual?.code);
+        else if (chunk.water[i] === MISSING_HEIGHT){
+          if(!shape.tags['earth:color-only'])chunk.cover[i] = landCover(shape,project);
+          if(visual)paintAt(i,visual.code,visual.priority,area);
+        }
       });
     }
   }
@@ -216,7 +231,7 @@ export async function generateEarthChunk(
           continue;
         }
         if (shape.kind === 'water') {
-          if (chunk.water[i] === MISSING_HEIGHT) asWater(i, width >= 6 ? 3 : 1);
+          if (chunk.water[i] === MISSING_HEIGHT) asWater(i, width >= 6 ? 3 : 1,false,GroundPaint.river);
           continue;
         }
         if(shape.kind!=='road'&&shape.kind!=='rail')continue;
@@ -430,11 +445,20 @@ export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'
   if (mode === 'transport' && chunk.cover[i] < EarthCover.footpath) return '#465c51';
   if (chunk.building[i] && mode === 'terrain') return earthPaintCss(chunk.paint?.[i*2+1])??['#998169','#b78c60','#d7d2bf','#a57c70','#a1a9a6','#91b7c5','#864e3c','#bb7157'][chunk.building[i]];
   if (mode !== 'land' && chunk.deck[i] !== MISSING_HEIGHT && chunk.deck[i] < chunk.heights[i]) return '#606c77';
+  if((mode==='terrain'||mode==='land')&&chunk.cover[i]<EarthCover.footpath&&chunk.track[i]===0){
+    const color=earthGroundColor(chunk,i,project);
+    if(color&&(!(mode==='land'&&chunk.water[i]!==MISSING_HEIGHT&&chunk.deck[i]!==MISSING_HEIGHT)))return color;
+  }
   if(project?.designVersion===1&&project.quality!=='light'&&(mode==='terrain'||mode==='land')&&chunk.cover[i]===EarthCover.field&&!chunk.building[i]&&chunk.deck[i]===MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT){
     const x=chunk.cx*EARTH_CHUNK+i%EARTH_CHUNK,z=chunk.cz*EARTH_CHUNK+Math.floor(i/EARTH_CHUNK);
     return mod(x,4)===0?'#a28b62':mod(z,9)===0?'#877c4a':'#829351';
   }
   return earthMapPalette[chunk.cover[i]];
+}
+
+export function earthGroundColor(chunk:EarthChunk,i:number,project?:EarthProject){
+  return mappedGroundColor(chunk.groundPaint?.[i]??0,chunk.cx*EARTH_CHUNK+i%EARTH_CHUNK,
+    chunk.cz*EARTH_CHUNK+Math.floor(i/EARTH_CHUNK),project?.quality!=='light');
 }
 
 /** Inferred deterministic objects, not individually surveyed. No new wire fields. */
