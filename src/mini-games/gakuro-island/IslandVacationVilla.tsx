@@ -12,6 +12,7 @@ import type {IslandState} from './engine';
 export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{state:IslandState;id:VacationVillaId;lang:0|1|2;lowQuality:boolean;paused:boolean;onExit:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],villa=VACATION_VILLAS[id];
  const scene=useRef<HTMLDivElement>(null);
+ const [closeAvatar,setCloseAvatar]=useState(false);
  const [editor,setEditor]=useState(false),[reaction,setReaction]=useState(false);
  const [published,setPublished]=useState(()=>publishedStudio(state,villa.job));
  const plan=published??emptyVacationVilla(id);
@@ -34,13 +35,14 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
   <header><House size={19}/><h3>{villa.name[lang]}</h3></header>
   {published&&<p data-studio-visit-climate>{L('別荘の設計：','Villa design: ','べっそうの せっけい：')}{studioClimateLabels(plan,lang).join(' · ')}</p>}
   <div ref={scene} data-villa-published={!!published} data-villa-position={visit.tile}>
-   <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
+   <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
   </div>
   <div className="island-studio-row"><button type="button" aria-pressed={visit.inside} onClick={()=>setVisit(studioArrival(plan,true))}>{L('室内','Interior','しつない')}</button>
    <button type="button" aria-pressed={!visit.inside} onClick={()=>setVisit(studioArrival(plan,false))}>{L('庭を見る','Visit the garden','にわを みる')}</button>
    {([[0,-1,'↑','北','North','きた'],[-1,0,'←','西','West','にし'],[0,1,'↓','南','South','みなみ'],[1,0,'→','東','East','ひがし']] as const).map(([dx,dz,icon,...name])=>
     <button type="button" disabled={paused} key={icon} aria-label={name[lang]} onClick={()=>walk(dx,dz)}>{icon}</button>)}
   </div>
+  {!lowQuality&&state.avatar!=='islander'&&<button type="button" data-studio-avatar-camera aria-pressed={closeAvatar} disabled={paused} onClick={()=>setCloseAvatar(!closeAvatar)}>{closeAvatar?L('部屋全体を見る','Show the whole scene','へや ぜんたいを みる'):L('主人公に寄る','Zoom in on the protagonist','しゅじんこうに よる')}</button>}
   {!published&&<p>{L('まだ家具のない別荘です。住民の依頼を完成させると、その設計がここに反映されます。','This villa is unfurnished. Finish the resident’s design request to furnish it.','まだ かぐが ありません。おねがいを かんせいさせると かぐが はいります。')}</p>}
   <div className="island-studio-row">
    <button type="button" data-vacation-design disabled={paused} onClick={()=>setEditor(true)}>{published?L('設計を見直す','Review or remodel','せっけいを みなおす'):L('この別荘を設計する','Design this villa','この べっそうを つくる')}</button>

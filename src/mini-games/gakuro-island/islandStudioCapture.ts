@@ -1,3 +1,4 @@
+import {isStudioPortraitData} from './islandStudioPortraitData';
 const MAX_SIDE=1280;
 const MAX_AREA=1280*960;
 const MAX_PNG_BYTES=8*1024*1024;
@@ -24,7 +25,11 @@ function png(source:CanvasImageSource,width:number,height:number):Promise<Blob|n
 async function svgPng(svg:SVGSVGElement):Promise<Blob|null>{
  try{
   // Only the self-contained drawing is captured. Do not fetch any external references.
-  if(svg.querySelector('image,foreignObject,script,use,style,link,[href],[xlink\\:href]'))return null;
+  if(svg.querySelector('foreignObject,script,use,style,link'))return null;
+  for(const node of svg.querySelectorAll('[href],[xlink\\:href]')){
+   if(node.localName!=='image'||node.hasAttribute('xlink:href')||!isStudioPortraitData(node.getAttribute('href')))return null;
+  }
+  for(const node of svg.querySelectorAll('image'))if(!isStudioPortraitData(node.getAttribute('href')))return null;
   const box=svg.viewBox.baseVal,shape=studioPhotoSize(box.width*4,box.height*4);
   if(!shape)return null;
   const copy=svg.cloneNode(true) as SVGSVGElement;
