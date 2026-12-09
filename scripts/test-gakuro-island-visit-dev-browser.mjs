@@ -23,7 +23,7 @@ const exchangeProof=trialProof&&process.env.ISLAND_VISIT_EXCHANGE_PROOF==='1';
 const buildProof=trialProof&&process.env.ISLAND_VISIT_BUILD_PROOF==='1';
 const albumProof=trialProof&&process.env.ISLAND_VISIT_ALBUM_PROOF==='1';
 const gardenProof=trialProof||process.env.ISLAND_SHARED_GARDEN_PROOF==='1';
-await build({entryPoints:['server/islandVisitDevelopment.ts','server/islandGardenDevStore.ts'],outdir:compiled,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
+await build({entryPoints:['server/islandVisitDevelopment.ts','server/islandGardenDevStore.ts',...(builtSocial?['server/islandVisitPilotHost.ts']:[])],outdir:compiled,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
 const {createIslandVisitDevService,createIslandVisitStagingService}=await import(pathToFileURL(join(compiled,'islandVisitDevelopment.mjs')).href);
 const {createIslandGardenDevStore}=await import(pathToFileURL(join(compiled,'islandGardenDevStore.mjs')).href);
 const lease=netServer();await new Promise((r,j)=>{lease.once('error',j);lease.listen(0,'127.0.0.1',r);});
@@ -31,8 +31,8 @@ const port=lease.address().port;await new Promise(r=>lease.close(r));
 const origin=(trialProof?'https':'http')+'://127.0.0.1:'+port;
 const store=gardenProof?createIslandGardenDevStore(join(work,'garden')):undefined;
 const secret=trialProof?randomBytes(32):null;
-const service=trialProof?createIslandVisitStagingService(origin,secret,{gardenStore:store,maxPlayers:groupProof?12:4}):createIslandVisitDevService(origin,{gardenStore:store});
-const internalPort=await service.listen();
+const service=builtSocial?null:trialProof?createIslandVisitStagingService(origin,secret,{gardenStore:store,maxPlayers:groupProof?12:4}):createIslandVisitDevService(origin,{gardenStore:store});
+const internalPort=await service?.listen();
 const ep=trialProof?origin.replace('https:','wss:')+'/island-visit-trial':'ws://127.0.0.1:'+internalPort+'/island-visit-dev';
 let httpsOptions,spki;
 function credential(wrongAudience=false){
@@ -48,14 +48,16 @@ if(trialProof){
  spki=createHash('sha256').update(new X509Certificate(httpsOptions.cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
 }
 const route=builtSocial?'/island-social-trial.html':'/island-visit-test', key='gakuro-island-save-v1';
-let vite,b;
+let vite,b,pilot;
 try{
  if(builtSocial){
   const outDir=join(work,'built-social');
   process.env.VITE_ISLAND_VISIT_TRIAL='1';
   process.env.VITE_ISLAND_VISIT_TRIAL_ORIGIN=origin;
   await viteBuild({configFile:'build-tools/vite-island-social-pilot.ts',mode:'island-closed-trial',build:{outDir}});
-  const live=await preview({configFile:false,logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port,strictPort:true,https:httpsOptions,proxy:{'/island-visit-trial':{target:'http://127.0.0.1:'+internalPort,ws:true,changeOrigin:false,rewriteWsOrigin:false}}}});
+  const {launchIslandVisitPilot}=await import(pathToFileURL(join(compiled,'islandVisitPilotHost.mjs')).href);
+  pilot=await launchIslandVisitPilot({ISLAND_SOCIAL_PILOT_ENABLE:'1',ISLAND_SOCIAL_PILOT_DIST:outDir,ISLAND_TRIAL_ORIGIN:origin,ISLAND_TRIAL_STORE:join(work,'pilot-store'),ISLAND_TRIAL_SIGNING_KEY:secret.toString('base64url'),ISLAND_TRIAL_PARTICIPANTS:groupProof?'12':'4',PORT:'0'});
+  const live=await preview({configFile:false,logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port,strictPort:true,https:httpsOptions,proxy:{'/':{target:'http://127.0.0.1:'+pilot.port,ws:true,changeOrigin:false,rewriteWsOrigin:false}}}});
   vite={close:()=>new Promise(resolve=>live.httpServer.close(resolve))};
  }else{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(work,'vite'),logLevel:'error',
@@ -91,8 +93,9 @@ try{
    };
   });
   const hit=l=>touch?l.tap():l.click();
-  await p.goto(origin+route+'?lang='+lang,{waitUntil:'domcontentloaded'});
+  const response=await p.goto(origin+route+'?lang='+lang,{waitUntil:'domcontentloaded'});
   if(builtSocial){
+   assert(response?.ok());assert.match(response.headers()['content-security-policy']||'',/frame-ancestors 'none'/);
    assert.equal(await p.locator('[data-mini-game-id=GAKURO_ISLAND]').count(),0);
    await p.evaluate(key=>localStorage.setItem(key,JSON.stringify({state:{sentinel:'normal-save-not-for-pilot'}})),key);
   }else{
@@ -389,4 +392,4 @@ try{
  assert.deepEqual(await host.read(),hostSave);assert.deepEqual(await guest.read(),guestSave);assert.deepEqual(errors,[]);
  if(builtSocial)console.log('PASS built friends-only social pilot, normal save untouched, no dev app routing.');
  console.log('PASS real Island UI desktop JA + independent touch EN; explicit host consent, no map before approval, terrain, both reconnects, revoke and unchanged saves. '+output);
-}finally{for(const ws of synthetic)ws.terminate();await b?.close();await vite?.close();await service.close();await rm(compiled,{recursive:true,force:true});}
+}finally{for(const ws of synthetic)ws.terminate();await b?.close();await vite?.close();await pilot?.close();await service?.close();await rm(compiled,{recursive:true,force:true});}
