@@ -24,12 +24,26 @@ function IslandVoyageTicket({lang,state,destination,onSail,disabled}:{lang:Lang;
  </div>;
 }
 const dirs={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]} as const;
-export function IslandVoyage({avatar,lang,trip,hour,notice,onAction,onLeave}:{avatar:IslandState['avatar'];lang:Lang;trip:VoyageTrip;hour:number;notice:string;onAction:(a:VoyageAction)=>void;onLeave:()=>void}){
+export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,onLeave}:{avatar:IslandState['avatar'];lang:Lang;trip:VoyageTrip;hour:number;lowQuality:boolean;notice:string;onAction:(a:VoyageAction)=>void;onLeave:()=>void}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const route=ROUTES[trip.destination],Icon=route.by==='boat'?Ship:Plane,map=useMemo(()=>voyageMap(trip),[trip.id]);
  const [tick,setTick]=useState(0),[reduced,setReduced]=useState(false),[talk,setTalk]=useState(false);
  const habitat=useMemo(()=>voyageActors(trip,map),[trip.id,map]);
  const actors=habitat(hour,tick,reduced),guide=nearbyVoyageActor(trip.position,actors,'resident'),wild=nearbyVoyageActor(trip.position,actors,'wild');
+ const stage=useRef<HTMLDivElement>(null),view=useRef<ReturnType<typeof import('./islandVoyageScene').createVoyageScene>|null>(null);
+ const [render3d,setRender3d]=useState(false),liveFrame=useRef({trip,actors,hour});liveFrame.current={trip,actors,hour};
+ useEffect(()=>{
+  const host=stage.current;
+  if(lowQuality||!host)return;
+  let disposed=false;setRender3d(false);
+  const fallback=()=>{if(!disposed){view.current=null;setRender3d(false);}};
+  void import('./islandVoyageScene').then(({createVoyageScene})=>{
+   if(disposed)return;
+   view.current=createVoyageScene(host,liveFrame.current,avatar,fallback);setRender3d(true);
+  }).catch(fallback);
+  return()=>{disposed=true;view.current?.dispose();view.current=null;};
+ },[trip.id,avatar,lowQuality]);
+ useEffect(()=>{view.current?.update({trip,actors,hour});},[trip,actors,hour]);
  const spotted=wild&&trip.seen?.includes(wild.id);
  const band=voyageBand(hour);
  const light={dawn:['朝焼け','Dawn','あさやけ'],day:['昼','Day','ひる'],dusk:['夕暮れ','Dusk','ゆうぐれ'],night:['夜','Night','よる']}[band][lang];
@@ -58,7 +72,8 @@ export function IslandVoyage({avatar,lang,trip,hour,notice,onAction,onLeave}:{av
  return <section ref={root} tabIndex={-1} className="island-voyage" data-island-voyage={trip.destination} data-voyage-position={`${trip.position.x},${trip.position.z}`} data-voyage-picked={trip.picked.length} aria-label={route.name[lang]} data-voyage-light={band}>
   <header><h2><Icon/> {route.name[lang]} <small>{light} · {String(hour).padStart(2,'0')}:00</small></h2><button onClick={onLeave}>{L('保存してタイトルへ','Save and go to title','ほぞんして タイトルへ')}</button></header>
   <div className="island-voyage-body">
-   <svg role="img" viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} aria-label={route.name[lang]}>
+   <div className="island-voyage-stage" data-voyage-renderer={render3d&&!lowQuality?'webgl':'2d'}>
+   <svg role="img" data-background={render3d&&!lowQuality} viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} aria-label={route.name[lang]}>
     {map.tiles.map((t,i)=><rect key={i} x={i%WIDTH-.5} y={Math.floor(i/WIDTH)-.5} width={1.005} height={1.005} fill={route.palette[t]}/>)}
     {map.tiles.map((t,i)=>t===0&&i%4===0&&<path key={i} d={`M${i%WIDTH-.22} ${Math.floor(i/WIDTH)}q.22 -.17 .47 0`} fill="none" stroke="#ffffff7a" strokeWidth=".047"/>)}
     <text x="6" y="9.2" textAnchor="middle" fontSize=".68">{route.by==='boat'?'⛴':'✈'}</text>
@@ -73,7 +88,7 @@ export function IslandVoyage({avatar,lang,trip,hour,notice,onAction,onLeave}:{av
       <><ellipse rx={actor.kind==='crab'?.27:.187} ry=".145" fill={actor.style[0]} stroke={actor.style[1]} strokeWidth=".045"/><ellipse cy="-.13" rx=".106" ry={actor.kind==='hare'?.19:.10} fill={actor.style[1]}/><circle cx=".06" cy="-.03" r=".025" fill="#292837"/></>}
     </g>)}
     <IslandIndoorMarker avatar={avatar} lang={lang} x={trip.position.x} z={trip.position.z} scale={.035}/>
-   </svg>
+   </svg><div ref={stage} className="island-voyage-canvas" data-visible={render3d&&!lowQuality} aria-hidden="true"/></div>
    <aside aria-label={L('旅の操作','Voyage controls','たびの そうさ')}><strong>{route.label[lang]} {trip.picked.length}/{map.sites.length}</strong>
     <p>{L('目印の南で採集できます。帰りは南の乗り場へ。','Gather from one step south of a marker. Return to the landing to go home.','めじるしの みなみで あつめよう。かえりは みなみの のりばへ。')}</p>
     <IslandStick disabled={false} label={L('移動スティック','Movement stick','いどう スティック')} onVector={(x,z)=>{stick.current={x,z};}}/>
