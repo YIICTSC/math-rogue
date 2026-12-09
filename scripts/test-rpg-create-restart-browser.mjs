@@ -53,10 +53,10 @@ try{
    await page.reload();await hit(b('クリエイトモード'));
    await b('再開').waitFor();
    const menu=page.locator('.game-launch-menu');
-   const normal=await menu.locator(':scope > button').evaluateAll(els=>els.slice(0,-1).map(el=>{const r=el.getBoundingClientRect();return {bottom:r.bottom,w:r.width,h:r.height};}));
+   const normal=await menu.locator(':scope > button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {bottom:r.bottom,w:r.width,h:r.height};}));
    assert.ok(normal.every(x=>Math.abs(x.w-normal[0].w)<1&&Math.abs(x.h-normal[0].h)<1&&x.h>=44),JSON.stringify(normal));
-   const betaBox=await b('ゲームをつくる（β）').boundingBox();
-   assert.ok(betaBox&&betaBox.y>=Math.max(...normal.map(x=>x.bottom)));
+   assert.equal(normal.length,4);
+   assert.equal(await b('ゲームをつくる（β）').count(),0);
    await page.screenshot({path:join(out,device+'-menu.png')});
    await hit(b('再開'));await page.waitForFunction(()=>window.qa.calls.some(([mode,savedAt])=>mode==='resume'&&savedAt===22));
    await hit(b('はじめから'));

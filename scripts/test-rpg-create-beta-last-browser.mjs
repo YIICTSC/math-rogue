@@ -67,8 +67,25 @@ try {
      await panel.getByRole('status').getByText('設定を保存しました。').waitFor();
     }else await hit(button('クリエイトモードへ'));
    }
+   if(!baseline){
+    const projects=await page.evaluate(()=>localStorage.getItem('rpg-create-mode-projects-v2'));
+    assert.ok(projects,'authoring preserved a project');
+    for(const query of ['?public=1&paused=1','?paused=1']){
+      await page.goto(url.split('?')[0]+query);
+      await hit(button('クリエイトモード'));
+      await button('再開').waitFor();
+      const ordered=page.locator('.game-launch-menu > button');
+      assert.deepEqual(await ordered.evaluateAll(els=>els.map(el=>el.firstChild.textContent.trim())),
+        ['再開','はじめから','オンラインの部屋を作る','招待に参加する']);
+      assert.equal(await button(beta).count(),0);
+      assert.equal(await button('ルール付きワールドを作る').count(),0);
+      assert.equal(await button('マイゲーム').count(),0);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('rpg-create-mode-projects-v2')),projects);
+      if(query.includes('public'))await page.screenshot({path:join(output,'paused-'+device+'.png')});
+    }
+   }
    assert.deepEqual(errors,[]);
-   console.log('PASS',device,baseline?'before':'after','empty/saved menu order, beta library and sample save');
+   console.log('PASS',device,baseline?'before':'after','paused in normal/debug, regular actions and saves preserved, authoring QA opt-in');
   }finally{await page.close();}
  }
 }finally{await browser?.close();await vite.close();}

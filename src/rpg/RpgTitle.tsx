@@ -36,9 +36,11 @@ type Props = {
   onNewLocal?: (draft: LocalEarthDraft) => void;
   onClose: () => void;
   debugEnabled?: boolean;
+  /** Internal QA can exercise preserved projects while game authoring is shelved. */
+  enableAuthoringPreview?: boolean;
 };
 
-export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClose,debugEnabled=false}:Props) {
+export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClose,debugEnabled=false,enableAuthoringPreview=false}:Props) {
   const t=(s:string)=>trans(s,languageMode);
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
   const [settings,setSettings]=useState(false);
@@ -75,8 +77,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     return()=>{live=false;};
   },[]);
 
-  const foundationProjects=foundationLibrary?listCreateProjects():null;
-  const projectList=React.useMemo(()=>myGames?listCreativeScenarioProjects():null,[myGames,projectsRevision]);
+  const foundationProjects=enableAuthoringPreview&&foundationLibrary?listCreateProjects():null;
+  const projectList=React.useMemo(()=>enableAuthoringPreview&&myGames?listCreativeScenarioProjects():null,[enableAuthoringPreview,myGames,projectsRevision]);
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
   if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onJoin={()=>onNew('join')} onStart={(draft,online)=>onNew(online||draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
@@ -148,23 +150,23 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     }catch{/* do not modify the source on read error */}
     setWorkshopStatus(L('自由クリエイトの保存を取り込めませんでした。','The Free Create save could not be imported.','じゆうクリエイトの ほぞんを うつせませんでした。'));
   };
-  if(workshop&&foundationRace)return <Suspense fallback={<p role="status">{L('コースを準備中…','Preparing course…','コースを じゅんびちゅう…')}</p>}>
+  if(enableAuthoringPreview&&workshop&&foundationRace)return <Suspense fallback={<p role="status">{L('コースを準備中…','Preparing course…','コースを じゅんびちゅう…')}</p>}>
     <RaceTrialScreen languageMode={languageMode} course={foundationRace===true?undefined:foundationRace}
       titleOverride={foundationRace===true?undefined:L(foundationRace.title.ja,foundationRace.title.en,foundationRace.title.hi)}
       onBack={()=>{setFoundationRace(undefined);setFoundationLibrary(true);}}/>
   </Suspense>;
-  if(workshop&&foundationTrial)return <Suspense fallback={<p role="status">{L('試運転を準備中…','Preparing trial…','じゅんびちゅう…')}</p>}>
+  if(enableAuthoringPreview&&workshop&&foundationTrial)return <Suspense fallback={<p role="status">{L('試運転を準備中…','Preparing trial…','じゅんびちゅう…')}</p>}>
      <ProjectTrialPanel title={foundationTrial.title} trial={foundationTrial.trial} languageMode={languageMode}
        onBack={()=>{setFoundationTrial(undefined);setFoundationLibrary(true);}}/>
   </Suspense>;
-  if(workshop&&foundationEditor)return <ProjectFoundationPanel languageMode={languageMode} initial={foundationEditor.definition}
+  if(enableAuthoringPreview&&workshop&&foundationEditor)return <ProjectFoundationPanel languageMode={languageMode} initial={foundationEditor.definition}
       onBack={()=>{setFoundationEditor(undefined);setFoundationLibrary(true);}}
       onSave={definition=>{
         const saved=saveCreateProject({id:foundationEditor.id,definition,expectedRevision:foundationEditor.revision});
         if(saved.ok)setFoundationEditor({id:saved.value.id,definition:saved.value.definition,revision:saved.value.revision});
         return saved.ok;
       }}/>;
-  if(workshop&&foundationLibrary)return <section className="creative-scenario-setup" aria-label={L('制作プロジェクト','Author projects','せいさく プロジェクト')}>
+  if(enableAuthoringPreview&&workshop&&foundationLibrary)return <section className="creative-scenario-setup" aria-label={L('制作プロジェクト','Author projects','せいさく プロジェクト')}>
     <div className="creative-scenario-header">
       <button onClick={()=>{setFoundationLibrary(false);setWorkshopStatus('');}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
       <h1>{L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）')}</h1>
@@ -179,12 +181,12 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       {workshopStatus&&<p role="status">{workshopStatus}</p>}
     </div>
   </section>;
-  if(workshop&&scenarioEditor)return <CreativeScenarioSetup languageMode={languageMode} world={scenarioEditor.world} name={scenarioEditor.name}
+  if(enableAuthoringPreview&&workshop&&scenarioEditor)return <CreativeScenarioSetup languageMode={languageMode} world={scenarioEditor.world} name={scenarioEditor.name}
     initialRules={projectToEdit?.scenario.rules}
     supported={{goal:false,pvp:false}} onBack={()=>{setScenarioEditor(null);setProjectToEdit(undefined);}}
     onSave={(scenario,name)=>{const result=saveCreativeScenarioProject({id:projectToEdit?.id,name,scenario});if(result.ok)setProjectToEdit(result.value);return changeProject(result);}}
     onLaunch={scenario=>onNew('creative-custom',undefined,scenario)}/>;
-  if(workshop&&myGames)return <section className="creative-scenario-setup" aria-label={L('マイゲーム','My Games','マイゲーム')}>
+  if(enableAuthoringPreview&&workshop&&myGames)return <section className="creative-scenario-setup" aria-label={L('マイゲーム','My Games','マイゲーム')}>
     <div className="creative-scenario-header">
       <button onClick={()=>{setMyGames(false);setProjectToDelete(undefined);}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
       <h1>{L('マイゲーム','My Games','マイゲーム')}</h1>
@@ -217,7 +219,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         }},
       ]:[]),
         {label:L('はじめから','Start new','はじめから'),disabled:creativeLoading,onClick:()=>void startCreativeOver()},
-        ...(debugEnabled?[{label:L('ルール付きワールドを作る','Make a game from a saved world','ルールつきワールドをつくる'),disabled:creativeLoading||!creative,onClick:()=>{
+        ...(enableAuthoringPreview&&debugEnabled?[{label:L('ルール付きワールドを作る','Make a game from a saved world','ルールつきワールドをつくる'),disabled:creativeLoading||!creative,onClick:()=>{
           void readWorldSave('creative').then(saved=>{
             const result=readCreativeScenarioSource(saved);
             if(result.code==='ready'){setProjectToEdit(undefined);setScenarioEditor(result);}
@@ -228,7 +230,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}}]:[]),
         {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
         {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
-        {label:L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）'),fullWidth:true,onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}},
+        ...(enableAuthoringPreview?[{label:L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）'),fullWidth:true,onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}}]:[]),
       ]}>
       {creative&&<><strong>{creative.world.players[creative.selfId].name}</strong>
         <span>{new Date(creative.savedAt).toLocaleString(languageMode==='ENGLISH'?'en-US':'ja-JP')}</span></>}
