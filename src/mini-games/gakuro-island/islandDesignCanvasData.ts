@@ -46,7 +46,8 @@ const inside=({x,z}:DesignPoint,size:DesignSize)=>Number.isInteger(x)&&Number.is
 const validInk=(ink:DesignPixel)=>/^[.0-7]$/.test(ink);
 /** Bresenham interpolation, bounded by both validated endpoints. */
 export function drawDesignLine(pixels:string,a:DesignPoint,b:DesignPoint,ink:DesignPixel):string{
- if(!validDesignPixels(pixels)||!inside(a)||!inside(b)||!(/^[.0-7]$/).test(ink))return pixels;
+ const size=designSize(pixels);
+ if(!validDesignPixels(pixels)||!inside(a,size)||!inside(b,size)||!validInk(ink))return pixels;
  const out=pixels.split('');
  let x=a.x,z=a.z;
  const dx=Math.abs(b.x-x),dz=-Math.abs(b.z-z),sx=x<b.x?1:-1,sz=z<b.z?1:-1;
