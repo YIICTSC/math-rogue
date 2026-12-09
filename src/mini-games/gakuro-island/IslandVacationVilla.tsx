@@ -1,7 +1,8 @@
-import {useState,type KeyboardEvent} from 'react';
+import {useRef,useState,type KeyboardEvent} from 'react';
 import {House,MessageCircleHeart} from 'lucide-react';
 import {IslandDesignStudio} from './IslandDesignStudio';
 import {IslandStudioView} from './IslandStudioView';
+import {IslandVacationPhoto} from './IslandVacationPhoto';
 import {studioClimateLabels} from './islandStudioClimate';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {STUDIO_DOOR,publishedStudio,studioArrival,studioWalk} from './islandDesignStudio.ts';
@@ -10,6 +11,7 @@ import type {IslandState} from './engine';
 
 export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{state:IslandState;id:VacationVillaId;lang:0|1|2;lowQuality:boolean;paused:boolean;onExit:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],villa=VACATION_VILLAS[id];
+ const scene=useRef<HTMLDivElement>(null);
  const [editor,setEditor]=useState(false),[reaction,setReaction]=useState(false);
  const [published,setPublished]=useState(()=>publishedStudio(state,villa.job));
  const plan=published??emptyVacationVilla(id);
@@ -31,7 +33,7 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
  return <section className="island-design-studio" data-vacation-villa={id} tabIndex={0} onKeyDown={onKeyDown}>
   <header><House size={19}/><h3>{villa.name[lang]}</h3></header>
   {published&&<p data-studio-visit-climate>{L('別荘の設計：','Villa design: ','べっそうの せっけい：')}{studioClimateLabels(plan,lang).join(' · ')}</p>}
-  <div data-villa-published={!!published} data-villa-position={visit.tile}>
+  <div ref={scene} data-villa-published={!!published} data-villa-position={visit.tile}>
    <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
   </div>
   <div className="island-studio-row"><button type="button" aria-pressed={visit.inside} onClick={()=>setVisit(studioArrival(plan,true))}>{L('室内','Interior','しつない')}</button>
@@ -44,6 +46,7 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
    <button type="button" data-vacation-design disabled={paused} onClick={()=>setEditor(true)}>{published?L('設計を見直す','Review or remodel','せっけいを みなおす'):L('この別荘を設計する','Design this villa','この べっそうを つくる')}</button>
    {published&&<button type="button" data-vacation-reaction disabled={paused} onClick={()=>setReaction(true)}><MessageCircleHeart size={18}/>{L('住民の感想','Resident reaction','じゅうみんの かんそう')}</button>}
   </div>
+  <IslandVacationPhoto scene={scene} id={id} inside={visit.inside} lang={lang} paused={paused}/>
   {reaction&&<p role="status">「{villa.reaction[lang]}」</p>}
  </section>;
 }

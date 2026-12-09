@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const result=await build({entryPoints:['src/mini-games/gakuro-island/islandStudioCapture.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+const m=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+assert.deepEqual(m.studioPhotoSize(300,200),{width:300,height:200});
+assert.deepEqual(m.studioPhotoSize(2560,1920),{width:1280,height:960});
+assert.deepEqual(m.studioPhotoSize(1920,2560),{width:960,height:1280});
+assert.equal(m.studioPhotoSize(0,720),null);
+assert.equal(m.studioPhotoSize(Infinity,720),null);
+assert.equal(await m.captureStudioScene(null),null);
+const scene={querySelector:()=>({dataset:{studioRender:'3d'},querySelector:()=>null})};
+assert.equal(await m.captureStudioScene(scene),null);
+console.log('PASS photo dimensions, no upscaling, and missing-scene fallbacks.');
