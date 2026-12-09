@@ -103,12 +103,16 @@ console.log('PASS old Khufu roof safely repositions only a grounded player copy;
 console.log('PASS Khufu only, light/normal, slope and seam, west neighbor/Rome, collision and no original save changes');
 
 // Production shared paths use the default loader and the original generic
-// geometry. Its packets are byte-identical even for the known footprint.
+// geometry. These vector IDs intentionally seed different facade paint.
+// The terrain bytes and every other wire field must still be identical.
 const center={x,z},key=A.earthChunkAt(x,z),networked=new R.EarthChunks(p),generic=new R.EarthChunks(p);
 networked.put(await C.generateEarthChunk(p,key.cx,key.cz,raster,[khufu],'ready',async()=>42));
 generic.put(await C.generateEarthChunk(p,key.cx,key.cz,raster,[legacy],'ready',async()=>42));
 const packet=new Wire.EarthChunkWriter().build(networked,center);
-assert.deepEqual(packet,new Wire.EarthChunkWriter().build(generic,center));
+const genericPacket=new Wire.EarthChunkWriter().build(generic,center);
+const withoutFacadePaint=(value)=>({...value,chunks:value.chunks.map(({paint,...row})=>row)});
+assert(packet&&genericPacket);
+assert.deepEqual(withoutFacadePaint(packet),withoutFacadePaint(genericPacket));
 const received=new R.EarthChunks(p);
 assert(packet&&Wire.applyEarthChunks(received,center,packet));
 const remoteColumn=received.column(x,z);
@@ -143,4 +147,4 @@ const uneven={...raster,heights:new Int16Array(256).fill(38)};
 const foot=await C.generateEarthChunk(p,key.cx,key.cz,uneven,[khufu],'ready',async()=>42,true);
 assert.equal(foot.base[key.index],42);
 for(let iy=38;iy<42;iy++)assert.equal(C.naturalEarthBlock(foot,key.index,x,iy,z,p),'sandstone','The matched building must meet the lower natural slope');
-console.log('PASS closed near/far roof risers, no hollow floors, and unchanged byte-identical legacy packets in shared worlds');
+console.log('PASS closed near/far roof risers, no hollow floors, and unchanged terrain packets in shared worlds (facade paint varies by ID)');
