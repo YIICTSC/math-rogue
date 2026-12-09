@@ -1,0 +1,18 @@
+.island-voyage{position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.62rem;background:radial-gradient(ellipse at top left,#2a5970,#10293b 75%);color:#fff0d4;padding:clamp(.5rem,2vw,1.2rem);box-sizing:border-box;overflow:auto}
+.island-voyage header,.island-voyage h2,.island-voyage-ticket button{display:flex;align-items:center;gap:.42rem}
+.island-voyage header{justify-content:space-between}
+.island-voyage h2{font-size:clamp(1rem,3.2vw,1.7rem);margin:0}
+.island-voyage-body{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,24%);gap:.6rem;align-items:center}
+.island-voyage-body svg[role=img]{height:100%;width:100%;min-height:0;border:2px solid #e0c59687;border-radius:1rem;background:#13394a}
+.island-voyage aside{display:grid;gap:.4rem;padding:.56rem;background:#0b2637;border:1px solid #e2c89a7a;border-radius:.8rem}
+.island-voyage aside p{font-size:.81rem;margin:0}
+.island-voyage button,.island-voyage-ticket button{min-height:2.5rem;border-radius:.52rem;padding:.3rem .6rem}
+.island-voyage button:disabled,.island-voyage-ticket button:disabled{opacity:.55}
+.island-voyage-dpad{display:grid;grid-template-columns:repeat(3,2.6rem);justify-content:center;gap:.15rem}
+.island-voyage-dpad button:first-child{grid-column:2}
+.island-voyage-dpad button:nth-child(2){grid-row:2;grid-column:1}
+.island-voyage-dpad button:nth-child(3){grid-row:2;grid-column:2}
+.island-voyage-dpad button:nth-child(4){grid-row:2;grid-column:3}
+.island-voyage-ticket{display:grid;gap:.24rem;border:1px solid #8fbeb96e;border-radius:.65rem;margin:.4rem 0;padding:.48rem}
+@media(max-width:650px) and (orientation:portrait){.island-voyage-body{grid-template-columns:1fr;grid-template-rows:minmax(11rem,1fr) auto}
+ .island-voyage aside>button,.island-voyage aside>p[role=status]{margin-inline-start:clamp(5rem,27vw,7rem)}}

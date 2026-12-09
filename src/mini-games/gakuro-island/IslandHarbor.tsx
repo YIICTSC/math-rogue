@@ -1,3 +1,4 @@
+import {IslandVoyageTicket} from './IslandVoyage';
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
@@ -13,8 +14,8 @@ import {bambooBoarding} from './islandBambooLedger';
 import './islandMuseumDinosaur.css';
 import './islandHarbor.css';
 const keys:Record<string,readonly [number,number]>={KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1]};
-export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard}:{
- state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;notice?:string;onBoard:()=>void;
+export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard,onVoyage}:{
+ state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;notice?:string;onBoard:()=>void;onVoyage?:()=>void;
 }){
 
  const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(a:string,b:string,c:string)=>[a,b,c][lang];
@@ -98,7 +99,7 @@ export function IslandHarbor({state,lang,paused,lowQuality,sound,notice,onBoard}
     {checked&&<p data-harbor-result={checked} role="status">{checked==='charted'?L('岸から沖へ、順番どおりです！','Correct: from shore to sea!','きしから おきへ、じゅんばんどおり！'):L('地図の先頭からもう一度見てみよう。','Try again, beginning at the shore on the chart.','ちずの はじめから みてみよう。')}</p>}
    </div>}
    {active===2&&<div className="island-dino-card" data-harbor-boarding={boarding.code}>
-    <h3>{labels[2]}</h3><p>{sailInfo}</p>
+    <h3>{labels[2]}</h3><p>{sailInfo}</p>{onVoyage&&<IslandVoyageTicket lang={lang} state={state} destination="tropical" onSail={()=>{if(!paused&&atRetailStand(pos.current,2))onVoyage();}} disabled={paused}/>}
     {boarding.code==='ready'&&(!review?<button type="button" data-harbor-review disabled={paused} onClick={()=>setReview(true)}>{L('竹の小島行きを確認','Review the Bamboo Islet trip','たけの こじまゆきを たしかめる')}</button>:
      <div className="harbor-picks">
       <p>{L('出航するまでは取り消せます。','You can still cancel before boarding.','ふねに のるまえは やめられるよ。')}</p>

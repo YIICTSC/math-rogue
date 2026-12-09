@@ -1,3 +1,4 @@
+import {readVoyages,type VoyageLedger} from './islandVoyages';
 import {parsePathInlays,type PathInlays} from './islandPathInlays';
 import {newConstructionTutorial,parseConstructionTutorial,type ConstructionTutorial} from './islandConstructionTutorialData';
 import {SALON,SALON_NAME,readSalonStyle,type SalonStyle} from './islandSalonData';
@@ -137,6 +138,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   pathInlays?:PathInlays;
   customBridges:readonly IslandBridgePlacement[];
   bambooExpedition:BambooExpeditionSave;
+  voyages?:VoyageLedger;
   homeFurnishings:HomeFurniture[]; homeLevel:HomeLevel;
   residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
@@ -946,7 +948,7 @@ export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:Islan
 }
 
 export function movePlayer(state:IslandState,dx:number,dz:number,blocks?:IslandTraversalBlock):IslandState {
-  if(state.bambooExpedition.active)return state;
+  if(state.bambooExpedition.active||state.voyages?.active)return state;
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
@@ -1445,6 +1447,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const bambooExpedition=parseBambooExpedition(d.bambooExpedition,state);
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;
     const finalState={...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};
+    const voyages=readVoyages(d.voyages,finalState);
+    if(voyages)Object.assign(finalState,{voyages,...(voyages.active?{position:voyages.active.home}:{})});
     const customPonds=normalizeIslandPonds(finalState,d.customPonds);
     const withPonds=customPonds.length?{...finalState,customPonds}:finalState;
     const outdoorFixtures=Array.isArray(d.outdoorFixtures)&&d.outdoorFixtures.length
