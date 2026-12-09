@@ -14,3 +14,11 @@
 .island-hotel-guests{display:grid;list-style:none;padding:0;margin:0;gap:.35rem}
 .island-hotel-guests p{margin:.2em 0}
 .island-hotel-body footer{border-top:1px solid #b4d5c8;padding-top:.45rem}
+.island-hotel-guestroom{display:grid;gap:.45rem}
+.island-hotel-guestroom header{display:flex;justify-content:space-between;align-items:center;gap:.35rem}
+.island-hotel-guestroom h4{margin:0}
+.island-hotel-guestroom-stage{height:clamp(210px,49dvh,505px);width:100%;overflow:hidden;border-radius:10px;background:#f4ecdc}
+.island-hotel-guestroom-stage canvas,.island-hotel-guestroom-stage svg{display:block;width:100%;height:100%}
+.island-hotel-guestroom>button{justify-self:start}
+.island-resort[data-resort-room=guest]{display:block}
+.island-resort[data-resort-room=guest] .island-dino-content{max-width:960px;margin-inline:auto}
