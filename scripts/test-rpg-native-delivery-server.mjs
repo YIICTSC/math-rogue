@@ -16,14 +16,15 @@ async function enter(packet){
  connections.push(ws);ws.on('message',raw=>messages.push(JSON.parse(raw)));
  await new Promise((r,j)=>{ws.once('open',r);ws.once('error',j);});
  ws.send(JSON.stringify({type:'connect',protocol:1,...packet}));
- await wait(()=>messages.some(m=>m.type==='init'),'admission');
+ await wait(()=>messages.some(m=>m.type==='init'||m.type==='error'),'admission');
+ assert(!messages.some(m=>m.type==='error'),JSON.stringify(messages.find(m=>m.type==='error')));
  const info=messages.find(m=>m.type==='connected'),initial=messages.find(m=>m.type==='init').world;
  return {...info,initial,state:()=>messages.filter(m=>m.type==='state').at(-1)?.state??initial,
   send:action=>ws.send(JSON.stringify({type:'action',action}))};
 }
 try{
  await wait(async()=>fetch('http://'+ep+'/health').then(r=>r.ok,()=>false),'server startup');
- const host=await enter({create:true,name:'Host',minutes:0}),guest=await enter({code:host.code,name:'Guest'});
+ const host=await enter({create:true,name:'Host',minutes:0,setup:{visualTheme:'high-school',mode:'MULTIPLICATION',answerMode:'CHOICE',difficultyLevel:1}}),guest=await enter({code:host.code,name:'Guest'});
  const profile={hp:70,maxHp:70,gold:30,character:'WARRIOR',image:'',deckSize:0,deck:[],mutationRevision:0};
  host.send({type:'native-profile',profile});guest.send({type:'native-profile',profile});host.send({type:'rpg-start'});
  await wait(()=>guest.state().started&&host.state().players[guest.id]?.profile,'start');
