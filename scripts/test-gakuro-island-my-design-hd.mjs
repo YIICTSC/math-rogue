@@ -62,6 +62,14 @@ const parsed=api.parsePathInlays(JSON.parse(JSON.stringify(inlays)),paths);
 assert.equal(api.findPathInlay(parsed,'1,1'),old);
 assert.equal(api.findPathInlay(parsed,'1,2'),fill);
 assert.deepEqual(paths,{'1,1':'wood','1,2':'stone'});
+const hdPatterns=Array.from({length:6},(_,i)=>({pixels:String(i)+fill.slice(1),tiles:[`${i},0`]}));
+assert.equal(api.canAddPathInlay(hdPatterns,'7,0','6'+fill.slice(1)),false);
+assert.equal(api.canAddPathInlay(hdPatterns,'0,0','6'+fill.slice(1)),true,'Replacing a unique old pattern releases its budget');
+assert.equal(api.canAddPathInlay(hdPatterns,'7,0',hdPatterns[0].pixels),true,'Reusing an existing pattern costs no extra budget');
+const many=Object.fromEntries(Array.from({length:24},(_,i)=>[`${i},0`,'wood']));
+const sdPatterns=Object.keys(many).map((id,i)=>({pixels:old.slice(0,i+1)+'7'+old.slice(i+2),tiles:[id]}));
+assert.equal(api.parsePathInlays(sdPatterns,many).length,24);
+assert.equal(api.parsePathInlays([...hdPatterns,{pixels:'6'+fill.slice(1),tiles:['6,0']}],many).length,6);
 const fakeCanvas=()=>{
  const rects=[],images=[];
  const canvas={width:0,height:0, getContext:()=>ctx,rects,images};
