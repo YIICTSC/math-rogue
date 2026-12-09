@@ -76,6 +76,9 @@ function lesson(level:number,field:LessonField,name:LabWords,goal:LabWords,hint:
   return entry;
 }
 const reachHint=words('ガクロイドを呼び、北から時計回りに向きを考えよう。','Call Gakuroid. Directions turn clockwise from north.','ガクロイドを よんで、きたから とけいまわりに むきを かんがえよう。');
+// The first three lessons use relative directions. The fourth is the first
+// lesson that gives the destination as fixed X/Y/Z coordinates.
+export const LAB_FIRST_XYZ_LESSON_ID='lab-004';
 const moveGoals: [LabWords,number,number,Draft[]][]=[
   [words('はじめの一歩','First step','はじめの いっぽ'),30,28,[forward()]],
   [words('手紙を西へ','Letter to the west','てがみを にしへ'),29,29,[left(),forward()]],

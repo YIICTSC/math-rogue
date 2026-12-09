@@ -168,6 +168,7 @@ try {
   assert.deepEqual(execute(Text.labTextCode(enu,'javascript')),execute(Text.labTextCode(lowered,'javascript')));
   assert.equal(Program.readLabProgram(enu,new Set(['run','set','relative','z'])).handlers.length,1);
 
+  assert.equal(Lessons.LAB_LESSONS.find(row=>row.id===Lessons.LAB_FIRST_XYZ_LESSON_ID).name[0],'北の観測所');
   const validation=Lessons.LAB_WORLD_FLOOR_LESSON;
   assert.match(Text.labTextCode(validation.solution,'javascript'),/lab\.worldXYZ\(28, -26, 0\)/);
   const trial=new Simulation.LabSimulation(room,'lab','flat');

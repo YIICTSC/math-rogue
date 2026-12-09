@@ -84,9 +84,10 @@ try{
   await press(button('2'));
   await press(lab.locator('.code-lab-lesson-list').getByRole('button',{name:/^作業小屋の床：世界のXYZ/}));
   const intro=page.getByRole('dialog',{name:'XYZは、場所を表す3つの数字',exact:true});
-  await intro.waitFor();
+  assert.equal(await intro.count(),0);
+  await press(button('XYZの図解を見る'));
   await intro.getByText(/黄色の点/).waitFor();
-  await press(intro.getByRole('button',{name:'教材を始める'}));
+  await press(intro.getByRole('button',{name:'教材に戻る'}));
   await guide.waitFor();
   for(const text of ['X：横・東へ','Y：奥行き・北へ','Z：高さ・上へ']){
    assert.equal(await guide.getByText(text,{exact:true}).count(),1);

@@ -26,7 +26,7 @@ import LabNaturePicker from './LabNaturePicker';
 import {labNatureChoices,type LabNatureKind} from './naturePickerOptions';
 import CoordinateIntro from './CoordinateIntro';
 import { labMaterialPickEvent, type LabMaterialField, LabNatureField, labNaturePickEvent, labNatureProviders, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
-import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
+import { LAB_LESSONS, LAB_SAMPLES, LAB_FIRST_XYZ_LESSON_ID, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, labPosition, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
@@ -121,8 +121,9 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const teacher=canTeachCodeLab(world,selfId);
   const assignment=taskForRoom&&(!taskForRoom.recipients||taskForRoom.recipients.includes(selfId))?taskForRoom:undefined;
   const classroomLesson=assignment?resolveClassroomLesson(assignment):undefined;
-  const isCoordinateLesson=(item?:LabLesson)=>!!item&&(item.id===LAB_WORLD_FLOOR_LESSON.id||
-    item.id===classroomLesson?.id&&assignment?.lesson===LAB_WORLD_FLOOR_LESSON.id);
+  const baseLessonId=(item?:LabLesson)=>item&&item.id===classroomLesson?.id?assignment?.lesson:item?.id;
+  const opensCoordinateIntro=(item?:LabLesson)=>baseLessonId(item)===LAB_FIRST_XYZ_LESSON_ID;
+  const isCoordinateLesson=(item?:LabLesson)=>opensCoordinateIntro(item)||baseLessonId(item)===LAB_WORLD_FLOOR_LESSON.id;
   const findLesson=(id:string|undefined)=>classroomLesson?.id===id?classroomLesson:LAB_LESSONS.find(row=>row.id===id);
   const [projects,setProjects]=useState<LabProject[]>(initialProjects);
   const [project,setProject]=useState(()=>projects[0]??newLabProject(t('はじめてのプログラム','My first program','はじめての プログラム'),programWorkspace(starter)));
@@ -138,7 +139,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [mode,setMode]=useState<'preview'|'live'>('preview');
   const [lesson,setLesson]=useState<LabLesson|undefined>(()=>findLesson(project.lesson));
   const [coordinateIntro,setCoordinateIntro]=useState<'start'|'review'|null>(
-    ()=>isCoordinateLesson(lesson)?'start':null);
+    ()=>opensCoordinateIntro(lesson)?'start':null);
   const [level,setLevel]=useState(1);
   const [fixture,setFixture]=useState<LessonFixture|undefined>(lesson?.fixture);
   const [preview,setPreview]=useState<World>();
@@ -525,7 +526,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     install({...fresh,lesson:item.id,description:l(item.goal)});
     setManagedId('');
     setLesson(item);setFixture(item.fixture);setMode('preview');resetTrial(item.fixture,item);
-    setCoordinateIntro(isCoordinateLesson(item)?'start':null);
+    setCoordinateIntro(opensCoordinateIntro(item)?'start':null);
   };
   const loadSample=(index:number)=>{
     const sample=LAB_SAMPLES[index];
@@ -536,7 +537,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     install(doc);
     const row=findLesson(doc.lesson);
     setLesson(row);setFixture(row?.fixture);
-    setCoordinateIntro(isCoordinateLesson(row)?'start':null);
+    setCoordinateIntro(opensCoordinateIntro(row)?'start':null);
     if(row){setMode('preview');resetTrial(row.fixture,row);}
     else {sim.current=undefined;setPreview(undefined);setPreviewReport(undefined);}
   };

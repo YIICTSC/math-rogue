@@ -16,7 +16,7 @@ export default function LabNaturePicker({language,kind,choices,selected,onSelect
   return <dialog ref={dialog} className="code-lab-sheet code-lab-chat-ready code-lab-nature-picker"
     aria-label={title} onCancel={event=>{event.preventDefault();onClose();}} onKeyDown={event=>event.stopPropagation()}>
     <header><h2>{title}</h2><button type="button" onClick={onClose}>{t('閉じる','Close','とじる')}</button></header>
-    {!!choices.length&&<input type="search" aria-label={t('名前で検索','Search by name','なまえで さがす')}
+    {!!choices.length&&<input type="search" aria-label={t('名前で検索','Search by name','なまえで さがす')} placeholder={t('名前で検索','Search by name','なまえで さがす')}
       value={query} onChange={event=>setQuery(event.target.value)}/>}
     {!!selected&&!choices.some(row=>row.id===selected)&&<p role="status">
       {t('前に選んだ対象は、今のワールドでは選べません。閉じると元の設定は残ります。','Your previous choice is unavailable in this world. Closing keeps the original setting.','まえに えらんだ ものは、いまの せかいには いないよ。とじても もとの せっていは のこるよ。')}

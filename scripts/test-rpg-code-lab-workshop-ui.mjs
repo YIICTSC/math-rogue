@@ -135,8 +135,7 @@ try{
     await hit(page.getByRole('button',{name:/はじめの一歩/}));
     assert.equal(await intro.count(),0,'direction-only lesson has no XYZ pop-up');
     await hit(btn(page,'教材'));
-    await hit(btn(page,'2'));
-    await hit(page.getByRole('button',{name:/作業小屋の床：世界のXYZ/}));
+    await hit(page.getByRole('button',{name:/北の観測所/}));
     await intro.waitFor();
     const starts=btn(intro,'教材を始める');
     await intro.getByText(/東へ2、北へ1、上へ1/).waitFor();
@@ -150,6 +149,12 @@ try{
     await hit(btn(page,'XYZの図解を見る'));
     await hit(btn(intro,'教材に戻る'));
     await intro.waitFor({state:'detached'});
+    await hit(btn(page,'教材'));
+    await hit(btn(page,'2'));
+    await hit(page.getByRole('button',{name:/作業小屋の床：世界のXYZ/}));
+    assert.equal(await intro.count(),0,'later XYZ lesson keeps the help without repeating the introduction');
+    await hit(btn(page,'XYZの図解を見る'));
+    await hit(btn(intro,'教材に戻る'));
     await page.close();
   }
   assert.deepEqual(errors,[]);
