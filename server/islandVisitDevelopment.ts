@@ -1,4 +1,4 @@
-import {createServer} from 'node:http';
+import {createServer,type RequestListener} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
 import {VISIT_CODE,VISIT_REJOIN_MS,VISIT_MAX_MS,VISIT_SESSION,VISIT_MAX_GUESTS,readVisitTrialSize,type VisitTrialSize,readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
@@ -34,17 +34,17 @@ export function createIslandVisitDevService(origin:string,options:VisitOptions={
  return createIslandVisitService(origin,options);
 }
 /** Deliberately separate listener. Only a configured HTTPS origin and issued trial credentials are allowed. */
-export function createIslandVisitStagingService(origin:string,secret:Uint8Array,options:VisitOptions&{gardenStore:IslandGardenDevStore;maxPlayers?:VisitTrialSize}){
+export function createIslandVisitStagingService(origin:string,secret:Uint8Array,options:VisitOptions&{gardenStore:IslandGardenDevStore;maxPlayers?:VisitTrialSize;httpHandler?:RequestListener;host?:'127.0.0.1'|'0.0.0.0'}){
  const verify=createIslandVisitTrialGate(origin,secret);
  if(!options.gardenStore)throw Error('An isolated trial store is required');
  const cap=options.maxPlayers===undefined?4:readVisitTrialSize(options.maxPlayers);
  if(!cap)throw Error('Invalid closed trial room size');
- return createIslandVisitService(origin,options,verify,cap-1);
+ return createIslandVisitService(origin,options,verify,cap-1,options.httpHandler,options.host);
 }
-function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_MS,rejoinMs=VISIT_REJOIN_MS,gardenStore}:VisitOptions,verify?:ReturnType<typeof createIslandVisitTrialGate>,maxGuests=VISIT_MAX_GUESTS){
+function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_MS,rejoinMs=VISIT_REJOIN_MS,gardenStore}:VisitOptions,verify?:ReturnType<typeof createIslandVisitTrialGate>,maxGuests=VISIT_MAX_GUESTS,httpHandler?:RequestListener,host:'127.0.0.1'|'0.0.0.0'='127.0.0.1'){
  if(!Number.isSafeInteger(roomMs)||roomMs<1||roomMs>VISIT_MAX_MS||!Number.isSafeInteger(rejoinMs)||rejoinMs<1||rejoinMs>VISIT_REJOIN_MS)throw Error('Invalid visit lifetime');
  const rooms=new Map<string,Room>();
- const server=createServer((_req,res)=>{res.writeHead(404).end();});
+ const server=createServer(httpHandler||((_req,res)=>{res.writeHead(404).end();}));
  const ws=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:49_152});
  const active=(room:Room,p:Participant)=>room.host===p||room.guests.get(p.id)===p;
  function issue(room:Room,p:Participant,role:Connection['role'],recovery?:string){
@@ -375,6 +375,6 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
  });
  return {listen(port=0){return new Promise<number>((resolve,reject)=>{
   server.once('error',reject);
-  server.listen(port,'127.0.0.1',()=>{server.off('error',reject);const a=server.address();if(a&&typeof a!=='string')resolve(a.port);else reject(Error('No address'));});
+  server.listen(port,host,()=>{server.off('error',reject);const a=server.address();if(a&&typeof a!=='string')resolve(a.port);else reject(Error('No address'));});
  });},close(){clearInterval(interval);for(const r of rooms.values())stop(r);for(const s of ws.clients)s.terminate();ws.close();return new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));}};
 }

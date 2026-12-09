@@ -22,3 +22,10 @@
 `VITE_ISLAND_VISIT_TRIAL=1` と、試遊専用の厳密な HTTPS オリジンを `VITE_ISLAND_VISIT_TRIAL_ORIGIN` に設定し、`pnpm exec vite build --config build-tools/vite-island-social-pilot.ts --mode island-closed-trial` で作る。配布物は `dist-island-social-trial/` のみに生成され、通常版・public ディレクトリはコピーしない。試遊側のリバースプロキシは `/island-visit-trial` の WebSocket を専用のループバックサービスに転送する。通常の本編や学校ポータルを接続しない。テスト資格は試遊の管理者が発行し、URLやログに残さない。
 
 `ISLAND_VISIT_BUILT_SOCIAL=1 ISLAND_VISIT_TLS_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs` は、独立したプレイヤー2画面がビルド済みの入口から招待・承認・共同作業・再接続・取り消しを行い、通常のセーブを書き換えないことを確認する。ローカルの専用証明書で行うため、外部ホスティングの検収は別に実施する。
+
+
+### 独立した1ポートの試験ホスト
+
+試験用サービスは `node server/build-island-visit-trial.mjs` の後に `node server/dist/island-visit-pilot.mjs` で起動できる。既存ゲームサーバーとは別サービスにする。ステージだけ `ISLAND_SOCIAL_PILOT_ENABLE=1` を明示し、上でビルドした配布物と同じ `ISLAND_TRIAL_ORIGIN`、秘密の `ISLAND_TRIAL_SIGNING_KEY`、専用の絶対パス `ISLAND_TRIAL_STORE` を指定する。ホスト型サービスを利用する場合は HTTPS を終端するホスティング基盤の裏で `ISLAND_SOCIAL_PILOT_BIND=edge` と `PORT` を使用する。指定しなければループバックのみ。ホスト基盤に同一の外部 URL が明示されるときだけ `RENDER_EXTERNAL_URL` を代替に使える。
+
+`/health` は起動確認のみ。試遊HTML、ビルド済みJS/CSSと資格を検証する WebSocket 以外は配信しない。起動時にビルドと実際の試遊オリジンが一致することを検査する。無料・一時保存の環境は外部試験に限り、本番の保存や再起動までの耐久性を約束しない。
