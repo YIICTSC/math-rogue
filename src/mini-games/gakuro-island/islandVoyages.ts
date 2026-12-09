@@ -1,3 +1,4 @@
+import {designatedLandmarks,parseVoyageFieldNotes} from './islandVoyageLandmarks';
 import {matchesVoyageObservation,nearbyVoyageActor,prepareVoyageHabitat,readVoyageObservations} from './islandVoyageLife';
 import type {VoyageItem} from './islandVoyageItems';
 import {canWalk,getConditions,getIslandForState,INVENTORY_LIMIT,type IslandPoint,type IslandState,type Item} from './engine';
@@ -12,20 +13,20 @@ export const ROUTES={
  flowers:{"by":"boat","name":["花風の島","Petalwind Isle","はなかぜの しま"],"loot":"flower","label":["花","Flower","はな"],"palette":["#699cbb","#e6cbaa","#bbd09b","#af8a63"]},
  fossils:{"by":"boat","name":["化石の谷","Fossil Valley","かせきの たに"],"loot":"fossil-ammonite","label":["アンモナイト","Ammonite","あんもないと"],"palette":["#7ba1b8","#e6c899","#c5a379","#9e7958"]},
  minerals:{"by":"boat","name":["鉱石の岩浜","Mineral Shore","こうせきの いわはま"],"loot":"stone","label":["石","Stone","いし"],"palette":["#6288a4","#b9b8ba","#a2a5a6","#706f8a"]},
- stars:{"by":"plane","name":["星降る高原","Starfall Plateau","ほしふる こうげん"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#243760","#776290","#57658c","#565377"]},
- dinosaurs:{"by":"plane","name":["太古の足跡島","Ancient Footprint Island","たいこの あしあとじま"],"loot":"fossil-vertebra","label":["古代生物の背骨","Ancient vertebra","こだいせいぶつの せぼね"],"palette":["#537a8c","#c1a281","#a79067","#8d705c"]},
+ stars:{"keepsake":"survey-star","by":"plane","name":["星降る高原","Starfall Plateau","ほしふる こうげん"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#243760","#776290","#57658c","#565377"]},
+ dinosaurs:{"keepsake":"survey-fossil","by":"plane","name":["太古の足跡島","Ancient Footprint Island","たいこの あしあとじま"],"loot":"fossil-vertebra","label":["古代生物の背骨","Ancient vertebra","こだいせいぶつの せぼね"],"palette":["#537a8c","#c1a281","#a79067","#8d705c"]},
  mushrooms:{"by":"boat","name":["きのこの小径","Mushroom Path","きのこの こみち"],"loot":"voyage-mushroom","label":["旅きのこ","Voyage mushroom","たび きのこ"],"palette":["#7f9d93","#c9b698","#a3ac80","#826754"]},
  highschool:{"by":"plane","name":["放課後の丘","After-school Hill","ほうかごの おか"],"loot":"flower","label":["花","Flower","はな"],"palette":["#77a9bf","#dfbb87","#adc684","#a07c55"]},
- dungeon:{"by":"plane","name":["角灯の迷い島","Lantern Maze Isle","かくとうの まよいじま"],"loot":"stone","label":["石","Stone","いし"],"palette":["#525a72","#a49a92","#7f7d83","#666077"]},
- startide:{"by":"plane","name":["星潮の入江","Star Tide Inlet","ほししおの いりえ"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#31547c","#9f9cbb","#69768f","#5a6691"]},
+ dungeon:{"keepsake":"survey-maze","by":"plane","name":["角灯の迷い島","Lantern Maze Isle","かくとうの まよいじま"],"loot":"stone","label":["石","Stone","いし"],"palette":["#525a72","#a49a92","#7f7d83","#666077"]},
+ startide:{"keepsake":"survey-tide","by":"plane","name":["星潮の入江","Star Tide Inlet","ほししおの いりえ"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#31547c","#9f9cbb","#69768f","#5a6691"]},
  boundaries:{"by":"plane","name":["継界の風紋原","Borderwind Field","けいかいの ふうもんはら"],"loot":"shell","label":["貝がら","Seashell","かいがら"],"palette":["#577689","#c6bb90","#8eaa8d","#7f8a69"]},
- magic:{"by":"plane","name":["魔法の秘林","Enchanted Grove","まほうの ひりん"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#674b8d","#a891b6","#758e98","#706a91"]},
+ magic:{"keepsake":"survey-rune","by":"plane","name":["魔法の秘林","Enchanted Grove","まほうの ひりん"],"loot":"star-fragment","label":["星のかけら","Star fragment","ほしの かけら"],"palette":["#674b8d","#a891b6","#758e98","#706a91"]},
 } as const satisfies Record<string,Route>;
 export type VoyageDestination=keyof typeof ROUTES;
 export const DESTINATIONS=Object.keys(ROUTES) as VoyageDestination[];
 type Point=Readonly<IslandPoint>;
-export type VoyageTrip=Readonly<{id:string;day:number;destination:VoyageDestination;revision:number;position:Point;home:Point;picked:readonly string[];seen?:readonly string[]}>;
-export type VoyageLedger=Readonly<{version:1;days:Readonly<Partial<Record<VoyageDestination,number>>>;stamps:readonly VoyageDestination[];records?:readonly string[];keepsakes?:readonly VoyageDestination[];active?:VoyageTrip}>;
+export type VoyageTrip=Readonly<{id:string;day:number;destination:VoyageDestination;revision:number;position:Point;home:Point;picked:readonly string[];seen?:readonly string[];inspected?:readonly string[]}>;
+export type VoyageLedger=Readonly<{version:1;days:Readonly<Partial<Record<VoyageDestination,number>>>;stamps:readonly VoyageDestination[];records?:readonly string[];fieldNotes?:readonly string[];keepsakes?:readonly VoyageDestination[];active?:VoyageTrip}>;
 export const LANDING:Point=Object.freeze({x:6,z:8});
 export const WIDTH=13,HEIGHT=10;
 const EMPTY:VoyageLedger={version:1,days:{},stamps:[]};
@@ -54,7 +55,7 @@ export function voyageMap(trip:Pick<VoyageTrip,'id'|'destination'>){
   if(maze&&x===8&&z>=5&&z<=6)return 0;
   return x===edge||x===WIDTH-edge-1||z===1||z===7?1:2;
  });
- return {tiles,sites};
+ return {tiles,sites,landmarks:designatedLandmarks(trip.destination)};
 }
 export function voyageWalkable(map:ReturnType<typeof voyageMap>,point:Point){
  return point.x>=0&&point.x<WIDTH&&point.z>=0&&point.z<HEIGHT&&Boolean(map.tiles[point.z*WIDTH+point.x])&&!map.sites.some(s=>eq(s.at,point));
@@ -79,7 +80,7 @@ export function departVoyage(s:IslandState,d:VoyageDestination):IslandState{
  const day=getConditions(s).day,ledger=s.voyages??EMPTY;
  return {...s,voyages:{...ledger,days:{...ledger.days,[d]:day},active:{id:tripId(s,d,day),day,destination:d,revision:0,position:LANDING,home:{...s.position},picked:[]}}};
 }
-export type VoyageAction={move:Point}|{gather:string}|{observe:string;tick:number;reduced?:boolean}|{return:true};
+export type VoyageAction={move:Point}|{gather:string}|{observe:string;tick:number;reduced?:boolean}|{inspect:string;answer:number}|{return:true};
 export type VoyageResult={code:'stale'|'blocked'|'full'|'moved'|'picked'|'observed'|'returned';state:IslandState;count?:number};
 export function actOnVoyage(s:IslandState,receipt:Pick<VoyageTrip,'id'|'revision'>,action:VoyageAction):VoyageResult{
  const v=s.voyages,t=v?.active;
@@ -91,7 +92,8 @@ export function actOnVoyage(s:IslandState,receipt:Pick<VoyageTrip,'id'|'revision
   if(!eq(t.position,LANDING)||!entry(s,t.destination,t.home))return blocked;
   const count=t.picked.length;
   if(s.inventory[loot]+count>INVENTORY_LIMIT)return full;
-  const earned=route.keepsake&&(t.seen?.length??0)>0&&!v.keepsakes?.includes(t.destination)&&s.inventory[route.keepsake]<INVENTORY_LIMIT;
+  const studied=map.landmarks.length?map.landmarks.every(site=>t.inspected?.includes(site.id)):(t.seen?.length??0)>0;
+  const earned=route.keepsake&&studied&&!v.keepsakes?.includes(t.destination)&&s.inventory[route.keepsake]<INVENTORY_LIMIT;
   const inventory=count||earned?{...s.inventory,...(count?{[loot]:s.inventory[loot]+count}:{}),...(earned&&route.keepsake?{[route.keepsake]:s.inventory[route.keepsake]+1}:{})}:s.inventory;
   const {active:_active,...settled}=v;
   return {code:'returned',count,state:{...s,position:t.home,inventory,
@@ -101,6 +103,12 @@ export function actOnVoyage(s:IslandState,receipt:Pick<VoyageTrip,'id'|'revision
  if(t.revision>=100_000)return blocked;
  const update=(delta:Partial<VoyageTrip>,code:'moved'|'picked'):VoyageResult=>({code,state:{...s,voyages:{...v,active:{...t,...delta,revision:t.revision+1}}}});
  if('move' in action){const p=pt(action.move);return p&&dist(t.position,p)===1&&voyageWalkable(map,p)?update({position:p},'moved'):blocked;}
+ if('inspect' in action){
+  const site=map.landmarks.find(mark=>mark.id===action.inspect);
+  if(!site||!eq(t.position,site.approach)||site.answer!==action.answer||t.inspected?.includes(site.id))return blocked;
+  const fieldNotes=parseVoyageFieldNotes([...(v.fieldNotes??[]),site.id]);
+  return {code:'observed',state:{...s,voyages:{...v,fieldNotes,active:{...t,revision:t.revision+1,inspected:[...(t.inspected??[]),site.id]}}}};
+ }
  if('observe' in action){
   const {hour}=getConditions(s);
   if(!Number.isFinite(action.tick)||action.tick<0||action.tick>86400||t.seen?.includes(action.observe)||!matchesVoyageObservation(t.destination,hour,action.observe))return blocked;
@@ -121,7 +129,8 @@ export function readVoyages(raw:unknown,s:IslandState):VoyageLedger|undefined{
  if(Object.keys(days).length===0)return;
  const list=raw.stamps,keepsakes=raw.keepsakes,records=readVoyageObservations(raw.records);
  const earned=DESTINATIONS.filter(d=>days[d]&&Array.isArray(keepsakes)&&keepsakes.includes(d));
- const header={version:1 as const,days,stamps:DESTINATIONS.filter(d=>days[d]&&Array.isArray(list)&&list.includes(d)),...(records.length?{records}:{}),...(earned.length?{keepsakes:earned}:{})};
+ const fieldNotes=parseVoyageFieldNotes(raw.fieldNotes).filter(id=>DESTINATIONS.some(d=>days[d]&&designatedLandmarks(d).some(s=>s.id===id)));
+ const header={version:1 as const,days,stamps:DESTINATIONS.filter(d=>days[d]&&Array.isArray(list)&&list.includes(d)),...(records.length?{records}:{}),...(fieldNotes.length?{fieldNotes}:{}),...(earned.length?{keepsakes:earned}:{})};
  const t=raw.active;
  if(s.bambooExpedition.active||!rec(t)||!known(t.destination)||!int(t.day)||t.day!==days[t.destination]||t.id!==tripId(s,t.destination,t.day)||!int(t.revision)||t.revision<0||t.revision>100_000)return header;
  const home=pt(t.home);
@@ -129,5 +138,6 @@ export function readVoyages(raw:unknown,s:IslandState):VoyageLedger|undefined{
  const map=voyageMap({destination:t.destination,id:t.id as string}),position=pt(t.position),valid=new Set(map.sites.map(site=>site.id));
  const picked=Array.isArray(t.picked)?[...new Set(t.picked.slice(0,16).filter((v):v is string=>typeof v==='string'&&valid.has(v)))].slice(0,t.revision):[];
  const seen=readVoyageObservations(t.seen).filter(id=>records.includes(id)&&[0,6,12,18].some(hour=>matchesVoyageObservation(t.destination as VoyageDestination,hour,id))).slice(0,t.revision);
- return {...header,active:{id:t.id as string,destination:t.destination,day:t.day,revision:t.revision,position:position&&voyageWalkable(map,position)?position:LANDING,home,picked,...(seen.length?{seen}:{})}};
+ const inspected=parseVoyageFieldNotes(t.inspected).filter(id=>fieldNotes.includes(id)&&map.landmarks.some(site=>site.id===id)).slice(0,t.revision);
+ return {...header,active:{id:t.id as string,destination:t.destination,day:t.day,revision:t.revision,position:position&&voyageWalkable(map,position)?position:LANDING,home,picked,...(seen.length?{seen}:{}),...(inspected.length?{inspected}:{})}};
 }

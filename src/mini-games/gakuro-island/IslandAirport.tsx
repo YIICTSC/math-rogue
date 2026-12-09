@@ -115,7 +115,11 @@ export function IslandAirport({state,lang,paused,lowQuality,sound,onCheck,onVoya
    <IslandFacilityMenu status={notice&&<p data-air-result={notice} role="status">{messages[notice]}</p>} lang={lang} rows={AIR_STATIONS.map(label=>label[lang])} nearby={active} closed={!(round.open)}>{()=>
    !round.open?null:active<0?<p>{L('窓口の前へ歩くと調べられます。','Walk up to a station to use it.','まどぐちの まえまで あるこう。')}</p>:<div className="island-dino-card">
     <h3>{AIR_STATIONS[active][lang]}</h3>
-    {active===0?<>{onVoyage&&<IslandVoyageBoard lang={lang} state={state} transport="plane" onSail={d=>{if(!paused&&atRetailStand(pos.current,0))onVoyage(d);}} disabled={paused}/>}{voyageNotice&&<p role="status">{voyageNotice}</p>}<p>{L('今季の行き先を選ぼう。','Find the route for the current season.','いまの きせつの いきさきを えらぼう。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
+    {active===0?<> {onVoyage&&<section aria-label={L('離島行きの出発便','Passenger departures','りとうゆきの しゅっぱつびん')} className="island-air-passenger-desk">
+     <h4><Plane size={16}/>{L('離島行きの出発便','Passenger departures','りとうゆきの しゅっぱつびん')}</h4>
+     <p>{L('離島を選んで搭乗します。下の見本便の練習は不要です。','Choose an island and board. The demo-flight practice below is optional.','りとうを えらんで のろう。したの れんしゅうは しなくても のれるよ。')}</p>
+     <IslandVoyageBoard lang={lang} state={state} transport="plane" onSail={d=>{if(!paused&&atRetailStand(pos.current,0))onVoyage(d);}} disabled={paused}/>
+    </section>}{voyageNotice&&<p role="status">{voyageNotice}</p>}<p>{L('今季の行き先を選ぼう。','Find the route for the current season.','いまの きせつの いきさきを えらぼう。')} <b>{FARM_SEASON_NAMES[round.season][lang]}</b></p>
      <div className="air-options">{AIR_ROUTES.map((r,i)=><button key={r[1]} data-air-route={i} aria-pressed={draft.route===i} disabled={paused} onClick={()=>edit({...fresh(round.key),route:i})}>{FARM_SEASON_NAMES[AIR_SEASONS[i]][lang]} · {r[lang]}</button>)}</div>
      <button data-air-check="route" disabled={paused||draft.route<0} onClick={()=>check(0)}>{L('ルートを確認','Check route','いきさきの かくにん')}</button></>
     :active===1?(draft.stage<1?<p>{L('先に飛行案内で行き先を選んでください。','Choose a destination at the route desk first.','さきに ひこう あんないへ。')}</p>:<>

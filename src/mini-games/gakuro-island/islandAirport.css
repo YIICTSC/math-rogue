@@ -30,3 +30,6 @@
  .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=airport]{padding-bottom:max(6.2rem,env(safe-area-inset-bottom));}
  .island-airport .island-dino-stage{position:static;}
 }
+.island-air-passenger-desk{padding:.65rem;margin:.45rem 0;border:1px solid #b4daea80;border-radius:.64rem;background:#16425e60}
+.island-air-passenger-desk h4{margin:0;display:flex;align-items:center;gap:.4rem}
+.island-air-passenger-desk p{margin:.3rem 0;font-size:.84rem}
