@@ -138,7 +138,8 @@
 .code-lab-lesson b { color: #ffdda0; }
 .code-lab-lesson strong { color: #baffcc; }
 .code-lab-lesson p { margin: 3px 0 0; }
-.code-lab-xyz-guide { flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin: 0; }
+.code-lab-lesson-content { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: inherit; min-width: 0; }
+.code-lab-xyz-guide { order: 1; flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin: 0; }
 .code-lab-xyz-guide svg { width: 116px; height: 60px; flex: none; }
 .code-lab-xyz-guide path:not([fill]) { fill: none; stroke-width: 1.75px; }
 .code-lab-xyz-guide text { font-size: 11px; font-weight: 800; }
@@ -194,6 +195,11 @@
   .code-lab-screen-world .code-lab-preview { display: flex; }
   .code-lab-debug-grid { grid-template-columns: 1fr 1fr; max-height: 88px; min-height: 46px; }
   .code-lab-lesson { padding-block: 4px; max-height: 72px; overflow: auto; gap: 4px; }
+  .code-lab-lesson--xyz { max-height: none; overflow: hidden; }
+  .code-lab-lesson--xyz .code-lab-lesson-content { max-height: 49px; overflow: auto; }
+  .code-lab-xyz-guide svg { width: 78px; height: 41px; }
+  .code-lab-xyz-guide figcaption { flex: 1; line-height: 1.2; font-size: 11px; gap: 1px 4px; }
+  .code-lab-xyz-guide button { flex: 0 0 auto; padding-inline: 5px; max-width: 45%; }
 }
 @media (orientation: landscape) and (max-height: 530px) {
   .code-lab { font-size: 12px; }
@@ -205,6 +211,7 @@
   .code-lab-debug-grid { max-height: 52px; min-height: 35px; }
   .code-lab-agent-status { min-height: 33px; }
   .code-lab-agent-status img { width: 28px; height: 28px; }
+  .code-lab-xyz-guide svg { width: 80px; height: 42px; }
 }
 
 /* Blockly SVG flyout must stay below all Code Lab sheets. */

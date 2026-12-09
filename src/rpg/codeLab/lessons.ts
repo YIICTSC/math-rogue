@@ -1,9 +1,9 @@
 import {formatWorldXYZ} from './worldAxes';
-import {LAB_DIRECTION_LEGACY} from './catalog';
+import {LAB_DIRECTION_LEGACY, LAB_OPS} from './catalog';
 import type { World } from '../engine';
 import { inspectMachine } from '../machinery';
 import { blockAt } from '../voxel';
-import { gridCell, literal, query, sameCell, variable, type LabExpr, type LabPosition, type LabProgram, type LabStatement, type LabValue } from './program';
+import { gridCell, labPosition, literal, query, sameCell, variable, type LabExpr, type LabPosition, type LabProgram, type LabStatement, type LabValue } from './program';
 import { labShape } from './shapes';
 import type { LabReport } from './runtime';
 import type { LabWords } from './catalog';
@@ -30,6 +30,8 @@ export interface LabLesson {
   layout?: PracticeLayout;
   required: string[];
   solution: LabProgram;
+  /** A lesson can give a target in XYZ even when its answer uses only movement. */
+  showsXYZ?: boolean;
 }
 export interface LabSample {
   id:string;
@@ -79,6 +81,33 @@ const reachHint=words('ガクロイドを呼び、北から時計回りに向き
 // The first three lessons use relative directions. The fourth is the first
 // lesson that gives the destination as fixed X/Y/Z coordinates.
 export const LAB_FIRST_XYZ_LESSON_ID='lab-004';
+
+function valueUsesXYZ(value:LabValue):boolean {
+  return labPosition(value)||Array.isArray(value)&&value.some(valueUsesXYZ);
+}
+function expressionUsesXYZ(expr:LabExpr):boolean {
+  if(expr.kind==='value')return valueUsesXYZ(expr.value);
+  if(!('args' in expr))return false;
+  const op=expr.kind==='op'?LAB_OPS[expr.name]:undefined;
+  return op?.output==='position'||op?.inputs.includes('position')===true||expr.args.some(expressionUsesXYZ);
+}
+function statementUsesXYZ(step:LabStatement):boolean {
+  return ('expr' in step&&expressionUsesXYZ(step.expr))||('test' in step&&expressionUsesXYZ(step.test))||
+    ('begin' in step&&(expressionUsesXYZ(step.begin)||expressionUsesXYZ(step.end)))||
+    ('list' in step&&expressionUsesXYZ(step.list))||('body' in step&&step.body.some(statementUsesXYZ))||
+    ('otherwise' in step&&step.otherwise.some(statementUsesXYZ));
+}
+export function programUsesXYZ(program?:LabProgram):boolean {
+  return !!program&&(program.handlers.some(handler=>!!handler.cell||handler.body.some(statementUsesXYZ))||
+    program.functions.some(fn=>fn.body.some(statementUsesXYZ)));
+}
+export function lessonUsesXYZ(lesson?:LabLesson):boolean {
+  if(!lesson)return false;
+  const {objective}=lesson;
+  return !!lesson.showsXYZ||objective.kind==='signal'||objective.kind==='setting'||
+    objective.kind==='variable'&&valueUsesXYZ(objective.value)||programUsesXYZ(lesson.solution);
+}
+
 const moveGoals: [LabWords,number,number,Draft[]][]=[
   [words('はじめの一歩','First step','はじめの いっぽ'),30,28,[forward()]],
   [words('手紙を西へ','Letter to the west','てがみを にしへ'),29,29,[left(),forward()]],
@@ -99,7 +128,8 @@ const firstGoals=[
 for(const [i,[name,x,z,code]] of moveGoals.entries()){
   const goal=words(`ガクロイドを X ${x}、Y ${-z}、Z 0 に移動させよう。`,`Move Gakuroid to X ${x}, Y ${-z}, Z 0.`,
     `ガクロイドを X ${x}、Y ${-z}、Z 0 へ うごかそう。`);
-  lesson(1,'information',name,firstGoals[i]??goal,i<3?relativeHint:reachHint,{kind:'position',cell:cell(x,0,z)},[s('summon'),...code]);
+  const entry=lesson(1,'information',name,firstGoals[i]??goal,i<3?relativeHint:reachHint,{kind:'position',cell:cell(x,0,z)},[s('summon'),...code]);
+  if(i>=3)entry.showsXYZ=true;
 }
 const tileIdeas:[LabWords,string,number,number][]=[
   [words('足場の目印','Plank marker','あしばの めじるし'),'plank',29,28],
@@ -186,7 +216,7 @@ const checkTasks:[LabWords,LabExpr,LabValue,string,LessonFixture][]=[
   [words('収納にもう一箱','One more box','もう ひとはこ'),q('roomInChest',cell(31,0,27)),true,'room','store'],
   [words('苗の名前','Crop label','なえの なまえ'),q('equal',q('crop',cell(31,0,29)),'wheat'),true,'wheat','garden'],
   [words('工具の余裕','Check supplies','どうぐの じゅんび'),q('more',q('bag','plank'),10),true,'planks','flat'],
-  [words('立体の高さ','Check vertical axis','たかさの じく'),q('equal',q('y',cell(7,2,9)),2),true,'height','flat'],
+  [words('立体の高さ','Check vertical axis','たかさの じく'),q('equal',q('heightZ',cell(7,2,9)),2),true,'height','flat'],
   [words('動ける空間','Robot clearance','うごける ばしょ'),q('and',q('empty',cell(29,0,29)),q('empty',cell(29,1,29))),true,'clear','flat'],
   [words('雨天の判断','Weather decision','てんきの はんだん'),q('different',q('weather'),'storm'),true,'safe','flat'],
   [words('位置を確かめる','Check my location','いま いる ばしょ'),q('reached',cell(30,0,30)),true,'here','flat'],
@@ -211,9 +241,9 @@ const maths:[LabWords,LabExpr,LabValue,string][]=[
   [words('高低差','Height difference','たかさの ちがい'),q('abs',q('sub',-4,6)),10,'|-4 − 6|'],
   [words('正方形の一辺','Square side length','せいほうけいの いっぺん'),q('sqrt',81),9,'√81'],
   [words('時間を丸める','Round minutes','じかんを まるめる'),q('round',17.6),18,'round(17.6)'],
-  [words('支柱の高さ','Pillar height','はしらの たかさ'),q('y',cell(6,8,2)),8,'Y of (6, 8, 2)'],
-  [words('案内標の場所','Sign coordinate','かんばんの ばしょ'),q('offset',cell(30,0,29),cell(-2,3,-5)),cell(28,3,24),'(30,0,29) + (-2,3,-5)'],
-  [words('公園を横切る','Across the park','こうえんを よこぎる'),q('distance',cell(3,0,4),cell(0,0,0)),5,'distance (3,0,4), (0,0,0)'],
+  [words('支柱の高さ','Pillar height','はしらの たかさ'),q('heightZ',cell(6,8,2)),8,'Z of (6, −2, 8)'],
+  [words('案内標の場所','Sign coordinate','かんばんの ばしょ'),q('offset',cell(30,0,29),cell(-2,3,-5)),cell(28,3,24),'(30, −29, 0) + (−2, 5, 3)'],
+  [words('公園を横切る','Across the park','こうえんを よこぎる'),q('distance',cell(3,0,4),cell(0,0,0)),5,'distance (3, −4, 0), (0, 0, 0)'],
   [words('梁の材木','Beam length','はりの ながさ'),q('min',16,12),12,'min(16, 12)'],
   [words('頂上の標高','Highest summit','いちばん たかい ばしょ'),q('max',23,32),32,'max(23, 32)'],
   [words('二進の桁','A binary place','にしんすうの くらい'),q('pow',2,7),128,'2^7'],
@@ -269,12 +299,12 @@ const advanced:[LabWords,LabExpr,LabValue,string][]=[
   [words('追加注文の優先度','Compare priorities','ゆうせんを くらべる'),q('and',q('atLeast',8,5),q('less',3,4)),true,'8 >= 5 AND 3 < 4'],
   [words('二値信号を反転','Invert a binary signal','あいずを はんてん'),q('not',true),false,'NOT true'],
   [words('どちらの線も可','Either line works','どちらの せんも いい'),q('or',false,true),true,'false OR true'],
-  [words('座標が一致','Match coordinates','ざひょうが おなじ'),q('equal',cell(1,2,3),q('offset',cell(1,1,1),cell(0,1,2))),true,'(1,2,3) == (1,1,1)+(0,1,2)'],
+  [words('座標が一致','Match coordinates','ざひょうが おなじ'),q('equal',cell(1,2,3),q('offset',cell(1,1,1),cell(0,1,2))),true,'(1, −3, 2) == (1, −1, 1) + (0, −2, 1)'],
   [words('角度から高さ','Height from angle','かくどから たかさ'),q('round',q('mul',10,q('sin',30))),5,'round(10 × sin(30°))'],
   [words('水平距離の投影','Horizontal projection','よこの きょり'),q('round',q('mul',20,q('cos',60))),10,'round(20 × cos(60°))'],
   [words('斜面の比率','Slope ratio','さかの わりあい'),q('round',q('tan',45)),1,'round(tan(45°))'],
   [words('得点と表示文字列','Score caption','とくてんの もじ'),q('join','Score ',q('asText',q('add',19,8))),'Score 27','"Score " + text(19 + 8)'],
-  [words('マス目を比較する','Compare grid distances','マスの きょりを くらべる'),q('more',q('distance',cell(0,0,0),cell(12,0,0)),q('distance',cell(0,0,0),cell(8,6,0))),true,'distance(12,0,0) > distance(8,6,0)'],
+  [words('マス目を比較する','Compare grid distances','マスの きょりを くらべる'),q('more',q('distance',cell(0,0,0),cell(12,0,0)),q('distance',cell(0,0,0),cell(8,6,0))),true,'distance (12, 0, 0) > distance (8, 0, 6)'],
 ];
 for(const [name,expr,value,notation] of advanced){
   lesson(6,'information',name,words(`${notation} の結果を返す関数を作り、戻り値を result に入れよう。`,

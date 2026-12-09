@@ -3,10 +3,11 @@ import { sandboxItemName } from '../MachineryInspector';
 import type { Blueprint } from '../blueprints';
 import { CATALOG_BLOCKS } from '../voxelCatalog';
 import { labText, type LabLanguage, type LabWords } from './catalog';
-import { CLASSROOM_MAX, CLASSROOM_MIN, LAB_FIXTURES, readLabPractice, type LabPractice } from './coursework';
+import { CLASSROOM_MAX, CLASSROOM_MIN, PRACTICE_HEIGHT_MAX, PRACTICE_HEIGHT_MIN, LAB_FIXTURES, readLabPractice, type LabPractice } from './coursework';
 import type { LessonFixture } from './lessons';
 import { labError, type LabPosition } from './program';
 import { labBox } from './shapes';
+import { fromWorldXYZ, toWorldXYZ } from './worldAxes';
 
 const fixtures:Record<LessonFixture,LabWords>={
   flat:['平地','Open field','ひらち'],stone:['採掘場','Quarry','いしを ほる ばしょ'],circuit:['回路実験室','Circuit workshop','かいろの じっけんしつ'],
@@ -45,12 +46,17 @@ export default function PracticeFields({draft,onChange,blueprints,language,langu
   onChange:(value:PracticeDraft)=>void;blueprints:Blueprint[];language:LabLanguage;languageMode:LanguageMode}) {
   const l=(ja:string,en:string,kana:string)=>labText([ja,en,kana],language);
   const edit=(fields:Partial<PracticeDraft>)=>onChange({...draft,...fields});
-  const coordinate=(field:'target'|'corner'|'origin',name:string)=><fieldset className="code-lab-coordinates">
-    <legend>{name}</legend>
-    {axes.map(axis=><label key={axis}>{axis.toUpperCase()}<input aria-label={`${name} ${axis.toUpperCase()}`} type="number" step={1}
-      min={axis==='y'?-12:CLASSROOM_MIN} max={axis==='y'?24:CLASSROOM_MAX} value={draft[field][axis]}
-      onChange={e=>edit({[field]:{...draft[field],[axis]:Number(e.target.value)}})}/></label>)}
-  </fieldset>;
+  const compassNames={x:l('東','east','ひがし'),y:l('北','north','きた'),z:l('上','up','うえ')};
+  const limits={x:[CLASSROOM_MIN,CLASSROOM_MAX],y:[-CLASSROOM_MAX,-CLASSROOM_MIN],z:[PRACTICE_HEIGHT_MIN,PRACTICE_HEIGHT_MAX]};
+  const coordinate=(field:'target'|'corner'|'origin',name:string)=>{
+    const map=toWorldXYZ(draft[field]);
+    return <fieldset className="code-lab-coordinates">
+      <legend>{name}</legend>
+      {axes.map(axis=><label key={axis}>{axis.toUpperCase()} · {compassNames[axis]}<input aria-label={`${name} ${axis.toUpperCase()}`} type="number" step={1}
+        min={limits[axis][0]} max={limits[axis][1]} value={map[axis]}
+        onChange={e=>{const at={...map,[axis]:Number(e.target.value)};edit({[field]:fromWorldXYZ(at.x,at.y,at.z)});}}/></label>)}
+    </fieldset>;
+  };
   return <section className="code-lab-practice">
     <label>{l('実習ワールド','Practice world','れんしゅうの せかい')}
       <select value={draft.fixture} onChange={e=>edit({fixture:e.target.value as LessonFixture})}>

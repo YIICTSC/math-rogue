@@ -11,7 +11,8 @@ function Fixture(){
   const [closed,setClosed]=useState(false);
   const [report,setReport]=useState<CodeLabReport>();
   const root=useMemo(()=>{
-    const animals=new URLSearchParams(location.search).has('nature');
+    const query=new URLSearchParams(location.search);
+    const animals=query.has('nature');
     const world=createLabLessonWorld('qa','テスト',animals?'pets':'flat');
     if(animals){
       const farm=farmOf(world,world.players.qa);
@@ -21,6 +22,10 @@ function Fixture(){
       const unrelated=farmOf(world,world.players.other);
       unrelated.pets.push({...farm.pets[0],id:'other-pet',name:'別の人のペット'});
     }
+    if(query.has('coordinate-assignment'))world.codeLabClass={paused:false,assignment:{
+      id:'coordinate-assignment',lesson:'lab-001',title:'XYZの確認課題',description:'',
+      opensAt:0,closesAt:Date.now()+60_000,practice:{fixture:'flat',objective:{kind:'position',cell:{x:31,y:2,z:24}}},
+    }};
     world.town!.elapsed=DAY_SECONDS*.875;
     return world;
   },[]);

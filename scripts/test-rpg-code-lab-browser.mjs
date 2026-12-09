@@ -201,10 +201,10 @@ try{
   const practice=lab.locator('.code-lab-practice');
   await practice.getByLabel('初期配置の設計図').selectOption('回路の初期配置');
   await lab.getByLabel('設計図の配置座標 X',{exact:true}).fill('31');
-  await lab.getByLabel('設計図の配置座標 Z',{exact:true}).fill('26');
+  await lab.getByLabel('設計図の配置座標 Y',{exact:true}).fill('-26');
   await practice.getByLabel('達成条件').selectOption('signal');
   await lab.getByLabel('目標座標 X',{exact:true}).fill('31');
-  await lab.getByLabel('目標座標 Z',{exact:true}).fill('26');
+  await lab.getByLabel('目標座標 Y',{exact:true}).fill('-26');
   await lab.getByLabel('達成時の信号強度',{exact:true}).fill('6');
   await page.screenshot({path:join(output,'code-lab-classroom.png')});
   await button('部屋に課題を配信').click();

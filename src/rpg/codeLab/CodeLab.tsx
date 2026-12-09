@@ -26,7 +26,7 @@ import LabNaturePicker from './LabNaturePicker';
 import {labNatureChoices,type LabNatureKind} from './naturePickerOptions';
 import CoordinateIntro from './CoordinateIntro';
 import { labMaterialPickEvent, type LabMaterialField, LabNatureField, labNaturePickEvent, labNatureProviders, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
-import { LAB_LESSONS, LAB_SAMPLES, LAB_FIRST_XYZ_LESSON_ID, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
+import { LAB_LESSONS, LAB_SAMPLES, LAB_FIRST_XYZ_LESSON_ID, lessonUsesXYZ, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, labPosition, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
@@ -123,7 +123,6 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const classroomLesson=assignment?resolveClassroomLesson(assignment):undefined;
   const baseLessonId=(item?:LabLesson)=>item&&item.id===classroomLesson?.id?assignment?.lesson:item?.id;
   const opensCoordinateIntro=(item?:LabLesson)=>baseLessonId(item)===LAB_FIRST_XYZ_LESSON_ID;
-  const isCoordinateLesson=(item?:LabLesson)=>opensCoordinateIntro(item)||baseLessonId(item)===LAB_WORLD_FLOOR_LESSON.id;
   const findLesson=(id:string|undefined)=>classroomLesson?.id===id?classroomLesson:LAB_LESSONS.find(row=>row.id===id);
   const [projects,setProjects]=useState<LabProject[]>(initialProjects);
   const [project,setProject]=useState(()=>projects[0]??newLabProject(t('はじめてのプログラム','My first program','はじめての プログラム'),programWorkspace(starter)));
@@ -138,6 +137,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [full,setFull]=useState(false);
   const [mode,setMode]=useState<'preview'|'live'>('preview');
   const [lesson,setLesson]=useState<LabLesson|undefined>(()=>findLesson(project.lesson));
+  const lessonHasXYZ=lessonUsesXYZ(lesson);
   const [coordinateIntro,setCoordinateIntro]=useState<'start'|'review'|null>(
     ()=>opensCoordinateIntro(lesson)?'start':null);
   const [level,setLevel]=useState(1);
@@ -649,9 +649,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       <button aria-pressed={screen==='edit'} onClick={()=>setScreen('edit')}><Blocks size={16}/>{t('編集','Editor','へんしゅう')}</button>
       <button aria-pressed={screen==='world'} onClick={()=>setScreen('world')}>{t('ワールドを見る','View world','せかいを みる')}</button>
     </div>
-    {lesson&&<div className="code-lab-lesson">
-      <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
-      {isCoordinateLesson(lesson)&&<figure className="code-lab-xyz-guide">
+    {lesson&&<div className={`code-lab-lesson${lessonHasXYZ?' code-lab-lesson--xyz':''}`}>
+      {lessonHasXYZ&&<figure className="code-lab-xyz-guide" data-testid="code-lab-xyz-hint">
         <svg viewBox="0 0 142 74" aria-hidden="true" focusable="false">
           <path d="M30 58H104L126 36H52Z" fill="#294a55" stroke="#66838d"/>
           <path d="M30 58H120m-6-4 6 4-6 4" stroke="#ffb4a9" fill="none"/>
@@ -663,19 +662,22 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           <text x="59" y="24" fill="#a9dbff">Y</text>
         </svg>
         <figcaption>
-          <b>{t('床の図（視点と無関係）','Floor diagram (independent of the camera)','ゆかの ず（しせんに よらない）')}</b>
+          <b>{t('ヒント：XYZ座標図','Hint: XYZ coordinate diagram','ヒント：XYZ の ざひょうず')}</b>
           <span>{t('X：横・東へ','X: across · east','X：よこ・ひがしへ')}</span>
           <span>{t('Y：奥行き・北へ','Y: depth · north','Y：おくゆき・きたへ')}</span>
           <span>{t('Z：高さ・上へ','Z: height · up','Z：たかさ・うえへ')}</span>
         </figcaption>
         <button type="button" onClick={()=>setCoordinateIntro('review')}>{t('XYZの図解を見る','Review the XYZ guide','XYZ の ずを みる')}</button>
       </figure>}
+      <div className="code-lab-lesson-content">
+      <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
       <details><summary>{t('ヒント','Hint','ヒント')}</summary><p>{l(lesson.hint)}</p></details>
       {managed&&preview&&lessonPassed(lesson,preview,selfId,previewReport)&&<button onClick={()=>{
         const sent=managementPortalService.queueCodeLabCompletion(managed.task.id,managed.unit,previewReport?.activeMs??0);
         setStatus(sent?t('達成を送信キューに追加しました','Completion queued for sync','できたことを おくる じゅんびが できたよ'):
           t('課題連携の状態を確認してください','Check the linked assignment status','かだいの れんけいを たしかめよう'));
       }}>{t('課題の達成を提出','Submit assignment progress','かだいが できたと おくる')}</button>}
+      </div>
     </div>}
     {assignment&&classroomLesson&&!lesson&&<div className="code-lab-lesson">
       <b>{assignment.title}</b><span>{assignment.description||l(classroomLesson.goal)}</span>

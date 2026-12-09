@@ -1,12 +1,13 @@
 import { blueprintPoint, normalizeBlueprint, type Blueprint } from '../blueprints';
 import { VOXEL_CATALOG } from '../voxelCatalog';
 import type { LabWords } from './catalog';
-import { LAB_LESSONS, type LabLesson, type LessonFixture, type LessonObjective } from './lessons';
+import { LAB_LESSONS, lessonUsesXYZ, programUsesXYZ, type LabLesson, type LessonFixture, type LessonObjective } from './lessons';
+import { toWorldXYZ } from './worldAxes';
 import { LAB_LIMITS, cellKey, gridCell, labPosition, sameCell, type LabPosition, type LabProgram } from './program';
 
 export const LAB_FIXTURES=['flat','stone','circuit','rail','store','garden','pets','trench'] as const satisfies readonly LessonFixture[];
 export const CLASSROOM_MIN=15, CLASSROOM_MAX=45;
-const PRACTICE_HEIGHT_MIN=-12, PRACTICE_HEIGHT_MAX=24;
+export const PRACTICE_HEIGHT_MIN=-12, PRACTICE_HEIGHT_MAX=24;
 
 export interface PracticeLayout {
   origin: LabPosition;
@@ -75,11 +76,12 @@ export function classroomLesson(task:LabRoomAssignment):LabLesson|undefined {
     'ためす せかいで、さいしょの ばしょと ざひょうを みよう。']:base.hint;
   return {...base,id:'class:'+task.id,name:[name,name,name],goal:goal?[goal,goal,goal]:practice?describeGoal(practice.objective):base.goal,
     hint:task.hint?[task.hint,task.hint,task.hint]:hint,
+    showsXYZ:lessonUsesXYZ(base)||!!practice||programUsesXYZ(task.starter)||[goal,task.hint].some(text=>/XYZ/i.test(text??'')),
     ...(practice?{fixture:practice.fixture,objective:practice.objective,layout:practice.layout,required:[]}:{})};
 }
 
 function describeGoal(goal:LabPractice['objective']):LabWords {
-  const coordinates=(cell:LabPosition)=>`X ${cell.x} · Y ${cell.y} · Z ${cell.z}`;
+  const coordinates=(cell:LabPosition)=>{const {x,y,z}=toWorldXYZ(cell);return `X ${x} · Y ${y} · Z ${z}`;};
   if(goal.kind==='position'){
     const where=coordinates(goal.cell);
     return [`ガクロイドを ${where} に移動させよう。`,`Move Gakuroid to ${where}.`,`ガクロイドを ${where} に うごかそう。`];
