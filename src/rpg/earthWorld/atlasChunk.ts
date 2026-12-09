@@ -4,7 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
-import {continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
+import {continuousEarthBridges,sampleContinuousEarthBridge,continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
 
 export const EarthCover = {
   grass: 0, forest: 1, field: 2, park: 3, sand: 4, rock: 5, water: 6,
@@ -194,7 +194,11 @@ export async function generateEarthChunk(
   const profiles=project.designVersion===1&&(status==='ready'||status==='imported')
     ? earthBridgeProfiles(shapes,roadWidth).filter(({bridge:{bounds:[l,f,r,b]}})=>
       l<=left+EARTH_CHUNK+16&&r>=left-16&&f<=front+EARTH_CHUNK+16&&b>=front-16) : [];
-  const roadOwner = approaches.length||profiles.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
+  const continuous=project.designVersion===1&&(status==='ready'||status==='imported')
+    ? continuousEarthBridges(shapes,roadWidth).filter(({sections})=>sections.some(({line:{bounds:[l,f,r,b]}})=>
+      l<=left+EARTH_CHUNK+8&&r>=left-8&&f<=front+EARTH_CHUNK+8&&b>=front-8)) : [];
+  const continuousDecks=new Set(continuous.flatMap(c=>c.bridge));
+  const roadOwner = approaches.length||profiles.length||continuous.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
@@ -217,7 +221,7 @@ export async function generateEarthChunk(
         const rail = shape.kind === 'rail';
         const foot = ['footway','path','cycleway','steps'].includes(String(shape.tags.highway));
         if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary'].includes(String(shape.tags.highway))) continue;
-        const priority = rail ? 3 : foot ? 1 : 2;
+        const priority = rail ? 4 : foot ? 1 : continuousDecks.has(shape)?3:2;
         if (priority < priorities[i]) continue;
         priorities[i] = priority;
         if (roadOwner) roadOwner[i] = shape;
@@ -246,10 +250,10 @@ export async function generateEarthChunk(
     const lines=shapes.flatMap(shape=>shape.type==='line'&&['road','rail','water'].includes(shape.kind)
       ? [{shape,half:roadWidth(shape)/2}] : []);
     const areas=shapes.filter((shape):shape is Area=>shape.type==='area'&&(shape.kind==='water'||shape.kind==='building'));
-    const blocked=(p:EarthPoint,excluded:ReadonlySet<Line>,allowFreshWater=false)=>{
+    const blocked=(p:EarthPoint,excluded:ReadonlySet<Line>,allowFreshWater=false,allowRoad=false)=>{
       const x=Math.floor(p.x),z=Math.floor(p.z);
       if(lines.some(({shape,half})=>{
-        if(excluded.has(shape)||allowFreshWater&&shape.kind==='water')return false;
+        if(excluded.has(shape)||allowFreshWater&&shape.kind==='water'||allowRoad&&shape.kind==='road')return false;
         const [l,f,r,b]=shape.bounds;
         return x+.5>=l-half&&x+.5<=r+half&&z+.5>=f-half&&z+.5<=b+half&&lineDistance(shape,x+.5,z+.5).distance<=half;
       }))return true;
@@ -292,7 +296,31 @@ export async function generateEarthChunk(
         chunk.deck[i]=profile;
       }
     }
-    await Promise.all(approaches.filter(a=>!resolved.some(row=>row?.p.bridge===a.bridge)).map(async a=>{
+    const longProfiles=await Promise.all(continuous.map(async candidate=>{
+      const roads=new Set(candidate.roads), bridge=new Set(candidate.bridge), allowed=new Set([...bridge,...roads]);
+      const profile=await sampleContinuousEarthBridge(candidate,roadWidth,rawAt,freshwater,q=>blocked(q,allowed,true,true));
+      return profile?{roads,bridge,profile,length:candidate.length}:null;
+    }));
+    for(const row of longProfiles){
+      if(!row)continue;
+      const {roads,bridge,profile,length}=row;
+      for(let i=0;i<CHUNK_CELLS;i++){
+        const owner=roadOwner[i];
+        if(!owner||!roads.has(owner)&&!bridge.has(owner)||coastID[i]||chunk.track[i]||
+           chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
+        const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK);
+        if(footprints[(z+1)*halo+x+1])continue;
+        const {height,along,low,high}=profile({x:left+x+.5,z:front+z+.5});
+        const ground=chunk.heights[i],water=chunk.water[i],previous=chunk.deck[i];
+        if(previous===MISSING_HEIGHT||ground===MISSING_HEIGHT)continue;
+        if(roads.has(owner)&&(water!==MISSING_HEIGHT||along<=low||along>=high||along>0&&along<length))continue;
+        const target=Math.max(height,ground,water===MISSING_HEIGHT?EARTH_MIN_Y:water+3);
+        if(water===MISSING_HEIGHT)rememberRaisedBridgeFloor(chunk,i,previous,target);
+        chunk.deck[i]=target;
+        if(roads.has(owner))chunk.heights[i]=target;
+      }
+    }
+    await Promise.all(approaches.filter(a=>!resolved.some(row=>row?.p.bridge===a.bridge)&&!longProfiles.some(row=>row?.bridge.has(a.bridge))).map(async a=>{
       const exactContinuation=new Set([a.road,a.bridge,
         ...lines.flatMap(({shape})=>continuesEarthBridgeApproach(a,shape)?[shape]:[])]);
       if(blocked(a.deckProbe,exactContinuation,true)||blocked(a.middleProbe,exactContinuation)||blocked(a.outerProbe,exactContinuation))return;

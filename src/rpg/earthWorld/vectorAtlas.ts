@@ -1,4 +1,4 @@
-import {earthBridgeNeedsHalo} from './roadBridgeApproach';
+import {earthBridgeProfileHalo} from './roadBridgeApproach';
 import { EARTH_CHUNK, earthGeo, earthXY, type EarthPoint, type EarthProject, type GeoPoint } from './atlas';
 import { readBoundedBytes } from './rasterAtlas';
 import type { EarthVectorTiles } from './vectorTiles';
@@ -226,9 +226,8 @@ export class EarthVectorSource {
     const center = earthGeo(this.project, {x: x + 8, z: z + 8});
     const scope=(halo:number):Bounds=>[x-halo,z-halo,x+EARTH_CHUNK+halo,z+EARTH_CHUNK+halo];
     const bounds=scope(32);
-    // Only chunks near an actual short mapped bridge need full-span context.
-    // The ordinary 32 m view can omit the opposite road/shore of a 45 m span.
-    const extend=(shapes:VectorShape[])=>this.project.designVersion===1&&earthBridgeNeedsHalo(shapes,scope(16));
+    // Only chunks near mapped bridges need full-span context.
+    const extend=(shapes:VectorShape[])=>this.project.designVersion===1?earthBridgeProfileHalo(shapes,scope(16)):0;
     const imports = this.imports?.query(bounds) ?? [];
     if (!center) return {state: 'unmapped' as const, features: imports};
     let failed = false;
@@ -238,15 +237,16 @@ export class EarthVectorSource {
       if (region) {
         const index=await this.pack(region);
         const ordinary=index.query(bounds);
-        return {state:'ready' as const,features:[...new Set([...(extend(ordinary)?index.query(scope(64)):ordinary),
+        const halo=extend(ordinary);
+        return {state:'ready' as const,features:[...new Set([...(halo?index.query(scope(halo)):ordinary),
           ...index.query([x-320,z-320,x+336,z+336],'coast')]),...imports],region};
       }
     } catch {
       failed=true;
     }
     const initial=this.project.vectorVersion?await this.tiles?.chunk(bounds).catch(()=>({state:'failed' as const,features:[]})):undefined;
-    const extended=initial?.state==='ready'&&extend(initial.features)
-      ? await this.tiles?.chunk(scope(64)).catch(()=>undefined) : undefined;
+    const halo=initial?.state==='ready'?extend(initial.features):0;
+    const extended=halo?await this.tiles?.chunk(scope(halo)).catch(()=>undefined):undefined;
     const streamed=extended?.state==='ready'?extended:initial;
     if (streamed?.state==='ready') return {state:'ready' as const,features:[...streamed.features,...imports]};
     if (failed||streamed?.state==='failed') return {state:'failed' as const,features:[...streamed?.features??[],...imports],region};
