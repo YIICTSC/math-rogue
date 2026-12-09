@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-const vite=await createServer({configFile:false,publicDir:false,appType:'custom',server:{middlewareMode:true,hmr:false},logLevel:'error'});
+const vite=await createServer({configFile:false,publicDir:false,optimizeDeps:{noDiscovery:true},appType:'custom',server:{middlewareMode:true,hmr:false},logLevel:'error'});
 try{
  const S=await vite.ssrLoadModule('/src/mini-games/gakuro-island/islandDesignStudio.ts');
  const id={mode:'real',seed:'ribbon-river',createdAt:1800},foreign={...id,createdAt:1801},map=new Map();

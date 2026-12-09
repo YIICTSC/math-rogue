@@ -1,0 +1,19 @@
+.island-design-studio{display:grid;gap:.5rem;padding:.5rem;color:#193e35;max-width:980px;margin:auto}
+.island-design-studio header,.island-studio-row{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem}
+.island-design-studio header h3,.island-design-studio p{margin:.1rem 0}
+.island-design-studio button,.island-design-studio select{min-height:40px;border:1px solid #9abca4;border-radius:.65rem;background:#f4fff3;color:inherit;font:inherit;padding:.3rem .56rem}
+.island-design-studio button{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;cursor:pointer}
+.island-design-studio button[aria-pressed=true],.island-design-studio [data-studio-finish]:not(:disabled){background:#276752;color:#fff}
+.island-design-studio button:disabled{opacity:.58;cursor:default}
+.island-studio-jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:.54rem}
+.island-studio-jobs button{min-height:77px;display:grid;grid-template-columns:auto 1fr;gap:.2rem .55rem;text-align:left}
+.island-studio-jobs small{grid-column:2;font-size:.75em}
+.island-studio-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.6rem}
+.island-studio-view{height:clamp(200px,30dvh,380px);display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#e2f2e8}
+.island-studio-flat{width:min(100%,480px);height:100%}
+.island-studio-options{display:grid;align-content:start;gap:.2rem}
+.island-studio-options label{display:flex;justify-content:space-between;align-items:center;gap:.25rem}
+.island-studio-options select{max-width:65%}
+.island-studio-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.island-studio-tiles button{font-size:.69rem;min-height:33px;padding:2px;line-height:1}
+@media(max-width:650px){.island-studio-split{grid-template-columns:1fr}.island-studio-options{grid-template-columns:repeat(2,minmax(0,1fr))}.island-studio-jobs{grid-template-columns:repeat(2,minmax(0,1fr))}}

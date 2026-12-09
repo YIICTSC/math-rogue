@@ -3,6 +3,7 @@ import {Armchair,Hammer,Lamp,LogOut,RotateCw} from 'lucide-react';
 import type {IslandPoint} from './engine';
 import {IslandHomeView} from './IslandHomeView';
 import {IslandVillaBookshelf} from './IslandVillaBookshelf';
+import {IslandDesignStudio} from './IslandDesignStudio';
 import {IslandVillaGarden} from './IslandVillaGarden';
 import {ISLAND_VILLA_ITEMS,ISLAND_VILLA_ROOM,editVilla,emptyVilla,villaPieceAt,type VillaEdit,type VillaIdentity,type VillaItem,type VillaPlan} from './islandVillaLayout';
 import {loadIslandVilla,writeIslandVilla} from './islandVillaStorage';
@@ -21,6 +22,7 @@ export function IslandVilla({identity,avatar,lang,lowQuality,onBack}:{identity:V
  const [garden,setGarden]=useState(false),gardenEntry=useRef<HTMLButtonElement>(null);
  const [moving,setMoving]=useState<VillaItem|null>(null);
  const [notice,setNotice]=useState('');
+ const [studio,setStudio]=useState(false);
  const plan=saved.plan, readonly=plan?.phase==='finished';
  const label=(item:VillaItem)=>item==='bench'?L('ベンチ','Bench','ベンチ'):L('ランタン','Lantern','ランタン');
  const icon=(item:VillaItem)=>item==='bench'?<Armchair size={16} aria-hidden="true"/>:<Lamp size={16} aria-hidden="true"/>;
@@ -64,6 +66,7 @@ export function IslandVilla({identity,avatar,lang,lowQuality,onBack}:{identity:V
   }catch{/* Old/unavailable storage never opens a room marked only in memory. */}
   setNotice(L('別荘の状態が変わりました。開き直してください。','The villa changed. Reopen it to visit the garden.','べっそうの ようすが かわったよ。ひらきなおしてね。'));
  };
+ if(studio)return <IslandDesignStudio identity={identity} avatar={avatar} lang={lang} lowQuality={lowQuality} onBack={()=>setStudio(false)}/>;
  if(garden&&readonly)return <IslandVillaGarden lang={lang} lowQuality={lowQuality} onBack={closeGarden}/>;
  return <section className="island-villa" data-island-villa={room&&plan?plan.phase:plan?.phase==='finished'?'welcome':'request'}>
   <header className="island-villa-heading"><h3>{roomLabel}</h3><span>{L('読書の部屋','A reading nook','ほんを よむ へや')}</span></header>
@@ -76,6 +79,7 @@ export function IslandVilla({identity,avatar,lang,lowQuality,onBack}:{identity:V
     <button className="island-primary" type="button" data-villa-open onClick={()=>{
       if(latest.current||persist(emptyVilla())){setNotice('');setRoom(true);}
     }}>{readonly?L('別荘に入る','Visit villa','べっそうに はいる'):plan?L('続きを作る','Continue decorating','つづきを つくる'):L('引き受ける','Accept','ひきうける')}</button>
+    <button type="button" data-open-design-studio onClick={()=>setStudio(true)}>{L('島の設計工房','Island design studio','しまの せっけいこうぼう')}</button>
     <button type="button" onClick={onBack}>{plan?L('戻る','Back','もどる'):L('あとで','Later','あとで')}</button>
    </div>
   </>:plan&&<>
