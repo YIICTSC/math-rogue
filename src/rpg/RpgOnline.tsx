@@ -710,6 +710,13 @@ export default function RpgOnline({
   const detailKeyDown=(e:React.KeyboardEvent)=>{if(!compact||!detail)return;if(e.key==='Escape'){e.stopPropagation();setDetail(null);}if(e.key==='Tab'){const buttons=Array.from(detailRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,select,summary,[tabindex="0"]')||[]).filter(el=>el.getClientRects().length>0);const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
   useEffect(()=>{if(!me?.life?.lastAction){setQuickReady(true);return;}setQuickReady(false);const timer=setTimeout(()=>setQuickReady(true),350);return()=>clearTimeout(timer);},[me?.life?.lastAction]);
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
+  const materialRuleLabel=world?.creativeScenario?.rules.materials==="starter"
+    ? L("初期支給","Starting supplies","はじめに もらう")
+    : world?.creativeScenario?.rules.materials==="gather"
+      ? L("現地調達","Gather in the world","げんちで あつめる"):L("無限","Unlimited","むげん");
+  const creativeMaterialsBadge=world?.creativeScenario
+    ? L('素材','Materials','そざい')+': '+materialRuleLabel
+    : L('素材 ∞','Materials ∞','そざい ∞');
   const requestEnergy=()=>{if(!active||interactionBlocked||me?.life?.work||me?.spectator||hasActivityDialog||world?.codeLabClassroom||world?.codeLabPractice)return;destination.current=null;walkingRoute.current=[];setDetail(null);setLifeOpen(false);onEnergyRequest?.();};
   const energyButton=world&&me&&(world.creative||world.earthProject||world.earthTerrain)&&!spectating&&!world.codeLabClassroom&&!world.codeLabPractice
     ? <button type="button" className="rpg-build-energy" data-rpg-build-energy={energyOf(me.life)}
@@ -817,7 +824,7 @@ export default function RpgOnline({
             <b>RPG ONLINE</b>
           </div>
           <span>
-            {world?.creative?L('素材 ∞','Materials ∞','そざい ∞'):world?`${Object.keys(world.players).length} / 40`:""}
+            {world?.creative?creativeMaterialsBadge:world?`${Object.keys(world.players).length} / 40`:""}
           </span>
           {world?.earthTerrain&&world.started&&roomCode&&room.current?.host&&<><button className="rpg-subtle" disabled={saving} onClick={()=>void checkpointEarth()}>{L('共同建築を保存','Save shared build','きょうどうけんちくをほぞん')}</button>{saveStatus&&<small role="status">{saveStatus}</small>}</>}
           {world?.earthTerrain&&world.started&&!roomCode&&onTitle&&<div className="rpg-earth-travel" aria-label={L('保存して隣接地域へ','Save and travel to adjacent region','ほぞんしてとなりのちいきへ')}>{(['N','E','S','W'] as const).map((d,i)=><button key={d} disabled={saving} className="rpg-subtle" title={L('保存して隣接地域へ','Save and travel to adjacent region','ほぞんしてとなりのちいきへ')+' '+d} onClick={()=>void travelEarth(d)}>{['↑','→','↓','←'][i]} {d}</button>)}</div>}
@@ -849,7 +856,7 @@ export default function RpgOnline({
           </div>
         ) : !world.started || !preparationComplete ? (
           <main className="rpg-waiting-lobby">
-            <section className="rpg-waiting-panel">{world.creativeScenario&&<p role="status" data-rpg-creative-room-rules>{L("素材","Materials","そざい")}: {world.creativeScenario.rules.materials==="infinite"?L("無限","Unlimited","むげん"):world.creativeScenario.rules.materials==="starter"?L("初期支給","Starting supplies","はじめに もらう"):L("現地調達","Gather in the world","げんちで あつめる")} · {L("飛行","Flight","ひこう")}: {world.creativeScenario.rules.allowFlight?L("あり","Allowed","あり"):L("なし","Off","なし")} · {world.creativeScenario.rules.allowBuild?L("建築可","Building allowed","つくれる"):L("建築不可","Building off","つくれない")} · {world.creativeScenario.rules.allowBreak?L("破壊可","Breaking allowed","こわせる"):L("破壊不可","Breaking off","こわせない")}</p>}<div className="rpg-room-actions">{room.current?.host&&!world.started&&onChooseProblems&&<button onClick={onChooseProblems}>問題の設定</button>}{onChooseCharacter&&<button className="rpg-primary" onClick={onChooseCharacter}>{player.id ? "編と主人公を選び直す" : "主人公を選ぶ"}</button>}</div>
+            <section className="rpg-waiting-panel">{world.creativeScenario&&<p role="status" data-rpg-creative-room-rules>{L("素材","Materials","そざい")}: {materialRuleLabel} · {L("飛行","Flight","ひこう")}: {world.creativeScenario.rules.allowFlight?L("あり","Allowed","あり"):L("なし","Off","なし")} · {world.creativeScenario.rules.allowBuild?L("建築可","Building allowed","つくれる"):L("建築不可","Building off","つくれない")} · {world.creativeScenario.rules.allowBreak?L("破壊可","Breaking allowed","こわせる"):L("破壊不可","Breaking off","こわせない")}</p>}<div className="rpg-room-actions">{room.current?.host&&!world.started&&onChooseProblems&&<button onClick={onChooseProblems}>問題の設定</button>}{onChooseCharacter&&<button className="rpg-primary" onClick={onChooseCharacter}>{player.id ? "編と主人公を選び直す" : "主人公を選ぶ"}</button>}</div>
               <div className="rpg-waiting-heading">
                 <div>
                   <h1>{world.earthProject||world.earthTerrain||world.creative?worldTitle:'ROOM'}</h1>
@@ -882,7 +889,7 @@ export default function RpgOnline({
               )}
               {room.current?.host ? (
                 <div className="rpg-waiting-start-area">
-                  {!world.started&&!world.earthTerrain&&world.gameMode==='COOP'&&<button type="button" aria-pressed={!!world.codeLabClassroom}
+                  {!world.started&&!world.earthTerrain&&!world.creativeScenario&&world.gameMode==='COOP'&&<button type="button" aria-pressed={!!world.codeLabClassroom}
                     onClick={()=>room.current?.send({type:'code-lab',command:'classroom-mode',enabled:!world.codeLabClassroom})}>
                     {L('Code Labの授業ワールド','Code Lab classroom world','Code Labの じゅぎょうワールド')}
                   </button>}
@@ -921,7 +928,7 @@ export default function RpgOnline({
                 </div>}
 
                 <div className="rpg-map-title">
-                  <h1>{worldTitle}</h1>{!compact&&energyButton}<span>{world.creative?L('素材 ∞','Materials ∞','そざい ∞'):world.gameMode === "BATTLE_ROYALE" ? "バトルロイヤル" : "協力"}</span>
+                  <h1>{worldTitle}</h1>{!compact&&energyButton}<span>{world.creative?creativeMaterialsBadge:world.gameMode === "BATTLE_ROYALE" ? "バトルロイヤル" : "協力"}</span>
                   {!world.creative&&<span>
                     戦闘勝利 {watched?.completedBattles || 0}
                     {remainingSeconds !== null && (
