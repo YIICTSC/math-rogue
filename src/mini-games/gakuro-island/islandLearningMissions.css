@@ -7,3 +7,6 @@
 .island-missions li button:disabled{opacity:.55}
 .island-mission-picker>p{background:#183b30;color:#fff;margin:0;padding:.55rem .9rem}
 .island-mission-picker .island-problem-entry{flex:1;min-height:0;overflow:auto}
+.island-mission-direct{padding:1rem;background:#e9f3e8;color:#244231;display:flex;flex-wrap:wrap;gap:.45rem;align-content:flex-start}
+.island-mission-direct p{width:100%;margin:0 0 .35rem}
+.island-mission-direct button{min-height:44px;padding:.35rem .75rem;color:#fff;background:#2c6350;border:1px solid #285244;border-radius:.6rem;font:inherit}

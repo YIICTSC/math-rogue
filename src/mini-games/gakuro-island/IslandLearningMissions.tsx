@@ -1,5 +1,5 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import type {LanguageMode} from '../../types';
+import {GameMode,type LanguageMode} from '../../types';
 import {IslandProblemPicker,type IslandProblemChoice} from './IslandLearning';
 import {ISLAND_MISSIONS, ISLAND_MISSION_IDS, MISSION_BONUS_ENERGY, modeMatchesIslandMission,
  type IslandMissionId, type IslandMissionLedger} from './islandLearningMissions';
@@ -52,10 +52,13 @@ export function IslandMissionPicker({id,lang,languageMode,modeCorrectCounts,mode
   <header><button type="button" autoFocus onClick={onClose}>{L('戻る','Back','もどる')}</button><strong>{item.title[lang]}</strong></header>
   <p>{L('教科を選んでください：','Choose this subject: ','きょうかを えらんでね：')}{subjects[item.subject][lang]}</p>
   {mismatch&&<p role="status">{L('このミッションに合う教科の単元を選んでください。','Choose a unit from this mission’s subject.','この ミッションに あう きょうかの たんげんを えらぼう。')}</p>}
-  <IslandProblemPicker languageMode={languageMode} modeCorrectCounts={modeCorrectCounts} modeMasteryMap={modeMasteryMap} onBack={onClose}
+  {lang===1&&id==='shop'?<div className="island-mission-direct"><p>Choose an English practice level.</p>
+    {([GameMode.ENGLISH_G3_1,GameMode.ENGLISH_G4_1,GameMode.ENGLISH_G5_1,GameMode.ENGLISH_G6_1,GameMode.ENGLISH_G7_1,GameMode.ENGLISH_G8_1,GameMode.ENGLISH_G9_1]).map((mode,i)=>
+     <button key={mode} type="button" onClick={()=>onChoose({mode})}>Grade {i+3}</button>)}
+   </div>:<IslandProblemPicker languageMode={languageMode} modeCorrectCounts={modeCorrectCounts} modeMasteryMap={modeMasteryMap} onBack={onClose}
    onChoose={choice=>{
     if(!modeMatchesIslandMission(id,choice.mode)||choice.modePool?.some(mode=>!modeMatchesIslandMission(id,mode))){setMismatch(true);return;}
     onChoose(choice);
-   }}/>
+   }}/>}
  </dialog>;
 }

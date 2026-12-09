@@ -321,6 +321,52 @@ try{
    assert.deepEqual(await snapshot(),original,'leaving an unanswered mission cannot grant rewards or alter the island');
    if(shots)await page.screenshot({path:join(shots,'island-mission-entry-'+s.lang+'.png')});
    console.log('PASS optional mission opens real question bank and cancels without mutation',s.lang);
+   if(process.env.ISLAND_MISSION_REWARD_PROOF==='1'&&s.lang==='en'){
+    const startMission=async()=>{
+     await hit(mission.getByRole('button'));await picker.waitFor();
+     await hit(picker.getByRole('button',{name:s.subject,exact:true}));
+     await hit(picker.getByRole('button',{name:s.unit}).first());
+     await hit(picker.getByRole('button',{name:s.start}));await study.waitFor();
+    };
+    const answerMission=async()=>{
+     const returnFromBoard=study.locator('.unit-board-return');
+     if(await returnFromBoard.waitFor({timeout:1800}).then(()=>true,()=>false))await hit(returnFromBoard);
+     const q=(await study.locator('.general-challenge-question h3').innerText()).normalize('NFKC').trim();
+     const options=study.locator('[data-gamepad-zone=challenge-options]');
+     const optionLabels=(await options.allTextContents()).map(label=>label.normalize('NFKC').trim());
+     const expected=await page.evaluate(async ({q,optionLabels})=>{
+      const {NATIVE_ENGLISH_UNIT_DATA}=await import('/src/data/subjects/native_english_units.ts');
+      return NATIVE_ENGLISH_UNIT_DATA.NATIVE_MATH_G1_ADD_SUB_20.find(p=>p.question.normalize('NFKC').trim()===q&&optionLabels.includes(p.answer.normalize('NFKC').trim()))?.answer;
+     },{q,optionLabels});
+     assert(expected,q+'; '+optionLabels.join('|'));
+     await hit(options.filter({hasText:new RegExp('^'+expected.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')}));
+    };
+    const finishMission=async()=>{await hit(study.locator('header button'));await study.waitFor({state:'detached'});};
+    await page.evaluate(k=>{
+     const set=Storage.prototype.setItem;window.endMissionQuotaTest=()=>{Storage.prototype.setItem=set;};
+     Storage.prototype.setItem=function(key,value){
+      if(key===k&&JSON.parse(value).state.learningMissions)throw new DOMException('test only','QuotaExceededError');
+      return set.call(this,key,value);
+     };
+    },key);
+    await startMission();await answerMission();await finishMission();
+    assert.deepEqual(await snapshot(),original,'quota rejection cannot pay or record the mission');
+    await page.evaluate(()=>window.endMissionQuotaTest());
+    await startMission();await answerMission();await finishMission();
+    assert.equal((await snapshot()).energy,original.energy+5);
+    assert.deepEqual((await snapshot()).learningMissions,{version:1,completed:['harvest']});
+    await startMission();await answerMission();await finishMission();
+    assert.equal((await snapshot()).energy,original.energy+8,'repeat gives ordinary study refill, not first-clear bonus');
+    await leave();await page.reload({waitUntil:'commit'});await enter();await open();
+    assert.deepEqual((await snapshot()).learningMissions,{version:1,completed:['harvest']});
+    await hit(missions.locator('summary'));await mission.locator('button').waitFor();
+    assert.equal(await mission.getAttribute('data-complete'),'true');
+    await leave();
+    assert.deepEqual(errors,[]);
+    console.log('PASS mission answer, atomic quota retry, bonus once, reload',s.lang);
+    await context.close();
+    continue;
+   }
   }
   await leave();
   assert.deepEqual(await snapshot(),original);
