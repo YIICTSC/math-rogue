@@ -72,3 +72,8 @@
 @media (any-pointer:fine) {
   .rpg-map-container:has(.rpg-world-3d) .rpg-road-key-hint { display:inline; font-size:11px; }
 }
+
+.rpg-voxel-bucket-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.rpg-voxel-bucket-actions[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rpg-voxel-bucket-actions[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.rpg-voxel-dock .rpg-voxel-bucket-actions button{min-width:0;min-height:44px;padding:2px;font-size:11px;white-space:normal;line-height:1.2}

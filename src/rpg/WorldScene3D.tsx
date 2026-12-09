@@ -1,3 +1,4 @@
+import {bucketHotbarActions,isHotbarBucket,primaryBucketAction,type HotbarBucket} from './bucketHotbar';
 import {labCourseBlockStock} from './codeLab/courseMaterials';
 import {courseBuildBox,courseCamera,courseCastSpots,courseFrame,type CourseCinematic} from './courseCinematic';
 import {RaceWorldMarkers,type RaceWorldMarker} from './createMode2/RaceWorldMarkers';
@@ -14,7 +15,7 @@ import { MachineryEffects } from './machineryRendering';
 import MachineryInspector, { sandboxItemName, sandboxText } from './MachineryInspector';
 import { inspectMachine, machineCarts, machineStorage, poweredGateOpen, type MachineCell } from './machinery';
 import { isGatePart, isMachinePart } from './machineryParts';
-import { fluidCanScoop, type FluidAction } from './placedFluids';
+import { fluidCanScoop, hasCreativeBucketSupply, type FluidAction } from './placedFluids';
 import { blueprintPoint, type BlueprintPreview } from './blueprints';
 import { multiTouchAction } from '../utils/multiTouchAction';
 import FlightVerticalButton from './FlightVerticalButton';
@@ -102,7 +103,7 @@ function shownBlockStock(world:World,player:World['players'][string]|undefined,b
 }
 /** Adventure camera presentation of the authoritative grid; never maintains a second simulation. */
 export default function WorldScene3D(props: SceneProps) {
-  const [slots,setSlots]=useState<Block[]>(()=>{try{const a=JSON.parse(localStorage.getItem('rpg-voxel-slots-v1')||'null');if(Array.isArray(a)&&a.length===4&&a.every(b=>BLOCKS.includes(b)))return a;}catch{}return ['wood','stone','dirt','plank'];}),[selectedSlot,setSelectedSlot]=useState(0),[editSlot,setEditSlot]=useState(false),[rotation,setRotation]=useState(0),[pitch,setPitch]=useState(-.18),[target,setTarget]=useState<{block:TerrainBlock;cost:number}|null>(null);
+  const [slots,setSlots]=useState<(Block|HotbarBucket)[]>(()=>{try{const a=JSON.parse(localStorage.getItem('rpg-voxel-slots-v1')||'null');if(Array.isArray(a)&&a.length===4&&a.every(b=>BLOCKS.includes(b)||isHotbarBucket(b)))return a;}catch{}return ['wood','stone','dirt','plank'];}),[selectedSlot,setSelectedSlot]=useState(0),[editSlot,setEditSlot]=useState(false),[rotation,setRotation]=useState(0),[pitch,setPitch]=useState(-.18),[target,setTarget]=useState<{block:TerrainBlock;cost:number}|null>(null);
   const [thirdPerson,setThirdPerson]=useState(true);
   const [deviceTarget, setDeviceTarget] = useState<MachineCell|null>(null);
   const [blueprint,setBlueprint]=useState<BlueprintPreview|null>(null);
@@ -116,9 +117,9 @@ export default function WorldScene3D(props: SceneProps) {
   const labOrbit=useRef<LabPreviewOrbit|null>(null);
   labOrbit.current??=new LabPreviewOrbit();
   const thirdRef=useRef(thirdPerson);thirdRef.current=thirdPerson;
-  const selected=slots[selectedSlot],building=!!props.onVoxelAction&&props.presentation!=='conversation';
+  const selectedItem=slots[selectedSlot],selectedBucket=isHotbarBucket(selectedItem)?selectedItem:undefined,selected=isHotbarBucket(selectedItem)?undefined:selectedItem,building=!!props.onVoxelAction&&props.presentation!=='conversation';
   useEffect(()=>{try{localStorage.setItem('rpg-voxel-slots-v1',JSON.stringify(slots));}catch{}},[slots]);
-  const buildRef=useRef({building,selected,pitch,rotation,panel:editSlot});buildRef.current={building,selected,pitch,rotation,panel:editSlot||deviceTarget!==null};
+  const buildRef=useRef({building,selected,selectedBucket,pitch,rotation,panel:editSlot});buildRef.current={building,selected,selectedBucket,pitch,rotation,panel:editSlot||deviceTarget!==null};
   const host = useRef<HTMLDivElement>(null),
     latest = useRef(props),
     prefs = useRpgPreferences(),
@@ -1014,6 +1015,8 @@ export default function WorldScene3D(props: SceneProps) {
     function performFluid(command: FluidAction['command']) {
       const current = latest.current, w = current.world;
       if (buildRef.current.panel || current.inputBlocked) return;
+      const me=w.players[current.selfId],bucket=buildRef.current.selectedBucket;
+      if(!me||!bucket||!me.life?.bag[bucket]||!bucketHotbarActions(bucket,hasCreativeBucketSupply(w,me,Date.now())).includes(command))return;
       const aim = buildRay(w), hit = traceVoxel(w,aim.origin,aim.direction);
       if (command !== 'scoop') {
         if (hit) current.onVoxelAction?.({type:'voxel-fluid',command,x:hit.x+hit.normal.x,y:hit.y+hit.normal.y,z:hit.z+hit.normal.z});
@@ -1029,6 +1032,11 @@ export default function WorldScene3D(props: SceneProps) {
       }
     }
     function performBuild(kind:'voxel-break'|'voxel-place'='voxel-break') {
+      const tool=buildRef.current.selectedBucket,w=latest.current.world,player=w.players[latest.current.selfId];
+      if(kind==='voxel-place'&&tool){
+        if(player)performFluid(primaryBucketAction(tool,hasCreativeBucketSupply(w,player,Date.now())));
+        return 'bucket';
+      }
       if(buildRef.current.panel)return;
       const current=latest.current.world.players[latest.current.selfId];
       if(!current)return;
@@ -1102,12 +1110,12 @@ export default function WorldScene3D(props: SceneProps) {
       e.preventDefault();
       if(mouseBuild)return;
       const kind=e.button===0?'voxel-break':'voxel-place';
-      if(performBuild(kind)==='energy'||!canRepeatMouseBuild())return;
+      if(performBuild(kind)||!canRepeatMouseBuild())return;
       const held={mask,timer:0};
       mouseBuild=held;
       const repeat=()=>{
         if(mouseBuild!==held)return;
-        if(!canRepeatMouseBuild()||performBuild(kind)==='energy'){stopMouseBuild();return;}
+        if(!canRepeatMouseBuild()||kind==='voxel-place'&&!!buildRef.current.selectedBucket||performBuild(kind)==='energy'){stopMouseBuild();return;}
         // The same authoritative voxel action has a 220 ms edit cooldown.
         held.timer=window.setTimeout(repeat,260);
       };
@@ -1550,7 +1558,7 @@ export default function WorldScene3D(props: SceneProps) {
       outline.visible=false;ghost.visible=false;
       if(buildRef.current.building){ray.setFromCamera(new THREE.Vector2(0,0),camera);const h=buildHit(w);let t:{block:TerrainBlock;cost:number}|null=null;
         if(h){outline.position.set(h.x+.5,h.y+.5,h.z+.5);outline.visible=true;t={block:h.block,cost:miningCost(h.block,w.players[latest.current.selfId],w)};
-          if(!buildRef.current.panel){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&voxelWorldReady(w,x,z)&&y>worldMinY(w)&&y<=worldMaxY(w)&&shownBlockStock(w,w.players[latest.current.selfId],chosen)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
+          if(!buildRef.current.panel&&buildRef.current.selected){const x=h.x+h.normal.x,y=h.y+h.normal.y,z=h.z+h.normal.z,chosen=buildRef.current.selected;ghost.geometry=construction.get(chosen);ghost.position.set(x+.5,y+.5,z+.5);ghost.rotation.y=(isMachinePart(chosen)?-1:1)*buildRef.current.rotation*Math.PI/2;ghost.visible=true;const valid=!blockAt(w,x,y,z)&&!protectedVoxel(w,x,z)&&sandboxAllows(w,latest.current.selfId,{x,y,z},'build')&&voxelWorldReady(w,x,z)&&y>worldMinY(w)&&y<=worldMaxY(w)&&shownBlockStock(w,w.players[latest.current.selfId],chosen)>0&&!Object.values(w.players).some(q=>Math.floor(q.position3D?.x??q.x+.5)===x&&Math.floor(q.position3D?.z??q.y+.5)===z&&y>=playerHeight(w,q)&&y<playerHeight(w,q)+2);ghostMaterial.color.set(valid?'#89e0ac':'#ed9079');}}
         const k=t?t.block+':'+t.cost:'';if(k!==lastTarget){lastTarget=k;setTarget(t);}}
 
       windClock.value=options.current.reducedMotion?0:time/1000;
@@ -1638,7 +1646,11 @@ export default function WorldScene3D(props: SceneProps) {
   const water=me&&voxelWater(props.world,me.position3D?.x??me.x+.5,me.position3D?.z??me.y+.5,feet);
   const canDescend=!!me?.creativeFlight||!!water&&feet<water.surface;
   const buildTap=(action:()=>void)=>multiTouchAction(action,'pan-y');
-  const blockIcon=(block:Block)=><VoxelIcon block={block}/>;
+  const blockIcon=(block:Block|HotbarBucket)=><VoxelIcon block={block}/>;
+  const slotStock=(item:Block|HotbarBucket)=>isHotbarBucket(item)?me?.life?.bag[item]??0:shownBlockStock(props.world,me,item);
+  const fluidLabel=(action:FluidAction['command'])=>action==='scoop'?L('くむ','Fill bucket','くむ'):
+    action==='water'?L('水を置く','Place water','みずをおく'):L('溶岩を置く','Place lava','ようがんをおく');
+  const fluidActions=bucketHotbarActions(selectedBucket,!!me&&hasCreativeBucketSupply(props.world,me,Date.now()));
   return <div className="rpg-world-3d" ref={host}>
   <div className={building?'rpg-world-controls':undefined}>
   {labPreview&&<div className="code-lab-camera-controls" aria-label={L('試運転のカメラ','Preview camera','ためす せかいの カメラ')}>
@@ -1658,13 +1670,8 @@ export default function WorldScene3D(props: SceneProps) {
     }}/ >}{building&&<div className="rpg-voxel-dock" data-palette-open={paletteOpen} onPointerDown={e=>e.stopPropagation()}>
     <div className="rpg-voxel-palette" id={paletteId}>
     <header><span>⚡ {(me?.life?.energy??6).toFixed(2)}/6 · Y {feet.toFixed(1)}</span><button aria-label={text('スロット設定')} aria-expanded={editSlot} {...buildTap(()=>setEditSlot(!editSlot))}>⚙</button></header>
-    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}>{blockIcon(b)}<small>{sandboxItemName(b,props.languageMode)}</small><b>{shownBlockStock(props.world,me,b)===Infinity?'∞':shownBlockStock(props.world,me,b)}</b></button>)}</div>
+    <div className="rpg-voxel-slots">{slots.map((b,i)=><button key={i} aria-label={`${text('スロット')} ${i+1}: ${sandboxItemName(b,props.languageMode)}`} aria-pressed={selectedSlot===i} {...buildTap(()=>setSelectedSlot(i))}>{blockIcon(b)}<small>{sandboxItemName(b,props.languageMode)}</small><b>{slotStock(b)===Infinity?'∞':slotStock(b)}</b></button>)}</div>
     <div className="rpg-workshop-actions"><button {...buildTap(()=>setEditSlot(true))}>{text("建築工房")}</button><button {...buildTap(()=>command('inspect'))}>{L('調べる','Inspect','しらべる')} <kbd>F</kbd></button><button aria-label={text("建材を回転")} {...buildTap(()=>setRotation(r=>(r+1)%4))}>↻ {rotation*90}°</button></div>
-    {me?.life && (me.life.bag.bucket || me.life.bag.water_bucket || me.life.bag.lava_bucket) ? <div className="rpg-workshop-actions">
-      {!!me.life.bag.bucket && <button {...buildTap(()=>command('scoop'))}>{L('くむ','Fill bucket','くむ')}</button>}
-      {!!me.life.bag.water_bucket && <button {...buildTap(()=>command('water'))}>{L('水を置く','Place water','みずをおく')}</button>}
-      {!!me.life.bag.lava_bucket && <button {...buildTap(()=>command('lava'))}>{L('溶岩を置く','Place lava','ようがんをおく')}</button>}
-    </div> : null}
     {blueprint&&!props.inputBlocked&&<div className="rpg-workshop-actions rpg-blueprint-tools">
       <button onClick={()=>props.onVoxelAction?.({type:'voxel-blueprint',command:'place',...blueprint.origin,pattern:blueprint.pattern})}>{L('まとめて建築','Build blueprint','まとめてけんちく')}</button>
       <button onClick={()=>setBlueprint(null)}>{L('仮表示を閉じる','Close preview','かりひょうじをとじる')}</button>
@@ -1674,17 +1681,21 @@ export default function WorldScene3D(props: SceneProps) {
     <div className="rpg-voxel-actions" data-can-descend={canDescend}>
       <button className="rpg-voxel-palette-button" aria-controls={paletteId} aria-expanded={paletteOpen}
         aria-label={L('素材・建築ツール','Materials and tools','そざい・けんちくツール')}
-        title={sandboxItemName(selected,props.languageMode)} {...buildTap(()=>setPaletteOpen(open=>!open))}>
-        {paletteOpen?<ChevronDown aria-hidden="true" size={20}/>:blockIcon(selected)}
+        title={sandboxItemName(selectedItem,props.languageMode)} {...buildTap(()=>setPaletteOpen(open=>!open))}>
+        {paletteOpen?<ChevronDown aria-hidden="true" size={20}/>:blockIcon(selectedItem)}
       </button>
       {me?.creativeFlight?<><FlightVerticalButton label={L('上昇','Ascend','じょうしょう')} disabled={props.inputBlocked||editSlot||!!showDevice} onStep={()=>props.onVoxelAction?.({type:'voxel-jump'})}>↑</FlightVerticalButton>
       <FlightVerticalButton className="rpg-voxel-dive" label={L('下降','Descend','かこう')} disabled={props.inputBlocked||editSlot||!!showDevice} onStep={()=>props.onVoxelAction?.({type:'voxel-dive'})}>↓</FlightVerticalButton></>:<><button aria-label={L('ジャンプ・浮上','Jump / Swim up','ジャンプ・うきあがる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-jump'}))}>↑</button>
       <button className="rpg-voxel-dive" aria-label={L('潜る','Dive','もぐる')} {...buildTap(()=>props.onVoxelAction?.({type:'voxel-dive'}))}>↓</button></>}
       <button disabled={energyOf(me?.life)>=.1&&!!target&&!Number.isFinite(target.cost)} {...buildTap(()=>command('voxel-break'))}>⛏ {text('壊す')}</button>
-      <button disabled={me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&shownBlockStock(props.world,me,selected)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>
+      {!selectedBucket&&<button disabled={!selected||me&&energyOf(me.life)>=voxelPlaceCost(props.world,me)&&shownBlockStock(props.world,me,selected)<1} {...buildTap(()=>command('voxel-place'))}>＋ {text('置く')}</button>}
     </div>
+    {selectedBucket&&<div className="rpg-voxel-bucket-actions" data-count={fluidActions.length}>
+      {fluidActions.map(action=><button key={action} data-bucket-action={action}
+        disabled={!me?.life?.bag[selectedBucket]||props.inputBlocked} {...buildTap(()=>command(action))}>{fluidLabel(action)}</button>)}
+    </div>}
   </div>}
-  </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onBlueprintPreview={preview=>{setBlueprint(preview);if(preview)setPaletteOpen(true);}} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
+  </div>{building&&me&&me.position3D?.oxygen!==undefined&&me.position3D.oxygen<20&&<div className="rpg-oxygen-meter" aria-label="Oxygen">🫧 <meter min={0} max={20} value={me.position3D.oxygen}/><span>{Math.ceil(me.position3D.oxygen)} s</span></div>}{building&&me&&<LandscapeCompass x={me.position3D?.x??me.x} z={me.position3D?.z??me.y} languageMode={props.languageMode}/ >}{building&&editSlot&&<VoxelWorkshopPanel world={props.world} selfId={props.selfId} languageMode={props.languageMode||"JAPANESE"} send={a=>props.onVoxelAction?.(a)} onChoose={block=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?block:b))} onChooseBucket={bucket=>setSlots(slots=>slots.map((b,i)=>i===selectedSlot?bucket:b))} onBlueprintPreview={preview=>{setBlueprint(preview);if(preview)setPaletteOpen(true);}} onClose={()=>setEditSlot(false)}/>}{building&&showDevice&&!editSlot&&!props.inputBlocked&&<div className="rpg-3d-device-panel" onPointerDown={e=>e.stopPropagation()}>
       {!ridden&&<button onClick={()=>setDeviceTarget(null)} aria-label={L('閉じる','Close','とじる')}>×</button>}
       <MachineryInspector world={props.world} selfId={props.selfId} position={{x:showDevice.x,y:showDevice.y,z:showDevice.z}} languageMode={props.languageMode} send={action=>{
         props.onVoxelAction?.(action);

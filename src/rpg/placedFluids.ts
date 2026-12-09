@@ -5,6 +5,8 @@ import { EYE_HEIGHT, blockAt, worldMinY, worldMaxY, voxelWorldReady, playerHeigh
 import { WIDTH } from './engine';
 import { WORLD_SCALE, legacyRegion, roadAt } from './worldLandscape';
 import { sandboxAllows } from './sandboxAccess';
+import { hasInfiniteCreativeStock } from './creative';
+import { activeCourseMaterials } from './codeLab/courseMaterials';
 
 type Kind = 'water' | 'lava';
 type Source = { kind: Kind; owner: string };
@@ -224,12 +226,20 @@ export function exchangeFluidBucket(w: World, pos: MachineCell, owner: string, b
   return true;
 }
 
+export function hasCreativeBucketSupply(w:World,p:Adventurer,now:number){
+  return hasInfiniteCreativeStock(w)&&!activeCourseMaterials(w,p,now,w.dimensionId??p.realm?.id);
+}
 export function applyFluidAction(w: World, p: Adventurer, action: FluidAction, now: number) {
   const { x, y, z, command } = action;
   if (now-(p.voxelAt||0)<220 || !['scoop','water','lava'].includes(command)) return false;
   const feet=playerHeight(w,p), px=p.position3D?.x??p.x+.5, pz=p.position3D?.z??p.y+.5;
+  const bag=lifePlayer(p).bag;
+  // Creative placement uses either fluid from any owned bucket. This does
+  // not grant inventory items or bypass reach, claims and safety checks.
+  const creativeExchange=hasCreativeBucketSupply(w,p,now)&&(command==='scoop'?bag.bucket:bag.bucket||bag.water_bucket||bag.lava_bucket);
+  const supply:Bag=creativeExchange?(command==='scoop'?{bucket:1}:command==='water'?{water_bucket:1}:{lava_bucket:1}):bag;
   if (Math.hypot(x+.5-px,y+.5-feet-EYE_HEIGHT,z+.5-pz)>REACH ||
-    !exchangeFluidBucket(w,action,p.id,lifePlayer(p).bag,command)) return false;
+    !exchangeFluidBucket(w,action,p.id,supply,command)) return false;
   p.voxelAt = now;
   w.revision++;
   advanceFluids(w);

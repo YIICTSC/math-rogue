@@ -188,8 +188,13 @@ try {
   assert.ok(lamps>0);
   const farm=face(41,[-16,-16,32,32],{landuse:'farmland'},42);farm.kind='land';
   const field=await chunk.generateEarthChunk(project,0,0,source(42),[farm],'ready',async()=>42);
-  assert.notEqual(chunk.earthColumnColor(field,0,'terrain',project),chunk.earthColumnColor(field,1,'terrain',project));
-  assert.equal(chunk.earthColumnColor(field,0,'terrain',legacyPark),chunk.earthColumnColor(field,1,'terrain',legacyPark));
+  // Mapped farmland now uses terrain shading rather than one-cell stripes.
+  const groundPalette=await load('earthWorld/groundPaint');
+  const clear=await chunk.generateEarthChunk(project,0,0,source(42),[],'ready',async()=>42);
+  assert.equal(field.groundPaint[0],groundPalette.GroundPaint.field);
+  assert.equal(chunk.earthColumnColor(field,0,'terrain',project),groundPalette.mappedGroundColor(groundPalette.GroundPaint.field,0,0));
+  assert.notEqual(chunk.earthColumnColor(field,0,'terrain',project),chunk.earthColumnColor(clear,0,'terrain',project));
+  assert.equal(chunk.earthColumnColor(field,0,'terrain',{...legacyPark,quality:'light'}),groundPalette.mappedGroundColor(groundPalette.GroundPaint.field,0,0,false));
   const scenery=await load('earthWorld/atlasScenery');
   const crossingRoad={...road,a:{x:-20,z:8.5},b:{x:40,z:8.5},bounds:[-20,8.5,40,8.5],tags:{highway:'residential',width:6}};
   const crossingRail={...diagonal,a:{x:8.5,z:-20},b:{x:8.5,z:40},bounds:[8.5,-20,8.5,40]};

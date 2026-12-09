@@ -102,6 +102,25 @@ try {
   assert.notEqual(cell(45,0,43)?.source,'45,0,43','Switching off removes the generated water source.');
   assert(!command(a,'lava',40,0,42),'An empty container cannot place lava.');
   assert.equal(command(a,'water',30000,0,30000),false);
+  const H=await server.ssrLoadModule('/src/rpg/bucketHotbar.ts');
+  assert.deepEqual(H.bucketHotbarActions('wood',true),[]);
+  assert.deepEqual(H.bucketHotbarActions('bucket',false),['scoop']);
+  assert.deepEqual(H.bucketHotbarActions('water_bucket',false),['water']);
+  assert.deepEqual(H.bucketHotbarActions('lava_bucket',false),['lava']);
+  assert.deepEqual(H.bucketHotbarActions('bucket',true),['scoop','water','lava']);
+  for(const item of ['water_bucket','lava_bucket'])assert.deepEqual(H.bucketHotbarActions(item,true),['water','lava']);
+  w.creative=true;
+  a.life.bag={bucket:1};
+  move(a,35,35);
+  assert.equal(F.applyFluidAction(w,a,{type:'voxel-fluid',command:'water',x:35,y:1,z:34},now+=300),true);
+  assert.equal(F.applyFluidAction(w,a,{type:'voxel-fluid',command:'lava',x:37,y:1,z:35},now+=300),true);
+  assert.deepEqual(a.life.bag,{bucket:1},'creative does not require or create filled buckets');
+  assert(!F.applyFluidAction(w,a,{type:'voxel-fluid',command:'lava',x:35,y:1,z:35},now+=300),'creative lava must still protect the player');
+  assert(!F.applyFluidAction(w,a,{type:'voxel-fluid',command:'water',x:30000,y:1,z:30000},now+=300),'creative still checks reach');
+  assert(F.applyFluidAction(w,a,{type:'voxel-fluid',command:'scoop',x:37,y:1,z:35},now+=300),'creative bucket can still remove an owned source');
+  assert.deepEqual(a.life.bag,{bucket:1});
+  w.creative=false;
+
 
   move(a,30,43);
   a.life.bag.water_bucket=1;
