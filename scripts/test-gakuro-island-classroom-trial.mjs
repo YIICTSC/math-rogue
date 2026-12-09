@@ -9,10 +9,11 @@ import {pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
+import {WebSocket} from 'ws';
 
 const work=await mkdtemp(join(process.cwd(),'.island-classroom-'));
 const browserProof=process.env.ISLAND_CLASSROOM_BROWSER_PROOF==='1',mapProof=process.env.ISLAND_CLASSROOM_3D_PROOF==='1',output=process.env.QA_OUTPUT;
-let api,vite,browser,failSave=false;
+let api,vite,browser,failSave=false;const sockets=[];
 try{
  await build({entryPoints:['server/islandClassroomTrialHttp.ts','server/islandClassroomStore.ts','server/islandClassroomTokenVerifier.ts'],outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
  const {createIslandClassroomTrialHttp}=await import(pathToFileURL(join(work,'islandClassroomTrialHttp.mjs')).href);
@@ -49,7 +50,7 @@ try{
    target:'http://127.0.0.1:'+upstream,configure(proxy){
     proxy.on('proxyReq',p=>p.setHeader('x-isolated-fixture','1'));
    },
-  }}},plugins:[{name:'class-trial-fixture',configureServer(s){
+  },'/island-classroom-stream':{target:'http://127.0.0.1:'+upstream,ws:true,changeOrigin:false,rewriteWsOrigin:false}}},plugins:[{name:'class-trial-fixture',configureServer(s){
    s.middlewares.use(fixture,async(_req,res)=>{res.setHeader('Content-Type','text/html');
     res.end(await s.transformIndexHtml(fixture,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#e4eee7}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-classroom.tsx"></script>'));
    });
@@ -64,6 +65,19 @@ try{
    });
    req.on('error',reject);req.end(payload);
   });
+ }
+ async function subscribe(actor,id,website=origin){
+  const socket=new WebSocket(origin.replace('https:','wss:')+'/island-classroom-stream',{origin:website,ca:https.cert});
+  const queue=[];sockets.push(socket);socket.on('error',()=>{});socket.on('message',raw=>queue.push(JSON.parse(raw.toString())));
+  await new Promise((ok,no)=>{socket.once('open',ok);socket.once('error',no);});
+  socket.send(JSON.stringify({type:'subscribe',credential:actor.token,classroom:id}));
+  return {socket,async take(type,when=()=>true){
+   const end=Date.now()+4500;
+   while(Date.now()<end){
+    const i=queue.findIndex(x=>x.type===type&&when(x));if(i>=0)return queue.splice(i,1)[0];await new Promise(r=>setTimeout(r,8));
+   }
+   throw Error('Scheduled stream update missing: '+type+'; saw '+JSON.stringify(queue.map(x=>x.type)));
+  }};
  }
  const owner=testIdentity('teacher',primary,'fixture-owner'),differentTeacher=testIdentity('teacher',primary,'fixture-other-teacher'),foreign=testIdentity('teacher',secondary,'fixture-foreign-teacher');
  const learners=Array.from({length:41},()=>testIdentity('learner'));
@@ -90,11 +104,24 @@ try{
  const member=learners[0],team=initial.team;
  const otherI=admitted.findIndex(r=>r.classroom.team!==team),other=learners[otherI],otherTeam=admitted[otherI].classroom.team;
  let rev=page.classroom.rev;
+ const streams=await Promise.all(learners.slice(0,40).map(actor=>subscribe(actor,id)));
+ const teacherStream=await subscribe(owner,id);
+ const initialStreams=await Promise.all([...streams,teacherStream].map(p=>p.take('snapshot',x=>x.classroom.rev===rev)));
+ assert(initialStreams.slice(0,40).every(frame=>frame.classroom.role==='learner'&&!frame.classroom.events));
+ assert.equal(initialStreams.at(-1).classroom.role,'teacher');
+ const duplicate=await subscribe(learners[0],id);await duplicate.take('unavailable');
+ const unknown=await subscribe(learners[40],id);await unknown.take('denied');
+ await assert.rejects(subscribe(owner,id,'https://other-origin.invalid'));
  const write=async(actor,action,args={})=>{
   const r=await task(actor,rev,action,args);assert.equal(r.kind,'ok',JSON.stringify(r));rev++;return r.classroom;
  };
  assert.equal((await task(member,rev,'paint',{team,i:0,kit:'path'})).kind,'denied');
  await write(owner,'lock',{team,edit:true});
+ await Promise.all([...streams,teacherStream].map(p=>p.take('snapshot',x=>x.classroom.rev===rev&&x.classroom.groups[team].edit)));
+ const away=streams[otherI];
+ await new Promise(r=>{away.socket.once('close',r);away.socket.close();});await new Promise(r=>setTimeout(r,25));
+ streams[otherI]=await subscribe(other,id);
+ assert.equal((await streams[otherI].take('snapshot',x=>x.classroom.rev===rev)).classroom.team,otherTeam);
  assert.equal((await task(other,rev,'paint',{team,i:0,kit:'house'})).kind,'denied');
  const op=randomUUID();failSave=true;
  assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'storage');
@@ -152,6 +179,7 @@ try{
  assert(seatA&&seatB);await write(owner,'swap-teams',{seat:seatA,other:seatB});
  assert.equal((await task(member,rev,'read')).classroom.team,otherTeam);
  await write(owner,'enable',{seat:seatA,enabled:false});
+ await streams[0].take('denied');
  assert.equal((await task(member,rev,'read')).kind,'denied');
  assert.equal((await task(member,undefined,'join',{code})).kind,'denied');
  const simultaneous=await Promise.all(Array.from({length:40},(_,i)=>task(owner,rev,'paint',{team:0,i:i%16,kit:'lantern'})));
@@ -169,9 +197,15 @@ try{
  const readThirty=await send(differentTeacher,{action:'read',classroom:smaller.id});assert.equal(readThirty.classroom.active,30);
  const sizes=Array.from({length:8},(_,team)=>readThirty.classroom.roster.filter(member=>member.team===team).length);
  assert.equal(Math.max(...sizes)-Math.min(...sizes),1);
+ const liveThirty=await Promise.all(learners.slice(0,30).map(actor=>subscribe(actor,smaller.id)));
+ await Promise.all(liveThirty.map(p=>p.take('snapshot',x=>x.classroom.active===30)));
+ const sent=await send(differentTeacher,{action:'assignment',classroom:smaller.id,rev:readThirty.classroom.rev,op:randomUUID(),subject:'math',team:null,target:3});
+ assert.equal(sent.kind,'ok');
+ await Promise.all(liveThirty.map(p=>p.take('snapshot',x=>x.classroom.assignments.some(a=>a.subject==='math'&&a.target===3))));
+ liveThirty.forEach(p=>p.socket.terminate());
  const readConcurrent=await Promise.all(learners.slice(0,30).map(actor=>send(actor,{action:'read',classroom:smaller.id})));
  assert(readConcurrent.every(r=>r.kind==='ok'&&r.classroom.active===30));
- console.log(JSON.stringify({scope:'isolated HTTPS, synthetic signed identities',learners:[30,40],excessRefusedAt41:true,concurrentWrites:40,milliseconds:Math.round(performance.now()-started)}));
+ console.log(JSON.stringify({scope:'isolated HTTPS/WSS, synthetic signed identities',learners:[30,40],excessRefusedAt41:true,concurrentWrites:40,milliseconds:Math.round(performance.now()-started)}));
  console.log('PASS classroom authority, membership, 8 balanced plots, teacher-only permissions/history, separated assignment audience, failed-write recovery and durable backup/restore.');
  if(browserProof){
   assert(output);await mkdir(output,{recursive:true});
@@ -180,7 +214,11 @@ try{
   async function pageFor(user,lang,viewport){
    const touch=lang===1,ctx=await browser.newContext({viewport,hasTouch:touch});
    await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-   const p=await ctx.newPage();await p.addInitScript(session=>{window.classroomTestSession=session;},{token:user.token,role:user.role,lang});
+   const p=await ctx.newPage();await p.addInitScript(session=>{
+    window.classroomTestSession=session;window.schoolTrialSockets=[];
+    const Native=window.WebSocket;
+    window.WebSocket=class extends Native{constructor(url,...args){super(url,...args);if(String(url).includes('/island-classroom-stream'))window.schoolTrialSockets.push(this);}};
+   },{token:user.token,role:user.role,lang});
    await p.goto(origin+fixture);return {p,hit:s=>touch?p.locator(s).tap():p.locator(s).click()};
   }
   const teacherUI=await pageFor(testIdentity('teacher',primary,'fixture-browser-teacher'),0,{width:1100,height:780});
@@ -191,10 +229,10 @@ try{
   await learnerUI.hit('[data-classroom-join]');
   await learnerUI.p.locator('[data-classroom-view=learner]').waitFor();
   assert(await learnerUI.p.locator('[data-classroom-cell="0"]').isDisabled());
-  await teacherUI.hit('[data-classroom-refresh]');
+  await teacherUI.p.locator('[data-classroom-live]').waitFor();await learnerUI.p.locator('[data-classroom-live]').waitFor();
   await teacherUI.p.locator('[data-classroom-seats="1"]').waitFor();
   await teacherUI.hit('[data-classroom-lock]');
-  await learnerUI.hit('[data-classroom-refresh]');
+  await learnerUI.p.locator('[data-classroom-kit]').waitFor();
   await learnerUI.p.locator('[data-classroom-kit]').selectOption('house');
   await learnerUI.hit('[data-classroom-cell="0"]');
   await learnerUI.p.locator('[data-classroom-cell="0"][data-classroom-item=house]').waitFor();
@@ -206,7 +244,10 @@ try{
   await teacherUI.p.locator('[data-classroom-subject]').selectOption('science');
   await teacherUI.p.locator('[data-classroom-audience]').selectOption('0');
   await teacherUI.hit('[data-classroom-assign]');await teacherUI.p.locator('[data-classroom-assignment]').waitFor();
-  await learnerUI.hit('[data-classroom-refresh]');await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+  await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+  await learnerUI.p.evaluate(()=>window.schoolTrialSockets.at(-1).close());
+  await learnerUI.p.waitForFunction(()=>window.schoolTrialSockets.length>=2);
+  await learnerUI.p.locator('[data-classroom-live]').waitFor();
   await learnerUI.hit('[data-classroom-question-start]');
   const question=learnerUI.p.locator('[data-classroom-question]');await question.waitFor();
   const questionText=await question.locator('p').innerText();
@@ -236,6 +277,6 @@ try{
    await teacherUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk-ja.png')});
    console.log('PASS learner can walk in the WebGL preview of the saved class plots and campus landmarks.');
   }
-  console.log('PASS isolated teacher and touch learner UI: create, join, unlock, build, exhibit, assign and solve, teacher-only backup and restore.');
+  console.log('PASS isolated teacher and touch learner UI: create, join, live permission update, build, exhibit, live assignment, solve, teacher-only backup and restore.');
  }
-}finally{await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}
+}finally{for(const socket of sockets)socket.terminate();await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}

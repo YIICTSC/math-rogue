@@ -1,4 +1,4 @@
-import React,{lazy,Suspense,useMemo,useState} from 'react';
+import React,{lazy,Suspense,useEffect,useMemo,useState} from 'react';
 import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
  type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
@@ -10,7 +10,9 @@ import './islandCreativeStudio.css';
 const IslandWalk=lazy(()=>import('./IslandCreativeStudioPreview'));
 
 type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
-type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>};
+type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'};
+type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>;
+ subscribe?:(classroom:string,receive:(event:Live)=>void)=>()=>void};
 const icons:Record<ClassroomKit,string>={grass:'🌱',path:'🟫',flower:'🌷',pond:'💧',bench:'🪑',lantern:'💡',house:'🏡'};
 const kitNames:Record<ClassroomKit,readonly [string,string,string]>={
  grass:['草地','Grass','くさち'],path:['道','Path','みち'],flower:['花','Flowers','はな'],pond:['池','Pond','いけ'],bench:['ベンチ','Bench','ベンチ'],lantern:['灯り','Lamp','あかり'],house:['家','Home','いえ'],
@@ -29,7 +31,7 @@ const events:Record<string,readonly [string,string,string]>={
  answer:['課題の正解','Correct answer','せいかい'],
  'join-policy':['受付設定','Join policy','うけつけ'],
 };
-export function IslandClassroomTrialPanel({role,lang,request}:Props){
+export function IslandClassroomTrialPanel({role,lang,request,subscribe}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState('');
  const [pending,setPending]=useState(false),[result,setResult]=useState(''),[team,setTeam]=useState(0);
@@ -45,6 +47,16 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
  const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
  const [confirmRestore,setConfirmRestore]=useState<number|null>(null);
  const [swapFrom,setSwapFrom]=useState(1),[swapTo,setSwapTo]=useState(2);
+ const [live,setLive]=useState(false);
+ const currentId=view?.id;
+ useEffect(()=>{
+  if(!currentId||!subscribe)return;
+  return subscribe(currentId,event=>{
+   if(event.kind==='snapshot'&&event.classroom.id===currentId){setLive(true);setView(current=>current&&event.classroom.rev>=current.rev?event.classroom:current);}
+   else if(event.kind==='denied'){setLive(false);setView(null);setQuestion(null);setResult('denied');}
+   else if(event.kind==='offline')setLive(false);
+  });
+ },[currentId,subscribe]);
  const activeTeam=view?.role==='learner'?(view.team??0):team;
  const editing=!!view&&(view.role==='teacher'||view.groups[activeTeam]?.edit);
  async function call(action:string,args:Record<string,unknown>={}){
@@ -52,7 +64,7 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
   try{
    const r=await request({classroom:view?.id??roomId,rev:view?.rev,op:crypto.randomUUID(),action,...args});
    if(r.classroom){
-    setView(r.classroom);setRoomId(r.classroom.id);
+    const next=r.classroom;setView(current=>!current||current.id!==next.id||next.rev>=current.rev?next:current);setRoomId(next.id);
    }
    if(r.kind==='denied'&&action==='read'){setView(null);setQuestion(null);}
    if(action==='question'&&r.question){setQuestion(r.question);setAnswerNote('');}
@@ -84,7 +96,8 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
     <span>{L('クラスコード','Class code','クラス コード')}: <output data-classroom-code>{view.code}</output></span>
     <button type="button" disabled={pending} data-classroom-join-policy onClick={()=>void call('join-policy',{open:!view.joinOpen})}>
      {view.joinOpen?L('参加受付を閉じる','Close enrolment','うけつけを しめる'):L('参加受付を開く','Open enrolment','うけつけを ひらく')}</button>
-   </>}<button type="button" disabled={pending} data-classroom-refresh onClick={()=>void call('read')}>{L('最新の表示','Refresh','さいしんに する')}</button></div>
+   </>}{live&&<span data-classroom-live>{L('同期中','Live updates','どうきちゅう')}</span>}
+    <button type="button" disabled={pending} data-classroom-refresh onClick={()=>void call('read')}>{L('最新の表示','Refresh','さいしんに する')}</button></div>
    <nav aria-label={L('クラス島のメニュー','Class island menu','クラスじまの メニュー')}>
     <button type="button" data-classroom-tab="plots" aria-pressed={tab==='plots'} onClick={()=>{setTab('plots');setQuestion(null);setAnswerNote('');}}>{L('班の区画','Team plots','はんの くかく')}</button>
     <button type="button" data-classroom-tab="work" aria-pressed={tab==='work'} onClick={()=>setTab('work')}>{L('課題・展示','Assignments and exhibits','かだい・てんじ')}</button>
