@@ -1,3 +1,4 @@
+import type {CreativeScenarioV1} from './creativeScenario';
 import type {LocalEarthDraft} from './earthWorld/localWorld';
 import {preserveKhufuSavedY} from './earthWorld/atlasHeritage';
 import CreatureJournal from './lifestyle/CreatureJournal';
@@ -109,7 +110,7 @@ import {
 import type { LanguageMode, Player } from "../types";
 import type { GameMode } from "../types";
 import TranslatedUiTree from "../components/TranslatedUiTree";
-import GoHomeDash from "../components/GoHomeDash";
+import WaitingHomeDash from "../mini-games/shared/WaitingHomeDash";
 import WorldCanvas from "./WorldView";
 import {relativeMove} from "./worldViewMath";
 import {useGameplayGamepad, PAD} from '../hooks/useGameplayGamepad';
@@ -183,7 +184,7 @@ export default function RpgOnline({
   sceneError,
   adventureSetup,
   autoJoinInvite = false,
-  initialIntent = 'solo',resumeSave,onTitle,codeLabAssignment,earthDraft,localEarthDraft,
+  initialIntent = 'solo',initialScenario,resumeSave,onTitle,codeLabAssignment,earthDraft,localEarthDraft,
   onRoom,
   onSnapshot,
   onEnergyRequest,
@@ -201,7 +202,7 @@ export default function RpgOnline({
   sceneError?: string;
   adventureSetup?: RpgAdventureSetup;
   autoJoinInvite?: boolean;
-  initialIntent?:RpgStartIntent;resumeSave?:RpgWorldSave|null;onTitle?:()=>void;
+  initialIntent?:RpgStartIntent;initialScenario?:CreativeScenarioV1;resumeSave?:RpgWorldSave|null;onTitle?:()=>void;
   codeLabAssignment?:string;
   earthDraft?:EarthDraft;localEarthDraft?:LocalEarthDraft;
   onRoom: (room: RpgRoom) => void;
@@ -228,7 +229,8 @@ export default function RpgOnline({
   const [residentTarget,setResidentTarget]=useState<string|null>(null);
   const [npcChoicePending, setNpcChoicePending] = useState(false);
   const [selectedPeer, setSelectedPeer] = useState<string | null>(null);
-  const workshopOnline=initialIntent==='creative-online';
+  const customOnline=initialIntent==='creative-custom';
+  const workshopOnline=initialIntent==='creative-online'||customOnline;
   const atlasOnline=initialIntent==='online'&&!!earthDraft;
   const fixedTransport=workshopOnline||atlasOnline;
   const [transport,setTransport]=useState<OnlineTransport>(()=>earthDraft?.server?'server':fixedTransport?'host':initialTransport());
@@ -274,6 +276,7 @@ export default function RpgOnline({
   useEffect(()=>labRoom?.watchCodeLab(setLabReport),[labRoom]);
   const closeLabChat=()=>{labChatRoom.current=null;setLabChatOpen(false);};
   const openLab=()=>{
+    if(latest.current.world?.creativeScenario)return;
     closeLabChat();
     destination.current=null;
     walkingRoute.current=[];
@@ -414,6 +417,10 @@ export default function RpgOnline({
       else if (mode === "practice") r.practice(name, adventureSetup, timeLimitMinutes,gameMode,creative,Boolean(codeLabAssignment));
       else if (mode === "create"&&earthDraft?.server) await r.createAtlasOnServer(name,earthDraft.project,adventureSetup);
       else if (mode === "create"&&earthDraft) await r.createAtlas(name,earthDraft.project,adventureSetup,earthDraft.source?JSON.parse(earthDraft.source):undefined,undefined,undefined,earthDraft.build);
+      else if (mode === "create"&&customOnline) {
+        if(!initialScenario)throw new Error(L("ゲームを選び直してください。","Please choose the saved game again.","ゲームを えらびなおしてください。"));
+        await r.createCreativeScenario(initialScenario,name,adventureSetup);
+      }
       else if (mode === "create") await r.create(name, adventureSetup, timeLimitMinutes,gameMode,workshopOnline);
       else {
         // Normal admission resolves only after the host has registered this player.
@@ -459,7 +466,7 @@ export default function RpgOnline({
   },[resumeSave]);
   const persist=async(quiet=false)=>{
     const r=room.current,w=r?.world;
-    if(!r||!w||!preparationComplete||!playerLatest.current.id||!r.host||r.code&&(!w.earthProject||r.transport==='server')||saveInProgress.current||codeLabAssignment)return false;
+    if(!r||!w||w.creativeScenario||!preparationComplete||!playerLatest.current.id||!r.host||r.code&&(!w.earthProject||r.transport==='server')||saveInProgress.current||codeLabAssignment)return false;
     if(!w.ended&&!canSaveWorld(w,r.selfId,playerLatest.current)){
       if(!quiet)setSaveStatus('戦闘・採取・ミニゲームが終わってから保存してください。');
       return false;
@@ -577,7 +584,7 @@ export default function RpgOnline({
       )
         return;
       if(e.code==='KeyC'&&!e.shiftKey&&latest.current.world?.started&&!latest.current.world.ended&&
-        latest.current.world.gameMode==='COOP'&&room.current){
+        latest.current.world.gameMode==='COOP'&&!latest.current.world.creativeScenario&&room.current){
         e.preventDefault();
         if(!e.repeat){
           stop();destination.current=null;walkingRoute.current=[];
@@ -587,7 +594,7 @@ export default function RpgOnline({
         return;
       }
       if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
-        latest.current.world?.gameMode==='COOP'&&!latest.current.world?.players[room.current?.selfId??'']?.spectator){
+        latest.current.world?.gameMode==='COOP'&&!latest.current.world?.creativeScenario&&!latest.current.world?.players[room.current?.selfId??'']?.spectator){
         e.preventDefault();openLab();return;
       }
       if(!e.repeat&&!(e.code==='KeyC'&&e.shiftKey)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
@@ -842,7 +849,7 @@ export default function RpgOnline({
           </div>
         ) : !world.started || !preparationComplete ? (
           <main className="rpg-waiting-lobby">
-            <section className="rpg-waiting-panel"><div className="rpg-room-actions">{room.current?.host&&!world.started&&onChooseProblems&&<button onClick={onChooseProblems}>問題の設定</button>}{onChooseCharacter&&<button className="rpg-primary" onClick={onChooseCharacter}>{player.id ? "編と主人公を選び直す" : "主人公を選ぶ"}</button>}</div>
+            <section className="rpg-waiting-panel">{world.creativeScenario&&<p role="status" data-rpg-creative-room-rules>{L("素材","Materials","そざい")}: {world.creativeScenario.rules.materials==="infinite"?L("無限","Unlimited","むげん"):world.creativeScenario.rules.materials==="starter"?L("初期支給","Starting supplies","はじめに もらう"):L("現地調達","Gather in the world","げんちで あつめる")} · {L("飛行","Flight","ひこう")}: {world.creativeScenario.rules.allowFlight?L("あり","Allowed","あり"):L("なし","Off","なし")} · {world.creativeScenario.rules.allowBuild?L("建築可","Building allowed","つくれる"):L("建築不可","Building off","つくれない")} · {world.creativeScenario.rules.allowBreak?L("破壊可","Breaking allowed","こわせる"):L("破壊不可","Breaking off","こわせない")}</p>}<div className="rpg-room-actions">{room.current?.host&&!world.started&&onChooseProblems&&<button onClick={onChooseProblems}>問題の設定</button>}{onChooseCharacter&&<button className="rpg-primary" onClick={onChooseCharacter}>{player.id ? "編と主人公を選び直す" : "主人公を選ぶ"}</button>}</div>
               <div className="rpg-waiting-heading">
                 <div>
                   <h1>{world.earthProject||world.earthTerrain||world.creative?worldTitle:'ROOM'}</h1>
@@ -893,29 +900,13 @@ export default function RpgOnline({
                   'Waiting for the teacher to start class.','せんせいが じゅぎょうを はじめるまで まとう。'):'ホストの開始を待っています。'}</p>
               )}
             </section>
-            <details className="rpg-waiting-mini-game">
-              <summary className="rpg-waiting-mini-heading">
-                <div>
-                  <h2>待っている間に遊ぼう</h2>
-                  <p>帰宅ダッシュ一発アウト · HP 1</p>
-                </div>
-                <span>開始前は何度でもリトライできます</span>
-              </summary>
-              <div className="rpg-waiting-mini-frame">
-                <GoHomeDash
-                  onBack={() => {}}
-                  problemMode={(adventureSetup?.mode || "MIXED") as GameMode}
-                  problemModePool={adventureSetup?.modePool}
-                  answerMode={adventureSetup?.answerMode}
-                  assignment={adventureSetup?.assignment}
-                  languageMode={languageMode}
-                  initialHp={1}
-                  initialMaxHp={1}
-                  compact
-                  exitEnabled={false}
-                />
-              </div>
-            </details>
+            {!world.started && <WaitingHomeDash
+              problemMode={(adventureSetup?.mode || "MIXED") as GameMode}
+              problemModePool={adventureSetup?.modePool}
+              answerMode={adventureSetup?.answerMode}
+              assignment={adventureSetup?.assignment}
+              languageMode={languageMode}
+            />}
           </main>
         ) : (
           <>
@@ -941,7 +932,7 @@ export default function RpgOnline({
                   </span>}
                 </div>
                 <div className="rpg-map-container">{!spectating&&!world.creative&&<button className="rpg-season-badge" onClick={()=>setDetail('town')}>{copy(SEASONS[calendar(world).season],languageMode)} {calendar(world).date} · {trans('暮らし',languageMode)}</button>}{incomingRequest&&!me.life?.indoors&&<button className="rpg-social-invite" onClick={()=>openDetail('social')}>{incomingRequest.kind==='cohabit'?'同居のお誘い':'結婚のお申し込み'}</button>}{talkLine&&<div className="rpg-social-bubble" aria-live="polite"><b>{talkLine.speaker==='player'?'あなた':world.players[talkLine.speaker]?.hero?.name||world.players[talkLine.speaker]?.name||(residentsOf(world).find(r=>r.id===talkLine.speaker)?copy(residentsOf(world).find(r=>r.id===talkLine.speaker)!.name,languageMode):world.town?.people[talkLine.speaker]?.name)}</b>{socialLineText(talkLine,languageMode)}</div>}
-                  {world.creative&&!spectating&&!overview&&!me.life?.indoors&&world.roadVehicle?.riderId!==me.id&&<div className="rpg-season-badge rpg-creative-controls">
+                  {world.creative&&world.creativeScenario?.rules.allowFlight!==false&&!spectating&&!overview&&!me.life?.indoors&&world.roadVehicle?.riderId!==me.id&&<div className="rpg-season-badge rpg-creative-controls">
                     <button type="button" aria-pressed={!!me.creativeFlight} disabled={!latest.current.active}
                       {...multiTouchAction(()=>{destination.current=null;walkingRoute.current=[];room.current?.send({type:'voxel-creative-flight'});})}>
                       {me.creativeFlight?L('着地','Land','ちゃくち'):L('飛行','Fly','ひこう')}
@@ -975,7 +966,7 @@ export default function RpgOnline({
                   )}
                   {!spectating&&world.gameMode==='COOP'&&!world.ended&&!me.life?.indoors&&
                     <button ref={labEntry} type="button" className="rpg-code-lab-entry"
-                      aria-keyshortcuts="Shift+L" title="Shift+L" onClick={openLab}>Code Lab</button>}
+                      disabled={!!world.creativeScenario} aria-keyshortcuts="Shift+L" title="Shift+L" onClick={openLab}>Code Lab</button>}
                   {!labOpen&&course&&sharedWorld&&!spectating&&!me.life?.indoors&&
                     <CourseHud world={sharedWorld} course={course} player={me} now={clockNow} t={L} send={action=>room.current?.send(action)}/>}
                   {!labOpen&&!coursePreview&&personalGame&&!spectating&&<div className="rpg-code-lab-game" role="status">

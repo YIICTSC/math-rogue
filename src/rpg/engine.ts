@@ -12,7 +12,7 @@ import { advanceTransport, steerTransport, traveling, type Gliding, type Transpo
 import { cavernGuardianId, cavernGuardians, cavernSiteReachable, currentCavern, planCaverns, type Cavern, type CavernId } from './subsurface';
 import { advanceBuildPhysics, terrainMoveFactor } from './buildingPhysics';
 import { advancePackAnimals, type PackAnimal, type PackTraining } from './packAnimals';
-import { fillCreativeStock, steerCreativeFlight, toggleCreativeFlight } from './creative';
+import { allowsCreativeEditSystems, allowsCreativeFlight, creativeScenarioActionAllowed, creativeScenarioSpawn, fillCreativeStock, hasInfiniteCreativeStock, initializeCreativeScenarioInventory, steerCreativeFlight, toggleCreativeFlight, type CreativeScenarioPublic } from './creative';
 import { applyRealmTravel, commitRealm, realmBattleReach, realmReturn, realmView, type RealmState, type RealmVisit } from './realms';
 import type { RealmId } from './realmTerrain';
 import { blockAt, hasClosedSignalGate, playerHeight, terrainHeight } from './voxel';
@@ -181,6 +181,7 @@ export interface World {
   roadVehicle?: import('./earthWorld/roadVehicle').RoadVehicleState;
   earthTerrain?:EarthTerrain;
   creative?:true;
+  creativeScenario?:CreativeScenarioPublic;
   codeLabClass?: LabClassRules;
   codeLabClassroom?: LabClassroom;
   codeLabPractice?: true;
@@ -711,6 +712,8 @@ export function addPlayer(w: World, id: string, name: string) {
   if (w.ended || w.players[id] || Object.keys(w.players).length >= CAPACITY) return false;
   const town=w.sites.find(s=>s.kind==='town');
   if(!town&&!w.earthProject)return false;
+  const scenarioStart=w.creativeScenario?creativeScenarioSpawn(w):null;
+  if(w.creativeScenario&&!scenarioStart)return false;
   w.players[id] = {
     id,
     name: name.trim().slice(0, 16) || "冒険者",
@@ -734,8 +737,14 @@ export function addPlayer(w: World, id: string, name: string) {
     message: w.earthProject ? w.earthProject.name : "町で準備を整え、道に沿って探索しよう。",
     lastMove: 0,
   };
+  if(scenarioStart){
+    const p=w.players[id];
+    p.x=Math.floor(scenarioStart.x);p.y=Math.floor(scenarioStart.z);
+    p.position3D={...scenarioStart,surface2D:true,layered2D:true};
+    initializeCreativeScenarioInventory(w,p);
+  }
   if(w.earthTerrain){const spawn=w.sites.find(s=>s.id==='earth-spawn');const p=w.players[id];if(spawn){p.x=spawn.x;p.y=spawn.y;p.position3D={x:spawn.x+.5,z:spawn.y+.5,y:w.earthTerrain.heights[spawn.y*WIDTH+spawn.x],surface2D:true,layered2D:true};}fillCreativeStock(p);}
-  if(w.started&&w.codeLabClassroom)prepareClassroomPlayer(w,w.players[id],Date.now());
+  if(w.started&&!w.creativeScenario&&w.codeLabClassroom)prepareClassroomPlayer(w,w.players[id],Date.now());
   log(w, `${w.players[id].name}が冒険に参加。`);
   w.revision++;
   return true;
@@ -781,10 +790,11 @@ export function applyAction(
   )
     return false;
   advanceWorld(w, now);
+  if(!creativeScenarioActionAllowed(w,action))return false;
   if(action.type==='code-lab')return applyCodeLabAction(w,p,action,now);
   const observed=captureLabPlayerAction(w,p,action);
   const changed=applyWorldAction(w,p,action,now);
-  if(changed&&w.creative&&!['move','voxel-move','voxel-jump','voxel-dive','voxel-snap'].includes(action.type))fillCreativeStock(p,Boolean(w.codeLabClassroom||w.codeLabPractice));
+  if(changed&&hasInfiniteCreativeStock(w)&&!['move','voxel-move','voxel-jump','voxel-dive','voxel-snap'].includes(action.type))fillCreativeStock(p,!w.creativeScenario&&Boolean(w.codeLabClassroom||w.codeLabPractice));
   if(changed&&observed)observeLabPlayerAction(w,p,action,observed);
   return changed;
 }
@@ -837,13 +847,13 @@ function applyActionHere(w:World,p:Adventurer,action:Action,now:number) {
     if (w.started || (w.hostId??Object.keys(w.players)[0]) !== id) return false;
     w.started = true;
     w.deadlineAt = w.timeLimitMinutes ? now + w.timeLimitMinutes * 60 * 1000 : 0;
-    if(w.codeLabClassroom)resetLabClassroom(w,id,now);
+    if(!w.creativeScenario&&w.codeLabClassroom)resetLabClassroom(w,id,now);
     log(w,w.codeLabClassroom?'授業ワールドを開きました。':"参加者が集合し、冒険が始まりました！");
     w.revision++;
     return true;
   }
   if(action.type==='voxel-creative-flight')return toggleCreativeFlight(w,p);
-  if(w.creative&&p.creativeFlight&&p.position3D){
+  if(allowsCreativeFlight(w)&&p.creativeFlight&&p.position3D){
     if(action.type==='move'){
       if(!Number.isInteger(action.dx)||!Number.isInteger(action.dy)||Math.abs(action.dx)+Math.abs(action.dy)!==1)return false;
       const dash=action.flightDash===true,scale=dash?2:1;
@@ -1043,9 +1053,11 @@ export function advanceWorld(w: World, now = Date.now()) {
   withSurfacePlayers(w,()=>{
     advanceVoxelWater(w,now);
     advanceLife(w,now);
-    advanceMachinery(w,now);
-    advanceFluids(w);
-    advanceBuildPhysics(w,now);
+    if(allowsCreativeEditSystems(w)){
+      advanceMachinery(w,now);
+      advanceFluids(w);
+      advanceBuildPhysics(w,now);
+    }
     advanceTransport(w,now);
     advancePackAnimals(w,now);
     advanceBeaconCare(w);
@@ -1063,15 +1075,17 @@ export function advanceWorld(w: World, now = Date.now()) {
     const view=realmView(w,id);
     if(!Object.keys(view.players).length)continue;
     advanceVoxelWater(view,now);
-    advanceMachinery(view,now);
-    advanceFluids(view);
-    advanceBuildPhysics(view,now);
+    if(allowsCreativeEditSystems(view)){
+      advanceMachinery(view,now);
+      advanceFluids(view);
+      advanceBuildPhysics(view,now);
+    }
     advanceTransport(view,now);
     advanceBeaconCare(view);
     advanceWildlife(view,now);
     commitRealm(w,id,view);
   }
-  advanceCodeLab(w,now);
+  if(!w.creativeScenario)advanceCodeLab(w,now);
   if (
     w.ended &&
     w.rewardAt !== null &&

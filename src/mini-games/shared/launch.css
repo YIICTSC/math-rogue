@@ -53,3 +53,31 @@
  .rpg-intro-active .main-mode-selection-screen>.relative>.mode-selection-layout.mode-selection-layout>.mode-category-list{grid-column:1/-1;min-height:0;max-height:88px;grid-auto-rows:minmax(36px,auto);align-content:start;overflow-y:auto!important}
  .rpg-intro-active .mode-category-list .mode-category-button{min-height:36px!important;flex-shrink:0}
 }
+
+/* Dedicated RPG worlds live on one row directly below the settings button. */
+.game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu{min-height:0}
+.game-launch-illustrated{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-launch-illustrated-button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-width:0;min-height:clamp(92px,8vw,138px);padding:0;border:1px solid #cbdabda0;border-radius:14px;background:#17363d;color:#fff5dc;text-align:left;cursor:pointer}
+.game-launch-illustrated-button img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none}
+.game-launch-illustrated-button::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#0a1b23f8,#0c222eae 32%,#0c222e1f 68%,#0c222e00)}
+.game-launch-illustrated-label{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px clamp(8px,1vw,15px);font:800 clamp(13px,1.5vw,20px)/1.25 system-ui;overflow-wrap:anywhere;text-shadow:0 2px 4px #071923}
+.game-launch-illustrated-button:hover{border-color:#ffe4aa}
+.game-launch-illustrated-button:focus-visible{outline:3px solid #ffe4aa;outline-offset:2px}
+.game-launch-illustrated-button:disabled{opacity:.55;cursor:default}
+@media(max-width:600px) and (orientation:portrait),(orientation:landscape) and (max-height:550px){
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu>button:first-child,
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu>button:nth-child(5),
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-status{grid-column:1/-1}
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu>button{min-height:42px;font-size:13px;padding:7px 9px}
+ .game-launch-illustrated{gap:7px}
+ .game-launch-illustrated-button{min-height:79px;border-radius:11px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-menu{max-height:100%;overflow:auto;scrollbar-width:thin;padding:3px}
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-status p:last-child{margin-top:2px}
+}
+@media(orientation:portrait) and (max-width:600px) and (max-height:680px){
+ .game-launch-title.rpg[data-illustrated-menu=true]{grid-template-rows:auto auto;align-content:start;overflow:auto;gap:12px}
+ .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-logo img{max-height:25dvh}
+}

@@ -76,7 +76,7 @@ try {
       if(game==='kart'){await page.locator('.online-avatar-details').first().evaluate(n=>n.open=true);await page.getByRole('button',{name:'ウサギ',exact:true}).dispatchEvent('click');}else{await page.getByRole('button',{name:'キャラクタークリエイト',exact:true}).dispatchEvent('click');await page.getByRole('dialog',{name:'キャラクタークリエイト',exact:true}).getByRole('button',{name:'ウサギ',exact:true}).dispatchEvent('click');await page.getByRole('button',{name:'確定',exact:true}).dispatchEvent('click');}
       await page.waitForFunction(prev=>document.querySelector('.online-self-preview canvas')?.getAttribute('data-avatar')!==prev,previous);
       if(game==='kart')await page.locator('.online-avatar-details').first().evaluate(n=>n.open=false);
-      await page.locator('.online-waiting-dash').evaluate(n=>n.open=true);const stage=page.locator('.online-waiting-dash-stage');await stage.waitFor();for(const size of [{width:390,height:844},{width:844,height:390},{width:1366,height:768}]){await page.setViewportSize(size);const frame=await stage.locator('.online-waiting-dash-frame').boundingBox();assert(frame&&frame.height>100&&frame.y+frame.height<=size.height+1);}await stage.getByRole('button',{name:'閉じる',exact:true}).dispatchEvent('click');await stage.waitFor({state:'detached'});
+      await page.locator('.online-waiting-dash-launch').dispatchEvent('click');const stage=page.locator('.online-waiting-dash-stage');await stage.waitFor();for(const size of [{width:390,height:844},{width:844,height:390},{width:1366,height:768}]){await page.setViewportSize(size);const frame=await stage.locator('.online-waiting-dash-frame').boundingBox();assert(frame&&frame.height>100&&frame.y+frame.height<=size.height+1);}await stage.getByRole('button',{name:'待合室に戻る',exact:true}).dispatchEvent('click');await stage.waitFor({state:'detached'});
       await page.evaluate(game=>{const r=window.hostRoom;r.dedicated?.close();clearInterval(r.timer);const v=structuredClone(game==='kart'?r.world:window.currentView);v.phase='result';if(game==='golf')for(const p of v.players){p.phase='finished';p.scores=Array(18).fill(4);}r.update(v);},game);
       const result=page.locator(game==='kart'?'.gk-result-card':'.gg-round-result');await result.waitFor();
       for(const size of [{width:390,height:844},{width:844,height:390},{width:1366,height:768}]){await page.setViewportSize(size);const b=await result.boundingBox();assert(b&&b.x>=0&&b.y>=0&&b.x+b.width<=size.width+1&&b.y+b.height<=size.height+1,game+' result clipped '+JSON.stringify(b));const button=page.getByRole('button',{name:game==='kart'?'もう一度レース':'次のラウンドへ',exact:true});const action=await button.boundingBox();assert(action&&action.y>=0&&action.y+action.height<=size.height,game+' next action clipped '+JSON.stringify({size,action}));}
@@ -94,10 +94,12 @@ try {
     if(['kart','golf'].includes(game)){
       for(const target of [page,guest]){
         await target.addStyleTag({url:'/app.css'});
-        await target.locator('.online-waiting-dash summary').dispatchEvent('click');
-        await target.getByRole('heading',{name:'帰宅ダッシュ一発アウト!',exact:true}).waitFor();
-        await target.locator('.online-waiting-dash').getByRole('button',{name:'START DASH',exact:true}).dispatchEvent('click');
-        await target.waitForFunction(()=>!document.querySelector('[data-gamepad-initial-scope="go-home-start"]'));
+        await target.locator('.online-waiting-dash-launch').dispatchEvent('click');
+        await target.getByRole('heading',{name:'帰宅ダッシュ！',exact:true}).waitFor();
+        await target.evaluate(()=>localStorage.setItem('home-dash-guide-v1','seen'));
+        await target.locator('.online-waiting-dash-stage').getByRole('button',{name:/^主人公を選ぶ/}).dispatchEvent('click');
+        await target.locator('.online-waiting-dash-stage').getByRole('button',{name:/^START DASH/}).dispatchEvent('click');
+        await target.waitForFunction(()=>document.querySelector('[data-gamepad-go-home-live=true]'));
       }
       for(const size of [{width:390,height:844},{width:844,height:390}]){
         await guest.setViewportSize(size);await guest.locator('.online-waiting-dash-frame').scrollIntoViewIfNeeded();

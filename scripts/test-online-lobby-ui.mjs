@@ -83,10 +83,12 @@ try {
     if(['kart','golf'].includes(game)){
       for(const target of [page,guest]){
         await target.addStyleTag({url:'/app.css'});
-        await target.locator('.online-waiting-dash summary').click();
-        await target.getByRole('heading',{name:'帰宅ダッシュ一発アウト!',exact:true}).waitFor();
-        await target.locator('.online-waiting-dash').getByRole('button',{name:'START DASH',exact:true}).click();
-        await target.waitForFunction(()=>!document.querySelector('[data-gamepad-initial-scope="go-home-start"]'));
+        await target.locator('.online-waiting-dash-launch').click();
+        await target.getByRole('heading',{name:'帰宅ダッシュ！',exact:true}).waitFor();
+        await target.evaluate(()=>localStorage.setItem('home-dash-guide-v1','seen'));
+        await target.locator('.online-waiting-dash-stage').getByRole('button',{name:/^主人公を選ぶ/}).click();
+        await target.locator('.online-waiting-dash-stage').getByRole('button',{name:/^START DASH/}).click();
+        await target.waitForFunction(()=>document.querySelector('[data-gamepad-go-home-live=true]'));
       }
       for(const size of [{width:390,height:844},{width:844,height:390}]){
         await guest.setViewportSize(size);await guest.locator('.online-waiting-dash-frame').scrollIntoViewIfNeeded();

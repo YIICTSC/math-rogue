@@ -1,15 +1,63 @@
-import React, {useState,useRef} from 'react';
-import {createPortal} from 'react-dom';
+import React, { useCallback, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, Play } from 'lucide-react';
 import GoHomeDash from '../../components/GoHomeDash';
-import {GameMode, type LanguageMode} from '../../types';
+import { GameMode, type LanguageMode } from '../../types';
 import './waitingHomeDash.css';
 
-export default function WaitingHomeDash({languageMode}:{languageMode:LanguageMode}) {
- const [open,setOpen]=useState(false);const details=useRef<HTMLDetailsElement>(null);
- const L=(ja:string,en:string,hi:string)=>languageMode==='ENGLISH'?en:languageMode==='HIRAGANA'?hi:ja;
- return <details ref={details} className="online-waiting-dash" onToggle={e=>setOpen(e.currentTarget.open)}>
-  <summary><strong>{L('待っている間に遊ぼう','Play while you wait','まっているあいだにあそぼう')}</strong><span>{L('帰宅ダッシュ一発アウト · HP 1','One-hit Home Dash · HP 1','きたくダッシュいっぱつアウト · HP 1')}</span></summary>
-  <p>{L('開始前は何度でもリトライできます','Retry as often as you like before the game starts','かいしまえはなんどでもリトライできます')}</p>
-  {open&&createPortal(<section className="online-waiting-dash-stage" role="dialog" aria-modal="true" aria-label={L('帰宅ダッシュ一発アウト','One-hit Home Dash','きたくダッシュいっぱつアウト')}><header><b>{L('帰宅ダッシュ一発アウト · HP 1','One-hit Home Dash · HP 1','きたくダッシュいっぱつアウト · HP 1')}</b><button autoFocus onClick={()=>{if(details.current)details.current.open=false;setOpen(false);}}>{L('閉じる','Close','とじる')}</button></header><div className="online-waiting-dash-frame"><GoHomeDash onBack={()=>{}} problemMode={GameMode.MIXED} languageMode={languageMode} initialHp={1} initialMaxHp={1} compact exitEnabled={false}/></div></section>,document.body)}
- </details>;
+type LobbyQuestions = Pick<ComponentProps<typeof GoHomeDash>, 'problemMode' | 'problemModePool' | 'answerMode' | 'assignment'>;
+
+export default function WaitingHomeDash({ languageMode, problemMode = GameMode.MIXED, problemModePool, answerMode, assignment }: LobbyQuestions & { languageMode: LanguageMode }) {
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const launch = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    dialog.current?.close();
+    setOpen(false);
+    launch.current?.focus();
+  }, []);
+
+  useLayoutEffect(() => {
+    const current = dialog.current;
+    if (!open || !current) return;
+    if (!current.open) current.showModal();
+    // The focused Start button disappears during gameplay, so Escape may target the document.
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !current.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    window.addEventListener('keydown', handleEscape, true);
+    return () => {
+      window.removeEventListener('keydown', handleEscape, true);
+      if (current.open) current.close();
+    };
+  }, [open, close]);
+
+  const L = (ja: string, en: string, hi: string) => languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hi : ja;
+  const title = L('帰宅ダッシュ一発アウト', 'One-hit Home Dash', 'きたくダッシュいっぱつアウト');
+
+  return <div className="online-waiting-dash">
+    <button ref={launch} type="button" className="online-waiting-dash-launch" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <span><strong>{L('待っている間に遊ぼう', 'Play while you wait', 'まっているあいだにあそぼう')}</strong>
+      <small>{title} · HP 1</small></span>
+      <Play aria-hidden="true" size={20} />
+    </button>
+    {open && createPortal(
+      <dialog ref={dialog} className="online-waiting-dash-stage" aria-label={title}
+        onCancel={event => { event.preventDefault(); close(); }}>
+        <header>
+          <b>{title} · HP 1</b>
+          <button type="button" autoFocus onClick={close}><ArrowLeft aria-hidden="true" size={18} />
+            {L('待合室に戻る', 'Back to waiting room', 'まちあいしつにもどる')}
+          </button>
+        </header>
+        <div className="online-waiting-dash-frame">
+          <GoHomeDash onBack={close} problemMode={problemMode} problemModePool={problemModePool}
+            answerMode={answerMode} assignment={assignment} languageMode={languageMode}
+            initialHp={1} initialMaxHp={1} stopBgmOnUnmount exitEnabled={false} />
+        </div>
+      </dialog>, document.body)}
+  </div>;
 }

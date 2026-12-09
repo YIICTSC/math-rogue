@@ -186,8 +186,9 @@ export default function WorldScene3D(props: SceneProps) {
     let displayedGame:LabGame|undefined;
     let shownBlueprint:BlueprintPreview|null=null,previewRevision=-1;
     const terrain = new THREE.Group(),
-      actors = new THREE.Group();
-    scene.add(terrain, actors);
+      actors = new THREE.Group(),
+      remoteActors = new THREE.Group();
+    scene.add(terrain, actors, remoteActors);
     let placements:Placement[]=[];
     const models=new StorybookModels(scene,()=>{key='';});
     const machineryEffects=new MachineryEffects(scene,construction.cart);
@@ -872,30 +873,75 @@ export default function WorldScene3D(props: SceneProps) {
           }
         }
       }
-      for (const a of Object.values(w.players))
-        if (
-          a.id !== latest.current.selfId &&
-          !a.spectator &&
-          !a.life?.indoors &&
-          Math.hypot(
-            (a.position3D?.x??a.x)-(w.players[latest.current.selfId].position3D?.x??w.players[latest.current.selfId].x),
-            (a.position3D?.z??a.y)-(w.players[latest.current.selfId].position3D?.z??w.players[latest.current.selfId].y),
-          ) > 0.5
-        ) {
-          const image = a.hero?.frames.idle[0] || a.profile?.image;
-          if (image)
-            billboard(
-              actors,
-              assetUrl(image),
-              a.position3D?.x??a.x + 0.5,
-              playerHeight(w,a)+WORLD_SCALE.playerHeight/2,
-              a.position3D?.z??a.y + 0.5,
-              WORLD_SCALE.playerHeight,
-              a.id,
-              true,
-            );
-          else billboard(actors,assetUrl('sprites/high-school/characters/0.webp'),a.position3D?.x??a.x+.5,playerHeight(w,a)+WORLD_SCALE.playerHeight/2,a.position3D?.z??a.y+.5,WORLD_SCALE.playerHeight,a.id,true);
+    }
+
+    // Each remote player keeps a rig across network snapshots. The NPC sprite group
+    // can rebuild independently without restarting GLB loads or walking animations.
+    const remoteAvatars = new Map<string, {
+      model: ProtagonistModel; fallback?: THREE.Sprite; image?: string;
+      target: THREE.Vector3; strideUntil: number;
+    }>();
+    function updateRemoteAvatars(w: World, self: World['players'][string], time: number, dt: number, smooth: number) {
+      const reduced = options.current.reducedMotion;
+      const present = new Set<string>();
+      const models: string[] = [];
+      let fallbackCount = 0;
+      const selfX = self.position3D?.x ?? self.x + .5, selfZ = self.position3D?.z ?? self.y + .5;
+      for (const peer of Object.values(w.players)) {
+        if (peer.id === self.id || peer.spectator || peer.life?.indoors || roadCarHidesRider(w, peer.id)) continue;
+        present.add(peer.id);
+        const x = peer.position3D?.x ?? peer.x + .5, z = peer.position3D?.z ?? peer.y + .5;
+        const y = playerHeight(w, peer);
+        let entry = remoteAvatars.get(peer.id);
+        if (!entry) {
+          const model = new ProtagonistModel();
+          model.root.position.set(x, y, z);
+          remoteActors.add(model.root);
+          entry = {model, target: new THREE.Vector3(x, y, z), strideUntil: 0};
+          remoteAvatars.set(peer.id, entry);
         }
+        const {model, target} = entry;
+        const dx = x - target.x, dz = z - target.z, distance = Math.hypot(dx, dz);
+        // Snap on teleport, but bridge normal position packets and keep the last heading while idle.
+        if (distance > 3 || Math.abs(y - target.y) > 3) {
+          model.root.position.set(x, y, z);
+          entry.strideUntil = 0;
+        } else if (distance > .008) {
+          entry.strideUntil = time + 180;
+          model.root.rotation.y = Math.atan2(dx, dz);
+        }
+        target.set(x, y, z);
+        model.root.position.lerp(target, smooth);
+        const id = rpgProtagonist(peer.profile, !!peer.hero);
+        model.set(id);
+        const visible = Math.hypot(x - selfX, z - selfZ) > .5;
+        model.root.visible = visible && model.ready;
+        if (model.root.visible && id) {
+          models.push(id);
+          model.update(dt, reduced ? 'Idle' : peer.position3D?.vy ? 'Jump' : time < entry.strideUntil ? 'Walk' : 'Idle', reduced);
+        }
+        if (visible && !model.ready) {
+          const image = peer.hero?.frames?.idle?.[0] || peer.hero?.portrait || peer.profile?.image || 'sprites/high-school/characters/0.webp';
+          if (!entry.fallback || entry.image !== image) {
+            entry.fallback?.removeFromParent();
+            entry.fallback = billboard(remoteActors, assetUrl(image), x, y, z, WORLD_SCALE.playerHeight, peer.id, true);
+            entry.image = image;
+          }
+          const feet = model.root.position;
+          entry.fallback.position.set(feet.x, feet.y + WORLD_SCALE.playerHeight / 2, feet.z);
+          entry.fallback.userData.baseY = entry.fallback.position.y;
+          entry.fallback.visible = true;
+          fallbackCount++;
+        } else if (entry.fallback) entry.fallback.visible = false;
+      }
+      for (const [id, entry] of remoteAvatars) if (!present.has(id)) {
+        entry.fallback?.removeFromParent();
+        entry.model.root.removeFromParent();
+        entry.model.dispose();
+        remoteAvatars.delete(id);
+      }
+      renderer.domElement.dataset.remoteProtagonists = models.sort().join(',');
+      renderer.domElement.dataset.remotePlayerSprites = String(fallbackCount);
     }
     const distantBuildings=new THREE.Group();scene.add(distantBuildings);
     for(const site of props.world.sites.filter(s=>s.kind==='town'||s.kind==='boss')){
@@ -1182,12 +1228,7 @@ export default function WorldScene3D(props: SceneProps) {
         }
         const nextActors =
           (latest.current.hiddenActors || []).join("|") +
-          Object.values(w.players)
-            .map(
-              (a) =>
-                `${a.id}:${a.position3D?.y??0}:${a.position3D?.x??a.x}:${a.position3D?.z??a.y}:${a.hero?.portrait.slice(-64) || a.profile?.image.slice(-64) || ""}:${a.life?.indoors || ""}`,
-            )
-            .join("|") +
+          `:${a.x}:${a.y}:` +
           Object.values(w.farm?.people || {})
             .map(
               (f) =>
@@ -1207,6 +1248,7 @@ export default function WorldScene3D(props: SceneProps) {
           updateActors(w);
         }
         const smooth = options.current.reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
+        updateRemoteAvatars(w, a, time, dt, smooth);
         const third=thirdRef.current&&latest.current.presentation!=='conversation';
         const focus=new THREE.Vector3(roadRider?.x??a.position3D?.x??a.x+.5,(roadRider?.y??playerHeight(w,a))+EYE_HEIGHT+(third?.45:0),roadRider?.z??a.position3D?.z??a.y+.5);
         yaw += shortestTurn(yaw, compassAngle(latest.current.facing)) * smooth;
@@ -1282,7 +1324,7 @@ export default function WorldScene3D(props: SceneProps) {
         (scene.fog as THREE.FogExp2).color.set(sky);
       }
       // Sprites face the camera automatically; preserve the source proportions after loading.
-      for (const group of [terrain, actors])
+      for (const group of [terrain, actors, remoteActors])
         for (const object of group.children) {
           if (!(object instanceof THREE.Sprite) || !object.userData.displaySize)
             continue;
@@ -1325,7 +1367,6 @@ export default function WorldScene3D(props: SceneProps) {
       (scene.fog as THREE.FogExp2).density=underwater?.11:w.earthProject ? profile.low?.0024:.00085 : camera.position.y>170?.0035:profile.low?.003:.0018;
       if(underwater){scene.background=new THREE.Color('#28748b');(scene.fog as THREE.FogExp2).color.set('#28748b');}
       renderer.domElement.dataset.actorSprites=String(actors.children.filter(o=>o instanceof THREE.Sprite).length);
-      // Only the local protagonist uses a 3D model; every other actor keeps its artwork.
       landscape.group.visible=!realm&&!w.earthProject;
       nature.group.visible=!realm&&!w.earthProject;
       if(!realm&&!w.earthProject){
@@ -1411,7 +1452,9 @@ export default function WorldScene3D(props: SceneProps) {
       window.removeEventListener("blur",cancelLook);
       document.removeEventListener("visibilitychange",cancelLook);
       element.removeEventListener("voxel-command",command);voxelGroup.children.forEach(o=>{if(o instanceof THREE.InstancedMesh)o.dispose();});planned.dispose();plannedMaterial.dispose();voxelGeometry.dispose();construction.dispose();voxelMaterials.forEach(m=>{m.map?.dispose();m.dispose();});outlineMaterial.dispose();ghostMaterial.dispose();
-      atlas?.dispose();relief?.dispose();protagonist.dispose();landscape.dispose();models.dispose();avatar.dispose();nature.dispose();
+      atlas?.dispose();relief?.dispose();protagonist.dispose();
+      remoteAvatars.forEach(entry=>entry.model.dispose());remoteActors.clear();remoteAvatars.clear();
+      landscape.dispose();models.dispose();avatar.dispose();nature.dispose();
       batches.forEach((b) => b.dispose());
       groundMaterial?.dispose();
       geometries.forEach((g) => g.dispose());

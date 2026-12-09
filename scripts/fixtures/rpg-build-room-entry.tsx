@@ -6,6 +6,7 @@ import type {RpgStartIntent} from '../../src/rpg/creative';
 import type {EarthDraft} from '../../src/rpg/earthWorld/atlas';
 import type {Player} from '../../src/types';
 import type {RpgRoom} from '../../src/rpg/network';
+import '../../src/styles.css';
 import '../../src/rpg/rpg.css';
 
 const player={id:'WARRIOR',deck:[],relics:[],currentHp:75,maxHp:75} as Player;

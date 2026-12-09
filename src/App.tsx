@@ -15,6 +15,7 @@ import {prepareCraftedFirstStrike,craftedFirstStrikeActive,consumeCraftedFirstSt
 import {golfInviteCode} from './mini-games/gakuro-golf/invite';
 import type {RpgWorldSave} from './rpg/worldSave';
 import type {EarthDraft} from './rpg/earthWorld/atlas';
+import type {CreativeScenarioV1} from './rpg/creativeScenario';
 import type {RpgStartIntent} from './rpg/creative';
 import {homeBattleBonus,applyHomeBattleBonus} from './rpg/furnitureBenefits';
 import RpgHeroSelection from "./rpg/HeroSelection";
@@ -1708,6 +1709,7 @@ const App: React.FC = () => {
     const rpgStarterRelicRef=useRef<Relic|null>(null);
     const rpgCustomHeroRef=useRef<import("./rpg/customHero").CustomHero|null>(null);
     const rpgEditingProblemsRef=useRef(false);
+    const [rpgCreativeScenario,setRpgCreativeScenario]=useState<CreativeScenarioV1>();
     const [rpgStartIntent,setRpgStartIntent]=useState<RpgStartIntent>('solo');
     const [earthDraft,setEarthDraft]=useState<EarthDraft>();
     const [localEarthDraft,setLocalEarthDraft]=useState<LocalEarthDraft>();
@@ -7077,7 +7079,7 @@ const App: React.FC = () => {
             // Skip the separate problem/mode selector and continue with the
             // adventure-specific difficulty selection instead.
             screen: rpgOnline
-                ? (codeLabAssignment ? GameScreen.CHARACTER_SELECTION : (entry==='solo'||entry==='creative'||newEarth)&&!isRpgInviteParticipant
+                ? (codeLabAssignment ? GameScreen.CHARACTER_SELECTION : (entry==='solo'||entry==='creative'||entry==='creative-custom'||newEarth)&&!isRpgInviteParticipant
                     ? (shouldSkipAssignmentModeSelection ? GameScreen.DIFFICULTY_SELECTION : GameScreen.MODE_SELECTION)
                     : GameScreen.MAP)
                 : shouldSkipAssignmentModeSelection
@@ -21887,7 +21889,7 @@ const App: React.FC = () => {
                         />
                     </div>
                 )}
-                {rpgTitleOpen && <React.Suspense fallback={null}><RpgTitle debugEnabled={isDebugModeActive} languageMode={languageMode} onClose={()=>setRpgTitleOpen(false)} onNew={(mode,draft)=>{setEarthDraft(draft);setLocalEarthDraft(undefined);setRpgResumeSave(null);setRpgStartIntent(mode);setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,mode==='join',mode,undefined,Boolean(draft));}} onNewLocal={draft=>{setEarthDraft(undefined);setLocalEarthDraft(draft);setRpgStartIntent('creative');setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,false,'creative');}} onContinue={resumeRpgAdventure}/></React.Suspense>}
+                {rpgTitleOpen && <React.Suspense fallback={null}><RpgTitle debugEnabled={isDebugModeActive} languageMode={languageMode} onClose={()=>setRpgTitleOpen(false)} onNew={(mode,draft,scenario)=>{setRpgCreativeScenario(scenario);setEarthDraft(draft);setLocalEarthDraft(undefined);setRpgResumeSave(null);setRpgStartIntent(mode);setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,mode==='join',mode,undefined,Boolean(draft));}} onNewLocal={draft=>{setEarthDraft(undefined);setLocalEarthDraft(draft);setRpgStartIntent('creative');setRpgTitleOpen(false);launchNewAdventure(visualTheme,true,false,'creative');}} onContinue={resumeRpgAdventure}/></React.Suspense>}
                 {!OFFLINE_DISTRIBUTABLE && canRunRpgOnline && gameState.rpgOnline && rpgMounted && (
                     <React.Suspense fallback={null}>
                         <div className="absolute inset-0" style={{ display: gameState.screen === GameScreen.MAP && !rpgDungeonRef.current ? undefined : 'none' }}>
@@ -21911,6 +21913,7 @@ const App: React.FC = () => {
                                 }}
                                 autoJoinInvite={rpgInviteParticipantRef.current && Boolean(rpgInviteCode)}
                                 initialIntent={rpgStartIntent}
+                                initialScenario={rpgStartIntent==='creative-custom'?rpgCreativeScenario:undefined}
                                 earthDraft={earthDraft}
                                 localEarthDraft={localEarthDraft}
                                 codeLabAssignment={rpgCodeLabAssignment}

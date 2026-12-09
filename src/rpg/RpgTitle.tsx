@@ -1,3 +1,7 @@
+import {deleteCreativeScenarioProject,duplicateCreativeScenarioProject,listCreativeScenarioProjects,saveCreativeScenarioProject,type CreativeScenarioProject} from './creativeScenarioStorage';
+import type {CreativeScenarioV1} from './creativeScenario';
+import {readCreativeScenarioSource} from './creativeScenarioSource';
+import CreativeScenarioSetup from './CreativeScenarioSetup';
 import type {LocalEarthDraft} from './earthWorld/localWorld';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import GameTitleScreen from '../mini-games/shared/GameTitleScreen';
@@ -19,7 +23,7 @@ const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
 
 type Props = {
   languageMode: LanguageMode;
-  onNew: (mode: RpgStartIntent, earth?: EarthDraft) => void;
+  onNew: (mode: RpgStartIntent, earth?: EarthDraft, scenario?:CreativeScenarioV1) => void;
   onContinue: (save: RpgWorldSave) => void;
   onNewLocal?: (draft: LocalEarthDraft) => void;
   onClose: () => void;
@@ -33,6 +37,11 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [lab,setLab]=useState(false);
   const [earth,setEarth]=useState(()=>!!pendingEarthTravel());
   const [workshop,setWorkshop]=useState(false);
+  const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
+  const [myGames,setMyGames]=useState(false);
+  const [projectToDelete,setProjectToDelete]=useState<string>();
+  const [projectToEdit,setProjectToEdit]=useState<CreativeScenarioProject>();
+  const [projectsRevision,setProjectsRevision]=useState(0);
   const [workshopDelete,setWorkshopDelete]=useState(false);
   const [workshopStatus,setWorkshopStatus]=useState('');
   const [save,setSave]=useState<RpgWorldSave|null>(null);
@@ -51,6 +60,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     return()=>{live=false;};
   },[]);
 
+  const projectList=React.useMemo(()=>myGames?listCreativeScenarioProjects():null,[myGames,projectsRevision]);
   useRpgMusic(earth||lab&&debugEnabled?null:'title',10,'title');
   if(earth)return <Suspense fallback={<button onClick={()=>setEarth(false)}>{L('戻る','Back','もどる')}</button>}><EarthWorldMenu languageMode={languageMode} onClose={()=>setEarth(false)} onLaunch={onContinue} onNewLocal={onNewLocal} onJoin={()=>onNew('join')} onStart={(draft,online)=>onNew(online||draft.server?'online':'creative',draft)}/></Suspense>;
   if(lab&&debugEnabled)return <MiniGameLab languageMode={languageMode} onClose={()=>setLab(false)}/>;
@@ -59,6 +69,32 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const title=t('異世界転生したら学力で無双した件');
   const subtitle=t('学習ローグRPG');
   const workshopTitle=L('クリエイトモード','Create Mode','クリエイトモード');
+  const changeProject=(result:{ok:boolean})=>{
+    if(result.ok){setProjectsRevision(rev=>rev+1);setWorkshopStatus('');}
+    else setWorkshopStatus(L('保存データを更新できませんでした。','Could not update the saved games.','ほぞんデータを かえられませんでした。'));
+    return result.ok;
+  };
+  if(workshop&&scenarioEditor)return <CreativeScenarioSetup languageMode={languageMode} world={scenarioEditor.world} name={scenarioEditor.name}
+    initialRules={projectToEdit?.scenario.rules}
+    supported={{goal:false,pvp:false}} onBack={()=>{setScenarioEditor(null);setProjectToEdit(undefined);}}
+    onSave={(scenario,name)=>{const result=saveCreativeScenarioProject({id:projectToEdit?.id,name,scenario});if(result.ok)setProjectToEdit(result.value);return changeProject(result);}}
+    onLaunch={scenario=>onNew('creative-custom',undefined,scenario)}/>;
+  if(workshop&&myGames)return <section className="creative-scenario-setup" aria-label={L('マイゲーム','My Games','マイゲーム')}>
+    <div className="creative-scenario-header">
+      <button onClick={()=>{setMyGames(false);setProjectToDelete(undefined);}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
+      <h1>{L('マイゲーム','My Games','マイゲーム')}</h1>
+      {!projectList?.ok?<p role="alert">{L('マイゲームを読み込めませんでした。','Could not read saved games.','マイゲームを よみこめませんでした。')}</p>
+      :projectList.value.length===0?<p>{L('保存したゲームはまだありません。','No saved games yet.','ほぞんした ゲームは まだ ありません。')}</p>
+      :<ul className="creative-projects">{projectList.value.map(project=><li key={project.id} className="creative-scenario-source">
+        <strong>{project.name}</strong>
+        <button onClick={()=>onNew('creative-custom',undefined,project.scenario)}>{L('部屋を作る','Host game','へやを つくる')}</button>
+        <button onClick={()=>{setProjectToEdit(project);setScenarioEditor({code:'ready',name:project.name,world:project.scenario.world});}}>{L('ルールを編集','Edit rules','ルールを かえる')}</button>
+        <button onClick={()=>changeProject(duplicateCreativeScenarioProject(project.id))}>{L('複製','Duplicate','コピー')}</button>
+        {projectToDelete===project.id?<><button onClick={()=>{if(changeProject(deleteCreativeScenarioProject(project.id)))setProjectToDelete(undefined);}}>{L('このゲームを削除','Delete this game','この ゲームを けす')}</button><button onClick={()=>setProjectToDelete(undefined)}>{L('やめる','Cancel','やめる')}</button></>:<button onClick={()=>setProjectToDelete(project.id)}>{L('削除…','Delete…','けす…')}</button>}
+      </li>)}</ul>}
+      {workshopStatus&&<p role="status">{workshopStatus}</p>}
+    </div>
+  </section>;
   if(workshop)return <>
     <MenuSelection/>
     <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
@@ -76,6 +112,15 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         }},
         {label:L('保存データを削除','Delete save','ほぞんデータをけす'),disabled:creativeLoading,onClick:()=>setWorkshopDelete(true)},
       ]:[{label:L('はじめから','Start new','はじめから'),disabled:creativeLoading||creativeError,onClick:()=>onNew('creative')}]),
+        ...(debugEnabled?[{label:L('ルール付きワールドを作る','Make a game from a saved world','ルールつきワールドをつくる'),disabled:creativeLoading||!creative,onClick:()=>{
+          void readWorldSave('creative').then(saved=>{
+            const result=readCreativeScenarioSource(saved);
+            if(result.code==='ready'){setProjectToEdit(undefined);setScenarioEditor(result);}
+            else if(result.code==='unsafe-start')setWorkshopStatus(L('開始地点にできる足場で保存し直してください。','Save again standing on a solid, dry surface.','スタートに できる あしばで ほぞんしてください。'));
+            else if(result.code==='invalid-edits')setWorkshopStatus(L('建築データの形式や量が、今の開発版の取り込み範囲外です。元の保存は変わりません。','This development build cannot import these edits. The original save was not changed.','この ワールドの たてものは まだ うつせません。もとの ほぞんは かわりません。'));
+            else setWorkshopStatus(L('このワールドは取り込めません。自由クリエイトの保存データを選んでください。','Choose a supported Free Create save.','じゆうクリエイトの ほぞんデータを えらんでください。'));
+          }).catch(()=>setWorkshopStatus(L('保存データを開けませんでした。','Could not open the saved world.','ほぞんデータを ひらけませんでした。')));
+        }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}}]:[]),
         {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
         {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
       ]}>
@@ -99,11 +144,13 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       actions={[
         {label:'ひとりで遊ぶ',onClick:()=>onNew('solo')},
         {label:'続きから',disabled:loading||!save||finished,onClick:()=>save&&onContinue(save)},
-        {label:L('クリエイトモード','Create Mode','クリエイトモード'),onClick:()=>setWorkshop(true)},
         {label:'オンラインで遊ぶ',onClick:()=>onNew('online')},
         {label:'招待に参加する',onClick:()=>onNew('join')},
         {label:'RPG設定',onClick:()=>setSettings(true)},
-        {label:L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ'),onClick:()=>setEarth(true)},
+        {id:'rpg-worlds',illustrated:[
+          {id:'create',label:workshopTitle,image:assetUrl('sprites/rpg/title/create-mode-entry.webp'),onClick:()=>setWorkshop(true)},
+          {id:'earth',label:L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ'),image:assetUrl('sprites/rpg/title/earth-world-entry.webp'),onClick:()=>setEarth(true)},
+        ]},
         ...(debugEnabled?[{label:'ゲーム家具の練習室',onClick:()=>setLab(true)}]:[]),
       ]}>
       {error?t('保存データを読み込めませんでした。'):loading?t('保存データを確認中…'):save?<>

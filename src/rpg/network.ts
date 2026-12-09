@@ -6,7 +6,7 @@ import {createHostRoomCode,roomAddress,type OnlineTransport} from '../services/o
 import {changedResidentAssets,stripResidentAssets,type ResidentAssets} from './town/residentTransport';
 import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState} from './worldDelta';
 import type {CreatedResident} from './town/residents';
-import { fillCreativeStock, openCreativeWorld } from './creative';
+import { buildCreativeScenarioWorld, fillCreativeStock, hasInfiniteCreativeStock, openCreativeWorld } from './creative';
 import { earthChunkAt, inEarthWorld, readEarthProject, type EarthProject } from './earthWorld/atlas';
 import {nearKhufuRestore} from './earthWorld/atlasHeritage';
 import { attachEarthChunks, EarthChunks } from './earthWorld/atlasRuntime';
@@ -453,6 +453,16 @@ export class RpgRoom {
     this.listenAsPeerHost(peer);
   }
 
+  /** Peer-hosted only; the manifest stays local, and only the fresh room syncs. */
+  async createCreativeScenario(input:unknown,name:string,setup?:RpgAdventureSetup){
+    const world=buildCreativeScenarioWorld(input,normalizeRpgAdventureSetup(setup)||normalizeRpgAdventureSetup({})||undefined);
+    this.transport='host';this.host=true;this.code=createHostRoomCode();
+    const peer=await this.open('learning-rogue-rpg-'+this.code);
+    this.selfId=peer.id;world.hostId=this.selfId;
+    if(!addPlayer(world,this.selfId,name)){this.close(false);throw new Error('開始地点を確保できませんでした。');}
+    this.world=world;this.listenAsPeerHost(peer);
+  }
+
   /** Experimental fixed-area Earth room, peer host only. No Render change. */
   async createEarth(name:string,terrain:NonNullable<World['earthTerrain']>,setup?:RpgAdventureSetup){
     const {installLocalTerrain}=await import('./earthWorld/localWorld');
@@ -520,7 +530,7 @@ export class RpgRoom {
         guest.position3D={...host.position3D,vy:undefined,surface2D:true,layered2D:true};
         guest.x=host.x;guest.y=host.y;
       }
-      if(world.creative)fillCreativeStock(world.players[id]);
+      if(!world.creativeScenario&&hasInfiniteCreativeStock(world))fillCreativeStock(world.players[id]);
       return true;
     };
     const atlasCenter=(id:string)=>{
@@ -591,6 +601,7 @@ export class RpgRoom {
           version?: number;
           earthWorld?:number;
           earthAtlas?:number;
+          creativeScenario?:number;
           admission?: string;
           profile?: unknown;
           credential?:unknown;
@@ -598,7 +609,7 @@ export class RpgRoom {
         };
         if(data.type==='hello'||data.type==='resume'){
           if(admitted||checkingIdentity)return;
-          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1||this.world.earthProject&&data.earthAtlas!==2){
+          if(data.version!==RPG_PROTOCOL_VERSION||this.world.earthTerrain&&data.earthWorld!==1||this.world.earthProject&&data.earthAtlas!==2||this.world.creativeScenario&&data.creativeScenario!==1){
             conn.send({type:'error',message:'同じバージョンのRPGオンラインで参加してください。'});
             return;
           }
@@ -855,8 +866,8 @@ export class RpgRoom {
         else if(!resume)this.status('ホストとの接続が途切れました。');
       };
       conn.on('open',()=>conn.send(resume
-        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,seed:this.world?.seed,credential:this.peerSecret}
-        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
+        ? {type:'resume',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,seed:this.world?.seed,credential:this.peerSecret}
+        : {type:'hello',version:RPG_PROTOCOL_VERSION,earthWorld:1,earthAtlas:2,creativeScenario:1,name:name.slice(0,16),credential:this.peerSecret,...(onSetup?{admission:'prepare'}:{})}));
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;
@@ -903,7 +914,9 @@ export class RpgRoom {
       .map(player=>player.id).sort();
     const substitute=snapshot.codeLabClass?.substitute;
     const priority=substitute&&candidates.includes(substitute)?substitute:undefined;
-    const rank=candidates.indexOf(this.selfId), started=Date.now();
+    // Custom rules stay with the original authority; a guest may reconnect but
+    // cannot take over the room from an independently modified replica.
+    const rank=snapshot.creativeScenario?-1:candidates.indexOf(this.selfId), started=Date.now();
     this.reconnecting=true;
     this.status('接続を復旧しています。');
     try {

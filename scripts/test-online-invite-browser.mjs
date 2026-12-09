@@ -36,7 +36,7 @@ try{
   assert((await codeDisplay.innerText()).includes(h.code));
   const typography=await codeDisplay.evaluate(el=>({size:parseFloat(getComputedStyle(el).fontSize),weight:Number(getComputedStyle(el).fontWeight)}));assert(typography.size>=30&&typography.weight>=700,JSON.stringify({game,...typography}));
   await page.screenshot({path:`tmp/invite-${game}-six-digit.png`});
-  const dash=page.locator(game==='rpg'?'.rpg-waiting-mini-game':'.online-waiting-dash');if(!process.env.INVITE_ONLY){await dash.locator('summary').click();await dash.getByRole('button',{name:'START DASH',exact:true}).waitFor();assert.match(await dash.innerText(),/HP 1/);await dash.getByRole('button',{name:'START DASH',exact:true}).click();}
+  const dash=page.locator('.online-waiting-dash');if(!process.env.INVITE_ONLY){await dash.locator('.online-waiting-dash-launch').click();const stage=page.locator('.online-waiting-dash-stage');assert.match(await stage.innerText(),/HP 1/);await page.evaluate(()=>localStorage.setItem('home-dash-guide-v1','seen'));await stage.getByRole('button',{name:/^主人公を選ぶ/}).click();await stage.getByRole('button',{name:/^START DASH/}).click();}
   h.ws.send(JSON.stringify(game==='rpg'?{type:'action',action:{type:'rpg-start'}}:{type:'start',fill:false}));await dash.waitFor({state:'detached'});assert.equal(await page.getByRole('dialog',{name:'キャラクタークリエイト',exact:true}).count(),0);assert.deepEqual(errors,[]);console.log('PASS:',game,'name-only invitation, customization, numeric code display and host start');await page.close();h.ws.terminate();
  }
  const titlePage=await browser.newPage({viewport:{width:1280,height:800}});titlePage.setDefaultTimeout(90000);

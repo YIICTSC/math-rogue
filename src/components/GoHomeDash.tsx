@@ -176,8 +176,9 @@ const GoHomeDash: React.FC<{
     initialHp?: number;
     initialMaxHp?: number;
     compact?: boolean;
+    stopBgmOnUnmount?: boolean;
     exitEnabled?: boolean;
-}> = ({ onBack, problemMode = GameMode.MIXED, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult, languageMode = 'JAPANESE', debugPreview, initialHp = 3, initialMaxHp = 3, compact = false, exitEnabled = true }) => {
+}> = ({ onBack, problemMode = GameMode.MIXED, problemModePool, answerMode = 'CHOICE', assignment, onAnswerResult, languageMode = 'JAPANESE', debugPreview, initialHp = 3, initialMaxHp = 3, compact = false, stopBgmOnUnmount = compact, exitEnabled = true }) => {
     const arcadeRef = useRef(createArcade(1));
     const [arcadeView, setArcadeView] = useState(() => createArcade(1));
     const [runMode, setRunMode] = useState<RunMode>('classic');
@@ -342,8 +343,8 @@ const GoHomeDash: React.FC<{
 
     useEffect(() => () => {
         audioService.stopHomeDashVoices();
-        if (compact) audioService.stopBGM();
-    }, [compact]);
+        if (stopBgmOnUnmount) audioService.stopBGM();
+    }, [stopBgmOnUnmount]);
 
     const playerRef = useRef({
         x: PLAYER_DEFAULT_X,

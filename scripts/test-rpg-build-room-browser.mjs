@@ -39,13 +39,31 @@ try {
    const context=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,permissions:['clipboard-read','clipboard-write']});
    await context.route(/^https:\/\//,r=>r.fulfill(/gsi\.go\.jp\/xyz\/|tile\.openstreetmap\.org\//.test(r.request().url())?{contentType:'image/png',body:elevation,headers:{'access-control-allow-origin':'*'}}:{status:404,body:''}));
    await context.route('**/earth-world/**',r=>r.fulfill({status:404}));
-   await context.addInitScript(()=>localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'})));
+   await context.addInitScript(()=>{localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'}));localStorage.setItem('home-dash-guide-v1','seen');});
    const page=await context.newPage();page.setDefaultTimeout(45000);
    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
    return {page,context,act:loc=>touch?loc.tap():loc.click(),b:name=>page.getByRole('button',{name,exact:true}),label:name=>page.getByLabel(name,{exact:true})};
   };
   const host=await make(false),guest=await make(true),late=await make(false);
   const {page:h,act,b,label}=host, g=guest.page;
+  const launch=client=>client.page.locator('.online-waiting-dash-launch');
+  const dash=client=>client.page.getByRole('dialog',{name:'帰宅ダッシュ一発アウト',exact:true});
+  const back=client=>dash(client).getByRole('button',{name:'待合室に戻る',exact:true});
+  const ensureFits=async(client)=> {
+   const viewport=client.page.viewportSize();
+   const r=await dash(client).locator('.online-waiting-dash-frame').boundingBox();
+   const b=await back(client).boundingBox();
+   assert(r&&r.width>=viewport.width-4&&r.height>=viewport.height-70,'Dash must fill the viewport: '+JSON.stringify({r,viewport}));
+   assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=viewport.width&&b.y>=0&&b.y+b.height<=viewport.height,'Back must fit: '+JSON.stringify({b,viewport}));
+  };
+  const beginRun=async(client)=>{
+   await client.act(launch(client));
+   await ensureFits(client);
+   await client.act(dash(client).getByRole('button',{name:/^主人公を選ぶ/}));
+   await client.act(dash(client).getByRole('button',{name:/^START DASH/}));
+   await dash(client).locator('[data-gamepad-go-home-live=true]').waitFor();
+   assert.equal(await dash(client).locator('.go-home-hud-left .gap-1 svg').count(),1);
+  };
   const title=earth?'地球ワールド 2.0 β':'クリエイトモード';
   const create='オンラインの部屋を作る';
   try{
@@ -82,11 +100,40 @@ try {
    assert((await snapshot(g)).stock>=512);assert.equal((await snapshot(g)).energy,6);
    await waiting.getByText('ゲスト',{exact:true}).waitFor();
    await h.screenshot({path:join(output,mode+'-connected.png')});
+   const beforeHost=await snapshot(h),beforeGuest=await snapshot(g);
+   await beginRun(host);
+   await h.keyboard.press('Space');
+   await h.keyboard.press('Shift');
+   await dash(host).getByRole('button',{name:/次のエリアで復活/}).waitFor();
+   await h.screenshot({path:join(output,mode+'-dash-desktop.png')});
+   await h.keyboard.press('Escape');
+   await dash(host).waitFor({state:'detached'});
+   assert(await launch(host).evaluate(el=>document.activeElement===el));
+   assert.equal(await waiting.locator('.rpg-room-code').innerText(),code);
+   assert.deepEqual(await snapshot(h),beforeHost);
+   await beginRun(guest);
+   await guest.act(dash(guest).locator('.dash-jump'));
+   await guest.act(dash(guest).locator('.dash-boost'));
+   await dash(guest).getByRole('button',{name:/次のエリアで復活/}).waitFor();
+   await g.screenshot({path:join(output,mode+'-dash-phone-portrait.png')});
+   await g.setViewportSize({width:844,height:390});
+   await ensureFits(guest);
+   await g.screenshot({path:join(output,mode+'-dash-phone-landscape.png')});
+   await guest.act(back(guest));
+   await dash(guest).waitFor({state:'detached'});
+   assert.equal(await g.locator('.rpg-room-code').innerText(),code);
+   assert.deepEqual(await snapshot(g),beforeGuest);
+   // A host can also start while a guest is still in the minigame.
+   await guest.act(launch(guest));
+   await dash(guest).getByRole('heading',{name:'帰宅ダッシュ！',exact:true}).waitFor();
+   await ensureFits(guest);
    await act(b('招待URLをコピー'));
    const invite=await h.evaluate(()=>navigator.clipboard.readText());
    assert.equal(new URL(invite).searchParams.get('rpgRoom'),code);
    await act(b('ゲーム開始'));
    await g.waitForFunction(()=>window.testBuildRoom.world.started);
+   await dash(guest).waitFor({state:'detached'});
+   await g.setViewportSize({width:390,height:844});
    await g.locator('[data-rpg-build-energy]').waitFor();
    const edit=await h.evaluate(async()=>{
     const {playerHeight,floorAt}=await import('/src/rpg/voxel.ts');
@@ -110,7 +157,7 @@ try {
    assert((await snapshot(late.page)).names.includes('ゲスト'));
    await late.page.waitForFunction(key=>window.testBuildRoom.world.voxels?.edits[key]==='brick',edit);
    assert.deepEqual(errors,[]);
-   console.log('PASS '+mode+' real host, separate guest by code, shared start, late guest by URL, finite energy and full stock');
+   console.log('PASS '+mode+' real host, separate guest by code, shared start, late guest by URL, finite energy and full stock; full-size HP 1 Dash, Escape/button, keyboard/touch, unchanged room and host-start cleanup');
   }catch(error){
    for(const [name,page] of [['host',h],['guest',g],['late',late.page]]){
     console.error(mode,name,(await page.locator('body').innerText({timeout:1500}).catch(()=>'' )).slice(0,1000));

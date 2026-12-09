@@ -31,6 +31,9 @@ export function overpassFeatures(input){
 // The cache is deliberately small and disposable, independent of saved builds.
 export function createOSMLoader({fetcher=(...args)=>fetch(...args),now=()=>Date.now()}={}){
  const cache=new Map();let nextRequest=0;
+ /**
+ * @param {any} region
+ * @param {{signal?:AbortSignal,center?:{x:number,z:number},provider?:string}} [options] */
  return async function loadOSM(region,{signal,center={x:0,z:0},provider='primary'}={}){
   if(!Object.hasOwn(OSM_ENDPOINTS,provider))throw osmError('provider');
   const query=overpassQuery(region,center),key=JSON.stringify([region.lat,region.lon,region.size,query]);
