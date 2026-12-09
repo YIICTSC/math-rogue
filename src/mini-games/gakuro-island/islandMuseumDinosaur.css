@@ -1,6 +1,6 @@
 .island-dino-wing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px;color:#183735}
 .island-dino-stage{background:#1a4049;border:1px solid #6c9d9c;border-radius:14px;display:grid;gap:6px;align-self:start;padding:8px;color:#f5eac9;justify-items:center}
-.island-dino-stage>svg{display:block;width:100%;height:auto;max-height:310px}
+.island-dino-room>svg{display:block;width:100%;height:auto;max-height:310px}
 .island-dino-stage .island-stick{position:relative;width:72px;height:72px;border-radius:50%;touch-action:none}
 .island-dino-content{display:grid;gap:9px;align-content:start;min-width:0}
 .island-dino-content p,.island-dino-content h3{margin:2px 0;line-height:1.48}
@@ -15,5 +15,12 @@
 .island-dino-model>div[hidden]{display:none}
 .island-dino-model-tools button{min-width:44px;min-height:44px}
 .island-dino-content>p[role=status]{border-left:3px solid #61894f;padding-left:8px}
-@media(max-width:580px) and (orientation:portrait){.island-dino-wing{grid-template-columns:minmax(0,1fr)}.island-dino-stage>svg{max-height:165px}}
-@media(max-height:480px) and (orientation:landscape){.island-dino-stage{position:sticky;top:0}.island-dino-stage>svg{max-height:138px}.island-dino-stage .island-stick{width:65px;height:65px}}
+@media(max-width:580px) and (orientation:portrait){.island-dino-wing{grid-template-columns:minmax(0,1fr)}.island-dino-room>svg{max-height:165px}}
+@media(max-height:480px) and (orientation:landscape){.island-dino-stage{position:sticky;top:0}.island-dino-room>svg{max-height:138px}.island-dino-stage .island-stick{width:65px;height:65px}}
+
+.island-dino-room{width:100%;min-width:0;border-radius:8px;overflow:hidden;background:#294752}
+.island-dino-room-canvas{width:100%;height:clamp(198px,45dvh,330px)}
+.island-dino-room-canvas canvas{display:block;width:100%;height:100%}
+.island-dino-room-canvas[hidden]{display:none}
+@media(max-width:580px) and (orientation:portrait){.island-dino-room-canvas{height:clamp(162px,28dvh,218px)}}
+@media(max-height:480px) and (orientation:landscape){.island-dino-room-canvas{height:clamp(115px,39dvh,170px)}}

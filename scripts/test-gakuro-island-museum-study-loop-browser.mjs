@@ -407,22 +407,38 @@ try{
      await page.keyboard.down('KeyA');await page.waitForTimeout(260);await page.keyboard.up('KeyA');
     }
     if(mode==='deep'){
-     await a(wing.locator('[data-deep-stop=midnight]'));
+     // Deep sea is the PC wing in this matrix: walk from the entrance to the actual 1500 m console.
+     const walk=async(key,direction,threshold,low)=>{
+      await page.keyboard.down(key);
+      try{await page.waitForFunction(({direction,threshold,low})=>{
+       const raw=document.querySelector('[data-deep-pose]')?.getAttribute('data-deep-pose');
+       const coordinate=Number(raw?.split(',')[direction]);
+       return Number.isFinite(coordinate)&&(low?coordinate<=threshold:coordinate>=threshold);
+      },{direction,threshold,low});}
+      finally{await page.keyboard.up(key);}
+     };
+     await walk('KeyW',1,1.33,true);await walk('KeyD',0,7.97,false);
+     await a(wing.locator('[data-deep-inspect=midnight]'));await wing.locator('[data-deep-inspection=midnight]').waitFor();
      assert(await wing.locator('[data-deep-record]').isDisabled());await a(wing.locator('[data-deep-toggle-lamp]'));
      await a(wing.locator('[data-deep-record]'));
      await wing.locator('[data-deep-observed="1"]').waitFor();
     }
-    const where=await scene.getAttribute(stayAttr),btn=wing.locator('[data-museum-study='+mode+']');
+    const stay=mode==='deep'?'data-deep-pose':stayAttr;
+    const where=await scene.getAttribute(stay),btn=(mode==='deep'?wing.locator('[data-facility-inspection]'):wing).locator('[data-museum-study='+mode+']');
     if((mode==='history'||mode==='deep')&&process.env.MUSEUM_STUDY_CAPTURE==='1'){
      await btn.scrollIntoViewIfNeeded();
      await civicScreenshot(context,page,output,'museum-study-wing-'+mode+'-'+q.lang);
     }
     const snap=await openStudy(btn);
     await page.keyboard.down('KeyW');await page.waitForTimeout(420);await page.keyboard.up('KeyW');
-    assert.equal(await scene.getAttribute(stayAttr),where);
+    assert.equal(await scene.getAttribute(stay),where);
     await returnStudy(btn,snap);
-    assert.equal(await scene.getAttribute(stayAttr),where);
-    if(mode==='deep')assert.equal(await scene.getAttribute('data-deep-lamp'),'true');
+    assert.equal(await scene.getAttribute(stay),where);
+    if(mode==='deep'){
+     assert.equal(await scene.getAttribute('data-deep-lamp'),'true');
+     assert.equal(await scene.getAttribute('data-deep-zone'),'midnight');
+     await a(wing.locator('[data-island-service-close]'));
+    }
     await a(wing.locator('['+exit+']'));await hall.waitFor();
    }
    const paid=await stable();

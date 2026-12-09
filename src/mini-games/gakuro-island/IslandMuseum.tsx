@@ -165,9 +165,9 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  if(mode==='plant-room'&&onPlantDonate)return <IslandMuseumPlantRoom state={state} lang={lang} study={study} lowQuality={lowQuality} notice={notice} onDonate={onPlantDonate} onBack={back} action={studyAction}/>;
  if(mode==='space')return withStudy(<IslandMuseumSpace state={state} lang={lang} low={lowQuality} paused={study} onRecord={onSpace} onBack={back}/>);
  if(mode==='hometown')return withStudy(<IslandMuseumHometown state={state} lang={lang} low={lowQuality} paused={study} onAction={onHometown} onBack={back}/>);
- if(mode==='dinosaur')return withStudy(<IslandMuseumDinosaur state={state} lang={lang} paused={study} onAction={onDinosaur} onBack={back}/>);
+ if(mode==='dinosaur')return withStudy(<IslandMuseumDinosaur state={state} lang={lang} paused={study} lowQuality={lowQuality} onAction={onDinosaur} onBack={back}/>);
  if(mode==='art')return withStudy(<IslandMuseumArt state={state} lang={lang} paused={study} lowQuality={lowQuality} onAction={onArt} onBack={back}/>);
- if(mode==='deep')return withStudy(<IslandMuseumDeepSea state={state} lang={lang} onRecord={onDeepSea} onBack={back}/>);
+ if(mode==='deep')return withStudy(<IslandMuseumDeepSea state={state} lang={lang} paused={study} lowQuality={lowQuality} onRecord={onDeepSea} onBack={back} action={studyAction}/>);
  if(mode==='history')return withStudy(<IslandMuseumTimeline state={state} lang={lang} paused={study} lowQuality={lowQuality} onAction={onHistory} onBack={back}/>);
  if(mode==='geology')return withStudy(<IslandMuseumGeology state={state} lang={lang} paused={study} low={lowQuality} onDonate={onGeologyDonate} onBack={back}/>);
  return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-museum-room={room} data-museum-watch={watch} data-museum-keeper={keeperVisible?'present':'away'} data-gamepad-live={mode==='walk'&&!study&&!watch?'gakuro-island-museum':undefined}>

@@ -30,3 +30,11 @@
  .island-history-map .island-store-view[data-store-room=history] .island-store-webgl,
  .island-history-map .island-history-floor{height:clamp(158px,27dvh,226px)}
 }
+@media(pointer:coarse){
+ .island-history-gallery{
+  max-height:calc(100dvh - max(13.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12rem));
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+ }
+}

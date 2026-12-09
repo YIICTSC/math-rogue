@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-hometown-museum-'));
 await mkdir(output,{recursive:true});
@@ -29,11 +30,12 @@ try{
   try{
    const shot=Boolean(process.env.HOME_CAPTURE);
    if(!shot)await context.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t.startsWith('webgl')?null:g.call(this,t,...a);};});
-   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(27000);
+   const page=await context.newPage(),errors=[];
+   if(shot)await routeCivicHero(page,'magic-minato');page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(27000);
    await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
    const baseline=await page.evaluate(async({key,time,low})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
-    const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた'},time);
+    const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた',avatar:'magic-minato'},time);
     const pos=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');
     s.position=pos;s.inventory.tomisatoWatermelon=2;s.coins=21;s.energy=13;
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
@@ -61,14 +63,23 @@ try{
      const p=document.querySelector('[data-hometown-pose]')?.getAttribute('data-hometown-pose')?.split(',').map(Number);
      return p&&Math.abs(p[0]-x)<.38&&Math.abs(p[1]-z)<.38;
     },{x,z},{timeout:8500});
-    if(!q.touch){await page.keyboard.down(k);try{await wait();}finally{await page.keyboard.up(k);}return;}
+    const stop=shot?await armCivicStop(page,{attr:'data-hometown-pose',x,z,dx,dz,key:k,tolerance:.20,axisTolerance:.5,touch:q.touch}):undefined;
+    const reach=stop??wait;
+    if(!q.touch){await page.keyboard.down(k);try{await reach();}finally{await page.keyboard.up(k);}return;}
     const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();const b=await stick.boundingBox();assert(b);
     const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx*23,y:cy+dz*23,id:1}]});
-    try{await wait();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+    try{await reach();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
    }
    await enter();
+   const gallery=room.locator('[data-hometown-gallery-renderer='+(shot?'webgl':'map')+']');await gallery.waitFor();
+   const model=gallery.locator('[data-hometown-hero=magic-minato][data-hometown-hero-render=model]');
+   if(shot){
+    await model.waitFor();
+    assert.equal(await model.getAttribute('data-hometown-museum-models'),'bank,suehiro');
+    const canvas=await gallery.locator('canvas').boundingBox();assert(canvas&&canvas.width>130&&canvas.height>=130);
+   }else await gallery.locator('svg[role=img]').waitFor();
    assert.equal(await room.locator('[data-hometown-donate]').count(),0);
    await walk(3,2,0,-1,'KeyW');await walk(1,2,-1,0,'KeyA');
    await hit('[data-hometown-donate]');await hit('[data-hometown-cancel]');
@@ -80,12 +91,15 @@ try{
     await page.evaluate(()=>window.restoreHometown());
    }else await hit('[data-hometown-donate]');
    await hit('[data-hometown-confirm]');await notice('donated').waitFor();assert.equal((await save()).inventory.tomisatoWatermelon,1);
+   if(shot){
+    await gallery.locator('[data-hometown-museum-models="watermelon,bank,suehiro"]').waitFor();
+    await gallery.scrollIntoViewIfNeeded();await civicScreenshot(context,page,output,'island-hometown-gallery-'+q.lang);
+   }
    await hit('[data-hometown-inspect=watermelon]');
    await room.locator('[data-hometown-renderer='+(shot?'webgl':'illustration')+']').waitFor();
    if(shot){
     await hit('[data-hometown-turn-right]');await room.locator('[data-hometown-yaw="49"]').waitFor();
-    await page.screenshot({path:join(output,'island-hometown-watermelon.png'),timeout:10000,animations:'disabled'});
-    continue;
+    await civicScreenshot(context,page,output,'island-hometown-watermelon-'+q.lang);
    }
    await hit('[data-hometown-question]');await hit('[data-hometown-answer="0"]');await notice('retry').waitFor();
    assert.deepEqual((await save()).hometown.observed,[]);
