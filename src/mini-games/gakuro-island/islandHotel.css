@@ -25,3 +25,7 @@
 .island-hotel-escort{position:absolute;top:4.1rem;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.45rem;border:1px solid #8fb6a9;border-radius:1rem;background:#f4fcf7;color:#18392f;padding:.28rem .55rem;white-space:nowrap}
 .island-hotel-escort button{min-height:34px;padding:.2rem .38rem;border:1px solid #8fb6a9;border-radius:.65rem;background:#e4f4e9}
 [data-hotel-park-visit]{padding:.48rem .62rem}
+.island-hotel-tasting{display:grid;gap:.35rem;padding:.55rem .7rem}
+.island-hotel-tasting h3,.island-hotel-tasting p{margin:0}
+.island-hotel-tasting button{justify-self:start;padding:.35rem .55rem;border-radius:.55rem;border:1px solid #85ab9e;background:#fff;min-height:40px;color:#23453c}
+.island-hotel-tasting button:disabled{opacity:.55}

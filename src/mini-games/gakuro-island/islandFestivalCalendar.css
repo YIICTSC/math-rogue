@@ -54,3 +54,22 @@
 .gf-nature-snow-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gf-nature-snow-controls>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;background:#e3edf0;border-radius:.51rem;padding:.3rem}
 .gf-nature-snow-controls strong{grid-column:1/-1;text-align:center;font-size:.84rem}
+
+.gf-daily-game{display:grid;gap:.4rem;min-width:0}.gf-daily-title{display:flex;gap:.32rem;align-items:center;font-size:.92rem;color:#395f50}
+.gf-daily-grid,.gf-daily-album,.gf-daily-options,.gf-daily-litter{display:grid;gap:.28rem;min-width:0}
+.gf-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.gf-daily-album{grid-template-columns:repeat(2,minmax(0,1fr));background:#f1dcc3;border-radius:.55rem;padding:.22rem}
+.gf-daily-photo,.gf-daily-gift{width:100%;height:auto;display:block}.gf-daily-gift{height:clamp(63px,17vw,108px)}
+.gf-daily-grid button,.gf-daily-album button,.gf-daily-litter button{display:grid;place-items:center;font-size:.73rem;gap:.15rem}
+.gf-daily-options,.gf-daily-litter{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gf-daily-options{border:1px solid #d1bfa5;border-radius:.46rem;margin:0;padding:.24rem}
+.gf-daily-options legend{font-weight:700;font-size:.76rem;padding:0 .20rem}
+.gf-daily-shelves{display:grid;gap:.24rem;background:#bc9572;border:.2rem solid #865f52;padding:.28rem;border-radius:.39rem}
+.gf-daily-shelves button{display:flex;align-items:center;gap:.5rem;justify-content:space-between;min-width:0}
+.gf-daily-shelves button span{font-size:.74rem}
+.gf-daily-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:23rem;gap:.22rem;background:#c4d6b3;padding:.30rem;border-radius:.52rem}
+.gf-daily-map button{min-height:42px}.gf-daily-map button[data-way-mark=walked]{background:#e5d3a1}
+.gf-daily-map button[data-way-mark=current]{background:#329286;color:#fff;font-weight:800;opacity:1}
+.gf-daily-map button[data-way-mark=rock]{background:#b59b87}
+.gf-daily-beat{display:grid;place-items:center;min-height:3rem;font-weight:850;border-radius:.5rem;background:#e4ead4;color:#285c4e;text-align:center}
+.gf-daily-beat[data-festival-motion]{border:2px solid #65a096;background:#f4e1b8}
+@container(max-width:350px){.gf-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-daily-options button{padding:.18rem .08rem}.gf-daily-litter button{padding:.18rem .08rem}}

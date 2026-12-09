@@ -1,3 +1,6 @@
+import {IslandHotelCafeTasting,type HotelTastingHandler} from './IslandHotelCafeTastingView';
+import {IslandHotelSightseeingPin,useHotelFacilitySightseeing} from './IslandHotelSightseeingView';
+import type {HotelSightseeingPlan} from './islandHotelSightseeing';
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
@@ -28,14 +31,15 @@ const notices={
  'save-failed':['保存できなかったため、料理もコインも変えていません。','Could not save. Meals and coins are unchanged.','ほぞんできなかったので、りょうりも コインも そのままです。'],
  served:['配膳しました。報酬が手持ちに入りました。','Order served. The reward is in your wallet.','りょうりを とどけたよ。おれいの コインを もらったよ。'],
 } as const;
-type Props={lowQuality?:boolean;sound:boolean;studyOpen:boolean;state:IslandState;lang:0|1|2;onServe:(p:IslandPoint,t:CafeTicket)=>CafeCode|'served';onBack:()=>void};
-export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen}:Props){
+type Props={hotelSightseeing?:HotelSightseeingPlan;onHotelTasting?:HotelTastingHandler;lowQuality?:boolean;sound:boolean;studyOpen:boolean;state:IslandState;lang:0|1|2;onServe:(p:IslandPoint,t:CafeTicket)=>CafeCode|'served';onBack:()=>void};
+export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen,hotelSightseeing,onHotelTasting}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(CAFE_DOOR); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(CAFE_DOOR),pose=useRef<IslandPoint>(CAFE_DOOR);
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>()),[ticket,review]=useState<CafeTicket>(),[notice,status]=useState<keyof typeof notices>();
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
  const paused=Boolean(ticket)||studyOpen;
+ const sightseeing=useHotelFacilitySightseeing(state,hotelSightseeing,paused,'cafe');
  useEffect(()=>{
   if(paused)return;
   let frame=0,last=performance.now();
@@ -71,7 +75,7 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
  return <section className="island-cafe" data-island-cafe={view.open?'open':'closed'} data-cafe-position={cell.x+','+cell.z}>
   <div className="island-cafe-room">
    <div className="island-cafe-sign"><Coffee size={18}/>{L('こもれび喫茶','Sunbeam Café','こもれび きっさ')}</div>
-   <IslandRetailRoom3d kind="cafe" point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(view.open,view.completed.length,view.menu)} lowQuality={lowQuality} label={L('喫茶店の3D客席とカウンター','3D café seats and serving counter','きっさの 3D きゃくせきと カウンター')}
+   <IslandRetailRoom3d kind="cafe" hotelVisitor={sightseeing?.pose} point={p} avatar={state.avatar} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={at?0:-1} progress={diningDisplay(view.open,view.completed.length,view.menu)} lowQuality={lowQuality} label={L('喫茶店の3D客席とカウンター','3D café seats and serving counter','きっさの 3D きゃくせきと カウンター')}
     fallback={<svg viewBox="0 0 280 240" aria-label={L('喫茶店の客席とカウンター','Café interior and serving counter','きっさの きゃくせきと カウンター')} role="img">
     <rect width="280" height="240" rx="12" fill="#f4dbad"/>
     {Array.from({length:CAFE_WIDTH*CAFE_DEPTH},(_,i)=><rect key={i} x={i%CAFE_WIDTH*40+1} y={Math.floor(i/CAFE_WIDTH)*40+1} width="38" height="38" rx="3" fill={i%2?'#e6be87':'#f2d3a0'}/>)}
@@ -86,6 +90,7 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
      <path d="M-8-14q8-8 16 0l-8 2z" fill="#385d56"/><circle cx="-3" cy="-9" r="1" fill="#45352d"/><circle cx="3" cy="-9" r="1" fill="#45352d"/>
      <rect x="-18" y="0" width="36" height="18" rx="5" fill="#95573e"/><rect x="-16" y="2" width="32" height="5" rx="2" fill="#edc68e"/><path d="M-5 0h10" stroke="#fff2cf" strokeWidth="3" strokeLinecap="round"/>
     </g>
+    {sightseeing&&<IslandHotelSightseeingPin moment={sightseeing} tile={40}/>}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={p.x*40+20} z={p.z*40+20}/>
    </svg>}/>
    <div className="island-cafe-stick"><IslandStick disabled={paused} label={L('店内を歩く','Walk in the café','きっさを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/></div>
@@ -95,6 +100,8 @@ export function IslandCafe({state,lang,onServe,onBack,lowQuality,sound,studyOpen
    <IslandFacilityNotes><p className="island-cafe-hours"><Clock3 size={16}/>{CAFE_HOURS.open}:00–{CAFE_HOURS.close}:00 · {view.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p>
    <h3><ChefHat size={19}/>{L('店主ノワの注文メモ','Noa’s order board','ノワの ちゅうもんメモ')}</h3>
    <p>{today} · {L(view.completed.length+'/3件 配膳済み',view.completed.length+'/3 served',view.completed.length+'/3けん とどけたよ')}</p></IslandFacilityNotes>
+   {sightseeing&&onHotelTasting&&!ticket&&<IslandHotelCafeTasting key={sightseeing.guest} state={state} moment={sightseeing} point={p} paused={paused} lang={lang}
+       onServe={key=>onHotelTasting(pose.current,sightseeing.guest,key)}/>}
    {!at&&<p className="island-cafe-guide"><Footprints size={16}/>{L('店内を歩いてカウンターへ。','Walk to the serving counter.','あるいて カウンターへ。')}</p>}
    {at&&view.open&&!paused&&<IslandCivicSeason kind="cafe" lang={lang} season={getConditions(state).season}/>}
    <IslandFacilityMenu status={<p role="status" className="island-cafe-status" data-cafe-status>{notice?notices[notice][lang]:''}</p>} lang={lang} rows={[{id:'serve',label:L('注文を確認して配膳','See orders and serve','ちゅうもんを みて とどける')}]}>{()=><><ul className="island-cafe-orders">{view.orders.map(r=>{

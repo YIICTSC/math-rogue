@@ -1,3 +1,6 @@
+import {IslandVoyageSpecialtyArt} from './IslandVoyageSpecialtyArt';
+import {voyageSpecialty} from './islandVoyageSpecialties';
+import {voyageItemLabel} from './islandVoyageItems';
 import {designatedLandmarks} from './islandVoyageLandmarks';
 import {IslandVoyageLandmarkArt} from './IslandVoyageLandmarkArt';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -61,17 +64,22 @@ export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,o
  const opened=landmark?.id===survey?landmark:undefined;
  const recorded=Boolean(opened&&trip.inspected?.includes(opened.id));
  const showSurvey=()=>{if(landmark){setWrong(false);setSurvey(landmark.id);}};
+ const profile=voyageSpecialty(trip.destination),specimen=map.specialty;
+ const hasSpecimen=Boolean(specimen&&trip.picked.includes(specimen.id));
+ const canTakeSpecimen=Boolean(specimen&&!hasSpecimen&&specimen.approach.x===trip.position.x&&specimen.approach.z===trip.position.z);
+ const specimenLabel=specimen?voyageItemLabel(specimen.item,lang):undefined;
  const landing=trip.position.x===LANDING.x&&trip.position.z===LANDING.z;
  const root=useRef<HTMLElement>(null),stick=useRef({x:0,z:0});
  const move=(dx:number,dz:number)=>onAction({move:{x:trip.position.x+dx,z:trip.position.z+dz}});
- const commands=useRef({move,near,onAction,opened,landmark,showSurvey});commands.current={move,near,onAction,opened,landmark,showSurvey};
+ const commands=useRef({move,near,onAction,opened,landmark,showSurvey,specimen,canTakeSpecimen});commands.current={move,near,onAction,opened,landmark,showSurvey,specimen,canTakeSpecimen};
  useEffect(()=>{
   root.current?.focus();
-  const key=(e:KeyboardEvent)=>{if(e.altKey||e.ctrlKey||e.metaKey||document.hidden)return;const {opened,landmark,showSurvey}=commands.current;
+  const key=(e:KeyboardEvent)=>{if(e.altKey||e.ctrlKey||e.metaKey||document.hidden)return;const {opened,landmark,showSurvey,specimen,canTakeSpecimen}=commands.current;
    if(opened){if(e.code==='Escape'){e.preventDefault();setSurvey(undefined);}return;}
    const direction=dirs[e.code as keyof typeof dirs];
    if(direction){e.preventDefault();commands.current.move(direction[0],direction[1]);}
    if(e.code==='KeyE'&&!e.repeat&&landmark){e.preventDefault();showSurvey();return;}
+   if(e.code==='KeyE'&&!e.repeat&&canTakeSpecimen&&specimen){e.preventDefault();commands.current.onAction({gather:specimen.id});return;}
    if(e.code==='KeyE'&&!e.repeat&&commands.current.near){e.preventDefault();commands.current.onAction({gather:commands.current.near.id});}
   };
   const timer=window.setInterval(()=>{const {x,z}=stick.current;if(document.hidden||commands.current.opened||Math.max(Math.abs(x),Math.abs(z))<.25)return;
@@ -95,10 +103,13 @@ export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,o
      <circle cx=".56" cy="-.49" r=".19" fill={trip.inspected?.includes(mark.id)?'#426d50':'#8c632e'} stroke="#fff4cd" strokeWidth=".033"/>
      <text x=".56" y="-.425" textAnchor="middle" fill="#fff" fontSize=".19">{trip.inspected?.includes(mark.id)?'✓':'!'}</text>
     </g>)}
+    {specimen&&<g transform={`translate(${specimen.at.x} ${specimen.at.z})`} data-voyage-specialty={specimen.id} data-voyage-approach={`${specimen.approach.x},${specimen.approach.z}`}>
+     <title>{specimenLabel}</title><IslandVoyageSpecialtyArt kind={specimen.kind} picked={hasSpecimen}/>
+    </g>}
     {band==='night'&&<rect x="-.5" y="-.5" width={WIDTH} height={HEIGHT} fill="#172944" fillOpacity=".42"/>}
     {band==='dusk'&&<rect x="-.5" y="-.5" width={WIDTH} height={HEIGHT} fill="#d4866c" fillOpacity=".22"/>}
     {actors.map(actor=><g key={actor.id} transform={`translate(${actor.position.x} ${actor.position.z})`} data-voyage-actor={actor.id} data-voyage-moving={actor.moving}>
-     <title>{actor.names[lang]}</title><ellipse cy=".18" rx=".26" ry=".105" fill="#1a2f3f66"/>
+     <title>{actor.kind==='resident'&&profile?profile.host[lang]:actor.names[lang]}</title><ellipse cy=".18" rx=".26" ry=".105" fill="#1a2f3f66"/>
      {actor.kind==='resident'?<><ellipse rx=".24" ry=".26" fill={actor.style[0]} stroke="#fff4c6" strokeWidth=".045"/><circle cy="-.24" r=".15" fill={actor.style[1]}/><text y=".12" textAnchor="middle" fontSize=".23" fill="#fff">i</text></>:
       <><ellipse rx={actor.kind==='crab'?.27:.187} ry=".145" fill={actor.style[0]} stroke={actor.style[1]} strokeWidth=".045"/><ellipse cy="-.13" rx=".106" ry={actor.kind==='hare'?.19:.10} fill={actor.style[1]}/><circle cx=".06" cy="-.03" r=".025" fill="#292837"/></>}
     </g>)}
@@ -114,7 +125,7 @@ export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,o
      {wrong&&<p role="status">{L('目印の形や向きをもう一度見てみよう。','Have another look at the landmark.','かたちや むきを もういちど みよう。')}</p>}
     </>}
    </section>}</div>
-   <aside aria-label={L('旅の操作','Voyage controls','たびの そうさ')}><strong>{route.label[lang]} {trip.picked.length}/{map.sites.length}</strong>
+   <aside aria-label={L('旅の操作','Voyage controls','たびの そうさ')}><strong>{route.label[lang]} {trip.picked.length-(hasSpecimen?1:0)}/{map.sites.length}</strong>
     <p>{L('目印の南で採集できます。帰りは南の乗り場へ。','Gather from one step south of a marker. Return to the landing to go home.','めじるしの みなみで あつめよう。かえりは みなみの のりばへ。')}</p>
     <IslandStick disabled={Boolean(opened)} label={L('移動スティック','Movement stick','いどう スティック')} onVector={(x,z)=>{stick.current={x,z};}}/>
     <div className="island-voyage-dpad">
@@ -122,10 +133,15 @@ export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,o
     </div>
     {map.landmarks.length>0&&<button data-voyage-study disabled={!landmark||Boolean(opened)} onClick={showSurvey}>{L('地形を調べる','Survey landmark','ちけいを しらべる')} {trip.inspected?.length??0}/{map.landmarks.length}</button>}
     <button disabled={!near||Boolean(opened)} data-voyage-gather onClick={()=>near&&onAction({gather:near.id})}>{L('目印を調べる','Inspect marker','めじるしを しらべる')}</button>
+    {specimen&&<button data-voyage-special-gather disabled={!canTakeSpecimen||Boolean(opened)} onClick={()=>onAction({gather:specimen.id})}>
+     {specimenLabel} · {hasSpecimen?L('旅の荷物にあり','In your cargo','たびの にもつに ある'):L('拾う','Collect','ひろう')}
+    </button>}
     <button disabled={!landing||Boolean(opened)} data-voyage-return onClick={()=>onAction({return:true})}>{L('本島へ帰る','Return home','ほんとうへ かえる')}</button>
     <button disabled={!wild||Boolean(spotted)||Boolean(opened)} data-voyage-observe onClick={()=>wild&&onAction({observe:wild.id,tick,reduced})}>{wild?wild.names[lang]+' · '+(spotted?L('記録済み','Recorded','きろくずみ'):L('観察する','Observe','かんさつ')):L('生き物を探す','Look for wildlife','いきものを さがす')}</button>
-    <button disabled={!guide} onClick={()=>setTalk(t=>!t)} aria-expanded={Boolean(guide&&talk)}>{L('案内人に話す','Talk to the guide','あんないにんに はなす')}</button>
-    {guide&&talk&&<p>{guide.names[lang]}。{L('浜の生き物は、時間帯で姿を変えるよ。','Wildlife changes with the time of day.','いきものは じかんで かわるよ。')}</p>}
+    <button disabled={!guide} onClick={()=>setTalk(t=>!t)} aria-expanded={Boolean(guide&&talk)}>{profile?profile.host[lang]:L('案内人に話す','Talk to the guide','あんないにんに はなす')}</button>
+    {guide&&talk&&(profile?<><p data-voyage-host-tip>{trip.hostChecked?profile.recorded[lang]:profile.tip[lang]}</p>
+     {hasSpecimen&&!trip.hostChecked&&<button data-voyage-host-check disabled={Boolean(opened)} onClick={()=>onAction({hostCheck:true,tick,reduced})}>{profile.request[lang]}</button>}
+    </>:<p>{guide.names[lang]}。{L('浜の生き物は、時間帯で姿を変えるよ。','Wildlife changes with the time of day.','いきものは じかんで かわるよ。')}</p>)}
     {trip.seen?.length?<p data-voyage-journal>{L('この旅の観察','Observations this trip','この たびの かんさつ')}: {trip.seen.map(id=>voyageWildlifeNames(trip.destination,id)?.[lang]).filter(Boolean).join(' · ')}</p>:null}
     {notice&&<p role="status">{notice}</p>}
    </aside>

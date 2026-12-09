@@ -37,3 +37,5 @@
 .island-voyage-survey>svg{display:block;width:4.5rem;height:3.2rem;margin-inline:auto}
 .island-voyage-survey>div{display:flex;gap:.35rem;flex-wrap:wrap}
 .island-voyage-survey [data-voyage-field-result]{color:#b6edca}
+.island-voyage aside [data-voyage-special-gather]:enabled,.island-voyage aside [data-voyage-host-check]:enabled{background:#fae2a2;color:#344351}
+.island-voyage aside [data-voyage-host-tip]{color:#e3eccd}
