@@ -1,0 +1,57 @@
+name: Island closed-trial acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/island-phase7-online-life]
+    paths:
+      - '.github/workflows/gakuro-island-closed-trial.yml'
+      - 'src/mini-games/gakuro-island/**'
+      - 'server/island*'
+      - 'server/build-island*'
+      - 'scripts/test-gakuro-island-*'
+      - 'scripts/fixtures/gakuro-*'
+      - 'pnpm-lock.yaml'
+permissions:
+  contents: read
+concurrency:
+  group: island-closed-trial-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-classroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            docs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type check and verify all isolated services
+        run: |
+          pnpm run typecheck
+          for suite in visit-dev-service visit-trial-stage visit-trial-build shared-garden-service shared-survey shared-album shared-build plaza-presence plaza-facilities shared-exchange closed-trial-capacity classroom-token-verifier classroom-launcher; do
+            node "scripts/test-gakuro-island-${suite}.mjs"
+          done
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise teacher and learner with synthetic signed credentials only
+        run: ISLAND_CLASSROOM_BROWSER_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-classroom" node scripts/test-gakuro-island-classroom-trial.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-classroom-screenshots
+          path: ${{ runner.temp }}/island-classroom
+          if-no-files-found: ignore
