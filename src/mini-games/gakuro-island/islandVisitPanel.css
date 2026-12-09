@@ -13,3 +13,8 @@
 .island-visit-garden-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem}
 .island-visit-garden-grid>div{display:grid;grid-template-columns:auto 1fr;gap:.2rem .35rem;align-items:center;background:#fff8df;padding:.4rem;border-radius:9px}
 .island-visit-garden-grid button{grid-column:1/-1;width:100%}
+.island-visit-credential{margin:.45rem 0 .7rem;font-weight:700}
+.island-visit-credential input{width:min(100%,24rem)}
+.island-visit-gifts{margin:.8rem 0;padding:.7rem;background:#f7edda;border:1px solid #c6a882;border-radius:12px}
+.island-visit-gifts h3{margin:.15rem 0;font-size:1.08rem}
+.island-visit-gift-buttons{display:flex;gap:.45rem;flex-wrap:wrap}

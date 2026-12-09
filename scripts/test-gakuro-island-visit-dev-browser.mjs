@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {createServer as netServer} from 'node:net';
-import {mkdtemp,mkdir,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,rm,readFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {createHash,createHmac,randomBytes,X509Certificate} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -11,27 +13,45 @@ const work=await mkdtemp(join(tmpdir(),'island-visit-dev-'));
 const output=process.env.QA_OUTPUT||work;
 await mkdir(output,{recursive:true});
 const compiled=await mkdtemp(join(process.cwd(),'.island-visit-browser-'));
-const gardenProof=process.env.ISLAND_SHARED_GARDEN_PROOF==='1';
+const trialProof=process.env.ISLAND_VISIT_TLS_PROOF==='1';
+const gardenProof=trialProof||process.env.ISLAND_SHARED_GARDEN_PROOF==='1';
 await build({entryPoints:['server/islandVisitDevelopment.ts','server/islandGardenDevStore.ts'],outdir:compiled,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
-const {createIslandVisitDevService}=await import(pathToFileURL(join(compiled,'islandVisitDevelopment.mjs')).href);
+const {createIslandVisitDevService,createIslandVisitStagingService}=await import(pathToFileURL(join(compiled,'islandVisitDevelopment.mjs')).href);
 const {createIslandGardenDevStore}=await import(pathToFileURL(join(compiled,'islandGardenDevStore.mjs')).href);
 const lease=netServer();await new Promise((r,j)=>{lease.once('error',j);lease.listen(0,'127.0.0.1',r);});
 const port=lease.address().port;await new Promise(r=>lease.close(r));
-const origin='http://127.0.0.1:'+port, service=createIslandVisitDevService(origin,{gardenStore:gardenProof?createIslandGardenDevStore(join(work,'garden')):undefined});
-const ep='ws://127.0.0.1:'+await service.listen()+'/island-visit-dev';
+const origin=(trialProof?'https':'http')+'://127.0.0.1:'+port;
+const store=gardenProof?createIslandGardenDevStore(join(work,'garden')):undefined;
+const secret=trialProof?randomBytes(32):null;
+const service=trialProof?createIslandVisitStagingService(origin,secret,{gardenStore:store}):createIslandVisitDevService(origin,{gardenStore:store});
+const internalPort=await service.listen();
+const ep=trialProof?origin.replace('https:','wss:')+'/island-visit-trial':'ws://127.0.0.1:'+internalPort+'/island-visit-dev';
+let httpsOptions,spki;
+function credential(wrongAudience=false){
+ const now=Date.now();
+ const data={v:1,scope:'island-visit-trial',aud:wrongAudience?'https://example.invalid':origin,sub:randomBytes(16).toString('hex'),iat:now-300,exp:now+5*60_000};
+ const payload=Buffer.from(JSON.stringify(data)).toString('base64url');
+ return payload+'.'+createHmac('sha256',secret).update('learning-rogue:island:closed-trial:v1\n').update(payload).digest('base64url');
+}
+if(trialProof){
+ const cert=join(work,'cert.pem'),key=join(work,'key.pem');
+ execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-days','1','-keyout',key,'-out',cert,'-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
+ httpsOptions={cert:await readFile(cert),key:await readFile(key)};
+ spki=createHash('sha256').update(new X509Certificate(httpsOptions.cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
+}
 const route='/island-visit-test', key='gakuro-island-save-v1';
 let vite,b;
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(work,'vite'),logLevel:'error',
-  define:{'import.meta.env.VITE_ISLAND_VISIT_DEV':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT':JSON.stringify(ep)},
+  define:{'import.meta.env.VITE_ISLAND_VISIT_DEV':JSON.stringify(trialProof?'0':'1'),'import.meta.env.VITE_ISLAND_VISIT_TRIAL':JSON.stringify(trialProof?'1':'0'),'import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT':JSON.stringify(ep)},
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three','three/addons/loaders/GLTFLoader.js']},
-  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'island-visit-fixture',configureServer(s){
+  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null,https:httpsOptions,proxy:trialProof?{'/island-visit-trial':{target:'http://127.0.0.1:'+internalPort,ws:true,changeOrigin:false,rewriteWsOrigin:false}}:undefined},plugins:[{name:'island-visit-fixture',configureServer(s){
    s.middlewares.use(route,async(_req,res)=>{res.setHeader('Content-Type','text/html');
     res.end(await s.transformIndexHtml(route,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
    });
   }}]});
  await vite.listen();
- b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(spki?['--ignore-certificate-errors-spki-list='+spki]:[])]});
  const errors=[];
  async function open(lang,viewport){
   const en=lang==='en',touch=en, c=await b.newContext({viewport,hasTouch:touch,locale:en?"en-US":"ja-JP",timezoneId:"Asia/Tokyo"});
@@ -61,13 +81,26 @@ try{
   const panel=p.locator('[data-island-visit-dev]');
   await hit(panel.locator('summary'));
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
-  return {p,panel,hit,read,at:s=>panel.locator('[data-visit-state='+s+']').waitFor()};
+  let authCount=0;
+  p.on('websocket',ws=>{if(ws.url()!==ep)return;ws.on('framesent',event=>{try{if(JSON.parse(event.payload).type==='authenticate')authCount++;}catch{}});});
+  return {p,panel,hit,read,authCount:()=>authCount,at:s=>panel.locator('[data-visit-state='+s+']').waitFor()};
  }
  const host=await open('ja',{width:1280,height:800}),guest=await open('en',{width:390,height:844});
  const hostSave=await host.read(),guestSave=await guest.read();
  const h=s=>host.panel.locator(s),g=s=>guest.panel.locator(s);
  assert(await h('[data-visit-open]').isDisabled());
  await host.hit(h('[data-visit-consent]'));
+ const hCred=trialProof?credential():null,gCred=trialProof?credential():null;
+ if(trialProof){
+  assert(await h('[data-visit-open]').isDisabled());
+  assert.equal(await h('[data-visit-trial-credential]').getAttribute('type'),'password');
+  await h('[data-visit-trial-credential]').fill(credential(true));
+  await host.hit(h('[data-visit-open]'));await host.at('denied');
+  assert.equal(await h('[data-visit-trial-credential]').inputValue(),'');
+  await host.hit(h('[data-visit-consent]'));
+  await h('[data-visit-trial-credential]').fill(hCred);
+  await g('[data-visit-trial-credential]').fill(gCred);
+ }
  if(gardenProof)await host.hit(h('[data-visit-garden-opt]'));
  await host.hit(h('[data-visit-open]'));await host.at('host');
  const code=await h('[data-visit-code]').textContent();assert.match(code,/^[A-F0-9]{16}$/);
@@ -86,10 +119,19 @@ try{
   await host.hit(h(plot));await g('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   await g('[data-visit-garden]').scrollIntoViewIfNeeded();
   await guest.p.screenshot({path:join(output,'island-visit-shared-garden.png')});
- }
+  await host.hit(h('[data-visit-gift-send="1"]'));
+  await g('[data-visit-gift-offer=incoming]').waitFor();
+  assert.equal(await g('[data-visit-gift-count]').getAttribute('data-visit-gift-count'),'1');
+  await guest.hit(g('[data-visit-gift-accept]'));await g('[data-visit-gift-count="2"]').waitFor();
+  await h('[data-visit-gift-count="0"]').waitFor();
+  await guest.hit(g('[data-visit-gift-send="0"]'));await h('[data-visit-gift-offer=incoming]').waitFor();
+  await host.hit(h('[data-visit-gift-decline]'));await g('[data-visit-gift-count="2"]').waitFor();
+  await g('[data-visit-gifts]').scrollIntoViewIfNeeded();
+  await guest.p.screenshot({path:join(output,'island-practice-gifts.png')});
+ }else assert.equal(await g('[data-visit-gifts]').count(),0);
  await guest.p.evaluate(()=>window.visitSockets.at(-1).close());await guest.at('offline');
  await guest.hit(g('[data-visit-resume]'));await guest.at('view');
- if(gardenProof)await g('[data-visit-garden="3"]').waitFor();
+ if(gardenProof){await g('[data-visit-garden="3"]').waitFor();await g('[data-visit-gift-count="2"]').waitFor();}
  await host.p.evaluate(()=>window.visitSockets.at(-1).close());await host.at('offline');await guest.at('paused');
  assert.equal(await g('[data-visit-map]').count(),0);assert.equal(await g('[data-visit-garden]').count(),0);
  await host.hit(h('[data-visit-resume]'));await host.at('host');await guest.at('view');
@@ -105,7 +147,17 @@ try{
   assert.equal(await g('[data-visit-garden]').count(),0);
   await host.hit(h('[data-visit-approve]'));await guest.at('view');
   await g('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
+  await g('[data-visit-gift-count="1"]').waitFor();
+  console.log('PASS consensual trial gift transfer, declined item refunded, reconnect retained the balance; new session starts with fresh trial stock.');
   console.log('PASS two-screen shared practice garden: sow → water by guest → harvest, reopen with a fresh invitation, revocation.');
+ }
+ if(trialProof){
+  for(const [peer,token] of [[host,hCred],[guest,gCred]]){
+   assert(peer.authCount()>=3,'Every new socket must authenticate');
+   const privateLeak=await peer.p.evaluate(token=>[location.href,...Object.values(localStorage),...Object.values(sessionStorage)].some(v=>v.includes(token)),token);
+   assert.equal(privateLeak,false,'A trial credential never ends up in URLs or storage');
+  }
+  console.log('PASS real two-browser HTTPS/WSS trial with an isolated SPKI trust root, expired/wrong-origin credential rejection covered by service tests, independent access keys and reconnect authentication.');
  }
  assert.deepEqual(await host.read(),hostSave);assert.deepEqual(await guest.read(),guestSave);assert.deepEqual(errors,[]);
  console.log('PASS real Island UI desktop JA + independent touch EN; explicit host consent, no map before approval, terrain, both reconnects, revoke and unchanged saves. '+output);

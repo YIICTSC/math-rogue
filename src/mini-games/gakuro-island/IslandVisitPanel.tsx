@@ -5,12 +5,27 @@ import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
 import './islandVisitPanel.css';
 
-const endpoint=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_DEV==='1'?String(import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT??''):'';
-export const islandVisitDevAvailable=/^ws:\/\/127\.0\.0\.1:\d{1,5}\/island-visit-dev$/.test(endpoint);
+const trial=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_TRIAL==='1'
+ &&typeof location!=='undefined'&&location.protocol==='https:'&&location.origin!=='null';
+const endpoint=trial?'wss://'+location.host+'/island-visit-trial':import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_DEV==='1'
+ ?String(import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT??''):'';
+export const islandVisitDevAvailable=trial||/^ws:\/\/127\.0\.0\.1:\d{1,5}\/island-visit-dev$/.test(endpoint);
+const credentialShape=/^[A-Za-z0-9_-]{43,440}\.[A-Za-z0-9_-]{43}$/;
 type Status='idle'|'connecting'|'host'|'waiting'|'view'|'paused'|'offline'|'closed'|'denied';
 type Session={role:'host'|'guest';code:string;token:string;expiresAt:number};
 type Seat={id:number;approved:boolean;connected:boolean};
-const recoveryKey='island-visit-dev:shared-garden';
+type GiftView={count:number;recipients:number[];offers:{id:number;peer:number;incoming:boolean}[]};
+function readGifts(value:unknown):GiftView|null{
+ const d=visitRecord(value);
+ const n=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=1000;
+ if(!d||!n(d.count)||d.count>33||!Array.isArray(d.recipients)||d.recipients.length>3||!d.recipients.every(n)
+  ||!Array.isArray(d.offers)||d.offers.length>4)return null;
+ const offers:GiftView['offers']=[];
+ for(const row of d.offers){const o=visitRecord(row);if(!o||!n(o.id)||!n(o.peer)||typeof o.incoming!=='boolean')return null;offers.push({id:o.id,peer:o.peer,incoming:o.incoming});}
+ return {count:d.count,recipients:[...d.recipients],offers};
+}
+
+const recoveryKey=trial?'island-visit-trial:shared-garden':'island-visit-dev:shared-garden';
 function readRecovery(){try{const v=sessionStorage.getItem(recoveryKey);return v&&GARDEN_PROOF.test(v)?v:null;}catch{return null;}}
 const colors:Record<Terrain,string>={grass:'#7eb263',sand:'#e6cc86',sea:'#478ea7',river:'#64bbd6',bridge:'#ab754b',plaza:'#c5ab84',path:'#d7b282'};
 
@@ -18,22 +33,32 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [state,setState]=useState<Status>('idle'),[code,setCode]=useState(''),[approved,setApproved]=useState(false);
  const [session,setSession]=useState<Session|null>(null),[roster,setRoster]=useState<Seat[]>([]),[map,setMap]=useState<IslandVisitPreview|null>(null);
+ const [credential,setCredential]=useState('');
+ const usable=!trial||credentialShape.test(credential);
  const [cooperative,setCooperative]=useState(false),[recovery,setRecovery]=useState(readRecovery);
  const [garden,setGarden]=useState<GardenView|null>(null),[pending,setPending]=useState(false),[gardenResult,setGardenResult]=useState('');
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');};
+ const [gifts,setGifts]=useState<GiftView|null>(null),[giftFailed,setGiftFailed]=useState(false);
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
  function reset(status:Status){setState(status);setMap(null);setRoster([]);setSession(null);key.current=null;setApproved(false);clearGarden();}
  function connect(request:object){
-  if(!islandVisitDevAvailable)return;
+  if(!islandVisitDevAvailable||!usable)return;
   close();setMap(null);setRoster([]);clearGarden();setState('connecting');
   const s=new WebSocket(endpoint);sock.current=s;
-  s.onopen=()=>{if(sock.current===s)s.send(JSON.stringify(request));};
+  let authenticated=!trial;
+  const transmit=()=>s.send(JSON.stringify(request));
+  s.onopen=()=>{if(sock.current!==s)return;if(trial)s.send(JSON.stringify({type:'authenticate',credential}));else transmit();};
   s.onmessage=e=>{
    if(sock.current!==s||typeof e.data!=='string')return;
    let d:Record<string,unknown>|null=null;try{d=visitRecord(JSON.parse(e.data));}catch{}
    if(!d)return;
+   if(!authenticated){
+    if(d.type==='authenticated'){authenticated=true;transmit();}
+    else if(d.type==='denied'){setCredential('');reset('denied');close();}
+    return;
+   }
    if(d.type==='session'&&(d.role==='host'||d.role==='guest')&&typeof d.code==='string'&&VISIT_CODE.test(d.code)&&typeof d.token==='string'&&VISIT_SESSION.test(d.token)&&typeof d.expiresAt==='number'){
     const next={role:d.role,code:d.code,token:d.token,expiresAt:d.expiresAt} as const;
     key.current=next;setSession(next);setState(d.role==='host'?'host':'waiting');
@@ -47,6 +72,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    }
    if((d.type==='waiting'||d.type==='paused')&&key.current?.role==='guest'){setMap(null);clearGarden();setState(d.type);}
    if(d.type==='garden'&&key.current){const next=readGardenView(d.board);if(next)setGarden(current=>!current||next.rev>=current.rev?next:current);}
+   if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
+   if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
    if(d.type==='closed'){reset('closed');close();}
    if(d.type==='denied'){reset('denied');close();}
@@ -62,18 +89,24 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   if(!garden||pending||!globalThis.crypto?.randomUUID)return;
   setPending(true);setGardenResult('');send({type:'garden-act',command:{id:crypto.randomUUID(),rev:garden.rev,plot:i,action:nextGardenAction(garden.plots[i])}});
  }
+ const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
+ const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
  const busy=Boolean(session)||state==='connecting';
  const normalized=code.trim().toUpperCase();
  return <details className="island-visit-dev" data-island-visit-dev>
-  <summary>{L('島への招待（開発版）','Island visits (development)','しまへ しょうたい（かいはつばん）')}</summary>
+  <summary>{trial?L('島への招待（接続テスト）','Island visits (closed trial)','しまへ しょうたい（せつぞくテスト）'):L('島への招待（開発版）','Island visits (development)','しまへ しょうたい（かいはつばん）')}</summary>
   <p>{L('許可した人だけが地形を見られます。名前、持ち物、学びの記録は共有しません。','Only approved guests can see the terrain. Names, items and learning records are not shared.','きょかした ひとだけが ちけいを みられます。なまえ、もちもの、まなびの きろくは わたしません。')}</p>
+  {trial&&(!session||state==='offline')&&state!=='connecting'&&<label className="island-visit-credential">{L('接続テストの参加キー','Closed-trial access key','せつぞくテストの さんかキー')}
+   <input data-visit-trial-credential type="password" value={credential} onChange={e=>setCredential(e.target.value.trim())}
+    autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={484}/>
+  </label>}
   {!busy&&<><label className="island-visit-consent"><input data-visit-consent type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>{L('地形だけの見学を許可する','Allow a terrain-only visit','ちけいだけの けんがくを ゆるす')}</label>
-   <button type="button" data-visit-open disabled={!approved} onClick={begin}>{L('招待コードを作る','Create invite code','しょうたいコードを つくる')}</button>
+   <button type="button" data-visit-open disabled={!approved||!usable} onClick={begin}>{L('招待コードを作る','Create invite code','しょうたいコードを つくる')}</button>
    <label className="island-visit-consent"><input data-visit-garden-opt type="checkbox" disabled={!approved} checked={cooperative} onChange={e=>setCooperative(e.target.checked)}/>{L('共同の練習畑も開く','Add a shared practice garden','いっしょに つかう れんしゅうばたけも ひらく')}</label>
-   {recovery&&<button type="button" data-visit-garden-restore disabled={!approved} onClick={()=>connect({type:'restore-garden',confirmed:true,proof:recovery})}>{L('前の練習畑を再開','Reopen the previous garden','まえの れんしゅうばたけを つづける')}</button>}
+   {recovery&&<button type="button" data-visit-garden-restore disabled={!approved||!usable} onClick={()=>connect({type:'restore-garden',confirmed:true,proof:recovery})}>{L('前の練習畑を再開','Reopen the previous garden','まえの れんしゅうばたけを つづける')}</button>}
    <form onSubmit={e=>{e.preventDefault();if(VISIT_CODE.test(normalized))connect({type:'request',code:normalized});}}>
     <label>{L('招待コード','Invite code','しょうたいコード')}<input data-visit-code-input value={code} maxLength={16} onChange={e=>setCode(e.target.value)} autoComplete="off" spellCheck={false}/></label>
-    <button type="submit" data-visit-request disabled={!VISIT_CODE.test(normalized)}>{L('見学を申し込む','Request a visit','けんがくを もうしこむ')}</button>
+    <button type="submit" data-visit-request disabled={!usable||!VISIT_CODE.test(normalized)}>{L('見学を申し込む','Request a visit','けんがくを もうしこむ')}</button>
    </form></>}
   {state==='host'&&session&&<>
    <p><strong>{L('招待コード','Invite code','しょうたいコード')}: <output data-visit-code>{session.code}</output></strong></p>
@@ -102,8 +135,22 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    {gardenResult==='stale'&&<p role="status">{L('先に誰かが作業しました。新しい状態から続けてください。','Someone worked first. Continue from the latest garden.','さきに だれかが さぎょうしました。あたらしい はたけで つづけてね。')}</p>}
    {gardenResult==='limit'&&<p role="status">{L('この試遊の作業上限に達しました。','This trial reached its action limit.','この おためしで できる さぎょうの かずに たっしました。')}</p>}
   </section>}
+  {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
+   <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>
+   <p>{L('この部屋だけで使う贈りものです。受け取るまでは、相手には渡りません。','These gifts belong to this room only. They transfer only after the recipient accepts.','この へやだけの おくりものです。あいてが うけとると わたります。')}</p>
+   <p aria-live="polite" data-visit-gift-count={gifts.count}>{L('残りの種','Your gift seeds','のこりの たね')} <strong>{gifts.count}</strong></p>
+   <div className="island-visit-gift-buttons">{gifts.recipients.map(id=><button key={id} type="button" data-visit-gift-send={id} disabled={gifts.count===0||gifts.offers.some(o=>!o.incoming)}
+    onClick={()=>gift({type:'gift-offer',to:id})}>{player(id)}{L('に贈る',' · Send one','に おくる')}</button>)}</div>
+   <ul>{gifts.offers.map(o=><li key={o.id} data-visit-gift-offer={o.incoming?'incoming':'outgoing'}>
+    <span>{player(o.peer)}{o.incoming?L('からの種',' · Offered a seed','からの たね'):L('にお届け待ち',' · Waiting for acceptance','に おとどけまち')}</span>
+    <span>{o.incoming?<><button type="button" data-visit-gift-accept onClick={()=>gift({type:'gift-answer',id:o.id,accept:true})}>{L('受け取る','Accept','うけとる')}</button>
+     <button type="button" data-visit-gift-decline onClick={()=>gift({type:'gift-answer',id:o.id,accept:false})}>{L('見送る','Decline','うけとらない')}</button></>:
+     <button type="button" data-visit-gift-cancel onClick={()=>gift({type:'gift-cancel',id:o.id})}>{L('贈りものを取り消す','Cancel gift','おくりものを とりけす')}</button>}</span>
+   </li>)}</ul>
+   {giftFailed&&<p role="status">{L('贈りものは変更されませんでした。','The gift was not changed.','おくりものは かわりませんでした。')}</p>}
+  </section>}
   {session?.role==='guest'&&state!=='offline'&&<button type="button" data-visit-leave onClick={()=>send({type:'leave'})}>{L('見学をやめる','Leave visit','けんがくを やめる')}</button>}
-  {state==='offline'&&session&&<><button type="button" data-visit-resume onClick={()=>connect({type:'resume',code:session.code,token:session.token})}>{L('つなぎ直す','Reconnect','つなぎなおす')}</button>
+  {state==='offline'&&session&&<><button type="button" data-visit-resume disabled={!usable} onClick={()=>connect({type:'resume',code:session.code,token:session.token})}>{L('つなぎ直す','Reconnect','つなぎなおす')}</button>
    <button type="button" onClick={()=>reset('idle')}>{L('戻る','Back','もどる')}</button></>}
   <p role="status" data-visit-state={state}>{
    state==='waiting'?L('ホストの承認を待っています。','Waiting for the host to approve.','ホストの きょかを まっています。'):
