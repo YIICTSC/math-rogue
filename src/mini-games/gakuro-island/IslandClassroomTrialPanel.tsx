@@ -1,9 +1,13 @@
-import React,{useState} from 'react';
+import React,{lazy,Suspense,useMemo,useState} from 'react';
 import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
  type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
 } from './islandClassroomWire';
+import {classroomMap} from './islandClassroomMap';
 import './islandClassroomTrial.css';
+import './islandCreativeStudio.css';
+
+const IslandWalk=lazy(()=>import('./IslandCreativeStudioPreview'));
 
 type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
 type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>};
@@ -29,7 +33,13 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState('');
  const [pending,setPending]=useState(false),[result,setResult]=useState(''),[team,setTeam]=useState(0);
- const [tab,setTab]=useState<'plots'|'work'|'tools'>('plots');
+ const [tab,setTab]=useState<'plots'|'work'|'tools'|'walk'>('plots');
+ const map=useMemo(()=>view?classroomMap(view.groups):null,[view?.groups]);
+ const landmarks=useMemo(()=>[
+  {x:5,z:10,label:['博物館','Museum','はくぶつかん'][lang]},
+  {x:12,z:10,label:['学校','School','がっこう'][lang]},
+  {x:18,z:10,label:['商店','Shop','しょうてん'][lang]},
+ ],[lang]);
  const [kit,setKit]=useState<ClassroomKit>('path'),[exhibit,setExhibit]=useState<ClassroomExhibit>('garden');
  const [subject,setSubject]=useState<ClassroomSubject>('math'),[target,setTarget]=useState('3'),[audience,setAudience]=useState('all');
  const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
@@ -78,6 +88,8 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
    <nav aria-label={L('クラス島のメニュー','Class island menu','クラスじまの メニュー')}>
     <button type="button" data-classroom-tab="plots" aria-pressed={tab==='plots'} onClick={()=>{setTab('plots');setQuestion(null);setAnswerNote('');}}>{L('班の区画','Team plots','はんの くかく')}</button>
     <button type="button" data-classroom-tab="work" aria-pressed={tab==='work'} onClick={()=>setTab('work')}>{L('課題・展示','Assignments and exhibits','かだい・てんじ')}</button>
+    <button type="button" data-classroom-tab="walk" aria-pressed={tab==='walk'} onClick={()=>{setTab('walk');setQuestion(null);setAnswerNote('');}}>
+     {L('3Dで散策','Walk in 3D','3Dで さんさく')}</button>
     {teacher&&<button type="button" data-classroom-tab="tools" aria-pressed={tab==='tools'} onClick={()=>setTab('tools')}>{L('教員ツール','Teacher tools','せんせいの ツール')}</button>}
    </nav>
    {tab==='plots'&&<div className="island-classroom-card">
@@ -131,6 +143,13 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
      </select></label><button type="button" disabled={pending} data-classroom-exhibit-submit onClick={()=>void call('exhibit',{team:activeTeam,item:exhibit})}>
       {L('展示に出す','Add to exhibit','てんじに だす')}</button></div>}
     <ul>{view.exhibits.map(a=><li key={a.team} data-classroom-exhibit-item={a.item}>{tName(a.team)} · {displays[a.item][lang]}</li>)}</ul>
+   </div>}
+   {tab==='walk'&&map&&<div className="island-classroom-card" data-classroom-walk>
+    <h3>{L('みんなのクラス島','Our Class Island','みんなの クラスじま')}</h3>
+    <p>{L('各班の区画と、学校・博物館・商店の目印を見て回れます。','Walk around the team plots and spot the school, museum and shop.','はんの くかくや、がっこう・はくぶつかん・しょうてんを みて まわろう。')}</p>
+    <Suspense fallback={<p role="status">{L('島を準備中…','Preparing the island…','しまを じゅんびちゅう…')}</p>}>
+     <IslandWalk island={map} lang={lang} landmarks={landmarks} onBack={()=>setTab('plots')}/>
+    </Suspense>
    </div>}
    {tab==='tools'&&teacher&&<div className="island-classroom-card">
     <h3>{L('参加者と班','Participants and teams','さんかしゃと はん')}</h3>

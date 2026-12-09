@@ -18,8 +18,9 @@ const names={spring:['春','Spring','はる'],summer:['夏','Summer','なつ'],a
 type AtmosphereEdit=Pick<Island,'season'|'weather'|'hour'>;
 const h=(tile:Island['tiles'][number])=>tile.ground==='hill'?.5:tile.ground==='bridge'?.14:tile.ground==='water'?-.19:0;
 const walking={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]} as const;
+type Landmark=Point&Readonly<{label:string}>;
 type Party={position:Point|null;walkers:readonly PlazaWalker[];step:(dx:number,dz:number)=>void};
-export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party}){
+export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party,landmarks}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party;landmarks?:readonly Landmark[]}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [soloPosition,setPosition]=useState(()=>startWalk(island)),[angle,setAngle]=useState(.56),[zoom,setZoom]=useState(2),[failed,setFailed]=useState(false);
  const position=party?party.position??undefined:soloPosition;
@@ -182,6 +183,19 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    }
    scene.add(body);body.visible=false;return body;
   }):[];
+  const signs:(THREE.SpriteMaterial|THREE.CanvasTexture)[]=[];
+  for(const mark of landmarks??[]){
+   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=104;
+   const pen=canvas.getContext('2d');if(!pen)continue;
+   pen.fillStyle='#315e50';pen.beginPath();pen.roundRect(6,6,372,92,26);pen.fill();
+   pen.strokeStyle='#e3f1d2';pen.lineWidth=5;pen.stroke();
+   pen.fillStyle='#fffceb';pen.font='bold 40px system-ui,sans-serif';pen.textAlign='center';pen.textBaseline='middle';
+   pen.fillText(mark.label,192,52,348);
+   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+   const mat=new THREE.SpriteMaterial({map:texture,depthWrite:false});
+   const sign=new THREE.Sprite(mat);sign.scale.set(2.22,.60,1);
+   sign.position.set(mark.x,1.88,mark.z);scene.add(sign);signs.push(texture,mat);
+  }
   let contextLost=false;
   const render=()=>{
    if(contextLost)return;
@@ -241,8 +255,8 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
   return ()=>{redraw.current=undefined;observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',loss);renderer.domElement.remove();
    if(frame)cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',motion);reduced.removeEventListener('change',motion);
    weatherGeometry.dispose();weatherMaterial.dispose();accents.forEach(m=>m.dispose());
-   meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
- },[island,lang,Boolean(party)]);
+   meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());signs.forEach(s=>s.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
+ },[island,lang,Boolean(party),landmarks]);
  useEffect(()=>redraw.current?.(),[position,angle,zoom,party?.walkers]);
  const key=(e:KeyboardEvent)=>{const d=walking[e.key as keyof typeof walking];if(!d||failed)return;e.preventDefault();e.stopPropagation();step(d[0],d[1]);setZoom(0);};
  return <div className="workshop-3d">

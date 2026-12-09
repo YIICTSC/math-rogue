@@ -28,3 +28,4 @@
 .island-classroom-question div{display:grid;gap:.35rem;margin:.46rem 0}
 .island-classroom-question div button{text-align:start;background:#fffef3}
 .island-classroom-trial [data-classroom-answer-note]{padding:.42rem;border-radius:8px;background:#dcefcf}
+.island-classroom-trial [data-classroom-walk] .workshop-3d-frame{height:clamp(260px,48dvh,470px)}

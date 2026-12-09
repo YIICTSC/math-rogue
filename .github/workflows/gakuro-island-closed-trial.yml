@@ -48,7 +48,7 @@ jobs:
           done
       - run: pnpm exec playwright install --with-deps chromium
       - name: Exercise teacher and learner with synthetic signed credentials only
-        run: ISLAND_CLASSROOM_BROWSER_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-classroom" node scripts/test-gakuro-island-classroom-trial.mjs
+        run: ISLAND_CLASSROOM_BROWSER_PROOF=1 ISLAND_CLASSROOM_3D_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-classroom" node scripts/test-gakuro-island-classroom-trial.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

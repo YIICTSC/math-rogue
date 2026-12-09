@@ -11,7 +11,7 @@ import {createServer} from 'vite';
 import {chromium} from 'playwright';
 
 const work=await mkdtemp(join(process.cwd(),'.island-classroom-'));
-const browserProof=process.env.ISLAND_CLASSROOM_BROWSER_PROOF==='1',output=process.env.QA_OUTPUT;
+const browserProof=process.env.ISLAND_CLASSROOM_BROWSER_PROOF==='1',mapProof=process.env.ISLAND_CLASSROOM_3D_PROOF==='1',output=process.env.QA_OUTPUT;
 let api,vite,browser,failSave=false;
 try{
  await build({entryPoints:['server/islandClassroomTrialHttp.ts','server/islandClassroomStore.ts','server/islandClassroomTokenVerifier.ts'],outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
@@ -44,7 +44,7 @@ try{
  const upstream=await start();
  const fixture='/classroom-trial-fixture';
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(work,'vite'),logLevel:'error',
-  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime']},
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','three']},
   server:{host:'127.0.0.1',port,strictPort:true,watch:null,hmr:false,https,proxy:{'/island-classroom-trial':{
    target:'http://127.0.0.1:'+upstream,configure(proxy){
     proxy.on('proxyReq',p=>p.setHeader('x-isolated-fixture','1'));
@@ -176,7 +176,7 @@ try{
  if(browserProof){
   assert(output);await mkdir(output,{recursive:true});
   const spki=createHash('sha256').update(new X509Certificate(https.cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors-spki-list='+spki]});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(mapProof?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--num-raster-threads=1']:[]),'--ignore-certificate-errors-spki-list='+spki]});
   async function pageFor(user,lang,viewport){
    const touch=lang===1,ctx=await browser.newContext({viewport,hasTouch:touch});
    await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -221,6 +221,21 @@ try{
   await teacherUI.hit('[data-classroom-refresh]');await teacherUI.hit('[data-classroom-tab=tools]');await teacherUI.hit('[data-classroom-backup]');
   await teacherUI.hit('[data-classroom-restore]');await teacherUI.hit('[data-classroom-restore-confirm]');
   await teacherUI.p.locator('[data-classroom-history]').getByText('復元',{exact:false}).waitFor();
+  if(mapProof){
+   await learnerUI.hit('[data-classroom-refresh]');
+   await learnerUI.hit('[data-classroom-tab=walk]');
+   const frame=learnerUI.p.locator('[data-classroom-walk] .workshop-3d-frame');
+   await frame.locator('canvas[data-workshop-webgl=true]').waitFor();
+   const before=await frame.getAttribute('data-workshop-walker');
+   await learnerUI.hit('[data-workshop-step=ArrowDown]');
+   await learnerUI.p.waitForFunction(old=>document.querySelector('[data-classroom-walk] .workshop-3d-frame').dataset.workshopWalker!==old,before);
+   await learnerUI.hit('[data-workshop-zoom]');await learnerUI.hit('[data-workshop-zoom]');
+   await learnerUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk.png')});
+   await teacherUI.hit('[data-classroom-tab=walk]');
+   await teacherUI.p.locator('[data-classroom-walk] canvas[data-workshop-webgl=true]').waitFor();
+   await teacherUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk-ja.png')});
+   console.log('PASS learner can walk in the WebGL preview of the saved class plots and campus landmarks.');
+  }
   console.log('PASS isolated teacher and touch learner UI: create, join, unlock, build, exhibit, assign and solve, teacher-only backup and restore.');
  }
 }finally{await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}
