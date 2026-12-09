@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, combined, event, travel, resort, design, workshop]
+        suite: [logic, combined, event, travel, resort, design, workshop, wearable]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -68,10 +68,14 @@ jobs:
               QA_OUTPUT="$QA_OUTPUT/cafe" node scripts/test-gakuro-island-hotel-cafe-browser.mjs
               ;;
             design)
-              QA_OUTPUT="$QA_OUTPUT/villas" VILLA_SCREEN=1 node scripts/test-gakuro-island-vacation-villas-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/villas" node scripts/test-gakuro-island-vacation-villas-browser.mjs
               QA_OUTPUT="$QA_OUTPUT/comparison" node scripts/test-gakuro-island-studio-photo-browser.mjs
               QA_OUTPUT="$QA_OUTPUT/environment" node scripts/test-gakuro-island-studio-environment-browser.mjs
               QA_OUTPUT="$QA_OUTPUT/hero" node scripts/test-gakuro-island-studio-avatar-browser.mjs
+              ;;
+            wearable)
+              QA_OUTPUT="$QA_OUTPUT/pc" WEARABLE_CASE=ja node scripts/test-gakuro-island-wearable-design-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/touch" WEARABLE_CASE=en CIVIC_FALLBACK=1 node scripts/test-gakuro-island-wearable-design-browser.mjs
               ;;
             workshop)
               node scripts/test-gakuro-island-workshop-atmosphere-browser.mjs
