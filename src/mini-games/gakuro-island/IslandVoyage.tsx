@@ -61,7 +61,7 @@ export function IslandVoyage({avatar,lang,trip,hour,lowQuality,notice,onAction,o
  useEffect(()=>{
   root.current?.focus();
   const key=(e:KeyboardEvent)=>{if(e.altKey||e.ctrlKey||e.metaKey||document.hidden)return;const direction=dirs[e.code as keyof typeof dirs];
-   if(direction){e.preventDefault();commands.current.move(...direction);}
+   if(direction){e.preventDefault();commands.current.move(direction[0],direction[1]);}
    if(e.code==='KeyE'&&!e.repeat&&commands.current.near){e.preventDefault();commands.current.onAction({gather:commands.current.near.id});}
   };
   const timer=window.setInterval(()=>{const {x,z}=stick.current;if(document.hidden||Math.max(Math.abs(x),Math.abs(z))<.25)return;
