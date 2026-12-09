@@ -1,8 +1,8 @@
-import {EMPTY_DESIGN,validDesignPixels} from './islandDesignCanvasData';
+import {isBlankDesign,validDesignPixels} from './islandDesignCanvasData';
 
 export const MAX_PATH_INLAY_DESIGNS=24;
 export type PathInlays=readonly Readonly<{pixels:string;tiles:readonly string[]}>[];
-export const validPathInlay=(value:unknown):value is string=>validDesignPixels(value)&&value!==EMPTY_DESIGN;
+export const validPathInlay=(value:unknown):value is string=>validDesignPixels(value)&&!isBlankDesign(value);
 const byPixels=(a:{pixels:string},b:{pixels:string})=>a.pixels<b.pixels?-1:a.pixels>b.pixels?1:0;
 
 export function findPathInlay(inlays:PathInlays|undefined,id:string){
