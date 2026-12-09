@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 
 const output=process.env.RPG_CODE_LAB_QA||await mkdtemp(join(tmpdir(),'code-lab-xyz-hint-'));
 await mkdir(output,{recursive:true});
-const server=await createServer({logLevel:'error',optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime']},
+const server=await createServer({logLevel:'error',cacheDir:join(output,'vite'),optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','blockly/core','blockly/msg/ja','blockly/msg/en']},
   server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'code-lab-xyz-hint-qa',configureServer(v){
     v.middlewares.use('/code-lab-xyz-hint',async(req,res)=>{
       res.setHeader('Content-Type','text/html; charset=utf-8');
