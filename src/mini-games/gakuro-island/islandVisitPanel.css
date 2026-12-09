@@ -84,3 +84,11 @@
 .island-visit-exchange-compose button{background:#705d35;color:#fff}
 .island-visit-exchange li{background:#fff8e5;padding:.4rem;border-radius:6px}
 .island-visit-exchange li span{margin-top:.35rem}
+.island-visit-roster{border:1px solid #a6ba9f;background:#f8f8e9;border-radius:10px;padding:.52rem;margin:.52rem 0;color:#254334}
+.island-visit-roster p{margin:.1rem 0 .45rem;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.island-visit-roster p strong{background:#dbeaca;border-radius:30px;padding:.22rem .58rem}
+.island-visit-roster ul{padding:0;margin:0;gap:.22rem;list-style:none}
+.island-visit-roster li{display:flex;justify-content:space-between;align-items:center;gap:.28rem .45rem;flex-wrap:wrap;
+ border-radius:7px;background:#ededdb;padding:.24rem .33rem}
+.island-visit-roster li span{margin-inline-start:auto;gap:.22rem}
+.island-visit-roster button{min-height:44px}

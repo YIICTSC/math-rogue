@@ -46,7 +46,10 @@ try{
  assert.equal(verify(one.credential,Date.now())?.subject,one.subject);assert.equal(verify(two.credential,two.expiresAt),null);
 
  assert.equal((await run({...cfg,ISLAND_TRIAL_ENABLE:'1',ISLAND_TRIAL_ORIGIN:'http://test-island.example'}).exit).code,1);
- const good=run({...cfg,ISLAND_TRIAL_ENABLE:'1'});let timer;
+ for(const size of ['5','13','012','40']){
+  assert.equal((await run({...cfg,ISLAND_TRIAL_ENABLE:'1',ISLAND_TRIAL_PARTICIPANTS:size}).exit).code,1);
+ }
+ const good=run({...cfg,ISLAND_TRIAL_ENABLE:'1',ISLAND_TRIAL_PARTICIPANTS:'12'});let timer;
  try{
   await Promise.race([good.ready,good.exit.then(()=>{throw Error('trial launcher exited before listening');}),new Promise((_,no)=>{timer=setTimeout(()=>no(Error('not running')),4000);})]);
   const res=await fetch('http://127.0.0.1:'+port);assert.equal(res.status,404);

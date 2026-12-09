@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createIslandVisitPreview,type IslandVisitPreview} from './islandVisitPreview';
-import {readIslandVisitWire,visitRecord,VISIT_CODE,VISIT_SESSION} from './islandVisitWire';
+import {readIslandVisitWire,visitRecord,VISIT_CODE,VISIT_SESSION,VISIT_MAX_GUESTS,VISIT_TRIAL_MAX_GUESTS,readVisitTrialSize} from './islandVisitWire';
 import type {IslandWorld,Terrain} from './engine';
 import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './islandSharedGarden';
 import {canCookSupper,nextFishingAction,readSupperView,SUPPER_LIMIT,type SupperAction,type SupperView} from './islandSharedSupper';
@@ -22,14 +22,14 @@ const endpoint=trial?'wss://'+location.host+'/island-visit-trial':import.meta.en
 export const islandVisitDevAvailable=trial||/^ws:\/\/127\.0\.0\.1:\d{1,5}\/island-visit-dev$/.test(endpoint);
 const credentialShape=/^[A-Za-z0-9_-]{43,440}\.[A-Za-z0-9_-]{43}$/;
 type Status='idle'|'connecting'|'host'|'waiting'|'view'|'paused'|'offline'|'closed'|'denied';
-type Session={role:'host'|'guest';code:string;token:string;expiresAt:number};
+type Session={role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:number};
 type Seat={id:number;approved:boolean;connected:boolean;builder?:boolean};
 type GiftView={count:number;recipients:number[];offers:{id:number;peer:number;incoming:boolean}[]};
 function readGifts(value:unknown):GiftView|null{
  const d=visitRecord(value);
  const n=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=1000;
- if(!d||!n(d.count)||d.count>33||!Array.isArray(d.recipients)||d.recipients.length>3||!d.recipients.every(n)
-  ||!Array.isArray(d.offers)||d.offers.length>4)return null;
+ if(!d||!n(d.count)||d.count>33||!Array.isArray(d.recipients)||d.recipients.length>VISIT_TRIAL_MAX_GUESTS||!d.recipients.every(n)
+  ||!Array.isArray(d.offers)||d.offers.length>VISIT_TRIAL_MAX_GUESTS+1)return null;
  const offers:GiftView['offers']=[];
  for(const row of d.offers){const o=visitRecord(row);if(!o||!n(o.id)||!n(o.peer)||typeof o.incoming!=='boolean')return null;offers.push({id:o.id,peer:o.peer,incoming:o.incoming});}
  return {count:d.count,recipients:[...d.recipients],offers};
@@ -77,13 +77,13 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
     return;
    }
    if(d.type==='session'&&(d.role==='host'||d.role==='guest')&&typeof d.code==='string'&&VISIT_CODE.test(d.code)&&typeof d.token==='string'&&VISIT_SESSION.test(d.token)&&typeof d.expiresAt==='number'){
-    const next={role:d.role,code:d.code,token:d.token,expiresAt:d.expiresAt} as const;
+    const next={role:d.role,code:d.code,token:d.token,expiresAt:d.expiresAt,maxPlayers:trial?(readVisitTrialSize(d.maxPlayers)??4):4} as const;
     key.current=next;setSession(next);setState(d.role==='host'?'host':'waiting');
     if(d.role==='host'&&typeof d.recovery==='string'&&GARDEN_PROOF.test(d.recovery)){
      setRecovery(d.recovery);try{sessionStorage.setItem(recoveryKey,d.recovery);}catch{}
     }
    }
-   if(d.type==='roster'&&key.current?.role==='host'&&Array.isArray(d.guests))setRoster(d.guests.filter((x):x is Seat=>!!x&&Number.isSafeInteger(x.id)&&typeof x.approved==='boolean'&&typeof x.connected==='boolean').slice(0,3));
+   if(d.type==='roster'&&key.current?.role==='host'&&Array.isArray(d.guests))setRoster(d.guests.filter((x):x is Seat=>!!x&&Number.isSafeInteger(x.id)&&typeof x.approved==='boolean'&&typeof x.connected==='boolean').slice(0,trial?VISIT_TRIAL_MAX_GUESTS:VISIT_MAX_GUESTS));
    if(d.type==='view'&&key.current?.role==='guest'){
     const next=readIslandVisitWire(d.map);geometry.current=next;setMap(next);setState(next?'view':'denied');
    }
@@ -165,15 +165,18 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    </form></>}
   {state==='host'&&session&&<>
    <p><strong>{L('招待コード','Invite code','しょうたいコード')}: <output data-visit-code>{session.code}</output></strong></p>
+   <div className="island-visit-roster" data-visit-roster>
+   <p data-visit-seat-count={roster.length+1}>{L('参加枠','Room seats','さんかできる にんずう')} <strong>{roster.length+1}/{session.maxPlayers}</strong></p>
    <ul>{roster.map(p=><li key={p.id} data-visit-seat={p.id}>
     {L('訪問者','Guest','ほうもんしゃ')} {p.id} · {p.connected?(p.approved?L('見学中','Visiting','けんがくちゅう'):L('承認待ち','Awaiting approval','きょかまち')):L('再接続待ち','Waiting for reconnection','つなぎなおしを まっています')}
     <span>{!p.approved&&p.connected&&<button type="button" data-visit-approve onClick={()=>send({type:'approve',id:p.id})}>{L('承認','Approve','きょかする')}</button>}
-    {plaza&&p.approved&&<button type="button" data-visit-build-access={p.id} aria-pressed={p.builder===true} disabled={!p.connected}
+    {plaza&&p.approved&&<button type="button" data-visit-build-access={p.id} aria-pressed={p.builder===true} disabled={!p.connected&&!p.builder}
       onClick={()=>send({type:'build-access',id:p.id,allow:!p.builder})}>
       {p.builder?L('建築の許可を取り消す','Revoke build access','けんちくの きょかを とりけす'):L('建築を許可','Allow building','けんちくを きょかする')}
     </button>}
     <button type="button" data-visit-remove onClick={()=>send({type:'remove',id:p.id})}>{L('取り消す','Revoke','とりけす')}</button></span>
    </li>)}</ul>
+   </div>
    <button type="button" data-visit-close onClick={()=>send({type:'close'})}>{L('招待を終了','Close invitation','しょうたいを おわる')}</button>
   </>}
   {map&&state==='view'&&<svg data-visit-map aria-label={L('訪問先の地形','Visited island terrain','ほうもんさきの ちけい')} role="img" viewBox={`0 0 ${map.width} ${map.height}`} shapeRendering="crispEdges">

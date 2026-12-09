@@ -6,6 +6,12 @@ export const VISIT_SESSION=/^[A-Za-z0-9_-]{43}$/;
 export const VISIT_MAX_MS=15*60_000;
 export const VISIT_REJOIN_MS=45_000;
 export const VISIT_MAX_GUESTS=3;
+export const VISIT_TRIAL_SIZES=[4,8,10,12] as const;
+export type VisitTrialSize=typeof VISIT_TRIAL_SIZES[number];
+export const VISIT_TRIAL_MAX_GUESTS=11;
+export function readVisitTrialSize(v:unknown):VisitTrialSize|null{
+ return v===4||v===8||v===10||v===12?v:null;
+}
 export function visitRecord(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
 }

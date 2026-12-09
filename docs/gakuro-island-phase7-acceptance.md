@@ -84,3 +84,10 @@
 
 - `node scripts/test-gakuro-island-shared-exchange.mjs`：WSSで承認・本人別の残数、双方の原子的な更新、第三者の変更拒否、保存失敗・同じ操作の再送、見送り、期間切れ、参加取り消し、再起動後の復元。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_EXCHANGE_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで交換と贈答を承認、双方の残数、再接続・再開と個人セーブ不変。
+
+## 閉鎖試験の8・10・12人枠
+
+既定はホストを含めて4人のまま。閉鎖ステージの運用者が `ISLAND_TRIAL_PARTICIPANTS=8`（または `10`、`12`）を明示した場合だけ拡大する。通常の公開版・ループバック開発版・学校モードの上限を変更するものではない。人数はホストの承認画面に表示する。見学の許可が変わっていない参加者には最大サイズの地形を送り直さない。再接続や一時停止からの復帰時は、接続と承認を照合して復帰する。
+
+- `node scripts/test-gakuro-island-closed-trial-capacity.mjs`：8・10・12接続を各3回。満席時の追加要求、最大64×64地形の再送抑制、18回の競合（1回に全接続が同時操作して先着1件だけ）、再接続・再起動・招待の更新を独立したローカルWSS接続で確認。送受信量とローカル経過時間を報告する。実回線・実人数の同時プレイや教室の30〜40人運用の検査ではない。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_GROUP_UI_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチの2ブラウザ、検査用端末10接続、ホストの12枠の実表示・承認。

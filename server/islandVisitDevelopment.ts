@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
-import {VISIT_CODE,VISIT_REJOIN_MS,VISIT_MAX_MS,VISIT_SESSION,VISIT_MAX_GUESTS,readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
+import {VISIT_CODE,VISIT_REJOIN_MS,VISIT_MAX_MS,VISIT_SESSION,VISIT_MAX_GUESTS,readVisitTrialSize,type VisitTrialSize,readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import type {IslandVisitPreview} from '../src/mini-games/gakuro-island/islandVisitPreview';
 import {applyGardenCommand,gardenView,GARDEN_PROOF,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
 import {applySupperCommand,supperView,type SupperState} from '../src/mini-games/gakuro-island/islandSharedSupper';
@@ -14,7 +14,7 @@ import type {IslandGardenDevStore} from './islandGardenDevStore';
 import {createVisitPracticeGifts,type IslandVisitPracticeGifts} from './islandVisitPracticeGifts';
 import {createIslandVisitTrialGate,type IslandTrialAdmission} from './islandVisitTrialGate';
 
-type Participant={id:number;socket:WebSocket|null;token:string;absentUntil:number;approved:boolean;builder?:boolean;subject?:string};
+type Participant={id:number;socket:WebSocket|null;token:string;absentUntil:number;approved:boolean;visibility?:'view'|'waiting'|'paused';builder?:boolean;subject?:string};
 type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState;survey:SurveyState;album:AlbumState;build:BuildState;exchange:ExchangeState};exchangeDeadline?:number;exchangeVoided?:Set<number>;gifts?:IslandVisitPracticeGifts};
 type Connection={room:Room;member:Participant;role:'host'|'guest'};
 const newToken=()=>randomBytes(32).toString('base64url');
@@ -31,19 +31,21 @@ export function createIslandVisitDevService(origin:string,options:VisitOptions={
  return createIslandVisitService(origin,options);
 }
 /** Deliberately separate listener. Only a configured HTTPS origin and issued trial credentials are allowed. */
-export function createIslandVisitStagingService(origin:string,secret:Uint8Array,options:VisitOptions&{gardenStore:IslandGardenDevStore}){
+export function createIslandVisitStagingService(origin:string,secret:Uint8Array,options:VisitOptions&{gardenStore:IslandGardenDevStore;maxPlayers?:VisitTrialSize}){
  const verify=createIslandVisitTrialGate(origin,secret);
  if(!options.gardenStore)throw Error('An isolated trial store is required');
- return createIslandVisitService(origin,options,verify);
+ const cap=options.maxPlayers===undefined?4:readVisitTrialSize(options.maxPlayers);
+ if(!cap)throw Error('Invalid closed trial room size');
+ return createIslandVisitService(origin,options,verify,cap-1);
 }
-function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_MS,rejoinMs=VISIT_REJOIN_MS,gardenStore}:VisitOptions,verify?:ReturnType<typeof createIslandVisitTrialGate>){
+function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_MS,rejoinMs=VISIT_REJOIN_MS,gardenStore}:VisitOptions,verify?:ReturnType<typeof createIslandVisitTrialGate>,maxGuests=VISIT_MAX_GUESTS){
  if(!Number.isSafeInteger(roomMs)||roomMs<1||roomMs>VISIT_MAX_MS||!Number.isSafeInteger(rejoinMs)||rejoinMs<1||rejoinMs>VISIT_REJOIN_MS)throw Error('Invalid visit lifetime');
  const rooms=new Map<string,Room>();
  const server=createServer((_req,res)=>{res.writeHead(404).end();});
  const ws=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:49_152});
  const active=(room:Room,p:Participant)=>room.host===p||room.guests.get(p.id)===p;
  function issue(room:Room,p:Participant,role:Connection['role'],recovery?:string){
-  send(p.socket,{type:'session',role,code:room.code,token:p.token,expiresAt:room.until,...(role==='host'&&recovery?{recovery}:{})});
+  send(p.socket,{type:'session',role,code:room.code,token:p.token,expiresAt:room.until,maxPlayers:maxGuests+1,...(role==='host'&&recovery?{recovery}:{})});
  }
  function publishGarden(room:Room){
   if(!room.garden||room.host.socket?.readyState!==WebSocket.OPEN)return;
@@ -104,9 +106,11 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
  }
  function status(room:Room){
   send(room.host.socket,{type:'roster',guests:[...room.guests.values()].map(({id,approved,builder,socket})=>({id,approved,builder:builder===true,connected:Boolean(socket)}))});
-  for(const p of room.guests.values())send(p.socket,room.host.socket
-    ?p.approved?{type:'view',map:room.map}:{type:'waiting'}
-    :{type:'paused'});
+  for(const p of room.guests.values())if(p.socket?.readyState===WebSocket.OPEN){
+   const visibility=room.host.socket?.readyState!==WebSocket.OPEN?'paused':p.approved?'view':'waiting';
+   if(visibility==='view'&&p.visibility===visibility)continue;
+   p.visibility=visibility;send(p.socket,visibility==='view'?{type:visibility,map:room.map}:{type:visibility});
+  }
   publishGarden(room);publishSupper(room);publishSurvey(room);publishAlbum(room);publishBuild(room);publishExchange(room);publishGifts(room);
  }
  function goodbye(p:Participant){
@@ -137,7 +141,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   let credentialTimer:ReturnType<typeof setTimeout>|undefined;
   const timer=setTimeout(()=>{if(!current)socket.close(1008);},10000);timer.unref();
   function attach(room:Room,member:Participant,role:Connection['role'],recovery?:string){
-   current={room,member,role};member.socket=socket;member.absentUntil=0;clearTimeout(timer);issue(room,member,role,recovery);
+   current={room,member,role};member.socket=socket;member.visibility=undefined;member.absentUntil=0;clearTimeout(timer);issue(room,member,role,recovery);
    if(role==='host'&&room.garden)send(socket,{type:'album-map',map:room.map});
    status(room);
   }
@@ -183,7 +187,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
      rooms.set(code,room);attach(room,host,'host',recovery);return;
     }
     const room=typeof data.code==='string'&&VISIT_CODE.test(data.code)?rooms.get(data.code):null;
-    if(room&&data.type==='request'&&room.host.socket&&room.guests.size<VISIT_MAX_GUESTS&&room.sequence<1000
+    if(room&&data.type==='request'&&room.host.socket&&room.guests.size<maxGuests&&room.sequence<1000
      &&(!admission||![room.host,...room.guests.values()].some(p=>p.subject===admission?.subject))){
      const guest={id:++room.sequence,token:newToken(),socket,approved:false,absentUntil:0,subject:admission?.subject};
      room.guests.set(guest.id,guest);attach(room,guest,'guest');return;

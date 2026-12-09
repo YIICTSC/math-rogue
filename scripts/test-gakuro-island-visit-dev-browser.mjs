@@ -9,11 +9,14 @@ import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {WebSocket as NodeSocket} from 'ws';
 const work=await mkdtemp(join(tmpdir(),'island-visit-dev-'));
 const output=process.env.QA_OUTPUT||work;
 await mkdir(output,{recursive:true});
 const compiled=await mkdtemp(join(process.cwd(),'.island-visit-browser-'));
 const trialProof=process.env.ISLAND_VISIT_TLS_PROOF==='1';
+const groupProof=trialProof&&process.env.ISLAND_VISIT_GROUP_UI_PROOF==='1';
+const synthetic=[];
 const exchangeProof=trialProof&&process.env.ISLAND_VISIT_EXCHANGE_PROOF==='1';
 const buildProof=trialProof&&process.env.ISLAND_VISIT_BUILD_PROOF==='1';
 const albumProof=trialProof&&process.env.ISLAND_VISIT_ALBUM_PROOF==='1';
@@ -26,7 +29,7 @@ const port=lease.address().port;await new Promise(r=>lease.close(r));
 const origin=(trialProof?'https':'http')+'://127.0.0.1:'+port;
 const store=gardenProof?createIslandGardenDevStore(join(work,'garden')):undefined;
 const secret=trialProof?randomBytes(32):null;
-const service=trialProof?createIslandVisitStagingService(origin,secret,{gardenStore:store}):createIslandVisitDevService(origin,{gardenStore:store});
+const service=trialProof?createIslandVisitStagingService(origin,secret,{gardenStore:store,maxPlayers:groupProof?12:4}):createIslandVisitDevService(origin,{gardenStore:store});
 const internalPort=await service.listen();
 const ep=trialProof?origin.replace('https:','wss:')+'/island-visit-trial':'ws://127.0.0.1:'+internalPort+'/island-visit-dev';
 let httpsOptions,spki;
@@ -295,6 +298,30 @@ try{
   console.log('PASS consensual trial gift transfer, declined item refunded, reconnect retained the balance; new session starts with fresh trial stock.');
   console.log('PASS two-screen shared practice garden: sow → water by guest → harvest, reopen with a fresh invitation, revocation.');
  }
+ if(groupProof){
+  const code=await h('[data-visit-code]').textContent();
+  for(let id=2;id<=11;id++){
+   const ws=new NodeSocket(ep,{origin,ca:httpsOptions.cert});synthetic.push(ws);
+   let waiting=false;
+   ws.on('message',data=>{
+    const msg=JSON.parse(data.toString());
+    if(msg.type==='authenticated')ws.send(JSON.stringify({type:'request',code}));
+    if(msg.type==='waiting')waiting=true;
+   });
+   await new Promise((resolve,reject)=>{ws.once('open',resolve);ws.once('error',reject);});
+   ws.send(JSON.stringify({type:'authenticate',credential:credential()}));
+   const seat=h(`[data-visit-seat="${id}"]`);
+   await seat.waitFor();
+   await host.hit(seat.locator('[data-visit-approve]'));
+   assert(waiting);
+  }
+  await h('[data-visit-seat-count="12"]').waitFor();
+  assert.match(await h('[data-visit-seat-count]').innerText(),/12\/12/);
+  assert.equal(await h('[data-visit-seat]').count(),11);
+  await h('[data-visit-seat-count]').scrollIntoViewIfNeeded();
+  await h('[data-visit-roster]').screenshot({path:join(output,'island-closed-room-capacity.png')});
+  console.log('PASS real desktop and touch clients with ten signed synthetic clients; all twelve seats appear in the host UI.');
+ }
  if(trialProof){
   for(const [peer,token] of [[host,hCred],[guest,gCred]]){
    assert(peer.authCount()>=3,'Every new socket must authenticate');
@@ -305,4 +332,4 @@ try{
  }
  assert.deepEqual(await host.read(),hostSave);assert.deepEqual(await guest.read(),guestSave);assert.deepEqual(errors,[]);
  console.log('PASS real Island UI desktop JA + independent touch EN; explicit host consent, no map before approval, terrain, both reconnects, revoke and unchanged saves. '+output);
-}finally{await b?.close();await vite?.close();await service.close();await rm(compiled,{recursive:true,force:true});}
+}finally{for(const ws of synthetic)ws.terminate();await b?.close();await vite?.close();await service.close();await rm(compiled,{recursive:true,force:true});}
