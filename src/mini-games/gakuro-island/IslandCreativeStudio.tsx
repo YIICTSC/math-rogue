@@ -212,7 +212,7 @@ export function IslandCreativeStudio({lang,onClose}:{lang:Lang;onClose:()=>void}
     <WorkshopCoedit lang={lang} island={island} Map={WorkshopMap} labels={t} canCopy={save.islands.length<ISLAND_LIMIT}
       onCopy={(result,name)=>{const next=forkIsland(save,result,name);if(next!==save){choose(next);setNotice(L('別の島に複製しました。残すにはアトリエを保存してください。','Copied as a separate island. Save the workshop to keep it.','べつの しまに うつしたよ。のこすには ほぞんしてね。'));}}}/>
   </Suspense></div>}
-  {tab==='preview'&&island&&<div inert={Boolean(confirm)}><Suspense fallback={<p role="status">{L('3Dの島を準備中…','Loading the 3D island…','3Dの しまの じゅんびちゅう…')}</p>}><WorkshopPreview key={island.id} island={island} lang={lang} onBack={()=>setTab('build')}/></Suspense></div>}
+  {tab==='preview'&&island&&<div inert={Boolean(confirm)}><Suspense fallback={<p role="status">{L('3Dの島を準備中…','Loading the 3D island…','3Dの しまの じゅんびちゅう…')}</p>}><WorkshopPreview key={island.id} island={island} lang={lang} onBack={()=>setTab('build')} onAtmosphere={changes=>amend({...island,...changes})}/></Suspense></div>}
   {tab==='exchange'&&save&&<section className="workshop-exchange" inert={Boolean(confirm)}>
    <h3>{L('島案ファイルの受け渡し','Exchange island plans','あんの やりとり')}</h3>
    <p>{L('ファイルを手動で渡し、別の島として編集を引き継げます。同時編集ではありません。','Send a file so someone else can edit a separate copy. This is not live editing.','ファイルを わたすと、べつの しまに うつせるよ。どうじ へんしゅうでは ないよ。')}</p>
