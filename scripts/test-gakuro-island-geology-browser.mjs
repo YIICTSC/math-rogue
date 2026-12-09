@@ -18,7 +18,7 @@ try{
    res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
   });}}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=1']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test',key='gakuro-island-save-v1';
  const langs=[
   {lang:'ja',width:1200,height:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,work:'工作台を開く',fail:'料理もコインも変えていません'},
@@ -33,7 +33,7 @@ try{
   const page=await context.newPage(),errors=[];
   if(process.env.ISLAND_HERO_ASSETS)await routeCivicHero(page,'magic-minato');
   page.setDefaultTimeout(26000);page.on('pageerror',e=>errors.push(e.message));
-  const act=loc=>spec.lang==='ja'?loc.click():loc.tap();
+  const act=(loc, options)=>spec.lang==='ja'?loc.click(options):loc.tap(options);
   const time=new Date(2026,11,5,11).valueOf(),payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   try{
    await page.clock.setFixedTime(time);
@@ -63,7 +63,10 @@ try{
    const gallery=page.locator('[data-island-geology]');
    const enterGallery=async()=>{
     await act(page.locator('[data-island-facility-entry=facility-museum]'));
-    await act(page.locator('[data-museum-geology-open]'));await gallery.waitFor();
+    // Leaving the hall starts a fresh WebGL scene. Allow a software WebGL
+    // runner the same startup budget as the other museum exhibits.
+    await act(page.locator('[data-museum-geology-open]'),{timeout:45000});
+    await gallery.waitFor();
    };
    const open=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
