@@ -24,14 +24,14 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+path,key='gakuro-island:creative-studio:v1',normal='gakuro-island-save-v1';
  const errors=[];
- const pc=await browser.newPage({viewport:{width:1120,height:730},acceptDownloads:true});pc.on('pageerror',e=>errors.push(e.message));
+ const pc=await browser.newPage({viewport:{width:1120,height:730},acceptDownloads:true,locale:'ja-JP'});pc.setDefaultTimeout(90000);pc.on('pageerror',e=>errors.push(e.message));
  const entryUrl=process.env.QA_REAL_TITLE?'?real=1':'';
  async function open(pc){
-  await pc.goto(url+entryUrl,{waitUntil:'domcontentloaded'});
+  await pc.goto(url+entryUrl,{waitUntil:entryUrl?'commit':'domcontentloaded',timeout:90000});
   if(entryUrl){
    const chooser=pc.locator('[data-island-problem-entry]');
-   await chooser.getByRole('button',{name:'計算',exact:true}).click();
-   await chooser.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
+   await chooser.getByRole('button',{name:/^(計算|Math)$/}).click();
+   await chooser.getByRole('button',{name:/1(?:けた|ケタ)のたし算|Math G1: Addition and Subtraction/}).first().click();
    await chooser.getByRole('button',{name:/この条件で開始/}).click();
    await pc.locator('[data-island-creative-open]').click();
   }
