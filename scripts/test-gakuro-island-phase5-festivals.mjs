@@ -4,7 +4,7 @@ const loader=await createServer({configFile:false,appType:'custom',publicDir:fal
  optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null}});
 try{
  const base='/src/mini-games/gakuro-island/';
- const [e,h,f,m,r,v,harbor,nature]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarborRules.ts','islandFestivalNatureRules.ts']
+ const [e,h,f,m,r,v,harbor,nature,daily]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarborRules.ts','islandFestivalNatureRules.ts','islandFestivalDailyRules.ts']
    .map(path=>loader.ssrLoadModule(base+path)));
  const now=new Date(2026,7,5,10,0).getTime();
  const world=e.createIsland({seed:'ribbon-river',name:'季節の島',playerName:'旅人',mode:'real'},now);
@@ -85,5 +85,31 @@ try{
  }
  assert.equal(m.festivalFurnitureFor('spring-flowers'),'festivalSpringPlanter');
  assert.equal(m.festivalFurnitureFor('snow'),'festivalSnowFriend');
- console.log('PASS 35 events, one stamp, replay, four 8-bar scores, eight home furnishings and activity-specific summer and daily games, wear persistence, visitor schedule');
+ for(const day of [0,1,2,3,4,16,74,20965]){
+  const way=daily.harborWay(day),proven=day%2?[12,13,14,10,6,5,1,2,3]:[12,13,14,15,11,7,6,2,3];
+  const cases=[
+   ['birthday',daily.birthdayGift(day)],['anniversary',daily.anniversaryAlbum(day)],
+   ['traveling-merchant',daily.merchantShelf(day).solution],['wayfarer',proven],['clean-up',daily.cleanupKinds(day)],
+   ['exercise',daily.exerciseMoves(day)],['ensemble',daily.ensembleScore(day)],
+  ];
+  assert(!daily.canStepWay(3,4,way.blocked),'rows must not wrap');
+  assert(!daily.matchesDailyFestival('wayfarer',day,[12,3]),'no warp');
+  assert(!daily.matchesDailyFestival('wayfarer',day,[...proven.slice(0,-1),proven.at(-2),3]),'no duplicating visits');
+  for(const [id,moves] of cases){
+   assert(daily.matchesDailyFestival(id,day,moves),id);
+   assert(!daily.matchesDailyFestival(id,day,moves.slice(1)));
+   const once=f.scoreFestival(undefined,id,day,moves);assert.equal(once.code,'recorded');
+   assert.equal(f.scoreFestival(once.ledger,id,day,moves).code,'replayed');
+  }
+ }
+ const birthday={...world,clockMinutes:new Date(2026,5,18,12).getTime()/60000};
+ assert.equal(f.festivalDate(birthday).birthdayIndex,1);
+ assert(f.festivalIsLive(f.FESTIVALS.find(e=>e.id==='birthday'),f.festivalDate(birthday)));
+ assert.equal(f.festivalDate({...birthday,clockMinutes:birthday.clockMinutes+1440}).birthday,false);
+ const anniversary={...world,clockMinutes:new Date(2027,7,5,12).getTime()/60000};
+ assert(f.festivalDate(anniversary).anniversary);
+ assert(!f.festivalDate(world).anniversary);
+ assert.equal(m.festivalFurnitureFor('birthday'),'festivalBirthdayGift');
+ assert.equal(m.festivalFurnitureFor('anniversary'),'festivalMemoryAlbum');
+ console.log('PASS 35 events, one stamp, replay, four 8-bar scores, ten home furnishings and activity-specific summer and daily games, wear persistence, visitor schedule');
 }finally{await loader.close();}

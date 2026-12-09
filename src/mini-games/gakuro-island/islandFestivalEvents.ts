@@ -1,3 +1,4 @@
+import {isDailyFestival,matchesDailyFestival} from './islandFestivalDailyRules';
 import {isNatureFestival,matchesNatureFestival} from './islandFestivalNatureRules';
 import {isHarborChallenge,matchesHarborChallenge} from './islandFestivalHarborRules';
 export type W=readonly [string,string,string];
@@ -66,11 +67,12 @@ export function festivalDate(s:FestivalDateSource){
  if(s.mode==='play'){
   const day=Math.floor(time/1440);
   return {month:(Math.floor(day%28*12/28)+2)%12+1,day,weekday:day%7,hour:Math.floor(time%1440/60),
-   birthday:day%7===3,anniversary:day>=28&&day%28===0};
+   birthday:day%7===3,birthdayIndex:Math.floor(day%28/7),anniversary:day>=28&&day%28===0};
  }
  const d=new Date(time*60000),founded=new Date(s.createdAt*60000),month=d.getMonth()+1,date=d.getDate();
- return {month,weekday:d.getDay(),hour:d.getHours(),day:Math.floor(Date.UTC(d.getFullYear(),month-1,date)/86400000),
-  birthday:['3-12','6-18','9-22','12-11'].includes(month+'-'+date),
+ const birthdayIndex=['3-12','6-18','9-22','12-11'].indexOf(month+'-'+date);
+ return {month,weekday:d.getDay(),hour:d.getHours(),birthdayIndex:birthdayIndex<0?undefined:birthdayIndex,day:Math.floor(Date.UTC(d.getFullYear(),month-1,date)/86400000),
+  birthday:birthdayIndex>=0,
   anniversary:d.getFullYear()>founded.getFullYear()&&d.getMonth()===founded.getMonth()&&date===founded.getDate()};
 }
 export function festivalIsLive(e:Festival,d:ReturnType<typeof festivalDate>){
@@ -89,7 +91,7 @@ export function scoreFestival(raw:unknown,id:string,variant:number,moves:readonl
  const e=FESTIVALS.find(row=>row.id===id),ledger=parseFestivalLedger(raw);
  if(!e||!Number.isSafeInteger(variant)||variant<0||variant>100000)return {code:'stale'} as const;
  const p=festivalPattern(e,variant);
- const correct=isHarborChallenge(id)?matchesHarborChallenge(id,variant,moves):isNatureFestival(id)?matchesNatureFestival(id,variant,moves):p.length===moves.length&&p.every((a,i)=>moves[i]===a);
+ const correct=isHarborChallenge(id)?matchesHarborChallenge(id,variant,moves):isNatureFestival(id)?matchesNatureFestival(id,variant,moves):isDailyFestival(id)?matchesDailyFestival(id,variant,moves):p.length===moves.length&&p.every((a,i)=>moves[i]===a);
  if(!correct)return {code:'retry'} as const;
  if(ledger?.stamps.includes(id))return {code:'replayed'} as const;
  return {code:'recorded',ledger:parseFestivalLedger({version:1,stamps:[...ledger?.stamps??[],id],wear:ledger?.wear})!} as const;
