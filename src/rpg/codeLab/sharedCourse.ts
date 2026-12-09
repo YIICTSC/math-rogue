@@ -5,6 +5,8 @@ import { sandboxHost } from '../sandboxAccess';
 import { gridCell, labDistance, sameCell, type LabPosition } from './program';
 import { canUseCodeLab, labPlayerPosition, type LabGame, type LabGameNpc } from './worldApi';
 
+/** Shared by solo, Peer host and dedicated server. Gameplay starts after the intro. */
+export const LAB_COURSE_OPENING_MS=6600;
 type Mode='race'|'coop';
 type Entry={hits:number[];finishedAt?:number;dialogue?:number};
 export interface SharedLabCourse {
@@ -15,6 +17,8 @@ export interface SharedLabCourse {
   mode:Mode;
   phase:'lobby'|'running'|'finished';
   duration:number;
+  openingAt?:number;
+  startsAt?:number;
   endsAt?:number;
   targets:LabGame['targets'];
   goal?:LabPosition;
@@ -23,14 +27,20 @@ export interface SharedLabCourse {
   players:Record<string,Entry>;
   won?:boolean;
 }
-export type LabCourseAction={command:'course-publish';title:string;mode:Mode} |
+export type LabCourseAction={command:'course-sample';sample:'race'|'coop';solo:boolean;language:0|1|2} |
+  {command:'course-publish';title:string;mode:Mode} |
   {command:'course-join'|'course-leave'|'course-start'|'course-close';course:string} |
   {command:'course-talk';course:string;npc:number};
 
 const playerInCourse=(course:SharedLabCourse,id:string)=>Object.hasOwn(course.players,id)?course.players[id]:undefined;
 
-export function nearbyCourseNpc(world:World,p:Adventurer,course:SharedLabCourse) {
-  if(p.realm?.id!==course.realm||course.phase!=='running'||!playerInCourse(course,p.id))return -1;
+export function isCourseOpening(course:SharedLabCourse|undefined,id:string,realm:World['dimensionId'],now=Date.now()):boolean {
+  return !!course&&course.phase==='running'&&course.realm===realm&&!!playerInCourse(course,id)&&
+    typeof course.startsAt==='number'&&now<course.startsAt;
+}
+
+export function nearbyCourseNpc(world:World,p:Adventurer,course:SharedLabCourse,now=Date.now()) {
+  if(p.realm?.id!==course.realm||course.phase!=='running'||!playerInCourse(course,p.id)||isCourseOpening(course,p.id,p.realm?.id,now))return -1;
   const pos=labPlayerPosition(realmView(world,course.realm),p);
   return course.npcs?.findIndex(npc=>Math.abs(npc.cell.y-pos.y)<1.5&&labDistance(npc.cell,pos)<=2.1)??-1;
 }
@@ -46,6 +56,7 @@ export function applyLabCourse(world:World,p:Adventurer,action:LabCourseAction,n
       goal:game.goal&&{...game.goal},npcs:game.npcs&&structuredClone(game.npcs),
       required:Math.min(game.requiredScore??game.targets.length,game.targets.length),players:{}};
   }else {
+    if(action.command==='course-sample')return false;
     if(!course||course.id!==action.course)return false;
     const canManage=course.owner===p.id||sandboxHost(world,p.id);
     if(action.command==='course-close'){
@@ -58,12 +69,13 @@ export function applyLabCourse(world:World,p:Adventurer,action:LabCourseAction,n
       if(world.codeLabClass?.paused||p.realm?.id!==course.realm||!canUseCodeLab(world,p))return false;
       if(action.command==='course-start'){
         if(!canManage||course.phase!=='lobby'||!Object.keys(course.players).length)return false;
-        course.phase='running';course.endsAt=now+course.duration*1000;
+        course.phase='running';course.openingAt=now;course.startsAt=now+LAB_COURSE_OPENING_MS;
+        course.endsAt=course.startsAt+course.duration*1000;
       }else if(action.command==='course-join'){
         if(course.phase!=='lobby'||playerInCourse(course,p.id)||Object.keys(course.players).length>=40)return false;
         course.players[p.id]={hits:[]};
       }else if(action.command==='course-talk'){
-        if(!Number.isInteger(action.npc)||action.npc<0||action.npc!==nearbyCourseNpc(world,p,course))return false;
+        if(!Number.isInteger(action.npc)||action.npc<0||action.npc!==nearbyCourseNpc(world,p,course,now))return false;
         course.players[p.id].dialogue=action.npc;
       }
     }
@@ -77,8 +89,8 @@ export function courseHits(course:SharedLabCourse,id:string) {
   return [...new Set(Object.values(course.players).flatMap(row=>row.hits))];
 }
 
-export function courseGame(course:SharedLabCourse|undefined,id:string,realm:World['dimensionId']):LabGame|undefined {
-  if(!course||course.realm!==realm||course.phase!=='running'||!playerInCourse(course,id)||course.players[id].finishedAt)return;
+export function courseGame(course:SharedLabCourse|undefined,id:string,realm:World['dimensionId'],now=Date.now()):LabGame|undefined {
+  if(!course||course.realm!==realm||course.phase!=='running'||!playerInCourse(course,id)||course.players[id].finishedAt||isCourseOpening(course,id,realm,now))return;
   const hits=courseHits(course,id);
   return {endsAt:course.endsAt??0,score:hits.length,outcome:'',npcs:course.npcs,goal:course.goal,
     targets:course.targets.map((target,index)=>hits.includes(index)?{...target,collected:true}:target)};
@@ -93,7 +105,7 @@ export function removeCoursePlayer(world:World,id:string) {
 
 export function advanceLabCourse(world:World,now:number,onReach:(id:string,key:string,cell:LabPosition)=>void) {
   const course=world.codeLabCourse;
-  if(!course||course.phase!=='running')return;
+  if(!course||course.phase!=='running'||(course.startsAt??0)>now)return;
   if(now>=(course.endsAt??0)){
     course.phase='finished';
     world.revision++;

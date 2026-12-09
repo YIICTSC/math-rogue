@@ -1,3 +1,4 @@
+import {EarthCourseSamplePanel} from './EarthCourseSamplePanel';
 import {toWorldXYZ} from './worldAxes';
 import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -99,6 +100,7 @@ interface Props {
   world: World;
   selfId: string;
   peerRoom: boolean;
+  sharedGameRoom?: boolean;
   roomAcceptsSubmissions: boolean;
   report?: CodeLabReport;
   initialAssignment?: string;
@@ -114,7 +116,7 @@ function download(value:unknown,name:string) {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsSubmissions,report,send,renderWorld,onClose,initialAssignment}:Props) {
+export default function CodeLab({languageMode,world,selfId,peerRoom,sharedGameRoom=peerRoom,roomAcceptsSubmissions,report,send,renderWorld,onClose,initialAssignment}:Props) {
   const language=labLanguage(languageMode), l=(words:LabWords)=>labText(words,language), t=(ja:string,en:string,kana:string)=>l(label(ja,en,kana));
   const prefs=useRpgPreferences();
   const taskForRoom=world.codeLabClass?.assignment;
@@ -870,6 +872,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
           {LAB_SAMPLES.map((sample,index)=><li key={sample.id}><button onClick={()=>loadSample(index)}><Blocks size={16}/>{l(sample.name)}</button></li>)}
         </ul>}
         {toolbar==='course'&&<section className="code-lab-assignment">
+          <EarthCourseSamplePanel world={world} selfId={selfId} online={sharedGameRoom} t={t} send={send} onClose={onClose}/>
           <p>{t('ゲーム開始ブロックと目標物またはゴールを組み合わせ、ワールドで実行すると公開できます。',
             'Run Game start and add targets or a goal in the live world to make a course.',
             'ゲームを はじめる ブロックに、もくひょうか ゴールを つなごう。せかいで うごかすと こうかい できるよ。')}</p>

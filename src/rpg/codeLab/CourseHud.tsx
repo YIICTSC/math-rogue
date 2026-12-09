@@ -1,19 +1,32 @@
-import React from 'react';
+import React, {useEffect,useState} from 'react';
+import CourseOpening,{type OpeningCourse} from './CourseOpening';
 import type { Adventurer, World } from '../engine';
 import { sandboxHost } from '../sandboxAccess';
 import type { LabAction } from './authority';
-import { courseHits, nearbyCourseNpc, type SharedLabCourse } from './sharedCourse';
+import { courseHits, nearbyCourseNpc } from './sharedCourse';
 
 export default function CourseHud({world,player,course,now,t,send}:{
-  world:World;player:Adventurer;course:SharedLabCourse;now:number;
+  world:World;player:Adventurer;course:OpeningCourse;now:number;
   t:(ja:string,en:string,kana:string)=>string;send:(action:LabAction)=>void;
 }) {
   const active=player.realm?.id===course.realm, id=player.id, entered=Object.hasOwn(course.players,id);
+  const start=course.startsAt, opening=course.openingAt;
+  const track=active&&entered&&course.phase==='running'&&typeof opening==='number'&&typeof start==='number'&&opening<start;
+  const [tick,setTick]=useState(Date.now);
+  useEffect(()=>{
+    if(!track||!start||Date.now()>=start)return;
+    const timer=window.setInterval(()=>{
+      const time=Date.now();setTick(time);if(time>=start)window.clearInterval(timer);
+    },50);
+    return ()=>window.clearInterval(timer);
+  },[track,start]);
+  const wall=Math.max(now,tick,Date.now());
+  if(track&&start!==undefined&&wall<start)return <CourseOpening course={course} world={world} now={wall} t={t} viewer={id}/>;
   const manage=course.owner===id||sandboxHost(world,id);
   const roster=Object.entries(course.players);
   const npcIndex=active?nearbyCourseNpc(world,player,course):-1;
   const npc=course.npcs?.[npcIndex], dialogue=npc&&course.players[id]?.dialogue===npcIndex;
-  const seconds=Math.max(0,Math.ceil(((course.endsAt??now)-now)/1000));
+  const seconds=Math.max(0,Math.ceil(((course.endsAt??now)-(track?wall:now))/1000));
   const score=courseHits(course,id).length;
   const mode=course.mode==='coop'?t('協力','Co-op','きょうりょく'):t('対戦','Race','たいせん');
   const results=roster.slice().sort(([,a],[,b])=>(a.finishedAt??Infinity)-(b.finishedAt??Infinity)||b.hits.length-a.hits.length);
@@ -30,7 +43,7 @@ export default function CourseHud({world,player,course,now,t,send}:{
         {results.map(([id,row])=><li key={id}><span data-allow-japanese translate="no">
           {world.players[id]?.name??t('退室した参加者','Player left','へやを でた ひと')}
           </span> · ★ {row.hits.length}
-          {row.finishedAt?(' · '+Math.max(0,Math.round((row.finishedAt-(course.endsAt!-course.duration*1000))/1000))+' s'):''}</li>)}
+          {row.finishedAt?(' · '+Math.max(0,Math.round((row.finishedAt-(start??course.endsAt!-course.duration*1000))/1000))+' s'):''}</li>)}
       </ol>}
       <div>
         {course.phase==='lobby'&&active&&!entered&&<button disabled={world.codeLabClass?.paused}

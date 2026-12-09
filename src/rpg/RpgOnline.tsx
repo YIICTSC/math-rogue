@@ -8,7 +8,7 @@ import {codeLabKey} from './codeLab/program';
 import {canUseCodeLab} from './codeLab/worldApi';
 import {WorldLabChat} from './codeLab/WorldLabChat';
 import CourseHud from './codeLab/CourseHud';
-import {courseGame} from './codeLab/sharedCourse';
+import {courseGame,isCourseOpening} from './codeLab/sharedCourse';
 import { useMachineNotes } from './useMachineNotes';
 import MenuSelection from './MenuSelection';
 import { multiTouchAction } from '../utils/multiTouchAction';
@@ -321,7 +321,15 @@ export default function RpgOnline({
   const watched = spectating ? sharedWorld?.players[spectators.target || ''] : me;
   const viewedWorld=spectating&&sharedWorld&&watched?realmView(sharedWorld,watched.realm?.id):world;
   const course=sharedWorld?.codeLabCourse;
-  const coursePreview=useMemo(()=>courseGame(course,selfId,dimension),[course,sharedWorld?.revision,selfId,dimension]);
+  const courseIntro=isCourseOpening(course,selfId,dimension,clockNow);
+  if(courseIntro)latest.current.active=false;
+  const coursePreview=useMemo(()=>courseGame(course,selfId,dimension,clockNow),[course,sharedWorld?.revision,selfId,dimension,clockNow]);
+  useEffect(()=>{
+    if(!courseIntro)return;
+    destination.current=null;walkingRoute.current=[];
+    closeLabChat();
+    if(labOpen)setLabOpen(false);
+  },[courseIntro,labOpen]);
   const personalGame=course?.owner===selfId?undefined:labReport?.game;
   const rankedMembers = members.filter(p => !p.spectator);
   const remainingSeconds = world&&world.timeLimitMinutes>0
@@ -356,9 +364,9 @@ export default function RpgOnline({
     soloStarted.current=false;
   }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    const timer = window.setInterval(() => setClockNow(Date.now()), courseIntro?100:1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [courseIntro]);
   const voiceTheme = hero?.voice.theme ?? previewTheme;
   const voiceHeroId = hero?.voice.heroId ?? (previewTheme === 'magic' ? player.magicProtagonistId || player.id : player.id);
   const voiceKey = `${hero ? 'original-hero:' : ''}${voiceTheme}:${voiceHeroId}`;
@@ -783,7 +791,7 @@ export default function RpgOnline({
     world?.creative?L('クリエイトモード','Create Mode','クリエイトモード'):trans('木漏れ日のフロンティア',languageMode));
   useMachineNotes(world,selfId,active&&!interactionBlocked&&!me?.nativeScene);
   useRpgMusic(active&&!interactionBlocked&&!me?.nativeScene?musicScene:null,world?.ended?40:10,homeRoom?'home':!world||!world.started?'setup':'map',homeMusic(homeRoom));
-  const labVisible=labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator;
+  const labVisible=labOpen&&!courseIntro&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator;
   useCodeLabMusic(!!labVisible);
   if(resumeSave?.earthOnline&&!world)return <div className="rpg-solo-loading" role="status">{L('地球ワールドの接続','Earth World connection','ちきゅうワールドのせつぞく')} {error&&trans(error,languageMode)}<button onClick={()=>{room.current?.close();(onTitle??onClose)();}}>{L('戻る','Back','もどる')}</button></div>;
   if(intent==='practice'&&!world)return <div className="rpg-solo-loading" role="status">{trans(error||'保存データを確認中…',languageMode)}{error&&<button onClick={()=>{soloStarted.current=false;void start('practice');}}>{trans('もう一度試す',languageMode)}</button>}</div>;
@@ -810,7 +818,7 @@ export default function RpgOnline({
       {labVisible&&createPortal(
         <Suspense fallback={<div className="rpg-solo-loading" role="status" onClick={closeLab}>Code Lab…</div>}>
           <CodeLabEditor languageMode={languageMode} selfId={selfId} world={sharedWorld}
-            peerRoom={!!room.current?.code&&room.current.transport==='host'}
+            peerRoom={!!room.current?.code&&room.current.transport==='host'} sharedGameRoom={!!room.current?.code}
             roomAcceptsSubmissions={room.current?.transport==='server'||canReceiveLabSubmissions(sharedWorld)}
             report={labReport} send={action=>room.current?.send(action)} onClose={closeLab} initialAssignment={codeLabAssignment}
             renderWorld={(root,game,daylight)=>{
@@ -982,7 +990,7 @@ export default function RpgOnline({
                   {!spectating&&world.gameMode==='COOP'&&!world.ended&&!me.life?.indoors&&
                     <button ref={labEntry} type="button" className="rpg-code-lab-entry"
                       disabled={!!world.creativeScenario} aria-keyshortcuts="C" title="C" onClick={openLab}>Code Lab</button>}
-                  {!labOpen&&course&&sharedWorld&&!spectating&&!me.life?.indoors&&
+                  {(!labOpen||courseIntro)&&course&&sharedWorld&&!spectating&&!me.life?.indoors&&
                     <CourseHud world={sharedWorld} course={course} player={me} now={clockNow} t={L} send={action=>room.current?.send(action)}/>}
                   {!labOpen&&!coursePreview&&personalGame&&!spectating&&<div className="rpg-code-lab-game" role="status">
                     ★ {personalGame.score} · {personalGame.outcome==='won'?L('クリア','Complete','できた！'):
@@ -1004,7 +1012,7 @@ export default function RpgOnline({
                     <span>{viewedWorld?.dimensionId?realmName(viewedWorld.dimensionId,languageMode):trans(watched?.position3D&&!legacyRegion(watched.position3D.x,watched.position3D.z)?LANDSCAPE_BIOME_NAMES[landscapeEnvironment(world.seed,watched.position3D.x,watched.position3D.z).biome]:biomeAt(watched?.x??me.x,watched?.y??me.y).name,languageMode)}</span>
                   </div>
                   {!spectating && <div className="rpg-map-bottom">
-                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる{world.gameMode==='COOP'&&!world.creativeScenario&&L(' · C Code Lab · Enter チャット',' · C Code Lab · Enter chat',' · C Code Lab · Enter チャット')}{me.creativeFlight&&L(' · Shift+C 下降',' · Shift+C Descend',' · Shift+C かこう')}</span><TouchPad driveInput={prefs.mapView==='3D'&&!overview&&world.roadVehicle?.riderId===me.id?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
+                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる{world.gameMode==='COOP'&&!world.creativeScenario&&L(' · C Code Lab · Enter チャット',' · C Code Lab · Enter chat',' · C Code Lab · Enter チャット')}{me.creativeFlight&&L(' · Shift+C 下降',' · Shift+C Descend',' · Shift+C かこう')}</span><TouchPad driveInput={prefs.mapView==='3D'&&!overview&&world.roadVehicle?.riderId===me.id?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={courseIntro||!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
                     <div className="rpg-map-actions">
                      {!overview&&room.current?.isLocalRoadVehicleWorld()&&<RoadVehicleDock world={world} player={me} languageMode={languageMode} disabled={!latest.current.active||hasActivityDialog} send={command=>{destination.current=null;walkingRoute.current=[];return room.current?.roadVehicleCommand(command)??false;}}/>}
                     {!dimension&&LANDMARKS.some(l=>Math.hypot(l.x-(me.position3D?.x??me.x),l.z-(me.position3D?.z??me.y))<Math.max(l.width,l.depth)/2+6)&&<button className="rpg-landmark-action" {...multiTouchAction(()=>room.current?.send({type:'voxel-landmark'}))}>🧭 {trans('調べる',languageMode)}</button>}

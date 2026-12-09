@@ -1,11 +1,11 @@
 import { assetUrl } from '../../utils/assetPaths';
-import type { EarthProject } from './atlas';
+import { makeEarthProject,type GeoPoint,type EarthProject } from './atlas';
 import { readAtlasRaster, readAtlasVectorTile, readVectorPack, usableEarthCacheBudget, writeAtlasRaster, writeAtlasVectorTile, writeVectorPack } from './atlasCache';
 import { EarthDataset, EarthStream } from './atlasStream';
 import { EarthRasterSource, readBoundedBytes } from './rasterAtlas';
 import { EarthVectorSource, VectorIndex } from './vectorAtlas';
-import { EarthVectorArchive, MAX_EARTH_VECTOR_TILE } from './vectorArchive';
-import { EarthVectorTiles } from './vectorTiles';
+import { EarthVectorArchive, EARTH_VECTOR_ZOOM, MAX_EARTH_VECTOR_TILE } from './vectorArchive';
+import { earthVectorTiles,EarthVectorTiles } from './vectorTiles';
 import { decodeBrowserBrotli } from './browserBrotli';
 
 export async function openBrowserEarth(project: EarthProject, changed: () => void, options: {offline?: boolean; features?: unknown;localKhufu?:boolean} = {}) {
@@ -33,6 +33,32 @@ export async function openBrowserEarth(project: EarthProject, changed: () => voi
     return raster.samplePoints(project,reliefSamplePoints(project,x,z),signal,true);
   };
   return {dataset, stream, close: () => {stop.abort(); stream.stop();}};
+}
+
+export async function lookupEarthPinName(point:GeoPoint,language:string,offline:boolean,signal:AbortSignal) {
+  const project=makeEarthProject('Earth',point);
+  const request=AbortSignal.any([signal,AbortSignal.timeout(6500)]);
+  const archive=new EarthVectorArchive(decodeBrowserBrotli,request);
+  const read=async(at: import('./vectorArchive').VectorTilePosition)=>{
+    const cached=await readAtlasVectorTile(`versatiles:${project.vectorVersion}:${EARTH_VECTOR_ZOOM}/${at.x}/${at.y}`).catch(()=>undefined);
+    return cached?new Uint8Array(cached):offline?undefined:archive.tile(at);
+  };
+  const tiles=new EarthVectorTiles(project,read,decodeBrowserBrotli);
+  const vectors=new EarthVectorSource(project,async(path,max)=>{
+    if(offline)throw Error('Offline');
+    const response=await fetch(assetUrl(path),{signal:request});
+    if(!response.ok||!response.body)throw Error('Missing vector asset');
+    return readBoundedBytes(response.body,max);
+  },{read:readVectorPack,write:async()=>{}},offline,undefined,tiles);
+  const {nameAtPin,localityAtPin}=await import('./pinNames');
+  const mapped=await vectors.chunk(0,0);
+  const facility=nameAtPin(mapped.features,language);
+  if(facility)return facility;
+  const labels=await Promise.allSettled(earthVectorTiles(project,[-220,-220,220,220]).map(async at=>{
+    const bytes=await read(at);
+    return bytes?.length?localityAtPin(project,at,await decodeBrowserBrotli(bytes,8*1024*1024),language):undefined;
+  }));
+  return labels.flatMap(row=>row.status==='fulfilled'&&row.value?[row.value]:[]).sort((a,b)=>a.rank-b.rank||a.distance-b.distance)[0]?.name;
 }
 
 export async function preloadBrowserEarth(project:EarthProject, metres:1000|4000, signal:AbortSignal, progress:(n:number,total:number)=>void){

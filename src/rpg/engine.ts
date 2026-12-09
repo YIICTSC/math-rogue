@@ -2,7 +2,7 @@ import type {EarthTerrain} from './earthWorld/localTerrain';
 import { advanceFluids, fluidAt } from './placedFluids';
 import { advanceCodeLab, applyCodeLabAction, captureLabPlayerAction, observeLabPlayerAction, suspendCodeLabPlayer, type LabAction, type LabClassRules } from './codeLab/authority';
 import { prepareClassroomPlayer, resetLabClassroom, type LabClassroom } from './codeLab/classroom';
-import type { SharedLabCourse } from './codeLab/sharedCourse';
+import { isCourseOpening, type SharedLabCourse } from './codeLab/sharedCourse';
 import type { CodeLabAgent } from './codeLab/worldApi';
 import { advanceWildlife } from './lifestyle/wildlife';
 import { potionSeconds } from './explorationEquipment';
@@ -791,6 +791,9 @@ export function applyAction(
     return false;
   advanceWorld(w, now);
   if(!creativeScenarioActionAllowed(w,action))return false;
+  if(isCourseOpening(w.codeLabCourse,id,p.realm?.id,now)&&
+    (action.type==='move'||action.type==='voxel-move'||action.type==='voxel-snap'||action.type==='voxel-jump'||
+    action.type==='voxel-dive'||action.type==='voxel-creative-flight'))return false;
   if(action.type==='code-lab')return applyCodeLabAction(w,p,action,now);
   const observed=captureLabPlayerAction(w,p,action);
   const changed=applyWorldAction(w,p,action,now);
