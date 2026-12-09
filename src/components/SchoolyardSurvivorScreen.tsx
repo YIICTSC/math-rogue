@@ -797,6 +797,7 @@ const SchoolyardSurvivorScreen: React.FC<SchoolyardSurvivorScreenProps> = ({ onB
     useEffect(() => { passivesRef.current = passives; }, [passives]);
 
     const saveRecord = () => {
+        if (debugPreview) return;
         try {
             const ownedWeapons = (Object.keys(weaponsRef.current) as WeaponType[]).filter(k => weaponsRef.current[k] !== undefined);
             storageService.saveSurvivorScore({
@@ -862,7 +863,7 @@ const SchoolyardSurvivorScreen: React.FC<SchoolyardSurvivorScreenProps> = ({ onB
             stopSurvivorAudio();
             gameState.current = 'GAME_OVER';
             saveRecord();
-            setUiState(prev => ({ ...prev, gameOver: true, hp: 0 }));
+            setUiState(prev => ({ ...prev, gameOver: true, hp: 0, time: time.current, score: score.current }));
             audioService.playSound('lose');
             survivorVoices.current.play('defeat');
             clearAllTimeouts();
