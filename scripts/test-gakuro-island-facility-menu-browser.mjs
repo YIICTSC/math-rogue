@@ -66,7 +66,7 @@ try{
    await page.keyboard.down('KeyS');await page.waitForTimeout(400);await page.keyboard.up('KeyS');
    assert.equal(await room.locator('[data-foyer-pose]').getAttribute('data-foyer-pose'),beforeMove,'Movement must pause behind the notebook');
    if(!q.touch){await page.screenshot({path:join(output,'facility-notebook-ja.png')});await page.keyboard.press('Escape');}
-   else await act(notebook.locator('button'));
+   else await act(notebook.locator('button[aria-label]'));
    assert.equal(await notebook.isVisible(),false);assert.equal(await room.isVisible(),true);
    const action=room.locator('[data-island-service-interact]'),dialog=room.locator('[data-island-service-dialog]'),close=dialog.locator('[data-island-service-close]');
    if(q.touch)await act(action);else await page.keyboard.press('KeyE');
