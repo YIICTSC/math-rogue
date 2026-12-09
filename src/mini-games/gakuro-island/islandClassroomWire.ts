@@ -13,9 +13,13 @@ export type ClassroomDisplay=Readonly<{team:number;item:ClassroomExhibit}>;
 export type ClassroomTeam=Readonly<{edit:boolean;tiles:readonly ClassroomKit[]}>;
 export type ClassroomRoster=Readonly<{seat:number;team:number;enabled:boolean}>;
 export type ClassroomEvent=Readonly<{rev:number;seat:number;kind:string}>;
+export type LocalizedClassroomText=readonly [string,string,string];
+export type ClassroomQuestion=Readonly<{id:number;turn:number;subject:ClassroomSubject;prompt:LocalizedClassroomText;choices:readonly LocalizedClassroomText[]}>;
+export type ClassroomReport=Readonly<{id:number;done:number;total:number}>;
 export type ClassroomView=Readonly<{
  id:string;rev:number;role:ClassroomRole;team:number|null;groups:readonly ClassroomTeam[];
  active:number;assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
+ progress?:readonly {id:number;correct:number}[];reports?:readonly ClassroomReport[];
  code?:string;joinOpen?:boolean;roster?:readonly ClassroomRoster[];events?:readonly ClassroomEvent[];backups?:readonly number[];
 }>;
 export const CLASS_ID=/^[a-f0-9]{32}$/;

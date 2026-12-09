@@ -2,8 +2,9 @@ import {createHash,randomBytes} from 'node:crypto';
 import {
  CLASS_CAP,CLASS_TEAM_CAP,CLASS_TEAMS,CLASS_TILES,CLASS_HISTORY,CLASS_ID,CLASS_IDENT,CLASS_INVITE,MAX_CLASS_REV,
  classSubject,classKit,classExhibit,isInt,readClassAssignments,readClassExhibits,readClassGroups,type ClassroomAssignment,
- type ClassroomDisplay,type ClassroomEvent,type ClassroomRole,type ClassroomRoster,type ClassroomTeam,type ClassroomView,
+ type ClassroomDisplay,type ClassroomEvent,type ClassroomRole,type ClassroomRoster,type ClassroomTeam,type ClassroomView,type ClassroomQuestion,
 } from '../src/mini-games/gakuro-island/islandClassroomWire';
+import {classroomProblem} from './islandClassroomProblems';
 import {GARDEN_OP} from '../src/mini-games/gakuro-island/islandSharedGarden';
 import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 
@@ -11,21 +12,22 @@ type VerifiedIdentity=Readonly<{issuer:string;tenant:string;subject:string;role:
 export type SchoolIdentityVerifier=(credential:string)=>Promise<VerifiedIdentity|null>;
 type Person=ClassroomRoster&Readonly<{id:string}>;
 type Op=Readonly<{id:string;actor:string}>;
+type Progress=Readonly<{seat:number;id:number;correct:number}>;
 type Backup=Readonly<{rev:number;groups:readonly ClassroomTeam[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[]}>;
 export type ClassroomState=Readonly<{
  v:1;id:string;owner:string;school:string;code:string;joinOpen:boolean;rev:number;roster:readonly Person[];
  groups:readonly ClassroomTeam[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
- audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
+ progress?:readonly Progress[];audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
 }>;
 type Actor=Readonly<{id:string;school:string;role:ClassroomRole}>;
-type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage';classroom?:ClassroomView}>;
+type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage'|'correct'|'retry';classroom?:ClassroomView;question?:ClassroomQuestion}>;
 export type ClassroomStore={
  get:(id:string)=>ClassroomState|null;
  find:(code:string)=>ClassroomState|null;
  insert:(record:ClassroomState)=>boolean;
  commit:(id:string,expected:number,next:ClassroomState)=>boolean;
 };
-const kinds=new Set(['join','move-team','swap-teams','enable','lock','paint','exhibit','assignment','delete-assignment','backup','restore','join-policy']);
+const kinds=new Set(['join','move-team','swap-teams','enable','lock','paint','exhibit','assignment','delete-assignment','backup','restore','join-policy','answer']);
 const hash=(label:string,data:readonly string[])=>createHash('sha256').update(label+'\0'+JSON.stringify(data)).digest('hex');
 const exact=(v:unknown,test:RegExp):v is string=>typeof v==='string'&&test.test(v);
 const classroomGroups=()=>Array.from({length:CLASS_TEAMS},()=>({edit:false,tiles:Array(CLASS_TILES).fill('grass')} as ClassroomTeam));
@@ -40,7 +42,7 @@ export function readClassroomState(raw:unknown):ClassroomState|null{
   ||!Array.isArray(d.backups)||d.backups.length>4)return null;
  const groups=readClassGroups(d.groups),assignments=readClassAssignments(d.assignments,d.rev),exhibits=readClassExhibits(d.exhibits);
  if(!groups||!assignments||!exhibits)return null;
- const roster:Person[]=[],audit:ClassroomEvent[]=[],ops:Op[]=[],backups:Backup[]=[];
+ const roster:Person[]=[],audit:ClassroomEvent[]=[],ops:Op[]=[],backups:Backup[]=[],progress:Progress[]=[];
  const ids=new Set<string>(),seats=new Set<number>(),keys=new Set<string>();
  for(const x of d.roster){
   const p=visitRecord(x);
@@ -64,7 +66,16 @@ export function readClassroomState(raw:unknown):ClassroomState|null{
   if(!g||!a||!e)return null;
   backups.push({rev:b.rev,groups:g,assignments:a,exhibits:e});previous=b.rev;
  }
- return {v:1,id:d.id,owner:d.owner,school:d.school,code:d.code,joinOpen:d.joinOpen,rev:d.rev,roster,groups,assignments,exhibits,audit,ops,backups};
+ const work=d.progress??[];
+ if(!Array.isArray(work)||work.length>1200)return null;
+ const progressKeys=new Set<string>();
+ for(const raw of work){
+  const entry=visitRecord(raw);
+  if(!entry||!isInt(entry.seat,CLASS_CAP)||!seats.has(entry.seat)||!isInt(entry.id,d.rev)||entry.id===0
+    ||!isInt(entry.correct,20)||entry.correct===0||progressKeys.has(entry.seat+':'+entry.id))return null;
+  progressKeys.add(entry.seat+':'+entry.id);progress.push({seat:entry.seat,id:entry.id,correct:entry.correct});
+ }
+ return {v:1,id:d.id,owner:d.owner,school:d.school,code:d.code,joinOpen:d.joinOpen,rev:d.rev,roster,groups,assignments,exhibits,progress,audit,ops,backups};
 }
 function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
  if(s.school!==actor.school)return undefined;
@@ -73,7 +84,11 @@ function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
  if(!teacher&&!own)return undefined;
  return {id:s.id,rev:s.rev,role:teacher?'teacher':'learner',team:own?.team??null,groups:s.groups,active:s.roster.filter(p=>p.enabled).length,
   assignments:s.assignments.filter(t=>teacher||t.team===null||t.team===own?.team),exhibits:s.exhibits,
-  ...(teacher?{code:s.code,joinOpen:s.joinOpen,roster:s.roster.map(({seat,team,enabled})=>({seat,team,enabled})),events:s.audit,backups:s.backups.map(b=>b.rev)}:{})};
+  ...(own?{progress:(s.progress??[]).filter(p=>p.seat===own.seat&&s.assignments.some(a=>a.id===p.id&&(a.team===null||a.team===own.team))).map(({id,correct})=>({id,correct}))}:{}),
+  ...(teacher?{reports:s.assignments.map(a=>{
+   const selected=s.roster.filter(p=>p.enabled&&(a.team===null||a.team===p.team));
+   return {id:a.id,total:selected.length,done:selected.filter(p=>(s.progress??[]).some(w=>w.seat===p.seat&&w.id===a.id&&w.correct>=a.target)).length};
+  }),code:s.code,joinOpen:s.joinOpen,roster:s.roster.map(({seat,team,enabled})=>({seat,team,enabled})),events:s.audit,backups:s.backups.map(b=>b.rev)}:{})};
 }
 function identity(v:VerifiedIdentity|null):Actor|null{
  if(!v||typeof v.tenant!=='string'||!/^[A-Za-z0-9_-]{1,96}$/.test(v.tenant)||typeof v.subject!=='string'
@@ -88,7 +103,7 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
  self=actor.role==='learner'?s.roster.find(p=>p.id===actor.id):undefined;
  if(action==='join'){
   if(actor.role!=='learner'||!s.joinOpen||self&&!self.enabled)return {next:null,kind:'denied'};
- }else if(!admin&&(!self?.enabled||action!=='paint'&&action!=='exhibit'))return {next:null,kind:'denied'};
+ }else if(!admin&&(!self?.enabled||action!=='paint'&&action!=='exhibit'&&action!=='answer'))return {next:null,kind:'denied'};
  if(!exact(d.op,GARDEN_OP)||!isInt(d.rev,MAX_CLASS_REV))return {next:null,kind:'invalid'};
  const prior=s.ops.find(o=>o.id===d.op);
  if(prior)return {next:null,kind:prior.actor===actor.id?'duplicate':'invalid'};
@@ -96,7 +111,7 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
  if(s.rev>=MAX_CLASS_REV)return {next:null,kind:'full'};
  const rev=s.rev+1;
  let roster=[...s.roster],groups=[...s.groups],assignments=[...s.assignments],exhibits=[...s.exhibits],backups=[...s.backups],joinOpen=s.joinOpen;
- let seat=self?.seat??0;
+ let seat=self?.seat??0,progress=[...(s.progress??[])];
  if(action==='join'){
   if(self)return {next:null,kind:'duplicate'};
   if(roster.length>=CLASS_CAP)return {next:null,kind:'full'};
@@ -123,16 +138,26 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
   if(assignments.length>=16)return {next:null,kind:'full'};
   assignments.push({id:rev,subject:d.subject,team:d.team as number|null,target:d.target});
  }else if(action==='delete-assignment'&&isInt(d.id,s.rev)&&assignments.some(x=>x.id===d.id))assignments=assignments.filter(x=>x.id!==d.id);
- else if(action==='backup'){
+ else if(action==='answer'){
+  if(admin||!self?.enabled||!isInt(d.id,s.rev)||!isInt(d.turn,20)||!isInt(d.choice,2))return {next:null,kind:'denied'};
+  const item=assignments.find(a=>a.id===d.id&&(a.team===null||a.team===self.team));
+  if(!item)return {next:null,kind:'denied'};
+  const current=progress.find(p=>p.seat===seat&&p.id===item.id);
+  const correct=current?.correct??0;
+  if(d.turn!==correct||correct>=item.target)return {next:null,kind:'stale'};
+  if(classroomProblem(item,correct).correct!==d.choice)return {next:null,kind:'retry'};
+  if(!current&&progress.length>=1200)return {next:null,kind:'full'};
+  progress=progress.filter(p=>p!==current);progress.push({seat,id:item.id,correct:correct+1});
+ }else if(action==='backup'){
   if(backups.length===4)return {next:null,kind:'full'};
   backups.push({rev,groups,assignments,exhibits});
  }else if(action==='restore'&&isInt(d.id,s.rev)){
   const backup=backups.find(b=>b.rev===d.id);if(!backup)return {next:null,kind:'invalid'};
   groups=groups.map((g,i)=>({...g,tiles:backup.groups[i].tiles}));assignments=[...backup.assignments];exhibits=[...backup.exhibits];
  }else return {next:null,kind:'invalid'};
- const next=readClassroomState({...s,rev,roster,groups,assignments,exhibits,backups,joinOpen,
+ const next=readClassroomState({...s,rev,roster,groups,assignments,exhibits,backups,joinOpen,progress,
   audit:[...s.audit,{rev,seat,kind:action}].slice(-CLASS_HISTORY),ops:[...s.ops,{id:d.op,actor:actor.id}].slice(-CLASS_HISTORY)});
- return next?{next,kind:'ok'}:{next:null,kind:'invalid'};
+ return next?{next,kind:action==='answer'?'correct':'ok'}:{next:null,kind:'invalid'};
 }
 
 /** Auth boundary: only the operator-supplied school identity verifier may produce a principal.
@@ -154,11 +179,18 @@ export function createIslandClassroomAuthority(store:ClassroomStore,verify:Schoo
   if(!room||room.school!==actor.school)return {kind:'denied'};
   const current=project(room,actor);
   if(d.action==='read')return current?{kind:'ok',classroom:current}:{kind:'denied'};
+  if(d.action==='question'){
+   if(current?.role!=='learner'||!isInt(d.id,room.rev))return {kind:'denied'};
+   const item=current.assignments.find(a=>a.id===d.id);
+   const turn=current.progress?.find(p=>p.id===d.id)?.correct??0;
+   if(!item||turn>=item.target)return {kind:'denied'};
+   return {kind:'ok',classroom:current,question:classroomProblem(item,turn).view};
+  }
   // Joining uses the invitation only. Knowing a class ID never creates membership.
   if(d.action==='join'&&(!exact(d.code,CLASS_INVITE)||d.code!==room.code))return {kind:'denied'};
   const change=mutate(room,actor,d.action==='join'?{...d,rev:room.rev}:d);
   if(!change.next)return {kind:change.kind,...(change.kind==='denied'?{}:{classroom:current})};
   if(!store.commit(room.id,room.rev,change.next))return {kind:'storage',classroom:current};
-  return {kind:'ok',classroom:project(change.next,actor)};
+  return {kind:change.kind,classroom:project(change.next,actor)};
  };
 }

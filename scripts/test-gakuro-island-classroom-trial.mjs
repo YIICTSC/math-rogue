@@ -106,6 +106,35 @@ try{
  const one=await write(owner,'assignment',{team,subject:'science',target:4});
  assert.equal((await task(member,rev,'read')).classroom.assignments[0].target,4);
  assert.equal((await task(other,rev,'read')).classroom.assignments.length,0);
+ const assignmentId=one.assignments[0].id;
+ assert.equal((await task(other,rev,'question',{id:assignmentId})).kind,'denied');
+ const prompt=(await task(member,rev,'question',{id:assignmentId})).question;
+ assert.equal(prompt.turn,0);assert(!('correct' in prompt));
+ const rubric=new Map([
+  ['Which part usually makes food for a plant using light?','Leaves'],
+  ['What does ice become when it melts?','Water'],
+  ['Which does a magnet attract?','Iron nail'],
+  ['Why does a shadow form on the ground?','Something blocks light'],
+ ]);
+ const keyed=p=>p.choices.findIndex(text=>text[1]===rubric.get(p.prompt[1]));
+ const key=keyed(prompt);assert(key>=0);
+ const wrong=await task(member,rev,'answer',{id:assignmentId,turn:0,choice:(key+1)%3});
+ assert.equal(wrong.kind,'retry');assert.equal(wrong.classroom.rev,rev);assert.equal(wrong.classroom.progress.length,0);
+ const attempt=randomUUID();
+ const correct=await task(member,rev,'answer',{id:assignmentId,turn:0,choice:key},attempt);
+ assert.equal(correct.kind,'correct');rev++;
+ assert.equal(correct.classroom.progress[0].correct,1);
+ assert.equal((await task(member,rev,'answer',{id:assignmentId,turn:0,choice:key},attempt)).kind,'duplicate');
+ assert.equal((await task(member,rev,'answer',{id:assignmentId,turn:0,choice:key})).kind,'stale');
+ for(let turn=1;turn<4;turn++){
+  const q=(await task(member,rev,'question',{id:assignmentId})).question;assert.equal(q.turn,turn);
+  const r=await task(member,rev,'answer',{id:assignmentId,turn,choice:keyed(q)});
+  assert.equal(r.kind,'correct');rev++;
+ }
+ assert.equal((await task(member,rev,'question',{id:assignmentId})).kind,'denied');
+ const aggregate=(await task(owner,rev,'read')).classroom;
+ assert.deepEqual(aggregate.reports,[{id:assignmentId,total:5,done:1}]);assert.equal(aggregate.progress,undefined);
+
  const saved=await write(owner,'backup');const checkpoint=saved.backups[0];
  assert.equal((await task(member,rev,'backup')).kind,'denied');
  await write(member,'paint',{team,i:0,kit:'bench'});
@@ -115,6 +144,7 @@ try{
  assert.equal(restored.groups[team].tiles[0],'pond');
  assert.equal(restored.groups[team].edit,false);
  assert.equal(restored.assignments.length,1);
+ assert.equal((await task(member,rev,'read')).classroom.progress.find(x=>x.id===assignmentId)?.correct,4);
  assert.equal(restored.events.at(-1).kind,'restore');
  const a=admitted[0].classroom,b=admitted[otherI].classroom;
  const seatA=restored.roster.find(p=>p.seat===a.active)?.seat; // Each first join view reports the increasing active seat number.
@@ -177,11 +207,20 @@ try{
   await teacherUI.p.locator('[data-classroom-audience]').selectOption('0');
   await teacherUI.hit('[data-classroom-assign]');await teacherUI.p.locator('[data-classroom-assignment]').waitFor();
   await learnerUI.hit('[data-classroom-refresh]');await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+  await learnerUI.hit('[data-classroom-question-start]');
+  const question=learnerUI.p.locator('[data-classroom-question]');await question.waitFor();
+  const questionText=await question.locator('p').innerText();
+  const correctText=rubric.get(questionText);assert(correctText);
+  await question.getByRole('button',{name:correctText,exact:true}).tap();
+  await learnerUI.p.locator('[data-classroom-progress]').filter({hasText:'1/3'}).waitFor();
+  await learnerUI.hit('[data-classroom-question-start]');await question.waitFor();
+  await learnerUI.p.locator('[data-classroom-view=learner]').screenshot({path:join(output,'island-classroom-question.png')});
+  await learnerUI.hit('[data-classroom-tab=plots]');await learnerUI.hit('[data-classroom-tab=work]');
   assert.equal(await learnerUI.p.locator('[data-classroom-tab=tools]').count(),0);
   await teacherUI.p.locator('.island-classroom-card').screenshot({path:join(output,'island-classroom-teacher.png')});
-  await teacherUI.hit('[data-classroom-tab=tools]');await teacherUI.hit('[data-classroom-backup]');
+  await teacherUI.hit('[data-classroom-refresh]');await teacherUI.hit('[data-classroom-tab=tools]');await teacherUI.hit('[data-classroom-backup]');
   await teacherUI.hit('[data-classroom-restore]');await teacherUI.hit('[data-classroom-restore-confirm]');
   await teacherUI.p.locator('[data-classroom-history]').getByText('復元',{exact:false}).waitFor();
-  console.log('PASS isolated teacher and touch learner UI: create, join, unlock, build, exhibit, assign, teacher-only backup and restore.');
+  console.log('PASS isolated teacher and touch learner UI: create, join, unlock, build, exhibit, assign and solve, teacher-only backup and restore.');
  }
 }finally{await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}

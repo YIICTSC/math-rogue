@@ -23,3 +23,8 @@
 .island-classroom-trial li button{margin-inline-start:.4rem}
 .island-classroom-roster,.island-classroom-history{max-height:21rem;overflow:auto}
 @media(max-width:420px){.island-classroom-row{justify-content:flex-start}.island-classroom-grid button{min-height:42px}}
+.island-classroom-question{background:#e1eddf;border:1px solid #91b79c;border-radius:12px;padding:.72rem;margin:.4rem 0 .7rem}
+.island-classroom-question h4{margin:.13rem 0 .42rem}
+.island-classroom-question div{display:grid;gap:.35rem;margin:.46rem 0}
+.island-classroom-question div button{text-align:start;background:#fffef3}
+.island-classroom-trial [data-classroom-answer-note]{padding:.42rem;border-radius:8px;background:#dcefcf}

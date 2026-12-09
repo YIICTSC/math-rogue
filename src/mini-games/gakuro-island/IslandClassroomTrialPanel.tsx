@@ -1,11 +1,11 @@
 import React,{useState} from 'react';
 import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
- type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,
+ type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
 } from './islandClassroomWire';
 import './islandClassroomTrial.css';
 
-type Reply={kind:string;classroom?:ClassroomView};
+type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
 type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>};
 const icons:Record<ClassroomKit,string>={grass:'🌱',path:'🟫',flower:'🌷',pond:'💧',bench:'🪑',lantern:'💡',house:'🏡'};
 const kitNames:Record<ClassroomKit,readonly [string,string,string]>={
@@ -22,6 +22,7 @@ const events:Record<string,readonly [string,string,string]>={
  assignment:['課題配信','Assignment','かだい'],backup:['バックアップ','Backup','バックアップ'],restore:['復元','Restored','ふくげん'],
  'move-team':['班の移動','Moved between teams','はんを いどう'],'swap-teams':['班の交換','Swapped teams','はんを こうかん'],
  'delete-assignment':['課題の取り消し','Removed assignment','かだいを とりけし'],enable:['参加許可','Membership access','さんかきょか'],
+ answer:['課題の正解','Correct answer','せいかい'],
  'join-policy':['受付設定','Join policy','うけつけ'],
 };
 export function IslandClassroomTrialPanel({role,lang,request}:Props){
@@ -31,6 +32,7 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
  const [tab,setTab]=useState<'plots'|'work'|'tools'>('plots');
  const [kit,setKit]=useState<ClassroomKit>('path'),[exhibit,setExhibit]=useState<ClassroomExhibit>('garden');
  const [subject,setSubject]=useState<ClassroomSubject>('math'),[target,setTarget]=useState('3'),[audience,setAudience]=useState('all');
+ const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
  const [confirmRestore,setConfirmRestore]=useState<number|null>(null);
  const [swapFrom,setSwapFrom]=useState(1),[swapTo,setSwapTo]=useState(2);
  const activeTeam=view?.role==='learner'?(view.team??0):team;
@@ -42,8 +44,14 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
    if(r.classroom){
     setView(r.classroom);setRoomId(r.classroom.id);
    }
-   if(r.kind==='denied'&&action==='read')setView(null);
-   if(r.kind!=='ok')setResult(r.kind);
+   if(r.kind==='denied'&&action==='read'){setView(null);setQuestion(null);}
+   if(action==='question'&&r.question){setQuestion(r.question);setAnswerNote('');}
+   if(action==='answer'){
+    if(r.kind==='correct'){setQuestion(null);setAnswerNote('correct');}
+    else if(r.kind==='retry')setAnswerNote('retry');
+    else if(r.kind==='stale'||r.kind==='denied')setQuestion(null);
+   }
+   if(r.kind!=='ok'&&r.kind!=='correct'&&r.kind!=='retry')setResult(r.kind);
   }catch{setResult('storage');}
   finally{setPending(false);}
  }
@@ -68,7 +76,7 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
      {view.joinOpen?L('参加受付を閉じる','Close enrolment','うけつけを しめる'):L('参加受付を開く','Open enrolment','うけつけを ひらく')}</button>
    </>}<button type="button" disabled={pending} data-classroom-refresh onClick={()=>void call('read')}>{L('最新の表示','Refresh','さいしんに する')}</button></div>
    <nav aria-label={L('クラス島のメニュー','Class island menu','クラスじまの メニュー')}>
-    <button type="button" data-classroom-tab="plots" aria-pressed={tab==='plots'} onClick={()=>setTab('plots')}>{L('班の区画','Team plots','はんの くかく')}</button>
+    <button type="button" data-classroom-tab="plots" aria-pressed={tab==='plots'} onClick={()=>{setTab('plots');setQuestion(null);setAnswerNote('');}}>{L('班の区画','Team plots','はんの くかく')}</button>
     <button type="button" data-classroom-tab="work" aria-pressed={tab==='work'} onClick={()=>setTab('work')}>{L('課題・展示','Assignments and exhibits','かだい・てんじ')}</button>
     {teacher&&<button type="button" data-classroom-tab="tools" aria-pressed={tab==='tools'} onClick={()=>setTab('tools')}>{L('教員ツール','Teacher tools','せんせいの ツール')}</button>}
    </nav>
@@ -98,9 +106,23 @@ export function IslandClassroomTrialPanel({role,lang,request}:Props){
      <label>{L('目標数','Goal','もくひょう')} <input data-classroom-target type="number" min="1" max="20" value={target} onChange={e=>setTarget(e.target.value)}/></label>
      <button type="submit" disabled={pending} data-classroom-assign>{L('課題を配信','Send assignment','かだいを はいしん')}</button>
     </form>}
+    {question&&view.assignments.some(a=>a.id===question.id)&&<section className="island-classroom-question" data-classroom-question={question.id}>
+     <h4>{subjects[question.subject][lang]} · {L('問題','Question','もんだい')} {question.turn+1}</h4>
+     <p>{question.prompt[lang]}</p>
+     <div>{question.choices.map((choice,i)=><button key={i} type="button" disabled={pending} data-classroom-answer={i}
+      onClick={()=>void call('answer',{id:question.id,turn:question.turn,choice:i})}>{choice[lang]}</button>)}</div>
+     <button type="button" onClick={()=>{setQuestion(null);setAnswerNote('');}}>{L('課題一覧に戻る','Back to assignments','かだいの いちらんに もどる')}</button>
+    </section>}
+    {answerNote&&<p role="status" data-classroom-answer-note={answerNote}>{answerNote==='correct'?L('正解！ 進み具合を保存しました。','Correct! Your progress was saved.','せいかい！ すすみぐあいを ほぞんしたよ。'):
+     L('もう一度考えてみよう。','Try another answer.','もういちど かんがえてみよう。')}</p>}
     {view.assignments.length?<ul>{view.assignments.map(a=><li key={a.id} data-classroom-assignment={a.id}>
      <b>{subjects[a.subject][lang]}</b> · {a.team===null?L('全員','Everyone','ぜんいん'):tName(a.team)} · {a.target}{L('問が目標',' questions','もんが もくひょう')}
-     {teacher&&<button type="button" disabled={pending} onClick={()=>void call('delete-assignment',{id:a.id})}>{L('取り消す','Withdraw','とりけす')}</button>}
+     {teacher?<><span data-classroom-report={a.id}> · {L('達成','Completed','たっせい')} {view.reports?.find(r=>r.id===a.id)?.done??0}/{view.reports?.find(r=>r.id===a.id)?.total??0}</span>
+      <button type="button" disabled={pending} onClick={()=>void call('delete-assignment',{id:a.id})}>{L('取り消す','Withdraw','とりけす')}</button></>:
+      <><span data-classroom-progress={a.id}> · {view.progress?.find(p=>p.id===a.id)?.correct??0}/{a.target}</span>
+       {(view.progress?.find(p=>p.id===a.id)?.correct??0)<a.target?
+        <button type="button" disabled={pending} data-classroom-question-start={a.id} onClick={()=>void call('question',{id:a.id})}>{L('問題を解く','Start practice','もんだいを とく')}</button>:
+        <strong> · {L('達成！','Complete!','たっせい！')}</strong>}</>}
     </li>)}</ul>:<p>{L('まだ課題はありません。','No assignments yet.','まだ かだいは ありません。')}</p>}
     <h3>{L('成果展示','Class exhibit','せいか てんじ')}</h3>
     {editing&&<div className="island-classroom-row">
