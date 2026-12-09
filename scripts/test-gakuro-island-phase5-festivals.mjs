@@ -4,7 +4,7 @@ const loader=await createServer({configFile:false,appType:'custom',publicDir:fal
  optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null}});
 try{
  const base='/src/mini-games/gakuro-island/';
- const [e,h,f,m,r,v]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts']
+ const [e,h,f,m,r,v,harbor]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarbor.ts']
    .map(path=>loader.ssrLoadModule(base+path)));
  const now=new Date(2026,7,5,10,0).getTime();
  const world=e.createIsland({seed:'ribbon-river',name:'季節の島',playerName:'旅人',mode:'real'},now);
@@ -48,5 +48,27 @@ try{
  const visit=v.festivalVisitor(visitBase,0);assert.equal(visit?.event,'traveling-merchant');
  assert.equal(v.nearbyFestivalVisitor({...visitBase,position:visit.actor},0)?.actor.name,'旅商人ハル');
  assert.equal(v.festivalVisitor({...visitBase,clockMinutes:visitBase.clockMinutes+8*60},0),undefined);
- console.log('PASS 35 events, one stamp, replay, four 8-bar scores, four home furnishings, wear persistence, visitor schedule');
+ for(const day of [0,1,2,3,4,99,20965]){
+  const melon=harbor.melonChallenge(day),serve=[melon.answer,...Array(melon.visitors).fill(melon.perGuest)];
+  assert.equal(melon.choices.includes(melon.answer),true);
+  assert.equal(harbor.matchesHarborChallenge('watermelon',day,serve),true);
+  assert.equal(harbor.matchesHarborChallenge('watermelon',day,[melon.answer,...serve.slice(1).map((n,i)=>i===0?n-1:n)]),false);
+  assert.equal(harbor.matchesHarborChallenge('watermelon',day,[melon.answer,...serve.slice(1).map((n,i)=>i===0?n+1:n)]),false);
+  const shells=harbor.shellChallenge(day);
+  assert.equal(shells.cards.length,6);assert.equal(shells.matches.length,1);
+  const decoy=shells.cards.find(c=>c.pattern===shells.targetPattern&&c.silhouette!==shells.targetSilhouette);
+  assert.equal(harbor.matchesHarborChallenge('sea-opening',day,[decoy.slot]),false);
+  assert.equal(harbor.matchesHarborChallenge('sea-opening',day,shells.matches),true);
+  assert.equal(harbor.matchesHarborChallenge('sea-opening',day,[...shells.matches,...shells.matches]),false);
+  const bite=harbor.fishingBite(day);
+  assert.equal(harbor.matchesHarborChallenge('fishing',day,[bite-1]),false);
+  const variants=[['watermelon',serve],['sea-opening',shells.matches],['fishing',[bite]]];
+  for(const [id,answer] of variants){
+   const first=f.scoreFestival(undefined,id,day,answer);
+   assert.equal(first.code,'recorded');assert.equal(f.scoreFestival(first.ledger,id,day,answer).code,'replayed');
+  }
+ }
+ assert.equal(m.festivalFurnitureFor('watermelon'),'festivalMelonStand');
+ assert.equal(m.festivalFurnitureFor('sea-opening'),'festivalTideFrame');
+ console.log('PASS 35 events, one stamp, replay, four 8-bar scores, six home furnishings and activity-specific summer and daily games, wear persistence, visitor schedule');
 }finally{await loader.close();}
