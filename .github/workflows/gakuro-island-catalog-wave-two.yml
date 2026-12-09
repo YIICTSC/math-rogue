@@ -23,7 +23,6 @@ jobs:
         scope: [logic, instruments-tools, world-render, home-finishes]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
-      QA_OUTPUT: ${{ runner.temp }}/island-wave2-${{ matrix.scope }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +43,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Prepare artifact destination
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave2-${{ matrix.scope }}" >> "$GITHUB_ENV"
       - if: matrix.scope == 'logic'
         name: Verify real catalog items, old saves, game logic and types
         run: |
