@@ -20,7 +20,8 @@ import ClassArchivePanel, { SubmissionLayout } from './ClassArchivePanel';
 import ClassroomLayoutPanel from './ClassroomLayoutPanel';
 import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
-import { editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, type EditorGroup } from './editorBlocks';
+import LabMaterialPicker from './LabMaterialPicker';
+import { labMaterialPickEvent, type LabMaterialField, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
@@ -75,6 +76,15 @@ const simpleJapanese:Record<string,string>={
   DUPLICATE_BLOCK:'コピーを つくる', DUPLICATE_COMMENT:'コメントを コピー', ENABLE_BLOCK:'この ブロックを つかう',
   EXPAND_ALL:'ブロックを ひらく', EXPAND_BLOCK:'ブロックを ひらく', REDO:'やりなおす', REMOVE_COMMENT:'コメントを けす', UNDO:'もどす',
 };
+function sizeLessonWorkspace(view:Blockly.WorkspaceSvg) {
+  const maxScale=view.getParentSvg().getBoundingClientRect().width<560?.72:.84;
+  view.zoomToFit();
+  if(view.scale>maxScale){
+    view.setScale(maxScale);
+    view.scrollCenter();
+  }
+}
+
 const blank:LabProgram={version:1,handlers:[{event:'run',body:[]}],functions:[]};
 const starter:LabProgram={version:1,handlers:[{event:'run',body:[{kind:'do',id:'first-call',expr:{kind:'op',name:'summon',args:[]}}]}],functions:[]};
 const labLanguage=(mode:LanguageMode):LabLanguage=>mode==='ENGLISH'?'en':mode==='HIRAGANA'?'kana':'ja';
@@ -89,7 +99,7 @@ interface Props {
   report?: CodeLabReport;
   initialAssignment?: string;
   send: (action:LabAction)=>void;
-  renderWorld: (world:World,game?:LabGame)=>ReactNode;
+  renderWorld: (world:World,game?:LabGame,daylight?:boolean)=>ReactNode;
   onClose: ()=>void;
 }
 
@@ -128,6 +138,12 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [prepared,setPrepared]=useState<LabProgram>();
   const [error,setError]=useState<{code:LabErrorCode;detail:string}>();
   const [status,setStatus]=useState('');
+  const [exitChat,setExitChat]=useState<{names:string[];pending?:number;failure?:'timeout'|'program'}>();
+  const exitRef=useRef<HTMLDialogElement>(null);
+  const [materialField,setMaterialField]=useState<LabMaterialField>();
+  const [celebration,setCelebration]=useState<{lesson:LabLesson;art:number}>();
+  const celebrationRef=useRef<HTMLDialogElement>(null);
+  const celebratedTrial=useRef<LabSimulation>(undefined);
   const [speed,setSpeed]=useState(1);
   const [command,setCommand]=useState('');
   const [passed,setPassed]=useState(readLabProgress);
@@ -242,9 +258,10 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     Blockly.Events.disable();
     try {
       view.clear();
-      Blockly.serialization.workspaces.load(doc.workspace,view);
+      Blockly.serialization.workspaces.load(workspaceWithMaterialPickers(doc.workspace),view);
       view.clearUndo();
-      view.zoomToFit();
+      if(doc.lesson)sizeLessonWorkspace(view);
+      else view.zoomToFit();
     } finally { Blockly.Events.enable(); }
     setError(undefined);setTab('blocks');setToolbar(null);
     updateProject(doc);
@@ -256,13 +273,35 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     const view=Blockly.inject(element,{
       toolbox:{kind:'flyoutToolbox',contents:[]},renderer:'zelos',theme:Blockly.Themes.Classic,
       scrollbars:true,trashcan:true,comments:true,collapse:true,disable:true,
-      move:{drag:true,wheel:true,scrollbars:true},zoom:{controls:false,wheel:false,startScale:.84,minScale:.32,maxScale:1.55},
+      move:{drag:true,wheel:true,scrollbars:true},zoom:{controls:false,wheel:false,pinch:true,startScale:.84,minScale:.32,maxScale:1.55},
       grid:{spacing:24,length:2,colour:'#848a84',snap:false},maxBlocks:LAB_LIMITS.nodes,
       media: assetUrl('sprites/rpg/gakuroid/blockly/'),
     });
     workspace.current=view;
-    Blockly.serialization.workspaces.load(saveRef.current.workspace,view);
+    Blockly.serialization.workspaces.load(workspaceWithMaterialPickers(saveRef.current.workspace),view);
     view.clearUndo();
+    const initialSizing=requestAnimationFrame(()=>{
+      if(saveRef.current.lesson&&view===workspace.current)sizeLessonWorkspace(view);
+    });
+    const flyout=view.getFlyout();
+    if(flyout)flyout.autoClose=false;
+    const flyoutView=flyout?.getWorkspace();
+    const pickBlock=(e:Blockly.Events.Abstract)=>{
+      if(e.type!==Blockly.Events.CLICK||!flyout?.isVisible())return;
+      const id=(e as Blockly.Events.Click).blockId;
+      const block=id?flyoutView?.getBlockById(id):undefined;
+      const type=block?.getRootBlock().type;
+      const item=paletteEntries.find(row=>row.id===type);
+      if(item)paste(item);
+    };
+    flyoutView?.addChangeListener(pickBlock);
+    const openMaterials=(event:Event)=>{
+      const field=(event as CustomEvent<LabMaterialField>).detail;
+      if(!field||field.getSourceBlock()?.workspace!==view)return;
+      event.preventDefault();
+      setMaterialField(field);
+    };
+    element.addEventListener(labMaterialPickEvent,openMaterials);
     const changed=(e:Blockly.Events.Abstract)=>{
       if(e.isUiEvent||e.type===Blockly.Events.FINISHED_LOADING)return;
       updateProject({...saveRef.current,workspace:Blockly.serialization.workspaces.save(view)});
@@ -272,7 +311,10 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     observer.observe(element);
     focusRef.current?.focus();
     return ()=>{
+      cancelAnimationFrame(initialSizing);
       observer.disconnect();
+      flyoutView?.removeChangeListener(pickBlock);
+      element.removeEventListener(labMaterialPickEvent,openMaterials);
       view.removeChangeListener(changed);
       if(timer.current){
         clearTimeout(timer.current);
@@ -329,11 +371,19 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   useEffect(()=>()=>{if(audio.current)void audio.current.close();},[]);
   useEffect(()=>{
     if(!lesson||!preview||!lessonPassed(lesson,preview,selfId,previewReport))return;
-    if(passed.includes(lesson.id))return;
-    const next=[...passed,lesson.id];
-    setPassed(next);
-    try{saveLabProgress(next);}catch{}
-  },[lesson,preview,previewReport,selfId,passed]);
+    if(!passed.includes(lesson.id)){
+      const next=[...passed,lesson.id];
+      setPassed(next);
+      try{saveLabProgress(next);}catch{}
+    }
+    if(!live&&sim.current&&celebratedTrial.current!==sim.current&&!exitChat){
+      celebratedTrial.current=sim.current;
+      setCelebration({lesson,art:Math.max(0,LAB_LESSONS.findIndex(row=>row.id===lesson.id))%3});
+    }
+  },[lesson,preview,previewReport,selfId,passed,live,!!exitChat]);
+  useEffect(()=>{
+    if(celebration&&!celebrationRef.current?.open)celebrationRef.current?.showModal();
+  },[!!celebration]);
 
   const resetTrial=(useFixture=fixture,useLesson:LabLesson|null|undefined=lesson)=>{
     const classroom=useLesson&&useLesson.id===classroomLesson?.id;
@@ -367,16 +417,62 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     if(!audio.current&&window.AudioContext)audio.current=new AudioContext();
     if(audio.current?.state==='suspended')void audio.current.resume();
   };
-  const run=(step=false)=>{
-    try{
-      const doc=extract(), compiled=compile(doc);
-      setPrepared(compiled);setError(undefined);setStatus('');
-      store(doc);
-      enableAudio();
-      if(!live)resetTrial();
-      dispatch({type:'code-lab',command:'run',program:live?legacyLabProgramForWire(compiled):compiled,breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed});
-    }catch(e){showError(e);}
+  const execute=(doc:LabProject,compiled:LabProgram,step:boolean,inWorld:boolean)=>{
+    setPrepared(compiled);setError(undefined);setStatus('');
+    store(doc);
+    enableAudio();
+    const action:LabAction={type:'code-lab',command:'run',program:inWorld?legacyLabProgramForWire(compiled):compiled,
+      breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed};
+    if(inWorld)send(action);
+    else {resetTrial();dispatch(action);}
   };
+  const run=(step=false)=>{
+    try{const doc=extract();execute(doc,compile(doc),step,live);}catch(e){showError(e);}
+  };
+  const goBack=()=>{
+    const doc=extract();
+    let names:string[];
+    try{
+      names=[...new Set(compile(doc).handlers.flatMap(handler=>handler.event==='chat'?[handler.key??'']:[]))];
+    }catch{
+      names=tab==='blocks'||doc.source?.[tab]===undefined
+        ?workspace.current?.getTopBlocks(false).filter(block=>block.type==='lab_event_chat'&&block.isEnabled())
+          .map(block=>String(block.getFieldValue('KEY')??''))??[]:[];
+    }
+    if(!names.length){onClose();return;}
+    setExitChat({names:[...new Set(names.filter(Boolean))]});
+  };
+  const armAndExit=()=>{
+    if(!exitChat||exitChat.pending!==undefined)return;
+    try{
+      const doc=extract(),compiled=compile(doc);
+      setExitChat({...exitChat,pending:report?.generation??0,failure:undefined});
+      setMode('live');
+      execute(doc,compiled,false,true);
+    }catch(e){
+      showError(e);
+      setExitChat({...exitChat,pending:undefined,failure:'program'});
+    }
+  };
+  useEffect(()=>{
+    if(exitChat&&!exitRef.current?.open)exitRef.current?.showModal();
+  },[!!exitChat]);
+  useEffect(()=>{
+    const generation=exitChat?.pending;
+    if(generation===undefined)return;
+    if(report&&report.generation>generation){
+      if(report.status==='armed'){onClose();return;}
+      if(report.status==='error'||report.status==='stopped'||report.status==='done'){
+        setExitChat(current=>current&&{...current,pending:undefined,failure:'program'});
+        return;
+      }
+    }
+  },[exitChat?.pending,report,onClose]);
+  useEffect(()=>{
+    if(exitChat?.pending===undefined)return;
+    const timer=setTimeout(()=>setExitChat(current=>current&&{...current,pending:undefined,failure:'timeout'}),12000);
+    return ()=>clearTimeout(timer);
+  },[exitChat?.pending]);
   const registerController=(cell:LabPosition)=>{
     try{
       const doc=extract(), program=compile(doc);
@@ -474,6 +570,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const gradeRows=new Map(report?.classProgress?.map(row=>[row.id,row]));
   const reviewGrade=report?.review?gradeRows.get(report.review.id):undefined;
   const visibleError=error??displayed?.error;
+  const celebrationIndex=LAB_LESSONS.findIndex(row=>row.id===celebration?.lesson.id);
+  const nextLesson=celebrationIndex<0?undefined:LAB_LESSONS[celebrationIndex+1];
   const generated=prepared&&tab!=='blocks'?labTextCode(prepared,tab):'';
   const code=tab==='blocks'?'':project.source?.[tab]??generated;
   const featureButtons=[
@@ -485,9 +583,9 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
   return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}${toolbar?' code-lab-modal-open':''}`} role="dialog" aria-modal="true"
-    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else onClose();}}}>
+    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else if(!exitChat&&!celebration&&!materialField)goBack();}}}>
     <header className="code-lab-header">
-      <button ref={focusRef} onClick={onClose}><ArrowLeft size={18}/>{t('ゲームへ','Back to world','ゲームへ')}</button>
+      <button ref={focusRef} onClick={goBack}><ArrowLeft size={18}/>{t('ゲームへ','Back to world','ゲームへ')}</button>
       <div className="code-lab-brand"><img src={gakuroidPortrait()} alt=""/><div><h1 id="code-lab-title">Code Lab</h1><input maxLength={72}
         value={project.name} aria-label={t('作品名','Project name','さくひんの なまえ')} onChange={e=>updateProject({...extract(),name:e.target.value})}
         onBlur={()=>{if(!project.name.trim())updateProject({...extract(),name:t('無題','Untitled','なまえ なし')});}}/></div></div>
@@ -587,7 +685,12 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
             onChange={e=>updateProject({...extract(),source:{...project.source,[tab]:e.target.value}})}/>
           <div className="code-lab-text-actions">
             <button onClick={()=>{
-              try{const next=readLabText(code,tab);install({...extract(),workspace:programWorkspace(next)});setPrepared(next);}
+              try{
+                const next=readLabText(code,tab),doc=extract(),source={...doc.source};
+                delete source[tab];
+                install({...doc,source,workspace:programWorkspace(next)});
+                setPrepared(next);
+              }
               catch(err){showError(err);}
             }}>{t('ブロックに変換','Convert to blocks','ブロックに かえる')}</button>
             {project.source?.[tab]!==undefined&&<button onClick={()=>{
@@ -612,7 +715,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
             onClick={()=>updateRpgPreferences({mapView:view})}>{view}</button>)}</div>
         </div>
         <div className="code-lab-preview-canvas">
-          {renderWorld(displayWorld,displayed?.game)}
+          {renderWorld(displayWorld,displayed?.game,!live)}
           {displayed?.game&&<div className="code-lab-game-state">
             <b>★ {displayed.game.score}</b>
             <span>{displayed.game.outcome?t(displayed.game.outcome==='won'?'クリア':'時間切れ',displayed.game.outcome==='won'?'Complete':'Time up',displayed.game.outcome==='won'?'できた':'じかんぎれ'):
@@ -849,6 +952,44 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         {visibleError&&<p role="alert">{l(errors[visibleError.code]??errors.program)} {visibleError.detail}</p>}
       </section>
     </div>}
+    {materialField&&<LabMaterialPicker languageMode={languageMode} field={materialField}
+      onClose={()=>setMaterialField(undefined)} onSelect={value=>{
+        if(materialField.getSourceBlock()?.workspace===workspace.current)materialField.setValue(value);
+        setMaterialField(undefined);
+      }}/>}
+    {celebration&&<dialog ref={celebrationRef} className="code-lab-sheet code-lab-chat-ready code-lab-celebration"
+      aria-labelledby="code-lab-celebration-title"
+      onCancel={event=>{event.preventDefault();setCelebration(undefined);}}
+      onKeyDown={event=>event.stopPropagation()}>
+      <img className="code-lab-clear-art" src={assetUrl('sprites/rpg/gakuroid/lesson-clear-'+(celebration.art+1)+'.webp')} alt=""/>
+      <h2 id="code-lab-celebration-title">{t('教材クリア！','Lesson complete!','れんしゅう クリア！')}</h2>
+      <p>{l(celebration.lesson.name)}</p>
+      <div className="code-lab-sheet-actions">
+        <button onClick={()=>{setCelebration(undefined);resetTrial();setError(undefined);setStatus('');}}>{t('もう一回','Try again','もう いっかい')}</button>
+        {nextLesson&&<button className="code-lab-run" onClick={()=>{setCelebration(undefined);selectLesson(nextLesson);}}>{t('次の教材へ','Next lesson','つぎの れんしゅうへ')}</button>}
+        <button onClick={()=>setCelebration(undefined)}>{t('閉じる','Close','とじる')}</button>
+      </div>
+    </dialog>}
+    {exitChat&&<dialog ref={exitRef} className="code-lab-sheet code-lab-chat-ready"
+      aria-labelledby="code-lab-chat-ready-title" aria-describedby="code-lab-chat-ready-steps"
+      onCancel={event=>{event.preventDefault();if(exitChat.pending===undefined)setExitChat(undefined);}}
+      onKeyDown={event=>event.stopPropagation()}>
+      <h2 id="code-lab-chat-ready-title">{t('ワールドでチャットコマンドを使う','Use chat commands in the world','せかいで チャット コマンドを つかう')}</h2>
+      <ol id="code-lab-chat-ready-steps">
+        <li>{t('「ワールド」を選んで「実行」を押し、「イベント待ち」になるまで待ちます。','Select Live world, press Run, then wait for Listening.','「せかい」を えらんで「うごかす」を おし、あいずを まつ じょうたいに します。')}</li>
+        <li>{t('ゲームに戻り、Enterまたはチャットボタンでチャットを開きます。コマンド名を入力して送信します。','Back in the game, open chat with Enter or the chat button. Enter the command name and send it.','ゲームに もどって Enter か チャット ボタンを おします。コマンドの なまえを いれて おくります。')}</li>
+      </ol>
+      {!!exitChat.names.length&&<p className="code-lab-chat-names">{exitChat.names.map(name=><code key={name} translate="no">{name}</code>)}</p>}
+      {exitChat.pending!==undefined&&<p role="status">{t('実ワールドが「イベント待ち」になったら、自動でゲームに戻ります。','Returning automatically once the live world is listening.','せかいが あいずを まつ じょうたいに なったら、ゲームに もどるよ。')}</p>}
+      {exitChat.failure&&<p role="alert">{exitChat.failure==='timeout'
+        ?t('まだ「イベント待ち」になっていません。ワールドの実行状態を確認してください。','Not listening yet. Check the live execution state.','まだ あいずを まつ じょうたいでは ないよ。せかいでの うごきを たしかめよう。')
+        :t('準備できませんでした。ブロックやワールドの実行ログを確認してください。','Could not prepare chat. Check the blocks or the live execution log.','じゅんび できなかったよ。ブロックや うごいた きろくを みよう。')}</p>}
+      <div className="code-lab-sheet-actions">
+        <button className="code-lab-run" disabled={exitChat.pending!==undefined} onClick={armAndExit}><Play size={16}/>{t('イベント待ちにしてゲームへ','Listen and return to game','あいずを まつ じゅんびを して ゲームへ')}</button>
+        <button disabled={exitChat.pending!==undefined} onClick={()=>setExitChat(undefined)}>{t('編集に戻る','Back to editor','へんしゅうに もどる')}</button>
+        <button disabled={exitChat.pending!==undefined} onClick={onClose}>{t('準備せずゲームへ','Return without preparing','じゅんびせず ゲームへ')}</button>
+      </div>
+    </dialog>}
   </section>;
 }
 

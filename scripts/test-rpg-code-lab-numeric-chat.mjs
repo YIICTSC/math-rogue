@@ -65,6 +65,20 @@ try {
     const roundtrip=Text.readLabText(Text.labTextCode(runnable,lang),lang);
     assert.equal(roundtrip.handlers[0].key,'1');
   }
+  const oldMaterials=Blocks.programWorkspace(Text.readLabText('lab.select("bluewool");\nlab.message("bluewool");','javascript'));
+  const runBlocks=oldMaterials.blocks.blocks[0].inputs.BODY.block;
+  runBlocks.inputs.A0.block={type:'lab_text',id:'legacy-material-input',fields:{S:'bluewool'}};
+  const migrated=Blocks.workspaceWithMaterialPickers(oldMaterials);
+  Blockly.serialization.workspaces.load(migrated,editor);
+  const newMaterial=editor.getBlockById('legacy-material-input');
+  assert.equal(newMaterial.type,'lab_build_material');
+  assert.equal(newMaterial.getFieldValue('M'),'bluewool');
+  newMaterial.setFieldValue('yellowwool','M');
+  const updated=Text.labTextCode(Blocks.workspaceProgram(editor),'javascript');
+  assert.match(updated,/lab\.select\("yellowwool"\)/);
+  assert.match(updated,/lab\.message\("bluewool"\)/);
+  assert.equal(runBlocks.inputs.A0.block.type,'lab_text','migration does not change the saved input object');
+
   editor.dispose();
   reopened.dispose();
 

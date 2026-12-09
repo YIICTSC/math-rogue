@@ -269,6 +269,7 @@ export default function WorldCanvas({
   overview = false,
   machineLayer,
   labGame,
+  labDaylight=false,
   languageMode = "JAPANESE",
   visualTheme = world.setup?.visualTheme || "elementary",
 }: {
@@ -279,12 +280,14 @@ export default function WorldCanvas({
   overview?: boolean;
   machineLayer?: MachineLayer;
   labGame?: LabGame;
+  labDaylight?: boolean;
   languageMode?: LanguageMode;
   visualTheme?: VisualThemeId;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
     camera = useRef({ x: 0, y: 0, scale: 1 }),
-    latest = useRef(world), layerRef = useRef(machineLayer), gameRef=useRef(labGame);
+    latest = useRef(world), layerRef = useRef(machineLayer), gameRef=useRef(labGame),daylightRef=useRef(labDaylight);
+  daylightRef.current=labDaylight;
   gameRef.current=labGame;
   latest.current = world;
   layerRef.current = machineLayer;
@@ -532,7 +535,7 @@ export default function WorldCanvas({
         .sort((a, b) => mapPosition(a).z - mapPosition(b).z)
         .forEach((q) => person(c, q, prefs.reducedMotion?0:time, ridingAnimal(w,q.id)?11:0));
       c.restore();
-      if(!realm&&!overview&&!prefs.reducedMotion){c.save();const weather=season.weather;c.globalAlpha=.55;for(let i=0;i<20;i++){const x=(i*89+time/(season.season===3?55:30))%sw,y=(i*61+time/(weather===2?8:75))%sh;if(weather===2){c.strokeStyle='#afd5e3';c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+10);c.stroke();}else if(season.season===3&&weather===4){c.fillStyle='#f3f8ed';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();}else if(season.season===0&&weather===1){c.fillStyle='#edb9c5';c.fillRect(x,y,3,2);}else if(season.season===2&&weather===1){c.fillStyle='#d4aa59';c.fillRect(x,y,3,2);}}if(season.phase===3){c.globalAlpha=.1;c.fillStyle='#152140';c.fillRect(0,0,sw,sh);}c.restore();}
+      if(!realm&&!overview&&!prefs.reducedMotion){c.save();const weather=season.weather;c.globalAlpha=.55;for(let i=0;i<20;i++){const x=(i*89+time/(season.season===3?55:30))%sw,y=(i*61+time/(weather===2?8:75))%sh;if(weather===2){c.strokeStyle='#afd5e3';c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+10);c.stroke();}else if(season.season===3&&weather===4){c.fillStyle='#f3f8ed';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();}else if(season.season===0&&weather===1){c.fillStyle='#edb9c5';c.fillRect(x,y,3,2);}else if(season.season===2&&weather===1){c.fillStyle='#d4aa59';c.fillRect(x,y,3,2);}}if(season.phase===3&&!daylightRef.current){c.globalAlpha=.1;c.fillStyle='#152140';c.fillRect(0,0,sw,sh);}c.restore();}
       if(overview&&expanded){c.font='bold 12px sans-serif';c.textAlign='center';for(const l of LANDMARKS){const x=(l.x*T-cx)*scale,y=(l.z*T-cy)*scale;const text=trans(l.label,languageMode),width=c.measureText(text).width+12;c.fillStyle='#142b35';c.fillRect(x-width/2,y-14,width,20);c.fillStyle='#ffdf8c';c.fillText(text,x,y);}}
       if (overview&&!expanded&&!realm&&prefs.labels) {
         c.font='bold 13px sans-serif'; c.textAlign='center';

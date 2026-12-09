@@ -811,11 +811,11 @@ export default function RpgOnline({
             peerRoom={!!room.current?.code&&room.current.transport==='host'}
             roomAcceptsSubmissions={room.current?.transport==='server'||canReceiveLabSubmissions(sharedWorld)}
             report={labReport} send={action=>room.current?.send(action)} onClose={closeLab} initialAssignment={codeLabAssignment}
-            renderWorld={(root,game)=>{
+            renderWorld={(root,game,daylight)=>{
               const view=realmView(root,root.players[selfId]?.realm?.id);
               return <WorldCanvas key={view.dimensionId??'surface'} world={view} selfId={selfId} languageMode={languageMode}
                 visualTheme={previewTheme} facing={labFacing} onFacing={setLabFacing} onTile={()=>{}} labGame={game}
-                presentation="codeLab" inputBlocked/>;
+                presentation="codeLab" labDaylight={daylight} inputBlocked/>;
             }}/>
         </Suspense>,document.body)}
       {farmOpen&&world&&<FarmPanel world={world} selfId={selfId} send={a=>room.current?.send(a)} languageMode={languageMode} onTrack={(x,y)=>{if(!me)return;const route=findWalkingRoute(world,me.x,me.y,x,y);walkingRoute.current=route;destination.current=route.at(-1)||null;setFarmOpen(false);}} onClose={()=>setFarmOpen(false)}/>}

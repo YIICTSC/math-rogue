@@ -1,6 +1,24 @@
 import * as Blockly from 'blockly/core';
+import { ALL_MATERIAL_NAMES, CATALOG_BLOCKS, VOXEL_CATALOG } from '../voxelCatalog';
+import { sandboxItemName } from '../MachineryInspector';
 import { LAB_CATALOG, LAB_EVENTS, LAB_OPS, LAB_DIRECTIONS, LAB_DIRECTION_WORDS, LAB_DIRECTION_OPS, type LabDirection, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, labText, type LabEvent, type LabLanguage, type LabType, type LabWords } from './catalog';
 import { LAB_LIMITS, labError, readLabProgram, type LabExpr, type LabHandler, type LabProgram, type LabStatement, type LabValue } from './program';
+
+export const labMaterialPickEvent='code-lab-pick-material';
+export class LabMaterialField extends Blockly.FieldDropdown {
+  static fromJson(options:Blockly.FieldDropdownFromJsonConfig){
+    return new LabMaterialField(options.options??[['plank','plank']]);
+  }
+  protected showEditor_(event?:MouseEvent){
+    const block=this.getSourceBlock();
+    if(!block||block.isInFlyout)return;
+    if(block.workspace instanceof Blockly.WorkspaceSvg&&block.workspace.getParentSvg().dispatchEvent(
+      new CustomEvent(labMaterialPickEvent,{detail:this,bubbles:true,cancelable:true}),
+    )===false)return;
+    super.showEditor_(event);
+  }
+}
+let materialFieldRegistered=false;
 
 export const editorGroups = {
   events: { title:['イベント','Events','イベント'], color:'#925a20' },
@@ -37,6 +55,36 @@ interface PaletteItem {
 }
 const numberBlock=(value=1):BlockState=>({type:'lab_number',fields:{N:value}});
 const textBlock=(text=''):BlockState=>({type:'lab_text',fields:{S:text}});
+// The VM and text languages still receive plain stable material IDs. Only
+// literal arguments in these sockets are upgraded; variables remain connectable.
+const placeMaterials:Record<string,readonly number[]>={select:[0],placeAt:[1],line:[2],fill:[2],replace:[2,3],shape:[3]};
+const stockMaterials:Record<string,readonly number[]>={bag:[0],deposit:[1],withdraw:[1],cartQuantity:[1],cartCargo:[1],inventory:[1],roomForItem:[1],transferStock:[2],filter:[1]};
+function materialInput(name:string,index:number,value:unknown):BlockState|undefined {
+  if(typeof value!=='string')return;
+  if(placeMaterials[name]?.includes(index)&&Object.hasOwn(VOXEL_CATALOG,value))return {type:'lab_build_material',fields:{M:value}};
+  if(stockMaterials[name]?.includes(index)&&Object.hasOwn(ALL_MATERIAL_NAMES,value))return {type:'lab_stock_material',fields:{M:value}};
+}
+export function workspaceWithMaterialPickers(saved:WorkspaceData):WorkspaceData {
+  const doc=structuredClone(saved);
+  const visit=(node:BlockState|undefined)=>{
+    if(!node)return;
+    const op=node.type?.startsWith('lab_op_')?node.type.slice(7):'';
+    for(const [name,link] of Object.entries(node.inputs??{})){
+      if(!link)continue;
+      for(const kind of ['block','shadow'] as const){
+        const child=link[kind];
+        const material=op&&/^A\d+$/.test(name)&&child?.type==='lab_text'
+          ?materialInput(op,Number(name.slice(1)),child.fields?.S):undefined;
+        if(material&&child)link[kind]={...material,id:child.id};
+        visit(link[kind]);
+      }
+    }
+    visit(node.next?.block);
+  };
+  const root=(doc.blocks as {blocks?:BlockState[]}|undefined)?.blocks;
+  for(const block of root??[])visit(block);
+  return doc;
+}
 const directionBlock=(direction:LabDirection='forward'):BlockState=>({type:'lab_direction',fields:{D:direction}});
 const booleanBlock=(value=true):BlockState=>({type:'lab_boolean',fields:{B:value?'TRUE':'FALSE'}});
 const statementState=(type:string,inputs:BlockState['inputs']={},fields:BlockState['fields']={}):BlockState=>({type,inputs,fields});
@@ -76,7 +124,7 @@ const defaultFor=(type:LabType)=>{
 function expressionBlock(expr:LabExpr):BlockState {
   if(expr.kind==='value')return valueBlock(expr.value);
   if(expr.kind==='var')return {type:'lab_get',fields:{NAME:expr.name}};
-  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):expressionBlock(arg)));
+  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):(arg.kind==='value'?materialInput(expr.name,i,arg.value):undefined)??expressionBlock(arg)));
   return {...statementState('lab_invoke'+expr.args.length,Object.fromEntries(expr.args.map((e,i)=>['A'+i,{block:expressionBlock(e)}])),{NAME:expr.name})};
 }
 function sequence(list:LabStatement[]):BlockState|undefined {
@@ -124,11 +172,15 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   for(const [group,operations] of Object.entries(LAB_CATALOG) as [EditorGroup, Record<string,typeof LAB_OPS[string]>][]){
     for(const [name,op] of Object.entries(operations)){
       const id='lab_op_'+name;
-      const defaults=LAB_DIRECTION_OPS.has(name)?op.inputs.map((type,i)=>i===0?directionBlock():defaultFor(type)):initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
+      const values=LAB_DIRECTION_OPS.has(name)?op.inputs.map((type,i)=>i===0?directionBlock():defaultFor(type)):initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
+      const defaults=values.map((state,i)=>{
+        const value=state.type==='lab_text'?state.fields?.S:undefined;
+        return materialInput(name,i,value)||((value===''&&materialInput(name,i,'plank'))||state);
+      });
       const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name);
       add(id,legacyDirection?'advanced':group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
-        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'?'shadow':'block']:b}])),
+        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'||b.type==='lab_build_material'||b.type==='lab_stock_material'?'shadow':'block']:b}])),
       });
     }
   }
@@ -180,6 +232,21 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   ]}],{output:'Boolean'});
   structure('direction','agent',['方向','Direction','ほうこう'],[{type:'field_dropdown',name:'D',options:LAB_DIRECTIONS.map(d=>[labText(LAB_DIRECTION_WORDS[d],language),d])}],{output:'String',message0:'%1'},directionBlock());
   structure('null','logic',['値なし','Empty value','あたい なし'],[],{output:null});
+  const lang=language==='en'?'ENGLISH':language==='kana'?'HIRAGANA':'JAPANESE';
+  const preferred=['plank','wood','stone','brick','glass','dirt','redwool','yellowwool','bluewool'];
+  const choices=(ids:readonly string[])=>{
+    const labels=ids.map(id=>[sandboxItemName(id,lang),id] as [string,string]);
+    const ordered=[...preferred.flatMap(id=>labels.filter(row=>row[1]===id)),
+      ...labels.filter(row=>!preferred.includes(row[1])).sort((a,b)=>a[0].localeCompare(b[0],language==='en'?'en':'ja'))];
+    return ordered;
+  };
+  if(!materialFieldRegistered){
+    Blockly.fieldRegistry.register('field_code_lab_material',LabMaterialField);
+    materialFieldRegistered=true;
+  }
+  for(const [id,keys] of [['lab_build_material',CATALOG_BLOCKS],['lab_stock_material',Object.keys(ALL_MATERIAL_NAMES)]] as const){
+    definitions.push({type:id,colour:editorGroups.build.color,message0:'%1',args0:[{type:'field_code_lab_material',name:'M',options:choices(keys)}],output:'String'});
+  }
   // Definitions are tied to the language of the currently mounted editor.
   definitions.forEach(def=>{delete Blockly.Blocks[def.type as string];});
   Blockly.defineBlocksWithJsonArray(definitions);
@@ -197,6 +264,7 @@ export function workspaceProgram(workspace:Blockly.Workspace) {
     if(depth>LAB_LIMITS.depth)labError('depth');
     if(block.type==='lab_number')return {kind:'value',value:Number(val(block,'N'))};
     if(block.type==='lab_text')return {kind:'value',value:val(block,'S')};
+    if(block.type==='lab_build_material'||block.type==='lab_stock_material')return {kind:'value',value:val(block,'M')};
     if(block.type==='lab_direction'){const d=val(block,'D');if(!(LAB_DIRECTIONS as readonly string[]).includes(d))labError('type','direction');return {kind:'value',value:d};}
     if(block.type==='lab_boolean')return {kind:'value',value:val(block,'B')==='TRUE'};
     if(block.type==='lab_null')return {kind:'value',value:null};
@@ -263,6 +331,14 @@ export function insertFromPalette(workspace:Blockly.WorkspaceSvg, item:PaletteIt
       [...anchor.inputList.map(input=>input.connection),anchor.nextConnection];
     connection=candidates.find(socket=>socket&&(!socket.targetBlock()||socket.targetBlock()?.isShadow())&&
       workspace.connectionChecker.canConnect(socket,plug,false))??undefined;
+  }
+  // A tap is equivalent to adding below the selected stack when that stack
+  // already has a following block. Do not replace its existing contents.
+  if(!connection&&anchor&&plug&&!block.outputConnection){
+    let end=anchor.getInputTargetBlock('BODY')??anchor;
+    for(let i=0;end.getNextBlock()&&i<LAB_LIMITS.nodes;i++)end=end.getNextBlock()!;
+    const socket=end.nextConnection;
+    if(socket&&!socket.targetBlock()&&workspace.connectionChecker.canConnect(socket,plug,false))connection=socket;
   }
   if(plug&&connection)connection.connect(plug);
   else {

@@ -42,6 +42,7 @@ try{
   await title.or(later).first().waitFor();
   if(await later.isVisible())await later.click();
   const chat=page.getByRole('dialog',{name:'Code Lab チャット'});
+  await page.evaluate(()=>document.activeElement?.blur());
   await page.keyboard.press('Enter');
   assert.equal(await chat.count(),0,'Enter does not open chat from the title screen');
   await page.getByRole('button',{name:'クリエイトモード',exact:true}).click();
@@ -66,7 +67,11 @@ try{
   assert.equal(await entry.getAttribute('aria-keyshortcuts'),'C');
   await lab.getByTestId('code-lab-workspace').locator('svg.blocklySvg').waitFor();
   const button=name=>lab.getByRole('button',{name,exact:true});
-  await button('ワールド').click();
+  const exitHelp=page.getByRole('dialog',{name:'ワールドでチャットコマンドを使う',exact:true});
+  const leaveWithoutRun=async()=>{
+    await button('ゲームへ').click();
+    if(await exitHelp.isVisible())await exitHelp.getByRole('button',{name:'準備せずゲームへ',exact:true}).click();
+  };
   await button('JavaScript').click();
   const source=lab.getByLabel('JavaScript',{exact:true});
   const program=`lab.on("chat", "build", (v_event_args, v_event_position) => {
@@ -88,9 +93,19 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   assert.equal(await chat.count(),0,'typing C in the editor is not intercepted');
   // Restore the edited example after typing the avoidance probe.
   await source.fill(program);
+  assert.equal(await button('試運転').getAttribute('aria-pressed'),'true');
   await button('実行').click();
   await lab.locator('.code-lab-runtime-state').filter({hasText:/イベント待ち/}).waitFor();
   await button('ゲームへ').click();
+  await exitHelp.waitFor();
+  await exitHelp.getByText('1',{exact:true}).waitFor();
+  await exitHelp.getByRole('button',{name:'編集に戻る',exact:true}).click();
+  await exitHelp.waitFor({state:'detached'});
+  assert.equal(await button('試運転').getAttribute('aria-pressed'),'true','cancel does not start live program');
+  await button('ゲームへ').click();
+  await exitHelp.waitFor();
+  await page.screenshot({path:join(output,'code-lab-chat-ready-guide.png')});
+  await exitHelp.getByRole('button',{name:'イベント待ちにしてゲームへ',exact:true}).click();
   await lab.waitFor({state:'detached'});
 
   await entry.evaluate(el=>el.blur());
@@ -117,7 +132,7 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   await lab.getByText('Received from Enter',{exact:true}).waitFor();
   assert.equal(await lab.getByText('Received from Enter',{exact:true}).count(),1,'exactly one handler dispatch');
   assert.equal(await lab.getByText('Cancelled',{exact:true}).count(),0,'Escape never submits the draft');
-  await button('ゲームへ').click();
+  await leaveWithoutRun();
   await lab.waitFor({state:'detached'});
   await entry.evaluate(el=>el.blur());
   await page.keyboard.press('Enter');
@@ -129,7 +144,7 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   await lab.getByText('Numeric command dispatched',{exact:true}).waitFor();
   assert.equal(await lab.getByText('Numeric command dispatched',{exact:true}).count(),1);
   await page.screenshot({path:join(output,'code-lab-world-chat-result.png')});
-  await button('ゲームへ').click();
+  await leaveWithoutRun();
   await page.keyboard.press('Shift+c');
   assert.equal(await chat.count(),0,'Shift+C remains reserved for descending');
   if(testFlight){
@@ -183,7 +198,7 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
     await lab.getByText('Airborne work complete',{exact:true}).waitFor();
     assert.equal(await lab.getByText('Airborne work complete',{exact:true}).count(),1);
     for(const material of ['yellowwool','redwool','bluewool'])await lab.getByText(material+' × 1',{exact:true}).waitFor();
-    await button('ゲームへ').click();
+    await leaveWithoutRun();
     await page.keyboard.down('Shift');await page.keyboard.down('c');
     await page.waitForFunction(max=>Number(document.querySelector('.rpg-creative-controls span')?.textContent?.split(' ').at(-1))<=max,hover-1);
     await page.keyboard.up('c');await page.keyboard.up('Shift');

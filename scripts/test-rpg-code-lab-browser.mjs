@@ -43,6 +43,8 @@ try{
   await page.locator('.rpg-hero-content .character-selection-card[role="button"]').first().press('Enter');
   await page.getByRole('button',{name:'Code Lab',exact:true}).click();
   const lab=page.getByRole('dialog',{name:'Code Lab'});
+  const clear=page.getByRole('dialog',{name:'教材クリア！',exact:true});
+  const dismissClear=()=>clear.getByRole('button',{name:'閉じる',exact:true}).click();
   const button=name=>lab.getByRole('button',{name,exact:true});
   const workspace=lab.getByTestId('code-lab-workspace');
   await workspace.locator('[data-id="first-call"]').waitFor();
@@ -74,11 +76,20 @@ try{
   await button('ブロック').click();
   await button('教材').click();
   await lab.getByRole('button',{name:/はじめの一歩/}).click();
-  await workspace.locator('g.blocklyDraggable[data-id]').first().click({position:{x:22,y:14}});
-  await add('summon','ガクロイドを呼ぶ');
+  const editorScale=()=>workspace.locator('svg.blocklySvg .blocklyBlockCanvas').evaluate(canvas=>{
+    const c=canvas.getCTM(); return c?.a??0;
+  });
+  assert((await editorScale())<=.85,'lesson starts at a readable capped zoom');
+  await button('ガクロイド').click();
+  const pick=tray.locator('g.blocklyDraggable').filter({hasText:'ガクロイドを呼ぶ'}).first();
+  await pick.tap({position:{x:28,y:12}});
+  await workspace.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).waitFor();
+  assert.equal(await workspace.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
+  await button('ブロック一覧').click();
   await add('move','移動（前');
   await button('実行').click();
   await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y 0 · Z 28/).waitFor();
+  await dismissClear();
   await button('JavaScript').click();
   assert.match(await lab.getByLabel('JavaScript',{exact:true}).inputValue(),/lab\.move\(1, 0, 0\)/);
   await button('Python').click();
@@ -125,6 +136,7 @@ try{
   await button('実行').tap();
   await button('ワールドを見る').tap();
   await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y 0 · Z 28/).waitFor();
+  await dismissClear();
   await page.screenshot({path:join(output,'code-lab-phone-world.png')});
   await button('編集').tap();
   await page.screenshot({path:join(output,'code-lab-phone-editor.png')});
@@ -203,6 +215,7 @@ try{
   await button('JavaScript').click();
   await source.fill('lab.placeAt(lab.pos(29, 0, 28), "plank");\nlab.portOut(lab.pos(31, 0, 27), 0, 6);\nlab.wait(2);');
   await button('実行').click();
+  await dismissClear();
   await lab.locator('.code-lab-lesson strong').filter({hasText:'クリア'}).waitFor();
   await button('作品').click();
   await lab.getByLabel('振り返り',{exact:true}).fill('魔晶コントローラーの出力を6にしました。');

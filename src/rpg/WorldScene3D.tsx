@@ -85,6 +85,7 @@ export interface SceneProps {
     readProgress:()=>Readonly<{passedCheckpoints:number;finished:boolean}>;
   }>;
   presentation?: "conversation" | "codeLab";
+  labDaylight?: boolean;
   world: World;
   selfId: string;
   onTile: (x: number, y: number) => void;
@@ -1407,7 +1408,7 @@ export default function WorldScene3D(props: SceneProps) {
       skyDome.position.copy(camera.position);
       relief?.update(activeEarthChunks(w)?.sampleRelief,avatar.root.position.x,avatar.root.position.z,atlas?.coverage);
       if(relief)renderer.domElement.dataset.earthRelief=String(relief.group.children.length);
-      const realm=w.dimensionId, phase = realm ? realm==='geode'||realm==='echo'?3:realm==='embers'?2:1 : calendar(w).phase;
+      const realm=w.dimensionId, phase = realm ? realm==='geode'||realm==='echo'?3:realm==='embers'?2:1 : latest.current.labDaylight?1:calendar(w).phase;
       const exterior=!legacyRegion(camera.position.x,camera.position.z),pool=voxelWater(w,camera.position.x,camera.position.z,camera.position.y),underwater=!!pool&&camera.position.y<pool.surface&&camera.position.y>=pool.surface-pool.depth;
       (scene.fog as THREE.FogExp2).density=underwater?.11:w.earthProject ? profile.low?.0024:.00085 : camera.position.y>170?.0035:profile.low?.003:.0018;
       if(underwater){scene.background=new THREE.Color('#28748b');(scene.fog as THREE.FogExp2).color.set('#28748b');}

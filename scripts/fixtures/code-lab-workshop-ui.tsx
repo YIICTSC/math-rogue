@@ -1,0 +1,26 @@
+import React, {useEffect,useMemo,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import CodeLab from '../../src/rpg/codeLab/CodeLab';
+import WorldView from '../../src/rpg/WorldView';
+import {createLabLessonWorld,LabSimulation} from '../../src/rpg/codeLab/simulation';
+import type {CodeLabReport} from '../../src/rpg/codeLab/authority';
+
+function Fixture(){
+  const [closed,setClosed]=useState(false);
+  const [report,setReport]=useState<CodeLabReport>();
+  const root=useMemo(()=>createLabLessonWorld('qa','テスト','flat'),[]);
+  const sim=useMemo(()=>new LabSimulation(root,'qa'),[root]);
+  useEffect(()=>{
+    const id=setInterval(()=>{sim.tick();setReport(sim.report);},65);
+    return ()=>clearInterval(id);
+  },[sim]);
+  return closed?<main><button onClick={()=>setClosed(false)}>Code Labを開く</button><div role="status">実ワールド</div>
+    <label>実ワールドのチャット<input name="chat" onKeyDown={e=>{if(e.key==='Enter')sim.send({type:'code-lab',command:'chat',value:e.currentTarget.value});}}/></label>
+    <p>{report?.logs.join(' ')}</p></main>
+    :<CodeLab languageMode="JAPANESE" world={root} selfId="qa" peerRoom={false} roomAcceptsSubmissions={false}
+      report={report} send={a=>{sim.send(a);setReport(sim.report);}} onClose={()=>setClosed(true)}
+      renderWorld={(world,game,daylight)=><div className="fixture-map" data-daylight={daylight}>
+        <WorldView world={world} selfId="qa" facing={0} onFacing={()=>{}} onTile={()=>{}} labGame={game} labDaylight={daylight} presentation="codeLab" inputBlocked/>
+      </div>}/>;
+}
+createRoot(document.getElementById('root')!).render(<Fixture/>);
