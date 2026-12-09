@@ -35,7 +35,11 @@ export function createIslandClassroomTrialHttp(origin:string,store:ClassroomStor
   void body(req).then(async data=>{
    const result=await authority(credential.slice(7),data),action=visitRecord(data)?.action;
    send(result.kind==='denied'?403:result.kind==='storage'?503:200,result);
-   if(result.classroom&&(result.kind==='ok'||result.kind==='correct')&&action!=='read'&&action!=='question')stream.changed(result.classroom.id,result.classroom.rev);
+   if(result.classroom&&(result.kind==='ok'||result.kind==='correct')&&action!=='read'&&action!=='question'&&action!=='export-summary')stream.changed(result.classroom.id,result.classroom.rev);
+   if(result.kind==='ok'&&action==='purge'){
+    const id=visitRecord(data)?.classroom;
+    if(typeof id==='string')stream.changed(id,Number.MAX_SAFE_INTEGER);
+   }
   },()=>send(400,{kind:'invalid'})).catch(()=>send(500,{kind:'storage'}));
  });
  server.maxConnections=100;

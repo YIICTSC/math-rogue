@@ -22,7 +22,12 @@ export type ClassroomView=Readonly<{
  id:string;rev:number;role:ClassroomRole;seat:number;team:number|null;groups:readonly ClassroomTeam[];
  active:number;farm?:GardenView;farmTeams?:readonly number[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
  progress?:readonly {id:number;correct:number}[];reports?:readonly ClassroomReport[];
- code?:string;joinOpen?:boolean;roster?:readonly ClassroomRoster[];events?:readonly ClassroomEvent[];backups?:readonly number[];
+ archived?:boolean;code?:string;joinOpen?:boolean;roster?:readonly ClassroomRoster[];events?:readonly ClassroomEvent[];backups?:readonly number[];
+}>;
+export type ClassroomSummary=Readonly<{
+ schema:1;archived:boolean;total:number;active:number;teams:readonly number[];
+ classes:readonly {subject:ClassroomSubject;unit?:string;team:number|null;target:number;done:number;total:number}[];
+ harvest:number;farmTeams:readonly number[];events:readonly {rev:number;kind:string}[];
 }>;
 export const CLASS_ID=/^[a-f0-9]{32}$/;
 export const CLASS_INVITE=/^[A-F0-9]{12}$/;

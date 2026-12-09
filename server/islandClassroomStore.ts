@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto';
-import {closeSync,fsyncSync,lstatSync,mkdirSync,openSync,readdirSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {closeSync,fsyncSync,lstatSync,mkdirSync,openSync,readdirSync,readFileSync,renameSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {CLASS_ID,CLASS_INVITE} from '../src/mini-games/gakuro-island/islandClassroomWire';
 import {readClassroomState,type ClassroomState,type ClassroomStore} from './islandClassroomCore';
@@ -55,6 +55,11 @@ export function createIslandClassroomStore(directory:string):ClassroomStore{
   const previous=get(id),next=readClassroomState(nextRaw);
   if(!previous||!next||previous.rev!==expected||next.rev!==expected+1||next.id!==previous.id
    ||next.owner!==previous.owner||next.code!==previous.code||next.school!==previous.school)return false;
+  if(previous.archived&&!next.archived)return false;
   return write(next);
+ },remove(id,expected,owner){
+  const record=get(id);
+  if(!record||!record.archived||record.owner!==owner||record.rev!==expected)return false;
+  try{unlinkSync(file(id));return true;}catch{return false;}
  }};
 }

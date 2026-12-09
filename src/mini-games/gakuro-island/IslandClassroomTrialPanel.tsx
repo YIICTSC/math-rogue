@@ -1,7 +1,7 @@
 import React,{lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
- readClassroomWalk,type ClassroomWalk,type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
+ readClassroomWalk,type ClassroomWalk,type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,type ClassroomSummary,
 } from './islandClassroomWire';
 import {CLASSROOM_MAIN_UNITS,readClassroomUnit} from './islandClassroomCatalog';
 import {nextGardenAction} from './islandSharedGarden';
@@ -13,7 +13,7 @@ import './islandVisitPanel.css';
 const IslandWalk=lazy(()=>import('./IslandCreativeStudioPreview'));
 const CampusRoom=lazy(()=>import('./IslandPlazaRoom'));
 
-type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
+type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion;summary?:ClassroomSummary};
 type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'|'walk-exited'}|{kind:'walkers';walk:ClassroomWalk};
 type Channel={stop:()=>void;send:(data:Record<string,unknown>)=>void};
 type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>;
@@ -35,6 +35,7 @@ const events:Record<string,readonly [string,string,string]>={
  'move-team':['班の移動','Moved between teams','はんを いどう'],'swap-teams':['班の交換','Swapped teams','はんを こうかん'],
  'delete-assignment':['課題の取り消し','Removed assignment','かだいを とりけし'],enable:['参加許可','Membership access','さんかきょか'],
  farm:['共同農園の作業','Garden work','のうえんの さぎょう'],
+ archive:['クラスを閉じた','Class archived','クラスを とじた'],
  answer:['課題の正解','Correct answer','せいかい'],
  'join-policy':['受付設定','Join policy','うけつけ'],
 };
@@ -53,6 +54,7 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
  const [subject,setSubject]=useState<ClassroomSubject>('math'),[target,setTarget]=useState('3'),[audience,setAudience]=useState('all'),[unit,setUnit]=useState('');
  const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
  const [confirmRestore,setConfirmRestore]=useState<number|null>(null);
+ const [archiveConfirm,setArchiveConfirm]=useState(false),[purgeConfirm,setPurgeConfirm]=useState(false),[purgeCode,setPurgeCode]=useState('');
  const [swapFrom,setSwapFrom]=useState(1),[swapTo,setSwapTo]=useState(2);
  const [live,setLive]=useState(false),[walk,setWalk]=useState<ClassroomWalk|null>(null);
  const stream=useRef<Channel|null>(null);
@@ -71,10 +73,10 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
   return ()=>{if(stream.current===channel)stream.current=null;channel.stop();};
  },[currentId,subscribe]);
  useEffect(()=>{
-  if(tab!=='walk'||!live||!currentId)return;
+  if(tab!=='walk'||!live||!currentId||view?.archived)return;
   stream.current?.send({type:'walk-enter'});
   return ()=>{stream.current?.send({type:'walk-exit'});setWalk(null);};
- },[tab,live,currentId]);
+ },[tab,live,currentId,view?.archived]);
  const self=walk?.walkers.find(w=>w.seat===walk.self);
  const doors=walk&&!walk.facility&&self?classNearbyDoors(self):[];
  const activeTeam=view?.role==='learner'?(view.team??0):team;
@@ -87,6 +89,12 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
     const next=r.classroom;setView(current=>!current||current.id!==next.id||next.rev>=current.rev?next:current);setRoomId(next.id);onClassroom?.(next.id);
    }
    if(r.kind==='denied'&&action==='read'){setView(null);setQuestion(null);}
+   if(action==='export-summary'&&r.summary&&r.kind==='ok'){
+    const blob=new Blob([JSON.stringify(r.summary,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='class-island-summary.json';link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }
+   if(action==='purge'&&r.kind==='ok'){setView(null);setRoomId('');onClassroom?.('');setPurgeConfirm(false);setPurgeCode('');}
    if(action==='question'&&r.question){setQuestion(r.question);setAnswerNote('');}
    if(action==='answer'){
     if(r.kind==='correct'){setQuestion(null);setAnswerNote('correct');}
@@ -111,6 +119,19 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
      <button type="submit" disabled={pending||!CLASS_INVITE.test(code.trim().toUpperCase())} data-classroom-join>{L('クラスに参加','Join class','クラスに さんか')}</button>
     </form>}
    {roomId&&<button type="button" disabled={pending} onClick={()=>void call('read')}>{L('再接続','Reconnect','つなぎなおす')}</button>}
+  </div>:view.archived?<div className="island-classroom-card" data-classroom-archived>
+   <h3>{L('このクラス島は閉じています','This Class Island is archived','この クラスじまは とじています')}</h3>
+   <p>{L('新規参加と学習者の利用は停止済みです。教員は個人情報を含まない集計を保存できます。','Enrolment and learner access are closed. Teachers can download a summary without individual records.','さんかと りようは おわりました。せんせいは まとめを ほぞんできます。')}</p>
+   <button type="button" data-classroom-export disabled={pending} onClick={()=>void call('export-summary')}>{L('集計を保存','Save summary','まとめを ほぞん')}</button>
+   <button type="button" data-classroom-purge onClick={()=>setPurgeConfirm(true)}>{L('記録の完全削除…','Permanently delete…','きろくを ぜんぶ けす…')}</button>
+   {purgeConfirm&&<form className="island-classroom-row" onSubmit={e=>{
+    e.preventDefault();if(purgeCode.trim().toUpperCase()===view.code)void call('purge',{confirm:view.code});
+   }}>
+    <p role="alert">{L('このクラスの区画・進捗・履歴とバックアップを削除します。元に戻せません。','Plots, progress, history and backups will be deleted. This cannot be undone.','くかく・きろく・バックアップが なくなります。もとに もどせません。')}</p>
+    <label>{L('確認コード','Confirmation code','かくにん コード')} <code>{view.code}</code><input data-classroom-purge-code value={purgeCode} onChange={e=>setPurgeCode(e.target.value)} maxLength={12}/></label>
+    <button type="submit" data-classroom-purge-confirm disabled={pending||purgeCode.trim().toUpperCase()!==view.code}>{L('完全に削除','Delete permanently','ぜんぶ けす')}</button>
+    <button type="button" onClick={()=>{setPurgeConfirm(false);setPurgeCode('');}}>{L('やめる','Cancel','やめる')}</button>
+   </form>}
   </div>:<>
    <div className="island-classroom-meta">{teacher&&<>
     <span>{L('クラスコード','Class code','クラス コード')}: <output data-classroom-code>{view.code}</output></span>
@@ -231,6 +252,11 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
     <ul>{view.backups?.map(id=><li key={id}>#{id} {confirmRestore===id?<>
      <button type="button" data-classroom-restore-confirm disabled={pending} onClick={()=>{setConfirmRestore(null);void call('restore',{id});}}>{L('区画・課題・展示を復元','Restore plots, assignments and exhibits','くかく・かだい・てんじを もどす')}</button>
      <button type="button" onClick={()=>setConfirmRestore(null)}>{L('やめる','Cancel','やめる')}</button></>:<button type="button" data-classroom-restore={id} onClick={()=>setConfirmRestore(id)}>{L('復元…','Restore…','もとに もどす…')}</button>}</li>)}</ul>
+    <button type="button" data-classroom-export disabled={pending} onClick={()=>void call('export-summary')}>{L('集計を保存','Save summary','まとめを ほぞん')}</button>
+    {!archiveConfirm?<button type="button" data-classroom-archive onClick={()=>setArchiveConfirm(true)}>{L('クラス島を閉じる…','Archive class…','クラスじまを とじる…')}</button>:
+     <div><p>{L('学習者のアクセスを終了し、教員だけが記録を確認できるようにします。','Learner access will end. Only the teacher can view this class afterward.','がくしゅうしゃの りようを おわります。')}</p>
+      <button type="button" data-classroom-archive-confirm disabled={pending} onClick={()=>{setArchiveConfirm(false);void call('archive',{confirm:'ARCHIVE'});}}>{L('クラスを閉じる','Archive this class','クラスを とじる')}</button>
+      <button type="button" onClick={()=>setArchiveConfirm(false)}>{L('やめる','Cancel','やめる')}</button></div>}
     <ol className="island-classroom-history" data-classroom-history>{view.events?.slice(-12).reverse().map(e=><li key={e.rev}>
      #{e.rev} · {e.seat===0?L('教員','Teacher','せんせい'):L('参加者 ','Participant ','さんかしゃ ')+e.seat} · {events[e.kind]?.[lang]??e.kind}
     </li>)}</ol>

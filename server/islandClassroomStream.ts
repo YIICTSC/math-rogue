@@ -66,7 +66,8 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
    const fresh=await authority(entry.credential,{action:'read',classroom:entry.classroom});
    if(book.get(socket)!==entry||socket.readyState!==WebSocket.OPEN||epoch!==(entry.motionEpoch??0))return;
    if(fresh.kind!=='ok'||!fresh.classroom){send(socket,{type:'denied'});socket.close(1008);return;}
-   const view=fresh.classroom,world=worldFor(view);
+   const view=fresh.classroom;if(view.archived)return;
+   const world=worldFor(view);
    if(d.type==='walk-enter'&&!entry.walking){
     const pos=getPlazaSpawn(world,walkers(entry.classroom).map(([,e])=>e.walking!.point));
     if(pos)entry.walking={seat:view.seat,point:pos};
@@ -101,6 +102,9 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
     if(result.kind!=='ok'||!result.classroom){send(socket,{type:'denied'});socket.close(1008);return;}
     if(result.classroom.rev>entry.rev){
      entry.rev=result.classroom.rev;
+     if(result.classroom.archived&&entry.walking){
+      entry.walking=undefined;send(socket,{type:'walk-exited'});publishWalk(entry.classroom);
+     }
      if(walkers(entry.classroom).length)worldFor(result.classroom);
      send(socket,{type:'snapshot',classroom:result.classroom});
      if(entry.walking)publishWalk(entry.classroom);

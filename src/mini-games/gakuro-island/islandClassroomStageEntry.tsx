@@ -44,7 +44,7 @@ const subscribe:Channel=(classroom,receive)=>{
 };
 const roomKey='gakuro-classroom-closed-stage:last-room';
 const last=()=>{try{const id=sessionStorage.getItem(roomKey);return id&&CLASS_ID.test(id)?id:undefined;}catch{return undefined;}};
-const remember=(id:string)=>{try{if(CLASS_ID.test(id))sessionStorage.setItem(roomKey,id);}catch{}};
+const remember=(id:string)=>{try{if(CLASS_ID.test(id))sessionStorage.setItem(roomKey,id);else if(id==='')sessionStorage.removeItem(roomKey);}catch{}};
 function Gate(){
  const [role,setRole]=useState<ClassroomRole|null>(null),[status,setStatus]=useState<'waiting'|'denied'>('waiting');
  useEffect(()=>{

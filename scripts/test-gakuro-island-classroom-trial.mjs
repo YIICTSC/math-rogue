@@ -247,6 +247,22 @@ try{
  liveThirty.forEach(p=>p.socket.terminate());
  const readConcurrent=await Promise.all(learners.slice(0,30).map(actor=>send(actor,{action:'read',classroom:smaller.id})));
  assert(readConcurrent.every(r=>r.kind==='ok'&&r.classroom.active===30));
+ const removeClass=(actor,action,more={})=>send(actor,{classroom:smaller.id,rev:sent.classroom.rev,op:randomUUID(),action,...more});
+ assert.equal((await removeClass(learners[1],'export-summary')).kind,'denied');
+ assert.equal((await removeClass(owner,'archive',{confirm:'ARCHIVE'})).kind,'denied');
+ assert.equal((await removeClass(differentTeacher,'purge',{confirm:smaller.code})).kind,'denied');
+ assert.equal((await removeClass(differentTeacher,'archive',{confirm:'NO'})).kind,'invalid');
+ const blocked=await removeClass(differentTeacher,'archive',{confirm:'ARCHIVE'});assert.equal(blocked.kind,'ok');assert.equal(blocked.classroom.archived,true);
+ assert.equal((await send(learners[1],{action:'read',classroom:smaller.id})).kind,'denied');
+ assert.equal((await send(learners[1],{action:'join',op:randomUUID(),code:smaller.code})).kind,'denied');
+ const {summary}=await removeClass(differentTeacher,'export-summary');
+ assert(summary.archived&&summary.total===30&&summary.classes.length===1);
+ assert(!('roster' in summary)&&!('code' in summary)&&!('seat' in summary.events[0])&&!JSON.stringify(summary).includes(learners[1].subject));
+ assert.equal((await removeClass(differentTeacher,'purge',{rev:blocked.classroom.rev,confirm:'WRONG'})).kind,'denied');
+ assert.equal((await removeClass(differentTeacher,'purge',{confirm:smaller.code})).kind,'stale');
+ assert.equal((await removeClass(differentTeacher,'purge',{rev:blocked.classroom.rev,confirm:smaller.code})).kind,'ok');
+ assert.equal((await send(differentTeacher,{action:'read',classroom:smaller.id})).kind,'denied');
+ assert(!((await readdir(storage)).includes(smaller.id+'.json')));
  console.log(JSON.stringify({scope:'isolated HTTPS/WSS, synthetic signed identities',learners:[30,40],excessRefusedAt41:true,concurrentWrites:40,milliseconds:Math.round(performance.now()-started)}));
  console.log('PASS classroom authority, membership, 8 balanced plots, teacher-only permissions/history, separated assignment audience, failed-write recovery and durable backup/restore.');
  if(browserProof){
@@ -365,6 +381,18 @@ try{
    console.log('PASS both browsers visit the same school room, open assignments, and synchronize planting, watering and harvest.');
 
   }
+  await teacherUI.hit('[data-classroom-tab=tools]');
+  const downloadEvent=teacherUI.p.waitForEvent('download');await teacherUI.hit('[data-classroom-export]');
+  const exported=await downloadEvent;assert.equal(exported.suggestedFilename(),'class-island-summary.json');
+  const data=JSON.parse(await readFile(await exported.path(),'utf8'));assert(!data.roster&&!data.code);
+  await teacherUI.hit('[data-classroom-archive]');await teacherUI.hit('[data-classroom-archive-confirm]');
+  await teacherUI.p.locator('[data-classroom-archived]').waitFor();await learnerUI.p.locator('[data-classroom-view=closed]').waitFor();
+  await teacherUI.p.locator('[data-classroom-archived]').screenshot({path:join(output,'island-classroom-archived.png')});
+  await teacherUI.hit('[data-classroom-purge]');
+  assert(await teacherUI.p.locator('[data-classroom-purge-confirm]').isDisabled());
+  await teacherUI.p.locator('[data-classroom-purge-code]').fill(uiCode);
+  await teacherUI.hit('[data-classroom-purge-confirm]');await teacherUI.p.locator('[data-classroom-view=closed]').waitFor();
+  console.log('PASS archived class access revokes live learner access; summaries omit raw identities and confirmed permanent removal clears the scoped class.');
   console.log('PASS isolated teacher and touch learner UI: create, join, live permission update, build, exhibit, live assignment, solve, teacher-only backup and restore.');
  }
 }finally{for(const socket of sockets)socket.terminate();await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}
