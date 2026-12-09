@@ -8,6 +8,7 @@ import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
 import type {IslandPoint,IslandState} from './engine';
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
+import {IslandCraftLookIcon} from './IslandCraftLookIcon';
 import {CLOTHES_NAME,LOOKS,LOOK_IDS,SEASON_LOOKS,type Look} from './islandClothesData';
 import {clothesQuote,clothesRound,type ClothesResult,type ClothesChoice} from './islandClothesActions';
 import './islandMuseumDinosaur.css';
@@ -122,7 +123,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
      <rect width="350" height="270" rx="14" fill="#edc4a6"/>
      {[1,3,5].map((x,i)=><g key={x}><rect x={x*50} y={46} width="50" height="57" rx="8" fill={active===i?'#f3cd78':'#51747b'}/><text x={x*50+25} y={81} textAnchor="middle" fill={active===i?'#3e3022':'#fff7e3'}>{i===1?'◇':'▤'}</text></g>)}
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*45+23}/>
-     {preview&&<rect data-clothes-fallback-wear={preview} x={point.x*50+33} y={point.z*45+24} width="11" height="7" rx="2" stroke={LOOKS[preview].trim} fill={LOOKS[preview].tone}/>}
+     {preview&&<g data-clothes-fallback-wear={preview}><IslandCraftLookIcon id={preview} x={point.x*50+14} y={point.z*45+14} size={22}/></g>}
      {visual.pattern&&<image data-clothes-fallback-pattern href={wearableSwatch(visual.pattern)} x={point.x*50+35} y={point.z*45+25} width="7" height="5"/>}
      {umbrellaPreview&&<g data-clothes-fallback-umbrella transform={`translate(${point.x*50+26},${point.z*45+7})`}>
       <path d="M5 -1V16q0 4-3 4" fill="none" stroke="#634637" strokeWidth="2"/>
@@ -142,7 +143,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
     <h3>{L('試着鏡','Fitting mirror','しちゃく かがみ')}</h3>
     <div className="clothes-picks">
      {LOOK_IDS.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
-      <span aria-hidden="true" style={{background:LOOKS[id].tone}}/> {name(id)} · {wardrobe?.owned.includes(id)?L('所持','Owned','もっている'):clothesQuote(state,id).price}
+      <IslandCraftLookIcon id={id}/> {name(id)} · {wardrobe?.owned.includes(id)?L('所持','Owned','もっている'):clothesQuote(state,id).price}
      </button>)}
      {wear&&<button type="button" data-clothes-pick="none" disabled={paused} aria-pressed={draft?.look==='none'} onClick={()=>choose('none')}>{name('none')}</button>}
     </div>

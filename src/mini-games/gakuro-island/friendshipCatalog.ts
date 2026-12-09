@@ -6,6 +6,10 @@ export const RESIDENT_LIKES={
   yuzuha:['tomato','tomatoSalad','carrotSoup'],
   mameta:['wood','bench','tomisatoWatermelon'],
   shion:['shell','charm','watermelonSorbet'],
+  shizuku:['wood','shell','carrotSoup'],
+  natsume:['bench','tomato','tomatoSalad'],
+  kokage:['stone','charm','wood'],
+  azuki:['flower','bouquet','tomisatoWatermelon'],
 } as const satisfies Record<string,readonly Item[]>;
 export type ResidentId=keyof typeof RESIDENT_LIKES;
 export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];

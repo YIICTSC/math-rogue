@@ -1,16 +1,20 @@
-import {BoxGeometry,CanvasTexture,ConeGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,NearestFilter,PlaneGeometry,SRGBColorSpace} from 'three';
-import {LOOKS,LOOK_IDS,type Look} from './islandClothesData';
+import {BoxGeometry,CanvasTexture,ConeGeometry,DoubleSide,Group,SphereGeometry,TorusGeometry,Mesh,MeshBasicMaterial,MeshLambertMaterial,NearestFilter,PlaneGeometry,SRGBColorSpace} from 'three';
+import {LOOKS,type Look} from './islandClothesData';
+import {islandcraftLook} from './islandCraftLooks';
 import {pathInlayCanvas} from './islandPathInlayCanvas';
 
 /** Non-destructive accessories sit on the lower torso. The hero, scarf and rig stay intact. */
 export function createClothesMesh(){
  const root=new Group(),geo=new BoxGeometry(1,1,1);
- const groups=new Map<Look,Group>(),mats=new Map<string,MeshLambertMaterial>();
- for(const id of LOOK_IDS){
-  const {tone,trim}=LOOKS[id],part=new Group();root.add(part);groups.set(id,part);
-  const add=(color:string,x:number,y:number,z:number,w:number,h:number,d:number,twist=0)=>{
+ let active:{id:Look;part:Group}|undefined;
+ const mats=new Map<string,MeshLambertMaterial>();
+ const oval=new SphereGeometry(.5,8,6),wedge=new ConeGeometry(.62,1,3),ring=new TorusGeometry(.38,.12,5,12);
+ wedge.rotateY(Math.PI/6);
+ function getLook(id:Look){
+  const {tone,trim}=LOOKS[id],part=new Group();root.add(part);active={id,part};
+  const add=(color:string,x:number,y:number,z:number,w:number,h:number,d:number,twist=0,shape='box')=>{
    let m=mats.get(color);if(!m){m=new MeshLambertMaterial({color});mats.set(color,m);}
-   const o=new Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=twist;part.add(o);
+   const o=new Mesh(shape==='oval'?oval:shape==='ring'?ring:shape==='wedge'?wedge:geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=twist;part.add(o);
   };
   if(id==='satchel'){
    add('#77544b',-.013,.635,.213,.048,.36,.030,-.72);
@@ -22,11 +26,14 @@ export function createClothesMesh(){
    add(tone,0,.424,.216,.372,.272,.061);
    add(trim,0,.388,.251,.191,.115,.033);
    add('#849357',0,.386,.272,.022,.051,.016,-.3);
-  }else{
+  }else if(id==='pouch'){
    add('#745040',0,.496,.199,.419,.063,.063);
    add(tone,.112,.463,.253,.224,.143,.128,.13);
    add(trim,.122,.502,.323,.149,.033,.023,.13);
+  }else{
+   for(const [shape,c,x,y,z,w,h,d,twist] of islandcraftLook(id)?.parts??[])add(c==='tone'?tone:c==='trim'?trim:c,x,y,z,w,h,d,twist,shape);
   }
+  return part;
  }
  const labelGeometry=new PlaneGeometry(1,1), canopyGeometry=new ConeGeometry(.56,.28,12,1,true);
  const labelMaterial=new MeshBasicMaterial({transparent:true,alphaTest:.15,depthWrite:false,toneMapped:false});
@@ -60,15 +67,20 @@ export function createClothesMesh(){
   }
   label.visible=!!id&&!!labelMaterial.map;
   if(id){
-   const p=id==='apron'?[0,.444,.275,.24,.18,0]:
+   const p=islandcraftLook(id)?[0,.477,.325,.13,.107,0]:id==='apron'?[0,.444,.275,.24,.18,0]:
      id==='satchel'?[-.149,.427,.326,.16,.105,-.10]:[.114,.46,.329,.14,.083,.13];
    label.position.set(p[0],p[1],p[2]);label.scale.set(p[3],p[4],1);label.rotation.z=p[5];
   }
-  for(const [k,p] of groups)p.visible=k===id;
+  if(active?.id!==id){
+   if(active){root.remove(active.part);active=undefined;}
+   for(const m of mats.values())m.dispose();
+   mats.clear();
+   if(id)getLook(id);
+  }
  };
  show(undefined);
  return {root,show,dispose(){
-  geo.dispose();labelGeometry.dispose();canopyGeometry.dispose();
+  geo.dispose();oval.dispose();wedge.dispose();ring.dispose();labelGeometry.dispose();canopyGeometry.dispose();
   labelMaterial.map?.dispose();canopyMaterial.map?.dispose();labelMaterial.dispose();canopyMaterial.dispose();handleMaterial.dispose();
   for(const m of mats.values())m.dispose();
  }};

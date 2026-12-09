@@ -93,6 +93,7 @@ try{
    }
    await resume();
    await act(page.getByRole('button',{name:/^(工作台を開く|Open workshop|こうさくだいを ひらく)$/}));
+   await act(page.locator('[data-island-guide-workbench] [data-island-service=construction]').first());
    await act(page.locator('[data-open-island-construction]'));
    await pane.locator('[data-construction-facility]').selectOption(id);
    await pane.locator('[data-construction-plot]').selectOption(String(fixture.pick.lot));
@@ -117,6 +118,32 @@ try{
     if(fallback){if(id==='none')assert.equal(await room.locator('[data-clothes-fallback-wear]').count(),0);else await room.locator('[data-clothes-fallback-wear='+id+']').waitFor();}
     else await room.locator('[data-room-look='+id+']').waitFor();
    };
+   if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
+    await hit('[data-island-service=fitting]');
+    const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
+    assert.equal(await choices.count(),15);
+    assert.equal(await choices.locator('svg').count(),15);
+    await page.screenshot({path:join(output,'islandcraft-shop-'+q.lang+'.png')});
+    const chosen=q.lang==='en'?'orbitHarness':'festivalHappi',before=await save();
+    await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
+    await hit('[data-clothes-cancel]');await shown('none');
+    assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
+    await hit('[data-clothes-pick='+chosen+']');await hit('[data-clothes-confirm]');await result('bought').waitFor();
+    assert.equal((await save()).coins,before.coins-(chosen==='orbitHarness'?31:25));
+    assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
+    await hit('[data-island-service-close]');await shown(chosen);
+    await shot('islandcraft-worn-indoors-ja');
+    await act(page.locator('.island-sheet[data-island-interior=clothes] > header button').first());await door.waitFor();
+    await field.locator('[data-island-look='+chosen+']').waitFor();
+    if(!fallback)await field.locator('[data-island-look-mesh='+chosen+'][data-island-hero-ready='+hero+'][data-island-scarf-mesh='+wear+']').waitFor();
+    await shot('islandcraft-worn-outside-ja');
+    await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
+    assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
+    assert.deepEqual(errors,[]);
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','12 new real catalog pieces, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    continue;
+   }
+   await hit('[data-island-service=fitting]');
    const before=await save();
    await shown('none');
    const base=!fallback&&q.lang==='ja'?await canvas.screenshot():null;
@@ -137,7 +164,8 @@ try{
     await page.evaluate(()=>window.restoreClothesSet());
    }
    await hit('[data-clothes-confirm]');await result('bought').waitFor();await shown('satchel');
-   await shot('clothes-fitting-ja');
+   await hit('[data-island-service-close]');await shot('clothes-fitting-ja');
+   await hit('[data-island-service=fitting]');
    const bought=await save();
    assert.equal(bought.coins,before.coins-12);assert.deepEqual(bought.clothesWardrobe,{version:1,revision:1,owned:['satchel'],wear:'satchel'});
    for(const k of ['energy','avatar','wardrobe','clockMinutes','inventory'])assert.deepEqual(bought[k],before[k],k);
@@ -146,6 +174,7 @@ try{
    await hit('[data-clothes-pick=satchel]');await room.locator('[data-clothes-quote="0"]').waitFor();
    await hit('[data-clothes-confirm]');await result('equipped').waitFor();await shown('satchel');
    assert.equal((await save()).coins,bought.coins);
+   await hit('[data-island-service-close]');
    if(q.lang==='ja'){
     await page.evaluate(()=>{window.trackClothesTheme=true;});
     await hit('[data-clothes-music]');await page.waitForFunction(()=>window.clothesSongs.some(c=>c.state==='running'));

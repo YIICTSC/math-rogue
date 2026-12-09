@@ -1,3 +1,4 @@
+import {isOutdoorThemeFixture,OUTDOOR_THEME_FIXTURES,type OutdoorThemeFixtureId} from './islandOutdoorThemeCatalog';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {assetUrl} from '../../utils/assetPaths';
@@ -31,7 +32,7 @@ function getOriginal(kind:Kind){
  }};
 }
 
-const simple:Record<Kind,readonly (readonly [number,number,number,number,number,number,string])[]>={
+const simple:Record<Exclude<Kind,OutdoorThemeFixtureId>,readonly (readonly [number,number,number,number,number,number,string])[]>={
  'low-fence':[
   [-.405,.14,0,.095,.28,.115,'#9f7854'],[.405,.14,0,.095,.28,.115,'#9f7854'],[0,.15,0,.81,.13,.090,'#c19661'],
  ],
@@ -44,7 +45,7 @@ const simple:Record<Kind,readonly (readonly [number,number,number,number,number,
 const groundY=tileHeight('grass');
 function lightPart(kind:Kind){
  const vertices:number[]=[],colors:number[]=[];
- for(const [x,y,z,w,h,d,hex] of simple[kind]){
+ for(const [x,y,z,w,h,d,hex] of (isOutdoorThemeFixture(kind)?OUTDOOR_THEME_FIXTURES[kind].boxes:simple[kind])){
   const indexed=new T.BoxGeometry(w,h,d), geometry=indexed.toNonIndexed();indexed.dispose();
   geometry.translate(x,y,z);
   const position=geometry.getAttribute('position'),color=new T.Color(hex);
@@ -79,8 +80,9 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
   slot.fallback.geometry.dispose();slot.fallback.material.dispose();
  };
  const syncStatus=()=>{
-  if(!slots.size&&!furnitureCount){delete host.dataset.islandOutdoorFixtures;delete host.dataset.islandOutdoorReady;delete host.dataset.islandOutdoorDraws;return;}
+  if(!slots.size&&!furnitureCount){delete host.dataset.islandOutdoorFixtures;delete host.dataset.islandOutdoorReady;delete host.dataset.islandOutdoorDraws;delete host.dataset.islandOutdoorThemed;return;}
   host.dataset.islandOutdoorFixtures=String([...slots.values()].reduce((n,slot)=>n+slot.items.length,furnitureCount));
+  host.dataset.islandOutdoorThemed=[...slots.keys()].filter(isOutdoorThemeFixture).sort().join(',');
   const extra=furniture?.summary();
   host.dataset.islandOutdoorReady=[...[...slots.entries()].filter(([,slot])=>slot.parts).map(([kind])=>kind),...(extra?.ready??[])].sort().join(',');
   host.dataset.islandOutdoorDraws=String([...slots.values()].reduce((n,slot)=>n+slot.instances.length,0)+(shadows?1:0)+(extra?.draws??0));
@@ -94,7 +96,7 @@ export function createOutdoorFixturesView(scene:T.Scene,host:HTMLDivElement,worl
   }
  };
  const read=(kind:Kind,slot:Slot)=>{
-  if(!loader)return;
+  if(!loader||isOutdoorThemeFixture(kind))return;
   const fetch=getOriginal(kind);slot.release=fetch.release;
   void fetch.bytes.then(async data=>{
    if(disposed||slots.get(kind)!==slot)return;

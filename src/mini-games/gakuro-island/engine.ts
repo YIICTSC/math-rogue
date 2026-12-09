@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_ONE,type IslandWaveOneResidentKind} from './islandResidentWaveOne';
 import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshopRules';
 import {parseIslandMissionLedger,type IslandMissionLedger} from './islandLearningMissionRules';
 import {VOYAGE_ITEMS} from './islandVoyageItems';
@@ -157,7 +158,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
-  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'; schedule:string; dialogue:string;
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind; schedule:string; dialogue:string;
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
@@ -979,6 +980,7 @@ const residents=[
     greet:'木材と石は、島の案内所の工作に使えるんだ。',chat:'おなかがすいたなあ。ひと休みしてから、また橋を見回るよ。'},
   {id:'shion',name:'しおん',kind:'bird',morning:'潮風を観察',afternoon:'海辺を散歩',
     greet:'貝がらは浜辺で見つかるよ。どれも少しずつ色がちがうんだ。',chat:'海の風って、季節が変わるたび違うにおいがするね。'},
+  ...ISLAND_RESIDENT_WAVE_ONE,
 ] as const;
 type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
 const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
@@ -991,7 +993,26 @@ function residentRoutes(world:IslandWorld) {
   const hall=near(entity('hall'),world.spawn),shop=near(entity('shop'),world.spawn),dock=near(entity('dock'),world.spawn);
   const bridges=world.tiles.filter(t=>t.terrain==='bridge');
   const north=bridges[1]??world.spawn,south=bridges.at(-2)??world.spawn;
-  const routes=residents.map((_,i)=>{
+  // Founders retain their exact routes. New neighbors use reachable land by role sites,
+  // consuming no building plots and preserving old island worlds/saves.
+  const reachable=walkFlood(world,world.spawn);
+  const occupied=new Set(world.entities.map(key));
+  const room=world.tiles.filter(t=>reachable.has(key(t))&&!occupied.has(key(t))&&t.terrain!=='bridge');
+  const nearbyRoleTiles=new Map<string,IslandPoint[]>();
+  const roleSite=(id:string,offset:number)=>{
+    let candidates=nearbyRoleTiles.get(id);
+    if(!candidates){
+      const anchor=entity(id)??world.spawn;
+      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,4);
+      nearbyRoleTiles.set(id,candidates);
+    }
+    return candidates[offset]??world.spawn;
+  };
+  const routes=residents.map((npc,i)=>{
+    if('start' in npc){
+      const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,(npc.shift+1)%4),afternoon=roleSite(npc.end,(npc.shift+2)%4);
+      return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
+    }
     const home=near(entity('house-'+(i+1)),world.spawn);
     const morning=[near(entity('flower-'+key(at(world.spawn.x+1,world.spawn.z))),world.spawn),north,hall,dock][i];
     const afternoon=[world.spawn,shop,hall,south][i];

@@ -8,3 +8,5 @@
 @media(max-height:560px){.island-outdoor-history{position:sticky;top:0;z-index:2;background:#fff8e9;padding:.2rem 0}}
 
 @media(max-height:560px){.island-outdoor-map .island-map{max-height:96px}}
+
+.island-outdoor-panel [data-outdoor-theme]{display:block;width:min(100%,20rem);min-height:2.55rem;font:inherit}

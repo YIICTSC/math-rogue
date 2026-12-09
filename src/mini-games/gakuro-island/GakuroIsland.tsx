@@ -1,3 +1,4 @@
+import {islandWaveOneResidentName,islandWaveOneSchedule} from './islandResidentWaveOne';
 import {IslandLanternProgramPanel} from './IslandLanternProgramPanel';
 import {confirmIslandLantern,previewIslandLantern} from './islandLanternProgram';
 import {IslandFarmRobotPanel} from './IslandFarmRobotPanel';
@@ -530,7 +531,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
- const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??value;
+ const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??value;
  const fishName=(id:FishId)=>FISH_CATALOG[id].names[lang];
  const bugName=(id:InsectId)=>INSECTS[id].names[lang];
  const seaName=(id:SeaId)=>SEA_CATALOG[id].names[lang];
@@ -778,7 +779,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  }):[];
  const shownBridge=bridgeSelection&&(bridgeSelection.mode==='build'?bridgeCandidates:bridgeRemovable).find(b=>b.id===bridgeSelection.id);
  const conditions=useMemo(()=>state?getConditions(state):null,[state]);
- const residents=useMemo(()=>state?getResidents(state):[],[state]);
+ const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveOneResidentName(npc.id,npc.name,lang)})):[],[state,lang]);
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;

@@ -87,7 +87,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  };
  let count=0;host.dataset.islandMuseumModels='0';host.dataset.museumFixtures='fallback';
  const specimens:(ReturnType<typeof buildSmallSpecimen>&{x:number;y:number;z:number;slot:number;move:HabitatMove})[]=[];
- const tally={swim:0,bottom:0,flutter:0,perch:0,pulse:0,sway:0,still:0};
+ const tally={swim:0,bottom:0,hover:0,flutter:0,perch:0,pulse:0,sway:0,still:0};
  const focusTarget=new T.Vector3();let focusAmount=0,focusX=4,focusZ=3.65,seconds=0;
  host.dataset.museumHabitatMotion='{}';
  const writeMotion=()=>{host.dataset.museumHabitatMotion=JSON.stringify(tally);dirty=true;};

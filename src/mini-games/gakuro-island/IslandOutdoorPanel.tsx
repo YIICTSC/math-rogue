@@ -1,3 +1,4 @@
+import {isOutdoorThemeFixture,OUTDOOR_THEME_IDS,OUTDOOR_THEME_NAMES} from './islandOutdoorThemeCatalog';
 import React from 'react';
 import type {IslandPoint,IslandState} from './engine';
 import type {IslandOutdoorHistoryCode} from './islandOutdoorHistory';
@@ -6,6 +7,7 @@ import {OUTDOOR_FIXTURE_COSTS,type IslandOutdoorFixture,type IslandOutdoorFixtur
 import './islandOutdoorPanel.css';
 
 export const OUTDOOR_FIXTURE_NAMES={
+ ...OUTDOOR_THEME_NAMES,
  'low-fence':['低い木柵','Low wooden fence','ひくい きの さく'],
  'flower-planter':['花壇','Flower planter','かだん'],
  'wayfinding-sign':['道しるべ','Wayfinding sign','みちしるべ'],
@@ -73,8 +75,12 @@ export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,noti
      {existing.fixture==='outdoor-lantern'&&<button type="button" data-outdoor-tool="toggle-light" disabled={blocked} aria-pressed={light} onClick={()=>onTool('toggle-light')}>{outdoorLightLabel(Boolean(existing.lit),lang)}</button>}
      <button type="button" data-outdoor-tool="rotate" disabled={blocked} aria-pressed={tool==='rotate'} onClick={()=>onTool('rotate')}>{L('90°回す','Rotate 90°','90° まわす')}</button>
      <button type="button" data-outdoor-tool="remove" disabled={blocked} aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}>{L('撤去','Remove','とりのぞく')}</button></>:
-     (Object.keys(OUTDOOR_FIXTURE_NAMES) as IslandOutdoorFixtureId[]).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</button>)}
+     (Object.keys(OUTDOOR_FIXTURE_NAMES) as IslandOutdoorFixtureId[]).filter(id=>!isOutdoorThemeFixture(id)).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</button>)}
    </div>
+   {!existing&&<label>{L('テーマ別の屋外設備','Themed outdoor props','テーマべつの そとの どうぐ')} <select data-outdoor-theme value={isOutdoorThemeFixture(tool)?tool:''} disabled={blocked} onChange={e=>{const id=e.currentTarget.value;if(isOutdoorThemeFixture(id))onTool(id);}}>
+    <option value="" disabled>{L('シリーズを選ぶ','Select from a collection','シリーズを えらぶ')}</option>
+    {OUTDOOR_THEME_IDS.map(id=><option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}
+   </select></label>}
    {existing?.fixture==='outdoor-lantern'&&<p data-outdoor-lantern-state={existing.lit?'on':'off'}>
     {L('ランタン','Lantern','ランタン')}: <strong>{outdoorLightState(Boolean(existing.lit),lang)}</strong>
     {light&&<> → <strong>{outdoorLightState(!existing.lit,lang)}</strong></>}

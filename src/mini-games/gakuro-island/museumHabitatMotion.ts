@@ -1,14 +1,15 @@
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
-export type HabitatMove='swim'|'bottom'|'flutter'|'perch'|'pulse'|'sway'|'still';
+export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='hirame'||id==='dojo'?'bottom':'swim';
+ if(room==='fish')return id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'?'bottom':'swim';
  if(room==='insect')return id==='butterfly'||id==='swallowtail'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';
 }
 export const HABITAT_WATCH:Record<HabitatMove,readonly [string,string,string]>={
  swim:['尾びれを左右に振って進む。曲がるときの体の向きも見てみよう。','Watch the tail sweep side to side and the body turn as the fish swims.','おびれを ひだり みぎに ふって すすむよ。まがる ときの むきも みてみよう。'],
+ hover:['立ったような姿で水の中を動く模型です。長い口と巻いた尾を見よう。','This model drifts upright. Look for the long snout and curled tail.','たったような すがたで みずのなかを うごく もけいだよ。くちと おを みよう。'],
  bottom:['水底の近くにいる時間が長い。上のほうを泳ぐ魚と高さを比べよう。','This fish spends time near the bottom. Compare its depth with fish in open water.','そこちかくに いるよ。うえを およぐ さかなと たかさを くらべよう。'],
  flutter:['羽を上下に動かしながら、花の上を飛びます。','Watch the wings beat up and down as the butterfly flies above the flowers.','はねを うえ したに うごかして、はなの うえを とぶよ。'],
  perch:['木にとまる姿を見てみよう。羽をたたむと体の後ろに重なります。','Look at the cicada on a perch. Its resting wings fold over its back.','きに とまる すがたを みよう。はねを たたむと からだに かさなるよ。'],
@@ -26,7 +27,7 @@ export function habitatPose(move:HabitatMove,seconds:number,slot:number,staticPo
  const radius=move==='swim'?.102:move==='bottom'?.064:move==='flutter'?.059:move==='pulse'?.081:0;
  const depth=move==='swim'?.055:move==='bottom'?.028:move==='flutter'?.061:move==='pulse'?.036:0;
  const dx=staticPose?0:Math.sin(v)*radius,dz=staticPose?0:Math.cos(v)*depth*sign;
- const dy=staticPose?0:move==='flutter'?Math.sin(v*1.65)*.04:move==='swim'?Math.sin(v*1.31)*.045:move==='pulse'?Math.sin(v)*.045:0;
+ const dy=staticPose?0:move==='flutter'?Math.sin(v*1.65)*.04:move==='swim'?Math.sin(v*1.31)*.045:move==='pulse'?Math.sin(v)*.045:move==='hover'?Math.sin(v*.55)*.024:0;
  const yaw=radius&&!staticPose?Math.atan2(Math.sin(v)*depth*sign,Math.cos(v)*radius):slot%2===0?-.2:Math.PI-.2;
  return {dx,dy,dz,yaw,tail:staticPose?0:Math.sin(t*(move==='bottom'?8:13)+slot)*.34,
   wing:staticPose?.28:.29+.48*Math.sin(t*19+slot),sway:staticPose?0:Math.sin(v)*.20,
@@ -35,8 +36,8 @@ export function habitatPose(move:HabitatMove,seconds:number,slot:number,staticPo
 
 export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:number){
  return {
-  x:(i-(slots-1)/2)*(room==='insect'?.164:.251),
+  x:(i-(slots-1)/2)*(room==='insect'?.164:room==='fish'&&slots>4?.134:.251),
   z:i%2===0?-.045:.055,
-  y:move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:room==='insect'?move==='flutter'?.545:move==='perch'?.491:.426:move==='pulse'?.413:.345,
+  y:move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:move==='hover'?.58:room==='insect'?move==='flutter'?.545:move==='perch'?.491:.426:move==='pulse'?.413:.345,
  };
 }

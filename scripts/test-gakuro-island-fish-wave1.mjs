@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {build} from 'esbuild';
+const dir='./src/mini-games/gakuro-island/';
+const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
+const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
+const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse'];
+assert.equal(e.FISH_IDS.length,14);assert.equal(e.DISH_IDS.length,250);
+const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sample',playerName:'Test'},0);
+const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
+const meshSigs=new Set();
+const signature=(root,id)=>{
+ const box=new e.Box3().setFromObject(root);
+ assert(!box.isEmpty()&&box.getSize(new e.Vector3()).toArray().every(x=>x>=.03&&x<.6));
+ let vertexes=0;const parts=[];
+ root.traverse(m=>{
+  if(!m.isMesh)return;
+  const a=m.geometry.getAttribute('position').array;
+  assert(a.every(Number.isFinite));vertexes+=a.length/3;
+  parts.push([createHash('sha256').update(Buffer.from(a.buffer,a.byteOffset,a.byteLength)).digest('hex'),m.position.toArray(),m.scale.toArray(),m.rotation.toArray()]);
+ });
+ assert(vertexes>1&&vertexes<9500,id+' has bounded real mesh geometry');
+ return JSON.stringify(parts);
+};
+for(const id of ids){
+ const fish=e.FISH_CATALOG[id];
+ const tile=world.tiles.find(t=>e.canWalk(world,t)&&e.fishingSpot({...start,position:t})?.water===fish.water);assert(tile);
+ let ready=null,cast=null;
+ for(let clockMinutes=start.clockMinutes;clockMinutes<start.clockMinutes+28*1440;clockMinutes+=60){
+  const next={...start,position:{x:tile.x,z:tile.z},clockMinutes,inventory:{...start.inventory,rod:1}},pool=e.fishInWater(fish.water,e.getConditions(next));
+  if(pool.includes(id)){ready=next;cast=e.castLine(next,1000,0,(pool.indexOf(id)+.3)/pool.length);break;}
+ }
+ assert(ready&&cast&&cast.fish===id,id+' is reachable from the real cast pool');
+ assert.equal(start.inventory[id],0);
+ const caught=e.reelLine(ready,cast,cast.biteAt);assert.equal(caught.code,'caught');assert.equal(caught.state.inventory[id],1);assert.equal(caught.state.fishLog[id],1);
+ const donate=e.donateHabitatSpecimen({...caught.state,position:door},'fish',id);
+ assert.equal(donate.code,'donated');
+ assert.equal(donate.state.inventory[id],0);assert.equal(donate.state.fishDonations[id],true);
+ const reopened=e.readIslandSave(e.writeIslandSave(donate.state));assert.equal(reopened.fishLog[id],1);assert.equal(reopened.fishDonations[id],true);
+ const legacy=JSON.parse(e.writeIslandSave(donate.state));delete legacy.state.inventory[id];
+ assert.equal(e.readIslandSave(JSON.stringify(legacy)).inventory[id],0);
+ const card=e.specimenObservation(id);assert(card.detail.every(s=>s.length>10));assert(card.choices[card.correct].every(s=>s.length>5));
+ const museum=e.buildSmallSpecimen(id,'fish',fish.color,g=>g,c=>new e.MeshBasicMaterial({color:c}));
+ const preview=e.createIslandItemModel(id);
+ const sig=signature(museum.root,id);
+ assert.equal(signature(preview,id),sig,'Guide and aquarium share model geometry');
+ assert(!meshSigs.has(sig),id+' differs in geometry, not just color');meshSigs.add(sig);
+}
+console.log('PASS 6 original fish: real seasonal availability, cast/catch, donation, observations in 3 languages, old/new save, and unique color-independent 3D meshes in guide & museum; 250 dishes unchanged.');

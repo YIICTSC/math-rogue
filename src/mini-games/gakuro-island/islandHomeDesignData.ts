@@ -1,3 +1,4 @@
+import {homeFinish,type HomeFinishTarget} from './islandHomeFinishCatalog';
 import {isBlankDesign,islandDesignCanvasKey,parseIslandDesign,validDesignPixels,type DesignIdentity} from './islandDesignCanvasData';
 
 export const HOME_DESIGN_TARGETS=['wall','floor','fabric'] as const;
@@ -5,8 +6,8 @@ export type HomeDesignTarget=typeof HOME_DESIGN_TARGETS[number];
 export type HomeDesigns=Readonly<Partial<Record<HomeDesignTarget,string>>>;
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export type HomeDesignRecord=Readonly<{code:'loaded'|'empty'|'damaged'|'unavailable';raw:string|null;designs:HomeDesigns}>;
-export type HomeDesignAction={kind:'apply';target:HomeDesignTarget;expectedDesign:string|null}|{kind:'remove';target:HomeDesignTarget};
-export type HomeDesignResult={code:'applied'|'removed';record:HomeDesignRecord}|{code:'stale'|'no-design'|'damaged'|'unavailable'|'save-failed'};
+export type HomeDesignAction={kind:'apply';target:HomeDesignTarget;expectedDesign:string|null}|{kind:'remove';target:HomeDesignTarget}|{kind:'preset';target:HomeFinishTarget;id:string};
+export type HomeDesignResult={code:'applied'|'preset-applied'|'removed';record:HomeDesignRecord}|{code:'stale'|'no-design'|'damaged'|'unavailable'|'save-failed'};
 const MAX_BYTES=12544;
 const validIdentity=(id:DesignIdentity)=>
  (id.mode==='real'||id.mode==='play')&&typeof id.seed==='string'&&id.seed.length>0&&id.seed.length<=128&&Number.isSafeInteger(id.createdAt)&&id.createdAt>=0;
@@ -50,9 +51,12 @@ export function updateHomeDesigns(storage:Store,id:DesignIdentity,expected:strin
    const pixels=parseIslandDesign(source);
    if(!pixels||isBlankDesign(pixels))return {code:'no-design'};
    designs[action.target]=pixels;
+  }else if(action.kind==='preset'){
+   const finish=homeFinish(action.id);if(!finish||finish.target!==action.target)return {code:'no-design'};
+   designs[action.target]=finish.pixels();
   }else delete designs[action.target];
   const next=JSON.stringify({version:1,designs});
   if(next!==raw)storage.setItem(key,next);
-  return {code:action.kind==='apply'?'applied':'removed',record:{code:'loaded',raw:next,designs}};
+  return {code:action.kind==='apply'?'applied':action.kind==='preset'?'preset-applied':'removed',record:{code:'loaded',raw:next,designs}};
  }catch{return {code:'save-failed'};}
 }

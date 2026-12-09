@@ -27,6 +27,10 @@ function Harness(){
     <div style={{position:'absolute',left:8,bottom:8,display:'flex',gap:6}}>
       <button onClick={()=>move('home')}>Home</button><button onClick={()=>move('bridge')}>Bridge</button><button onClick={()=>move('beach')}>Beach</button>
       <button onClick={()=>{setState(s=>({...s,clockMinutes:1330}));setWeather('rain');}}>Weather</button>
+      {params.has('residents')&&residents.slice(4).map(r=><button key={r.id} data-focus-resident={r.id} onClick={()=>setState(s=>{
+       const neighbor=[{x:r.x,z:r.z+1},{x:r.x+1,z:r.z},{x:r.x,z:r.z-1},{x:r.x-1,z:r.z}].find(pos=>canWalk(world,pos))??r;
+       return {...s,position:neighbor};
+      })}>{r.name}</button>)}
       <button onClick={()=>setQuality(!quality)}>Quality</button><button onClick={()=>setVisible(!visible)}>Toggle</button>
     </div>
   </main>;

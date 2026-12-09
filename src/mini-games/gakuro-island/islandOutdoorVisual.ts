@@ -1,9 +1,10 @@
+import {isOutdoorThemeFixture,OUTDOOR_THEME_FIXTURES,OUTDOOR_THEME_IDS} from './islandOutdoorThemeCatalog';
 import type {IslandSceneWorld,IslandOutdoorFixture} from './islandSceneTypes';
 
 import {drawOutdoorFurniture2d,isOutdoorFurniture} from './islandOutdoorFurnitureVisual';
 import {MAX_ISLAND_OUTDOOR_FIXTURES} from './islandOutdoorTopology';
 
-export const islandOutdoorKinds=['low-fence','flower-planter','wayfinding-sign'] as const;
+export const islandOutdoorKinds=['low-fence','flower-planter','wayfinding-sign',...OUTDOOR_THEME_IDS] as const;
 export const outdoorYaw=(rotation:IslandOutdoorFixture['rotation'])=>rotation*Math.PI/2;
 
 /** Outdoor structures neither infer a river from pixels nor draw in water or on bridges. */
@@ -14,7 +15,7 @@ export function outdoorVisualFixtures(world:IslandSceneWorld,list:readonly Islan
   if(cells.size>=MAX_ISLAND_OUTDOOR_FIXTURES)return false;
   const {x,z,rotation,fixture}=piece;
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<0||x>=world.width||z<0||z>=world.height||
-     !Number.isInteger(rotation)||rotation<0||rotation>3||!(isOutdoorFurniture(piece)||fixture==='low-fence'||fixture==='flower-planter'||fixture==='wayfinding-sign'))return false;
+     !Number.isInteger(rotation)||rotation<0||rotation>3||!(isOutdoorFurniture(piece)||fixture==='low-fence'||fixture==='flower-planter'||fixture==='wayfinding-sign'||isOutdoorThemeFixture(fixture)))return false;
   const key=x+','+z;
   if(cells.has(key)||world.tiles[z*world.width+x]?.terrain!=='grass')return false;
   cells.add(key);return true;
@@ -25,7 +26,11 @@ export function drawOutdoorFixture2d(ctx:CanvasRenderingContext2D,p:IslandOutdoo
  if(isOutdoorFurniture(p)){drawOutdoorFurniture2d(ctx,p,x,z,unit);return;}
  ctx.save();ctx.translate(x+(p.x+.5)*unit,z+(p.z+.5)*unit);ctx.scale(unit,unit);ctx.rotate(-outdoorYaw(p.rotation));
  ctx.fillStyle=dark?'#8d684b':'#a8764b';
- if(p.fixture==='low-fence'){
+ if(isOutdoorThemeFixture(p.fixture)){
+  for(const [px,y,pz,w,h,d,color] of OUTDOOR_THEME_FIXTURES[p.fixture].boxes){
+   ctx.fillStyle=color;ctx.fillRect(px-w/2,pz-d/2-y*.38,w,Math.min(.4,d+h*.20));
+  }
+ }else if(p.fixture==='low-fence'){
   ctx.fillRect(-.46,-.05,.92,.1);
   ctx.fillStyle=dark?'#c19463':'#e5b781';
   for(const a of [-.42,.32])ctx.fillRect(a,-.10,.10,.20);

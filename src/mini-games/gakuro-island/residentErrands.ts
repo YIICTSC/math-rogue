@@ -7,6 +7,10 @@ const ERRAND_ITEMS={
   yuzuha:['wood','flower','stone'],
   mameta:['stone','wood','flower'],
   shion:['shell','stone','flower'],
+  shizuku:['wood','shell','stone'],
+  natsume:['flower','wood','stone'],
+  kokage:['stone','shell','wood'],
+  azuki:['flower','shell','wood'],
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrandRecord {day:number;completed:boolean}

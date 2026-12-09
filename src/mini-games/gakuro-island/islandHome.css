@@ -129,3 +129,11 @@
 .island-home-design-options>div>div{display:flex;align-items:center;gap:.32rem;flex-wrap:wrap}
 .island-home-design-options button{min-height:40px}
 .island-home-design-options canvas{width:34px;height:34px}
+
+.island-home-finish-catalog{margin-block:.65rem;border:1px solid #acc6af;border-radius:.65rem;padding:.45rem;background:#eff8ed}
+.island-home-finish-catalog summary{cursor:pointer;font-weight:700}
+.island-home-finish-editor{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:end;gap:.55rem;padding:.3rem 0}
+.island-home-finish-editor label{min-width:0;display:grid;gap:.2rem}
+.island-home-finish-editor select{min-width:0;width:100%;min-height:2.5rem;font:inherit}
+.island-home-finish-editor canvas{width:3rem;height:3rem;image-rendering:pixelated}
+@media(max-width:460px){.island-home-finish-editor{grid-template-columns:3rem minmax(0,1fr)}.island-home-finish-editor button{grid-column:2}}

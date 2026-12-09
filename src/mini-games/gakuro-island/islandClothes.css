@@ -34,3 +34,5 @@
 .island-clothes-design h4,.island-clothes-design p{margin:0}
 .island-clothes-design [role=status]:empty{display:none}
 .island-clothes-design button{min-height:40px}
+
+.island-clothes [data-clothes-pick] svg {flex:none;background:#f7efdd;border:1px solid #dbd1b4;border-radius:6px;}

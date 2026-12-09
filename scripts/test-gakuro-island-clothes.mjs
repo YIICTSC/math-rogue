@@ -5,6 +5,8 @@ export * from './src/mini-games/gakuro-island/engine';
 export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions';
 export * from './src/mini-games/gakuro-island/islandClothesData';
 export * from './src/mini-games/gakuro-island/islandClothesActions';
+export {ISLANDCRAFT_LOOKS} from './src/mini-games/gakuro-island/islandCraftLooks';
+export {createClothesMesh} from './src/mini-games/gakuro-island/islandClothesMesh';
 export {DISH_IDS} from './src/mini-games/gakuro-island/farmCatalog';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(js.text).toString('base64'));
@@ -29,6 +31,30 @@ for(const month of [3,6,9,11]){
  assert.equal(e.confirmClothes(s,mirror,{...quote,price:0}).code,'stale');
  assert.equal(e.confirmClothes({...s,coins:0},mirror,quote).code,'money');
  assert.equal(e.confirmClothes(s,mirror,e.clothesQuote(s,'none')).code,'unchanged');
+ if(month===3){
+  const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
+  assert.equal(ids.length,12);
+  const clothes=e.createClothesMesh();
+  let wearing={...s,coins:1000};
+  for(const id of ids){
+   const item=e.ISLANDCRAFT_LOOKS[id];
+   assert(item.names.every(n=>n.trim().length>2));
+   const q=e.clothesQuote(wearing,id),result=e.confirmClothes(wearing,mirror,q);
+   assert.equal(result.code,'bought');
+   assert.equal(result.next.coins,wearing.coins-item.price);
+   wearing=e.readIslandSave(e.writeIslandSave(result.next));
+   assert.equal(wearing.clothesWardrobe.wear,id);
+   clothes.show(id);
+   const meshes=clothes.root.children.filter(o=>o.visible&&o.type==='Group');
+   assert.equal(meshes.length,1);
+   assert.equal(meshes[0].children.length,item.parts.length);
+   geo.add(JSON.stringify(meshes[0].children.map(o=>[o.geometry.type,o.position.toArray(),o.scale.toArray(),o.rotation.z])));
+  }
+  assert.equal(geo.size,ids.length,'All assets must be distinct without colors');
+  assert.deepEqual(wearing.clothesWardrobe.owned,ids);
+  clothes.dispose();
+  console.log('PASS 12 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
+ }
  const bought=e.confirmClothes(s,mirror,quote);assert.equal(bought.code,'bought');
  const a=e.readIslandSave(e.writeIslandSave(bought.next));
  assert(a);assert.equal(a.coins,100-quote.price);assert.equal(a.clothesWardrobe.wear,look);

@@ -417,6 +417,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const shade=new T.Mesh(shadowGeo,shadowMat);
     shade.scale.setScalar(.27);
     const label=document.createElement('span');label.className='gi-scene-name';label.dataset.actor=kind==='player'?'player':'resident';
+    if(kind!=='player'){label.dataset.islandResidentActor=key;label.dataset.islandResidentKind=kind;}
     label.textContent=labelText(name);label.hidden=!label.textContent;labelHost.appendChild(label);
     scene.add(mesh,shade);
     return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};

@@ -7,6 +7,12 @@ export const FISH_CATALOG={
   medaka:{names:['メダカ','Ricefish','メダカ'],water:'river',price:29,color:'#dfa55f',rule:'warm'},
   ayu:{names:['アユ','Sweetfish','アユ'],water:'river',price:43,color:'#79b17c',rule:'day'},
   dojo:{names:['ドジョウ','Loach','ドジョウ'],water:'river',price:57,color:'#af7d63',rule:'wet'},
+  islandKoi:{names:['コイ','Common carp','コイ'],water:'river',price:35,color:'#ac854e',rule:'day'},
+  islandCatfish:{names:['ナマズ','Japanese catfish','ナマズ'],water:'river',price:58,color:'#6b7462',rule:'night'},
+  islandEel:{names:['ウナギ','Japanese eel','ウナギ'],water:'river',price:71,color:'#63734f',rule:'wet'},
+  islandFlyingFish:{names:['トビウオ','Flying fish','トビウオ'],water:'sea',price:54,color:'#648da6',rule:'warm'},
+  islandRedSeaBream:{names:['マダイ','Red sea bream','マダイ'],water:'sea',price:59,color:'#db7b73',rule:'day'},
+  islandSeahorse:{names:['タツノオトシゴ','Seahorse','タツノオトシゴ'],water:'sea',price:65,color:'#dfa85b',rule:'warm'},
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';

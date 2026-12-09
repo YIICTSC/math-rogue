@@ -1,7 +1,9 @@
+import {OUTDOOR_THEME_COSTS} from './islandOutdoorThemeCatalog';
 import type {IslandPoint,IslandState,IslandWorld} from './engine';
 
 export const MAX_ISLAND_OUTDOOR_FIXTURES=12;
 export const OUTDOOR_FIXTURE_COSTS={
+ ...OUTDOOR_THEME_COSTS,
  'low-fence':{wood:2,stone:0},
  'flower-planter':{wood:2,stone:1},
  'wayfinding-sign':{wood:1,stone:1},

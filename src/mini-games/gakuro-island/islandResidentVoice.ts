@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_ONE} from './islandResidentWaveOne';
 import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
 import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
 import type {ResidentId} from './friendshipCatalog';
@@ -9,6 +10,10 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
  yuzuha:profile(1.26,2,.94,'smooth',.57),
  mameta:profile(.84,3,.87,'calm',.35),
  shion:profile(1.93,0,1.14,'bouncy',.86),
+ shizuku:profile(1.35,1,.92,'smooth',.48),
+ natsume:profile(1.82,2,1.1,'bouncy',.78),
+ kokage:profile(.96,0,.82,'calm',.4),
+ azuki:profile(1.51,3,.99,'warm',.65),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -27,6 +32,7 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
+for(const npc of ISLAND_RESIDENT_WAVE_ONE){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
 type Speaker={id:string;dialogue:string};
 export function islandResidentVoiceLine(speaker:Speaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;

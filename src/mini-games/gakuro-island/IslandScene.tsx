@@ -1,3 +1,4 @@
+import {waveOneBodyColor} from './islandResidentWaveOneModels';
 import type {IslandReward} from './islandActionFeedback';
 import {IslandRewardBubble} from './IslandRewardBubble';
 import {drawIslandFieldStation2d} from './islandFieldStationView';
@@ -5,6 +6,7 @@ import {HAIR_TONES} from './islandSalonData';
 import {useWearableDesign} from './useIslandWearableDesign';
 import {drawWearableDesign2d,drawWearablePattern2d} from './islandWearableDesign2d';
 import {LOOKS} from './islandClothesData';
+import {drawIslandCraftLook} from './IslandCraftLookIcon';
 import {SCARVES} from './islandTailorData';
 import {islandFacilityVisual} from './islandFacilityVisual';
 import {CROP_CATALOG,type CropId} from './farmCatalog';
@@ -185,7 +187,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }
       }
       if(flagAnchor&&islandFlagPixels)drawIslandDesignFlag2d(ctx,x+(flagAnchor.x+.5)*unit,z+(flagAnchor.z+.5)*unit,unit,islandFlagPixels);
-      for(const resident of residents)dot(resident,.21,resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475');
+      for(const resident of residents)dot(resident,.21,waveOneBodyColor(resident.kind)??(resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475'));
       for(const plot of farmPlots??[]){
         const a=x+(plot.x+.10)*unit,b=z+(plot.z+.12)*unit;
         ctx.fillStyle=plot.wet?'#825947':'#aa7654';ctx.fillRect(a,b,.80*unit,.76*unit);
@@ -236,7 +238,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         const cx=x+(state.position.x+.50)*unit,cy=z+(state.position.z+.56)*unit;
         ctx.fillStyle=LOOKS[look].tone;ctx.strokeStyle=LOOKS[look].trim;ctx.lineWidth=Math.max(1,unit*.045);
         const left=cx+unit*(look==='satchel'?-.31:look==='apron'?-.18:.09),w=unit*(look==='apron'?.36:.23),h=unit*(look==='apron'?.26:.17);
-        ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);
+        if(!drawIslandCraftLook(ctx,look,cx,cy,unit)){ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);}
         drawWearablePattern2d(ctx,wearableDesigns?.patterns[look],left,cy,w,h);
       }
       if(wearableDesigns?.umbrellaOpen&&!oceanDive?.submerged)drawWearableDesign2d(ctx,x+(state.position.x+.5)*unit,z+(state.position.z+.23)*unit,unit,undefined,true,wearableDesigns.patterns.umbrella);

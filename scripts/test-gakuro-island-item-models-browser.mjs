@@ -6,6 +6,8 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
+const nextFish=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse'];
+const fishWave=process.env.ISLAND_FISH_WAVE1==='1';
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-item-models-'));
 await mkdir(output,{recursive:true});
 let vite,browser;
@@ -27,16 +29,25 @@ try{
   const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});
   const ui=mobile?{math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,bag:'Island notebook',bagTitle:'Inventory',fish:'Fish guide',bugs:'Bug guide',sea:'Sea life guide',settings:'Settings',low:'Performance mode',close:'Close'}:
    {math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,bag:'アイランドノート',bagTitle:'持ち物',fish:'魚図鑑',bugs:'虫図鑑',sea:'海の幸図鑑',settings:'設定',low:'軽い画質にする',close:'閉じる'};
+  if(fishWave)await page.addInitScript(()=>{
+   // Preserve the real notebook renderer while avoiding a second WebGL context for the field in this test.
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if(typeof type==='string'&&/webgl/.test(type)&&!document.querySelector('[data-island-item-model]'))return null;
+    return original.call(this,type,...args);
+   };
+  });
   await page.goto(url+(mobile?'?lang=en':''),{waitUntil:'domcontentloaded'});
   const time=new Date(2026,11,5,13).valueOf();await page.clock.setFixedTime(time);
-  await page.evaluate(async({key,time,light})=>{
+  await page.evaluate(async({key,time,light,addFish})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const s=e.createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'QA',mode:'real'},time);
    Object.assign(s.inventory,{wood:2,stone:3,shovel:1,carrotSoup:1,tomatoSeed:1,firmTofu:2,mandarinRingBread:1});
    Object.assign(s.fishLog,{aji:2});Object.assign(s.insectLog,{butterfly:1});Object.assign(s.seaLog,{seaStar:1});
+   for(const id of addFish){s.inventory[id]=1;s.fishLog[id]=1;}
    localStorage.setItem(key,e.writeIslandSave(s));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',light?'low':'normal');
-  },{key,time,light});
+  },{key,time,light,addFish:fishWave?nextFish:[]});
   await page.reload();
   await hit(page.locator('button[data-mini-game-id=GAKURO_ISLAND]'));
   const picker=page.locator('[data-island-problem-entry]');
@@ -65,9 +76,24 @@ try{
    await hit(page.locator('[data-island-item-inspect="'+id+'"]'));
    await model.and(page.locator('[data-island-item-model="'+id+'"]')).waitFor();
    assert.equal(await model.locator('canvas').count(),1);
-   if(screenshot)await page.screenshot({path:join(output,screenshot)});
+   if(screenshot){
+    if(fishWave)await model.screenshot({path:join(output,screenshot),timeout:65000});
+    else await page.screenshot({path:join(output,screenshot)});
+   }
    if(measure)return digest(await bytes());
   };
+  if(fishWave){
+   for(const id of nextFish)await snap(id,undefined,false);
+   await hit(page.locator('[data-island-item-preview-close]'));
+   await hit(b(ui.fish));
+   assert.equal(await page.locator('li[data-fish-discovered=false] [data-island-item-inspect]').count(),0);
+   for(const id of nextFish){
+    await snap(id,!mobile&&id==='islandFlyingFish'?'island-fish-wave1-flying-fish.png':mobile&&id==='islandSeahorse'?'island-fish-wave1-seahorse.png':undefined,false);
+   }
+   assert.deepEqual(errors,[]);
+   console.log('PASS 6 different WebGL meshes in inventory and discovered guide ('+(mobile?'EN touch':'JA PC')+')');
+   await page.close();return;
+  }
   const wood=await snap('wood',mobile?null:'item-model-wood-ja.png');
   const shovel=await snap('shovel',mobile?'item-model-shovel-en.png':null);
   const tofu=await snap('firmTofu',mobile?'item-model-tofu-en.png':null);
@@ -90,6 +116,6 @@ try{
   assert.deepEqual(errors,[]);
   await page.close();
  }
- await run(false);await run(true);await run(true,true);
+ await run(false);await run(true);if(!fishWave)await run(true,true);
  console.log('PASS launcher > island > bag, real meshes, item swaps and camera angle, six different item snapshots, fish/bug/sea discoveries, and lightweight mode without a canvas (JA desktop and EN touch).');
 }finally{await browser?.close();await vite?.close();}

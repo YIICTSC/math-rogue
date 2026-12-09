@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {mkdtemp} from 'node:fs/promises';
+import {mkdir,mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const out=await mkdtemp(join(tmpdir(),'gakuro-island-scene-'));
+const out=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-scene-'));
+await mkdir(out,{recursive:true});
 let server,browser;
 try{
   server=await createServer({configFile:false,appType:'custom',cacheDir:join(out,'vite'),logLevel:'error',
@@ -21,14 +22,21 @@ try{
   const p=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
   p.on('pageerror',err=>errors.push(err.message));
   p.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
-  await p.goto(base,{waitUntil:'commit'});
+  await p.goto(base+(process.env.ISLAND_RESIDENT_WAVE_ONE_PROOF==='1'?'?residents=1':''),{waitUntil:'commit'});
   await p.locator('.gi-scene-host[data-island-draw-calls]').waitFor();
   assert.equal(await p.locator('.gi-scene').getAttribute('data-island-renderer'),'webgl');
   const calls=Number(await p.locator('.gi-scene-host').getAttribute('data-island-draw-calls'));
   assert(calls>6&&calls<60,'Batch render stays well below 60 calls for the complete island');
   assert(await p.locator('.gi-scene-name[data-actor=player]').isVisible());
-  assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),4);
+  assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),8);
+  for(const [id,kind] of [['shizuku','otter'],['natsume','squirrel'],['kokage','owl'],['azuki','hedgehog']])assert.equal(await p.locator('[data-island-resident-actor='+id+']').getAttribute('data-island-resident-kind'),kind);
   await p.screenshot({path:join(out,'plaza-desktop.png')});
+  if(process.env.ISLAND_RESIDENT_WAVE_ONE_PROOF==='1')for(const id of ['shizuku','natsume','kokage','azuki']){
+   await p.locator('[data-focus-resident='+id+']').click();
+   await p.locator('[data-island-resident-actor='+id+']').waitFor({state:'visible'});
+   await p.waitForTimeout(700);
+   await p.screenshot({path:join(out,'resident-field-'+id+'.png')});
+  }
   const canvas=p.locator('.gi-scene-canvas');
   await canvas.click({position:{x:640,y:400}});
   assert.match(await p.locator('#root').getAttribute('data-clicked'),/^\d+,\d+$/);

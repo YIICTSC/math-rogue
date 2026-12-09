@@ -94,7 +94,7 @@ assert.equal(m.readIslandSave(JSON.stringify(envelope)),null);
 const fishingBundle=await build({entryPoints:['src/mini-games/gakuro-island/fishing.ts'],bundle:true,write:false,format:'esm',platform:'node'});
 const f=await import('data:text/javascript;base64,'+Buffer.from(fishingBundle.outputFiles[0].text).toString('base64'));
 const conditions={day:1,hour:12,minute:0,season:'spring',weather:'rain'};
-assert.deepEqual(f.fishInWater('river',conditions),['funa','medaka','ayu','dojo']);
+assert.deepEqual(f.fishInWater('river',conditions),['funa','medaka','ayu','dojo','islandKoi','islandEel']);
 assert.deepEqual(f.fishInWater('sea',{...conditions,hour:22,season:'winter'}),['aji','suzuki','hirame']);
 const ready=m.craftItem(atEntity({...start,inventory:{...start.inventory,wood:1}},hall),'rod').state;
 assert.equal(ready.inventory.rod,1);

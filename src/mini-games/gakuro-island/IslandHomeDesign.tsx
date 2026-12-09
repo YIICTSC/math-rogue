@@ -1,4 +1,5 @@
-import {memo,useEffect,useRef} from 'react';
+import {homeFinish,homeFinishesFor,type HomeFinishTarget} from './islandHomeFinishCatalog';
+import {memo,useEffect,useRef,useState} from 'react';
 import {pathInlayCanvas} from './islandPathInlayCanvas';
 import {isBlankDesign,loadIslandDesign,type DesignIdentity} from './islandDesignCanvasData';
 import {HOME_DESIGN_TARGETS,type HomeDesignAction,type HomeDesignRecord,type HomeDesignResult} from './islandHomeDesignData';
@@ -22,6 +23,7 @@ export function HomeDesignPanel({identity,record,notice,lang,onAction}:{identity
  const blocked=record.code==='damaged'||record.code==='unavailable';
  const notices={
   applied:L('保存済みの絵を使いました。','Applied the saved design.','ほぞんした えを つかったよ。'),
+  'preset-applied':L('カタログの内装を保存しました。','Saved the catalog finish.','カタログの ないそうを ほぞんしたよ。'),
   removed:L('模様を外しました。','Removed the design.','もようを はずしたよ。'),
   stale:L('別の画面で更新されました。入り直してからお試しください。','Another tab changed the design. Reopen the room to try again.','べつの がめんで かわったよ。へやに はいりなおしてね。'),
   'save-failed':L('保存できませんでした。前の模様はそのままです。','Save failed. The previous design remains.','ほぞん できなかったよ。まえの もようは そのままだよ。'),
@@ -39,6 +41,32 @@ export function HomeDesignPanel({identity,record,notice,lang,onAction}:{identity
    <button type="button" data-home-design-apply={target} disabled={blocked||!usable} onClick={()=>onAction({kind:'apply',target,expectedDesign:source?.raw??null})}>{L('この模様を使う','Apply saved design','この もようを つかう')}</button>
    <button type="button" data-home-design-remove={target} disabled={blocked||!record.designs[target]} onClick={()=>onAction({kind:'remove',target})}>{L('外す','Remove','はずす')}</button></div>
   </div>)}</div>
+  <FinishCatalog lang={lang} blocked={blocked} designs={record.designs} onAction={onAction}/>
   <p role="status" data-home-design-status={notice??record.code}>{notice?notices[notice]:blocked?notices[record.code==='damaged'?'damaged':'unavailable']:''}</p>
  </section>;
+}
+
+const finishes={wall:homeFinishesFor('wall'),floor:homeFinishesFor('floor')};
+function FinishCatalog({lang,blocked,designs,onAction}:{lang:0|1|2;blocked:boolean;designs:HomeDesignRecord['designs'];onAction:(a:HomeDesignAction)=>void}){
+ const [target,setTarget]=useState<HomeFinishTarget>('wall'),[selection,setSelection]=useState({wall:finishes.wall[0].id,floor:finishes.floor[0].id});
+ const choice=homeFinish(selection[target])!;
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ return <details data-home-finish-catalog className="island-home-finish-catalog">
+  <summary>{L('壁紙・床材カタログ','Wallpaper & flooring catalog','かべがみ・ゆかの カタログ')}</summary>
+  <div className="island-home-actions" role="group" aria-label={L('内装の種類','Finish type','ないそうの しゅるい')}>
+   <button type="button" data-home-finish-target="wall" aria-pressed={target==='wall'} onClick={()=>setTarget('wall')}>{L('壁紙','Wallpaper','かべがみ')}</button>
+   <button type="button" data-home-finish-target="floor" aria-pressed={target==='floor'} onClick={()=>setTarget('floor')}>{L('床材','Flooring','ゆかの ざいりょう')}</button>
+  </div>
+  <div className="island-home-finish-editor">
+   <HomeDesignStamp pixels={choice.pixels()} label={choice.name[lang]}/>
+   <label>{L('シリーズと模様','Collection and pattern','シリーズと もよう')}
+    <select data-home-finish-picker value={choice.id} onChange={e=>setSelection({...selection,[target]:e.currentTarget.value})}>
+     {finishes[target].map(p=><option key={p.id} value={p.id}>{p.theme[lang]} · {p.name[lang]}</option>)}
+    </select>
+   </label>
+   <button type="button" data-home-finish-apply={choice.id} disabled={blocked||designs[target]===choice.pixels()} onClick={()=>onAction({kind:'preset',target,id:choice.id})}>
+    {L('部屋に使う','Use in this room','へやに つかう')}
+   </button>
+  </div>
+ </details>;
 }
