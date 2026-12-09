@@ -1,3 +1,4 @@
+import {VOYAGE_ITEMS} from './islandVoyageItems';
 import {readVoyages,type VoyageLedger} from './islandVoyages';
 import {parsePathInlays,type PathInlays} from './islandPathInlays';
 import {newConstructionTutorial,parseConstructionTutorial,type ConstructionTutorial} from './islandConstructionTutorialData';
@@ -164,6 +165,7 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
   ...SEASONAL_PICKUP_ITEMS,
+  ...VOYAGE_ITEMS,
   ...Object.fromEntries(PANTRY_IDS.map(id=>[id,{name:PANTRY_STOCK[id].names[0],price:Math.floor(PANTRY_STOCK[id].price/2)}])) as Record<PantryItem,{name:string;price:number}>,
   wheatFlour:{name:BAKING_SUPPLIES.wheatFlour.names[0],price:4},islandMilk:{name:BAKING_SUPPLIES.islandMilk.names[0],price:5},proofedDough:{name:BAKING_SUPPLIES.proofedDough.names[0],price:0},
   ...Object.fromEntries(FRUITS.flatMap(id=>[[id,{name:FRUIT[id].names[0],price:FRUIT[id].price}],[FRUIT[id].sapling,{name:FRUIT[id].names[0]+'の苗',price:Math.floor(FRUIT[id].cost/2)}]])) as Record<Fruit|Sapling,{name:string;price:number}>,

@@ -38,12 +38,58 @@ try{
  s=e.readIslandSave(e.writeIslandSave(s));
  assert.equal(id(s.voyages.active.position),id(site.approach));
  assert.deepEqual(s.voyages.active.picked,[site.id]);
+ const life=await vite.ssrLoadModule('/src/mini-games/gakuro-island/islandVoyageLife.ts');
+ const ticks=[0,6,12,18,24,32];
+ assert.equal(v.DESTINATIONS.length,15);
+ assert.equal(new Set(v.DESTINATIONS.map(d=>v.ROUTES[d].name[0])).size,15);
+ for(const destination of v.DESTINATIONS)for(let day=1;day<5;day++){
+  const fake={destination,id:destination+day},m=v.voyageMap(fake),paths=v.voyageActors(fake,m);
+  const seen=new Set([id(v.LANDING)]),q=[v.LANDING];
+  for(let i=0;i<q.length;i++){
+   const {x,z}=q[i];
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const p={x:x+dx,z:z+dz};if(!seen.has(id(p))&&v.voyageWalkable(m,p)){seen.add(id(p));q.push(p);}
+   }
+  }
+  assert(m.sites.every(site=>seen.has(id(site.approach))),destination+' stranded harvest');
+  for(const hour of [6,12,18,22]){
+   const members=new Map();
+   for(const tick of ticks)for(const actor of paths(hour,tick)){
+    const cell={x:Math.round(actor.position.x),z:Math.round(actor.position.z)};
+    assert(seen.has(id(cell)),destination+' stranded actor '+actor.id);
+    if(actor.kind!=='resident'){
+     assert(life.matchesVoyageObservation(destination,hour,actor.id));
+     members.set(actor.id,actor);
+    }
+   }
+   for(const actor of paths(hour,3,true))assert.equal(actor.moving,false);
+   assert.deepEqual(paths(hour,2,true),paths(hour,87,true));
+  }
+  assert.notDeepEqual(paths(12,0).map(a=>a.position),paths(12,32).map(a=>a.position),destination+' no motion');
+ }
+ const actors=v.voyageActors(s.voyages.active,map);
+ const hour=e.getConditions(s).hour;
+ assert.equal(act({observe:'wrong-species',tick:12,reduced:true}).code,'blocked');
+ let sight;
+ for(const tick of ticks){
+  const wild=actors(hour,tick,true).find(a=>a.kind!=='resident');
+  if(wild){sight={tick,wild,position:{x:Math.round(wild.position.x),z:Math.round(wild.position.z)}};break;}
+ }
+ assert(sight,'Coral wildlife during departure hours');
+ go(sight.position);
+ const observation={observe:sight.wild.id,tick:sight.tick,reduced:true};
+ const observationResult=act(observation);assert.equal(observationResult.code,'observed');s=observationResult.state;
+ assert.equal(act(observation).code,'blocked');
+ s=e.readIslandSave(e.writeIslandSave(s));assert.deepEqual(s.voyages.active.seen,[sight.wild.id]);
+ assert.deepEqual(s.voyages.records,[sight.wild.id]);
  go(v.LANDING);
  const done=act({return:true});assert.equal(done.code,'returned');
  assert.equal(done.state.inventory.shell,home.inventory.shell+1);
  assert.deepEqual(done.state.position,home.position);
+ assert.equal(done.state.inventory['voyage-tide-glass'],1);
+ assert.deepEqual(done.state.voyages.keepsakes,['tropical']);
  assert.deepEqual(done.state.voyages.stamps,['tropical']);
  assert.equal(v.actOnVoyage(done.state,s.voyages.active,{return:true}).code,'stale');
  assert.equal(v.voyageGate(e.readIslandSave(e.writeIslandSave(done.state)),'tropical'),'used');
- console.log('PASS allows wharf only; saves compatible; realistic movement; blocks duplicate/overflow; cargo and position restored; grants once; exact landing restored');
+ console.log('PASS 15 destinations, reachable resources and wildlife, time windows, varied residents, reduced motion, journal saved, keepsake once; allows wharf only; saves compatible; realistic movement; blocks duplicate/overflow; cargo and position restored; grants once; exact landing restored');
 }finally{await vite.close();}

@@ -16,3 +16,7 @@
 .island-voyage-ticket{display:grid;gap:.24rem;border:1px solid #8fbeb96e;border-radius:.65rem;margin:.4rem 0;padding:.48rem}
 @media(max-width:650px) and (orientation:portrait){.island-voyage-body{grid-template-columns:1fr;grid-template-rows:minmax(11rem,1fr) auto}
  .island-voyage aside>button,.island-voyage aside>p[role=status]{margin-inline-start:clamp(5rem,27vw,7rem)}}
+.island-voyage h2 small{font-size:.62em;color:#c6e2ee;white-space:nowrap}
+.island-voyage svg g[data-voyage-actor]{pointer-events:none}
+.island-voyage aside [data-voyage-journal]{color:#b5e1d0}
+.island-voyage-select{display:grid;gap:.3rem}.island-voyage-select select{min-height:2.4rem;border-radius:.55rem}
