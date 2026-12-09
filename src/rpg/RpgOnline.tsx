@@ -579,23 +579,29 @@ export default function RpgOnline({
     const blocked=()=>!latest.current.active||document.hidden||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true],[role=dialog]')||!!document.querySelector('[role=dialog]');
     const key = (e: KeyboardEvent) => {
       if (
-        e.defaultPrevented || blocked() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+        e.defaultPrevented || blocked() || e.isComposing || e.keyCode===229 || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof HTMLElement && !!e.target.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))
       )
         return;
-      if(e.code==='KeyC'&&!e.shiftKey&&latest.current.world?.started&&!latest.current.world.ended&&
-        latest.current.world.gameMode==='COOP'&&!latest.current.world.creativeScenario&&room.current){
-        e.preventDefault();
-        if(!e.repeat){
-          stop();destination.current=null;walkingRoute.current=[];
-          if(document.pointerLockElement)document.exitPointerLock();
-          labChatRoom.current=room.current;setLabChatOpen(true);
+      const labWorld=latest.current.world,r=room.current;
+      const labPlayer=r&&labWorld?.players[r.selfId];
+      if(!e.shiftKey&&labWorld?.started&&!labWorld.ended&&labWorld.gameMode==='COOP'&&
+        !labWorld.creativeScenario&&labPlayer&&!labPlayer.spectator&&r){
+        if(e.code==='KeyC'){
+          e.preventDefault();
+          if(!e.repeat){stop();openLab();}
+          return;
         }
-        return;
-      }
-      if(e.code==='KeyL'&&e.shiftKey&&!e.repeat&&latest.current.world?.started&&!latest.current.world?.ended&&
-        latest.current.world?.gameMode==='COOP'&&!latest.current.world?.creativeScenario&&!latest.current.world?.players[room.current?.selfId??'']?.spectator){
-        e.preventDefault();openLab();return;
+        const focusedControl=e.target instanceof HTMLElement&&e.target.closest('button,a[href],[role=button],[role=link],summary');
+        if((e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&!focusedControl){
+          e.preventDefault();
+          if(!e.repeat){
+            stop();destination.current=null;walkingRoute.current=[];
+            if(document.pointerLockElement)document.exitPointerLock();
+            labChatRoom.current=r;setLabChatOpen(true);
+          }
+          return;
+        }
       }
       if(!e.repeat&&!(e.code==='KeyC'&&e.shiftKey)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&codeLabKey(e.code)&&
         ['armed','running','waiting'].includes(labStatusRef.current??''))room.current?.send({type:'code-lab',command:'key',value:e.code});
@@ -796,7 +802,7 @@ export default function RpgOnline({
             notReady:L('授業の一時停止中や別の活動中は送信できません。','Commands are unavailable during a paused class or another activity.','じゅぎょうの いちじていしちゅうや、べつの かつどうちゅうは おくれません。'),
             send:L('送信','Send','おくる'),
             cancel:L('閉じる','Close','とじる'),
-            invalid:L('半角英字で始まるコマンド名を入力してください。','Enter a command name that starts with a letter A–Z.','はんかくの えいじで はじまる コマンドを いれてね。'),
+            invalid:L('半角英字で始まる名前か、数字だけのコマンドを入力してください。','Enter a command starting with a letter A–Z, or use only digits.','はんかくの えいじで はじまる なまえか、すうじだけの コマンドを いれてね。'),
           }}/>,document.body)}
       {settingsOpen&&<RpgSettings languageMode={languageMode} onClose={()=>setSettingsOpen(false)}/>}
       {labOpen&&active&&!interactionBlocked&&sharedWorld&&world?.started&&!world.ended&&me&&!me.spectator&&createPortal(
@@ -973,7 +979,7 @@ export default function RpgOnline({
                   )}
                   {!spectating&&world.gameMode==='COOP'&&!world.ended&&!me.life?.indoors&&
                     <button ref={labEntry} type="button" className="rpg-code-lab-entry"
-                      disabled={!!world.creativeScenario} aria-keyshortcuts="Shift+L" title="Shift+L" onClick={openLab}>Code Lab</button>}
+                      disabled={!!world.creativeScenario} aria-keyshortcuts="C" title="C" onClick={openLab}>Code Lab</button>}
                   {!labOpen&&course&&sharedWorld&&!spectating&&!me.life?.indoors&&
                     <CourseHud world={sharedWorld} course={course} player={me} now={clockNow} t={L} send={action=>room.current?.send(action)}/>}
                   {!labOpen&&!coursePreview&&personalGame&&!spectating&&<div className="rpg-code-lab-game" role="status">

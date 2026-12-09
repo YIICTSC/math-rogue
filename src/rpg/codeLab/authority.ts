@@ -1,4 +1,4 @@
-import {LAB_CHAT_MAX_LENGTH} from './chatCommand';
+import {labChatKey,labChatValueHasKey} from './chatCommand';
 import { advanceWorld, type Action, type Adventurer, type World } from '../engine';
 import { normalizeBlueprint, type Blueprint } from '../blueprints';
 import { clearControllerOutputs, ownedController } from '../machinery';
@@ -342,10 +342,10 @@ export function restoreCodeLab(world:World) {
   }
 }
 const commands=(value:unknown) => {
-  if(typeof value!=='string'||value.length>LAB_CHAT_MAX_LENGTH)return null;
+  if(typeof value!=='string'||!labChatValueHasKey(value))return null;
   const parts=value.trim().match(/"[^"\n]{0,32}"|[^\s"]+/g)??[];
-  const key=parts.shift()?.toLowerCase();
-  if(!key||!/^[a-z][a-z0-9_-]{0,23}$/.test(key)||parts.length>LAB_LIMITS.parameters)return null;
+  const key=labChatKey(parts.shift());
+  if(!key||parts.length>LAB_LIMITS.parameters)return null;
   return {key,args:parts.map(part=>{
     if(part[0]==='"')return part.slice(1,-1);
     return /^-?\d+(?:\.\d+)?$/.test(part)&&Math.abs(Number(part))<=1e9?Number(part):part.slice(0,32);

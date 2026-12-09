@@ -1267,10 +1267,9 @@ export default function WorldScene3D(props: SceneProps) {
         if(length>.001){swept.divideScalar(length);camera.position.copy(focus).addScaledVector(swept,cameraBoom(w,focus,swept,length,buildingColliders));}
         camera.lookAt(camera.position.clone().add(direction));
         if(trialCamera){
-          const robot=a.codeLabAgent?.realm===w.dimensionId?a.codeLabAgent:undefined;
-          const subject=robot?{x:robot.cell.x+.5,y:robot.cell.y,z:robot.cell.z+.5}:
-            {x:focus.x,y:playerHeight(w,a),z:focus.z};
-          const nextTrialKey=[robot?'robot':'player',subject.x,subject.y,subject.z,trialCamera.key,key].join(':');
+          // The preview orbits the player, even while a program moves the Gakuroid.
+          const subject={x:focus.x,y:playerHeight(w,a),z:focus.z};
+          const nextTrialKey=[subject.x,subject.y,subject.z,trialCamera.key,key].join(':');
           if(nextTrialKey!==trialKey||!trialView){
             trialKey=nextTrialKey;
             trialView=frameLabPreview(w,subject,trialCamera,buildingColliders);
@@ -1280,7 +1279,7 @@ export default function WorldScene3D(props: SceneProps) {
           camera.lookAt(aim.x,aim.y,aim.z);
           renderer.domElement.dataset.labCamera=trialCamera.key;
           renderer.domElement.dataset.labCameraDistance=camera.position.distanceTo(new THREE.Vector3(aim.x,aim.y,aim.z)).toFixed(2);
-          renderer.domElement.dataset.labCameraTarget=robot?'robot':'player';
+          renderer.domElement.dataset.labCameraTarget='player';
         }
         const stepX=focus.x-previousActor.x,stepZ=focus.z-previousActor.z;
         const distance=Math.hypot(stepX,stepZ);

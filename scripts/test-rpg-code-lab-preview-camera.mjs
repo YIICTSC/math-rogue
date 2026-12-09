@@ -62,6 +62,7 @@ try{
    if(touch){const show=button('ワールドを見る');if(await show.isVisible())await press(show);}
    await canvas.waitFor();
    await page.waitForFunction(()=>Number(document.querySelector('.code-lab-preview canvas[data-testid="rpg-world-3d"]')?.dataset.gakuroids)>0);
+   if(!baseline)assert.equal(await val('lab-camera-target'),'player','A running program does not move the camera anchor to the Gakuroid');
   };
   await run('作業小屋の床');
   if(baseline){
@@ -71,7 +72,6 @@ try{
    if(output)await page.screenshot({path:output+'/lab-camera-before.png'});
    await context.close();continue;
   }
-  assert.equal(await val('lab-camera-target'),'robot');
   assert(+(await val('lab-camera-distance'))>=3);
   const before=await val('lab-camera');
   const bounds=await canvas.boundingBox();assert(bounds);
@@ -105,6 +105,7 @@ try{
   if(output)await page.screenshot({path:output+'/lab-camera-'+(touch?'touch':'pc')+'.png'});
   await press(button('2D',preview));await canvas.waitFor({state:'detached'});
   await press(button('3D',preview));await canvas.waitFor();
+  await page.waitForFunction(()=>document.querySelector('.code-lab-preview canvas')?.dataset.labCameraTarget==='player');
   assert(+(await val('lab-camera-distance'))>=3);
   if(!touch){
    for(const example of ['正方形の花壇','木造の見張り塔']){

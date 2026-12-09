@@ -21,6 +21,7 @@ try{
   page.setDefaultTimeout(35_000);
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:120_000});
   const testFlight=process.env.RPG_CODE_LAB_FLIGHT==='1';
+  await page.getByRole('button',{name:'RPG',exact:true}).waitFor();
   if(testFlight){
     // Use production save/resume, with the existing flat lesson terrain to make
     // this test independent of random spawn sites, trees and protected buildings.
@@ -41,12 +42,12 @@ try{
   await title.or(later).first().waitFor();
   if(await later.isVisible())await later.click();
   const chat=page.getByRole('dialog',{name:'Code Lab チャット'});
-  await page.keyboard.press('c');
-  assert.equal(await chat.count(),0,'C does not open chat from the title screen');
+  await page.keyboard.press('Enter');
+  assert.equal(await chat.count(),0,'Enter does not open chat from the title screen');
   await page.getByRole('button',{name:'クリエイトモード',exact:true}).click();
-  await page.getByRole('button',{name:'はじめから',exact:true}).click();
   if(testFlight)await page.getByRole('button',{name:'再開',exact:true}).click();
   else {
+    await page.getByRole('button',{name:'はじめから',exact:true}).click();
     await chooseRpgLearning(page);
     await page.locator('.rpg-hero-content .character-selection-card[role=button]').first().press('Enter');
   }
@@ -60,7 +61,9 @@ try{
       if(await hero.isVisible())await hero.press('Enter');
     }
   }
-  await entry.click();
+  await entry.waitFor();
+  await page.keyboard.press('c');
+  assert.equal(await entry.getAttribute('aria-keyshortcuts'),'C');
   await lab.getByTestId('code-lab-workspace').locator('svg.blocklySvg').waitFor();
   const button=name=>lab.getByRole('button',{name,exact:true});
   await button('ワールド').click();
@@ -68,6 +71,10 @@ try{
   const source=lab.getByLabel('JavaScript',{exact:true});
   const program=`lab.on("chat", "build", (v_event_args, v_event_position) => {
   lab.message(lab.item(v_event_args, 0));
+});
+lab.on("chat", "1", (v_event_args, v_event_position) => {
+  lab.summon();
+  lab.message("Numeric command dispatched");
 });
 lab.on("chat", "watch", (v_event_args, v_event_position) => {
   lab.summon();
@@ -86,7 +93,8 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   await button('ゲームへ').click();
   await lab.waitFor({state:'detached'});
 
-  await page.keyboard.press('c');
+  await entry.evaluate(el=>el.blur());
+  await page.keyboard.press('Enter');
   await chat.waitFor();
   const command=chat.getByRole('textbox',{name:'チャットコマンド'});
   assert.equal(await command.inputValue(),'','the opener is not included in the command');
@@ -98,16 +106,28 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
   await command.press('Escape');
   await chat.waitFor({state:'detached'});
 
-  await page.keyboard.press('c');
-  await command.fill('/lab build "Received from C"');
+  await entry.evaluate(el=>el.blur());
+  await page.keyboard.press('NumpadEnter');
+  await command.fill('/lab build "Received from Enter"');
   await page.screenshot({path:join(output,'code-lab-world-chat.png')});
   await command.press('Enter');
   await chat.waitFor({state:'detached'});
   await entry.click();
   await button('ワールド').click();
-  await lab.getByText('Received from C',{exact:true}).waitFor();
-  assert.equal(await lab.getByText('Received from C',{exact:true}).count(),1,'exactly one handler dispatch');
+  await lab.getByText('Received from Enter',{exact:true}).waitFor();
+  assert.equal(await lab.getByText('Received from Enter',{exact:true}).count(),1,'exactly one handler dispatch');
   assert.equal(await lab.getByText('Cancelled',{exact:true}).count(),0,'Escape never submits the draft');
+  await button('ゲームへ').click();
+  await lab.waitFor({state:'detached'});
+  await entry.evaluate(el=>el.blur());
+  await page.keyboard.press('Enter');
+  await command.fill('1');
+  await page.screenshot({path:join(output,'code-lab-numeric-chat.png')});
+  await command.press('Enter');
+  await chat.waitFor({state:'detached'});
+  await entry.click();await button('ワールド').click();
+  await lab.getByText('Numeric command dispatched',{exact:true}).waitFor();
+  assert.equal(await lab.getByText('Numeric command dispatched',{exact:true}).count(),1);
   await page.screenshot({path:join(output,'code-lab-world-chat-result.png')});
   await button('ゲームへ').click();
   await page.keyboard.press('Shift+c');
@@ -141,7 +161,7 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
     const cameraY=Number(await canvas.getAttribute('data-camera-y'));
     assert(Number.isFinite(pitch)&&Math.abs(pitch)>.14);
     assert.equal(await canvas.getAttribute('data-lab-work-material'),'');
-    await page.keyboard.press('c');
+    await page.keyboard.press('Enter');
     await chat.waitFor();
     assert.equal(await chat.getAttribute('data-lab-airborne'),'true');
     assert.equal(await altitude(),hover);
@@ -172,5 +192,5 @@ lab.on("chat", "watch", (v_event_args, v_event_position) => {
     console.log('PASS flight chat: three placed blocks, one real handler, stable height and pitch, Shift+C descent, landing');
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS C from the live world, input focus, invalid/cancel, /lab command argument and actual event handler once');
+  console.log('PASS C opens the editor; Enter opens chat; invalid/cancel, /lab arguments, and numeric 1 summon exactly once');
 }finally{await browser.close();}

@@ -1,3 +1,4 @@
+import {labChatKey} from './chatCommand';
 import { LAB_EVENTS, LAB_OPS, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, type LabEvent, type LabType } from './catalog';
 import type { MachineCell } from '../machinery';
 import {EARTH_COORDINATE_LIMIT} from '../earthWorld/atlas';
@@ -232,9 +233,10 @@ export function readLabProgram(source: unknown, allowed?: ReadonlySet<string>): 
     const result: LabHandler = {event,body:body(h.body,1)};
     if (LAB_TEXT_EVENTS.has(event)) {
       if (!safeString(h.key, 36)) labError('program');
-      if (event==='chat' && !/^[a-z][a-z0-9_-]{0,23}$/i.test(h.key)) labError('program');
+      const key=event==='chat'?labChatKey(h.key):h.key;
+      if(key===undefined)labError('program');
       if (event==='key' && !codeLabKey(h.key)) labError('program');
-      result.key = h.key;
+      result.key = key;
     }
     if (LAB_POSITION_EVENTS.has(event)) {
       if (!labPosition(h.cell)) labError('type','position');

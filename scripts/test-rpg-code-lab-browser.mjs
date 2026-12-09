@@ -99,14 +99,15 @@ try{
   });
   await button('実行').click();
   await page.waitForFunction(()=>['walk','build','mine'].every(pose=>window.robotMotions.has(pose)));
-  const originalFacing=await scene.getAttribute('data-facing');
+  assert.equal(await scene.getAttribute('data-lab-camera-target'),'player','Executing Gakuroid jobs keeps the player as the camera anchor');
+  const originalOrbit=await scene.getAttribute('data-lab-camera');
   const region=await scene.boundingBox();
   const dragX=region.x+region.width*.4, dragY=region.y+region.height*.45;
   await page.mouse.move(dragX,dragY);
   await page.mouse.down();
   await page.mouse.move(dragX+32,dragY+16,{steps:4});
   await page.mouse.up();
-  await page.waitForFunction(before=>document.querySelector('[role="dialog"] [data-testid="rpg-world-3d"]')?.dataset.facing!==before,originalFacing);
+  await page.waitForFunction(before=>document.querySelector('[role="dialog"] [data-testid="rpg-world-3d"]')?.dataset.labCamera!==before,originalOrbit);
   assert.equal(await page.evaluate(()=>document.pointerLockElement),null,'preview camera never captures the pointer');
   await page.screenshot({path:join(output,'code-lab-desktop-3d.png')});
   await button('2D').click();

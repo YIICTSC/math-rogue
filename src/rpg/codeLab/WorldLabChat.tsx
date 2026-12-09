@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react';
-import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
+import {labChatValue,labChatValueHasKey,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 
 export function WorldLabChat({text,ready,airborne=false,onSend,onClose}:{
   text:{title:string;intro:string;command:string;notReady:string;send:string;cancel:string;invalid:string};
@@ -18,7 +18,7 @@ export function WorldLabChat({text,ready,airborne=false,onSend,onClose}:{
   const submit=()=>{
     if(!ready||composing.current||sent.current)return;
     const value=labChatValue(raw);
-    if(!/^[a-z][a-z0-9_-]{0,23}(?:\s|$)/i.test(value)||value.length>LAB_CHAT_MAX_LENGTH){
+    if(!labChatValueHasKey(value)){
       setError(true);return;
     }
     sent.current=true;onSend(value);
@@ -29,7 +29,7 @@ export function WorldLabChat({text,ready,airborne=false,onSend,onClose}:{
       <h2>{text.title}</h2>
       <p>{text.intro}</p>
       {!ready&&<p role="status">{text.notReady}</p>}
-      <label><span>/lab</span><input ref={input} aria-label={text.command} placeholder="build 4"
+      <label><span>/lab</span><input ref={input} aria-label={text.command} placeholder="1 / build 4"
         maxLength={LAB_CHAT_MAX_LENGTH+5} autoComplete="off" spellCheck={false} value={raw}
         onCompositionStart={()=>{composing.current=true;}}
         onCompositionEnd={()=>{composing.current=false;}}
