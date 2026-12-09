@@ -29,6 +29,18 @@ export function IslandLearningMissions({lang,ledger,enabled,onSelect}:{lang:0|1|
  </details>;
 }
 
+export function IslandLearningShowcase({lang,ledger}:{lang:0|1|2;ledger?:IslandMissionLedger}) {
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],done=ledger?.completed??[];
+ return <details className="island-missions island-mission-showcase" data-island-mission-showcase>
+  <summary>{L('島の学びギャラリー','Island learning gallery','しまの まなび ギャラリー')} · {done.length}/{ISLAND_MISSION_IDS.length}</summary>
+  <p>{L('自分の島にだけ残る学びの展示です。','This exhibit is saved on your island only.','じぶんの しまだけに のこる てんじです。')}</p>
+  {done.length===0?<p>{L('島の掲示板で学びミッションを達成すると、ここに記録が並びます。','Complete missions at the island board to fill the gallery.','しまの けいじばんで ミッションを クリアすると、ここに ならぶよ。')}</p>:
+   <ul>{done.map(id=>{const mission=ISLAND_MISSIONS[id];return <li key={id} data-showcase-mission={id} data-complete>
+    <small>{subjects[mission.subject][lang]}</small><strong> ✓ {mission.title[lang]}</strong><p>{mission.clue[lang]}</p>
+   </li>;})}</ul>}
+ </details>;
+}
+
 export function IslandMissionPicker({id,lang,languageMode,modeCorrectCounts,modeMasteryMap,onChoose,onClose}:{
  id:IslandMissionId;lang:0|1|2;languageMode:LanguageMode;modeCorrectCounts?:Record<string,number>;modeMasteryMap?:Record<string,boolean>;
  onChoose:(choice:IslandProblemChoice)=>void;onClose:()=>void;

@@ -35,13 +35,14 @@ try{
    const hero=q.lang==='ja'?'magic-minato':'high-school-warrior',wear='petal';
    await routeCivicHero(page,hero);
    const act=loc=>q.touch?loc.tap():loc.click(),id='facility-'+mode;
-   await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
+   await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang+(process.env.CAMPUS_PHASE6_PROOF==='1'?'&phase6-gallery':''),{waitUntil:'domcontentloaded'});
    const baseline=await page.evaluate(async({key,time,id,low,hero,wear})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ユウ',avatar:hero},time);
     s.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};
     s.salonStyle={version:1,revision:1,look:{shape:'clip',tone:'mint'}};
     s.wardrobe={version:1,revision:1,owned:[wear],wear};
+    if(new URL(location.href).searchParams.has('phase6-gallery'))s.learningMissions={version:1,completed:['harvest']};
     s.coins=23;s.energy=12;s.position=e.islandFacilityDoor(e.getIslandForState(s),id);
     localStorage.setItem(key,e.writeIslandSave(s));if(low)localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
     return {pos:s.position,coins:s.coins,energy:s.energy,inventory:s.inventory};
@@ -81,6 +82,23 @@ try{
    await checkCivicView(room,mode,hero,wear);
    if(process.env.CIVIC_SEASON_PROOF==='1')await verifyCivicSeason({context,page,room,kind:mode,act,save,time,hero,lang:q.lang,output});
    if(mode==='school'){
+    if(process.env.CAMPUS_PHASE6_PROOF==='1'){
+     const gallery=room.locator('[data-island-mission-showcase]');
+     await act(gallery.locator('summary'));
+     await gallery.locator('[data-showcase-mission=harvest]').waitFor();
+     assert.equal(await gallery.locator('[data-showcase-mission]').count(),1);
+     await invariant();
+     await act(gallery.locator('summary'));
+     const workshop=room.locator('[data-island-code-workshop]');
+     await act(workshop.locator('summary'));
+     for(const block of ['water','step','step'])await act(workshop.locator('[data-island-code-add="'+block+'"]'));
+     await act(workshop.locator('[data-island-code-run]'));await act(workshop.locator('[data-island-code-finish]'));
+     await workshop.locator('[data-island-code-result=complete]').waitFor();
+     await invariant();
+     await civicScreenshot(context,page,output,'school-coding-'+q.lang);
+     await act(workshop.locator('summary'));
+     console.log('PASS school gallery and isolated programming',q.lang);
+    }
     assert.equal(await room.locator('[data-campus-open-card]').count(),0);
     await walk(4,3,0,-1,'KeyW');
     await act(room.locator('[data-campus-open-card=supplies]'));
