@@ -47,6 +47,7 @@ jobs:
       - run: node scripts/test-rpg-earth-learning-energy.mjs
       - run: node scripts/test-rpg-gather-energy.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs
+      - run: node scripts/test-rpg-earth-expressway-junction.mjs
       - run: node scripts/test-rpg-earth-heritage-pyramid.mjs
       - run: node scripts/test-rpg-earth-building-lod.mjs
       - run: node scripts/test-rpg-earth-building-paint.mjs
