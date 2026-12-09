@@ -10,13 +10,19 @@ import './projectTrialPanel.css';
 
 const WorldScene=lazy(()=>import('../WorldScene3D'));
 type TrialPanelProps={trial:ProjectTrial;languageMode?:LanguageMode;title:string;onBack:()=>void;
-  race?:Readonly<{active:boolean;tick:()=>boolean;markers:readonly RaceTrialMarker[];hud:React.ReactNode}>;
+  race?:Readonly<{active:boolean;tick:()=>boolean;markers:readonly RaceTrialMarker[];readProgress:()=>Readonly<{passedCheckpoints:number;finished:boolean}>;hud:React.ReactNode}>;
 };
 type Direction=[number,number];
 const keys:Record<string,Direction>={w:[0,-1],ArrowUp:[0,-1],s:[0,1],ArrowDown:[0,1],a:[-1,0],ArrowLeft:[-1,0],d:[1,0],ArrowRight:[1,0]};
 const favorites:Block[]=['plank','stone','wood','dirt'];
 const aimDirections:Direction[]=[[0,-1],[1,0],[0,1],[-1,0]];
 const neighborhood=Array.from({length:81},(_,i)=>({dx:i%9-4,dz:Math.floor(i/9)-4}));
+
+function raceStartFacing(markers:readonly RaceTrialMarker[]|undefined):number{
+  const start=markers?.find(marker=>marker.kind==='spawn')?.at;
+  const next=markers?.find(marker=>marker.kind==='checkpoint')?.at;
+  return start&&next?Math.atan2(next.x-start.x,start.z-next.z)/(Math.PI/2):0;
+}
 
 class SceneBoundary extends React.Component<{onFailure:()=>void;children:React.ReactNode},{failed:boolean}>{
   state={failed:false};
@@ -30,7 +36,8 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack,race}:TrialPa
   const world=trial.world, id=world.hostId??'', player=world.players[id];
   const [view,setView]=useState<'3d'|'2d'>('3d');
   const [webglFailed,setWebglFailed]=useState(false);
-  const [facing,setFacing]=useState(0);
+  const [facing,setFacing]=useState(()=>raceStartFacing(race?.markers));
+  useEffect(()=>{if(race?.markers)setFacing(raceStartFacing(race.markers));},[race?.markers]);
   const [direction,setDirection]=useState<Direction>([0,-1]);
   const [chosen,setChosen]=useState<Block>('plank');
   const [status,setStatus]=useState<'idle'|'gathered'|'placed'|'blocked'>('idle');
@@ -140,7 +147,7 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack,race}:TrialPa
     </div>
     <div className="trial-map" data-testid="trial-map">
       {view==='3d'?<SceneBoundary onFailure={failed3d}>
-        <Suspense fallback={map}><WorldScene world={{...world}} selfId={id} facing={facing} onFacing={setFacing} languageMode={languageMode} onTile={()=>{}} onUnavailable={failed3d}/></Suspense>
+        <Suspense fallback={map}><WorldScene world={{...world}} selfId={id} facing={facing} onFacing={setFacing} languageMode={languageMode} onTile={()=>{}} onUnavailable={failed3d} raceOverlay={race}/></Suspense>
       </SceneBoundary>:map}
     </div>
     <div className="trial-console">

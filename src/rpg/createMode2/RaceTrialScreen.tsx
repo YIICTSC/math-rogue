@@ -24,7 +24,7 @@ export default function RaceTrialScreen({languageMode,onBack,course,titleOverrid
   // HUD reads the authoritative match on each renderer update rather than running a second clock.
   const liveHud=<RaceHudLive key={attempt.snapshot().match.startedAt} attempt={attempt} languageMode={languageMode} retry={open} onBack={onBack}/>;
   return <ProjectTrialPanel title={title} trial={trial} languageMode={languageMode} onBack={onBack}
-    race={{active:true,tick:attempt.tick,markers:attempt.markers,hud:liveHud}}/>;
+    race={{active:true,tick:attempt.tick,markers:attempt.markers,readProgress:attempt.snapshot,hud:liveHud}}/>;
 }
 
 function RaceHudLive({attempt,languageMode,retry,onBack}:{attempt:LocalRaceTrial;languageMode:LanguageMode;retry:()=>void;onBack:()=>void}){

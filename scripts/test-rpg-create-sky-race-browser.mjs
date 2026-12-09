@@ -6,6 +6,7 @@ import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
 const authored=process.env.RPG_QA_AUTHORED_RACE==='1';
+const verify3d=process.env.RPG_QA_RACE_3D==='1';
 const output=process.env.RPG_SKY_RACE_QA||await mkdtemp(join(tmpdir(),'rpg-creative-foundation-'));
 await mkdir(output,{recursive:true});
 const vite=await createServer({appType:'custom',logLevel:'error',cacheDir:join(output,'vite'),
@@ -25,7 +26,8 @@ try{
   let page;
   try{
    await context.route(/^https:\/\//,r=>r.fulfill({status:404,body:''}));
-   page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);if(verify3d)console.error(e.stack);});
+   if(verify3d)page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,600));});
    const hit=l=>touch?l.tap():l.click(),title=page.locator('[data-game-title=rpg]');
    await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/__rpg_entry_fixture?public=1',{waitUntil:'domcontentloaded'});
 
@@ -48,7 +50,15 @@ try{
    await page.getByText('スタートの準備',{exact:true}).waitFor();
    await hit(b('スタート'));
    const trial=page.getByRole('region',{name:'ローカル試運転'});
-   await trial.waitFor();await hit(b('2D',trial));
+   await trial.waitFor();
+   if(verify3d){
+     const canvas=page.getByTestId('rpg-world-3d');
+     await page.waitForFunction(()=>document.querySelector('[data-testid=rpg-world-3d]')?.dataset.raceMarkers==='4',null,{timeout:35000});
+     assert.equal(await canvas.getAttribute('data-race-passed'),'0');
+     assert.equal(await trial.getAttribute('data-trial-view'),'3d');
+     await page.screenshot({path:join(output,'race-world-3d-'+q.label+'.png')});
+   }
+   await hit(b('2D',trial));
    const coordinates=()=>trial.evaluate(el=>({x:Number(el.dataset.playerX),y:Number(el.dataset.playerY),z:Number(el.dataset.playerZ)}));
    const start=await coordinates();
    assert.equal(start.x,authored?47.5:46.5);

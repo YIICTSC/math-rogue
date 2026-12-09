@@ -1,3 +1,4 @@
+import {RaceWorldMarkers,type RaceWorldMarker} from './createMode2/RaceWorldMarkers';
 import { sandboxAllows } from './sandboxAccess';
 import { CreatureModels } from './lifestyle/creatureModels';
 import { GakuroidModels } from './codeLab/agentModel';
@@ -79,6 +80,10 @@ export interface SceneProps {
   hiddenActors?: string[];
   labGame?: LabGame;
   inputBlocked?: boolean;
+  raceOverlay?: Readonly<{
+    markers:readonly RaceWorldMarker[];
+    readProgress:()=>Readonly<{passedCheckpoints:number;finished:boolean}>;
+  }>;
   presentation?: "conversation" | "codeLab";
   world: World;
   selfId: string;
@@ -149,6 +154,7 @@ export default function WorldScene3D(props: SceneProps) {
     renderer.domElement.setAttribute("aria-label", "3D");
     element.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
+    let raceMarkers:RaceWorldMarkers|undefined;
     scene.background = new THREE.Color("#9acbd6");
     scene.fog = new THREE.FogExp2("#9acbd6", 0.038);
     const camera = new THREE.PerspectiveCamera(72, 1, 0.06, props.world.earthProject ? (profile.low?850:1900) : prefs.mapQuality==="low"?360:600),
@@ -1419,6 +1425,18 @@ export default function WorldScene3D(props: SceneProps) {
       }
       renderer.domElement.dataset.renderStats=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,pixelRatio:renderer.getPixelRatio(),qualityScale:adaptive.level});
       last = time;
+      const race=latest.current.raceOverlay;
+      if(race){
+        raceMarkers??=new RaceWorldMarkers(scene);
+        raceMarkers.setCourse(race.markers);
+        const {passedCheckpoints,finished}=race.readProgress();
+        raceMarkers.setProgress(passedCheckpoints,finished);
+        renderer.domElement.dataset.raceMarkers=String(race.markers.length);
+        renderer.domElement.dataset.racePassed=String(passedCheckpoints);
+      }else if(raceMarkers){
+        raceMarkers.dispose();raceMarkers=undefined;
+        delete renderer.domElement.dataset.raceMarkers;delete renderer.domElement.dataset.racePassed;
+      }
       renderer.render(scene, camera);
       if(w.earthProject)renderer.domElement.dataset.earthFrames=String(renderer.info.render.frame);
       raf = requestAnimationFrame(draw);
@@ -1428,6 +1446,7 @@ export default function WorldScene3D(props: SceneProps) {
       disposed = true;window.removeEventListener('learning-rogue:rpg-controller-look',controllerLook);window.removeEventListener('keydown',vertical);clearInterval(physicsTimer);
       unlock();removeTrialCamera?.();
       window.removeEventListener('keydown', inspectKey);
+      raceMarkers?.dispose();
       machineryEffects.dispose();
       transportModels.dispose();
       roadCarModel.dispose();earthLighting?.dispose();
