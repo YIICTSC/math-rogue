@@ -31,6 +31,7 @@ import {applyHotelCare,hotelCareRound,type HotelCareCommand,type HotelCareResult
 import {atIslandFacility as hotelAtFacility} from './islandFacilityApproach';
 import {atRetailStand as hotelAtStand} from './islandRetailActions';
 import {hotelWalkerGuest,planHotelTourists,sampleHotelTourist} from './islandHotelTourists';
+import {enterHotelParkEscort,finishHotelParkEscort,hotelParkBooking,planHotelParkEscort,sampleHotelParkEscort,type HotelParkEscort,type HotelParkResult} from './islandHotelParkTour';
 import {IslandSupermarket} from './IslandSupermarket';
 import {SUPER_SITE,SUPER_NAME,sameSuperReceipt} from './islandSupermarketData';
 import {purchaseSuper,sameSuperQuote,superQuote,type SuperQuote,type SuperResult} from './islandSupermarketActions';
@@ -614,6 +615,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [festivalStart,setFestivalStart]=useState<string>();
  const [festivalVenue,setFestivalVenue]=useState<string>();
  const [visitorChat,setVisitorChat]=useState<IslandVisitorId|null>(null);
+ const visitorChatPoint=useRef<IslandPoint|null>(null),parkEscort=useRef<HotelParkEscort|null>(null);
+ const [parkTour,setParkTour]=useState<HotelParkEscort|null>(null);
  const [visitorAvailable,setVisitorAvailable]=useState<IslandVisitorId|null>(null);
  const visitorCandidate=useRef<IslandVisitorId|null>(null),visitorSeen=useRef<IslandVisitorSighting|null>(null);
  const visitorActionBlocked=useRef(true);
@@ -796,8 +799,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    [lodgeView,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.fossilDays,state?.seasonalPickups]);
  const hotelRoutes=useMemo(()=>state?planHotelTourists(state):[],[world,state?.hotel,state?.seed,state?.mode,state?.createdAt,
    visitorMinute,state?.seasonalPickups,state?.fossilDays,state?.raisedTerrain,state?.highlandRamp,state?.outdoorFixtures,state?.customPonds,state?.customChannel]);
- const visitorKey=state&&(visitorRoute||hotelRoutes.length)?
-   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes]):null;
+ const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour)?
+   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest]):null;
  const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,paused:false,key:visitorKey});
  visitorPresentation.current={route:visitorRoute,hotelRoutes,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip||islandVoyage)};
  const visitorClock=useRef<{key:string|null;elapsed:number;last:number|null;reduced:boolean}>({key:null,elapsed:0,last:null,reduced:false});
@@ -809,6 +812,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    sync();query?.addEventListener?.('change',sync);document.addEventListener('visibilitychange',visibility);
    return()=>{query?.removeEventListener?.('change',sync);document.removeEventListener('visibilitychange',visibility);visibility();};
  },[visitorKey]);
+ useEffect(()=>{
+   if(parkTour&&(!state||state.seed!==parkTour.seed||state.createdAt!==parkTour.createdAt||state.mode!==parkTour.mode||
+      conditions?.day!==parkTour.day||phase!=='field')){
+     parkEscort.current=null;setParkTour(null);
+   }
+ },[parkTour,state?.seed,state?.createdAt,state?.mode,conditions?.day,phase]);
  const getVisitorPoses=useCallback(():readonly IslandVisitorVisualPose[]=>{
    const view=visitorPresentation.current,clock=visitorClock.current;
    if(!view.key||view.paused||document.hidden){
@@ -822,11 +831,19 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    clock.last=now;
    const at=movement.current??current.current?.position,t=clock.reduced?0:clock.elapsed;
    const traveler=view.route&&sampleIslandLodgeVisitorRoute(view.route,t,at);
-   const tourists=view.hotelRoutes.flatMap(route=>{const pose=sampleHotelTourist(route,t,at);return pose?[pose]:[];});
+   const escort=parkEscort.current,base=current.current;
+   const beforeLead=escort?.lead,beforeBlocked=escort?.blocked;
+   const companion=escort&&base&&at?sampleHotelParkEscort(base,escort,at,now,lodgeTravel(base)?.blocks):undefined;
+   if(escort&&(beforeLead!==escort.lead||beforeBlocked!==escort.blocked))setParkTour({...escort});
+   const tourists=view.hotelRoutes.flatMap(route=>{
+     if(companion?.id===route.id)return [];
+     const pose=sampleHotelTourist(route,t,at);return pose?[pose]:[];
+   });
+   if(companion)tourists.push(companion);
    const shown=traveler?[traveler,...tourists]:tourists;
    if(at&&shown.length>1)shown.sort((a,b)=>Math.hypot(a.position.x-at.x,a.position.z-at.z)-Math.hypot(b.position.x-at.x,b.position.z-at.z));
    return clock.reduced?shown.map(pose=>({...pose,moving:false})):shown;
- },[]);
+ },[lodgeTravel]);
 
  const visitorPresented=useCallback((pose:IslandVisitorVisualPose|null)=>{
    const live=visitorPresentation.current,now=performance.now();
@@ -1050,6 +1067,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const facilityEntry=useRef<HTMLButtonElement>(null),refocusFacility=useRef(false);
  const closeFacility=()=>{
+   if(panel==='park'&&parkEscort.current?.inside){parkEscort.current=null;setParkTour(null);}
    clearControls();setMessage('');refocusFacility.current=true;setPanel(null);
  };
  useEffect(()=>{if(panel===null&&refocusFacility.current){refocusFacility.current=false;facilityEntry.current?.focus();}},[panel]);
@@ -1058,6 +1076,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(!base||phase!=='field'||panel||castRef.current||diveRef.current||studyAt.current!==null||base.bambooExpedition.active)return false;
    const id=islandFacilityAt(getIslandForState(base),base.position);
    if(!id||(choice&&choice!==id))return false;
+   if(id==='facility-park'&&parkEscort.current&&!parkEscort.current.inside){
+     const escort=parkEscort.current;
+     if(!enterHotelParkEscort(base,escort)){
+       setMessage(L('お客さまが入口近くに来るまで待とう。','Wait at the entrance for your guest to catch up.','おきゃくさんが いりぐちに くるまで まとう。'));return false;
+     }
+     const inside={...escort,inside:true};parkEscort.current=inside;setParkTour(inside);
+   }
    clearControls();setMessage('');setPanel(FACILITY_PANEL[id]);
    if(sound)audioService.playSound('select');
    return true;
@@ -2200,12 +2225,25 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(!point)return false;
    const cell=movementCell(point),actor=base.position;
    if(!sameMovementPoint(actor,cell)&&!visitorCanStep(base,actor,cell,lodgeTravel(base)?.blocks))return false;
-   clearControls();visitorSeen.current=null;setMessage('');setVisitorChat(prospect);setPanel('visitor');
+   clearControls();visitorChatPoint.current={...point};visitorSeen.current=null;setMessage('');setVisitorChat(prospect);setPanel('visitor');
    return true;
  };
  const closeVisitorDialogue=()=>{
    clearControls();setVisitorChat(null);setPanel(null);
    requestAnimationFrame(()=>(talkButton.current??interactButton.current)?.focus());
+ };
+ const beginHotelPark=()=>{
+   const base=current.current,guest=visitorChat?hotelWalkerGuest(visitorChat):undefined;
+   if(!base||guest===undefined||panel!=='visitor'||!visitorChatPoint.current||parkEscort.current)return;
+   const escort=planHotelParkEscort(base,guest,visitorChatPoint.current,lodgeTravel(base)?.blocks);
+   if(!escort){setMessage(L('公園が開いていて安全に歩けるときに案内できるよ。','A park walk needs an open park and a walkable route.','こうえんが あいていて、あるける ときに あんない できるよ。'));return;}
+   parkEscort.current=escort;setParkTour(escort);closeVisitorDialogue();
+ };
+ const completeHotelPark=(p:IslandPoint):HotelParkResult=>{
+   const base=current.current,escort=parkEscort.current;
+   if(!base||!escort||panel!=='park'||studyAt.current!==null||facilityNotesOpen)return 'unavailable';
+   const result=finishHotelParkEscort(base,escort,p);if(!result.next)return result.code;
+   return commitCivicChange(base,result.next,s=>sameIslandHotel(s.hotel,base.hotel)&&getConditions(s).day<=escort.day);
  };
  const useNearby=()=>{
    if(studyAt.current!==null)return;
@@ -2581,6 +2619,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    lodgeView&&isLodgeConstructionEntrance(lodgeView,state.position));
  const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
  return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-surface-rise={state&&renderPosition&&!dive?islandSurfaceElevation(state,renderPosition).toFixed(3):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
+   {phase==='field'&&!panel&&parkTour&&!parkTour.inside&&<div className="island-hotel-escort" data-hotel-park-escort
+    data-hotel-escort-next={(()=>{const e=parkTour.route[Math.min(parkTour.route.length-1,parkTour.lead+1)];return e.x+','+e.z;})()}
+    data-hotel-escort-stage={parkTour.lead+1===parkTour.route.length?'meet':'walk'}>
+     <span>{(()=>{
+       const e=parkEscort.current,at=renderPosition??state?.position;
+       const target=e?.route[Math.min(e.route.length-1,e.lead+1)];
+       if(e?.blocked)return L('道が変わりました。案内をやめてやり直そう。','The route changed. Cancel and start again.','みちが かわったよ。やりなおそう。');
+       if(!target||!at)return '';
+       const dx=target.x-Math.round(at.x),dz=target.z-Math.round(at.z);
+       const direction=Math.abs(dx)>Math.abs(dz)?dx>0?'→':'←':dz>0?'↓':dz<0?'↑':'●';
+       return L('公園へ案内','Walk to the park','こうえんへ あんない')+' '+direction+' · '+(e!.lead+1)+'/'+e!.route.length;
+     })()}</span>
+     <button type="button" onClick={()=>{parkEscort.current=null;setParkTour(null);}}>{L('中止','Cancel','やめる')}</button>
+   </div>}
    {phase!=='field'&&<><img className="island-hero" alt="" src={assetUrl(ART)}/><div className="island-hero-shade"/></>}
    {phase==='title'&&<main className="island-title">
     <button className="island-back" onClick={onBack}><ArrowLeft size={17}/>{L('ミニゲームへ戻る','Back to mini-games','ミニゲームへ もどる')}</button>
@@ -2795,7 +2847,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='tailor'&&state&&<IslandTailor sound={sound} state={state} lang={lang} lowQuality={lowQuality} paused={Boolean(study||facilityNotesOpen)} onFit={actInTailor}/>}
       {(panel==='retailFurniture'||panel==='retailGrocery')&&state&&<IslandRetail sound={sound} key={panel} lowQuality={lowQuality} facility={panel==='retailFurniture'?'facility-furniture':'facility-grocery'} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onPurchase={actInRetail} onBack={closeFacility}/>}
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
-      {panel==='park'&&state&&<IslandPocketPark state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
+      {panel==='park'&&state&&<IslandPocketPark hotelGuest={parkTour?.inside?parkTour.guest:undefined} onHotelVisit={completeHotelPark} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
       {(panel==='school'||panel==='gym')&&!touringStudio&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
       {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onPlantDonate={makePlantDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
@@ -2981,6 +3033,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='visitor'&&visitorChat&&<section data-island-lodge-visitor-dialogue={visitorChat}>
        <p><strong>{islandVisitorDialogue(visitorChat,lang).name}</strong></p>
        <p>{islandVisitorDialogue(visitorChat,lang).text}</p>
+       {state&&!parkTour&&(()=>{
+         const guest=hotelWalkerGuest(visitorChat);
+         return guest!==undefined&&hotelParkBooking(state,guest)?<button type="button" data-hotel-park-invite onClick={beginHotelPark}>
+           {L('一緒に公園へ行く','Walk to the park together','いっしょに こうえんへ いく')}</button>:null;
+       })()}
        {state?.hotel&&(()=>{
          const guest=hotelWalkerGuest(visitorChat),day=getConditions(state).day;
          const tour=hotelCareRound(state.hotel.care,day);
