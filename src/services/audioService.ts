@@ -35,7 +35,7 @@ export type BgmThemeId = VisualThemeId | 'magic-female' | 'magic-male' | 'star-t
 export type QuizShowCue = 'question' | 'correct' | 'incorrect' | 'buzzer' | 'reveal' | 'deadline' | 'results' | 'countdown';
 const QUIZ_SHOW_CUES: Record<QuizShowCue, number> = { question: 2200, correct: 2200, incorrect: 1700, buzzer: 800, reveal: 2400, deadline: 2600, results: 2200, countdown: 2300 };
 export type BgmPlaybackOptions = {
-  /** Pin a scene's track to the requested asset set, independent of the title setting. */
+  /** Pin a scene's asset set when the global BGM setting allows playback. */
   mode?: 'NEW' | 'OLD' | 'STUDY';
   /** Use a specific themed track without changing the user's active theme. */
   theme?: BgmThemeId;
@@ -307,6 +307,7 @@ class AudioService {
   private bgmAdvanceMode: 'random' | 'sorted' = 'random';
   private bgmSequence: string[] = [];
   
+  private readonly bgmEnabledListeners = new Set<(enabled: boolean) => void>();
   private bgmMode: 'OSCILLATOR' | 'NEW' | 'OLD' | 'STUDY' = 'NEW';
   private bgmTheme: BgmThemeId = 'elementary';
   private currentBgmModeOverride: 'NEW' | 'OLD' | 'STUDY' | null = null;
@@ -374,7 +375,7 @@ class AudioService {
   constructor() {}
 
   private getEffectiveBgmVolume() {
-      if (this.bgmSilencers.size || (this.isBgmPaused && !this.pausedForAppBackground)) return 0;
+      if (this.bgmMode === 'STUDY' || this.bgmSilencers.size || (this.isBgmPaused && !this.pausedForAppBackground)) return 0;
       return this.bgmVolume * this.bgmDuckMultiplier * (this.flightRadioChannel ? 0.55 : 1);
   }
 
@@ -541,11 +542,16 @@ class AudioService {
   public setBgmMode(mode: 'OSCILLATOR' | 'MP3' | 'NEW' | 'OLD' | 'STUDY') {
       const normalizedMode = mode === 'MP3' ? 'NEW' : mode;
       if (this.bgmMode === normalizedMode) return;
+      const wasEnabled = this.bgmMode !== 'STUDY';
       this.bgmMode = normalizedMode;
+      if (wasEnabled !== (normalizedMode !== 'STUDY')) {
+          for (const listener of this.bgmEnabledListeners) listener(normalizedMode !== 'STUDY');
+      }
 
       if (normalizedMode === 'STUDY') {
           // Keep the selected track so switching back to NEW/OLD resumes the
           // title music, but stop every audible source immediately.
+          this.applyBgmVolume(true);
           if (this.isPlayingBGM && this.currentBgmType) this.silenceCurrentBgmPreservingSelection();
           return;
       }
@@ -554,6 +560,18 @@ class AudioService {
       if (this.isPlayingBGM && this.currentBgmType) {
           void this.restartCurrentBGM();
       }
+  }
+
+  /** Also controls procedural soundtracks owned by an independent audio context. */
+  public subscribeBgmEnabled(listener: (enabled: boolean) => void) {
+      this.bgmEnabledListeners.add(listener);
+      listener(this.bgmMode !== 'STUDY');
+      return () => { this.bgmEnabledListeners.delete(listener); };
+  }
+
+  private playbackBgmMode(override?: BgmPlaybackOptions['mode'] | null) {
+      // Scene preferences select tracks only while global BGM is enabled.
+      return this.bgmMode === 'STUDY' ? 'STUDY' : override ?? this.bgmMode;
   }
 
   public getBgmMode() {
@@ -590,7 +608,7 @@ class AudioService {
       if (!this.ctx) return;
       const needsPlaybackRetry = (
           this.isPlayingBGM
-          && (this.currentBgmModeOverride ?? this.bgmMode) !== 'STUDY'
+          && this.playbackBgmMode(this.currentBgmModeOverride) !== 'STUDY'
           && !this.isBgmPaused
           && (
               (!this.currentSource && !this.currentHtmlAudio)
@@ -679,7 +697,7 @@ class AudioService {
   }
 
   private async restartCurrentBGM() {
-      if (!this.currentBgmType || !this.isPlayingBGM || (this.currentBgmModeOverride ?? this.bgmMode) === 'STUDY') return;
+      if (!this.currentBgmType || !this.isPlayingBGM || this.playbackBgmMode(this.currentBgmModeOverride) === 'STUDY') return;
       const type = this.customBgmScene ?? this.currentBgmType;
       const loop = this.isLooping;
       const options: BgmPlaybackOptions | undefined = this.currentBgmModeOverride || this.currentBgmThemeOverride
@@ -1538,7 +1556,7 @@ class AudioService {
       this.isLooping = loop;
       const playbackGeneration = this.playbackGeneration;
       this.swing = 0; 
-      const playbackMode = modeOverride ?? this.bgmMode;
+      const playbackMode = this.playbackBgmMode(modeOverride);
       const playbackTheme = themeOverride ?? this.bgmTheme;
       if (playbackMode === 'STUDY') return;
       if (!this.isPlaybackActive(this.backgroundPlaybackEnabled)) {
@@ -1863,7 +1881,8 @@ class AudioService {
   }
 
   private isCurrentPlayback(type: string, playbackGeneration: number) {
-      return this.isPlayingBGM
+      return this.bgmMode !== 'STUDY'
+          && this.isPlayingBGM
           && this.currentBgmType === type
           && this.playbackGeneration === playbackGeneration
           && this.isPlaybackActive(this.backgroundPlaybackEnabled);

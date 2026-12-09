@@ -1,4 +1,5 @@
 import {prepareWebAudioSession, registerGameAudio, resumeGameAudio} from '../../services/webAudioSession';
+import {audioService} from '../../services/audioService';
 import { lapQuestion } from './learning';
 import type { Race } from './engine';
 /** Original synthesized engine, soundtrack and race cues. */
@@ -6,6 +7,8 @@ export class KartAudio {
   private context: AudioContext | null = null;
   private unlockPromise: Promise<boolean> | null = null;
   private master: GainNode | null = null;
+  private music: GainNode | null = null;
+  private unsubscribeBgm?: () => void;
   private motor: OscillatorNode | null = null;
   private motorGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -23,6 +26,10 @@ export class KartAudio {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return false;
       this.context = new AC(); this.unregisterAudio?.(); this.unregisterAudio = registerGameAudio(this.context); this.master = this.context.createGain(); this.master.gain.value = this.enabled ? .4 : 0; this.master.connect(this.context.destination);
+      const music = this.music = this.context.createGain();
+      music.connect(this.master);
+      this.unsubscribeBgm?.();
+      this.unsubscribeBgm = audioService.subscribeBgmEnabled(enabled => { music.gain.value = enabled ? 1 : 0; });
       this.motor = this.context.createOscillator(); this.motor.type = 'sawtooth'; this.motorGain = this.context.createGain(); this.motorGain.gain.value = 0;
       const filter = this.context.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 850; this.filter = filter;
       this.motor.connect(filter); filter.connect(this.motorGain); this.motorGain.connect(this.master); this.motor.start();
@@ -45,10 +52,10 @@ export class KartAudio {
     }
   }
   toggle() { this.enabled = !this.enabled; if (this.context && this.master) this.master.gain.setTargetAtTime(this.enabled ? .4 : 0, this.context.currentTime, .03); return this.enabled; }
-  private note(frequency: number, length: number, volume: number, type: OscillatorType = 'sine') {
-    if (!this.context || !this.master) return;
+  private note(frequency: number, length: number, volume: number, type: OscillatorType = 'sine', destination = this.master) {
+    if (!this.context || !destination) return;
     const c = this.context, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = frequency;
-    g.gain.setValueAtTime(volume, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + length); o.connect(g); g.connect(this.master); o.start(); o.stop(c.currentTime + length); o.onended = () => { o.disconnect(); g.disconnect(); };
+    g.gain.setValueAtTime(volume, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + length); o.connect(g); g.connect(destination); o.start(); o.stop(c.currentTime + length); o.onended = () => { o.disconnect(); g.disconnect(); };
   }
   private noise(length: number, volume: number, cutoff: number) {
     if (!this.context || !this.master || !this.noiseBuffer) return;
@@ -88,12 +95,12 @@ export class KartAudio {
       this.lastSpeed = p.speed; this.lastDistance = p.distance;
       if (p.boost > 0 && !this.boost) { this.note(660, .4, .16, 'triangle'); this.noise(.55, .16, 3600); } this.boost = p.boost > 0;
       if (p.item && !this.item) this.note(1108, .2, .1); this.item = !!p.item;
-      if (this.context.currentTime >= this.nextBeat) {
+      if (this.music?.gain.value && this.context.currentTime >= this.nextBeat) {
         const notes = [110, 0, 164.81, 220, 130.81, 0, 196, 261.63, 146.83, 0, 220, 293.66, 130.81, 196, 164.81, 0];
-        const note = notes[this.step++ % notes.length]; if (note) this.note(note, .22, .05, 'triangle'); if (this.step % 4 === 1) this.note(55, .15, .12);
+        const note = notes[this.step++ % notes.length]; if (note) this.note(note, .22, .05, 'triangle', this.music); if (this.step % 4 === 1) this.note(55, .15, .12, 'sine', this.music);
         this.nextBeat = this.context.currentTime + .22;
       }
     }
   }
-  close() { this.unregisterAudio?.(); this.unregisterAudio = undefined; this.motor?.stop(); this.skid?.stop(); void this.context?.close(); this.context = null; this.motor = null; this.master = null; this.unlockPromise = null; this.seed = -1; this.nextBeat = 0; }
+  close() { this.unsubscribeBgm?.(); this.unsubscribeBgm = undefined; this.music = null; this.unregisterAudio?.(); this.unregisterAudio = undefined; this.motor?.stop(); this.skid?.stop(); void this.context?.close(); this.context = null; this.motor = null; this.master = null; this.unlockPromise = null; this.seed = -1; this.nextBeat = 0; }
 }
