@@ -77,3 +77,10 @@
 
 - `node scripts/test-gakuro-island-shared-build.mjs`：見学と編集の分離・取り消し、保存失敗、4人同時配置、造成・建築・開場条件、再起動復元と新しい招待の権限初期化。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：ホストPCと縦タッチで権限の付与・解除、道・池・博物館・街灯、3Dの歩行と同じ配置の再開。
+
+## 試験用の広場に残る交換所
+
+閉鎖試験の参加資格で認証し、ホストの見学承認を受けた人だけが参加できる。各自が交換所を初めて利用すると、その試験広場に限り種2つ・貝がら1つを受け取る。交換は双方の同意と在庫を確認後、同じサーバー保存で双方を更新する。贈りものも相手が同意して初めて移動する。拒否、取り消し、期限切れ、参加取り消しでは在庫を移動しない。接続し直しても本人の成立済み残数を表示し、広場を復元して新しい招待を開くと、前の未成立の申し込みは引き継がない。個人セーブや学びの記録、学校の情報は使わない。試験用の匿名資格のため、本番アカウントや他の島をまたぐ取引ではない。
+
+- `node scripts/test-gakuro-island-shared-exchange.mjs`：WSSで承認・本人別の残数、双方の原子的な更新、第三者の変更拒否、保存失敗・同じ操作の再送、見送り、期間切れ、参加取り消し、再起動後の復元。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_EXCHANGE_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで交換と贈答を承認、双方の残数、再接続・再開と個人セーブ不変。

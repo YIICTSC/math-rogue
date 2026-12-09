@@ -76,3 +76,11 @@
 .island-visit-build-grid button:focus-visible{outline:3px solid #213c6b;outline-offset:0}
 .island-visit-build [data-visit-build-preview] .workshop-3d-frame{height:clamp(200px,35dvh,440px);min-height:0}
 @media(max-width:355px){.island-visit-build-grid button{min-height:33px}.island-visit-build-grid{gap:.14rem}}
+.island-visit-exchange{margin:.8rem 0;padding:.72rem;background:#f6f0db;border:1px solid #c6ad76;border-radius:12px;color:#3f3120}
+.island-visit-exchange h3{margin:0;font-size:1.08rem}
+.island-visit-exchange-wallet{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0}
+.island-visit-exchange-wallet span{background:#fffaf0;border-radius:6px;padding:.38rem .55rem}
+.island-visit-exchange-compose select{min-height:44px;padding:.33rem;border:1px solid #a89063;border-radius:6px;background:#fffaf0;color:#42311e}
+.island-visit-exchange-compose button{background:#705d35;color:#fff}
+.island-visit-exchange li{background:#fff8e5;padding:.4rem;border-radius:6px}
+.island-visit-exchange li span{margin-top:.35rem}

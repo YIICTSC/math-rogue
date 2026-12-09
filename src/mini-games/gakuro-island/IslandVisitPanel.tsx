@@ -10,6 +10,8 @@ import {readAlbumView,type AlbumFrame,type AlbumView} from './islandVisitAlbumSt
 import {IslandVisitAlbum} from './IslandVisitAlbum';
 import {readBuildView,type BuildKit,type BuildView} from './islandVisitBuildState';
 import {IslandVisitBuild} from './IslandVisitBuild';
+import {readExchangeView,type ExchangeView} from './islandExchangeWire';
+import {IslandVisitExchange} from './IslandVisitExchange';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -52,7 +54,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const geometry=useRef<IslandVisitPreview|null>(null);
  const [plaza,setPlaza]=useState<BuildView|null>(null),[builder,setBuilder]=useState(false);
  const [buildPending,setBuildPending]=useState(false),[buildResult,setBuildResult]=useState('');
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;setPlaza(null);setBuilder(false);setBuildPending(false);setBuildResult('');};
+ const [exchange,setExchange]=useState<ExchangeView|null>(null),[exchangePending,setExchangePending]=useState(false),[exchangeResult,setExchangeResult]=useState('');
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;setPlaza(null);setBuilder(false);setBuildPending(false);setBuildResult('');setExchange(null);setExchangePending(false);setExchangeResult('');};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -100,6 +103,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
     if(next){setPlaza(current=>!current||next.rev>current.rev?next:current);setBuilder(d.editable);}
    }
    if(d.type==='build-result'&&typeof d.result==='string'){setBuildPending(false);setBuildResult(d.result);}
+   if(d.type==='exchange'&&key.current){
+    const next=readExchangeView(d.exchange);if(next)setExchange(current=>!current||next.rev>=current.rev?next:current);
+   }
+   if(d.type==='exchange-result'&&typeof d.result==='string'){setExchangePending(false);setExchangeResult(d.result);}
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -132,6 +139,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  function actBuild(command:{action:'place';i:number;kit:BuildKit}|{action:'open'|'reopen'}){
   if(!plaza||!builder||buildPending||!globalThis.crypto?.randomUUID)return;
   setBuildPending(true);setBuildResult('');send({type:'build-act',command:{id:crypto.randomUUID(),rev:plaza.rev,...command}});
+ }
+ function actExchange(cmd:Parameters<React.ComponentProps<typeof IslandVisitExchange>['act']>[0]){
+  if(!exchange||exchangePending||!globalThis.crypto?.randomUUID)return;
+  setExchangePending(true);setExchangeResult('');send({type:'exchange-act',command:{op:crypto.randomUUID(),rev:exchange.rev,...cmd}});
  }
  const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
  const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
@@ -212,6 +223,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    pending={albumPending} result={albumResult} take={frame=>actAlbum('take',{frame})} remove={photo=>actAlbum('remove',{photo})}/>}
   {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild board={plaza} editable={builder} host={state==='host'} lang={lang}
    pending={buildPending} result={buildResult} act={actBuild}/>}
+  {exchange&&(state==='host'||state==='view')&&<IslandVisitExchange view={exchange} lang={lang}
+   pending={exchangePending} result={exchangeResult} act={actExchange}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
    <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>
    <p>{L('この部屋だけで使う贈りものです。受け取るまでは、相手には渡りません。','These gifts belong to this room only. They transfer only after the recipient accepts.','この へやだけの おくりものです。あいてが うけとると わたります。')}</p>
