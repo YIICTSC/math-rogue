@@ -17,7 +17,7 @@ export type LocalizedClassroomText=readonly [string,string,string];
 export type ClassroomQuestion=Readonly<{id:number;turn:number;subject:ClassroomSubject;prompt:LocalizedClassroomText;choices:readonly LocalizedClassroomText[]}>;
 export type ClassroomReport=Readonly<{id:number;done:number;total:number}>;
 export type ClassroomView=Readonly<{
- id:string;rev:number;role:ClassroomRole;team:number|null;groups:readonly ClassroomTeam[];
+ id:string;rev:number;role:ClassroomRole;seat:number;team:number|null;groups:readonly ClassroomTeam[];
  active:number;assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
  progress?:readonly {id:number;correct:number}[];reports?:readonly ClassroomReport[];
  code?:string;joinOpen?:boolean;roster?:readonly ClassroomRoster[];events?:readonly ClassroomEvent[];backups?:readonly number[];
@@ -60,4 +60,18 @@ export function readClassExhibits(value:unknown):ClassroomDisplay[]|null{
   seen.add(d.team);list.push({team:d.team,item:d.item});
  }
  return list;
+}
+
+export type ClassroomWalker=Readonly<{seat:number;x:number;z:number}>;
+export type ClassroomWalk=Readonly<{self:number;walkers:readonly ClassroomWalker[]}>;
+export function readClassroomWalk(input:unknown):ClassroomWalk|null{
+ const d=visitRecord(input);
+ if(!d||!isInt(d.self,CLASS_CAP)||!Array.isArray(d.walkers)||d.walkers.length>CLASS_CAP+1)return null;
+ const people:ClassroomWalker[]=[],seen=new Set<number>();
+ for(const value of d.walkers){
+  const p=visitRecord(value);
+  if(!p||!isInt(p.seat,CLASS_CAP)||seen.has(p.seat)||!isInt(p.x,23)||!isInt(p.z,23))return null;
+  seen.add(p.seat);people.push({seat:p.seat,x:p.x,z:p.z});
+ }
+ return seen.has(d.self)?{self:d.self,walkers:people}:null;
 }

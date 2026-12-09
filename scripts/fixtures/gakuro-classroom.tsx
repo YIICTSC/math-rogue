@@ -16,6 +16,8 @@ const subscribe:NonNullable<React.ComponentProps<typeof IslandClassroomTrialPane
    if(disposed||socket!==active)return;
    const data=JSON.parse(e.data);
    if(data.type==='snapshot'){attempt=0;receive({kind:'snapshot',classroom:data.classroom});}
+   if(data.type==='walkers')receive({kind:'walkers',walk:data.walk});
+   if(data.type==='walk-exited')receive({kind:'walk-exited'});
    if(data.type==='denied'){denied=true;receive({kind:'denied'});}
   }catch{}});
   active.addEventListener('close',()=>{
@@ -26,7 +28,8 @@ const subscribe:NonNullable<React.ComponentProps<typeof IslandClassroomTrialPane
   });
  }
  open();
- return ()=>{disposed=true;if(retry!==undefined)window.clearTimeout(retry);socket?.close();};
+ return {stop(){disposed=true;if(retry!==undefined)window.clearTimeout(retry);socket?.close();},
+  send(data){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));}};
 };
 createRoot(document.getElementById('root')!).render(<IslandClassroomTrialPanel role={role} lang={lang} subscribe={subscribe} request={async body=>{
  const response=await fetch('/island-classroom-trial',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});

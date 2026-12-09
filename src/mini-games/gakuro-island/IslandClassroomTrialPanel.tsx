@@ -1,7 +1,7 @@
-import React,{lazy,Suspense,useEffect,useMemo,useState} from 'react';
+import React,{lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
- type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
+ readClassroomWalk,type ClassroomWalk,type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
 } from './islandClassroomWire';
 import {classroomMap} from './islandClassroomMap';
 import './islandClassroomTrial.css';
@@ -10,9 +10,10 @@ import './islandCreativeStudio.css';
 const IslandWalk=lazy(()=>import('./IslandCreativeStudioPreview'));
 
 type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
-type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'};
+type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'|'walk-exited'}|{kind:'walkers';walk:ClassroomWalk};
+type Channel={stop:()=>void;send:(data:Record<string,unknown>)=>void};
 type Props={role:'teacher'|'learner';lang:0|1|2;request:(body:Record<string,unknown>)=>Promise<Reply>;
- subscribe?:(classroom:string,receive:(event:Live)=>void)=>()=>void};
+ subscribe?:(classroom:string,receive:(event:Live)=>void)=>Channel};
 const icons:Record<ClassroomKit,string>={grass:'🌱',path:'🟫',flower:'🌷',pond:'💧',bench:'🪑',lantern:'💡',house:'🏡'};
 const kitNames:Record<ClassroomKit,readonly [string,string,string]>={
  grass:['草地','Grass','くさち'],path:['道','Path','みち'],flower:['花','Flowers','はな'],pond:['池','Pond','いけ'],bench:['ベンチ','Bench','ベンチ'],lantern:['灯り','Lamp','あかり'],house:['家','Home','いえ'],
@@ -47,16 +48,27 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe}:Props){
  const [question,setQuestion]=useState<ClassroomQuestion|null>(null),[answerNote,setAnswerNote]=useState('');
  const [confirmRestore,setConfirmRestore]=useState<number|null>(null);
  const [swapFrom,setSwapFrom]=useState(1),[swapTo,setSwapTo]=useState(2);
- const [live,setLive]=useState(false);
+ const [live,setLive]=useState(false),[walk,setWalk]=useState<ClassroomWalk|null>(null);
+ const stream=useRef<Channel|null>(null);
  const currentId=view?.id;
  useEffect(()=>{
   if(!currentId||!subscribe)return;
-  return subscribe(currentId,event=>{
-   if(event.kind==='snapshot'&&event.classroom.id===currentId){setLive(true);setView(current=>current&&event.classroom.rev>=current.rev?event.classroom:current);}
-   else if(event.kind==='denied'){setLive(false);setView(null);setQuestion(null);setResult('denied');}
-   else if(event.kind==='offline')setLive(false);
+  const channel=subscribe(currentId,event=>{
+   if(event.kind==='snapshot'&&event.classroom.id===currentId){
+    setLive(true);setView(current=>current&&event.classroom.rev>=current.rev?event.classroom:current);
+   }else if(event.kind==='walkers'){setWalk(readClassroomWalk(event.walk));}
+   else if(event.kind==='walk-exited')setWalk(null);
+   else if(event.kind==='denied'){setLive(false);setWalk(null);setView(null);setQuestion(null);setResult('denied');}
+   else if(event.kind==='offline'){setLive(false);setWalk(null);}
   });
+  stream.current=channel;
+  return ()=>{if(stream.current===channel)stream.current=null;channel.stop();};
  },[currentId,subscribe]);
+ useEffect(()=>{
+  if(tab!=='walk'||!live||!currentId)return;
+  stream.current?.send({type:'walk-enter'});
+  return ()=>{stream.current?.send({type:'walk-exit'});setWalk(null);};
+ },[tab,live,currentId]);
  const activeTeam=view?.role==='learner'?(view.team??0):team;
  const editing=!!view&&(view.role==='teacher'||view.groups[activeTeam]?.edit);
  async function call(action:string,args:Record<string,unknown>={}){
@@ -160,8 +172,11 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe}:Props){
    {tab==='walk'&&map&&<div className="island-classroom-card" data-classroom-walk>
     <h3>{L('みんなのクラス島','Our Class Island','みんなの クラスじま')}</h3>
     <p>{L('各班の区画と、学校・博物館・商店の目印を見て回れます。','Walk around the team plots and spot the school, museum and shop.','はんの くかくや、がっこう・はくぶつかん・しょうてんを みて まわろう。')}</p>
+    {walk&&<p data-classroom-walkers={walk.walkers.length}>{L('いっしょに散策','Walking together','いっしょに さんさく')} <b>{walk.walkers.length}</b></p>}
     <Suspense fallback={<p role="status">{L('島を準備中…','Preparing the island…','しまを じゅんびちゅう…')}</p>}>
-     <IslandWalk island={map} lang={lang} landmarks={landmarks} onBack={()=>setTab('plots')}/>
+     <IslandWalk island={map} lang={lang} landmarks={landmarks}
+      party={subscribe?{position:walk?.walkers.find(w=>w.seat===walk.self)??null,walkers:walk?.walkers.filter(w=>w.seat!==walk.self)??[],
+       maxPeers:CLASS_CAP,step:(x,z)=>stream.current?.send({type:'walk-step',dx:x,dz:z})}:undefined} onBack={()=>setTab('plots')}/>
     </Suspense>
    </div>}
    {tab==='tools'&&teacher&&<div className="island-classroom-card">

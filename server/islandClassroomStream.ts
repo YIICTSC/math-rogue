@@ -1,19 +1,72 @@
 import {createHash} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
 import type {Server} from 'node:http';
-import {CLASS_CAP,CLASS_ID} from '../src/mini-games/gakuro-island/islandClassroomWire';
+import {CLASS_CAP,CLASS_ID,type ClassroomView} from '../src/mini-games/gakuro-island/islandClassroomWire';
+import {classroomMap} from '../src/mini-games/gakuro-island/islandClassroomMap';
+import {canWalk,type Island,type Point} from '../src/mini-games/gakuro-island/islandCreativeStudioData';
+import {getPlazaSpawn,getPlazaStep} from '../src/mini-games/gakuro-island/islandPlazaPresence';
 import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import {createIslandClassroomAuthority,type SchoolIdentityVerifier} from './islandClassroomCore';
 
 type Authority=ReturnType<typeof createIslandClassroomAuthority>;
-type Subscription={credential:string;actor:string;classroom:string;rev:number;publishing:boolean;again:boolean};
+type Subscription={credential:string;actor:string;classroom:string;rev:number;publishing:boolean;again:boolean;walking?:{seat:number;point:Point};busy?:boolean;motionEpoch?:number;limit?:{since:number;count:number}};
 
 export function attachClassroomStream(server:Server,origin:string,authority:Authority,verify:SchoolIdentityVerifier){
  const book=new Map<WebSocket,Subscription>();
+ const requiredRevision=new Map<string,number>();
+ const maps=new Map<string,{rev:number;world:Island}>();
  const wss=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:5300});
  let closing=false;
  function send(socket:WebSocket,result:unknown){
   if(socket.readyState===WebSocket.OPEN){if(socket.bufferedAmount>96_000)socket.terminate();else socket.send(JSON.stringify(result));}
+ }
+ function walkers(classroom:string){
+  return [...book].filter(([socket,entry])=>socket.readyState===WebSocket.OPEN&&entry.classroom===classroom&&entry.walking);
+ }
+ function publishWalk(classroom:string){
+  const active=walkers(classroom).filter(([,e])=>e.rev>=(requiredRevision.get(classroom)??0)),positions=active.map(([,e])=>({seat:e.walking!.seat,...e.walking!.point}));
+  for(const [socket,e] of active)send(socket,{type:'walkers',walk:{self:e.walking!.seat,walkers:positions}});
+ }
+ function worldFor(view:ClassroomView){
+  const cached=maps.get(view.id);
+  if(cached&&cached.rev>=view.rev)return cached.world;
+  const world=classroomMap(view.groups);
+  maps.set(view.id,{rev:view.rev,world});
+  const active=walkers(view.id),positions=()=>active.flatMap(([,p])=>p.walking?[p.walking.point]:[]);
+  let changed=false;
+  for(const [socket,e] of active)if(e.walking&&!canWalk(world,e.walking.point)){
+   const p=getPlazaSpawn(world,positions());
+   if(p)e.walking={...e.walking,point:p};else{e.walking=undefined;send(socket,{type:'walk-exited'});}
+   changed=true;
+  }
+  if(changed)publishWalk(view.id);
+  return world;
+ }
+ async function movement(socket:WebSocket,d:Record<string,unknown>,entry:Subscription){
+  if(d.type==='walk-exit'){
+   entry.motionEpoch=(entry.motionEpoch??0)+1;entry.walking=undefined;
+   send(socket,{type:'walk-exited'});publishWalk(entry.classroom);return;
+  }
+  if(entry.busy||(d.type!=='walk-enter'&&d.type!=='walk-step'))return;
+  const now=Date.now();
+  if(!entry.limit||now-entry.limit.since>=1000)entry.limit={since:now,count:0};
+  if(++entry.limit.count>8)return;
+  const epoch=entry.motionEpoch??0;entry.busy=true;
+  try{
+   const fresh=await authority(entry.credential,{action:'read',classroom:entry.classroom});
+   if(book.get(socket)!==entry||socket.readyState!==WebSocket.OPEN||epoch!==(entry.motionEpoch??0))return;
+   if(fresh.kind!=='ok'||!fresh.classroom){send(socket,{type:'denied'});socket.close(1008);return;}
+   const view=fresh.classroom,world=worldFor(view);
+   if(d.type==='walk-enter'&&!entry.walking){
+    const pos=getPlazaSpawn(world,walkers(entry.classroom).map(([,e])=>e.walking!.point));
+    if(pos)entry.walking={seat:view.seat,point:pos};
+   }else if(d.type==='walk-step'&&entry.walking){
+    const next=getPlazaStep(world,entry.walking.point,d.dx,d.dz);if(!next)return;
+    entry.walking={seat:view.seat,point:next};
+   }
+   publishWalk(entry.classroom);
+  }catch{socket.close(1011);}
+  finally{entry.busy=false;}
  }
  async function deliver(socket:WebSocket,entry:Subscription){
   if(entry.publishing){entry.again=true;return;}
@@ -26,7 +79,9 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
     if(result.kind!=='ok'||!result.classroom){send(socket,{type:'denied'});socket.close(1008);return;}
     if(result.classroom.rev>entry.rev){
      entry.rev=result.classroom.rev;
+     if(walkers(entry.classroom).length)worldFor(result.classroom);
      send(socket,{type:'snapshot',classroom:result.classroom});
+     if(entry.walking)publishWalk(entry.classroom);
     }
     if(!entry.again)break;
    }
@@ -41,12 +96,19 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
   let received=false;
   const timer=setTimeout(()=>socket.close(1008),7500);timer.unref();
   socket.on('error',()=>{});
-  socket.on('close',()=>{book.delete(socket);clearTimeout(timer);});
+  socket.on('close',()=>{
+   const entry=book.get(socket);book.delete(socket);clearTimeout(timer);
+   if(entry?.walking)publishWalk(entry.classroom);
+   if(entry&&![...book.values()].some(e=>e.classroom===entry.classroom)){maps.delete(entry.classroom);requiredRevision.delete(entry.classroom);}
+  });
   socket.on('message',async(raw,binary)=>{
-   if(received||binary){socket.close(1008);return;}
-   received=true;
+   if(binary){socket.close(1008);return;}
    try{
     const data=visitRecord(JSON.parse(raw.toString()));
+    const active=book.get(socket);
+    if(active){if(data)void movement(socket,data,active);return;}
+    if(received){socket.close(1008);return;}
+    received=true;
     if(!data||data.type!=='subscribe'||typeof data.credential!=='string'||data.credential.length>4096
       ||typeof data.classroom!=='string'||!CLASS_ID.test(data.classroom)){socket.close(1008);return;}
     const identity=await verify(data.credential);
@@ -70,7 +132,9 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
   for(const [socket,entry] of book)void deliver(socket,entry);
  },5000);sweep.unref();
  return {
-  changed(classroom:string){for(const [socket,entry] of book)if(entry.classroom===classroom)void deliver(socket,entry);},
-  close(){closing=true;clearInterval(sweep);for(const ws of wss.clients)ws.terminate();book.clear();wss.close();},
+  changed(classroom:string,rev:number){
+   if([...book.values()].some(e=>e.classroom===classroom))requiredRevision.set(classroom,rev);
+   for(const [socket,entry] of book)if(entry.classroom===classroom)void deliver(socket,entry);},
+  close(){closing=true;clearInterval(sweep);for(const ws of wss.clients)ws.terminate();book.clear();maps.clear();requiredRevision.clear();wss.close();},
  };
 }

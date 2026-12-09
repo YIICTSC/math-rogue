@@ -109,6 +109,18 @@ try{
  const initialStreams=await Promise.all([...streams,teacherStream].map(p=>p.take('snapshot',x=>x.classroom.rev===rev)));
  assert(initialStreams.slice(0,40).every(frame=>frame.classroom.role==='learner'&&!frame.classroom.events));
  assert.equal(initialStreams.at(-1).classroom.role,'teacher');
+ const allWalkers=[...streams,teacherStream];
+ for(const p of allWalkers)p.socket.send(JSON.stringify({type:'walk-enter'}));
+ const allTogether=await Promise.all(allWalkers.map(p=>p.take('walkers',x=>x.walk.walkers.length===41)));
+ assert(allTogether.every(x=>new Set(x.walk.walkers.map(w=>w.seat)).size===41));
+ assert(allTogether.every(x=>new Set(x.walk.walkers.map(w=>w.x+','+w.z)).size===41));
+ const first=allTogether[0].walk,position=first.walkers.find(w=>w.seat===first.self);
+ streams[0].socket.send(JSON.stringify({type:'walk-step',dx:3,dz:0}));
+ streams[0].socket.send(JSON.stringify({type:'walk-exit'}));
+ const afterExit=await teacherStream.take('walkers',x=>x.walk.walkers.length===40);
+ assert(!afterExit.walk.walkers.some(w=>w.seat===position.seat));
+ for(const p of allWalkers.slice(1))p.socket.send(JSON.stringify({type:'walk-exit'}));
+ await Promise.all(allWalkers.map(p=>p.take('walk-exited')));
  const duplicate=await subscribe(learners[0],id);await duplicate.take('unavailable');
  const unknown=await subscribe(learners[40],id);await unknown.take('denied');
  await assert.rejects(subscribe(owner,id,'https://other-origin.invalid'));
@@ -267,15 +279,23 @@ try{
    await learnerUI.hit('[data-classroom-tab=walk]');
    const frame=learnerUI.p.locator('[data-classroom-walk] .workshop-3d-frame');
    await frame.locator('canvas[data-workshop-webgl=true]').waitFor();
+   await teacherUI.hit('[data-classroom-tab=walk]');
+   await teacherUI.p.locator('[data-classroom-walk] canvas[data-workshop-webgl=true]').waitFor();
+   await learnerUI.p.locator('[data-classroom-walkers="2"]').waitFor();
+   await teacherUI.p.locator('[data-classroom-walkers="2"]').waitFor();
    const before=await frame.getAttribute('data-workshop-walker');
    await learnerUI.hit('[data-workshop-step=ArrowDown]');
    await learnerUI.p.waitForFunction(old=>document.querySelector('[data-classroom-walk] .workshop-3d-frame').dataset.workshopWalker!==old,before);
-   await learnerUI.hit('[data-workshop-zoom]');await learnerUI.hit('[data-workshop-zoom]');
+   const after=await frame.getAttribute('data-workshop-walker');
+   await teacherUI.p.waitForFunction(at=>document.querySelector('[data-classroom-walk] canvas').dataset.workshopRemote==='1:'+at,after);
+   await learnerUI.hit('[data-workshop-zoom]');
    await learnerUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk.png')});
-   await teacherUI.hit('[data-classroom-tab=walk]');
-   await teacherUI.p.locator('[data-classroom-walk] canvas[data-workshop-webgl=true]').waitFor();
+   await teacherUI.hit('[data-workshop-zoom]');await teacherUI.hit('[data-workshop-zoom]');
    await teacherUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk-ja.png')});
-   console.log('PASS learner can walk in the WebGL preview of the saved class plots and campus landmarks.');
+   await learnerUI.hit('[data-classroom-tab=plots]');
+   await teacherUI.p.locator('[data-classroom-walkers="1"]').waitFor();
+   console.log('PASS both browsers enter WebGL and see the live walker; leaving the 3D tab removes the walker.');
+
   }
   console.log('PASS isolated teacher and touch learner UI: create, join, live permission update, build, exhibit, live assignment, solve, teacher-only backup and restore.');
  }

@@ -82,7 +82,7 @@ function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
  const teacher=actor.role==='teacher'&&s.owner===actor.id;
  const own=actor.role==='learner'?s.roster.find(p=>p.enabled&&p.id===actor.id):undefined;
  if(!teacher&&!own)return undefined;
- return {id:s.id,rev:s.rev,role:teacher?'teacher':'learner',team:own?.team??null,groups:s.groups,active:s.roster.filter(p=>p.enabled).length,
+ return {id:s.id,rev:s.rev,role:teacher?'teacher':'learner',seat:own?.seat??0,team:own?.team??null,groups:s.groups,active:s.roster.filter(p=>p.enabled).length,
   assignments:s.assignments.filter(t=>teacher||t.team===null||t.team===own?.team),exhibits:s.exhibits,
   ...(own?{progress:(s.progress??[]).filter(p=>p.seat===own.seat&&s.assignments.some(a=>a.id===p.id&&(a.team===null||a.team===own.team))).map(({id,correct})=>({id,correct}))}:{}),
   ...(teacher?{reports:s.assignments.map(a=>{

@@ -19,7 +19,7 @@ type AtmosphereEdit=Pick<Island,'season'|'weather'|'hour'>;
 const h=(tile:Island['tiles'][number])=>tile.ground==='hill'?.5:tile.ground==='bridge'?.14:tile.ground==='water'?-.19:0;
 const walking={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]} as const;
 type Landmark=Point&Readonly<{label:string}>;
-type Party={position:Point|null;walkers:readonly PlazaWalker[];step:(dx:number,dz:number)=>void};
+type Party={position:Point|null;walkers:readonly PlazaWalker[];step:(dx:number,dz:number)=>void;maxPeers?:number};
 export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party,landmarks}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party;landmarks?:readonly Landmark[]}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [soloPosition,setPosition]=useState(()=>startWalk(island)),[angle,setAngle]=useState(.56),[zoom,setZoom]=useState(2),[failed,setFailed]=useState(false);
@@ -176,7 +176,8 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    const mesh=new THREE.Mesh(sphere,material(color));mesh.position.y=y;mesh.scale.set(size[0],size[1],size[2]);walker.add(mesh);
   }
   scene.add(walker);
-  const visiting=party?PLAZA_COLORS.map(color=>{
+  const visiting=party?Array.from({length:party.maxPeers??PLAZA_COLORS.length},(_,i)=>{
+   const color=PLAZA_COLORS[i%PLAZA_COLORS.length];
    const body=new THREE.Group();
    for(const [y,c,scale] of [[.32,color,[.46,.58,.38]],[.68,'#f3d9bd',[.46,.43,.43]],[.87,color,[.49,.22,.5]]] as const){
     const mesh=new THREE.Mesh(sphere,material(c));mesh.position.y=y;mesh.scale.set(scale[0],scale[1],scale[2]);body.add(mesh);
@@ -256,7 +257,7 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    if(frame)cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',motion);reduced.removeEventListener('change',motion);
    weatherGeometry.dispose();weatherMaterial.dispose();accents.forEach(m=>m.dispose());
    meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());signs.forEach(s=>s.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
- },[island,lang,Boolean(party),landmarks]);
+ },[island,lang,Boolean(party),party?.maxPeers,landmarks]);
  useEffect(()=>redraw.current?.(),[position,angle,zoom,party?.walkers]);
  const key=(e:KeyboardEvent)=>{const d=walking[e.key as keyof typeof walking];if(!d||failed)return;e.preventDefault();e.stopPropagation();step(d[0],d[1]);setZoom(0);};
  return <div className="workshop-3d">
