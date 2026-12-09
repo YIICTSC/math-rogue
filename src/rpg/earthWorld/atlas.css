@@ -95,3 +95,5 @@
 .earth-atlas-map-hint { margin:.35rem 0; font-size:.85rem; }
 .earth-atlas-pin-action { justify-content:space-between; align-items:center; margin-top:.35rem; }
 .earth-atlas-pin-action output { font-variant-numeric:tabular-nums; }
+.earth-atlas-saves li > .rpg-local-save-primary-actions { flex: 0 1 27rem; }
+.earth-atlas-saves .rpg-local-save-primary-actions > button { min-height:44px; box-sizing:border-box; }

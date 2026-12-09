@@ -82,13 +82,13 @@ try{
    assert.equal(resumed.name,{workshop:'創造の旅人',atlas:'地球の旅人',legacy:'旧地域の旅人'}[q.mode]);
    if(q.mode!=='legacy')assert.equal(resumed.edit,'brick');
    await act(b('Fixture: return to title'));row=await go();
-   const dialog=page.locator('dialog.rpg-local-save-dialog'),del=q.mode==='workshop'?'保存データを削除':'削除';
+   const dialog=page.locator('dialog.rpg-local-save-dialog'),del='はじめから';
    await act(b(del,row));await dialog.waitFor();
    await page.screenshot({path:join(output,q.mode+'-confirm.png')});
    if(!mobile)await page.keyboard.press('Escape');else await act(b('キャンセル',dialog));
    await dialog.waitFor({state:'detached'});assert(await b('再開',row).isVisible());
-   await act(b(del,row));await act(b('削除する',dialog));await dialog.waitFor({state:'detached'});
-   if(q.mode==='workshop')await b('はじめから',row).waitFor();else await row.waitFor({state:'detached'});
+   await act(b(del,row));await act(b('削除してはじめる',dialog));await dialog.waitFor({state:'detached'});
+   if(q.mode==='workshop'){await chosen.waitFor();assert.deepEqual(JSON.parse(await chosen.innerText()),{newWorld:true});}else await row.waitFor({state:'detached'});
    await page.screenshot({path:join(output,q.mode+'-after.png')});
    const outcome=await page.evaluate(async mode=>{
     const S=await import('/src/rpg/worldSave.ts');

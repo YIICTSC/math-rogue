@@ -9,7 +9,7 @@ import type {CreativeScenarioV1} from './creativeScenario';
 import {readCreativeScenarioSource} from './creativeScenarioSource';
 import CreativeScenarioSetup from './CreativeScenarioSetup';
 import type {LocalEarthDraft} from './earthWorld/localWorld';
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import GameTitleScreen from '../mini-games/shared/GameTitleScreen';
 import type { LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
@@ -45,6 +45,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [lab,setLab]=useState(false);
   const [earth,setEarth]=useState(()=>!!pendingEarthTravel());
   const [workshop,setWorkshop]=useState(false);
+  const creativeStartRequest=useRef(0);
+  useEffect(()=>()=>{creativeStartRequest.current++;},[]);
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
   const [foundationLibrary,setFoundationLibrary]=useState(false);
@@ -83,6 +85,19 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const title=t('異世界転生したら学力で無双した件');
   const subtitle=t('学習ローグRPG');
   const workshopTitle=L('クリエイトモード','Create Mode','クリエイトモード');
+  const startCreativeOver=async()=>{
+    const request=++creativeStartRequest.current;
+    setCreativeLoading(true);setWorkshopStatus('');
+    try{
+      const latest=await readWorldSave('creative');
+      if(request!==creativeStartRequest.current)return;
+      setCreative(latest);
+      if(latest)setWorkshopDelete(true);
+      else onNew('creative');
+    }catch{
+      if(request===creativeStartRequest.current)setWorkshopStatus(L('保存を確認できなかったため、開始していません。','Could not check the save. A new world was not started.','ほぞんを たしかめられなかったので、はじめませんでした。'));
+    }finally{if(request===creativeStartRequest.current)setCreativeLoading(false);}
+  };
   const changeProject=(result:{ok:boolean})=>{
     if(result.ok){setProjectsRevision(rev=>rev+1);setWorkshopStatus('');}
     else setWorkshopStatus(L('保存データを更新できませんでした。','Could not update the saved games.','ほぞんデータを かえられませんでした。'));
@@ -187,8 +202,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   </section>;
   if(workshop)return <>
     <MenuSelection/>
-    <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
-      languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{setWorkshop(false);setWorkshopStatus('');}}
+    <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle} uniformActions
+      languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{creativeStartRequest.current++;setCreativeLoading(false);setWorkshop(false);setWorkshopStatus('');}}
       backdrop={<img src={assetUrl('sprites/rpg/title/frontier.webp')} alt=""/>}
       actions={[...(creative?[
         {label:L('再開','Resume','さいかい'),disabled:creativeLoading,onClick:()=>{
@@ -200,8 +215,8 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
           }).catch(()=>setWorkshopStatus(L('保存データを開けませんでした。','Could not open the saved world.','ほぞんデータをひらけませんでした。')))
           .finally(()=>setCreativeLoading(false));
         }},
-        {label:L('保存データを削除','Delete save','ほぞんデータをけす'),disabled:creativeLoading,onClick:()=>setWorkshopDelete(true)},
-      ]:[{label:L('はじめから','Start new','はじめから'),disabled:creativeLoading||creativeError,onClick:()=>onNew('creative')}]),
+      ]:[]),
+        {label:L('はじめから','Start new','はじめから'),disabled:creativeLoading,onClick:()=>void startCreativeOver()},
         ...(debugEnabled?[{label:L('ルール付きワールドを作る','Make a game from a saved world','ルールつきワールドをつくる'),disabled:creativeLoading||!creative,onClick:()=>{
           void readWorldSave('creative').then(saved=>{
             const result=readCreativeScenarioSource(saved);
@@ -220,9 +235,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       {creativeError&&<p role="status">{L('クリエイトモードの保存データを読み込めませんでした。','The Create Mode save could not be loaded.','クリエイトモードの ほぞんデータを よみこめませんでした。')}</p>}
       {workshopStatus&&<p role="status">{workshopStatus}</p>}
     </GameTitleScreen>
-    {workshopDelete&&creative&&<LocalWorldDeleteDialog languageMode={languageMode} slot="creative" savedAt={creative.savedAt}
+    {workshopDelete&&creative&&<LocalWorldDeleteDialog languageMode={languageMode} slot="creative" savedAt={creative.savedAt} intent="restart"
       name={workshopTitle+' · '+creative.world.players[creative.selfId].name}
-      onClose={()=>setWorkshopDelete(false)} onDeleted={()=>{setWorkshopDelete(false);setCreative(null);setWorkshopStatus(L('クリエイトモードの保存データを削除しました。','Create Mode save deleted.','クリエイトモードの ほぞんデータを けしました。'));}}/>}
+      onClose={()=>setWorkshopDelete(false)} onDeleted={()=>{setWorkshopDelete(false);setCreative(null);setWorkshopStatus('');onNew('creative');}}/>}
   </>;
 
   return <>

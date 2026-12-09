@@ -84,3 +84,23 @@
 
 /* Opt-in for a dedicated action row even in the compact two-column launch menu. */
 .game-launch-menu>button[data-launch-full-width=true]{grid-column:1/-1}
+
+/* Create Mode: equal button sizes without affecting other launch menus. */
+.game-launch-title.rpg[data-uniform-actions=true] .game-launch-menu {
+  grid-template-columns: minmax(0, 1fr);
+}
+.game-launch-title.rpg[data-uniform-actions=true] .game-launch-menu > button {
+  grid-column: 1 / -1;
+  min-height: 48px;
+}
+@media(max-height:480px){
+  .game-launch-title.rpg[data-uniform-actions=true] .game-launch-menu {
+    min-height: 0;
+    max-height: calc(100dvh - 72px);
+    overflow: auto;
+    padding: 3px;
+  }
+  .game-launch-title.rpg[data-uniform-actions=true] .game-launch-menu > button {
+    min-height: 44px;
+  }
+}

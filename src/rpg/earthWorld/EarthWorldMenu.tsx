@@ -47,7 +47,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [layer,setLayer] = useState<'map'|'photo'|'relief'>('map');
   const [offline,setOffline] = useState(!navigator.onLine);
   const [saved,setSaved] = useState<EarthAtlasSummary[]>();
-  const [deleteTarget,setDeleteTarget]=useState<EarthAtlasSummary>();
+  const [restartTarget,setRestartTarget]=useState<EarthAtlasSummary>();
   const [saveNotice,setSaveNotice]=useState('');
   const [manifest,setManifest] = useState<VectorManifest>();
   const [pending,setPending] = useState<{draft:EarthDraft;nearby?:string}>();
@@ -67,6 +67,9 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const preview = useRef<Awaited<ReturnType<typeof import('./atlasBrowser')['openBrowserEarth']>>|undefined>(undefined);
   const [lastProgress,setLastProgress] = useState({done:0,total:9});
   const alive = useRef(true);
+  const startPanel=useRef<HTMLElement>(null);
+  const [draftEpoch,setDraftEpoch]=useState(0);
+  const importEpoch=useRef(0),restartEpoch=useRef(0);
 
   const loadStorage = async () => {
     const local = await atlasRasterStats();
@@ -216,17 +219,29 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       {saved&&saved.length===0&&<p>{L('この端末に保存したワールドはまだありません。','No worlds are saved on this device yet.','このたんまつには まだ ほぞんしたワールドがありません。')}</p>}
       {saveNotice&&<p role="status">{saveNotice}</p>}
       <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
-        <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
-        <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
-        <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
-        <button disabled={busy} className="rpg-local-save-danger" onClick={()=>setDeleteTarget(row)}>{L('削除','Delete','けす')}</button>
+        <div className="rpg-local-save-primary-actions">
+          <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
+          <button disabled={busy} onClick={()=>setRestartTarget(row)}>{L('はじめから','Start over','はじめから')}</button>
+          <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
+          <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
+        </div>
       </li>)}</ul>
       <button disabled={busy} onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
     </section>
-    {deleteTarget&&<LocalWorldDeleteDialog languageMode={languageMode} name={deleteTarget.project.name} slot={deleteTarget.slot} savedAt={deleteTarget.savedAt}
-      onClose={()=>setDeleteTarget(undefined)} onDeleted={()=>{setSaved(rows=>rows?.filter(row=>row.slot!==deleteTarget.slot));setDeleteTarget(undefined);setSaveNotice(L('ワールドを削除しました。','World deleted.','ワールドを けしました。'));}}/>}
+    {restartTarget&&<LocalWorldDeleteDialog intent="restart" languageMode={languageMode} name={restartTarget.project.name} slot={restartTarget.slot} savedAt={restartTarget.savedAt}
+      onClose={()=>setRestartTarget(undefined)} onDeleted={()=>{
+        const {project,slot}=restartTarget;
+        setSaved(rows=>rows?.filter(row=>row.slot!==slot));
+        setRestartTarget(undefined);
+        preview.current?.close();preview.current=undefined;
+        importEpoch.current++;setDraftEpoch(++restartEpoch.current);setSource(undefined);setBuild(null);
+        select(project,project.name);
+        setSize(project.size);setQuality(project.quality);setStyle(project.mode==='adventure'?'adventure':'creative');
+        setSaveNotice(L('開始地点を選んで、新しいワールドを作れます。','Choose a starting point for your new world.','はじめるばしょをえらんで、あたらしいワールドをつくれます。'));
+        requestAnimationFrame(()=>startPanel.current?.focus());
+      }}/>}
     <div className="earth-atlas-layout">
-      <section className="earth-atlas-map-panel" aria-label={L('開始地点と範囲','Starting point and area','はじめるばしょとはんい')}>
+      <section ref={startPanel} tabIndex={-1} className="earth-atlas-map-panel" aria-label={L('開始地点と範囲','Starting point and area','はじめるばしょとはんい')}>
         <div className="earth-atlas-chips">{EARTH_DEMOS.map(demo=><button key={demo.id} disabled={busy} aria-pressed={Math.abs(demo.lat-point.lat)<.000001&&Math.abs(demo.lon-point.lon)<.000001} onClick={()=>select(demo,L(demo.ja,demo.en,demo.hi))}>{L(demo.ja,demo.en,demo.hi)}</button>)}</div>
         <p className="earth-atlas-map-hint">{L('地名を検索し、地図をクリックして開始地点を決めます。ドラッグで地図を移動できます。','Search for a place, then click the map to set your spawn. Drag to pan.','ちめいをけんさくして、ちずをおして はじめるばしょをえらびます。ドラッグすると ちずがうごきます。')}</p>
         <AtlasMap focus={focus} focusRevision={focusRevision} point={point} area={size} layer={layer} offline={offline} onSelect={p=>{if(!busy)select(p,undefined,false);}}
@@ -299,19 +314,19 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
           <button onClick={()=>downloadController.current?.abort()}>{L('取得を停止','Stop download','よみこみをとめる')}</button></>}
       </div>
       <label><Download size={17}/>{L('地域地物を追加（GeoJSON・PLATEAU CityGML）','Add regional features (GeoJSON or PLATEAU CityGML)','ちいきのちぶつをよむ（GeoJSON・PLATEAU CityGML）')}
-        <input disabled={busy} type="file" accept=".geojson,.json,.gml,.xml,application/geo+json" onChange={event=>{
-          const file=event.target.files?.[0];setSource(undefined);setPending(undefined);if(!file||file.size>EARTH_VECTOR_LIMIT)return;
+        <input key={draftEpoch} disabled={busy} type="file" accept=".geojson,.json,.gml,.xml,application/geo+json" onChange={event=>{
+          const file=event.target.files?.[0],epoch=++importEpoch.current;setSource(undefined);setPending(undefined);if(!file||file.size>EARTH_VECTOR_LIMIT)return;
           void file.text().then(async data=>{
             try {
               const features=/\.(?:xml|gml)$/i.test(file.name)?(await import('./importers/citygml.mjs')).cityGmlToFeatures(data,{wide:true}):JSON.parse(data);
               const {VectorIndex}=await import('./vectorAtlas');
               new VectorIndex(makeEarthProject(name,point,size,quality),features);
-              setSource(JSON.stringify(features));setMessage(file.name);
-            }catch{setMessage(L('地物を読み込めませんでした。CityGMLはEPSG:6697に対応します。','Could not import map features. CityGML requires EPSG:6697.','ちぶつをよみこめませんでした。CityGMLはEPSG:6697をつかってね。'));}
+              if(alive.current&&epoch===importEpoch.current){setSource(JSON.stringify(features));setMessage(file.name);}
+            }catch{if(alive.current&&epoch===importEpoch.current)setMessage(L('地物を読み込めませんでした。CityGMLはEPSG:6697に対応します。','Could not import map features. CityGML requires EPSG:6697.','ちぶつをよみこめませんでした。CityGMLはEPSG:6697をつかってね。'));}
           });
         }}/>
       </label>
-      <Suspense fallback={null}><LargeBuildPicker languageMode={languageMode} disabled={busy||style==='adventure'} onChange={value=>{setBuild(value);setPending(undefined);}}/></Suspense>
+      <Suspense key={draftEpoch} fallback={null}><LargeBuildPicker languageMode={languageMode} disabled={busy||style==='adventure'} onChange={value=>{if(alive.current&&draftEpoch===restartEpoch.current){setBuild(value);setPending(undefined);}}}/></Suspense>
       <label>{L('バックアップを新しいワールドとして復元','Restore a backup as a new world','バックアップをあたらしいワールドとしてひらく')}
         <input disabled={busy} type="file" accept=".json" onChange={event=>{
           const file=event.target.files?.[0];if(!file)return;

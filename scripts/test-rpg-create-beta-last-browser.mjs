@@ -43,7 +43,7 @@ try {
     }
     await hit(button('クリエイトモード'));
     const ordered=page.locator('.game-launch-menu > button');
-    const actions=[...(saved?['再開','保存データを削除']:['はじめから']),'オンラインの部屋を作る','招待に参加する'];
+    const actions=[...(saved?['再開',baseline?'保存データを削除':'はじめから']:['はじめから']),'オンラインの部屋を作る','招待に参加する'];
     const expected=(baseline?[beta,...actions]:[...actions,beta]);
     await ordered.last().waitFor();
     assert.deepEqual(await ordered.evaluateAll(elements=>elements.map(el=>el.firstChild.textContent.trim())),expected);

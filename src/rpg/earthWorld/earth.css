@@ -32,3 +32,5 @@
   min-height:44px;padding-inline:6px;white-space:nowrap;
  }
 }
+.earth-library .rpg-local-save-primary-actions { flex: 0 1 27rem; }
+.earth-library .rpg-local-save-primary-actions > button { min-height:44px; box-sizing:border-box; }
