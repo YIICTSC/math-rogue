@@ -11,6 +11,14 @@ export function createIslandClassroomStore(directory:string):ClassroomStore{
  const dir=resolve(directory);mkdirSync(dir,{recursive:true,mode:0o700});
  const st=lstatSync(dir);
  if(!st.isDirectory()||(st.mode&0o077)!==0)throw Error('Classroom store must be an isolated private directory');
+ const cache=new Map<string,{fingerprint:string;value:ClassroomState}>();
+ function immutable<T>(value:T):T{
+  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+   for(const child of Object.values(value))immutable(child);
+   Object.freeze(value);
+  }
+  return value;
+ }
  const file=(id:string)=>join(dir,id+'.json');
  function list(){
   return readdirSync(dir).flatMap(name=>{const m=record.exec(name);return m?[m[1]]:[];});
@@ -18,11 +26,18 @@ export function createIslandClassroomStore(directory:string):ClassroomStore{
  function get(id:string):ClassroomState|null{
   if(!CLASS_ID.test(id))return null;
   try{
-   const st=lstatSync(file(id));
-   if(!st.isFile()||st.size>MAX_BYTES||st.mode&0o077)return null;
+   const st=lstatSync(file(id),{bigint:true});
+   if(!st.isFile()||st.size>BigInt(MAX_BYTES)||st.mode&0o077n){cache.delete(id);return null;}
+   const fingerprint=[st.dev,st.ino,st.ctimeNs,st.mtimeNs,st.size].join(':');
+   const fromCache=cache.get(id);
+   if(fromCache?.fingerprint===fingerprint)return fromCache.value;
+   cache.delete(id);
    const found=readClassroomState(JSON.parse(readFileSync(file(id),'utf8')));
-   return found?.id===id?found:null;
-  }catch{return null;}
+   if(found?.id!==id)return null;
+   const value=immutable(found);
+   if(cache.size>=CAP){const oldest=cache.keys().next().value;if(oldest)cache.delete(oldest);}
+   cache.set(id,{fingerprint,value});return value;
+  }catch{cache.delete(id);return null;}
  }
  function find(code:string):ClassroomState|null{
   if(!CLASS_INVITE.test(code))return null;
@@ -40,7 +55,7 @@ export function createIslandClassroomStore(directory:string):ClassroomStore{
    const data=Buffer.from(JSON.stringify(value));
    if(data.length>MAX_BYTES)return false;
    fd=openSync(tmp,'wx',0o600);writeFileSync(fd,data);fsyncSync(fd);closeSync(fd);fd=undefined;
-   renameSync(tmp,file(value.id));return true;
+   renameSync(tmp,file(value.id));cache.delete(value.id);return true;
   }catch{
    try{if(fd!==undefined)closeSync(fd);rmSync(tmp,{force:true});}catch{}
    return false;
@@ -60,6 +75,6 @@ export function createIslandClassroomStore(directory:string):ClassroomStore{
  },remove(id,expected,owner){
   const record=get(id);
   if(!record||!record.archived||record.owner!==owner||record.rev!==expected)return false;
-  try{unlinkSync(file(id));return true;}catch{return false;}
+  try{unlinkSync(file(id));cache.delete(id);return true;}catch{return false;}
  }};
 }

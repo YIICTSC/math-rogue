@@ -3,7 +3,7 @@ import {createHash,generateKeyPairSync,randomUUID,sign,X509Certificate} from 'no
 import {execFileSync} from 'node:child_process';
 import {request as httpsRequest} from 'node:https';
 import {createServer as netServer} from 'node:net';
-import {mkdtemp,mkdir,readdir,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readdir,readFile,rename,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
@@ -84,6 +84,17 @@ try{
  const learners=Array.from({length:41},()=>testIdentity('learner'));
  const created=await send(owner,{action:'create'});assert.equal(created.kind,'ok');
  const id=created.classroom.id,code=created.classroom.code;
+ // Cached records are immutable; an atomic replacement must invalidate even a warm cache.
+ const recordPath=join(storage,id+'.json');
+ const original=await readFile(recordPath,'utf8'),cached=store.get(id);
+ assert.strictEqual(store.get(id),cached);
+ assert(Object.isFrozen(cached)&&Object.isFrozen(cached.groups[0].tiles));
+ const replacement=recordPath+'.fixture';
+ await writeFile(replacement,'{}',{mode:0o600});await rename(replacement,recordPath);
+ assert.equal(store.get(id),null);
+ await writeFile(replacement,original,{mode:0o600});await rename(replacement,recordPath);
+ assert.deepEqual(store.get(id),cached);assert.notStrictEqual(store.get(id),cached);
+
  const task=(actor,rev,action,args={},op=randomUUID())=>send(actor,{classroom:id,rev,action,op,...args});
  assert.equal((await send(learners[0],{action:'create',role:'teacher'})).kind,'denied');
  assert.equal((await send(testIdentity('teacher'),{action:'create'})).kind,'denied');
