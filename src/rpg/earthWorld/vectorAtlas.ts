@@ -1,3 +1,4 @@
+import {earthJunctionHalo} from './expresswayGrades';
 import {earthBridgeProfileHalo} from './roadBridgeApproach';
 import { EARTH_CHUNK, earthGeo, earthXY, type EarthPoint, type EarthProject, type GeoPoint } from './atlas';
 import { readBoundedBytes } from './rasterAtlas';
@@ -227,7 +228,7 @@ export class EarthVectorSource {
     const scope=(halo:number):Bounds=>[x-halo,z-halo,x+EARTH_CHUNK+halo,z+EARTH_CHUNK+halo];
     const bounds=scope(32);
     // Only chunks near mapped bridges need full-span context.
-    const extend=(shapes:VectorShape[])=>this.project.designVersion===1?earthBridgeProfileHalo(shapes,scope(16)):0;
+    const extend=(shapes:VectorShape[])=>this.project.designVersion===1?Math.max(earthBridgeProfileHalo(shapes,scope(16)),earthJunctionHalo(shapes,scope(16))):0;
     const imports = this.imports?.query(bounds) ?? [];
     if (!center) return {state: 'unmapped' as const, features: imports};
     let failed = false;

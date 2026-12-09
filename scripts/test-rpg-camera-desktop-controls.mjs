@@ -42,7 +42,8 @@ try {
   const mouse=page.getByRole('button',{name:'マウス視点',exact:true});
   const reset=page.getByRole('button',{name:'視点を水平に戻す',exact:true});
   await mouse.waitFor();
-  await page.getByRole('button',{name:'水を置く',exact:true}).waitFor();
+  // The bucket has not been selected: fluid actions must not occupy the HUD.
+  assert.equal(await page.locator('[data-bucket-action]:visible').count(),0);
   for(const [width,height] of [[1920,870],[1366,768],[1024,768],[1280,580]]){
     await page.setViewportSize({width,height});
     const c=await camera.boundingBox(),m=await materials.boundingBox();

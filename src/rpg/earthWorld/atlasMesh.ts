@@ -152,7 +152,13 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     const grade = chunk.deck[i], lake = chunk.water[i];
     const tint = earthColumnColor(chunk, i, 'land',w.earthProject);
     const slab = grade !== MISSING_HEIGHT && grade !== height;
-    dry.top(dx, height, dz, step, slab || lake !== MISSING_HEIGHT ? soil : tint);
+    const lower=chunk.roadBelow?.[i]??MISSING_HEIGHT;
+    const clearLower=lower!==MISSING_HEIGHT;
+    dry.top(dx, height, dz, step, clearLower&&lower===height?'#4a5961':slab || lake !== MISSING_HEIGHT ? soil : tint);
+    if(clearLower&&lower>height){
+      dry.top(dx,lower,dz,step,'#4a5961');
+      for(const {side} of sides)dry.side(side,dx,lower-.65,lower,dz,step,'#737a7e');
+    }
     if (lake !== MISSING_HEIGHT) wet.top(dx, lake - .05, dz, step, earthGroundColor(chunk,i,w.earthProject)??'#3989aa');
     for (const {side, dx:ox, dz:oz} of sides) {
       const otherX = x + ox * step, otherZ = z + oz * step;
@@ -163,7 +169,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     if (slab && grade > height) {
       dry.top(dx, grade, dz, step, tint);
       for (const {side} of sides) dry.side(side, dx, grade - .65, grade, dz, step, '#737a7e');
-      if (!((x % 13 + 13) % 13) && !((z % 13 + 13) % 13)) {
+      if (!clearLower&&!((x % 13 + 13) % 13) && !((z % 13 + 13) % 13)) {
         for (const {side} of sides) dry.side(side, dx, height, grade - .55, dz, step, '#9a9890');
       }
     }

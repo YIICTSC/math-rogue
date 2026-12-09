@@ -40,11 +40,13 @@ for(const quality of ['standard','light']){
  }
  assert(edges[0]<=edges[1]&&edges[1]<=edges[2]&&edges[2]-edges[0]<=3,'No roof seam at chunk boundary');
 }
+// Vector IDs seed paint variation, not structure/geometry or traversal.
+const structuralChunk=({paint,...chunk})=>chunk;
 const west=make('buildings:44203973',-353,-116,-128,115),westOld=await column(p,west,-140,0);
-assert.deepEqual(westOld.c,await gen(p,{...west,tags:{...west.tags,'earth:vector-id':'legacy'}},Math.floor(-140/16),0));
+assert.deepEqual(structuralChunk(westOld.c),structuralChunk(await gen(p,{...west,tags:{...west.tags,'earth:vector-id':'legacy'}},Math.floor(-140/16),0)));
 const rome=A.makeEarthProject('Rome',{lat:41.8902,lon:12.4922},1000,'standard');
 const colosseum=make('buildings:18348273',-75,-79,103,27,{height:49});
-assert.deepEqual((await column(rome,colosseum,4,0)).c,(await column(rome, {...colosseum,tags:{...colosseum.tags,'earth:vector-id':'legacy'}},4,0)).c);
+assert.deepEqual(structuralChunk((await column(rome,colosseum,4,0)).c),structuralChunk((await column(rome, {...colosseum,tags:{...colosseum.tags,'earth:vector-id':'legacy'}},4,0)).c));
 
 // Saved host stood on the erroneous former roof. No position is edited until
 // the building's authenticated loaded column and its former floor are proven.
@@ -101,12 +103,16 @@ console.log('PASS old Khufu roof safely repositions only a grounded player copy;
 console.log('PASS Khufu only, light/normal, slope and seam, west neighbor/Rome, collision and no original save changes');
 
 // Production shared paths use the default loader and the original generic
-// geometry. Its packets are byte-identical even for the known footprint.
+// geometry. These vector IDs intentionally seed different facade paint.
+// The terrain bytes and every other wire field must still be identical.
 const center={x,z},key=A.earthChunkAt(x,z),networked=new R.EarthChunks(p),generic=new R.EarthChunks(p);
 networked.put(await C.generateEarthChunk(p,key.cx,key.cz,raster,[khufu],'ready',async()=>42));
 generic.put(await C.generateEarthChunk(p,key.cx,key.cz,raster,[legacy],'ready',async()=>42));
 const packet=new Wire.EarthChunkWriter().build(networked,center);
-assert.deepEqual(packet,new Wire.EarthChunkWriter().build(generic,center));
+const genericPacket=new Wire.EarthChunkWriter().build(generic,center);
+const withoutFacadePaint=(value)=>({...value,chunks:value.chunks.map(({paint,...row})=>row)});
+assert(packet&&genericPacket);
+assert.deepEqual(withoutFacadePaint(packet),withoutFacadePaint(genericPacket));
 const received=new R.EarthChunks(p);
 assert(packet&&Wire.applyEarthChunks(received,center,packet));
 const remoteColumn=received.column(x,z);
@@ -141,4 +147,4 @@ const uneven={...raster,heights:new Int16Array(256).fill(38)};
 const foot=await C.generateEarthChunk(p,key.cx,key.cz,uneven,[khufu],'ready',async()=>42,true);
 assert.equal(foot.base[key.index],42);
 for(let iy=38;iy<42;iy++)assert.equal(C.naturalEarthBlock(foot,key.index,x,iy,z,p),'sandstone','The matched building must meet the lower natural slope');
-console.log('PASS closed near/far roof risers, no hollow floors, and unchanged byte-identical legacy packets in shared worlds');
+console.log('PASS closed near/far roof risers, no hollow floors, and unchanged terrain packets in shared worlds (facade paint varies by ID)');
