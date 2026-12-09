@@ -88,6 +88,21 @@ try{
      await gallery.locator('[data-showcase-mission=harvest]').waitFor();
      assert.equal(await gallery.locator('[data-showcase-mission]').count(),1);
      await invariant();
+     if(process.env.CAMPUS_CONTEXT_MISSIONS==='1'){
+      await act(dialog.locator('[data-island-facility-note-open]'));
+      const notes=dialog.locator('[data-island-facility-notebook]');
+      const missions=notes.locator('[data-island-missions]');
+      await act(missions.locator('summary'));
+      assert.equal(await missions.locator('[data-island-mission]').count(),3);
+      await act(missions.locator('[data-island-mission=routes] button'));
+      const selection=page.locator('[data-island-mission-picker]');
+      await selection.waitFor();
+      await act(selection.locator('header button').first());
+      await selection.waitFor({state:'detached'});
+      assert.equal(await notes.isVisible(),true);
+      await act(notes.locator('.island-notebook-heading button'));
+      await invariant();
+     }
      await act(gallery.locator('summary'));
      const workshop=room.locator('[data-island-code-workshop]');
      await act(workshop.locator('summary'));

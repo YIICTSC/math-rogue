@@ -894,6 +894,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const changeCast=(next:FishingCast|null)=>{
    castRef.current=next;setCast(next);setBiting(false);biteSoundPlayed.current=false;
  };
+ const showMissionPicker=(id:IslandMissionId)=>{clearControls();setMissionPicker(id);};
  const openStudy=()=>{
    if(!current.current||studyAt.current!==null)return;
    studyReturn.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -2810,7 +2811,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
-       <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={id=>{clearControls();setMissionPicker(id);}}/>
+       <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>
        <IslandCodeWorkshop lang={lang}/></>}
       {inGuideHall&&state&&<div className="island-guide-hall-layout"><IslandGuideHall state={state} lang={lang} mode={panel} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)}
        onUse={()=>{if(!besideHall||studyAt.current!==null||castRef.current||diveRef.current||state.bambooExpedition.active)return;
@@ -3134,6 +3135,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <label><input type="checkbox" checked={sound} onChange={e=>{if(e.target.checked)void audioService.unlockAudio();else stopResidentVoice();setSound(e.target.checked);}}/>{L('音楽と効果音','Music and sounds','おんがくと こうかおん')}</label>
        <p>{L('島の記録はこの端末に保存します。','The island is saved on this device.','しまの きろくは この たんまつに ほぞんします。')}</p>
       </div>}
+    {state&&panel!=='learningBoard'&&(fullInterior?
+     <IslandFacilityNotes><IslandLearningMissions key={panel} lang={lang} location={panel} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/></IslandFacilityNotes>:
+     <IslandLearningMissions key={panel} lang={lang} location={panel==='market'?'shop':panel} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>)}
     {fullInterior&&state&&<IslandFacilityNotebook open={facilityNotesOpen} onTarget={setNotesTarget} onClose={()=>setNotebookPanel(null)} title={inGuideHall?L('案内所','Resident services','あんないじょ'):panelTitle(panel)} lang={lang} coins={state.coins} energy={state.energy}/>}
     </IslandFacilityNotesTarget.Provider>
     </IslandDoorwayContext.Provider>

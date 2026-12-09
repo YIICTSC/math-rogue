@@ -308,7 +308,17 @@ try{
   await checkCompleted(complete);
   if(process.env.ISLAND_MISSION_ENTRY_PROOF==='1'){
    const missions=page.locator('[data-island-missions]'),mission=missions.locator('[data-island-mission=harvest]');
-   await hit(missions.locator('summary'));await hit(mission.getByRole('button'));
+   await hit(missions.locator('summary'));
+   if(process.env.ISLAND_MISSION_CATALOG_PROOF==='1'&&s.lang==='en'){
+    const tabs=missions.locator('.island-mission-subjects');
+    for(const [label,example] of [['Math','recipe'],['Language arts','journal'],['Science','weather'],['Social studies','safety'],['English','directions']]){
+     await hit(tabs.getByRole('button',{name:label,exact:true}));
+     assert.equal(await missions.locator('[data-island-mission]').count(),3);
+     await missions.locator('[data-island-mission='+example+']').waitFor();
+    }
+    await hit(tabs.getByRole('button',{name:'Math',exact:true}));
+   }
+   await hit(mission.getByRole('button'));
    const picker=page.locator('[data-island-mission-picker]');
    await picker.waitFor();
    await hit(picker.getByRole('button',{name:s.subject,exact:true}));

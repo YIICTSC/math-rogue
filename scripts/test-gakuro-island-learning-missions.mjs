@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {completeIslandMission,ISLAND_MISSION_IDS,modeMatchesIslandMission,parseIslandMissionLedger} from '../src/mini-games/gakuro-island/islandLearningMissions.ts';
+import {completeIslandMission,ISLAND_MISSIONS,ISLAND_MISSION_IDS,islandMissionsForLocation,modeMatchesIslandMission,parseIslandMissionLedger} from '../src/mini-games/gakuro-island/islandLearningMissions.ts';
 test('the actual question modes match the named curriculum, not unrelated modes',()=>{
  const examples=['ADDITION','KOKUGO_G2_1','SCIENCE_3_U03','SOCIAL_3_U02','ENGLISH_CONV_1'];
- assert.deepEqual(ISLAND_MISSION_IDS.map((id,index)=>examples.filter(mode=>modeMatchesIslandMission(id,mode))),examples.map(mode=>[mode]));
+ assert.deepEqual(ISLAND_MISSION_IDS.slice(0,5).map(id=>examples.filter(mode=>modeMatchesIslandMission(id,mode))),examples.map(mode=>[mode]));
+ const subjects=['math','language','science','social','english'];
+ for(const subject of subjects)assert.equal(ISLAND_MISSION_IDS.filter(id=>ISLAND_MISSIONS[id].subject===subject).length,3);
+ assert.equal(new Set(ISLAND_MISSION_IDS).size,15);
  assert.equal(modeMatchesIslandMission('garden','NATIVE_SCIENCE_G3'),true);
  assert.equal(modeMatchesIslandMission('shop','NATIVE_ELA_G1'),false);
  assert.equal(modeMatchesIslandMission('routes','ASSIGNMENT_CUSTOM'),false);
@@ -26,4 +29,10 @@ test('old and malformed records are safe; large energy never overflows',()=>{
   assert.equal(parseIslandMissionLedger(input),undefined);
  assert.deepEqual(parseIslandMissionLedger({version:1,completed:['shop','letter']}),{version:1,completed:['letter','shop']});
  assert.equal(completeIslandMission({mode:'play',energy:Number.MAX_SAFE_INTEGER},'shop',{mode:'ENGLISH_G3_1',correct:true}).energy,Number.MAX_SAFE_INTEGER);
+});
+test('facility suggestions are relevant and unknown facilities remain unchanged',()=>{
+ assert.deepEqual(islandMissionsForLocation('museum'),['garden','water-sky']);
+ assert.deepEqual(islandMissionsForLocation('school'),['routes','sign','directions']);
+ assert.deepEqual(islandMissionsForLocation('clinic'),[]);
+ assert.deepEqual(islandMissionsForLocation('__proto__'),[]);
 });
