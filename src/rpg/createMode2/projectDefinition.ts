@@ -1,5 +1,6 @@
 import {parseCreativeScenario,type CreativeScenarioV1} from '../creativeScenario';
 import {createActionPolicy,parseCreateActionPolicy,type CreateActionPolicyV1} from './actionPolicy';
+import {parseRaceCourseDefinition,type RaceCourseDefinition} from './raceCourseDefinition';
 import {parseCreateProjectMetadata,type CreateProjectMetadata} from './projectMetadata';
 
 /** Version 2 author document, not a running world nor a participant snapshot. */
@@ -8,16 +9,17 @@ export type CreateProjectDefinition = Readonly<{
   metadata:CreateProjectMetadata;
   scenario:CreativeScenarioV1;
   actionPolicy:CreateActionPolicyV1;
+  raceCourse?:RaceCourseDefinition;
 }>;
 
-function ownData(input:unknown, keys:readonly string[]):Record<string,unknown>|null {
+function ownData(input:unknown, keys:readonly string[],optional:readonly string[]=[]):Record<string,unknown>|null {
   if(!input||typeof input!=='object'||Array.isArray(input))return null;
   const proto=Object.getPrototypeOf(input);
   if(proto!==Object.prototype&&proto!==null)return null;
   const full=Reflect.ownKeys(input);
-  if(full.length!==keys.length||full.some(key=>typeof key!=='string'||!keys.includes(key)))return null;
+  if(full.some(key=>typeof key!=='string'||!keys.includes(key)&&!optional.includes(key)))return null;
   const out:Record<string,unknown>=Object.create(null);
-  for(const key of keys) {
+  for(const key of [...keys,...optional.filter(key=>Object.hasOwn(input,key))]) {
     const d=Object.getOwnPropertyDescriptor(input,key);
     if(!d?.enumerable||!Object.hasOwn(d,'value'))return null;
     out[key]=d.value;
@@ -28,7 +30,7 @@ const metadataKeys=['version','title','description','thumbnailKey','genre','minP
 
 export function parseCreateProjectDefinition(input:unknown):CreateProjectDefinition|null {
   try {
-    const src=ownData(input,['version','metadata','scenario','actionPolicy']);
+    const src=ownData(input,['version','metadata','scenario','actionPolicy'],['raceCourse']);
     if(!src||src.version!==2)return null;
     const metadata=parseCreateProjectMetadata(ownData(src.metadata,metadataKeys));
     const scenario=parseCreativeScenario(src.scenario);
@@ -39,7 +41,9 @@ export function parseCreateProjectDefinition(input:unknown):CreateProjectDefinit
     if(a.flight!==r.allowFlight||a.blockPlace!==(r.allowBuild!==false)||
       a.blockBreak!==(r.allowBreak!==false)||a.playerCombat!==(r.combat!=='off')||
       (a.friendlyFire&&!a.playerCombat)||(a.doubleJump&&!a.jump))return null;
-    return Object.freeze({version:2,metadata,scenario,actionPolicy});
+    const raceCourse=Object.hasOwn(src,'raceCourse')?parseRaceCourseDefinition(src.raceCourse):undefined;
+    if(raceCourse===null)return null;
+    return Object.freeze({version:2,metadata,scenario,actionPolicy,...(raceCourse?{raceCourse}:{})});
   } catch {
     return null;
   }

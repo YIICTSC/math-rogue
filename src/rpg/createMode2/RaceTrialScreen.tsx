@@ -3,21 +3,22 @@ import type {LanguageMode} from '../../types';
 import {copy} from '../town/catalog';
 import ProjectTrialPanel from './ProjectTrialPanel';
 import {RaceTrialHud} from './RaceTrialHud';
-import {createLocalRaceTrial,type LocalRaceTrial} from './raceTrial';
+import type {CreateModeTemplateV1} from './templateCatalog';
+import {createLocalGoalRaceTrial,createLocalRaceTrial,type LocalRaceTrial} from './raceTrial';
 
-export default function RaceTrialScreen({languageMode,onBack}:{languageMode:LanguageMode;onBack:()=>void}){
-  const title=copy({ja:'天空アスレチック',en:'Sky Athletics',hi:'てんくう アスレチック'},languageMode);
+export default function RaceTrialScreen({languageMode,onBack,course,titleOverride}:{languageMode:LanguageMode;onBack:()=>void;course?:CreateModeTemplateV1;titleOverride?:string}){
+  const title=titleOverride??copy({ja:'天空アスレチック',en:'Sky Athletics',hi:'てんくう アスレチック'},languageMode);
   const [attempt,setAttempt]=useState<LocalRaceTrial>();
   const [notice,setNotice]=useState('');
   const open=()=>{
-    const result=attempt?.restart()??createLocalRaceTrial();
+    const result=attempt?.restart()??(course?createLocalGoalRaceTrial(course):createLocalRaceTrial());
     if(result.ok===true){setNotice('');setAttempt(result.value);}
     else setNotice(copy({ja:'コースを開始できませんでした。',en:'Could not start this course.',hi:'コースを はじめられませんでした。'},languageMode));
   };
   const trial=useMemo(()=>attempt&&({world:attempt.world,submit:attempt.submit,canGather:false,canPlace:false}),[attempt]);
   if(!attempt||!trial)return <section className="creative-scenario-setup" aria-label={title}><div className="creative-scenario-header">
     <button type="button" onClick={onBack}>{copy({ja:'制作へ戻る',en:'Back to Create Mode',hi:'せいさくへ もどる'},languageMode)}</button>
-    <h1>{title}</h1><RaceTrialHud status="ready" checkpoint={0} checkpoints={2} elapsedMs={0} onStart={open} languageMode={languageMode}/>
+    <h1>{title}</h1><RaceTrialHud status="ready" checkpoint={0} checkpoints={course?.objective.kind==='goal-order'?course.objective.checkpoints.length:2} elapsedMs={0} onStart={open} languageMode={languageMode}/>
     {notice&&<p role="alert">{notice}</p>}
   </div></section>;
   // HUD reads the authoritative match on each renderer update rather than running a second clock.

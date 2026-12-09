@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
+const authored=process.env.RPG_QA_AUTHORED_RACE==='1';
 const output=process.env.RPG_SKY_RACE_QA||await mkdtemp(join(tmpdir(),'rpg-creative-foundation-'));
 await mkdir(output,{recursive:true});
 const vite=await createServer({appType:'custom',logLevel:'error',cacheDir:join(output,'vite'),
@@ -30,13 +31,27 @@ try{
 
    const b=(name,scope=page)=>scope.getByRole('button',{name,exact:true});
    await hit(b('クリエイトモード'));await hit(b('ゲームをつくる（β）'));
-   await hit(b('天空アスレチックを試す'));
+   if(authored){
+     await hit(b('天空サンプルを編集する'));
+     const editor=page.getByRole('region',{name:'一人用レースのコース編集'});
+     await editor.getByLabel('X',{exact:true}).fill('47.5');
+     await hit(b('座標で置く',editor));
+     await hit(b('変更を保存'));
+     await page.getByText('設定を保存しました。',{exact:true}).waitFor();
+     await editor.scrollIntoViewIfNeeded();
+     await page.screenshot({path:join(output,'course-editor-'+q.label+'.png')});
+     await page.reload({waitUntil:'domcontentloaded'});
+     await hit(b('クリエイトモード'));await hit(b('ゲームをつくる（β）'));
+     await page.getByText('自分の天空アスレチック',{exact:true}).waitFor();
+     await hit(b('試運転'));
+   }else await hit(b('天空アスレチックを試す'));
    await page.getByText('スタートの準備',{exact:true}).waitFor();
    await hit(b('スタート'));
    const trial=page.getByRole('region',{name:'ローカル試運転'});
    await trial.waitFor();await hit(b('2D',trial));
    const coordinates=()=>trial.evaluate(el=>({x:Number(el.dataset.playerX),y:Number(el.dataset.playerY),z:Number(el.dataset.playerZ)}));
    const start=await coordinates();
+   assert.equal(start.x,authored?47.5:46.5);
    assert.equal(await trial.getByRole('button',{name:'置く',exact:true}).count(),0);
    if(touch){
      await hit(b('ジャンプ',trial));

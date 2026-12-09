@@ -21,5 +21,17 @@ try {
  assert.equal(two.scenario.world.edits[0].block,'plank');
  assert.equal(project.scenario.world.edits[0].block,'plank');
  assert.equal(JSON.stringify(source),original);
+ const course={start:{x:10.5,y:2,z:10.5},checkpoints:[{x:14.5,y:2,z:10.5},{x:20.5,y:2,z:10.5}],goal:null};
+ const race=parse({...project,raceCourse:course});
+ assert.deepEqual(race.raceCourse, course);
+ assert.deepEqual(clone(JSON.parse(JSON.stringify(race))),race);
+ course.checkpoints.reverse();
+ assert.equal(race.raceCourse.checkpoints[0].x,14.5);
+ assert.equal(parse({...project,raceCourse:{...course,goal:{x:12,y:2,z:10.5}}}),null);
+ assert.equal(parse({...project,raceCourse:{...course,checkpoints:new Array(13).fill(course.start)}}),null);
+ assert.equal(parse({...project,raceCourse:{...course,checkpoints:Array(1)}}),null);
+ assert.equal(parse({...project,raceCourse:{...course,get start(){throw Error('must not invoke')}}}),null);
+ assert.equal(parse({...project,raceCourse:undefined}),null);
+ console.log('PASS ordered race markers, partial drafts and invalid marker data');
  console.log('PASS v1 import, v2 round trip, permission conflicts, private fields and isolated copies');
 } finally {await server.close();}

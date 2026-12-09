@@ -1,3 +1,5 @@
+import {deriveAuthoredGoalRaceTemplate} from './createMode2/authoredRace';
+import {createModeTemplate,type CreateModeTemplateV1} from './createMode2/templateCatalog';
 import {createLocalProjectTrial,type ProjectTrial} from './createMode2/projectTrial';
 import ProjectFoundationPanel from './createMode2/ProjectFoundationPanel';
 import {importLegacyCreativeProject,type CreateProjectDefinition} from './createMode2/projectDefinition';
@@ -46,7 +48,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
   const [foundationLibrary,setFoundationLibrary]=useState(false);
-  const [foundationRace,setFoundationRace]=useState(false);
+  const [foundationRace,setFoundationRace]=useState<true|CreateModeTemplateV1>();
   const [foundationTrial,setFoundationTrial]=useState<{title:string;trial:ProjectTrial}>();
   const [foundationEditor,setFoundationEditor]=useState<{definition:CreateProjectDefinition;id?:string;revision?:number}>();
 
@@ -87,6 +89,14 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     return result.ok;
   };
   const startFoundationTrial=(definition:CreateProjectDefinition)=>{
+    if(definition.metadata.genre==='race'&&definition.raceCourse){
+      const race=deriveAuthoredGoalRaceTemplate(definition);
+      if(race.ok===true){setWorkshopStatus('');setFoundationRace(race.template);return;}
+      setWorkshopStatus(race.reason==='unsupported'
+        ?L('レースの試運転は1人用です。対戦や制限時間を使わない設定にしてください。','Solo race trials require one player and no combat or time limit.','ひとり・たいせんなし・じかんせいげんなし に してね。')
+        :L('スタート・1個以上のチェックポイント・ゴールを離れた場所に配置して保存してください。','Save a start, at least one checkpoint, and a finish with space between them.','スタート・1こいじょうの ポイント・ゴールを はなして おいて ほぞんしてね。'));
+      return;
+    }
     const result=createLocalProjectTrial(definition);
     if(result.ok===true){setWorkshopStatus('');setFoundationTrial({title:definition.metadata.title,trial:result.value});}
     else setWorkshopStatus(result.reason==='unsupported'
@@ -102,6 +112,17 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     setWorkshopStatus('');
     setFoundationEditor({definition:{...definition,actionPolicy:{...definition.actionPolicy,actions:{...definition.actionPolicy.actions,itemGather:true}}}});
   };
+  const startFoundationRaceSample=()=>{
+    const sample=createModeTemplate('sky-athletics');
+    if(!sample)return;
+    const definition=importLegacyCreativeProject(sample.scenario,L('自分の天空アスレチック','My Sky Athletics','じぶんの てんくう アスレチック'));
+    if(!definition)return;
+    const start=sample.objects.find(object=>object.kind==='spawn')?.at??null;
+    const goal=sample.objects.find(object=>object.kind==='goal')?.at??null;
+    const checkpoints=sample.objects.filter(object=>object.kind==='checkpoint').map(object=>object.at);
+    setWorkshopStatus('');
+    setFoundationEditor({definition:{...definition,raceCourse:{start,goal,checkpoints}}});
+  };
   const startFoundationImport=async()=>{
     try{
       const source=readCreativeScenarioSource(await readWorldSave('creative'));
@@ -113,7 +134,9 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     setWorkshopStatus(L('自由クリエイトの保存を取り込めませんでした。','The Free Create save could not be imported.','じゆうクリエイトの ほぞんを うつせませんでした。'));
   };
   if(workshop&&foundationRace)return <Suspense fallback={<p role="status">{L('コースを準備中…','Preparing course…','コースを じゅんびちゅう…')}</p>}>
-    <RaceTrialScreen languageMode={languageMode} onBack={()=>{setFoundationRace(false);setFoundationLibrary(true);}}/>
+    <RaceTrialScreen languageMode={languageMode} course={foundationRace===true?undefined:foundationRace}
+      titleOverride={foundationRace===true?undefined:L(foundationRace.title.ja,foundationRace.title.en,foundationRace.title.hi)}
+      onBack={()=>{setFoundationRace(undefined);setFoundationLibrary(true);}}/>
   </Suspense>;
   if(workshop&&foundationTrial)return <Suspense fallback={<p role="status">{L('試運転を準備中…','Preparing trial…','じゅんびちゅう…')}</p>}>
      <ProjectTrialPanel title={foundationTrial.title} trial={foundationTrial.trial} languageMode={languageMode}
@@ -133,6 +156,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
       <p>{L('このβ版は、1人で建築・採取と天空アスレチックを試せます。オンライン開催は準備中です。','Try building, gathering and Sky Athletics on your own. Online hosting is not yet available here.','ひとりで けんちく・さいしゅと てんくう アスレチックを ためせます。みんなで あそぶ へやは じゅんびちゅうです。')}</p>
       <button onClick={startFoundationSample}>{L('建築サンプルから作る','Use the building sample','けんちくの みほんから つくる')}</button>
       <button onClick={()=>setFoundationRace(true)}>{L('天空アスレチックを試す','Try Sky Athletics','てんくう アスレチックを ためす')}</button>
+      <button onClick={startFoundationRaceSample}>{L('天空サンプルを編集する','Edit the Sky Athletics sample','てんくうの みほんを へんしゅう')}</button>
       <button disabled={!creative||creativeLoading} onClick={()=>void startFoundationImport()}>{L('保存済みワールドをコピー','Copy a saved world','ほぞんした ワールドを うつす')}</button>
       {!foundationProjects?.ok?<p role="alert">{L('プロジェクトを読み込めませんでした。','Could not load projects.','プロジェクトを よみこめませんでした。')}</p>:
         <ul className="creative-projects">{foundationProjects.value.map(project=><li className="creative-scenario-source" key={project.id}><strong>{project.definition.metadata.title}</strong>

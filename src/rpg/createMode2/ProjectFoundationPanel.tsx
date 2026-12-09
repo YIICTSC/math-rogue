@@ -2,6 +2,8 @@ import {useState,type FormEvent} from 'react';
 import {CREATE_ACTION_IDS,createActionPolicy,type CreateActionId,type CreateActionPolicyV1} from './actionPolicy';
 import {CREATE_PROJECT_GENRES} from './projectMetadata';
 import {parseCreateProjectDefinition,type CreateProjectDefinition} from './projectDefinition';
+import {RaceCourseEditor} from './RaceCourseEditor';
+import {parseRaceCourseDefinition,type RaceCourseDefinition} from './raceCourseDefinition';
 import type {LanguageMode} from '../../types';
 import {copy} from '../town/catalog';
 import './projectFoundationPanel.css';
@@ -28,6 +30,8 @@ type Props={initial:CreateProjectDefinition;languageMode:LanguageMode;onSave:(ne
 
 export default function ProjectFoundationPanel({initial,languageMode,onSave,onBack}:Props){
   const L=(ja:string,en:string,hi:string)=>copy({ja,en,hi},languageMode);
+  const [course,setCourse]=useState<RaceCourseDefinition>(initial.raceCourse??{start:null,checkpoints:[],goal:null});
+  const [courseError,setCourseError]=useState(false);
   const [metadata,setMetadata]=useState(initial.metadata);
   const [policy,setPolicy]=useState<CreateActionPolicyV1>(initial.actionPolicy);
   const [combat,setCombat]=useState(initial.scenario.rules.combat==='last-standing'?'last-standing':'pvp');
@@ -40,7 +44,11 @@ export default function ProjectFoundationPanel({initial,languageMode,onSave,onBa
   };
   const save=(e:FormEvent)=>{
     e.preventDefault();
-    const next=parseCreateProjectDefinition({version:2,metadata,actionPolicy:policy,scenario:{
+    const hasCourse=metadata.genre==='race'||initial.raceCourse!==undefined;
+    const parsedCourse=hasCourse?parseRaceCourseDefinition(course):undefined;
+    setCourseError(parsedCourse===null);
+    if(parsedCourse===null){setMessage('idle');return;}
+    const next=parseCreateProjectDefinition({...initial,...(parsedCourse?{raceCourse:parsedCourse}:{}),metadata,actionPolicy:policy,scenario:{
       ...initial.scenario,rules:{...initial.scenario.rules,allowFlight:a.flight,allowBuild:a.blockPlace,
         allowBreak:a.blockBreak,combat:a.playerCombat?combat:'off'},
     }});
@@ -63,6 +71,9 @@ export default function ProjectFoundationPanel({initial,languageMode,onSave,onBa
         {CREATE_ACTION_IDS.map(id=><label key={id}><input type="checkbox" checked={a[id]} disabled={!betaActions.has(id)&&!a[id]} onChange={e=>toggle(id,e.currentTarget.checked)}/>{L(...names[id])}</label>)}
         {a.playerCombat&&<label>{L('対戦方式','Combat mode','たいせんの ルール')}<select value={combat} onChange={e=>setCombat(e.currentTarget.value as typeof combat)}><option value="pvp">{L('対戦','Player combat','たいせん')}</option><option value="last-standing">{L('最後の1人まで','Last player standing','さいごの ひとりまで')}</option></select></label>}
       </fieldset>
+      {metadata.genre==='race'&&<RaceCourseEditor value={course} languageMode={languageMode}
+        onChange={next=>{setCourse(next);setCourseError(false);setMessage('idle');}}
+        errors={courseError?[L('島の範囲外の地点があります。座標を確認してください。','A marker is outside the world. Check its coordinates.','ワールドの そとに めじるしが あるよ。ばしょを たしかめてね。')]:[]}/>}
       <div className="create-foundation-footer"><button type="submit">{L('変更を保存','Save settings','へんこうを ほぞん')}</button>
         {message==='saved'&&<p role="status">{L('設定を保存しました。','Settings saved.','ほぞん しました。')}</p>}
         {message==='invalid'&&<p role="alert">{L('ゲーム名と人数、ルールの設定を確認してください。','Check the title, player counts, and rules.','なまえ、にんずう、ルールを たしかめてね。')}</p>}
