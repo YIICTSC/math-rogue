@@ -96,10 +96,20 @@ try {
   await late.page.goto(url+'?rpgRoom='+code);
   await late.page.getByLabel('参加名',{exact:true}).fill('あとから参加');
   await late.hit(late.b('参加する'));
-  await late.page.waitForFunction(()=>document.querySelector('.rpg-room-code')===null&&
-    (document.body.innerText.includes('受付')||document.body.innerText.includes('満員')||document.body.innerText.includes('開始済')));
+  await late.page.getByText('この建築ワールドは新しく参加できません。',{exact:true}).waitFor();
+  assert.equal(await late.page.locator('.rpg-room-code').count(),0);
   assert.equal((await read(h)).seats.players,2);
   await h.screenshot({path:join(output,'published-build-playing.png')});
+  const guestId=await g.evaluate(()=>window.publishedRoom.selfId);
+  await g.evaluate(()=>window.publishedRoom.connections.get('host').peerConnection.close());
+  await g.waitForFunction(id=>{
+   const room=window.publishedRoom, p=room?.world?.players[id];
+   return room?.selfId===id&&room?.connections.get('host')?.open&&p?.life?.bag?.stone===1;
+  },guestId);
+  assert.equal((await read(h)).seats.players,2);
+  assert.equal((await read(g)).stock,8);
+  assert.equal(await g.evaluate(()=>window.publishedRoom.world.voxels.edits['16,2,12']),'plank');
+  console.log('PASS: automatic guest reconnect preserves identity, inventory and shared blocks');
   console.log('PASS: saved project through title and waiting room, 2-seat readiness, real break/place sync, fixed starter stock, originals unchanged and late join blocked.');
  }catch(error){
   for(const [kind,client] of [['host',host],['guest',guest],['late',late]]){
