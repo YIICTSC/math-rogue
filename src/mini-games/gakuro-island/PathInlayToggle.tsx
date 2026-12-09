@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react';
+import {designSize} from './islandDesignCanvasData';
 import {pathInlayCanvas} from './islandPathInlayCanvas';
 
 type Props={pixels?:string;enabled:boolean;onChange:()=>void;lang:0|1|2;blocked?:boolean};
@@ -10,10 +11,10 @@ export function PathInlayToggle({pixels,enabled,onChange,lang,blocked=false}:Pro
   if(!pixels||!canvas.current)return;
   const source=pathInlayCanvas(pixels),ctx=canvas.current.getContext('2d');
   if(!source||!ctx)return;
-  ctx.clearRect(0,0,32,32);ctx.drawImage(source,0,0);
+  ctx.clearRect(0,0,source.width,source.height);ctx.drawImage(source,0,0);
  },[pixels]);
  return <div className="island-path-design-choice">
-  {pixels&&<canvas width={32} height={32} ref={canvas} aria-hidden="true"/>}
+  {pixels&&<canvas width={designSize(pixels)} height={designSize(pixels)} ref={canvas} aria-hidden="true"/>}
   <div>
    <button type="button" data-path-use-design aria-pressed={enabled&&Boolean(pixels)}
     disabled={blocked||!pixels} onClick={onChange}>{L('マイデザインを重ねる','Overlay My Design','まいでざいんを かさねる')}</button>

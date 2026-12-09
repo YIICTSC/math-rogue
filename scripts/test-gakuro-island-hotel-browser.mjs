@@ -26,7 +26,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  for(const q of spec){
-  if(process.env.HOTEL_CASE&&process.env.HOTEL_CASE!==q.lang)continue;
+  if(process.env.HOTEL_CASE&&!process.env.HOTEL_CASE.split(',').includes(q.lang))continue;
   const context=await browser.newContext({reducedMotion:'reduce',locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.w,height:q.h},hasTouch:q.touch});
   try{
    const hero='magic-minato',wear='petal',id='facility-resort';
@@ -131,14 +131,30 @@ try{
    const guestroom=hotel.locator('[data-hotel-guestroom=sea]');
    await guestroom.and(hotel.locator('[data-hotel-renderer='+(process.env.CIVIC_FALLBACK==='1'?'map':'webgl')+']')).waitFor();
    if(process.env.CIVIC_FALLBACK!=='1')await guestroom.and(hotel.locator('[data-hotel-hero=model]')).waitFor();
+   const roomStop=await armCivicStop(page,{attr:'data-hotel-point',x:3.12,z:3,dx:1,dz:0,key:'KeyD',tolerance:.1,touch:q.touch,axisTolerance:.22});
+   if(q.touch){
+    const b=await guestroom.locator('.island-stick').boundingBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
+    const c=await context.newCDPSession(page);
+    try{
+     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
+     await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+29,y:cy,id:1}]});
+     await roomStop();
+    }finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+   }else{
+    await page.keyboard.down('KeyD');try{await roomStop();}finally{await page.keyboard.up('KeyD');}
+   }
+   await tap('[data-hotel-inspect]');await guestroom.locator('[data-hotel-inspection]').waitFor();
    await shot('hotel-room');
    await tap('[data-hotel-room-back]');
    if(q.lang==='ja'){
     await tap('[data-hotel-tab="1"]');await tap('[data-hotel-service="0"]');
     assert.equal((await save()).hotel.care.guests[0].state,'prepared');
     await steer(3,2,0,-1,'KeyW');await room.and(page.locator('[data-resort-station="1"]')).waitFor();
+    await hit('[data-island-service-interact]');
     assert.equal(await room.locator('[data-hotel-tour-complete]').count(),0);
+    await hit('[data-island-service-close]');
     await steer(1,2,-1,0,'KeyA');await room.and(page.locator('[data-resort-station="0"]')).waitFor();
+    await hit('[data-island-service-interact]');
     await hit('[data-hotel-tour-complete="0"]');await room.locator('[data-hotel-tour-result=done]').waitFor();
     const after=await save();
     assert.equal(after.hotel.care.guests[0].state,'completed');

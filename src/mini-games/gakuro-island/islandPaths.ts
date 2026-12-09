@@ -1,4 +1,4 @@
-import {findPathInlay,MAX_PATH_INLAY_DESIGNS,replacePathInlay,validPathInlay,withPathInlays} from './islandPathInlays';
+import {canAddPathInlay,findPathInlay,replacePathInlay,validPathInlay,withPathInlays} from './islandPathInlays';
 import {hasConsultationPath} from './islandConsultationData';
 import {isIslandChannelTile} from './islandChannel';
 import {getIslandTraversal} from './islandBridgeTopology';
@@ -52,7 +52,7 @@ export function previewIslandPath(state:IslandState,position:IslandPoint,style:s
     const inlay=findPathInlay(state.pathInlays,id);
     return {code:'already-paved',path:{...position,id,style:existing,...(inlay?{design:inlay}:{})}};
   }
-  if(design&&(state.pathInlays?.length??0)>=MAX_PATH_INLAY_DESIGNS&&!state.pathInlays?.some(entry=>entry.pixels===design))return {code:'design-limit',path};
+  if(design&&!canAddPathInlay(state.pathInlays,path.id,design))return {code:'design-limit',path};
   const {material}=PATH_STYLES[nextStyle];
   if(material&&state.inventory[material]<1)return {code:'no-material',path};
   if(state.energy<ENERGY_PER_ACTION)return {code:'need-energy',path};
