@@ -63,3 +63,10 @@
 
 - `node scripts/test-gakuro-island-shared-survey.mjs`：承認前は不可、別の道具、操作再送・保存失敗、4人で同じ場所の採集が1回だけ、全3コースの完了とサーバー再起動復元。
 - `ISLAND_VISIT_TLS_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：日本語PCと英語縦タッチで手がかり探し、虫取りと宝探しを分担。再接続・再開後も保持し、両者の個人セーブは変わらない。
+
+## 共同練習広場：風景アルバム
+
+既に見学が許可された地形を、小さな立体風の風景として切り取り、昼・夕焼け・月夜から選んで共有できる。共有するのは構図と光の設定のみ。参加者双方で同じ見学地形から画像を描画し、個人の主人公、名前、持ち物や端末の写真・画像は共有しない。アルバムは6枚まで。参加者は表示中の風景をPNGで自分の端末に保存でき、ホストは確認後にアルバムから取り消せる（すでに端末に保存された画像には影響しない）。練習広場の再開で共有写真を復元する。本編のキャラクターと撮る自由カメラではない。
+
+- `node scripts/test-gakuro-island-shared-album.mjs`：承認、送信できるフレームの範囲、保存失敗、残り1枠の同時撮影、ホストの削除権限、再起動と永続的な取り消し。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_ALBUM_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで構図と光を変え、二つの端末で表示するPNGが一致し、ローカル保存・再接続・再開・取り消しが動作することを確認する。

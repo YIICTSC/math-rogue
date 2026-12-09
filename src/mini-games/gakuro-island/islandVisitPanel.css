@@ -43,3 +43,18 @@
 .island-visit-survey footer{padding:.5rem .55rem;margin-top:.5rem;background:#e1eecb;border-radius:9px;min-height:37px}
 .island-visit-survey output{font-family:inherit;letter-spacing:normal}
 .island-visit-survey button:focus-visible{outline:3px solid #426629;outline-offset:2px}
+.island-visit-album{margin:.8rem 0;padding:.72rem;background:#f3edf7;border:1px solid #b9a0c9;border-radius:12px;color:#382d43}
+.island-visit-album h3{margin:0;font-size:1.08rem}
+.island-visit-album header{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+.island-visit-album p{margin:.45rem 0}
+.island-visit-album figure{margin:.5rem 0;background:#fff;padding:.34rem;border-radius:10px;color:#382d43}
+.island-visit-album canvas{display:block;width:100%;height:auto;border-radius:6px}
+.island-visit-album figure canvas{max-height:36dvh;object-fit:contain;background:#dfd8e6}
+.island-visit-album figcaption{text-align:center;padding:.25rem}
+.island-visit-camera-controls{display:flex;gap:.32rem;align-items:center;flex-wrap:wrap}
+.island-visit-camera-controls fieldset{border:0;padding:0;margin:0;display:flex;gap:.24rem;flex-wrap:wrap;min-width:0}
+.island-visit-camera-controls [data-visit-camera-move]{min-width:44px;padding-inline:.3rem}
+.island-visit-camera-controls .island-visit-shutter{background:#635179;color:#fff;margin-top:.42rem}
+.island-visit-album button[aria-pressed=true]{outline:2px solid #694a88;outline-offset:-3px;background:#f8e7ff}
+.island-visit-camera-thumbs{margin-top:.55rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:.35rem}
+.island-visit-camera-thumbs button{padding:.18rem}

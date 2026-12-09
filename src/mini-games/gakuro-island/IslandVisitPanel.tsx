@@ -6,6 +6,8 @@ import {GARDEN_PROOF,nextGardenAction,readGardenView,type GardenView} from './is
 import {canCookSupper,nextFishingAction,readSupperView,SUPPER_LIMIT,type SupperAction,type SupperView} from './islandSharedSupper';
 import {readSurveyView,type SurveyAction,type SurveyView} from './islandSharedSurvey';
 import {IslandSurveyPanel} from './IslandSurveyPanel';
+import {readAlbumView,type AlbumFrame,type AlbumView} from './islandVisitAlbumState';
+import {IslandVisitAlbum} from './IslandVisitAlbum';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -44,7 +46,9 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const [gifts,setGifts]=useState<GiftView|null>(null),[giftFailed,setGiftFailed]=useState(false);
  const [supper,setSupper]=useState<SupperView|null>(null),[supperPending,setSupperPending]=useState(false),[supperResult,setSupperResult]=useState('');
  const [survey,setSurvey]=useState<SurveyView|null>(null),[surveyPending,setSurveyPending]=useState(false),[surveyResult,setSurveyResult]=useState('');
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');};
+ const [album,setAlbum]=useState<AlbumView|null>(null),[albumPending,setAlbumPending]=useState(false),[albumResult,setAlbumResult]=useState('');
+ const geometry=useRef<IslandVisitPreview|null>(null);
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -74,7 +78,7 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    }
    if(d.type==='roster'&&key.current?.role==='host'&&Array.isArray(d.guests))setRoster(d.guests.filter((x):x is Seat=>!!x&&Number.isSafeInteger(x.id)&&typeof x.approved==='boolean'&&typeof x.connected==='boolean').slice(0,3));
    if(d.type==='view'&&key.current?.role==='guest'){
-    const next=readIslandVisitWire(d.map);setMap(next);setState(next?'view':'denied');
+    const next=readIslandVisitWire(d.map);geometry.current=next;setMap(next);setState(next?'view':'denied');
    }
    if((d.type==='waiting'||d.type==='paused')&&key.current?.role==='guest'){setMap(null);clearGarden();setState(d.type);}
    if(d.type==='garden'&&key.current){const next=readGardenView(d.board);if(next)setGarden(current=>!current||next.rev>=current.rev?next:current);}
@@ -82,6 +86,11 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    if(d.type==='supper-result'&&typeof d.result==='string'){setSupperPending(false);setSupperResult(d.result);}
    if(d.type==='survey'&&key.current){const next=readSurveyView(d.board);if(next)setSurvey(current=>!current||next.rev>=current.rev?next:current);}
    if(d.type==='survey-result'&&typeof d.result==='string'){setSurveyPending(false);setSurveyResult(d.result);}
+   if(d.type==='album-map'&&key.current?.role==='host'){const next=readIslandVisitWire(d.map);geometry.current=next;setMap(next);}
+   if(d.type==='album'&&key.current&&geometry.current){
+    const next=readAlbumView(d.album,geometry.current);if(next)setAlbum(current=>!current||next.rev>=current.rev?next:current);
+   }
+   if(d.type==='album-result'&&typeof d.result==='string'){setAlbumPending(false);setAlbumResult(d.result);}
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -106,6 +115,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  function actSurvey(action:SurveyAction,spot?:number){
   if(!survey||surveyPending||!globalThis.crypto?.randomUUID)return;
   setSurveyPending(true);setSurveyResult('');send({type:'survey-act',command:{id:crypto.randomUUID(),rev:survey.rev,action,spot}});
+ }
+ function actAlbum(action:'take'|'remove',args:{frame:AlbumFrame}|{photo:number}){
+  if(!album||albumPending||!globalThis.crypto?.randomUUID)return;
+  setAlbumPending(true);setAlbumResult('');send({type:'album-act',command:{id:crypto.randomUUID(),rev:album.rev,action,...args}});
  }
  const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
  const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
@@ -178,6 +191,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    {supper.rev===SUPPER_LIMIT&&<p role="status">{L('この試遊の作業上限に達しました。','This trial reached its action limit.','この おためしで できる さぎょうの かずに たっしました。')}</p>}
   </section>}
   {survey&&(state==='host'||state==='view')&&<IslandSurveyPanel board={survey} lang={lang} pending={surveyPending} result={surveyResult} act={actSurvey}/>}
+  {album&&map&&(state==='host'||state==='view')&&<IslandVisitAlbum map={map} album={album} host={state==='host'} lang={lang}
+   pending={albumPending} result={albumResult} take={frame=>actAlbum('take',{frame})} remove={photo=>actAlbum('remove',{photo})}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
    <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>
    <p>{L('この部屋だけで使う贈りものです。受け取るまでは、相手には渡りません。','These gifts belong to this room only. They transfer only after the recipient accepts.','この へやだけの おくりものです。あいてが うけとると わたります。')}</p>
