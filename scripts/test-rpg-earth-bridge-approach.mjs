@@ -61,6 +61,8 @@ try{
  }
  const get=(c,x,z)=>{const i=atlas.earthChunkAt(x,z).index;return {h:c.heights[i],d:c.deck[i],w:c.water[i],cover:c.cover[i],rail:c.track[i]};};
  const newChunks=await Promise.all([0,1,2,3].map(x=>gen(x)));
+ assert(newChunks.every(c=>!c.roadBelow||c.roadBelow.every(y=>y===raster.MISSING_HEIGHT)),
+   'One continuous road meeting its bridge at shared endpoints is not an underpass');
  const reordered=await Promise.all([3,2,1,0].map(x=>gen(x)));
  assert.deepEqual(newChunks,reordered.reverse(),'Result independent of the chunk loading order');
  const oldChunks=await Promise.all([0,1,2,3].map(x=>gen(x,fixture,{project:{...project,designVersion:undefined}})));

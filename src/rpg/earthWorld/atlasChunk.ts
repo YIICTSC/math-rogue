@@ -223,6 +223,11 @@ export async function generateEarthChunk(
   const expressApproaches=gradeAware?earthExpresswayApproaches(shapes):new Map();
   const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
   const roadOwner = approaches.length||profiles.length||continuous.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
+  // Buffers of connected segments overlap around their shared endpoint.
+  // They are one roadway, not independent upper and lower traffic lanes.
+  const gradeOwner=gradeAware?(roadOwner??new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS)):undefined;
+  const sameEndpoint=(a:EarthPoint,b:EarthPoint)=>Math.abs(a.x-b.x)<.05&&Math.abs(a.z-b.z)<.05;
+
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
@@ -258,12 +263,14 @@ export async function generateEarthChunk(
         const was=chunk.deck[i];
         const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
         // Preserve a real mapped lower road; never invent a street under an empty span.
-        if(gradeAware&&!foot&&!rail&&deck>=ground&&was!==MISSING_HEIGHT&&was>=ground&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
+        const owner=gradeOwner?.[i];
+        const connected=owner?.kind==='road'&&[shape.a,shape.b].some(a=>sameEndpoint(a,owner.a)||sameEndpoint(a,owner.b));
+        if(gradeAware&&!connected&&!foot&&!rail&&deck>=ground&&was!==MISSING_HEIGHT&&was>=ground&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
           if(deck<was){storeBelow(i,deck);continue;}
           if(lowerRoad){storeBelow(i,was);}
         }else if (priority < priorities[i]) continue;
         priorities[i] = priority;
-        if (roadOwner) roadOwner[i] = shape;
+        if (gradeOwner) gradeOwner[i] = shape;
         chunk.deck[i]=deck;
         chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
           project.designVersion===1 ? EarthCover[project.quality==='light'?'road':earthRoadDetail(shape.tags,width,distance,side,direction?x:z)] :
