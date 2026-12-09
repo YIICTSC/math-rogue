@@ -5,6 +5,7 @@ import './islandCreativeStudio.css';
 
 type Lang=0|1|2;
 const WorkshopPreview=lazy(()=>import('./IslandCreativeStudioPreview'));
+const WorkshopCoedit=lazy(()=>import('./IslandCreativeStudioCoedit'));
 const labels={
  water:['水面','Water','みず'],grass:['草地','Grass','くさ'],sand:['砂浜','Sand','すな'],path:['小道','Path','こみち'],hill:['高台','Hill','たかだい'],bridge:['橋','Bridge','はし'],
  none:['回収','Remove','かいしゅう'],house:['家','House','いえ'],shop:['商店','Shop','おみせ'],museum:['博物館','Museum','はくぶつかん'],bench:['ベンチ','Bench','ベンチ'],
@@ -66,7 +67,8 @@ export function WorkshopMap({island,cursor,selection,onStart,onMove,onEnd,onKey}
 export function IslandCreativeStudio({lang,onClose}:{lang:Lang;onClose:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],t=(v:keyof typeof labels)=>labels[v][lang];
  const [loaded,setLoaded]=useState(load),[save,setSave]=useState(loaded.save);
- const [tab,setTab]=useState<'islands'|'build'|'exchange'|'preview'>(save?.selected?'build':'islands');
+ const [tab,setTab]=useState<'islands'|'build'|'exchange'|'preview'|'coedit'>(save?.selected?'build':'islands');
+ const [startedCoedit,setStartedCoedit]=useState(false);
  const [name,setName]=useState(''),[size,setSize]=useState<Island['size']>(16),[notice,setNotice]=useState('');
  const [tool,setTool]=useState<'terrain'|'objects'|'area'|'paste'>('terrain');
  const [ground,setGround]=useState<Tile['ground']>('grass'),[object,setObject]=useState<Tile['prop']>('house');
@@ -167,6 +169,7 @@ export function IslandCreativeStudio({lang,onClose}:{lang:Lang;onClose:()=>void}
    <button data-workshop-build disabled={!island} aria-pressed={tab==='build'} onClick={()=>setTab('build')}>{L('島を編集','Edit island','しまを へんしゅう')}</button>
    {island&&tab!=='preview'&&<button data-workshop-preview onClick={()=>setTab('preview')}>{L('3Dで歩いて見る','Walk around in 3D','3Dで あるいて みる')}</button>}
    <button data-workshop-exchange disabled={!save} aria-pressed={tab==='exchange'} onClick={()=>setTab('exchange')}>{L('島案を渡す','Exchange plans','あんを わたす')}</button>
+   <button data-workshop-coedit aria-pressed={tab==='coedit'} disabled={!save} onClick={()=>{setStartedCoedit(true);setTab('coedit');}}>{L('共同制作','Build together','きょうどう せいさく')}</button>
    <button data-workshop-save disabled={!save||!dirty} onClick={persist}>{L('アトリエを保存','Save workshop','アトリエを ほぞん')}</button>
    <button onClick={()=>dirty?setConfirm('reload'):reload()}>{L('読み直す','Reload save','よみなおす')}</button>
   </div>
@@ -205,6 +208,10 @@ export function IslandCreativeStudio({lang,onClose}:{lang:Lang;onClose:()=>void}
      <button data-workshop-redo disabled={!history.future.length} onClick={()=>undo(true)}>{L('やり直す','Redo','やりなおす')}</button></div>
    </aside>
   </div>}
+  {startedCoedit&&save&&<div hidden={tab!=='coedit'} inert={Boolean(confirm)}><Suspense fallback={<p role="status">{L('接続画面を準備中…','Preparing invitations…','しょうたいの がめんを じゅんびちゅう…')}</p>}>
+    <WorkshopCoedit lang={lang} island={island} Map={WorkshopMap} labels={t} canCopy={save.islands.length<ISLAND_LIMIT}
+      onCopy={(result,name)=>{const next=forkIsland(save,result,name);if(next!==save){choose(next);setNotice(L('別の島に複製しました。残すにはアトリエを保存してください。','Copied as a separate island. Save the workshop to keep it.','べつの しまに うつしたよ。のこすには ほぞんしてね。'));}}}/>
+  </Suspense></div>}
   {tab==='preview'&&island&&<div inert={Boolean(confirm)}><Suspense fallback={<p role="status">{L('3Dの島を準備中…','Loading the 3D island…','3Dの しまの じゅんびちゅう…')}</p>}><WorkshopPreview key={island.id} island={island} lang={lang} onBack={()=>setTab('build')}/></Suspense></div>}
   {tab==='exchange'&&save&&<section className="workshop-exchange" inert={Boolean(confirm)}>
    <h3>{L('島案ファイルの受け渡し','Exchange island plans','あんの やりとり')}</h3>
