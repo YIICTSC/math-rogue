@@ -78,6 +78,12 @@ try {
   assert.match(updated,/lab\.select\("yellowwool"\)/);
   assert.match(updated,/lab\.message\("bluewool"\)/);
   assert.equal(runBlocks.inputs.A0.block.type,'lab_text','migration does not change the saved input object');
+  const materialDoc=Projects.newLabProject('素材の保存テスト',Blockly.serialization.workspaces.save(editor));
+  Projects.saveLabProjects([materialDoc]);
+  const restoredMaterial=Projects.readLabProjects()[0];
+  Blockly.serialization.workspaces.load(restoredMaterial.workspace,reopened);
+  assert.match(Text.labTextCode(Blocks.workspaceProgram(reopened),'javascript'),/lab\.select\("yellowwool"\)/);
+
 
   editor.dispose();
   reopened.dispose();

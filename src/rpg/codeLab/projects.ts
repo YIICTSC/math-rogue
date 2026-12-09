@@ -26,7 +26,7 @@ export interface LabPortfolio {
   projects:LabProject[];
   passed:string[];
 }
-const supported = new Set(['number','text','direction','boolean','null','set','get','function','if','repeat','while','until','forever','range','each','return','break','continue']);
+const supported = new Set(['number','text','build_material','stock_material','direction','boolean','null','set','get','function','if','repeat','while','until','forever','range','each','return','break','continue']);
 function workspaceData(raw:unknown):WorkspaceData {
   let remaining=10_000;
   function clean(value:unknown,depth:number):unknown {
