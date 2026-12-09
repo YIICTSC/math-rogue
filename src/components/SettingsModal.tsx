@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings, X, Volume2, Monitor, Wifi, Download } from 'lucide-react';
+import { Settings, X, Volume2, Monitor, Wifi, Download, ExternalLink } from 'lucide-react';
 import { LanguageMode } from '../types';
 import { trans } from '../utils/textUtils';
 import { AndroidAssetPackManager } from './AndroidAssetPackManager';
@@ -54,6 +54,13 @@ type Props = {
   visualTheme?: VisualThemeId;
   battleUiOrientation?: 'portrait' | 'landscape';
   languageMode: LanguageMode;
+};
+
+const BUG_REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfzUIQqGhhrD9HpquBPYqc0J9KKevCB_nfVaSqgxiGxyS-X3g/viewform';
+const BUG_REPORT_COPY = {
+  JAPANESE: {label: 'バグ報告フォーム', detail: '不具合や改善点を報告する（Googleフォーム）'},
+  HIRAGANA: {label: 'バグほうこくフォーム', detail: 'ふぐあいや かいぜんてんを おくる（Googleフォーム）'},
+  ENGLISH: {label: 'Bug report form', detail: 'Report a bug or suggest an improvement (Google Forms)'},
 };
 
 const tabs: Array<{ key: SettingsTab; label: string; icon: React.ReactNode }> = [
@@ -120,6 +127,7 @@ const SettingsModal: React.FC<Props> = ({
   const battleUiSettingsKey = battleUiOrientation === 'landscape' ? 'battleUiLandscape' : 'battleUiPortrait';
   const activeBattleUi = settings[battleUiSettingsKey] || settings.battleUi;
   const updateBattleUi = (next: BattleUiSettings) => onChange(battleUiSettingsKey, next);
+  const bugReport = BUG_REPORT_COPY[languageMode] ?? BUG_REPORT_COPY.JAPANESE;
 
   return (
     <div data-gamepad-modal data-gamepad-initial-scope={`settings-${tab}`} className="app-modal-overlay app-settings-modal-overlay fixed inset-0 z-[10020] bg-black/25 backdrop-blur-[1px] flex items-center justify-center p-3" onClick={onClose}>
@@ -276,6 +284,18 @@ const SettingsModal: React.FC<Props> = ({
             <WebAssetCacheManager languageMode={languageMode} theme={visualTheme} />
           )}
 
+          <a
+            href={BUG_REPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-12 items-center justify-between gap-3 rounded border border-cyan-800 bg-slate-950/55 px-3 py-2 text-cyan-100 hover:border-cyan-400 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+          >
+            <span className="min-w-0">
+              <span className="block font-bold">{bugReport.label}</span>
+              <span className="block text-xs text-slate-300">{bugReport.detail}</span>
+            </span>
+            <ExternalLink size={17} aria-hidden="true" className="shrink-0" />
+          </a>
         </div>
 
         <div className="sticky bottom-0 bg-slate-900/70 border-t border-slate-700 p-3 flex justify-between backdrop-blur-sm">
