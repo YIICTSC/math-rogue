@@ -8,13 +8,15 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {createServer} from 'vite';
+import {build as viteBuild,createServer,preview} from 'vite';
 import {WebSocket as NodeSocket} from 'ws';
 const work=await mkdtemp(join(tmpdir(),'island-visit-dev-'));
 const output=process.env.QA_OUTPUT||work;
 await mkdir(output,{recursive:true});
 const compiled=await mkdtemp(join(process.cwd(),'.island-visit-browser-'));
 const trialProof=process.env.ISLAND_VISIT_TLS_PROOF==='1';
+const builtSocial=process.env.ISLAND_VISIT_BUILT_SOCIAL==='1';
+assert(!builtSocial||trialProof,'The built pilot requires the TLS test.');
 const groupProof=trialProof&&process.env.ISLAND_VISIT_GROUP_UI_PROOF==='1';
 const synthetic=[];
 const exchangeProof=trialProof&&process.env.ISLAND_VISIT_EXCHANGE_PROOF==='1';
@@ -45,9 +47,17 @@ if(trialProof){
  httpsOptions={cert:await readFile(cert),key:await readFile(key)};
  spki=createHash('sha256').update(new X509Certificate(httpsOptions.cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
 }
-const route='/island-visit-test', key='gakuro-island-save-v1';
+const route=builtSocial?'/island-social-trial.html':'/island-visit-test', key='gakuro-island-save-v1';
 let vite,b;
 try{
+ if(builtSocial){
+  const outDir=join(work,'built-social');
+  process.env.VITE_ISLAND_VISIT_TRIAL='1';
+  process.env.VITE_ISLAND_VISIT_TRIAL_ORIGIN=origin;
+  await viteBuild({configFile:'build-tools/vite-island-social-pilot.ts',mode:'island-closed-trial',build:{outDir}});
+  const live=await preview({configFile:false,logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port,strictPort:true,https:httpsOptions,proxy:{'/island-visit-trial':{target:'http://127.0.0.1:'+internalPort,ws:true,changeOrigin:false,rewriteWsOrigin:false}}}});
+  vite={close:()=>new Promise(resolve=>live.httpServer.close(resolve))};
+ }else{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(work,'vite'),logLevel:'error',
   define:{'import.meta.env.VITE_ISLAND_VISIT_DEV':JSON.stringify(trialProof?'0':'1'),'import.meta.env.VITE_ISLAND_VISIT_TRIAL':JSON.stringify(trialProof?'1':'0'),'import.meta.env.VITE_ISLAND_VISIT_DEV_ENDPOINT':JSON.stringify(ep)},
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three','three/addons/loaders/GLTFLoader.js']},
@@ -57,6 +67,7 @@ try{
    });
   }}]});
  await vite.listen();
+ }
  b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(buildProof?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--num-raster-threads=1']:[]),...(spki?['--ignore-certificate-errors-spki-list='+spki]:[])]});
  const errors=[];
  async function open(lang,viewport){
@@ -81,6 +92,10 @@ try{
   });
   const hit=l=>touch?l.tap():l.click();
   await p.goto(origin+route+'?lang='+lang,{waitUntil:'domcontentloaded'});
+  if(builtSocial){
+   assert.equal(await p.locator('[data-mini-game-id=GAKURO_ISLAND]').count(),0);
+   await p.evaluate(key=>localStorage.setItem(key,JSON.stringify({state:{sentinel:'normal-save-not-for-pilot'}})),key);
+  }else{
   const card=p.locator('[data-mini-game-id=GAKURO_ISLAND]');await card.waitFor();
   await p.evaluate(async({key,en})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),s=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
@@ -95,6 +110,7 @@ try{
   await hit(chooser.getByRole('button',{name:en?/Start with These Settings/:/この条件で開始/}));
   await hit(p.getByRole('button',{name:en?/Continue/:/つづきから/}));
   await hit(p.locator('[data-island-learning-board-open]'));
+  }
   const panel=p.locator('[data-island-visit-dev]');
   await hit(panel.locator('summary'));
   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -371,5 +387,6 @@ try{
   console.log('PASS real two-browser HTTPS/WSS trial with an isolated SPKI trust root, expired/wrong-origin credential rejection covered by service tests, independent access keys and reconnect authentication.');
  }
  assert.deepEqual(await host.read(),hostSave);assert.deepEqual(await guest.read(),guestSave);assert.deepEqual(errors,[]);
+ if(builtSocial)console.log('PASS built friends-only social pilot, normal save untouched, no dev app routing.');
  console.log('PASS real Island UI desktop JA + independent touch EN; explicit host consent, no map before approval, terrain, both reconnects, revoke and unchanged saves. '+output);
 }finally{for(const ws of synthetic)ws.terminate();await b?.close();await vite?.close();await service.close();await rm(compiled,{recursive:true,force:true});}

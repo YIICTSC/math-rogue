@@ -16,3 +16,9 @@
 4. 検収後に main と公開へ反映し、通常の公開入口で実プレイを確認する。それまでは閉鎖試験と通常公開を区別する。
 
 開発記録は [共同生活の検収台帳](./gakuro-island-phase7-acceptance.md)。
+
+## 友だち用試遊クライアントの独立ビルド
+
+`VITE_ISLAND_VISIT_TRIAL=1` と、試遊専用の厳密な HTTPS オリジンを `VITE_ISLAND_VISIT_TRIAL_ORIGIN` に設定し、`pnpm exec vite build --config build-tools/vite-island-social-pilot.ts --mode island-closed-trial` で作る。配布物は `dist-island-social-trial/` のみに生成され、通常版・public ディレクトリはコピーしない。試遊側のリバースプロキシは `/island-visit-trial` の WebSocket を専用のループバックサービスに転送する。通常の本編や学校ポータルを接続しない。テスト資格は試遊の管理者が発行し、URLやログに残さない。
+
+`ISLAND_VISIT_BUILT_SOCIAL=1 ISLAND_VISIT_TLS_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs` は、独立したプレイヤー2画面がビルド済みの入口から招待・承認・共同作業・再接続・取り消しを行い、通常のセーブを書き換えないことを確認する。ローカルの専用証明書で行うため、外部ホスティングの検収は別に実施する。

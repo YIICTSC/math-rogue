@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/gakuro-island-closed-trial.yml'
       - 'src/mini-games/gakuro-island/**'
+      - 'build-tools/vite-island-social-pilot.ts'
+      - 'island-social-trial.html'
       - 'server/island*'
       - 'server/build-island*'
       - 'scripts/test-gakuro-island-*'
@@ -55,6 +57,8 @@ jobs:
       - name: Confirm the group room with independent connections
         run: |
           ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_GROUP_UI_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-social-group" node scripts/test-gakuro-island-visit-dev-browser.mjs
+      - name: Test the built invite-only pilot over its exact HTTPS origin
+        run: ISLAND_VISIT_BUILT_SOCIAL=1 ISLAND_VISIT_TLS_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/island-social-built" node scripts/test-gakuro-island-visit-dev-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,4 +66,5 @@ jobs:
           path: |
             ${{ runner.temp }}/island-social
             ${{ runner.temp }}/island-social-group
+            ${{ runner.temp }}/island-social-built
           if-no-files-found: ignore
