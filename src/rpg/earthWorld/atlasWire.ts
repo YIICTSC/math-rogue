@@ -5,9 +5,10 @@ import type { EarthChunks } from './atlasRuntime';
 const signed = ['heights', 'water', 'deck', 'base', 'roof'] as const;
 const unsigned = ['sources', 'cover', 'track', 'building', 'walls'] as const;
 const cells = EARTH_CHUNK ** 2;
+const paintMaskBytes=Math.ceil(cells/8), paintBytes=paintMaskBytes+cells*6;
 const bytesPerChunk = cells * (signed.length * 2 + unsigned.length);
 const statuses = new Set<VectorState>(['ready','imported','failed','unmapped']);
-export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string};
+export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string};
 export type EarthChunkPacket = {type: 'earth-atlas-chunks'; id: string; chunks: EarthChunkWire[]};
 const packed = new WeakMap<EarthChunk, EarthChunkWire>();
 
@@ -25,6 +26,19 @@ function encode(chunk: EarthChunk) {
     offset += cells;
   }
   cached = {cx: chunk.cx, cz: chunk.cz, status: chunk.status, fails: chunk.failures, data: btoa(String.fromCharCode(...data))};
+  if(chunk.paint){
+    const paint=new Uint8Array(paintBytes);
+    for(let i=0;i<cells;i++){
+      const wall=chunk.paint[i*2],roof=chunk.paint[i*2+1];
+      if(!wall||!roof)continue;
+      paint[i>>3]|=1<<(i&7);
+      const j=paintMaskBytes+i*6;
+      for(const [k,color] of [wall-1,roof-1].entries()){
+        paint[j+k*3]=color>>>16;paint[j+k*3+1]=color>>>8;paint[j+k*3+2]=color;
+      }
+    }
+    cached.paint=btoa(String.fromCharCode(...paint));
+  }
   packed.set(chunk, cached);
   return cached;
 }
@@ -44,6 +58,21 @@ function decode(project: EarthProject, row: EarthChunkWire, around: {cx: number;
   }
   for (const key of unsigned) { chunk[key] = data.slice(offset,offset+cells);offset+=cells; }
   if (chunk.sources.some(n=>n>6)||chunk.cover.some(n=>n>12)||chunk.track.some(n=>n>2)||chunk.building.some(n=>n>7)||chunk.walls.some(n=>n>3)) return undefined;
+  // Separate optional field: older clients continue to accept the
+  // unchanged terrain bytes, and old packets keep the legacy paint.
+  if(typeof row.paint==='string'&&row.paint.length===Math.ceil(paintBytes/3)*4)try{
+    const binary=atob(row.paint);
+    if(binary.length===paintBytes){
+      const paint=new Uint32Array(cells*2);
+      for(let i=0;i<cells;i++)if(chunk.building[i]&&(binary.charCodeAt(i>>3)&(1<<(i&7)))){
+        for(let k=0;k<2;k++){
+          const j=paintMaskBytes+i*6+k*3;
+          paint[i*2+k]=((binary.charCodeAt(j)<<16)|(binary.charCodeAt(j+1)<<8)|binary.charCodeAt(j+2))+1;
+        }
+      }
+      if(paint.some(Boolean))chunk.paint=paint;
+    }
+  }catch{ /* Malformed optional paint never discards terrain. */ }
   return chunk;
 }
 

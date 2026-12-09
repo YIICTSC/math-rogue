@@ -1,3 +1,4 @@
+import {earthPaintCss} from './buildingPaint';
 import * as THREE from 'three';
 import type { World } from '../engine';
 import { blockAt, solid, VOXEL_COLORS } from '../voxel';
@@ -92,11 +93,11 @@ function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
   if(roof<=base)continue;
   const roofBlock=naturalEarthBlock(chunk,i,x,roof-1,z,w.earthProject),edit=edits[`${x},${roof-1},${z}`];
   if(!roofBlock||edit===null)continue;
-  roofs[i]={height:roof,tint:VOXEL_COLORS[roofBlock]};
+  roofs[i]={height:roof,tint:earthPaintCss(chunk.paint?.[i*2+1])??VOXEL_COLORS[roofBlock]};
   const sample=Math.min(roof-1,base+1);
   const block=naturalEarthBlock(chunk,i,x,sample,z,w.earthProject)??roofBlock;
   if(!block)continue;
-  const tint=VOXEL_COLORS[block];
+  const tint=earthPaintCss(chunk.paint?.[i*2])??VOXEL_COLORS[block];
   for(const [index,{dx:ox,dz:oz}] of sides.entries()){
    const nx=x+ox,nz=z+oz,other=earthColumn(w,nx,nz);
    const adjacent=other?.chunk.roof[other.index];
@@ -235,9 +236,10 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     }else if (step===1 && chunk.building[i] && roof > base) {
       const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z,w.earthProject);
       if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) {
-        dry.top(dx, roof, dz, step, VOXEL_COLORS[roofBlock]);
+        const roofTint=earthPaintCss(chunk.paint?.[i*2+1])??VOXEL_COLORS[roofBlock];
+        dry.top(dx, roof, dz, step, roofTint);
         if(step===1&&w.earthProject?.designVersion===1&&!(chunk.walls[i]&EarthWalls.edge))for(const {side,dx:ox,dz:oz} of sides){
-          if(!solid(blockAt(w,x+ox,roof-1,z+oz)))dry.side(side,dx,roof-1,roof,dz,1,VOXEL_COLORS[roofBlock]);
+          if(!solid(blockAt(w,x+ox,roof-1,z+oz)))dry.side(side,dx,roof-1,roof,dz,1,roofTint);
         }
       }
       if (chunk.walls[i] & EarthWalls.edge) {
@@ -249,7 +251,10 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
           for (let y = Math.max(base, height); y < roof; y += stride) {
             const block = naturalEarthBlock(chunk, i, x, y, z,w.earthProject);
             if (!block || edits[`${x},${y},${z}`] === null) continue;
-            const facade=detailed?earthFacadeTint(chunk.building[i],y-base,block,VOXEL_COLORS[block]):VOXEL_COLORS[block];
+            const storey=y-base;
+            const paint=storey%4!==0&&block!=='glass'?earthPaintCss(chunk.paint?.[i*2]):undefined;
+            const tint=y===roof-1?earthPaintCss(chunk.paint?.[i*2+1]):paint;
+            const facade=tint??(detailed?earthFacadeTint(chunk.building[i],storey,block,VOXEL_COLORS[block]):VOXEL_COLORS[block]);
             if (sameWall) {
               dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, facade);
             } else if (adjacent <= y || !other || !solid(blockAt(w, x + ox * step, y, z + oz * step))) {

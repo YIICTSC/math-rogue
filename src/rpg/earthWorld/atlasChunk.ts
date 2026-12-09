@@ -3,6 +3,7 @@ import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
+import {buildingPaint,earthPaintCss} from './buildingPaint';
 import {earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 import {continuousEarthBridges,sampleContinuousEarthBridge,continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
 
@@ -32,6 +33,7 @@ export type EarthChunk = {
   roof: Int16Array;
   building: Uint8Array;
   walls: Uint8Array;
+  paint?: Uint32Array;
   status: VectorState;
   failures: number;
 };
@@ -341,6 +343,18 @@ export async function generateEarthChunk(
     }));
   }
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
+  type Footprint=NonNullable<typeof footprints[number]>;
+  const parentBuildings=new Map<VectorShape['tags'][string],Footprint>();
+  const paints=new Map<Footprint,ReturnType<typeof buildingPaint>>();
+  for(const shape of shapes)if(shape.type==='area'&&shape.kind==='building'&&
+    !shape.tags['plateau:roof']&&!String(shape.tags['earth:vector-id']??'').startsWith('building_parts:')){
+    const key=shape.tags['plateau:building']??shape.tags['earth:vector-id'];
+    if(key!==undefined){
+      const candidate=parentBuildings.get(key);
+      const size=([l,f,r,b]:typeof shape.bounds)=>(r-l)*(b-f);
+      if(!candidate||size(shape.bounds)>size(candidate.bounds))parentBuildings.set(key,shape);
+    }
+  }
   const heritage=new Map<Extract<VectorShape, {type:'area'}>,EarthPyramidProfile>();
   await Promise.all([...new Set(footprints.filter(Boolean))].map(async shape => {
     if (!shape) return;
@@ -388,6 +402,18 @@ export async function generateEarthChunk(
       if(legacyRoof>chunk.roof[i]+1)recordKhufuLegacyRoof(chunk,i,legacyRoof);
     }
     chunk.building[i] = style;
+    if(!pyramid){
+      let paint=paints.get(shape);
+      if(!paint){
+        const id=shape.tags['plateau:building']??shape.tags['earth:vector-id'];
+        const parent=parentBuildings.get(id)??shape;
+        paint=buildingPaint(shape,parent===shape?style:buildingStyle(parent.tags),parent);
+        paints.set(shape,paint);
+      }
+      chunk.paint??=new Uint32Array(CHUNK_CELLS*2);
+      chunk.paint[i*2]=paint[0];
+      chunk.paint[i*2+1]=paint[1];
+    }
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
   }
   return chunk;
@@ -402,7 +428,7 @@ export function earthColumnColor(chunk: EarthChunk, i: number, mode: 'terrain'|'
     return chunk.water[i] !== MISSING_HEIGHT ? '#397996' : `hsl(${122 - t * 10} 32% ${42 + t * 3 + (mode === 'relief' ? slope : 0)}%)`;
   }
   if (mode === 'transport' && chunk.cover[i] < EarthCover.footpath) return '#465c51';
-  if (chunk.building[i] && mode === 'terrain') return ['#998169','#b78c60','#d7d2bf','#a57c70','#a1a9a6','#91b7c5','#864e3c','#bb7157'][chunk.building[i]];
+  if (chunk.building[i] && mode === 'terrain') return earthPaintCss(chunk.paint?.[i*2+1])??['#998169','#b78c60','#d7d2bf','#a57c70','#a1a9a6','#91b7c5','#864e3c','#bb7157'][chunk.building[i]];
   if (mode !== 'land' && chunk.deck[i] !== MISSING_HEIGHT && chunk.deck[i] < chunk.heights[i]) return '#606c77';
   if(project?.designVersion===1&&project.quality!=='light'&&(mode==='terrain'||mode==='land')&&chunk.cover[i]===EarthCover.field&&!chunk.building[i]&&chunk.deck[i]===MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT){
     const x=chunk.cx*EARTH_CHUNK+i%EARTH_CHUNK,z=chunk.cz*EARTH_CHUNK+Math.floor(i/EARTH_CHUNK);

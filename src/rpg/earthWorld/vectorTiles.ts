@@ -42,7 +42,10 @@ function mapProperties(layer:typeof selectedLayers[number], properties:TilePrope
   const {height,min_height,levels,width,lanes,bridge,tunnel} = properties;
   switch (layer) {
     case 'buildings': case 'building_parts':
-      return {kind:'building',building:properties.building??'yes',height,min_height,'building:levels':levels,'roof:shape':properties.roof_shape,'roof:height':properties.roof_height,'building:material':properties.building_material,amenity:properties.amenity,shop:properties.shop,office:properties.office};
+      return {kind:'building',building:properties.building??'yes',height,min_height,'building:levels':levels,'roof:shape':properties.roof_shape,'roof:height':properties.roof_height,'building:material':properties.building_material??properties['building:material'],
+        'building:colour':properties.building_colour??properties.building_color??properties['building:colour']??properties['building:color'],
+        'roof:colour':properties.roof_colour??properties.roof_color??properties['roof:colour']??properties['roof:color'],
+        'roof:material':properties.roof_material??properties['roof:material'],amenity:properties.amenity,shop:properties.shop,office:properties.office};
     case 'streets':
       return properties.rail===true||['rail','light_rail','subway','tram','narrow_gauge','monorail'].includes(kind)
         ? {kind:'rail',railway:kind,bridge,tunnel,layer:properties.layer}
