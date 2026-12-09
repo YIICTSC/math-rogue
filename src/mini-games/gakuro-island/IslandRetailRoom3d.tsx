@@ -319,7 +319,7 @@ export function IslandRetailRoom3d(props:Props){
   function draw(now:number){
     frame=0;if(!mounted||contextLost)return;
     const {point,avatar:wanted,wear,look,lookPattern,umbrella,umbrellaPattern,hair,active,staffVisible=true,progress=0,artwork,flowers,outing,orchard:plots,reward}=live.current;
-    const visitor=kind==='park'?live.current.hotelVisitor:undefined;
+    const visitor=kind==='park'||kind==='cafe'?live.current.hotelVisitor:undefined;
     if(visitor&&!hotelVisitorLayer&&!hotelVisitorLoading){
      hotelVisitorLoading=true;void import('./islandVisitorVisual3d').then(m=>{
       if(mounted){hotelVisitorLayer=m.createIslandVisitorView(room,{lowQuality,groundY:()=>0});requestDraw();}

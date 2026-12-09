@@ -1,4 +1,4 @@
-import {canStepIslandSurface,getConditions,getIslandForState,islandFacilityDoor,type IslandPoint,type IslandState,type IslandTraversalBlock} from './engine';
+import {canStepIslandSurface,getConditions,getIslandForState,islandFacilityDoor,type IslandPoint,type IslandState,type IslandTraversalBlock,type IslandFacilityId} from './engine';
 import {PARK_FACILITY} from './islandParkData';
 import {nearParkSite,parkPlan} from './islandParkActions';
 import {HOTEL_WALKERS} from './islandHotelTourists';
@@ -6,16 +6,17 @@ import {movementCell} from './freeMovement';
 import type {IslandVisitorVisualPose} from './islandVisitorVisual';
 
 export type ParkTourGuest=0|1|2;
-export type HotelParkLedger=Readonly<{version:1;day:number;guest:ParkTourGuest;visits:number;bonus:number}>;
+export type HotelParkLedger=Readonly<{version:1;day:number;guest:ParkTourGuest;visits:number;bonus:number;lastBonus?:0|1}>;
 export const HOTEL_PARK_MEETING={x:5,z:3} as const;
 const key=({x,z}:IslandPoint)=>x+','+z;
 const adjacent=({x,z}:IslandPoint)=>[{x,z:z-1},{x:x-1,z},{x:x+1,z},{x,z:z+1}];
 export function readHotelParkLedger(raw:unknown):HotelParkLedger|undefined{
- if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==5)return;
- const {version,day,guest,visits,bonus}=raw as HotelParkLedger;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||(Object.keys(raw).length!==5&&Object.keys(raw).length!==6))return;
+ const {version,day,guest,visits,bonus,lastBonus}=raw as HotelParkLedger;
  if(version!==1||!Number.isSafeInteger(day)||day<1||day>1e7||(guest!==0&&guest!==1&&guest!==2)||
-  !Number.isSafeInteger(visits)||visits<1||visits>day||!Number.isSafeInteger(bonus)||bonus<0||bonus>visits)return;
- return {version,day,guest,visits,bonus};
+  !Number.isSafeInteger(visits)||visits<1||visits>day||!Number.isSafeInteger(bonus)||bonus<0||bonus>visits||Object.keys(raw).length!==5+Number(lastBonus!==undefined)||
+  lastBonus!==undefined&&(lastBonus!==0&&lastBonus!==1||lastBonus>bonus||bonus-lastBonus>visits-1))return;
+ return {version,day,guest,visits,bonus,...(lastBonus!==undefined?{lastBonus}:{})};
 }
 export type HotelParkEscort={
  guest:ParkTourGuest;day:number;seed:string;createdAt:number;mode:IslandState['mode'];door:IslandPoint;route:readonly IslandPoint[];
@@ -34,9 +35,9 @@ function parkAvailable(s:IslandState){
  const v=parkPlan(s);
  return !s.bambooExpedition.active&&!s.voyages?.active&&v.open&&!v.blocked;
 }
-export function findHotelParkPath(s:IslandState,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock){
- const world=getIslandForState(s),door=islandFacilityDoor(world,PARK_FACILITY);
- if(!door||!parkAvailable(s))return;
+export function findHotelFacilityPath(s:IslandState,start:Readonly<IslandPoint>,facility:IslandFacilityId,blocks?:IslandTraversalBlock){
+ const world=getIslandForState(s),door=islandFacilityDoor(world,facility);
+ if(!door)return;
  const entry=movementCell(start),head=key(entry),tail=key(door),q=[entry];
  const previous=new Map<string,IslandPoint|null>([[head,null]]);
  for(let i=0;i<q.length&&i<world.width*world.height;i++){
@@ -50,6 +51,9 @@ export function findHotelParkPath(s:IslandState,start:Readonly<IslandPoint>,bloc
  const route=[door];for(let p=previous.get(tail);p;p=previous.get(key(p)))route.unshift(p);
  if(route.length>160)return;
  return {door,route};
+}
+export function findHotelParkPath(s:IslandState,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock){
+ return parkAvailable(s)?findHotelFacilityPath(s,start,PARK_FACILITY,blocks):undefined;
 }
 export function planHotelParkEscort(s:IslandState,guest:ParkTourGuest,start:Readonly<IslandPoint>,blocks?:IslandTraversalBlock):HotelParkEscort|undefined{
  const booking=hotelParkBooking(s,guest);if(!booking)return;
@@ -83,6 +87,8 @@ export function finishHotelParkEscort(s:IslandState,e:HotelParkEscort,p:IslandPo
  const booking=hotelParkBooking(s,e.guest);
  if(!booking||!e.inside||!parkAvailable(s)||key(s.position)!==key(e.door))return {code:'unavailable'};
  if(!nearParkSite(p,HOTEL_PARK_MEETING))return {code:'incomplete'};
- const prior=booking.h.park,bonus=Number(booking.stay.stars+booking.care.bonus<5);
- return {code:'done',next:{...s,hotel:{...booking.h,park:{version:1,day:e.day,guest:e.guest,visits:(prior?.visits??0)+1,bonus:(prior?.bonus??0)+bonus}}}};
+ const prior=booking.h.park,tasting=booking.h.tasting;
+ const tastedBonus=tasting?.day===e.day&&tasting.guest===e.guest?tasting.lastBonus:0;
+ const bonus=booking.stay.stars+booking.care.bonus+tastedBonus<5?1:0;
+ return {code:'done',next:{...s,hotel:{...booking.h,park:{version:1,day:e.day,guest:e.guest,visits:(prior?.visits??0)+1,bonus:(prior?.bonus??0)+bonus,lastBonus:bonus}}}};
 }

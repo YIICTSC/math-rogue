@@ -32,6 +32,8 @@ import {atIslandFacility as hotelAtFacility} from './islandFacilityApproach';
 import {atRetailStand as hotelAtStand} from './islandRetailActions';
 import {hotelWalkerGuest,planHotelTourists,sampleHotelTourist} from './islandHotelTourists';
 import {canPresentHotelSightseer,hotelSightseeingMinute,planHotelSightseeing,sampleHotelSightseeing} from './islandHotelSightseeing';
+import {applyHotelTasting,type HotelTastingResult} from './islandHotelCafeTasting';
+import type {HotelTastingGuest} from './islandHotelCafeTastingData';
 import {enterHotelParkEscort,finishHotelParkEscort,hotelParkBooking,planHotelParkEscort,sampleHotelParkEscort,type HotelParkEscort,type HotelParkResult} from './islandHotelParkTour';
 import {IslandSupermarket} from './IslandSupermarket';
 import {SUPER_SITE,SUPER_NAME,sameSuperReceipt} from './islandSupermarketData';
@@ -807,10 +809,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const hotelSightseeing=useMemo(()=>state?planHotelSightseeing(state,lodgeView?.code==='active'?lodgeTravel(state)?.blocks:undefined):undefined,
    [world,lodgeView,state?.hotel,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.raisedTerrain,state?.highlandRamp,
     state?.outdoorFixtures,state?.customPonds,state?.customChannel,state?.customBridges,state?.customPaths,state?.bambooExpedition?.active,state?.voyages?.active,lodgeTravel]);
- const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour||hotelSightseeing)?
-   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest,hotelSightseeing]):null;
- const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,hotelSightseeing,paused:false,key:visitorKey});
- visitorPresentation.current={route:visitorRoute,hotelRoutes,hotelSightseeing,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip||islandVoyage)};
+ const hotelCafeSightseeing=useMemo(()=>state?planHotelSightseeing(state,lodgeView?.code==='active'?lodgeTravel(state)?.blocks:undefined,'cafe'):undefined,
+   [world,lodgeView,state?.hotel,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.raisedTerrain,state?.highlandRamp,
+    state?.outdoorFixtures,state?.customPonds,state?.customChannel,state?.customBridges,state?.customPaths,state?.bambooExpedition?.active,state?.voyages?.active,lodgeTravel]);
+ const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour||hotelSightseeing||hotelCafeSightseeing)?
+   JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest,hotelSightseeing,hotelCafeSightseeing]):null;
+ const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,hotelSightseeing,hotelCafeSightseeing,paused:false,key:visitorKey});
+ visitorPresentation.current={route:visitorRoute,hotelRoutes,hotelSightseeing,hotelCafeSightseeing,key:visitorKey,paused:phase!=='field'||Boolean(panel||study||dive||cast||bambooTrip||islandVoyage)};
  const visitorClock=useRef<{key:string|null;elapsed:number;last:number|null;reduced:boolean}>({key:null,elapsed:0,last:null,reduced:false});
  useEffect(()=>{
    if(!visitorKey)return;
@@ -843,13 +848,16 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const beforeLead=escort?.lead,beforeBlocked=escort?.blocked;
    const companion=escort&&base&&at?sampleHotelParkEscort(base,escort,at,now,lodgeTravel(base)?.blocks):undefined;
    if(escort&&(beforeLead!==escort.lead||beforeBlocked!==escort.blocked))setParkTour({...escort});
-   const sightseer=!escort&&base?sampleHotelSightseeing(view.hotelSightseeing,hotelSightseeingMinute(base)):undefined;
+   const minute=base?hotelSightseeingMinute(base):0;
+   const cafeSightseer=!escort&&base?sampleHotelSightseeing(view.hotelCafeSightseeing,minute):undefined;
+   const sightseer=cafeSightseer??(!escort&&base?sampleHotelSightseeing(view.hotelSightseeing,minute):undefined);
+   const activeSightseeing=cafeSightseer?view.hotelCafeSightseeing:view.hotelSightseeing;
    const tourists=view.hotelRoutes.flatMap(route=>{
      if(companion?.id===route.id||sightseer?.pose.id===route.id)return [];
      const pose=sampleHotelTourist(route,t,at);return pose?[pose]:[];
    });
    if(companion)tourists.push(companion);
-   if(sightseer?.zone==='outside'&&base&&view.hotelSightseeing&&canPresentHotelSightseer(base,view.hotelSightseeing,sightseer,lodgeTravel(base)?.blocks)&&
+   if(sightseer?.zone==='outside'&&base&&activeSightseeing&&canPresentHotelSightseer(base,activeSightseeing,sightseer,lodgeTravel(base)?.blocks)&&
       (!at||Math.hypot(at.x-sightseer.pose.position.x,at.z-sightseer.pose.position.z)>=.85))tourists.push(sightseer.pose);
    const shown=traveler?[traveler,...tourists]:tourists;
    if(at&&shown.length>1)shown.sort((a,b)=>Math.hypot(a.position.x-at.x,a.position.z-at.z)-Math.hypot(b.position.x-at.x,b.position.z-at.z));
@@ -1461,7 +1469,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const round=hotelRound(base);
    const nearby=command.kind==='complete'&&p&&hotelAtStand(p,(['bay','reef','lantern'] as const).indexOf(command.station))?command.station:undefined;
    const outcome=applyHotelCare(base.hotel.care,key,command,{
-      day:round.day,open:round.open,bookings:round.ledger.stays,
+      day:round.day,open:round.open,bookings:round.ledger.stays.map(stay=>{
+        const park=round.ledger.park,taste=round.ledger.tasting;
+        const parkBonus=park?.day===round.day&&park.guest===stay.guest?park.lastBonus??Number(park.bonus>0):0;
+        const tastingBonus=taste?.day===round.day&&taste.guest===stay.guest?taste.lastBonus:0;
+        return {...stay,stars:Math.min(5,stay.stars+parkBonus+tastingBonus)};
+      }),
       spokenWith:visitorChat?hotelWalkerGuest(visitorChat):undefined,
       staffDesk:panel==='resort'&&hotelAtFacility(base,'facility-resort'),
       nearStation:panel==='resort'&&hotelAtFacility(base,'facility-resort')?nearby:undefined,
@@ -1470,6 +1483,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const saved=commitCivicChange(base,{...base,hotel:{...round.ledger,care:outcome.next}},
       s=>sameIslandHotel(s.hotel,base.hotel)&&hotelRound(s).day<=round.day);
    return saved;
+ };
+ const serveHotelTasting=(p:IslandPoint,guest:HotelTastingGuest,key:string):HotelTastingResult=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='cafe'||parkEscort.current||studyAt.current!==null||facilityNotesOpen)return 'unavailable';
+   const result=applyHotelTasting(base,p,guest,key,Date.now(),lodgeTravel(base)?.blocks);
+   if(!result.next)return result.code;
+   return commitCivicChange(base,result.next,s=>sameIslandHotel(s.hotel,base.hotel)&&getConditions(s).day<=getConditions(base).day);
  };
  const buySuper=(p:IslandPoint,ticket:SuperQuote):SuperResult=>{
    const base=current.current;
@@ -2930,7 +2950,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} design={pathDesign} useDesign={usePathDesign} onDesignToggle={()=>{setUsePathDesign(v=>!v);setMessage('');}} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='flowerGarden'&&state&&<IslandFlowerGarden state={state} lowQuality={lowQuality} lang={lang} onAction={actInFlowerGarden} onBack={backFromCivicCounter}/>}
       {panel==='orchard'&&state&&<IslandOrchard sound={sound} lowQuality={lowQuality} controlsPaused={Boolean(study||facilityNotesOpen)} reward={reward?.place==='orchard'?reward:undefined} state={state} lang={lang} onAction={actInOrchard} onBack={backFromCivicCounter}/>}
-      {panel==='cafe'&&!touringStudio&&state&&<IslandCafe state={state} lang={lang} lowQuality={lowQuality} sound={sound} studyOpen={Boolean(study||facilityNotesOpen)} onServe={serveAtCafe} onBack={closeFacility}/>}
+      {panel==='cafe'&&!touringStudio&&state&&<IslandCafe hotelSightseeing={parkTour?undefined:hotelCafeSightseeing} onHotelTasting={serveHotelTasting} state={state} lang={lang} lowQuality={lowQuality} sound={sound} studyOpen={Boolean(study||facilityNotesOpen)} onServe={serveAtCafe} onBack={closeFacility}/>}
       {panel==='post'&&state&&<IslandPostOffice state={state} lang={lang} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy} onBack={closeFacility}/>}
       {panel==='mail'&&state&&<IslandMailBox state={state} lang={lang} names={Object.fromEntries(residents.map(r=>[r.id,r.name]))} notice={message} onSend={sendMail} onRead={readMail} onStudy={openStudy}/>}
       {panel==='home'&&state&&homeSession&&<IslandHome state={state} session={homeSession} lang={lang} lowQuality={lowQuality} study={Boolean(study||facilityNotesOpen)} notice={message} itemName={item}

@@ -1,25 +1,28 @@
 import {useEffect,useState} from 'react';
 import {HOTEL_GUESTS} from './islandHotelData';
 import {islandVisitorPalette} from './islandVisitorVisual';
-import {hotelSightseeingMinute,sampleHotelSightseeing,type HotelSightseeingPlan,type HotelSightseeingMoment} from './islandHotelSightseeing';
+import {hotelSightseeingMinute,sampleHotelSightseeing,type HotelSightseeingPlan,type HotelSightseeingMoment,type HotelSightseeingVenue} from './islandHotelSightseeing';
 import {nearParkSite} from './islandParkActions';
 import {movementCell} from './freeMovement';
 import type {IslandPoint,IslandState} from './engine';
 
-export function useHotelParkSightseeing(s:IslandState,plan:HotelSightseeingPlan|undefined,paused:boolean){
+export function useHotelFacilitySightseeing(s:IslandState,plan:HotelSightseeingPlan|undefined,paused:boolean,venue:HotelSightseeingVenue){
  const [,render]=useState(0);
  const m=sampleHotelSightseeing(plan,hotelSightseeingMinute(s));
- const onTheMove=m?.zone==='park'&&m.pose.moving;
+ const onTheMove=m?.zone===venue&&m.pose.moving;
  useEffect(()=>{
   if(!onTheMove||paused)return;
   const id=window.setInterval(()=>{if(!document.hidden)render(n=>n+1);},220);
   return ()=>clearInterval(id);
  },[onTheMove,paused]);
- return m?.zone==='park'?m:undefined;
+ return m?.zone===venue?m:undefined;
 }
-export function IslandHotelSightseeingPin({moment:{pose}}:{moment:HotelSightseeingMoment}){
+export function useHotelParkSightseeing(s:IslandState,plan:HotelSightseeingPlan|undefined,paused:boolean){
+ return useHotelFacilitySightseeing(s,plan,paused,'park');
+}
+export function IslandHotelSightseeingPin({moment:{pose},tile=48}:{moment:HotelSightseeingMoment;tile?:number}){
  const paint=islandVisitorPalette[pose.id],p=pose.position;
- return <g transform={`translate(${p.x*48+24} ${p.z*48+24})`} data-hotel-sightseer-map={pose.id} aria-hidden="true">
+ return <g transform={`translate(${(p.x+.5)*tile} ${(p.z+.5)*tile})`} data-hotel-sightseer-map={pose.id} aria-hidden="true">
   <ellipse cy="10" rx="10" ry="5" fill="#354c42" opacity=".35"/>
   <circle r="10" fill={paint.coat} stroke="#fff7db" strokeWidth="2"/>
   <circle cy="-8" r="6" fill={paint.skin} stroke={paint.trim} strokeWidth="1.3"/>
