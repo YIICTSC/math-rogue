@@ -7,6 +7,7 @@ import type { VisualThemeId } from '../data/visualThemes';
 import type { ProblemSetView } from '../utils/localePreferences';
 import { isProblemSetView } from '../utils/localePreferences';
 import { DEBUG_FEATURES_ENABLED } from '../config/runtime';
+import { MINI_GAME_RANKING_CHANGED } from './miniGameRankingRecords';
 
 const STORAGE_KEY_UNLOCKED_CARDS = 'pixel_spire_unlocked_cards_v1';
 const STORAGE_KEY_UNLOCKED_RELICS = 'pixel_spire_unlocked_relics_v1';
@@ -1042,6 +1043,9 @@ export const storageService = {
           const updated = [entry, ...current].slice(0, 50);
           localStorage.setItem(STORAGE_KEY_SURVIVOR_RANKING, JSON.stringify(updated));
           notifyOnlineRankingDataChanged('mini-game-result');
+          // This legacy score ledger feeds the activity snapshot, but the app's
+          // automatic ranking uploader listens to the mini-game ranking signal.
+          if (typeof window !== 'undefined') window.dispatchEvent(new Event(MINI_GAME_RANKING_CHANGED));
       } catch (e) {
           console.warn("Failed to save survivor score", e);
       }
