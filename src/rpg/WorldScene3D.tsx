@@ -1007,10 +1007,11 @@ export default function WorldScene3D(props: SceneProps) {
     function performBuild(kind:'voxel-break'|'voxel-place'='voxel-break') {
       if(buildRef.current.panel)return;
       const current=latest.current.world.players[latest.current.selfId];
-      if(energyOf(current.life)<(kind==='voxel-place'?voxelPlaceCost(latest.current.world,current):.02)){latest.current.onEnergyRequest?.();return;}
+      if(!current)return;
+      if(energyOf(current.life)<(kind==='voxel-place'?voxelPlaceCost(latest.current.world,current):.02)){latest.current.onEnergyRequest?.();return 'energy';}
       ray.setFromCamera(new THREE.Vector2(0,0),camera);
       const h=buildHit(latest.current.world);
-      if(h){if(kind==='voxel-break'&&Number.isFinite(miningCost(h.block,current,latest.current.world))&&energyOf(current.life)<miningCost(h.block,current,latest.current.world)){latest.current.onEnergyRequest?.();return;}latest.current.onVoxelAction?.({type:kind,x:h.x+(kind==='voxel-place'?h.normal.x:0),y:h.y+(kind==='voxel-place'?h.normal.y:0),z:h.z+(kind==='voxel-place'?h.normal.z:0),block:buildRef.current.selected,rotation:buildRef.current.rotation});}
+      if(h){if(kind==='voxel-break'&&Number.isFinite(miningCost(h.block,current,latest.current.world))&&energyOf(current.life)<miningCost(h.block,current,latest.current.world)){latest.current.onEnergyRequest?.();return 'energy';}latest.current.onVoxelAction?.({type:kind,x:h.x+(kind==='voxel-place'?h.normal.x:0),y:h.y+(kind==='voxel-place'?h.normal.y:0),z:h.z+(kind==='voxel-place'?h.normal.z:0),block:buildRef.current.selected,rotation:buildRef.current.rotation});}
 
     }
     const vertical=(e:KeyboardEvent)=>{if(latest.current.world.players[latest.current.selfId]?.creativeFlight||e.code==='Space'&&latest.current.world.creative&&latest.current.presentation===undefined)return;if(e.code==='Space'&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]')){e.preventDefault();latest.current.onVoxelAction?.({type:'voxel-jump'});}if(e.code==='KeyC'&&(e.shiftKey||latest.current.world.gameMode!=='COOP')&&!e.defaultPrevented&&!e.repeat&&!buildRef.current.panel&&!document.activeElement?.closest('input,textarea,[role=dialog]'))latest.current.onVoxelAction?.({type:'voxel-dive'});};
@@ -1062,15 +1063,45 @@ export default function WorldScene3D(props: SceneProps) {
       }
       if (dy) setPitch(p => Math.max(-1.45, Math.min(1.45, p + delta.pitch)));
     };
+    let mouseBuild: {mask:number;timer:number} | undefined;
+    const stopMouseBuild = () => {
+      if(mouseBuild)window.clearTimeout(mouseBuild.timer);
+      mouseBuild=undefined;
+    };
+    const canRepeatMouseBuild = () => locked()&&!document.hidden&&!lookBlocked()&&buildRef.current.building;
+    // Mouse events (not only pointerdown/up) report secondary-button chords.
+    // Never alternate break/place when both buttons overlap.
+    const mouseBuildDown = (e: MouseEvent) => {
+      if(!canRepeatMouseBuild())return;
+      const mask=e.button===0?1:e.button===2?2:0;
+      if(!mask||e.buttons!==mask){stopMouseBuild();return;}
+      e.preventDefault();
+      if(mouseBuild)return;
+      const kind=e.button===0?'voxel-break':'voxel-place';
+      if(performBuild(kind)==='energy'||!canRepeatMouseBuild())return;
+      const held={mask,timer:0};
+      mouseBuild=held;
+      const repeat=()=>{
+        if(mouseBuild!==held)return;
+        if(!canRepeatMouseBuild()||performBuild(kind)==='energy'){stopMouseBuild();return;}
+        // The same authoritative voxel action has a 220 ms edit cooldown.
+        held.timer=window.setTimeout(repeat,260);
+      };
+      held.timer=window.setTimeout(repeat,330);
+    };
     const lockChanged = () => {
       down = null;
+      stopMouseBuild();
       setMouseLook(locked());
     };
     const unlock = () => {
+      stopMouseBuild();
       if (locked()) document.exitPointerLock();
     };
     const lockedLook = (e: MouseEvent) => {
       if (!locked()) return;
+      // Locked mousemove can report zero without a release; mouseup owns release.
+      if(mouseBuild&&e.buttons!==0&&e.buttons!==mouseBuild.mask)stopMouseBuild();
       if (lookBlocked()) { unlock(); return; }
       lookBy(e.movementX, e.movementY);
     };
@@ -1080,15 +1111,19 @@ export default function WorldScene3D(props: SceneProps) {
     document.addEventListener('mousemove', lockedLook);
     window.addEventListener('keydown', exitWithEscape);
     canvas.addEventListener('contextmenu', suppressLockedMenu);
+    if(!trialCamera){
+      canvas.addEventListener('mousedown',mouseBuildDown);
+      window.addEventListener('mouseup',stopMouseBuild,true);
+    }
     let ambience:ReturnType<typeof audioService.createRpgAmbience>=null;
     const enableAmbience=()=>{ambience??=audioService.createRpgAmbience();};
     element.addEventListener('pointerdown',enableAmbience);
     const start = (e: PointerEvent) => {
       if (locked()) {
         if (lookBlocked()) { unlock(); return; }
-        if (buildRef.current.building && (e.button === 0 || e.button === 2)) {
+        if (e.pointerType!=='mouse'&&buildRef.current.building&&(e.button===0||e.button===2)) {
           e.preventDefault();
-          performBuild(e.button === 0 ? 'voxel-break' : 'voxel-place');
+          performBuild(e.button===0?'voxel-break':'voxel-place');
         }
         return;
       }
@@ -1103,12 +1138,16 @@ export default function WorldScene3D(props: SceneProps) {
       down={id:e.pointerId,x:e.clientX,y:e.clientY};
       lookBy(dx,dy);
     };
-    const end = (e:PointerEvent) => { if(down?.id===e.pointerId)down=null; };
+    const end = (e:PointerEvent) => {
+      if(down?.id===e.pointerId)down=null;
+      if(e.pointerType==='mouse'&&e.type!=='pointerup')stopMouseBuild();
+    };
     const cancelLook=()=>{down=null;unlock();};
     window.addEventListener("blur",cancelLook);
     document.addEventListener("visibilitychange",cancelLook);
     const lost = (e: Event) => {
       e.preventDefault();
+      stopMouseBuild();
       latest.current.onUnavailable();
     };
     renderer.domElement.addEventListener("webglcontextlost", lost);
@@ -1121,6 +1160,7 @@ export default function WorldScene3D(props: SceneProps) {
     const draw = (time: number) => {
       if (disposed) return;
       if (locked() && lookBlocked()) unlock();
+      if(mouseBuild&&!canRepeatMouseBuild())stopMouseBuild();
       if (
         latest.current.presentation === "conversation" &&
         time - last < 1000 / 15
@@ -1458,6 +1498,9 @@ export default function WorldScene3D(props: SceneProps) {
       document.removeEventListener('mousemove', lockedLook);
       window.removeEventListener('keydown', exitWithEscape);
       canvas.removeEventListener('contextmenu', suppressLockedMenu);
+      canvas.removeEventListener('mousedown',mouseBuildDown);
+      window.removeEventListener('mouseup',stopMouseBuild,true);
+      stopMouseBuild();
       element.removeEventListener('pointerdown',enableAmbience);ambience?.dispose();
       cancelAnimationFrame(raf);
       observer.disconnect();renderer.domElement.removeEventListener('wheel',wheelZoom);

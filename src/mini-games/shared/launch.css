@@ -81,3 +81,6 @@
  .game-launch-title.rpg[data-illustrated-menu=true]{grid-template-rows:auto auto;align-content:start;overflow:auto;gap:12px}
  .game-launch-title.rpg[data-illustrated-menu=true] .game-launch-logo img{max-height:25dvh}
 }
+
+/* Opt-in for a dedicated action row even in the compact two-column launch menu. */
+.game-launch-menu>button[data-launch-full-width=true]{grid-column:1/-1}

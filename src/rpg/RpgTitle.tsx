@@ -190,7 +190,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
       languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{setWorkshop(false);setWorkshopStatus('');}}
       backdrop={<img src={assetUrl('sprites/rpg/title/frontier.webp')} alt=""/>}
-      actions={[{label:L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）'),onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}},...(creative?[
+      actions={[...(creative?[
         {label:L('再開','Resume','さいかい'),disabled:creativeLoading,onClick:()=>{
           setCreativeLoading(true);
           void readWorldSave('creative').then(value=>{
@@ -213,6 +213,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
         }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}}]:[]),
         {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
         {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
+        {label:L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）'),fullWidth:true,onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}},
       ]}>
       {creative&&<><strong>{creative.world.players[creative.selfId].name}</strong>
         <span>{new Date(creative.savedAt).toLocaleString(languageMode==='ENGLISH'?'en-US':'ja-JP')}</span></>}
