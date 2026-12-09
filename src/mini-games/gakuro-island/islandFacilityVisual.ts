@@ -44,6 +44,10 @@ export const ISLAND_FACILITY_VISUAL={
  'facility-post':{color:'#db795b',wall:'#f7d9b6',trim:'#9b4c45',symbol:'✉',name:['島の郵便局','Island post office','しまの ゆうびんきょく']},
  'facility-sky':{color:'#54638b',wall:'#c9d6df',trim:'#394e75',symbol:'☾',name:['月あかり天文台','Moonlight Observatory','つきあかり てんもんだい']},
  'facility-library':{color:'#597d91',wall:'#e6dbc2',trim:'#345765',symbol:'▤',name:['潮風図書館','Sea Breeze Library','しおかぜ としょかん']},
+ 'facility-villa-yuzuha':{color:'#c76d81',wall:'#f5d4ae',trim:'#935466',symbol:'花',name:['ゆずはの花の別荘','Yuzuha’s flower villa','ゆずはの はなの べっそう']},
+ 'facility-villa-mameta':{color:'#627da4',wall:'#efdbb1',trim:'#424c7b',symbol:'★',name:['まめたの星見別荘','Mameta’s stargazing villa','まめたの ほしみ べっそう']},
+ 'facility-villa-shion':{color:'#419791',wall:'#d7eade',trim:'#347673',symbol:'波',name:['しおんの海辺の別荘','Shion’s seaside villa','しおんの うみべの べっそう']},
+ 'facility-clinic':{color:'#88aca1',wall:'#f6f0df',trim:'#2d796e',symbol:'✚',name:['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ']},
  'facility-cafe':{color:'#6b8d65',wall:'#f1e0c0',trim:'#4f6749',symbol:'☕',name:['こもれび喫茶','Sunbeam Café','こもれび きっさ']},
 } as const;
 export function islandFacilityVisual(id:string){

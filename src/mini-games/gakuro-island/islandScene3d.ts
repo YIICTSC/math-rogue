@@ -656,14 +656,17 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       scarfVisual.position.set(player.x,(player.groundY??0)+(showHero?Math.min(1.8,Math.max(.46,heroSize.y*.73)):.66)-(ocean ? .4 : 0),player.z);
       scarfVisual.rotation.y=player.heading;
     }else delete host.dataset.islandScarfMesh;
-    const look=props.state.clothesWardrobe?.wear;
-    outfit.show(ocean?.submerged?undefined:look);
-    if(outfit.root.visible&&look){
-      host.dataset.islandLookMesh=look;
+    const look=ocean?.submerged?undefined:props.state.clothesWardrobe?.wear,wearable=props.wearableDesigns;
+    const umbrella=Boolean(wearable?.umbrellaOpen&&!ocean?.submerged);
+    const garment=look?wearable?.patterns[look]:undefined;
+    outfit.show(look,garment,umbrella,umbrella?wearable?.patterns.umbrella:undefined);
+    if(look)host.dataset.islandLookMesh=look;else delete host.dataset.islandLookMesh;
+    if(umbrella)host.dataset.islandUmbrellaMesh=wearable?.patterns.umbrella?'patterned':'plain';else delete host.dataset.islandUmbrellaMesh;
+    if(outfit.root.visible){
       outfit.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
       outfit.root.rotation.y=player.heading;
       outfit.root.scale.setScalar(showHero?Math.max(.50,Math.min(1.55,heroSize.y/1.19)):1.01);
-    }else delete host.dataset.islandLookMesh;
+    }
     const hair=props.state.salonStyle?.look;
     salon.show(ocean?.submerged?undefined:hair);
     if(salon.root.visible&&hair){
@@ -782,7 +785,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
-    salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

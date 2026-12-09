@@ -32,11 +32,11 @@ export function createIslandVisitorView(parent:T.Object3D,{lowQuality=false,grou
   piece(body,p.coat,[0,.40,0],[.175,.234,.138]);
   piece(body,p.skin,[0,.724,.012],[.194,.191,.166]);
   for(const x of [-.066,.066])piece(body,'#312f2a',[x,.75,.163],[.025,.032,.012]);
-  if(id==='haru'){
+  if(p.symbol==='sun'){
    piece(body,p.trim,[0,.84,.016],[.267,.042,.229],brim).rotation.z=-.13;
    piece(body,p.coat,[.002,.905,.016],[.166,.105,.152]).rotation.z=-.13;
    piece(body,p.accent,[.13,.879,.161],[.042,.04,.028]);
-  }else if(id==='komore'){
+  }else if(p.symbol==='leaf'){
    piece(body,p.trim,[0,.842,.019],[.177,.087,.163]);
    piece(body,p.accent,[.064,.862,.170],[.044,.019,.019]).rotation.z=.36;
    piece(body,p.trim,[0,.448,-.134],[.141,.177,.082]);

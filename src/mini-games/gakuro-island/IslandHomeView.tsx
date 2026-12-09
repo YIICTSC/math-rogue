@@ -1,3 +1,4 @@
+import {buildFestivalFurniture,isFestivalFurniture} from './islandFestivalFurniture';
 import React,{useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import type {IslandPoint} from './engine';
@@ -9,9 +10,11 @@ import {createHomeMintBenchAsset} from './islandHomeMintBench';
 import {createHomeStudyDeskAsset} from './islandHomeStudyDesk';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import type {IslandAvatar} from './islandHeroes';
+import type {HomeDesigns} from './islandHomeDesignData';
+import {createHomeDesignPainter} from './islandHomeDesign3d';
 
-type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;avatar?: IslandAvatar;selected:IslandPoint|null;label:string;lowQuality:boolean;onReady?:(ready:boolean)=>void};
-export function IslandHomeView({room,furniture,position,avatar='islander',selected,label,lowQuality,onReady}:Props){
+type Props={room:ReturnType<typeof homeRoom>;furniture:readonly HomeFurniture[];position:IslandPoint;avatar?: IslandAvatar;selected:IslandPoint|null;label:string;lowQuality:boolean;designs?:HomeDesigns;onReady?:(ready:boolean)=>void};
+export function IslandHomeView({room,furniture,position,avatar='islander',selected,label,lowQuality,designs,onReady}:Props){
  const host=useRef<HTMLDivElement>(null),world=useRef<null|{update:(props:Props)=>void}>(null);
  const [ready,setReady]=useState(false);
  useEffect(()=>{onReady?.(ready);},[onReady,ready]);
@@ -23,6 +26,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden','true');el.appendChild(renderer.domElement);
   const scene=new T.Scene(),staticRoot=new T.Group(),live=new T.Group();scene.add(staticRoot,live);
+  const paint=createHomeDesignPainter(room);scene.add(paint.surfaces);
   const camera=new T.OrthographicCamera(-5,5,3,-3,.1,60);
   const cx=(room.width-1)/2,cz=(room.depth-1)/2,house=room.level===1;
   let currentPosition:IslandPoint={x:cx,z:cz},building=false;
@@ -73,7 +77,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
   hero.root.rotation.y=.55;scene.add(hero.root);
 
   const cursor=tile(scene,'#76c597',0,.019,0,.91,.028,.91);
-  let previous:readonly HomeFurniture[]|undefined,last:Props|undefined;
+  let previous:readonly HomeFurniture[]|undefined,last:Props|undefined,previousDesigns:HomeDesigns|undefined;
   const servings:T.Group[]=[];
   const clearServings=()=>{const geometry=new Set<T.BufferGeometry>(),materials=new Set<T.Material>();
    for(const serving of servings)serving.traverse(obj=>{if(obj instanceof T.Mesh){geometry.add(obj.geometry);for(const m of [obj.material].flat())materials.add(m);}});
@@ -97,10 +101,14 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
    el.dataset.islandHomeAvatar=avatar;
    cursor.visible=Boolean(selected);
    if(selected)cursor.position.set(selected.x,.019,selected.z);
+   if(previousDesigns!==props.designs){
+    previousDesigns=props.designs;paint.update(props.designs);previous=undefined;
+    el.dataset.homeDesignSurfaces=Object.keys(props.designs??{}).join(',');
+   }
    if(previous!==furniture){
     clearServings();live.clear();previous=furniture;
     let deskStatus='none',bedStatus='none',benchStatus='none';
-    const displayedMeals:string[]=[];
+    const displayedMeals:string[]=[],festivalModels:string[]=[];
     for(const f of furniture){
     if(f.item==='bench'){
      const rotated=f.rotation%2===1,root=new T.Group();
@@ -113,6 +121,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
       tile(root,'#98522f',0,.59,-.17,1.78,.36,.12);
       for(const dx of [-.66,.66])tile(root,'#694b3a',dx,.14,0,.16,.28,.39);
      }
+     paint.accent(root,'bench');
     }else if(f.item==='studyDesk'){
      const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      const model=desk.clone();
@@ -137,6 +146,10 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
       dish.position.set(n===1||i===2?0:(i===0?-.19:.19),.671,n<3?0:i<2?-.16:.20);
       root.add(dish);servings.push(dish);
      }
+    }else if(isFestivalFurniture(f.item)){
+     const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
+     festivalModels.push(f.item);
+     buildFestivalFurniture(f.item,(...args)=>tile(root,...args),(...args)=>shape(root,sphere,...args));
     }else if(f.item===HOME_BED_ITEM){
      const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      const model=bed.clone();
@@ -150,6 +163,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
       tile(root,'#7caa90',0,.44,.72,.80,.13,1.11);
       for(const x of [-.32,.32])for(const z of [-.28,1.24])tile(root,'#895639',x,.10,z,.13,.20,.14);
      }
+     paint.accent(root,'bed');
     }else{
      const root=new T.Group();root.position.set(f.x,0,f.z);root.rotation.y=-f.rotation*Math.PI/2;live.add(root);
      tile(root,'#356858',0,.085,0,.38,.16,.38);
@@ -160,6 +174,7 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
     }
    }
     el.dataset.islandHomeMealModels=displayedMeals.join(',');
+    el.dataset.islandHomeFestivalModels=festivalModels.join(',');
     el.dataset.islandHomeDeskModel=deskStatus;el.dataset.islandHomeBedModel=bedStatus;el.dataset.islandHomeBenchModel=benchStatus;
    }
    draw();
@@ -169,8 +184,8 @@ export function IslandHomeView({room,furniture,position,avatar='islander',select
   const display=(e:Event)=>{e.preventDefault();contextLost=true;setReady(false);};
   const restore=()=>{contextLost=false;draw();setReady(true);};
   renderer.domElement.addEventListener('webglcontextlost',display);renderer.domElement.addEventListener('webglcontextrestored',restore);setReady(true);
-  return()=>{world.current=null;last=undefined;clearServings();live.clear();desk.dispose();bed.dispose();bench.dispose();delete el.dataset.islandHomeDeskModel;delete el.dataset.islandHomeBedModel;delete el.dataset.islandHomeBenchModel;resize.disconnect();renderer.domElement.removeEventListener('webglcontextlost',display);renderer.domElement.removeEventListener('webglcontextrestored',restore);box.dispose();sphere.dispose();for(const m of mat.values())m.dispose();renderer.dispose();renderer.domElement.remove();setReady(false);};
+  return()=>{world.current=null;last=undefined;clearServings();live.clear();paint.dispose();delete el.dataset.homeDesignSurfaces;desk.dispose();bed.dispose();bench.dispose();delete el.dataset.islandHomeDeskModel;delete el.dataset.islandHomeBedModel;delete el.dataset.islandHomeBenchModel;resize.disconnect();renderer.domElement.removeEventListener('webglcontextlost',display);renderer.domElement.removeEventListener('webglcontextrestored',restore);box.dispose();sphere.dispose();for(const m of mat.values())m.dispose();renderer.dispose();renderer.domElement.remove();setReady(false);};
  },[room.width,room.depth,room.door.x,room.door.z,room.level,lowQuality]);
- useEffect(()=>{world.current?.update({room,furniture,position,avatar,selected,label,lowQuality});},[room,furniture,position,avatar,selected,label,lowQuality]);
+ useEffect(()=>{world.current?.update({room,furniture,position,avatar,selected,label,lowQuality,designs});},[room,furniture,position,avatar,selected,label,lowQuality,designs]);
  return <div ref={host} className="island-home-view" data-island-home-renderer={ready?'webgl':'grid'} role={ready?'img':undefined} aria-label={ready?label:undefined} hidden={!ready}/>;
 }

@@ -1,3 +1,8 @@
+import {VOYAGE_ITEMS} from './islandVoyageItems';
+import {readVoyages,type VoyageLedger} from './islandVoyages';
+import {FESTIVAL_INVENTORY,isFestivalFurniture} from './islandFestivalFurniture';
+import {parseFestivalLedger,type FestivalLedger} from './islandFestivalEvents';
+import {readIslandHotel,type IslandHotel} from './islandHotelData';
 import {parsePathInlays,type PathInlays} from './islandPathInlays';
 import {newConstructionTutorial,parseConstructionTutorial,type ConstructionTutorial} from './islandConstructionTutorialData';
 import {SALON,SALON_NAME,readSalonStyle,type SalonStyle} from './islandSalonData';
@@ -100,6 +105,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   seasonalPickups?:IslandSeasonalLedger;
   produceParcel?:ProduceParcel;
   winterResidentEvent?:WinterResidentLedger;
+  festivalJournal?:FestivalLedger;
   lodgeBookmark?:IslandLodgeBookmark;
   lodgeConstruction?:IslandLodgeConstruction;
   lodgeStay?:IslandLodgeStay;
@@ -118,7 +124,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   campusSite?:CampusSite;
   campusLedger?:CampusLedger;
   cinemaSite?:CinemaSite; cinemaLog?:CinemaLog;
-  weatherLabSite?:WeatherLabSite; weatherLabLog?:WeatherLabLog; campJournal?:CampJournal; springJournal?:SpringJournal; townJournal?:TownJournal; airPassport?:AirPassport; fairAlbum?:FairAlbum; superReceipt?:SuperReceipt; resortAlbum?:ResortAlbum; clothesWardrobe?:ClothesWardrobe; salonStyle?:SalonStyle;
+  weatherLabSite?:WeatherLabSite; weatherLabLog?:WeatherLabLog; campJournal?:CampJournal; springJournal?:SpringJournal; townJournal?:TownJournal; airPassport?:AirPassport; fairAlbum?:FairAlbum; superReceipt?:SuperReceipt; resortAlbum?:ResortAlbum; hotel?:IslandHotel; clothesWardrobe?:ClothesWardrobe; salonStyle?:SalonStyle;
   tailorSite?:TailorSite; wardrobe?:Wardrobe;
   parkSite?:ParkSite; windHallSite?:WindHallSite; windHall?:WindHallLedger; retailSite?:RetailSite; retailRevision?:number;
   parkLedger?:ParkLedger;
@@ -137,6 +143,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   pathInlays?:PathInlays;
   customBridges:readonly IslandBridgePlacement[];
   bambooExpedition:BambooExpeditionSave;
+  voyages?:VoyageLedger;
   homeFurnishings:HomeFurniture[]; homeLevel:HomeLevel;
   residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>; residentMailDay:number;
   residentErrands:Partial<Record<ResidentId,ResidentErrandRecord>>; residentErrandDay:number;
@@ -161,7 +168,9 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 })) as Record<CropId|CropSeed,{name:string;price:number}>;
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...FESTIVAL_INVENTORY,
   ...SEASONAL_PICKUP_ITEMS,
+  ...VOYAGE_ITEMS,
   ...Object.fromEntries(PANTRY_IDS.map(id=>[id,{name:PANTRY_STOCK[id].names[0],price:Math.floor(PANTRY_STOCK[id].price/2)}])) as Record<PantryItem,{name:string;price:number}>,
   wheatFlour:{name:BAKING_SUPPLIES.wheatFlour.names[0],price:4},islandMilk:{name:BAKING_SUPPLIES.islandMilk.names[0],price:5},proofedDough:{name:BAKING_SUPPLIES.proofedDough.names[0],price:0},
   ...Object.fromEntries(FRUITS.flatMap(id=>[[id,{name:FRUIT[id].names[0],price:FRUIT[id].price}],[FRUIT[id].sapling,{name:FRUIT[id].names[0]+'の苗',price:Math.floor(FRUIT[id].cost/2)}]])) as Record<Fruit|Sapling,{name:string;price:number}>,
@@ -399,6 +408,10 @@ export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-ti
 }
 
 export const ISLAND_FACILITY_NAMES={
+  'facility-villa-yuzuha':['ゆずはの花の別荘','Yuzuha’s flower villa','ゆずはの はなの べっそう'],
+  'facility-villa-mameta':['まめたの星見別荘','Mameta’s stargazing villa','まめたの ほしみ べっそう'],
+  'facility-villa-shion':['しおんの海辺の別荘','Shion’s seaside villa','しおんの うみべの べっそう'],
+  'facility-clinic':['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ'],
   'facility-museum':['島の博物館','Island Museum','しまの はくぶつかん'],
   'facility-greenhouse':['島の温室','Island Greenhouse','しまの おんしつ'],
   'facility-bakery':['朝やけパン工房','Sunrise Bakehouse','あさやけ パンこうぼう'],
@@ -946,7 +959,7 @@ export function canStepIslandSurface(state:IslandState,from:IslandPoint,to:Islan
 }
 
 export function movePlayer(state:IslandState,dx:number,dz:number,blocks?:IslandTraversalBlock):IslandState {
-  if(state.bambooExpedition.active)return state;
+  if(state.bambooExpedition.active||state.voyages?.active)return state;
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||(!dx&&!dz))return state;
   const position=at(state.position.x+(Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0),
     state.position.z+(Math.abs(dz)>Math.abs(dx)?Math.sign(dz):0));
@@ -1025,7 +1038,7 @@ export function interact(state:IslandState,targetId?:string):IslandResult {
 const nearEntity=(state:IslandState,id:string)=>getIslandForState(state).entities.some(e=>e.id===id&&distance(e,state.position)<=1);
 export function sellItem(state:IslandState,item:Item,amount=1):IslandResult {
   if(!nearEntity(state,'shop'))return result(state,'need-shop','こもれび商店のそばで売れます。');
-  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
+  if(item===UNASSESSED_FOSSIL||item==='studyDesk'||item===HOME_BED_ITEM||item===HOME_DINING_TABLE||isFestivalFurniture(item)||!Object.hasOwn(ISLAND_ITEMS,item)||!Number.isInteger(amount)||amount<1||state.inventory[item]<amount)
     return result(state,'not-enough-items','売る品物が足りません。');
   const earned=ISLAND_ITEMS[item].price*amount;
   if(state.coins+earned>MAX_COINS)return result(state,'full','コインをこれ以上持てません。');
@@ -1090,11 +1103,13 @@ export function writeIslandSave(state:IslandState):string {
   const plants:Partial<Record<CropId,true>>={};
   for(const id of CROP_IDS)if(state.plantDonations&&Object.hasOwn(state.plantDonations,id)&&state.plantDonations[id]===true)plants[id]=true;
 
-  const {constructionTutorial,salonStyle,clothesWardrobe,resortAlbum,superReceipt,fairAlbum,airPassport,townJournal,springJournal,campJournal,weatherLabLog,weatherLabSite,cinemaLog,cinemaSite,islandCare,parkLedger,windHall,campusLedger,dinoLedger,hometown,spaceLog,districtLayout,facilityConstruction,library,museumArt,skyLedger,customPonds,customChannel,customWaterfall,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,produceParcel,museumSeaStarObservation,greenhouse,bank,cafe,orchard,flowerGarden,consultation,bakery,geology,islandHistory,deepSeaLog,pantryRevision,lunchReceipt,recipeJournal,...rest}=state;
+  const {hotel,constructionTutorial,salonStyle,clothesWardrobe,resortAlbum,superReceipt,fairAlbum,airPassport,townJournal,springJournal,campJournal,weatherLabLog,weatherLabSite,cinemaLog,cinemaSite,islandCare,parkLedger,windHall,campusLedger,dinoLedger,hometown,spaceLog,districtLayout,facilityConstruction,library,museumArt,skyLedger,customPonds,customChannel,customWaterfall,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,festivalJournal,produceParcel,museumSeaStarObservation,greenhouse,bank,cafe,orchard,flowerGarden,consultation,bakery,geology,islandHistory,deepSeaLog,pantryRevision,lunchReceipt,recipeJournal,...rest}=state;
   const salon=readSalonStyle(salonStyle);
   if(salonStyle!==undefined&&!salon)return null;
   const outfit=readClothesWardrobe(clothesWardrobe);
   if(clothesWardrobe!==undefined&&!outfit)return null;
+  const hotelRecord=readIslandHotel(hotel);
+  if(hotel!==undefined&&!hotelRecord)return null;
   const resort=readResortAlbum(resortAlbum);
   if(resortAlbum!==undefined&&!resort)return null;
   const receipt=readSuperReceipt(superReceipt);
@@ -1121,6 +1136,7 @@ export function writeIslandSave(state:IslandState):string {
   const stayHistory=stay&&Array.isArray(lodgeStayHistory)?islandLodgeStayHistory(stay,lodgeStayHistory):undefined;
   const souvenir=construction?parseLodgeSouvenir(lodgeSouvenir):undefined;
   const winter=parseWinterResidentLedger(winterResidentEvent,state.mode);
+  const festivals=parseFestivalLedger(festivalJournal);
   const parcel=parseProduceParcel(produceParcel);
   const care=parseIslandCare(islandCare);
   if(islandCare!==undefined&&!care)throw new Error('Invalid island care journal');
@@ -1185,7 +1201,7 @@ export function writeIslandSave(state:IslandState):string {
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
   const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,plantDonations:Object.keys(plants).length?plants:undefined,...(tutorial?{constructionTutorial:tutorial}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(air?{airPassport:air}:{}),...(weatherLab?{weatherLabLog:weatherLab}:{}),...(weatherLabSite!==undefined?{weatherLabSite}:{}),...(cinema?{cinemaLog:cinema}:{}),...(cinemaSite!==undefined?{cinemaSite}:{}),...(care?{islandCare:care}:{}),...(park?{parkLedger:park}:{}),...(musicHall?{windHall:musicHall}:{}),...(campus?{campusLedger:campus}:{}),...(dinosaurs?{dinoLedger:dinosaurs}:{}),...(hometownLog?{hometown:hometownLog}:{}),...(space?{spaceLog:space}:{}),...(district?{districtLayout:district}:{}),...(constructionPlan?{facilityConstruction:constructionPlan}:{}),...(sky?{skyLedger:sky}:{}),...(libraryBook?{library:libraryBook}:{}),...(art?{museumArt:art}:{}),...(cooking?{recipeJournal:cooking}:{}),...(lunch?{lunchReceipt:lunch}:{}),...(pantry?{pantryRevision:pantry}:{}),...(deep?{deepSeaLog:deep}:{}),...(archives?{islandHistory:archives}:{}),...(samples?{geology:samples}:{}),...(baking?{bakery:baking}:{}),...(guidance?{consultation:guidance}:{}),...(garden?{flowerGarden:garden}:{}),...(grove?{orchard:grove}:{}),...(cafeLedger?{cafe:cafeLedger}:{}),...(bankLedger?{bank:bankLedger}:{}),...(indoor?{greenhouse:indoor}:{}),...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(festivals?{festivalJournal:festivals}:{}),plantDonations:Object.keys(plants).length?plants:undefined,...(tutorial?{constructionTutorial:tutorial}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(hotelRecord?{hotel:hotelRecord}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(air?{airPassport:air}:{}),...(weatherLab?{weatherLabLog:weatherLab}:{}),...(weatherLabSite!==undefined?{weatherLabSite}:{}),...(cinema?{cinemaLog:cinema}:{}),...(cinemaSite!==undefined?{cinemaSite}:{}),...(care?{islandCare:care}:{}),...(park?{parkLedger:park}:{}),...(musicHall?{windHall:musicHall}:{}),...(campus?{campusLedger:campus}:{}),...(dinosaurs?{dinoLedger:dinosaurs}:{}),...(hometownLog?{hometown:hometownLog}:{}),...(space?{spaceLog:space}:{}),...(district?{districtLayout:district}:{}),...(constructionPlan?{facilityConstruction:constructionPlan}:{}),...(sky?{skyLedger:sky}:{}),...(libraryBook?{library:libraryBook}:{}),...(art?{museumArt:art}:{}),...(cooking?{recipeJournal:cooking}:{}),...(lunch?{lunchReceipt:lunch}:{}),...(pantry?{pantryRevision:pantry}:{}),...(deep?{deepSeaLog:deep}:{}),...(archives?{islandHistory:archives}:{}),...(samples?{geology:samples}:{}),...(baking?{bakery:baking}:{}),...(guidance?{consultation:guidance}:{}),...(garden?{flowerGarden:garden}:{}),...(grove?{orchard:grove}:{}),...(cafeLedger?{cafe:cafeLedger}:{}),...(bankLedger?{bank:bankLedger}:{}),...(indoor?{greenhouse:indoor}:{}),...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(channel?{customChannel:channel}:{}),...(waterfall?{customWaterfall:waterfall}:{}),...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -1252,6 +1268,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if(d.salonStyle!==undefined&&!salon)return null;
     const outfit=readClothesWardrobe(d.clothesWardrobe);
     if(d.clothesWardrobe!==undefined&&!outfit)return null;
+    const hotelRecord=readIslandHotel(d.hotel);
+    if(d.hotel!==undefined&&!hotelRecord)return null;
     const resort=readResortAlbum(d.resortAlbum);
     if(d.resortAlbum!==undefined&&!resort)return null;
     const receipt=readSuperReceipt(d.superReceipt);
@@ -1417,7 +1435,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const position=canWalk(getIslandTraversal({seed,shopLayout,districtLayout,campusSite,parkSite,windHallSite,retailSite,tailorSite,cinemaSite,weatherLabSite,facilityConstruction,customBridges}),savedPosition)?savedPosition:{...world.spawn};
     if((districtLayout||facilityConstruction)&&position!==savedPosition)return null;
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
-      position,tailorSite,cinemaSite,weatherLabSite,...(tutorial?{constructionTutorial:tutorial}:{}),...(chosenHome?{homeSite:chosenHome}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,...(Object.keys(plantDonations).length?{plantDonations}:{}),farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,...(pathInlays?{pathInlays}:{}),customBridges,bambooExpedition:emptyBambooExpedition()};
+      position,tailorSite,cinemaSite,weatherLabSite,...(tutorial?{constructionTutorial:tutorial}:{}),...(chosenHome?{homeSite:chosenHome}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(hotelRecord?{hotel:hotelRecord}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,...(Object.keys(plantDonations).length?{plantDonations}:{}),farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,...(pathInlays?{pathInlays}:{}),customBridges,bambooExpedition:emptyBambooExpedition()};
     const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);
     if(observation)state.museumSeaStarObservation=observation;
     const ledger=parseIslandSeasonalLedger(d.seasonalPickups,world);
@@ -1427,6 +1445,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     }
     const parcel=parseProduceParcel(d.produceParcel);
     if(parcel)state.produceParcel=parcel;
+    const festivals=parseFestivalLedger(d.festivalJournal);
+    if(festivals)state.festivalJournal=festivals;
     const winter=parseWinterResidentLedger(d.winterResidentEvent,state.mode);
     if(winter.completed)state.winterResidentEvent=winter;
     const bookmark=parseIslandLodgeBookmark(d.lodgeBookmark,world.width,world.height);
@@ -1445,6 +1465,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     const bambooExpedition=parseBambooExpedition(d.bambooExpedition,state);
     const dock=bambooExpedition.active?world.entities.find(e=>e.id==='dock'):undefined;
     const finalState={...state,bambooExpedition,...(dock?{position:{x:dock.x,z:dock.z}}:{})};
+    const voyages=readVoyages(d.voyages,finalState);
+    if(voyages)Object.assign(finalState,{voyages,...(voyages.active?{position:voyages.active.home}:{})});
     const customPonds=normalizeIslandPonds(finalState,d.customPonds);
     const withPonds=customPonds.length?{...finalState,customPonds}:finalState;
     const outdoorFixtures=Array.isArray(d.outdoorFixtures)&&d.outdoorFixtures.length

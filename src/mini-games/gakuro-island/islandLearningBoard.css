@@ -11,3 +11,10 @@
 .island-learning-feedback{padding:.55rem;border-radius:9px;background:#eef4e4;border:1px solid #cadab3}
 .island-learning-feedback[data-island-learning-result=incorrect]{background:#f9efd5}
 .island-learning-visual{min-width:0}
+
+.island-board-design{display:flex;align-items:center;gap:.7rem;padding:.4rem .65rem;border-radius:.75rem;background:#f8f0da;color:#3d412c}
+.island-board-design>canvas{flex:0 0 auto;inline-size:clamp(2.2rem,11vw,3.65rem);block-size:auto;image-rendering:pixelated;background:#fff7dc;border:.16rem solid #a67650;border-radius:.35rem}
+.island-board-design>div{min-inline-size:0}
+.island-board-design p{margin:.12rem 0;font-size:.78rem}
+.island-board-design-actions{display:flex;gap:.32rem;flex-wrap:wrap}
+.island-board-design-actions button{min-block-size:2.2rem;font-size:.76rem;padding:.24rem .48rem}

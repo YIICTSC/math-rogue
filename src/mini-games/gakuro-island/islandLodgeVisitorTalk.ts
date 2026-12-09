@@ -1,13 +1,13 @@
 import type {IslandPoint} from './engine';
-import {isLodgeGuestId,type LodgeGuestId} from './islandLodgeGuests';
-import type {IslandVisitorVisualPose} from './islandVisitorVisual';
+import {type LodgeGuestId} from './islandLodgeGuests';
+import {islandVisitorIds,type IslandVisitorId,type IslandVisitorVisualPose} from './islandVisitorVisual';
 
 export type IslandVisitorSighting=Readonly<{pose:IslandVisitorVisualPose;key:string;shownAt:number}>;
 export function islandVisitorTalkTarget(sighting:IslandVisitorSighting|null,player:Readonly<IslandPoint>|undefined,
- key:string|null,now:number,blocked:boolean):LodgeGuestId|null{
+ key:string|null,now:number,blocked:boolean):IslandVisitorId|null{
  if(blocked||!sighting||!player||!key||sighting.key!==key||!Number.isFinite(now)||
     !Number.isFinite(sighting.shownAt)||now<sighting.shownAt||now-sighting.shownAt>160||
-    !isLodgeGuestId(sighting.pose.id))return null;
+    !islandVisitorIds.includes(sighting.pose.id))return null;
  const dx=player.x-sighting.pose.position.x,dz=player.z-sighting.pose.position.z;
  const cellDistance=Math.abs(Math.round(player.x)-Math.round(sighting.pose.position.x))+
   Math.abs(Math.round(player.z)-Math.round(sighting.pose.position.z));

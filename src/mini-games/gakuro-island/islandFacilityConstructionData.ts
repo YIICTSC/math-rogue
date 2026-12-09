@@ -7,6 +7,9 @@ export const CONSTRUCTION_PARCELS=[
  ...[-4,-2,1,3].flatMap(z=>[1,3,5,7,9,11,13].map(x=>({x,z}))),
  ...[-6,5].flatMap(z=>[6,8].map(x=>({x,z}))),
  ...[-2,1].flatMap(z=>[0,14].map(x=>({x,z}))),
+ // Additional surveyed parcels for the vacation district, appended so saves
+ // retain the same coordinates. Normal frontage/path validation still applies.
+ ...[-4,-2,1,3].flatMap(z=>[2,4,6,8,10,12].map(x=>({x,z}))),
 ];
 export const isParcel=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<CONSTRUCTION_PARCELS.length;
 export type FacilityConstruction=Readonly<{version:1;revision:number;lots:Readonly<Partial<Record<IslandFacilityId,number>>>;retained?:readonly IslandFacilityId[];legacy?:true}>;
@@ -37,7 +40,7 @@ export function constructionParcel(n:number,width:number,axis:number){
 const tiers=[
  ['facility-park','facility-post','facility-greenhouse','facility-cafe','facility-seed-shop','facility-town-hall'],
  ['facility-furniture','facility-grocery','facility-bank','facility-library','facility-supermarket','facility-clothes'],
- ['facility-bakery','facility-lunch','facility-tailor','facility-school','facility-gym','facility-camp','facility-hot-spring','facility-salon'],
+ ['facility-bakery','facility-lunch','facility-tailor','facility-school','facility-gym','facility-camp','facility-hot-spring','facility-salon','facility-clinic','facility-villa-yuzuha','facility-villa-mameta','facility-villa-shion'],
  ['facility-sky','facility-wind-hall','facility-cinema','facility-weather-lab','facility-airport','facility-fair','facility-resort'],
 ] as const;
 export function facilityTier(id:IslandFacilityId){return tiers.findIndex(ids=>ids.some(f=>f===id))+1;}

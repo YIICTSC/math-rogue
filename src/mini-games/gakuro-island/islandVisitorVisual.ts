@@ -1,4 +1,4 @@
-export const islandVisitorIds=['haru','komore','minamo'] as const;
+export const islandVisitorIds=['haru','komore','minamo','hotel-sora','hotel-kaede','hotel-hikaru'] as const;
 export type IslandVisitorId=typeof islandVisitorIds[number];
 export interface IslandVisitorVisualPose {
  readonly id:IslandVisitorId;
@@ -11,6 +11,9 @@ export const islandVisitorPalette={
  haru:{coat:'#dea451',accent:'#fff1a6',trim:'#965023',skin:'#cb875d',symbol:'sun'},
  komore:{coat:'#4e8b5f',accent:'#e0efb6',trim:'#34593c',skin:'#d5a073',symbol:'leaf'},
  minamo:{coat:'#537eb3',accent:'#ddf4ff',trim:'#2b4f7b',skin:'#c78973',symbol:'wave'},
+ 'hotel-sora':{coat:'#189491',accent:'#c6ece7',trim:'#245655',skin:'#e5b189',symbol:'wave'},
+ 'hotel-kaede':{coat:'#d08b45',accent:'#fff4b0',trim:'#805329',skin:'#e5b189',symbol:'leaf'},
+ 'hotel-hikaru':{coat:'#8772b0',accent:'#ffeca5',trim:'#514068',skin:'#e5b189',symbol:'sun'},
 } as const;
 
 export function islandVisitorVisualPoses(poses:readonly IslandVisitorVisualPose[]){

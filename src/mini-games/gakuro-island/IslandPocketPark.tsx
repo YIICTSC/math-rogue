@@ -1,3 +1,8 @@
+import {IslandHotelSightseeingPanel,IslandHotelSightseeingPin,useHotelParkSightseeing} from './IslandHotelSightseeingView';
+import type {HotelSightseeingPlan} from './islandHotelSightseeing';
+import {IslandHotelParkGuest,IslandHotelParkPin} from './IslandHotelParkGuest';
+import {HOTEL_PARK_MEETING,type HotelParkResult,type ParkTourGuest} from './islandHotelParkTour';
+import {HOTEL_WALKERS} from './islandHotelTourists';
 import {IslandTownOuting,OutingMarker,outingColor,type OutingAction} from './IslandTownOuting';
 import {townOuting} from './islandTownOutingActions';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
@@ -34,13 +39,14 @@ function ItemDrawing({item}:{item:ParkLitter}){
  if(item==='can')return <><rect x="-8" y="-10" width="16" height="19" rx="4" fill="#ec8c5d" stroke="#825844" strokeWidth="2"/><ellipse cy="-9" rx="6.7" ry="2.6" fill="#f6d2af"/><path d="M-5-1h10M-5 4h9" stroke="#ffddba" strokeWidth="1.4"/></>;
  return <><path d="M-4-11h8v4L8-2v9q0 3-4 3h-8q-4 0-4-3V-2l4-5z" fill="#9bcad0" stroke="#4f7882" strokeWidth="2"/><path d="M-4-13h8M-6 3H6" stroke="#3e7782" strokeWidth="2"/></>;
 }
-export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,onOuting,onBack}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;sound:boolean;onAction:(p:IslandPoint,a:ParkAction)=>ParkCode;onOuting:OutingAction;onBack:()=>void}){
+export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,onOuting,onBack,hotelGuest,onHotelVisit,hotelSightseeing}:{state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;sound:boolean;onAction:(p:IslandPoint,a:ParkAction)=>ParkCode;onOuting:OutingAction;onBack:()=>void;hotelSightseeing?:HotelSightseeingPlan;hotelGuest?:ParkTourGuest;onHotelVisit?:(p:IslandPoint)=>HotelParkResult}){
 
  const exitThroughDoor=useIslandIndoorDoor(PARK_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],v=parkPlan(state);
  const [p,setP]=useState<IslandPoint>(PARK_ENTRY),pos=useRef<IslandPoint>(PARK_ENTRY);
  const [sort,setSort]=useState<ParkLitter>(),[notice,setNotice]=useState<ParkCode>();
  const stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
  const freeze=paused||Boolean(sort),cell=movementCell(p);
+ const sightseer=useHotelParkSightseeing(state,hotelGuest===undefined?hotelSightseeing:undefined,freeze);
  const near=v.spots.find(t=>!v.picked.includes(t.id)&&nearParkSite(p,t)),station=nearParkSite(p,PARK_STATION);
  const carrying=v.picked.filter(id=>!v.sorted.includes(id)),ready=v.open&&!v.blocked&&!paused;
  const stop=()=>{pressed.current.clear();stick.current={x:0,z:0};};
@@ -67,6 +73,7 @@ export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,on
   <div className="island-park-stage">
    <strong><Leaf size={17}/>{PARK_NAMES[lang]}</strong>
    <IslandRetailRoom3d kind="park" avatar={state.avatar} point={p} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+    hotelVisitor={hotelGuest===undefined?sightseer?.pose:{id:HOTEL_WALKERS[hotelGuest],position:HOTEL_PARK_MEETING,heading:0}}
     outing={outing?.open&&outing.spot?{point:outing.spot.point,color:outingColor(outing),kind:outing.idea,step:outing.count}:undefined}
     staffVisible={v.open} active={ready&&station?0:-1} progress={v.pattern*8+PARK_LITTER.reduce((mask,id,i)=>mask+(v.picked.includes(id)?1<<i:0),0)}
     label={L('池とお片付け台のある3D公園','3D park with a pond and sorting station','いけと おかたづけだいの ある 3Dこうえん')} fallback={
@@ -85,6 +92,8 @@ export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,on
      <ellipse cy="11" rx="17" ry="6" fill="#557d57" opacity=".30"/><circle r="17" fill="#fff0c8" stroke={near?.id===t.id?'#416e4d':'#9aac66'} strokeWidth={near?.id===t.id?3:1}/><ItemDrawing item={t.id}/></g>)}
     {v.open&&<CivicStaffMarker kind="park" tile={48}/>}
     <OutingMarker plan={outing} tile={48}/>
+    {hotelGuest!==undefined&&<IslandHotelParkPin guest={hotelGuest}/>}
+    {sightseer&&<IslandHotelSightseeingPin moment={sightseer}/>}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={p.x*48+24} z={p.z*48+24} scale={1.20}/>
    </svg>}/>
    <IslandStick disabled={freeze} label={L('公園を歩く','Walk in the park','こうえんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
@@ -93,6 +102,8 @@ export function IslandPocketPark({state,lang,paused,lowQuality,sound,onAction,on
    <p className="island-park-guide"><b>{L('案内係 ナギ','Nagi · park guide','あんないがかり ナギ')}</b><span><Clock3 size={15}/>{L('受付','Hours','うけつけ')} {PARK_HOURS[0]}:00–{PARK_HOURS[1]}:00</span></p>
    {ready&&!sort&&<IslandCivicSeason kind="park" season={getConditions(state).season} lang={lang}/>}
    {!sort&&<IslandTownOuting state={state} venue={PARK_FACILITY} point={p} paused={paused} lang={lang} onAction={onOuting}/>}
+   {!sort&&hotelGuest!==undefined&&onHotelVisit&&<IslandHotelParkGuest guest={hotelGuest} point={p} paused={!ready} lang={lang} onVisit={()=>onHotelVisit(pos.current)}/>}
+   {!sort&&sightseer&&<IslandHotelSightseeingPanel key={sightseer.guest} moment={sightseer} point={p} paused={!ready} lang={lang}/>}
    <IslandDiningTheme kind="park" enabled={ready&&sound&&!sort} lang={lang}/>
    <article className="island-park-card">
     <h3><Recycle size={20}/>{L('公園のお片付け','Park cleanup','こうえんの おかたづけ')}</h3>
