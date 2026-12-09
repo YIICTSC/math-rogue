@@ -359,6 +359,7 @@ export async function generateEarthChunk(
   }
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
   type Footprint=NonNullable<typeof footprints[number]>;
+  const metricEnvelopes=new Map<Footprint,ReturnType<typeof earthHumanBuildingEnvelope>>();
   const parentBuildings=new Map<VectorShape['tags'][string],Footprint>();
   const paints=new Map<Footprint,ReturnType<typeof buildingPaint>>();
   for(const shape of shapes)if(shape.type==='area'&&shape.kind==='building'&&
@@ -393,8 +394,18 @@ export async function generateEarthChunk(
     const style = buildingStyle(shape.tags);
     const offset=Math.max(0,Math.round(metres(shape.tags.min_height)||0));
     const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + offset;
-    const real=project.scale==='real'?earthHumanBuildingEnvelope(shape.tags,style,
-      metres(shape.tags.height??shape.tags.measuredHeight??shape.tags['bldg:measuredHeight']),offset,metres(shape.tags['roof:height'])):undefined;
+    let real=metricEnvelopes.get(shape);
+    if(project.scale==='real'&&!real){
+      const [l,f,r,b]=shape.bounds;
+      const ringArea=(ring:Footprint['rings'][number])=>Math.abs(ring.reduce((a,p,i)=>{
+        const q=ring[(i+1)%ring.length];
+        return a+(p.x-l)*(q.z-f)-(p.z-f)*(q.x-l);
+      },0))/2;
+      const area=Math.max(0,shape.rings.reduce((a,ring,i)=>a+(i===0?1:-1)*ringArea(ring),0));
+      real=earthHumanBuildingEnvelope(shape.tags,style,metres(shape.tags.height??shape.tags.measuredHeight??shape.tags['bldg:measuredHeight']),
+        offset,metres(shape.tags['roof:height']),{width:r-l,depth:b-f,area});
+      metricEnvelopes.set(shape,real);
+    }
     const meters = real?.total??buildingHeight(shape.tags, style);
     const [minX, minZ, maxX, maxZ] = shape.bounds;
     const edge = [j - 1, j + 1, j - halo, j + halo].some(n => !sameFootprint(footprints[n],shape));

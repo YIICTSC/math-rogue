@@ -27,6 +27,13 @@ const shapes=[
 const raster={heights:new Int16Array(256).fill(42),sources:new Uint8Array(256).fill(2),failures:0};
 const make=p=>C.generateEarthChunk(p,0,0,raster,shapes,'ready',async()=>42);
 const a=await make(old),b=await make(human);
+const unclassified=[rect(9,2,2,12,11,{building:'yes'})];
+const plain=await C.generateEarthChunk(old,0,0,raster,unclassified,'ready',async()=>42);
+const inferred=await C.generateEarthChunk(human,0,0,raster,unclassified,'ready',async()=>42);
+assert.equal(Math.max(...plain.roof),48,'normal profile is unaffected');
+assert.equal(Math.max(...inferred.roof),49,'a residential-sized footprint now builds a roughly 7 m roof ridge');
+assert.equal(inferred.roof[2*16+3],48,'inferred pitched roof keeps the eaves below the ridge');
+
 assert.deepEqual(a.heights,b.heights);
 assert.deepEqual(a.deck,b.deck);
 assert.deepEqual(a.building,b.building);
@@ -34,7 +41,15 @@ assert.equal(b.roof[2*16+8]-b.base[2*16+8],23,'measured school height dominates 
 assert.equal(b.roof[10*16+4],51,'total mapped height is above ground, not above a raised base');
 assert.equal(a.roof[10*16+4],54,'normal retains its older interpretation');
 assert.equal(M.earthHumanBuildingEnvelope({building:'school','building:levels':3},2,NaN,0,NaN).total,11);
-assert.equal(M.earthHumanBuildingEnvelope({building:'garage'},4,NaN,0,NaN).total,3);
+assert.equal(M.earthHumanBuildingEnvelope({building:'garage'},4,NaN,0,NaN,{width:8,depth:9,area:65}).total,3);
+const home={width:8,depth:11,area:74};
+const generic=M.earthHumanBuildingEnvelope({building:'yes'},1,NaN,0,NaN,home);
+assert.equal(generic.total,7,'unclassified, residential-sized mapped home gets a plausible two-storey envelope');
+assert.equal(generic.shape,'gabled');
+assert.equal(M.earthHumanBuildingEnvelope({building:'yes','building:levels':1,'roof:shape':'flat'},1,NaN,0,NaN,home).total,3,'mapped one-storey geometry is unchanged');
+assert.equal(M.earthHumanBuildingEnvelope({building:'yes'},1,3,0,NaN,home).total,3,'a mapped low height is never raised');
+assert.equal(M.earthHumanBuildingEnvelope({building:'yes'},1,NaN,0,NaN,{width:3,depth:4,area:12}).total,3,'small outbuildings are not inferred as houses');
+assert.equal(M.earthHumanBuildingEnvelope({building:'yes',shop:'hardware'},1,NaN,0,NaN,home).total,3,'tagged shop is not inferred as a house');
 const world=W.createEarthWorld(human),store=new R.EarthChunks(human);
 store.put(b);R.attachEarthChunks(world,store);
 const ix=14*16+11;
