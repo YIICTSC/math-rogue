@@ -5,6 +5,8 @@ export const FESTIVAL_FURNITURE={
  festivalMapleStand:{event:'autumn',name:['紅葉の標本台','Maple-leaf display stand','こうようの ひょうほんだい'],icon:'🍁'},
  festivalMelonStand:{event:'watermelon',name:['富里スイカの配り台','Tomisato melon stand','とみさと スイカの くばりだい'],icon:'🍉'},
  festivalTideFrame:{event:'sea-opening',name:['潮だまりの貝飾り','Tide-pool shell display','しおだまりの かいかざり'],icon:'🐚'},
+ festivalSpringPlanter:{event:'spring-flowers',name:['春の三色プランター','Three-color spring planter','はるの さんしょく プランター'],icon:'🌷'},
+ festivalSnowFriend:{event:'snow',name:['雪だるまの置き物','Snowman keepsake','ゆきだるまの おきもの'],icon:'⛄'},
  festivalWinterLantern:{event:'winter-festival',name:['冬の森のランタン','Winter forest lantern','ふゆの もりの ランタン'],icon:'🕯️'},
 } as const;
 export type FestivalFurniture=keyof typeof FESTIVAL_FURNITURE;
@@ -46,6 +48,20 @@ export function buildFestivalFurniture(id:FestivalFurniture,box:Piece,orb:Piece)
    orb(c,x,y,-.01,.16,.12,.11);
    for(const dx of [-.038,0,.038])box('#ba8d6f',x+dx,y,.04,.012,.067,.023);
   }
+ }else if(id==='festivalSpringPlanter'){
+  box('#5a8174',0,.10,0,.74,.20,.43);box('#8caf88',0,.245,0,.72,.13,.45);box('#866a51',0,.320,0,.61,.045,.34);
+  for(const [x,h,color] of [[-.21,.63,'#e6c14f'],[0,.54,'#9281c5'],[.21,.68,'#dd7780']] as const){
+   box('#67845b',x,(.33+h)/2,0,.038,h-.33,.046);orb('#719468',x-.044,.43,.02,.115,.045,.060);
+   for(const [dx,y] of [[0,h+.065],[-.05,h],[.05,h],[0,h-.040]])orb(color,x+dx,y,0,.081,.084,.071);
+   orb('#f9dc9c',x,h,.043,.047,.047,.044);
+  }
+ }else if(id==='festivalSnowFriend'){
+  box('#7e9f9f',0,.08,0,.63,.15,.56);
+  orb('#e5eff5',0,.28,0,.42,.41,.40);orb('#f3f8f6',0,.58,0,.32,.30,.30);
+  box('#b85c65',0,.44,.045,.30,.064,.28);box('#b85c65',.11,.36,.12,.072,.14,.061);
+  orb('#304e55',-.064,.612,.134,.026,.034,.035);orb('#304e55',.064,.612,.134,.026,.034,.035);
+  orb('#e5a562',0,.566,.166,.085,.052,.080);
+  box('#46585c',0,.715,0,.32,.05,.30);box('#46585c',0,.767,0,.23,.095,.21);
  }else if(id==='festivalMapleStand'){
   box('#7a4937',0,.12,0,.63,.23,.53);box('#e1ab72',0,.245,0,.67,.06,.57);
   box('#a9653e',0,.53,-.12,.41,.58,.08);box('#fff0c4',0,.54,-.069,.35,.50,.032);

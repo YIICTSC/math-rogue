@@ -4,7 +4,7 @@ const loader=await createServer({configFile:false,appType:'custom',publicDir:fal
  optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,hmr:false,watch:null}});
 try{
  const base='/src/mini-games/gakuro-island/';
- const [e,h,f,m,r,v,harbor]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarborRules.ts']
+ const [e,h,f,m,r,v,harbor,nature]=await Promise.all(['engine.ts','home.ts','islandFestivalEvents.ts','islandFestivalFurniture.ts','islandFestivalMusic.ts','islandFestivalField.ts','islandFestivalHarborRules.ts','islandFestivalNatureRules.ts']
    .map(path=>loader.ssrLoadModule(base+path)));
  const now=new Date(2026,7,5,10,0).getTime();
  const world=e.createIsland({seed:'ribbon-river',name:'季節の島',playerName:'旅人',mode:'real'},now);
@@ -28,15 +28,15 @@ try{
  for(const id of m.FESTIVAL_FURNITURE_IDS)placed.inventory[id]=1;
  const session=h.enterHome(placed);assert(session);
  for(const [i,id] of m.FESTIVAL_FURNITURE_IDS.entries()){
-   const x=i+1;
+   const x=i%4+1,z=Math.floor(i/4)+1;
    assert.equal(h.placeHomeFurniture(placed,session,id,session.position.x,session.position.z).code,'blocked-door');
-   const put=h.placeHomeFurniture(placed,session,id,x,1);assert.equal(put.code,'placed');
-   const turn=h.rotateHomeFurniture(put.state,session,x,1);assert.equal(turn.code,'rotated');
+   const put=h.placeHomeFurniture(placed,session,id,x,z);assert.equal(put.code,'placed');
+   const turn=h.rotateHomeFurniture(put.state,session,x,z);assert.equal(turn.code,'rotated');
    const restored=e.readIslandSave(e.writeIslandSave(turn.state));
-   assert.equal(h.homeFurnitureAt(restored,x,1)?.item,id);
-   assert.equal(h.homeFurnitureAt(restored,x,1)?.rotation,1);
+   assert.equal(h.homeFurnitureAt(restored,x,z)?.item,id);
+   assert.equal(h.homeFurnitureAt(restored,x,z)?.rotation,1);
    assert.equal(restored.inventory[id],0);
-   const removed=h.removeHomeFurniture(restored,session,x,1);assert.equal(removed.code,'removed');
+   const removed=h.removeHomeFurniture(restored,session,x,z);assert.equal(removed.code,'removed');
    assert.equal(removed.state.inventory[id],1);
    let shapes=0;m.buildFestivalFurniture(id,()=>shapes++,()=>shapes++);assert(shapes>6);
  }
@@ -70,5 +70,20 @@ try{
  }
  assert.equal(m.festivalFurnitureFor('watermelon'),'festivalMelonStand');
  assert.equal(m.festivalFurnitureFor('sea-opening'),'festivalTideFrame');
- console.log('PASS 35 events, one stamp, replay, four 8-bar scores, six home furnishings and activity-specific summer and daily games, wear persistence, visitor schedule');
+ for(const day of [0,1,2,3,4,9,72,20965]){
+  const beds=nature.springBeds(day);assert.equal(new Set(beds).size,3);
+  assert.equal(nature.matchesNatureFestival('spring-flowers',day,[beds[0],beds[0],beds[2]]),false);
+  const leaves=nature.autumnLeaves(day), order=nature.autumnOrder(day);
+  assert.equal(leaves.length,4);assert.equal(new Set(order).size,4);
+  assert.equal(nature.matchesNatureFestival('autumn',day,[order[0],order[2],order[1],order[3]]),false,'equal-size leaves still need color sorting');
+  const snow=nature.snowTargets(day);assert.equal(snow.body,snow.head+2);
+  assert.equal(nature.matchesNatureFestival('snow',day,[snow.head,snow.body]),false);
+  for(const [id,moves] of [['spring-flowers',beds],['autumn',order],['snow',[snow.body,snow.head]]]){
+   const first=f.scoreFestival(undefined,id,day,moves);
+   assert.equal(first.code,'recorded');assert.equal(f.scoreFestival(first.ledger,id,day,moves).code,'replayed');
+  }
+ }
+ assert.equal(m.festivalFurnitureFor('spring-flowers'),'festivalSpringPlanter');
+ assert.equal(m.festivalFurnitureFor('snow'),'festivalSnowFriend');
+ console.log('PASS 35 events, one stamp, replay, four 8-bar scores, eight home furnishings and activity-specific summer and daily games, wear persistence, visitor schedule');
 }finally{await loader.close();}

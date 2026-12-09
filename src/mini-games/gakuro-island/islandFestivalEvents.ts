@@ -1,3 +1,4 @@
+import {isNatureFestival,matchesNatureFestival} from './islandFestivalNatureRules';
 import {isHarborChallenge,matchesHarborChallenge} from './islandFestivalHarborRules';
 export type W=readonly [string,string,string];
 export type Festival={id:string;month:number;name:W;icon:string;kind:'order'|'memory'|'music';steps:readonly W[];visitor?:W;weekday?:number};
@@ -88,7 +89,7 @@ export function scoreFestival(raw:unknown,id:string,variant:number,moves:readonl
  const e=FESTIVALS.find(row=>row.id===id),ledger=parseFestivalLedger(raw);
  if(!e||!Number.isSafeInteger(variant)||variant<0||variant>100000)return {code:'stale'} as const;
  const p=festivalPattern(e,variant);
- const correct=isHarborChallenge(id)?matchesHarborChallenge(id,variant,moves):p.length===moves.length&&p.every((a,i)=>moves[i]===a);
+ const correct=isHarborChallenge(id)?matchesHarborChallenge(id,variant,moves):isNatureFestival(id)?matchesNatureFestival(id,variant,moves):p.length===moves.length&&p.every((a,i)=>moves[i]===a);
  if(!correct)return {code:'retry'} as const;
  if(ledger?.stamps.includes(id))return {code:'replayed'} as const;
  return {code:'recorded',ledger:parseFestivalLedger({version:1,stamps:[...ledger?.stamps??[],id],wear:ledger?.wear})!} as const;
