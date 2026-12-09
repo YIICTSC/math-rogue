@@ -1,3 +1,4 @@
+import {fromWorldXYZ,toWorldXYZ} from './worldAxes';
 import * as Blockly from 'blockly/core';
 import { ALL_MATERIAL_NAMES, CATALOG_BLOCKS, VOXEL_CATALOG } from '../voxelCatalog';
 import { sandboxItemName } from '../MachineryInspector';
@@ -69,6 +70,13 @@ export function workspaceWithMaterialPickers(saved:WorkspaceData):WorkspaceData 
   const visit=(node:BlockState|undefined)=>{
     if(!node)return;
     const op=node.type?.startsWith('lab_op_')?node.type.slice(7):'';
+    if(node.type?.startsWith('lab_event_')&&LAB_POSITION_EVENTS.has(node.type.slice(10) as LabEvent)&&
+      node.fields&&['X','Y','Z'].some(key=>Object.hasOwn(node.fields!,key))){
+      const point=toWorldXYZ({x:Number(node.fields.X??0),y:Number(node.fields.Y??0),z:Number(node.fields.Z??0)});
+      const {X,Y,Z,...rest}=node.fields;
+      node.fields={...rest,E:point.x,N:point.y,U:point.z};
+    }
+
     for(const [name,link] of Object.entries(node.inputs??{})){
       if(!link)continue;
       for(const kind of ['block','shadow'] as const){
@@ -108,7 +116,7 @@ function valueBlock(value:LabValue):BlockState {
   if(typeof value==='string')return textBlock(value);
   if(typeof value==='boolean')return booleanBlock(value);
   if(Array.isArray(value))return value.reduce<BlockState>((state,item)=>opState('append',[state,valueBlock(item)]),opState('list',[]));
-  if(value)return opState('pos',[numberBlock(value.x),numberBlock(value.y),numberBlock(value.z)]);
+  if(value){const {x,y,z}=toWorldXYZ(value);return opState('worldXYZ',[numberBlock(x),numberBlock(y),numberBlock(z)]);}
   return {type:'lab_null'};
 }
 const defaultFor=(type:LabType)=>{
@@ -124,7 +132,9 @@ const defaultFor=(type:LabType)=>{
 function expressionBlock(expr:LabExpr):BlockState {
   if(expr.kind==='value')return valueBlock(expr.value);
   if(expr.kind==='var')return {type:'lab_get',fields:{NAME:expr.name}};
-  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):(arg.kind==='value'?materialInput(expr.name,i,arg.value):undefined)??expressionBlock(arg)));
+  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):(arg.kind==='value'?materialInput(expr.name,i,arg.value):undefined)??
+    (expr.name==='shape'&&i===2&&arg.kind==='value'&&arg.value&&typeof arg.value==='object'&&!Array.isArray(arg.value)
+      ?opState('sizeXYZ',[numberBlock(arg.value.x),numberBlock(arg.value.z),numberBlock(arg.value.y)]):expressionBlock(arg))));
   return {...statementState('lab_invoke'+expr.args.length,Object.fromEntries(expr.args.map((e,i)=>['A'+i,{block:expressionBlock(e)}])),{NAME:expr.name})};
 }
 function sequence(list:LabStatement[]):BlockState|undefined {
@@ -150,7 +160,8 @@ function sequence(list:LabStatement[]):BlockState|undefined {
   },undefined);
 }
 function eventFields(h:LabHandler) {
-  return LAB_POSITION_EVENTS.has(h.event)?{X:h.cell?.x??0,Y:h.cell?.y??0,Z:h.cell?.z??0}:
+  const point=toWorldXYZ(h.cell??{x:0,y:0,z:0});
+  return LAB_POSITION_EVENTS.has(h.event)?{E:point.x,N:point.y,U:point.z}:
     h.event==='timer'?{SECONDS:h.seconds??2}:LAB_TEXT_EVENTS.has(h.event)?{KEY:h.key??(h.event==='key'?'KeyG':h.event==='chat'?'build':'')}:{};
 }
 export function programWorkspace(program:LabProgram):WorkspaceData {
@@ -177,7 +188,8 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
         const value=state.type==='lab_text'?state.fields?.S:undefined;
         return materialInput(name,i,value)||((value===''&&materialInput(name,i,'plank'))||state);
       });
-      const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name);
+      const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name)||
+        group==='coordinates'&&['pos','relative','y','z'].includes(name);
       add(id,legacyDirection?'advanced':group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
         type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'||b.type==='lab_build_material'||b.type==='lab_stock_material'?'shadow':'block']:b}])),
@@ -186,9 +198,9 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   }
   for(const [event,title] of Object.entries(LAB_EVENTS) as [LabEvent,LabWords][]){
     const id='lab_event_'+event;
-    const args=LAB_POSITION_EVENTS.has(event)?[numeric('X',0),numeric('Y',0),numeric('Z',0)]:
+    const args=LAB_POSITION_EVENTS.has(event)?[numeric('E',0),numeric('N',0),numeric('U',0)]:
       event==='timer'?[numeric('SECONDS',2,1,3600)]:LAB_TEXT_EVENTS.has(event)?[entry('KEY',String(eventFields({event,body:[]}).KEY??''))]:[];
-    const label=LAB_POSITION_EVENTS.has(event)?title.map(text=>text+' (X Y Z)') as unknown as LabWords:title;
+    const label=LAB_POSITION_EVENTS.has(event)?[title[0]+'（東X・北Y・上Z）',title[1]+' (east X, north Y, up Z)',title[2]+'（ひがしX・きたY・うえZ）'] as LabWords:title;
     add(id,'events',title,{...row(label,args),message1:'%1',args1:[blockBody('BODY')]});
   }
   const structure=(id:string,group:EditorGroup,title:LabWords,args:unknown[],next:Record<string,unknown>,state?:BlockState,example?:LabWords)=>
@@ -308,7 +320,7 @@ export function workspaceProgram(workspace:Blockly.Workspace) {
       const event=b.type.slice(10) as LabEvent;
       if(!Object.hasOwn(LAB_EVENTS,event))labError('unsupported',event);
       const row:LabHandler={event,body:statements(b.getInputTargetBlock('BODY'),1)};
-      if(LAB_POSITION_EVENTS.has(event))row.cell={x:Number(val(b,'X')),y:Number(val(b,'Y')),z:Number(val(b,'Z'))};
+      if(LAB_POSITION_EVENTS.has(event))row.cell=fromWorldXYZ(Number(val(b,'E')),Number(val(b,'N')),Number(val(b,'U')));
       if(LAB_TEXT_EVENTS.has(event))row.key=val(b,'KEY');
       if(event==='timer')row.seconds=Number(val(b,'SECONDS'));
       handlers.push(row);

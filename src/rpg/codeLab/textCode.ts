@@ -1,3 +1,4 @@
+import {fromWorldXYZ,toWorldXYZ} from './worldAxes';
 import { LAB_EVENTS, LAB_OPS, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, type LabEvent } from './catalog';
 import { LAB_LIMITS, labError, labName, literal, query, readLabProgram, variable,
   type LabExpr, type LabHandler, type LabProgram, type LabStatement, type LabValue } from './program';
@@ -12,7 +13,7 @@ export function labTextCode(program:LabProgram, language:CodeLanguage) {
     if(v===null)return py?'None':'null';
     if(typeof v==='boolean')return py?v?'True':'False':String(v);
     if(Array.isArray(v))return '['+v.map(value).join(', ')+']';
-    if(typeof v==='object')return `lab.pos(${v.x}, ${v.y}, ${v.z})`;
+    if(typeof v==='object'){const {x,y,z}=toWorldXYZ(v);return `lab.worldXYZ(${x}, ${y}, ${z})`;}
     return JSON.stringify(v);
   }
   const name=(v:string)=>'v_'+v;
@@ -34,7 +35,13 @@ export function labTextCode(program:LabProgram, language:CodeLanguage) {
   function expr(e:LabExpr):string {
     if(e.kind==='value')return value(e.value);
     if(e.kind==='var')return name(e.name);
-    const args=e.args.map(expr);
+    const args=e.args.map((arg,index)=>{
+      if(e.name==='shape'&&index===2&&arg.kind==='value'&&arg.value&&typeof arg.value==='object'&&!Array.isArray(arg.value)){
+        const v=arg.value;
+        return `lab.sizeXYZ(${v.x}, ${v.z}, ${v.y})`;
+      }
+      return expr(arg);
+    });
     if(e.kind==='function')return `f_${e.name}(${args.join(', ')})`;
     if(operators[e.name])return `(${args[0]} ${operators[e.name]} ${args[1]})`;
     if(e.name==='not')return negate(args[0]);
@@ -151,7 +158,10 @@ export function readLabText(source:string, language:CodeLanguage):LabProgram {
       const symbol=take();
       let value:LabExpr;
       if(symbol==='('){value=parse(0,depth+1);require(')');}
-      else if(symbol==='-')value=query('sub',literal(0),parse(8,depth+1));
+      else if(symbol==='-'){
+        const operand=parse(8,depth+1);
+        value=operand.kind==='value'&&typeof operand.value==='number'?literal(-operand.value):query('sub',literal(0),operand);
+      }
       else if(symbol==='!'||symbol==='not')value=query('not',parse(8,depth+1));
       else if(symbol==='[')value=list(']',depth+1).reduce((array,item)=>query('append',array,item),query('list'));
       else if(symbol==='null'||symbol==='None')value=literal(null);
@@ -201,10 +211,10 @@ export function readLabText(source:string, language:CodeLanguage):LabProgram {
     const event=name.value as LabEvent, handler:Omit<LabHandler,'body'>={event};
     if(LAB_POSITION_EVENTS.has(event)){
       const position=settings.shift();
-      if(position?.kind!=='op'||position.name!=='pos'||position.args.length!==3)return bad(line);
+      if(position?.kind!=='op'||!['pos','worldXYZ'].includes(position.name)||position.args.length!==3)return bad(line);
       const [x,y,z]=position.args.map(numberAt);
       if(x===undefined||y===undefined||z===undefined)return bad(line);
-      handler.cell={x,y,z};
+      handler.cell=position.name==='worldXYZ'?fromWorldXYZ(x,y,z):{x,y,z};
     }
     if(LAB_TEXT_EVENTS.has(event)){
       const key=settings.shift();

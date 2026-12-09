@@ -88,7 +88,7 @@ try{
   await button('ブロック一覧').click();
   await add('move','移動（前');
   await button('実行').click();
-  await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y 0 · Z 28/).waitFor();
+  await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y -28 · Z 0/).waitFor();
   await dismissClear();
   await button('JavaScript').click();
   assert.match(await lab.getByLabel('JavaScript',{exact:true}).inputValue(),/lab\.move\(1, 0, 0\)/);
@@ -135,7 +135,7 @@ try{
   await button('ブロック').click();
   await button('実行').tap();
   await button('ワールドを見る').tap();
-  await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y 0 · Z 28/).waitFor();
+  await lab.locator('.code-lab-agent-status').getByText(/X 30 · Y -28 · Z 0/).waitFor();
   await dismissClear();
   await page.screenshot({path:join(output,'code-lab-phone-world.png')});
   await button('編集').tap();

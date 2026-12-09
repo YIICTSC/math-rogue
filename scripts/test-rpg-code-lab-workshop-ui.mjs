@@ -139,7 +139,7 @@ try{
     await hit(page.getByRole('button',{name:/作業小屋の床：世界のXYZ/}));
     await intro.waitFor();
     const starts=btn(intro,'教材を始める');
-    await intro.getByText(/東へ2、上へ1、南へ1/).waitFor();
+    await intro.getByText(/東へ2、北へ1、上へ1/).waitFor();
     assert(await intro.evaluate(node=>{
       const r=node.getBoundingClientRect();
       return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;

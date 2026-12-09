@@ -1,3 +1,4 @@
+import {fromWorldXYZ,toWorldXYZ} from './worldAxes';
 import type { Adventurer, World } from '../engine';
 import { activityBusy } from '../activities';
 import { biomeAt } from '../biomes';
@@ -545,6 +546,11 @@ export class LabWorld {
         return null;
       case 'wait': return this.pause(vm.now+Math.max(1,Math.min(60,n()))*1000);
       case 'pos': return {x:n(),y:n(1),z:n(2)};
+      case 'worldXYZ': return fromWorldXYZ(n(),n(1),n(2));
+      case 'relativeXYZ': return cellPlus(gridCell(this.position),fromWorldXYZ(n(),n(1),n(2)));
+      case 'northY': return toWorldXYZ(pos()).y;
+      case 'heightZ': return toWorldXYZ(pos()).z;
+      case 'sizeXYZ': return {x:n(),y:n(2),z:n(1)};
       case 'geoPos': {
         const project=world.earthProject,lat=n(),lon=n(1),elevation=n(2);
         if(!project)labError('notReady');

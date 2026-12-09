@@ -22,6 +22,9 @@ try {
   const Engine=await load('engine');
   const Simulation=await load('codeLab/simulation');
   const Authority=await load('codeLab/authority');
+  const Axes=await load('codeLab/worldAxes');
+  const Lessons=await load('codeLab/lessons');
+
   const {labChatValue,labChatKey,labChatValueHasKey}=Commands;
 
   assert.equal(labChatValue(' /lab 1 '),'1');
@@ -102,6 +105,53 @@ try {
     for(let i=0;i<12&&!owner.codeLabAgent;i++)Authority.advanceCodeLab(world,now+=500);
     assert(owner.codeLabAgent,'Gakuroid summoned by numeric chat');
   };
+  const cell={x:28,y:0,z:26};
+  assert.deepEqual(Axes.toWorldXYZ(cell),{x:28,y:-26,z:0});
+  assert.deepEqual(Axes.fromWorldXYZ(2,1,1),{x:2,y:1,z:-1});
+  const version1Block=Blocks.programWorkspace({version:1,functions:[],handlers:[{event:'placed',cell,body:[]}]});
+  version1Block.blocks.blocks[0].fields={X:28,Y:0,Z:26};
+  const coordinateEditor=new Blockly.Workspace();
+  Blockly.serialization.workspaces.load(Blocks.workspaceWithMaterialPickers(version1Block),coordinateEditor);
+  assert.deepEqual(Blocks.workspaceProgram(coordinateEditor).handlers[0].cell,cell);
+  assert.equal(coordinateEditor.getTopBlocks(false)[0].getFieldValue('N'),-26);
+  const parsedOld=Text.readLabText('lab.on("placed", lab.pos(28, 0, 26), (v_event_args, v_event_position) => {\n});','javascript');
+  assert.deepEqual(parsedOld.handlers[0].cell,cell);
+  for(const lang of ['javascript','python']){
+    const newText=Text.labTextCode(parsedOld,lang);
+    assert.match(newText,/lab\.worldXYZ\(28, -26, 0\)/);
+    assert.deepEqual(Text.readLabText(newText,lang).handlers[0].cell,cell);
+  }
+  coordinateEditor.dispose();
+  let stamp=now;
+  const room=Simulation.createLabLessonWorld('lab','Map coordinates','flat',stamp);
+  const execute=code=>{
+    const program=Text.readLabText(code,'javascript');
+    assert(Engine.applyAction(room,'lab',{type:'code-lab',command:'run',program},stamp+=1000));
+    for(let i=0;i<25;i++)Authority.advanceCodeLab(room,stamp+=125);
+    const report=Authority.codeLabReport(room,'lab');
+    assert.equal(report.status,'done',JSON.stringify(report.error));
+    return Object.fromEntries(report.variables);
+  };
+  const old=execute('let v_cell = lab.pos(28, 0, 26);\nlet v_next = lab.relative(1, 2, -3);');
+  const mapped=execute('let v_cell = lab.worldXYZ(28, -26, 0);\nlet v_next = lab.relativeXYZ(1, 3, 2);\nlet v_north = lab.northY(v_next);\nlet v_height = lab.heightZ(v_next);');
+  assert.deepEqual(old.cell,mapped.cell);
+  assert.deepEqual(old.next,mapped.next);
+  assert.equal(mapped.north,-27);
+  assert.equal(mapped.height,2);
+  const enu=Text.readLabText('let v_step = 3;\nlet v_cell = lab.relativeXYZ(1, v_step, 2);\nlet v_north = lab.northY(v_cell);','javascript');
+  const lowered=Program.legacyLabProgramForWire(enu);
+  assert(!JSON.stringify(lowered).includes('relativeXYZ'));
+  assert(!JSON.stringify(lowered).includes('northY'));
+  assert.deepEqual(execute(Text.labTextCode(enu,'javascript')),execute(Text.labTextCode(lowered,'javascript')));
+  assert.equal(Program.readLabProgram(enu,new Set(['run','set','relative','z'])).handlers.length,1);
+
+  const validation=Lessons.LAB_WORLD_FLOOR_LESSON;
+  assert.match(Text.labTextCode(validation.solution,'javascript'),/lab\.worldXYZ\(28, -26, 0\)/);
+  const trial=new Simulation.LabSimulation(room,'lab','flat');
+  assert(trial.send({type:'code-lab',command:'run',program:Text.readLabText(Text.labTextCode(validation.solution,'javascript'),'javascript')},stamp+=1000));
+  for(let i=0;i<140;i++)trial.tick(stamp+=125);
+  assert(Lessons.lessonPassed(validation,trial.world,'lab',trial.report),JSON.stringify(trial.report?.error));
+
   run('1');
   run('/lab １');
   run('BUILD-A',{...runnable,handlers:[{...runnable.handlers[0],key:'build-a'}]});

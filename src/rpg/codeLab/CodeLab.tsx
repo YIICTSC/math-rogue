@@ -1,3 +1,4 @@
+import {toWorldXYZ} from './worldAxes';
 import {labChatValue,LAB_CHAT_MAX_LENGTH} from './chatCommand';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as Blockly from 'blockly/core';
@@ -24,7 +25,7 @@ import LabMaterialPicker from './LabMaterialPicker';
 import CoordinateIntro from './CoordinateIntro';
 import { labMaterialPickEvent, type LabMaterialField, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
-import { LAB_LIMITS, LabError, labDistance, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
+import { LAB_LIMITS, LabError, labDistance, labPosition, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
 import { importLabProject, mergeLabPortfolio, newLabProject, portfolioFileLimit, readLabPortfolio, readLabProgress, readLabProjects,
   saveLabProgress, saveLabProjects, type LabPortfolio, type LabProject } from './projects';
@@ -194,6 +195,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const managed=managedLessons.find(row=>row.task.id===managedId&&row.lesson.id===lesson?.id);
   const displayWorld=live?world:preview??world;
   const agent=displayWorld.players[selfId]?.codeLabAgent;
+  const agentXYZ=agent&&toWorldXYZ(agent.cell);
   const controllers=toolbar==='controllers'?nearbyControllers(world,selfId):[];
   const practiceBlueprints=useMemo(()=>toolbar==='class'&&customClass?
     [...new Map([...loadBlueprints(),...project.blueprints].map(pattern=>[pattern.name,pattern])).values()]:[],
@@ -426,7 +428,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     setPrepared(compiled);setError(undefined);setStatus('');
     store(doc);
     enableAudio();
-    const action:LabAction={type:'code-lab',command:'run',program:inWorld?legacyLabProgramForWire(compiled):compiled,
+    const action:LabAction={type:'code-lab',command:'run',program:inWorld?legacyLabProgramForWire(compiled,!!world.codeLabClass?.operations):compiled,
       breaks:doc.breakpoints,blueprints:doc.blueprints,variables:doc.variables,step,speed};
     if(inWorld)send(action);
     else {resetTrial();dispatch(action);}
@@ -482,7 +484,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     try{
       const doc=extract(), program=compile(doc);
       store(doc);setError(undefined);setMode('live');
-      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program:legacyLabProgramForWire(program),breaks:doc.breakpoints,
+      send({type:'code-lab',command:'controller-install',cell,name:doc.name,program:legacyLabProgramForWire(program,!!world.codeLabClass?.operations),breaks:doc.breakpoints,
         blueprints:doc.blueprints,variables:doc.variables});
     }catch(e){showError(e);}
   };
@@ -556,7 +558,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     try{
       const task={id:crypto.randomUUID(),lesson:classLesson,title:classTitle.trim()||l(lesson.name),description:classBrief,
         hint:classHint,recipients:classRecipients.length?classRecipients:undefined,
-        starter:classStarter?legacyLabProgramForWire(compile(extract())):undefined,
+        starter:classStarter?legacyLabProgramForWire(compile(extract()),!!world.codeLabClass?.operations):undefined,
         ...(customClass?{practice:draftPractice(classPractice,practiceBlueprints)}:{}),
         opensAt,closesAt:opensAt+classMinutes*60_000};
       updateClassRules({assignment:task});
@@ -567,7 +569,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       if(!assignment||!openAssignment||!roomAcceptsSubmissions)throw new LabError('classroom');
       const doc=extract(), program=compile(doc);
       store(doc);
-      send({type:'code-lab',command:'submit',assignment:assignment.id,program:legacyLabProgramForWire(program),reflection});
+      send({type:'code-lab',command:'submit',assignment:assignment.id,program:legacyLabProgramForWire(program,!!world.codeLabClass?.operations),reflection});
     }catch(e){showError(e);}
   };
   const gradeNames={
@@ -625,21 +627,20 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       <b>{l(lesson.name)}</b><span>{l(lesson.goal)}</span>{passed.includes(lesson.id)&&<strong>✓ {t('クリア','Completed','できた！')}</strong>}
       {isCoordinateLesson(lesson)&&<figure className="code-lab-xyz-guide">
         <svg viewBox="0 0 142 74" aria-hidden="true" focusable="false">
-          <path d="M36 40H116L100 60H20Z" fill="#9b774e" stroke="#fff0c0"/>
-          <path d="M56 40L40 60M76 40L60 60M96 40L80 60M28 50H108" stroke="#fff0c0" opacity=".8"/>
-          <path d="M36 40H124m-6-4 6 4-6 4" stroke="#ffb4a9"/>
-          <path d="M36 40V9m-4 6 4-6 4 6" stroke="#cdeb97" stroke-dasharray="3 2"/>
-          <path d="M36 40L16 65m0-7v7l7-1" stroke="#a9dbff"/>
-          <circle cx="36" cy="40" r="2.5" fill="#fff"/>
-          <text x="129" y="44" fill="#ffb4a9">X</text>
-          <text x="43" y="15" fill="#cdeb97">Y</text>
-          <text x="3" y="70" fill="#a9dbff">Z</text>
+          <path d="M30 58H104L126 36H52Z" fill="#294a55" stroke="#66838d"/>
+          <path d="M30 58H120m-6-4 6 4-6 4" stroke="#ffb4a9" fill="none"/>
+          <path d="M30 58V10m-4 6 4-6 4 6" stroke="#cdeb97" fill="none"/>
+          <path d="M30 58L61 27m-8 2 8-2-2 8" stroke="#a9dbff" fill="none"/>
+          <circle cx="30" cy="58" r="2.5" fill="#fff"/>
+          <text x="125" y="62" fill="#ffb4a9">X</text>
+          <text x="16" y="15" fill="#cdeb97">Z</text>
+          <text x="59" y="24" fill="#a9dbff">Y</text>
         </svg>
         <figcaption>
           <b>{t('床の図（視点と無関係）','Floor diagram (independent of the camera)','ゆかの ず（しせんに よらない）')}</b>
           <span>{t('X：横・東へ','X: across · east','X：よこ・ひがしへ')}</span>
-          <span>{t('Y：高さ・上へ','Y: height · up','Y：たかさ・うえへ')}</span>
-          <span>{t('Z：奥行き・南へ','Z: depth · south','Z：おくゆき・みなみへ')}</span>
+          <span>{t('Y：奥行き・北へ','Y: depth · north','Y：おくゆき・きたへ')}</span>
+          <span>{t('Z：高さ・上へ','Z: height · up','Z：たかさ・うえへ')}</span>
         </figcaption>
         <button type="button" onClick={()=>setCoordinateIntro('review')}>{t('XYZの図解を見る','Review the XYZ guide','XYZ の ずを みる')}</button>
       </figure>}
@@ -733,7 +734,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
         </div>
         <div className="code-lab-agent-status">
           <img src={gakuroidPortrait()} alt=""/><div><b>{t('ガクロイド','Gakuroid','ガクロイド')}</b>
-            <span>{agent?`X ${agent.cell.x} · Y ${agent.cell.y} · Z ${agent.cell.z} · ${agent.lookPitch===1?t('上','Up','うえ'):agent.lookPitch===-1?t('下','Down','した'):['↑','→','↓','←'][agent.facing]}`:t('呼ぶとワールドに現れます','Call Gakuroid to bring it into the world','よぶと せかいに あらわれるよ')}</span></div>
+            <span>{agent?`X ${agentXYZ?.x} · Y ${agentXYZ?.y} · Z ${agentXYZ?.z} · ${agent.lookPitch===1?t('上','Up','うえ'):agent.lookPitch===-1?t('下','Down','した'):['↑','→','↓','←'][agent.facing]}`:t('呼ぶとワールドに現れます','Call Gakuroid to bring it into the world','よぶと せかいに あらわれるよ')}</span></div>
           {!live&&<button onClick={()=>resetTrial()} title={t('試運転をリセット','Reset simulation','ためした せかいを もどす')}><RotateCcw size={15}/></button>}
           {agent&&<select aria-label={t('ガクロイドの色','Gakuroid color','ガクロイドの いろ')} value={agent.color}
             onChange={e=>dispatch({type:'code-lab',command:'style',color:e.target.value as typeof agent.color,tool:agent.tool})}>
@@ -756,7 +757,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       </div>
       {debugOpen&&<div className="code-lab-debug-grid">
         <div><b>{t('メッセージ','Messages','メッセージ')}</b>{displayed?.logs.map((line,i)=><div key={i}>{line}</div>)}</div>
-        <div><b>{t('変数','Variables','へんすう')}</b>{displayed?.variables.map(([name,value])=><div className="code-lab-mono" key={name}>{name} = {JSON.stringify(value)}</div>)}</div>
+        <div><b>{t('変数','Variables','へんすう')}</b>{displayed?.variables.map(([name,value])=><div className="code-lab-mono" key={name}>{name} = {JSON.stringify(labPosition(value)?toWorldXYZ(value):value)}</div>)}</div>
         <div><b>{t('関数・イベント','Functions & events','かんすう・イベント')}</b><div>{displayed?.stack.join(' › ')}</div><div>{displayed?.events.map(event=>l(LAB_EVENTS[event])).join(' · ')}</div></div>
         <div><b>{t('使用素材','Materials used','つかった そざい')}</b>{displayed?.materials.map(([item,n])=><div key={item}>{item} × {n}</div>)}
           {!!displayed?.blueprints.length&&<button onClick={saveBlueprints}>{t('設計図を作品に保存','Save blueprints to project','せっけいずを さくひんに のこす')}</button>}</div>

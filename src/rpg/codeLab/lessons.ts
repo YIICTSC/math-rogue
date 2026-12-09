@@ -1,8 +1,9 @@
+import {formatWorldXYZ} from './worldAxes';
 import {LAB_DIRECTION_LEGACY} from './catalog';
 import type { World } from '../engine';
 import { inspectMachine } from '../machinery';
 import { blockAt } from '../voxel';
-import { cellKey, gridCell, literal, query, sameCell, variable, type LabExpr, type LabPosition, type LabProgram, type LabStatement, type LabValue } from './program';
+import { gridCell, literal, query, sameCell, variable, type LabExpr, type LabPosition, type LabProgram, type LabStatement, type LabValue } from './program';
 import { labShape } from './shapes';
 import type { LabReport } from './runtime';
 import type { LabWords } from './catalog';
@@ -93,8 +94,8 @@ const firstGoals=[
   words('右をむいて、前に1マス進もう。','Turn right and move forward one tile.','みぎを むいて、まえに 1 マス すすもう。'),
 ];
 for(const [i,[name,x,z,code]] of moveGoals.entries()){
-  const goal=words(`ガクロイドを X ${x}、Y 0、Z ${z} に移動させよう。`,`Move Gakuroid to X ${x}, Y 0, Z ${z}.`,
-    `ガクロイドを X ${x}、Y 0、Z ${z} へ うごかそう。`);
+  const goal=words(`ガクロイドを X ${x}、Y ${-z}、Z 0 に移動させよう。`,`Move Gakuroid to X ${x}, Y ${-z}, Z 0.`,
+    `ガクロイドを X ${x}、Y ${-z}、Z 0 へ うごかそう。`);
   lesson(1,'information',name,firstGoals[i]??goal,i<3?relativeHint:reachHint,{kind:'position',cell:cell(x,0,z)},[s('summon'),...code]);
 }
 const tileIdeas:[LabWords,string,number,number][]=[
@@ -107,8 +108,8 @@ const tileIdeas:[LabWords,string,number,number][]=[
 ];
 for(const [name,material,x,z] of tileIdeas){
   const at=cell(x,0,z);
-  lesson(1,'building',name,words(`${cellKey(at)} に ${material} を置こう。`,`Place ${material} at ${cellKey(at)}.`,
-    `${cellKey(at)} に ${material} を おこう。`),words('建築から座標と素材のブロックを組み合わせよう。','Use the Build category and combine a position with a material.','けんちくの ブロックに ざひょうと そざいを つなごう。'),
+  lesson(1,'building',name,words(`${formatWorldXYZ(at)} に ${material} を置こう。`,`Place ${material} at ${formatWorldXYZ(at)}.`,
+    `${formatWorldXYZ(at)} に ${material} を おこう。`),words('建築から座標と素材のブロックを組み合わせよう。','Use the Build category and combine a position with a material.','けんちくの ブロックに ざひょうと そざいを つなごう。'),
   {kind:'blocks',cells:[at],material},[s('summon'),s('placeAt',at,material)]);
 }
 lesson(1,'building',words('石を一つ掘る','First excavation','いしを ひとつ ほる'),
@@ -134,8 +135,8 @@ const patterns:[LabWords,string,LabPosition,string,boolean][]=[
   [words('球体のモニュメント','Spherical monument','たまの モニュメント'),'sphere',cell(3,3,3),'cobble',false],
   [words('らせんの足場','Spiral steps','らせんの あしば'),'spiral',cell(3,3,3),'plank',false],
 ];
-const buildHint=words('図形ブロックの大きさは X・高さY・Z の順。図形を同じマスへ二度置かないようにしよう。',
-  'Shape sizes are X, height Y, then Z. Avoid placing two blocks in the same space.','かたちの おおきさは X・たかさY・Z の じゅん。おなじ ところに にかい おかないように しよう。');
+const buildHint=words('図形ブロックの大きさは 横X・奥行きY・高さZ の順。図形を同じマスへ二度置かないようにしよう。',
+  'Shape sizes are width X, depth Y, then height Z. Avoid placing two blocks in the same space.','かたちの おおきさは よこX・おくゆきY・たかさZ の じゅん。おなじ ところに にかい おかないように しよう。');
 const base=cell(28,0,26);
 // Summon faces north. Approach the same original 4×2 / 3×3 / tower footprint from its south edge.
 const approach=()=>[s('summon'),forward(),forward(),left(),forward(),forward(),right()];
@@ -148,7 +149,7 @@ const beginnerPatterns:Record<string,{steps:()=>Draft[];goal:LabWords}> = {
   pillar:{steps:()=>[...approach(),forward(),s('select','wood'),loop(4,s('stepUp'),s('placeDirection','down'))],
     goal:words('「上に1段」で上がり、下に木を置く。4回繰り返そう。','Go up one level, then place wood beneath you. Repeat four times.','「うえに 1 だん」で あがり、したに きを おく。4 かい くりかえそう。')},
 };
-const coordinateGoal=words('世界に固定された座標で、同じ4×2の床を作ろう。始点は西端 X 28・地面 Y 0・奥の列 Z 26。東へ X を3増やし、手前は Z を1増やす。','Build the same 4×2 floor using fixed world coordinates: west edge X 28, ground Y 0, far row Z 26. Add 3 to X eastward; add 1 to Z for the near row.','せかいに きまった XYZ で、おなじ 4×2 の ゆかを つくろう。にしの はし X 28、じめん Y 0、おくの れつ Z 26。ひがしは X を 3、てまえは Z を 1 ふやす。');
+const coordinateGoal=words('地図と同じ向きの座標で、4×2の床を作ろう。始点は (28, −26, 0)。東へXを3増やし、2列目は南へ1マスなのでYを1減らす。','Build a 4×2 floor using map axes. Start at (28, −26, 0), add 3 to X eastward, then subtract 1 from Y for the second row, one tile south.','ちずと おなじ むきの XYZ で 4×2 の ゆかを つくろう。(28, −26, 0) から ひがしへ X を 3 ふやし、つぎの れつは みなみへ 1 マス、Y を 1 へらす。');
 const worldFloor=()=>[s('summon'),s('line',base,cell(31,0,26),'plank'),s('line',cell(28,0,27),cell(31,0,27),'plank')];
 for(const [name,shape,size,material,hollow] of patterns){
   const target=labShape(shape,base,size,hollow);
@@ -159,9 +160,9 @@ for(const [name,shape,size,material,hollow] of patterns){
   const work=repeating?[s('setBuilder',base),loop(rows?size.z:size.y,
     tower?s('placeAt',q('builderCell'),material):lineOf(size.x-1,0),
     s('moveBuilder',rows?-1:0,0,rows?0:1))]:[s('shape',shape,base,size,material,hollow)];
-  lesson(2,'math',name,beginner?.goal??words(`${cellKey(base)} を基準に ${cellKey(size)} の ${shape} を ${material} で作ろう。${repeating?'繰り返しを使おう。':hollow?'中を空けよう。':''}`,
-    `Build a ${shape} with size ${cellKey(size)} at ${cellKey(base)} using ${material}.${repeating?' Use a loop.':hollow?' Leave it hollow.':''}`,
-    `${cellKey(base)} から ${cellKey(size)} の ${shape} を ${material} で つくろう。${repeating?'くりかえしを つかおう。':hollow?'なかを あけよう。':''}`),beginner?relativeHint:buildHint,
+  lesson(2,'math',name,beginner?.goal??words(`${formatWorldXYZ(base)} を基準に ${[size.x,size.z,size.y].join(', ')} の ${shape} を ${material} で作ろう。${repeating?'繰り返しを使おう。':hollow?'中を空けよう。':''}`,
+    `Build a ${shape} with size ${[size.x,size.z,size.y].join(', ')} at ${formatWorldXYZ(base)} using ${material}.${repeating?' Use a loop.':hollow?' Leave it hollow.':''}`,
+    `${formatWorldXYZ(base)} から ${[size.x,size.z,size.y].join(', ')} の ${shape} を ${material} で つくろう。${repeating?'くりかえしを つかおう。':hollow?'なかを あけよう。':''}`),beginner?relativeHint:buildHint,
   {kind:'blocks',cells:target,material},beginner?.steps()??[s('summon'),s('go',cell(30,0,25)),...work],'flat',(beginner?tower:repeating)?['repeat']:[]);
 }
 lesson(2,'building',words('十マスの歩道','Ten-tile walkway','じゅうマスの ほどう'),
@@ -215,7 +216,7 @@ const maths:[LabWords,LabExpr,LabValue,string][]=[
   [words('二進の桁','A binary place','にしんすうの くらい'),q('pow',2,7),128,'2^7'],
   [words('信号音のラベル','Signal label','あいずの なまえ'),q('join','Track ','A'),'Track A','"Track " + "A"'],
   [words('張り紙の文字数','Sign length','かんばんの もじすう'),q('textLength','Gakuroid'),8,'length("Gakuroid")'],
-  [words('入り口からの座標','Relative to the door','いりぐちからの ざひょう'),q('relative',1,2,-3),cell(31,2,27),'offset from me (1,2,-3)'],
+  [words('入り口からの座標','Relative to the door','いりぐちからの ざひょう'),q('relativeXYZ',1,3,2),cell(31,2,27),'offset from me (1, 3, 2)'],
   [words('数字を読める形に','Read a number string','もじから かずへ'),q('asNumber','407'),407,'number("407")'],
 ];
 for(const [name,expr,value,notation] of maths){
@@ -245,8 +246,8 @@ const machineTasks:[LabWords,Draft[],LessonObjective,LessonFixture][]=[
     set('result',q('add',q('signal',cell(31,0,26)),q('signal',cell(32,0,27))))],{kind:'variable',name:'result',value:10},'circuit'],
 ];
 for(const [name,code,objective,fixture] of machineTasks){
-  const goal=objective.kind==='variable'?String(JSON.stringify(objective.value)):objective.kind==='signal'?`${cellKey(objective.cell)} · ${objective.level}`:
-    objective.kind==='setting'?`${cellKey(objective.cell)} · ${objective.value}`:objective.kind==='log'?objective.text:'';
+  const goal=objective.kind==='variable'?String(JSON.stringify(objective.value)):objective.kind==='signal'?`${formatWorldXYZ(objective.cell)} · ${objective.level}`:
+    objective.kind==='setting'?`${formatWorldXYZ(objective.cell)} · ${objective.value}`:objective.kind==='log'?objective.text:'';
   lesson(5,['rail','store'].includes(fixture)?'society':fixture==='circuit'?'science':'information',name,
     words(`実習設備で ${goal} を実現する処理を関数にしよう。`,`Use a function to achieve ${goal} with the training equipment.`,
       `れんしゅうの そうちで ${goal} に なる うごきを かんすうに しよう。`),
@@ -284,7 +285,7 @@ for(const [name,expr,value,notation] of advanced){
 // Append the new lesson before sorting the visible list: stored IDs are not renumbered.
 const xyzName=words('作業小屋の床：世界のXYZ','Workshop floor: world XYZ','こやの ゆか：せかいの XYZ');
 export const LAB_WORLD_FLOOR_LESSON=lesson(2,'math',xyzName,coordinateGoal,
-  words('最後に線のブロックで、X 28・Y 0・Z 26 → X 31・Y 0・Z 26 と、Z 27 の2本を指定しよう。視点やガクロイドの向きは座標を変えない。','Use two Line blocks: (28,0,26) to (31,0,26), then repeat on Z 27. Neither camera nor robot facing changes fixed XYZ.','せんの ブロックで (28,0,26) から (31,0,26)、つぎに Z 27 の れつも つくろう。むきを かえても XYZ は かわらない。'),
+  words('線のブロックで (28, −26, 0) → (31, −26, 0) をつなごう。次は Y が −27 の列。Z は高さなのでどちらも 0。','Use Line blocks to connect (28, −26, 0) to (31, −26, 0), then repeat at Y = −27. Height Z stays 0.','せんの ブロックで (28, −26, 0) から (31, −26, 0) を つなごう。つぎは Y が −27 の れつ。たかさ Z は どちらも 0。'),
   {kind:'blocks',cells:labShape('rectangle',base,cell(4,1,2),false),material:'plank'},worldFloor(),'flat');
 const beginnerOrder=['Workshop floor','Square flower bed','Timber tower',xyzName[1]];
 const approachOrder=(en:string)=>{const i=beginnerOrder.indexOf(en);return i<0?beginnerOrder.length:i;};

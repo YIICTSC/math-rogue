@@ -88,7 +88,7 @@ try{
   await intro.getByText(/黄色の点/).waitFor();
   await press(intro.getByRole('button',{name:'教材を始める'}));
   await guide.waitFor();
-  for(const text of ['X：横・東へ','Y：高さ・上へ','Z：奥行き・南へ']){
+  for(const text of ['X：横・東へ','Y：奥行き・北へ','Z：高さ・上へ']){
    assert.equal(await guide.getByText(text,{exact:true}).count(),1);
   }
   // Landscape phones intentionally put instructions in a scrollable header, not beneath the editor.

@@ -1,3 +1,4 @@
+import {coordinateAliases} from './worldAxes';
 import {labChatKey} from './chatCommand';
 import { LAB_EVENTS, LAB_OPS, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, type LabEvent, type LabType } from './catalog';
 import type { MachineCell } from '../machinery';
@@ -45,7 +46,24 @@ export const variable = (name: string): LabExpr => ({ kind: 'var', name });
 
 // Keep the learner's Blockly/source intact. Only programs sent to a room authority
 // use v1 operations already understood by older hosts and servers.
-export function legacyLabProgramForWire(program:LabProgram):LabProgram {
+export function legacyLabProgramForWire(program:LabProgram, keepWorldAxes=false):LabProgram {
+  const negative=(value:LabExpr):LabExpr=>value.kind==='value'&&typeof value.value==='number'
+    ?literal(value.value===0?0:-value.value):query('sub',literal(0),value);
+  const expressions=(expr:LabExpr):LabExpr=>{
+    if(!('args' in expr))return expr;
+    const args=expr.args.map(expressions);
+    if(expr.kind==='op'&&!keepWorldAxes){
+      const [a,b,c]=args;
+      switch(expr.name){
+        case 'worldXYZ': return query('pos',a,c,negative(b));
+        case 'relativeXYZ': return query('relative',a,c,negative(b));
+        case 'sizeXYZ': return query('pos',a,c,b);
+        case 'northY': return negative(query('z',a));
+        case 'heightZ': return query('y',a);
+      }
+    }
+    return {...expr,args};
+  };
   const steps=(body:LabStatement[]):LabStatement[]=>body.map(step=>{
     if(step.kind==='do'&&step.expr.kind==='op'){
       let expr:LabExpr;
@@ -55,12 +73,16 @@ export function legacyLabProgramForWire(program:LabProgram):LabProgram {
         case 'turnRight': expr=query('turn',literal(1));break;
         case 'turnLeft': expr=query('turn',literal(-1));break;
         case 'layForward': expr=query('moveBuild',literal(1));break;
-        default: return step;
+        default: expr=expressions(step.expr);
       }
       return {...step,expr};
     }
-    if(step.kind==='if')return {...step,body:steps(step.body),otherwise:steps(step.otherwise)};
+    if(step.kind==='if')return {...step,test:expressions(step.test),body:steps(step.body),otherwise:steps(step.otherwise)};
+    if(step.kind==='range')return {...step,begin:expressions(step.begin),end:expressions(step.end),body:steps(step.body)};
+    if(step.kind==='each')return {...step,list:expressions(step.list),body:steps(step.body)};
+    if('test' in step)return {...step,test:expressions(step.test),body:steps(step.body)};
     if('body' in step)return {...step,body:steps(step.body)};
+    if('expr' in step)return {...step,expr:expressions(step.expr)};
     return step;
   });
   return {...program,handlers:program.handlers.map(handler=>({...handler,body:steps(handler.body)})),
@@ -184,7 +206,7 @@ export function readLabProgram(source: unknown, allowed?: ReadonlySet<string>): 
     const operation = LAB_OPS[e.name];
     if (e.kind === 'op') {
       if (!operation || !!operation.output === statement) labError('unsupported', e.name.slice(0,32));
-      if (allowed && !allowed.has(e.name)) labError('classroom', e.name.slice(0,32));
+      if (allowed && !allowed.has(e.name) && !allowed.has(coordinateAliases[e.name])) labError('classroom', e.name.slice(0,32));
       if (want !== 'any' && operation.output !== 'any' && operation.output !== want) labError('type', want);
     }
     const count = e.kind === 'op' ? operation.inputs.length : signatures.get(e.name);
