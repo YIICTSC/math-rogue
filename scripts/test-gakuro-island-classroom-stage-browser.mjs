@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createHash,generateKeyPairSync,randomUUID,sign,X509Certificate} from 'node:crypto';
+import {createHash,X509Certificate} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {createServer as netServer} from 'node:net';
 import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
@@ -12,22 +12,30 @@ import {chromium} from 'playwright';
 const work=await mkdtemp(join(process.cwd(),'.classroom-stage-client-'));
 let api,vite,browser;
 try{
- const sources=['islandClassroomTrialHttp','islandClassroomStore','islandClassroomTokenVerifier'];
+ const sources=['islandClassroomTrialHttp','islandClassroomStore','islandClassroomTokenVerifier','islandClassroomPortalBroker'];
  await esbuild({entryPoints:sources.map(name=>'server/'+name+'.ts'),outdir:work,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
- const [http,store,auth]=await Promise.all(sources.map(name=>import(pathToFileURL(join(work,name+'.mjs')).href)));
+ const [http,store,auth,portal]=await Promise.all(sources.map(name=>import(pathToFileURL(join(work,name+'.mjs')).href)));
  const server=netServer();await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok);});
  const port=server.address().port;await new Promise(r=>server.close(r));
  const origin='https://127.0.0.1:'+port,client='test-stage-client',issuer='https://stage-fixture.invalid',audience=origin+'/island-classroom-trial';
- const rsa=generateKeyPairSync('rsa',{modulusLength:2048});
- const verify=auth.createSchoolAccessTokenVerifier({issuer,audience,clientId:client,keys:[{kid:'fixture',jwk:rsa.publicKey.export({format:'jwk'})}],
-  schools:[{tenant:'isolated',teachers:['host-fixture']}]});
- const claims=(role,sub)=>{
-  const now=Math.floor(Date.now()/1000),pack=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
-  const payload=pack({kid:'fixture',alg:'RS256',typ:'at+jwt'})+'.'+pack({iss:issuer,aud:audience,client_id:client,tenant:'isolated',roles:['gakuro.'+role],
-   sub,jti:randomUUID(),scope:'island:classroom',iat:now-1,exp:now+300});
-  return payload+'.'+sign('RSA-SHA256',Buffer.from(payload),rsa.privateKey).toString('base64url');
- };
- const temporaryAccounts=new Map([['teacher',claims('teacher','host-fixture')],['learner',claims('learner','learner-fixture')]]);
+ const rsa=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);
+ const identityKey=await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256',length:256},false,['sign']);
+ const membershipBySession=new Map([
+  ['educator',{role:'teacher',groupId:'section-01'}],
+  ['student1',{role:'learner',groupId:'section-01'}],
+  ['wrong-section',{role:'learner',groupId:'section-02'}],
+ ]);
+ const broker=portal.createClassroomPortalBroker({issuer,audience,clientId:client,kid:'synthetic-portal',signingKey:rsa.privateKey,identityKey,
+  membership:async(session,group)=>{
+   const match=membershipBySession.get(session);
+   return match?.groupId===group?{organizationType:'school',organizationId:'synthetic-school',groupId:group,accountId:session,role:match.role,active:true}:null;
+  }});
+ const teacherGrant=await broker('educator','section-01'),learnerGrant=await broker('student1','section-01'),otherGrant=await broker('wrong-section','section-02');
+ assert(teacherGrant&&learnerGrant&&otherGrant);
+ const verify=auth.createSchoolAccessTokenVerifier({issuer,audience,clientId:client,requireClassScope:true,
+  keys:[{kid:'synthetic-portal',jwk:await crypto.subtle.exportKey('jwk',rsa.publicKey)}],
+  schools:[{tenant:teacherGrant.tenant,teachers:[teacherGrant.subject]}]});
+ const temporaryAccounts=new Map([['teacher',teacherGrant.token],['learner',learnerGrant.token],['wrong-class',otherGrant.token]]);
  const certFile=join(work,'cert.pem'),keyFile=join(work,'key.pem');
  execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-days','1','-keyout',keyFile,'-out',certFile,'-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
  const cert=await readFile(certFile),key=await readFile(keyFile);
@@ -42,7 +50,7 @@ try{
  function bridge(proxy){
   const inject=(out,req)=>{
    out.removeHeader('authorization');
-   const role=req.headers.cookie?.match(/(?:^|; )synthetic-role=(teacher|learner)(?:;|$)/)?.[1];
+   const role=req.headers.cookie?.match(/(?:^|; )synthetic-role=(teacher|learner|wrong-class)(?:;|$)/)?.[1];
    const token=temporaryAccounts.get(role);
    if(token)out.setHeader('authorization','Bearer '+token);
   };
@@ -79,6 +87,10 @@ try{
  const learner=await open('learner','en-US',{width:390,height:844});
  await teacher.hit('[data-classroom-create]');
  const code=await teacher.page.locator('[data-classroom-code]').innerText();
+ const wrongClass=await open('wrong-class','ja-JP',{width:950,height:700});
+ await wrongClass.page.locator('[data-classroom-code-input]').fill(code);await wrongClass.hit('[data-classroom-join]');
+ await wrongClass.page.locator('[data-classroom-stage=ready] [role=status]').waitFor();
+ assert.equal(await wrongClass.page.locator('[data-classroom-view=learner]').count(),0);
  await learner.page.locator('[data-classroom-code-input]').fill(code);await learner.hit('[data-classroom-join]');
  await learner.page.locator('[data-classroom-live]').waitFor();await teacher.page.locator('[data-classroom-live]').waitFor();
  await teacher.hit('[data-classroom-lock]');await learner.page.locator('[data-classroom-kit]').waitFor();
@@ -91,5 +103,5 @@ try{
  }
  const where=process.env.QA_OUTPUT;
  if(where){await mkdir(where,{recursive:true});await learner.page.locator('[data-classroom-view=learner]').screenshot({path:join(where,'classroom-stage-learner.png')});}
- console.log('PASS standalone class build, exact HTTPS guard, authentication via a synthetic proxy only, automatic assignment delivery and no bearer tokens in browser state or frames.');
+ console.log('PASS standalone class build, exact HTTPS guard, scoped authentication via a synthetic portal proxy including cross-class refusal, automatic assignment delivery and no bearer tokens in browser state or frames.');
 }finally{await browser?.close();await vite?.close();await api?.close();await rm(work,{recursive:true,force:true});}

@@ -4,7 +4,7 @@ import type {SchoolIdentityVerifier} from './islandClassroomCore';
 
 type Key=Readonly<{kid:string;jwk:JsonWebKey}>;
 type School=Readonly<{tenant:string;teachers:readonly string[]}>;
-type Options=Readonly<{issuer:string;audience:string;clientId:string;keys:readonly Key[];schools:readonly School[];now?:()=>number}>;
+type Options=Readonly<{issuer:string;audience:string;clientId:string;keys:readonly Key[];schools:readonly School[];requireClassScope?:boolean;now?:()=>number}>;
 const base64=/^[A-Za-z0-9_-]+$/;
 const kidPattern=/^[A-Za-z0-9_-]{1,96}$/;
 const nowInSeconds=()=>Math.floor(Date.now()/1000);
@@ -25,7 +25,7 @@ function json(part:string,bytes:number){
  * The configured school operator supplies issuer keys and an explicit teacher allowlist.
  * No token controls key lookups; there are no browser-role, visit-key or unverified fallbacks. */
 export function createSchoolAccessTokenVerifier(options:Options):SchoolIdentityVerifier{
- const {issuer,audience,clientId,now=nowInSeconds}=options;
+ const {issuer,audience,clientId,requireClassScope=false,now=nowInSeconds}=options;
  const url=new URL(issuer);
  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!text(issuer,250)
   ||!text(audience,255)||!text(clientId,255)||!options.keys.length||options.keys.length>12||!options.schools.length||options.schools.length>24)
@@ -61,9 +61,12 @@ export function createSchoolAccessTokenVerifier(options:Options):SchoolIdentityV
    ||!text(p.scope,512)||!p.scope.split(' ').includes('island:classroom')
    ||typeof p.tenant!=='string'||!kidPattern.test(p.tenant)||!Array.isArray(p.roles)||p.roles.length>12
    ||!p.roles.every(v=>text(v,96)))return null;
+  const classScope=p.class_scope;
+  if(classScope!==undefined&&(typeof classScope!=='string'||!kidPattern.test(classScope))||
+   requireClassScope&&classScope===undefined)return null;
   const allowlist=schools.get(p.tenant);if(!allowlist)return null;
   const teacher=p.roles.includes('gakuro.teacher'),learner=p.roles.includes('gakuro.learner');
   if(teacher&&!allowlist.has(p.sub)||teacher===learner)return null;
-  return {issuer,tenant:p.tenant,subject:p.sub,role:teacher?'teacher':'learner'};
+  return {issuer,tenant:p.tenant,subject:p.sub,role:teacher?'teacher':'learner',...(typeof classScope==='string'?{classScope}:{})};
  };
 }

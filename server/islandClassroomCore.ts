@@ -10,7 +10,7 @@ import {classroomProblem} from './islandClassroomProblems';
 import {GARDEN_OP,GARDEN_PLOTS,GARDEN_LIMIT,applyGardenCommand,emptyGarden,gardenView,readGardenState,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
 import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 
-type VerifiedIdentity=Readonly<{issuer:string;tenant:string;subject:string;role:ClassroomRole}>;
+type VerifiedIdentity=Readonly<{issuer:string;tenant:string;subject:string;role:ClassroomRole;classScope?:string}>;
 export type SchoolIdentityVerifier=(credential:string)=>Promise<VerifiedIdentity|null>;
 type Person=ClassroomRoster&Readonly<{id:string}>;
 type Op=Readonly<{id:string;actor:string}>;
@@ -112,10 +112,11 @@ function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
 }
 function identity(v:VerifiedIdentity|null):Actor|null{
  if(!v||typeof v.tenant!=='string'||!/^[A-Za-z0-9_-]{1,96}$/.test(v.tenant)||typeof v.subject!=='string'
+  ||v.classScope!==undefined&&(typeof v.classScope!=='string'||!/^[A-Za-z0-9_-]{1,96}$/.test(v.classScope))
   ||v.subject.length<1||v.subject.length>256||(v.role!=='teacher'&&v.role!=='learner'))return null;
  let url:URL;try{url=new URL(v.issuer);}catch{return null;}
  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||v.issuer.length>250)return null;
- return {id:hash('class-member',[v.issuer,v.tenant,v.subject]),school:hash('class-tenant',[v.issuer,v.tenant]),role:v.role};
+ return {id:hash('class-member',[v.issuer,v.tenant,v.subject]),school:hash('class-tenant',[v.issuer,v.tenant,...(v.classScope?[v.classScope]:[])]),role:v.role};
 }
 function questionFor(s:ClassroomState,a:ClassroomAssignment,turn:number){
  if(!a.unit)return classroomProblem(a,turn);

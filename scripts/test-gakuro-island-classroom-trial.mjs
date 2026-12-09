@@ -31,12 +31,12 @@ try{
  const primary='isolated-school-01',secondary='separate-school';
  const teacherSubjects={primary:['fixture-owner','fixture-other-teacher','fixture-browser-teacher'],secondary:['fixture-foreign-teacher']};
  const verify=createSchoolAccessTokenVerifier({issuer,audience,clientId,keys:[{kid:'fixture-issuer',jwk:signed.publicKey.export({format:'jwk'})}],
-  schools:[{tenant:primary,teachers:teacherSubjects.primary},{tenant:secondary,teachers:teacherSubjects.secondary}]});
+  requireClassScope:true,schools:[{tenant:primary,teachers:teacherSubjects.primary},{tenant:secondary,teachers:teacherSubjects.secondary}]});
  const segment=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
- function testIdentity(role,tenant=primary,subject='fixture-'+randomUUID()){
+ function testIdentity(role,tenant=primary,subject='fixture-'+randomUUID(),scope='synthetic-class-a'){
   const issued=Math.floor(Date.now()/1000);
   const h=segment({typ:'at+jwt',alg:'RS256',kid:'fixture-issuer'}),p=segment({iss:issuer,aud:audience,client_id:clientId,
-   sub:subject,jti:randomUUID(),tenant,roles:['gakuro.'+role],scope:'island:classroom',iat:issued,exp:issued+300});
+   sub:subject,jti:randomUUID(),tenant,class_scope:scope,roles:['gakuro.'+role],scope:'island:classroom',iat:issued,exp:issued+300});
   const body=h+'.'+p;
   return {token:body+'.'+sign('RSA-SHA256',Buffer.from(body),signed.privateKey).toString('base64url'),subject,role};
  }
@@ -93,6 +93,10 @@ try{
  assert.equal((await send(owner,{action:'create'},'https://other-origin.invalid')).kind,'denied');
  assert.equal((await task(learners[0],0,'join')).kind,'denied');
  assert.equal((await task(testIdentity('learner','separate-school'),undefined,'join',{code})).kind,'denied');
+ const otherGroup=testIdentity('learner',primary,learners[0].subject,'synthetic-class-b');
+ assert.equal((await task(otherGroup,undefined,'join',{code})).kind,'denied');
+ const ownerOutsideGroup=testIdentity('teacher',primary,owner.subject,'synthetic-class-b');
+ assert.equal((await task(ownerOutsideGroup,0,'read')).kind,'denied');
  const started=performance.now();
  const admitted=await Promise.all(learners.slice(0,40).map(p=>task(p,undefined,'join',{code})));
  assert(admitted.every(r=>r.kind==='ok'));

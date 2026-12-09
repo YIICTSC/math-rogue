@@ -34,6 +34,11 @@ try{
  }
  assert.equal(await verify(token({}, {}, outsider.privateKey)),null);
  assert.equal(await verify('opaque closed trial key'),null);
+ const scoped=createSchoolAccessTokenVerifier({...config,requireClassScope:true});
+ assert.equal(await scoped(token()),null);
+ assert.equal(await scoped(token({class_scope:'unstructured group name'})),null);
+ assert.deepEqual(await scoped(token({class_scope:'opaque-class-a'})),{issuer:config.issuer,tenant:'school1',subject:'owner',role:'teacher',classScope:'opaque-class-a'});
+ assert.equal(await scoped(token({class_scope:'opaque-class-a',sub:'unexpected-teacher'})),null);
  assert.throws(()=>createSchoolAccessTokenVerifier({...config,keys:[]}));
  assert.throws(()=>createSchoolAccessTokenVerifier({...config,issuer:'http://school-issuer.invalid'}));
  assert.throws(()=>createSchoolAccessTokenVerifier({...config,keys:[{kid:'private',jwk:good.privateKey.export({format:'jwk'})}]}));
