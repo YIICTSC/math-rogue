@@ -36,7 +36,7 @@ assert.equal(remove(posted.flag.raw).code,'stale');
 assert.equal(remove(changed.flag.raw).code,'removed');
 assert.equal(m.loadIslandDesignFlag(storage,id).pixels,null);
 assert.equal(m.loadIslandDesign(storage,id).pixels,second);
-for(const raw of ['{"version":4}',JSON.stringify({version:1,pixels:'x'.repeat(1024)}),JSON.stringify({version:1,pixels:first,other:'z'.repeat(2048)})]){
+for(const raw of ['{"version":4}',JSON.stringify({version:1,pixels:'x'.repeat(1024)}),JSON.stringify({version:1,pixels:first,other:'z'.repeat(8192)})]){
  map.set(flagKey,raw);assert.equal(m.loadIslandDesignFlag(storage,id).code,'damaged');assert.equal(apply(raw,updated.raw).code,'damaged');assert.equal(map.get(flagKey),raw);
  assert.equal(remove(raw).code,'removed','explicit repair can remove damaged raw');
 }

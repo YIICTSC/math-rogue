@@ -88,7 +88,28 @@ try{
     if(spec.quality!=='missing')assert.deepEqual(seen,[]);
     if(i<2){
      if(i===1)await page.clock.setFixedTime(new Date('2026-12-05T12:00:00Z'));
-     if(spec.quality==='missing'){
+     if(i===0&&process.env.ISLAND_FARM_ROBOT_PROOF==='1'&&spec.quality!=='missing'){
+      const robot=panel.locator('[data-island-farm-robot]');
+      const rb=name=>robot.locator('[data-farm-robot-'+name+']');
+      const add=name=>act(robot.locator('[data-farm-robot-add='+name+']'));
+      await act(robot.locator('summary'));await add('water');await add('ifDry');await act(rb('preview'));
+      await robot.locator('[data-farm-robot-status=not-programmed]').waitFor();
+      assert.deepEqual(await read(),before,'wrong order never touches the island');
+      await act(rb('clear'));await add('ifDry');await add('water');await act(rb('preview'));await rb('confirm').waitFor();
+      await act(rb('cancel'));assert.deepEqual(await read(),before,'cancel does not save');
+      await act(rb('preview'));
+      if(process.env.QA_OUTPUT){await rb('confirm').scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'farm-robot-confirm-'+spec.lang+'.png')});}
+      await page.evaluate(k=>{
+       const set=Storage.prototype.setItem;window.restoreFarmRobotSave=()=>{Storage.prototype.setItem=set;};
+       Storage.prototype.setItem=function(key,value){if(key===k&&Object.keys(JSON.parse(value).state.farmWatered).length)throw new DOMException('test quota','QuotaExceededError');return set.call(this,key,value);};
+      },key);
+      await act(rb('apply'));await robot.locator('[data-farm-robot-status=failed]').waitFor();assert.deepEqual(await read(),before);
+      await page.evaluate(()=>window.restoreFarmRobotSave());
+      await act(rb('apply'));await robot.locator('[data-farm-robot-status=saved]').waitFor();
+      const after=await read();assert.equal(after[2],before[2]-1);assert.deepEqual(after.slice(0,2),before.slice(0,2));
+      assert.equal(after[3],before[3]);assert.equal(Object.keys(after[5]).length,1);
+      console.log('PASS real farm robot preview, cancel, save failure and one-plot watering',spec.lang);
+     }else if(spec.quality==='missing'){
       const expectedModel=i===0?'farm-tomato-sprout.glb':'farm-tomato-ripe.glb';
       await Promise.all([page.waitForResponse(r=>r.ok()&&new URL(r.url()).pathname.endsWith(expectedModel)),act(btn(panel,spec.water))]);
      }else await act(btn(panel,spec.water));

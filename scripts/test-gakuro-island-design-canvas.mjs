@@ -30,7 +30,10 @@ assert.equal(m.saveIslandDesign(storage,id,erased.pixels,null).code,'stale');
 assert.equal(m.loadIslandDesign(storage,id).pixels,diagonal);
 for(const separate of [practice,other,{...id,seed:'clover-shores'}])assert.equal(m.loadIslandDesign(storage,separate).code,'empty');
 assert.equal(m.loadIslandDesign(storage,{...id,seed:'\ud800'}).code,'empty','ill-formed UTF-16 is JSON-escaped before encoding');
-for(const raw of ['{"version":2}',JSON.stringify({version:1,pixels:'x'.repeat(1024)}),JSON.stringify({version:1,pixels:diagonal,f:'z'.repeat(2048)})]){
+const hd='.'.repeat(4096),designKey=m.islandDesignCanvasKey(id);
+map.set(designKey,JSON.stringify({version:2,pixels:hd}));
+assert.equal(m.loadIslandDesign(storage,id).pixels,hd,'64px v2 fits the current bounded envelope');
+for(const raw of ['{"version":2}',JSON.stringify({version:1,pixels:hd}),JSON.stringify({version:1,pixels:'x'.repeat(1024)}),JSON.stringify({version:1,pixels:diagonal,f:'z'.repeat(8192)})]){
  const key=m.islandDesignCanvasKey(id);map.set(key,raw);const bad=m.loadIslandDesign(storage,id);
  assert.equal(bad.code,'damaged');assert.equal(bad.pixels,m.EMPTY_DESIGN);assert.equal(map.get(key),raw);
 }

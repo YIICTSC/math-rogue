@@ -138,6 +138,14 @@ try{
  if(twoD)await scene.locator('[data-island-outdoor-2d="4"]').waitFor();
  else await scene.locator('[data-island-outdoor-ready*="outdoor-bench"][data-island-outdoor-ready*="outdoor-lantern"]').waitFor();
  await selectTile(fixture.b);await tool('toggle-light').click();
+ if(process.env.ISLAND_LANTERN_PROGRAM_PROOF==='1'){
+  const prog=editor.locator('[data-lantern-program]');
+  await prog.locator('summary').click();await prog.locator('[data-lantern-add=ifNight]').click();await prog.locator('[data-lantern-add=turnOn]').click();
+  await prog.locator('[data-lantern-preview]').click();
+  await prog.locator('[data-lantern-program-result=daylight]').waitFor();
+  assert.equal(row(await assertSave(18,4,6),fixture.lamp).lit,undefined);
+  await prog.locator('summary').click();
+ }
  await editor.getByText(/消灯中\s*→\s*点灯中/).waitFor();
  assert(await editor.getByText(/木材 4\/0 · 石 6\/0 · エネルギー 18\/0/).count());
  await snap('preview');
@@ -186,6 +194,31 @@ try{
  await button('閉じる').click();await near.click();await notice('ランタンを消しました');
  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,undefined);
  await snap('night-switched');
+ if(process.env.ISLAND_LANTERN_PROGRAM_PROOF==='1'){
+  await open();await selectTile(fixture.b);
+  const prog=editor.locator('[data-lantern-program]');
+  await prog.locator('summary').click();await prog.locator('[data-lantern-add=ifNight]').click();await prog.locator('[data-lantern-add=turnOn]').click();
+  const preview=()=>prog.locator('[data-lantern-preview]').click();
+  await preview();await prog.locator('[data-lantern-cancel]').click();
+  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,undefined);
+  await preview();await snap('program-preview');
+  await page.evaluate(()=>{
+   const set=Storage.prototype.setItem;window.restoreProgramSave=()=>{Storage.prototype.setItem=set;};
+   Storage.prototype.setItem=function(k,v){
+    if(k==='gakuro-island-save-v1'&&JSON.parse(v).state.outdoorFixtures?.filter(p=>p.lit).length>1)throw new DOMException('test quota','QuotaExceededError');
+    return set.call(this,k,v);
+   };
+  });
+  await prog.locator('[data-lantern-apply]').click();await prog.locator('[data-lantern-program-result=failed]').waitFor();
+  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,undefined);
+  await page.evaluate(()=>window.restoreProgramSave());
+  await preview();await prog.locator('[data-lantern-apply]').click();await prog.locator('[data-lantern-program-result=saved]').waitFor();
+  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,true);await snap('program-saved');
+  await button('閉じる').click();
+  await near.click();await notice('ランタンを消しました');
+  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,undefined);
+  console.log('PASS conditional lantern: daytime skip, cancel, no mutation on quota, night save with zero debit');
+ }
  if(twoD){
   // A separate QA save starts with zero energy; leave the field before
   // adjusting this isolated fixture so its active autosave cannot overwrite it.

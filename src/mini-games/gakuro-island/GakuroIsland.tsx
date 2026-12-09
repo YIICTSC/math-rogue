@@ -1,3 +1,7 @@
+import {IslandLanternProgramPanel} from './IslandLanternProgramPanel';
+import {confirmIslandLantern,previewIslandLantern} from './islandLanternProgram';
+import {IslandFarmRobotPanel} from './IslandFarmRobotPanel';
+import {confirmFarmRobot,previewFarmRobot} from './islandFarmRobot';
 import {voyageItemLabel} from './islandVoyageItems';
 import {IslandVoyage} from './IslandVoyage';
 import {actOnVoyage,departVoyage,ROUTES,DESTINATIONS,type VoyageAction,type VoyageDestination} from './islandVoyages';
@@ -2091,6 +2095,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      result.code==='lit'?L('ランタンをつけました。','Lantern turned on.','ランタンを つけたよ。'):
      result.code==='unlit'?L('ランタンを消しました。','Lantern turned off.','ランタンを けしたよ。'):
      L('屋外設備を撤去しました。','Fixture removed.','そとの どうぐを とりのぞいたよ。'));
+   return true;
  };
  const openPaths=()=>{
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current||!islandConstructionToolUnlocked(base.constructionTutorial,'paths'))return;
@@ -2960,6 +2965,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         code={outdoorCode} notice={message} blocked={Boolean(study||cast||dive||bambooTrip||homeSession)}
         onTile={selectOutdoorTile} onTool={tool=>{setOutdoorTool(tool);setMessage('');}} onConfirm={()=>{if(outdoorAction)changeOutdoorHistory(outdoorAction);}}
         onCancel={()=>{setOutdoorDirection(null);setMessage('');}} onBack={()=>{setOutdoorDirection(null);setMessage('');setPanel('map');}} onStudy={openStudy}/>
+       {outdoorPoint&&outdoorExisting?.fixture==='outdoor-lantern'&&<IslandLanternProgramPanel key={outdoorPoint.x+','+outdoorPoint.z} lang={lang}
+        preview={program=>current.current?previewIslandLantern(current.current,outdoorPoint,program):{code:'unavailable'}}
+        apply={(program,token)=>{
+         const base=current.current;
+         if(!base||studyAt.current!==null||panel!=='outdoor'||!confirmIslandLantern(base,outdoorPoint,program,token))return false;
+         return changeOutdoorHistory({kind:'toggle-light',point:outdoorPoint})===true;
+        }}/>}
       </>}
       {panel==='paths'&&state&&pathTarget&&<IslandPathPanel state={state} target={pathTarget} tool={pathTool} lang={lang} design={pathDesign} useDesign={usePathDesign} onDesignToggle={()=>{setUsePathDesign(v=>!v);setMessage('');}} notice={message} onTool={tool=>{setMessage('');setPathTool(tool);}} onTarget={point=>{setMessage('');setPathTarget(point);}} onConfirm={()=>changePathHistory('edit')} onBatchConfirm={points=>changePathHistory('edit',points)} stencil={pathStencil} onCopy={stencil=>{setMessage('');setPathStencil(stencil);}} onPaste={()=>changePathHistory('paste')} onStudy={openStudy} canUndo={canUndoIslandPath(pathHistory.current)} canRedo={canRedoIslandPath(pathHistory.current)} onUndo={()=>changePathHistory('undo')} onRedo={()=>changePathHistory('redo')}/>}
       {panel==='flowerGarden'&&state&&<IslandFlowerGarden state={state} lowQuality={lowQuality} lang={lang} onAction={actInFlowerGarden} onBack={backFromCivicCounter}/>}
@@ -2981,6 +2993,16 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        </IslandFriendshipPanel>}
       {panel==='farm'&&activeFarm&&state&&<IslandFarmPanel season={getConditions(state).season} plot={activeFarm} lang={lang} crops={farmOptions} growth={activeFarm.waterings} notice={message} hasCan={state.inventory.wateringCan>0}
        harvestReceipt={farmHarvestReceipt}
+       robot={activeFarm.crop&&<IslandFarmRobotPanel key={activeFarm.id} lang={lang} crop={CROP_CATALOG[activeFarm.crop].names[lang]}
+        preview={program=>{const base=current.current;return base?previewFarmRobot(base,activeFarm.id,program):{code:'unavailable'};}}
+        apply={(program,token)=>{
+         const base=current.current;
+         if(!base||studyAt.current!==null||panel!=='farm'||activeFarmId!==activeFarm.id)return 'stale';
+         const result=confirmFarmRobot(base,activeFarm.id,program,token);
+         if(result.code!=='ready')return 'stale';
+         if(!persistActiveSlot(result.state,base,undefined,true)){setSaveFailure(true);return 'failed';}
+         update(result.state);setSaveFailure(false);return 'saved';
+        }}/>}
        onSow={crop=>{if(useFarm(s=>sowCrop(s,activeFarm.id,crop as CropId)))setFarmHarvestReceipt(undefined);}}
        onWater={()=>useFarm(s=>waterCrop(s,activeFarm.id))}
        onHarvest={()=>{

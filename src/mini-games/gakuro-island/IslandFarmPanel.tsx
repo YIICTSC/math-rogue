@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import type {Season} from './engine';
 import {FARM_SEASON_NAMES,ISLAND_CROP_SEASON} from './islandFarmSeasons';
 import {CROP_CATALOG,DISH_CATALOG,KITCHEN_DISH_IDS,type CropId} from './farmCatalog';
@@ -14,8 +15,8 @@ const stageLabels:Record<IslandFarmMarker['stage'],JaEnHi>={
  sprout:['芽が出た','Sprouting','めが でた'],
  ripe:['収穫できます','Ready to harvest','しゅうかく できるよ'],
 };
-type Props={season?:Season;plot:IslandFarmMarker;lang:0|1|2;crops:readonly FarmPanelCrop[];growth:number;notice:string;hasCan:boolean;harvestReceipt?:{crop:CropId;count:number};onSow:(crop:string)=>void;onWater:()=>void;onHarvest:()=>void};
-export function IslandFarmPanel({season,plot,lang,crops,growth,notice,hasCan,harvestReceipt,onSow,onWater,onHarvest}:Props){
+type Props={season?:Season;plot:IslandFarmMarker;lang:0|1|2;crops:readonly FarmPanelCrop[];growth:number;notice:string;hasCan:boolean;robot?:ReactNode;harvestReceipt?:{crop:CropId;count:number};onSow:(crop:string)=>void;onWater:()=>void;onHarvest:()=>void};
+export function IslandFarmPanel({season,plot,lang,crops,growth,notice,hasCan,robot,harvestReceipt,onSow,onWater,onHarvest}:Props){
  const L=(...s:JaEnHi)=>s[lang];
  const crop=crops.find(c=>c.id===plot.crop);
  const required=crop?.required??0;
@@ -48,5 +49,6 @@ export function IslandFarmPanel({season,plot,lang,crops,growth,notice,hasCan,har
    <p>{hasCan?L('水やりは1日1回。日を変えて水をあげると育ちます。','Water once a day. Each different day helps the crop grow.','みずやりは 1にち 1かい。ひを かえて みずを あげると そだつよ。'):L('案内所の工作台でじょうろを作りましょう。','Craft a watering can at the hall workshop.','あんないじょで じょうろを つくろう。')}</p>
    <button className="island-primary" data-farm-water disabled={!hasCan||plot.wet} onClick={onWater}><Droplet size={16}/>{plot.wet?L('今日は水やり済み','Watered today','きょうは みずやりずみ'):L('水をやる','Water crop','みずを やる')}</button>
   </>}
+  {robot}
  </div>;
 }
