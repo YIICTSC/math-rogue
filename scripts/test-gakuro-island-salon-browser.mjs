@@ -93,6 +93,7 @@ try{
    }
    await resume();
    await act(page.getByRole('button',{name:/^(工作台を開く|Open workshop|こうさくだいを ひらく)$/}));
+   await act(page.locator('[data-island-guide-workbench] [data-island-service=construction]'));
    await act(page.locator('[data-open-island-construction]'));
    await pane.locator('[data-construction-facility]').selectOption(id);
    await pane.locator('[data-construction-plot]').selectOption(String(fixture.pick.lot));
@@ -120,15 +121,31 @@ try{
       await room.locator('[data-room-hair='+id+'][data-room-look=satchel][data-room-wear='+wear+']').waitFor();
     }
    };
+   await hit('[data-island-service=styling]');
    const before=await save();await shown('none');
+   await hit('[data-salon-style-pick=bob]');
+   await room.locator('[data-salon-compare=after][aria-pressed=true]').waitFor();
+   assert.equal(await room.getAttribute('data-salon-style'),'bob');
+   await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=chestnut]');
+   await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick=rose]');
+   assert.equal(await room.getAttribute('data-salon-makeup'),'rose');
+   await hit('[data-salon-compare=before]');
+   assert.equal(await room.getAttribute('data-salon-style'),'original');
+   assert.equal(await room.getAttribute('data-salon-makeup'),'none');
+   await hit('[data-salon-compare=after]');
+   assert.equal(await room.getAttribute('data-salon-style'),'bob');
+   assert.equal(await room.getAttribute('data-salon-makeup'),'rose');
+   await hit('[data-salon-cancel]');
+   assert.equal((await save()).salonStyle,undefined);
+   await hit('[data-salon-tab=accessory]');
    const base=!fallback&&q.lang==='ja'?await canvas.screenshot():null;
    await hit('[data-salon-shape=clip]');await shown('clip-night');
    if(base)assert(!(await canvas.screenshot()).equals(base),'3D fitting changes actual pixels');
-   await hit('[data-salon-tone=peach]');await shown('clip-peach');
+   await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=peach]');await shown('clip-peach');
    await hit('[data-salon-cancel]');await shown('none');
    assert.equal((await save()).salonStyle,undefined);
-   await hit('[data-salon-shape=band]');await shown('band-night');
-   await hit('[data-salon-shape=bow]');await hit('[data-salon-tone=mint]');await shown('bow-mint');
+   await hit('[data-salon-tab=accessory]');await hit('[data-salon-shape=band]');await shown('band-night');
+   await hit('[data-salon-shape=bow]');await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=mint]');await shown('bow-mint');
    if(q.lang==='ja'){
     await page.evaluate(k=>{
       const orig=Storage.prototype.setItem;window.restoreSalonSet=()=>{Storage.prototype.setItem=orig;};
@@ -141,16 +158,17 @@ try{
    await hit('[data-salon-confirm]');await result('styled').waitFor();await shown('bow-mint');
    await shot('salon-finished-ja');
    const styled=await save();
-   assert.deepEqual(styled.salonStyle,{version:1,revision:1,look:{shape:'bow',tone:'mint'}});
+   assert.deepEqual(styled.salonStyle,{version:1,revision:1,look:{shape:'bow',tone:'mint',dye:true}});
    for(const k of ['coins','energy','avatar','wardrobe','clothesWardrobe','clockMinutes','inventory'])assert.deepEqual(styled[k],before[k],k);
-   await hit('[data-salon-shape=none]');await shown('none');
+   await hit('[data-salon-reset]');await shown('none');
    await hit('[data-salon-confirm]');await result('removed').waitFor();await shown('none');
-   await hit('[data-salon-shape=bow]');await hit('[data-salon-tone=mint]');await hit('[data-salon-confirm]');await result('styled').waitFor();
+   await hit('[data-salon-tab=accessory]');await hit('[data-salon-shape=bow]');await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=mint]');await hit('[data-salon-confirm]');await result('styled').waitFor();
+   await hit('[data-island-service-close]');
    if(q.lang==='ja'){
     await page.evaluate(()=>{window.trackSalonTheme=true;});
     await hit('[data-salon-music]');await page.waitForFunction(()=>window.salonSongs.some(c=>c.state==='running'));
    }
-   await act(page.locator('.island-sheet[data-island-interior=salon] > header button').first());await door.waitFor();
+   await act(page.locator('.island-sheet[data-island-interior=salon] > header > button').first());await door.waitFor();
    const fieldWear=async()=>{
     await field.locator('[data-island-hair=bow-mint]').waitFor();
     if(!fallback)await field.locator('[data-island-hair-mesh=bow-mint][data-island-look-mesh=satchel][data-island-hero-ready='+hero+'][data-island-scarf-mesh='+wear+']').waitFor();

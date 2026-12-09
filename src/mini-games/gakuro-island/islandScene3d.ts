@@ -1,4 +1,6 @@
 import {createSalonMesh} from './islandSalonMesh';
+import {createIslandHeroStyling} from './islandHeroStyling';
+import {isIslandGarmentLook} from './islandGarmentLook';
 import {createClothesMesh} from './islandClothesMesh';
 import {SCARVES} from './islandTailorData';
 import {makeIslandWaterfall} from './islandWaterfall3d';
@@ -445,7 +447,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(!actor.label.hidden)actor.label.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0) translate(-50%,-100%)';
   }
   const player=createActor('player','player',spawn,initial.state.playerName??'');
-  const hero=new ProtagonistModel(),heroSize=new T.Vector3(),heroBounds=new T.Box3();
+  const hero=new ProtagonistModel(),styling=createIslandHeroStyling(hero),heroSize=new T.Vector3(),heroBounds=new T.Box3();
   hero.root.scale.setScalar(ISLAND_PROTAGONIST_SCALE);scene.add(hero.root);
   let heroId:IslandAvatar='islander',readyId:IslandAvatar='islander';
   hero.root.visible=false;
@@ -623,7 +625,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(selected!==heroId){
       heroId=selected;readyId='islander';player.labelHeight=undefined;
       delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
-      void hero.set(selected==='islander'?undefined:selected);
+      styling.detach();void hero.set(selected==='islander'?undefined:selected);
     }
     const showHero=selected!=='islander'&&hero.ready;
     if(showHero&&readyId!==selected){
@@ -660,7 +662,9 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const look=ocean?.submerged?undefined:props.state.clothesWardrobe?.wear,wearable=props.wearableDesigns;
     const umbrella=Boolean(wearable?.umbrellaOpen&&!ocean?.submerged);
     const garment=look?wearable?.patterns[look]:undefined;
-    outfit.show(look,garment,umbrella,umbrella?wearable?.patterns.umbrella:undefined);
+    const hair=ocean?.submerged?undefined:props.state.salonStyle?.look;
+    styling.show(look,hair,garment);
+    outfit.show(isIslandGarmentLook(look)?undefined:look,garment,umbrella,umbrella?wearable?.patterns.umbrella:undefined);
     if(look)host.dataset.islandLookMesh=look;else delete host.dataset.islandLookMesh;
     if(umbrella)host.dataset.islandUmbrellaMesh=wearable?.patterns.umbrella?'patterned':'plain';else delete host.dataset.islandUmbrellaMesh;
     if(outfit.root.visible){
@@ -668,9 +672,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       outfit.root.rotation.y=player.heading;
       outfit.root.scale.setScalar(showHero?islandAppearanceScale(heroSize.y):1.01);
     }
-    const hair=props.state.salonStyle?.look;
-    salon.show(ocean?.submerged?undefined:hair);
-    if(salon.root.visible&&hair){
+    salon.show(styling.salonApplied?undefined:hair);
+    if((salon.root.visible||styling.salonApplied)&&hair){
       host.dataset.islandHairMesh=hair.shape+'-'+hair.tone;
       salon.root.position.set(player.x,(player.groundY??0)-(ocean ? .4 : 0),player.z);
       salon.root.rotation.y=player.heading;
@@ -781,7 +784,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('pointercancel',pointerCancel);
     renderer.domElement.removeEventListener('pointerleave',pointerCancel);
     renderer.domElement.removeEventListener('webglcontextlost',lost);
-    hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
+    styling.dispose();hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();

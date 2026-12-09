@@ -31,7 +31,11 @@ for(const month of [3,6,9,11]){
  assert.equal(e.confirmSalon(s,mirror,'previous',{shape:'clip',tone:'mint'}).code,'stale');
  assert.equal(e.confirmSalon(s,mirror,r.key,{shape:'clip',tone:'cyan'}).code,'unavailable');
  assert.equal(e.confirmSalon(s,mirror,r.key,undefined).code,'unchanged');
+ let choices=0;
  for(const shape of e.HAIR_SHAPE_IDS)for(const tone of e.HAIR_TONE_IDS){
+  if(shape==='none'&&tone==='original')continue;
+  choices++;
+
   const look={shape,tone},before=s,key=e.salonRound(s).key;
   const result=e.confirmSalon(s,mirror,key,look);assert.equal(result.code,'styled');
   s=e.readIslandSave(e.writeIslandSave(result.next));assert(s);
@@ -40,9 +44,19 @@ for(const month of [3,6,9,11]){
   assert.equal(e.confirmSalon(s,mirror,e.salonRound(s).key,look).code,'unchanged');
   for(const k of ['coins','energy','avatar','wardrobe','clothesWardrobe','clockMinutes','inventory','position','facilityConstruction'])assert.deepEqual(s[k],before[k],k);
  }
+ const old=s;
+ const look={shape:'none',tone:'chestnut',style:'bob',makeup:'rose'};
+ const next=e.confirmSalon(s,mirror,e.salonRound(s).key,look);
+ assert.equal(next.code,'styled');
+ s=e.readIslandSave(e.writeIslandSave(next.next));
+ assert.deepEqual(s.salonStyle,{version:1,revision:choices+1,look});
+ for(const property of ['coins','avatar','clothesWardrobe','wardrobe','energy','inventory'])assert.deepEqual(s[property],old[property],property);
+ assert.equal(e.confirmSalon(s,mirror,e.salonRound(s).key,look).code,'unchanged');
+ assert.equal(e.confirmSalon(s,mirror,e.salonRound(s).key,{...look,makeup:'bogus'}).code,'unavailable');
+ assert.equal(e.salonReplacesHair?.({shape:'clip',tone:'mint'}),false);
  const removed=e.confirmSalon(s,mirror,e.salonRound(s).key,undefined);assert.equal(removed.code,'removed');
- assert.deepEqual(e.readIslandSave(e.writeIslandSave(removed.next)).salonStyle,{version:1,revision:10});
+ assert.deepEqual(e.readIslandSave(e.writeIslandSave(removed.next)).salonStyle,{version:1,revision:choices+2});
  const corrupt=JSON.parse(e.writeIslandSave(s));corrupt.state.salonStyle.look.tone='cyan';
  assert.equal(e.readIslandSave(JSON.stringify(corrupt)),null);
 }
-console.log('PASS four seasons, all 36 hair shape/color selections: compatibility, no spending, safe chosen construction, precise separation from apparel, stale prevention and removal.');
+console.log('PASS four seasons, accessory/color combinations, hair and makeup save/restore, legacy compatibility, no spending, stale prevention and removal.');

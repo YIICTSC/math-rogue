@@ -5,6 +5,9 @@ import {assetUrl} from '../../utils/assetPaths';
 import type {IslandState} from './engine';
 import {createClothesMesh} from './islandClothesMesh';
 import {createSalonMesh} from './islandSalonMesh';
+import {createIslandHeroStyling} from './islandHeroStyling';
+import {isIslandGarmentLook} from './islandGarmentLook';
+import type {HairLook} from './islandSalonData';
 import {SCARVES} from './islandTailorData';
 import {loadWearableDesigns} from './islandWearableDesignData';
 import {islandAppearanceScale,islandScarfHeight,ISLAND_PROTAGONIST_SCALE,islandAvatar,islandHeroName,type IslandAvatar} from './islandHeroes';
@@ -22,7 +25,7 @@ function createAttachments(root:T.Group,units:number){
  scarf.add(band,edge,tail);root.add(outfit.root,salon.root,scarf);
  let identity:IndoorAppearanceOwner|undefined,pattern:string|undefined;
  return {
-  show(owner:IndoorAppearanceOwner|undefined,style:IndoorAvatarStyle,modelHeight:number){
+  show(owner:IndoorAppearanceOwner|undefined,style:IndoorAvatarStyle,modelHeight:number,hairStyled:boolean){
    const hair=owner?.salonStyle?.look,look=owner?.clothesWardrobe?.wear,wear=owner?.wardrobe?.wear;
    if(identity!==owner){
     identity=owner;
@@ -30,8 +33,8 @@ function createAttachments(root:T.Group,units:number){
    }
    const body=style!=='portrait',hasModel=style==='model';
    const scale=hasModel?islandAppearanceScale(modelHeight/units):1;
-   outfit.show(body?look:undefined,body?pattern:undefined);outfit.root.scale.setScalar(units*(hasModel?scale:1.01));
-   salon.show(body?hair:undefined);salon.root.scale.setScalar(units*(hasModel?scale:.86));
+   outfit.show(body&&!isIslandGarmentLook(look)?look:undefined,body?pattern:undefined);outfit.root.scale.setScalar(units*(hasModel?scale:1.01));
+   salon.show(body&&!hairStyled?hair:undefined);salon.root.scale.setScalar(units*(hasModel?scale:.86));
    scarf.visible=body&&!!wear;scarf.scale.setScalar(units);scarf.position.y=units*(hasModel?islandScarfHeight(modelHeight/units):.66);
    if(wear){cloth.color.set(SCARVES[wear].tone);trim.color.set(SCARVES[wear].trim);}
   },
@@ -48,7 +51,7 @@ export function islandIndoorPortraitUrl(id:unknown){
 
 /** Same RPG/sports asset as the outdoor player. Portrait fallback is local to this scene. */
 export function createIslandIndoorAvatar(onChange:()=>void,{height=.94,fitModel=false,units=1}:{height?:number;fitModel?:boolean;units?:number}={}){
- const root=new T.Group(),hero=new ProtagonistModel();
+ const root=new T.Group(),hero=new ProtagonistModel(),styling=createIslandHeroStyling(hero);
  const material=new T.SpriteMaterial({transparent:true,depthWrite:false,alphaTest:.02});
  const portrait=new T.Sprite(material);
  root.add(hero.root,portrait);hero.root.visible=false;portrait.visible=false;
@@ -61,7 +64,7 @@ export function createIslandIndoorAvatar(onChange:()=>void,{height=.94,fitModel=
   hero.root.visible=avatar!=='islander'&&hero.ready;
   portrait.visible=avatar!=='islander'&&!hero.root.visible&&Boolean(texture);
   style=avatar==='islander'?'native':hero.root.visible?'model':portrait.visible?'portrait':modelPending||portraitPending?'loading':'unavailable';
-  accessories?.show(owner,style,modelHeight);
+  accessories?.show(owner,style,modelHeight,styling.salonApplied);
   onChange();
  };
  return {
@@ -71,13 +74,19 @@ export function createIslandIndoorAvatar(onChange:()=>void,{height=.94,fitModel=
   setOwner(next:IndoorAppearanceOwner|undefined){
    if(disposed||next===owner)return;
    owner=next;
+   const look=next?.clothesWardrobe?.wear;
+   let pattern:string|undefined;
+   try{pattern=next&&look?loadWearableDesigns(window.localStorage,next).designs.patterns[look]:undefined;}catch{}
+   styling.show(look,next?.salonStyle?.look,pattern);
    if(next)accessories??=createAttachments(root,units);
-   accessories?.show(owner,style,modelHeight);
+   accessories?.show(owner,style,modelHeight,styling.salonApplied);
   },
+  setPreviewAppearance(look?:string,hair?:HairLook,pattern?:string){styling.show(look,hair,pattern);},
+  get salonApplied(){return styling.salonApplied;},
   set(value:unknown){
    const next=islandAvatar(value);
    if(disposed||avatar===next)return;
-   avatar=next;const ticket=++request;
+   avatar=next;styling.detach();const ticket=++request;
    clearPicture();modelHeight=0;hero.root.position.set(0,0,0);hero.root.scale.setScalar(fitModel?1:ISLAND_PROTAGONIST_SCALE*units);
    modelPending=next!=='islander';portraitPending=false;
    const valid=()=>!disposed&&request===ticket;
@@ -117,7 +126,7 @@ export function createIslandIndoorAvatar(onChange:()=>void,{height=.94,fitModel=
    refresh();
   },
   update(dt:number,moving=false,reduced=false){hero.update(dt,moving?'Walk':'Idle',reduced);},
-  dispose(){if(disposed)return;disposed=true;++request;hero.dispose();accessories?.dispose();clearPicture();material.dispose();root.clear();},
+  dispose(){if(disposed)return;disposed=true;++request;styling.dispose();hero.dispose();accessories?.dispose();clearPicture();material.dispose();root.clear();},
  };
 }
 

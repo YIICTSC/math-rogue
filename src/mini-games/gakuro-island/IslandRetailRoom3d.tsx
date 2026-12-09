@@ -13,6 +13,7 @@ import type {IslandPoint,IslandState} from './engine';
 import {useWearableDesign} from './useIslandWearableDesign';
 import {wearableAppearance} from './islandWearableDesignData';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {isIslandGarmentLook} from './islandGarmentLook';
 import {islandAppearanceScale,islandScarfHeight,islandAvatar} from './islandHeroes';
 import {RETAIL_STANDS} from './islandRetailActions';
 import {SCARVES,type Scarf} from './islandTailorData';
@@ -354,13 +355,14 @@ export function IslandRetailRoom3d(props:Props){
     if(legacyShop||civicStaffSpot){shopkeeper.visible=staffVisible;el!.dataset.roomKeeper=staffVisible?'present':'away';}
     el!.dataset.roomWear=scarf.visible?(wear??'none'):'none';
     const body=avatar.style!=='portrait';
-    outfit.show(body?look:undefined,body?lookPattern:undefined,Boolean(umbrella),umbrellaPattern);
+    avatar.setPreviewAppearance(look,hair,lookPattern);
+    outfit.show(body&&!isIslandGarmentLook(look)?look:undefined,body?lookPattern:undefined,Boolean(umbrella),umbrellaPattern);
     outfit.root.scale.setScalar(hasModel?appearanceScale:1.01);
     el!.dataset.roomLook=body?(look??'none'):'none';el!.dataset.roomUmbrella=umbrella?'open':'closed';
     el!.dataset.roomLookPattern=body&&look&&lookPattern?'custom':'plain';
-    salon.show(avatar.style==='portrait'?undefined:hair);
+    salon.show(avatar.style==='portrait'||avatar.salonApplied?undefined:hair);
     salon.root.scale.setScalar(hasModel?appearanceScale:.86);
-    el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
+    el!.dataset.roomHair=(salon.root.visible||avatar.salonApplied)&&hair?hair.shape+'-'+hair.tone:'none';
     if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
     if(kind==='guideHall'||kind==='cafe'||kind==='lunch'||kind==='bakery'||kind==='windHall'||kind==='park')el!.dataset.roomDisplay=String(progress);
     if(plantGallery){

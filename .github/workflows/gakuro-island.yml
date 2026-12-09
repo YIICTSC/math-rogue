@@ -188,6 +188,7 @@ jobs:
             build-tools
             public/models/gakuro-island
             public/models/protagonists
+            public/models/sports-wardrobe
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
