@@ -1,5 +1,6 @@
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowDown,ArrowLeft,ArrowUp,BookOpen,Landmark,Search} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
@@ -38,8 +39,8 @@ function HistoryArtifact({id}:{id:HistorySource}){
   </>}
  </svg>;
 }
-type Props={state:IslandState;lang:0|1|2;paused:boolean;onAction:(p:IslandPoint,a:IslandHistoryAction)=>IslandHistoryCode;onBack:()=>void};
-export function IslandMuseumTimeline({state,lang,paused,onAction,onBack}:Props){
+type Props={state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;onAction:(p:IslandPoint,a:IslandHistoryAction)=>IslandHistoryCode;onBack:()=>void};
+export function IslandMuseumTimeline({state,lang,paused,lowQuality,onAction,onBack}:Props){
 
  const exitThroughDoor=useIslandIndoorDoor(HISTORY_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,paint]=useState<IslandPoint>(HISTORY_ENTRY),pose=useRef<IslandPoint>(HISTORY_ENTRY);
@@ -80,10 +81,15 @@ export function IslandMuseumTimeline({state,lang,paused,onAction,onBack}:Props){
    const next=[...old],t=index+step;if(t<0||t>=next.length)return old;
    [next[index],next[t]]=[next[t],next[index]];return next;
   });setNotice(undefined);};
- return <section className="island-history-gallery" data-island-history-gallery data-history-position={cell.x+','+cell.z}>
+ return <section className="island-history-gallery" data-island-history-gallery data-history-position={cell.x+','+cell.z} data-history-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-history-map">
    <strong ref={title} tabIndex={-1}><Landmark size={18}/>{L('島の歴史展示室','Island history gallery','しまの れきし てんじしつ')}</strong>
-   <svg className="island-history-floor" viewBox="0 0 280 240" role="img" aria-label={L('三つの資料ケースと年表机がある展示室','Gallery with three source cases and a timeline table','3つの しりょうと ねんぴょうの つくえが ある へや')}>
+   <IslandRetailRoom3d kind="history" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+    look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+    active={neighbor?HISTORY_SOURCES_IDS.indexOf(neighbor):atTable?HISTORY_SOURCES_IDS.length:-1}
+    progress={HISTORY_SOURCES_IDS.reduce((mask,id,i)=>read.includes(id)?mask|(1<<i):mask,done?8:0)}
+    label={L('三つの資料ケースと年表机がある立体展示室','3D gallery with three source cases and a timeline table','3つの しりょうと ねんぴょうの つくえが ある 3Dの へや')}
+    fallback={<svg className="island-history-floor" viewBox="0 0 280 240" role="img" aria-label={L('三つの資料ケースと年表机がある展示室','Gallery with three source cases and a timeline table','3つの しりょうと ねんぴょうの つくえが ある へや')}>
     <rect width="280" height="240" fill="#c9b8a6" rx="13"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={i%2?'#ded1b7':'#e9dec9'}/>)}
     <path d="M14 12H266" stroke="#a18a78" strokeWidth="7" strokeLinecap="round"/>
@@ -99,7 +105,7 @@ export function IslandMuseumTimeline({state,lang,paused,onAction,onBack}:Props){
     <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true">
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={0} z={0}/>
     </g>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={paused} label={L('歴史展示室を歩く','Walk in the history gallery','れきし てんじしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-history-content">

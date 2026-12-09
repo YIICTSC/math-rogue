@@ -19,6 +19,7 @@ try{
   });}}]});
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=1']});
+ const mixedProof=process.env.DINING_MIXED_PROOF==='1';
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test',key='gakuro-island-save-v1';
  const specs=[
   {lang:'ja',width:1200,height:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,work:'工作台を開く',fail:'料理はそのままです。',build:'ビルド',walk:'室内を歩く',craft:'作る'},
@@ -29,7 +30,7 @@ try{
   if(process.env.DINING_CASE&&spec.lang!==process.env.DINING_CASE)continue;
   const context=await browser.newContext({locale:spec.lang==='en'?'en-US':'ja-JP',viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja'});
   const page=await context.newPage(),errors=[];
-  page.setDefaultTimeout(26000);page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(Number(process.env.DINING_BROWSER_TIMEOUT)||26000);page.on('pageerror',e=>errors.push(e.message));
   const act=loc=>spec.lang==='ja'?loc.click():loc.tap();
   const b=(name)=>page.getByRole('button',{name,exact:typeof name==='string'});
   const payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -39,11 +40,12 @@ try{
    await routeCivicHero(page,'magic-minato');
    const time=new Date(2026,11,5,11).valueOf();await page.clock.setFixedTime(time);
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
-   const route=await page.evaluate(async({key,time,low,dish})=>{
+   const route=await page.evaluate(async({key,time,low,dish,mixedProof})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
     const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:'magic-minato'},time),world=e.getIslandForState(s),hall=world.entities.find(p=>p.id==='hall');
     const start=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
     s.position={x:start.x,z:start.z};s.energy=12;s.inventory.wood=7;s.inventory.stone=4;s.inventory[dish]=4;
+    if(mixedProof){s.energy=13;s.inventory.carrot=1;s.inventory.barleyIcedTea=1;}
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     const target=h.homeEntrance(s),seen=new Set([start.x+','+start.z]),q=[[s.position,[]]];
     for(const [p,keys] of q){
@@ -54,7 +56,7 @@ try{
      }
     }
     throw Error('Home route not found');
-   },{key,time,low:spec.lang!=='ja',dish});
+   },{key,time,low:spec.lang!=='ja',dish,mixedProof});
    const launch=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
     await act(page.locator('button[data-mini-game-id=GAKURO_ISLAND]'));
@@ -66,8 +68,17 @@ try{
    };
    await launch();
    await act(b(spec.work));
+   await act(page.locator('[data-island-interior=workshop] [data-island-service=craft]').filter({visible:true}));
    await act(page.locator('[data-island-recipe=diningTable]').getByRole('button',{name:spec.craft,exact:true}));
    assert.equal((await payload()).inventory.diningTable,1);assert.equal((await payload()).inventory.wood,3);assert.equal((await payload()).inventory.stone,3);
+   if(mixedProof){
+    await act(page.locator('[data-island-interior=workshop] [data-island-service=life]').filter({visible:true}));
+    const openKitchen={ja:'料理台を開く',en:'Open cooking station',hi:'りょうりだいを ひらく'}[spec.lang];
+    await act(b(openKitchen));
+    await page.locator('[data-island-kitchen-search]').fill({en:'Carrot soup',ja:'ニンジンスープ',hi:'ニンジンスープ'}[spec.lang]);
+    await act(page.locator('[data-farm-cook=carrotSoup]'));
+    const cooked=await payload();assert.equal(cooked.inventory.carrot,0);assert.equal(cooked.inventory.carrotSoup,1);assert.equal(cooked.energy,12);
+   }else await act(page.locator('[data-island-service-dialog][open] [data-island-service-close]'));
    await tryClose();
    for(const dir of route)await page.keyboard.press(dir);
    const enter=page.locator('[data-island-enter-home]');await act(enter);
@@ -98,6 +109,7 @@ try{
    await act(b(spec.walk));assert.equal(await dining.count(),0);
    await walkUp();
    await home.locator('[data-island-home-renderer='+ (spec.lang==='ja'?'webgl':'grid') +']').waitFor({state:spec.lang==='ja'?'visible':'attached'});
+   if(mixedProof)await ctl('choice').selectOption(dish);
    await act(ctl('increase'));await act(ctl('increase'));assert.equal(await ctl('quantity').innerText(),'3');
    if(spec.lang==='ja'){
     await page.evaluate(key=>{
@@ -129,6 +141,56 @@ try{
    await act(ctl('return'));await home.locator('[data-home-dining-servings="0"]').waitFor();
    assert.equal((await payload()).inventory[dish],3);
    assert.equal((await payload()).homeFurnishings[0].meal,undefined);
+   if(mixedProof){
+    const portions=async()=>{const meal=(await payload()).homeFurnishings[0].meal;
+     return meal?[{dish:meal.dish,servings:meal.servings},...(meal.extra??[])]:[];};
+    const kitchenDish='carrotSoup',drink='barleyIcedTea';
+    const select=ctl('choice'),dishChip=id=>dining.locator('[data-dining-dish='+id+']');
+    const first={dish,servings:1},second={dish:kitchenDish,servings:1},third={dish:drink,servings:1};
+    async function plate(id){await select.selectOption(id);await act(ctl('plate'));await dishChip(id).waitFor();}
+    await plate(dish);assert.deepEqual(await portions(),[first]);
+    if(spec.lang==='ja'){
+     // A failed mixed save may neither add the dish model nor debit the bag.
+     await select.selectOption(kitchenDish);const before=await payload();
+     await page.evaluate(key=>{
+      const set=Storage.prototype.setItem;window.restoreDining=()=>{Storage.prototype.setItem=set;};
+      Storage.prototype.setItem=function(k,v){if(k===key&&JSON.parse(v).state.homeFurnishings.some(f=>f.meal?.extra?.length))throw new DOMException('Synthetic save failure','QuotaExceededError');return set.call(this,k,v);};
+     },key);
+     await act(ctl('plate'));await home.getByRole('status').filter({hasText:spec.fail}).waitFor();
+     assert.deepEqual(await portions(),[first]);assert.equal(await dishChip(kitchenDish).count(),0);
+     assert.deepEqual((await payload()).inventory,before.inventory);assert.equal((await payload()).energy,before.energy);
+     await page.evaluate(()=>window.restoreDining());
+    }
+    await plate(kitchenDish);await plate(drink);
+    await home.locator('[data-home-dining-servings="3"]').waitFor();assert.equal(await ctl('plate').count(),0);
+    assert.deepEqual(await portions(),[first,second,third]);assert.equal((await payload()).inventory[kitchenDish],0);
+    assert.equal((await payload()).energy,14);
+    if(spec.lang==='ja')await home.locator('[data-island-home-renderer=webgl][data-island-home-meal-models="'+[dish,kitchenDish,drink].join(',')+'"]').waitFor();
+    await dining.scrollIntoViewIfNeeded();
+    const stickBox=await home.locator('[data-island-stick]').boundingBox();
+    assert(stickBox,'the normal room movement stick stays in place');
+    for(const control of [dishChip(dish),ctl('eat'),ctl('return-one'),ctl('return'),
+      dining.locator('[data-island-recipe-learning] summary')]){
+     const box=await control.boundingBox();
+     assert(box&&box.x>=stickBox.x+stickBox.width+6,'keep the dish controls clear of the movement stick');
+    }
+    await civicScreenshot(context,page,output,'dining-mixed-menu-'+spec.lang);
+    await tryClose();await enter.waitFor();await launch();await act(enter);await walkUp();
+    await home.locator('[data-home-dining-servings="3"]').waitFor();
+    assert.deepEqual(await portions(),[first,second,third]);
+    if(spec.lang==='ja')await home.locator('[data-island-home-renderer=webgl][data-island-home-meal-models="'+[dish,kitchenDish,drink].join(',')+'"]').waitFor();
+    await act(dishChip(kitchenDish));const lesson=dining.locator('[data-island-recipe-learning='+kitchenDish+']');
+    await lesson.waitFor();await act(ctl('eat'));await act(ctl('cancel'));
+    assert.deepEqual(await portions(),[first,second,third]);
+    await act(ctl('eat'));await act(ctl('confirm'));await home.locator('[data-home-dining-servings="2"]').waitFor();
+    assert.deepEqual(await portions(),[first,third]);assert.equal((await payload()).energy,16);
+    await act(dishChip(drink));await act(ctl('return-one'));await home.locator('[data-home-dining-servings="1"]').waitFor();
+    assert.deepEqual(await portions(),[first]);assert.equal((await payload()).inventory[drink],1);
+    await act(ctl('return'));await home.locator('[data-home-dining-servings="0"]').waitFor();
+    assert.equal((await payload()).inventory[dish],3);assert.equal((await payload()).inventory[kitchenDish],0);
+    assert.deepEqual(await portions(),[]);assert.equal((await payload()).energy,16);
+    console.log('PASS '+spec.lang+' mixed table: cook a vegetable dish, distinct menu, failed-save protection, restart, selective eat and return, and return all');
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS home dining '+spec.lang+' '+spec.width+'×'+spec.height+': craft, outdoor route, build, physical adjacency, plate three, cancel/eat, persisted plates, leftovers.');
   }finally{await context.close();}

@@ -62,7 +62,7 @@ try{
     await act(page.locator('[data-island-facility-entry=facility-cafe]'));
    };
    async function walk(){
-    await page.locator('[data-cafe-position="3,5"]').waitFor();assert(await at.isDisabled());
+    await page.locator('[data-cafe-position="3,5"]').waitFor();
     if(spec.lang==='ja'){
      await page.keyboard.down('KeyW');await page.locator('[data-cafe-position="3,2"]').waitFor();
      // Advancing farther bumps into the fixed counter, never through it.
@@ -86,7 +86,23 @@ try{
    const beforeView=fallback?null:await view.getAttribute('data-room-display');
    const sheet=await page.locator('[data-island-interior=cafe]').boundingBox();
    assert(sheet&&sheet.width>=spec.width-2&&sheet.height>=spec.height-2);
-   await walk();assert(!await at.isDisabled());
+   await act(cafe.locator('[data-island-service-interact]'));assert(await at.isDisabled());await act(cafe.locator('[data-island-service-close]'));
+   await walk();
+   const seasonalCard=cafe.locator('[data-civic-season=cafe]');
+   await seasonalCard.waitFor();
+   assert.equal(await seasonalCard.getAttribute('data-civic-season-name'),'winter');
+   const seasonalStart=await payload();
+   const seasonalSummary=seasonalCard.locator('summary');
+   await act(seasonalSummary);
+   await act(seasonalCard.locator('[data-civic-answer="0"]'));
+   await seasonalCard.locator('[data-civic-answer-result=retry]').waitFor();
+   await act(seasonalCard.locator('[data-civic-answer="2"]'));
+   await seasonalCard.locator('[data-civic-answer-result=correct]').waitFor();
+   const seasonalEnd=await payload();
+   for(const key of ['coins','energy','inventory','cafe','lunchReceipt','position']) assert.deepEqual(seasonalEnd[key],seasonalStart[key],key);
+   if(spec.lang==='ja'&&!fallback&&process.env.CIVIC_DINING_CAPTURE==='1')await civicScreenshot(context,page,output,'cafe-season-ja');
+   await act(seasonalSummary);
+   await act(cafe.locator('[data-island-service-interact]'));assert(!await at.isDisabled());
    await act(at);await act(cafe.locator('[data-cafe-cancel]'));assert.equal((await payload()).coins,40);
    await act(at);
    if(spec.lang==='ja'){
@@ -102,6 +118,7 @@ try{
    const result=await payload(),order=seeds.orders[1];
    assert.equal(result.coins,40+order.coins);assert.equal(result.inventory[order.dish],2);
    assert.equal(result.cafe.receipts.length,1);assert.equal(result.energy,17);assert.deepEqual(result.position,seeds.position);
+   await act(cafe.locator('[data-island-service-close]'));
    if(!fallback){
     await page.waitForFunction(({beforeView,kind})=>{
      const value=document.querySelector('[data-civic-room='+kind+'] .island-store-webgl')?.getAttribute('data-room-display');
@@ -121,12 +138,12 @@ try{
     continue;
    }
    await act(cafe.locator('[data-cafe-leave]'));await page.locator('[data-island-facility-entry=facility-cafe]').waitFor();
-   await open();await cafe.locator('[data-cafe-complete=true]').waitFor();
+   await open();await act(cafe.locator('[data-island-service-interact]'));await cafe.locator('[data-cafe-complete=true]').waitFor();
    assert.equal((await payload()).coins,result.coins);assert.equal(await at.count(),0);
    await page.clock.setFixedTime(time+8*60*60*1000);await open();
-   await page.locator('[data-island-cafe=closed]').waitFor();assert(await cafe.locator('[data-cafe-order="0"]').isDisabled());assert(await cafe.locator('[data-dining-theme=cafe]').isDisabled());
+   await page.locator('[data-island-cafe=closed]').waitFor();assert.equal(await seasonalCard.count(),0);assert(await cafe.locator('[data-dining-theme=cafe]').isDisabled());await act(cafe.locator('[data-island-service-interact]'));assert(await cafe.locator('[data-cafe-order="0"]').isDisabled());
    await page.clock.setFixedTime(time+24*60*60*1000);await open();
-   await page.locator('[data-island-cafe=open]').waitFor();assert.equal(await cafe.locator('[data-cafe-complete=true]').count(),0);
+   await page.locator('[data-island-cafe=open]').waitFor();await act(cafe.locator('[data-island-service-interact]'));assert.equal(await cafe.locator('[data-cafe-complete=true]').count(),0);
    assert.deepEqual(errors,[]);
    console.log('PASS café '+spec.lang+' '+spec.width+'×'+spec.height+': real launcher and counter approach, review/cancel, exact two-plate serving, balance, saved once-per-day receipt, closed hours, daily menu change.');
   }finally{await context.close();}

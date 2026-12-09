@@ -38,11 +38,51 @@ jobs:
         shell: bash
         run: |
           for suite in engine study-desk lodge-bookmark lodge-construction lodge-placement lodge-resource-safety \
-            lodge-runtime-safety lodge-stay lodge-souvenir lodge-visitor-route lodge-visitor-talk villa \
+            lodge-runtime-safety lodge-stay lodge-souvenir lodge-visitor-route lodge-visitor-talk planned-lodge-move planned-facility-move villa \
             villa-garden winter-resident-event produce-shipping design-canvas design-flag learning-board; do
             node "scripts/test-gakuro-island-${suite}.mjs"
           done
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify museum learning returns to the same exhibit
+        shell: bash
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-study/ja" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-study/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-museum-study/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-museum-study/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+      - name: Verify plant donations, specimen models and observation cards
+        shell: bash
+        env:
+          PLANT_COUNTER_PROOF: '1'
+          PLANT_ROOM_PROOF: '1'
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          node scripts/test-gakuro-island-museum-plant-donations.mjs
+          node scripts/test-gakuro-island-plant-gallery-layout.mjs
+          MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/ja" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+      - name: Verify the complete plant gallery and museum displays
+        shell: bash
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          PLANT_ALL_VISUAL=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/plants" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          GEOLOGY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/geology-ja" node scripts/test-gakuro-island-geology-browser.mjs
+          CIVIC_FALLBACK=1 GEOLOGY_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/geology-hi" node scripts/test-gakuro-island-geology-browser.mjs
+          COLLECTION_CASE=art-ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/art-ja" node scripts/test-gakuro-island-library-art-browser.mjs
+          COLLECTION_CASE=art-en QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/art-en" node scripts/test-gakuro-island-library-art-browser.mjs
+          QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/lodge" node scripts/test-gakuro-island-planned-lodge-move-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-phase4-museum-and-construction
+          path: ${{ runner.temp }}/island-museum-p4/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify one island start and preserve older saved islands
         run: node scripts/test-gakuro-island-tent-site-browser.mjs
         env:
@@ -65,6 +105,14 @@ jobs:
           path: ${{ runner.temp }}/island-greenhouse-proof/greenhouse-*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify nursery staff, opening hours and the original seasonal purchase
+        run: |
+          node scripts/test-gakuro-island-seed-shop.mjs
+          SEED_STAFF_PROOF=1 SEED_SHOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/ja" node scripts/test-gakuro-island-seed-shop-browser.mjs
+          CIVIC_FALLBACK=1 SEED_STAFF_PROOF=1 SEED_SHOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/en" node scripts/test-gakuro-island-seed-shop-browser.mjs
+          CIVIC_FALLBACK=1 SEED_STAFF_PROOF=1 SEED_SHOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-seed-shop/hi" node scripts/test-gakuro-island-seed-shop-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
       - name: Verify waterfall and highland routes in mixed construction plans
         run: |
           node scripts/test-gakuro-island-terrain-landmarks.mjs
@@ -138,13 +186,13 @@ jobs:
           path: ${{ runner.temp }}/island-town-outings/**/*.png
           if-no-files-found: ignore
           retention-days: 7
-      - name: Verify the orchard-to-home table loop on one older island
+      - name: Verify the seasonal orchard guide and orchard-to-home table on one older island
         run: |
           node scripts/test-gakuro-island-orchard.mjs
           node scripts/test-gakuro-island-home-dining.mjs
-          ORCHARD_TABLE_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/ja" node scripts/test-gakuro-island-orchard-table-browser.mjs
-          CIVIC_FALLBACK=1 ORCHARD_TABLE_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/en" node scripts/test-gakuro-island-orchard-table-browser.mjs
-          CIVIC_FALLBACK=1 ORCHARD_TABLE_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/hi" node scripts/test-gakuro-island-orchard-table-browser.mjs
+          ORCHARD_GUIDE_PROOF=1 ORCHARD_TABLE_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/ja" node scripts/test-gakuro-island-orchard-table-browser.mjs
+          CIVIC_FALLBACK=1 ORCHARD_GUIDE_PROOF=1 ORCHARD_TABLE_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/en" node scripts/test-gakuro-island-orchard-table-browser.mjs
+          CIVIC_FALLBACK=1 ORCHARD_GUIDE_PROOF=1 ORCHARD_TABLE_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-orchard-table/hi" node scripts/test-gakuro-island-orchard-table-browser.mjs
         env:
           ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
       - uses: actions/upload-artifact@v4
@@ -190,9 +238,9 @@ jobs:
 
       - name: Verify the walkable lodge lobby and original saved stay
         run: |
-          LODGE_LOBBY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/ja" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
-          LODGE_LOBBY_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/en" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
-          LODGE_LOBBY_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/hi" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/ja" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/en" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/hi" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
         env:
           ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
       - uses: actions/upload-artifact@v4

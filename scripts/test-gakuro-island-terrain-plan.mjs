@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {constructionScenario} from './fixtures/island-terrain-plan-scenario.mjs';
+import {constructionScenario,fixtureMoveScenario} from './fixtures/island-terrain-plan-scenario.mjs';
 const b=await build({stdin:{contents:`
  export * from './src/mini-games/gakuro-island/engine';
  export * from './src/mini-games/gakuro-island/terrainPlanActions';
@@ -68,3 +68,39 @@ for(const seed of ['ribbon-river','sunrise-mile','clover-shores'])for(const zone
  n++;
 }
 console.log('PASS',n,'mixed plans: path, pond/channel, highland, atomic failure, blocked or unrelated history, exact refunds, old save roundtrip, undo/redo, inverse, district doors');
+
+for(const seed of ['ribbon-river','sunrise-mile','clover-shores','construction-extra']){
+ const {s,move,path,ops,expected}=fixtureMoveScenario(m,m,seed,at);
+ const h=m.createTerrainPlanHistory(),original=m.writeIslandSave(s);
+ const moved=m.stageTerrainPlan(s,h,ops),fixture=s.outdoorFixtures[0];
+ assert.equal(moved.code,'ready');assert.equal(m.writeIslandSave(s),original);
+ assert.deepEqual(moved.state,expected);
+ assert.deepEqual(moved.state.outdoorFixtures,[{...fixture,...move.destination}]);
+ assert.equal(moved.state.energy,s.energy-2);
+ assert.strictEqual(moved.state.inventory,s.inventory,'move does not rebuy the fixture');
+ const undo=m.replayTerrainPlan(moved.state,moved.history,'undo');
+ assert.equal(undo.code,'undone');assert.deepEqual(undo.state,s);
+ const redo=m.replayTerrainPlan(undo.state,undo.history,'redo');
+ assert.equal(redo.code,'redone');assert.deepEqual(redo.state,moved.state);
+ const {lit,...dark}=moved.state.outdoorFixtures[0];
+ const live={...moved.state,outdoorFixtures:[dark]};
+ const undoDark=m.replayTerrainPlan(live,moved.history,'undo');
+ assert.equal(undoDark.code,'undone');
+ assert.equal(undoDark.state.outdoorFixtures[0].lit,undefined,'move undo retains current light');
+ assert.equal(m.replayTerrainPlan(undoDark.state,undoDark.history,'redo').state.outdoorFixtures[0].lit,undefined);
+ assert.deepEqual(m.readIslandSave(m.writeIslandSave(redo.state)).outdoorFixtures,redo.state.outdoorFixtures);
+ for(const [candidate,plan,code] of [
+  [s,[...ops,{...path,point:move.point}],'invalid-plan'],
+  [s,[...ops,{...path,point:move.destination}],'invalid-plan'],
+  [s,[path,{...move,destination:s.position}],'too-far'],
+  [{...s,energy:1},ops,'need-energy'],
+  [{...s,customPaths:{[move.destination.x+','+move.destination.z]:'stone'}},ops,'occupied'],
+ ]){
+  const failed=m.stageTerrainPlan(candidate,h,plan);
+  assert.equal(failed.code,code);assert.strictEqual(failed.state,candidate);assert.strictEqual(failed.history,h);
+ }
+ const conflict={...moved.state,customPaths:{...moved.state.customPaths,[move.point.x+','+move.point.z]:'stone'}};
+ const blocked=m.replayTerrainPlan(conflict,moved.history,'undo');
+ assert.equal(blocked.code,'occupied');assert.strictEqual(blocked.state,conflict);assert.strictEqual(blocked.history,moved.history);
+}
+console.log('PASS outdoor fixture relocation: four islands, two-tile overlap protection, one move charge, preserved turn/light, save, atomic rejection and undo/redo');

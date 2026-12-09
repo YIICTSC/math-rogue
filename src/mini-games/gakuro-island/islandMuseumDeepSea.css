@@ -22,3 +22,16 @@
 .island-deep-3d,.island-deep-illustration{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .island-deep-canvas{display:block;width:100%;height:100%}
 .island-deep-3d[data-deep-render=webgl]+.island-deep-illustration{visibility:hidden}
+.island-deep-lobby-stage{position:relative;width:100%;height:clamp(132px,43vh,440px);min-width:0;overflow:hidden;border:1px solid #587993;border-radius:15px;background:#152f43}
+.island-deep-lobby-stage canvas,.island-deep-lobby-fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+.island-deep-lobby-fallback svg{display:block;width:100%;height:100%;object-fit:contain}
+.island-deep-lobby-stage[data-deep-lobby=webgl] .island-deep-lobby-fallback{visibility:hidden}
+.island-deep-room-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 12px;padding-inline-start:clamp(100px,19vw,158px)}
+.island-deep-walk-controls{display:flex;gap:4px}
+.island-deep-walk-controls button{justify-content:center;min-width:44px;padding:0 6px}
+.island-deep-inspection{display:grid;gap:8px}
+@media(max-height:510px){.island-deep-lobby-stage{height:clamp(110px,41vh,245px)}}
+.island-deep-gallery>header{display:grid;justify-content:start;gap:3px}
+.island-deep-gallery>header h3{width:fit-content;max-width:100%;font-size:1rem}
+.island-deep-gallery>header p{font-size:.88rem;line-height:1.36}
+@media(max-width:540px) and (min-height:511px){.island-deep-lobby-stage{height:clamp(180px,33vh,300px)}}

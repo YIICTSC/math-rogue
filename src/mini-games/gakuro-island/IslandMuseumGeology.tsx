@@ -1,4 +1,5 @@
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
+import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Layers,Mountain,Search} from 'lucide-react';
@@ -55,11 +56,15 @@ export function IslandMuseumGeology({state,lang,paused,low,onDonate,onBack}:Prop
  const near=GEOLOGY_IDS.find(id=>besideGeology(p,GEOLOGY_CASES[id]));
  const specimens=state.geology?.specimens??{},count=GEOLOGY_IDS.filter(id=>specimens[id]==='displayed').length;
  const [observed,setObserved]=useState<GeologyId>(),[side,turn]=useState(false),[compare,setCompare]=useState(false),[layers,changeLayers]=useState(false);
+ const progress=GEOLOGY_IDS.reduce((n,id,i)=>n|(specimens[id]==='displayed'?1<<i:0),layers?8:0);
  const display=near===observed&&observed&&specimens[observed]==='displayed'?observed:undefined;
- return <section className="island-geology" data-island-geology data-geology-pos={cell.x+','+cell.z}>
+ return <section className="island-geology" data-island-geology data-geology-pos={cell.x+','+cell.z} data-geology-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-geology-room">
    <strong ref={title} tabIndex={-1}><Mountain size={18}/> {L('岩石・地層展示室','Rocks and layers gallery','がんせき・ちそう てんじしつ')}</strong>
-   <svg className="island-geology-floor" viewBox="0 0 280 240" role="img" aria-label={L('寄贈台と3つの標本ケース、地層模型がある展示室','Gallery with donation desk, three specimen cases and a layers model','きぞうだいと 3つの ひょうほん、ちそうの もけいの ある へや')}>
+   <IslandRetailRoom3d kind="geology" point={p} avatar={state.avatar} wear={state.wardrobe?.wear}
+    look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} active={near?GEOLOGY_IDS.indexOf(near):-1} progress={progress}
+    lowQuality={low} label={L('岩石標本と地層模型がある展示室','Gallery with rock specimens and a sediment model','いわと ちそうの もけいが ある てんじしつ')}
+    fallback={<svg className="island-geology-floor" viewBox="0 0 280 240" role="img" aria-label={L('寄贈台と3つの標本ケース、地層模型がある展示室','Gallery with donation desk, three specimen cases and a layers model','きぞうだいと 3つの ひょうほん、ちそうの もけいの ある へや')}>
     <rect width="280" height="240" fill="#b9b8a5" rx="12"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={i%2?'#c8cbc0':'#d5d4c0'}/>)}
     <rect x="124" y="31" width="32" height="49" rx="5" fill="#607f72"/><path d="M130 61h20m-20 5h20" stroke="#d1dfc3" strokeWidth="2"/>
@@ -73,7 +78,7 @@ export function IslandMuseumGeology({state,lang,paused,low,onDonate,onBack}:Prop
     <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true">
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={0} z={0}/>
     </g>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={paused} label={L('展示室を歩く','Walk in the gallery','てんじしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-geology-content">

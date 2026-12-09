@@ -10,7 +10,7 @@ import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {CROP_CATALOG,type CropId} from './farmCatalog';
 import {FARM_SEASON_NAMES,ISLAND_CROP_SEASON} from './islandFarmSeasons';
 import {atRetailStand,RETAIL_ENTRY,RETAIL_STANDS,retailWalkable} from './islandRetailActions';
-import {SEED_SHOP_NAME,SEED_SHELVES,SEED_PACK_SIZES,SEED_SHOP_HOURS,type SeedPackSize} from './islandSeedShopData';
+import {SEED_SHOP_NAME,SEED_SHELVES,SEED_PACK_SIZES,SEED_SHOP_HOURS,SEED_SHOP_KEEPER,type SeedPackSize} from './islandSeedShopData';
 import {seedQuote,seedShopOpen,type SeedQuote,type SeedResult} from './islandSeedShopActions';
 import './islandMuseumDinosaur.css';
 
@@ -72,11 +72,17 @@ export function IslandSeedShop({state,lang,lowQuality,paused,sound,onPurchase}:{
  },[frozen]);
  return <section className="island-dino-wing" data-island-seed-shop data-seed-pose={point.x.toFixed(3)+','+point.z.toFixed(3)} data-seed-stand={index}>
   <div className="island-dino-stage"><b>{SEED_SHOP_NAME[lang]}</b>
-   <IslandRetailRoom3d kind="seedShop" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} lowQuality={lowQuality} active={index}
+   <IslandRetailRoom3d kind="seedShop" avatar={state.avatar} point={point} wear={state.wardrobe?.wear} lowQuality={lowQuality} active={index} staffVisible={open}
     label={L('種と苗が並ぶ3D園芸店','3D nursery with seed and plant displays','たねと なえが ならぶ 3Dのおみせ')} fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('園芸店の平面図','Nursery floor plan','おみせの ちず')}>
      <rect width="350" height="270" rx="12" fill="#d4ddba"/><rect x="9" y="9" width="332" height="21" rx="7" fill="#728959"/>
      {RETAIL_STANDS.map((p,i)=><g key={i}><rect x={p.x*50+2} y={p.z*45+3} width="46" height="40" rx="8" fill={i===index?'#f4c551':'#639477'}/>
      <text x={p.x*50+25} y={p.z*45+28} textAnchor="middle" fill="#233c28" fontSize="15">{i+1}</text></g>)}
+     {open&&<g data-seed-keeper transform={'translate('+(SEED_SHOP_KEEPER.x*50+25)+' '+(SEED_SHOP_KEEPER.z*45+23)+')'}>
+      <title>{L('店主のなえ','Nae, the gardener','てんしゅの なえ')}</title>
+      <ellipse cy="7" rx="9" ry="5" fill="#523c26" opacity=".28"/>
+      <rect x="-7" y="-2" width="14" height="11" rx="4" fill={SEED_SHOP_KEEPER.color} stroke="#314c31"/>
+      <circle cy="-6" r="6" fill="#f2c39a" stroke="#634538"/>
+     </g>}
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*45+23}/>
     </svg>}/>
    <IslandStick disabled={frozen} label={L('園芸店を歩く','Walk in the nursery','おみせを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>

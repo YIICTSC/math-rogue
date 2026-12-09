@@ -1,3 +1,4 @@
+import {IslandDinosaurRoom3d} from './IslandDinosaurRoom3d';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,Check,RotateCcw,RotateCw,Telescope,ZoomIn,ZoomOut} from 'lucide-react';
@@ -84,7 +85,7 @@ function BoneModel({id,lang}:{id:DinosaurId;lang:Lang}){
   </div>}
  </>;
 }
-export function IslandMuseumDinosaur({state,lang,paused,onAction,onBack}:{state:IslandState;lang:Lang;paused:boolean;onAction:(p:IslandPoint,a:DinoAction)=>DinoCode;onBack:()=>void}){
+export function IslandMuseumDinosaur({state,lang,paused,lowQuality,onAction,onBack}:{state:IslandState;lang:Lang;paused:boolean;lowQuality?:boolean;onAction:(p:IslandPoint,a:DinoAction)=>DinoCode;onBack:()=>void}){
 
  const exitThroughDoor=useIslandIndoorDoor(DINO_ENTRY,onBack); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,setP]=useState<IslandPoint>(DINO_ENTRY),point=useRef<IslandPoint>(DINO_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
@@ -111,7 +112,9 @@ export function IslandMuseumDinosaur({state,lang,paused,onAction,onBack}:{state:
  return <section className="island-dino-wing" data-island-dino-wing data-dino-tile={cell.x+','+cell.z} data-dino-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-dino-stage">
    <b>{L('化石復元ラボ','Fossil restoration lab','かせき ふくげんラボ')}</b>
-   <svg viewBox="0 0 360 240" role="img" aria-label={L('発掘資料の復元机と4つの展示台','Restoration bench and four display stands','ふくげんづくえと 4つの てんじだい')}>
+   <IslandDinosaurRoom3d point={p} state={state} active={nearby?.id} restored={restored} observed={observed} lowQuality={lowQuality}
+    label={L('発掘資料の復元机と4つの展示台','Restoration bench and four display stands','ふくげんづくえと 4つの てんじだい')}
+    fallback={<svg viewBox="0 0 360 240" role="img" aria-label={L('発掘資料の復元机と4つの展示台','Restoration bench and four display stands','ふくげんづくえと 4つの てんじだい')}>
     <rect width="360" height="240" rx="14" fill="#516e70"/>
     {Array.from({length:54},(_,i)=><rect key={i} x={i%9*40+1} y={Math.floor(i/9)*40+1} width="38" height="38" rx="4" fill={(i+Math.floor(i/9))%2?'#a9ac94':'#b7b19a'}/>)}
     <rect x="12" y="15" width="336" height="26" rx="4" fill="#2a5255"/>
@@ -123,7 +126,7 @@ export function IslandMuseumDinosaur({state,lang,paused,onAction,onBack}:{state:
     </g>)}
     <g transform="translate(180 140)"><rect x="-27" y="-11" width="54" height="22" rx="4" fill="#384c51"/><rect x="-20" y="-11" width="40" height="11" rx="2" fill="#cb9a67"/><path d="M-9-6h7m6 0h8" stroke="#fbf1d7" strokeWidth="3" strokeLinecap="round"/></g>
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={p.x*40+20} z={p.z*40+20}/>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={frozen} label={L('復元ラボを歩く','Walk in the fossil lab','ふくげんラボを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">

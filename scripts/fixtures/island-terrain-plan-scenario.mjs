@@ -34,3 +34,28 @@ export function constructionScenario(e,t,seed,time,water='pond',zone,facility){
  }
  throw Error('Could not find a safe mixed terrain fixture: '+seed+' '+water);
 }
+
+export function fixtureMoveScenario(e,t,seed,time){
+ const fresh=e.createIsland({seed,mode:'real',name:'こもれび島',playerName:'ひなた',avatar:'magic-minato'},time),world=e.getIslandForState(fresh);
+ const sides=[[-1,0],[0,-1],[1,0],[0,1]],history=t.createTerrainPlanHistory();
+ for(const {x,z,terrain} of world.tiles){
+  if(terrain!=='grass'||!e.canWalk(world,{x,z}))continue;
+  const base={...fresh,position:{x,z},energy:24,inventory:{...fresh.inventory,wood:8,stone:8}};
+  const near=sides.map(([dx,dz])=>({x:x+dx,z:z+dz}));
+  for(const point of near){
+   const placed=t.stageTerrainPlan(base,history,[{kind:'outdoor',mode:'place',point,fixture:'outdoor-lantern'}]);
+   if(placed.code!=='ready')continue;
+   const s={...placed.state,outdoorFixtures:[{...placed.state.outdoorFixtures[0],rotation:3,lit:true}]};
+   for(const destination of near){
+    if(point===destination)continue;
+    const move={kind:'outdoor',mode:'move-fixture',point,destination};
+    for(const at of near.filter(p=>p!==point&&p!==destination)){
+     const path={kind:'path',style:'dirt',point:at},ops=[path,move];
+     const preview=t.stageTerrainPlan(s,history,ops);
+     if(preview.code==='ready')return {s,move,path,ops,expected:preview.state};
+    }
+   }
+  }
+ }
+ throw Error('Could not find a safe outdoor fixture move: '+seed);
+}

@@ -47,21 +47,21 @@ const island=async()=>{
 async function answer(scope,expected){
  const board=scope.locator('button.unit-board-close').or(btn(/^(Back to question|もんだいにもどる|板書を閉じる)$/,scope)).first();
  await maybe(board,4500);
- let q='';
- for(let i=0;i<75&&!q;i++){
-  if(await board.isVisible())await board.click();
-  q=(await scope.locator('div').evaluateAll(nodes=>{
-    const title=nodes.find(el=>el.classList.contains('basic-challenge-question'))?.querySelector('h3');
-    if(title?.getBoundingClientRect().width)return title.textContent.trim();
-    const lines=(nodes[0]?.ownerDocument.body.innerText??'').split('\n');
-    return lines.find(line=>/あわせ|たすと|\+/.test(line)&&/[?？]/.test(line)&&line.match(/\d+/g)?.length===2)||'';
-  })).trim();
-  if(!q)await page.waitForTimeout(220);
- }
+ // Read the visible prompt, not the page body (hints and other labels can
+ // contain unrelated numbers). This unit includes a concept check as well
+ // as sums, and both are legitimate first questions in a fresh game.
+ const prompt=scope.locator(':is(.basic-challenge-question, .general-challenge-question) h3:visible');
+ const q=(await prompt.innerText()).normalize('NFKC').trim();
  const nums=q.match(/\d+/g)?.map(Number)??[];
- assert.equal(nums.length,2,`expected 2 addends in ${q}`);
- const n=nums[0]+nums[1];
- const choice=btn(new RegExp('^'+n+'(?:[ぁ-んァ-ヶ一-龠]+)?$'),scope);
+ let n,choice;
+ if(/^あわせて\s*いくつを\s*きく\s*とき[、,]\s*することは[?？]$/.test(q)){
+  n='ぜんぶ かぞえる';
+  choice=btn(/^ぜんぶ\s*かぞえる$/,scope);
+ }else{
+  assert.equal(nums.length,2,`expected 2 addends in ${q}`);
+  n=nums[0]+nums[1];
+  choice=btn(new RegExp('^'+n+'(?:[ぁ-んァ-ヶ一-龠]+)?$'),scope);
+ }
  await maybe(board,500);
  await choice.click();
  await page.waitForFunction(({key,mode,expected})=>Number(JSON.parse(localStorage.getItem(key)||'{}')[mode]||0)===expected,{key,mode,expected});

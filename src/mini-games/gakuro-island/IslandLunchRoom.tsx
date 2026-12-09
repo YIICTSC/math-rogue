@@ -3,7 +3,8 @@ import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,Coins,Timer,Utensils} from 'lucide-react';
-import type {IslandPoint,IslandState} from './engine';
+import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {IslandCivicSeason} from './IslandCivicSeason';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import IslandStick from './IslandStick';
 import {DISH_CATALOG} from './farmCatalog';
@@ -100,6 +101,7 @@ export function IslandLunchRoom({state,lang,onServe,onBack,lowQuality,sound,stud
   </div>
   <div className="lunch-content">
    <IslandFacilityNotes><p className="lunch-hours"><Timer size={16}/>{LUNCH_HOURS.open}:00–{LUNCH_HOURS.close}:00 · {v.open?L('営業中','Open','あいています'):L('営業時間外','Closed','しまっています')}</p></IslandFacilityNotes>
+   {at&&v.open&&!paused&&<IslandCivicSeason kind="lunch" lang={lang} season={getConditions(state).season}/>}
    <IslandFacilityMenu status={<p role="status" className="lunch-status">{notice&&notices[notice][lang]}</p>} lang={lang} rows={[{id:'serve',label:L('献立を選んで配膳','Choose a menu and serve','こんだてを えらんで はいぜん')}]}>
     {()=><><div className="lunch-menu-tabs" role="group" aria-label={L('配膳する献立','Choose a lunch menu','はいぜんする こんだて')}>
      {v.choices.map((index,i)=><button type="button" key={index} data-lunch-menu={index} aria-pressed={index===v.index} disabled={v.served||Boolean(ticket)}

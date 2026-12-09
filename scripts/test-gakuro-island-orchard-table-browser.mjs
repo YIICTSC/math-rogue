@@ -59,16 +59,16 @@ try{
     await act(picker.getByRole('button',{name:spec.start}));await act(b(spec.resume));
     await page.locator('[data-island-phase=field]').waitFor();
    }
-   async function walkForward(room,attribute,x,z){
+   async function walkForward(room,attribute,x,z,dx=0,dz=-1){
     const stick=room.locator('.island-stick');
     if(touch)await stick.scrollIntoViewIfNeeded();
-    const key='KeyW',stop=await armCivicStop(page,{attr:attribute,x,z,dx:0,dz:-1,key,tolerance:.21,axisTolerance:.35,touch});
+    const key=dx>0?'KeyD':dx<0?'KeyA':dz>0?'KeyS':'KeyW',stop=await armCivicStop(page,{attr:attribute,x,z,dx,dz,key,tolerance:.21,axisTolerance:.35,touch});
     if(touch){
      const box=await stick.boundingBox(),x=box.x+box.width/2+6,y=box.y+box.height/2-5,c=await context.newCDPSession(page);
      try{
       await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
       await room.locator('[data-island-stick][data-active=true]').waitFor();
-      await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-27,id:1}]});
+      await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+27*dx,y:y+27*dz,id:1}]});
       await stop();
      }finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
     }else{await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}}
@@ -93,6 +93,33 @@ try{
    if(!touch){
     const display=orchard.locator('[data-room-orchard="empty,empty,empty,empty,ripe,empty"]');
     await display.waitFor();
+   }
+   if(process.env.ORCHARD_GUIDE_PROOF==='1'){
+    const before=await save(),pose='data-orchard-pose';
+    await walkForward(orchard,pose,4,5,1,0);
+    await walkForward(orchard,pose,4,3);
+    await walkForward(orchard,pose,5.18,3,1,0);
+    const season=orchard.locator('[data-orchard-guide=winter]'),theme=season.locator('[data-orchard-music]');
+    const staff=orchard.locator(touch?'[data-orchard-keeper-map]':'[data-room-keeper=present]');
+    await staff.waitFor();await act(season.locator('summary'));
+    await act(season.locator('[data-orchard-guide-answer="0"]'));
+    await season.locator('[data-orchard-guide-result=retry]').waitFor();
+    await act(season.locator('[data-orchard-guide-answer="1"]'));
+    await season.locator('[data-orchard-guide-result=correct]').waitFor();
+    const guide=await save();
+    for(const key of ['orchard','coins','energy','inventory','position'])assert.deepEqual(guide[key],before[key],key);
+    await shot('orchard-guide');
+    await act(theme);assert.equal(await theme.getAttribute('aria-pressed'),'true');await act(theme);assert.equal(await theme.getAttribute('aria-pressed'),'false');
+    await page.clock.setFixedTime(time+9*3_600_000);
+    await season.waitFor({state:'detached'});await staff.waitFor({state:'detached'});
+    assert(await orchard.locator('[data-orchard-buy=apple]').isEnabled(),'No new restriction on buying when the guide is away');
+    await page.clock.setFixedTime(time);
+    await staff.waitFor();await season.waitFor();
+    assert.equal(await season.locator('[data-orchard-guide-result]').count(),0);
+    await walkForward(orchard,pose,4,3,-1,0);
+    await walkForward(orchard,pose,4,5,0,1);
+    await walkForward(orchard,pose,3,5,-1,0);
+    console.log('PASS seasonal guidance, staff hours, audio controls, identical save and nighttime nursery',spec.lang);
    }
    await shot('orchard-ripe');
    await act(orchard.locator('[data-orchard-harvest]'));

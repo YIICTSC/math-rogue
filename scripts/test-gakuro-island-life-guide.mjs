@@ -30,6 +30,10 @@ for(const seed of ['ribbon-river','sunrise-mile','clover-shores','guide-a','guid
  assert(lot);const buildResult=m.prepareFacilityConstruction(withMilestones,m.constructionChoice(withMilestones,id,lot.lot));
  const built=buildResult.next;
  const builtReport=m.islandLifeGuide(built);
+ const withObservations=m.islandLifeGuide({...built,plantDonations:{carrot:true},highlandRamp:{x:0,z:0,direction:'north',style:'stairs'}});
+ assert.equal(withObservations.counts.museum,builtReport.counts.museum+1);
+ assert.equal(withObservations.counts.routes,builtReport.counts.routes+1);
+ assert.deepEqual(withObservations.progress,builtReport.progress,'journal measurements must not change unlocks');
  assert.equal(builtReport.ready,max.ready-1);assert.equal(builtReport.entries,2);assert.equal(builtReport.entrances,2);
  assert.deepEqual(m.islandLifeGuide(m.readIslandSave(m.writeIslandSave(built))),builtReport);
  const path=world.tiles.find(p=>m.previewIslandPath({...built,position:p},p,'dirt').code==='placeable'&&m.districtRoutes(built).reachable.has(p.x+','+p.z));

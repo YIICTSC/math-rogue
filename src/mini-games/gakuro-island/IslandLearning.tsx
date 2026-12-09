@@ -1,4 +1,4 @@
-import React,{useRef,useState} from 'react';
+import React,{useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,Zap} from 'lucide-react';
 import {deferredScreen} from '../../utils/deferredScreen';
 import type {AnswerMode,AssignmentAnswerResult,AssignmentPayload,GameMode,LanguageMode} from '../../types';
@@ -32,13 +32,20 @@ export function IslandStudy({choice,languageMode,assignment,energy,problemOffset
  onResult:(result:AssignmentAnswerResult)=>void;onBack:()=>void;
 }){
  const [round,setRound]=useState(0),initialOffset=useRef(problemOffset);
+ const dialog=useRef<HTMLDialogElement>(null);
+ // Study can open from a native facility dialog, so it also needs the top layer.
+ useLayoutEffect(()=>{
+  const el=dialog.current;if(!el)return;
+  if(!el.open)el.showModal();
+  return()=>{if(el.open)el.close();};
+ },[]);
  const labels=languageMode==='ENGLISH'?['Back to island','Island study','Energy','per correct answer']:
   languageMode==='HIRAGANA'?['しまへ もどる','しまの べんきょう','エネルギー','せいかいごと']:['島へ戻る','島の学習','エネルギー','正解ごと'];
- return <section className="island-study" role="dialog" aria-modal="true" aria-label={labels[1]} data-island-study data-island-question={round+1}>
+ return <dialog ref={dialog} className="island-study" onCancel={e=>{e.preventDefault();onBack();}} aria-modal="true" aria-label={labels[1]} data-island-study data-island-question={round+1}>
   <header><button type="button" autoFocus onClick={onBack}><ArrowLeft size={16}/>{labels[0]}</button><strong><BookOpen size={16}/>{labels[1]}</strong><span aria-live="polite"><Zap size={15}/>{labels[2]} {energy} · +{ENERGY_PER_ANSWER} / {labels[3]}</span></header>
   <div className="island-study-question"><React.Suspense fallback={null}>
     <StudyQuestion key={round} choice={choice} round={initialOffset.current+round} languageMode={languageMode} assignment={assignment}
       onResult={onResult} onNext={()=>setRound(i=>i+1)}/>
   </React.Suspense></div>
- </section>;
+ </dialog>;
 }

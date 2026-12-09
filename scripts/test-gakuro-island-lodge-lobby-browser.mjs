@@ -133,6 +133,27 @@ try{
  }
  const current=await saved();assert.deepEqual(current.position,seed.position);
  for(const k of ['coins','energy','inventory','lodgeConstruction','lodgeStay','lodgeSouvenir'])assert.deepEqual(current[k],initial[k]);
+ if(process.env.LODGE_SEASON_PROOF==='1'){
+  const seasonal=desk.locator('[data-lodge-season=autumn]'),present=flat?stage.locator('[data-lodge-staff-map]'):stage.and(page.locator('[data-lodge-staff-visual=present]'));
+  await present.waitFor();await act(seasonal.locator('summary'));
+  const decorated=id=>flat?stage.locator('[data-lodge-decor-map=autumn-'+id+']'):stage.and(page.locator('[data-lodge-decor-visual=autumn-'+id+']'));
+  await act(seasonal.locator('[data-lodge-scene-option="0"]'));await decorated(0).waitFor();
+  await act(seasonal.locator('[data-lodge-scene-option="2"]'));await decorated(2).waitFor();
+  const after=await saved();
+  for(const field of ['position','coins','energy','inventory','lodgeStay','lodgeSouvenir','lodgeConstruction','lodgeStayHistory'])assert.deepEqual(after[field],current[field],field);
+  await civicScreenshot(context,page,output,'seasonal-lodge-'+language);
+  const audio=seasonal.locator('[data-lodge-season-music]');
+  await act(audio);assert.equal(await audio.getAttribute('aria-pressed'),'true');
+  await act(audio);assert.equal(await audio.getAttribute('aria-pressed'),'false');
+  await page.clock.setFixedTime(now+8*3_600_000);
+  await seasonal.waitFor({state:'detached'});await present.waitFor({state:'detached'});
+  await desk.locator('[data-lodge-concierge=away]').waitFor();
+  assert(await desk.locator('[data-island-lodge-room]').isEnabled());
+  await page.clock.setFixedTime(now);
+  await present.waitFor();await seasonal.waitFor();
+  assert.equal(await seasonal.locator('[data-lodge-display-result]').count(),0);
+  console.log('PASS lobby staff, seasonal wall display, music controls and night room access',language);
+ }
  await civicScreenshot(context,page,output,'walkable-lodge-'+language);
  await act(page.locator('[data-island-interior=lodge] [data-island-facility-note-open]'));
  const notes=page.locator('[data-island-facility-notebook][open]');

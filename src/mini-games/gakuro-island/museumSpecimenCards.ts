@@ -1,0 +1,44 @@
+import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
+
+type CardSpec=readonly [feature:LocalizedLabel,detail:LocalizedLabel];
+// These prompts describe the existing game exhibits, not extra species facts or new models.
+const CARDS={
+ "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
+ "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
+ "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],
+ "fossil-fern-imprint":[["葉の軸から広がる小さな葉","Small leaflets along a central stem","はの じくから ひろがる ちいさな は"],["型に残った葉の線を、軸から外へたどろう。","Follow the lines in the imprint from the stem outwards.","かたに のこった はの せんを、じくから そとへ たどろう。"]],
+ "fossil-vertebra":[["中央の穴と周りの突起","A central opening and projections","まんなかの あなと まわりの でっぱり"],["真ん中の空いた形と外側の輪郭を見比べよう。","Compare the empty space in the middle with the outside outline.","まんなかの あいた かたちと、そとの かたちを くらべよう。"]],
+ "aji":[["体の横の明るい線","A light line along the side","からだの よこの あかるい せん"],["頭の後ろから尾びれの手前まで、横の線に目を向けよう。","Look along the side from behind the head toward the tail.","あたまの うしろから おびれの てまえまで、よこの せんを みよう。"]],
+ "saba":[["青い背の濃い模様","Dark markings on the blue back","あおい せなかの こい もよう"],["模型を見ながら、模様のある背と明るい腹を見比べよう。","On the model, compare the marked back with the pale belly.","もけいの もようが ある せなかと、あかるい おなかを くらべよう。"]],
+ "suzuki":[["背から出たひれ","A fin rising from the back","せなかから でた ひれ"],["背の上にあるひれと、後ろにある尾びれの位置を比べよう。","Compare the fin on top of the back with the tail fin at the rear.","せなかの うえの ひれと、うしろの おびれの ばしょを くらべよう。"]],
+ "hirame":[["平たい体","A flattened body","たいらな からだ"],["水底に近い姿を見て、体の厚みと横の広がりを比べよう。","Look near the bottom and compare the body’s height with its width.","みずの そこちかくで、からだの あつみと よこの ひろがりを くらべよう。"]],
+ "funa":[["ふくらんだ胴","A rounded body","ふくらんだ どう"],["胴の中央と、尾びれのつけ根の太さを比べよう。","Compare the thick middle with the narrow base of the tail.","どうの まんなかと、おびれの つけねの ふとさを くらべよう。"]],
+ "medaka":[["小さな体と尾びれ","A small body and a tail fin","ちいさな からだと おびれ"],["小さくても、体と尾びれの境目を探せます。","Even on this small model, you can find where the body meets the tail fin.","ちいさくても、からだと おびれの さかいめが さがせるよ。"]],
+ "ayu":[["体の横を走る線","A line running along its side","からだの よこを はしる せん"],["横の線は、背から出たひれとは別の場所に見えます。","The line on the side is separate from the fin on the back.","よこの せんは、せなかの ひれと べつの ところに みえるよ。"]],
+ "dojo":[["細長い体","A long, slender body","ほそながい からだ"],["頭から尾のつけ根までの長さを、体の厚みと比べよう。","Compare its length from head to tail base with its thickness.","あたまから おの つけねまでの ながさを、からだの あつみと くらべよう。"]],
+ "pillbug":[["低く丸みのある胴","A low, rounded body","ひくく まるい どう"],["岩場の台で、背の丸い輪郭に注目しよう。","On the rock display, look at the rounded outline of its back.","いわばの だいで、せなかの まるい かたちを みよう。"]],
+ "cricket":[["体の横に伸びる脚","Legs extending from its sides","からだの よこに のびる あし"],["胴を目印にして、左右に張った脚を見よう。","Start with the body and look for the legs on either side.","どうを めじるしに、ひだりと みぎに のびる あしを みよう。"]],
+ "ladybird":[["背中の黒い点","Dark spots on its back","せなかの くろい てん"],["赤い丸い胴と、その上にある黒い点を見比べよう。","Compare the rounded red body with the dark spots on top.","あかく まるい どうと、その うえの くろい てんを くらべよう。"]],
+ "butterfly":[["左右に広がる明るい羽","Pale wings spreading to both sides","ひだりと みぎに ひろがる あかるい はね"],["細い胴を真ん中にして、両側の羽を見よう。","Find the narrow body in the middle, then look at its wings.","ほそい どうを まんなかにして、りょうがわの はねを みよう。"]],
+ "swallowtail":[["前と後ろで色の違う羽","Front and rear wings of different shades","まえと うしろで いろが ちがう はね"],["展示模型では、前側と後ろ側の羽を色の違いで見分けられます。","The exhibit model uses different shades for the front and rear wings.","もけいでは、まえと うしろの はねを いろの ちがいで みわけられるよ。"]],
+ "beetle":[["頭のあたりから伸びる角","A horn extending from the head","あたまの あたりから のびる つの"],["頭の角と胴の横にある脚を、伸びる向きで見分けよう。","Compare the horn near the head with the legs extending out from the sides.","あたまの つのと、どうの よこの あしを、のびる むきで みわけよう。"]],
+ "cicada":[["胴に沿う羽","Wings along the body","どうに そった はね"],["木にとまった姿で、細長い胴と羽の位置を比べよう。","On its perch, compare the position of the wings with the long body.","きに とまる すがたで、ほそながい どうと はねの ばしょを くらべよう。"]],
+ "mantis":[["体の左右に斜めに伸びる脚","Legs slanting out from the body","からだの りょうがわに ななめに のびる あし"],["胴の向きに対して、模型の脚がどちらに伸びるか見よう。","Compare the direction of the legs on the model with the direction of the body.","どうの むきと、もけいの あしが のびる むきを くらべよう。"]],
+ "manilaClam":[["丸みのある殻","A rounded shell","まるみの ある から"],["殻の真ん中のふくらみから、縁へ目を動かしてみよう。","Move your eyes from the raised center to the edge of the shell.","からの まんなかの ふくらみから、ふちへ みていこう。"]],
+ "seaLettuce":[["水で揺れるひらたい部分","Flat fronds swaying in the water","みずで ゆれる ひらたい ところ"],["模型の緑の部分を見よう。魚のように尾びれでは泳ぎません。","Look at the green fronds. There is no tail fin propelling them like a fish.","みどりの ところを みよう。さかなの ような おびれでは およがないよ。"]],
+ "seaUrchin":[["丸い体を囲むとげ","Spines surrounding a round body","まるい からだを かこむ とげ"],["丸い本体から外へ伸びたとげの向きを見よう。","Look at how the spines point out from the round body.","まるい からだから、そとへ のびる とげの むきを みよう。"]],
+ "scallop":[["殻の上にある筋","Ridges on the shell","からの うえに ある すじ"],["模型を回して、筋が見える面を探そう。","Watch the model turn and find the side with the ridges.","もけいが まわるのを みて、すじが みえる めんを さがそう。"]],
+ "abalone":[["低くふくらんだ殻","A low, domed shell","ひくく ふくらんだ から"],["殻を横から見たときの高さと、横の幅を比べよう。","Compare the height of the shell with its width from the side.","からを よこから みて、たかさと はばを くらべよう。"]],
+ "seaCucumber":[["横に長い丸みのある体","A long, rounded body","よこに ながく まるい からだ"],["丸みのある輪郭を、片方の端から反対の端までたどろう。","Trace the rounded outline from one end to the other.","まるい かたちを、かたほうの はしから はんたいまで たどろう。"]],
+ "octopus":[["中心のまわりに広がる腕","Arms spreading around the center","まんなかの まわりに ひろがる うで"],["中心を目印に、模型の腕を1本ずつ数えてみよう。","Find the center, then count the arms on the model one by one.","まんなかを めじるしに、もけいの うでを 1ぽんずつ かぞえよう。"]],
+} as const satisfies Record<Exclude<ExhibitId,'seaStar'>,CardSpec>;
+const OTHER:readonly LocalizedLabel[]=[
+ ['木の年輪','Growth rings in a piece of wood','きの ねんりん'],
+ ['石の中の四角い結晶','Square crystals inside a rock','いしの なかの しかくい けっしょう'],
+];
+export function specimenObservation(id:Exclude<ExhibitId,'seaStar'>){
+ const [feature,detail]=CARDS[id];
+ const correct=[...id].reduce((n,c)=>n+c.charCodeAt(0),0)%3;
+ const choices=[...OTHER];choices.splice(correct,0,feature);
+ return {choices,correct,detail};
+}

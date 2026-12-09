@@ -171,8 +171,8 @@ export function IslandFacilityMenu({lang,rows,nearby,closed,children,preview,ini
 }
 
 /** A single exhibit, tool or counter can use the same full-viewport surface without tabs. */
-export function IslandFacilityInspection({lang,title,back,onClose,children}:{
- lang:Lang;title:string;back?:string;onClose:()=>void;children:ReactNode;
+export function IslandFacilityInspection({lang,title,back,onClose,action,children}:{
+ lang:Lang;title:string;back?:string;onClose:()=>void;action?:ReactNode;children:ReactNode;
 }){
  const dialog=useRef<HTMLDialogElement>(null),id=useId();
  useLayoutEffect(()=>{
@@ -196,5 +196,6 @@ export function IslandFacilityInspection({lang,title,back,onClose,children}:{
     <div className="island-service-details">{children}</div>
    </div>
   </div>
+  {action&&<footer className="island-service-footer island-inspection-action">{action}</footer>}
  </dialog>;
 }

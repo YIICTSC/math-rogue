@@ -11,6 +11,7 @@ const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-terrain-
 await mkdir(output,{recursive:true});
 const mixed=process.env.TERRAIN_OUTDOOR==='1';
 const access=process.env.TERRAIN_ACCESS_PROOF==='1';
+const relocation=process.env.TERRAIN_FIXTURE_MOVE==='1';
 const accessFacility='facility-bakery';
 const screenshots=process.env.TERRAIN_QA_NO_SHOTS!=='1';
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
@@ -45,10 +46,10 @@ try{
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(45000);
    if(process.env.ISLAND_HERO_ASSETS)await routeCivicHero(page,'magic-minato');
    await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
-   const setup=await page.evaluate(async ({key,time,type,low,seed,zone,facility})=>{
+   const setup=await page.evaluate(async ({key,time,type,low,seed,zone,facility,relocation})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),t=await import('/src/mini-games/gakuro-island/terrainPlanActions.ts');
-    const {constructionScenario}=await import('/scripts/fixtures/island-terrain-plan-scenario.mjs');
-    const a=constructionScenario(e,t,seed,time,type,zone,facility);
+    const {constructionScenario,fixtureMoveScenario}=await import('/scripts/fixtures/island-terrain-plan-scenario.mjs');
+    const a=relocation?fixtureMoveScenario(e,t,seed,time):constructionScenario(e,t,seed,time,type,zone,facility);
     const legacy=JSON.parse(e.writeIslandSave(a.s));
     // Earlier island save without facility plan or recent room journals.
     for(const field of ['facilityConstruction','townJournal','springJournal','campJournal','recipeJournal'])delete legacy.state[field];
@@ -59,8 +60,8 @@ try{
     if(result.code!=='ready')throw Error('Legacy edit blocked: '+result.code);
     localStorage.setItem(key,JSON.stringify(legacy));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
-    return {s:restored,ops:a.ops,expected:result.state,door:facility?e.islandFacilityDoor(e.getIslandForState(restored),facility):null};
-   },{key,time,seed:q.seed,type:q.lang==='en'?'channel':'pond',low:q.lang==='en'&&!access,zone:mixed?(access?'near-facility':q.lang==='ja'?'west':'cape'):undefined,facility:access?accessFacility:undefined});
+    return {s:restored,ops:a.ops,move:a.move,path:a.path,expected:result.state,door:facility?e.islandFacilityDoor(e.getIslandForState(restored),facility):null};
+   },{key,time,relocation,seed:q.seed,type:q.lang==='en'?'channel':'pond',low:q.lang==='en'&&!access,zone:mixed?(access?'near-facility':q.lang==='ja'?'west':'cape'):undefined,facility:access?accessFacility:undefined});
    const act=loc=>q.touch?loc.tap():loc.click(),field=page.locator('[data-island-phase=field]'),pane=page.locator('[data-island-terrain-plan]');
    const hit=sel=>act(pane.locator(sel)),apply=pane.locator('[data-terrain-apply]');
    const aft=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -202,6 +203,34 @@ try{
     await close();await mode.and(field.locator('[data-island-frame-mode=active]')).waitFor();
     console.log('FRAME',q.lang,JSON.stringify({active,quiet}));
    }
+   if(relocation){
+    const {move,path}=setup;
+    await enter();await open();await hit('[data-terrain-tool=move-fixture]');
+    await act(tile(move.point));
+    assert.equal(await tile(move.point).getAttribute('data-terrain-fixture-site'),'from');
+    assert(await apply.isDisabled(),'one tile is not a complete move');
+    await act(tile(move.destination));
+    assert.equal(await tile(move.destination).getAttribute('data-terrain-fixture-site'),'to');
+    await hit('[data-terrain-tool=pave]');await act(tile(path.point));await status('ready').waitFor();
+    await expectSaved(setup.s);
+    if(screenshots){await pane.locator('[data-terrain-fixture-site=to]').scrollIntoViewIfNeeded();
+     await civicScreenshot(context,page,output,'terrain-fixture-move-'+q.lang);}
+    if(q.lang==='ja'){
+     await page.evaluate(key=>{const original=Storage.prototype.setItem;window.restorePlan=()=>{Storage.prototype.setItem=original;};
+      Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('QA','QuotaExceededError');return original.call(this,k,v);};},key);
+     await act(apply);await pane.getByText('保存できませんでした。工事も材料も変わっていません。').waitFor();
+     await expectSaved(setup.s);assert(await pane.locator('[data-terrain-undo]').isDisabled());
+     await page.evaluate(()=>window.restorePlan());
+    }
+    await act(apply);await expectSaved(setup.expected);
+    await hit('[data-terrain-undo]');await expectSaved(setup.s);
+    await hit('[data-terrain-redo]');await expectSaved(setup.expected);
+    await enter(true);await expectSaved(setup.expected);await open();
+    assert(await pane.locator('[data-terrain-undo]').isDisabled());
+    assert.deepEqual(errors,[]);
+    console.log('FIXTURE_MOVE',q.lang,'lit, quarter-turn, preview, unchanged materials, undo/redo and reload');
+    continue;
+   }
    const landscapeAfter=(q.lang==='en'?3:2)+Number(mixed);
    await enter();await checkScene(false);if(!fallback&&process.env.TERRAIN_FRAME_PROOF==='1')await frameProof();await guide(0,false);await open();
    assert(await tile(setup.s.position).isDisabled());
@@ -214,7 +243,7 @@ try{
    await hit(water.kind==='pond'?'[data-terrain-tool=dig]':'[data-terrain-tool=channel]');
    if(water.kind==='pond'){
     const bad={x:setup.s.position.x-1,z:setup.s.position.z-1};
-    await act(tile(bad));await status('too-far').waitFor();assert(await apply.isDisabled());assert.equal(await tile(bad).getAttribute('data-path-stencil-blocked'),'true');await act(tile(bad));
+    await act(tile(bad));await status('too-far').waitFor();assert(await apply.isDisabled());assert.equal(await pane.locator('[data-terrain-impact]').count(),0);assert.equal(await tile(bad).getAttribute('data-path-stencil-blocked'),'true');await act(tile(bad));
     await act(tile(water.point));
    }else{
     await act(tile(water.cells[0]));await status('invalid').waitFor();assert(await apply.isDisabled());
@@ -231,6 +260,26 @@ try{
     await act(tile(outdoor.point));
    }
    await status('ready').waitFor();await expectSaved(setup.s);
+   const impact=pane.locator('[data-terrain-impact]');
+   await impact.waitFor();assert.equal(await impact.locator('[data-terrain-impact-comparison]').count(),0);
+   await act(impact.locator('summary'));await impact.locator('[data-terrain-impact-comparison]').waitFor();
+   const guideImpact=await page.evaluate(async ({s,expected})=>{
+    const {islandLifeGuide}=await import('/src/mini-games/gakuro-island/islandLifeGuideStats.ts');
+    const a=islandLifeGuide(s),b=islandLifeGuide(expected);
+    return {before:a,after:b,changed:b.areas.filter(id=>a.counts[id]!==b.counts[id])};
+   },setup);
+   const a=guideImpact.before,b=guideImpact.after;
+   assert.equal(await impact.locator('[data-terrain-impact-entrances]').textContent(),
+    `${a.entrances} / ${a.entries} → ${b.entrances} / ${b.entries}`);
+   assert.equal(await impact.locator('[data-terrain-impact-fixtures]').textContent(),`${a.decoratedPaths} → ${b.decoratedPaths}`);
+   assert.deepEqual(await impact.locator('[data-terrain-impact-area]').evaluateAll(rows=>rows.map(x=>x.dataset.terrainImpactArea)),guideImpact.changed);
+   assert.equal(await impact.locator('[data-terrain-impact-area=landscape]').textContent(),`0 → ${landscapeAfter}`);
+   assert.equal(a.progress.stage,b.progress.stage);await expectSaved(setup.s);
+   if(process.env.TERRAIN_IMPACT_SHOT==='1'){
+    await impact.scrollIntoViewIfNeeded();await civicScreenshot(context,page,output,'terrain-impact-'+q.lang);
+   }
+   await act(impact.locator('summary'));await impact.locator('[data-terrain-impact-comparison]').waitFor({state:'detached'});
+   console.log('IMPACT',q.lang,'existing entrances',a.entrances,'landscape 0 ->',landscapeAfter,'old save unchanged');
    if(access)await checkScene(false);
    if(screenshots&&q.lang==='ja'&&!fallback){
     await pane.locator('[data-terrain-cost]').scrollIntoViewIfNeeded();
@@ -242,7 +291,7 @@ try{
     assert(await pane.locator('[data-terrain-undo]').isDisabled());await status('ready').waitFor();await page.evaluate(()=>window.restorePlan());
    }
    if(q.touch)await act(apply);else{await apply.focus();await page.keyboard.press('Enter');}
-   await expectSaved(setup.expected);await assertSameBackdrop();
+   await expectSaved(setup.expected);await assertSameBackdrop();assert.equal(await impact.count(),0);
    if(outdoor){
     await hit('[data-terrain-tool=pave]');await act(tile(outdoor.point));
     assert(await apply.isDisabled());

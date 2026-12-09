@@ -1,3 +1,4 @@
+import {armCivicStop,routeCivicHero,civicScreenshot,disableCivicWebgl} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -27,7 +28,9 @@ try{
  for(const spec of langs){
   if(process.env.HISTORY_GALLERY_CASE&&spec.lang!==process.env.HISTORY_GALLERY_CASE)continue;
   const context=await browser.newContext({locale:spec.lang==='en'?'en-US':'ja-JP',viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja'});
-  const page=await context.newPage(),errors=[];
+  await disableCivicWebgl(context);
+  const page=await context.newPage(),errors=[],hero='magic-minato',fallback=process.env.CIVIC_FALLBACK==='1';
+  await routeCivicHero(page,hero);
   page.setDefaultTimeout(26000);page.on('pageerror',e=>errors.push(e.message));
   const act=loc=>spec.lang==='ja'?loc.click():loc.tap();
   const time=new Date(2026,11,5,11).valueOf(),payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -36,7 +39,8 @@ try{
    await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
    const start=await page.evaluate(async({key,time,lang})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
-    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real'},time);
+    const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:'magic-minato'},time);
+    s.wardrobe={version:1,revision:1,owned:['petal'],wear:'petal'};
     const w=e.getIslandForState(s),p=e.islandFacilityDoor(w,'facility-museum');
     s.position={x:p.x,z:p.z};s.coins=40;s.energy=17;
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
@@ -46,6 +50,16 @@ try{
    const enterGallery=async()=>{
     await act(page.locator('[data-island-facility-entry=facility-museum]'));
     await act(page.locator('[data-museum-history-open]'));await gallery.waitFor();
+    const stage=gallery.locator('[data-store-room=history][data-store-renderer='+(fallback?'map':'webgl')+']');
+    await stage.waitFor();
+    if(fallback)await stage.locator('.island-history-floor').waitFor();
+    else {
+     const chosen=stage.locator('[data-room-hero='+hero+'][data-room-wear=petal]');
+     await chosen.waitFor();
+     if(process.env.ISLAND_HERO_ASSETS)await chosen.and(stage.locator('[data-room-hero-render=model]')).waitFor();
+     const canvas=await stage.locator('canvas').boundingBox();
+     assert(canvas&&canvas.width>=140&&canvas.height>=125);
+    }
    };
    const open=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
@@ -57,24 +71,17 @@ try{
     await act(page.getByRole('button',{name:spec.resume}));
 
    };
-   const cell=(x,z)=>page.locator('[data-history-position="'+x+','+z+'"]');
-   async function center(x,z){
-    await page.waitForFunction(({x,z})=>{
-     const actor=document.querySelector('.island-history-floor > g[aria-hidden=true]');
-     const xy=actor?.getAttribute('transform')?.match(/-?[0-9.]+/g)?.map(Number);
-     return xy&&Math.abs((xy[0]-20)/40-x)<.16&&Math.abs((xy[1]-20)/40-z)<.16;
-    },{x,z},{timeout:10000});
-    await cell(x,z).waitFor();
-   }
-   async function move(x,z,dx,dz,key){
-    if(spec.lang==='ja'){
-     await page.keyboard.down(key);try{await center(x,z);}finally{await page.keyboard.up(key);}
+   async function move(x,z,dx,dz,k){
+    const touch=spec.lang!=='ja';
+    const exact=await armCivicStop(page,{attr:'data-history-pose',x,z,dx,dz,key:k,tolerance:.16,axisTolerance:.25,touch});
+    if(!touch){
+     await page.keyboard.down(k);try{await exact();}finally{await page.keyboard.up(k);}
     }else{
      const stick=gallery.locator('[data-island-stick]');await stick.scrollIntoViewIfNeeded();
      const box=await stick.boundingBox(),sx=box.x+box.width/2,sy=box.y+box.height/2,cdp=await context.newCDPSession(page);
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+dx*26,y:sy+dz*26,id:1}]});
-     try{await center(x,z);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+     try{await exact();}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
     }
    }
    const inspect=id=>act(gallery.locator('[data-history-inspect='+id+']'));
@@ -82,6 +89,8 @@ try{
    await open();await enterGallery();assert(await submit.isDisabled());
    await move(2,5,-1,0,'KeyA');await move(2,2,0,-1,'KeyW');await move(1,2,-1,0,'KeyA');
    await inspect('ferry');await gallery.locator('[data-history-evidence=ferry]').waitFor();
+   await gallery.locator('.island-history-map').scrollIntoViewIfNeeded();
+   await civicScreenshot(context,page,output,'history-reading-'+spec.lang);
    await move(3,2,1,0,'KeyD');await inspect('bridge');
    await move(5,2,1,0,'KeyD');await inspect('market');
    assert.deepEqual((await payload()).islandHistory.read,['ferry','bridge','market']);
@@ -97,9 +106,15 @@ try{
     await page.evaluate(()=>window.restoreHistoryQA());
    }
    await act(submit);await status('arranged');await gallery.locator('[data-history-table=saved]').waitFor();
-   const final=await payload();assert(final.islandHistory.timeline);assert.equal(final.energy,17);assert.equal(final.coins,40);assert.deepEqual(final.position,start);
-   await gallery.scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'history-timeline-'+spec.lang+'.png')});
+   const final=await payload();assert(final.islandHistory.timeline);assert.equal(final.avatar,hero);assert.equal(final.energy,17);assert.equal(final.coins,40);assert.deepEqual(final.position,start);
+   await gallery.scrollIntoViewIfNeeded();await civicScreenshot(context,page,output,'history-timeline-'+spec.lang);
+   await act(gallery.locator('[data-history-back]'));await gallery.waitFor({state:'detached'});
    await open();await enterGallery();await gallery.locator('[data-history-table=saved]').waitFor();
+   if(spec.lang==='ja'){
+    await page.keyboard.down('KeyS');
+    try{await gallery.waitFor({state:'detached',timeout:5000});}finally{await page.keyboard.up('KeyS');}
+    await page.locator('[data-museum-history-open]').waitFor();
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS history gallery '+spec.lang+' '+spec.width+'×'+spec.height+': actual source visits, timeline rearrangement, conservation and persisted reload.');
   }finally{await context.close();}

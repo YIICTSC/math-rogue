@@ -9,7 +9,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-seed-shop-'));
 await mkdir(output,{recursive:true});
-const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1',legacy=process.env.LEGACY_FACILITY_SAVE==='1';
+const time=Date.parse('2026-12-05T11:00:00+09:00'),key='gakuro-island-save-v1',legacy=process.env.LEGACY_FACILITY_SAVE==='1',prepared=process.env.SEED_STAFF_PROOF==='1';
 const spec=[
  {lang:'ja',w:1200,h:760,touch:false,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/},
  {lang:'en',w:390,h:844,touch:true,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/},
@@ -27,7 +27,7 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  for(const q of spec){
   if(process.env.SEED_SHOP_CASE&&process.env.SEED_SHOP_CASE!==q.lang)continue;
-  const context=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.w,height:q.h},hasTouch:q.touch});
+  const context=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.w,height:q.h},hasTouch:q.touch,timezoneId:'Asia/Tokyo'});
   try{
    const hero='magic-minato',wear='petal',id='facility-seed-shop';
    await disableCivicWebgl(context);
@@ -39,7 +39,7 @@ try{
    page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(45000);
    await routeCivicHero(page,hero);
    await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
-   const value=await page.evaluate(async({key,time,hero,wear,low,id,legacy})=>{
+   const value=await page.evaluate(async({key,time,hero,wear,low,id,legacy,prepared})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const a=await import('/src/mini-games/gakuro-island/islandFacilityConstructionActions.ts');
     let s=(legacy?e.createIsland:e.createIslandWithFacilityPlan)({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた',avatar:hero},time);
@@ -58,9 +58,10 @@ try{
     const first=options[0];
     if(legacy)s.customPaths={[first.x+','+first.z]:'stone'};
     const pick=options.slice(1).find(p=>p.lot===12)??options[1];
+    if(prepared){const built=a.prepareFacilityConstruction(s,a.constructionChoice(s,id,pick.lot));if(built.code!=='built'||!built.next)throw Error('Could not prepare nursery fixture');s=built.next;}
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {pick,first,oldBuildings:e.getIslandForState(s).entities.filter(f=>f.kind==='facility')};
-   },{key,time,hero,wear,low:q.lang==='en',id,legacy});
+   },{key,time,hero,wear,low:process.env.CIVIC_FALLBACK==='1',id,legacy,prepared});
    const act=l=>q.touch?l.tap():l.click(),field=page.locator('[data-island-phase=field]'),door=page.locator('[data-island-facility-entry='+id+']');
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-seed-shop]'),pane=page.locator('[data-island-construction]');
@@ -72,8 +73,11 @@ try{
     await act(picker.getByRole('button',{name:q.math,exact:true}));await act(picker.getByRole('button',{name:q.unit}).first());
     await act(picker.getByRole('button',{name:q.start}));await act(page.getByRole('button',{name:q.resume}));await field.waitFor();
    }
+   console.log('START',q.lang,prepared?'existing facility':'construction');
    await resume();
+   if(!prepared){
    await act(page.getByRole('button',{name:/^(工作台を開く|Open workshop|こうさくだいを ひらく)$/}));
+   await act(page.locator('[data-island-interior=workshop] [data-island-service=construction]').filter({visible:true}));
    await act(page.locator('[data-open-island-construction]'));
    if(legacy){
     assert.equal((await save()).facilityConstruction,undefined);
@@ -106,6 +110,7 @@ try{
     assert.deepEqual(buildings,value.oldBuildings);
    }
    await act(pane.locator('[data-construction-back]'));await act(page.locator('.island-sheet > header > button'));
+   }
    await walkToIslandFacility(page,id);await door.waitFor();
    if(process.env.CIVIC_FALLBACK!=='1')await field.locator('canvas').first().waitFor();
    if(q.lang==='ja')await page.waitForFunction(({x,z})=>{
@@ -114,14 +119,21 @@ try{
    },value.pick);
    await shot('nursery-exterior-ja');await act(door);await checkCivicView(room,'seedShop',hero,wear);
    assert.equal(await room.locator('[data-seed-quote]').count(),0);
+   const staff=visible=>process.env.CIVIC_FALLBACK==='1'
+    ? room.locator('svg [data-seed-keeper]').waitFor({state:visible?'visible':'hidden'})
+    : room.locator('[data-civic-room=seedShop] [data-room-keeper='+(visible?'present':'away')+']').waitFor();
+   if(prepared){await staff(true);await shot('nursery-open');}
    const stop=await armCivicStop(page,{attr:'data-seed-pose',x:3,z:2,dx:0,dz:-1,key:'KeyW',tolerance:.18,touch:q.touch,axisTolerance:.27});
    if(q.touch){
     const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();
     const b=await stick.boundingBox(),c=await context.newCDPSession(page),x=b.x+b.width/2,y=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+    await room.locator('[data-island-stick][data-active=true]').waitFor();
     await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-28,id:1}]});
     try{await stop();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
    }else{await page.keyboard.down('KeyW');try{await stop();}finally{await page.keyboard.up('KeyW');}}
+   await room.and(page.locator('[data-seed-stand="1"]')).waitFor();
+   await act(room.locator('[data-island-service="1"]').filter({visible:true}));
    await act(room.locator('[data-seed-crop=cabbage]'));await act(room.locator('[data-seed-quantity="3"]'));
    const before=await save(),hit=s=>act(room.locator(s));
    await hit('[data-seed-quote]');await hit('[data-seed-cancel]');
@@ -139,19 +151,31 @@ try{
    await hit('[data-seed-quote]');await hit('[data-seed-confirm]');await room.locator('[data-seed-result=bought]').waitFor();
    const after=await save();assert.equal(after.inventory.cabbageSeed,before.inventory.cabbageSeed+3);
    assert.equal(after.coins,before.coins-30);assert.equal(after.energy,before.energy);
+   await act(room.locator('[data-island-service-close]'));
    await room.locator('[data-civic-room=seedShop]').scrollIntoViewIfNeeded();await shot('nursery-interior-ja');
    if(q.lang==='ja'){
     await page.evaluate(()=>{window.trackSeedTheme=true;});
     await hit('[data-seed-music]');await page.waitForFunction(()=>window.seedSongs.some(c=>c.state==='running'));
    }
-   await act(page.locator('.island-sheet[data-island-interior=seedShop] > header button').first());await door.waitFor();
+   if(prepared){
+    await page.clock.setFixedTime(Date.parse('2026-12-05T18:00:00+09:00'));
+    await room.locator('[data-seed-closed]').waitFor();await staff(false);
+    assert.equal(await room.locator('[data-seed-music]').isDisabled(),true);
+    if(q.lang==='ja')await page.waitForFunction(()=>window.seedSongs.length===1&&window.seedSongs[0].state==='closed');
+    const closed=await save();
+    for(const k of ['coins','energy','inventory','retailRevision','position'])assert.deepEqual(closed[k],after[k]);
+    await shot('nursery-closed');
+    await page.clock.setFixedTime(time);
+    await room.locator('[data-seed-closed]').waitFor({state:'hidden'});await staff(true);
+   }
+   await act(page.locator('.island-sheet[data-island-interior=seedShop]').getByRole('button',{name:/^(外へ出る|Go outside|そとへ でる)$/}));await door.waitFor();
    if(q.lang==='ja')await page.waitForFunction(()=>window.seedSongs.length===1&&window.seedSongs[0].state==='closed');
    await resume(true);await door.waitFor();await act(door);await checkCivicView(room,'seedShop',hero,wear);
    assert.deepEqual((await save()).position,{x:value.pick.x,z:value.pick.z+1});
    assert.equal((await save()).inventory.cabbageSeed,after.inventory.cabbageSeed);assert.equal((await save()).coins,after.coins);
    if(legacy)assert.deepEqual((await save()).districtLayout,after.districtLayout);
    assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,q.w,q.h,process.env.CIVIC_FALLBACK?'2D':'WebGL',legacy?'legacy overlay, keep all venues and paths, walk, purchase and reload':'select lot, walk in, move to shelf, cancel, seasonal purchase and reload');
+   console.log('PASS',q.lang,q.w,q.h,process.env.CIVIC_FALLBACK==='1'?'2D':'WebGL',legacy?'legacy overlay, keep all venues and paths, walk, purchase and reload':'select lot, walk in, move to shelf, cancel, seasonal purchase and reload');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

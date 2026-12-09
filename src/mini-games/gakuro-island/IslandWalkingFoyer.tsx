@@ -20,7 +20,7 @@ const neighborFurniture:readonly (readonly HomeFurniture[])[]=[
  [{item:'bed',x:5,z:2,rotation:0},{item:'studyDesk',x:1,z:1,rotation:0},{item:'bench',x:5,z:4,rotation:0}],
  [{item:'bed',x:1,z:1,rotation:0},{item:'studyDesk',x:4,z:2,rotation:0},{item:'lantern',x:5,z:4,rotation:0}],
 ];
-export function IslandWalkingFoyer({kind,state,lang,paused,lowQuality,neighbor=0,lobbyStart,onLobbyPoint,renderLobby}:{kind:'market'|'lodge'|'kitchen'|'neighbor';state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;neighbor?:number;lobbyStart?:IslandPoint;onLobbyPoint?:(point:IslandPoint)=>void;renderLobby?:(point:IslandPoint,map:ReactNode)=>ReactNode}){
+export function IslandWalkingFoyer({kind,state,lang,paused,lowQuality,neighbor=0,lobbyStart,onLobbyPoint,renderLobby,lobbyConcierge=false,lobbyDisplay}:{kind:'market'|'lodge'|'kitchen'|'neighbor';state:IslandState;lang:0|1|2;paused:boolean;lowQuality:boolean;neighbor?:number;lobbyStart?:IslandPoint;onLobbyPoint?:(point:IslandPoint)=>void;renderLobby?:(point:IslandPoint,map:ReactNode)=>ReactNode;lobbyConcierge?:boolean;lobbyDisplay?:{id:string;color:string;accent:string}|null}){
  const isNeighbor=kind==='neighbor',furniture=neighborFurniture[neighbor]??neighborFurniture[0];
  const isLobby=kind==='lodge',start=isNeighbor?neighborRoom.door:isLobby?LODGE_LOBBY_ENTRY:RETAIL_ENTRY;
  const [point,setPoint]=useState<IslandPoint>(lobbyStart??start),live=useRef<IslandPoint>(lobbyStart??start);
@@ -71,6 +71,15 @@ export function IslandWalkingFoyer({kind,state,lang,paused,lowQuality,neighbor=0
    <path d="m61 68 26 2v13H61z" fill="#f8eccb"/>
    <rect x={LODGE_LOBBY_SEAT.x*50+3} y="61" width="43" height="31" rx="7" fill="#799960"/>
    <path d="M24 12h300M24 12v235M324 12v235" fill="none" stroke="#ab865e" strokeWidth="7"/>
+   {lobbyConcierge&&<g data-lodge-staff-map aria-hidden="true">
+    <rect x="180" y="42" width="23" height="16" rx="6" fill="#526b82"/><circle cx="191" cy="39" r="9" fill="#e7b98d"/>
+    <path d="M182 39q1-12 10-11q8 0 8 10Z" fill="#614d45"/>
+   </g>}
+   {lobbyDisplay&&<g data-lodge-decor-map={lobbyDisplay.id} aria-hidden="true">
+    <rect x="126" y="18" width="34" height="24" rx="3" fill="#785e40"/>
+    <rect x="129" y="21" width="28" height="18" fill={lobbyDisplay.color}/>
+    <circle cx="149" cy="27" r="4" fill={lobbyDisplay.accent}/><path d="m129 38 10-9 9 9Z" fill="#5f786b"/>
+   </g>}
   </g>}
   <rect x="154" y={baseY+2} width="42" height="46" rx="6" fill="#527964"/>
   <path d={`M175 ${baseY+15}v20m-6-7 6 7 6-7`} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"/>

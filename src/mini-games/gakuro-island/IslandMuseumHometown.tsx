@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,BookOpen,Check,RotateCcw,RotateCw,Search} from 'lucide-react';
 import type {IslandPoint,IslandState} from './engine';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
+import {IslandHometownGallery3d} from './IslandHometownGallery3d';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import {HOMETOWN,HOMETOWN_DOOR,HOMETOWN_STANDS,hometownWalkable,nearHometown,type HometownId,type HometownAction,type HometownCode} from './museumHometownData';
@@ -105,7 +106,9 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
  return <section className="island-dino-wing island-hometown-wing" data-island-hometown-wing data-hometown-cell={cell.x+','+cell.z} data-hometown-pose={pose.x.toFixed(3)+','+pose.z.toFixed(3)}>
   <div className="island-dino-stage">
    <b>{L('富里と島のくらし','Tomisato and island life','とみさとと しまの くらし')}</b>
-   <svg viewBox="0 0 350 270" aria-label={L('三つの展示がある郷土展示室','Local-history room with three exhibits','みっつの てんじが ある へや')} role="img">
+   <IslandHometownGallery3d point={pose} avatar={state.avatar} active={nearby?.id} donated={!!state.hometown?.donated} recorded={recorded} low={low}
+    label={L('三つの立体展示がある郷土展示室','Local-history room with three 3D displays','みっつの りったい てんじが ある へや')}
+    fallback={<svg viewBox="0 0 350 270" aria-label={L('三つの展示がある郷土展示室','Local-history room with three exhibits','みっつの てんじが ある へや')} role="img">
     <rect width="350" height="270" rx="15" fill="#577865"/>
     {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*45+1} width="48" height="43" rx="5" fill={(i+Math.floor(i/7))%2?'#c1bf9e':'#cdc8a9'}/>)}
     <rect x="17" y="10" width="316" height="17" rx="8" fill="#47725d"/>
@@ -117,7 +120,7 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
      {recorded.includes(tile.id)&&<circle cx="22" cy="15" r="4" fill="#d4ffaf"/>}
     </g>)}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={pose.x*50+25} z={pose.z*45+23}/>
-   </svg>
+   </svg>}/>
    <IslandStick disabled={frozen} label={L('展示室を歩く','Walk in the gallery','てんじしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
