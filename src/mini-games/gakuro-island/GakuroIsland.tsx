@@ -171,6 +171,7 @@ import {IslandGuideHall} from './IslandGuideHall';
 import {canUseIslandFieldStation,islandFieldStations,islandFieldStationWorld} from './islandFieldStations';
 import {IslandLearningBoard} from './IslandLearningBoard';
 import {IslandCodeWorkshop} from './IslandCodeWorkshop';
+import {recordIslandProgram,type ProgramLesson,type WorkshopProgram} from './islandCodeWorkshop';
 import {IslandLearningMissions,IslandMissionPicker} from './IslandLearningMissions';
 import {completeIslandMission,type IslandMissionId} from './islandLearningMissions';
 import {IslandLearningBoardVisual} from './IslandLearningBoardVisual';
@@ -926,6 +927,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      return false;
    }
    update(next);setSaveFailure(false);return true;
+ };
+ const saveWorkshopLesson=(id:ProgramLesson,program:WorkshopProgram)=>{
+   const active=current.current,next=active&&recordIslandProgram(active,id,program);
+   return Boolean(next&&commitMaterialOnly(next));
  };
  const earnEnergy=()=>{
    const base=current.current;if(!base)return;
@@ -2812,7 +2817,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
        <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>
-       <IslandCodeWorkshop lang={lang}/></>}
+       <IslandCodeWorkshop lang={lang} ledger={state.workshopLessons} onSave={saveWorkshopLesson}/></>}
       {inGuideHall&&state&&<div className="island-guide-hall-layout"><IslandGuideHall state={state} lang={lang} mode={panel} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)}
        onUse={()=>{if(!besideHall||studyAt.current!==null||castRef.current||diveRef.current||state.bambooExpedition.active)return;
         requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-island-guide-workbench]')?.focus());
@@ -2898,7 +2903,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {(panel==='retailFurniture'||panel==='retailGrocery')&&state&&<IslandRetail sound={sound} key={panel} lowQuality={lowQuality} facility={panel==='retailFurniture'?'facility-furniture':'facility-grocery'} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onPurchase={actInRetail} onBack={closeFacility}/>}
       {panel==='windHall'&&state&&<IslandWindHall state={state} lang={lang} sound={sound} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} onFinish={actInWindHall} onOuting={playTownOuting} onBack={closeFacility}/>}
       {panel==='park'&&state&&<IslandPocketPark hotelSightseeing={parkTour?undefined:hotelSightseeing} hotelGuest={parkTour?.inside?parkTour.guest:undefined} onHotelVisit={completeHotelPark} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} sound={sound} onAction={actInPark} onOuting={playTownOuting} onBack={closeFacility}/>}
-      {(panel==='school'||panel==='gym')&&!touringStudio&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility}/>}
+      {(panel==='school'||panel==='gym')&&!touringStudio&&state&&<IslandCampusRoom sound={sound} lowQuality={lowQuality} id={panel==='school'?'facility-school':'facility-gym'} key={panel} state={state} lang={lang} paused={Boolean(study||facilityNotesOpen)} onAction={actOnCampus} onBack={closeFacility} onSaveProgram={saveWorkshopLesson}/>}
       {panel==='museum'&&state&&<IslandMuseum sound={sound} onSpace={actInSpace} onHometown={actInHometown} onDinosaur={actInDinosaurWing} onArt={actInMuseumArt} state={state} lang={lang} study={Boolean(study||facilityNotesOpen)} lowQuality={lowQuality} notice={message} onStudy={openStudy} onDonate={makeDonation} onPlantDonate={makePlantDonation} onObserveSeaStar={observeSeaStar} onGeologyDonate={geologyDonate} onHistory={actInMuseumHistory} onDeepSea={observeDeepSea}/>}
       {panel==='bridges'&&state&&<>
        <IslandMap world={world} position={state.position} title={panelTitle('bridges')} preview={shownBridge&&bridgeSelection?{mode:bridgeSelection.mode,water:shownBridge.water}:undefined}/>

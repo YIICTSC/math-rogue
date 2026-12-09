@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {MAX_PROGRAM_BLOCKS, PROGRAM_LESSONS, WORKSHOP_LESSONS, runIslandWorkshop,
- type ProgramBlock, type ProgramLesson, type ProgramResult} from './islandCodeWorkshop';
+ type ProgramBlock, type ProgramLesson, type ProgramResult, type WorkshopLedger, type WorkshopProgram} from './islandCodeWorkshop';
 import './islandCodeWorkshop.css';
 
 const names={
@@ -21,15 +21,17 @@ const blocks={
  repeat2:['2回くり返す → 次の2個','Repeat twice → next two','2かい くりかえす → つぎの 2こ'],
 } as const;
 
-export function IslandCodeWorkshop({lang,onOpenChange}:{lang:0|1|2;onOpenChange?:(open:boolean)=>void}) {
+export function IslandCodeWorkshop({lang,onOpenChange,ledger,onSave}:{lang:0|1|2;onOpenChange?:(open:boolean)=>void;ledger?:WorkshopLedger;onSave?:(id:ProgramLesson,program:WorkshopProgram)=>boolean}) {
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [lesson,setLesson]=useState<ProgramLesson>('water');
  const [program,setProgram]=useState<ProgramBlock[]>([]);
  const [result,setResult]=useState<ProgramResult|null>(null);
  const [frame,setFrame]=useState(0);
+ const [saveStatus,setSaveStatus]=useState<'saved'|'failed'>();
+ const completed=ledger?.completed??[];
  const config=WORKSHOP_LESSONS[lesson], trace=result?.trace[frame-1];
  const plots=trace?.dry??config.plots, lit=trace?.lit, position=trace?.position??0;
- const update=(next:ProgramBlock[])=>{setProgram(next);setResult(null);setFrame(0);};
+ const update=(next:ProgramBlock[])=>{setProgram(next);setResult(null);setFrame(0);setSaveStatus(undefined);};
  const swap=(a:number,b:number)=>{const next=[...program];[next[a],next[b]]=[next[b],next[a]];update(next);};
  const final=result&&(result.status==='invalid'||frame===result.trace.length);
  return <details className="island-code-workshop" data-island-code-workshop onToggle={event=>onOpenChange?.(event.currentTarget.open)}>
@@ -37,7 +39,7 @@ export function IslandCodeWorkshop({lang,onOpenChange}:{lang:0|1|2;onOpenChange?
   <p>{L('練習用の小さな島です。持ち物やふだんの畑は変わりません。','This is a practice island. Your inventory and regular garden stay unchanged.','れんしゅうの しまです。もちものや いつもの はたけは かわらないよ。')}</p>
   <div className="island-code-buttons" role="group" aria-label={L('教材','Lessons','きょうざい')}>
    {PROGRAM_LESSONS.map(id=><button type="button" key={id} aria-pressed={lesson===id} data-island-code-lesson={id}
-    onClick={()=>{if(id!==lesson){setLesson(id);update([]);}}}>{names[id][lang]}</button>)}
+    onClick={()=>{if(id!==lesson){setLesson(id);update([]);}}}>{names[id][lang]}{completed.includes(id)?' ✓':''}</button>)}
   </div>
   <p>{goals[lesson][lang]}</p>
   <div className="island-code-plots" aria-label={L('練習の畑','Practice plots','れんしゅうの はたけ')}>
@@ -68,5 +70,8 @@ export function IslandCodeWorkshop({lang,onOpenChange}:{lang:0|1|2;onOpenChange?
    : result.status==='invalid'?L('条件やくり返しの後ろに必要な動きを並べよう。','Add the required action blocks after an if or repeat.','もし や くりかえしの あとに うごきを ならべよう。')
    : L('もう少し。動きの順番と畑の表示を見比べよう。','Not quite. Compare your block order with what happened on the plots.','もうすこし。うごきの じゅんばんと はたけを みくらべよう。')
    : trace?`${frame} / ${result?.trace.length} · ${blocks[trace.action][lang]}${trace.skipped?L('（実行しない）',' (skipped)','（うごかさない）'):''}` : ''}</p>
+  {final&&result.status==='complete'&&onSave&&!completed.includes(lesson)&&<button type="button" data-island-code-save
+   onClick={()=>setSaveStatus(onSave(lesson,program)?'saved':'failed')}>{L('教材クリアを記録','Save lesson clear','クリアを きろく')}</button>}
+  {saveStatus&&<p role="status" data-island-code-save-status={saveStatus}>{saveStatus==='saved'?L('クリアを記録しました。','Lesson clear saved.','クリアを きろくしたよ。'):L('保存できませんでした。もう一度試せます。','Unable to save. You can try again.','ほぞん できなかったよ。もういちど ためしてね。')}</p>}
  </details>;
 }

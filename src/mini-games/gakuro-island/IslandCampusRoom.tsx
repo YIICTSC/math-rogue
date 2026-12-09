@@ -1,3 +1,4 @@
+import type {ProgramLesson,WorkshopProgram} from './islandCodeWorkshop';
 import {IslandLearningShowcase} from './IslandLearningMissions';
 import {IslandCodeWorkshop} from './IslandCodeWorkshop';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
@@ -69,7 +70,7 @@ function RoomStage({p,id,avatar,lang,marked,stamps,staffOpen}:{p:IslandPoint;id:
   <IslandIndoorMarker avatar={avatar} lang={lang} x={p.x*48+24} z={p.z*48+24} scale={1.24}/>
  </svg>;
 }
-export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction,onBack}:{state:IslandState;id:CampusFacilityId;lang:Lang;lowQuality?:boolean;sound?:boolean;paused:boolean;onAction:(p:IslandPoint,a:CampusAction)=>CampusCode;onBack:()=>void}){
+export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction,onBack,onSaveProgram}:{state:IslandState;id:CampusFacilityId;lang:Lang;lowQuality?:boolean;sound?:boolean;paused:boolean;onAction:(p:IslandPoint,a:CampusAction)=>CampusCode;onBack:()=>void;onSaveProgram?:(id:ProgramLesson,program:WorkshopProgram)=>boolean}){
 
  const exitThroughDoor=useIslandIndoorDoor(CAMPUS_ENTRY); const school=id==='facility-school',L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [p,setP]=useState<IslandPoint>(CAMPUS_ENTRY),position=useRef<IslandPoint>(CAMPUS_ENTRY),ref=useRef(state);ref.current=state;
@@ -151,7 +152,7 @@ export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction
     </div>
     {!topic&&<p>{L('教室の3つの机に、島の暮らしを学ぶカードがあるよ。机の近くに歩いて、気になるカードを開こう。','Walk to any of the three desks to open a discovery card about island life.','きょうしつに 3つの カードが あるよ。つくえの そばまで あるいて、カードを ひらこう。')}</p>}
     {!topic&&!codingOpen&&near&&<button data-campus-open-card={near.topic} className="island-primary" disabled={!open||paused} onClick={()=>{halt();setTopic(near.topic);setResponse(undefined);}}><MapPin size={16}/>{SCHOOL_MAP_LESSONS[near.topic].title[lang]}</button>}
-    {!topic&&<><IslandLearningShowcase lang={lang} ledger={state.learningMissions}/><IslandCodeWorkshop lang={lang} onOpenChange={setCodingOpen}/></>}
+    {!topic&&<><IslandLearningShowcase lang={lang} ledger={state.learningMissions}/><IslandCodeWorkshop lang={lang} onOpenChange={setCodingOpen} ledger={state.workshopLessons} onSave={onSaveProgram}/></>}
     {topic&&lesson&&<article className="island-campus-card">
       <small>{L('見学カード','Discovery card','けんがくカード')} {stampSymbols[topic]}</small><h3>{lesson.title[lang]}</h3>
       <p>{lesson.clue[lang]}</p>

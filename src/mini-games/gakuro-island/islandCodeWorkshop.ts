@@ -62,3 +62,18 @@ export function runIslandWorkshop(lesson: ProgramLesson, program: WorkshopProgra
   : !dry.some(Boolean) && position === config.goal && (lesson !== 'robot' || usedRepeat);
  return result(goal ? 'complete' : 'not-yet');
 }
+
+
+export type WorkshopLedger=Readonly<{version:1;completed:readonly ProgramLesson[]}>;
+export function parseWorkshopLedger(raw:unknown):WorkshopLedger|undefined {
+ if(!raw||typeof raw!=='object')return;
+ const {version,completed}=raw as Partial<WorkshopLedger>;
+ if(version!==1||!Array.isArray(completed)||completed.length>PROGRAM_LESSONS.length||new Set(completed).size!==completed.length||
+    !completed.every(id=>PROGRAM_LESSONS.includes(id)))return;
+ return {version:1,completed:PROGRAM_LESSONS.filter(id=>completed.includes(id))};
+}
+export function recordIslandProgram<T extends {workshopLessons?:WorkshopLedger}>(state:T,lesson:ProgramLesson,program:WorkshopProgram):T|null {
+ const prior=parseWorkshopLedger(state.workshopLessons);
+ if(state.workshopLessons!==undefined&&!prior||prior?.completed.includes(lesson)||runIslandWorkshop(lesson,program).status!=='complete')return null;
+ return {...state,workshopLessons:{version:1,completed:PROGRAM_LESSONS.filter(id=>id===lesson||prior?.completed.includes(id))}};
+}

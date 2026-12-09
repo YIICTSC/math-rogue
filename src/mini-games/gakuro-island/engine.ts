@@ -1,3 +1,4 @@
+import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshop';
 import {parseIslandMissionLedger,type IslandMissionLedger} from './islandLearningMissions';
 import {VOYAGE_ITEMS} from './islandVoyageItems';
 import {readVoyages,type VoyageLedger} from './islandVoyages';
@@ -103,6 +104,7 @@ export interface IslandSetup {seed:string;name:string;playerName:string;mode?:Is
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   homeSite?:IslandPoint;
   learningMissions?:IslandMissionLedger;
+  workshopLessons?:WorkshopLedger;
   museumSeaStarObservation?:SeaStarObservation;
   seasonalPickups?:IslandSeasonalLedger;
   produceParcel?:ProduceParcel;
@@ -1102,6 +1104,7 @@ export function wouldPreserveIslandHighlands(candidate:IslandState):boolean {
 }
 
 export function writeIslandSave(state:IslandState):string {
+  if(state.workshopLessons!==undefined&&!parseWorkshopLedger(state.workshopLessons))throw new Error('Invalid island workshop ledger');
   if(state.learningMissions!==undefined&&!parseIslandMissionLedger(state.learningMissions))throw new Error('Invalid island mission ledger');
   const plants:Partial<Record<CropId,true>>={};
   for(const id of CROP_IDS)if(state.plantDonations&&Object.hasOwn(state.plantDonations,id)&&state.plantDonations[id]===true)plants[id]=true;
@@ -1439,6 +1442,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if((districtLayout||facilityConstruction)&&position!==savedPosition)return null;
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
       position,tailorSite,cinemaSite,weatherLabSite,...(tutorial?{constructionTutorial:tutorial}:{}),...(chosenHome?{homeSite:chosenHome}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(hotelRecord?{hotel:hotelRecord}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,...(Object.keys(plantDonations).length?{plantDonations}:{}),farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,...(pathInlays?{pathInlays}:{}),customBridges,bambooExpedition:emptyBambooExpedition()};
+    const workshop=parseWorkshopLedger(d.workshopLessons);
+    if(workshop)state.workshopLessons=workshop;
     const missionLedger=parseIslandMissionLedger(d.learningMissions);
     if(missionLedger)state.learningMissions=missionLedger;
     const observation=normalizeSeaStarObservation(d.museumSeaStarObservation,seaDonations.seaStar===true);

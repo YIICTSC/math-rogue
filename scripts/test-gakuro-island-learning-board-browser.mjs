@@ -371,6 +371,31 @@ try{
     assert.deepEqual((await snapshot()).learningMissions,{version:1,completed:['harvest']});
     await hit(missions.locator('summary'));await mission.locator('button').waitFor();
     assert.equal(await mission.getAttribute('data-complete'),'true');
+    if(process.env.ISLAND_CODE_SAVE_PROOF==='1'){
+     const workshop=page.locator('[data-island-code-workshop]');
+     await hit(workshop.locator('summary'));
+     for(const block of ['water','step','step'])await hit(workshop.locator('[data-island-code-add="'+block+'"]'));
+     await hit(workshop.locator('[data-island-code-run]'));await hit(workshop.locator('[data-island-code-finish]'));
+     assert.equal((await snapshot()).workshopLessons,undefined);
+     await page.evaluate(k=>{
+      const set=Storage.prototype.setItem;window.endWorkshopQuota=()=>{Storage.prototype.setItem=set;};
+      Storage.prototype.setItem=function(key,value){
+       if(key===k&&JSON.parse(value).state.workshopLessons)throw new DOMException('test only','QuotaExceededError');
+       return set.call(this,key,value);
+      };
+     },key);
+     const save=workshop.locator('[data-island-code-save]');
+     await hit(save);await workshop.locator('[data-island-code-save-status=failed]').waitFor();
+     assert.equal((await snapshot()).workshopLessons,undefined);
+     await page.evaluate(()=>window.endWorkshopQuota());
+     await hit(save);await workshop.locator('[data-island-code-save-status=saved]').waitFor();
+     assert.deepEqual((await snapshot()).workshopLessons,{version:1,completed:['water']});
+     assert.equal((await snapshot()).energy,original.energy+8,'lesson checkpoints never add energy');
+     await leave();await page.reload({waitUntil:'commit'});await enter();await open();
+     await hit(workshop.locator('summary'));
+     assert.match(await workshop.locator('[data-island-code-lesson=water]').innerText(),/✓/);
+     console.log('PASS optional coding clear, quota retry, and restored checkmark',s.lang);
+    }
     await leave();
     assert.deepEqual(errors,[]);
     console.log('PASS mission answer, atomic quota retry, bonus once, reload',s.lang);
