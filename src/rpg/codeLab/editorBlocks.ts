@@ -1,5 +1,6 @@
 import {fromWorldXYZ,toWorldXYZ} from './worldAxes';
 import * as Blockly from 'blockly/core';
+import {labNatureKinds,labNatureChoices,labNatureTitle,natureSocket,type LabNatureKind,type LabNatureChoice} from './naturePickerOptions';
 import { ALL_MATERIAL_NAMES, CATALOG_BLOCKS, VOXEL_CATALOG } from '../voxelCatalog';
 import { sandboxItemName } from '../MachineryInspector';
 import { LAB_CATALOG, LAB_EVENTS, LAB_OPS, LAB_DIRECTIONS, LAB_DIRECTION_WORDS, LAB_DIRECTION_OPS, type LabDirection, LAB_POSITION_EVENTS, LAB_TEXT_EVENTS, labText, type LabEvent, type LabLanguage, type LabType, type LabWords } from './catalog';
@@ -20,6 +21,28 @@ export class LabMaterialField extends Blockly.FieldDropdown {
   }
 }
 let materialFieldRegistered=false;
+export const labNaturePickEvent='code-lab-pick-nature';
+export const labNatureProviders=new WeakMap<Blockly.WorkspaceSvg,(kind:LabNatureKind)=>LabNatureChoice[]>();
+type NatureFieldConfig=Blockly.FieldTextInputFromJsonConfig&{kind?:LabNatureKind;language?:LabLanguage};
+export class LabNatureField extends Blockly.FieldTextInput {
+  constructor(text:string,readonly kind:LabNatureKind,readonly language:LabLanguage){super(text);}
+  static fromJson(options:NatureFieldConfig){
+    return new LabNatureField(options.text??'',options.kind??'seed',options.language??'ja');
+  }
+  protected getDisplayText_(){
+    if(!this.kind)return super.getDisplayText_();
+    const view=this.getSourceBlock()?.workspace,value=this.getValue();
+    const choices=view instanceof Blockly.WorkspaceSvg?labNatureProviders.get(view)?.(this.kind):undefined;
+    return (choices??labNatureChoices(this.kind,this.language)).find(choice=>choice.id===value)?.label
+      ??labText(labNatureTitle[this.kind],this.language)+' ▾';
+  }
+  protected showEditor_(){
+    const block=this.getSourceBlock();
+    if(!block||block.isInFlyout||!(block.workspace instanceof Blockly.WorkspaceSvg))return;
+    block.workspace.getParentSvg().dispatchEvent(new CustomEvent(labNaturePickEvent,{detail:this,bubbles:true}));
+  }
+}
+
 
 export const editorGroups = {
   events: { title:['イベント','Events','イベント'], color:'#925a20' },
@@ -82,7 +105,7 @@ export function workspaceWithMaterialPickers(saved:WorkspaceData):WorkspaceData 
       for(const kind of ['block','shadow'] as const){
         const child=link[kind];
         const material=op&&/^A\d+$/.test(name)&&child?.type==='lab_text'
-          ?materialInput(op,Number(name.slice(1)),child.fields?.S):undefined;
+          ?natureInput(op,Number(name.slice(1)),child.fields?.S)??materialInput(op,Number(name.slice(1)),child.fields?.S):undefined;
         if(material&&child)link[kind]={...material,id:child.id};
         visit(link[kind]);
       }
@@ -93,6 +116,11 @@ export function workspaceWithMaterialPickers(saved:WorkspaceData):WorkspaceData 
   for(const block of root??[])visit(block);
   return doc;
 }
+const natureInput=(op:string,index:number,value:unknown):BlockState|undefined=>{
+  const kind=natureSocket[op]?.[index];
+  if(!kind||typeof value!=='string')return;
+  return {type:'lab_nature_'+kind,fields:{M:value}};
+};
 const directionBlock=(direction:LabDirection='forward'):BlockState=>({type:'lab_direction',fields:{D:direction}});
 const booleanBlock=(value=true):BlockState=>({type:'lab_boolean',fields:{B:value?'TRUE':'FALSE'}});
 const statementState=(type:string,inputs:BlockState['inputs']={},fields:BlockState['fields']={}):BlockState=>({type,inputs,fields});
@@ -132,7 +160,7 @@ const defaultFor=(type:LabType)=>{
 function expressionBlock(expr:LabExpr):BlockState {
   if(expr.kind==='value')return valueBlock(expr.value);
   if(expr.kind==='var')return {type:'lab_get',fields:{NAME:expr.name}};
-  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):(arg.kind==='value'?materialInput(expr.name,i,arg.value):undefined)??
+  if(expr.kind==='op')return opState(expr.name,expr.args.map((arg,i)=>i===0&&LAB_DIRECTION_OPS.has(expr.name)&&arg.kind==='value'&&typeof arg.value==='string'&&(LAB_DIRECTIONS as readonly string[]).includes(arg.value)?directionBlock(arg.value as LabDirection):(arg.kind==='value'?natureInput(expr.name,i,arg.value)??materialInput(expr.name,i,arg.value):undefined)??
     (expr.name==='shape'&&i===2&&arg.kind==='value'&&arg.value&&typeof arg.value==='object'&&!Array.isArray(arg.value)
       ?opState('sizeXYZ',[numberBlock(arg.value.x),numberBlock(arg.value.z),numberBlock(arg.value.y)]):expressionBlock(arg))));
   return {...statementState('lab_invoke'+expr.args.length,Object.fromEntries(expr.args.map((e,i)=>['A'+i,{block:expressionBlock(e)}])),{NAME:expr.name})};
@@ -186,13 +214,13 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
       const values=LAB_DIRECTION_OPS.has(name)?op.inputs.map((type,i)=>i===0?directionBlock():defaultFor(type)):initialValues[name]?.map(expressionBlock)??op.inputs.map(defaultFor);
       const defaults=values.map((state,i)=>{
         const value=state.type==='lab_text'?state.fields?.S:undefined;
-        return materialInput(name,i,value)||((value===''&&materialInput(name,i,'plank'))||state);
+        return natureInput(name,i,value)??materialInput(name,i,value)??((value===''&&materialInput(name,i,'plank'))||state);
       });
       const legacyDirection=group==='agent'&&['move','face','turn','jump','front','place','mine','moveBuild','moveMine'].includes(name)||
         group==='coordinates'&&['pos','relative','y','z'].includes(name);
       add(id,legacyDirection?'advanced':group,op.label,{...row(op.label,op.inputs.map((type,i)=>blockValue('A'+i,type))),inputsInline:op.inputs.length<4,
         ...(op.output?{output:typeChecks[op.output]??null}:flow)},{
-        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'||b.type==='lab_build_material'||b.type==='lab_stock_material'?'shadow':'block']:b}])),
+        type:id,inputs:Object.fromEntries(defaults.map((b,i)=>['A'+i,{[b.type==='lab_number'||b.type==='lab_text'||b.type==='lab_boolean'||b.type==='lab_direction'||b.type==='lab_build_material'||b.type==='lab_stock_material'||b.type.startsWith('lab_nature_')?'shadow':'block']:b}])),
       });
     }
   }
@@ -254,10 +282,18 @@ export function registerLabBlocks(language:LabLanguage):PaletteItem[] {
   };
   if(!materialFieldRegistered){
     Blockly.fieldRegistry.register('field_code_lab_material',LabMaterialField);
+    Blockly.fieldRegistry.register('field_code_lab_nature',LabNatureField);
     materialFieldRegistered=true;
   }
   for(const [id,keys] of [['lab_build_material',CATALOG_BLOCKS],['lab_stock_material',Object.keys(ALL_MATERIAL_NAMES)]] as const){
     definitions.push({type:id,colour:editorGroups.build.color,message0:'%1',args0:[{type:'field_code_lab_material',name:'M',options:choices(keys)}],output:'String'});
+  }
+  for(const kind of labNatureKinds){
+    const id='lab_nature_'+kind;
+    definitions.push({type:id,colour:editorGroups.nature.color,message0:'%1',
+      args0:[{type:'field_code_lab_nature',name:'M',kind,language,text:''}],output:'String'});
+    if(kind==='seed'||kind==='species')items.push({id,group:'nature',title:labNatureTitle[kind],state:{type:id}});
+
   }
   // Definitions are tied to the language of the currently mounted editor.
   definitions.forEach(def=>{delete Blockly.Blocks[def.type as string];});
@@ -276,7 +312,7 @@ export function workspaceProgram(workspace:Blockly.Workspace) {
     if(depth>LAB_LIMITS.depth)labError('depth');
     if(block.type==='lab_number')return {kind:'value',value:Number(val(block,'N'))};
     if(block.type==='lab_text')return {kind:'value',value:val(block,'S')};
-    if(block.type==='lab_build_material'||block.type==='lab_stock_material')return {kind:'value',value:val(block,'M')};
+    if(block.type==='lab_build_material'||block.type==='lab_stock_material'||block.type.startsWith('lab_nature_'))return {kind:'value',value:val(block,'M')};
     if(block.type==='lab_direction'){const d=val(block,'D');if(!(LAB_DIRECTIONS as readonly string[]).includes(d))labError('type','direction');return {kind:'value',value:d};}
     if(block.type==='lab_boolean')return {kind:'value',value:val(block,'B')==='TRUE'};
     if(block.type==='lab_null')return {kind:'value',value:null};

@@ -24,6 +24,8 @@ try {
   const Authority=await load('codeLab/authority');
   const Axes=await load('codeLab/worldAxes');
   const Lessons=await load('codeLab/lessons');
+  const Nature=await load('codeLab/naturePickerOptions');
+
 
   const {labChatValue,labChatKey,labChatValueHasKey}=Commands;
 
@@ -122,6 +124,27 @@ try {
     assert.deepEqual(Text.readLabText(newText,lang).handlers[0].cell,cell);
   }
   coordinateEditor.dispose();
+  const natureEditor=new Blockly.Workspace();
+  const originalNature=Blocks.programWorkspace(Text.readLabText('lab.plant(lab.pos(31, 0, 29), "wheat");\nlab.feed("pet-lab");','javascript'));
+  Blockly.serialization.workspaces.load(originalNature,natureEditor);
+  const seed=natureEditor.getAllBlocks(false).find(b=>b.type==='lab_nature_seed');
+  const pet=natureEditor.getAllBlocks(false).find(b=>b.type==='lab_nature_companion');
+  assert.equal(seed.getFieldValue('M'),'wheat');
+  assert.equal(pet.getFieldValue('M'),'pet-lab');
+  seed.setFieldValue('carrot','M');
+  const natureDoc=Projects.newLabProject('種とペット',Blockly.serialization.workspaces.save(natureEditor));
+  Projects.saveLabProjects([natureDoc]);
+  Blockly.serialization.workspaces.load(Projects.readLabProjects()[0].workspace,natureEditor);
+  const natureJS=Text.labTextCode(Blocks.workspaceProgram(natureEditor),'javascript');
+  assert.match(natureJS,/lab\.plant\(.+?"carrot"\)/);
+  assert.match(natureJS,/lab\.feed\("pet-lab"\)/);
+  const petsWorld=Simulation.createLabLessonWorld('lab','Pets','pets');
+  assert.deepEqual(Nature.labNatureChoices('pet','ja',petsWorld,'lab').map(p=>p.id),['pet-lab']);
+  assert.deepEqual(Nature.labNatureChoices('pet','ja',petsWorld,'other'),[]);
+  assert(Nature.labNatureChoices('farm_job','ja').some(item=>item.id==='plant:wheat'));
+  assert(Nature.labNatureChoices('species','ja').some(item=>item.id==='shiba'));
+  natureEditor.dispose();
+
   let stamp=now;
   const room=Simulation.createLabLessonWorld('lab','Map coordinates','flat',stamp);
   const execute=code=>{

@@ -284,3 +284,8 @@ body:has(.code-lab-modal-open) :is(.blocklyWidgetDiv,.blocklyDropDownDiv,.blockl
   .code-lab-coordinate-axes { grid-template-columns: 1fr; gap: 4px; }
   .code-lab-coordinate-axes li { grid-template-columns: minmax(76px,auto) 1fr; }
 }
+.code-lab-nature-picker { grid-template-rows: auto auto minmax(0,1fr); }
+.code-lab-nature-list { display: grid; align-content: start; gap: 5px; max-height: min(55dvh,420px); min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 2px 1px; list-style: none; }
+.code-lab-nature-list:empty { display: none; }
+.code-lab-nature-list button { width: 100%; min-height: 42px; display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; text-align: start; }
+.code-lab-nature-list button small { margin-inline-start: auto; color: var(--lab-muted); }

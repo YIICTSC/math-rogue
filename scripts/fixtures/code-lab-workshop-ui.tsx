@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import CodeLab from '../../src/rpg/codeLab/CodeLab';
 import WorldView from '../../src/rpg/WorldView';
 import {createLabLessonWorld,LabSimulation} from '../../src/rpg/codeLab/simulation';
+import {farmOf} from '../../src/rpg/farm/model';
 import {DAY_SECONDS} from '../../src/rpg/town/catalog';
 import type {CodeLabReport} from '../../src/rpg/codeLab/authority';
 
@@ -10,7 +11,16 @@ function Fixture(){
   const [closed,setClosed]=useState(false);
   const [report,setReport]=useState<CodeLabReport>();
   const root=useMemo(()=>{
-    const world=createLabLessonWorld('qa','テスト','flat');
+    const animals=new URLSearchParams(location.search).has('nature');
+    const world=createLabLessonWorld('qa','テスト',animals?'pets':'flat');
+    if(animals){
+      const farm=farmOf(world,world.players.qa);
+      farm.pets[0].name='むぎ';
+      farm.animals.push({id:'qa-hen',kind:'chicken',name:'ひなた',born:0,feed:-1,brush:-1,clean:-1,bond:0,health:100,progress:0,ready:1});
+      world.players.other={...structuredClone(world.players.qa),id:'other',name:'別のプレイヤー'};
+      const unrelated=farmOf(world,world.players.other);
+      unrelated.pets.push({...farm.pets[0],id:'other-pet',name:'別の人のペット'});
+    }
     world.town!.elapsed=DAY_SECONDS*.875;
     return world;
   },[]);

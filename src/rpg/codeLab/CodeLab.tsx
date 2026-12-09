@@ -22,8 +22,10 @@ import ClassroomLayoutPanel from './ClassroomLayoutPanel';
 import { classroomLesson as resolveClassroomLesson } from './coursework';
 import { gakuroidPortrait } from './agentSprite';
 import LabMaterialPicker from './LabMaterialPicker';
+import LabNaturePicker from './LabNaturePicker';
+import {labNatureChoices,type LabNatureKind} from './naturePickerOptions';
 import CoordinateIntro from './CoordinateIntro';
-import { labMaterialPickEvent, type LabMaterialField, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
+import { labMaterialPickEvent, type LabMaterialField, LabNatureField, labNaturePickEvent, labNatureProviders, editorGroups, insertFromPalette, programWorkspace, registerLabBlocks, workspaceProgram, workspaceWithMaterialPickers, type EditorGroup } from './editorBlocks';
 import { LAB_LESSONS, LAB_SAMPLES, LAB_WORLD_FLOOR_LESSON, lessonPassed, type LabLesson, type LessonFixture } from './lessons';
 import { LAB_LIMITS, LabError, labDistance, labPosition, legacyLabProgramForWire, readLabVariables, type LabErrorCode, type LabPosition, type LabProgram } from './program';
 import PracticeFields, { draftPractice, firstPractice } from './PracticeFields';
@@ -147,6 +149,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const [exitChat,setExitChat]=useState<{names:string[];pending?:number;failure?:'timeout'|'program'}>();
   const exitRef=useRef<HTMLDialogElement>(null);
   const [materialField,setMaterialField]=useState<LabMaterialField>();
+  const [natureField,setNatureField]=useState<LabNatureField>();
   const [celebration,setCelebration]=useState<{lesson:LabLesson;art:number}>();
   const celebrationRef=useRef<HTMLDialogElement>(null);
   const celebratedTrial=useRef<LabSimulation>(undefined);
@@ -194,6 +197,20 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     })),[initialAssignment]);
   const managed=managedLessons.find(row=>row.task.id===managedId&&row.lesson.id===lesson?.id);
   const displayWorld=live?world:preview??world;
+  const natureWorld=useRef(displayWorld);
+  natureWorld.current=displayWorld;
+  const pickNature=(kind:LabNatureKind)=>labNatureChoices(kind,language,natureWorld.current,selfId);
+  const roster=displayWorld.farm?.people[selfId];
+  const rosterKey=JSON.stringify([
+    roster?.pets.map(p=>[p.id,p.name,p.kind,p.awayUntil>displayWorld.life.time]),
+    roster?.animals.map(p=>[p.id,p.name,p.kind]),
+  ]);
+  useEffect(()=>{
+    for(const block of workspace.current?.getAllBlocks(false)??[]){
+      const field=block.getField('M');
+      if(field instanceof LabNatureField)field.forceRerender();
+    }
+  },[rosterKey,language,live]);
   const agent=displayWorld.players[selfId]?.codeLabAgent;
   const agentXYZ=agent&&toWorldXYZ(agent.cell);
   const controllers=toolbar==='controllers'?nearbyControllers(world,selfId):[];
@@ -209,7 +226,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
   const classBlocks=useMemo<ClassBlockChoice[]>(()=>paletteEntries.flatMap(item=>{
     const id=item.id.replace(/^lab_(?:(?:op|event)_)?/,'');
     return item.id==='lab_direction'||/^(number|text|boolean|null|get|call\d+|invoke\d+)$/.test(id)?[]:[{id,group:item.group,title:item.title}];
-  }),[paletteEntries]);
+  }),[paletteEntries,selfId]);
   const entries=useMemo(()=>paletteEntries.filter(item=>{
     if(search.trim())return item.title.some(title=>title.toLowerCase().includes(search.trim().toLowerCase()))||item.id.toLowerCase().includes(search.trim().toLowerCase());
     return item.group===group;
@@ -285,6 +302,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       media: assetUrl('sprites/rpg/gakuroid/blockly/'),
     });
     workspace.current=view;
+    labNatureProviders.set(view,pickNature);
     Blockly.serialization.workspaces.load(workspaceWithMaterialPickers(saveRef.current.workspace),view);
     view.clearUndo();
     const initialSizing=requestAnimationFrame(()=>{
@@ -309,6 +327,11 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       setMaterialField(field);
     };
     element.addEventListener(labMaterialPickEvent,openMaterials);
+    const openNature=(event:Event)=>{
+      const field=(event as CustomEvent<LabNatureField>).detail;
+      if(field?.getSourceBlock()?.workspace===view)setNatureField(field);
+    };
+    element.addEventListener(labNaturePickEvent,openNature);
     const changed=(e:Blockly.Events.Abstract)=>{
       if(e.isUiEvent||e.type===Blockly.Events.FINISHED_LOADING)return;
       updateProject({...saveRef.current,workspace:Blockly.serialization.workspaces.save(view)});
@@ -322,6 +345,8 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
       observer.disconnect();
       flyoutView?.removeChangeListener(pickBlock);
       element.removeEventListener(labMaterialPickEvent,openMaterials);
+      element.removeEventListener(labNaturePickEvent,openNature);
+      labNatureProviders.delete(view);
       view.removeChangeListener(changed);
       if(timer.current){
         clearTimeout(timer.current);
@@ -592,7 +617,7 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     ...(teacher?[{key:'class' as const,icon:<BookOpen size={16}/>,text:t('授業設定','Class settings','じゅぎょうの せってい')}]:[]),
   ];
   return <section className={`code-lab ${full?'code-lab-full ':''} code-lab-screen-${screen}${toolbar?' code-lab-modal-open':''}`} role="dialog" aria-modal="true"
-    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else if(!exitChat&&!celebration&&!materialField&&!coordinateIntro)goBack();}}}>
+    aria-labelledby="code-lab-title" onKeyDown={e=>{if(e.key==='Escape'&&!(e.target as HTMLElement).closest('input,textarea')){e.stopPropagation();if(toolbar)setToolbar(null);else if(!exitChat&&!celebration&&!materialField&&!natureField&&!coordinateIntro)goBack();}}}>
     <header className="code-lab-header">
       <button ref={focusRef} onClick={goBack}><ArrowLeft size={18}/>{t('ゲームへ','Back to world','ゲームへ')}</button>
       <div className="code-lab-brand"><img src={gakuroidPortrait()} alt=""/><div><h1 id="code-lab-title">Code Lab</h1><input maxLength={72}
@@ -963,6 +988,12 @@ export default function CodeLab({languageMode,world,selfId,peerRoom,roomAcceptsS
     </div>}
     {coordinateIntro&&<CoordinateIntro languageMode={languageMode} review={coordinateIntro==='review'}
       onClose={()=>setCoordinateIntro(null)}/>}
+    {natureField&&<LabNaturePicker language={language} kind={natureField.kind}
+      choices={pickNature(natureField.kind)} selected={natureField.getValue()??''}
+      onClose={()=>setNatureField(undefined)} onSelect={value=>{
+        if(natureField.getSourceBlock()?.workspace===workspace.current&&pickNature(natureField.kind).some(choice=>choice.id===value))natureField.setValue(value);
+        setNatureField(undefined);
+      }}/>}
     {materialField&&<LabMaterialPicker languageMode={languageMode} field={materialField}
       onClose={()=>setMaterialField(undefined)} onSelect={value=>{
         if(materialField.getSourceBlock()?.workspace===workspace.current)materialField.setValue(value);
