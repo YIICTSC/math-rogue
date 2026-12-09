@@ -336,6 +336,7 @@
     "@vitejs/plugin-react": "^5.1.1",
     "blockly": "13.5.0",
     "brotli-dec-wasm": "2.3.2",
+    "fflate": "0.8.3",
     "katex": "^0.16.47",
     "lucide-react": "^0.555.0",
     "pbf": "5.2.1",
