@@ -1,3 +1,4 @@
+import {islandHeroBodyBounds} from './islandHeroBounds';
 import {createSalonMesh} from './islandSalonMesh';
 import {createIslandHeroStyling} from './islandHeroStyling';
 import {isIslandGarmentLook} from './islandGarmentLook';
@@ -630,7 +631,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const showHero=selected!=='islander'&&hero.ready;
     if(showHero&&readyId!==selected){
       hero.root.updateMatrixWorld(true);
-      heroBounds.setFromObject(hero.root,true).getSize(heroSize);
+      islandHeroBodyBounds(hero.root,heroBounds).getSize(heroSize);
       player.labelHeight=Math.max(1.12,Math.min(2.6,heroSize.y+.17));
       readyId=selected;host.dataset.islandHeroReady=selected;host.dataset.islandHeroHeight=heroSize.y.toFixed(3);
     }

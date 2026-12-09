@@ -45,11 +45,15 @@ export function IslandSalonMirror({state,look,label,lang,lowQuality}:Props){
     style=model.style;setReady(style==='model'?'model':style==='loading'?'loading':'fallback');
    }
    const w=el.clientWidth,h=el.clientHeight;if(w<4||h<4||model.style!=='model')return;
-   const H=model.modelHeight,ratio=w/h,focus=H*.78,span=Math.max(H*.27,H*.29/ratio);
+   model.update(0,false,true);model.root.updateMatrixWorld(true);
+   const bone=model.root.getObjectByName('head');
+   const focus=bone?bone.getWorldPosition(new T.Vector3()):new T.Vector3(0,Math.min(1.25,model.modelHeight*.82),0);
+   if(bone)focus.y+=.14;
+   const ratio=w/h,span=Math.max(.36,.31/ratio);
    camera.left=-span*ratio;camera.right=span*ratio;camera.top=span;camera.bottom=-span;
-   camera.position.set(.53,focus+.16,3.30);camera.lookAt(0,focus,0);camera.updateProjectionMatrix();
+   camera.position.set(focus.x+.43,focus.y+.12,focus.z+3.3);camera.lookAt(focus);camera.updateProjectionMatrix();
    if(renderer.domElement.style.width!==w+'px'||renderer.domElement.style.height!==h+'px')renderer.setSize(w,h);
-   model.update(0,false,true);renderer.render(scene,camera);
+   renderer.render(scene,camera);
   }
   const lost=(e:Event)=>{e.preventDefault();setReady('fallback');};
   renderer.domElement.addEventListener('webglcontextlost',lost);

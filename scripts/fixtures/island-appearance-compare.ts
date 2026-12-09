@@ -17,7 +17,7 @@ const owner:IndoorAppearanceOwner={mode:'real',seed:'ribbon-river',createdAt:0};
 hero.setOwner(owner);hero.set(isAkari?'magic-akari':'magic-minato');
 for(let i=0;i<300&&hero.style!=='model';i++)await new Promise(r=>setTimeout(r,40));
 if(hero.style!=='model')throw Error('No real avatar model: '+hero.style);
-const h=hero.modelHeight,y=salon?h*.59:h*.49,d=salon?.37:.73;
+const h=hero.modelHeight,y=salon?h*.81:h*.49,d=salon?.37:.73;
 const camera=new T.OrthographicCamera(-h*d*.94,h*d*.94,h*d,-h*d,.1,20);camera.position.set(.72,y+(salon?.32:.65),3.7);camera.lookAt(0,y,0);camera.updateProjectionMatrix();
 hero.update(0,false,true);
 for(let k=0;k<2;k++){

@@ -1,3 +1,4 @@
+import {islandHeroBodyBounds} from './islandHeroBounds';
 import {useState} from 'react';
 import * as T from 'three';
 import {ProtagonistModel} from '../../three/protagonistModel';
@@ -96,7 +97,7 @@ export function createIslandIndoorAvatar(onChange:()=>void,{height=.94,fitModel=
     if(hero.ready){
      root.updateWorldMatrix(true,false);
      hero.root.updateMatrixWorld(true);
-     box.setFromObject(hero.root,true);
+     islandHeroBodyBounds(hero.root,box);
      // The walkable rooms intentionally use the map transform; travel tokens are the only miniature.
      const size=box.max.y-box.min.y;
      modelHeight=Number.isFinite(size)&&size>.0001?size:0;
