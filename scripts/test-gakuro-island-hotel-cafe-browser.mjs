@@ -59,13 +59,14 @@ try{
     let next={...parkFit.next,position:built.door,inventory:{...built.next.inventory,wood:6,stone:6,shell:2},coins:240};
     next=h.applyIslandHotel(next,h.hotelRound(next).key,{kind:'staff',staff:'porter'}).next;
     next=h.applyIslandHotel(next,h.hotelRound(next).key,{kind:'host',guest:0,room:0}).next;
+    const scenic=await import('/src/mini-games/gakuro-island/islandHotelSightseeing.ts');
+    const plan=scenic.planHotelSightseeing(next,undefined,'cafe');
+    if(!plan)throw Error('Could not schedule the real café');
     const t=await import('/src/mini-games/gakuro-island/islandHotelCafeTasting.ts');
     const offer=t.hotelCafeOffer(next,plan.guest);
     next.inventory={...next.inventory,[offer.dish]:2};
     localStorage.setItem(key,e.writeIslandSave(next));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
-    const scenic=await import('/src/mini-games/gakuro-island/islandHotelSightseeing.ts');
-    const plan=scenic.planHotelSightseeing(next,undefined,'cafe');
-    if(!plan)throw Error('Could not schedule the real park');
+
     return {coins:next.coins,dish:offer.dish,arrival:Math.ceil(865+plan.duration+6)};
    },{key,time,hero,wear,low:q.lang==='en',id});
    const act=l=>q.touch?l.tap():l.click(),field=page.locator('[data-island-phase=field]'),door=page.locator('[data-island-facility-entry='+id+']');
