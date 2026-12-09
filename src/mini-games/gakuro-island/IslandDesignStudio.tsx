@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {Camera,ChevronLeft,Flower2,House,Volume2} from 'lucide-react';
 import {IslandStudioView} from './IslandStudioView';
-import {newStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio';
+import {newStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio.ts';
 import type {VillaIdentity} from './islandVillaLayout';
 import type {IslandAvatar} from './islandHeroes';
 import './islandDesignStudio.css';

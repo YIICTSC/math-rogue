@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import type {IslandAvatar} from './islandHeroes';
-import type {StudioJob,StudioPlan,StudioVisit} from './islandDesignStudio';
+import type {StudioJob,StudioPlan,StudioVisit} from './islandDesignStudio.ts';
 type View={plan:StudioPlan;job:StudioJob;inside:boolean;visit:StudioVisit|null;avatar?:IslandAvatar};
 const terrain=['#9cb982','#7bb48e','#be9f73','#e2edef'],sky=['#d7efec','#f1b4a3','#384465'];
 const building=['#f7d4a9','#c6dfed','#d5e4b3'],roof=['#ba665d','#6783a0','#6c8662'];
