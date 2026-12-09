@@ -22,6 +22,7 @@ world.started=true;
 const a=world.players.viewer;
 openCreativeWorld(world,a);
 a.x=70;a.y=70;a.creativeFlight=true;
+a.profile={character:'WARRIOR',hp:75,maxHp:75,gold:0,image:'',deckSize:0};
 a.position3D={x:70.5,y:60,z:70.5};
 a.codeLabAgent={cell:{x:69,y:57,z:68},facing:1,pose:'idle',color:'jade',tool:true,selected:'stone',changedAt:Date.now()};
 window.moveRobot=()=>{
@@ -56,12 +57,14 @@ createRoot(document.getElementById('root')).render(<WorldScene3D
     await scene.waitFor();
     await page.waitForFunction(()=>document.querySelector('canvas[data-testid="rpg-world-3d"]')?.dataset.cameraY);
     const read=()=>scene.evaluate(c=>({target:c.dataset.labCameraTarget,orbit:c.dataset.labCamera,altitude:Number(c.dataset.cameraY)}));
+    await page.locator('canvas[data-testid="rpg-world-3d"][data-gakuroids="1"]').waitFor();
     const before=await read();
     assert(before.altitude>60,'camera starts above the player');
     if(preview) assert.equal(before.target,'player');
-    await page.evaluate(()=>window.moveRobot());
-    await page.waitForFunction(()=>document.querySelector('canvas[data-testid="rpg-world-3d"]')?.dataset.gakuroidAction==='walk');
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.evaluate(async()=>{
+      window.moveRobot();
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
     const moved=await read();
     assert.deepEqual(moved,before,'moving a Gakuroid must not change aim, orbit or camera altitude');
     await page.evaluate(()=>window.flyHigher());

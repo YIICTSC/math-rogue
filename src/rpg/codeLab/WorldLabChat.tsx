@@ -29,7 +29,7 @@ export function WorldLabChat({text,ready,airborne=false,onSend,onClose}:{
       <h2>{text.title}</h2>
       <p>{text.intro}</p>
       {!ready&&<p role="status">{text.notReady}</p>}
-      <label><span>/lab</span><input ref={input} aria-label={text.command} placeholder="1 / build 4"
+      <label><span>/lab</span><input ref={input} aria-label={text.command} placeholder="1"
         maxLength={LAB_CHAT_MAX_LENGTH+5} autoComplete="off" spellCheck={false} value={raw}
         onCompositionStart={()=>{composing.current=true;}}
         onCompositionEnd={()=>{composing.current=false;}}
