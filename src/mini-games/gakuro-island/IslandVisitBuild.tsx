@@ -1,5 +1,6 @@
 import React,{lazy,Suspense,useMemo,useState} from 'react';
 import {BUILD_EDGE,BUILD_KIT,buildPreview,buildTasks,groundAt,type BuildKit,type BuildView} from './islandVisitBuildState';
+import type {PlazaPresence} from './islandPlazaPresence';
 import './islandCreativeStudio.css';
 
 const Preview=lazy(()=>import('./IslandCreativeStudioPreview'));
@@ -9,10 +10,10 @@ const labels:Record<BuildKit,readonly [string,string,string,string]>={
  bench:['ベンチ','Bench','ベンチ','🪑'],lamp:['街灯','Lamp','がいとう','💡'],museum:['博物館','Museum','はくぶつかん','🏛️'],
  shop:['商店','Shop','しょうてん','🏪'],flowers:['花','Flowers','はな','🌷'],
 };
-type Props={board:BuildView;editable:boolean;host:boolean;lang:0|1|2;pending:boolean;result:string;
+type Props={board:BuildView;editable:boolean;host:boolean;lang:0|1|2;pending:boolean;result:string;presence:PlazaPresence|null;enter:()=>void;exit:()=>void;step:(x:number,z:number)=>void;
  act:(command:{action:'place';i:number;kit:BuildKit}|{action:'open'|'reopen'})=>void};
 
-export function IslandVisitBuild({board,editable,host,lang,pending,result,act}:Props){
+export function IslandVisitBuild({board,editable,host,lang,pending,result,presence,enter,exit,step,act}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [kit,setKit]=useState<BuildKit>('path'),[preview,setPreview]=useState(false);
  const tasks=buildTasks(board),ready=Object.values(tasks).every(Boolean),island=useMemo(()=>buildPreview(board),[board]);
@@ -26,8 +27,11 @@ export function IslandVisitBuild({board,editable,host,lang,pending,result,act}:P
    {Object.entries(tasks).map(([key,done])=><span key={key} data-build-task={key} data-task-done={done}>{done?'✓':'○'} {{
     path:L('道','Path','みち'),facility:L('建物','Building','たてもの'),lamp:L('街灯','Lamp','がいとう'),bench:L('ベンチ','Bench','ベンチ'),
    }[key]}</span>)}</div>
-  {preview?<div data-visit-build-preview><Suspense fallback={<p role="status">{L('3D表示を準備中…','Loading 3D…','3Dを じゅんびちゅう…')}</p>}>
-   <Preview island={island} lang={lang} onBack={()=>setPreview(false)}/>
+  {preview?<div data-visit-build-preview>
+   {presence&&<p data-visit-plaza-count={presence.walkers.length}>{L('いっしょに散策','Walking together','いっしょに さんさく')} <b>{presence.walkers.length}</b></p>}
+   <Suspense fallback={<p role="status">{L('3D表示を準備中…','Loading 3D…','3Dを じゅんびちゅう…')}</p>}>
+   <Preview island={island} lang={lang} onBack={()=>{exit();setPreview(false);}}
+    party={{position:presence?.walkers.find(p=>p.seat===presence.self)??null,walkers:presence?.walkers.filter(p=>p.seat!==presence.self)??[],step}}/>
   </Suspense></div>:<>
    {editable&&!board.opened&&<label className="island-visit-build-pick">{L('配置する素材','Build tool','おく もの')}
     <select value={kit} data-visit-build-kit onChange={e=>{const k=BUILD_KIT.find(k=>k===e.target.value);if(k)setKit(k);}}>
@@ -48,7 +52,7 @@ export function IslandVisitBuild({board,editable,host,lang,pending,result,act}:P
     })}
    </div>
    <div className="island-visit-build-toolbar">
-    <button type="button" data-visit-build-show3d onClick={()=>setPreview(true)}>{L('3Dで広場を見る','Walk around in 3D','3Dで ひろばを みる')}</button>
+    <button type="button" data-visit-build-show3d onClick={()=>{setPreview(true);enter();}}>{L('3Dで広場を見る','Walk around in 3D','3Dで ひろばを みる')}</button>
     {host&&(board.opened?<button type="button" data-visit-build-reopen disabled={pending} onClick={()=>act({action:'reopen'})}>{L('工事に戻る','Resume construction','こうじに もどる')}</button>:
      <button type="button" data-visit-build-open disabled={!ready||pending} onClick={()=>act({action:'open'})}>{L('広場をオープン','Open the plaza','ひろばを オープン')}</button>)}
    </div>

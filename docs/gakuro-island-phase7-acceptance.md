@@ -91,3 +91,10 @@
 
 - `node scripts/test-gakuro-island-closed-trial-capacity.mjs`：8・10・12接続を各3回。満席時の追加要求、最大64×64地形の再送抑制、18回の競合（1回に全接続が同時操作して先着1件だけ）、再接続・再起動・招待の更新を独立したローカルWSS接続で確認。送受信量とローカル経過時間を報告する。実回線・実人数の同時プレイや教室の30〜40人運用の検査ではない。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_GROUP_UI_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチの2ブラウザ、検査用端末10接続、ホストの12枠の実表示・承認。
+
+## 共同広場を同時に3Dで歩く
+
+見学を承認された人が「3Dで広場を見る」を押した時だけ、同じ練習広場の参加者を色の異なる仮アバターで表示する。移動はサーバーで一マスずつ確定し、地形・施設の通行判定に従う。編集で足元が通行不能になった場合は歩ける場所へ移す。プレビューを閉じる、通信が切れる、権限が取り消されると、仲間の3D画面からも消える。位置・座席を同じ試験広場内だけに配信し、本編の主人公選択、通常の島のプレイ位置、名前や学習記録とはつながない。
+
+- `node scripts/test-gakuro-island-plaza-presence.mjs`：許可済みの入場、上下左右の移動、移動の共有、造成での退避、退出・権限取消、取消済みゲストの復帰拒否。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：日本語PCと英語縦タッチの別々のWebGLで、双方の移動と退出が相手にも反映される。

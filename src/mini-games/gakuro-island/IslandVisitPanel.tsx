@@ -12,6 +12,7 @@ import {readBuildView,type BuildKit,type BuildView} from './islandVisitBuildStat
 import {IslandVisitBuild} from './IslandVisitBuild';
 import {readExchangeView,type ExchangeView} from './islandExchangeWire';
 import {IslandVisitExchange} from './IslandVisitExchange';
+import {readPlazaPresence,type PlazaPresence} from './islandPlazaPresence';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -55,7 +56,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const [plaza,setPlaza]=useState<BuildView|null>(null),[builder,setBuilder]=useState(false);
  const [buildPending,setBuildPending]=useState(false),[buildResult,setBuildResult]=useState('');
  const [exchange,setExchange]=useState<ExchangeView|null>(null),[exchangePending,setExchangePending]=useState(false),[exchangeResult,setExchangeResult]=useState('');
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;setPlaza(null);setBuilder(false);setBuildPending(false);setBuildResult('');setExchange(null);setExchangePending(false);setExchangeResult('');};
+ const [presence,setPresence]=useState<PlazaPresence|null>(null);
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;setPlaza(null);setBuilder(false);setBuildPending(false);setBuildResult('');setExchange(null);setExchangePending(false);setExchangeResult('');setPresence(null);};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -107,6 +109,9 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
     const next=readExchangeView(d.exchange);if(next)setExchange(current=>!current||next.rev>=current.rev?next:current);
    }
    if(d.type==='exchange-result'&&typeof d.result==='string'){setExchangePending(false);setExchangeResult(d.result);}
+   if(d.type==='plaza-presence'&&key.current){
+    const next=readPlazaPresence(d.presence);if(next)setPresence(next);
+   }
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -225,7 +230,9 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   {album&&map&&(state==='host'||state==='view')&&<IslandVisitAlbum map={map} album={album} host={state==='host'} lang={lang}
    pending={albumPending} result={albumResult} take={frame=>actAlbum('take',{frame})} remove={photo=>actAlbum('remove',{photo})}/>}
   {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild board={plaza} editable={builder} host={state==='host'} lang={lang}
-   pending={buildPending} result={buildResult} act={actBuild}/>}
+   pending={buildPending} result={buildResult} act={actBuild} presence={presence}
+   enter={()=>send({type:'plaza-enter'})} exit={()=>{setPresence(null);send({type:'plaza-exit'});}}
+   step={(dx,dz)=>send({type:'plaza-walk',dx,dz})}/>}
   {exchange&&(state==='host'||state==='view')&&<IslandVisitExchange view={exchange} lang={lang}
    pending={exchangePending} result={exchangeResult} act={actExchange}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>

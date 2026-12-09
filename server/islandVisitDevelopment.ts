@@ -8,14 +8,16 @@ import {applySupperCommand,supperView,type SupperState} from '../src/mini-games/
 import {applySurveyCommand} from './islandVisitSurvey';
 import type {SurveyState} from '../src/mini-games/gakuro-island/islandSharedSurvey';
 import {applyAlbumCommand,type AlbumState} from '../src/mini-games/gakuro-island/islandVisitAlbumState';
-import {applyBuild,type BuildState} from '../src/mini-games/gakuro-island/islandVisitBuildState';
+import {applyBuild,buildPreview,type BuildState} from '../src/mini-games/gakuro-island/islandVisitBuildState';
 import {applyExchange,exchangeEpoch,exchangeIdentity,exchangeView,type ExchangeState} from './islandVisitExchange';
+import {canWalk,type Island,type Point} from '../src/mini-games/gakuro-island/islandCreativeStudioData';
+import {getPlazaSpawn,getPlazaStep} from '../src/mini-games/gakuro-island/islandPlazaPresence';
 import type {IslandGardenDevStore} from './islandGardenDevStore';
 import {createVisitPracticeGifts,type IslandVisitPracticeGifts} from './islandVisitPracticeGifts';
 import {createIslandVisitTrialGate,type IslandTrialAdmission} from './islandVisitTrialGate';
 
 type Participant={id:number;socket:WebSocket|null;token:string;absentUntil:number;approved:boolean;visibility?:'view'|'waiting'|'paused';builder?:boolean;subject?:string};
-type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState;survey:SurveyState;album:AlbumState;build:BuildState;exchange:ExchangeState};exchangeDeadline?:number;exchangeVoided?:Set<number>;gifts?:IslandVisitPracticeGifts};
+type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState;survey:SurveyState;album:AlbumState;build:BuildState;exchange:ExchangeState};exchangeDeadline?:number;exchangeVoided?:Set<number>;walking?:Map<number,Point>;walkWorld?:{rev:number;world:Island};gifts?:IslandVisitPracticeGifts};
 type Connection={room:Room;member:Participant;role:'host'|'guest'};
 const newToken=()=>randomBytes(32).toString('base64url');
 function send(socket:WebSocket|null,data:unknown){
@@ -104,6 +106,27 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   const ids=new Set(peers.map(p=>p.id));
   for(const p of peers)send(p.socket,{type:'gifts',view:room.gifts.view(p.id,ids)});
  }
+ function plazaWorld(room:Room){
+  const build=room.garden?.build;
+  if(!build)return null;
+  if(room.walkWorld?.rev!==build.rev)room.walkWorld={rev:build.rev,world:buildPreview(build)};
+  return room.walkWorld.world;
+ }
+ function publishWalkers(room:Room){
+  if(!room.walking?.size||room.host.socket?.readyState!==WebSocket.OPEN)return;
+  const active=[room.host,...room.guests.values()].filter(p=>p.approved&&p.socket?.readyState===WebSocket.OPEN&&room.walking!.has(p.id));
+  const walkers=active.map(p=>({seat:p.id,...room.walking!.get(p.id)!}));
+  for(const p of active)send(p.socket,{type:'plaza-presence',presence:{self:p.id,walkers}});
+ }
+ function rehomeWalkers(room:Room){
+  if(!room.walking?.size)return;
+  const world=plazaWorld(room);if(!world)return;
+  for(const [id,p] of room.walking)if(!canWalk(world,p)){
+   const spawn=getPlazaSpawn(world,room.walking.values());
+   if(spawn)room.walking.set(id,spawn);else room.walking.delete(id);
+  }
+  publishWalkers(room);
+ }
  function status(room:Room){
   send(room.host.socket,{type:'roster',guests:[...room.guests.values()].map(({id,approved,builder,socket})=>({id,approved,builder:builder===true,connected:Boolean(socket)}))});
   for(const p of room.guests.values())if(p.socket?.readyState===WebSocket.OPEN){
@@ -111,7 +134,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
    if(visibility==='view'&&p.visibility===visibility)continue;
    p.visibility=visibility;send(p.socket,visibility==='view'?{type:visibility,map:room.map}:{type:visibility});
   }
-  publishGarden(room);publishSupper(room);publishSurvey(room);publishAlbum(room);publishBuild(room);publishExchange(room);publishGifts(room);
+  publishGarden(room);publishSupper(room);publishSurvey(room);publishAlbum(room);publishBuild(room);publishExchange(room);publishGifts(room);publishWalkers(room);
  }
  function goodbye(p:Participant){
   send(p.socket,{type:'closed'});
@@ -126,7 +149,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   for(const room of rooms.values()){
    if(t>=room.until||(!room.host.socket&&t>=room.host.absentUntil)){stop(room);continue;}
    let changed=false;
-   for(const [id,p] of room.guests)if(!p.socket&&t>=p.absentUntil){room.guests.delete(id);voidExchangeOffers(room,p);room.gifts?.remove(id);goodbye(p);changed=true;}
+   for(const [id,p] of room.guests)if(!p.socket&&t>=p.absentUntil){room.guests.delete(id);room.walking?.delete(id);voidExchangeOffers(room,p);room.gifts?.remove(id);goodbye(p);changed=true;}
    const expiredOffer=room.gifts?.sweep(t);
    if(changed)status(room);else{if(expiredOffer)publishGifts(room);if(t>=(room.exchangeDeadline??Infinity))publishExchange(room);}
   }
@@ -263,7 +286,21 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
      g.build=next.state;
     }
     send(socket,{type:'build-result',result:next.result});
-    publishBuild(room);return;
+    publishBuild(room);if(next.result==='accepted')rehomeWalkers(room);return;
+   }
+   if(data.type==='plaza-enter'||data.type==='plaza-walk'||data.type==='plaza-exit'){
+    if(!member.approved||room.host.socket?.readyState!==WebSocket.OPEN||!room.garden)return;
+    const world=plazaWorld(room);if(!world)return;
+    const walking=room.walking??=new Map();
+    const current=walking.get(member.id);
+    if(data.type==='plaza-enter'&&!current){
+     const spawn=getPlazaSpawn(world,walking.values());if(spawn)walking.set(member.id,spawn);
+    }else if(data.type==='plaza-exit')walking.delete(member.id);
+    else if(data.type==='plaza-walk'&&current){
+     const next=getPlazaStep(world,current,data.dx,data.dz);
+     if(next)walking.set(member.id,next);else return;
+    }else if(data.type!=='plaza-enter')return;
+    publishWalkers(room);return;
    }
    if(data.type==='exchange-act'){
     const g=room.garden;
@@ -293,16 +330,16 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     if(guest?.approved&&room.garden&&data.type==='build-access'&&typeof data.allow==='boolean'){
      guest.builder=data.allow;status(room);return;
     }
-    if(guest&&data.type==='remove'){room.guests.delete(guest.id);voidExchangeOffers(room,guest);room.gifts?.remove(guest.id);goodbye(guest);status(room);return;}
+    if(guest&&data.type==='remove'){room.guests.delete(guest.id);room.walking?.delete(guest.id);voidExchangeOffers(room,guest);room.gifts?.remove(guest.id);goodbye(guest);status(room);return;}
    }
-   if(role==='guest'&&data.type==='leave'){room.guests.delete(member.id);voidExchangeOffers(room,member);room.gifts?.remove(member.id);goodbye(member);status(room);return;}
+   if(role==='guest'&&data.type==='leave'){room.guests.delete(member.id);room.walking?.delete(member.id);voidExchangeOffers(room,member);room.gifts?.remove(member.id);goodbye(member);status(room);return;}
    send(socket,{type:'denied'});
   });
   socket.on('close',()=>{
    clearTimeout(timer);clearTimeout(credentialTimer);if(!current)return;
    const {room,member}=current;
    if(!rooms.has(room.code)||!active(room,member)||member.socket!==socket)return;
-   member.socket=null;member.absentUntil=Math.min(now()+rejoinMs,room.until);status(room);
+   member.socket=null;if(member===room.host)room.walking?.clear();else room.walking?.delete(member.id);member.absentUntil=Math.min(now()+rejoinMs,room.until);status(room);
   });
  });
  return {listen(port=0){return new Promise<number>((resolve,reject)=>{

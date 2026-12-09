@@ -207,21 +207,35 @@ try{
    await hostBuild.locator('[data-visit-build-kit]').selectOption('lamp');
    await host.hit(cell(hostBuild,24));await g('[data-visit-build="4"] [data-visit-build-cell="24"][data-prop=lamp]').waitFor();
    await hostBuild.screenshot({path:join(output,'island-shared-plaza-plan.png')});
+   await host.hit(h('[data-visit-build-show3d]'));
    await guest.hit(g('[data-visit-build-show3d]'));
    const canvas=g('[data-visit-build-preview] canvas[data-workshop-webgl=true]');
-   try{await canvas.waitFor({timeout:30000});}
+   const hostCanvas=h('[data-visit-build-preview] canvas[data-workshop-webgl=true]');
+   try{await canvas.waitFor({timeout:30000});await hostCanvas.waitFor({timeout:30000});}
    catch(error){
     const preview=g('[data-visit-build-preview]');
     console.error('3D preview:',await preview.innerText({timeout:1500}).catch(()=>''),await guest.p.evaluate(()=>Boolean(document.createElement('canvas').getContext('webgl2'))));
     throw error;
    }
-   await canvas.scrollIntoViewIfNeeded();
+   await h('[data-visit-plaza-count="2"]').waitFor();await g('[data-visit-plaza-count="2"]').waitFor();
    const start=await g('[data-visit-build-preview] .workshop-3d-frame').getAttribute('data-workshop-walker');
    await guest.hit(g('[data-workshop-step=ArrowDown]'));
    await guest.p.waitForFunction(before=>document.querySelector('[data-visit-build-preview] .workshop-3d-frame').dataset.workshopWalker!==before,start);
-   await guest.hit(g('[data-workshop-zoom]'));await guest.hit(g('[data-workshop-zoom]'));
-   await g('[data-visit-build-preview] .workshop-3d-frame').screenshot({path:join(output,'island-shared-plaza-3d-touch.png')});
+   const after=await g('[data-visit-build-preview] .workshop-3d-frame').getAttribute('data-workshop-walker');
+   await host.p.waitForFunction(at=>document.querySelector('[data-visit-build-preview] canvas').dataset.workshopRemote==='1:'+at,after);
+   const hStart=await h('[data-visit-build-preview] .workshop-3d-frame').getAttribute('data-workshop-walker');
+   await host.hit(h('[data-workshop-step=ArrowRight]'));
+   await host.p.waitForFunction(before=>document.querySelector('[data-visit-build-preview] .workshop-3d-frame').dataset.workshopWalker!==before,hStart);
+   const hAfter=await h('[data-visit-build-preview] .workshop-3d-frame').getAttribute('data-workshop-walker');
+   await guest.p.waitForFunction(at=>document.querySelector('[data-visit-build-preview] canvas').dataset.workshopRemote==='0:'+at,hAfter);
+   await guest.hit(g('[data-workshop-zoom]'));
+   await g('[data-visit-build-preview]').screenshot({path:join(output,'island-shared-plaza-3d-touch.png')});
+   await host.hit(h('[data-workshop-zoom]'));
+   await h('[data-visit-build-preview]').screenshot({path:join(output,'island-shared-plaza-two-walkers-pc.png')});
    await guest.hit(g('[data-workshop-plan]'));
+   await h('[data-visit-plaza-count="1"]').waitFor();
+   assert.equal(await hostCanvas.getAttribute('data-workshop-remote'),'');
+   await host.hit(h('[data-workshop-plan]'));
    await host.hit(h('[data-visit-build-access="1"]'));await g('[data-build-editable=false]').waitFor();
    assert(await cell(guestBuild,30).isDisabled());
   }
@@ -285,7 +299,7 @@ try{
   }
   if(buildProof){
    await g('[data-visit-build="4"][data-build-editable=false] [data-visit-build-cell="25"][data-prop=museum]').waitFor();
-   console.log('PASS two real clients use separate building rights, place terrain and museum, walk in the real WebGL preview, and restore a read-only layout.');
+   console.log('PASS two real clients use separate building rights, place terrain and museum, walk together in WebGL with both avatars synced, and restore a read-only layout.');
   }
   if(exchangeProof){
    await h('[data-visit-exchange="6"] [data-visit-exchange-seed="1"]').waitFor();

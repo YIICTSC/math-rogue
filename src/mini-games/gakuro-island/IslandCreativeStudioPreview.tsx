@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import * as THREE from 'three';
-import {canWalk,SEASONS,WEATHER,startWalk,type Island} from './islandCreativeStudioData';
+import {canWalk,SEASONS,WEATHER,startWalk,type Island,type Point} from './islandCreativeStudioData';
 import {isStudioResident,nearestStudioResident,studioAtmosphere,STUDIO_PHASE_TEXT,STUDIO_RESIDENT_LABELS,type StudioResident} from './islandCreativeStudioAtmosphere';
+
+import {PLAZA_COLORS,type PlazaWalker} from './islandPlazaPresence';
 
 const ground={water:'#4999a4',grass:'#81b46a',sand:'#e8c88a',path:'#bd8c65',hill:'#6e925f',bridge:'#a07150'};
 const seasons={spring:'#8ab86b',summer:'#6da456',autumn:'#be985b',winter:'#dce6e3'};
@@ -16,16 +18,19 @@ const names={spring:['春','Spring','はる'],summer:['夏','Summer','なつ'],a
 type AtmosphereEdit=Pick<Island,'season'|'weather'|'hour'>;
 const h=(tile:Island['tiles'][number])=>tile.ground==='hill'?.5:tile.ground==='bridge'?.14:tile.ground==='water'?-.19:0;
 const walking={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]} as const;
-export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void}){
+type Party={position:Point|null;walkers:readonly PlazaWalker[];step:(dx:number,dz:number)=>void};
+export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosphere,party}:{island:Island;lang:0|1|2;onBack:()=>void;onAtmosphere?:(changes:Partial<AtmosphereEdit>)=>void;party?:Party}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
- const [position,setPosition]=useState(()=>startWalk(island)),[angle,setAngle]=useState(.56),[zoom,setZoom]=useState(2),[failed,setFailed]=useState(false);
+ const [soloPosition,setPosition]=useState(()=>startWalk(island)),[angle,setAngle]=useState(.56),[zoom,setZoom]=useState(2),[failed,setFailed]=useState(false);
+ const position=party?party.position??undefined:soloPosition;
  const mood=studioAtmosphere(island.hour,island.weather);
  const near=nearestStudioResident(island,position);
  const host=useRef<HTMLDivElement>(null),redraw=useRef<(() => void)|undefined>(undefined),gesture=useRef<{id:number;start:number;angle:number}|undefined>(undefined);
- const pose=useRef({position,angle,zoom});pose.current={position,angle,zoom};
- const step=(dx:number,dz:number)=>setPosition(p=>{
-   if(!p)return p;const next={x:p.x+dx,z:p.z+dz};return canWalk(island,next)?next:p;
- });
+ const pose=useRef({position,angle,zoom,remote:party?.walkers});pose.current={position,angle,zoom,remote:party?.walkers};
+ const step=(dx:number,dz:number)=>{
+  if(party){if(party.position)party.step(dx,dz);return;}
+  setPosition(p=>{if(!p)return p;const next={x:p.x+dx,z:p.z+dz};return canWalk(island,next)?next:p;});
+ };
  useEffect(()=>{
   const el=host.current!;
   let renderer:THREE.WebGLRenderer;
@@ -170,6 +175,13 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    const mesh=new THREE.Mesh(sphere,material(color));mesh.position.y=y;mesh.scale.set(size[0],size[1],size[2]);walker.add(mesh);
   }
   scene.add(walker);
+  const visiting=party?PLAZA_COLORS.map(color=>{
+   const body=new THREE.Group();
+   for(const [y,c,scale] of [[.32,color,[.46,.58,.38]],[.68,'#f3d9bd',[.46,.43,.43]],[.87,color,[.49,.22,.5]]] as const){
+    const mesh=new THREE.Mesh(sphere,material(c));mesh.position.y=y;mesh.scale.set(scale[0],scale[1],scale[2]);body.add(mesh);
+   }
+   scene.add(body);body.visible=false;return body;
+  }):[];
   let contextLost=false;
   const render=()=>{
    if(contextLost)return;
@@ -187,6 +199,18 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    camera.position.set(x+Math.sin(current.angle)*distance,y+distance*(overview?1.02:.68),z+Math.cos(current.angle)*distance);
    camera.lookAt(x,y+(overview?0:.43),z);
    walker.visible=Boolean(current.position);if(current.position){walker.position.set(p.x,y,p.z);renderer.domElement.dataset.workshopWalk=p.x+','+p.z;}
+   for(let i=0;i<visiting.length;i++){
+    const m=visiting[i],other=current.remote?.[i];
+    m.visible=Boolean(other);
+    if(other){
+     const level=h(island.tiles[other.z*island.size+other.x]);
+     m.position.set(other.x,level,other.z);
+     const color=material(PLAZA_COLORS[other.seat%PLAZA_COLORS.length]);
+     (m.children[0] as THREE.Mesh).material=color;
+     (m.children[2] as THREE.Mesh).material=color;
+    }
+   }
+   renderer.domElement.dataset.workshopRemote=(current.remote??[]).map(w=>w.seat+':'+w.x+','+w.z).join(';');
    renderer.render(scene,camera);
   };
   let frame=0,last=-1000;
@@ -218,8 +242,8 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
    if(frame)cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',motion);reduced.removeEventListener('change',motion);
    weatherGeometry.dispose();weatherMaterial.dispose();accents.forEach(m=>m.dispose());
    meshes.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();};
- },[island,lang]);
- useEffect(()=>redraw.current?.(),[position,angle,zoom]);
+ },[island,lang,Boolean(party)]);
+ useEffect(()=>redraw.current?.(),[position,angle,zoom,party?.walkers]);
  const key=(e:KeyboardEvent)=>{const d=walking[e.key as keyof typeof walking];if(!d||failed)return;e.preventDefault();e.stopPropagation();step(d[0],d[1]);setZoom(0);};
  return <div className="workshop-3d">
   <div className="workshop-3d-frame" ref={host} data-workshop-walker={position?position.x+','+position.z:undefined} tabIndex={0} onKeyDown={key}
