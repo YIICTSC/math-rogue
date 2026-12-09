@@ -1,3 +1,4 @@
+import {parseFestivalLedger,type FestivalLedger} from './islandFestivalEvents';
 import {parsePathInlays,type PathInlays} from './islandPathInlays';
 import {newConstructionTutorial,parseConstructionTutorial,type ConstructionTutorial} from './islandConstructionTutorialData';
 import {SALON,SALON_NAME,readSalonStyle,type SalonStyle} from './islandSalonData';
@@ -100,6 +101,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
   seasonalPickups?:IslandSeasonalLedger;
   produceParcel?:ProduceParcel;
   winterResidentEvent?:WinterResidentLedger;
+  festivalJournal?:FestivalLedger;
   lodgeBookmark?:IslandLodgeBookmark;
   lodgeConstruction?:IslandLodgeConstruction;
   lodgeStay?:IslandLodgeStay;
@@ -1090,7 +1092,7 @@ export function writeIslandSave(state:IslandState):string {
   const plants:Partial<Record<CropId,true>>={};
   for(const id of CROP_IDS)if(state.plantDonations&&Object.hasOwn(state.plantDonations,id)&&state.plantDonations[id]===true)plants[id]=true;
 
-  const {constructionTutorial,salonStyle,clothesWardrobe,resortAlbum,superReceipt,fairAlbum,airPassport,townJournal,springJournal,campJournal,weatherLabLog,weatherLabSite,cinemaLog,cinemaSite,islandCare,parkLedger,windHall,campusLedger,dinoLedger,hometown,spaceLog,districtLayout,facilityConstruction,library,museumArt,skyLedger,customPonds,customChannel,customWaterfall,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,produceParcel,museumSeaStarObservation,greenhouse,bank,cafe,orchard,flowerGarden,consultation,bakery,geology,islandHistory,deepSeaLog,pantryRevision,lunchReceipt,recipeJournal,...rest}=state;
+  const {constructionTutorial,salonStyle,clothesWardrobe,resortAlbum,superReceipt,fairAlbum,airPassport,townJournal,springJournal,campJournal,weatherLabLog,weatherLabSite,cinemaLog,cinemaSite,islandCare,parkLedger,windHall,campusLedger,dinoLedger,hometown,spaceLog,districtLayout,facilityConstruction,library,museumArt,skyLedger,customPonds,customChannel,customWaterfall,outdoorFixtures,raisedTerrain,highlandRamp,lodgeBookmark,lodgeConstruction,lodgeStay,lodgeStayHistory,lodgeSouvenir,winterResidentEvent,festivalJournal,produceParcel,museumSeaStarObservation,greenhouse,bank,cafe,orchard,flowerGarden,consultation,bakery,geology,islandHistory,deepSeaLog,pantryRevision,lunchReceipt,recipeJournal,...rest}=state;
   const salon=readSalonStyle(salonStyle);
   if(salonStyle!==undefined&&!salon)return null;
   const outfit=readClothesWardrobe(clothesWardrobe);
@@ -1121,6 +1123,7 @@ export function writeIslandSave(state:IslandState):string {
   const stayHistory=stay&&Array.isArray(lodgeStayHistory)?islandLodgeStayHistory(stay,lodgeStayHistory):undefined;
   const souvenir=construction?parseLodgeSouvenir(lodgeSouvenir):undefined;
   const winter=parseWinterResidentLedger(winterResidentEvent,state.mode);
+  const festivals=parseFestivalLedger(festivalJournal);
   const parcel=parseProduceParcel(produceParcel);
   const care=parseIslandCare(islandCare);
   if(islandCare!==undefined&&!care)throw new Error('Invalid island care journal');
@@ -1185,7 +1188,7 @@ export function writeIslandSave(state:IslandState):string {
   if((outdoorFixtures?.length??0)!==(fixtures?.length??0))throw new Error('Invalid island outdoor fixture occupancy');
   const highlands=raisedTerrain?.length?normalizeIslandHighlands(raisedTerrain,islandHighlandContext(state),terrainValidationPosition(state)):undefined;
   if((raisedTerrain?.length??0)!==(highlands?.length??0))throw new Error('Invalid island highland occupancy');
-  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,plantDonations:Object.keys(plants).length?plants:undefined,...(tutorial?{constructionTutorial:tutorial}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(air?{airPassport:air}:{}),...(weatherLab?{weatherLabLog:weatherLab}:{}),...(weatherLabSite!==undefined?{weatherLabSite}:{}),...(cinema?{cinemaLog:cinema}:{}),...(cinemaSite!==undefined?{cinemaSite}:{}),...(care?{islandCare:care}:{}),...(park?{parkLedger:park}:{}),...(musicHall?{windHall:musicHall}:{}),...(campus?{campusLedger:campus}:{}),...(dinosaurs?{dinoLedger:dinosaurs}:{}),...(hometownLog?{hometown:hometownLog}:{}),...(space?{spaceLog:space}:{}),...(district?{districtLayout:district}:{}),...(constructionPlan?{facilityConstruction:constructionPlan}:{}),...(sky?{skyLedger:sky}:{}),...(libraryBook?{library:libraryBook}:{}),...(art?{museumArt:art}:{}),...(cooking?{recipeJournal:cooking}:{}),...(lunch?{lunchReceipt:lunch}:{}),...(pantry?{pantryRevision:pantry}:{}),...(deep?{deepSeaLog:deep}:{}),...(archives?{islandHistory:archives}:{}),...(samples?{geology:samples}:{}),...(baking?{bakery:baking}:{}),...(guidance?{consultation:guidance}:{}),...(garden?{flowerGarden:garden}:{}),...(grove?{orchard:grove}:{}),...(cafeLedger?{cafe:cafeLedger}:{}),...(bankLedger?{bank:bankLedger}:{}),...(indoor?{greenhouse:indoor}:{}),...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
+  return JSON.stringify({version:ISLAND_SAVE_VERSION,state:{...rest,...(festivals?{festivalJournal:festivals}:{}),plantDonations:Object.keys(plants).length?plants:undefined,...(tutorial?{constructionTutorial:tutorial}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(air?{airPassport:air}:{}),...(weatherLab?{weatherLabLog:weatherLab}:{}),...(weatherLabSite!==undefined?{weatherLabSite}:{}),...(cinema?{cinemaLog:cinema}:{}),...(cinemaSite!==undefined?{cinemaSite}:{}),...(care?{islandCare:care}:{}),...(park?{parkLedger:park}:{}),...(musicHall?{windHall:musicHall}:{}),...(campus?{campusLedger:campus}:{}),...(dinosaurs?{dinoLedger:dinosaurs}:{}),...(hometownLog?{hometown:hometownLog}:{}),...(space?{spaceLog:space}:{}),...(district?{districtLayout:district}:{}),...(constructionPlan?{facilityConstruction:constructionPlan}:{}),...(sky?{skyLedger:sky}:{}),...(libraryBook?{library:libraryBook}:{}),...(art?{museumArt:art}:{}),...(cooking?{recipeJournal:cooking}:{}),...(lunch?{lunchReceipt:lunch}:{}),...(pantry?{pantryRevision:pantry}:{}),...(deep?{deepSeaLog:deep}:{}),...(archives?{islandHistory:archives}:{}),...(samples?{geology:samples}:{}),...(baking?{bakery:baking}:{}),...(guidance?{consultation:guidance}:{}),...(garden?{flowerGarden:garden}:{}),...(grove?{orchard:grove}:{}),...(cafeLedger?{cafe:cafeLedger}:{}),...(bankLedger?{bank:bankLedger}:{}),...(indoor?{greenhouse:indoor}:{}),...(observation?{museumSeaStarObservation:observation}:{}),...(parcel?{produceParcel:parcel}:{}),...(winter.completed?{winterResidentEvent:winter}:{}),...(construction?{lodgeConstruction:construction}:{}),...(stay?{lodgeStay:stay}:{}),...(stayHistory?.length?{lodgeStayHistory:stayHistory}:{}),...(souvenir?{lodgeSouvenir:souvenir}:{}),...(bookmark?{lodgeBookmark:bookmark}:{}),...(highlandRamp?{highlandRamp}:{}),...(highlands?.length?{raisedTerrain:highlands}:{}),...(ponds?.length?{customPonds:ponds}:{}),
     ...(channel?{customChannel:channel}:{}),...(waterfall?{customWaterfall:waterfall}:{}),...(fixtures?.length?{outdoorFixtures:fixtures}:{})}});
 }
 
@@ -1427,6 +1430,8 @@ export function readIslandSave(raw:string|null):IslandState|null {
     }
     const parcel=parseProduceParcel(d.produceParcel);
     if(parcel)state.produceParcel=parcel;
+    const festivals=parseFestivalLedger(d.festivalJournal);
+    if(festivals)state.festivalJournal=festivals;
     const winter=parseWinterResidentLedger(d.winterResidentEvent,state.mode);
     if(winter.completed)state.winterResidentEvent=winter;
     const bookmark=parseIslandLodgeBookmark(d.lodgeBookmark,world.width,world.height);
