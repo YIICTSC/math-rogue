@@ -33,7 +33,7 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack}:TrialPanelPr
   const [status,setStatus]=useState<'idle'|'gathered'|'placed'|'blocked'>('idle');
   const [,render]=useState(0);
   const [editCooling,setEditCooling]=useState(false);
-  const editTimer=useRef<number>();
+  const editTimer=useRef<number|undefined>(undefined);
   useEffect(()=>()=>window.clearTimeout(editTimer.current),[]);
   const keysDown=useRef(new Map<string,Direction>());
   const pointer=useRef<Direction|null>(null);
