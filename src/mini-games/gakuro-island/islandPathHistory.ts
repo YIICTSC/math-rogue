@@ -1,4 +1,4 @@
-import {findPathInlay,MAX_PATH_INLAY_DESIGNS,replacePathInlay,withPathInlays} from './islandPathInlays';
+import {canAddPathInlay,findPathInlay,replacePathInlay,withPathInlays} from './islandPathInlays';
 import {hasConsultationPath} from './islandConsultationData';
 import {isIslandChannelTile} from './islandChannel';
 import type {IslandPoint,IslandState} from './engine';
@@ -82,7 +82,7 @@ function replay(state:IslandState,history:IslandPathHistory,undo:boolean):PathHi
     if(putting&&!hasConsultationPath(state.consultation,path.style))return reject(state,history,'locked-style',path);
     const expected=putting?undefined:path.style;
     if(customPaths[path.id]!==expected||findPathInlay(inlays,path.id)!==(putting?undefined:path.design))return reject(state,history,'history-conflict',path);
-    if(putting&&path.design&&(inlays?.length??0)>=MAX_PATH_INLAY_DESIGNS&&!inlays?.some(entry=>entry.pixels===path.design))return reject(state,history,'design-limit',path);
+    if(putting&&path.design&&!canAddPathInlay(inlays,path.id,path.design))return reject(state,history,'design-limit',path);
     energy+=undo?ENERGY_PER_ACTION:-ENERGY_PER_ACTION;
     if(energy<0)return reject(state,history,'need-energy',path);
     if(!Number.isSafeInteger(energy))return reject(state,history,'energy-full',path);
