@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {DESIGN_PALETTE, DESIGN_SIZE, EMPTY_DESIGN, validDesignPixels} from './islandDesignCanvasData';
+import {DESIGN_PALETTE, DESIGN_SIZE, designSize, isBlankDesign, validDesignPixels} from './islandDesignCanvasData';
 import type {IslandSceneProps} from './islandSceneTypes';
 
 const BACKGROUND='#fff3cf', BINDING='#63526d', TRIM='#e7af60';
@@ -10,20 +10,22 @@ export function islandDesignFlagAnchor(world:IslandSceneProps['world']) {
 }
 
 function paintSource(canvas:HTMLCanvasElement,pixels:string) {
+  const size=designSize(pixels);
+  if(canvas.width!==size||canvas.height!==size)canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d');
   if(!ctx)return false;
   ctx.fillStyle=BACKGROUND;
-  ctx.fillRect(0,0,DESIGN_SIZE,DESIGN_SIZE);
+  ctx.fillRect(0,0,size,size);
   for(let i=0;i<pixels.length;i++){
     const index=Number(pixels[i]);
     if(!Number.isInteger(index))continue;
     ctx.fillStyle=DESIGN_PALETTE[index];
-    ctx.fillRect(i%DESIGN_SIZE,Math.floor(i/DESIGN_SIZE),1,1);
+    ctx.fillRect(i%size,Math.floor(i/size),1,1);
   }
   return true;
 }
 
-const usable=(pixels:unknown):pixels is string=>validDesignPixels(pixels)&&pixels!==EMPTY_DESIGN;
+const usable=(pixels:unknown):pixels is string=>validDesignPixels(pixels)&&!isBlankDesign(pixels);
 
 export function createIslandDesignFlag3d() {
   const root=new T.Group();
