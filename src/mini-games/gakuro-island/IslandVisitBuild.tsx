@@ -1,22 +1,26 @@
 import React,{lazy,Suspense,useMemo,useState} from 'react';
 import {BUILD_EDGE,BUILD_KIT,buildPreview,buildTasks,groundAt,type BuildKit,type BuildView} from './islandVisitBuildState';
+import {plazaNearbyFacilities} from './islandPlazaRoomState';
 import type {PlazaPresence} from './islandPlazaPresence';
 import './islandCreativeStudio.css';
 
 const Preview=lazy(()=>import('./IslandCreativeStudioPreview'));
+const Interior=lazy(()=>import('./IslandPlazaRoom'));
 const labels:Record<BuildKit,readonly [string,string,string,string]>={
  grass:['草地','Grass','くさち','🌿'],path:['レンガ道','Brick path','レンガみち','🟫'],
  hill:['小高い丘','Hill','おか','⛰️'],pond:['池','Pond','いけ','💧'],clear:['家具を片付ける','Remove object','ものを かたづける','↶'],
  bench:['ベンチ','Bench','ベンチ','🪑'],lamp:['街灯','Lamp','がいとう','💡'],museum:['博物館','Museum','はくぶつかん','🏛️'],
  shop:['商店','Shop','しょうてん','🏪'],flowers:['花','Flowers','はな','🌷'],
 };
-type Props={board:BuildView;editable:boolean;host:boolean;lang:0|1|2;pending:boolean;result:string;presence:PlazaPresence|null;enter:()=>void;exit:()=>void;step:(x:number,z:number)=>void;
+type Props={board:BuildView;editable:boolean;host:boolean;lang:0|1|2;pending:boolean;result:string;presence:PlazaPresence|null;enter:()=>void;exit:()=>void;step:(x:number,z:number)=>void;enterDoor:(i:number)=>void;exitDoor:()=>void;
  act:(command:{action:'place';i:number;kit:BuildKit}|{action:'open'|'reopen'})=>void};
 
-export function IslandVisitBuild({board,editable,host,lang,pending,result,presence,enter,exit,step,act}:Props){
+export function IslandVisitBuild({board,editable,host,lang,pending,result,presence,enter,exit,step,enterDoor,exitDoor,act}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [kit,setKit]=useState<BuildKit>('path'),[preview,setPreview]=useState(false);
  const tasks=buildTasks(board),ready=Object.values(tasks).every(Boolean),island=useMemo(()=>buildPreview(board),[board]);
+ const point=presence?.walkers.find(p=>p.seat===presence.self);
+ const doors=point&&presence?.facility===null?plazaNearbyFacilities(board,point):[];
  const title=L('みんなで広場づくり','Build a plaza together','みんなで ひろばづくり');
  return <section className="island-visit-build" data-visit-build={board.rev} data-build-editable={editable} data-build-opened={board.opened} aria-label={title}>
   <header><h3>{title}</h3>
@@ -30,8 +34,13 @@ export function IslandVisitBuild({board,editable,host,lang,pending,result,presen
   {preview?<div data-visit-build-preview>
    {presence&&<p data-visit-plaza-count={presence.walkers.length}>{L('いっしょに散策','Walking together','いっしょに さんさく')} <b>{presence.walkers.length}</b></p>}
    <Suspense fallback={<p role="status">{L('3D表示を準備中…','Loading 3D…','3Dを じゅんびちゅう…')}</p>}>
-   <Preview island={island} lang={lang} onBack={()=>{exit();setPreview(false);}}
-    party={{position:presence?.walkers.find(p=>p.seat===presence.self)??null,walkers:presence?.walkers.filter(p=>p.seat!==presence.self)??[],step}}/>
+   {presence?.facility?<Interior facility={presence.facility} presence={presence} lang={lang} step={step} exit={exitDoor}/>:
+    <><Preview island={island} lang={lang} onBack={()=>{exit();setPreview(false);}}
+     party={{position:point??null,walkers:presence?.walkers.filter(p=>p.seat!==presence.self)??[],step}}/>
+     {doors.map(f=><button type="button" data-plaza-door={f.kind} key={f.i} onClick={()=>enterDoor(f.i)}>
+       {f.kind==='museum'?L('博物館に入る','Enter museum','はくぶつかんに はいる'):L('商店に入る','Enter shop','しょうてんに はいる')}
+     </button>)}
+    </>}
   </Suspense></div>:<>
    {editable&&!board.opened&&<label className="island-visit-build-pick">{L('配置する素材','Build tool','おく もの')}
     <select value={kit} data-visit-build-kit onChange={e=>{const k=BUILD_KIT.find(k=>k===e.target.value);if(k)setKit(k);}}>

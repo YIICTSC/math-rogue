@@ -206,6 +206,8 @@ try{
    await host.hit(cell(hostBuild,31));await g('[data-visit-build="3"] [data-visit-build-cell="31"][data-ground=water]').waitFor();
    await hostBuild.locator('[data-visit-build-kit]').selectOption('lamp');
    await host.hit(cell(hostBuild,24));await g('[data-visit-build="4"] [data-visit-build-cell="24"][data-prop=lamp]').waitFor();
+   await hostBuild.locator('[data-visit-build-kit]').selectOption('shop');
+   await host.hit(cell(hostBuild,23));await g('[data-visit-build="5"] [data-visit-build-cell="23"][data-prop=shop]').waitFor();
    await hostBuild.screenshot({path:join(output,'island-shared-plaza-plan.png')});
    await host.hit(h('[data-visit-build-show3d]'));
    await guest.hit(g('[data-visit-build-show3d]'));
@@ -232,10 +234,34 @@ try{
    await g('[data-visit-build-preview]').screenshot({path:join(output,'island-shared-plaza-3d-touch.png')});
    await host.hit(h('[data-workshop-zoom]'));
    await h('[data-visit-build-preview]').screenshot({path:join(output,'island-shared-plaza-two-walkers-pc.png')});
-   await guest.hit(g('[data-workshop-plan]'));
-   await h('[data-visit-plaza-count="1"]').waitFor();
-   assert.equal(await hostCanvas.getAttribute('data-workshop-remote'),'');
-   await host.hit(h('[data-workshop-plan]'));
+   async function moveOutside(peer,locator,keys){
+    for(const key of keys){
+     const walker=locator('[data-visit-build-preview] .workshop-3d-frame');
+     const before=await walker.getAttribute('data-workshop-walker');
+     await peer.hit(locator(`[data-workshop-step="${key}"]`));
+     await peer.p.waitForFunction(prev=>document.querySelector('[data-visit-build-preview] .workshop-3d-frame').dataset.workshopWalker!==prev,before);
+    }
+   }
+   await host.hit(h('[data-plaza-door=shop]'));
+   await h('canvas[data-plaza-interior-webgl=shop]').waitFor({timeout:30000});
+   await guest.p.waitForFunction(()=>document.querySelector('[data-visit-build-preview] canvas').dataset.workshopRemote==='');
+   await moveOutside(guest,g,['ArrowLeft','ArrowDown']);
+   await guest.hit(g('[data-plaza-door=museum]'));
+   await g('canvas[data-plaza-interior-webgl=museum]').waitFor();
+   await h('[data-plaza-interior-count="1"]').waitFor();await g('[data-plaza-interior-count="1"]').waitFor();
+   await h('[data-plaza-interior=shop]').screenshot({path:join(output,'island-shared-plaza-shop.png')});
+   await host.hit(h('[data-plaza-room-exit]'));await hostCanvas.waitFor();
+   await moveOutside(host,h,['ArrowLeft','ArrowLeft','ArrowDown']);
+   await host.hit(h('[data-plaza-door=museum]'));
+   const hMuseum=h('canvas[data-plaza-interior-webgl=museum]');
+   await hMuseum.waitFor();await h('[data-plaza-interior-count="2"]').waitFor();await g('[data-plaza-interior-count="2"]').waitFor();
+   const insideBefore=await hMuseum.getAttribute('data-plaza-interior-walkers');
+   await guest.hit(g('[data-plaza-room-step=ArrowLeft]'));
+   await host.p.waitForFunction(before=>document.querySelector('canvas[data-plaza-interior-webgl=museum]').dataset.plazaInteriorWalkers!==before,insideBefore);
+   await h('[data-plaza-interior=museum]').screenshot({path:join(output,'island-shared-plaza-museum.png')});
+   await guest.hit(g('[data-plaza-room-exit]'));await canvas.waitFor();await guest.hit(g('[data-workshop-plan]'));
+   await h('[data-plaza-interior-count="1"]').waitFor();
+   await host.hit(h('[data-plaza-room-exit]'));await hostCanvas.waitFor();await host.hit(h('[data-workshop-plan]'));
    await host.hit(h('[data-visit-build-access="1"]'));await g('[data-build-editable=false]').waitFor();
    assert(await cell(guestBuild,30).isDisabled());
   }
@@ -298,8 +324,8 @@ try{
    console.log('PASS two real clients share an identical island postcard, export the PNG, reopen the album, and revoke sharing.');
   }
   if(buildProof){
-   await g('[data-visit-build="4"][data-build-editable=false] [data-visit-build-cell="25"][data-prop=museum]').waitFor();
-   console.log('PASS two real clients use separate building rights, place terrain and museum, walk together in WebGL with both avatars synced, and restore a read-only layout.');
+   await g('[data-visit-build="5"][data-build-editable=false] [data-visit-build-cell="25"][data-prop=museum]').waitFor();
+   console.log('PASS two real clients use separate building rights, place terrain and museum, walk together in WebGL, visit separate and shared facilities, and restore a read-only layout.');
   }
   if(exchangeProof){
    await h('[data-visit-exchange="6"] [data-visit-exchange-seed="1"]').waitFor();

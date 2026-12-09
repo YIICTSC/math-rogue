@@ -98,3 +98,10 @@
 
 - `node scripts/test-gakuro-island-plaza-presence.mjs`：許可済みの入場、上下左右の移動、移動の共有、造成での退避、退出・権限取消、取消済みゲストの復帰拒否。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：日本語PCと英語縦タッチの別々のWebGLで、双方の移動と退出が相手にも反映される。
+
+## 共同施設の入退室
+
+練習広場に建てた博物館と商店は、屋外で入口に隣接したときだけ入れる。建物ごとに見える仲間を分け、同じ施設にいる人の仮アバターだけを3D室内に表示する。屋内の歩行は展示台・棚の通行判定に従い、外へ出ると入口前に戻る。施設を撤去すると入室中の人も自動で退出する。博物館の標本・商店の陳列は試遊の固定展示で、個人の収蔵帳・在庫や学校の学習記録には接続しない。
+
+- `node scripts/test-gakuro-island-plaza-facilities.mjs`：入場許可、入口からの距離、建物間の表示分離、同じ室内での位置同期、施設撤去時の退出。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで、別々の施設から同じ博物館に集まり、歩行を同期して広場へ戻る。

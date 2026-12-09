@@ -92,3 +92,8 @@
  border-radius:7px;background:#ededdb;padding:.24rem .33rem}
 .island-visit-roster li span{margin-inline-start:auto;gap:.22rem}
 .island-visit-roster button{min-height:44px}
+.island-plaza-interior h4{margin:.38rem 0 .18rem}
+.island-plaza-interior [data-plaza-interior-count]{margin:.15rem 0 .4rem}
+.island-plaza-interior-canvas{height:clamp(220px,36dvh,450px);overflow:hidden;border-radius:10px;background:#eae0ce;margin-bottom:.45rem}
+.island-plaza-interior-canvas canvas{display:block;width:100%;height:100%}
+.island-visit-build [data-plaza-door]{margin-top:.45rem;background:#d9ead4;color:#243f2e}

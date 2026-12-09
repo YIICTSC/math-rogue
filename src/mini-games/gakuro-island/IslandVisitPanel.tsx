@@ -232,7 +232,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild board={plaza} editable={builder} host={state==='host'} lang={lang}
    pending={buildPending} result={buildResult} act={actBuild} presence={presence}
    enter={()=>send({type:'plaza-enter'})} exit={()=>{setPresence(null);send({type:'plaza-exit'});}}
-   step={(dx,dz)=>send({type:'plaza-walk',dx,dz})}/>}
+   step={(dx,dz)=>send({type:'plaza-walk',dx,dz})}
+   enterDoor={i=>send({type:'plaza-door-enter',i})} exitDoor={()=>send({type:'plaza-door-exit'})}/>}
   {exchange&&(state==='host'||state==='view')&&<IslandVisitExchange view={exchange} lang={lang}
    pending={exchangePending} result={exchangeResult} act={actExchange}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>

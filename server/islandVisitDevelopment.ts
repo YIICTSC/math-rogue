@@ -12,12 +12,13 @@ import {applyBuild,buildPreview,type BuildState} from '../src/mini-games/gakuro-
 import {applyExchange,exchangeEpoch,exchangeIdentity,exchangeView,type ExchangeState} from './islandVisitExchange';
 import {canWalk,type Island,type Point} from '../src/mini-games/gakuro-island/islandCreativeStudioData';
 import {getPlazaSpawn,getPlazaStep} from '../src/mini-games/gakuro-island/islandPlazaPresence';
+import {indoorStep,newRoomSpot,plazaDoorway,plazaFacility,type Facility} from '../src/mini-games/gakuro-island/islandPlazaRoomState';
 import type {IslandGardenDevStore} from './islandGardenDevStore';
 import {createVisitPracticeGifts,type IslandVisitPracticeGifts} from './islandVisitPracticeGifts';
 import {createIslandVisitTrialGate,type IslandTrialAdmission} from './islandVisitTrialGate';
 
 type Participant={id:number;socket:WebSocket|null;token:string;absentUntil:number;approved:boolean;visibility?:'view'|'waiting'|'paused';builder?:boolean;subject?:string};
-type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState;survey:SurveyState;album:AlbumState;build:BuildState;exchange:ExchangeState};exchangeDeadline?:number;exchangeVoided?:Set<number>;walking?:Map<number,Point>;walkWorld?:{rev:number;world:Island};gifts?:IslandVisitPracticeGifts};
+type Room={code:string;until:number;map:IslandVisitPreview;host:Participant;guests:Map<number,Participant>;sequence:number;garden?:{id:string;state:GardenState;supper:SupperState;survey:SurveyState;album:AlbumState;build:BuildState;exchange:ExchangeState};exchangeDeadline?:number;exchangeVoided?:Set<number>;walking?:Map<number,Point>;indoors?:Map<number,{facility:Facility;point:Point}>;walkWorld?:{rev:number;world:Island};gifts?:IslandVisitPracticeGifts};
 type Connection={room:Room;member:Participant;role:'host'|'guest'};
 const newToken=()=>randomBytes(32).toString('base64url');
 function send(socket:WebSocket|null,data:unknown){
@@ -115,12 +116,24 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
  function publishWalkers(room:Room){
   if(!room.walking?.size||room.host.socket?.readyState!==WebSocket.OPEN)return;
   const active=[room.host,...room.guests.values()].filter(p=>p.approved&&p.socket?.readyState===WebSocket.OPEN&&room.walking!.has(p.id));
-  const walkers=active.map(p=>({seat:p.id,...room.walking!.get(p.id)!}));
-  for(const p of active)send(p.socket,{type:'plaza-presence',presence:{self:p.id,walkers}});
+  const inside=room.indoors;
+  const byArea=new Map<number,Array<{seat:number}&Point>>();
+  for(const p of active){
+   const info=inside?.get(p.id),area=info?.facility.i??-1;
+   let walkers=byArea.get(area);if(!walkers){walkers=[];byArea.set(area,walkers);}
+   walkers.push({seat:p.id,...(info?.point??room.walking!.get(p.id)!)});
+  }
+  for(const p of active){
+   const facility=inside?.get(p.id)?.facility??null;
+   send(p.socket,{type:'plaza-presence',presence:{self:p.id,facility,walkers:byArea.get(facility?.i??-1)}});
+  }
  }
  function rehomeWalkers(room:Room){
   if(!room.walking?.size)return;
   const world=plazaWorld(room);if(!world)return;
+  for(const [id,entry] of room.indoors??[]){
+   if(plazaFacility(room.garden!.build,entry.facility.i)?.kind!==entry.facility.kind)room.indoors?.delete(id);
+  }
   for(const [id,p] of room.walking)if(!canWalk(world,p)){
    const spawn=getPlazaSpawn(world,room.walking.values());
    if(spawn)room.walking.set(id,spawn);else room.walking.delete(id);
@@ -149,7 +162,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
   for(const room of rooms.values()){
    if(t>=room.until||(!room.host.socket&&t>=room.host.absentUntil)){stop(room);continue;}
    let changed=false;
-   for(const [id,p] of room.guests)if(!p.socket&&t>=p.absentUntil){room.guests.delete(id);room.walking?.delete(id);voidExchangeOffers(room,p);room.gifts?.remove(id);goodbye(p);changed=true;}
+   for(const [id,p] of room.guests)if(!p.socket&&t>=p.absentUntil){room.guests.delete(id);room.walking?.delete(id);room.indoors?.delete(id);voidExchangeOffers(room,p);room.gifts?.remove(id);goodbye(p);changed=true;}
    const expiredOffer=room.gifts?.sweep(t);
    if(changed)status(room);else{if(expiredOffer)publishGifts(room);if(t>=(room.exchangeDeadline??Infinity))publishExchange(room);}
   }
@@ -288,6 +301,18 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     send(socket,{type:'build-result',result:next.result});
     publishBuild(room);if(next.result==='accepted')rehomeWalkers(room);return;
    }
+   if(data.type==='plaza-door-enter'||data.type==='plaza-door-exit'){
+    const point=room.walking?.get(member.id);
+    if(!member.approved||!point||!room.garden||room.host.socket?.readyState!==WebSocket.OPEN)return;
+    const indoors=room.indoors??=new Map();
+    if(data.type==='plaza-door-enter'&&!indoors.has(member.id)&&typeof data.i==='number'){
+     const facility=plazaDoorway(room.garden.build,data.i,point);if(!facility)return;
+     const used=[...indoors.values()].filter(e=>e.facility.i===facility.i).map(e=>e.point);
+     indoors.set(member.id,{facility,point:newRoomSpot(used)});
+    }else if(data.type==='plaza-door-exit')indoors.delete(member.id);
+    else return;
+    publishWalkers(room);return;
+   }
    if(data.type==='plaza-enter'||data.type==='plaza-walk'||data.type==='plaza-exit'){
     if(!member.approved||room.host.socket?.readyState!==WebSocket.OPEN||!room.garden)return;
     const world=plazaWorld(room);if(!world)return;
@@ -295,10 +320,16 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     const current=walking.get(member.id);
     if(data.type==='plaza-enter'&&!current){
      const spawn=getPlazaSpawn(world,walking.values());if(spawn)walking.set(member.id,spawn);
-    }else if(data.type==='plaza-exit')walking.delete(member.id);
+    }else if(data.type==='plaza-exit'){walking.delete(member.id);room.indoors?.delete(member.id);}
     else if(data.type==='plaza-walk'&&current){
-     const next=getPlazaStep(world,current,data.dx,data.dz);
-     if(next)walking.set(member.id,next);else return;
+     const inside=room.indoors?.get(member.id);
+     if(inside){
+      const next=indoorStep(inside.facility.kind,inside.point,data.dx,data.dz);
+      if(next)inside.point=next;else return;
+     }else{
+      const next=getPlazaStep(world,current,data.dx,data.dz);
+      if(next)walking.set(member.id,next);else return;
+     }
     }else if(data.type!=='plaza-enter')return;
     publishWalkers(room);return;
    }
@@ -330,16 +361,16 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     if(guest?.approved&&room.garden&&data.type==='build-access'&&typeof data.allow==='boolean'){
      guest.builder=data.allow;status(room);return;
     }
-    if(guest&&data.type==='remove'){room.guests.delete(guest.id);room.walking?.delete(guest.id);voidExchangeOffers(room,guest);room.gifts?.remove(guest.id);goodbye(guest);status(room);return;}
+    if(guest&&data.type==='remove'){room.guests.delete(guest.id);room.walking?.delete(guest.id);room.indoors?.delete(guest.id);voidExchangeOffers(room,guest);room.gifts?.remove(guest.id);goodbye(guest);status(room);return;}
    }
-   if(role==='guest'&&data.type==='leave'){room.guests.delete(member.id);room.walking?.delete(member.id);voidExchangeOffers(room,member);room.gifts?.remove(member.id);goodbye(member);status(room);return;}
+   if(role==='guest'&&data.type==='leave'){room.guests.delete(member.id);room.walking?.delete(member.id);room.indoors?.delete(member.id);voidExchangeOffers(room,member);room.gifts?.remove(member.id);goodbye(member);status(room);return;}
    send(socket,{type:'denied'});
   });
   socket.on('close',()=>{
    clearTimeout(timer);clearTimeout(credentialTimer);if(!current)return;
    const {room,member}=current;
    if(!rooms.has(room.code)||!active(room,member)||member.socket!==socket)return;
-   member.socket=null;if(member===room.host)room.walking?.clear();else room.walking?.delete(member.id);member.absentUntil=Math.min(now()+rejoinMs,room.until);status(room);
+   member.socket=null;if(member===room.host){room.walking?.clear();room.indoors?.clear();}else{room.walking?.delete(member.id);room.indoors?.delete(member.id);}member.absentUntil=Math.min(now()+rejoinMs,room.until);status(room);
   });
  });
  return {listen(port=0){return new Promise<number>((resolve,reject)=>{
