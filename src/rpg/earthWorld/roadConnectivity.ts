@@ -7,13 +7,15 @@ export type RoadCell={x:number;y:number;z:number;crossingAxis:number};
 const directions=[[1,0],[-1,0],[0,1],[0,-1]] as const;
 
 /** Inferred road-deck topology only; not a traffic permission or collision check. */
-export function earthRoadCell(x:number,z:number,lookup:Lookup):RoadCell|undefined{
+export function earthRoadCell(x:number,z:number,lookup:Lookup,referenceY?:number):RoadCell|undefined{
  if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z))return undefined;
  const col=lookup(x,z);
  if(!col)return undefined;
- const {chunk:c,index:i}=col,y=c.deck[i],track=c.track[i];
+ const {chunk:c,index:i}=col,y=c.deck[i],track=c.track[i],lower=c.roadBelow?.[i]??MISSING_HEIGHT;
  if((c.status!=='ready'&&c.status!=='imported')||y===MISSING_HEIGHT||c.heights[i]===MISSING_HEIGHT||
     c.building[i]||c.water[i]!==MISSING_HEIGHT&&y<=c.water[i])return undefined;
+ if(lower!==MISSING_HEIGHT&&(c.water[i]===MISSING_HEIGHT||lower>c.water[i])&&referenceY!==undefined&&Math.abs(lower-referenceY)<Math.abs(y-referenceY))
+  return {x,y:lower,z,crossingAxis:0};
  if(track){
   if((track!==1&&track!==2)||!earthCrossing(col,x,z,lookup))return undefined;
  }else if(c.cover[i]!==EarthCover.road&&c.cover[i]!==EarthCover.marking)return undefined;
@@ -26,7 +28,7 @@ export function earthRoadNeighbor(from:RoadCell,dx:number,dz:number,lookup:Looku
  if(!Number.isSafeInteger(dx)||!Number.isSafeInteger(dz)||Math.abs(dx)+Math.abs(dz)!==1)return undefined;
  const axis=dx?1:2;
  if(from.crossingAxis&&from.crossingAxis!==axis)return undefined;
- const next=earthRoadCell(from.x+dx,from.z+dz,lookup);
+ const next=earthRoadCell(from.x+dx,from.z+dz,lookup,from.y);
  if(!next||Math.abs(next.y-from.y)>1||next.crossingAxis&&next.crossingAxis!==axis)return undefined;
  return next;
 }
@@ -39,10 +41,10 @@ export function earthConnectedRoads(x:number,y:number,z:number,radius:number,loo
  x=Math.floor(x);z=Math.floor(z);
  radius=Math.max(0,Math.min(128,Math.floor(radius)));
  maxCells=Math.max(1,Math.min(8192,Math.floor(maxCells)));
- const first=earthRoadCell(x,z,lookup);
+ const first=earthRoadCell(x,z,lookup,y);
  if(!first||Math.abs(first.y-y)>1)return {cells,limited:false};
  const key=(x:number,z:number)=>x+','+z;
- const queue=[first];
+ const queue=[first],visited=new Set([key(x,z)+','+first.y]);
  cells.add(key(x,z));
  let limited=false;
  for(let n=0;n<queue.length;n++){
@@ -51,11 +53,12 @@ export function earthConnectedRoads(x:number,y:number,z:number,radius:number,loo
    const nx=from.x+dx,nz=from.z+dz;
    if(Math.abs(nx-x)>radius||Math.abs(nz-z)>radius)continue;
    const id=key(nx,nz);
-   if(cells.has(id))continue;
    const next=earthRoadNeighbor(from,dx,dz,lookup);
    if(!next)continue;
-   if(cells.size>=maxCells){limited=true;continue;}
-   cells.add(id);queue.push(next);
+   const deckID=id+','+next.y;
+   if(visited.has(deckID))continue;
+   if(visited.size>=maxCells){limited=true;continue;}
+   visited.add(deckID);cells.add(id);queue.push(next);
   }
  }
  return {cells,limited};

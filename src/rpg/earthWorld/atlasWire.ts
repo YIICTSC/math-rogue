@@ -1,5 +1,6 @@
 import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
 import { type EarthChunk, type VectorState } from './atlasChunk';
+import {MISSING_HEIGHT} from './rasterAtlas';
 import {maxGroundPaint} from './groundPaint';
 import type { EarthChunks } from './atlasRuntime';
 
@@ -9,7 +10,7 @@ const cells = EARTH_CHUNK ** 2;
 const paintMaskBytes=Math.ceil(cells/8), paintBytes=paintMaskBytes+cells*6;
 const bytesPerChunk = cells * (signed.length * 2 + unsigned.length);
 const statuses = new Set<VectorState>(['ready','imported','failed','unmapped']);
-export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string; groundPaint?: string};
+export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string; groundPaint?: string; roadBelow?: string};
 export type EarthChunkPacket = {type: 'earth-atlas-chunks'; id: string; chunks: EarthChunkWire[]};
 const packed = new WeakMap<EarthChunk, EarthChunkWire>();
 
@@ -41,6 +42,11 @@ function encode(chunk: EarthChunk) {
     cached.paint=btoa(String.fromCharCode(...paint));
   }
   if(chunk.groundPaint)cached.groundPaint=btoa(String.fromCharCode(...chunk.groundPaint));
+  if(chunk.roadBelow){
+    const lower=new Uint8Array(cells*2),view=new DataView(lower.buffer);
+    chunk.roadBelow.forEach((y,i)=>view.setInt16(i*2,y,true));
+    cached.roadBelow=btoa(String.fromCharCode(...lower));
+  }
   packed.set(chunk, cached);
   return cached;
 }
@@ -79,6 +85,16 @@ function decode(project: EarthProject, row: EarthChunkWire, around: {cx: number;
     const ground=Uint8Array.from(atob(row.groundPaint),char=>char.charCodeAt(0));
     if(ground.length===cells&&ground.every(code=>code<=maxGroundPaint))chunk.groundPaint=ground;
   }catch{ /* Legacy and malformed optional data use the normal terrain colors. */ }
+  if(typeof row.roadBelow==='string'&&row.roadBelow.length===Math.ceil(cells*2/3)*4)try{
+    const data=Uint8Array.from(atob(row.roadBelow),ch=>ch.charCodeAt(0));
+    if(data.length===cells*2){
+      const view=new DataView(data.buffer);
+      const lower=Int16Array.from({length:cells},(_,i)=>{const y=view.getInt16(i*2,true);
+        return chunk.heights[i]!==MISSING_HEIGHT&&chunk.deck[i]!==MISSING_HEIGHT&&y>=chunk.heights[i]&&y<=chunk.deck[i]-3&&
+          (chunk.water[i]===MISSING_HEIGHT||y>chunk.water[i])?y:MISSING_HEIGHT;});
+      if(lower.some(y=>y!==MISSING_HEIGHT))chunk.roadBelow=lower;
+    }
+  }catch{ /* Optional layer; legacy or malformed packets still load. */ }
   return chunk;
 }
 

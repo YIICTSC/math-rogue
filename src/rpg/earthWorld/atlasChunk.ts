@@ -4,6 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
+import {earthExpresswayApproaches,earthExpresswayApproachRise,earthExpresswayMain,earthExpresswayRamp,earthExpresswayRise,earthHighwayKind,earthInterchangeProfiles,earthInterchangeRise} from './expresswayGrades';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
 import {earthHumanBuildingEnvelope,earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
 import {continuousEarthBridges,sampleContinuousEarthBridge,continuesEarthBridgeApproach,earthBridgeApproachDistance,earthBridgeApproachGrade,earthBridgeProfiles,sampleEarthBridgeProfile,knownEarthBridgeApproaches,MAX_BRIDGE_RESUME_RISE,rememberRaisedBridgeFloor} from './roadBridgeApproach';
@@ -29,6 +30,7 @@ export type EarthChunk = {
   cover: Uint8Array;
   water: Int16Array;
   deck: Int16Array;
+  roadBelow?: Int16Array;
   track: Uint8Array;
   base: Int16Array;
   roof: Int16Array;
@@ -96,7 +98,8 @@ function roadWidth(shape: Extract<VectorShape, {type: 'line'}>) {
   if (kind === 'water') return tags.waterway === 'river' ? 12 : tags.waterway === 'canal' ? 6 : 2;
   const lanes = Number(tags.lanes);
   if (lanes > 0) return Math.min(36, 1.2 + lanes * 3.1);
-  switch (tags.highway) {
+  if(earthExpresswayRamp(shape))return 5;
+  switch (earthHighwayKind(shape)) {
     case 'motorway': case 'trunk': return 11;
     case 'primary': return 9;
     case 'secondary': return 7;
@@ -215,10 +218,15 @@ export async function generateEarthChunk(
     ? continuousEarthBridges(shapes,roadWidth).filter(({sections})=>sections.some(({line:{bounds:[l,f,r,b]}})=>
       l<=left+EARTH_CHUNK+8&&r>=left-8&&f<=front+EARTH_CHUNK+8&&b>=front-8)) : [];
   const continuousDecks=new Set(continuous.flatMap(c=>c.bridge));
+  const gradeAware=project.designVersion===1&&(status==='ready'||status==='imported');
+  const junctions=gradeAware?earthInterchangeProfiles(shapes):new Map();
+  const expressApproaches=gradeAware?earthExpresswayApproaches(shapes):new Map();
+  const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
   const roadOwner = approaches.length||profiles.length||continuous.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   for (const shape of shapes) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
+    const ramp=junctions.get(shape),express=gradeAware&&earthExpresswayMain(shape),expressApproach=expressApproaches.get(shape);
     const [minX, minZ, maxX, maxZ] = shape.bounds;
     const half = width / 2;
     for (let z = Math.max(front, Math.floor(minZ - half)); z < Math.min(front + EARTH_CHUNK, Math.ceil(maxZ + half)); z++) {
@@ -237,17 +245,26 @@ export async function generateEarthChunk(
         if(shape.kind!=='road'&&shape.kind!=='rail')continue;
         const rail = shape.kind === 'rail';
         const foot = ['footway','path','cycleway','steps'].includes(String(shape.tags.highway));
-        if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary'].includes(String(shape.tags.highway))) continue;
+        if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary','residential','unclassified','living_street','service'].includes(earthHighwayKind(shape))) continue;
         const priority = rail ? 4 : foot ? 1 : continuousDecks.has(shape)?3:2;
-        if (priority < priorities[i]) continue;
-        priorities[i] = priority;
-        if (roadOwner) roadOwner[i] = shape;
+        const enable=(v:unknown)=>v!==undefined&&!['','false','no','0'].includes(String(v).toLowerCase());
         const layer = Math.max(-4, Math.min(12, Number(shape.tags.layer) || 0));
-        const bridge = layer > 0 || (shape.tags.bridge && shape.tags.bridge !== 'no');
-        const tunnel = layer < 0 || (shape.tags.tunnel && shape.tags.tunnel !== 'no');
+        const bridge = layer > 0 || enable(shape.tags.bridge);
+        const tunnel = layer < 0 || enable(shape.tags.tunnel);
         const ground = chunk.heights[i];
         const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
-        chunk.deck[i] = tunnel ? bed - Math.max(5, -layer * 5) : bridge ? bed + Math.max(3, layer * 4) : bed;
+        const raise=ramp?earthInterchangeRise(shape,ramp,x+.5,z+.5):express?(earthExpresswayRise(shape)||earthExpresswayApproachRise(shape,expressApproach,x+.5,z+.5)):0;
+        const deck=Math.min(EARTH_MAX_Y,tunnel ? bed - Math.max(5, -layer * 5) : ramp?bed+raise : bridge ? bed + Math.max(3, layer * 4,raise) : bed+raise);
+        const was=chunk.deck[i];
+        const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
+        // Preserve a real mapped lower road; never invent a street under an empty span.
+        if(gradeAware&&!foot&&!rail&&deck>=ground&&was!==MISSING_HEIGHT&&was>=ground&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
+          if(deck<was){storeBelow(i,deck);continue;}
+          if(lowerRoad){storeBelow(i,was);}
+        }else if (priority < priorities[i]) continue;
+        priorities[i] = priority;
+        if (roadOwner) roadOwner[i] = shape;
+        chunk.deck[i]=deck;
         chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
           project.designVersion===1 ? EarthCover[project.quality==='light'?'road':earthRoadDetail(shape.tags,width,distance,side,direction?x:z)] :
           project.quality !== 'light' && width >= 5 && distance < .46 && mod(direction ? x : z, 7) < 3 ? EarthCover.marking :
@@ -360,6 +377,7 @@ export async function generateEarthChunk(
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
   type Footprint=NonNullable<typeof footprints[number]>;
   const metricEnvelopes=new Map<Footprint,ReturnType<typeof earthHumanBuildingEnvelope>>();
+  if(chunk.roadBelow){for(let i=0;i<CHUNK_CELLS;i++)if(chunk.deck[i]-chunk.roadBelow[i]<3)chunk.roadBelow[i]=MISSING_HEIGHT;}
   const parentBuildings=new Map<VectorShape['tags'][string],Footprint>();
   const paints=new Map<Footprint,ReturnType<typeof buildingPaint>>();
   for(const shape of shapes)if(shape.type==='area'&&shape.kind==='building'&&
@@ -391,6 +409,7 @@ export async function generateEarthChunk(
     }
     const shape = footprints[j], y = shape && structures.get(shape);
     if (!shape || y === undefined || chunk.heights[i] === MISSING_HEIGHT) continue;
+    if((chunk.roadBelow?.[i]??MISSING_HEIGHT)!==MISSING_HEIGHT&&(shape.tags.building==='bridge'||shape.tags.building==='roof'))continue;
     const style = buildingStyle(shape.tags);
     const offset=Math.max(0,Math.round(metres(shape.tags.min_height)||0));
     const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + offset;
@@ -498,8 +517,9 @@ export function naturalEarthBlock(chunk: EarthChunk, i: number, x: number, y: nu
     if (deck < ground && y >= deck && y < deck + 3) return y === deck && chunk.track[i] ? 'rail' : null;
     if (y === deck && chunk.track[i]) return 'rail';
     if (y === deck - 1) return sourceBlocks[cover];
-    if (deck > ground && y === deck - 4 && mod(x, 13) <= 1 && mod(z, 13) <= 1) return 'stonebrick';
+    if (deck > ground && (chunk.roadBelow?.[i]??MISSING_HEIGHT)===MISSING_HEIGHT&&y === deck - 4 && mod(x, 13) <= 1 && mod(z, 13) <= 1) return 'stonebrick';
   }
+  if (chunk.roadBelow?.[i]!==undefined&&chunk.roadBelow[i]!==MISSING_HEIGHT&&y===chunk.roadBelow[i]-1)return 'basalt';
   if (y < ground) {
     if (y === ground - 1) return chunk.water[i] !== MISSING_HEIGHT ? 'gravel' : sourceBlocks[cover];
     if (y > ground - 4) return 'dirt';

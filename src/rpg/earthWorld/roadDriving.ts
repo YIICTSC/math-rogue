@@ -15,20 +15,20 @@ const buggyCovers=new Set<number>([EarthCover.grass,EarthCover.park,EarthCover.s
 const drySoils=new Set(['dirt','grass','gravel','sand']);
 /** The source floor, not the top of player-built furniture, defines an off-road cell.
  * Paths/fields/woods/rails are not assumed to be open off-road terrain. */
-function buggyCell(w:World,x:number,z:number,lookup:Lookup):RoadCell|undefined{
+function buggyCell(w:World,x:number,z:number,lookup:Lookup,yHint?:number):RoadCell|undefined{
  const col=lookup(x,z);
  if(!col)return;
  const {chunk:c,index:i}=col;
  if(c.status!=='ready'&&c.status!=='imported'||c.track[i]||c.building[i])return;
- const road=earthRoadCell(x,z,lookup);
+ const road=earthRoadCell(x,z,lookup,yHint);
  if(road)return road;
  const cover=c.cover[i],y=c.deck[i]!==MISSING_HEIGHT&&cover===EarthCover.pavement?c.deck[i]:c.heights[i];
  if(!buggyCovers.has(cover)||y===MISSING_HEIGHT||c.water[i]!==MISSING_HEIGHT&&c.water[i]>y)return;
  if(cover!==EarthCover.pavement&&!drySoils.has(blockAt(w,x,y-1,z)??''))return;
  return {x,y,z,crossingAxis:0};
 }
-const vehicleCell=(w:World,x:number,z:number,lookup:Lookup,kind:RoadVehicleKind)=>
- kind==='buggy'?buggyCell(w,x,z,lookup):earthRoadCell(x,z,lookup);
+const vehicleCell=(w:World,x:number,z:number,lookup:Lookup,kind:RoadVehicleKind,yHint?:number)=>
+ kind==='buggy'?buggyCell(w,x,z,lookup,yHint):earthRoadCell(x,z,lookup,yHint);
 const localRail=(w:World,cell:RoadCell)=>blockAt(w,cell.x,cell.y,cell.z)==='rail';
 export const BUGGY_MAX_RISE=1; // integer metres between cardinal atlas cells
 export type RoadDrivePoint={x:number;y:number;z:number};
@@ -41,9 +41,9 @@ export function earthRoadDriveStep(w:World,from:RoadDrivePoint,dx:number,dz:numb
    !Number.isSafeInteger(dx)||!Number.isSafeInteger(dz)||Math.abs(dx)+Math.abs(dz)!==1||
    !Number.isSafeInteger(from.x-.5)||!Number.isSafeInteger(from.z-.5))return {ok:false,reason:'invalid'};
  const lookup=lookupLoaded(w);
- const start=vehicleCell(w,Math.floor(from.x),Math.floor(from.z),lookup,kind);
+ const start=vehicleCell(w,Math.floor(from.x),Math.floor(from.z),lookup,kind,from.y);
  if(!start||Math.abs(start.y-from.y)>.001)return {ok:false,reason:'road'};
- const next=kind==='buggy'?buggyCell(w,start.x+dx,start.z+dz,lookup):earthRoadNeighbor(start,dx,dz,lookup);
+ const next=kind==='buggy'?buggyCell(w,start.x+dx,start.z+dz,lookup,start.y):earthRoadNeighbor(start,dx,dz,lookup);
  if(!next||kind==='buggy'&&Math.abs(next.y-start.y)>BUGGY_MAX_RISE)return {ok:false,reason:'road'};
  if(kind==='buggy'&&(localRail(w,start)||localRail(w,next)))return {ok:false,reason:'crossing'};
  const carts=machineCarts(w);
@@ -71,7 +71,7 @@ export function earthRoadParkingPoint(w:World,point:RoadDrivePoint,kind:RoadVehi
  if(!w.earthProject||w.dimensionId||![point.x,point.y,point.z].every(Number.isFinite)||
     !voxelWorldReady(w,point.x,point.z))return undefined;
  const lookup=lookupLoaded(w);
- const cell=vehicleCell(w,Math.floor(point.x),Math.floor(point.z),lookup,kind);
+ const cell=vehicleCell(w,Math.floor(point.x),Math.floor(point.z),lookup,kind,point.y);
  if(!cell||cell.crossingAxis||kind==='buggy'&&localRail(w,cell)||Math.abs(cell.y-point.y)>.25||!roadCellClear(w,cell))return undefined;
  if(machineCarts(w).some(c=>c.x===cell.x&&c.z===cell.z&&Math.abs(c.y-cell.y)<1))return undefined;
  return {x:cell.x+.5,y:cell.y,z:cell.z+.5};
@@ -87,7 +87,7 @@ function buggyFootprintClear(w:World,p:RoadDrivePoint):boolean{
  const lookup=lookupLoaded(w),carts=machineCarts(w);
  for(let bx=loX;bx<=hiX;bx++)for(let bz=loZ;bz<=hiZ;bz++){
   if(bx===x&&bz===z)continue;
-  const cell=buggyCell(w,bx,bz,lookup);
+  const cell=buggyCell(w,bx,bz,lookup,p.y);
   if(!cell||Math.abs(p.y-cell.y)>BUGGY_MAX_RISE||localRail(w,cell)||!roadCellClear(w,cell)||
     carts.some(cart=>cart.x===bx&&cart.z===bz&&Math.abs(cart.y-cell.y)<1))return false;
   const high=Math.max(p.y,cell.y);
@@ -110,7 +110,7 @@ export function earthRoadDriveSlice(w:World,from:RoadDrivePoint,dx:number,dz:num
   kind==='buggy'&&!buggyFootprintClear(w,point)?fail('obstacle'):{ok:true,point};
  if(!ix&&!iz){
   const lookup=lookupLoaded(w);
-  const c=vehicleCell(w,x,z,lookup,kind);
+  const c=vehicleCell(w,x,z,lookup,kind,from.y);
   if(!c||Math.abs(c.y-from.y)>.001)return fail('road');
   if(kind==='buggy'&&(localRail(w,c)||machineCarts(w).some(cart=>cart.x===x&&cart.z===z&&Math.abs(cart.y-c.y)<1)))return {ok:false,reason:'crossing'};
   if(!roadCellClear(w,c))return fail('obstacle');
