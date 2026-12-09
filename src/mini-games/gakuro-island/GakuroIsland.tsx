@@ -171,6 +171,8 @@ import {IslandGuideHall} from './IslandGuideHall';
 import {canUseIslandFieldStation,islandFieldStations,islandFieldStationWorld} from './islandFieldStations';
 import {IslandLearningBoard} from './IslandLearningBoard';
 import {IslandCodeWorkshop} from './IslandCodeWorkshop';
+import {IslandLearningMissions,IslandMissionPicker} from './IslandLearningMissions';
+import {completeIslandMission,type IslandMissionId} from './islandLearningMissions';
 import {IslandLearningBoardVisual} from './IslandLearningBoardVisual';
 import {islandDesignFlagKey,loadIslandDesignFlag} from './islandDesignFlagData';
 import {loadIslandDesign} from './islandDesignCanvasData';
@@ -518,7 +520,7 @@ export default function GakuroIsland(props:MiniGameComponentProps){
 }
 const ISLAND_QUALITY_KEY='learning-rogue:gakuro-island:quality:v2';
 
-function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,choice}:MiniGameComponentProps&{choice:IslandProblemChoice}) {
+function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,choice,modeCorrectCounts,modeMasteryMap}:MiniGameComponentProps&{choice:IslandProblemChoice}) {
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
@@ -668,6 +670,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [farmHarvestReceipt,setFarmHarvestReceipt]=useState<{crop:CropId;count:number}>();
  const [shownFossil,setShownFossil]=useState<FossilId|null>(null);
  const [study,setStudy]=useState(0),studyCounter=useRef(0),studyOffset=useRef(0),studyAt=useRef<number|null>(null),studyButton=useRef<HTMLButtonElement>(null),studyReturn=useRef<HTMLElement|null>(null);
+ const [missionPicker,setMissionPicker]=useState<IslandMissionId>();
+ const [missionStudy,setMissionStudy]=useState<{id:IslandMissionId;choice:IslandProblemChoice}>();
  const [dive,setDive]=useState<DiveSession|null>(null),diveRef=useRef<DiveSession|null>(null);
  const changeDive=useCallback((next:DiveSession|null)=>{diveRef.current=next;setDive(next);},[]);
  const [cast,setCast]=useState<FishingCast|null>(null),castRef=useRef<FishingCast|null>(null);
@@ -898,7 +902,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const finishStudy=()=>{
    const started=studyAt.current;if(started===null)return;
    const elapsed=performance.now()-started;
-   studyAt.current=null;setStudy(0);clearControls();
+   studyAt.current=null;setStudy(0);setMissionStudy(undefined);clearControls();
    if(castRef.current){
      const shifted={...castRef.current,biteAt:castRef.current.biteAt+elapsed,endsAt:castRef.current.endsAt+elapsed};
      castRef.current=shifted;setCast(shifted);
@@ -2557,6 +2561,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const keyboard=useRef<(e:KeyboardEvent)=>void>(()=>{});
  keyboard.current=(e:KeyboardEvent)=>{
      if(current.current?.bambooExpedition.active||current.current?.voyages?.active||panel==='design'||panel==='creativeStudio')return;
+     if(missionPicker)return;
      if(studyAt.current!==null){if(e.key==='Escape'){e.preventDefault();finishStudy();}return;}
      if(facilityNotesOpen){if(e.key==='Escape'){e.preventDefault();setNotebookPanel(null);}return;}
      if(physicalInterior&&e.key==='Escape'){e.preventDefault();closeFacility();return;}
@@ -2805,6 +2810,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
+       <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={id=>{clearControls();setMissionPicker(id);}}/>
        <IslandCodeWorkshop lang={lang}/></>}
       {inGuideHall&&state&&<div className="island-guide-hall-layout"><IslandGuideHall state={state} lang={lang} mode={panel} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)}
        onUse={()=>{if(!besideHall||studyAt.current!==null||castRef.current||diveRef.current||state.bambooExpedition.active)return;
@@ -3133,10 +3139,15 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
     </IslandDoorwayContext.Provider>
     </section>
    </div>}
-   {study!==0&&state&&<IslandStudy key={study} choice={choice} assignment={assignment} languageMode={languageMode} energy={state.energy} problemOffset={studyOffset.current} onBack={finishStudy}
+   {missionPicker&&!assignment&&<IslandMissionPicker id={missionPicker} lang={lang} languageMode={languageMode} modeCorrectCounts={modeCorrectCounts} modeMasteryMap={modeMasteryMap}
+     onClose={()=>setMissionPicker(undefined)} onChoose={next=>{setMissionStudy({id:missionPicker,choice:next});setMissionPicker(undefined);openStudy();}}/>}
+   {study!==0&&state&&<IslandStudy key={study} choice={missionStudy?.choice??choice} assignment={assignment} languageMode={languageMode} energy={state.energy} problemOffset={studyOffset.current} onBack={finishStudy}
      onResult={result=>{
        const active=current.current;studyOffset.current++;
-       if(result.correct&&active?.createdAt===state.createdAt&&active.seed===state.seed&&active.mode===state.mode)earnEnergy();
+       if(result.correct&&active?.createdAt===state.createdAt&&active.seed===state.seed&&active.mode===state.mode){
+         const mission=missionStudy&&!assignment?completeIslandMission(refillIslandEnergy(active),missionStudy.id,result):null;
+         if(mission)commitMaterialOnly(mission);else earnEnergy();
+       }
        onAnswerResult?.(result);
      }}/>}
  </section>;

@@ -306,6 +306,22 @@ try{
   await leave();await page.reload({waitUntil:'commit'});await enter();await open();
   assert.equal(await readBoard(),all,'five subjects survive returning through the launcher');
   await checkCompleted(complete);
+  if(process.env.ISLAND_MISSION_ENTRY_PROOF==='1'){
+   const missions=page.locator('[data-island-missions]'),mission=missions.locator('[data-island-mission=harvest]');
+   await hit(missions.locator('summary'));await hit(mission.getByRole('button'));
+   const picker=page.locator('[data-island-mission-picker]');
+   await picker.waitFor();
+   await hit(picker.getByRole('button',{name:s.subject,exact:true}));
+   await hit(picker.getByRole('button',{name:s.unit}).first());
+   await hit(picker.getByRole('button',{name:s.start}));
+   const study=page.locator('[data-island-study]');
+   await study.waitFor();
+   await hit(study.locator('header button'));
+   await study.waitFor({state:'detached'});
+   assert.deepEqual(await snapshot(),original,'leaving an unanswered mission cannot grant rewards or alter the island');
+   if(shots)await page.screenshot({path:join(shots,'island-mission-entry-'+s.lang+'.png')});
+   console.log('PASS optional mission opens real question bank and cancels without mutation',s.lang);
+  }
   await leave();
   assert.deepEqual(await snapshot(),original);
   assert.deepEqual(errors,[]);
