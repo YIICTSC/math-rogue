@@ -224,6 +224,7 @@ body:has(.code-lab-modal-open) :is(.blocklyWidgetDiv,.blocklyDropDownDiv,.blockl
 
 /* The native modal keeps Blockly and game controls inert while choosing. */
 .code-lab .code-lab-chat-ready {
+  box-sizing: border-box;
   position: fixed;
   inset: 0;
   margin: auto;

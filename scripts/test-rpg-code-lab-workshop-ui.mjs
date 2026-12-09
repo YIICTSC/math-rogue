@@ -75,7 +75,7 @@ try{
   console.log("PASS tray tap inserts a single block");
   assert.equal(await editor.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
   await btn(phone,'JavaScript').tap();
-  await phone.getByLabel('JavaScript',{exact:true}).fill('lab.summon();\nlab.moveDirection("forward", 2);');
+  await phone.getByLabel('JavaScript',{exact:true}).fill('lab.summon();\nlab.moveDirection("forward", 1);');
   await btn(phone,'ブロックに変換').tap();
   await btn(phone,'実行').tap();
   const complete=phone.getByRole('dialog',{name:'教材クリア！',exact:true});
