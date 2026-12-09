@@ -28,3 +28,9 @@
 
 - 通信と保存: `node scripts/test-gakuro-island-shared-garden-service.mjs`。未承認の操作、再送、競合、保存不成立、4クライアントの同期、再起動復旧を確認。
 - 実ゲームの2画面: `ISLAND_SHARED_GARDEN_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`。控えと表示名には試験データのみを使う。
+
+## 閉じたネットワーク試験の接続資格
+
+独立した試験用リスナーは、設定した一つのHTTPSオリジンと、テスト用に発行した期限付きの署名済み参加資格を両方要求する。資格はURLや島セーブに入れず、接続後に認証する。再接続には同じ試験参加者とセッションの証明が必要。練習畑の復元にはそのホストの資格と控えが必要で、別参加者では復元できない。通常のオンラインサーバーには登録していない。一般アカウントや教員本人確認の代わりにはならない。
+
+`node scripts/test-gakuro-island-visit-trial-stage.mjs` はローカルの一時証明書と信頼先を指定したTLS経由で認証、招待、再接続、復元を検証する（テスト用OpenSSLが必要）。外部回線、デプロイ先、学校ネットワークでの接続は未検証。

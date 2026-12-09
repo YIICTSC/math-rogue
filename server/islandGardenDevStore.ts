@@ -5,8 +5,9 @@ import {emptyGarden,GARDEN_ID,GARDEN_PROOF,readGardenState,type GardenState} fro
 import {readIslandVisitWire,visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import type {IslandVisitPreview} from '../src/mini-games/gakuro-island/islandVisitPreview';
 
-type Saved={v:1;proofHash:string;map:IslandVisitPreview;state:GardenState};
+type Saved={v:1;proofHash:string;ownerHash?:string;map:IslandVisitPreview;state:GardenState};
 const digest=(secret:string)=>createHash('sha256').update(secret).digest('hex');
+const ownerDigest=(s:string|undefined)=>s===undefined?undefined:digest('learning-rogue:island-test-owner:'+s);
 export type IslandGardenDevStore=ReturnType<typeof createIslandGardenDevStore>;
 
 /** Single-process, isolated development store. Not the player's save, nor school persistence. */
@@ -20,8 +21,9 @@ export function createIslandGardenDevStore(directory:string){
    const stat=lstatSync(file(id));if(!stat.isFile()||stat.size>48_000)return null;
    const raw=visitRecord(JSON.parse(readFileSync(file(id),'utf8')));
    if(!raw||raw.v!==1||typeof raw.proofHash!=='string'||!/^[a-f0-9]{64}$/.test(raw.proofHash))return null;
+   if(raw.ownerHash!==undefined&&(typeof raw.ownerHash!=='string'||!/^[a-f0-9]{64}$/.test(raw.ownerHash)))return null;
    const map=readIslandVisitWire(raw.map),state=readGardenState(raw.state);
-   return map&&state?{v:1,proofHash:raw.proofHash,map,state}:null;
+   return map&&state?{v:1,proofHash:raw.proofHash,ownerHash:raw.ownerHash as string|undefined,map,state}:null;
   }catch{return null;}
  }
  function write(id:string,value:Saved){
@@ -36,19 +38,19 @@ export function createIslandGardenDevStore(directory:string){
   }
  }
  return {
-  create(map:IslandVisitPreview){
+  create(map:IslandVisitPreview,owner?:string){
    try{
     if(readdirSync(dir).filter(f=>/^[a-f0-9]{32}\.json$/.test(f)).length>=48)return null;
     let id:string;do{id=randomBytes(16).toString('hex');}while(lstatSync(file(id),{throwIfNoEntry:false}));
     const secret=randomBytes(32).toString('base64url'),state=emptyGarden();
-    if(!write(id,{v:1,proofHash:digest(secret),map,state}))return null;
+    if(!write(id,{v:1,proofHash:digest(secret),ownerHash:ownerDigest(owner),map,state}))return null;
     return {id,state,proof:id+'.'+secret};
    }catch{return null;}
   },
-  recover(proof:string){
+  recover(proof:string,owner?:string){
    if(!GARDEN_PROOF.test(proof))return null;
    const [id,secret]=proof.split('.'),saved=read(id);
-   if(!saved||!timingSafeEqual(Buffer.from(saved.proofHash,'hex'),Buffer.from(digest(secret),'hex')))return null;
+   if(!saved||saved.ownerHash!==ownerDigest(owner)||!timingSafeEqual(Buffer.from(saved.proofHash,'hex'),Buffer.from(digest(secret),'hex')))return null;
    return {id,state:saved.state,map:saved.map};
   },
   commit(id:string,expected:number,state:GardenState){
