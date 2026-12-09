@@ -56,7 +56,10 @@ try{
  async function open(lang,viewport){
   const en=lang==='en',touch=en, c=await b.newContext({viewport,hasTouch:touch,locale:en?"en-US":"ja-JP",timezoneId:"Asia/Tokyo"});
   await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-  const p=await c.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
+  const p=await c.newPage();
+  // Keep the autonomous day/minute save from racing the whole-save assertion.
+  await p.clock.setFixedTime(new Date('2026-07-01T11:00:00+09:00'));
+  p.setDefaultTimeout(30000);p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
   p.on('response',r=>{if(r.status()>=500)console.error(r.status(),r.url());});
   await p.addInitScript(endpoint=>{
    const Base=window.WebSocket;window.visitSockets=[];
@@ -69,7 +72,7 @@ try{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),s=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
    const base=e.createIsland({mode:'real',seed:'ribbon-river',name:en?'Guest test island':'ひなた島',playerName:en?'Guest fixture':'ホストのみ'},Date.now());
    const tile=s.islandFieldStations(e.getIslandForState(base)).find(x=>x.id==='board');
-   localStorage.setItem(key,e.writeIslandSave({...base,position:{x:tile.x,z:tile.z},coins:en?33:91}));localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
+   localStorage.setItem(key,e.writeIslandSave({...base,position:{x:tile.x,z:tile.z},seasonalPickups:{day:1,collected:[]},coins:en?33:91}));localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
   },{key,en});
   await hit(card);
   const chooser=p.locator('[data-island-problem-entry]');
