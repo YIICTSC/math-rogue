@@ -1,6 +1,7 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {answerIslandLearningBoard,islandLearningBoardKey,ISLAND_LEARNING_QUESTIONS,ISLAND_LEARNING_TOPICS,loadIslandLearningBoard,
  type IslandLearningIdentity,type IslandLearningTopic,type LearningBoardAnswerResult} from './islandLearningBoardData';
+import {IslandBoardDesign} from './IslandBoardDesign';
 import './islandLearningBoard.css';
 
 type Props={identity:IslandLearningIdentity;lang:0|1|2;visual?:ReactNode;onClose?:()=>void};
@@ -48,6 +49,7 @@ function LearningBoardBody({identity,lang,visual,onClose}:Props){
    'Try five questions about island life. Correct answers are recorded only on this island. To recharge energy, use Study outside this board.',
    'しまの くらしに ちなんだ 5もん。せいかいは この しまだけに のこるよ。エネルギーを もどすには、そとの「もんだい」ボタンを つかってね。')}</p>
   {visual&&<div className="island-learning-visual">{visual}</div>}
+  <IslandBoardDesign identity={identity} lang={lang}/>
   <div role="group" className="island-learning-topics" aria-label={L('教科','Subjects','きょうか')}>
    {ISLAND_LEARNING_TOPICS.map(t=><button type="button" key={t} data-island-learning-topic={t}
     data-island-learning-complete={progress.completed.includes(t)} aria-pressed={topic===t} onClick={()=>choose(t)}>
