@@ -44,6 +44,7 @@ export const ISLAND_FACILITY_VISUAL={
  'facility-post':{color:'#db795b',wall:'#f7d9b6',trim:'#9b4c45',symbol:'✉',name:['島の郵便局','Island post office','しまの ゆうびんきょく']},
  'facility-sky':{color:'#54638b',wall:'#c9d6df',trim:'#394e75',symbol:'☾',name:['月あかり天文台','Moonlight Observatory','つきあかり てんもんだい']},
  'facility-library':{color:'#597d91',wall:'#e6dbc2',trim:'#345765',symbol:'▤',name:['潮風図書館','Sea Breeze Library','しおかぜ としょかん']},
+ 'facility-clinic':{color:'#88aca1',wall:'#f6f0df',trim:'#2d796e',symbol:'✚',name:['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ']},
  'facility-cafe':{color:'#6b8d65',wall:'#f1e0c0',trim:'#4f6749',symbol:'☕',name:['こもれび喫茶','Sunbeam Café','こもれび きっさ']},
 } as const;
 export function islandFacilityVisual(id:string){

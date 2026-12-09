@@ -37,7 +37,7 @@ export function constructionParcel(n:number,width:number,axis:number){
 const tiers=[
  ['facility-park','facility-post','facility-greenhouse','facility-cafe','facility-seed-shop','facility-town-hall'],
  ['facility-furniture','facility-grocery','facility-bank','facility-library','facility-supermarket','facility-clothes'],
- ['facility-bakery','facility-lunch','facility-tailor','facility-school','facility-gym','facility-camp','facility-hot-spring','facility-salon'],
+ ['facility-bakery','facility-lunch','facility-tailor','facility-school','facility-gym','facility-camp','facility-hot-spring','facility-salon','facility-clinic'],
  ['facility-sky','facility-wind-hall','facility-cinema','facility-weather-lab','facility-airport','facility-fair','facility-resort'],
 ] as const;
 export function facilityTier(id:IslandFacilityId){return tiers.findIndex(ids=>ids.some(f=>f===id))+1;}

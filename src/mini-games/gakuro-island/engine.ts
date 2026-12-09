@@ -399,6 +399,7 @@ export function islandPathTileIssue(world:IslandWorld,p:IslandPoint):'invalid-ti
 }
 
 export const ISLAND_FACILITY_NAMES={
+  'facility-clinic':['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ'],
   'facility-museum':['島の博物館','Island Museum','しまの はくぶつかん'],
   'facility-greenhouse':['島の温室','Island Greenhouse','しまの おんしつ'],
   'facility-bakery':['朝やけパン工房','Sunrise Bakehouse','あさやけ パンこうぼう'],
