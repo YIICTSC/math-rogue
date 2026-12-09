@@ -18,6 +18,7 @@ const names:Record<CreateActionId,[string,string,string]>={
   naturalRecovery:['自然回復','Natural healing','しぜんかいふく'],respawn:['リスポーン','Respawn','ふっかつ'],
   learning:['学習問題の利用','Learning questions','もんだいを とく'],
 };
+const betaActions=new Set<CreateActionId>(['blockPlace','blockBreak','itemGather']);
 const genres:Record<typeof CREATE_PROJECT_GENRES[number],[string,string,string]>={
   build:['建築','Building','けんちく'],race:['競争','Race','きょうそう'],survival:['サバイバル','Survival','サバイバル'],
   arena:['対戦','Arena','たいせん'],team:['チーム戦','Team play','チームせん'],cooperative:['協力','Co-op','きょうりょく'],
@@ -46,9 +47,9 @@ export default function ProjectFoundationPanel({initial,languageMode,onSave,onBa
     if(!next){setMessage('invalid');return;}
     setMessage(onSave(next)?'saved':'write');
   };
-  return <section className="create-foundation" aria-label={L('ゲーム設定（開発版）','Game settings (development)','ゲームせってい（かいはつばん）')}>
+  return <section className="create-foundation" aria-label={L('ゲーム設定（β）','Game settings (beta)','ゲームせってい（ベータ）')}>
     <header><button type="button" onClick={onBack}>{L('戻る','Back','もどる')}</button><h1>{L('ゲーム設定','Game settings','ゲームせってい')}</h1>
-    <p>{L('開発版：設定の編集と保存を確認できます。未検証のルールではまだ遊べません。','Development build: edit and save rules. Gameplay with unverified rules is not enabled.','かいはつばん：ルールを ほぞんできます。まだ あそぶ ことは できません。')}</p></header>
+    <p>{L('β版で試せる行動は、建築・破壊・採取です。試運転は保存してから開けます。','This beta allows building, breaking and gathering. Save to unlock local test play.','ベータばんでは、つくる・こわす・あつめる が ためせます。ほぞんしてから あそべます。')}</p></header>
     <form onSubmit={save}>
       <fieldset><legend>{L('基本情報','Basics','きほん')}</legend>
         <label>{L('ゲーム名','Game title','ゲームの なまえ')}<input value={metadata.title} maxLength={48} required onChange={e=>{setMessage('idle');setMetadata({...metadata,title:e.currentTarget.value});}}/></label>
@@ -59,7 +60,7 @@ export default function ProjectFoundationPanel({initial,languageMode,onSave,onBa
         <label>{L('最大参加人数','Capacity','さんか さいだいにんずう')}<input type="number" value={metadata.maxPlayers||''} min={metadata.minPlayers||1} max={40} required onChange={e=>{setMessage('idle');setMetadata({...metadata,maxPlayers:+e.currentTarget.value});}}/></label>
       </fieldset>
       <fieldset className="create-foundation-actions"><legend>{L('許可する行動・効果','Actions and effects','できる こうどう')}</legend>
-        {CREATE_ACTION_IDS.map(id=><label key={id}><input type="checkbox" checked={a[id]} disabled={(id==='friendlyFire'&&!a.playerCombat)||(id==='doubleJump'&&!a.jump)} onChange={e=>toggle(id,e.currentTarget.checked)}/>{L(...names[id])}</label>)}
+        {CREATE_ACTION_IDS.map(id=><label key={id}><input type="checkbox" checked={a[id]} disabled={!betaActions.has(id)&&!a[id]} onChange={e=>toggle(id,e.currentTarget.checked)}/>{L(...names[id])}</label>)}
         {a.playerCombat&&<label>{L('対戦方式','Combat mode','たいせんの ルール')}<select value={combat} onChange={e=>setCombat(e.currentTarget.value as typeof combat)}><option value="pvp">{L('対戦','Player combat','たいせん')}</option><option value="last-standing">{L('最後の1人まで','Last player standing','さいごの ひとりまで')}</option></select></label>}
       </fieldset>
       <div className="create-foundation-footer"><button type="submit">{L('変更を保存','Save settings','へんこうを ほぞん')}</button>

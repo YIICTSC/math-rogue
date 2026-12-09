@@ -1,3 +1,4 @@
+import {createLocalProjectTrial,type ProjectTrial} from './createMode2/projectTrial';
 import ProjectFoundationPanel from './createMode2/ProjectFoundationPanel';
 import {importLegacyCreativeProject,type CreateProjectDefinition} from './createMode2/projectDefinition';
 import {listCreateProjects,saveCreateProject} from './createMode2/projectStorage';
@@ -22,6 +23,7 @@ import { readWorldSave, type RpgWorldSave } from './worldSave';
 import {pendingEarthTravel} from './earthWorld/regionTravel';
 import type {EarthDraft} from './earthWorld/atlas';
 
+const ProjectTrialPanel=lazy(()=>import('./createMode2/ProjectTrialPanel'));
 const EarthWorldMenu=lazy(()=>import('./earthWorld/EarthWorldMenu'));
 
 type Props = {
@@ -43,6 +45,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
   const [scenarioEditor,setScenarioEditor]=useState<Extract<ReturnType<typeof readCreativeScenarioSource>,{code:'ready'}>|null>(null);
   const [myGames,setMyGames]=useState(false);
   const [foundationLibrary,setFoundationLibrary]=useState(false);
+  const [foundationTrial,setFoundationTrial]=useState<{title:string;trial:ProjectTrial}>();
   const [foundationEditor,setFoundationEditor]=useState<{definition:CreateProjectDefinition;id?:string;revision?:number}>();
 
   const [projectToDelete,setProjectToDelete]=useState<string>();
@@ -81,31 +84,53 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     else setWorkshopStatus(L('保存データを更新できませんでした。','Could not update the saved games.','ほぞんデータを かえられませんでした。'));
     return result.ok;
   };
+  const startFoundationTrial=(definition:CreateProjectDefinition)=>{
+    const result=createLocalProjectTrial(definition);
+    if(result.ok===true){setWorkshopStatus('');setFoundationTrial({title:definition.metadata.title,trial:result.value});}
+    else setWorkshopStatus(result.reason==='unsupported'
+      ?L('この設定は試運転βに未対応です。1人で開始できる建築の設定にしてください。','This trial beta supports only single-player building rules.','この ルールは まだ ためせません。ひとりで はじめる けんちくに してね。')
+      :L('開始できませんでした。元ワールドは変更していません。','Could not start. The original world is unchanged.','はじめられませんでした。もとの ワールドは かわりません。'));
+  };
+  const startFoundationSample=()=>{
+    const definition=importLegacyCreativeProject({
+      version:1,world:{seed:523,start:{x:15.5,y:2,z:12.5},edits:[{x:16,y:2,z:12,block:'stone'}]},
+      rules:{materials:'starter',startingItems:[{item:'plank',quantity:8}],allowFlight:false,allowBuild:true,allowBreak:true,goal:null,combat:'off'},
+    },L('はじめての建築','First build','はじめての けんちく'));
+    if(!definition)return;
+    setWorkshopStatus('');
+    setFoundationEditor({definition:{...definition,actionPolicy:{...definition.actionPolicy,actions:{...definition.actionPolicy.actions,itemGather:true}}}});
+  };
   const startFoundationImport=async()=>{
     try{
       const source=readCreativeScenarioSource(await readWorldSave('creative'));
       const definition=source.code==='ready'?importLegacyCreativeProject({
         version:1,world:source.world,rules:{materials:'gather',allowFlight:false,goal:null,combat:'off'},
       },source.name):null;
-      if(definition){setFoundationEditor({definition});setWorkshopStatus('');return;}
+      if(definition){setFoundationEditor({definition:{...definition,actionPolicy:{...definition.actionPolicy,actions:{...definition.actionPolicy.actions,itemGather:true}}}});setWorkshopStatus('');return;}
     }catch{/* do not modify the source on read error */}
     setWorkshopStatus(L('自由クリエイトの保存を取り込めませんでした。','The Free Create save could not be imported.','じゆうクリエイトの ほぞんを うつせませんでした。'));
   };
-  if(debugEnabled&&workshop&&foundationEditor)return <ProjectFoundationPanel languageMode={languageMode} initial={foundationEditor.definition}
+  if(workshop&&foundationTrial)return <Suspense fallback={<p role="status">{L('試運転を準備中…','Preparing trial…','じゅんびちゅう…')}</p>}>
+     <ProjectTrialPanel title={foundationTrial.title} trial={foundationTrial.trial} languageMode={languageMode}
+       onBack={()=>{setFoundationTrial(undefined);setFoundationLibrary(true);}}/>
+  </Suspense>;
+  if(workshop&&foundationEditor)return <ProjectFoundationPanel languageMode={languageMode} initial={foundationEditor.definition}
       onBack={()=>{setFoundationEditor(undefined);setFoundationLibrary(true);}}
       onSave={definition=>{
         const saved=saveCreateProject({id:foundationEditor.id,definition,expectedRevision:foundationEditor.revision});
         if(saved.ok)setFoundationEditor({id:saved.value.id,definition:saved.value.definition,revision:saved.value.revision});
         return saved.ok;
       }}/>;
-  if(debugEnabled&&workshop&&foundationLibrary)return <section className="creative-scenario-setup" aria-label={L('制作プロジェクト','Author projects','せいさく プロジェクト')}>
+  if(workshop&&foundationLibrary)return <section className="creative-scenario-setup" aria-label={L('制作プロジェクト','Author projects','せいさく プロジェクト')}>
     <div className="creative-scenario-header">
       <button onClick={()=>{setFoundationLibrary(false);setWorkshopStatus('');}}>{L('クリエイトモードへ','Back to Create Mode','クリエイトモードへ')}</button>
-      <h1>{L('制作プロジェクト（開発版）','Author projects (development)','せいさく プロジェクト（かいはつばん）')}</h1>
+      <h1>{L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）')}</h1>
+      <p>{L('このβ版は、1人で建築と採取を試せます。公開ルームや勝敗ルールは準備中です。','Try building and gathering on your own. Public rooms and match rules are not yet available here.','ひとりで けんちくと さいしゅを ためせます。みんなで あそぶ へやは じゅんびちゅうです。')}</p>
+      <button onClick={startFoundationSample}>{L('建築サンプルから作る','Use the building sample','けんちくの みほんから つくる')}</button>
       <button disabled={!creative||creativeLoading} onClick={()=>void startFoundationImport()}>{L('保存済みワールドをコピー','Copy a saved world','ほぞんした ワールドを うつす')}</button>
       {!foundationProjects?.ok?<p role="alert">{L('プロジェクトを読み込めませんでした。','Could not load projects.','プロジェクトを よみこめませんでした。')}</p>:
         <ul className="creative-projects">{foundationProjects.value.map(project=><li className="creative-scenario-source" key={project.id}><strong>{project.definition.metadata.title}</strong>
-          <button onClick={()=>{setWorkshopStatus('');setFoundationEditor(project);}}>{L('設定を開く','Open settings','せっていを ひらく')}</button></li>)}</ul>}
+          <button onClick={()=>{setWorkshopStatus('');setFoundationEditor(project);}}>{L('設定を開く','Open settings','せっていを ひらく')}</button><button onClick={()=>startFoundationTrial(project.definition)}>{L('試運転','Test play','ためして あそぶ')}</button></li>)}</ul>}
       {workshopStatus&&<p role="status">{workshopStatus}</p>}
     </div>
   </section>;
@@ -135,7 +160,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
     <GameTitleScreen kind="rpg" title={workshopTitle} subtitle={subtitle}
       languageMode={languageMode} backLabel={L('RPGタイトルへ','RPG title','RPGタイトルへ')} onClose={()=>{setWorkshop(false);setWorkshopStatus('');}}
       backdrop={<img src={assetUrl('sprites/rpg/title/frontier.webp')} alt=""/>}
-      actions={[...(creative?[
+      actions={[{label:L('ゲームをつくる（β）','Create a game (beta)','ゲームを つくる（ベータ）'),onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}},...(creative?[
         {label:L('再開','Resume','さいかい'),disabled:creativeLoading,onClick:()=>{
           setCreativeLoading(true);
           void readWorldSave('creative').then(value=>{
@@ -155,7 +180,7 @@ export default function RpgTitle({languageMode,onNew,onContinue,onNewLocal,onClo
             else if(result.code==='invalid-edits')setWorkshopStatus(L('建築データの形式や量が、今の開発版の取り込み範囲外です。元の保存は変わりません。','This development build cannot import these edits. The original save was not changed.','この ワールドの たてものは まだ うつせません。もとの ほぞんは かわりません。'));
             else setWorkshopStatus(L('このワールドは取り込めません。自由クリエイトの保存データを選んでください。','Choose a supported Free Create save.','じゆうクリエイトの ほぞんデータを えらんでください。'));
           }).catch(()=>setWorkshopStatus(L('保存データを開けませんでした。','Could not open the saved world.','ほぞんデータを ひらけませんでした。')));
-        }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}},{label:L('制作プロジェクト（開発版）','Author projects (development)','せいさく プロジェクト（かいはつばん）'),onClick:()=>{setWorkshopStatus('');setFoundationLibrary(true);}}]:[]),
+        }},{label:L('マイゲーム','My Games','マイゲーム'),onClick:()=>{setWorkshopStatus('');setMyGames(true);}}]:[]),
         {label:L('オンラインの部屋を作る','Create an online room','オンラインのへやをつくる'),onClick:()=>onNew('creative-online')},
         {label:L('招待に参加する','Join with an invite','しょうたいにさんかする'),onClick:()=>onNew('join')},
       ]}>

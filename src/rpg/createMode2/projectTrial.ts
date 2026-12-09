@@ -5,7 +5,7 @@ import {createProjectActionAllowed} from './actionGuard';
 import {parseCreateProjectDefinition} from './projectDefinition';
 
 const implemented=new Set<CreateActionId>([
-  'flight','dash','jump','blockPlace','blockBreak','itemGather','itemCraft','itemUse','itemTransfer','vehicleUse',
+  'blockPlace','blockBreak','itemGather',
 ]);
 type TrialError='invalid'|'unsupported'|'spawn';
 export type ProjectTrial = Readonly<{
