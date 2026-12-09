@@ -1,0 +1,86 @@
+name: Island Phase 5 release rehearsal
+on:
+  push:
+    branches: [codex/island-phase5-release-verify]
+permissions:
+  contents: read
+jobs:
+  island-phase5:
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, combined, event, travel, resort, design, workshop]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/protagonists
+            public/models/gakuro-island
+            public/sprites/mini-game-titles
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Verify ${{ matrix.suite }}
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          set -euo pipefail
+          export QA_OUTPUT="$RUNNER_TEMP/island-phase5/$SUITE"
+          mkdir -p "$QA_OUTPUT"
+          case "$SUITE" in
+            logic)
+              pnpm exec tsc -p tsconfig.typecheck.json --noEmit
+              for t in phase5-festivals studio studio-photo vacation-photo studio-avatar vacation-villas hotel creative-studio my-design-hd home-design-surfaces board-design wearable-design workshop-coedit workshop-atmosphere; do
+                node "scripts/test-gakuro-island-$t.mjs"
+              done
+              node scripts/test-island-voyage-specialties.mjs
+              ;;
+            combined)
+              ISLAND_P5_COMBINED_SHOTS="$QA_OUTPUT" node scripts/test-gakuro-island-p5-combined-browser.mjs
+              ;;
+            event)
+              QA_OUTPUT="$QA_OUTPUT/summer" FESTIVAL_CASE=ja node scripts/test-gakuro-island-phase5-summer-harbor-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/daily" FESTIVAL_CASE=ja node scripts/test-gakuro-island-phase5-community-browser.mjs
+              ;;
+            travel)
+              QA_OUTPUT="$QA_OUTPUT/pc" VOYAGE_TEST_3D=1 node scripts/test-island-voyage-specialties-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/touch" node scripts/test-island-voyage-specialties-browser.mjs
+              ;;
+            resort)
+              QA_OUTPUT="$QA_OUTPUT/park" node scripts/test-gakuro-island-hotel-sightseeing-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/cafe" node scripts/test-gakuro-island-hotel-cafe-browser.mjs
+              ;;
+            design)
+              QA_OUTPUT="$QA_OUTPUT/villas" VILLA_SCREEN=1 node scripts/test-gakuro-island-vacation-villas-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/comparison" node scripts/test-gakuro-island-studio-photo-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/environment" node scripts/test-gakuro-island-studio-environment-browser.mjs
+              QA_OUTPUT="$QA_OUTPUT/hero" node scripts/test-gakuro-island-studio-avatar-browser.mjs
+              ;;
+            workshop)
+              node scripts/test-gakuro-island-workshop-atmosphere-browser.mjs
+              ;;
+          esac
+      - if: always() && matrix.suite != 'logic'
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase5-${{ matrix.suite }}-screens
+          path: ${{ runner.temp }}/island-phase5/${{ matrix.suite }}/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
