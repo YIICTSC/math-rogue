@@ -2490,7 +2490,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const guideModel=stillKnown??FOSSIL_IDS.find(id=>Boolean(state?.fossilLog[id]));
  const pendingGeology=state&&!cast&&!dive&&!panel?geologyFieldChoices(state)[0]:undefined;
  const insect=state&&!cast&&!dive?nearbyInsect(state,2):null;
- visitorActionBlocked.current=!state||!visitorRoute||visitorPresentation.current.paused||Boolean(
+ visitorActionBlocked.current=!state||!visitorKey||visitorPresentation.current.paused||Boolean(
    nearbySeasonal||nearbyDig||insect&&insect.distance<=1||nearbyResident||canEnterHome||canOpenMail||besideLearningBoard||nearSailingDock||
    world.entities.some(entity=>residentDistance(entity,state.position)<=1)||
    lodgeView&&isLodgeConstructionEntrance(lodgeView,state.position));
