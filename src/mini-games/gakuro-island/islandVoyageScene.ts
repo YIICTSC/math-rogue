@@ -40,6 +40,37 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
   const mark=mesh(scene,1,'#ffedb4',s.approach.x,.014,s.approach.z,.42,.022,.42);
   return {id:s.id,collectible,mark};
  });
+ const specimen=map.specialty;
+ const specialtyMesh=specimen?new T.Group():undefined;
+ if(specimen&&specialtyMesh){
+  specialtyMesh.name=specimen.id;specialtyMesh.position.set(specimen.at.x,0,specimen.at.z);scene.add(specialtyMesh);
+  const add=(f:number,hue:string,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(specialtyMesh,f,hue,x,y,z,w,h,d);
+  add(1,'#ecd199',0,.045,0,.76,.09,.68);
+  switch(specimen.kind){
+   case 'apple':
+    add(1,'#e4b64c',0,.22,0,.39,.34,.40);add(0,'#806344',0,.414,0,.035,.103,.045);add(1,'#619070',.08,.41,.017,.17,.055,.093);
+    break;
+   case 'wing':
+    add(1,'#a36e4d',0,.12,0,.26,.15,.55);add(1,'#bb9268',0,.17,.201,.24,.12,.24);
+    for(const z of [-.08,.05,.18])for(const x of [-.155,.155])add(0,'#714942',x,.096,z,.08,.035,.035);
+    add(0,'#f2c284',0,.19,-.045,.028,.026,.32);
+    break;
+   case 'pollen':
+    add(0,'#637c51',-.03,.20,.016,.039,.37,.04).rotation.z=-.54;
+    for(const [x,y,z] of [[.09,.4,.011],[-.13,.238,.05],[.03,.30,-.12]]){
+     for(let k=0;k<5;k++)add(1,'#e79bb0',x+.065*Math.cos(k*1.2566),y,z+.065*Math.sin(k*1.2566),.10,.051,.10);
+     add(1,'#f6df8a',x,y+.025,z,.091,.045,.089);
+    }
+    break;
+   case 'mineral':
+    add(3,'#9aafbb',-.06,.13,.02,.47,.31,.33);add(3,'#e1e4db',.08,.23,-.02,.49,.15,.32);add(3,'#93c4d5',.12,.31,.03,.28,.085,.28);
+    break;
+   case 'mushroom':
+    add(0,'#765344',0,.16,0,.45,.25,.46);add(0,'#f4e1a8',0,.292,0,.48,.035,.46);
+    for(let k=0;k<10;k++){const a=k*.628;add(1,'#a95f49',Math.cos(a)*.11,.322,Math.sin(a)*.11,.08,.024,.067);}
+    break;
+  }
+ }
  const fieldMarks=map.landmarks.map(m=>{
   const g=new T.Group();g.name='voyage-landmark:'+m.id;g.position.set(m.at.x,.018,m.at.z);scene.add(g);
   const add=(f:number,color:string,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(g,f,color,x,y,z,w,h,d);
@@ -129,6 +160,7 @@ export function createVoyageScene(host:HTMLDivElement,initial:Frame,avatar:unkno
  const update=({trip,actors,hour}:Frame)=>{
   token.position.set(trip.position.x,.05,trip.position.z);
   const band=voyageBand(hour);sun.intensity=band==='night'?.65:band==='dusk'?1.4:2.4;sky.intensity=band==='night'?.9:1.68;
+  if(specimen&&specialtyMesh)specialtyMesh.visible=!trip.picked.includes(specimen.id);
   for(const m of fieldMarks)m.ink.visible=!trip.inspected?.includes(m.id);
   for(const el of pickups)el.mark.visible=el.collectible.visible=!trip.picked.includes(el.id);
   for(const group of actorMeshes.values())group.visible=false;
