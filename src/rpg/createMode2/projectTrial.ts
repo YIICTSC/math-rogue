@@ -10,6 +10,8 @@ const implemented=new Set<CreateActionId>([
 type TrialError='invalid'|'unsupported'|'spawn';
 export type ProjectTrial = Readonly<{
   world:World;
+  canPlace:boolean;
+  canGather:boolean;
   submit:(action:Action,now?:number)=>boolean;
 }>;
 /** Local test on a separate world. Deliberately not a network admission surface. */
@@ -33,5 +35,6 @@ export function createLocalProjectTrial(input:unknown,now=Date.now()):
     if(!p||!createProjectActionAllowed(definition.actionPolicy,action,{flying:!!p.creativeFlight,jumping:!!p.position3D?.vy}))return false;
     return applyAction(world,id,action,stamp);
   };
-  return {ok:true,value:Object.freeze({world,submit})};
+  const {blockPlace,blockBreak,itemGather}=definition.actionPolicy.actions;
+  return {ok:true,value:Object.freeze({world,submit,canPlace:blockPlace,canGather:blockBreak&&itemGather})};
 }

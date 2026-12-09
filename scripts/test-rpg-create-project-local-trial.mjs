@@ -8,13 +8,13 @@ try {
    rules:{materials:'gather',allowFlight:false,goal:null,combat:'off'}};
  const doc=convert(base,'実験用ワールド');assert(doc);
  const raw=JSON.stringify(doc);const now=10000;
- const blocked=trial(doc,now);assert(blocked.ok);
+ const blocked=trial(doc,now);assert(blocked.ok);assert.equal(blocked.value.canGather,false);
  const breakOne={type:'voxel-break',x:16,y:2,z:12};
  const fly={type:'voxel-creative-flight'};
  assert.equal(blocked.value.submit(breakOne,now+300),false);
  assert.equal(blocked.value.submit(fly,now+300),false);
  const open={...doc,actionPolicy:{version:1,actions:{...doc.actionPolicy.actions,itemGather:true}}};
- const first=trial(open,now),again=trial(open,now);assert(first.ok&&again.ok);
+ const first=trial(open,now),again=trial(open,now);assert(first.ok&&again.ok);assert.equal(first.value.canGather,true);
  assert.equal(first.value.submit(breakOne,now+300),true);
  assert.equal(first.value.world.voxels.edits['16,2,12'],null);
  assert.equal(again.value.world.voxels.edits['16,2,12'],'stone');

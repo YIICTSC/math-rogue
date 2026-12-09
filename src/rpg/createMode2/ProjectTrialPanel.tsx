@@ -32,6 +32,9 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack}:TrialPanelPr
   const [chosen,setChosen]=useState<Block>('plank');
   const [status,setStatus]=useState<'idle'|'gathered'|'placed'|'blocked'>('idle');
   const [,render]=useState(0);
+  const [editCooling,setEditCooling]=useState(false);
+  const editTimer=useRef<number>();
+  useEffect(()=>()=>window.clearTimeout(editTimer.current),[]);
   const keysDown=useRef(new Map<string,Direction>());
   const pointer=useRef<Direction|null>(null);
   const tickCallback=useRef<()=>void>(()=>{});
@@ -79,9 +82,10 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack}:TrialPanelPr
   const bag=player.life?.bag??{};
   const available=infinite?favorites:CATALOG_BLOCKS.filter(block=>(bag[block]??0)>0);
   const selected=available.includes(chosen)?chosen:available[0];
-  const allowPlace=rules?.allowBuild!==false;
-  const allowBreak=rules?.allowBreak!==false;
+  const allowPlace=trial.canPlace;
+  const allowBreak=trial.canGather;
   function edit(type:'voxel-break'|'voxel-place'){
+    if(editCooling)return;
     if(type==='voxel-place'&&(!selected||occupied||!allowPlace))return;
     if(type==='voxel-break'&&(!mine||!allowBreak))return;
     const from=world.voxels?.revision;
@@ -89,6 +93,11 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack}:TrialPanelPr
       {type,x:target.x,y:lower,z:target.z}:
       {type,x:target.x,y,z:target.z,block:selected});
     const changed=accepted&&from!==world.voxels?.revision;
+    if(changed){
+      setEditCooling(true);
+      window.clearTimeout(editTimer.current);
+      editTimer.current=window.setTimeout(()=>setEditCooling(false),250);
+    }
     setStatus(changed?(type==='voxel-break'?'gathered':'placed'):'blocked');
     render(v=>v+1);
   }
@@ -140,8 +149,8 @@ export function ProjectTrialPanel({trial,languageMode,title,onBack}:TrialPanelPr
           <label>{text('材料','Material','ざいりょう')} <select aria-label={text('材料','Material','ざいりょう')} value={selected??''} onChange={e=>setChosen(e.target.value as Block)} disabled={!available.length}>
             {!available.length?<option value="">{text('材料なし','No materials','ざいりょうなし')}</option>:available.map(block=><option key={block} value={block}>{sandboxItemName(block,languageMode)}{infinite?' · ∞':' · '+bag[block]}</option>)}
           </select></label>
-          <button type="button" onClick={()=>edit('voxel-break')} disabled={!allowBreak||!mine||!Number.isFinite(miningCost(mine,player,world))}>{text('採る','Gather','とる')}</button>
-          <button type="button" onClick={()=>edit('voxel-place')} disabled={!allowPlace||!selected||!!occupied}>{text('置く','Place','おく')}</button>
+          <button type="button" onClick={()=>edit('voxel-break')} disabled={editCooling||!allowBreak||!mine||!Number.isFinite(miningCost(mine,player,world))}>{text('採る','Gather','とる')}</button>
+          <button type="button" onClick={()=>edit('voxel-place')} disabled={editCooling||!allowPlace||!selected||!!occupied}>{text('置く','Place','おく')}</button>
         </div>
         <p role="status">{status==='gathered'?text('ブロックを採りました。','Block gathered.','ブロックを とりました。'):status==='placed'?text('ブロックを置きました。','Block placed.','ブロックを おきました。'):status==='blocked'?text('ここではできません。場所か材料を変えてください。','That action is blocked. Try another spot or material.','ここでは できません。ばしょか ざいりょうを かえてください。'):text('隣のマスが操作対象です。','Edits target an adjacent tile.','となりの マスを そうさできます。')}</p>
       </div>
