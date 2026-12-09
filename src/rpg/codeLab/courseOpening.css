@@ -45,3 +45,59 @@
  .code-lab-opening-cast[data-compact=true] .code-lab-opening-portrait{width:1rem;height:1rem}
 }
 @media(prefers-reduced-motion:reduce){.code-lab-opening-stage{animation:none}}
+
+/* Small casts and the finish get a full-size cut. Keep the larger roster as a compact board. */
+.code-lab-opening-cast[data-featured=true]{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));
+ gap:clamp(.3rem,1.1vw,.75rem);max-width:52rem;margin-inline:auto;
+}
+.code-lab-opening-cast[data-featured=true] li{
+ position:relative;display:grid;grid-template-rows:auto 1fr;align-items:stretch;justify-items:center;
+ gap:0;width:100%;max-width:15rem;justify-self:center;padding:0;
+ border-radius:.72rem;overflow:hidden;text-align:center;box-sizing:border-box;
+ background:linear-gradient(150deg,#14314d,#213c61 55%,#101a30);
+ animation:code-lab-opening-card .32s cubic-bezier(.2,.8,.2,1) both;
+ --cut-in:-10vw;
+}
+.code-lab-opening-cast[data-featured=true] li:nth-child(even){--cut-in:10vw}
+.code-lab-opening-cast[data-featured=true] li[data-viewer=true]{background:linear-gradient(150deg,#354766,#664656 65%,#301e3c)}
+.code-lab-opening-cast[data-featured=true] li > span:last-child{
+ width:100%;padding:.4rem .3rem;box-sizing:border-box;border-top:1px solid #bcddf145;
+ background:#0c1529;font-weight:750;line-height:1.22;
+}
+.code-lab-opening-cast[data-featured=true] .code-lab-opening-portrait{
+ width:100%;height:clamp(5.5rem,23dvh,11rem);border-radius:0;
+ background:radial-gradient(ellipse at center,#b2daf443 0%,transparent 67%);
+ font-size:clamp(2rem,9vw,5rem);
+}
+.code-lab-opening-cast[data-featured=true] .code-lab-opening-portrait img{
+ background:transparent;object-position:center bottom;filter:drop-shadow(0 5px 9px #07152f9e);
+}
+.code-lab-opening-portrait:has(img:not([hidden])) > span{visibility:hidden}
+.code-lab-opening-stage > .code-lab-opening-finish{
+ display:grid;grid-template-columns:minmax(4.8rem,1fr) minmax(0,1fr);justify-items:center;
+ min-height:clamp(6rem,28dvh,13rem);column-gap:clamp(.15rem,2vw,1.5rem);padding:.6rem .8rem;
+ background:radial-gradient(ellipse at 27% 44%,#a47a323d 0%,transparent 65%),repeating-linear-gradient(145deg,transparent 0 18px,#dba64c0b 18px 20px),#111e37;
+ border-color:#deb8788e;font-size:clamp(.78rem,3.3vw,1.25rem)
+}
+.code-lab-opening-finish-flag{
+ width:clamp(4.5rem,25vw,11rem);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
+ background:radial-gradient(circle,#e4a65938 0 43%,transparent 44% 53%,#e4ae624d 54% 55%,transparent 56% 62%,#fde4a228 63% 64%,transparent 65%);
+ animation:code-lab-opening-card .37s cubic-bezier(.2,.8,.2,1) both;--cut-in:-18vw;
+}
+.code-lab-opening-finish-flag svg{width:58%;height:58%;stroke-width:1.65;fill:#f6da9f22;filter:drop-shadow(0 0 .55rem #edb86080)}
+@keyframes code-lab-opening-card{from{opacity:0;transform:translateX(var(--cut-in)) skewX(-6deg)}to{opacity:1;transform:none}}
+@media(max-width:570px){
+ .code-lab-opening-cast[data-featured=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .code-lab-opening-cast[data-featured=true][data-opening-count="1"]{grid-template-columns:1fr}
+ .code-lab-opening-cast[data-featured=true][data-opening-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .code-lab-opening-cast[data-featured=true] .code-lab-opening-portrait{height:clamp(4rem,17dvh,8rem)}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .code-lab-opening-cast[data-featured=true]{grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr))}
+ .code-lab-opening-cast[data-featured=true] .code-lab-opening-portrait{height:clamp(2.5rem,22dvh,6rem)}
+ .code-lab-opening-finish-flag{width:clamp(4rem,27dvh,8rem)}
+}
+@media(prefers-reduced-motion:reduce){
+ .code-lab-opening-cast[data-featured=true] li,.code-lab-opening-finish-flag{animation:none}
+}

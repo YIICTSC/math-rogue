@@ -51,7 +51,7 @@ export default function CourseOpening({course,world,now,t,viewer}:{course:Openin
      {frame==='cast'?<Users/>:frame==='targets'?<Target/>:<Flag/>}{headings[frame]}
      {frame==='cast'&&<small>{count} {t('人','players','にん')}</small>}
     </h3>
-    {frame==='cast'&&<ul className="code-lab-opening-cast" data-compact={count>16} data-opening-count={count}>
+    {frame==='cast'&&<ul className="code-lab-opening-cast" data-compact={count>16} data-featured={count>0&&count<=6} data-opening-count={count}>
      {roster.map(id=>{
       const p=world.players[id], name=p?.name??t('参加者','Player','さんかしゃ');
       const hero=rpgProtagonist(p?.profile,!!p?.hero);
@@ -69,7 +69,7 @@ export default function CourseOpening({course,world,now,t,viewer}:{course:Openin
        </li>)}</ol></>
      :<p className="code-lab-opening-feature"><Target size={30}/>{t('このコースには集める目標物がありません。','There are no checkpoints to collect on this course.','この コースには あつめる もくひょうは ないよ。')}</p>)}
     {frame==='goal'&&(course.goal
-     ?<p className="code-lab-opening-feature"><Flag size={38}/><span>{t('到着ゴール','Finish location','ゴールの ばしょ')}<b>{readablePosition(course.goal)}</b></span></p>
+     ?<p className="code-lab-opening-feature code-lab-opening-finish"><span className="code-lab-opening-finish-flag" aria-hidden="true"><Flag/></span><span>{t('到着ゴール','Finish location','ゴールの ばしょ')}<b>{readablePosition(course.goal)}</b></span></p>
      :<p className="code-lab-opening-feature"><Target size={36}/>{course.required>0
       ?t('必要な数の目標物を集めたらクリア！','Collect the required checkpoints to finish!','ひつような もくひょうを あつめたら クリア！')
       :t('このコースには到着ゴールがありません。','This course does not have a finish location.','この コースには ゴールの ばしょは ないよ。')}</p>)}

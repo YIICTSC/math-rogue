@@ -45,6 +45,8 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [pinLookup,setPinLookup] = useState(false);
   const nameRequest=useRef<AbortController|undefined>(undefined);
   const manualNameRevision=useRef(0);
+  const [placeQuery,setPlaceQuery]=useState('');
+  const manualQueryRevision=useRef(0);
   const [size,setSize] = useState<EarthSize>(4000);
   const [style,setStyle]=useState<'creative'|'adventure'>('creative');
   const [quality,setQuality] = useState<EarthQuality>('standard');
@@ -100,14 +102,19 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     if(label){setPinName(label);setName(label);}
     else if(!pan){
       const fallback=L('地球ワールド','Earth World','ちきゅうワールド')+` (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)})`;
-      setPinName('');setName(fallback);
+      setPinName('');setName(fallback);setPlaceQuery('');
       const controller=new AbortController();nameRequest.current=controller;
       const revision=manualNameRevision.current;
+      const queryRevision=manualQueryRevision.current;
       setPinLookup(true);
       void import('./atlasBrowser').then(module=>module.lookupEarthPinName(p,languageMode,offline,controller.signal))
         .then(found=>{
           if(controller.signal.aborted||!alive.current)return;
-          if(found){setPinName(found);if(revision===manualNameRevision.current)setName(found);}
+          if(found){
+            setPinName(found);
+            if(revision===manualNameRevision.current)setName(found);
+            if(queryRevision===manualQueryRevision.current)setPlaceQuery(found);
+          }
         }).catch(()=>{}).finally(()=>{
           if(!controller.signal.aborted&&alive.current)setPinLookup(false);
         });
@@ -285,7 +292,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       </section>
       <section className="earth-atlas-controls">
         <h2><MapPin size={19}/>{L('開始地点を選ぶ','Choose a starting point','はじめるばしょをえらぶ')}</h2>
-        <Suspense fallback={null}><SearchPlaces worldwide languageMode={languageMode} offline={offline} disabled={busy} onSelect={(a,b,label)=>select({lat:a,lon:b},label)}/></Suspense>
+        <Suspense fallback={null}><SearchPlaces worldwide languageMode={languageMode} offline={offline} disabled={busy} query={placeQuery} onQueryChange={value=>{manualQueryRevision.current++;setPlaceQuery(value);}} onSelect={(a,b,label)=>select({lat:a,lon:b},label)}/></Suspense>
         <div className="earth-atlas-coordinates">
           <label>{L('緯度','Latitude','いど')}<input type="number" step="any" min="-85" max="85" value={lat} disabled={busy} onChange={e=>{setLat(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>
           <label>{L('経度','Longitude','けいど')}<input type="number" step="any" min="-180" max="180" value={lon} disabled={busy} onChange={e=>{setLon(e.target.value);setPending(undefined);setSummary(undefined);}}/></label>

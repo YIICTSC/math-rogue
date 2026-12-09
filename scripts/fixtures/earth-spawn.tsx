@@ -11,7 +11,14 @@ function App() {
     try {
       await room.practiceAtlas('Map pin test',draft.project,undefined,draft.offline,draft.source?JSON.parse(draft.source):undefined,draft.build);
       const player=room.world?.players[room.selfId];
-      setResult(JSON.stringify({project:room.world?.earthProject,position:player?.position3D,started:room.world?.started}));
+      let persistedName:string|undefined;
+      if(new URLSearchParams(location.search).has('persist')&&room.world?.earthProject){
+        const saves=await import('../../src/rpg/worldSave');
+        const save={version:1 as const,savedAt:Date.now(),selfId:room.selfId,world:room.world,player:{deck:[],relics:[],currentHp:75,maxHp:75} as Parameters<typeof saves.makeWorldSave>[2]};
+        await saves.createAtlasProjectSave(save);
+        persistedName=(await saves.readWorldSave(`earth-atlas:${draft.project.id}`))?.world.earthProject?.name;
+      }
+      setResult(JSON.stringify({persistedName,project:room.world?.earthProject,position:player?.position3D,started:room.world?.started}));
     } catch(e) {
       setResult(JSON.stringify({error:String(e)}));
     } finally {
