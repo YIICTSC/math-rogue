@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true},logLevel:'error'});
+const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,entries:[]},appType:'custom',server:{middlewareMode:true},logLevel:'error'});
 try {
  const {parseCreateProjectMetadata:parse}=await server.ssrLoadModule('/src/rpg/createMode2/projectMetadata.ts');
  const example={version:1,title:'  天空アスレチック  ',description:'空のコースを走ろう',thumbnailKey:'sky-race',genre:'race',minPlayers:2,maxPlayers:40,timeLimitSeconds:300};
