@@ -8,7 +8,7 @@ import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
 import type {IslandPoint,IslandState} from './engine';
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
-import {SALON_NAME,SALON_EVENTS,HAIR_SHAPES,HAIR_TONES,HAIR_SHAPE_IDS,HAIR_TONE_IDS,HAIR_STYLES,HAIR_STYLE_IDS,MAKEUP_LOOKS,MAKEUP_LOOK_IDS,SALON_NATURAL,readHairLook,sameHairLook,salonLookSummary,type HairLook} from './islandSalonData';
+import {SALON_NAME,SALON_EVENTS,HAIR_SHAPES,HAIR_TONES,HAIR_SHAPE_IDS,SALON_TONE_GROUPS,HAIR_STYLES,HAIR_STYLE_IDS,MAKEUP_LOOKS,MAKEUP_LOOK_IDS,salonMakeupRecipe,SALON_NATURAL,readHairLook,sameHairLook,salonLookSummary,type HairLook} from './islandSalonData';
 import {salonRound,type SalonResult} from './islandSalonActions';
 import './islandMuseumDinosaur.css';
 import './islandSalon.css';
@@ -128,14 +128,21 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
     <div className="salon-tabs" role="group" aria-label={L('スタイルの種類','Look categories','すがたの しゅるい')}>
      {(Object.keys(choices) as (keyof typeof choices)[]).map(id=><button type="button" key={id} data-salon-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{choices[id]}</button>)}
     </div>
-    <div className="salon-picks" role="group" aria-label={choices[tab]}>
+    <div className="salon-picks salon-catalog-picks" role="group" aria-label={choices[tab]}>
      {tab==='style'&&HAIR_STYLE_IDS.map(style=><button type="button" key={style} data-salon-style-pick={style} aria-pressed={(picking.style??'original')===style} onClick={()=>patch({style})}>{HAIR_STYLES[style][lang]}</button>)}
-     {tab==='tone'&&HAIR_TONE_IDS.map(tone=><button type="button" key={tone} data-salon-tone={tone} aria-pressed={(picking.dye||picking.style?picking.tone:'original')===tone} onClick={()=>patch({tone,dye:tone==='original'?undefined:true})}>
-      <span aria-hidden="true" style={{background:HAIR_TONES[tone].hue}}/> {HAIR_TONES[tone].names[lang]}{tone===event.tone&&L('（おすすめ）',' (seasonal pick)','（おすすめ）')}
-     </button>)}
-     {tab==='makeup'&&MAKEUP_LOOK_IDS.map(makeup=><button type="button" key={makeup} data-salon-makeup-pick={makeup} aria-pressed={(picking.makeup??'none')===makeup} onClick={()=>patch({makeup})}>
-      {'cheek' in MAKEUP_LOOKS[makeup]&&<span aria-hidden="true" style={{background:(MAKEUP_LOOKS[makeup] as {cheek:string}).cheek}}/>} {MAKEUP_LOOKS[makeup].names[lang]}
-     </button>)}
+          {tab==='tone'&&SALON_TONE_GROUPS.map(group=><section className="salon-palette-group" key={group.ids[0]} aria-label={group.names[lang]}>
+      <h4>{group.names[lang]}</h4><div className="salon-palette-options">
+       {group.ids.map(tone=><button type="button" key={tone} data-salon-tone={tone} aria-pressed={(picking.dye||picking.style?picking.tone:'original')===tone} onClick={()=>patch({tone,dye:tone==='original'?undefined:true})}>
+        <span aria-hidden="true" style={{background:HAIR_TONES[tone].hue}}/> {HAIR_TONES[tone].names[lang]}{tone===event.tone&&L('（おすすめ）',' (seasonal pick)','（おすすめ）')}
+       </button>)}
+      </div>
+     </section>)}
+     {tab==='makeup'&&MAKEUP_LOOK_IDS.map(makeup=>{
+      const recipe=salonMakeupRecipe(makeup),swatch=recipe.cheek??recipe.lip??recipe.eye??recipe.detail;
+      return <button type="button" key={makeup} data-salon-makeup-pick={makeup} aria-pressed={(picking.makeup??'none')===makeup} onClick={()=>patch({makeup})}>
+       {swatch&&<span aria-hidden="true" style={{background:swatch}}/>} {MAKEUP_LOOKS[makeup].names[lang]}
+      </button>;
+     })}
      {tab==='accessory'&&HAIR_SHAPE_IDS.map(shape=><button type="button" key={shape} data-salon-shape={shape} aria-pressed={picking.shape===shape} onClick={()=>patch({shape,...(!selected&&shape!=='none'?{tone:event.tone}:{})})}>{HAIR_SHAPES[shape][lang]}</button>)}
     </div>
     {edit&&<div className="salon-fitting" data-salon-preview>

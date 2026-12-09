@@ -1,5 +1,6 @@
 import {BoxGeometry,Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,SphereGeometry,TorusGeometry} from 'three';
-import {HAIR_TONES,MAKEUP_LOOKS,salonReplacesHair,type HairLook,type HairStyle} from './islandSalonData';
+import {buildSalonHairWaveTwo} from './islandSalonHairWaveTwo';
+import {HAIR_TONES,salonMakeupRecipe,salonReplacesHair,type HairLook,type HairStyle} from './islandSalonData';
 
 /** Bounds of the hero's uncovered face, already expressed in the parent's coordinate system. +Z is forward. */
 export type SalonHeadFrame=Readonly<{x:number;y:number;z:number;width:number;height:number;depth:number}>;
@@ -13,6 +14,8 @@ export function createSalonMesh(){
  const shade=new MeshLambertMaterial({color:'#475958'}),accent=new MeshLambertMaterial({color:'#718988'});
  const blush=new MeshBasicMaterial({color:'#cc6985',transparent:true,depthWrite:false,opacity:.48});
  const lipstick=new MeshBasicMaterial({color:'#bb5877',transparent:true,depthWrite:false,opacity:.47});
+ const eyeTint=new MeshBasicMaterial({color:'#8b69c1',transparent:true,depthWrite:false});
+ const marks=new MeshBasicMaterial({color:'#fff1d9',transparent:true,depthWrite:false});
  const add=(parent:Group,m:MeshLambertMaterial|MeshBasicMaterial,x:number,y:number,z:number,w:number,h:number,d:number,r=0,rounded=false)=>{
   const mesh=new Mesh(rounded?round:cube,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.z=r;parent.add(mesh);return mesh;
  };
@@ -66,9 +69,24 @@ export function createSalonMesh(){
  for(const x of [-.48,.48]){
   for(let i=0;i<4;i++)add(wavy,i%3===2?accent:shade,x+Math.sin(i*Math.PI*.75)*Math.sign(x)*.062,.225-i*.235,-.08+i*.075,.34-i*.025,.36,.72-i*.10,i%2?.24:-.23,true);
  }
+ buildSalonHairWaveTwo(id=>{const g=new Group();hair.add(g);styles[id]=g;return g;},
+  (g,c,x,y,z,w,h,d,r,rounded)=>add(g,c==='accent'?accent:shade,x,y,z,w,h,d,r,rounded));
  // Face pigments are shallow 3D color forms, not a second texture hiding the face.
- for(const x of [-.30,.30]){const m=add(makeup,blush,x,-.11,.522,.143,.088,.028,x*.14,true);m.renderOrder=2;}
- const lips=add(makeup,lipstick,0,-.23,.527,.127,.022,.024,0,true);lips.renderOrder=2;
+ const cheeks=new Group(),eyes=new Group(),details=new Group();makeup.add(cheeks,eyes,details);
+ const freckles=new Group(),sparkles=new Group(),highlights=new Group();details.add(freckles,sparkles,highlights);
+ for(const x of [-.30,.30]){
+  const m=add(cheeks,blush,x,-.11,.525,.137,.082,.032,x*.14,true);m.renderOrder=2;
+  const sign=Math.sign(x);
+  const e=add(eyes,eyeTint,sign*.236,.172,.563,.137,.033,.020,sign*.19,true);e.renderOrder=3;
+  const e2=add(eyes,eyeTint,sign*.288,.196,.563,.056,.022,.022,sign*.37,true);e2.renderOrder=3;
+  for(const [dx,y,scale] of [[.0,-.088,.026],[.075,-.056,.023],[-.071,-.038,.026],[.039,-.146,.020]]){
+   const grain=add(freckles,marks,x+dx*sign,y,.551,scale,scale,.014,0,true);grain.renderOrder=3;
+  }
+  const shine=add(highlights,marks,x,-.015,.54,.12,.043,.017,sign*.21,true);shine.renderOrder=3;
+  const sparkle=add(sparkles,marks,x,-.094,.553,.060,.060,.018,Math.PI/4);sparkle.renderOrder=3;
+  const tail=add(sparkles,marks,x+sign*.082,-.047,.55,.022,.022,.015,Math.PI/4);tail.renderOrder=3;
+ }
+ const lips=add(makeup,lipstick,0,-.23,.532,.128,.031,.027,0,true);lips.renderOrder=2;
  const star=add(headwear,tip,.32,.398,.562,.115,.115,.041,Math.PI/4);
  const ribbonL=add(headwear,primary,.21,.42,.565,.154,.105,.054,-.34);
  const ribbonR=add(headwear,primary,.42,.42,.565,.154,.105,.054,.34);
@@ -83,12 +101,17 @@ export function createSalonMesh(){
   shade.color.set(color);accent.color.copy(shade.color).lerp(tip.color,.29);
   const replacement=salonReplacesHair(look)&&options.replaceVerified===true&&!!frame;
   for(const [id,g] of Object.entries(styles))g.visible=replacement&&look.style===id;
-  const m=MAKEUP_LOOKS[look.makeup??'none'];
-  makeup.visible=!!frame&&'lip' in m;
-  if('lip' in m){blush.color.set(m.cheek);lipstick.color.set(m.lip);blush.opacity=m.opacity;lipstick.opacity=m.opacity*.72;}
+  const m=salonMakeupRecipe(look.makeup??'none'),opacity=m.opacity??0;
+  makeup.visible=!!frame&&opacity>0;
+  cheeks.visible=!!m.cheek;lips.visible=!!m.lip;eyes.visible=!!m.eye;details.visible=!!m.mark;
+  freckles.visible=m.mark==='freckles';sparkles.visible=m.mark==='stars';highlights.visible=m.mark==='highlights';
+  if(m.cheek){blush.color.set(m.cheek);blush.opacity=opacity;}
+  if(m.lip){lipstick.color.set(m.lip);lipstick.opacity=opacity*.72;}
+  if(m.eye){eyeTint.color.set(m.eye);eyeTint.opacity=opacity;}
+  if(m.detail){marks.color.set(m.detail);marks.opacity=opacity;}
   star.visible=clip.visible;ribbonL.visible=ribbonR.visible=ribbonK.visible=bow.visible;arch.visible=band.visible;
   if(frame){head.position.set(frame.x,frame.y,frame.z);head.scale.set(frame.width,frame.height,frame.depth);}
  };
  show();
- return {root,show,dispose(){cube.dispose();round.dispose();ring.dispose();primary.dispose();tip.dispose();shade.dispose();accent.dispose();blush.dispose();lipstick.dispose();}};
+ return {root,show,dispose(){cube.dispose();round.dispose();ring.dispose();primary.dispose();tip.dispose();shade.dispose();accent.dispose();blush.dispose();lipstick.dispose();eyeTint.dispose();marks.dispose();}};
 }

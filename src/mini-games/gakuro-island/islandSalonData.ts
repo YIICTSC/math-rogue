@@ -1,4 +1,6 @@
 import type {Season} from './engine';
+import {SALON_NEW_HAIR_TONES,SALON_NEW_MAKEUP_LOOKS,type SalonMakeupRecipe} from './islandSalonColorBook';
+import {SALON_HAIR_WAVE_TWO_NAMES} from './islandSalonHairWaveTwo';
 export const SALON='facility-salon' as const;
 export const SALON_NAME=['日だまり美容室','Sunbeam Hair Salon','ひだまり びようしつ'] as const;
 export const HAIR_SHAPES={
@@ -19,6 +21,7 @@ export const HAIR_TONES={
  peach:{names:['桃色','Peach','ももいろ'],hue:'#f17a9b',tip:'#fff2a9'},
  mint:{names:['ミント','Mint','ミント'],hue:'#53cdb5',tip:'#e0fff2'},
  night:{names:['夜空色','Night sky','よぞらいろ'],hue:'#716ede',tip:'#fff1aa'},
+ ...SALON_NEW_HAIR_TONES,
 } as const;
 export type HairShape=keyof typeof HAIR_SHAPES;
 export type HairTone=keyof typeof HAIR_TONES;
@@ -32,6 +35,7 @@ export const HAIR_STYLES={
  twinBuns:['ツインおだんご','Twin buns','ツイン おだんご'],
  ponytail:['高めポニーテール','High ponytail','たかめ ポニーテール'],
  wavy:['ウェーブロング','Long waves','ウェーブ ロング'],
+ ...SALON_HAIR_WAVE_TWO_NAMES,
 } as const;
 export const MAKEUP_LOOKS={
  none:{names:['メイクなし','No makeup','メイク なし']},
@@ -39,11 +43,18 @@ export const MAKEUP_LOOKS={
  peach:{names:['ピーチメイク','Peach glow','ピーチ メイク'],cheek:'#ef9165',lip:'#bf674d',opacity:.44},
  cool:{names:['ラベンダーメイク','Lavender cool','ラベンダー メイク'],cheek:'#b48cbf',lip:'#a56d9b',opacity:.44},
  stage:{names:['舞台メイク','Stage makeup','ぶたい メイク'],cheek:'#da4967',lip:'#9c3859',opacity:.60},
-} as const;
+ ...SALON_NEW_MAKEUP_LOOKS,
+} as const satisfies Record<string,SalonMakeupRecipe>;
 export type HairStyle=keyof typeof HAIR_STYLES;
 export type MakeupLook=keyof typeof MAKEUP_LOOKS;
 export const HAIR_STYLE_IDS=Object.keys(HAIR_STYLES) as HairStyle[];
 export const MAKEUP_LOOK_IDS=Object.keys(MAKEUP_LOOKS) as MakeupLook[];
+export const salonMakeupRecipe=(id:MakeupLook):SalonMakeupRecipe=>MAKEUP_LOOKS[id];
+export const SALON_TONE_GROUPS=[
+ {names:['地毛とナチュラル','Original and natural','じげと ナチュラル'],ids:['original','ink','espresso','chestnut','ashBrown','linen','blonde','ivory','silver']},
+ {names:['あたたかい色','Warm colors','あたたかい いろ'],ids:['copper','amber','coral','peach','sakura','bordeaux']},
+ {names:['寒色とファンタジー','Cool and fantasy','さむい いろと ファンタジー'],ids:['mint','seaGlass','teal','lapis','night','lavender','orchid']},
+] as const satisfies readonly {names:readonly [string,string,string];ids:readonly HairTone[]}[];
 export type HairLook=Readonly<{shape:HairShape;tone:HairTone;style?:HairStyle;makeup?:MakeupLook;dye?:true}>;
 export const SALON_NATURAL:HairLook={shape:'none',tone:'original'};
 export const salonReplacesHair=(look?:HairLook)=>Boolean(look?.style&&look.style!=='original');

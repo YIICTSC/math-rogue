@@ -15,7 +15,7 @@ const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFil
 for(let i=0;i<24;i++){
  const s=m.createIsland({seed:'snapshot-'+i,name:'島',playerName:'プレイヤー',mode:i%2?'play':'real'},0);
  const empty=m.islandCheckup(s);
- assert.equal(empty.paths,0);assert.equal(empty.pathStyles,0);assert.equal(empty.neighbors,0);assert.equal(empty.neighborTotal,4);
+ assert.equal(empty.paths,0);assert.equal(empty.pathStyles,0);assert.equal(empty.neighbors,0);assert.equal(empty.neighborTotal,m.getResidents(s).length);
  assert.equal(empty.donations,0);assert.equal(empty.donationTotal,m.FISH_IDS.length+m.INSECT_IDS.length+m.SEA_IDS.length+m.FOSSIL_IDS.length+m.GEOLOGY_IDS.length+m.CROP_IDS.length);
  assert.equal(empty.planted,0);assert.equal(empty.plotTotal,6);assert.equal(empty.furnishings,0);assert.equal(empty.outdoorFixtures,0);assert.equal(empty.outdoorFixtureTypes,0);
  const world=m.getIsland(s.seed),[plot]=m.islandFarmSoil(world);

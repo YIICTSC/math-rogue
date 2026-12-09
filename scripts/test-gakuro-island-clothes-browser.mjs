@@ -133,7 +133,7 @@ try{
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     await hit('[data-island-service-close]');await shown(chosen);
     await shot('islandcraft-worn-indoors-ja');
-    await act(page.locator('.island-sheet[data-island-interior=clothes] > header button').first());await door.waitFor();
+    await act(page.locator('.island-sheet[data-island-interior=clothes] > header > button[aria-label]').first());await door.waitFor();
     await field.locator('[data-island-look='+chosen+']').waitFor();
     if(!fallback)await field.locator('[data-island-look-mesh='+chosen+'][data-island-hero-ready='+hero+'][data-island-scarf-mesh='+wear+']').waitFor();
     await shot('islandcraft-worn-outside-ja');
@@ -179,7 +179,7 @@ try{
     await page.evaluate(()=>{window.trackClothesTheme=true;});
     await hit('[data-clothes-music]');await page.waitForFunction(()=>window.clothesSongs.some(c=>c.state==='running'));
    }
-   await act(page.locator('.island-sheet[data-island-interior=clothes] > header button').first());await door.waitFor();
+   await act(page.locator('.island-sheet[data-island-interior=clothes] > header > button[aria-label]').first());await door.waitFor();
    const fieldWear=async()=>{
     await field.locator('[data-island-look=satchel]').waitFor();
     if(!fallback)await field.locator('[data-island-look-mesh=satchel][data-island-hero-ready='+hero+'][data-island-scarf-mesh='+wear+']').waitFor();

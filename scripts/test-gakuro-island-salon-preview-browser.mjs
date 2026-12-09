@@ -33,10 +33,13 @@ try{
    const hit=s=>mobile?room.locator(s).tap():room.locator(s).click();
    const current=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('salon-preview-fixture')||'{"state":{}}').state.salonStyle);
    await openStation();
-   await hit('[data-salon-style-pick=bob]');assert.equal(await room.getAttribute('data-salon-style'),'bob');
-   await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=chestnut]');
-   await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick=rose]');
-   assert.equal(await room.getAttribute('data-salon-makeup'),'rose');
+   const variety=process.env.ISLAND_SALON_VARIETY_PROOF==='1';
+   const chosenStyle=variety?'crownBraid':'bob',chosenTone=variety?'teal':'chestnut',chosenMakeup=variety?'stardust':'rose';
+   if(variety)assert.equal(await room.locator('[data-salon-style-pick]').count(),17);
+   await hit('[data-salon-style-pick='+chosenStyle+']');assert.equal(await room.getAttribute('data-salon-style'),chosenStyle);
+   await hit('[data-salon-tab=tone]');if(variety)assert.equal(await room.locator('[data-salon-tone]').count(),22);await hit('[data-salon-tone='+chosenTone+']');
+   await hit('[data-salon-tab=makeup]');if(variety)assert.equal(await room.locator('[data-salon-makeup-pick]').count(),13);await hit('[data-salon-makeup-pick='+chosenMakeup+']');
+   assert.equal(await room.getAttribute('data-salon-makeup'),chosenMakeup);
    assert.equal(await room.getAttribute('data-salon-view'),'after');
    await hit('[data-salon-compare=before]');assert.equal(await room.getAttribute('data-salon-style'),'original');assert.equal(await room.getAttribute('data-salon-makeup'),'none');
    if(process.env.ISLAND_SALON_REAL_MESH==='1'){
@@ -48,7 +51,7 @@ try{
     const post=await canvas.screenshot();assert(!post.equals(before),'Real hero canvas must change with actual hair/makeup');
     await writeFile(join(output,'salon-'+locale+'-after.png'),post);
    }else await hit('[data-salon-compare=after]');
-   assert.equal(await room.getAttribute('data-salon-style'),'bob');assert.equal(await current(),undefined);
+   assert.equal(await room.getAttribute('data-salon-style'),chosenStyle);assert.equal(await current(),undefined);
    await hit('[data-salon-cancel]');assert.equal(await room.getAttribute('data-salon-style'),'original');assert.equal(await current(),undefined);
    await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick=short]');
    await hit('[data-island-service-close]');
@@ -56,14 +59,15 @@ try{
    assert.equal(await room.getAttribute('data-salon-style'),'original');
    assert.equal(await current(),undefined);
    await hit('[data-island-service=styling]');
-   await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick=ponytail]');
-   await hit('[data-salon-tab=tone]');await hit('[data-salon-tone=lapis]');
-   await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick=stage]');
+   const savedStyle=variety?'twinBraids':'ponytail',savedTone=variety?'bordeaux':'lapis',savedMakeup=variety?'freckles':'stage';
+   await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick='+savedStyle+']');
+   await hit('[data-salon-tab=tone]');await hit('[data-salon-tone='+savedTone+']');
+   await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick='+savedMakeup+']');
    await hit('[data-salon-confirm]');await room.locator('[data-salon-result=styled]').waitFor();
-   const look={shape:'none',tone:'lapis',style:'ponytail',makeup:'stage',dye:true};
+   const look={shape:'none',tone:savedTone,style:savedStyle,makeup:savedMakeup,dye:true};
    assert.deepEqual(await current(),{version:1,revision:1,look});
    await p.reload({waitUntil:'domcontentloaded'});await room.waitFor();
-   assert.equal(await room.getAttribute('data-salon-style'),'ponytail');assert.equal(await room.getAttribute('data-salon-makeup'),'stage');
+   assert.equal(await room.getAttribute('data-salon-style'),savedStyle);assert.equal(await room.getAttribute('data-salon-makeup'),savedMakeup);
    await openStation();await hit('[data-salon-reset]');await hit('[data-salon-confirm]');
    assert.deepEqual(await current(),{version:1,revision:2});
    assert.deepEqual(errors,[]);

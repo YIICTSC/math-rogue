@@ -39,3 +39,9 @@
 .island-salon .island-salon-mirror-view[hidden]{display:none}
 .island-salon .island-salon-mirror figcaption{font-size:.79rem;margin-top:.18rem}
 .island-salon .island-salon-mirror img{max-height:56px;max-width:74px;object-fit:contain}
+
+/* The swatch book scrolls without pushing the comparison and confirm controls off a phone. */
+.salon-catalog-picks{max-block-size:min(31dvh,15rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:.18rem .18rem .33rem;align-content:start}
+.salon-palette-group{flex:1 0 100%;min-inline-size:0;padding-block:.15rem .4rem}
+.salon-palette-group h4{font-size:.83rem;margin:.12rem 0 .38rem;color:#44594e}
+.salon-palette-options{display:flex;gap:.36rem;flex-wrap:wrap}

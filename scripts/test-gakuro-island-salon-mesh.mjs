@@ -22,13 +22,28 @@ for(const style of e.HAIR_STYLE_IDS.filter(k=>k!=='original')){
  mesh.show({shape:'none',tone:'night',style},f,{replaceVerified:true});
  assert.equal(signature(),first,'palette swaps are not extra shapes');
 }
-assert.equal(styles.size,6);
+assert.equal(styles.size,e.HAIR_STYLE_IDS.length-1);
+assert(styles.size>=16);
+assert.equal(e.HAIR_TONE_IDS.length,22);
+assert.deepEqual([...new Set(e.SALON_TONE_GROUPS.flatMap(g=>g.ids))].sort(),[...e.HAIR_TONE_IDS].sort());
+assert.equal(new Set(e.HAIR_TONE_IDS.map(id=>e.HAIR_TONES[id].hue)).size,e.HAIR_TONE_IDS.length);
 mesh.show({shape:'none',tone:'original',makeup:'rose'},f);
 assert.equal(visible().length,3);
 const colors=()=>visible().map(o=>o.material.color.getHex()).join(',');
 const rose=colors();
+const recipes=new Set(),surfaceFamilies=new Set();
+for(const makeup of e.MAKEUP_LOOK_IDS.filter(k=>k!=='none')){
+ const look={shape:'none',tone:'original',makeup};
+ mesh.show(look,f);
+ assert(visible().length>0);
+ recipes.add(signature()+colors());
+ surfaceFamilies.add(signature());
+ assert.deepEqual(e.readHairLook(look),look);
+}
+assert.equal(recipes.size,12);
+assert(surfaceFamilies.size>=6,'Makeup must vary placement and shape, not only swatch');
 mesh.show({shape:'none',tone:'original',makeup:'stage'},f);
 assert.notEqual(colors(),rose);
 mesh.show();assert.equal(visible().length,0);
 mesh.dispose();
-console.log('PASS 6 distinct replacement hair silhouettes, guarded replacement, original-color/dye and legacy preservation, face makeup geometry and variants.');
+console.log('PASS expanded distinct replacement hair silhouettes, guarded replacement, original-color/dye and legacy preservation, face makeup geometry and variants.');

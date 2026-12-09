@@ -46,6 +46,7 @@ jobs:
           node scripts/test-gakuro-island-outdoor-themed.mjs
           node scripts/test-gakuro-island-salon.mjs
           node scripts/test-gakuro-island-salon-mesh.mjs
+          node scripts/test-gakuro-island-salon-hair-wave-two.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify placement, purchase and wearing in real browsers
         run: |
@@ -56,7 +57,8 @@ jobs:
         run: |
           QA_OUTPUT="$RUNNER_TEMP/catalog-garment" node scripts/test-gakuro-island-garment-browser.mjs
           QA_OUTPUT="$RUNNER_TEMP/catalog-appearance" node scripts/test-gakuro-island-appearance-compare.mjs
-          ISLAND_SALON_REAL_MESH=1 QA_OUTPUT="$RUNNER_TEMP/catalog-salon-ui" node scripts/test-gakuro-island-salon-preview-browser.mjs
+          ISLAND_SALON_REAL_MESH=1 ISLAND_SALON_VARIETY_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/catalog-salon-ui" node scripts/test-gakuro-island-salon-preview-browser.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/catalog-salon-variety" node scripts/test-gakuro-island-salon-variety-gallery.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,4 +70,5 @@ jobs:
             ${{ runner.temp }}/catalog-garment
             ${{ runner.temp }}/catalog-appearance
             ${{ runner.temp }}/catalog-salon-ui
+            ${{ runner.temp }}/catalog-salon-variety
           if-no-files-found: ignore
