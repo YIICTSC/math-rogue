@@ -1,10 +1,14 @@
 import {createIsland,paint,type Island,type Tile} from './islandCreativeStudioData';
-import {CLASS_TEAMS,CLASS_TILES,type ClassroomKit,type ClassroomTeam} from './islandClassroomWire';
+import {CLASS_TEAMS,CLASS_TILES,type ClassroomKit,type ClassroomTeam,type ClassroomFacility} from './islandClassroomWire';
 
 const palette:Record<ClassroomKit,Partial<Tile>>={
  grass:{ground:'grass',prop:'none'},path:{ground:'path',prop:'none'},flower:{ground:'grass',prop:'flowers'},pond:{ground:'water',prop:'none'},
  bench:{ground:'grass',prop:'bench'},lantern:{ground:'grass',prop:'lamp'},house:{ground:'grass',prop:'house'},
 };
+export const CAMPUS={museum:{x:5,z:10},school:{x:12,z:10},shop:{x:18,z:10}} as const;
+export function classNearbyDoors(point:{x:number;z:number}):ClassroomFacility[]{
+ return (Object.keys(CAMPUS) as ClassroomFacility[]).filter(kind=>Math.abs(CAMPUS[kind].x-point.x)+Math.abs(CAMPUS[kind].z-point.z)===1);
+}
 export function classMapOrigin(team:number){
  return {x:3+5*(team%4),z:4+11*Math.floor(team/4)};
 }

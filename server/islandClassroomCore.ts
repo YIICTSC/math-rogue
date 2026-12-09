@@ -5,7 +5,7 @@ import {
  type ClassroomDisplay,type ClassroomEvent,type ClassroomRole,type ClassroomRoster,type ClassroomTeam,type ClassroomView,type ClassroomQuestion,
 } from '../src/mini-games/gakuro-island/islandClassroomWire';
 import {classroomProblem} from './islandClassroomProblems';
-import {GARDEN_OP} from '../src/mini-games/gakuro-island/islandSharedGarden';
+import {GARDEN_OP,GARDEN_PLOTS,GARDEN_LIMIT,applyGardenCommand,emptyGarden,gardenView,readGardenState,type GardenState} from '../src/mini-games/gakuro-island/islandSharedGarden';
 import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 
 type VerifiedIdentity=Readonly<{issuer:string;tenant:string;subject:string;role:ClassroomRole}>;
@@ -17,7 +17,7 @@ type Backup=Readonly<{rev:number;groups:readonly ClassroomTeam[];assignments:rea
 export type ClassroomState=Readonly<{
  v:1;id:string;owner:string;school:string;code:string;joinOpen:boolean;rev:number;roster:readonly Person[];
  groups:readonly ClassroomTeam[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
- progress?:readonly Progress[];audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
+ progress?:readonly Progress[];farm?:GardenState;farmTeams?:readonly number[];audit:readonly ClassroomEvent[];ops:readonly Op[];backups:readonly Backup[];
 }>;
 type Actor=Readonly<{id:string;school:string;role:ClassroomRole}>;
 type Reply=Readonly<{kind:'ok'|'denied'|'invalid'|'stale'|'duplicate'|'full'|'storage'|'correct'|'retry';classroom?:ClassroomView;role?:ClassroomRole;question?:ClassroomQuestion}>;
@@ -27,7 +27,7 @@ export type ClassroomStore={
  insert:(record:ClassroomState)=>boolean;
  commit:(id:string,expected:number,next:ClassroomState)=>boolean;
 };
-const kinds=new Set(['join','move-team','swap-teams','enable','lock','paint','exhibit','assignment','delete-assignment','backup','restore','join-policy','answer']);
+const kinds=new Set(['join','move-team','swap-teams','enable','lock','paint','exhibit','assignment','delete-assignment','backup','restore','join-policy','answer','farm']);
 const hash=(label:string,data:readonly string[])=>createHash('sha256').update(label+'\0'+JSON.stringify(data)).digest('hex');
 const exact=(v:unknown,test:RegExp):v is string=>typeof v==='string'&&test.test(v);
 const classroomGroups=()=>Array.from({length:CLASS_TEAMS},()=>({edit:false,tiles:Array(CLASS_TILES).fill('grass')} as ClassroomTeam));
@@ -40,6 +40,10 @@ export function readClassroomState(raw:unknown):ClassroomState|null{
   ||typeof d.joinOpen!=='boolean'||!isInt(d.rev,MAX_CLASS_REV)||!Array.isArray(d.roster)||d.roster.length>CLASS_CAP
   ||!Array.isArray(d.audit)||d.audit.length!==Math.min(CLASS_HISTORY,d.rev)||!Array.isArray(d.ops)||d.ops.length!==d.audit.length
   ||!Array.isArray(d.backups)||d.backups.length>4)return null;
+ const farm=d.farm===undefined?emptyGarden():readGardenState(d.farm);
+ const farmTeams=d.farmTeams===undefined?Array(CLASS_TEAMS).fill(0):d.farmTeams;
+ if(!farm||!Array.isArray(farmTeams)||farmTeams.length!==CLASS_TEAMS||!farmTeams.every(n=>isInt(n,GARDEN_LIMIT))
+  ||farmTeams.reduce((a,b)=>a+b,0)>farm.harvest)return null;
  const groups=readClassGroups(d.groups),assignments=readClassAssignments(d.assignments,d.rev),exhibits=readClassExhibits(d.exhibits);
  if(!groups||!assignments||!exhibits)return null;
  const roster:Person[]=[],audit:ClassroomEvent[]=[],ops:Op[]=[],backups:Backup[]=[],progress:Progress[]=[];
@@ -75,7 +79,7 @@ export function readClassroomState(raw:unknown):ClassroomState|null{
     ||!isInt(entry.correct,20)||entry.correct===0||progressKeys.has(entry.seat+':'+entry.id))return null;
   progressKeys.add(entry.seat+':'+entry.id);progress.push({seat:entry.seat,id:entry.id,correct:entry.correct});
  }
- return {v:1,id:d.id,owner:d.owner,school:d.school,code:d.code,joinOpen:d.joinOpen,rev:d.rev,roster,groups,assignments,exhibits,progress,audit,ops,backups};
+ return {v:1,id:d.id,owner:d.owner,school:d.school,code:d.code,joinOpen:d.joinOpen,rev:d.rev,roster,groups,assignments,exhibits,progress,farm,farmTeams:[...farmTeams],audit,ops,backups};
 }
 function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
  if(s.school!==actor.school)return undefined;
@@ -83,6 +87,7 @@ function project(s:ClassroomState,actor:Actor):ClassroomView|undefined{
  const own=actor.role==='learner'?s.roster.find(p=>p.enabled&&p.id===actor.id):undefined;
  if(!teacher&&!own)return undefined;
  return {id:s.id,rev:s.rev,role:teacher?'teacher':'learner',seat:own?.seat??0,team:own?.team??null,groups:s.groups,active:s.roster.filter(p=>p.enabled).length,
+  farm:gardenView(s.farm??emptyGarden()),farmTeams:s.farmTeams??Array(CLASS_TEAMS).fill(0),
   assignments:s.assignments.filter(t=>teacher||t.team===null||t.team===own?.team),exhibits:s.exhibits,
   ...(own?{progress:(s.progress??[]).filter(p=>p.seat===own.seat&&s.assignments.some(a=>a.id===p.id&&(a.team===null||a.team===own.team))).map(({id,correct})=>({id,correct}))}:{}),
   ...(teacher?{reports:s.assignments.map(a=>{
@@ -103,7 +108,7 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
  self=actor.role==='learner'?s.roster.find(p=>p.id===actor.id):undefined;
  if(action==='join'){
   if(actor.role!=='learner'||!s.joinOpen||self&&!self.enabled)return {next:null,kind:'denied'};
- }else if(!admin&&(!self?.enabled||action!=='paint'&&action!=='exhibit'&&action!=='answer'))return {next:null,kind:'denied'};
+ }else if(!admin&&(!self?.enabled||action!=='paint'&&action!=='exhibit'&&action!=='answer'&&action!=='farm'))return {next:null,kind:'denied'};
  if(!exact(d.op,GARDEN_OP)||!isInt(d.rev,MAX_CLASS_REV))return {next:null,kind:'invalid'};
  const prior=s.ops.find(o=>o.id===d.op);
  if(prior)return {next:null,kind:prior.actor===actor.id?'duplicate':'invalid'};
@@ -111,6 +116,7 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
  if(s.rev>=MAX_CLASS_REV)return {next:null,kind:'full'};
  const rev=s.rev+1;
  let roster=[...s.roster],groups=[...s.groups],assignments=[...s.assignments],exhibits=[...s.exhibits],backups=[...s.backups],joinOpen=s.joinOpen;
+ let farm=s.farm??emptyGarden();const farmTeams=[...(s.farmTeams??Array(CLASS_TEAMS).fill(0))];
  let seat=self?.seat??0,progress=[...(s.progress??[])];
  if(action==='join'){
   if(self)return {next:null,kind:'duplicate'};
@@ -138,7 +144,13 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
   if(assignments.length>=16)return {next:null,kind:'full'};
   assignments.push({id:rev,subject:d.subject,team:d.team as number|null,target:d.target});
  }else if(action==='delete-assignment'&&isInt(d.id,s.rev)&&assignments.some(x=>x.id===d.id))assignments=assignments.filter(x=>x.id!==d.id);
- else if(action==='answer'){
+ else if(action==='farm'){
+  if(!isInt(d.plot,GARDEN_PLOTS-1)||(d.step!=='plant'&&d.step!=='water'&&d.step!=='harvest'))return {next:null,kind:'invalid'};
+  const w=applyGardenCommand(farm,{id:d.op,rev:farm.rev,plot:d.plot,action:d.step});
+  if(w.result!=='accepted')return {next:null,kind:w.result==='limit'?'full':'invalid'};
+  farm=w.state;
+  if(d.step==='harvest'&&self)farmTeams[self.team]++;
+ }else if(action==='answer'){
   if(admin||!self?.enabled||!isInt(d.id,s.rev)||!isInt(d.turn,20)||!isInt(d.choice,2))return {next:null,kind:'denied'};
   const item=assignments.find(a=>a.id===d.id&&(a.team===null||a.team===self.team));
   if(!item)return {next:null,kind:'denied'};
@@ -155,7 +167,7 @@ function mutate(s:ClassroomState,actor:Actor,d:Record<string,unknown>):{next:Cla
   const backup=backups.find(b=>b.rev===d.id);if(!backup)return {next:null,kind:'invalid'};
   groups=groups.map((g,i)=>({...g,tiles:backup.groups[i].tiles}));assignments=[...backup.assignments];exhibits=[...backup.exhibits];
  }else return {next:null,kind:'invalid'};
- const next=readClassroomState({...s,rev,roster,groups,assignments,exhibits,backups,joinOpen,progress,
+ const next=readClassroomState({...s,rev,roster,groups,assignments,exhibits,backups,joinOpen,progress,farm,farmTeams,
   audit:[...s.audit,{rev,seat,kind:action}].slice(-CLASS_HISTORY),ops:[...s.ops,{id:d.op,actor:actor.id}].slice(-CLASS_HISTORY)});
  return next?{next,kind:action==='answer'?'correct':'ok'}:{next:null,kind:'invalid'};
 }

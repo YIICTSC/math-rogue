@@ -114,10 +114,19 @@ try{
  const allTogether=await Promise.all(allWalkers.map(p=>p.take('walkers',x=>x.walk.walkers.length===41)));
  assert(allTogether.every(x=>new Set(x.walk.walkers.map(w=>w.seat)).size===41));
  assert(allTogether.every(x=>new Set(x.walk.walkers.map(w=>w.x+','+w.z)).size===41));
+ const nearSchool=allTogether.findIndex(x=>x.walk.walkers.some(w=>w.seat===x.walk.self&&w.x===12&&w.z===11));
+ assert(nearSchool>=0);
+ const visitor=allWalkers[nearSchool];
+ visitor.socket.send(JSON.stringify({type:'class-door',facility:'school'}));
+ const school=await visitor.take('walkers',x=>x.walk.facility==='school');assert.equal(school.walk.walkers.length,1);
+ await allWalkers[(nearSchool+1)%41].take('walkers',x=>x.walk.facility===null&&x.walk.walkers.length===40);
+ await new Promise(r=>setTimeout(r,15));
+ visitor.socket.send(JSON.stringify({type:'class-out'}));
+ await visitor.take('walkers',x=>x.walk.facility===null&&x.walk.walkers.length===41);
  const first=allTogether[0].walk,position=first.walkers.find(w=>w.seat===first.self);
  streams[0].socket.send(JSON.stringify({type:'walk-step',dx:3,dz:0}));
  streams[0].socket.send(JSON.stringify({type:'walk-exit'}));
- const afterExit=await teacherStream.take('walkers',x=>x.walk.walkers.length===40);
+ const afterExit=await teacherStream.take('walkers',x=>x.walk.facility===null&&x.walk.walkers.length===40&&!x.walk.walkers.some(w=>w.seat===position.seat));
  assert(!afterExit.walk.walkers.some(w=>w.seat===position.seat));
  for(const p of allWalkers.slice(1))p.socket.send(JSON.stringify({type:'walk-exit'}));
  await Promise.all(allWalkers.map(p=>p.take('walk-exited')));
@@ -142,6 +151,10 @@ try{
  assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'ok');rev++;
  assert.equal((await task(member,rev,'paint',{team,i:0,kit:'pond'},op)).kind,'duplicate');
  await write(member,'exhibit',{team,item:'pond'});
+ await write(member,'farm',{plot:0,step:'plant'});
+ await write(other,'farm',{plot:0,step:'water'});
+ const harvest=await write(member,'farm',{plot:0,step:'harvest'});
+ assert.equal(harvest.farm.harvest,1);assert.equal(harvest.farmTeams[team],1);
  const one=await write(owner,'assignment',{team,subject:'science',target:4});
  assert.equal((await task(member,rev,'read')).classroom.assignments[0].target,4);
  assert.equal((await task(other,rev,'read')).classroom.assignments.length,0);
@@ -292,9 +305,38 @@ try{
    await learnerUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk.png')});
    await teacherUI.hit('[data-workshop-zoom]');await teacherUI.hit('[data-workshop-zoom]');
    await teacherUI.p.locator('[data-classroom-walk]').screenshot({path:join(output,'island-classroom-walk-ja.png')});
+   async function getToSchool(ui){
+    const person=ui.p.locator('[data-classroom-walk] .workshop-3d-frame');
+    for(let step=0;step<10;step++){
+     if(await ui.p.locator('[data-classroom-door=school]').isVisible())return;
+     const before=await person.getAttribute('data-workshop-walker');
+     const [x,z]=before.split(',').map(Number);
+     const key=x<12?'ArrowRight':x>12?'ArrowLeft':z>11?'ArrowUp':'ArrowDown';
+     await ui.hit('[data-workshop-step='+key+']');
+     await ui.p.waitForFunction(prev=>document.querySelector('[data-classroom-walk] .workshop-3d-frame').dataset.workshopWalker!==prev,before);
+    }
+    throw Error('Could not reach the school entrance');
+   }
+   await getToSchool(teacherUI);await teacherUI.hit('[data-classroom-door=school]');
+   await teacherUI.p.locator('canvas[data-plaza-interior-webgl=school]').waitFor();
+   await teacherUI.p.locator('[data-plaza-interior-count="1"]').waitFor();
+   await getToSchool(learnerUI);await learnerUI.hit('[data-classroom-door=school]');
+   await teacherUI.p.locator('[data-plaza-interior-count="2"]').waitFor();
+   await learnerUI.p.locator('canvas[data-plaza-interior-webgl=school]').waitFor();
+   await teacherUI.p.locator('[data-plaza-interior=school]').screenshot({path:join(output,'island-classroom-collab-school.png')});
+   await learnerUI.hit('[data-classroom-open-schoolwork]');await learnerUI.p.locator('[data-classroom-assignment]').waitFor();
+   await teacherUI.p.locator('[data-plaza-interior-count="1"]').waitFor();
+   await teacherUI.hit('[data-plaza-room-exit]');await teacherUI.p.locator('[data-classroom-walkers="1"]').waitFor();
+   await learnerUI.hit('[data-classroom-tab=farm]');await teacherUI.hit('[data-classroom-tab=farm]');
+   await learnerUI.hit('[data-classroom-farm-plot="0"] [data-classroom-farm-act]');
+   await teacherUI.p.locator('[data-classroom-farm-plot="0"][data-classroom-farm-state=planted]').waitFor();
+   await teacherUI.hit('[data-classroom-farm-plot="0"] [data-classroom-farm-act]');
+   await learnerUI.p.locator('[data-classroom-farm-plot="0"][data-classroom-farm-state=watered]').waitFor();
+   await learnerUI.hit('[data-classroom-farm-plot="0"] [data-classroom-farm-act]');
+   await teacherUI.p.locator('[data-classroom-harvest="1"]').waitFor();
+   await teacherUI.p.locator('[data-classroom-farm]').screenshot({path:join(output,'island-classroom-shared-farm.png')});
    await learnerUI.hit('[data-classroom-tab=plots]');
-   await teacherUI.p.locator('[data-classroom-walkers="1"]').waitFor();
-   console.log('PASS both browsers enter WebGL and see the live walker; leaving the 3D tab removes the walker.');
+   console.log('PASS both browsers visit the same school room, open assignments, and synchronize planting, watering and harvest.');
 
   }
   console.log('PASS isolated teacher and touch learner UI: create, join, live permission update, build, exhibit, live assignment, solve, teacher-only backup and restore.');

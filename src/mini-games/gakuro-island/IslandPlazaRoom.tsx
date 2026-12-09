@@ -1,12 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
-import {PLAZA_COLORS,type PlazaPresence} from './islandPlazaPresence';
-import {ROOM_SIDE,type Facility} from './islandPlazaRoomState';
+import {PLAZA_COLORS,type PlazaWalker} from './islandPlazaPresence';
+import {ROOM_SIDE,type InteriorKind} from './islandPlazaRoomState';
 
-type Props={facility:Facility;presence:PlazaPresence;lang:0|1|2;step:(x:number,z:number)=>void;exit:()=>void};
+type Props={facility:{kind:InteriorKind};presence:{walkers:readonly PlazaWalker[]};lang:0|1|2;step:(x:number,z:number)=>void;exit:()=>void;capacity?:number};
 const controls=[['↑',0,-1,'ArrowUp'],['←',-1,0,'ArrowLeft'],['↓',0,1,'ArrowDown'],['→',1,0,'ArrowRight']] as const;
-export default function IslandPlazaRoom({facility,presence,lang,step,exit}:Props){
- const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],museum=facility.kind==='museum';
+export default function IslandPlazaRoom({facility,presence,lang,step,exit,capacity=PLAZA_COLORS.length}:Props){
+ const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],museum=facility.kind==='museum',school=facility.kind==='school';
  const host=useRef<HTMLDivElement|null>(null),draw=useRef<(()=>void)|null>(null),state=useRef(presence);
  state.current=presence;
  const [fallback,setFallback]=useState(false);
@@ -17,7 +17,7 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit}:Props
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
   el.appendChild(r.domElement);
   r.domElement.dataset.plazaInteriorWebgl=facility.kind;
-  r.domElement.setAttribute('aria-label',museum?'Museum interior':'Shop interior');
+  r.domElement.setAttribute('aria-label',school?'School interior':museum?'Museum interior':'Shop interior');
   const scene=new THREE.Scene();scene.background=new THREE.Color(museum?'#dfe5ef':'#fae7d0');
   scene.add(new THREE.HemisphereLight('#fff2df','#685690',2));
   const light=new THREE.DirectionalLight('#fff9e9',2.25);light.position.set(4,9,5);scene.add(light);
@@ -43,7 +43,18 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit}:Props
    tile('#f8eddd',x,1.5,-.46,.82,.72,.04);
    tile(museum?'#8278aa':'#749676',x,1.5,-.426,.55,.49,.04);
   }
-  if(museum){
+  if(school){
+   tile('#315f57',3,1.56,-.43,2.9,.86,.10);
+   tile('#e9f1d8',3,1.48,-.36,1.50,.03,.04);
+   for(const x of [2,3,4]){
+    tile('#b27a57',x,.36,1,.80,.72,.57);
+    tile('#efcc9b',x,.76,1,.86,.11,.64);
+   }
+   for(const x of [1,5])for(const z of [2,3]){
+    tile('#9f7256',x,.39,z,.91,.72,.8);tile('#eacf9d',x,.79,z,.98,.10,.84);
+    tile('#9ebcc5',x,.86,z,.41,.055,.35);
+   }
+  }else if(museum){
    for(const x of [1,3,5]){
     tile('#626d9a',x,.32,2,.72,.64,.72);
     tile('#e2e7fc',x,.657,2,.77,.077,.77);
@@ -61,7 +72,8 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit}:Props
    tile('#bc8060',1,.42,3,.85,.84,.78);tile('#efcd95',1,.85,3,.91,.095,.82);
    tile('#6c7288',1,.99,3,.43,.21,.25);
   }
-  const people=PLAZA_COLORS.map(shade=>{
+  const people=Array.from({length:capacity},(_,i)=>{
+   const shade=PLAZA_COLORS[i%PLAZA_COLORS.length];
    const g=new THREE.Group();scene.add(g);
    part(g,sphere,shade,0,.3,0,.57,.62,.46);
    part(g,sphere,'#f7d9ad',0,.71,0,.52,.49,.49);
@@ -91,10 +103,10 @@ export default function IslandPlazaRoom({facility,presence,lang,step,exit}:Props
   r.domElement.addEventListener('webglcontextlost',error);
   return ()=>{resize.disconnect();draw.current=null;r.domElement.removeEventListener('webglcontextlost',error);r.domElement.remove();
    for(const m of mats.values())m.dispose();box.dispose();sphere.dispose();ring.dispose();r.dispose();};
- },[facility.kind,museum]);
+ },[facility.kind,museum,school,capacity]);
  useEffect(()=>draw.current?.(),[presence]);
  return <section data-plaza-interior={facility.kind} className="island-plaza-interior">
-  <h4>{museum?L('広場の博物館','Plaza museum','ひろばの はくぶつかん'):L('広場の商店','Plaza shop','ひろばの しょうてん')}</h4>
+  <h4>{school?L('クラス島の学校','Class Island school','クラスじまの がっこう'):museum?L('広場の博物館','Plaza museum','ひろばの はくぶつかん'):L('広場の商店','Plaza shop','ひろばの しょうてん')}</h4>
   <p data-plaza-interior-count={presence.walkers.length}>{L('館内の仲間','Together inside','なかに いる なかま')} <strong>{presence.walkers.length}</strong></p>
   <div className="island-plaza-interior-canvas" ref={host} tabIndex={0} onKeyDown={e=>{
    const c=controls.find(x=>x[3]===e.key);if(c){e.preventDefault();e.stopPropagation();step(c[1],c[2]);}

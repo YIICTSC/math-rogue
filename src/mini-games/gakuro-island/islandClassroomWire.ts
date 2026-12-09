@@ -1,3 +1,4 @@
+import type {GardenView} from './islandSharedGarden';
 import {visitRecord} from './islandVisitWire';
 
 export const CLASS_CAP=40,CLASS_TEAMS=8,CLASS_TEAM_CAP=5,CLASS_TILES=16,CLASS_HISTORY=256;
@@ -18,7 +19,7 @@ export type ClassroomQuestion=Readonly<{id:number;turn:number;subject:ClassroomS
 export type ClassroomReport=Readonly<{id:number;done:number;total:number}>;
 export type ClassroomView=Readonly<{
  id:string;rev:number;role:ClassroomRole;seat:number;team:number|null;groups:readonly ClassroomTeam[];
- active:number;assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
+ active:number;farm?:GardenView;farmTeams?:readonly number[];assignments:readonly ClassroomAssignment[];exhibits:readonly ClassroomDisplay[];
  progress?:readonly {id:number;correct:number}[];reports?:readonly ClassroomReport[];
  code?:string;joinOpen?:boolean;roster?:readonly ClassroomRoster[];events?:readonly ClassroomEvent[];backups?:readonly number[];
 }>;
@@ -63,15 +64,19 @@ export function readClassExhibits(value:unknown):ClassroomDisplay[]|null{
 }
 
 export type ClassroomWalker=Readonly<{seat:number;x:number;z:number}>;
-export type ClassroomWalk=Readonly<{self:number;walkers:readonly ClassroomWalker[]}>;
+export type ClassroomFacility='museum'|'school'|'shop';
+export type ClassroomWalk=Readonly<{self:number;facility:ClassroomFacility|null;walkers:readonly ClassroomWalker[]}>;
 export function readClassroomWalk(input:unknown):ClassroomWalk|null{
  const d=visitRecord(input);
  if(!d||!isInt(d.self,CLASS_CAP)||!Array.isArray(d.walkers)||d.walkers.length>CLASS_CAP+1)return null;
+ const place=d.facility===undefined||d.facility===null?null:d.facility;
+ if(place!==null&&place!=='museum'&&place!=='school'&&place!=='shop')return null;
+ const min=place===null?23:6;
  const people:ClassroomWalker[]=[],seen=new Set<number>();
  for(const value of d.walkers){
   const p=visitRecord(value);
-  if(!p||!isInt(p.seat,CLASS_CAP)||seen.has(p.seat)||!isInt(p.x,23)||!isInt(p.z,23))return null;
+  if(!p||!isInt(p.seat,CLASS_CAP)||seen.has(p.seat)||!isInt(p.x,min)||!isInt(p.z,min))return null;
   seen.add(p.seat);people.push({seat:p.seat,x:p.x,z:p.z});
  }
- return seen.has(d.self)?{self:d.self,walkers:people}:null;
+ return seen.has(d.self)?{self:d.self,facility:place,walkers:people}:null;
 }

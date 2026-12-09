@@ -1,15 +1,16 @@
 import {createHash} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
 import type {Server,IncomingMessage} from 'node:http';
-import {CLASS_CAP,CLASS_ID,type ClassroomView} from '../src/mini-games/gakuro-island/islandClassroomWire';
-import {classroomMap} from '../src/mini-games/gakuro-island/islandClassroomMap';
+import {CLASS_CAP,CLASS_ID,type ClassroomView,type ClassroomFacility} from '../src/mini-games/gakuro-island/islandClassroomWire';
+import {classroomMap,classNearbyDoors} from '../src/mini-games/gakuro-island/islandClassroomMap';
 import {canWalk,type Island,type Point} from '../src/mini-games/gakuro-island/islandCreativeStudioData';
+import {indoorStep,newRoomSpot} from '../src/mini-games/gakuro-island/islandPlazaRoomState';
 import {getPlazaSpawn,getPlazaStep} from '../src/mini-games/gakuro-island/islandPlazaPresence';
 import {visitRecord} from '../src/mini-games/gakuro-island/islandVisitWire';
 import {createIslandClassroomAuthority,type SchoolIdentityVerifier} from './islandClassroomCore';
 
 type Authority=ReturnType<typeof createIslandClassroomAuthority>;
-type Subscription={credential:string;actor:string;classroom:string;rev:number;publishing:boolean;again:boolean;walking?:{seat:number;point:Point};busy?:boolean;motionEpoch?:number;limit?:{since:number;count:number}};
+type Subscription={credential:string;actor:string;classroom:string;rev:number;publishing:boolean;again:boolean;walking?:{seat:number;point:Point;inside?:{kind:ClassroomFacility;point:Point}};busy?:boolean;motionEpoch?:number;limit?:{since:number;count:number}};
 
 export function attachClassroomStream(server:Server,origin:string,authority:Authority,verify:SchoolIdentityVerifier,upstreamOnly=false){
  const book=new Map<WebSocket,Subscription>();
@@ -24,8 +25,17 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
   return [...book].filter(([socket,entry])=>socket.readyState===WebSocket.OPEN&&entry.classroom===classroom&&entry.walking);
  }
  function publishWalk(classroom:string){
-  const active=walkers(classroom).filter(([,e])=>e.rev>=(requiredRevision.get(classroom)??0)),positions=active.map(([,e])=>({seat:e.walking!.seat,...e.walking!.point}));
-  for(const [socket,e] of active)send(socket,{type:'walkers',walk:{self:e.walking!.seat,walkers:positions}});
+  const active=walkers(classroom).filter(([,e])=>e.rev>=(requiredRevision.get(classroom)??0));
+  const groups=new Map<string,Array<{seat:number}&Point>>();
+  for(const [,e] of active){
+   const w=e.walking!,where=w.inside?.kind??'outdoor';
+   let list=groups.get(where);if(!list){list=[];groups.set(where,list);}
+   list.push({seat:w.seat,...(w.inside?.point??w.point)});
+  }
+  for(const [socket,e] of active){
+   const w=e.walking!,facility=w.inside?.kind??null;
+   send(socket,{type:'walkers',walk:{self:w.seat,facility,walkers:groups.get(facility??'outdoor')}});
+  }
  }
  function worldFor(view:ClassroomView){
   const cached=maps.get(view.id);
@@ -47,7 +57,7 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
    entry.motionEpoch=(entry.motionEpoch??0)+1;entry.walking=undefined;
    send(socket,{type:'walk-exited'});publishWalk(entry.classroom);return;
   }
-  if(entry.busy||(d.type!=='walk-enter'&&d.type!=='walk-step'))return;
+  if(entry.busy||(d.type!=='walk-enter'&&d.type!=='walk-step'&&d.type!=='class-door'&&d.type!=='class-out'))return;
   const now=Date.now();
   if(!entry.limit||now-entry.limit.since>=1000)entry.limit={since:now,count:0};
   if(++entry.limit.count>8)return;
@@ -61,8 +71,20 @@ export function attachClassroomStream(server:Server,origin:string,authority:Auth
     const pos=getPlazaSpawn(world,walkers(entry.classroom).map(([,e])=>e.walking!.point));
     if(pos)entry.walking={seat:view.seat,point:pos};
    }else if(d.type==='walk-step'&&entry.walking){
-    const next=getPlazaStep(world,entry.walking.point,d.dx,d.dz);if(!next)return;
-    entry.walking={seat:view.seat,point:next};
+    const w=entry.walking;
+    if(w.inside){
+     const next=indoorStep(w.inside.kind,w.inside.point,d.dx,d.dz);if(!next)return;
+     w.inside.point=next;
+    }else{
+     const next=getPlazaStep(world,w.point,d.dx,d.dz);if(!next)return;
+     w.point=next;
+    }
+   }else if(d.type==='class-door'&&entry.walking&&!entry.walking.inside){
+    const kind=classNearbyDoors(entry.walking.point).find(k=>k===d.facility);if(!kind)return;
+    const used=walkers(entry.classroom).flatMap(([,e])=>e.walking?.inside?.kind===kind?[e.walking.inside.point]:[]);
+    entry.walking.inside={kind,point:newRoomSpot(used,kind)};
+   }else if(d.type==='class-out'&&entry.walking?.inside){
+    entry.walking.inside=undefined;
    }
    publishWalk(entry.classroom);
   }catch{socket.close(1011);}

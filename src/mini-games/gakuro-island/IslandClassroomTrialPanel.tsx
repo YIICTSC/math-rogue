@@ -3,11 +3,14 @@ import {
  CLASS_CAP,CLASS_TEAMS,CLASS_KITS,CLASS_EXHIBITS,CLASS_SUBJECTS,CLASS_INVITE,
  readClassroomWalk,type ClassroomWalk,type ClassroomKit,type ClassroomSubject,type ClassroomExhibit,type ClassroomView,type ClassroomQuestion,
 } from './islandClassroomWire';
-import {classroomMap} from './islandClassroomMap';
+import {nextGardenAction} from './islandSharedGarden';
+import {classroomMap,classNearbyDoors} from './islandClassroomMap';
 import './islandClassroomTrial.css';
 import './islandCreativeStudio.css';
+import './islandVisitPanel.css';
 
 const IslandWalk=lazy(()=>import('./IslandCreativeStudioPreview'));
+const CampusRoom=lazy(()=>import('./IslandPlazaRoom'));
 
 type Reply={kind:string;classroom?:ClassroomView;question?:ClassroomQuestion};
 type Live={kind:'snapshot';classroom:ClassroomView}|{kind:'denied'|'offline'|'walk-exited'}|{kind:'walkers';walk:ClassroomWalk};
@@ -30,6 +33,7 @@ const events:Record<string,readonly [string,string,string]>={
  assignment:['課題配信','Assignment','かだい'],backup:['バックアップ','Backup','バックアップ'],restore:['復元','Restored','ふくげん'],
  'move-team':['班の移動','Moved between teams','はんを いどう'],'swap-teams':['班の交換','Swapped teams','はんを こうかん'],
  'delete-assignment':['課題の取り消し','Removed assignment','かだいを とりけし'],enable:['参加許可','Membership access','さんかきょか'],
+ farm:['共同農園の作業','Garden work','のうえんの さぎょう'],
  answer:['課題の正解','Correct answer','せいかい'],
  'join-policy':['受付設定','Join policy','うけつけ'],
 };
@@ -37,7 +41,7 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [view,setView]=useState<ClassroomView|null>(null),[code,setCode]=useState(''),[roomId,setRoomId]=useState(resumeRoom??'');
  const [pending,setPending]=useState(false),[result,setResult]=useState(''),[team,setTeam]=useState(0);
- const [tab,setTab]=useState<'plots'|'work'|'tools'|'walk'>('plots');
+ const [tab,setTab]=useState<'plots'|'work'|'tools'|'walk'|'farm'>('plots');
  const map=useMemo(()=>view?classroomMap(view.groups):null,[view?.groups]);
  const landmarks=useMemo(()=>[
   {x:5,z:10,label:['博物館','Museum','はくぶつかん'][lang]},
@@ -70,6 +74,8 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
   stream.current?.send({type:'walk-enter'});
   return ()=>{stream.current?.send({type:'walk-exit'});setWalk(null);};
  },[tab,live,currentId]);
+ const self=walk?.walkers.find(w=>w.seat===walk.self);
+ const doors=walk&&!walk.facility&&self?classNearbyDoors(self):[];
  const activeTeam=view?.role==='learner'?(view.team??0):team;
  const editing=!!view&&(view.role==='teacher'||view.groups[activeTeam]?.edit);
  async function call(action:string,args:Record<string,unknown>={}){
@@ -114,6 +120,8 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
    <nav aria-label={L('クラス島のメニュー','Class island menu','クラスじまの メニュー')}>
     <button type="button" data-classroom-tab="plots" aria-pressed={tab==='plots'} onClick={()=>{setTab('plots');setQuestion(null);setAnswerNote('');}}>{L('班の区画','Team plots','はんの くかく')}</button>
     <button type="button" data-classroom-tab="work" aria-pressed={tab==='work'} onClick={()=>setTab('work')}>{L('課題・展示','Assignments and exhibits','かだい・てんじ')}</button>
+    <button type="button" data-classroom-tab="farm" aria-pressed={tab==='farm'} onClick={()=>{setTab('farm');setQuestion(null);}}>
+     {L('共同農園','Class garden','きょうどう のうえん')}</button>
     <button type="button" data-classroom-tab="walk" aria-pressed={tab==='walk'} onClick={()=>{setTab('walk');setQuestion(null);setAnswerNote('');}}>
      {L('3Dで散策','Walk in 3D','3Dで さんさく')}</button>
     {teacher&&<button type="button" data-classroom-tab="tools" aria-pressed={tab==='tools'} onClick={()=>setTab('tools')}>{L('教員ツール','Teacher tools','せんせいの ツール')}</button>}
@@ -170,14 +178,34 @@ export function IslandClassroomTrialPanel({role,lang,request,subscribe,resumeRoo
       {L('展示に出す','Add to exhibit','てんじに だす')}</button></div>}
     <ul>{view.exhibits.map(a=><li key={a.team} data-classroom-exhibit-item={a.item}>{tName(a.team)} · {displays[a.item][lang]}</li>)}</ul>
    </div>}
+   {tab==='farm'&&view.farm&&<div className="island-classroom-card" data-classroom-farm={view.farm.rev}>
+    <h3>{L('みんなの共同農園','Our shared garden','みんなの のうえん')}</h3>
+    <p>{L('種まき、水やり、収穫を班を越えて分担できます。収穫した数はクラスだけの記録です。','Teams can take turns planting, watering and harvesting. The harvest belongs to this class only.','はんを こえて たねまき、みずやり、しゅうかくを しよう。')}</p>
+    <p data-classroom-harvest={view.farm.harvest} aria-live="polite">🥕 {L('クラスの収穫','Class harvest','クラスの しゅうかく')} <b>{view.farm.harvest}</b></p>
+    <div className="island-classroom-farm-grid">{view.farm.plots.map((plot,i)=><div key={i} data-classroom-farm-plot={i} data-classroom-farm-state={plot}>
+     <span aria-hidden="true">{plot==='empty'?'🟫':plot==='planted'?'🌱':'🥕'}</span> <b>{L('畑','Plot','はたけ')} {i+1}</b>
+     <button type="button" data-classroom-farm-act disabled={pending} onClick={()=>void call('farm',{plot:i,step:nextGardenAction(plot)})}>
+      {plot==='empty'?L('種をまく','Plant seed','たねを まく'):plot==='planted'?L('水をやる','Water','みずを やる'):L('収穫する','Harvest','しゅうかく する')}</button>
+    </div>)}</div>
+    <h4>{L('班ごとの収穫','Team harvest totals','はんごとの しゅうかく')}</h4>
+    <ul className="island-classroom-farm-counts">{view.farmTeams?.map((n,j)=><li key={j} data-classroom-team-harvest={j}>{tName(j)} <b>{n}</b></li>)}</ul>
+   </div>}
    {tab==='walk'&&map&&<div className="island-classroom-card" data-classroom-walk>
     <h3>{L('みんなのクラス島','Our Class Island','みんなの クラスじま')}</h3>
     <p>{L('各班の区画と、学校・博物館・商店の目印を見て回れます。','Walk around the team plots and spot the school, museum and shop.','はんの くかくや、がっこう・はくぶつかん・しょうてんを みて まわろう。')}</p>
     {walk&&<p data-classroom-walkers={walk.walkers.length}>{L('いっしょに散策','Walking together','いっしょに さんさく')} <b>{walk.walkers.length}</b></p>}
     <Suspense fallback={<p role="status">{L('島を準備中…','Preparing the island…','しまを じゅんびちゅう…')}</p>}>
-     <IslandWalk island={map} lang={lang} landmarks={landmarks}
-      party={subscribe?{position:walk?.walkers.find(w=>w.seat===walk.self)??null,walkers:walk?.walkers.filter(w=>w.seat!==walk.self)??[],
+     {walk?.facility?<><CampusRoom facility={{kind:walk.facility}} presence={{walkers:walk.walkers}} lang={lang} capacity={CLASS_CAP+1}
+      step={(dx,dz)=>stream.current?.send({type:'walk-step',dx,dz})} exit={()=>stream.current?.send({type:'class-out'})}/>
+      {walk.facility==='school'&&<button type="button" data-classroom-open-schoolwork onClick={()=>setTab('work')}>{L('教室の課題を見る','Open classroom assignments','きょうしつの かだいを みる')}</button>}
+      {walk.facility==='museum'&&<ul data-classroom-museum-exhibits>{view.exhibits.map(r=><li key={r.team}>{tName(r.team)} · {displays[r.item][lang]}</li>)}</ul>}
+     </>:<><IslandWalk island={map} lang={lang} landmarks={landmarks}
+      party={subscribe?{position:self??null,walkers:walk?.walkers.filter(w=>w.seat!==walk.self)??[],
        maxPeers:CLASS_CAP,step:(x,z)=>stream.current?.send({type:'walk-step',dx:x,dz:z})}:undefined} onBack={()=>setTab('plots')}/>
+      {doors.map(kind=><button key={kind} data-classroom-door={kind} onClick={()=>stream.current?.send({type:'class-door',facility:kind})} type="button">
+       {kind==='school'?L('学校に入る','Enter school','がっこうに はいる'):kind==='museum'?L('博物館に入る','Enter museum','はくぶつかんに はいる'):L('商店に入る','Enter shop','しょうてんに はいる')}
+      </button>)}
+     </>}
     </Suspense>
    </div>}
    {tab==='tools'&&teacher&&<div className="island-classroom-card">

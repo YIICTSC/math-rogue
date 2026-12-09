@@ -29,3 +29,8 @@
 .island-classroom-question div button{text-align:start;background:#fffef3}
 .island-classroom-trial [data-classroom-answer-note]{padding:.42rem;border-radius:8px;background:#dcefcf}
 .island-classroom-trial [data-classroom-walk] .workshop-3d-frame{height:clamp(260px,48dvh,470px)}
+.island-classroom-farm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.46rem}
+.island-classroom-farm-grid>div{background:#efefd8;border:1px solid #c8d0a4;border-radius:9px;padding:.42rem}
+.island-classroom-farm-grid button{display:block;width:100%;margin-top:.3rem}
+.island-classroom-trial .island-classroom-farm-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(61px,1fr));gap:.3rem;list-style:none;padding:0}
+.island-classroom-farm-counts li{background:#e1edd6;border-radius:.42rem;padding:.28rem .38rem}

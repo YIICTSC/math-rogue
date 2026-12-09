@@ -308,7 +308,7 @@ function createIslandVisitService(origin:string,{now=Date.now,roomMs=VISIT_MAX_M
     if(data.type==='plaza-door-enter'&&!indoors.has(member.id)&&typeof data.i==='number'){
      const facility=plazaDoorway(room.garden.build,data.i,point);if(!facility)return;
      const used=[...indoors.values()].filter(e=>e.facility.i===facility.i).map(e=>e.point);
-     indoors.set(member.id,{facility,point:newRoomSpot(used)});
+     indoors.set(member.id,{facility,point:newRoomSpot(used,facility.kind)});
     }else if(data.type==='plaza-door-exit')indoors.delete(member.id);
     else return;
     publishWalkers(room);return;
