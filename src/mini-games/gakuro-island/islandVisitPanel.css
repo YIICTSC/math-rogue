@@ -1,0 +1,99 @@
+.island-visit-dev{margin:.6rem 0;padding:.8rem;border:1px solid #a6ba9f;border-radius:14px;background:#f6f3df;color:#254334}
+.island-visit-dev summary{font-weight:800;cursor:pointer;padding:.45rem 0}
+.island-visit-dev button,.island-visit-dev input:not([type=checkbox]){color:#254334;background:#fffaf0;border:1px solid #a6ba9f;border-radius:9px;min-height:44px;padding:.38rem .72rem}
+.island-visit-dev button:disabled{opacity:.53}
+.island-visit-dev form,.island-visit-dev label,.island-visit-dev li span{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.island-visit-dev form{margin-top:.7rem}
+.island-visit-consent{min-height:44px}
+.island-visit-dev ul{display:grid;gap:.4rem;padding-inline-start:1.25rem}
+.island-visit-dev svg{display:block;width:min(100%,420px);max-height:42dvh;background:#478ea7;border-radius:10px;margin-block:.5rem}
+.island-visit-dev output{font-family:monospace;letter-spacing:.07em;overflow-wrap:anywhere}
+.island-visit-garden{margin:.8rem 0;padding:.7rem;background:#edf4d9;border:1px solid #afbf88;border-radius:12px}
+.island-visit-garden h3{margin:.15rem 0;font-size:1.08rem}
+.island-visit-garden-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem}
+.island-visit-garden-grid>div{display:grid;grid-template-columns:auto 1fr;gap:.2rem .35rem;align-items:center;background:#fff8df;padding:.4rem;border-radius:9px}
+.island-visit-garden-grid button{grid-column:1/-1;width:100%}
+.island-visit-credential{margin:.45rem 0 .7rem;font-weight:700}
+.island-visit-credential input{width:min(100%,24rem)}
+.island-visit-gifts{margin:.8rem 0;padding:.7rem;background:#f7edda;border:1px solid #c6a882;border-radius:12px}
+.island-visit-gifts h3{margin:.15rem 0;font-size:1.08rem}
+.island-visit-gift-buttons{display:flex;gap:.45rem;flex-wrap:wrap}
+.island-visit-supper{margin:.8rem 0;padding:.7rem;background:#eaf6f7;border:1px solid #89b3bb;border-radius:12px;color:#173b42}
+.island-visit-supper h3{margin:.15rem 0;font-size:1.08rem}
+.island-visit-supper-spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.island-visit-supper-spots>div{display:grid;gap:.22rem;background:#f9feff;padding:.45rem;border-radius:9px;min-width:0}
+.island-visit-supper-icon{font-size:1.4rem;line-height:1.2}
+.island-visit-supper-spots [data-line-cast=true]{box-shadow:inset 0 0 0 2px #4c8f99}
+.island-visit-supper-kitchen{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.55rem;padding:.45rem;background:#fff3d7;border-radius:9px}
+.island-visit-supper-kitchen output{font-family:inherit;letter-spacing:normal}
+.island-visit-supper-kitchen button{margin-inline-start:auto}
+.island-visit-supper button:focus-visible{outline:3px solid #235c65;outline-offset:2px}
+.island-visit-survey{margin:.8rem 0;padding:.72rem;background:#f2f5dc;border:1px solid #a9bc85;border-radius:12px;color:#233d2a}
+.island-visit-survey header,.island-visit-survey footer{display:flex;align-items:center;justify-content:space-between;gap:.35rem .65rem;flex-wrap:wrap}
+.island-visit-survey h3{margin:0;font-size:1.08rem}
+.island-visit-survey header span{background:#deebc5;border-radius:14px;padding:.18rem .52rem}
+.island-visit-survey p{margin:.45rem 0 .65rem}
+.island-visit-survey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
+.island-visit-survey-spot{display:grid;align-content:start;gap:.3rem;min-width:0;padding:.48rem;border-radius:9px;background:#fff9e8;border:1px solid #d9d2a7}
+.island-visit-survey-spot[data-survey-state=wings],.island-visit-survey-spot[data-survey-state=shine]{border-color:#809d43;background:#fffade}
+.island-visit-survey-spot>div:first-child span{font-size:1.3rem}
+.island-visit-survey-clue{font-size:.92em;min-height:1.3em}
+.island-visit-survey-tools{display:flex;gap:.26rem;flex-wrap:wrap}
+.island-visit-survey-tools button{flex:1;padding-inline:.35rem}
+.island-visit-survey footer{padding:.5rem .55rem;margin-top:.5rem;background:#e1eecb;border-radius:9px;min-height:37px}
+.island-visit-survey output{font-family:inherit;letter-spacing:normal}
+.island-visit-survey button:focus-visible{outline:3px solid #426629;outline-offset:2px}
+.island-visit-album{margin:.8rem 0;padding:.72rem;background:#f3edf7;border:1px solid #b9a0c9;border-radius:12px;color:#382d43}
+.island-visit-album h3{margin:0;font-size:1.08rem}
+.island-visit-album header{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+.island-visit-album p{margin:.45rem 0}
+.island-visit-album figure{margin:.5rem 0;background:#fff;padding:.34rem;border-radius:10px;color:#382d43}
+.island-visit-album canvas{display:block;width:100%;height:auto;border-radius:6px}
+.island-visit-album figure canvas{max-height:36dvh;object-fit:contain;background:#dfd8e6}
+.island-visit-album figcaption{text-align:center;padding:.25rem}
+.island-visit-camera-controls{display:flex;gap:.32rem;align-items:center;flex-wrap:wrap}
+.island-visit-camera-controls fieldset{border:0;padding:0;margin:0;display:flex;gap:.24rem;flex-wrap:wrap;min-width:0}
+.island-visit-camera-controls [data-visit-camera-move]{min-width:44px;padding-inline:.3rem}
+.island-visit-camera-controls .island-visit-shutter{background:#635179;color:#fff;margin-top:.42rem}
+.island-visit-album button[aria-pressed=true]{outline:2px solid #694a88;outline-offset:-3px;background:#f8e7ff}
+.island-visit-camera-thumbs{margin-top:.55rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:.35rem}
+.island-visit-camera-thumbs button{padding:.18rem}
+.island-visit-build{margin:.8rem 0;padding:.7rem;background:#f6efe1;border:1px solid #c7ae85;border-radius:12px;color:#3e3627}
+.island-visit-build header,.island-visit-build-toolbar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.island-visit-build h3{margin:0;font-size:1.08rem}
+.island-visit-build header strong{background:#ead6b6;border-radius:9px;padding:.24rem .45rem}
+.island-visit-build-status{display:flex;gap:.32rem;flex-wrap:wrap;margin:.3rem 0 .55rem}
+.island-visit-build-status span{padding:.24rem .43rem;background:#fff9eb;border-radius:8px}
+.island-visit-build-status [data-task-done=true]{background:#dbeac5;color:#254127}
+.island-visit-build-pick select{min-height:44px;padding:.35rem;border:1px solid #b49466;border-radius:8px;background:#fffaf1;color:#392e25}
+.island-visit-build-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:425px;gap:.22rem;margin:.52rem auto;padding:.33rem;background:#ded5b6;border-radius:9px}
+.island-visit-build-grid button{display:grid;place-items:center;min-height:37px;aspect-ratio:1;position:relative;padding:0;border:1px solid #839661;background:#a5bf7d;font-size:clamp(.76rem,3vw,1.35rem)}
+.island-visit-build-grid button:disabled{opacity:1}
+.island-visit-build-grid [data-ground=water]{background:#98cce1;border-color:#719bb5}
+.island-visit-build-grid [data-ground=path]{background:#ddbb91;border-color:#ad845d}
+.island-visit-build-grid [data-ground=hill]{background:#bed397;border-color:#809f66}
+.island-visit-build-grid button b{font-size:.72rem;position:absolute;bottom:1px;right:2px;color:#fff;padding:.09rem .19rem;border-radius:.25rem;background:#395343}
+.island-visit-build-grid button:focus-visible{outline:3px solid #213c6b;outline-offset:0}
+.island-visit-build [data-visit-build-preview] .workshop-3d-frame{height:clamp(200px,35dvh,440px);min-height:0}
+@media(max-width:355px){.island-visit-build-grid button{min-height:33px}.island-visit-build-grid{gap:.14rem}}
+.island-visit-exchange{margin:.8rem 0;padding:.72rem;background:#f6f0db;border:1px solid #c6ad76;border-radius:12px;color:#3f3120}
+.island-visit-exchange h3{margin:0;font-size:1.08rem}
+.island-visit-exchange-wallet{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0}
+.island-visit-exchange-wallet span{background:#fffaf0;border-radius:6px;padding:.38rem .55rem}
+.island-visit-exchange-compose select{min-height:44px;padding:.33rem;border:1px solid #a89063;border-radius:6px;background:#fffaf0;color:#42311e}
+.island-visit-exchange-compose button{background:#705d35;color:#fff}
+.island-visit-exchange li{background:#fff8e5;padding:.4rem;border-radius:6px}
+.island-visit-exchange li span{margin-top:.35rem}
+.island-visit-roster{border:1px solid #a6ba9f;background:#f8f8e9;border-radius:10px;padding:.52rem;margin:.52rem 0;color:#254334}
+.island-visit-roster p{margin:.1rem 0 .45rem;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.island-visit-roster p strong{background:#dbeaca;border-radius:30px;padding:.22rem .58rem}
+.island-visit-roster ul{padding:0;margin:0;gap:.22rem;list-style:none}
+.island-visit-roster li{display:flex;justify-content:space-between;align-items:center;gap:.28rem .45rem;flex-wrap:wrap;
+ border-radius:7px;background:#ededdb;padding:.24rem .33rem}
+.island-visit-roster li span{margin-inline-start:auto;gap:.22rem}
+.island-visit-roster button{min-height:44px}
+.island-plaza-interior h4{margin:.38rem 0 .18rem}
+.island-plaza-interior [data-plaza-interior-count]{margin:.15rem 0 .4rem}
+.island-plaza-interior-canvas{height:clamp(220px,36dvh,450px);overflow:hidden;border-radius:10px;background:#eae0ce;margin-bottom:.45rem}
+.island-plaza-interior-canvas canvas{display:block;width:100%;height:100%}
+.island-visit-build [data-plaza-door]{margin-top:.45rem;background:#d9ead4;color:#243f2e}
