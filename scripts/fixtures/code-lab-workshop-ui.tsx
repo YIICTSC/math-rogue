@@ -3,12 +3,17 @@ import {createRoot} from 'react-dom/client';
 import CodeLab from '../../src/rpg/codeLab/CodeLab';
 import WorldView from '../../src/rpg/WorldView';
 import {createLabLessonWorld,LabSimulation} from '../../src/rpg/codeLab/simulation';
+import {DAY_SECONDS} from '../../src/rpg/town/catalog';
 import type {CodeLabReport} from '../../src/rpg/codeLab/authority';
 
 function Fixture(){
   const [closed,setClosed]=useState(false);
   const [report,setReport]=useState<CodeLabReport>();
-  const root=useMemo(()=>createLabLessonWorld('qa','テスト','flat'),[]);
+  const root=useMemo(()=>{
+    const world=createLabLessonWorld('qa','テスト','flat');
+    world.town!.elapsed=DAY_SECONDS*.875;
+    return world;
+  },[]);
   const sim=useMemo(()=>new LabSimulation(root,'qa'),[root]);
   useEffect(()=>{
     const id=setInterval(()=>{sim.tick();setReport(sim.report);},65);

@@ -22,6 +22,22 @@ try{
   const btn=(p,name)=>p.getByRole('button',{name,exact:true});
   const errors=[];
   desktop.on('pageerror',error=>errors.push(error.message));
+  const brightness=async()=>{
+    const canvas=desktop.locator('.fixture-map canvas');
+    await canvas.waitFor();
+    return canvas.evaluate(async node=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const {width,height}=node;
+      const sample=node.getContext('2d').getImageData(0,0,width,height).data;
+      let total=0,n=0;
+      for(let i=0;i<sample.length;i+=100){total+=sample[i]+sample[i+1]+sample[i+2];n++;}
+      return total/n;
+    });
+  };
+  const previewBrightness=await brightness();
+  await btn(desktop,'ワールド').click();
+  assert(previewBrightness>await brightness()+5,'preview ignores night tint without changing the real world');
+  await btn(desktop,'試運転').click();
   await btn(desktop,'JavaScript').click();
   const source=desktop.getByLabel('JavaScript',{exact:true});
   const code='lab.on("chat", "1", (v_event_args, v_event_position) => {\n  lab.message("Live chat worked");\n});';
@@ -69,11 +85,11 @@ try{
     await library.getByPlaceholder('ブロック検索').fill(name);
     if(!await tray.isVisible())await btn(phone,'ブロック一覧').tap();
     await tray.locator('g.blocklyDraggable').filter({hasText:name}).first().tap({position:{x:24,y:11}});
-    await editor.locator('.blocklyBlockCanvas').getByText(name,{exact:true}).waitFor();
+    await editor.locator('svg.blocklySvg .blocklyBlockCanvas').getByText(name,{exact:true}).waitFor();
   };
   await tapBlock('ガクロイドを呼ぶ');
   console.log("PASS tray tap inserts a single block");
-  assert.equal(await editor.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
+  assert.equal(await editor.locator('svg.blocklySvg .blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
   await btn(phone,'JavaScript').tap();
   await phone.getByLabel('JavaScript',{exact:true}).fill('lab.summon();\nlab.moveDirection("forward", 1);');
   await btn(phone,'ブロックに変換').tap();
@@ -97,7 +113,7 @@ try{
   await btn(phone,'JavaScript').tap();
   await phone.getByLabel('JavaScript',{exact:true}).fill('lab.select("redwool");');
   await btn(phone,'ブロックに変換').tap();
-  await editor.locator('.blocklyBlockCanvas').getByText('赤い羊毛',{exact:true}).tap();
+  await editor.locator('svg.blocklySvg .blocklyBlockCanvas').getByText('赤い羊毛',{exact:true}).tap();
   const menu=phone.getByRole('dialog',{name:'素材を選ぶ',exact:true});
   await menu.getByRole('button',{name:'黄色い羊毛',exact:true}).locator('[data-block-thumbnail="yellowwool"]').waitFor();
   await menu.getByRole('searchbox',{name:'素材を検索'}).fill('羊毛');

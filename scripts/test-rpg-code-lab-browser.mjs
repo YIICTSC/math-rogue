@@ -83,8 +83,8 @@ try{
   await button('ガクロイド').click();
   const pick=tray.locator('g.blocklyDraggable').filter({hasText:'ガクロイドを呼ぶ'}).first();
   await pick.tap({position:{x:28,y:12}});
-  await workspace.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).waitFor();
-  assert.equal(await workspace.locator('.blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
+  await workspace.locator('svg.blocklySvg .blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).waitFor();
+  assert.equal(await workspace.locator('svg.blocklySvg .blocklyBlockCanvas').getByText('ガクロイドを呼ぶ',{exact:true}).count(),1);
   await button('ブロック一覧').click();
   await add('move','移動（前');
   await button('実行').click();
