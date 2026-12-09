@@ -20,12 +20,17 @@ import {buildOrchardRoom,type OrchardPlot} from './islandOrchardRoomMeshes';
 import type {IslandReward} from './islandActionFeedback';
 import {IslandRewardBubble} from './IslandRewardBubble';
 import {PLANT_GALLERY_DESK,PLANT_GALLERY_ENTRY,PLANT_GALLERY_PEDESTALS,PLANT_GALLERY_SIZE} from './museumPlantGalleryLayout';
+import {GEOLOGY,GEOLOGY_CASES,GEOLOGY_DESK,GEOLOGY_ENTRY,GEOLOGY_IDS,GEOLOGY_MODEL} from './museumGeologyData';
+import {ART_CURATOR,ART_ENTRY,ART_FRAMES} from './museumArtActions';
+import {createPlantSpecimen} from './islandPlantSpecimens';
 import './islandRetailRoom3d.css';
 
-type Kind='tailor'|'furniture'|'market'|'garden'|'orchard'|'plantGallery'|CivicRoom;
+type Kind='tailor'|'furniture'|'market'|'garden'|'orchard'|'plantGallery'|'geology'|'artGallery'|CivicRoom;
 type OutingMarker=Readonly<{point:IslandPoint;color:string;kind:"picnic"|"walk"|"music";step:number}>;
-type Props={orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
+type Props={orchard?:readonly OrchardPlot[];reward?:IslandReward;outing?:OutingMarker;kind:Kind;point:IslandPoint;avatar:unknown;wear?:Scarf;look?:Look;hair?:HairLook;active:number; staffVisible?:boolean; progress?:number; artwork?:readonly string[]; flowers?:readonly FlowerRoomPot[];label:string;lowQuality?:boolean;fallback:ReactNode};
 const paint={
+ artGallery:{floor:['#e9d9b9','#dfcba6'],wall:'#e6dac3',base:'#6e6650',rug:'#b9856c',window:'#e4ece1'},
+ geology:{floor:['#e3d9c1','#d8cab0'],wall:'#aab4a6',base:'#677972',rug:'#b6c3a4',window:'#d9e5db'},
  plantGallery:{floor:['#efe5cf','#e5d7ba'],wall:'#a8c7b7',base:'#547769',rug:'#9ebb96',window:'#d5e9e0'},
  guideHall:{floor:['#edcf9e','#dfbb8b'],wall:'#88a996',base:'#537c70',rug:'#a7b98b',window:'#c6e0db'},
  windHall:{floor:['#e5c399','#ddba92'],wall:'#b5869a',base:'#765169',rug:'#ad6176',window:'#ecccbd'},
@@ -86,12 +91,12 @@ export function IslandRetailRoom3d(props:Props){
   const orb=(c:string,x:number,y:number,z:number,sx:number,sy=sx,sz=sx)=>mesh(room,ball,c,x,y,z,sx,sy,sz);
   const tip=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,cone,c,x,y,z,sx,sy,sz);
   const roll=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,tube,c,x,y,z,sx,sy,sz);
-  const plantGallery=kind==='plantGallery';
-  const campus=kind==='school'||kind==='gym'||kind==='windHall'||kind==='park'||plantGallery, width=plantGallery?PLANT_GALLERY_SIZE.width:campus?9:7, mid=(width-1)/2;
-  const garden=kind==='garden', orchard=kind==='orchard', civic=civicKind(kind), cutaway=civic||garden||orchard||plantGallery, deep=garden||orchard||plantGallery, depth=plantGallery?PLANT_GALLERY_SIZE.height:deep?7:6;
+  const plantGallery=kind==='plantGallery',geology=kind==='geology',artGallery=kind==='artGallery';
+  const campus=kind==='school'||kind==='gym'||kind==='windHall'||kind==='park'||plantGallery||artGallery, width=plantGallery?PLANT_GALLERY_SIZE.width:campus?9:7, mid=(width-1)/2;
+  const garden=kind==='garden', orchard=kind==='orchard', civic=civicKind(kind), cutaway=civic||garden||orchard||plantGallery||geology||artGallery, deep=garden||orchard||plantGallery, depth=plantGallery?PLANT_GALLERY_SIZE.height:deep?7:6;
   box(kind==='sky'||kind==='space'||kind==='cinema'?'#53516c':'#dfd0a7',mid,-.15,(depth-1)/2,width+.16,.24,depth+.08);
-  for(let z=0;z<depth;z++)for(let x=0;x<width;x++)box((kind==='park'&&(x===4&&z>1||z===3)||orchard&&(x===3||z===2||z===5)||plantGallery&&x===4)?theme.rug:garden&&x%2===1&&z%2===1?'#9bb780':theme.floor[(x+z)%2],x,-.043,z,.985,.085,.985);
-  if(!deep&&kind!=='park'&&kind!=='camp'&&kind!=='resort'&&kind!=='harbor'){
+  for(let z=0;z<depth;z++)for(let x=0;x<width;x++)box((kind==='park'&&(x===4&&z>1||z===3)||orchard&&(x===3||z===2||z===5)||plantGallery&&x===4||geology&&x===3||artGallery&&x===4)?theme.rug:garden&&x%2===1&&z%2===1?'#9bb780':theme.floor[(x+z)%2],x,-.043,z,.985,.085,.985);
+  if(!deep&&!geology&&!artGallery&&kind!=='park'&&kind!=='camp'&&kind!=='resort'&&kind!=='harbor'){
   box(theme.wall,mid,.82,-.54,width+.12,1.68,.153);box(theme.wall,-.548,.79,2.5,.16,6*.25+.08,6.09);
   box(theme.base,mid,.188,-.449,width+.08,.34,.084);box(theme.base,-.45,.188,2.50,.09,.34,6.04);
   box(theme.base,mid,1.67,-.53,width+.19,.10,.20);
@@ -120,6 +125,8 @@ export function IslandRetailRoom3d(props:Props){
   let flowerUpdate:ReturnType<typeof buildFlowerRoom>|undefined;
   let orchardUpdate:ReturnType<typeof buildOrchardRoom>|undefined;
   const plantTokens:T.Mesh[]=[];
+  const plantModels:T.Mesh[]=[];
+  const plantMaterial=plantGallery?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):null;
   if(plantGallery){
    box(theme.wall,mid,.76,-.5,width,.15+1.45,.145);
    box(theme.base,-.5,.22,(depth-1)/2,.13,.45,depth);
@@ -137,17 +144,98 @@ export function IslandRetailRoom3d(props:Props){
    for(const spot of PLANT_GALLERY_PEDESTALS){
     box(theme.base,spot.x,.25,spot.z,.83,.49,.83);
     box('#f3ddab',spot.x,.54,spot.z,.93,.12,.89);
-    // A tag represents a recorded donation, never a substitute plant model.
+    const model=new T.Mesh(createPlantSpecimen(spot.id,Boolean(lowQuality)),plantMaterial!);
+    model.name='plant-specimen-'+spot.id;model.position.set(spot.x,.60,spot.z);model.visible=false;
+    room.add(model);plantModels.push(model);
     plantTokens.push(box('#a59177',spot.x,.57,spot.z+.41,.39,.11,.08));
    }
   }
+  const artPlane=artGallery?new T.PlaneGeometry(.84,.525):null;
+  const artMaterials:T.MeshBasicMaterial[]=[],artTextures=new Map<number,T.Texture>(),artReady=new Set<number>(),artMarkers:T.Mesh[]=[];
+  if(artGallery&&artPlane){
+   box(theme.wall,mid,.82,-.52,width+.08,1.67,.15);
+   box(theme.base,mid,.16,-.419,width+.03,.30,.06);
+   box('#8c785f',mid,.019,ART_ENTRY.z,.99,.034,.55);
+   staff(ART_CURATOR.x,ART_CURATOR.z-.25,'#657d76');
+   box('#728577',ART_CURATOR.x,.31,ART_CURATOR.z,.90,.61,.88);
+   box('#cfb699',ART_CURATOR.x,.64,ART_CURATOR.z,.98,.10,.97);
+   for(const f of ART_FRAMES){
+    box('#8e6a57',f.x,.25,f.z,.94,.49,.82);
+    box('#d4b793',f.x,.54,f.z,.99,.11,.89);
+    box('#665346',f.x,1.02,f.z-.22,1.09,.77,.10);
+    box('#e7d3ac',f.x,1.02,f.z-.151,.96,.65,.06);
+    const material=new T.MeshBasicMaterial({color:'#bbaa8e',toneMapped:false});
+    const panel=new T.Mesh(artPlane,material);panel.position.set(f.x,1.02,f.z-.107);
+    room.add(panel);artMaterials.push(material);
+    const token=box('#b49f7e',f.x,.601,f.z+.26,.47,.032,.22);artMarkers.push(token);
+   }
+  }
+  const rock=geology?new T.IcosahedronGeometry(.5,0):null;
+  let paintGeology:((active:number,progress:number)=>void)|undefined;
+  if(geology&&rock){
+   const door=GEOLOGY_ENTRY;
+   box(theme.wall,mid,.79,-.51,width+.08,1.61,.14);
+   box(theme.base,-.51,.23,2.5,.13,.46,6);box(theme.base,width-.49,.23,2.5,.13,.46,6);
+   for(const x of [1.3,5.1]){
+    box('#fbebcb',x,1.11,-.418,1.25,.72,.08);box(theme.window,x,1.11,-.365,1.10,.57,.048);
+    box('#fbebcb',x,1.11,-.328,.05,.57,.05);
+   }
+   box('#6b8e74',door.x,.014,door.z,.9,.026,.64);
+   const {x:dx,z:dz}=GEOLOGY_DESK;
+   box('#6c7e70',dx,.30,dz,.86,.59,.82);box('#e5c69d',dx,.62,dz,.96,.13,.91);
+   box('#f1e4c8',dx,.70,dz+.03,.46,.06,.39);box('#a2b697',dx,.735,dz-.03,.39,.018,.06);
+   const tokens:T.Mesh[]=[], exhibits:T.Group[]=[];
+   for(const id of GEOLOGY_IDS){
+    const {x,z}=GEOLOGY_CASES[id];
+    box('#677b73',x,.29,z,.83,.57,.81);box('#e4d5b9',x,.61,z,.89,.12,.85);
+    tokens.push(box('#998f77',x,.58,z+.434,.34,.106,.047));
+    const collection=new T.Group();collection.name='geology-specimen-'+id;
+    collection.position.set(x,.68,z);collection.visible=false;room.add(collection);exhibits.push(collection);
+    if(id==='angular'){
+     const specimen=mesh(collection,rock,GEOLOGY[id].color,0,.229,-.03,.64,.56,.49);specimen.rotation.set(.11,.23,.22);
+     mesh(collection,rock,'#c3aa85',.245,.102,.13,.20,.22,.17).rotation.z=-.28;
+    }else if(id==='pebble'){
+     mesh(collection,ball,GEOLOGY[id].color,-.04,.15,0,.59,.38,.47).rotation.z=.16;
+     mesh(collection,ball,'#b0bcb7',.23,.079,.15,.19,.16,.16);
+    }else{
+     mesh(collection,ball,'#ca9f63',0,.062,0,.68,.16,.54);
+     for(let j=0;j<15;j++){
+      const a=j*2.39996,r=.26*Math.sqrt((j+1)/15);
+      const size=.033+j%3*.016;
+      mesh(collection,ball,['#ead5a0','#aa7b48','#eedcae'][j%3],Math.cos(a)*r,.127-r*r*.25,Math.sin(a)*r*.8,size,size*.7,size);
+     }
+    }
+   }
+   const {x:lx,z:lz}=GEOLOGY_MODEL;
+   const layerDisplay=new T.Group();layerDisplay.position.set(lx,.65,lz);room.add(layerDisplay);
+   box('#9a7655',lx,.30,lz,.83,.58,.80);box('#e4bd86',lx,.61,lz,.9,.12,.86);
+   mesh(layerDisplay,cube,'#97b7ad',0,.185,-.17,.65,.36,.055);
+   for(const x of [-.32,.32])mesh(layerDisplay,cube,'#7b9c92',x,.179,0,.049,.355,.37);
+   const coarse=mesh(layerDisplay,cube,'#9c9382',0,.05,.025,.60,.095,.31);
+   const fine=mesh(layerDisplay,cube,'#d9b879',0,.133,.025,.60,.075,.31);
+   const grains=Array.from({length:13},(_,i)=>{
+    const x=(i%7-3)*.073,z=.085+(i%2)*.077, size=i%4===0?.075:.043;
+    return mesh(layerDisplay,ball,i%4===0?'#7e8b83':'#e9d1a1',x,.094+(i*13%19)*.012,z,size,size,size);
+   });
+   paintGeology=(active,progress)=>{
+    for(let i=0;i<exhibits.length;i++){
+     exhibits[i].visible=Boolean(progress&(1<<i));
+     tokens[i].material=get(i===active?'#f1cc7d':exhibits[i].visible?'#85a88b':'#998f77');
+    }
+    const settled=Boolean(progress&8);coarse.visible=fine.visible=settled;
+    grains.forEach((grain,i)=>grain.position.y=settled?(i%4===0?.077:.174):.094+(i*13%19)*.012);
+    el.dataset.geologySpecimens=String(progress&7);el.dataset.geologyDisplay=settled?'settled':'mixed';
+   };
+   // These token materials are updated individually; do not batch them.
+   tokens.forEach(token=>{token.name='geology-live-marker';});
+  }
   if(cutaway){
-   const animated=new Set<T.Object3D>(plantTokens);
+   const animated=new Set<T.Object3D>([...plantTokens,...plantModels,...artMarkers]);
    const shapes={box,orb,roll,tip,retain:(o:T.Object3D)=>{animated.add(o);},paint:(o:T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>,color:string)=>{o.material=get(color);}};
    if(garden)flowerUpdate=buildFlowerRoom(shapes);else if(orchard)orchardUpdate=buildOrchardRoom(shapes);else if(civic)civicUpdate=buildCivicRoom(kind,shapes);
    const tiles=new Map<T.BufferGeometry,Map<T.Material,T.Mesh[]>>();
    for(const o of room.children){
-    if(!(o instanceof T.Mesh)||animated.has(o)||Array.isArray(o.material))continue;
+    if(!(o instanceof T.Mesh)||animated.has(o)||o.name==='geology-live-marker'||Array.isArray(o.material))continue;
     const materials=tiles.get(o.geometry)??new Map<T.Material,T.Mesh[]>();tiles.set(o.geometry,materials);
     const group=materials.get(o.material)??[];materials.set(o.material,group);group.push(o);
    }
@@ -209,8 +297,8 @@ export function IslandRetailRoom3d(props:Props){
   const loose=new T.Mesh(cone,cloth);loose.scale.set(.225,.23,.075);loose.position.set(.053,.625,.181);loose.rotation.z=Math.PI+.17;scarf.add(loose);
   const fleck=new T.Mesh(ball,trim);fleck.scale.set(.041,.042,.020);fleck.position.set(.058,.657,.229);scarf.add(fleck);player.add(scarf);
   const legacyShop=kind==='tailor'||kind==='furniture'||kind==='market';
-  const outfit=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery)?createClothesMesh():undefined;if(outfit)player.add(outfit.root);
-  const salon=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='salon'||kind==='clothes'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery)?createSalonMesh():undefined;if(salon)player.add(salon.root);
+  const outfit=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='clothes'||kind==='salon'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery||geology||artGallery)?createClothesMesh():undefined;if(outfit)player.add(outfit.root);
+  const salon=(legacyShop||civicStaffSpot||kind==='guideHall'||kind==='salon'||kind==='clothes'||kind==='harbor'||kind==='bank'||kind==='post'||kind==='cafe'||kind==='lunch'||kind==='bakery'||orchard||plantGallery||geology||artGallery)?createSalonMesh():undefined;if(salon)player.add(salon.root);
   // Keep the next stop independent of the room's usual props and interactions.
   const marker=new T.Group();
   const pad=mesh(marker,tube,'#fff0cf',0,.035,0,.82,.07,.82);
@@ -225,7 +313,7 @@ export function IslandRetailRoom3d(props:Props){
   function requestDraw(){if(mounted&&!contextLost&&!frame)frame=requestAnimationFrame(draw);}
   function draw(now:number){
     frame=0;if(!mounted||contextLost)return;
-    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,flowers,outing,orchard:plots,reward}=live.current;
+    const {point,avatar:wanted,wear,look,hair,active,staffVisible=true,progress=0,artwork,flowers,outing,orchard:plots,reward}=live.current;
     const width=Math.max(1,el!.clientWidth),height=Math.max(1,el!.clientHeight),ratio=width/height,tall=ratio<.9;
     const hw=tall?(campus?5.2:4.7):Math.max(campus?5.9:5.15,ratio*(deep?3.84:civic?3.13:3.25)),hh=hw/ratio;
     cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.position.set(mid+(cutaway?2.6:6.25),cutaway?8.7:9.2,plantGallery?14.65:deep?12.8:12);cam.lookAt(mid,cutaway?.43:.28,plantGallery?4.00:deep?3.00:2.29);cam.updateProjectionMatrix();
@@ -244,7 +332,37 @@ export function IslandRetailRoom3d(props:Props){
     if(salon)el!.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
     if(kind==='resort'&&scene.background instanceof T.Color)scene.background.set(RESORT_MOODS[RESORT_MOOD_IDS[progress]??'day'].sky);
     if(kind==='guideHall'||kind==='cafe'||kind==='lunch'||kind==='bakery'||kind==='windHall'||kind==='park')el!.dataset.roomDisplay=String(progress);
-    if(plantGallery)plantTokens.forEach((m,i)=>m.material=get(i===active?'#efcc6c':progress&(1<<i)?'#6fa68a':'#a59177'));
+    if(plantGallery){
+      const mask=progress&((1<<plantModels.length)-1);
+      el!.dataset.plantSpecimens=String(mask);
+      plantTokens.forEach((m,i)=>{
+       const donated=Boolean(mask&(1<<i));plantModels[i].visible=donated;
+       m.material=get(i===active?'#efcc6c':donated?'#6fa68a':'#a59177');
+      });
+     }
+    if(artGallery){
+     let visible=0,painted=0;
+     artMaterials.forEach((material,i)=>{
+      const hung=Boolean(progress&(1<<i));
+      artMarkers[i].material=get(i===active?'#f2cd7d':hung?'#a0b496':'#b49f7e');
+      if(hung)visible|=1<<i;
+      const image=artwork?.[i];
+      if(hung&&image&&!artTextures.has(i)){
+       // Local SVG data only; no package, server, or external artwork lookup.
+       const texture=new T.TextureLoader().load(image,t=>{
+        if(!mounted){t.dispose();return;}
+        artReady.add(i);requestDraw();
+       },undefined,()=>{});
+       texture.colorSpace=T.SRGBColorSpace;artTextures.set(i,texture);
+      }
+      const display=hung&&artReady.has(i)?artTextures.get(i)??null:null;
+      if(display!==material.map){material.map=display;material.needsUpdate=true;}
+      if(display)painted|=1<<i;
+      material.color.set(hung?(display?'#ffffff':'#d1b38d'):'#bbaa8e');
+     });
+     el!.dataset.artHung=String(visible);el!.dataset.artPainted=String(painted);
+    }
+    paintGeology?.(active,progress);
     alert.forEach((m,i)=>m.visible=active===i);civicUpdate?.(active,progress);flowerUpdate?.(flowers,active);orchardUpdate?.(plots,active);
     if(orchard)el!.dataset.roomOrchard=(plots??[]).map(p=>p.stage).join(',');
     if(reward&&rewardAnchor.current){
@@ -271,13 +389,13 @@ export function IslandRetailRoom3d(props:Props){
   requestDraw();setShown(true);
   return()=>{mounted=false;render.current=undefined;resize.disconnect();cancelAnimationFrame(frame);clearTimeout(stop);
    renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restore);
-   salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
+   salon?.dispose();outfit?.dispose();avatar.dispose();for(const batch of civicBatches)batch.dispose();for(const m of plantModels)m.geometry.dispose();plantMaterial?.dispose();rock?.dispose();artPlane?.dispose();for(const t of artTextures.values())t.dispose();for(const m of artMaterials)m.dispose();for(const g of [cube,ball,tube,cone])g.dispose();for(const m of mats.values())m.dispose();cloth.dispose();trim.dispose();
    // The canvas is leaving the page for good. dispose() frees Three.js objects
    // but does not release the canvas's WebGL context. Retire every room, not
    // only some venues, so repeated shop/guide visits don't wait on browser GC.
    scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();setShown(false);};
  },[kind,lowQuality]);
- useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.flowers,props.outing,props.orchard,props.reward,shown]);
+ useEffect(()=>render.current?.(),[props.point,props.avatar,props.wear,props.look,props.hair,props.active,props.staffVisible,props.progress,props.artwork,props.flowers,props.outing,props.orchard,props.reward,shown]);
  return <div className="island-store-view" data-store-room={civicKind(kind)||kind==='garden'||kind==='orchard'?undefined:kind} data-civic-room={civicKind(kind)||kind==='garden'||kind==='orchard'?kind:undefined} data-store-renderer={shown?'webgl':'map'}>
   <div className="island-store-webgl" ref={host} aria-label={shown?label:undefined} role={shown?'img':undefined} hidden={!shown}/>
   {shown&&props.reward&&<div className="gi-reward-anchor" ref={rewardAnchor}><IslandRewardBubble key={props.reward.id} reward={props.reward}/></div>}

@@ -24,7 +24,7 @@ export function islandLifeGuide(s:IslandState){
   nature:positive(s.gathered)+positive(s.fishLog)+positive(s.insectLog)+positive(s.seaLog),
   neighbor:info.neighbors,
   services:entries.length,
-  routes:info.bridges+info.ramps,
+  routes:info.bridges+info.ramps+info.stairs,
   landscape:info.ponds+info.channelTiles+info.highlands+decoratedPaths,
   cleanup:info.parkCleanupDays,
   museum:info.donations,

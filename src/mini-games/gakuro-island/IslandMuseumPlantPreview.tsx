@@ -15,7 +15,7 @@ export function IslandMuseumPlantPreview({state,lang,study,notice,onDonate,onBac
   title={L('植物の寄贈カウンター（試作）','Plant donation desk (preview)','しょくぶつの きぞう（しさく）')}
   back={selected?L('台帳に戻る','Back to the register','きろくに もどる'):L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={()=>selected?setSelected(undefined):onBack()} action={action}>
   <section data-island-plant-counter>
-   <p>{L('種を1つ預けると、植物台帳に記録されます。展示室はまだ準備中です。','Donate one seed to record the plant. The exhibit room is still being prepared.','たねを ひとつ わたすと、しょくぶつの きろくに のります。てんじしつは じゅんびちゅう。')}</p>
+   <p>{L('種を1つ寄贈すると、植物展示室に立体標本が並びます。','Donate one seed to put a 3D specimen in the plant gallery.','たねを ひとつ きぞうすると、しょくぶつの ひょうほんが ならぶよ。')}</p>
    <p role="status">{notice}</p>
    <p data-plant-donation-count={count}>{L('記録した種類','Plants recorded','きろくした しゅるい')}: {count} / {rows.length}</p>
    {selected? <section data-plant-selected={selected}>

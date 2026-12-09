@@ -9,7 +9,6 @@ const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-museum-s
 await mkdir(output,{recursive:true});
 const key='gakuro-island-save-v1',now=Date.parse('2026-12-05T10:00:00+09:00');
 const plantProof=process.env.PLANT_COUNTER_PROOF==='1',roomProof=plantProof&&process.env.PLANT_ROOM_PROOF==='1';
-if(plantProof)process.env.VITE_ISLAND_PLANT_COUNTER_PREVIEW='1';
 const spec=[
  {lang:'ja',w:1200,h:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,counter:'寄贈カウンター',back:'展示室に戻る',wings:['history','geology','deep']},
  {lang:'en',w:390,h:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,counter:'Donation desk',back:'Back to gallery',wings:['hometown','space']},
@@ -43,7 +42,8 @@ try{
    page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));
    const url='http://127.0.0.1:'+vite.httpServer.address().port+'/museum-study-loop?lang='+q.lang;
    await page.clock.setFixedTime(now);await page.goto(url,{waitUntil:'domcontentloaded'});
-   const fixture=await page.evaluate(async({key,now,fallback,cardProof})=>{
+   const showcase=process.env.PLANT_ALL_VISUAL==='1';
+   const fixture=await page.evaluate(async({key,now,fallback,cardProof,showcase})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'しおかぜ島',playerName:'ひなた',avatar:'magic-minato'},now);
     s.position=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');s.energy=24;s.coins=17;
@@ -51,12 +51,16 @@ try{
     for(const id of Object.values(ids).flat())s.inventory[id]=1;
     if(cardProof){ids.fish.push('medaka');ids.sea.push('octopus');s.inventory.medaka=1;s.inventory.octopus=1;}
     s.inventory.tomatoSeed=2;s.inventory.tomato=3;s.inventory.carrotSeed=0;
+    if(showcase){
+     const {CROP_IDS}=await import('/src/mini-games/gakuro-island/farmCatalog.ts');
+     s.plantDonations=Object.fromEntries(CROP_IDS.map(id=>[id,true]));
+    }
     const old=JSON.parse(e.writeIslandSave(s));delete old.state.museumSeaStarObservation;delete old.state.recipeJournal;delete old.state.townJournal;delete old.state.facilityConstruction;
     old.state.bank={version:1,balance:12,revision:1,receipts:[{action:'deposit',amount:12,day:1,minute:600,balance:12}]};
     localStorage.setItem(key,JSON.stringify(old));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',fallback?'low':'normal');
     return {ids,extra:cardProof?['medaka']:[]};
-   },{key,now,fallback,cardProof:process.env.SPECIMEN_CARDS_PROOF==='1'});
+   },{key,now,fallback,showcase,cardProof:process.env.SPECIMEN_CARDS_PROOF==='1'});
    const a=l=>touch?l.tap():l.click(),b=(name,root=page)=>root.getByRole('button',{name,exact:typeof name==='string'});
    const hall=page.locator('[data-island-museum]'),study=page.locator('[data-island-study]');
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
@@ -130,6 +134,16 @@ try{
     await plantRoom.locator('[data-plant-room-record=tomato]').waitFor();
    };
    await enter();
+   if(showcase){
+    // Dedicated all-nine fixture, separate from the actual donation/save tests below.
+    assert(!fallback&&process.env.ISLAND_HERO_ASSETS,'showcase requires WebGL and the selected protagonist model');
+    await openRoom();
+    await plantRoom.locator('[data-plant-specimens="511"][data-room-hero-render=model]').waitFor();
+    await civicScreenshot(context,page,output,'museum-plants-all-nine-'+q.lang);
+    assert.deepEqual(errors,[]);
+    console.log('PASS',q.lang,'nine donated plants and selected protagonist rendered in the real gallery');
+    continue;
+   }
    if(plantProof){
     const at=await hall.getAttribute('data-museum-position');
     await openPlants();
@@ -172,6 +186,8 @@ try{
      await openRoom();const room=plantRoom;
      if(!fallback&&process.env.ISLAND_HERO_ASSETS)await room.locator('[data-room-hero=magic-minato][data-room-hero-render=model]').waitFor();
      if(fallback)await room.locator('[data-island-room-avatar=magic-minato]').waitFor();
+     if(!fallback)await room.locator('[data-plant-specimens="1"]').waitFor();
+     if(process.env.MUSEUM_STUDY_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-plant-gallery-'+q.lang);
      const initial=await roomPoint(),action=room.locator('[data-plant-room-action]');
      assert.equal(await room.getAttribute('data-plant-nearby'),'exit');
      if(touch){
@@ -198,12 +214,31 @@ try{
      await openTomatoRecord();
      const record=room.locator('[data-plant-room-record=tomato]');
      const exhibitPoint=await roomPoint();
+     const model=record.locator('[data-island-fossil-model=tomato]');
+     if(fallback)await model.locator('span').waitFor();
+     else{
+      await model.and(record.locator('[data-island-specimen-angle=front]')).waitFor();
+      await a(record.locator('[data-museum-angle=above]'));
+      assert.equal(await model.getAttribute('data-island-specimen-angle'),'above');
+     }
+     const card=record.locator('[data-museum-specimen-card=tomato]');
+     await a(card.locator('summary').first());
+     if(fallback)await a(card.locator('.island-specimen-hint summary'));
+     const beforeCard=await stable();
+     await a(card.locator('[data-museum-specimen-choice="0"]'));
+     await card.locator('[data-museum-specimen-result=retry]').waitFor();
+     await a(card.locator('[data-museum-specimen-choice="1"]'));
+     await card.locator('[data-museum-specimen-result=found]').waitFor();
+     if(process.env.MUSEUM_STUDY_CAPTURE==='1')await civicScreenshot(context,page,output,'museum-plant-observation-'+q.lang);
+     assert.deepEqual(await stable(),beforeCard,'observation cards do not charge seed or energy');
      const learn=room.locator('[data-museum-study=plant-room]');
      const beforeLesson=await openStudy(learn);
      await page.keyboard.down('ArrowDown');await page.waitForTimeout(270);await page.keyboard.up('ArrowDown');
      assert.deepEqual(await roomPoint(),exhibitPoint);
      await returnStudy(learn,beforeLesson);
      await record.waitFor();
+     if(!fallback)assert.equal(await model.getAttribute('data-island-specimen-angle'),'above');
+     await card.locator('[data-museum-specimen-result=found]').waitFor();
      const answerInRoom=q.lang==='ja';
      if(answerInRoom){
       const beforeAnswer=await openStudy(learn,true);
@@ -211,7 +246,7 @@ try{
       await record.waitFor();
       assert.deepEqual(await roomPoint(),exhibitPoint,'answering must return to the same plant');
      }
-     await a(room.getByRole('button',{name:/準備室に戻る|Back to the preparation room|じゅんびしつに もどる/}));
+     await a(room.getByRole('button',{name:/展示室に戻る|Back to the gallery|てんじしつに もどる/}));
      assert.deepEqual(await roomPoint(),exhibitPoint);
      if(!fallback){
       await walkPlant('ArrowRight',0,5.2,false);
@@ -224,9 +259,9 @@ try{
      await hall.waitFor();
      assert.equal(await hall.getAttribute('data-museum-position'),at);
      assert.deepEqual(await stable(),{...beforeRoom,energy:beforeRoom.energy+(answerInRoom?3:0)},'only a correct answer can change energy');
-     console.log('PASS',q.lang,'walkable plant preparation room, desk, same 3D/2D room position on study, and real doorway exit');
+     console.log('PASS',q.lang,'walkable plant specimen gallery, desk, same 3D/2D room position on study, and real doorway exit');
     }
-   }else assert.equal(await hall.locator('[data-plant-counter-open]').count(),0,'ordinary build has no prototype counter');
+   }else assert.equal(await hall.locator('[data-plant-room-open]').count(),1,'the plant gallery is available in an ordinary build');
    // Use the real museum counter; none of the specimens start donated.
    for(const [room,ids] of Object.entries(fixture.ids)){
     await visit(room);await a(b(q.counter,hall));

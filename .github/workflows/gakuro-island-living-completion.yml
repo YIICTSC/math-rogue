@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           for suite in engine study-desk lodge-bookmark lodge-construction lodge-placement lodge-resource-safety \
-            lodge-runtime-safety lodge-stay lodge-souvenir lodge-visitor-route lodge-visitor-talk villa \
+            lodge-runtime-safety lodge-stay lodge-souvenir lodge-visitor-route lodge-visitor-talk planned-lodge-move planned-facility-move villa \
             villa-garden winter-resident-event produce-shipping design-canvas design-flag learning-board; do
             node "scripts/test-gakuro-island-${suite}.mjs"
           done
@@ -52,7 +52,7 @@ jobs:
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-study/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-museum-study/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-museum-study/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
-      - name: Verify the development-only plant donation counter and walkable preparation room
+      - name: Verify plant donations, specimen models and observation cards
         shell: bash
         env:
           PLANT_COUNTER_PROOF: '1'
@@ -65,6 +65,24 @@ jobs:
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/ja-flat" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/en" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
           CIVIC_FALLBACK=1 MUSEUM_LOOP_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-plant-counter/hi" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+      - name: Verify the complete plant gallery and museum displays
+        shell: bash
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+        run: |
+          PLANT_ALL_VISUAL=1 MUSEUM_LOOP_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/plants" node scripts/test-gakuro-island-museum-study-loop-browser.mjs
+          GEOLOGY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/geology-ja" node scripts/test-gakuro-island-geology-browser.mjs
+          CIVIC_FALLBACK=1 GEOLOGY_CASE=hi QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/geology-hi" node scripts/test-gakuro-island-geology-browser.mjs
+          COLLECTION_CASE=art-ja QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/art-ja" node scripts/test-gakuro-island-library-art-browser.mjs
+          COLLECTION_CASE=art-en QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/art-en" node scripts/test-gakuro-island-library-art-browser.mjs
+          QA_OUTPUT="$RUNNER_TEMP/island-museum-p4/lodge" node scripts/test-gakuro-island-planned-lodge-move-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-phase4-museum-and-construction
+          path: ${{ runner.temp }}/island-museum-p4/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify one island start and preserve older saved islands
         run: node scripts/test-gakuro-island-tent-site-browser.mjs
         env:

@@ -69,7 +69,11 @@ try{
     const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx*25,y:cy+dz*25,id:1}]});
-    try{await exact();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+    try{await exact();}catch(err){
+     console.error('movement failure',q.lang,feature,{x,z,dx,dz,pose:await room.getAttribute(poseAttr),pad:await stick.boundingBox()});
+     await civicScreenshot(context,page,output,'room-movement-failure-'+feature+'-'+q.lang);
+     throw err;
+    }finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
    }
    async function simulateFailure(field){
     await page.evaluate(({key,field})=>{
@@ -139,21 +143,29 @@ try{
     if(q.lang==='ja')await civicScreenshot(context,page,output,'island-library-bookmark-ja');
    }else if(feature==='art'){
     await at(4,5).waitFor();assert.equal(await room.locator('[data-art-mount]').count(),0);
+    const artRoom=room.locator('[data-store-room=artGallery]'),artFallback=process.env.CIVIC_FALLBACK==='1';
+    const hung=artFallback?room.locator('[data-art-frame=ribbon][data-mounted=true]'):artRoom.locator('[data-art-hung="1"][data-art-painted="1"]');
+    if(artFallback)await artRoom.locator('[data-island-room-avatar='+hero+']').waitFor();
+    else{
+     await artRoom.locator('[data-room-hero='+hero+'][data-art-hung="0"]').waitFor();
+     if(process.env.ISLAND_HERO_ASSETS)await artRoom.locator('[data-room-hero-render=model][data-room-look=satchel][data-room-hair=clip-mint]').waitFor();
+    }
     await move(4,4,0,-1,'KeyW');
     const exhibit=room.locator('[data-art-mount=ribbon]');
     await act(exhibit);await act(room.locator('[data-art-cancel]'));assert.equal((await save()).museumArt,undefined);
     await act(exhibit);
     if(q.lang==='ja'){
      await simulateFailure('museumArt');await act(room.locator('[data-art-confirm]'));await room.locator('[data-art-result=save-failed]').waitFor();
-     assert.equal((await save()).museumArt,undefined);assertUnchanged(await save());await page.evaluate(()=>window.restoreArchiveQA());
+     assert.equal((await save()).museumArt,undefined);assertUnchanged(await save());
+     assert.equal(await hung.count(),0,'failed save must not display the painting');await page.evaluate(()=>window.restoreArchiveQA());
     }
-    await act(room.locator('[data-art-confirm]'));await room.locator('[data-art-frame=ribbon][data-mounted=true]').waitFor();
+    await act(room.locator('[data-art-confirm]'));await hung.waitFor();
     assert.deepEqual((await save()).museumArt,{version:1,mounted:['ribbon'],studied:[]});
     await move(1,4,-1,0,'KeyA');await move(1,2,0,-1,'KeyW');
     await act(room.locator('[data-art-inspect=ribbon]'));await act(room.locator('[data-art-observe=ribbon]'));
     assert.deepEqual((await save()).museumArt,{version:1,mounted:['ribbon'],studied:['ribbon']});assertUnchanged(await save());
     await act(dialog.locator(':scope > header > button'));await open(true);
-    await room.locator('[data-art-frame=ribbon][data-mounted=true]').waitFor();
+    await hung.waitFor();
     await move(1,5,-1,0,'KeyA');await move(1,2,0,-1,'KeyW');
     await act(room.locator('[data-art-inspect=ribbon]'));assert(await room.locator('[data-art-observe=ribbon]').isDisabled());
     assert.deepEqual(errors,[]);console.log('PASS',q.lang,feature,q.w,q.h,'physical curator and frame, original artwork display, card, failed-save protection and reload');

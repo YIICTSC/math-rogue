@@ -4,6 +4,9 @@ import {CROP_CATALOG,type CropId} from './farmCatalog';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandFacilityInspection} from './IslandFacilityMenu';
+import {IslandFossilPreview} from './IslandFossilPreview';
+import {plantObservationCard} from './islandPlantObservation';
+import {IslandObservationCard} from './IslandMuseumSpecimenCard';
 import {IslandMuseumPlantPreview} from './IslandMuseumPlantPreview';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import IslandStick from './IslandStick';
@@ -63,7 +66,7 @@ export function IslandMuseumPlantRoom({state,lang,study,lowQuality,notice,onDona
  const active=scope?.kind==='specimen'?PLANT_GALLERY_PEDESTALS.findIndex(s=>s.id===scope.id):-1;
  const progress=PLANT_GALLERY_PEDESTALS.reduce((sum,spot,i)=>donation?.[spot.id]===true?sum|(1<<i):sum,0);
  const backLabel=L('博物館に戻る','Back to the museum','はくぶつかんに もどる');
- const floor=<svg viewBox={`-.5 -.5 ${width} ${height}`} role="img" aria-label={L('植物展示準備室の平面図','Plant gallery preparation floor plan','てんじ じゅんびしつの ちず')}>
+ const floor=<svg viewBox={`-.5 -.5 ${width} ${height}`} role="img" aria-label={L('植物展示室の平面図','Plant gallery floor plan','しょくぶつ てんじしつの ちず')}>
   <rect x="-.5" y="-.5" width={width} height={height} rx=".22" fill="#f4e4c7"/>
   <rect x="3.3" y=".6" width="1.4" height="7.89" rx=".24" fill="#bad1b7"/>
   <rect x={PLANT_GALLERY_ENTRY.x-.38} y={PLANT_GALLERY_ENTRY.z-.35} width=".76" height=".68" rx=".13" fill="#4b7e63"/>
@@ -75,24 +78,27 @@ export function IslandMuseumPlantRoom({state,lang,study,lowQuality,notice,onDona
  </svg>;
  return <section className="island-dino-wing" data-plant-room data-plant-room-pos={point.x.toFixed(3)+','+point.z.toFixed(3)} data-plant-nearby={scope?.kind==='specimen'?scope.id:scope?.kind}>
   <div className="island-dino-stage" inert={panel?true:undefined}>
-   <b>{L('植物展示準備室','Plant gallery preparation room','しょくぶつ てんじ じゅんびしつ')}</b>
+   <b>{L('植物展示室','Plant gallery','しょくぶつ てんじしつ')}</b>
    <IslandRetailRoom3d kind="plantGallery" avatar={state.avatar} point={point} active={active} progress={progress}
-    wear={state.wardrobe?.wear} lowQuality={lowQuality}
-    label={L('台帳と展示台のある準備室','Preparation room with a register and pedestals','きろくと てんじだいのある へや')} fallback={floor}/>
+    wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality}
+    label={L('寄贈された植物の標本展示室','Gallery of donated plant specimens','きぞうした しょくぶつの てんじしつ')} fallback={floor}/>
    <IslandStick label={L('室内の移動','Walk indoors','へやの いどう')} disabled={paused} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content" inert={panel?true:undefined}>
-   <p>{L('展示台のそばで寄贈した種の記録を見られます。立体標本はまだ準備中です。','Walk up to a pedestal to see a donated seed’s record. The plant models are still being prepared.','てんじだいの そばで たねの きろくを みられるよ。りったいの ひょうほんは じゅんびちゅう。')}</p>
+   <p>{L('種を寄贈すると標本が並びます。展示台に近づいて、葉や実、根の形を見比べよう。','Donate a seed to put its specimen on display. Walk up to compare leaves, fruit, and roots.','たねを きぞうすると ひょうほんが ならぶよ。はや み、ねの かたちを みくらべよう。')}</p>
    <button type="button" ref={actionButton} disabled={!scope||paused} data-plant-room-action onClick={activate}>
-    {scope?.kind==='desk'?L('寄贈カウンターを開く','Open the donation desk','きぞう カウンターを ひらく'):scope?.kind==='specimen'?L('記録を調べる','Inspect record','きろくを しらべる'):scope?.kind==='exit'?backLabel:L('近くまで歩く','Walk closer','ちかくまで あるく')}
+    {scope?.kind==='desk'?L('寄贈カウンターを開く','Open the donation desk','きぞう カウンターを ひらく'):scope?.kind==='specimen'?L('標本を観察する','Inspect specimen','ひょうほんを かんさつする'):scope?.kind==='exit'?backLabel:L('近くまで歩く','Walk closer','ちかくまで あるく')}
    </button>
    {!panel&&action}
-   <button type="button" onClick={onBack} data-plant-room-back>{backLabel}</button>
+   {scope?.kind!=='exit'&&<button type="button" onClick={onBack} data-plant-room-back>{backLabel}</button>}
   </div>
   {panel?.kind==='desk'&&<IslandMuseumPlantPreview state={state} lang={lang} study={study} notice={notice} onDonate={onDonate} onBack={close} action={action}/>}
   {panel?.kind==='specimen'&&<IslandFacilityInspection lang={lang} title={CROP_CATALOG[panel.id].names[lang]}
-    back={L('準備室に戻る','Back to the preparation room','じゅんびしつに もどる')} onClose={close} action={action}>
-   <section data-plant-room-record={panel.id}><p>{L('寄贈済みの種の記録です。','Record of a donated seed.','きぞうした たねの きろくだよ。')}</p></section>
+    back={L('展示室に戻る','Back to the gallery','てんじしつに もどる')} onClose={close} action={action}>
+   <section data-plant-room-record={panel.id}>
+     <IslandFossilPreview model={panel.id} plant={panel.id} lowQuality={lowQuality} observe={lang} label={CROP_CATALOG[panel.id].names[lang]}/>
+     <IslandObservationCard key={panel.id} id={panel.id} lang={lang} observation={plantObservationCard(panel.id)}/>
+    </section>
   </IslandFacilityInspection>}
  </section>;
 }

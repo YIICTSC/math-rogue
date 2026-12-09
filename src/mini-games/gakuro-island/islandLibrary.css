@@ -41,3 +41,10 @@
 .island-sky-panel h3{margin:0;color:#2d4a59;}
 .island-sky-panel>svg[data-moon-diagram]{display:block;width:min(100%,30rem);height:auto;max-height:30dvh;justify-self:center;}
 .island-sky-room [data-sky-result]:empty{display:none;}
+
+.island-art-stage .island-store-view:not([data-store-renderer=webgl])>svg{max-width:100%}
+.island-art-stage .island-store-webgl{height:clamp(166px,42dvh,350px)}
+@media(max-height:490px) and (orientation:landscape){.island-art-stage .island-store-webgl{height:clamp(126px,42dvh,180px)}}
+/* The floating control owns the lower-left corner. Leave the gallery action
+   tappable on the right instead of stacking it underneath the walking zone. */
+.island-art-content [data-art-leave]{justify-self:end}

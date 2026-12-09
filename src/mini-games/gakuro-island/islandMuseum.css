@@ -81,3 +81,9 @@
 .island-specimen-choices button[aria-pressed=true]{outline:2px solid #176b62;outline-offset:-2px}
 .island-specimen-card .island-specimen-hint summary{padding:.4rem .2rem;font-size:.9em;font-weight:600}
 .island-specimen-hint > p{padding:.1rem .25rem .5rem}
+
+/* Optional exhibit controls sit below the canvas, not over the model. */
+.island-specimen-viewer-angles{display:flex;flex-wrap:wrap;gap:.4rem;margin:.42rem 0 .2rem;}
+.island-specimen-viewer-angles button{min-height:44px;flex:1 0 auto;padding:.34rem .65rem;border-radius:.64rem;}
+.island-specimen-viewer-angles button[aria-pressed="true"]{background:#d2e9dc;color:#21463b;}
+.island-specimen-viewer-angles button:focus-visible{outline:2px solid #368675;outline-offset:2px;}
