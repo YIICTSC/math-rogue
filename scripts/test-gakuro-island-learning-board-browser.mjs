@@ -224,6 +224,18 @@ try{
   }
   if(ready404)await ready404;
   if(s.lang!=='ja'||fallbackAll)assert.equal(await visual.getAttribute('data-island-learning-board-visual'),'css');
+  if(process.env.ISLAND_CODE_ENTRY_PROOF==='1'){
+   const code=page.locator('[data-island-code-workshop]');
+   await hit(code.locator('summary'));
+   for(const block of ['water','step','step'])await hit(code.locator('[data-island-code-add="'+block+'"]'));
+   await hit(code.locator('[data-island-code-run]'));
+   await hit(code.locator('[data-island-code-finish]'));
+   await code.locator('[data-island-code-result=complete]').waitFor();
+   assert.deepEqual(await snapshot(),original,'test run cannot change the actual island');
+   if(shots)await page.screenshot({path:join(shots,'island-code-entry-'+s.lang+'.png')});
+   await hit(code.locator('summary'));
+   console.log('PASS coding workshop via real board, unchanged island save',s.lang);
+  }
   const topic=id=>board.locator('[data-island-learning-topic="'+id+'"]');
   const choice=i=>board.locator('label').filter({has:page.locator('[data-island-learning-choice="'+i+'"]')});
   const result=name=>board.locator('[data-island-learning-result="'+name+'"]');

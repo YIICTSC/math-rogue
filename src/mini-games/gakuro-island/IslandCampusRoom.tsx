@@ -1,3 +1,4 @@
+import {IslandCodeWorkshop} from './IslandCodeWorkshop';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
 import {IslandDiningTheme} from './IslandDiningTheme';
@@ -76,11 +77,12 @@ export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction
  const [run,setRun]=useState<GymRun>(),course=useRef<GymRun|undefined>(undefined);
  const [pending,setPending]=useState<CompletedGymCourse>(),[elapsed,setElapsed]=useState(0);
  const [message,setMessage]=useState<'cancelled'|'expired'>();
+ const [codingOpen,setCodingOpen]=useState(false);
  const halt=()=>{pressed.current.clear();stick.current={x:0,z:0};};
  const change=(next:GymRun|undefined)=>{course.current=next;setRun(next);};
  const cell=movementCell(p),near=SCHOOL_STATIONS.find(s=>campusNextTo(id,p,s));
  const kind=school?'school':'gym';
- const open=campusOpen(state,id),frozen=paused||!!topic||!!pending;
+ const open=campusOpen(state,id),frozen=paused||!!topic||!!pending||codingOpen;
  const stamps=state.campusLedger?.stamps??[],gym=state.campusLedger?.gym;
  const [start,end]=HOURS[id],line=campusCenter(id,p,GYM_LINE);
  useEffect(()=>{
@@ -147,7 +149,8 @@ export function IslandCampusRoom({state,id,lang,lowQuality,sound,paused,onAction
      <div>{SCHOOL_STATIONS.map(s=><span key={s.topic} aria-label={SCHOOL_MAP_LESSONS[s.topic].title[lang]} data-earned={stamps.includes(s.topic)}>{stamps.includes(s.topic)?'✓':stampSymbols[s.topic]}</span>)}</div>
     </div>
     {!topic&&<p>{L('教室の3つの机に、島の暮らしを学ぶカードがあるよ。机の近くに歩いて、気になるカードを開こう。','Walk to any of the three desks to open a discovery card about island life.','きょうしつに 3つの カードが あるよ。つくえの そばまで あるいて、カードを ひらこう。')}</p>}
-    {!topic&&near&&<button data-campus-open-card={near.topic} className="island-primary" disabled={!open||paused} onClick={()=>{halt();setTopic(near.topic);setResponse(undefined);}}><MapPin size={16}/>{SCHOOL_MAP_LESSONS[near.topic].title[lang]}</button>}
+    {!topic&&!codingOpen&&near&&<button data-campus-open-card={near.topic} className="island-primary" disabled={!open||paused} onClick={()=>{halt();setTopic(near.topic);setResponse(undefined);}}><MapPin size={16}/>{SCHOOL_MAP_LESSONS[near.topic].title[lang]}</button>}
+    {!topic&&<IslandCodeWorkshop lang={lang} onOpenChange={setCodingOpen}/>}
     {topic&&lesson&&<article className="island-campus-card">
       <small>{L('見学カード','Discovery card','けんがくカード')} {stampSymbols[topic]}</small><h3>{lesson.title[lang]}</h3>
       <p>{lesson.clue[lang]}</p>

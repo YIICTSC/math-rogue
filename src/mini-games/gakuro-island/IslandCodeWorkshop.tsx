@@ -21,7 +21,7 @@ const blocks={
  repeat2:['2回くり返す → 次の2個','Repeat twice → next two','2かい くりかえす → つぎの 2こ'],
 } as const;
 
-export function IslandCodeWorkshop({lang}:{lang:0|1|2}) {
+export function IslandCodeWorkshop({lang,onOpenChange}:{lang:0|1|2;onOpenChange?:(open:boolean)=>void}) {
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [lesson,setLesson]=useState<ProgramLesson>('water');
  const [program,setProgram]=useState<ProgramBlock[]>([]);
@@ -32,7 +32,7 @@ export function IslandCodeWorkshop({lang}:{lang:0|1|2}) {
  const update=(next:ProgramBlock[])=>{setProgram(next);setResult(null);setFrame(0);};
  const swap=(a:number,b:number)=>{const next=[...program];[next[a],next[b]]=[next[b],next[a]];update(next);};
  const final=result&&(result.status==='invalid'||frame===result.trace.length);
- return <details className="island-code-workshop" data-island-code-workshop>
+ return <details className="island-code-workshop" data-island-code-workshop onToggle={event=>onOpenChange?.(event.currentTarget.open)}>
   <summary>{L('島のプログラミング工房','Island coding workshop','しまの プログラミング こうぼう')}</summary>
   <p>{L('練習用の小さな島です。持ち物やふだんの畑は変わりません。','This is a practice island. Your inventory and regular garden stay unchanged.','れんしゅうの しまです。もちものや いつもの はたけは かわらないよ。')}</p>
   <div className="island-code-buttons" role="group" aria-label={L('教材','Lessons','きょうざい')}>
