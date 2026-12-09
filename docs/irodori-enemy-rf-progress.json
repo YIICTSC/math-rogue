@@ -86451,6 +86451,840 @@
         "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
         "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
       }
+    },
+    "vacation-hs_22-skill": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 825191922,
+      "seconds": 5.14,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破、サンゴ装備最大出力！",
+      "raw": {
+        "passed": true,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.46925,
+        "rms": 0.1352403610944748,
+        "peak": 0.8967689275741577,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.3832300007343292
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9342051148414612
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9816017746925354
+          },
+          {
+            "text": "界",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9968871474266052
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9967294931411743
+          },
+          {
+            "text": "破",
+            "start": 1.42,
+            "end": 1.82,
+            "probability": 0.9996044039726257
+          },
+          {
+            "text": " サ",
+            "start": 2.12,
+            "end": 2.14,
+            "probability": 0.2081119269132614
+          },
+          {
+            "text": "ン",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.988651692867279
+          },
+          {
+            "text": "ゴ",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9837859272956848
+          },
+          {
+            "text": "装",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.9965043365955353
+          },
+          {
+            "text": "備",
+            "start": 2.64,
+            "end": 2.98,
+            "probability": 0.999097466468811
+          },
+          {
+            "text": " 最",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9880548119544983
+          },
+          {
+            "text": "大",
+            "start": 3.38,
+            "end": 3.6,
+            "probability": 0.9988316893577576
+          },
+          {
+            "text": "出",
+            "start": 3.6,
+            "end": 3.84,
+            "probability": 0.9503927230834961
+          },
+          {
+            "text": "力",
+            "start": 3.84,
+            "end": 4.08,
+            "probability": 0.9994065761566162
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.019999999999999574
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.46925,
+        "rms": 0.11630241572856903,
+        "peak": 0.7473511695861816,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.40625056624412537
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9485428929328918
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9784454107284546
+          },
+          {
+            "text": "界",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9967051148414612
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9966962337493896
+          },
+          {
+            "text": "破",
+            "start": 1.42,
+            "end": 1.82,
+            "probability": 0.9996095299720764
+          },
+          {
+            "text": " サ",
+            "start": 2.14,
+            "end": 2.14,
+            "probability": 0.21304413676261902
+          },
+          {
+            "text": "ン",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9898951649665833
+          },
+          {
+            "text": "ゴ",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9829599857330322
+          },
+          {
+            "text": "装",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.996306836605072
+          },
+          {
+            "text": "備",
+            "start": 2.64,
+            "end": 2.98,
+            "probability": 0.9990949630737305
+          },
+          {
+            "text": " 最",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9861742258071899
+          },
+          {
+            "text": "大",
+            "start": 3.38,
+            "end": 3.6,
+            "probability": 0.9989796280860901
+          },
+          {
+            "text": "出",
+            "start": 3.6,
+            "end": 3.84,
+            "probability": 0.9461738467216492
+          },
+          {
+            "text": "力",
+            "start": 3.84,
+            "end": 4.08,
+            "probability": 0.9994681477546692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.019999999999999574
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "bfb311eafca89fa0e447d8711ff59000067eae851c03e08344f12d609ed8643e",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_22-skill-r3-0",
+        "source_artifact_id": 15978372060,
+        "source_artifact_sha256": "fb9ea6ec490f0bf30c41b0c016908103078a8b013df25a4bde0c87ce573625e2",
+        "source_report_sha256": "68f2fb3803c8fef4a2bfefe36b47c46e4033eb114e00f3b4f4ffb922d70f55a0",
+        "source_wav_sha256": "a4c291b1c230e7c64a284cbac16071a61873f096e56222f3006161430e2ecc8d",
+        "source_ogg_sha256": "2a312a371752353ec91e40252c59ba439ff1a603cd5244ad51336d036b0eb4d7",
+        "adjusted_wav_sha256": "e55705752cc646c72d59856ca732081ccf74eac0841943f21b14f746d7fac642",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          82538,
+          114733
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 32195,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "cad3bc8881f3e8c5a01c3399e992ea90e046b7ef1ec4f952315f52297ee065c9",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_35-attack": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/attack.ogg",
+      "text": "赤い指揮棒の先、そこ！",
+      "speaker": "ENEMY_VACATION_HS_35",
+      "gender": "female",
+      "seed": 201989217,
+      "seconds": 2.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紺色の浜辺副隊長。外見は紺色の浜辺副隊長。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "赤い指揮棒の先、そこ！",
+      "raw": {
+        "passed": true,
+        "transcript": "赤いしきぼうの先そこ",
+        "reading": "あかいしきぼうのさきそこ",
+        "expected_reading": "あかいしきぼうのさきそこ",
+        "exact": true,
+        "duration": 2.57375,
+        "rms": 0.14815005660057068,
+        "peak": 1.0028865337371826,
+        "clip_fraction": 0.00012141816415735794,
+        "words": [
+          {
+            "text": "赤",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.919633537530899
+          },
+          {
+            "text": "い",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9216850996017456
+          },
+          {
+            "text": "し",
+            "start": 0.72,
+            "end": 0.78,
+            "probability": 0.08708290755748749
+          },
+          {
+            "text": "き",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9913001656532288
+          },
+          {
+            "text": "ぼ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.8782465755939484
+          },
+          {
+            "text": "う",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9826802611351013
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.8876428008079529
+          },
+          {
+            "text": "先",
+            "start": 1.46,
+            "end": 1.98,
+            "probability": 0.4252466857433319
+          },
+          {
+            "text": "そ",
+            "start": 1.98,
+            "end": 2.4,
+            "probability": 0.4259369373321533
+          },
+          {
+            "text": "こ",
+            "start": 2.4,
+            "end": 2.54,
+            "probability": 0.9943813681602478
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "赤い四季棒の先そこ",
+        "reading": "あかいしきぼうのさきそこ",
+        "expected_reading": "あかいしきぼうのさきそこ",
+        "exact": true,
+        "duration": 2.57375,
+        "rms": 0.12427414953708649,
+        "peak": 0.9049719572067261,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "赤",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.9130609333515167
+          },
+          {
+            "text": "い",
+            "start": 0.46,
+            "end": 0.72,
+            "probability": 0.9569679498672485
+          },
+          {
+            "text": "四",
+            "start": 0.72,
+            "end": 0.8,
+            "probability": 0.24304236471652985
+          },
+          {
+            "text": "季",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9857219457626343
+          },
+          {
+            "text": "棒",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.4138149619102478
+          },
+          {
+            "text": "の",
+            "start": 1.18,
+            "end": 1.5,
+            "probability": 0.98499596118927
+          },
+          {
+            "text": "先",
+            "start": 1.5,
+            "end": 1.92,
+            "probability": 0.9765651822090149
+          },
+          {
+            "text": "そ",
+            "start": 1.92,
+            "end": 2.38,
+            "probability": 0.5101969838142395
+          },
+          {
+            "text": "こ",
+            "start": 2.38,
+            "end": 2.54,
+            "probability": 0.9959371089935303
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "fa502a97c4b81b0bbe05f7e84bea30be6e1ee4aa422b4dafaa159cc2625de889",
+      "sha256": "e099b37c95286ef4459b046ac8f8ce9f774385d4d6cd38c7fe289728e3a90198",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_35-attack-r1-2",
+        "source_artifact_id": 15760461927,
+        "source_artifact_sha256": "7fa993bd217484b584487b1ff36401aa33468ed8d1892ef5b29ce08bea040a1f",
+        "source_report_sha256": "91d4c66053e8f351667a593a6f26b92f843ae751cea601bf5b5ffa9e36070e3c",
+        "source_wav_sha256": "a3337e27c52ae6c622acfa526c1b79a4502beae21646505dd875b8ba6ad09a61",
+        "source_ogg_sha256": "2bb68d5afae6a199ee5f25aef72a6d93354b8656ff9f04bcfc3083e17266ddfb",
+        "adjusted_wav_sha256": "d0433e40fc842e5a5fca68a16cd69da5c3d1e16f7d10638926c6146ee0c03fb5",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          94213,
+          105552
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 11339,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "b749fcccbdfb9a83c9c82291928ea7f63ec600a3afa95306424f2438dd25970b",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_42-spawn": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "text": "珊瑚反応、確認。次の実験台は君だ。",
+      "speaker": "ENEMY_VACATION_HS_42",
+      "gender": "male",
+      "seed": 287466476,
+      "seconds": 4.05,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の珊瑚化学兵。外見は仮面の珊瑚化学兵。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "珊瑚反応、確認。次の実験台は君だ。",
+      "raw": {
+        "passed": true,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 3.6914375,
+        "rms": 0.1345207542181015,
+        "peak": 0.9298433661460876,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5995224341750145
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.7999371290206909
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.933100700378418
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9965382218360901
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.7203302979469299
+          },
+          {
+            "text": "認",
+            "start": 1.4,
+            "end": 1.8,
+            "probability": 0.9996459484100342
+          },
+          {
+            "text": " 次",
+            "start": 2.1,
+            "end": 2.12,
+            "probability": 0.9952595829963684
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9984197616577148
+          },
+          {
+            "text": "実",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.9785667657852173
+          },
+          {
+            "text": "験",
+            "start": 2.46,
+            "end": 2.64,
+            "probability": 0.994729220867157
+          },
+          {
+            "text": "台",
+            "start": 2.64,
+            "end": 2.74,
+            "probability": 0.6781964302062988
+          },
+          {
+            "text": "は",
+            "start": 2.74,
+            "end": 2.96,
+            "probability": 0.991811990737915
+          },
+          {
+            "text": "君",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.9100030064582825
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9849130511283875
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 3.6914375,
+        "rms": 0.10890698432922363,
+        "peak": 0.7695264220237732,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.596358448266983
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.8248618245124817
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9411361217498779
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9965213537216187
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.7340419292449951
+          },
+          {
+            "text": "認",
+            "start": 1.4,
+            "end": 1.8,
+            "probability": 0.9997146725654602
+          },
+          {
+            "text": " 次",
+            "start": 2.1,
+            "end": 2.12,
+            "probability": 0.9958953857421875
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9985756874084473
+          },
+          {
+            "text": "実",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.981105387210846
+          },
+          {
+            "text": "験",
+            "start": 2.46,
+            "end": 2.64,
+            "probability": 0.9936992228031158
+          },
+          {
+            "text": "台",
+            "start": 2.64,
+            "end": 2.74,
+            "probability": 0.7496052980422974
+          },
+          {
+            "text": "は",
+            "start": 2.74,
+            "end": 2.96,
+            "probability": 0.9915645122528076
+          },
+          {
+            "text": "君",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.9000096917152405
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9856906533241272
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "698844a7bae9d2ec5e08fc42e816285dbbf00d2a8df45f361f6202175fa748af",
+      "sha256": "28f4ebf829845d6a7c6f9266ae1c6b17403b3711a26728fd295bb115f04778a5",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_42-spawn-r1-0",
+        "source_artifact_id": 15674952376,
+        "source_artifact_sha256": "d5b9799e63f05b22bfaacb79f6a66996ccbc676601be8b755fe623efd4b97f72",
+        "source_report_sha256": "49a914f7add374e9acf73e7df1bf10e196b321822ced86a3ce1bf10f44337ca7",
+        "source_wav_sha256": "f0473d0701a190623a5c21b0c9e52dcbc59ad87f5714ff2ac8cbcc077610d52a",
+        "source_ogg_sha256": "fae99848c6a8446538c5e15bdf3d7bba7a353f16397a4e23a73c3818ddfe7c46",
+        "adjusted_wav_sha256": "3db4e992c956dc9a10e18d4b95c558f1b91dafc77c3f69df331a718a990e1bb6",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          83065,
+          100276
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 17211,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "f300aa3203ee660d341c0c0fcdcef041f57ead0f7d13d62854daea1701fc5f4c",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_47-defeat": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/defeat.ogg",
+      "text": "タッチ差か……次は負けない。",
+      "speaker": "ENEMY_VACATION_HS_47",
+      "gender": "male",
+      "seed": 1713049478,
+      "seconds": 2.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は青い水泳選手。外見は青い水泳選手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "タッチ差か……次は負けない。",
+      "raw": {
+        "passed": true,
+        "transcript": "タッチ坂次は負けない",
+        "reading": "たっちさかつぎはまけない",
+        "expected_reading": "たっちさかつぎはまけない",
+        "exact": true,
+        "duration": 2.2054375,
+        "rms": 0.14436616003513336,
+        "peak": 0.9165670871734619,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.7423064708709717
+          },
+          {
+            "text": "ッ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.991737425327301
+          },
+          {
+            "text": "チ",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9940295219421387
+          },
+          {
+            "text": "坂",
+            "start": 0.5,
+            "end": 1.12,
+            "probability": 0.6575183421373367
+          },
+          {
+            "text": "次",
+            "start": 1.12,
+            "end": 1.46,
+            "probability": 0.38495251536369324
+          },
+          {
+            "text": "は",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.991305410861969
+          },
+          {
+            "text": "負",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9950760006904602
+          },
+          {
+            "text": "け",
+            "start": 1.94,
+            "end": 2.06,
+            "probability": 0.9988610744476318
+          },
+          {
+            "text": "ない",
+            "start": 2.06,
+            "end": 2.18,
+            "probability": 0.993172824382782
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "タッチ坂次は負けない",
+        "reading": "たっちさかつぎはまけない",
+        "expected_reading": "たっちさかつぎはまけない",
+        "exact": true,
+        "duration": 2.2054375,
+        "rms": 0.12482939660549164,
+        "peak": 0.7715649008750916,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6612468361854553
+          },
+          {
+            "text": "ッ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.9883466362953186
+          },
+          {
+            "text": "チ",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9952848553657532
+          },
+          {
+            "text": "坂",
+            "start": 0.5,
+            "end": 1.1,
+            "probability": 0.719973087310791
+          },
+          {
+            "text": "次",
+            "start": 1.1,
+            "end": 1.46,
+            "probability": 0.39063867926597595
+          },
+          {
+            "text": "は",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.9888794422149658
+          },
+          {
+            "text": "負",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9950638711452484
+          },
+          {
+            "text": "け",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9984390139579773
+          },
+          {
+            "text": "ない",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9922507405281067
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "adc39173816cd6b157888216b2c00114b4b3ce06cefd111aead68786cefd431d",
+      "sha256": "618e56ed1b448c09c879c1be36ba7e48b17ced8378131c8f85ef7c8241b48d63",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_47-defeat-r0-2",
+        "source_artifact_id": 15678252746,
+        "source_artifact_sha256": "c26e823a508ee1508d2941150ae1e1a0a00a8535d30cf6c588e3886347d65303",
+        "source_report_sha256": "f8e231b3bb54356c27ce291bbb0222eec4770974883514e71bbac509bd7fd2ae",
+        "source_wav_sha256": "b9eb3ee4db3c5895359d3463a0b439a4ff7884095a0c96e3ad4ee45aa0015e5a",
+        "source_ogg_sha256": "511245da907bbeeb5a1991dd9611ffd9f90617f0caa3e7981548329c4d4cba80",
+        "adjusted_wav_sha256": "c7e2b49f53206ef94c845cc2b4cc4775485214221abc7cf08ad555928bef111b",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          49065,
+          78084
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 29019,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "d172b81b5fcc900b4567d0098036091e2e329eacb1fb3ff788ca9f0b6ad51e2d",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
     }
   },
   "references": {
@@ -448095,7 +448929,841 @@
         "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
         "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
       }
+    },
+    "vacation-hs_22-skill-r3-0-silence-crossfade-32195": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "text": "深度限界突破！珊瑚装備、最大出力！",
+      "speaker": "ENEMY_VACATION_HS_22",
+      "gender": "male",
+      "seed": 825191922,
+      "seconds": 5.14,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は珊瑚装備の海洋研究員。外見は珊瑚装備の海洋研究員。役柄に合う年齢感と声の高さ、明瞭な日本語。必殺技の発動。力を込め、決め台詞を明瞭に言い切る。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "深度限界突破、サンゴ装備最大出力！",
+      "raw": {
+        "passed": true,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.46925,
+        "rms": 0.1352403610944748,
+        "peak": 0.8967689275741577,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.3832300007343292
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9342051148414612
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9816017746925354
+          },
+          {
+            "text": "界",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9968871474266052
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9967294931411743
+          },
+          {
+            "text": "破",
+            "start": 1.42,
+            "end": 1.82,
+            "probability": 0.9996044039726257
+          },
+          {
+            "text": " サ",
+            "start": 2.12,
+            "end": 2.14,
+            "probability": 0.2081119269132614
+          },
+          {
+            "text": "ン",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.988651692867279
+          },
+          {
+            "text": "ゴ",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9837859272956848
+          },
+          {
+            "text": "装",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.9965043365955353
+          },
+          {
+            "text": "備",
+            "start": 2.64,
+            "end": 2.98,
+            "probability": 0.999097466468811
+          },
+          {
+            "text": " 最",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9880548119544983
+          },
+          {
+            "text": "大",
+            "start": 3.38,
+            "end": 3.6,
+            "probability": 0.9988316893577576
+          },
+          {
+            "text": "出",
+            "start": 3.6,
+            "end": 3.84,
+            "probability": 0.9503927230834961
+          },
+          {
+            "text": "力",
+            "start": 3.84,
+            "end": 4.08,
+            "probability": 0.9994065761566162
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.019999999999999574
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "進度限界突破 サンゴ装備 最大出力",
+        "reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "expected_reading": "しんどげんかいとっぱさんごそうびさいだいしゅつりょく",
+        "exact": true,
+        "duration": 4.46925,
+        "rms": 0.11630241572856903,
+        "peak": 0.7473511695861816,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "進",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.40625056624412537
+          },
+          {
+            "text": "度",
+            "start": 0.6,
+            "end": 0.76,
+            "probability": 0.9485428929328918
+          },
+          {
+            "text": "限",
+            "start": 0.76,
+            "end": 0.98,
+            "probability": 0.9784454107284546
+          },
+          {
+            "text": "界",
+            "start": 0.98,
+            "end": 1.22,
+            "probability": 0.9967051148414612
+          },
+          {
+            "text": "突",
+            "start": 1.22,
+            "end": 1.42,
+            "probability": 0.9966962337493896
+          },
+          {
+            "text": "破",
+            "start": 1.42,
+            "end": 1.82,
+            "probability": 0.9996095299720764
+          },
+          {
+            "text": " サ",
+            "start": 2.14,
+            "end": 2.14,
+            "probability": 0.21304413676261902
+          },
+          {
+            "text": "ン",
+            "start": 2.14,
+            "end": 2.28,
+            "probability": 0.9898951649665833
+          },
+          {
+            "text": "ゴ",
+            "start": 2.28,
+            "end": 2.4,
+            "probability": 0.9829599857330322
+          },
+          {
+            "text": "装",
+            "start": 2.4,
+            "end": 2.64,
+            "probability": 0.996306836605072
+          },
+          {
+            "text": "備",
+            "start": 2.64,
+            "end": 2.98,
+            "probability": 0.9990949630737305
+          },
+          {
+            "text": " 最",
+            "start": 3.18,
+            "end": 3.38,
+            "probability": 0.9861742258071899
+          },
+          {
+            "text": "大",
+            "start": 3.38,
+            "end": 3.6,
+            "probability": 0.9989796280860901
+          },
+          {
+            "text": "出",
+            "start": 3.6,
+            "end": 3.84,
+            "probability": 0.9461738467216492
+          },
+          {
+            "text": "力",
+            "start": 3.84,
+            "end": 4.08,
+            "probability": 0.9994681477546692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 4.1,
+        "tail_after_asr": 0.019999999999999574
+      },
+      "reference_sha256": "d71c5116dffd491f0f820365c827ba1fe227cd38fd3720addd44a5180735824b",
+      "sha256": "bfb311eafca89fa0e447d8711ff59000067eae851c03e08344f12d609ed8643e",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_22-skill-r3-0",
+        "source_artifact_id": 15978372060,
+        "source_artifact_sha256": "fb9ea6ec490f0bf30c41b0c016908103078a8b013df25a4bde0c87ce573625e2",
+        "source_report_sha256": "68f2fb3803c8fef4a2bfefe36b47c46e4033eb114e00f3b4f4ffb922d70f55a0",
+        "source_wav_sha256": "a4c291b1c230e7c64a284cbac16071a61873f096e56222f3006161430e2ecc8d",
+        "source_ogg_sha256": "2a312a371752353ec91e40252c59ba439ff1a603cd5244ad51336d036b0eb4d7",
+        "adjusted_wav_sha256": "e55705752cc646c72d59856ca732081ccf74eac0841943f21b14f746d7fac642",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          82538,
+          114733
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 32195,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "cad3bc8881f3e8c5a01c3399e992ea90e046b7ef1ec4f952315f52297ee065c9",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_35-attack-r1-2-silence-crossfade-11339": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/attack.ogg",
+      "text": "赤い指揮棒の先、そこ！",
+      "speaker": "ENEMY_VACATION_HS_35",
+      "gender": "female",
+      "seed": 201989217,
+      "seconds": 2.81,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紺色の浜辺副隊長。外見は紺色の浜辺副隊長。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "赤い指揮棒の先、そこ！",
+      "raw": {
+        "passed": true,
+        "transcript": "赤いしきぼうの先そこ",
+        "reading": "あかいしきぼうのさきそこ",
+        "expected_reading": "あかいしきぼうのさきそこ",
+        "exact": true,
+        "duration": 2.57375,
+        "rms": 0.14815005660057068,
+        "peak": 1.0028865337371826,
+        "clip_fraction": 0.00012141816415735794,
+        "words": [
+          {
+            "text": "赤",
+            "start": 0.0,
+            "end": 0.48,
+            "probability": 0.919633537530899
+          },
+          {
+            "text": "い",
+            "start": 0.48,
+            "end": 0.72,
+            "probability": 0.9216850996017456
+          },
+          {
+            "text": "し",
+            "start": 0.72,
+            "end": 0.78,
+            "probability": 0.08708290755748749
+          },
+          {
+            "text": "き",
+            "start": 0.78,
+            "end": 1.04,
+            "probability": 0.9913001656532288
+          },
+          {
+            "text": "ぼ",
+            "start": 1.04,
+            "end": 1.12,
+            "probability": 0.8782465755939484
+          },
+          {
+            "text": "う",
+            "start": 1.12,
+            "end": 1.26,
+            "probability": 0.9826802611351013
+          },
+          {
+            "text": "の",
+            "start": 1.26,
+            "end": 1.46,
+            "probability": 0.8876428008079529
+          },
+          {
+            "text": "先",
+            "start": 1.46,
+            "end": 1.98,
+            "probability": 0.4252466857433319
+          },
+          {
+            "text": "そ",
+            "start": 1.98,
+            "end": 2.4,
+            "probability": 0.4259369373321533
+          },
+          {
+            "text": "こ",
+            "start": 2.4,
+            "end": 2.54,
+            "probability": 0.9943813681602478
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "赤い四季棒の先そこ",
+        "reading": "あかいしきぼうのさきそこ",
+        "expected_reading": "あかいしきぼうのさきそこ",
+        "exact": true,
+        "duration": 2.57375,
+        "rms": 0.12427414953708649,
+        "peak": 0.9049719572067261,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "赤",
+            "start": 0.0,
+            "end": 0.46,
+            "probability": 0.9130609333515167
+          },
+          {
+            "text": "い",
+            "start": 0.46,
+            "end": 0.72,
+            "probability": 0.9569679498672485
+          },
+          {
+            "text": "四",
+            "start": 0.72,
+            "end": 0.8,
+            "probability": 0.24304236471652985
+          },
+          {
+            "text": "季",
+            "start": 0.8,
+            "end": 1.02,
+            "probability": 0.9857219457626343
+          },
+          {
+            "text": "棒",
+            "start": 1.02,
+            "end": 1.18,
+            "probability": 0.4138149619102478
+          },
+          {
+            "text": "の",
+            "start": 1.18,
+            "end": 1.5,
+            "probability": 0.98499596118927
+          },
+          {
+            "text": "先",
+            "start": 1.5,
+            "end": 1.92,
+            "probability": 0.9765651822090149
+          },
+          {
+            "text": "そ",
+            "start": 1.92,
+            "end": 2.38,
+            "probability": 0.5101969838142395
+          },
+          {
+            "text": "こ",
+            "start": 2.38,
+            "end": 2.54,
+            "probability": 0.9959371089935303
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.56,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "fa502a97c4b81b0bbe05f7e84bea30be6e1ee4aa422b4dafaa159cc2625de889",
+      "sha256": "e099b37c95286ef4459b046ac8f8ce9f774385d4d6cd38c7fe289728e3a90198",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_35-attack-r1-2",
+        "source_artifact_id": 15760461927,
+        "source_artifact_sha256": "7fa993bd217484b584487b1ff36401aa33468ed8d1892ef5b29ce08bea040a1f",
+        "source_report_sha256": "91d4c66053e8f351667a593a6f26b92f843ae751cea601bf5b5ffa9e36070e3c",
+        "source_wav_sha256": "a3337e27c52ae6c622acfa526c1b79a4502beae21646505dd875b8ba6ad09a61",
+        "source_ogg_sha256": "2bb68d5afae6a199ee5f25aef72a6d93354b8656ff9f04bcfc3083e17266ddfb",
+        "adjusted_wav_sha256": "d0433e40fc842e5a5fca68a16cd69da5c3d1e16f7d10638926c6146ee0c03fb5",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          94213,
+          105552
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 11339,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "b749fcccbdfb9a83c9c82291928ea7f63ec600a3afa95306424f2438dd25970b",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_42-spawn-r1-0-silence-crossfade-17211": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "text": "珊瑚反応、確認。次の実験台は君だ。",
+      "speaker": "ENEMY_VACATION_HS_42",
+      "gender": "male",
+      "seed": 287466476,
+      "seconds": 4.05,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は仮面の珊瑚化学兵。外見は仮面の珊瑚化学兵。役柄に合う年齢感と声の高さ、明瞭な日本語。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "珊瑚反応、確認。次の実験台は君だ。",
+      "raw": {
+        "passed": true,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 3.6914375,
+        "rms": 0.1345207542181015,
+        "peak": 0.9298433661460876,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.5995224341750145
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.7999371290206909
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.933100700378418
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9965382218360901
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.7203302979469299
+          },
+          {
+            "text": "認",
+            "start": 1.4,
+            "end": 1.8,
+            "probability": 0.9996459484100342
+          },
+          {
+            "text": " 次",
+            "start": 2.1,
+            "end": 2.12,
+            "probability": 0.9952595829963684
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9984197616577148
+          },
+          {
+            "text": "実",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.9785667657852173
+          },
+          {
+            "text": "験",
+            "start": 2.46,
+            "end": 2.64,
+            "probability": 0.994729220867157
+          },
+          {
+            "text": "台",
+            "start": 2.64,
+            "end": 2.74,
+            "probability": 0.6781964302062988
+          },
+          {
+            "text": "は",
+            "start": 2.74,
+            "end": 2.96,
+            "probability": 0.991811990737915
+          },
+          {
+            "text": "君",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.9100030064582825
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9849130511283875
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "産後反応確認 次の実験台は君だ",
+        "reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "expected_reading": "さんごはんのうかくにんつぎのじっけんだいはくんだ",
+        "exact": true,
+        "duration": 3.6914375,
+        "rms": 0.10890698432922363,
+        "peak": 0.7695264220237732,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "産",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.596358448266983
+          },
+          {
+            "text": "後",
+            "start": 0.5,
+            "end": 0.64,
+            "probability": 0.8248618245124817
+          },
+          {
+            "text": "反",
+            "start": 0.64,
+            "end": 0.86,
+            "probability": 0.9411361217498779
+          },
+          {
+            "text": "応",
+            "start": 0.86,
+            "end": 1.16,
+            "probability": 0.9965213537216187
+          },
+          {
+            "text": "確",
+            "start": 1.16,
+            "end": 1.4,
+            "probability": 0.7340419292449951
+          },
+          {
+            "text": "認",
+            "start": 1.4,
+            "end": 1.8,
+            "probability": 0.9997146725654602
+          },
+          {
+            "text": " 次",
+            "start": 2.1,
+            "end": 2.12,
+            "probability": 0.9958953857421875
+          },
+          {
+            "text": "の",
+            "start": 2.12,
+            "end": 2.32,
+            "probability": 0.9985756874084473
+          },
+          {
+            "text": "実",
+            "start": 2.32,
+            "end": 2.46,
+            "probability": 0.981105387210846
+          },
+          {
+            "text": "験",
+            "start": 2.46,
+            "end": 2.64,
+            "probability": 0.9936992228031158
+          },
+          {
+            "text": "台",
+            "start": 2.64,
+            "end": 2.74,
+            "probability": 0.7496052980422974
+          },
+          {
+            "text": "は",
+            "start": 2.74,
+            "end": 2.96,
+            "probability": 0.9915645122528076
+          },
+          {
+            "text": "君",
+            "start": 2.96,
+            "end": 3.12,
+            "probability": 0.9000096917152405
+          },
+          {
+            "text": "だ",
+            "start": 3.12,
+            "end": 3.4,
+            "probability": 0.9856906533241272
+          }
+        ],
+        "gaps": [],
+        "last_sound": 3.2800000000000002,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "698844a7bae9d2ec5e08fc42e816285dbbf00d2a8df45f361f6202175fa748af",
+      "sha256": "28f4ebf829845d6a7c6f9266ae1c6b17403b3711a26728fd295bb115f04778a5",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_42-spawn-r1-0",
+        "source_artifact_id": 15674952376,
+        "source_artifact_sha256": "d5b9799e63f05b22bfaacb79f6a66996ccbc676601be8b755fe623efd4b97f72",
+        "source_report_sha256": "49a914f7add374e9acf73e7df1bf10e196b321822ced86a3ce1bf10f44337ca7",
+        "source_wav_sha256": "f0473d0701a190623a5c21b0c9e52dcbc59ad87f5714ff2ac8cbcc077610d52a",
+        "source_ogg_sha256": "fae99848c6a8446538c5e15bdf3d7bba7a353f16397a4e23a73c3818ddfe7c46",
+        "adjusted_wav_sha256": "3db4e992c956dc9a10e18d4b95c558f1b91dafc77c3f69df331a718a990e1bb6",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          83065,
+          100276
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 17211,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "f300aa3203ee660d341c0c0fcdcef041f57ead0f7d13d62854daea1701fc5f4c",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    },
+    "vacation-hs_47-defeat-r0-2-silence-crossfade-29019": {
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/defeat.ogg",
+      "text": "タッチ差か……次は負けない。",
+      "speaker": "ENEMY_VACATION_HS_47",
+      "gender": "male",
+      "seed": 1713049478,
+      "seconds": 2.81,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は青い水泳選手。外見は青い水泳選手。役柄に合う年齢感と声の高さ、明瞭な日本語。敗北の悔しさや疲労。最後まで言葉を明瞭に伝える。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "タッチ差か……次は負けない。",
+      "raw": {
+        "passed": true,
+        "transcript": "タッチ坂次は負けない",
+        "reading": "たっちさかつぎはまけない",
+        "expected_reading": "たっちさかつぎはまけない",
+        "exact": true,
+        "duration": 2.2054375,
+        "rms": 0.14436616003513336,
+        "peak": 0.9165670871734619,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.7423064708709717
+          },
+          {
+            "text": "ッ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.991737425327301
+          },
+          {
+            "text": "チ",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9940295219421387
+          },
+          {
+            "text": "坂",
+            "start": 0.5,
+            "end": 1.12,
+            "probability": 0.6575183421373367
+          },
+          {
+            "text": "次",
+            "start": 1.12,
+            "end": 1.46,
+            "probability": 0.38495251536369324
+          },
+          {
+            "text": "は",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.991305410861969
+          },
+          {
+            "text": "負",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9950760006904602
+          },
+          {
+            "text": "け",
+            "start": 1.94,
+            "end": 2.06,
+            "probability": 0.9988610744476318
+          },
+          {
+            "text": "ない",
+            "start": 2.06,
+            "end": 2.18,
+            "probability": 0.993172824382782
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": true,
+        "transcript": "タッチ坂次は負けない",
+        "reading": "たっちさかつぎはまけない",
+        "expected_reading": "たっちさかつぎはまけない",
+        "exact": true,
+        "duration": 2.2054375,
+        "rms": 0.12482939660549164,
+        "peak": 0.7715649008750916,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "タ",
+            "start": 0.0,
+            "end": 0.26,
+            "probability": 0.6612468361854553
+          },
+          {
+            "text": "ッ",
+            "start": 0.26,
+            "end": 0.36,
+            "probability": 0.9883466362953186
+          },
+          {
+            "text": "チ",
+            "start": 0.36,
+            "end": 0.5,
+            "probability": 0.9952848553657532
+          },
+          {
+            "text": "坂",
+            "start": 0.5,
+            "end": 1.1,
+            "probability": 0.719973087310791
+          },
+          {
+            "text": "次",
+            "start": 1.1,
+            "end": 1.46,
+            "probability": 0.39063867926597595
+          },
+          {
+            "text": "は",
+            "start": 1.46,
+            "end": 1.76,
+            "probability": 0.9888794422149658
+          },
+          {
+            "text": "負",
+            "start": 1.76,
+            "end": 1.94,
+            "probability": 0.9950638711452484
+          },
+          {
+            "text": "け",
+            "start": 1.94,
+            "end": 2.04,
+            "probability": 0.9984390139579773
+          },
+          {
+            "text": "ない",
+            "start": 2.04,
+            "end": 2.18,
+            "probability": 0.9922507405281067
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.14,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "adc39173816cd6b157888216b2c00114b4b3ce06cefd111aead68786cefd431d",
+      "sha256": "618e56ed1b448c09c879c1be36ba7e48b17ced8378131c8f85ef7c8241b48d63",
+      "postprocess": {
+        "kind": "internal-silence-crossfade",
+        "source_attempt": "vacation-hs_47-defeat-r0-2",
+        "source_artifact_id": 15678252746,
+        "source_artifact_sha256": "c26e823a508ee1508d2941150ae1e1a0a00a8535d30cf6c588e3886347d65303",
+        "source_report_sha256": "f8e231b3bb54356c27ce291bbb0222eec4770974883514e71bbac509bd7fd2ae",
+        "source_wav_sha256": "b9eb3ee4db3c5895359d3463a0b439a4ff7884095a0c96e3ad4ee45aa0015e5a",
+        "source_ogg_sha256": "511245da907bbeeb5a1991dd9611ffd9f90617f0caa3e7981548329c4d4cba80",
+        "adjusted_wav_sha256": "c7e2b49f53206ef94c845cc2b4cc4775485214221abc7cf08ad555928bef111b",
+        "source_sample_rate_hz": 48000,
+        "crossfade_start_frames": [
+          49065,
+          78084
+        ],
+        "crossfade_frames": 576,
+        "removed_frames": 29019,
+        "qa_evidence_sha256": "0c5a4504cbf5b2d7e0f499ea819e8337d47c545ab54043f08bb6576cd2c55ef7",
+        "gameplay_browser_log_sha256": "d172b81b5fcc900b4567d0098036091e2e329eacb1fb3ff788ca9f0b6ad51e2d",
+        "qa_model_sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+        "encoder_version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      }
     }
   },
-  "remaining": 324
+  "remaining": 320
 }
