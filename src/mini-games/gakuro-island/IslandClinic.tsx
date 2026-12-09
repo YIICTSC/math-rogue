@@ -11,6 +11,7 @@ const choices=[['circle',Circle,['丸','Circle','まる']],['star',Star,['星','
 export function IslandClinic({state,lang,lowQuality,paused}:{state:IslandState;lang:0|1|2;lowQuality:boolean;paused:boolean}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const [visit,setVisit]=useState(()=>studioArrival(clinicRoom,true)),[round,setRound]=useState<number|null>(null),[message,setMessage]=useState(''),[sticker,setSticker]=useState(()=>clinicHasSticker(state));
+ const [closeAvatar,setCloseAvatar]=useState(false);
  const [appearance]=useState(()=>clinicVisitPlan(state));
  const exit=useIslandIndoorDoor({x:2,z:4});
  const move=(dx:number,dz:number)=>{
@@ -26,12 +27,13 @@ export function IslandClinic({state,lang,lowQuality,paused}:{state:IslandState;l
  return <section className="island-design-studio" data-island-clinic data-clinic-position={visit.tile} tabIndex={0} onKeyDown={onKeyDown}>
   <h3>{CLINIC_NAME[lang]}</h3>
   <p data-studio-visit-climate>{L('診療所の設計：','Clinic design: ','しんりょうじょの せっけい：')}{studioClimateLabels(appearance,lang).join(' · ')}</p>
-  <IslandStudioView job="clinic" plan={appearance} inside visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
+  <IslandStudioView job="clinic" plan={appearance} inside visit={visit} avatar={state.avatar} closeAvatar={closeAvatar} lang={lang} lowQuality={lowQuality}/>
   <div className="island-studio-row">
    {([[0,-1,'↑','北','North','きた'],[-1,0,'←','西','West','にし'],[0,1,'↓','南','South','みなみ'],[1,0,'→','東','East','ひがし']] as const).map(([dx,dz,icon,...names])=>
     <button type="button" key={icon} aria-label={names[lang]} disabled={paused||round!==null} onClick={()=>move(dx,dz)}>{icon}</button>)}
    <small>{L('受付に近づこう。南の入口から外に出られます。','Walk to reception. Leave through the south door.','うけつけに ちかづこう。みなみの いりぐちから でられるよ。')}</small>
   </div>
+  {!lowQuality&&state.avatar!=='islander'&&<button type="button" data-studio-avatar-camera aria-pressed={closeAvatar} disabled={paused} onClick={()=>setCloseAvatar(!closeAvatar)}>{closeAvatar?L('部屋全体を見る','Show the whole scene','へや ぜんたいを みる'):L('主人公に寄る','Zoom in on the protagonist','しゅじんこうに よる')}</button>}
   {sticker&&<p data-clinic-sticker><PackageCheck size={17}/>{L('おてつだいシール取得済み','Helper sticker earned','おてつだい シールを もらったよ')}</p>}
   {round===null?<button type="button" disabled={paused||!nearClinicDesk(visit.tile)} data-clinic-start onClick={()=>{setRound(0);setMessage('');}}>{L('受付のおてつだい','Help at reception','うけつけの おてつだい')}</button>:
    <div className="island-studio-row" aria-label={L('備品カードの仕分け','Sort the supply cards','びひんカードの しわけ')}>
