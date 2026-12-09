@@ -1,3 +1,5 @@
+import {IslandHotel} from './IslandHotel';
+import type {HotelCommand,HotelResult} from './islandHotelActions';
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
@@ -30,8 +32,9 @@ function Postcard({card,lang}:{card:ResortCard;lang:0|1|2}){
  </figure>;
 }
 
-export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
+export function IslandResort({state,lang,paused,lowQuality,sound,onSave,onHotelAction}:{
  state:IslandState;lang:0|1|2;paused:boolean;lowQuality?:boolean;sound:boolean;
+ onHotelAction?:(key:string,command:HotelCommand)=>HotelResult;
  onSave:(p:IslandPoint,key:string,v:ResortView,m:ResortMood)=>ResortResult;
 }){
 
@@ -129,6 +132,7 @@ export function IslandResort({state,lang,paused,lowQuality,sound,onSave}:{
    }</IslandFacilityMenu>
 
 
+   {onHotelAction&&<IslandHotel state={state} lang={lang} paused={paused} onAction={onHotelAction}/>}
    {cards.length>0&&<details className="resort-album" open={notice==='recorded'||notice==='updated'||undefined}>
     <summary>{L('絵はがき帳を見る','Open postcard album','はがきちょうを みる')}</summary>
     <div className="resort-cards">{cards.map(c=><Postcard key={c.season} card={c} lang={lang}/>)}</div>
