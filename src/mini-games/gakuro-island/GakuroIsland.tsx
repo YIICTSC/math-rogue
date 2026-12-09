@@ -806,7 +806,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    visitorMinute,state?.seasonalPickups,state?.fossilDays,state?.raisedTerrain,state?.highlandRamp,state?.outdoorFixtures,state?.customPonds,state?.customChannel]);
  const hotelSightseeing=useMemo(()=>state?planHotelSightseeing(state,lodgeView?.code==='active'?lodgeTravel(state)?.blocks:undefined):undefined,
    [world,lodgeView,state?.hotel,state?.seed,state?.mode,state?.createdAt,visitorMinute,state?.raisedTerrain,state?.highlandRamp,
-    state?.outdoorFixtures,state?.customPonds,state?.customChannel,state?.bambooExpedition?.active,state?.voyages?.active,lodgeTravel]);
+    state?.outdoorFixtures,state?.customPonds,state?.customChannel,state?.customBridges,state?.customPaths,state?.bambooExpedition?.active,state?.voyages?.active,lodgeTravel]);
  const visitorKey=state&&(visitorRoute||hotelRoutes.length||parkTour||hotelSightseeing)?
    JSON.stringify([state.mode,state.seed,state.createdAt,visitorRoute,hotelRoutes,parkTour?.guest,hotelSightseeing]):null;
  const visitorPresentation=useRef({route:visitorRoute,hotelRoutes,hotelSightseeing,paused:false,key:visitorKey});

@@ -65,5 +65,10 @@ export function canPresentHotelSightseer(s:IslandState,plan:HotelSightseeingPlan
  // Recheck the edge against currently authored terrain in case an edit landed
  // between memoized route planning and this render. Integer tile poses are
  // already guarded by the existing visitor draw surface.
- return plan.day===getConditions(s).day&&(a.x===b.x&&a.z===b.z||canStepIslandSurface(s,a,b,blocks)||canStepIslandSurface(s,b,a,blocks));
+ if(plan.day!==getConditions(s).day)return false;
+ if(a.x!==b.x||a.z!==b.z)return canStepIslandSurface(s,a,b,blocks)||canStepIslandSurface(s,b,a,blocks);
+ const index=plan.outside.findIndex(q=>q.x===a.x&&q.z===a.z);
+ if(index<0)return false;
+ // Even an exact waypoint may have become occupied since planning.
+ return [plan.outside[index-1],plan.outside[index+1]].some(neighbor=>neighbor&&canStepIslandSurface(s,neighbor,a,blocks));
 }
