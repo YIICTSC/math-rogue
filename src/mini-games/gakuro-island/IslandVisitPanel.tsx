@@ -8,6 +8,8 @@ import {readSurveyView,type SurveyAction,type SurveyView} from './islandSharedSu
 import {IslandSurveyPanel} from './IslandSurveyPanel';
 import {readAlbumView,type AlbumFrame,type AlbumView} from './islandVisitAlbumState';
 import {IslandVisitAlbum} from './IslandVisitAlbum';
+import {readBuildView,type BuildKit,type BuildView} from './islandVisitBuildState';
+import {IslandVisitBuild} from './IslandVisitBuild';
 import './islandVisitPanel.css';
 
 const closedBuild=import.meta.env.MODE==='island-closed-trial';
@@ -19,7 +21,7 @@ export const islandVisitDevAvailable=trial||/^ws:\/\/127\.0\.0\.1:\d{1,5}\/islan
 const credentialShape=/^[A-Za-z0-9_-]{43,440}\.[A-Za-z0-9_-]{43}$/;
 type Status='idle'|'connecting'|'host'|'waiting'|'view'|'paused'|'offline'|'closed'|'denied';
 type Session={role:'host'|'guest';code:string;token:string;expiresAt:number};
-type Seat={id:number;approved:boolean;connected:boolean};
+type Seat={id:number;approved:boolean;connected:boolean;builder?:boolean};
 type GiftView={count:number;recipients:number[];offers:{id:number;peer:number;incoming:boolean}[]};
 function readGifts(value:unknown):GiftView|null{
  const d=visitRecord(value);
@@ -48,7 +50,9 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
  const [survey,setSurvey]=useState<SurveyView|null>(null),[surveyPending,setSurveyPending]=useState(false),[surveyResult,setSurveyResult]=useState('');
  const [album,setAlbum]=useState<AlbumView|null>(null),[albumPending,setAlbumPending]=useState(false),[albumResult,setAlbumResult]=useState('');
  const geometry=useRef<IslandVisitPreview|null>(null);
- const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;};
+ const [plaza,setPlaza]=useState<BuildView|null>(null),[builder,setBuilder]=useState(false);
+ const [buildPending,setBuildPending]=useState(false),[buildResult,setBuildResult]=useState('');
+ const clearGarden=()=>{setGarden(null);setPending(false);setGardenResult('');setGifts(null);setGiftFailed(false);setSupper(null);setSupperPending(false);setSupperResult('');setSurvey(null);setSurveyPending(false);setSurveyResult('');setAlbum(null);setAlbumPending(false);setAlbumResult('');geometry.current=null;setPlaza(null);setBuilder(false);setBuildPending(false);setBuildResult('');};
  const sock=useRef<WebSocket|null>(null),key=useRef<Session|null>(null);
  const close=()=>{const s=sock.current;sock.current=null;s?.close();};
  useEffect(()=>()=>{const s=sock.current;sock.current=null;key.current=null;s?.close();},[]);
@@ -91,6 +95,11 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
     const next=readAlbumView(d.album,geometry.current);if(next)setAlbum(current=>!current||next.rev>=current.rev?next:current);
    }
    if(d.type==='album-result'&&typeof d.result==='string'){setAlbumPending(false);setAlbumResult(d.result);}
+   if(d.type==='build-board'&&key.current&&typeof d.editable==='boolean'){
+    const next=readBuildView(d.board);
+    if(next){setPlaza(current=>!current||next.rev>current.rev?next:current);setBuilder(d.editable);}
+   }
+   if(d.type==='build-result'&&typeof d.result==='string'){setBuildPending(false);setBuildResult(d.result);}
    if(d.type==='gifts'&&key.current)setGifts(readGifts(d.view));
    if(d.type==='gift-result'&&typeof d.ok==='boolean')setGiftFailed(!d.ok);
    if(d.type==='garden-result'&&typeof d.result==='string'){setPending(false);setGardenResult(d.result);}
@@ -120,6 +129,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   if(!album||albumPending||!globalThis.crypto?.randomUUID)return;
   setAlbumPending(true);setAlbumResult('');send({type:'album-act',command:{id:crypto.randomUUID(),rev:album.rev,action,...args}});
  }
+ function actBuild(command:{action:'place';i:number;kit:BuildKit}|{action:'open'|'reopen'}){
+  if(!plaza||!builder||buildPending||!globalThis.crypto?.randomUUID)return;
+  setBuildPending(true);setBuildResult('');send({type:'build-act',command:{id:crypto.randomUUID(),rev:plaza.rev,...command}});
+ }
  const gift=(data:object)=>{if(globalThis.crypto?.randomUUID)send({...data,op:crypto.randomUUID()});};
  const player=(id:number)=>id===0?L('ホスト','Host','ホスト'):L('訪問者 '+id,'Guest '+id,'ほうもんしゃ '+id);
  const busy=Boolean(session)||state==='connecting';
@@ -144,6 +157,10 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
    <ul>{roster.map(p=><li key={p.id} data-visit-seat={p.id}>
     {L('訪問者','Guest','ほうもんしゃ')} {p.id} · {p.connected?(p.approved?L('見学中','Visiting','けんがくちゅう'):L('承認待ち','Awaiting approval','きょかまち')):L('再接続待ち','Waiting for reconnection','つなぎなおしを まっています')}
     <span>{!p.approved&&p.connected&&<button type="button" data-visit-approve onClick={()=>send({type:'approve',id:p.id})}>{L('承認','Approve','きょかする')}</button>}
+    {plaza&&p.approved&&<button type="button" data-visit-build-access={p.id} aria-pressed={p.builder===true} disabled={!p.connected}
+      onClick={()=>send({type:'build-access',id:p.id,allow:!p.builder})}>
+      {p.builder?L('建築の許可を取り消す','Revoke build access','けんちくの きょかを とりけす'):L('建築を許可','Allow building','けんちくを きょかする')}
+    </button>}
     <button type="button" data-visit-remove onClick={()=>send({type:'remove',id:p.id})}>{L('取り消す','Revoke','とりけす')}</button></span>
    </li>)}</ul>
    <button type="button" data-visit-close onClick={()=>send({type:'close'})}>{L('招待を終了','Close invitation','しょうたいを おわる')}</button>
@@ -193,6 +210,8 @@ export function IslandVisitPanel({world,lang}:{world:Pick<IslandWorld,'width'|'h
   {survey&&(state==='host'||state==='view')&&<IslandSurveyPanel board={survey} lang={lang} pending={surveyPending} result={surveyResult} act={actSurvey}/>}
   {album&&map&&(state==='host'||state==='view')&&<IslandVisitAlbum map={map} album={album} host={state==='host'} lang={lang}
    pending={albumPending} result={albumResult} take={frame=>actAlbum('take',{frame})} remove={photo=>actAlbum('remove',{photo})}/>}
+  {plaza&&(state==='host'||state==='view')&&<IslandVisitBuild board={plaza} editable={builder} host={state==='host'} lang={lang}
+   pending={buildPending} result={buildResult} act={actBuild}/>}
   {gifts&&(state==='host'||state==='view')&&<section className="island-visit-gifts" data-visit-gifts aria-label={L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}>
    <h3>{L('練習用の種の贈りもの','Practice seed gifts','れんしゅうの たねの おくりもの')}</h3>
    <p>{L('この部屋だけで使う贈りものです。受け取るまでは、相手には渡りません。','These gifts belong to this room only. They transfer only after the recipient accepts.','この へやだけの おくりものです。あいてが うけとると わたります。')}</p>

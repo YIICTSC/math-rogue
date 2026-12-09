@@ -14,6 +14,7 @@ const output=process.env.QA_OUTPUT||work;
 await mkdir(output,{recursive:true});
 const compiled=await mkdtemp(join(process.cwd(),'.island-visit-browser-'));
 const trialProof=process.env.ISLAND_VISIT_TLS_PROOF==='1';
+const buildProof=trialProof&&process.env.ISLAND_VISIT_BUILD_PROOF==='1';
 const albumProof=trialProof&&process.env.ISLAND_VISIT_ALBUM_PROOF==='1';
 const gardenProof=trialProof||process.env.ISLAND_SHARED_GARDEN_PROOF==='1';
 await build({entryPoints:['server/islandVisitDevelopment.ts','server/islandGardenDevStore.ts'],outdir:compiled,outExtension:{'.js':'.mjs'},bundle:true,format:'esm',platform:'node',packages:'external'});
@@ -52,7 +53,7 @@ try{
    });
   }}]});
  await vite.listen();
- b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(spki?['--ignore-certificate-errors-spki-list='+spki]:[])]});
+ b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage',...(buildProof?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--num-raster-threads=1']:[]),...(spki?['--ignore-certificate-errors-spki-list='+spki]:[])]});
  const errors=[];
  async function open(lang,viewport){
   const en=lang==='en',touch=en, c=await b.newContext({viewport,hasTouch:touch,locale:en?"en-US":"ja-JP",timezoneId:"Asia/Tokyo"});
@@ -66,6 +67,14 @@ try{
    const Base=window.WebSocket;window.visitSockets=[];
    window.WebSocket=class extends Base{constructor(url,...args){super(url,...args);if(url===endpoint)window.visitSockets.push(this);}};
   },ep);
+  if(buildProof)await p.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...rest){
+    // Use the supported 2D fallback for the personal island. Enable WebGL only for the shared plaza.
+    if((type==='webgl'||type==='webgl2'||type==='experimental-webgl')&&!document.querySelector('[data-visit-build-preview]'))return null;
+    return original.call(this,type,...rest);
+   };
+  });
   const hit=l=>touch?l.tap():l.click();
   await p.goto(origin+route+'?lang='+lang,{waitUntil:'domcontentloaded'});
   const card=p.locator('[data-mini-game-id=GAKURO_ISLAND]');await card.waitFor();
@@ -111,11 +120,11 @@ try{
  await g('[data-visit-code-input]').fill(code);await guest.hit(g('[data-visit-request]'));await guest.at('waiting');
  assert.equal(await g('[data-visit-map]').count(),0);
  assert.equal(await g('[data-visit-garden]').count(),0);
- assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);
+ assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);assert.equal(await g('[data-visit-build]').count(),0);
  await host.hit(h('[data-visit-approve]'));await guest.at('view');
  await g('[data-visit-map]').waitFor();assert(await g('[data-visit-map] rect').count()>0);
  assert.doesNotMatch(await guest.panel.innerText(),/ひなた島|ホストのみ/);
- await g('[data-visit-map]').scrollIntoViewIfNeeded();await guest.p.screenshot({path:join(output,'island-visit-guest.png')});
+ await g('[data-visit-map]').scrollIntoViewIfNeeded();if(!buildProof)await guest.p.screenshot({path:join(output,'island-visit-guest.png')});
  if(gardenProof){
   const plot='[data-visit-plot="0"] [data-visit-garden-act]';
   await guest.panel.locator('[data-visit-garden="0"]').waitFor();
@@ -123,7 +132,7 @@ try{
   await guest.hit(g(plot));await h('[data-visit-garden="2"] [data-plot-state=watered]').waitFor();
   await host.hit(h(plot));await g('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   await g('[data-visit-garden]').scrollIntoViewIfNeeded();
-  await guest.p.screenshot({path:join(output,'island-visit-shared-garden.png')});
+  if(!buildProof)await guest.p.screenshot({path:join(output,'island-visit-shared-garden.png')});
   await host.hit(h('[data-visit-gift-send="1"]'));
   await g('[data-visit-gift-offer=incoming]').waitFor();
   assert.equal(await g('[data-visit-gift-count]').getAttribute('data-visit-gift-count'),'1');
@@ -132,7 +141,7 @@ try{
   await guest.hit(g('[data-visit-gift-send="0"]'));await h('[data-visit-gift-offer=incoming]').waitFor();
   await host.hit(h('[data-visit-gift-decline]'));await g('[data-visit-gift-count="2"]').waitFor();
   await g('[data-visit-gifts]').scrollIntoViewIfNeeded();
-  await guest.p.screenshot({path:join(output,'island-practice-gifts.png')});
+  if(!buildProof)await guest.p.screenshot({path:join(output,'island-practice-gifts.png')});
   await g('[data-visit-supper="0"]').waitFor();assert(await g('[data-visit-cook]').isDisabled());
   const river='[data-visit-fish=river]',sea='[data-visit-fish=sea]';
   await host.hit(h(river));await g('[data-visit-supper="1"] [data-visit-fishing-spot=river][data-line-cast=true]').waitFor();
@@ -142,13 +151,13 @@ try{
   await host.hit(h(sea));await g('[data-visit-supper="4"] [data-visit-fishing-spot=sea] [data-visit-fish-count="1"]').waitFor();
   await h('[data-visit-supper]').scrollIntoViewIfNeeded();
   assert(await h('[data-visit-cook]').isEnabled());
-  await h('[data-visit-supper]').screenshot({path:join(output,'island-shared-supper-pc.png')});
+  if(!buildProof)await h('[data-visit-supper]').screenshot({path:join(output,'island-shared-supper-pc.png')});
   await guest.hit(g('[data-visit-cook]'));
   await h('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();
   await g('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();
   assert.equal(await g('[data-visit-supper] [data-visit-fish-count="0"]').count(),2);
   assert(await g('[data-visit-cook]').isDisabled());
-  await g('[data-visit-supper]').screenshot({path:join(output,'island-shared-supper-phone.png')});
+  if(!buildProof)await g('[data-visit-supper]').screenshot({path:join(output,'island-shared-supper-phone.png')});
   await g('[data-visit-survey="0"]').waitFor();
   const surveyButton=(scope,i,a)=>scope(`[data-visit-survey-spot="${i}"] [data-visit-survey-act="${a}"]`);
   const surveySpot=(scope,rev,i,state)=>scope(`[data-visit-survey="${rev}"] [data-visit-survey-spot="${i}"][data-survey-state="${state}"]`);
@@ -156,10 +165,43 @@ try{
   await guest.hit(surveyButton(g,0,'dig'));await g('[data-visit-survey] [role=status]').filter({hasText:'Try the other tool'}).waitFor();
   await guest.hit(surveyButton(g,0,'net'));await surveySpot(h,2,0,'butterfly').waitFor();
   await guest.hit(surveyButton(g,3,'inspect'));await surveySpot(h,3,3,'shine').waitFor();
-  await h('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-pc.png')});
+  if(!buildProof)await h('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-pc.png')});
   await host.hit(surveyButton(h,3,'dig'));await surveySpot(g,4,3,'shell').waitFor();
   await g('[data-visit-survey] [data-visit-finds="2"]').waitFor();
-  await g('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-phone.png')});
+  if(!buildProof)await g('[data-visit-survey]').screenshot({path:join(output,'island-shared-survey-phone.png')});
+  if(buildProof){
+   const hostBuild=h('[data-visit-build]'),guestBuild=g('[data-visit-build]');
+   const cell=(s,i)=>s.locator(`[data-visit-build-cell="${i}"]`);
+   await h('[data-visit-build="0"][data-build-editable=true]').waitFor();
+   await g('[data-visit-build="0"][data-build-editable=false]').waitFor();
+   assert(await cell(guestBuild,30).isDisabled());
+   await host.hit(h('[data-visit-build-access="1"]'));await g('[data-build-editable=true]').waitFor();
+   await host.hit(cell(hostBuild,30));await g('[data-visit-build="1"] [data-visit-build-cell="30"][data-ground=path]').waitFor();
+   await guestBuild.locator('[data-visit-build-kit]').selectOption('museum');
+   await guest.hit(cell(guestBuild,25));await h('[data-visit-build="2"] [data-visit-build-cell="25"][data-prop=museum]').waitFor();
+   await hostBuild.locator('[data-visit-build-kit]').selectOption('pond');
+   await host.hit(cell(hostBuild,31));await g('[data-visit-build="3"] [data-visit-build-cell="31"][data-ground=water]').waitFor();
+   await hostBuild.locator('[data-visit-build-kit]').selectOption('lamp');
+   await host.hit(cell(hostBuild,24));await g('[data-visit-build="4"] [data-visit-build-cell="24"][data-prop=lamp]').waitFor();
+   await hostBuild.screenshot({path:join(output,'island-shared-plaza-plan.png')});
+   await guest.hit(g('[data-visit-build-show3d]'));
+   const canvas=g('[data-visit-build-preview] canvas[data-workshop-webgl=true]');
+   try{await canvas.waitFor({timeout:30000});}
+   catch(error){
+    const preview=g('[data-visit-build-preview]');
+    console.error('3D preview:',await preview.innerText({timeout:1500}).catch(()=>''),await guest.p.evaluate(()=>Boolean(document.createElement('canvas').getContext('webgl2'))));
+    throw error;
+   }
+   await canvas.scrollIntoViewIfNeeded();
+   const start=await g('[data-visit-build-preview] .workshop-3d-frame').getAttribute('data-workshop-walker');
+   await guest.hit(g('[data-workshop-step=ArrowDown]'));
+   await guest.p.waitForFunction(before=>document.querySelector('[data-visit-build-preview] .workshop-3d-frame').dataset.workshopWalker!==before,start);
+   await guest.hit(g('[data-workshop-zoom]'));await guest.hit(g('[data-workshop-zoom]'));
+   await g('[data-visit-build-preview] .workshop-3d-frame').screenshot({path:join(output,'island-shared-plaza-3d-touch.png')});
+   await guest.hit(g('[data-workshop-plan]'));
+   await host.hit(h('[data-visit-build-access="1"]'));await g('[data-build-editable=false]').waitFor();
+   assert(await cell(guestBuild,30).isDisabled());
+  }
   if(albumProof){
    await h('[data-visit-album="0"]').waitFor();await g('[data-visit-album="0"]').waitFor();
    const hostPng=()=>h('[data-visit-camera] canvas').evaluate(node=>node.toDataURL());
@@ -184,27 +226,27 @@ try{
   }
  }else {
   assert.equal(await g('[data-visit-gifts]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);assert.equal(await g('[data-visit-build]').count(),0);
  }
  await guest.p.evaluate(()=>window.visitSockets.at(-1).close());await guest.at('offline');
  await guest.hit(g('[data-visit-resume]'));await guest.at('view');
  if(albumProof)await g('[data-visit-album="1"] [data-visit-camera-photo="1"]').waitFor();
  if(gardenProof){await g('[data-visit-garden="3"]').waitFor();await g('[data-visit-gift-count="2"]').waitFor();await g('[data-visit-supper="5"] [data-visit-bowls="1"]').waitFor();await g('[data-visit-survey="4"] [data-visit-finds="2"]').waitFor();}
  await host.p.evaluate(()=>window.visitSockets.at(-1).close());await host.at('offline');await guest.at('paused');
- assert.equal(await g('[data-visit-map]').count(),0);assert.equal(await g('[data-visit-garden]').count(),0);assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);
+ assert.equal(await g('[data-visit-map]').count(),0);assert.equal(await g('[data-visit-garden]').count(),0);assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);assert.equal(await g('[data-visit-build]').count(),0);
  await host.hit(h('[data-visit-resume]'));await host.at('host');await guest.at('view');
  await host.hit(h('[data-visit-remove]'));await guest.at('closed');assert.equal(await g('[data-visit-map]').count(),0);
  await host.hit(h('[data-visit-close]'));await host.at('closed');
  await g('[data-visit-code-input]').fill(code);await guest.hit(g('[data-visit-request]'));await guest.at('denied');
  if(gardenProof){
   assert.equal(await g('[data-visit-garden]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);assert.equal(await g('[data-visit-build]').count(),0);
   await host.hit(h('[data-visit-consent]'));await host.hit(h('[data-visit-garden-restore]'));await host.at('host');
   await h('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   const nextCode=await h('[data-visit-code]').textContent();assert.notEqual(nextCode,code);
   await g('[data-visit-code-input]').fill(nextCode);await guest.hit(g('[data-visit-request]'));await guest.at('waiting');
   assert.equal(await g('[data-visit-garden]').count(),0);
-  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);
+  assert.equal(await g('[data-visit-supper]').count(),0);assert.equal(await g('[data-visit-survey]').count(),0);assert.equal(await g('[data-visit-album]').count(),0);assert.equal(await g('[data-visit-build]').count(),0);
   await host.hit(h('[data-visit-approve]'));await guest.at('view');
   await g('[data-visit-garden="3"] [data-visit-garden-harvest="1"]').waitFor();
   await g('[data-visit-gift-count="1"]').waitFor();
@@ -216,6 +258,10 @@ try{
    await host.hit(h('[data-visit-camera-remove]'));await host.hit(h('[data-visit-camera-confirm]'));
    await g('[data-visit-album="2"] [data-visit-photo-count="0"]').waitFor();
    console.log('PASS two real clients share an identical island postcard, export the PNG, reopen the album, and revoke sharing.');
+  }
+  if(buildProof){
+   await g('[data-visit-build="4"][data-build-editable=false] [data-visit-build-cell="25"][data-prop=museum]').waitFor();
+   console.log('PASS two real clients use separate building rights, place terrain and museum, walk in the real WebGL preview, and restore a read-only layout.');
   }
   console.log('PASS two real clients investigate clues, correct a wrong tool, split the insect and treasure hunt, and restore discoveries.');
   console.log('PASS two real clients split fishing steps and use the shared recipe, with reconnect, host pause and restored progress.');

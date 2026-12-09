@@ -70,3 +70,10 @@
 
 - `node scripts/test-gakuro-island-shared-album.mjs`：承認、送信できるフレームの範囲、保存失敗、残り1枠の同時撮影、ホストの削除権限、再起動と永続的な取り消し。
 - `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_ALBUM_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：PCと縦タッチで構図と光を変え、二つの端末で表示するPNGが一致し、ローカル保存・再接続・再開・取り消しが動作することを確認する。
+
+## 共同練習広場：建築と開場イベント
+
+試験用の6×6区画で道・池・丘や商店・博物館・家具を配置できる。来訪を承認しただけでは編集できず、ホストが一人ずつ編集を許可または取り消す。実際の16×16自由開拓プレビューに同じ素材と配置を反映し、タッチ・キーボードで歩ける。道が入口と会場につながり、その道に接する建物・街灯・ベンチがそろうと、ホストが開場できる。開場中は配置を固定し、ホストが工事に戻すと編集を再開できる。招待を作り直すと配置と開場状態だけを引き継ぎ、以前の編集許可は初期化する。練習広場の外と個人セーブには反映しない。参加者アバターの3D位置同期、全施設のオンライン入室、授業運用は別の検収項目。
+
+- `node scripts/test-gakuro-island-shared-build.mjs`：見学と編集の分離・取り消し、保存失敗、4人同時配置、造成・建築・開場条件、再起動復元と新しい招待の権限初期化。
+- `ISLAND_VISIT_TLS_PROOF=1 ISLAND_VISIT_BUILD_PROOF=1 node scripts/test-gakuro-island-visit-dev-browser.mjs`：ホストPCと縦タッチで権限の付与・解除、道・池・博物館・街灯、3Dの歩行と同じ配置の再開。

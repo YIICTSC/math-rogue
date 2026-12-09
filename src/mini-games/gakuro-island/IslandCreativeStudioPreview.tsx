@@ -222,7 +222,7 @@ export default function IslandCreativeStudioPreview({island,lang,onBack,onAtmosp
  useEffect(()=>redraw.current?.(),[position,angle,zoom]);
  const key=(e:KeyboardEvent)=>{const d=walking[e.key as keyof typeof walking];if(!d||failed)return;e.preventDefault();e.stopPropagation();step(d[0],d[1]);setZoom(0);};
  return <div className="workshop-3d">
-  <div className="workshop-3d-frame" ref={host} tabIndex={0} onKeyDown={key}
+  <div className="workshop-3d-frame" ref={host} data-workshop-walker={position?position.x+','+position.z:undefined} tabIndex={0} onKeyDown={key}
    onPointerDown={e=>{if(e.button||failed)return;gesture.current={id:e.pointerId,start:e.clientX,angle};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus();}}
    onPointerMove={e=>{const g=gesture.current;if(g?.id===e.pointerId)setAngle(g.angle+(e.clientX-g.start)*.014);}}
    onPointerUp={()=>{gesture.current=undefined;}} onPointerCancel={()=>{gesture.current=undefined;}}>

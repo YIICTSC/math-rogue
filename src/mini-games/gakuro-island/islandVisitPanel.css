@@ -58,3 +58,21 @@
 .island-visit-album button[aria-pressed=true]{outline:2px solid #694a88;outline-offset:-3px;background:#f8e7ff}
 .island-visit-camera-thumbs{margin-top:.55rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:.35rem}
 .island-visit-camera-thumbs button{padding:.18rem}
+.island-visit-build{margin:.8rem 0;padding:.7rem;background:#f6efe1;border:1px solid #c7ae85;border-radius:12px;color:#3e3627}
+.island-visit-build header,.island-visit-build-toolbar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.island-visit-build h3{margin:0;font-size:1.08rem}
+.island-visit-build header strong{background:#ead6b6;border-radius:9px;padding:.24rem .45rem}
+.island-visit-build-status{display:flex;gap:.32rem;flex-wrap:wrap;margin:.3rem 0 .55rem}
+.island-visit-build-status span{padding:.24rem .43rem;background:#fff9eb;border-radius:8px}
+.island-visit-build-status [data-task-done=true]{background:#dbeac5;color:#254127}
+.island-visit-build-pick select{min-height:44px;padding:.35rem;border:1px solid #b49466;border-radius:8px;background:#fffaf1;color:#392e25}
+.island-visit-build-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:425px;gap:.22rem;margin:.52rem auto;padding:.33rem;background:#ded5b6;border-radius:9px}
+.island-visit-build-grid button{display:grid;place-items:center;min-height:37px;aspect-ratio:1;position:relative;padding:0;border:1px solid #839661;background:#a5bf7d;font-size:clamp(.76rem,3vw,1.35rem)}
+.island-visit-build-grid button:disabled{opacity:1}
+.island-visit-build-grid [data-ground=water]{background:#98cce1;border-color:#719bb5}
+.island-visit-build-grid [data-ground=path]{background:#ddbb91;border-color:#ad845d}
+.island-visit-build-grid [data-ground=hill]{background:#bed397;border-color:#809f66}
+.island-visit-build-grid button b{font-size:.72rem;position:absolute;bottom:1px;right:2px;color:#fff;padding:.09rem .19rem;border-radius:.25rem;background:#395343}
+.island-visit-build-grid button:focus-visible{outline:3px solid #213c6b;outline-offset:0}
+.island-visit-build [data-visit-build-preview] .workshop-3d-frame{height:clamp(200px,35dvh,440px);min-height:0}
+@media(max-width:355px){.island-visit-build-grid button{min-height:33px}.island-visit-build-grid{gap:.14rem}}
