@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
+import {studioClimate} from './islandStudioClimate';
 import type {IslandAvatar} from './islandHeroes';
 import type {StudioJob,StudioPlan,StudioVisit} from './islandDesignStudio.ts';
 type View={plan:StudioPlan;job:StudioJob;inside:boolean;visit:StudioVisit|null;avatar?:IslandAvatar};
-const terrain=['#9cb982','#7bb48e','#be9f73','#e2edef'],sky=['#d7efec','#f1b4a3','#384465'];
+const terrain=['#9cb982','#7bb48e','#be9f73','#e2edef'];
 const building=['#f7d4a9','#c6dfed','#d5e4b3'],roof=['#ba665d','#6783a0','#6c8662'];
 const lighting=['transparent','#f7b13d','#82aaf2'];
 const walls=['#f0e0bc','#91ad99','#666a86'],floors=[['#cf9e6c','#e7bf89'],['#99b5ad','#ecdfc0'],['#a5b6be','#c9d1d1']];
@@ -33,12 +34,26 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
   function build(){
    rerender=true;
    const {plan:{options:o,pieces},job,inside,visit,avatar}=latest.current;
-   group.clear();scene.background=new T.Color(sky[o.time]);sun.intensity=[2,1.65,.7][o.time];
+   const climate=studioClimate(o);
+   group.clear();scene.background=new T.Color(climate.sky);sun.intensity=climate.brightness;
    sun.color.set(inside?['#fff1ce','#ffc06b','#a0cbfe'][o.light]:'#fff1ce');
    if(inside){
     for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)form(floors[o.floor][(x+z+4)%2],x,-.07,z,.98,.14,.98);
     form(walls[o.wall],0,.85,-2.5,5.2,1.7,.18);form(walls[o.wall],-2.5,.85,0,.18,1.7,5.2);
-    form('#c4e6ed',.17,1.1,-2.39,1.2,.65,.04);form('#edd68c',0,.015,2,.79,.03,.79);
+    // A little view through a real relief window; precipitation stays outside the walking grid.
+    form('#655a48',.17,1.10,-2.39,1.34,.76,.04);
+    form(climate.sky,.17,1.10,-2.357,1.22,.64,.022);
+    form(climate.ground,.17,.858,-2.34,1.22,.15,.02);
+    if(o.weather!==1)form(climate.sun,.57,1.29,-2.33,.16,.16,.024,ball);
+    form('#8f755e',-.14,.96,-2.323,.044,.25,.024);
+    form(climate.foliage,-.14,1.105,-2.318,.25,.26,.035,ball);
+    if(o.site===2)form(climate.foliage,.30,1.024,-2.319,.17,.19,.025,ball);
+    if(o.weather)for(let i=0;i<9;i++){
+     form(climate.drops,-.35+i*.13,.97+((i*7)%4)*.11,-2.29,.014,o.weather===1?.09:.023,.012).rotation.z=-.27;
+    }
+    form('#ddc19b',.17,1.423,-2.282,1.31,.06,.06);
+    form('#ddc19b',.17,.777,-2.282,1.31,.06,.06);
+    form('#edd68c',0,.015,2,.79,.03,.79);
     for(const [id,n] of Object.entries(pieces)){
      const [x,z]=xyz(n),color=furnitureColor(id),part=(y:number,w:number,h:number,d:number)=>form(color,x,y,z,w,h,d);
      if(id==='rug')part(.022,.87,.04,.86);
@@ -65,7 +80,7 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
     if(o.garden===0)for(const x of [-1.7,-1.3,-.9])form('#d983a4',x,.20,1.66,.35,.32,.31,ball);
     if(o.garden===1)form('#84c7ce',0,.012,1.93,1.8,.09,.72,ball);
     if(o.garden===2)for(let i=0;i<4;i++)form('#c8b194',.03,.028,.65+i*.49,.54,.08,.48);
-    if(o.weather)for(let i=0;i<21;i++)form(o.weather===1?'#a8cad7':'#fbffff',i*17%39/6-3,.31+i*23%29/7,i*37%35/6-3,.035,o.weather===1?.28:.065,.04).rotation.z=-.22;
+    if(o.weather)for(let i=0;i<21;i++)form(climate.drops,i*17%39/6-3,.31+i*23%29/7,i*37%35/6-3,.035,o.weather===1?.28:.065,.04).rotation.z=-.22;
    }
    hero.root.visible=Boolean(visit);
    if(visit){
@@ -86,13 +101,20 @@ export function IslandStudioView({lowQuality,...props}:View&{lowQuality:boolean}
   return()=>{observer.disconnect();render.current=()=>{};screen.removeEventListener('webglcontextlost',lost);screen.removeEventListener('webglcontextrestored',restored);hero.dispose();box.dispose();ball.dispose();gable.dispose();mats.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();screen.remove();};
  },[lowQuality]);
  useEffect(()=>render.current(),[props.plan,props.inside,props.job,props.visit,props.avatar]);
- const {inside,plan:{options:o,pieces},visit}=props;
- return <div ref={host} className="island-studio-view" data-studio-render={ready?'3d':'2d'}>{!ready&&
+ const {inside,plan:{options:o,pieces},visit}=props,climate=studioClimate(o);
+ return <div ref={host} className="island-studio-view" data-studio-render={ready?'3d':'2d'} data-studio-weather={climate.precipitation} data-studio-season={o.season} data-studio-time={o.time} data-studio-site={o.site}>{!ready&&
   <svg aria-hidden="true" viewBox="0 0 240 156" className="island-studio-flat">
-   <rect width="240" height="156" rx="12" fill={inside?floors[o.floor][1]:sky[o.time]}/>
+   <rect width="240" height="156" rx="12" fill={inside?floors[o.floor][1]:climate.sky}/>
    {inside?<><path d="M35 126V34H205" stroke={walls[o.wall]} strokeWidth="15" fill="none"/><rect x="113" y="129" width="25" height="10" rx="3" fill="#e5d487"/>
     {Object.entries(pieces).map(([id,n])=><rect key={id} x={57+n%5*27} y={43+Math.floor(n/5)*18} rx="4" width="18" height="12" fill={furnitureColor(id)}/>)}
-    <rect x="35" y="34" width="171" height="103" fill={lighting[o.light]} opacity=".22"/></>:
+    <rect x="35" y="34" width="171" height="103" fill={lighting[o.light]} opacity=".22"/>
+    <g data-studio-window><rect x="117" y="23" width="66" height="34" rx="3" fill={climate.sky} stroke="#c6a881" strokeWidth="3"/>
+     <path d="M119 52h62" stroke={climate.ground} strokeWidth="7"/>
+     {o.weather!==1&&<circle cx="170" cy="32" r="5" fill={climate.sun}/>}
+     <path d="M133 53V39" stroke="#826952" strokeWidth="3"/><circle cx="133" cy="38" r="7" fill={climate.foliage}/>
+     {o.site===2&&<circle cx="153" cy="43" r="5" fill={climate.foliage}/>}
+     {o.weather!==0&&[123,130,139,147,156,165,174].map((x,i)=><path key={x} d={'M'+x+' '+(29+(i*7)%16)+'l-1 '+(o.weather===1?5:1)} stroke={climate.drops} strokeWidth="1.4"/>)}
+    </g></>:
     <><ellipse cx="124" cy="130" rx="94" ry="15" fill={terrain[o.season]}/><rect x="69" y="63" width="108" height="63" rx="5" fill={building[o.exterior]}/>
      <path d={o.exterior===1?'M62 68V55h122v13z':'M56 68l67-44 66 44z'} fill={roof[o.exterior]}/><rect x="109" y="92" width="25" height="34" rx="3" fill="#896b53"/>
      {o.site===1&&<ellipse cx="194" cy="130" rx="28" ry="8" fill="#84bfce"/>}

@@ -2,6 +2,7 @@ import {useState,type KeyboardEvent} from 'react';
 import {House,MessageCircleHeart} from 'lucide-react';
 import {IslandDesignStudio} from './IslandDesignStudio';
 import {IslandStudioView} from './IslandStudioView';
+import {studioClimateLabels} from './islandStudioClimate';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {STUDIO_DOOR,publishedStudio,studioArrival,studioWalk} from './islandDesignStudio.ts';
 import {VACATION_VILLAS,emptyVacationVilla,type VacationVillaId} from './islandVacationVillas';
@@ -29,6 +30,7 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
   onBack={()=>{const saved=publishedStudio(state,villa.job);setPublished(saved);setVisit(studioArrival(saved??emptyVacationVilla(id),true));setReaction(false);setEditor(false);}}/>;
  return <section className="island-design-studio" data-vacation-villa={id} tabIndex={0} onKeyDown={onKeyDown}>
   <header><House size={19}/><h3>{villa.name[lang]}</h3></header>
+  {published&&<p data-studio-visit-climate>{L('別荘の設計：','Villa design: ','べっそうの せっけい：')}{studioClimateLabels(plan,lang).join(' · ')}</p>}
   <div data-villa-published={!!published} data-villa-position={visit.tile}>
    <IslandStudioView job={villa.job} plan={plan} inside={visit.inside} visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
   </div>

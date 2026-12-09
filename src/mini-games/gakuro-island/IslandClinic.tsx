@@ -3,13 +3,15 @@ import {Circle,Leaf,PackageCheck,Star,Triangle} from 'lucide-react';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import type {IslandState} from './engine';
 import {IslandStudioView} from './IslandStudioView';
-import {CLINIC_NAME,CLINIC_ROUNDS,clinicHasSticker,clinicRoom,nearClinicDesk,nextClinicRound,saveClinicSticker} from './islandClinic.ts';
+import {studioClimateLabels} from './islandStudioClimate';
+import {CLINIC_NAME,CLINIC_ROUNDS,clinicHasSticker,clinicRoom,clinicVisitPlan,nearClinicDesk,nextClinicRound,saveClinicSticker} from './islandClinic.ts';
 import {studioArrival,studioWalk,STUDIO_DOOR} from './islandDesignStudio.ts';
 import './islandDesignStudio.css';
 const choices=[['circle',Circle,['丸','Circle','まる']],['star',Star,['星','Star','ほし']],['leaf',Leaf,['葉っぱ','Leaf','はっぱ']],['triangle',Triangle,['三角','Triangle','さんかく']]] as const;
 export function IslandClinic({state,lang,lowQuality,paused}:{state:IslandState;lang:0|1|2;lowQuality:boolean;paused:boolean}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang];
  const [visit,setVisit]=useState(()=>studioArrival(clinicRoom,true)),[round,setRound]=useState<number|null>(null),[message,setMessage]=useState(''),[sticker,setSticker]=useState(()=>clinicHasSticker(state));
+ const [appearance]=useState(()=>clinicVisitPlan(state));
  const exit=useIslandIndoorDoor({x:2,z:4});
  const move=(dx:number,dz:number)=>{
   if(paused||round!==null)return;
@@ -23,7 +25,8 @@ export function IslandClinic({state,lang,lowQuality,paused}:{state:IslandState;l
  const finish=()=>{if(!saveClinicSticker(state)){setMessage(L('保存できませんでした。もう一度お試しください。','Could not save; please try again.','ほぞん できませんでした。もういちど ためしてね。'));return;}setSticker(true);setRound(null);setMessage(L('仕分け完了！ おてつだいシールを受け取りました。','Sorting complete! You earned a helper sticker.','しわけ かんりょう！ おてつだい シールを もらったよ。'));};
  return <section className="island-design-studio" data-island-clinic data-clinic-position={visit.tile} tabIndex={0} onKeyDown={onKeyDown}>
   <h3>{CLINIC_NAME[lang]}</h3>
-  <IslandStudioView job="clinic" plan={clinicRoom} inside visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
+  <p data-studio-visit-climate>{L('診療所の設計：','Clinic design: ','しんりょうじょの せっけい：')}{studioClimateLabels(appearance,lang).join(' · ')}</p>
+  <IslandStudioView job="clinic" plan={appearance} inside visit={visit} avatar={state.avatar} lowQuality={lowQuality}/>
   <div className="island-studio-row">
    {([[0,-1,'↑','北','North','きた'],[-1,0,'←','西','West','にし'],[0,1,'↓','南','South','みなみ'],[1,0,'→','東','East','ひがし']] as const).map(([dx,dz,icon,...names])=>
     <button type="button" key={icon} aria-label={names[lang]} disabled={paused||round!==null} onClick={()=>move(dx,dz)}>{icon}</button>)}

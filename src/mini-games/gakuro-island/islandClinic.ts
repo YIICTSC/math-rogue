@@ -1,9 +1,16 @@
-import {newStudio,type StudioPlan} from './islandDesignStudio.ts';
+import {newStudio,publishedStudio,type StudioPlan} from './islandDesignStudio.ts';
 import type {VillaIdentity} from './islandVillaLayout';
 export const CLINIC='facility-clinic';
 export const CLINIC_NAME=['木もれび診療所','Sunbeam clinic','こもれび しんりょうじょ'] as const;
 export const CLINIC_DESK=7;
 export const clinicRoom:StudioPlan={...newStudio(),finished:true,pieces:{bed:11,lamp:4,counter:CLINIC_DESK},options:{...newStudio().options,wall:1,floor:1,light:1}};
+export function clinicVisitPlan(identity:VillaIdentity,storage?:Pick<Storage,'getItem'>):StudioPlan {
+ const published=publishedStudio(identity,'clinic',storage);
+ if(!published)return clinicRoom;
+ const {site,wall,floor,light,season,time,weather}=published.options;
+ // Reception gameplay keeps its own fixtures and walkable positions.
+ return {...clinicRoom,options:{...clinicRoom.options,site,wall,floor,light,season,time,weather}};
+}
 export const CLINIC_ROUNDS=[
  {prompt:['葉っぱのラベルを見つけよう。','Find the leaf label.','はっぱの ラベルを みつけよう。'],answer:'leaf'},
  {prompt:['三角のラベルはどれ？','Which label is a triangle?','さんかくの ラベルは どれ？'],answer:'triangle'},
