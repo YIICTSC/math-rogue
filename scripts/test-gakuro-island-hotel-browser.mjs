@@ -137,8 +137,11 @@ try{
     await tap('[data-hotel-tab="1"]');await tap('[data-hotel-service="0"]');
     assert.equal((await save()).hotel.care.guests[0].state,'prepared');
     await steer(3,2,0,-1,'KeyW');await room.and(page.locator('[data-resort-station="1"]')).waitFor();
+    await hit('[data-island-service-interact]');
     assert.equal(await room.locator('[data-hotel-tour-complete]').count(),0);
+    await hit('[data-island-service-close]');
     await steer(1,2,-1,0,'KeyA');await room.and(page.locator('[data-resort-station="0"]')).waitFor();
+    await hit('[data-island-service-interact]');
     await hit('[data-hotel-tour-complete="0"]');await room.locator('[data-hotel-tour-result=done]').waitFor();
     const after=await save();
     assert.equal(after.hotel.care.guests[0].state,'completed');
