@@ -34,16 +34,20 @@ function scheduledTiles(state:IslandState,world:IslandWorld):ReadonlySet<string>
     }
     if(day===64)return null;
     for(let minute=start;minute<start+240;minute++){
-      for(const resident of getResidents({...state,mode:'play',clockMinutes:day*1440+minute}))routes.add(key(resident));
+      for(const resident of getResidents({...state,mode:'play',clockMinutes:day*1440+minute},'all-routes'))routes.add(key(resident));
     }
   }
   routesByWorld.set(world,routes);return routes;
 }
 
-export function islandTerrainReservations(state:IslandState,extraReserved:readonly IslandPoint[]=EMPTY){
+export function islandTerrainReservations(state:IslandState,extraReserved:readonly IslandPoint[]=EMPTY,
+ ignoreSoftRoutesAt:readonly IslandPoint[]=EMPTY){
   const base=getIslandForState(state),walk=getIslandTraversal(state);
   const routes=scheduledTiles(state,base);if(!routes)return null;
-  const occupied=new Set([...routes,...Object.keys(state.customPaths)]);
+  const occupied=new Set(routes);
+  // Only the resident route layer is optional. Hard occupancy is appended below.
+  for(const p of ignoreSoftRoutesAt)occupied.delete(key(p));
+  for(const path of Object.keys(state.customPaths))occupied.add(path);
   for(const p of [base.spawn,...islandHomeReservedCells(base),...islandFarmSoil(base),...extraReserved])occupied.add(key(p));
   // Protect all existing access sides, including approaches to solid resources.
   for(const entity of base.entities)for(const p of [entity,...adjacent(entity)])occupied.add(key(p));
