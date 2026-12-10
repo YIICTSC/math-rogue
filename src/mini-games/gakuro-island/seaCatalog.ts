@@ -7,6 +7,20 @@ export const SEA_CATALOG={
   abalone:{names:['アワビ','Abalone','アワビ'],price:73,color:'#8bc0b4',rule:'warm'},
   seaCucumber:{names:['ナマコ','Sea cucumber','ナマコ'],price:54,color:'#89749e',rule:'cold'},
   octopus:{names:['タコ','Octopus','タコ'],price:76,color:'#ef8d93',rule:'night'},
+  islandGhostCrab:{names:['スナガニ','Ghost crab','スナガニ'],price:37,color:'#e8bc83',rule:'warm-night'},
+  islandHermitCrab:{names:['ヤドカリ','Hermit crab','ヤドカリ'],price:34,color:'#c88c65',rule:'always'},
+  islandMantisShrimp:{names:['シャコ','Mantis shrimp','シャコ'],price:52,color:'#84ac8c',rule:'night'},
+  islandCuttlefish:{names:['コウイカ','Cuttlefish','コウイカ'],price:73,color:'#be9080',rule:'cold-day'},
+  islandMoonJelly:{names:['ミズクラゲ','Moon jelly','ミズクラゲ'],price:43,color:'#b2d8ee',rule:'warm-day'},
+  islandSeaAnemone:{names:['イソギンチャク','Sea anemone','イソギンチャク'],price:36,color:'#e59bb6',rule:'day'},
+  islandConch:{names:['ホラガイ','Triton shell','ホラガイ'],price:61,color:'#dca96c',rule:'warm'},
+  islandBlueMussel:{names:['ムラサキイガイ','Blue mussel','ムラサキイガイ'],price:32,color:'#535e87',rule:'cold'},
 } as const;
 export type SeaId=keyof typeof SEA_CATALOG;
 export const SEA_IDS=Object.keys(SEA_CATALOG) as SeaId[];
+
+export const ORIGINAL_SEA_SHORE=['islandGhostCrab','islandHermitCrab','islandConch','islandBlueMussel'] as const satisfies readonly SeaId[];
+export const ORIGINAL_SEA_REEF=['islandMantisShrimp','islandCuttlefish','islandMoonJelly','islandSeaAnemone'] as const satisfies readonly SeaId[];
+export const ORIGINAL_SEA_IDS=[...ORIGINAL_SEA_SHORE,...ORIGINAL_SEA_REEF] as const;
+export type OriginalSeaId=typeof ORIGINAL_SEA_IDS[number];
+export const isOriginalSea=(id:string):id is OriginalSeaId=>ORIGINAL_SEA_IDS.some(candidate=>candidate===id);

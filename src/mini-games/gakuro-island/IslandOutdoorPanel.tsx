@@ -79,7 +79,11 @@ export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,noti
    </div>
    {!existing&&<label>{L('テーマ別の屋外設備','Themed outdoor props','テーマべつの そとの どうぐ')} <select data-outdoor-theme value={isOutdoorThemeFixture(tool)?tool:''} disabled={blocked} onChange={e=>{const id=e.currentTarget.value;if(isOutdoorThemeFixture(id))onTool(id);}}>
     <option value="" disabled>{L('シリーズを選ぶ','Select from a collection','シリーズを えらぶ')}</option>
-    {OUTDOOR_THEME_IDS.map(id=><option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}
+    {Array.from(new Set(OUTDOOR_THEME_IDS.map(id=>OUTDOOR_FIXTURE_NAMES[id][lang].split(' · ')[0]))).map(group=>
+      <optgroup key={group} label={group}>
+       {OUTDOOR_THEME_IDS.filter(id=>OUTDOOR_FIXTURE_NAMES[id][lang].startsWith(group+' · ')).map(id=>
+        <option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}
+      </optgroup>)}
    </select></label>}
    {existing?.fixture==='outdoor-lantern'&&<p data-outdoor-lantern-state={existing.lit?'on':'off'}>
     {L('ランタン','Lantern','ランタン')}: <strong>{outdoorLightState(Boolean(existing.lit),lang)}</strong>

@@ -18,6 +18,7 @@ globalThis.window={AudioContext:Context};
 const compiled=await build({stdin:{contents:[
  'export * from "./src/mini-games/gakuro-island/islandResidentVoice";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveOne";',
+ 'export * from "./src/mini-games/gakuro-island/islandResidentWaveTwo";',
  'export * from "./src/rpg/residentVoiceSynth";',
  'export * from "./src/rpg/conversationSpeech";',
  'export * from "./src/rpg/conversationVoice";',
@@ -50,14 +51,14 @@ assert.match(opener.kana,/はなは/);assert.match(opener.reading,/はなわ/);
 assert.equal(api.islandResidentVoiceLine({id:'unknown',dialogue:phrases[0]}),undefined);
 assert.equal(api.islandResidentVoiceLine({id:'komugi',dialogue:'未収録の台詞。'}),undefined);
 const profiles=Object.entries(api.ISLAND_RESIDENT_VOICES);
-assert.equal(profiles.length,8);
-for(const npc of api.ISLAND_RESIDENT_WAVE_ONE)for(const dialogue of [npc.greet,npc.chat]){
+assert.equal(profiles.length,4+api.ISLAND_RESIDENT_WAVE_ONE.length+api.ISLAND_RESIDENT_WAVE_TWO.length);
+for(const npc of [...api.ISLAND_RESIDENT_WAVE_ONE,...api.ISLAND_RESIDENT_WAVE_TWO])for(const dialogue of [npc.greet,npc.chat]){
  const line=api.islandResidentVoiceLine({id:npc.id,dialogue});
  assert(line?.english&&api.residentVoiceMoras(line.reading)?.length>1,dialogue);
 }
-assert.equal(new Set(profiles.map(([,v])=>v.pitch)).size,8);
+assert.equal(new Set(profiles.map(([,v])=>v.pitch)).size,profiles.length);
 assert.equal(new Set(profiles.map(([,v])=>v.timbre)).size,4);
-assert.equal(new Set(profiles.map(([,v])=>v.rate)).size,8);
+assert.equal(new Set(profiles.map(([,v])=>v.rate)).size,profiles.length);
 const moras=api.residentVoiceMoras('こんにちは、げんき？');
 const samples=profiles.map(([,v])=>api.renderResidentVoice(moras,v));
 for(let i=0;i<samples.length;i++){
@@ -82,4 +83,4 @@ enabled=true;
 assert.equal(await api.speakAuthoredConversation('unknown',profiles[0][1],new AbortController().signal),false);
 const kotoba=api.speakConversation('こんにちは',api.KOTOBA_PROFILES.mugi,'JAPANESE');
 assert(traces[2].started);traces[2].onended();assert.equal(await kotoba,true);
-console.log('PASS: 21 authored kana lines, deterministic distinct profiles and PCM for eight residents, overlap replacement, owner Abort, mute, no fallback, Kotoba original playback preserved');
+console.log('PASS: 37 authored kana lines, deterministic distinct profiles and PCM for sixteen residents, overlap replacement, owner Abort, mute, no fallback, Kotoba original playback preserved');

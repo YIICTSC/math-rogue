@@ -5,6 +5,7 @@ const themes=[
  ['レトロ','Retro','レトロ'],['学校','School','がっこう'],['魔法','Magic','まほう'],
  ['SF','Sci-fi','エスエフ'],['海辺','Coastal','うみべ'],['農村','Countryside','のうそん'],
  ['都会','Urban','とかい'],['遊園地','Amusement park','ゆうえんち'],['洋風','Western','ようふう'],
+ ['音楽','Music','おんがく'],['理科室','Laboratory','りかしつ'],
 ] as const;
 type Ink=Exclude<DesignPixel,'.'>;
 type Pixel=(x:number,y:number)=>Ink;
@@ -53,6 +54,111 @@ export const HOME_FINISHES:readonly HomeFinish[]=Object.freeze([
  F('folk-rug',1,['手織りの幾何学ラグ','Handwoven folk rug','ておりの きかがくラグ'],(x,y)=>{const d=Math.abs(x-15.5)+Math.abs(y-15.5);return y%16===0?'0':d<4?'3':d<8?'4':d<13?'5':d<17?'7':'2';}),
  F('observatory-hex',6,['観測基地の六角床','Observatory hex floor','かんそくきちの ろっかくゆか'],(x,y)=>{const a=wrap(x+(y>=16?8:0),16)-7.5,b=Math.abs(y%16-7.5);return b<4&&Math.abs(a)>6||b>=4&&Math.abs(Math.abs(a)+b-11.5)<1.1?'5':b===.5&&Math.abs(a)<3?'3':'0';}),
  F('pool-border',7,['タイル張りの水辺床','Pool-border tilework','タイルばりの みずべゆか'],(x,y)=>{const d=Math.min(x,y,31-x,31-y);return d===0||d===6?'7':d<6?(x+y)%6<3?'5':'4':x%8===0||y%8===0?'7':'3';}),
+ // Wave 2: themes use distinct linework, silhouettes and grid structure.
+ W('sheet-staves',12,['五線譜と音符','Sheet-music staves','ごせんふと おんぷ'],(x,y)=>{
+  if((x===9&&y>=7&&y<=16)||(x===23&&y>=13&&y<=22)||r(x,y,7,16)<2.6||r(x,y,21,22)<2.6)return '0';
+  return y>=9&&y<=21&&y%3===0?'2':'7';
+ }),
+ W('acoustic-panels',12,['録音室の吸音壁','Studio sound panels','ろくおんしつの きゅうおんかべ'],(x,y)=>{
+  const a=x%16,b=y%16;if(a===0||b===0)return '0';
+  return ((x>>4)+(y>>4))%2?(b===3||b===8||b===13?'6':'5'):(a===3||a===8||a===13?'1':'0');
+ }),
+ W('flask-sketches',13,['フラスコの観察スケッチ','Lab flask sketches','フラスコの かんさつスケッチ'],(x,y)=>{
+  const a=Math.abs(x-15.5);if(y===5&&a<5||y>=6&&y<14&&a===2.5||y>=14&&y<25&&Math.abs(a-(y-10)/1.7)<1||y===25&&a<9)return '0';
+  return y>18&&y<25&&a<(y-10)/1.7?'4':r(x,y,16,16)<1.5?'5':'7';
+ }),
+ W('lab-glazed-brick',13,['理科室の釉薬タイル','Laboratory glazed brick','りかしつの うわぐすりタイル'],(x,y)=>{
+  const a=wrap(x+(y>>3)*8,16),b=y%8;
+  if(a===0||b===0)return '5';if(a===1||b===1)return '7';
+  return b===6&&a>=8?'4':b===3&&a>=3&&a<=6?'7':'3';
+ }),
+ W('jump-drive-diagram',6,['跳躍装置の配線図','Jump-drive circuitry','ちょうやくそうちの はいせんず'],(x,y)=>{
+  if(r(x,y,8,8)<2||r(x,y,24,24)<2||r(x,y,24,8)<2)return '3';
+  return (y===8&&x>=8&&x<25)||(x===16&&y>=8&&y<=24)||(y===24&&(x>=16||x<8))?'5':x===8&&y>=8&&y<=24?'4':'0';
+ }),
+ W('comet-tail',6,['彗星航路の壁','Comet corridor','すいせいこうろの かべ'],(x,y)=>{
+  if(r(x,y,24,9)<3)return '7';
+  const a=y-9-(24-x)*.4;if(x<24&&Math.abs(a)<(24-x)/8+.5)return Math.abs(a)<1?'3':'6';
+  return (x*13+y*17)%61===0?'5':'0';
+ }),
+ W('prairie-wainscot',11,['西部の羽目板壁','Prairie wainscoting','せいぶの はめいたかべ'],(x,y)=>{
+  if(y===14||y===16||y>16&&x%8===0)return '0';
+  return y>16?(x%8===1?'3':'2'):y<4?'3':x%8===4&&y%5===3?'2':'7';
+ }),
+ W('stagecoach-brocade',11,['駅馬車宿の織り壁','Stagecoach inn brocade','えきばしゃやどの おりかべ'],(x,y)=>{
+  const a=Math.abs(x%16-7.5),b=y%16;if(b<2)return '2';if(b>=3&&b<=11&&Math.abs(a-(b-3)*.6)<1)return '3';
+  return b>=10&&b<=13&&a<3?'7':'0';
+ }),
+ W('asanoha-plaster',0,['麻の葉の漆喰壁','Asanoha plaster','あさのはの しっくいかべ'],(x,y)=>{
+  const a=wrap(x+(y>>3)*8,16),b=y%8;
+  return b===0||a===8||Math.abs(Math.abs(a-8)-b)<1||Math.abs(Math.abs(a-8)-(7-b)/2)<.7?'2':'7';
+ }),
+ W('cedar-slat-cove',0,['杉の細格子壁','Cedar slat cove','すぎの ほそごうし かべ'],(x,y)=>{
+  const u=x%8;if(u===0||u===7)return '0';
+  return y<3||y>28?'2':u===1?'7':y%11===((x>>3)*3)%11&&u>2?'2':'3';
+ }),
+ W('showa-floral',3,['昭和の花じゅうたん柄','Showa floral wallpaper','しょうわの はながらかべがみ'],(x,y)=>{
+  const a=wrap(x+(y>=16?8:0),16)-7.5,b=y%16-7.5;
+  if(Math.hypot(a,b)<2)return '3';
+  return Math.hypot(a-3,b)<2.4||Math.hypot(a+3,b)<2.4||Math.hypot(a,b-3)<2.4||Math.hypot(a,b+3)<2.4?'1':b>3&&b<7&&a+b>5&&a+b<7?'4':'7';
+ }),
+ W('kissaten-tapestry',3,['純喫茶の曲線壁','Kissaten scallop drapery','じゅんきっさの きょくせんかべ'],(x,y)=>{
+  const a=wrap(x-(y>=16?8:0),16)-7.5,b=y%16;
+  const arc=11-(a*a)/9;
+  return Math.abs(b-arc)<.65?'3':b<arc&&b>arc-2?'1':b<arc?'2':'7';
+ }),
+ F('piano-keys',12,['ピアノ鍵盤の床','Piano key floor','ピアノけんばんの ゆか'],(x,y)=>{
+  if(y>=29||y<=2)return y===1||y===30?'1':'0';
+  const a=x%16;if(y<18&&(a===3||a===4||a===7||a===8||a===11||a===12))return '0';
+  return x%4===0?'2':'7';
+ }),
+ F('rehearsal-inlay',12,['ステージ立ち位置の床','Rehearsal spike tape','ステージ たちいちの ゆか'],(x,y)=>{
+  const a=x%16-8,b=y%16-8;
+  if((a===0||b===0)&&Math.abs(a)+Math.abs(b)<=5)return '3';
+  return y%4===0?'0':(x+y*7)%21===0?'2':'6';
+ }),
+ F('lab-drain-grid',13,['実験台の排水格子','Lab drain grid','じっけんだいの はいすいごうし'],(x,y)=>{
+  const d=Math.max(Math.abs(x-15.5),Math.abs(y-15.5));
+  if(d<5)return x%3===0?'0':'5';if(d<6)return '7';
+  return x%16===0||y%16===0?'5':d<10?'4':'7';
+ }),
+ F('mineral-slices',13,['鉱石の断面標本床','Polished mineral slices','こうせきの だんめん ひょうほんゆか'],(x,y)=>{
+  const a=wrap(x+(y>=16?8:0),16)-7,b=y%16-8,d=Math.hypot(a,b*1.25)+Math.sin((a+b)*.8)*.9;
+  return d<2.2?'7':d<3.8?'6':d<5.4?'5':d<7?'4':'2';
+ }),
+ F('rover-treads',6,['探査車の轍の床','Rover treads','たんさしゃの わだちゆか'],(x,y)=>{
+  const a=Math.min(Math.abs(x-7),Math.abs(x-24));
+  return a<4&&wrap(y+((x>>2)&1)*2,6)<3?'0':a===4?'5':(x*5+y*11)%29===0?'7':'2';
+ }),
+ F('beacon-grid',6,['発光ビーコン床','Beacon-array floor','はっこうビーコンゆか'],(x,y)=>{
+  const a=x%16,b=y%16,d=r(a,b,8,8);
+  if(d<2.5)return '7';if(d<4)return '5';
+  return (a===8||b===8)&&d<=7?'4':a===0||b===0?'6':'0';
+ }),
+ F('frontier-endgrain',11,['西部の木口舗装','Frontier end-grain paving','せいぶの こぐちほそう'],(x,y)=>{
+  const a=wrap(x+(y>=16?8:0),16),b=y%16,d=r(a,b,5,8);
+  if(a===0||b===0)return '0';return Math.floor(d)%3===0?'2':d<4?'7':'3';
+ }),
+ F('wagon-wheel-inlay',11,['荷馬車の車輪の象嵌','Wagon wheel inlay','にばしゃの しゃりんの ぞうがん'],(x,y)=>{
+  const a=x-16,b=y-16,d=Math.hypot(a,b);
+  if(d<2||Math.abs(d-12)<1.3)return '0';
+  return d<12&&(a===0||b===0||Math.abs(a)===Math.abs(b))?'2':d<12?'3':'7';
+ }),
+ F('seigaiha-foyer',0,['青海波の玄関タイル','Seigaiha foyer tile','せいがいはの げんかんタイル'],(x,y)=>{
+  const a=wrap(x-(y>>3)*8,16)-8,b=y%8-7,d=Math.hypot(a,b);
+  return [3.5,5.5,7.5].some(v=>Math.abs(d-v)<.5)?'5':d<3?'4':'7';
+ }),
+ F('monochrome-terrazzo',0,['洗い出しの三和土','Terrazzo entry floor','あらいだしの たたきゆか'],(x,y)=>{
+  const a=wrap(x+(y>>2)*3,8),b=y%4;return a===2&&b===0||a===5&&b===2?'0':a===2&&b===1||a===7&&b===3?'5':x===16||y===16?'2':'7';
+ }),
+ F('showa-marble-mat',3,['昭和のマーブル床','Showa marble vinyl','しょうわの マーブルゆか'],(x,y)=>{
+  const a=Math.sin(x*Math.PI/8)+Math.cos(y*Math.PI/8)+.45*Math.sin((x+y)*Math.PI/8);
+  return a>.7?'1':a>.2?'3':a<-.9?'6':'7';
+ }),
+ F('kissaten-herringbone',3,['純喫茶の矢羽根張り','Kissaten herringbone','じゅんきっさの やばねばり'],(x,y)=>{
+  const a=x%8,b=y%8;
+  return a===0||wrap((x>>3)%2?b+a:b-a,8)===0?'0':wrap((x>>3)%2?b+a:b-a,8)===1?'7':x%16<8?'2':'3';
+ }),
 ]);
 const finishById=new Map(HOME_FINISHES.map(p=>[p.id,p]));
 export const homeFinish=(id:unknown)=>typeof id==='string'?finishById.get(id):undefined;

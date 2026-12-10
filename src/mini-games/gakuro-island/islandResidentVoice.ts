@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_TWO} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE} from './islandResidentWaveOne';
 import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
 import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
@@ -14,6 +15,14 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
  natsume:profile(1.82,2,1.1,'bouncy',.78),
  kokage:profile(.96,0,.82,'calm',.4),
  azuki:profile(1.51,3,.99,'warm',.65),
+ takumi:profile(1.14,1,.90,"warm",.44),
+ mizuame:profile(1.74,3,1.12,"bouncy",.82),
+ komore:profile(1.43,0,.86,"smooth",.56),
+ chokora:profile(1.98,2,1.05,"warm",.79),
+ sango:profile(.90,2,.78,"calm",.37),
+ kinari:profile(1.60,1,.96,"smooth",.62),
+ suzuna:profile(1.88,3,1.18,"bouncy",.91),
+ tsumugi:profile(1.19,0,1.01,"warm",.53),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -32,14 +41,14 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of ISLAND_RESIDENT_WAVE_ONE){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
 type Speaker={id:string;dialogue:string};
 export function islandResidentVoiceLine(speaker:Speaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
  const line=lines.get(speaker.dialogue);
  if(line){
   // Scripted reading corrections are local to the authored text; keep the real orthography in captions.
-  const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに)は/g,'$1わ').replace(/を/g,'お');
+  const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに|こかげ|いとまき)は/g,'$1わ').replace(/を/g,'お');
   return {kana:line[0],reading,english:line[1],profile:ISLAND_RESIDENT_VOICES[speaker.id as ResidentId]};
  }
 }

@@ -1,3 +1,5 @@
+import {INDOOR_FURNITURE,buildIndoorFurniture,isIndoorFurniture} from './islandIndoorFurniture';
+import {IslandItemModelPreview} from "./IslandItemModelPreview";
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {IslandDiningTheme} from './IslandDiningTheme';
@@ -9,11 +11,11 @@ import {getConditions,ISLAND_ITEMS,type IslandPoint,type IslandState,type Item} 
 import {CROP_CATALOG,DISH_CATALOG} from './farmCatalog';
 import {FRUIT,isFruit} from './orchardData';
 import {PANTRY_STOCK,isPantryItem} from './islandKitchenFamilies';
-import {homeFurnitureCells,isHomeItem,type HomeItem,type HomeRotation} from './homeLayout';
+import {homeFurnitureCells,type HomeItem,type HomeRotation} from './homeLayout';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
-import {FURNITURE_DISPLAY,GROCERY_DISHES,RETAIL_FURNITURE,RETAIL_NAMES,RETAIL_QUANTITIES,type RetailFacility,type RetailQuantity} from './islandRetailData';
+import {FURNITURE_DISPLAY,GROCERY_DISHES,RETAIL_FURNITURE,RETAIL_NAMES,RETAIL_QUANTITIES,type RetailFacility,type RetailFurnitureItem,type RetailQuantity} from './islandRetailData';
 import {atRetailStand,RETAIL_ENTRY,RETAIL_STANDS,retailOpen,retailQuote,retailWalkable,type RetailAction,type RetailCode,type RetailQuote} from './islandRetailActions';
 import './islandMuseumDinosaur.css';
 import './islandRetail.css';
@@ -31,10 +33,25 @@ const notices:Record<RetailCode,readonly[string,string,string]>={
  stale:['持ち物やコインが変わりました。見積もりを確認し直してください。','Your bag or coins changed. Review a new quote.','もちものや コインが かわったよ。もういちど たしかめよう。'],
  'save-failed':['保存できず、持ち物とコインは変えていません。','Could not save. Your bag and coins are unchanged.','ほぞん できなかったので、もちものも コインも そのままだよ。'],
 };
-const itemName=(id:Item,lang:Lang)=>isHomeItem(id)?RETAIL_FURNITURE[id].names[lang]:
+const itemName=(id:Item,lang:Lang)=>Object.hasOwn(RETAIL_FURNITURE,id)?RETAIL_FURNITURE[id as keyof typeof RETAIL_FURNITURE].names[lang]:
  isPantryItem(id)?PANTRY_STOCK[id].names[lang]:isFruit(id)?FRUIT[id].names[lang]:
  CROP_CATALOG[id as keyof typeof CROP_CATALOG]?.names[lang]??ISLAND_ITEMS[id].name;
 function FurnitureArt({item}:{item:HomeItem}){
+ if(isIndoorFurniture(item)){
+  const pieces:{c:string;x:number;y:number;z:number;w:number;h:number;d:number;round:boolean;rotation:{x:number;y:number;z:number}}[]=[];
+  const piece=(round:boolean)=>(c:string,x:number,y:number,z:number,w:number,h:number,d:number)=>{
+   const p={c,x,y,z,w,h,d,round,rotation:{x:0,y:0,z:0}};pieces.push(p);return p;
+  };
+  buildIndoorFurniture(item,piece(false),piece(true));
+  return <svg width="112" height="66" viewBox="0 0 100 64" aria-hidden="true">
+   <ellipse cx="50" cy="57" rx="23" ry="4" fill="#5b614f22"/>
+   {pieces.sort((a,b)=>a.z-b.z).map(({c,x,y,w,h,round,rotation},i)=>{
+    const u=50+x*53,v=57-y*48,turn=`rotate(${-rotation.z*180/Math.PI} ${u} ${v})`;
+    return round?<ellipse key={i} cx={u} cy={v} rx={w*26.5} ry={h*24} fill={c} transform={turn}/>:<rect key={i} x={u-w*26.5} y={v-h*24} width={w*53} height={h*48} rx="1.3" fill={c} transform={turn}/>;
+   })}
+  </svg>;
+ }
+
  const c=item==='lantern'?'#e4bd65':item==='bed'?'#a7bcc5':item==='studyDesk'?'#cca377':item==='diningTable'?'#bc8b65':'#8eb39e';
  return <svg width="112" height="66" viewBox="0 0 70 44" aria-hidden="true">
   <ellipse cx="35" cy="36" rx="29" ry="5" fill="#5b614f22"/>
@@ -50,10 +67,11 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
 
  const exitThroughDoor=useIslandIndoorDoor(RETAIL_ENTRY); const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],furniture=facility==='facility-furniture';
  const [pose,setPose]=useState(RETAIL_ENTRY),pos=useRef(RETAIL_ENTRY),stick=useRef({x:0,z:0}),pressed=useRef(new Set<string>());
- const [item,setItem]=useState<HomeItem>(),[rotation,setRotation]=useState<HomeRotation>(0);
+ const [showModel,setShowModel]=useState(false);
+ const [item,setItem]=useState<RetailFurnitureItem>(),[rotation,setRotation]=useState<HomeRotation>(0);
  const [servings,setServings]=useState<RetailQuantity>(1),[pending,setPending]=useState<RetailQuote>(),[notice,setNotice]=useState<RetailCode>();
  const cell=movementCell(pose),stand=RETAIL_STANDS.findIndex((_,i)=>atRetailStand(pose,i)),open=retailOpen(state,facility);
- const display=stand>=0?FURNITURE_DISPLAY[stand] as readonly HomeItem[]:[];
+ const display=stand>=0?FURNITURE_DISPLAY[stand] as readonly RetailFurnitureItem[]:[];
  const chosen=item&&display.includes(item)?item:display[0];
  const dish=GROCERY_DISHES[stand],action:RetailAction|undefined=stand<0?undefined:furniture?
   chosen?{kind:'furniture',item:chosen}:undefined:{kind:'groceries',dish,servings};
@@ -108,13 +126,14 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
     stand<0?<p>{L('気になる売り場の前まで歩きましょう。','Walk up to a display.','きになる うりばまで あるこう。')}</p>:
     <article className="island-dino-card" data-retail-stand={stand}>
      <h3>{furniture?headings[stand]:DISH_CATALOG[dish].names[lang]}</h3>
-     {furniture&&chosen?<><div className="island-path-tools">{display.map(x=><button key={x} type="button" data-retail-furniture={x} aria-pressed={x===chosen} disabled={Boolean(pending)} onClick={()=>{setItem(x);setRotation(0);setNotice(undefined);}}>{RETAIL_FURNITURE[x].names[lang]}</button>)}</div>
+     {furniture&&chosen?<><div className="island-path-tools">{display.map(x=><button key={x} type="button" data-retail-furniture={x} aria-pressed={x===chosen} disabled={Boolean(pending)} onClick={()=>{setItem(x);setShowModel(false);setRotation(0);setNotice(undefined);}}>{RETAIL_FURNITURE[x].names[lang]}</button>)}</div>
       <div className="retail-furniture-preview"><FurnitureArt item={chosen}/>
+       {isIndoorFurniture(chosen)&&!showModel&&<button type="button" onClick={()=>setShowModel(true)}>{L('3Dで見る','View in 3D','3Dで みる')}</button>}
        <div className="retail-footprint" aria-label={L('置くときに使うマス','Placement footprint','おくときに つかう マス')} data-retail-footprint={plan.length}>
         {Array.from({length:16},(_,i)=><span key={i} data-retail-covered={plan.some(p=>p.x===i%4&&p.z===Math.floor(i/4))}/>)}
        </div>
        <button type="button" data-retail-rotate onClick={()=>setRotation(r=>((r+1)%4) as HomeRotation)}>{L('向きを変える','Rotate preview','むきを かえる')}</button>
-      </div><small>{L('見本のみです。家の家具の位置は変わりません。','Preview only. This does not move furniture at home.','みほん だけ。いえの かぐは うごかないよ。')}</small>
+      </div>{showModel&&isIndoorFurniture(chosen)&&<IslandItemModelPreview id={chosen} name={INDOOR_FURNITURE[chosen].names[lang]} lang={lang} lowQuality={Boolean(lowQuality)} onClose={()=>setShowModel(false)}/>}<small>{L('見本のみです。家の家具の位置は変わりません。','Preview only. This does not move furniture at home.','みほん だけ。いえの かぐは うごかないよ。')}</small>
      </>:<div className="island-path-tools">{RETAIL_QUANTITIES.map(x=><button key={x} type="button" data-retail-servings={x} aria-pressed={x===servings} disabled={Boolean(pending)} onClick={()=>{setServings(x);setNotice(undefined);}}>{x} {L('皿','servings','さら')}</button>)}</div>}
      {quote&&<div className="retail-quote" data-retail-quote={quote.cost}>{!furniture&&<ul>{quote.lines.map(row=><li key={row.item} data-retail-line={row.item}>
       <b>{itemName(row.item,lang)}</b> <small>{L('必要','Need','ひつよう')} {row.required} · {L('手持ち','In bag','もちもの')} {row.inBag} · {L('買う','Buy','かう')} {row.quantity}</small>

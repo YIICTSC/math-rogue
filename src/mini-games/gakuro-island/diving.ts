@@ -21,13 +21,17 @@ function hash(text:string) {
   return (h^(h>>>13))>>>0;
 }
 export function seaSpecies({hour,season}:IslandConditions):SeaId[] {
+  const day=hour>=6&&hour<18,warm=season==='spring'||season==='summer';
   return SEA_IDS.filter(id=>{
     switch(SEA_CATALOG[id].rule){
       case 'always':return true;
       case 'warm':return season==='spring'||season==='summer';
       case 'cold':return season==='autumn'||season==='winter';
       case 'day':return hour>=6&&hour<18;
-      case 'night':return hour<6||hour>=18;
+      case 'night':return !day;
+      case 'warm-day':return warm&&day;
+      case 'warm-night':return warm&&!day;
+      case 'cold-day':return !warm&&day;
     }
   });
 }
