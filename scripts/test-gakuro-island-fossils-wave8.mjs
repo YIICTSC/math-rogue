@@ -8,9 +8,9 @@ const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"'
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const additions=e.FOSSIL_WAVE_EIGHT_IDS;
 assert.equal(additions.length,6);
-assert.equal(e.FOSSIL_IDS.length,31);
-assert.deepEqual(e.FOSSIL_IDS.slice(-6),additions);
-assert.equal(new Set(e.FOSSIL_IDS).size,31);
+assert.equal(e.FOSSIL_IDS.indexOf(additions[0]),25);
+assert.deepEqual(e.FOSSIL_IDS.slice(25,31),additions);
+assert.equal(new Set(e.FOSSIL_IDS).size,e.FOSSIL_IDS.length);
 assert.equal(Object.keys(e.FOSSIL_WAVE8_OBSERVATIONS).length,6);
 const avail=new Map(),base=e.createIsland({seed:'fossil-wave8',name:'石層島',playerName:'調査員',mode:'play'},0);
 const world=e.getIslandForState(base),hall=world.entities.find(p=>p.id==='hall'),door=e.islandFacilityDoor(world,'facility-museum');
@@ -72,4 +72,4 @@ for(const id of additions){
  const sig=hash.digest('hex');assert(!signatures.has(sig),id+' not a recolor');signatures.add(sig);
 }
 assert(bytes<270000,'total exhibit payload stays under 270 kB');
-console.log('PASS 6 original fossils / 31 total, normal drill dig→appraise→donate→save, old missing slots supported, genuine bounded distinct meshes, '+bytes+' bytes.');
+console.log('PASS original six Wave 8 fossils preserve their 26–31 catalog positions, normal drill dig→appraise→donate→save, old missing slots supported, genuine bounded distinct meshes, '+bytes+' bytes.');

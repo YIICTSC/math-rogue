@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish} from './fishCatalog';
+import {isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish} from './fishCatalog';
 import {buildWave7Fish} from './islandOriginalFishWave7Models';
 import {buildWave8Fish} from './islandOriginalFishWave8Models';
 import {buildWave9Fish} from './islandOriginalFishWave9Models';
+import {buildWave10Fish} from './islandOriginalFishWave10Models';
 import {buildOriginalFish} from './islandOriginalFishModels';
 import {isOriginalSea,isSeaWave8,isSeaWave9} from './seaCatalog';
 import {buildSeaWave9Specimen} from './islandSeaWave9Models';
@@ -14,6 +15,7 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
  if(room==='fish'&&isOriginalFish(id)){
+  if(isWave10Fish(id))return buildWave10Fish(id,color,own,paint);
   if(isWave9Fish(id))return buildWave9Fish(id,color,own,paint);
   if(isWave8Fish(id))return buildWave8Fish(id,color,own,paint);
   return isWave7Fish(id)?buildWave7Fish(id,color,own,paint):buildOriginalFish(id,color,own,paint);

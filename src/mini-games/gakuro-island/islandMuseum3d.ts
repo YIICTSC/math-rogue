@@ -1,3 +1,4 @@
+import {FOSSIL_HIGH_SHELF,fossilShelfPose} from './islandFossilShelfTiers';
 import {insectCaseScale} from './islandOriginalInsectModels';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
@@ -181,14 +182,26 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
    }
   }
   if(kind==='fossil'){
+   const specimenBase=furniture?.isObject3D ? .453 : .42;
+   for(const station of stations)if(station.ids.length>3){
+    const tier=FOSSIL_HIGH_SHELF;
+    const deckY=specimenBase+tier.top-tier.thickness*.5;
+    const feetY=furniture?.isObject3D ? .433 : .336;
+    const supportHeight=deckY-tier.thickness*.5-feetY;
+    box('#a77c62',tier.width,tier.thickness,tier.depth,station.x,deckY,station.z+tier.z,.009);
+    for(const dx of [-.284,.284]){
+     box('#987057',.036,supportHeight,.045,station.x+dx,feetY+supportHeight*.5,station.z+tier.z,.004);
+    }
+   }
    await Promise.all(stations.flatMap(s=>s.ids.map(async (id,index)=>{
     if(!donations.has(id))return;
     const specimen=await fetchModel(id).catch(()=>null);if(!specimen||ended)return;
     const size=new T.Box3().setFromObject(specimen).getSize(new T.Vector3());
-    const mini=s.ids.length>1;
-    specimen.scale.setScalar(Math.min(1,(mini ? .20/Math.max(size.x,size.y,size.z,.001) : .57/Math.max(size.x,size.z,.001))));
-    const x=s.x+(mini?(index-(s.ids.length-1)*.5)*.219:0);
-    specimen.position.set(x,furniture?.isObject3D ? .453 : .42,s.z-.015);
+    const pose=fossilShelfPose(s.ids.length,index);
+    const sizeLimit=pose.uniformLimit===null ? .57/Math.max(size.x,size.z,.001)
+      :pose.uniformLimit/Math.max(size.x,size.y,size.z,.001);
+    specimen.scale.setScalar(Math.min(1,sizeLimit));
+    specimen.position.set(s.x+pose.x,specimenBase+pose.y,s.z+pose.z);
     room.add(specimen);dirty=true;host.dataset.islandMuseumModels=String(++count);
    })));
   }else{

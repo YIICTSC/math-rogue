@@ -1,0 +1,76 @@
+name: Gakuro Island wave ten
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-wave-ten']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'src/three/islandGarment*.ts'
+      - 'scripts/test-gakuro-island-*.mjs'
+      - '.github/workflows/gakuro-island-wave-ten.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, furniture, clothes, wind, insects, fish, fossils]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: ${{ runner.temp }}/island-wave-ten
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in next-catalog-integrated indoor-furniture clothes garment-wave-four tailored-icons-wave-four pond-topology fish-wave10 insects-wave10 fossils-wave9; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'furniture'
+        run: FURNITURE_WAVE=10 FURNITURE_HERO_PROOF=1 node scripts/test-gakuro-island-furnishings-wave8-browser.mjs
+      - if: matrix.scope == 'clothes'
+        run: |
+          CLOTHES_CASE=ja ISLANDCRAFT_LOOK_PROOF=1 node scripts/test-gakuro-island-clothes-browser.mjs
+          CLOTHES_CASE=en ISLANDCRAFT_LOOK_PROOF=1 node scripts/test-gakuro-island-clothes-browser.mjs
+          ISLAND_GARMENT_ROSTER=1 node scripts/test-gakuro-island-garment-browser.mjs
+      - if: matrix.scope == 'wind'
+        run: node scripts/test-gakuro-island-instruments-browser.mjs
+      - if: matrix.scope == 'insects'
+        run: node scripts/test-gakuro-island-insects-wave10-browser.mjs
+      - if: matrix.scope == 'fish'
+        run: node scripts/test-gakuro-island-fish-wave10-browser.mjs
+      - if: matrix.scope == 'fossils'
+        run: |
+          node scripts/test-gakuro-island-fossils-wave6-browser.mjs
+          node scripts/test-gakuro-island-fossils-wave7-browser.mjs
+          node scripts/test-gakuro-island-fossils-wave8-browser.mjs
+          node scripts/test-gakuro-island-fossils-wave9-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-ten-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}/*.png
+          if-no-files-found: ignore

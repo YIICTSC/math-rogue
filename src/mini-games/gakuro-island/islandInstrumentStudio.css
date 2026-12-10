@@ -6,6 +6,7 @@
 .island-instrument-heading p,.island-instrument-feature p{font-size:13px;line-height:1.5}
 .island-instrument-choices,.island-instrument-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .island-instrument-studio button{font:inherit;font-size:13px;line-height:1.2;min-height:44px;min-width:0;overflow-wrap:anywhere;border:1px solid #ded2dc;border-radius:10px;color:#392c3d;background:#fffaf4;cursor:pointer}
+.island-instrument-choices{max-height:146px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:3px}
 .island-instrument-choices button{padding:5px 3px}
 .island-instrument-choices i{display:inline-block;margin-inline-end:4px;width:7px;height:7px;border-radius:50%}
 .gakuro-island .island-instrument-studio .island-instrument-choices button[aria-pressed=true]{background:#5a3e66;color:#fff;border-color:transparent;box-shadow:0 2px 0 #36223f}
@@ -23,4 +24,4 @@
 .gakuro-island .island-instrument-studio .island-instrument-keys button[data-hit=true]{background:#e6b662;color:#302038;border-color:#8e6031}
 .island-instrument-keys kbd{font:inherit;font-size:10px;color:inherit;opacity:.8}
 .island-instrument-studio button:focus-visible,.island-instrument-volume input:focus-visible{outline:2px solid #674178;outline-offset:2px}
-@media(max-width:480px){.island-instrument-studio{gap:8px}.island-instrument-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.island-instrument-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.island-instrument-choices i{display:none}}
+@media(max-width:480px){.island-instrument-studio{gap:8px}.island-instrument-choices{grid-template-columns:repeat(3,minmax(0,1fr));max-height:100px}.island-instrument-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.island-instrument-choices i{display:none}}

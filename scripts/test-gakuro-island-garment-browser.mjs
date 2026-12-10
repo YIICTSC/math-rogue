@@ -21,8 +21,8 @@ try{
   const p=await b.newPage({viewport:{width:1000,height:589}});p.on('pageerror',e=>console.error(e));
   await p.goto('http://127.0.0.1:'+s.httpServer.address().port+'/scripts/fixtures/island-garment-proof.html?roster=1',{waitUntil:'domcontentloaded',timeout:75000});
   await p.locator('body[data-roster="26"]').waitFor({timeout:100000});
-  console.log('PASS all 26 selectable shipped protagonists × 18 complete garment replacements.');
+  console.log('PASS all 26 selectable shipped protagonists × 68 complete garment replacements.');
   await p.close();
  }
- console.log('PASS 2 shipped protagonists, all 18 garments, repeat toggle/restore, same skeleton, hidden authored uniform and walking');
+ console.log('PASS 2 shipped protagonists, all 68 garments, repeat toggle/restore, same skeleton, hidden authored uniform and walking');
 }finally{await b?.close();await s.close();}

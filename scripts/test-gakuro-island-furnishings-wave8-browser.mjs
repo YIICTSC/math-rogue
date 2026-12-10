@@ -6,13 +6,15 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const waveNine=process.env.FURNITURE_WAVE==='9';
-const variants=waveNine?[
+const wave=['9','10'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='10'?[
+ ['orbitalStarTable',157,1,1],['antiqueBookPress',133,3,1],['coastDayShapeStand',122,1,3],
+]:wave==='9'?[
  ['japaneseTokonoma',138,1,1],['cityBikeRepair',147,3,1],['parkPopcornCart',143,1,3],
 ]:[
  ['antiqueRolltopDesk',138,1,1],['magicScryingMirror',149,3,1],['orbitalAirRecycler',139,1,3],
 ];
-const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),waveNine?'island-furnishings-wave9-':'island-furnishings-wave8-'));
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-furnishings-wave'+wave+'-'));
 await mkdir(output,{recursive:true});
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
@@ -159,7 +161,7 @@ try{
    }
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
    assert.equal((await aft()).coins,remaining);assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,waveNine?'wave 9':'wave 8','12-item expansion: all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
+   console.log('PASS',q.lang,'wave '+wave,'12-item expansion: all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

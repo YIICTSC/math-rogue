@@ -1,5 +1,6 @@
 import {islandcraftLook,type LookPart} from './islandCraftLooks';
 import type {ISLAND_TAILORED_WAVE_THREE} from './islandTailoredLooksWaveThree';
+import {islandTailoredIconWaveFour} from './islandTailoredIconWaveFour';
 import {LOOKS,type Look} from './islandClothesData';
 
 type CutIcon=readonly [body:string,detail:string];
@@ -11,6 +12,7 @@ const cutIcons={
  rescueShell:['M12 11l8-5h10l8 5 6 18-7 2-3-10v18H16V21l-3 10-7-2z','M19 10h12m-10 3v23m-5-9 5-3m13 3-9-3'],
  nocturneTailcoat:['M13 10l8-4 4 8 4-8 8 4 5 16-6 2-1-8-1 10 1 13-6-1-4-8-4 8-6 1 1-13-1-10-1 8-6-2z','M20 10l5 13 5-13m-8 7 6 4m0-4-6 4m3 6v1m0 4v1'],
 } as const satisfies Record<keyof typeof ISLAND_TAILORED_WAVE_THREE,CutIcon>;
+const waveFourPaths=new Map<Look,readonly [Path2D,Path2D,Path2D]>();
 const tailIcons=new Map<string,readonly [Path2D,Path2D]>();
 function cutIcon(id:Look):CutIcon|undefined{
  return Object.hasOwn(cutIcons,id)?cutIcons[id as keyof typeof cutIcons]:undefined;
@@ -24,9 +26,9 @@ function layers(look:{parts:readonly LookPart[]}){
 
 /** Front projection of the same shapes used by the 3D garment; no separate raster inventory. */
 export function IslandCraftLookIcon({id,x,y,size=32}:{id:Look;x?:number;y?:number;size?:number}){
- const look=islandcraftLook(id),cut=cutIcon(id);
- return <svg aria-hidden="true" viewBox="0 0 50 50" x={x} y={y} width={size} height={size}>
-  {cut?<><path d={cut[0]} fill={LOOKS[id].tone}/><path d={cut[1]} fill="none" stroke={LOOKS[id].trim} strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"/></>:!look?<rect x="8" y="10" width="34" height="30" rx="9" fill={LOOKS[id].tone} stroke={LOOKS[id].trim} strokeWidth="3"/>:
+ const look=islandcraftLook(id),cut=cutIcon(id),tailored=islandTailoredIconWaveFour(id);
+ return <svg aria-hidden="true" viewBox="0 0 50 50" x={x} y={y} width={size} height={size} data-tailored-cut={tailored?.cut} data-tailored-feature={tailored?.feature}>
+  {tailored?<><path data-tailored-body d={tailored.body} fill={tailored.tone}/><path data-tailored-seam d={tailored.seam} fill="none" stroke={tailored.lining} strokeWidth="2.1" strokeLinecap="round"/><path data-tailored-detail d={tailored.detail} fill="none" stroke={tailored.trim} strokeWidth="1.55" strokeLinejoin="round" strokeLinecap="round"/></>:cut?<><path d={cut[0]} fill={LOOKS[id].tone}/><path d={cut[1]} fill="none" stroke={LOOKS[id].trim} strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"/></>:!look?<rect x="8" y="10" width="34" height="30" rx="9" fill={LOOKS[id].tone} stroke={LOOKS[id].trim} strokeWidth="3"/>:
    layers(look).map(([shape,key,cx,cy,,w,h,,twist=0],i)=>{
     const color=key==='tone'?look.tone:key==='trim'?look.trim:key;
     const ww=w*92,hh=h*92,transform=`translate(${25+cx*92},${25-(cy-.51)*92}) rotate(${-twist*180/Math.PI})`;
@@ -40,6 +42,17 @@ export function IslandCraftLookIcon({id,x,y,size=32}:{id:Look;x?:number;y?:numbe
 }
 
 export function drawIslandCraftLook(ctx:CanvasRenderingContext2D,id:Look,cx:number,cy:number,unit:number){
+ const tailored=islandTailoredIconWaveFour(id);
+ if(tailored&&typeof Path2D!=='undefined'){
+  let paths=waveFourPaths.get(id);
+  if(!paths){paths=[new Path2D(tailored.body),new Path2D(tailored.seam),new Path2D(tailored.detail)];waveFourPaths.set(id,paths);}
+  ctx.save();ctx.translate(cx,cy);ctx.scale(unit/75,unit/75);ctx.translate(-25,-15);
+  ctx.fillStyle=tailored.tone;ctx.fill(paths[0]);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.strokeStyle=tailored.lining;ctx.lineWidth=2.1;ctx.stroke(paths[1]);
+  ctx.strokeStyle=tailored.trim;ctx.lineWidth=1.55;ctx.stroke(paths[2]);
+  ctx.restore();return true;
+ }
  const cut=cutIcon(id);
  if(cut&&typeof Path2D!=='undefined'){
   let paths=tailIcons.get(id);

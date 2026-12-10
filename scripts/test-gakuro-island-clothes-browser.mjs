@@ -121,14 +121,35 @@ try{
    if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
-    assert.equal(await choices.count(),29);
-    assert.equal(await choices.locator('svg').count(),29);
-    const outlines=await choices.locator('svg > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
-    assert.equal(new Set(outlines).size,6,'six new garment silhouettes, not palette-only fallback');
+    assert.equal(await choices.count(),79);
+    assert.equal(await choices.locator('svg').count(),79);
+    const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
+    assert.equal(new Set(oldOutlines).size,6,'existing wave three silhouettes remain');
+    const thumbnails=await choices.locator('svg[data-tailored-cut]').evaluateAll(nodes=>nodes.map(svg=>{
+     const path=el=>el.getAttribute('d');
+     return {cut:svg.dataset.tailoredCut,feature:svg.dataset.tailoredFeature,
+      silhouette:path(svg.querySelector('[data-tailored-body]')),seam:path(svg.querySelector('[data-tailored-seam]')),detail:path(svg.querySelector('[data-tailored-detail]'))};
+    }));
+    assert.equal(thumbnails.length,50);
+    assert.equal(new Set(thumbnails.map(x=>x.cut)).size,10);
+    assert.equal(new Set(thumbnails.map(x=>x.silhouette)).size,10);
+    assert.equal(new Set(thumbnails.map(x=>x.feature)).size,10);
+    assert.equal(new Set(thumbnails.map(x=>x.detail)).size,10);
+    assert.equal(new Set(thumbnails.map(({silhouette,seam,detail})=>[silhouette,seam,detail].join('|'))).size,50,'silhouette and construction differ without palette');
+    const picks={
+     ja:['nightWatchDuster',53,'星見当番の襟長コート','duster','lapels'],
+     en:['chemistryPinny',42,'Science lab apron pinafore','pinafore','apron'],
+     hi:['stoneWorkshopJacket',45,'いしくの ジャケット','field','cross'],
+    };
+    const [chosen,price,localized,cut,feature]=picks[q.lang],before=await save();
+    const pick=room.locator('[data-clothes-pick='+chosen+']');
+    assert((await pick.innerText()).includes(localized));
+    await pick.locator('svg[data-tailored-cut='+cut+'][data-tailored-feature='+feature+']').waitFor({state:'attached'});
+    await pick.scrollIntoViewIfNeeded();
     await civicScreenshot(context,page,output,'islandcraft-shop-'+q.lang);
-    const chosen=q.lang==='en'?'marshAnglerVest':q.lang==='hi'?'nocturneTailcoat':'quiltedFieldCoat',before=await save();
-    const price=({marshAnglerVest:38,nocturneTailcoat:47,quiltedFieldCoat:40})[chosen];
+    const base=fallback?null:await canvas.screenshot();
     await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
+    if(base)assert(!(await canvas.screenshot()).equals(base),'3D fitting redraws outfit pixels');
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
     await hit('[data-clothes-pick='+chosen+']');await hit('[data-clothes-confirm]');await result('bought').waitFor();
@@ -143,7 +164,7 @@ try{
     await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     assert.deepEqual(errors,[]);
-    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','29 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','79 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
     continue;
    }
    await hit('[data-island-service=fitting]');

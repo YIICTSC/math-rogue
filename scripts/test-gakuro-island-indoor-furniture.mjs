@@ -10,11 +10,11 @@ try{
  const bundle=await build({stdin:{contents:"export {Box3} from 'three';\n"+files.map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
  const file=join(dir,'check.mjs');await writeFile(file,bundle.outputFiles[0].contents);
  const m=await import(pathToFileURL(file).href);
- assert.equal(m.INDOOR_FURNITURE_IDS.length,99);
- assert.equal(m.HOME_ITEMS.length,114);
- assert.equal(new Set(m.HOME_ITEMS).size,114);
- assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[35,35,34]);
- assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,104);
+ assert.equal(m.INDOOR_FURNITURE_IDS.length,111);
+ assert.equal(m.HOME_ITEMS.length,126);
+ assert.equal(new Set(m.HOME_ITEMS).size,126);
+ assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[39,39,38]);
+ assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,116);
  const s=m.createIsland({seed:'ribbon-river',mode:'real',name:'Test',playerName:'Test'},new Date(2026,11,5,11).valueOf());
  s.position=m.islandFacilityDoor(m.getIslandForState(s),'facility-furniture');s.coins=1000;
  const fingerprints=new Set();
@@ -42,11 +42,11 @@ try{
   const fingerprint=model.children.map(o=>[o.geometry.type,[...o.geometry.attributes.position.array.slice(0,12)],o.position.toArray(),o.rotation.toArray()]);
   fingerprints.add(JSON.stringify(fingerprint));
  }
- assert.equal(fingerprints.size,99);
+ assert.equal(fingerprints.size,111);
  const legacy=JSON.parse(m.writeIslandSave(s));
  for(const id of m.INDOOR_FURNITURE_IDS)delete legacy.state.inventory[id];
  const migrated=m.readIslandSave(JSON.stringify(legacy));assert(migrated);
  assert(m.INDOOR_FURNITURE_IDS.every(id=>migrated.inventory[id]===0));
  assert.equal(m.retailQuote(s,{kind:'furniture',item:'festivalBlossomVase'}),undefined);
- console.log('PASS 99 distinct 3D models within room bounds; all 99 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
+ console.log('PASS 111 distinct 3D models within room bounds; all 111 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
 }finally{await rm(dir,{recursive:true,force:true});}

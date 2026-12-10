@@ -1,3 +1,4 @@
+import {ISLAND_TAILORED_WAVE_FOUR} from './islandTailoredLooksWaveFour';
 import type {Season} from './engine';
 import {ISLAND_TAILORED_WAVE_THREE} from './islandTailoredLooksWaveThree';
 import {ISLANDCRAFT_LOOKS} from './islandCraftLooks';
@@ -10,6 +11,7 @@ export const LOOKS={
  pouch:{names:['森のウエストポーチ','Woodland waist pouch','もりの ウエストポーチ'],tone:'#b47b37',trim:'#d9f295',price:12},
  ...ISLANDCRAFT_LOOKS,
  ...ISLAND_TAILORED_WAVE_THREE,
+ ...ISLAND_TAILORED_WAVE_FOUR,
 } as const;
 export type Look=keyof typeof LOOKS;
 export const LOOK_IDS=Object.keys(LOOKS) as Look[];

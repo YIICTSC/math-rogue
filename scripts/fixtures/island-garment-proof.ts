@@ -40,7 +40,7 @@ for(const item of ISLAND_GARMENT_LOOKS){
  if(![sz.x,sz.y,sz.z].every(v=>Number.isFinite(v)&&v>0))throw Error('Broken original rig geometry: '+item);
  const weights=worn.geometry.getAttribute('skinWeight');for(let i=0;i<weights.count;i++)if(Math.abs(weights.getX(i)+weights.getY(i)+weights.getZ(i)+weights.getW(i)-1)>1e-3)throw Error('Weights lost');
 }
-if(distinctMesh.size!==ISLAND_GARMENT_LOOKS.length||distinctMesh.size!==18)throw Error('Unexpected skinned catalogue count');
+if(distinctMesh.size!==ISLAND_GARMENT_LOOKS.length||distinctMesh.size!==68)throw Error('Unexpected skinned catalogue count');
 hero.setIslandGarment(look,'4'.repeat(1024));
 if(!get(o=>o.userData.islandGarmentMark===true))throw Error('No rigged design print');
 hero.setIslandGarment(look);

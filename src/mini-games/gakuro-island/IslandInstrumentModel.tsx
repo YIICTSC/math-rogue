@@ -178,6 +178,94 @@ export function buildInstrument(id:InstrumentId,color:string) {
   for(const [x,y,z,r] of [[-.78,.383,.086,.143],[-.49,.435,.03,.137],[-.12,.434,-.012,.136],[.21,.465,-.052,.137],[.51,.537,-.090,.137],[.78,.615,-.143,.145]]){
    const ring=drum(x,y,z,r,.052,(Math.round(x*100)%2)?gold:cream);ring.rotation.z=-1.34;
   }
+ }else if(id==='violin'){
+  ball(-.54,.36,0,.44,.21,.60,m);ball(-.08,.366,0,.39,.18,.43,m);
+  ball(-.86,.36,0,.27,.15,.50,m);ball(-.37,.46,0,.39,.157,.47,wood);
+  box(.4,.482,0,1.07,.08,.16,dark);box(.97,.491,0,.26,.14,.18,wood);
+  ball(1.10,.55,0,.13,.12,.135,m);
+  box(-.45,.614,0,.071,.09,.25,cream);box(-.81,.573,0,.263,.04,.13,dark);
+  for(const z of [-.092,-.03,.03,.092])box(.106,.671,z,1.73,.009,.009,cream);
+  for(const z of [-.30,.30]){
+   box(-.46,.59,z,.261,.018,.029,dark).rotation.y=.2;
+   drum(-.566,.593,z+.042,.034,.014,dark);drum(-.35,.59,z-.043,.036,.014,dark);
+  }
+  box(.025,.227,.68,1.96,.044,.048,wood).rotation.y=-.26;
+  box(.025,.183,.708,1.93,.014,.016,white).rotation.y=-.26;
+  box(-.895,.205,.423,.14,.092,.072,dark).rotation.y=-.26;
+ }else if(id==='trumpet'){
+  const points=[[-.97,.71,0],[-.45,.7,0],[.8,.7,0],[.94,.38,0],[.73,.25,0],[-.63,.25,0],[-.78,.45,0],[-.61,.53,0],[.74,.54,0]];
+  part(new TubeGeometry(new CatmullRomCurve3(points.map(([x,y,z])=>new Vector3(x,y,z))),42,.068,8,false),gold);
+  drum(-1.08,.71,0,.098,.23,metal,.058).rotation.z=Math.PI/2;
+  drum(1,.542,0,.28,.47,gold,.082).rotation.z=-Math.PI/2;
+  part(new TorusGeometry(.276,.027,9,31),m,1.238,.542,0).rotation.y=Math.PI/2;
+  drum(1.214,.542,0,.243,.012,dark).rotation.z=Math.PI/2;
+  for(let i=0;i<3;i++){const x=-.27+i*.22;drum(x,.58,0,.091,.49,m);drum(x,.87,0,.029,.13,metal);drum(x,.935,0,.078,.04,white);}
+ }else if(id==='banjo'){
+  drum(-.56,.245,0,.65,.32,wood);
+  drum(-.56,.425,0,.595,.055,white);
+  part(new TorusGeometry(.621,.043,8,35),metal,-.56,.44,0).rotation.x=Math.PI/2;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;drum(-.56+.637*Math.cos(a),.28,.637*Math.sin(a),.025,.23,metal);}
+  box(.46,.37,0,1.14,.16,.22,dark);box(1.071,.387,0,.34,.16,.31,wood);
+  box(-.63,.493,0,.076,.09,.31,m);
+  for(let i=0;i<5;i++){box(.138,.57,(i-2)*.049,1.84,.006,.008,metal);drum(.91+(i%3)*.087,.47,(i%2?1:-1)*.19,.038,.057,cream);}
+  for(let i=0;i<8;i++)box(.08+i*.104,.457,0,.013,.018,.22,metal);
+ }else if(id==='rainstick'){
+  const slant=.27,centerAt=(x:number)=>.56+Math.tan(slant)*x;
+  const axial=(x:number,r:number,depth:number,mat=m)=>drum(x,centerAt(x),0,r,depth,mat).rotation.z=Math.PI/2+slant;
+  axial(0,.196,2.29,wood);axial(-1.06,.231,.16,dark);axial(1.06,.231,.16,dark);
+  for(let i=0;i<9;i++)axial((i-4)*.206,.202,.036,i%2?gold:cream);
+  for(let i=0;i<17;i++){
+   const x=-.79+i*.097,a=i*Math.PI/3;
+   ball(x,centerAt(x)+.185*Math.sin(a),.184*Math.cos(a),.033,.030,.030,metal);
+  }
+ }else if(id==='gong'){
+  for(const x of [-1,1]){box(x,.11,0,.17,.19,.92,dark);box(x,1.07,0,.13,1.89,.15,wood);}
+  box(0,2.03,0,2.26,.13,.22,dark);
+  for(const x of [-.32,.32])box(x,1.88,.06,.032,.30,.032,cream);
+  drum(0,1.06,.08,.799,.117,m).rotation.x=Math.PI/2;
+  part(new TorusGeometry(.782,.039,10,40),dark,0,1.06,.15);
+  drum(0,1.06,.162,.375,.084,gold).rotation.x=Math.PI/2;
+  ball(0,1.06,.232,.249,.249,.102,m);
+  box(.54,.36,.31,1.01,.051,.048,wood).rotation.z=.56;
+  ball(.109,.102,.31,.115,.11,.104,cream);
+ }else if(id==='concertina'){
+  for(let i=0;i<11;i++){
+   const x=(i-5)*.104,fold=part(new CylinderGeometry(.599,.599,.05,6),i%2?m:dark,x,.62,0);fold.rotation.z=Math.PI/2;
+  }
+  for(const s of [-1,1]){
+   const panel=part(new CylinderGeometry(.665,.665,.24,6),wood,s*.692,.62,0);panel.rotation.z=Math.PI/2;
+   for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    const z=(c-1)*.154,y=.47+r*.15;
+    ball(s*.825,y,z,.036,.039,.038,(r+c)%3?cream:dark);
+   }
+   box(s*.728,.623,.476,.296,.124,.08,dark);
+  }
+ }else if(id==='steelpan'){
+  drum(0,.68,0,.93,.29,m,.74);
+  part(new TorusGeometry(.904,.033,9,36),metal,0,.823,0).rotation.x=Math.PI/2;
+  ball(0,.79,0,.88,.048,.88,dark);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,r=i%2?.64:.49;
+   const note=ball(Math.cos(a)*r,.819,Math.sin(a)*r,.235,.035,.16,i%2?metal:m);note.rotation.y=-a;
+  }
+  ball(0,.815,0,.236,.036,.199,gold);
+  for(let i=0;i<3;i++){
+   const a=(i*2/3+.23)*Math.PI,x=Math.sin(a),z=Math.cos(a);
+   const leg=drum(x*.579,.354,z*.579,.038,.691,metal);leg.rotation.z=-x*.25;leg.rotation.x=z*.25;
+   ball(x*.65,.051,z*.65,.064,.055,.064,dark);
+  }
+  for(const x of [-.23,.05]){box(x,.883,.365,.035,.033,.67,wood);ball(x,.89,.027,.06,.05,.063,m);}
+ }else if(id==='shakuhachi'){
+  const p=[[.99,.78,0],[.74,.722,0],[.24,.632,-.041],[-.19,.472,-.05],[-.66,.377,.02],[-1.14,.287,.19]];
+  part(new TubeGeometry(new CatmullRomCurve3(p.map(([x,y,z])=>new Vector3(x,y,z))),29,.104,9,false),wood);
+  for(const [x,y,z,r] of [[-.97,.324,.139,.158],[-.79,.356,.066,.136],[-.5,.405,-.003,.113],[-.16,.487,-.049,.109],[.49,.678,-.024,.111]]){
+   drum(x,y,z,r,.052,m).rotation.z=1.79;
+  }
+  drum(-1.13,.288,.19,.137,.067,m).rotation.z=1.78;
+  drum(-1.15,.281,.198,.105,.029,dark).rotation.z=1.78;
+  drum(.933,.764,0,.109,.129,cream).rotation.z=1.78;
+  box(1.008,.837,0,.145,.042,.111,dark).rotation.z=-.47;
+  for(const [x,y,z] of [[-.55,.514,0],[-.3,.574,-.04],[-.02,.615,-.052],[.27,.721,-.04],[.55,.767,-.018]])drum(x,y,z,.044,.017,dark).rotation.z=.24;
  }else{
   const taiko=id==='taiko';
   drum(0,taiko?.54:.31,0,taiko?.77:.86,taiko?.78:.24,m);
@@ -208,6 +296,15 @@ const lineIcons:Partial<Record<InstrumentId,string>>={
  cabasa:'M6 15h24v18H6zm-2 0v18m28-16v14m0-9 12-1v6l-12-1M8 19h20m-20 5h20m-20 5h20M12 17v14m6-14v14m6-14v14',
  didgeridoo:'M4 27c9-1 18-7 25-10l13-4 3 3-13 6c-7 4-16 10-27 15Zm6-1 2 8m6-12 2 8m6-13 2 7m6-11 2 5',
 
+ violin:'M11 39c-3-4-1-7 3-10l4 1 5-7-1-5 4-3 12-12 3 3-12 13 2 5-4 4-5-1-4 5c3 5-2 10-7 7Zm1-4 23-26M14 44 44 15',
+ trumpet:'M4 15h7m-3 0v6l28 1 8-6v20l-8-5h-9c-8 0-15-2-15-9m5-6v7m5-12v12m5-8v8',
+ banjo:'M10 29a10 10 0 1 0 13 13 10 10 0 1 0-13-13Zm10 1L38 9l5 4-17 22m-9 2L39 12',
+ rainstick:'M6 32 36 8l6 8-30 24Zm8-4 5 7m1-12 5 7m1-12 5 7m1-12 5 7',
+ gong:'M5 43V6h38v37M16 7v6m16-6v6M24 12a13 13 0 1 0 0 26 13 13 0 1 0 0-26Zm0 9a4 4 0 1 0 0 8 4 4 0 1 0 0-8',
+ concertina:'M8 12h9l4 12-4 12H8L3 24zm23 0h9l5 12-5 12h-9l-4-12zM18 15h12m-10 8h8m-9 8h10M8 21h6m21 0h5m-32 7h6m21 0h5',
+ steelpan:'M6 20c0-9 36-9 36 0 0 9-36 9-36 0Zm0 0v7c0 8 36 8 36 0v-7M12 43l5-11m19 11-5-11M12 21h6m4-5h6m1 8h7',
+ shakuhachi:'M8 33 38 7l5 6-30 27Zm8-7 5 6m2-12 5 6m2-13 5 6m-21 12 1 1m9-10 1 1m8-9 1 1',
+
 };
 
 export function IslandInstrumentModel({id,color,lang,title}:{id:InstrumentId;color:string;lang:0|1|2;title:string}){
@@ -220,12 +317,12 @@ export function IslandInstrumentModel({id,color,lang,title}:{id:InstrumentId;col
   try{renderer=new WebGLRenderer({canvas:target,alpha:true,antialias:true,powerPreference:'low-power'});}catch{return;}
   const {model,dispose}=buildInstrument(id,color),scene=new Scene();
   const camera=new OrthographicCamera(-1.65,1.65,1.3,-1.3,.1,25);
-  camera.position.set(2.8,2.9,4.7);camera.lookAt(0,id==='tubularBells'?.83:.65,0);
+  camera.position.set(2.8,2.9,4.7);camera.lookAt(0,id==='gong'?.95:id==='tubularBells'?.83:.65,0);
   const key=new DirectionalLight('#fff0ce',2.8);key.position.set(3,5,3);
   const fill=new DirectionalLight('#a2d7ff',1.3);fill.position.set(-3,2,-2);
   scene.add(model,key,fill,new AmbientLight('#f5e6fb',1.65));
   const draw=()=>{const width=container.clientWidth,height=container.clientHeight;if(!width||!height)return;
-   const size=Math.max(1,width/height),vertical=size>1.7?1.22:1.45;
+   const size=Math.max(1,width/height),vertical=(size>1.7?1.22:1.45)*(id==='gong'?1.14:1);
    camera.left=-vertical*size;camera.right=vertical*size;camera.top=vertical;camera.bottom=-vertical;camera.updateProjectionMatrix();
    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(width,height,false);renderer.render(scene,camera);container.dataset.instrument3d='true';
   };

@@ -31,6 +31,12 @@ export const FOSSIL_CATALOG={
   'fossil-conodont':{names:['コノドントの化石','Conodont element model','コノドントの かせき'],price:119,color:'#d7c6a8'},
   'fossil-blastoid':{names:['ウミツボミの化石','Blastoid fossil','ウミツボミの かせき'],price:107,color:'#bd966a'},
   'fossil-feather-imprint':{names:['羽毛の化石','Feather imprint','はねの かせき'],price:123,color:'#af987d'},
+  'fossil-brittle-star':{names:['クモヒトデの化石','Brittle star fossil','クモヒトデの かせき'],price:113,color:'#c6ab8a'},
+  'fossil-fish-otolith':{names:['魚の耳石の化石','Fish otolith model','さかなの じせきの かせき'],price:98,color:'#ded4a9'},
+  'fossil-foraminifer':{names:['有孔虫の殻の化石','Foraminifer shell model','ゆうこうちゅうの からの かせき'],price:109,color:'#ddd4c1'},
+  'fossil-horsetail-node':{names:['トクサの仲間の化石','Jointed horsetail fossil','トクサの なかまの かせき'],price:87,color:'#a79762'},
+  'fossil-ant-amber':{names:['琥珀に閉じこめられたアリ','Ant in amber','こはくに とじこめられた アリ'],price:146,color:'#ce8741'},
+  'fossil-osteoderm':{names:['皮膚のよろいの化石','Osteoderm fossil','ひふの よろいの かせき'],price:124,color:'#b09c8f'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -38,3 +44,5 @@ export const FOSSIL_WAVE_SEVEN_IDS=['fossil-straight-nautiloid','fossil-brachiop
 export type FossilWaveSevenId=typeof FOSSIL_WAVE_SEVEN_IDS[number];
 export const FOSSIL_WAVE_EIGHT_IDS=['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite','fossil-conodont','fossil-blastoid','fossil-feather-imprint'] as const satisfies readonly FossilId[];
 export type FossilWaveEightId=typeof FOSSIL_WAVE_EIGHT_IDS[number];
+export const FOSSIL_WAVE_NINE_IDS=['fossil-brittle-star','fossil-fish-otolith','fossil-foraminifer','fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'] as const satisfies readonly FossilId[];
+export type FossilWaveNineId=typeof FOSSIL_WAVE_NINE_IDS[number];

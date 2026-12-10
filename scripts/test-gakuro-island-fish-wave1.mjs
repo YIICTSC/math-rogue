@@ -6,7 +6,7 @@ const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse',...e.ORIGINAL_FISH_IDS];
-assert.equal(e.FISH_IDS.length,46);assert.equal(e.DISH_IDS.length,250);
+assert.equal(e.FISH_IDS.length,54);assert.equal(e.DISH_IDS.length,250);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sample',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const stations=e.MUSEUM_ROOM_STATIONS.fish;
@@ -19,8 +19,8 @@ for(let i=0;i<path.length;i++){
  }
 }
 assert.deepEqual(stations.slice(0,4).map(s=>[s.id,s.x,s.z]),[['freshwater',2.05,2.2],['saltwater',5.95,2.2],['river-shapes',1.55,4.18],['coastal-shapes',6.45,4.18]]);
-assert.equal(new Set(stations.flatMap(s=>s.ids)).size,46);
-assert.equal(stations.flatMap(s=>s.ids).length,46);
+assert.equal(new Set(stations.flatMap(s=>s.ids)).size,54);
+assert.equal(stations.flatMap(s=>s.ids).length,54);
 assert(e.museumCanStand({x:2,z:6},stations),'Old western walk-up to river-shapes remains clear');
 assert(e.museumCanStand({x:6,z:6},stations),'Old eastern walk-up to coastal-shapes remains clear');
 for(const station of stations)assert(path.some(p=>e.museumDistance(p,station)<=1.27),'Tank is reachable: '+station.id);
@@ -41,7 +41,8 @@ const signature=(root,id)=>{
 for(const id of ids){
  const fish=e.FISH_CATALOG[id];
  const station=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>s.ids.includes(id));assert.equal(station.length,1);
- if(e.isWave9Fish(id))assert.equal(station[0].id,fish.water==='sea'?'ocean-adaptations':'river-adaptations');
+ if(e.isWave10Fish(id))assert.equal(station[0].id,fish.water==='sea'?'coastal-reef-and-tidal':'river-surface-and-depth');
+ else if(e.isWave9Fish(id))assert.equal(station[0].id,fish.water==='sea'?'ocean-adaptations':'river-adaptations');
  else if(e.isWave8Fish(id)){
   assert([...(fish.water==='river'?['river-shapes','river-fins']:['coastal-shapes','ocean-silhouettes'])].includes(station[0].id));
   assert.equal(station[0].ids.filter(e.isWave8Fish).length,2);
@@ -69,4 +70,4 @@ for(const id of ids){
  assert.equal(signature(preview,id),sig,'Guide and aquarium share model geometry');
  assert(!meshSigs.has(sig),id+' differs in geometry, not just color');meshSigs.add(sig);
 }
-console.log('PASS 38 added fish: real seasonal availability, cast/catch, donation, observations in 3 languages, old/new save, and unique color-independent 3D meshes in guide & museum; 250 dishes unchanged.');
+console.log('PASS 46 added fish: real seasonal availability, cast/catch, donation, observations in 3 languages, old/new save, and unique color-independent 3D meshes in guide & museum; 250 dishes unchanged.');
