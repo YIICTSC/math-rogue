@@ -67,6 +67,32 @@ try{
   point=step.point;
  }
  assert.equal(point.y,25);
+ // Untagged narrow transverse toll roof spanning several expressway
+ // lanes is inferred, but an ordinary building overlapping a road isn't.
+ const polygon=(id,l,f,r,b)=>({type:'area',kind:'building',id,
+  bounds:[l,f,r,b],rings:[[{x:l,z:f},{x:r,z:f},{x:r,z:b},{x:l,z:b},{x:l,z:f}]],tags:{building:'yes','earth:vector-id':'buildings:'+id}});
+ const shelter=polygon(90,12,0,21,50);
+ const building=polygon(91,25,2,35,13);
+ const fast=[line(92,[-10,7.5],[52,7.5],{highway:'motorway',width:9}),line(93,[-10,24.5],[52,24.5],{highway:'motorway',width:9})];
+ for(const quality of ['standard','light']){
+  const p={...project,quality},w=worldApi.createEarthWorld(p),store=new runtime.EarthChunks(p);runtime.attachEarthChunks(w,store);
+  const terrain={heights:new Int16Array(256).fill(5),sources:new Uint8Array(256).fill(1),failures:0};
+  for(const z of [0,1])for(const x of [0,1,2])store.put(await chunk.generateEarthChunk(p,x,z,terrain,
+    [...fast,shelter,building],'ready',async()=>5));
+  for(const z of [7,24]){
+   const cell=runtime.earthColumn(w,16,z),i=cell.index;
+   assert.equal(cell.chunk.building[i],1);
+   assert.equal(voxel.floorAt(w,16,z,5,5),5);
+   assert(voxel.bodyClear(w,16,z,5,7));
+   assert(voxel.blockAt(w,16,cell.chunk.roof[i]-1,z),'roof remains solid above lane');
+   let point={x:8.5,y:5,z:z+.5};
+   for(let n=0;n<13;n++){
+    const move=drive.earthRoadDriveStep(w,point,1,0);assert(move.ok,JSON.stringify({point,move}));point=move.point;
+   }
+  }
+  assert(!drive.earthRoadParkingPoint(w,{x:28.5,y:5,z:7.5}),'not a canopy: an ordinary mapped building remains solid');
+ }
+ console.log('PASS thin transverse canopy keeps roof and physical road opening, ordinary building remains blocked');
  console.log('PASS continuous compound terrain step/layer joint with one elevation batch per chunk');
  console.log('PASS DEM peak/trench suppression, deck gradient across chunk/way seams, both drive directions and retained underpass');
 }finally{await vite.close();}

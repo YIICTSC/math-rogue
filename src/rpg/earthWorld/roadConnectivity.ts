@@ -13,9 +13,13 @@ export function earthRoadCell(x:number,z:number,lookup:Lookup,referenceY?:number
  if(!col)return undefined;
  const {chunk:c,index:i}=col,y=c.deck[i],track=c.track[i],lower=c.roadBelow?.[i]??MISSING_HEIGHT;
  if((c.status!=='ready'&&c.status!=='imported')||y===MISSING_HEIGHT||c.heights[i]===MISSING_HEIGHT||
-    c.building[i]||c.water[i]!==MISSING_HEIGHT&&y<=c.water[i])return undefined;
+    c.water[i]!==MISSING_HEIGHT&&y<=c.water[i])return undefined;
+ // Buildings above the roadway may be open at road level. Only admit the
+ // actual deck with free altitude; driving additionally checks solid voxels.
+ const blocked=(deck:number)=>!!c.building[i]&&deck<c.roof[i]&&deck+2>c.base[i];
  if(lower!==MISSING_HEIGHT&&(c.water[i]===MISSING_HEIGHT||lower>c.water[i])&&referenceY!==undefined&&Math.abs(lower-referenceY)<Math.abs(y-referenceY))
-  return {x,y:lower,z,crossingAxis:0};
+  return blocked(lower)?undefined:{x,y:lower,z,crossingAxis:0};
+ if(blocked(y))return undefined;
  if(track){
   if((track!==1&&track!==2)||!earthCrossing(col,x,z,lookup))return undefined;
  }else if(c.cover[i]!==EarthCover.road&&c.cover[i]!==EarthCover.marking)return undefined;

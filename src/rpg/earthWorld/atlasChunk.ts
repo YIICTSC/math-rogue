@@ -4,6 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
+import {earthExpresswayCanopy} from './expresswayCanopy';
 import {earthExpresswaySurface,type EarthGradeProbe} from './expresswaySurface';
 import {earthExpresswayApproaches,earthExpresswayApproachRise,earthExpresswayMain,earthExpresswayRamp,earthExpresswayRise,earthHighwayKind,earthInterchangeProfiles,earthInterchangeRise} from './expresswayGrades';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
@@ -412,6 +413,7 @@ export async function generateEarthChunk(
   type Footprint=NonNullable<typeof footprints[number]>;
   const metricEnvelopes=new Map<Footprint,ReturnType<typeof earthHumanBuildingEnvelope>>();
   if(chunk.roadBelow){for(let i=0;i<CHUNK_CELLS;i++)if(chunk.deck[i]-chunk.roadBelow[i]<3)chunk.roadBelow[i]=MISSING_HEIGHT;}
+  const canopyFootprints=new Map<Footprint,boolean>();
   const parentBuildings=new Map<VectorShape['tags'][string],Footprint>();
   const paints=new Map<Footprint,ReturnType<typeof buildingPaint>>();
   for(const shape of shapes)if(shape.type==='area'&&shape.kind==='building'&&
@@ -445,6 +447,20 @@ export async function generateEarthChunk(
     if (!shape || y === undefined || chunk.heights[i] === MISSING_HEIGHT) continue;
     if((chunk.roadBelow?.[i]??MISSING_HEIGHT)!==MISSING_HEIGHT&&(shape.tags.building==='bridge'||shape.tags.building==='roof'))continue;
     const style = buildingStyle(shape.tags);
+    const owner=gradeOwner?.[i];
+    if(owner&&(earthExpresswayMain(owner)||earthExpresswayRamp(owner))&&chunk.deck[i]!==MISSING_HEIGHT){
+      let canopy=canopyFootprints.get(shape);
+      if(canopy===undefined){canopy=earthExpresswayCanopy(shape,shapes);canopyFootprints.set(shape,canopy);}
+      if(canopy){
+        // Keep the mapped roof slab and outside structure, opening only the
+        // road cells. The same base/roof columns feed mesh, collision and peers.
+        chunk.base[i]=Math.min(EARTH_MAX_Y-2,Math.max(y+5,chunk.deck[i]+4));
+        chunk.roof[i]=chunk.base[i]+2;
+        chunk.building[i]=style;
+        chunk.walls[i]=EarthWalls.edge;
+        continue;
+      }
+    }
     const offset=Math.max(0,Math.round(metres(shape.tags.min_height)||0));
     const bottom = Number.isFinite(shape.tags['plateau:ground']) ? Math.round(Number(shape.tags['plateau:ground']))-project.datum : y + offset;
     let real=metricEnvelopes.get(shape);
