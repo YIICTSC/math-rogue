@@ -226,7 +226,6 @@ export async function generateEarthChunk(
   const expressApproaches=gradeAware?earthExpresswayApproaches(shapes):new Map();
   // Make water rasterization independent of feature iteration order.
   const waterLines=shapes.filter(shape=>shape.type==='line'&&shape.kind==='water');
-  const expressFloor=gradeAware?await earthExpresswaySurface(shapes,[left,front,left+EARTH_CHUNK,front+EARTH_CHUNK],foundationAt,roadWidth,roadProbe):undefined;
   const ownersDistance=gradeAware?new Float32Array(CHUNK_CELLS).fill(Infinity):undefined;
   const smoothRoad=gradeAware?new Uint8Array(CHUNK_CELLS):undefined;
   const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
@@ -240,21 +239,46 @@ export async function generateEarthChunk(
   const elevated=(line:GradeLine)=>Number(line.tags.layer)>0||enabled(line.tags.bridge);
   const buried=(line:GradeLine)=>Number(line.tags.layer)<0||enabled(line.tags.tunnel);
   const isExpress=(line:GradeLine)=>earthExpresswayMain(line)||earthExpresswayRamp(line);
-  const crossingCache=new Map<GradeLine, Map<GradeLine,boolean>>();
-  const crosses=(a:GradeLine,b:GradeLine)=>{
-    let row=crossingCache.get(a);
-    if(!row){row=new Map();crossingCache.set(a,row);}
-    const existing=row.get(b);
-    if(existing!==undefined)return existing;
-    const dx=a.b.x-a.a.x,dz=a.b.z-a.a.z,ex=b.b.x-b.a.x,ez=b.b.z-b.a.z;
-    const area=dx*ez-dz*ex,minAngle=Math.hypot(dx,dz)*Math.hypot(ex,ez)*.3;
-    let hit=false;
-    if(Math.abs(area)>minAngle){
-      const x=b.a.x-a.a.x,z=b.a.z-a.a.z;
-      const t=(x*ez-z*ex)/area,u=(x*dz-z*dx)/area;
-      hit=t>=0&&t<=1&&u>=0&&u<=1;
+  // Widen only a local grade probe near a tagged overpass. An added clearance
+  // belongs to the whole deck width, with approaches before and after the cut.
+  const near=(line:GradeLine,pad:number)=>line.bounds[0]<=left+EARTH_CHUNK+pad&&line.bounds[2]>=left-pad&&
+    line.bounds[1]<=front+EARTH_CHUNK+pad&&line.bounds[3]>=front-pad;
+  const vehicular=(line:GradeLine)=>line.kind==='road'&&!['footway','path','cycleway','steps','pedestrian'].includes(earthHighwayKind(line));
+  const mappedRoads=gradeAware?shapes.filter((s):s is GradeLine=>s.type==='line'&&vehicular(s)&&!buried(s)&&near(s,48)):[];
+  const overpasses=mappedRoads.filter(elevated);
+  const pad=overpasses.length?48:0;
+  const expressFloor=gradeAware?await earthExpresswaySurface(shapes,[left-pad,front-pad,left+EARTH_CHUNK+pad,front+EARTH_CHUNK+pad],foundationAt,roadWidth,roadProbe):undefined;
+  type RoadCrossing={point:EarthPoint;half:number;lower:GradeLine;height:number};
+  const clearances=new Map<GradeLine,RoadCrossing[]>();
+  if(overpasses.length)await Promise.all(overpasses.map(async upper=>{
+    const dx=upper.b.x-upper.a.x,dz=upper.b.z-upper.a.z,length=Math.hypot(dx,dz);
+    const rows=await Promise.all(mappedRoads.map(async lower=>{
+      if(elevated(lower)||!isExpress(lower)&&!isExpress(upper)||
+         [lower.a,lower.b].some(p=>sameEndpoint(p,upper.a)||sameEndpoint(p,upper.b)))return;
+      const ex=lower.b.x-lower.a.x,ez=lower.b.z-lower.a.z,area=dx*ez-dz*ex,len=Math.hypot(ex,ez);
+      if(Math.abs(area)<=.3*length*len)return;
+      const x=lower.a.x-upper.a.x,z=lower.a.z-upper.a.z,t=(x*ez-z*ex)/area,u=(x*dz-z*dx)/area;
+      if(t<0||t>1||u<0||u>1)return;
+      const point={x:upper.a.x+t*dx,z:upper.a.z+t*dz};
+      if(point.x<left-pad||point.x>left+EARTH_CHUNK+pad||point.z<front-pad||point.z>front+EARTH_CHUNK+pad)return;
+      const ground=expressFloor?.(lower,point.x,point.z)??await foundationAt(point);
+      if(ground===undefined||ground===MISSING_HEIGHT)return;
+      const sin=Math.abs(area)/(length*len),cos=Math.abs(dx*ex+dz*ez)/(length*len);
+      return {point,lower,height:Math.round(ground)+4,half:((roadWidth(lower)+cos*roadWidth(upper))/2+1)/sin};
+    }));
+    const good=rows.filter((r):r is RoadCrossing=>r!==undefined);
+    if(good.length)clearances.set(upper,good);
+  }));
+  const projectedClearance=(line:GradeLine,x:number,z:number)=>{
+    let height=EARTH_MIN_Y;
+    const rows=clearances.get(line);
+    if(rows)for(const row of rows){
+      const dx=line.b.x-line.a.x,dz=line.b.z-line.a.z;
+      const along=Math.abs(((x-row.point.x)*dx+(z-row.point.z)*dz)/Math.hypot(dx,dz));
+      const target=row.height-Math.ceil(Math.max(0,along-row.half)*.22);
+      height=Math.max(height,target);
     }
-    row.set(b,hit);return hit;
+    return height;
   };
 
   for (const shape of [...waterLines,...shapes.filter(shape=>shape.type!=='line'||shape.kind!=='water')]) {
@@ -293,6 +317,7 @@ export async function generateEarthChunk(
         const waterFloor=chunk.water[i]!==MISSING_HEIGHT?chunk.water[i]+3:EARTH_MIN_Y;
         let deck=Math.min(EARTH_MAX_Y,tunnel?bed-Math.max(5,-layer*5):
           profile===undefined?bed+above:Math.max(waterFloor,gradeBase+above));
+        if(!tunnel&&bridge&&chunk.water[i]===MISSING_HEIGHT)deck=Math.min(EARTH_MAX_Y,Math.max(deck,projectedClearance(shape,x+.5,z+.5)));
         const was=chunk.deck[i];
         const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
         // Preserve a real mapped lower road; never invent a street under an empty span.
@@ -306,13 +331,14 @@ export async function generateEarthChunk(
         // parallel, untagged, tunnel, or same-node merging geometry.
         if(gradeAware&&owner?.kind==='road'&&lowerRoad&&!connected&&!foot&&!rail&&
            (isExpress(shape)||isExpress(owner))&&!tunnel&&!buried(owner)&&elevated(owner)!==bridge&&
-           was!==MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT&&crosses(shape,owner)){
+           was!==MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT&&
+           (bridge?clearances.get(shape)?.some(r=>r.lower===owner):clearances.get(owner)?.some(r=>r.lower===shape))){
           if(bridge){
-            const upper=Math.min(EARTH_MAX_Y,Math.max(deck,was+4));
+            const upper=Math.min(EARTH_MAX_Y,Math.max(deck,was+3));
             if(upper>=was+3)storeBelow(i,was);
             deck=upper;
           }else{
-            const upper=Math.min(EARTH_MAX_Y,Math.max(was,deck+4));
+            const upper=Math.min(EARTH_MAX_Y,Math.max(was,deck+3));
             if(upper>=deck+3)storeBelow(i,deck);
             chunk.deck[i]=upper;
             continue;

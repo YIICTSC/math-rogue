@@ -111,6 +111,11 @@ try{
   for(let n=0;n<14;n++){
    const move=drive.earthRoadDriveStep(w,at,1,0);assert(move.ok,JSON.stringify({at,move}));at=move.point;
   }
+  const start=runtime.earthColumn(w,13,0);
+  at={x:13.5,y:start.chunk.deck[start.index],z:.5};
+  for(let n=0;n<15;n++){
+   const move=drive.earthRoadDriveStep(w,at,0,1);assert(move.ok,JSON.stringify({above:true,at,move}));at=move.point;
+  }
  }
  console.log('PASS mapped low-clearance bridge preserves lower motorway and actual vehicle collision, both source orders');
  console.log('PASS thin transverse canopy keeps roof and physical road opening, ordinary building remains blocked');
