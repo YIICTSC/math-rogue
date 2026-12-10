@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/mini-games/gakuro-island/IslandFossilPreview.tsx'
       - 'src/mini-games/gakuro-island/islandMuseum3d.ts'
+      - 'src/mini-games/gakuro-island/island.css'
+      - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'scripts/fixtures/island-specimen-framing.tsx'
       - 'scripts/test-gakuro-island-specimen-framing-browser.mjs'
       - 'scripts/test-gakuro-island-museum-culling-browser.mjs'
@@ -19,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [framing, normal, low, fallback]
+        profile: [framing, normal, low, fallback, touch]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -45,7 +47,9 @@ jobs:
         run: |
           QA_OUTPUT="$RUNNER_TEMP/museum-framing" node scripts/test-gakuro-island-specimen-framing-browser.mjs
           QA_OUTPUT="$RUNNER_TEMP/museum-fossils" node scripts/test-gakuro-island-fossils-wave6-browser.mjs
-      - if: matrix.profile != 'framing'
+      - if: matrix.profile == 'touch'
+        run: QA_OUTPUT="$RUNNER_TEMP/island-touch-safe" node scripts/test-gakuro-island-touch-orientation-browser.mjs
+      - if: matrix.profile != 'framing' && matrix.profile != 'touch'
         env:
           MUSEUM_CULL_PROFILE: ${{ matrix.profile }}
         run: QA_OUTPUT="$RUNNER_TEMP/museum-culling" node scripts/test-gakuro-island-museum-culling-browser.mjs
@@ -57,4 +61,5 @@ jobs:
             ${{ runner.temp }}/museum-framing/*.png
             ${{ runner.temp }}/museum-fossils/*.png
             ${{ runner.temp }}/museum-culling/*.json
+            ${{ runner.temp }}/island-touch-safe/*.png
           if-no-files-found: ignore

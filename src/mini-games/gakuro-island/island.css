@@ -229,7 +229,11 @@
  position:fixed;left:var(--safe-x);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;pointer-events:none;opacity:.82;
 }
 .gakuro-island .island-stick.island-stick-floating[data-active=true]{
- left:var(--island-stick-x);top:var(--island-stick-y);bottom:auto;transform:translate(-50%,-50%);opacity:1;
+ /* Clamp only the painted circle. The held finger remains the movement origin. */
+ --island-stick-radius:calc(var(--island-floating-size) / 2);
+ left:clamp(calc(var(--safe-x) + var(--island-stick-radius)),var(--island-stick-x),calc(100dvw - max(10px,env(safe-area-inset-right)) - var(--island-stick-radius)));
+ top:clamp(calc(var(--safe-y) + var(--island-stick-radius)),var(--island-stick-y),calc(100dvh - max(10px,env(safe-area-inset-bottom)) - var(--island-stick-radius)));
+ bottom:auto;transform:translate(-50%,-50%);opacity:1;
 }
 .gakuro-island .island-stick.island-stick-floating[aria-disabled=true]{opacity:.35}
 .gakuro-island .island-museum-floor:has(.island-stick-floating) .island-museum-direction{margin-inline-start:auto;}
