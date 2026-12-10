@@ -15,6 +15,12 @@ const wardrobe:Record<IslandGarmentLook,Garment>={
  schoolTie:{coat:'#e7e8ed',lining:'#dee1e6',lapel:'#293e6d',bottom:'#333c58',long:.015,spread:1.02,style:4},
  mageMantle:{coat:'#685195',lining:'#3d2e68',lapel:'#f4d183',bottom:'#352746',long:.20,spread:1.14,style:5},
  cityRaincoat:{coat:'#e0a62e',lining:'#b77c24',lapel:'#f3db97',bottom:'#444042',long:.43,spread:1.13,style:6},
+ keeperPeacoat:{coat:'#263d5c',lining:'#172d46',lapel:'#eed196',bottom:'#293746',long:.26,spread:1.10,style:7},
+ greenhouseSmock:{coat:'#387a65',lining:'#285d4e',lapel:'#f3dda6',bottom:'#464a36',long:.02,spread:1,style:8},
+ tramUniform:{coat:'#723f51',lining:'#3c354b',lapel:'#f5d99b',bottom:'#443a4a',long:.07,spread:1.03,style:9},
+ rangerAnorak:{coat:'#a36039',lining:'#68462f',lapel:'#f4deaf',bottom:'#584c3e',long:.14,spread:1.13,style:10},
+ planetariumTunic:{coat:'#41396f',lining:'#7a689b',lapel:'#b9dded',bottom:'#2d2946',long:.10,spread:1.04,style:11},
+
 };
 const source=new WeakMap<T.BufferGeometry,number[]>();
 const garments=new WeakMap<T.SkinnedMesh,{look:IslandGarmentLook,mesh:T.SkinnedMesh,pattern?:string,mark?:T.SkinnedMesh}>();
@@ -65,7 +71,7 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
   const b=box('sleeves',j),size=b.getSize(new T.Vector3()),at=b.getCenter(new T.Vector3());
   if(b.isEmpty())continue;
   const bone=mesh.skeleton.bones[j]?.name.toLowerCase()??'', lower=bone.includes('forearm');
-  const broad=theme.style===0||theme.style===6, light=theme.style===1||theme.style===2||theme.style===3;
+  const broad=[0,6,7,10].includes(theme.style), light=[1,2,3,8].includes(theme.style);
   const c=light?theme.lining:theme.coat;
   block(size.x*(broad?1.15:1.02),size.y*1.027,size.z*(broad?1.29:1.015),at.x,at.y,at.z,c,j);
   if(lower&&broad)block(size.x*1.16,size.y*.22,size.z*1.32,at.x,b.min.y+size.y*.14,at.z,theme.lapel,j);
@@ -108,6 +114,48 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
    stripe(0,.04,.065,.87,theme.lining);
    stripe(-.22,-.15,.25,.09,theme.lapel,.22);stripe(.22,-.15,.25,.09,theme.lapel,-.22);
    for(const side of [-1,1])stripe(side*.202,.34,.21,.22,theme.lining,side*.27);
+   break;
+  case 7:
+   // A broad double-breasted sea coat, with two rows of real metal buttons.
+   for(const side of [-1,1]){
+    stripe(side*.17,.24,.21,.49,theme.lining,side*.34,D*.075);
+    for(const dy of [-.30,-.12,.06])stripe(side*.118,dy,.055,.069,theme.lapel,Math.PI/4);
+    stripe(side*.33,-.21,.19,.05,theme.lapel,side*.15);
+   }
+   break;
+  case 8:
+   // Swallow-tail smock: two separate pelvis-bound panels, in contrast to a single hem.
+   for(const side of [-1,1])block(W*.35,H*.31,D*1.04,x+side*W*.31,torso.min.y-H*.115,z,theme.coat,pelvis,side*.10);
+   stripe(.19,.04,.35,.32,theme.lining,0,D*.10);
+   stripe(.19,.19,.36,.063,theme.lapel,0,D*.14);
+   stripe(.23,.15,.06,.30,'#ba7659',-.23);
+   stripe(.27,.26,.09,.078,'#a3bb70',-.52);
+   break;
+  case 9:
+   // Structured standing collar, asymmetric ticket pocket and rank tabs.
+   stripe(0,.384,.75,.15,theme.lining,0,D*.11);
+   for(const side of [-1,1])stripe(side*.31,.293,.16,.055,theme.lapel);
+   stripe(-.22,.007,.37,.13,theme.lapel);
+   stripe(.22,-.241,.26,.23,theme.lining,0,D*.08);
+   for(const t of [-.035,.035])stripe(.22,-.241+t,.15,.024,theme.lapel,-.27,D*.13);
+   break;
+  case 10:
+   // Folded hood stays low on the back, outside the head and hair anchors.
+   block(W*.62,H*.37,D*.23,x,y+H*.22,torso.min.z-D*.115,theme.lining);
+   stripe(0,.359,.53,.13,theme.lining,0,D*.06);
+   for(const side of [-1,1])stripe(side*.11,.23,.038,.27,theme.lapel,side*.13);
+   stripe(0,-.241,.76,.26,theme.lining,0,D*.14);
+   stripe(-.16,-.211,.28,.18,theme.lapel,.16,D*.20);
+   stripe(-.17,-.22,.17,.035,'#799162',-.42,D*.26);
+   break;
+  case 11:
+   // Three faceted star studs and a diagonal sash on a high-low tunic.
+   block(W*.38,H*.28,D*1.055,x-W*.27,torso.min.y-H*.11,z,theme.coat,pelvis,.13);
+   stripe(0,.028,.87,.21,theme.lining,.46,D*.06);
+   stripe(-.29,.27,.10,.10,theme.lapel,Math.PI/4);
+   stripe(.02,.105,.066,.073,'#f8ca77',Math.PI/4,D*.13);
+   stripe(.31,-.055,.10,.115,theme.lapel,Math.PI/4,D*.14);
+   stripe(-.13,-.37,.62,.045,theme.lapel,.23);
  }
  // Independently skinned trousers and shoes already authored to this particular body.
  const n=g.getAttribute('normal');

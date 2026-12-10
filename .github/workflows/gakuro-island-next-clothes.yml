@@ -1,0 +1,46 @@
+name: Gakuro Island authored clothing batch
+on:
+  push:
+    branches: ['codex/gakuro-island-catalog-clothes-next']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  outfits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/sports-wardrobe
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-clothes.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise every rig and the Island shop
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/island-clothes-next
+          ISLAND_GARMENT_ROSTER: '1'
+          ISLANDCRAFT_LOOK_PROOF: '1'
+        run: |
+          node scripts/test-gakuro-island-garment-browser.mjs
+          node scripts/test-gakuro-island-clothes-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-authored-clothing-proof
+          path: ${{ runner.temp }}/island-clothes-next/*.png
+          if-no-files-found: ignore
