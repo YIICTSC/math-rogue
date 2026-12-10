@@ -107,7 +107,8 @@ export function IslandHomeView({room,furniture,position,avatar='islander',owner,
     el.dataset.homeDesignSurfaces=Object.keys(props.designs??{}).join(',');
    }
    if(previous!==furniture){
-    clearServings();live.clear();clearTimeout(resetMotion);hero.dispose();previous=furniture;
+    // Furniture rebuilds must not dispose the independently mounted protagonist.
+    clearServings();live.clear();previous=furniture;
     let deskStatus='none',bedStatus='none',benchStatus='none';
     const displayedMeals:string[]=[],festivalModels:string[]=[],indoorModels:string[]=[];
     for(const f of furniture){

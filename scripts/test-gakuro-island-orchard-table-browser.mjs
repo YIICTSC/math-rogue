@@ -151,7 +151,9 @@ try{
     assert.equal(await dining.count(),0);
     await walkForward(home,'data-island-home-pose',3,5);await dining.waitFor();
    }
+   const renderedHero=home.locator('[data-island-home-renderer=webgl][data-island-home-avatar='+hero+'][data-island-home-avatar-render=model] canvas');
    await sit();
+   if(!touch)await renderedHero.waitFor();
    assert.equal(await ctl('choice').inputValue(),dish);
    await act(ctl('increase'));await act(ctl('increase'));assert.equal(await ctl('quantity').textContent(),'3');
    if(!touch){
@@ -166,10 +168,11 @@ try{
    await act(ctl('plate'));await home.locator('[data-home-dining-servings="3"]').waitFor();
    const plated=await save();assert.equal(plated.inventory[dish],0);assert.equal(plated.energy,cooked.energy);
    assert.deepEqual(plated.homeFurnishings[0].meal,{dish,servings:3});
-   if(!touch)await home.locator('[data-island-home-avatar='+hero+'][data-island-home-avatar-render=model]').waitFor();
+   if(!touch)await renderedHero.waitFor();
    await dining.scrollIntoViewIfNeeded();await shot('orchard-compote-table');
    await act(ctl('eat'));await act(ctl('cancel'));assert.equal((await save()).homeFurnishings[0].meal.servings,3);
    await act(ctl('eat'));await act(ctl('confirm'));await home.locator('[data-home-dining-servings="2"]').waitFor();
+   if(!touch)await renderedHero.waitFor();
    const eaten=await save();assert.equal(eaten.energy,cooked.energy+2);assert.equal(eaten.coins,fixture.coins);
    await act(page.locator('[data-island-interior=home] > header > button').last());
    await resume(true);await sit();await home.locator('[data-home-dining-servings="2"]').waitFor();
