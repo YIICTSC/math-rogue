@@ -15,6 +15,7 @@ QA_OUTPUT=/tmp/island-soak-long ISLAND_SOAK_SECONDS=1800 ISLAND_SOAK_WINDOW_MS=2
   node scripts/audit-gakuro-island-session.mjs
 ```
 
+- `ISLAND_SOAK_ENTRY=direct` で島コンポーネントから開始する（既定 `selector` はミニゲーム選択画面から）。どちらも実際の問題選択・案内所・果樹園を使う。ソースのみの疎チェックアウトでも React の自動 JSX 変換を使う。
 - `ISLAND_SOAK_PROFILES=normal` または `low` で一方だけ。既定は `normal,low`。
 - `ISLAND_SOAK_SOFTWARE_GPU=0` で SwiftShader の強制を外す。実際に使われたGPU／端末は別途記録する。
 - `CHROMIUM_PATH` に既存の Chromium を指定可。 `ISLAND_SOAK_SCREENSHOT=1` は各画質の初回果樹園を撮影する（撮影コストにより、純粋計測には付けない）。
@@ -24,4 +25,4 @@ QA_OUTPUT=/tmp/island-soak-long ISLAND_SOAK_SECONDS=1800 ISLAND_SOAK_WINDOW_MS=2
 
 出力 `island-session-audit.json` は、各場面の foreground `requestAnimationFrame` 間隔（各サンプル窓および全窓の p50/p95/p99、33.3ms 超過数、最大値）、周回数、入口操作の時間と同一オリジンのリソース転送サイズ、CDP の JavaScript ヒープ・ DOM ノード・リスナーを記録する。各周同じ屋外での測定値を比較し、増え続ける傾向がないかを見る。GC のタイミングで値は下がり得る。GPU メモリや OS のピーク RAM、描画の VSync・フレーム提示時間、ユーザー操作の応答時間を直接測ってはいない。入口の値は、ローカルViteとテスト準備後に行うクリック開始からの値であり、本番バンドルのコールド起動量・速度とは異なる。
 
-FAIL は実導線、WebGL の片付け、保存／再開、ページ例外、実測値の欠損で判定する。性能値は記録のみ。CI の共有負荷やソフトウェア WebGL の値に、学校タブレット 30 FPS・PC 60 FPS の合否を設定しない。PWA・オフライン、博物館／自宅の長時間反復、実機／タッチの体感はこの検査では未確認。
+FAIL 時は最初に失敗した行程、可視テキスト、ページ例外と通信・コンソールのエラーを JSON に追加し、可能なら `failure-<画質>.png` も保存する。FAIL は実導線、WebGL の片付け、保存／再開、ページ例外、実測値の欠損で判定する。性能値は記録のみ。CI の共有負荷やソフトウェア WebGL の値に、学校タブレット 30 FPS・PC 60 FPS の合否を設定しない。PWA・オフライン、博物館／自宅の長時間反復、実機／タッチの体感はこの検査では未確認。

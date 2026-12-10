@@ -20,13 +20,15 @@ const pageTimeout = option('ISLAND_SOAK_TIMEOUT_MS', 45000, 5000, 120000);
 const profiles = (process.env.ISLAND_SOAK_PROFILES || 'normal,low').split(',');
 assert(profiles.length && profiles.every(p => p === 'normal' || p === 'low') &&
   new Set(profiles).size === profiles.length, 'ISLAND_SOAK_PROFILES accepts normal,low');
+const entry = process.env.ISLAND_SOAK_ENTRY || 'selector';
+assert(entry==='direct'||entry==='selector','ISLAND_SOAK_ENTRY accepts direct or selector');
 const software = process.env.ISLAND_SOAK_SOFTWARE_GPU !== '0';
 const output = process.env.QA_OUTPUT || await mkdtemp(join(tmpdir(), 'island-session-audit-'));
 await mkdir(output, {recursive:true});
 const key = 'gakuro-island-save-v1', now = new Date(2026, 11, 5, 11).valueOf();
 const rnd = n => Math.round(n * 100) / 100;
 const report = {
-  source: 'local Vite game entry fixture and synthetic save; no production data',
+  source: 'local Vite '+entry+' fixture and synthetic save; no production data',
   gpu: software ? 'Chromium SwiftShader' : 'Chromium default GPU selection (not validated hardware)',
   secondsPerProfile: seconds, windowMs, profiles: [], errors: [],
 };
@@ -53,6 +55,9 @@ async function runProfile(browser, url, quality) {
     cycles:0, launch:null, windows:[], memory:[], gpuChecks:0, blockedOrigins:[],
   };
   report.profiles.push(profile);
+  let page, step = 'prepare browser context';
+  const errors = [], dialogs = [], consoleErrors = [], responses = [];
+  const keep = (items,event) => { if(items.length>=32) items.shift(); items.push(event); };
   try {
     await context.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
@@ -65,14 +70,27 @@ async function runProfile(browser, url, quality) {
         return gl;
       };
     });
-    const page = await context.newPage(), errors = [], dialogs = [];
+    page = await context.newPage();
     page.setDefaultTimeout(pageTimeout);
-    page.on('pageerror', e => errors.push(e.message));
+    page.on('pageerror', e => keep(errors,e.stack || e.message));
+    page.on('console', e => { if (e.type()==='error') keep(consoleErrors,e.text().slice(0,800)); });
+    page.on('response', res => {
+      if (res.status()>=400 && ['document','script','stylesheet','fetch','xhr'].includes(res.request().resourceType())) {
+        keep(responses,{status:res.status(),path:new URL(res.url()).pathname});
+      }
+    });
+    page.on('requestfailed', req => {
+      if (req.resourceType()==='script' && new URL(req.url()).origin===origin) {
+        keep(responses,{failure:req.failure()?.errorText || 'unknown',path:new URL(req.url()).pathname});
+      }
+    });
     page.on('crash', () => errors.push('renderer crashed'));
     page.on('dialog', async d => { dialogs.push(d.message()); await d.dismiss(); });
     const cdp = await context.newCDPSession(page);
     await page.clock.setFixedTime(now);
+    step = 'open local '+entry+' fixture';
     await page.goto(url+'?lang=ja', { waitUntil:'domcontentloaded' });
+    step = 'seed isolated save';
     const initial = await page.evaluate(async ({now,key,quality}) => {
       const engine = await import('/src/mini-games/gakuro-island/engine.ts');
       const state = engine.createIsland({seed:'ribbon-river',name:'試験の島',playerName:'ミナト',mode:'real'}, now);
@@ -118,16 +136,24 @@ async function runProfile(browser, url, quality) {
       }, key);
     }
     async function planFromPicker() {
+      step = 'open island problem picker';
       const picker = page.locator('[data-island-problem-entry]');
+      await picker.waitFor();
+      step = 'choose calculation subject';
       await activate(picker.getByRole('button',{name:'計算',exact:true}));
+      step = 'choose Grade 1 addition';
       await activate(picker.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first());
       await activate(picker.getByRole('button',{name:/この条件で開始/}));
     }
     async function realFieldEntry(withPicker) {
-      if (withPicker) {
-        await activate(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+      if(withPicker) {
+        if(entry==='selector') {
+          step = 'open Island from mini-game selector';
+          await activate(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+        }
         await planFromPicker();
       }
+      step = 'continue saved island';
       await activate(page.getByRole('button',{name:/つづきから/}));
       await page.locator('[data-island-phase=field]').waitFor();
       return hold(field);
@@ -184,11 +210,14 @@ async function runProfile(browser, url, quality) {
     await memory(0,'loaded');
     do {
       const n = ++profile.cycles;
+      step = 'cycle '+n+': outdoor field';
       await sample('field', n);
+      step = 'cycle '+n+': guide hall';
       await activate(button('工作台を開く'));
       const guide = await hold(stage);
       await sample('guideHall', n);
       await activate(hall.locator('[data-island-service=life]').filter({visible:true}));
+      step = 'cycle '+n+': orchard';
       await activate(hall.locator('[data-island-open-orchard]'));
       await release(guide,'guide hall to orchard');
       const orchardContext = await hold(grow);
@@ -196,6 +225,7 @@ async function runProfile(browser, url, quality) {
       if (n===1 && process.env.ISLAND_SOAK_SCREENSHOT==='1') {
         await page.screenshot({path:join(output,'orchard-'+quality+'.png'),timeout:pageTimeout});
       }
+      step = 'cycle '+n+': return via guide hall';
       await activate(orchard.locator('[data-orchard-leave]'));
       await release(orchardContext,'orchard to guide hall');
       const newGuide = await hold(stage);
@@ -235,6 +265,13 @@ async function runProfile(browser, url, quality) {
     profile.pass = true;
     console.log('PASS', quality, profile.cycles, 'cycles', JSON.stringify(profile.scenes),
       'heap trend bytes',profile.returnedToFieldDelta.usedJSBytes,'WebGL checks',profile.gpuChecks);
+  } catch (err) {
+    const visibleText = await page?.locator('body').innerText({timeout:2500}).then(t=>t.trim().slice(0,2000),()=>null);
+    const filename = 'failure-'+quality+'.png';
+    const screenshot = await page?.screenshot({path:join(output,filename),timeout:4000}).then(()=>filename,()=>null);
+    profile.failure = {step,visibleText,errors,dialogs,consoleErrors,responses,screenshot};
+    console.error('DIAGNOSTIC',quality,JSON.stringify(profile.failure));
+    throw err;
   } finally {
     profile.blockedOrigins = [...blocked].sort();
     await context.close();
@@ -245,13 +282,14 @@ let vite,browser;
 try {
   vite = await createServer({
     configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+    esbuild:{jsx:'automatic'},
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
     plugins:[{name:'island-session-audit',configureServer(server) {
       server.middlewares.use('/island-test', async (_req,res) => {
         res.setHeader('Content-Type','text/html');
         res.end(await server.transformIndexHtml('/island-test',
-          '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+          '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/'+(entry==='direct'?'gakuro-island-field-tools':'gakuro-island')+'.tsx"></script>'));
       });
     }}],
   });
