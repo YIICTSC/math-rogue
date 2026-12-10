@@ -92,6 +92,27 @@ try{
   }
   assert(!drive.earthRoadParkingPoint(w,{x:28.5,y:5,z:7.5}),'not a canopy: an ordinary mapped building remains solid');
  }
+ // Preserve the actual lower road when independent raster estimates
+ // reduce a positively tagged, crossing bridge to less than car clearance.
+ const over=line(97,[13.5,-6],[13.5,20],{highway:'busway',bridge:'yes',width:3});
+ const lower=line(98,[-6,7.5],[27,7.5],{highway:'motorway',width:8});
+ for(const order of [[over,lower],[lower,over]]){
+  const p=project,w=worldApi.createEarthWorld(p),store=new runtime.EarthChunks(p);runtime.attachEarthChunks(w,store);
+  const terr=(x)=>x>=12&&x<=14?3:5;
+  for(let cx=0;cx<=1;cx++){
+   const d={heights:Int16Array.from({length:256},(_,i)=>terr(cx*16+i%16)),sources:new Uint8Array(256).fill(1),failures:0};
+   store.put(await chunk.generateEarthChunk(p,cx,0,d,order,'ready',async({x})=>terr(Math.floor(x))));
+  }
+  const c=runtime.earthColumn(w,13,7);
+  assert.equal(c.chunk.roadBelow[c.index],5);
+  assert(c.chunk.deck[c.index]>=9);
+  assert(voxel.bodyClear(w,13,7,5,7));
+  let at={x:8.5,y:5,z:7.5};
+  for(let n=0;n<14;n++){
+   const move=drive.earthRoadDriveStep(w,at,1,0);assert(move.ok,JSON.stringify({at,move}));at=move.point;
+  }
+ }
+ console.log('PASS mapped low-clearance bridge preserves lower motorway and actual vehicle collision, both source orders');
  console.log('PASS thin transverse canopy keeps roof and physical road opening, ordinary building remains blocked');
  console.log('PASS continuous compound terrain step/layer joint with one elevation batch per chunk');
  console.log('PASS DEM peak/trench suppression, deck gradient across chunk/way seams, both drive directions and retained underpass');

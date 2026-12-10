@@ -235,6 +235,27 @@ export async function generateEarthChunk(
   // They are one roadway, not independent upper and lower traffic lanes.
   const gradeOwner=gradeAware?(roadOwner??new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS)):undefined;
   const sameEndpoint=(a:EarthPoint,b:EarthPoint)=>Math.abs(a.x-b.x)<.05&&Math.abs(a.z-b.z)<.05;
+  type GradeLine=Extract<VectorShape,{type:'line'}>;
+  const enabled=(v:unknown)=>v!==undefined&&!['','false','no','0'].includes(String(v).toLowerCase());
+  const elevated=(line:GradeLine)=>Number(line.tags.layer)>0||enabled(line.tags.bridge);
+  const buried=(line:GradeLine)=>Number(line.tags.layer)<0||enabled(line.tags.tunnel);
+  const isExpress=(line:GradeLine)=>earthExpresswayMain(line)||earthExpresswayRamp(line);
+  const crossingCache=new Map<GradeLine, Map<GradeLine,boolean>>();
+  const crosses=(a:GradeLine,b:GradeLine)=>{
+    let row=crossingCache.get(a);
+    if(!row){row=new Map();crossingCache.set(a,row);}
+    const existing=row.get(b);
+    if(existing!==undefined)return existing;
+    const dx=a.b.x-a.a.x,dz=a.b.z-a.a.z,ex=b.b.x-b.a.x,ez=b.b.z-b.a.z;
+    const area=dx*ez-dz*ex,minAngle=Math.hypot(dx,dz)*Math.hypot(ex,ez)*.3;
+    let hit=false;
+    if(Math.abs(area)>minAngle){
+      const x=b.a.x-a.a.x,z=b.a.z-a.a.z;
+      const t=(x*ez-z*ex)/area,u=(x*dz-z*dx)/area;
+      hit=t>=0&&t<=1&&u>=0&&u<=1;
+    }
+    row.set(b,hit);return hit;
+  };
 
   for (const shape of [...waterLines,...shapes.filter(shape=>shape.type!=='line'||shape.kind!=='water')]) {
     if (shape.type !== 'line') continue;
@@ -260,10 +281,9 @@ export async function generateEarthChunk(
         const foot = ['footway','path','cycleway','steps'].includes(String(shape.tags.highway));
         if (project.quality === 'light' && !rail && !['motorway','trunk','primary','secondary','tertiary','residential','unclassified','living_street','service'].includes(earthHighwayKind(shape))) continue;
         const priority = rail ? 4 : foot ? 1 : continuousDecks.has(shape)?3:2;
-        const enable=(v:unknown)=>v!==undefined&&!['','false','no','0'].includes(String(v).toLowerCase());
         const layer = Math.max(-4, Math.min(12, Number(shape.tags.layer) || 0));
-        const bridge = layer > 0 || enable(shape.tags.bridge);
-        const tunnel = layer < 0 || enable(shape.tags.tunnel);
+        const bridge = elevated(shape);
+        const tunnel = buried(shape);
         const ground = chunk.heights[i];
         const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
         const raise=ramp?earthInterchangeRise(shape,ramp,x+.5,z+.5):express?(Math.max(earthExpresswayRise(shape),earthExpresswayApproachRise(shape,expressApproach,x+.5,z+.5))):0;
@@ -271,17 +291,33 @@ export async function generateEarthChunk(
         const gradeBase=profile===undefined?bed:Math.round(profile);
         const above=ramp?raise:bridge?Math.max(3,layer*4,raise):raise;
         const waterFloor=chunk.water[i]!==MISSING_HEIGHT?chunk.water[i]+3:EARTH_MIN_Y;
-        const deck=Math.min(EARTH_MAX_Y,tunnel?bed-Math.max(5,-layer*5):
+        let deck=Math.min(EARTH_MAX_Y,tunnel?bed-Math.max(5,-layer*5):
           profile===undefined?bed+above:Math.max(waterFloor,gradeBase+above));
         const was=chunk.deck[i];
         const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
         // Preserve a real mapped lower road; never invent a street under an empty span.
         const owner=gradeOwner?.[i];
         const connected=owner?.kind==='road'&&[shape.a,shape.b].some(a=>sameEndpoint(a,owner.a)||sameEndpoint(a,owner.b));
-        const isExpress=(line:Extract<VectorShape,{type:'line'}>)=>earthExpresswayMain(line)||earthExpresswayRamp(line);
         const sameExpress=connected&&owner&&isExpress(shape)&&isExpress(owner);
         if(sameExpress&&ownersDistance&&distance>ownersDistance[i]+.001)continue;
-        if(gradeAware&&!connected&&!foot&&!rail&&(deck>=ground||bridge||profile!==undefined)&&was!==MISSING_HEIGHT&&(was>=ground||!!smoothRoad?.[i])&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
+        // Trust explicit bridge tagging at a real crossing. Smoothed expressway
+        // grades and raw DEM on the upper road otherwise reduce true headroom
+        // to 1–2 cells (or invert deck order). No clearance for adjacent,
+        // parallel, untagged, tunnel, or same-node merging geometry.
+        if(gradeAware&&owner?.kind==='road'&&lowerRoad&&!connected&&!foot&&!rail&&
+           (isExpress(shape)||isExpress(owner))&&!tunnel&&!buried(owner)&&elevated(owner)!==bridge&&
+           was!==MISSING_HEIGHT&&chunk.water[i]===MISSING_HEIGHT&&crosses(shape,owner)){
+          if(bridge){
+            const upper=Math.min(EARTH_MAX_Y,Math.max(deck,was+4));
+            if(upper>=was+3)storeBelow(i,was);
+            deck=upper;
+          }else{
+            const upper=Math.min(EARTH_MAX_Y,Math.max(was,deck+4));
+            if(upper>=deck+3)storeBelow(i,deck);
+            chunk.deck[i]=upper;
+            continue;
+          }
+        }else if(gradeAware&&!connected&&!foot&&!rail&&(deck>=ground||bridge||profile!==undefined)&&was!==MISSING_HEIGHT&&(was>=ground||!!smoothRoad?.[i])&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
           if(deck<was){storeBelow(i,deck);continue;}
           if(lowerRoad){storeBelow(i,was);}
         }else if (priority < priorities[i]) continue;
@@ -299,14 +335,15 @@ export async function generateEarthChunk(
     }
   }
   if(smoothRoad)for(let i=0;i<CHUNK_CELLS;i++){
-    if(!smoothRoad[i]||chunk.track[i]||coastID[i]||chunk.water[i]!==MISSING_HEIGHT)continue;
+    if(chunk.track[i]||coastID[i]||chunk.water[i]!==MISSING_HEIGHT)continue;
     const lower=chunk.roadBelow?.[i]??MISSING_HEIGHT;
+    if(!smoothRoad[i]&&lower===MISSING_HEIGHT)continue;
     // An ordinary expressway has a cut/fill, not a false tunnel when the
     // raster momentarily rises above the surveyed road corridor. Underpasses
     // retain their actual lower floor and 3 blocks of free headroom.
     if(lower!==MISSING_HEIGHT&&chunk.deck[i]-lower>=3)chunk.heights[i]=Math.min(lower,chunk.heights[i]);
     else if(smoothRoad[i]===1)chunk.heights[i]=chunk.deck[i];
-    else chunk.heights[i]=Math.min(chunk.heights[i],chunk.deck[i]-1);
+    else if(smoothRoad[i]===2)chunk.heights[i]=Math.min(chunk.heights[i],chunk.deck[i]-1);
   }
   if (roadOwner) {
     type Line = Extract<VectorShape,{type:'line'}>;
