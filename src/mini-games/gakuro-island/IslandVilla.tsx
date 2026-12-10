@@ -12,7 +12,7 @@ import './islandHome.css';
 import './islandVilla.css';
 
 const directions:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-export function IslandVilla({identity,avatar,owner,lang,lowQuality,onBack}:{identity:VillaIdentity;owner?:IndoorAppearanceOwner;avatar?:import("./islandHeroes").IslandAvatar;lang:0|1|2;lowQuality:boolean;onBack:()=>void}){
+export function IslandVilla({identity,avatar,owner,lang,lowQuality,allowAmbience,onBack}:{identity:VillaIdentity;owner?:IndoorAppearanceOwner;avatar?:import("./islandHeroes").IslandAvatar;lang:0|1|2;lowQuality:boolean;allowAmbience:boolean;onBack:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const [saved,setSaved]=useState(()=>{
   try{return {...loadIslandVilla(localStorage,identity),unavailable:false};}
@@ -67,7 +67,7 @@ export function IslandVilla({identity,avatar,owner,lang,lowQuality,onBack}:{iden
   }catch{/* Old/unavailable storage never opens a room marked only in memory. */}
   setNotice(L('別荘の状態が変わりました。開き直してください。','The villa changed. Reopen it to visit the garden.','べっそうの ようすが かわったよ。ひらきなおしてね。'));
  };
- if(studio)return <IslandDesignStudio identity={identity} avatar={avatar} owner={owner} lang={lang} lowQuality={lowQuality} onBack={()=>setStudio(false)}/>;
+ if(studio)return <IslandDesignStudio allowAmbience={allowAmbience} identity={identity} avatar={avatar} owner={owner} lang={lang} lowQuality={lowQuality} onBack={()=>setStudio(false)}/>;
  if(garden&&readonly)return <IslandVillaGarden lang={lang} lowQuality={lowQuality} onBack={closeGarden}/>;
  return <section className="island-villa" data-island-villa={room&&plan?plan.phase:plan?.phase==='finished'?'welcome':'request'}>
   <header className="island-villa-heading"><h3>{roomLabel}</h3><span>{L('読書の部屋','A reading nook','ほんを よむ へや')}</span></header>

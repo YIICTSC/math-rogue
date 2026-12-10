@@ -87,13 +87,17 @@ async function createStage(host:HTMLDivElement,signal:AbortSignal,onLost:()=>voi
  };
 }
 
-export function IslandItemModelPreview({id,name,lang,lowQuality,onClose}:{id:Item;name:string;lang:0|1|2;lowQuality:boolean;onClose:()=>void}){
- const host=useRef<HTMLDivElement>(null);
+export function IslandItemModelPreview({id,name,lang,lowQuality,onClose,scrollOnItemChange=true}:{id:Item;name:string;lang:0|1|2;lowQuality:boolean;onClose:()=>void;scrollOnItemChange?:boolean}){
+ const host=useRef<HTMLDivElement>(null),didScroll=useRef(false);
  const [stage,setStage]=useState<Stage|null>(null);
  const [failure,setFailure]=useState(false);
  const [shown,setShown]=useState<{id:Item;phase:Phase}>({id,phase:'loading'});
  const [angle,setAngle]=useState(0);
- useEffect(()=>{host.current?.parentElement?.scrollIntoView({block:"nearest",inline:"nearest"});},[id]);
+ useEffect(()=>{
+  if(!didScroll.current||scrollOnItemChange){
+   host.current?.parentElement?.scrollIntoView({block:"nearest",inline:"nearest"});didScroll.current=true;
+  }
+ },[id,scrollOnItemChange]);
  useEffect(()=>{
   const node=host.current;if(!node||lowQuality||failure)return;
   const lifetime=new AbortController();let view:Stage|undefined;

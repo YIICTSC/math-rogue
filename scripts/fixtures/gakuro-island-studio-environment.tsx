@@ -12,4 +12,4 @@ const base=newStudio();
 const plan={...base,finished:true,options:{...base.options,site:snow?2:1,wall:1,floor:1,light:2,season:snow?3:1,time:snow?2:1,weather:snow?2:1},pieces:clinic?{bed:16,lamp:7}:{flower:16,rug:7}};
 if(!params.has('reload')&&!saveStudio(state,job,old.raw,plan))throw Error('Room plan fixture did not save');
 const props={state,lang:0 as const,lowQuality:params.has('low'),paused:false};
-createRoot(document.getElementById('root')!).render(clinic?<IslandClinic {...props}/>:<IslandVacationVilla id="facility-villa-yuzuha" {...props} onExit={()=>{}}/>);
+createRoot(document.getElementById('root')!).render(clinic?<IslandClinic {...props}/>:<IslandVacationVilla allowAmbience id="facility-villa-yuzuha" {...props} onExit={()=>{}}/>);

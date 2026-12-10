@@ -1,7 +1,8 @@
-import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
+import {useCallback,useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {Camera,ChevronLeft,Flower2,House,Volume2} from 'lucide-react';
 import type {IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {IslandStudioView} from './IslandStudioView';
+import {canPlayStudioAmbience,watchStudioAmbienceDeparture} from './islandStudioAmbience';
 import {IslandStudioComparison} from './IslandStudioComparison';
 import {newStudio,publishedStudio,readStudio,saveStudio,studioArrival,studioPlace,studioReady,studioWalk,STUDIO_DOOR,STUDIO_FURNITURE,STUDIO_JOBS,STUDIO_OPTIONS,type StudioJob,type StudioItem,type StudioOption,type StudioPlan,type StudioVisit} from './islandDesignStudio.ts';
 import type {VillaIdentity} from './islandVillaLayout';
@@ -24,7 +25,7 @@ function ambientSound(mode:number){
  src.connect(filter).connect(gain).connect(audio.destination);src.start();void audio.resume().catch(()=>{});
  return ()=>{src.stop();void audio.close().catch(()=>{});};
 }
-export function IslandDesignStudio({identity,avatar,owner,lang,lowQuality,tour,initialJob,onBack}:{identity:VillaIdentity;owner?:IndoorAppearanceOwner;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;tour?:StudioJob;initialJob?:StudioJob;onBack:()=>void}){
+export function IslandDesignStudio({identity,avatar,owner,lang,lowQuality,allowAmbience,tour,initialJob,onBack}:{identity:VillaIdentity;owner?:IndoorAppearanceOwner;avatar?:IslandAvatar;lang:0|1|2;lowQuality:boolean;allowAmbience:boolean;tour?:StudioJob;initialJob?:StudioJob;onBack:()=>void}){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang],root=useRef<HTMLElement>(null);
  const [session,setSession]=useState<Session|null>(()=>{
   const requested=tour??initialJob;if(!requested)return null;
@@ -34,15 +35,25 @@ export function IslandDesignStudio({identity,avatar,owner,lang,lowQuality,tour,i
  });
  const [inside,setInside]=useState(Boolean(tour)),[visit,setVisit]=useState<StudioVisit|null>(()=>session?studioArrival(session.plan,true):null);
  const [notice,setNotice]=useState(''),[item,setItem]=useState<StudioItem|null>(null),[listening,setListening]=useState(false),audio=useRef<(()=>void)|null>(null);
- useEffect(()=>()=>audio.current?.(),[]);
- const stop=()=>{audio.current?.();audio.current=null;setListening(false);};
+ const stopSource=useCallback(()=>{const current=audio.current;audio.current=null;current?.();},[]);
+ const stop=useCallback(()=>{stopSource();setListening(false);},[stopSource]);
+ const ambientMode=session?.plan.options.ambient;
+ const canAudition=canPlayStudioAmbience(allowAmbience,inside,ambientMode);
+ useEffect(()=>{if(!canAudition)stop();},[canAudition,stop]);
+ useEffect(()=>watchStudioAmbienceDeparture(document,window,stop),[stop]);
+ const toggleAmbience=()=>{
+  if(audio.current){stop();return;}
+  if(!canAudition||document.hidden||ambientMode===undefined)return;
+  try{audio.current=ambientSound(ambientMode);setListening(true);}
+  catch{setNotice(L('音を再生できませんでした。','Could not play ambience.','おとを ながせません。'));}
+ };
  const edit=(plan:StudioPlan)=>{
   if(!session||tour)return false;
   const raw=saveStudio(identity,session.job,session.raw,plan);
   if(!raw){setNotice(L('保存できませんでした。変更は反映していません。','Could not save; no changes were applied.','ほぞんできません。へんこうは していません。'));return false;}
   setSession({...session,raw,plan});setVisit(plan.finished?studioArrival(plan,inside):null);setNotice('');return true;
  };
- const view=(next:boolean)=>{setInside(next);if(session?.plan.finished)setVisit(studioArrival(session.plan,next));};
+ const view=(next:boolean)=>{if(next)stop();setInside(next);if(session?.plan.finished)setVisit(studioArrival(session.plan,next));};
  const walk=(dx:number,dz:number)=>{
   if(!session?.plan.finished)return;
   const next=studioWalk(session.plan,visit??studioArrival(session.plan,inside),dx,dz);setVisit(next);setInside(next.inside);
@@ -92,7 +103,7 @@ export function IslandDesignStudio({identity,avatar,owner,lang,lowQuality,tour,i
      <div className="island-studio-options">{(inside?insideKeys:outsideKeys).map((key:StudioOption)=><label key={key}>{LABELS[key][lang]}
       <select aria-label={LABELS[key][lang]} disabled={plan.finished} value={plan.options[key]} onChange={e=>{if(edit({...plan,options:{...plan.options,[key]:Number(e.target.value)}})&&key==='ambient')stop();}}>
        {STUDIO_OPTIONS[key].map((x,i)=><option key={i} value={i}>{x[lang]}</option>)}</select></label>)}
-      {!inside&&plan.options.ambient>0&&<button type="button" aria-pressed={listening} onClick={()=>{if(listening){stop();return;}try{audio.current=ambientSound(plan.options.ambient);setListening(true);}catch{setNotice(L('音を再生できませんでした。','Could not play ambience.','おとを ながせません。'));}}}><Volume2 size={17}/>{listening?L('停止','Stop','とめる'):L('環境音を試聴','Preview ambience','かんきょうおんを きく')}</button>}
+      {!inside&&plan.options.ambient>0&&<button type="button" disabled={!canAudition} aria-pressed={canAudition&&listening} onClick={toggleAmbience}><Volume2 size={17}/>{listening?L('停止','Stop','とめる'):L('環境音を試聴','Preview ambience','かんきょうおんを きく')}</button>}
      </div>
     </div>
     {inside&&!plan.finished&&<div className="island-studio-split">

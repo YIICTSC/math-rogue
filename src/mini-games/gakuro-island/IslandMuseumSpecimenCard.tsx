@@ -13,6 +13,9 @@ export function IslandObservationCard({id,lang,observation}:{id:string;lang:0|1|
  const [answered,choose]=useState<number>();
  const {choices,correct,detail,question}=observation;
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ const result=answered===undefined?undefined:answered===correct?'found':'retry';
+ const feedback=result==='found'?L('見つけたね！','You found it!','みつけたね！')+' '+detail[lang]:
+  result==='retry'?L('もう一度、模型をよく見てみよう。','Take another look at the model and try again.','もういちど、もけいを よく みてみよう。'):undefined;
  return <details className="island-specimen-card" data-museum-specimen-card={id}>
   <summary>{L('観察カード','Observation card','かんさつカード')}</summary>
   <div className="island-specimen-content">
@@ -21,12 +24,13 @@ export function IslandObservationCard({id,lang,observation}:{id:string;lang:0|1|
     <summary>{L('文字でヒントを見る','Read a text clue','もじで ヒントを みる')}</summary>
     <p>{detail[lang]}</p>
    </details>
-   <div className="island-specimen-choices">{choices.map((option,i)=><button type="button" key={i} onClick={()=>choose(i)}
-    aria-pressed={answered===i} data-museum-specimen-choice={i}>{option[lang]}</button>)}</div>
-   {answered!==undefined&&<p role="status" data-museum-specimen-result={answered===correct?'found':'retry'}>
-    {answered===correct?L('見つけたね！','You found it!','みつけたね！'):L('もう一度、模型をよく見てみよう。','Take another look at the model and try again.','もういちど、もけいを よく みてみよう。')}
-    {answered===correct&&<> {detail[lang]}</>}
-   </p>}
+   <div>
+    <div className="island-specimen-choices">{choices.map((option,i)=><button type="button" key={i} onClick={()=>choose(i)}
+     aria-pressed={answered===i} data-museum-specimen-choice={i}>{option[lang]}</button>)}</div>
+    {/* Keep the status node available before answering so AT can observe its text changes. */}
+    <p className="island-specimen-feedback" role="status" aria-live="polite" aria-atomic="true"
+     data-museum-specimen-result={result}>{feedback}</p>
+   </div>
   </div>
  </details>;
 }

@@ -76,6 +76,7 @@
 .island-specimen-card summary:focus-visible{outline:2px solid #176b62;outline-offset:-3px}
 .island-specimen-content{display:grid;gap:.5rem;padding:0 .8rem .8rem}
 .island-specimen-content p{margin:0}
+.island-specimen-content .island-specimen-feedback:not(:empty){margin-top:.5rem}
 .island-specimen-choices{display:flex;flex-wrap:wrap;gap:.4rem}
 .island-specimen-choices button{min-height:44px;text-align:start;white-space:normal;overflow-wrap:anywhere}
 .island-specimen-choices button[aria-pressed=true]{outline:2px solid #176b62;outline-offset:-2px}

@@ -9,7 +9,7 @@ import {STUDIO_DOOR,publishedStudio,studioArrival,studioWalk} from './islandDesi
 import {VACATION_VILLAS,emptyVacationVilla,type VacationVillaId} from './islandVacationVillas';
 import type {IslandState} from './engine';
 
-export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{state:IslandState;id:VacationVillaId;lang:0|1|2;lowQuality:boolean;paused:boolean;onExit:()=>void}){
+export function IslandVacationVilla({state,id,lang,lowQuality,allowAmbience,paused,onExit}:{state:IslandState;id:VacationVillaId;lang:0|1|2;lowQuality:boolean;allowAmbience:boolean;paused:boolean;onExit:()=>void}){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang],villa=VACATION_VILLAS[id];
  const scene=useRef<HTMLDivElement>(null);
  const [closeAvatar,setCloseAvatar]=useState(false);
@@ -29,7 +29,7 @@ export function IslandVacationVilla({state,id,lang,lowQuality,paused,onExit}:{st
   if(!d||e.altKey||e.ctrlKey||e.metaKey)return;
   e.preventDefault();e.stopPropagation();walk(...d);
  };
- if(editor)return <IslandDesignStudio key={id} initialJob={villa.job} identity={state} avatar={state.avatar} lang={lang} lowQuality={lowQuality}
+ if(editor)return <IslandDesignStudio allowAmbience={allowAmbience} key={id} initialJob={villa.job} identity={state} avatar={state.avatar} lang={lang} lowQuality={lowQuality}
   onBack={()=>{const saved=publishedStudio(state,villa.job);setPublished(saved);setVisit(studioArrival(saved??emptyVacationVilla(id),true));setReaction(false);setEditor(false);}}/>;
  return <section className="island-design-studio" data-vacation-villa={id} tabIndex={0} onKeyDown={onKeyDown}>
   <header><House size={19}/><h3>{villa.name[lang]}</h3></header>

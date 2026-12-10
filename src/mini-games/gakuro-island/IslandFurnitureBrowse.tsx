@@ -1,6 +1,6 @@
 import {useMemo,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight,Search,X} from 'lucide-react';
-import {FURNITURE_QUERY_LIMIT,furnitureBrowsePage} from './islandFurnitureFilters';
+import {FURNITURE_QUERY_LIMIT,furnitureBrowseMatches,furnitureBrowseSlice} from './islandFurnitureFilters';
 import {RETAIL_FURNITURE,type RetailFurnitureItem} from './islandRetailData';
 
 type Props={display:readonly RetailFurnitureItem[];chosen:RetailFurnitureItem;lang:0|1|2;disabled:boolean;
@@ -9,7 +9,8 @@ type Props={display:readonly RetailFurnitureItem[];chosen:RetailFurnitureItem;la
 export function IslandFurnitureBrowse({display,chosen,lang,disabled,onSelect,onSearchFocus}:Props){
  const [query,setQuery]=useState(''),[requestedPage,setRequestedPage]=useState(0);
  const input=useRef<HTMLInputElement>(null);
- const {items,total,pageCount,page}=useMemo(()=>furnitureBrowsePage(display,query,requestedPage),[display,query,requestedPage]);
+ const matches=useMemo(()=>furnitureBrowseMatches(display,query),[display,query]);
+ const {items,total,pageCount,page}=useMemo(()=>furnitureBrowseSlice(matches,requestedPage),[matches,requestedPage]);
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const search=L('この売り場の家具を検索','Search furniture at this display','この うりばの かぐを さがす');
  const change=(value:string)=>{setQuery(value);setRequestedPage(0);};
