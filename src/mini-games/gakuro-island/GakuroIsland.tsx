@@ -1,3 +1,7 @@
+import {INDOOR_FURNITURE,isIndoorFurniture} from './islandIndoorFurniture';
+import {FIELD_TOOLS,isFieldTool} from './islandFieldToolCatalog';
+import {IslandFieldToolPanel} from './IslandFieldToolPanel';
+import {islandWaveTwoResidentName,islandWaveTwoSchedule} from './islandResidentWaveTwo';
 import {islandWaveOneResidentName,islandWaveOneSchedule} from './islandResidentWaveOne';
 import {IslandLanternProgramPanel} from './IslandLanternProgramPanel';
 import {confirmIslandLantern,previewIslandLantern} from './islandLanternProgram';
@@ -531,7 +535,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
- const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??value;
+ const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??islandWaveTwoSchedule(value,lang)??value;
  const fishName=(id:FishId)=>FISH_CATALOG[id].names[lang];
  const bugName=(id:InsectId)=>INSECTS[id].names[lang];
  const seaName=(id:SeaId)=>SEA_CATALOG[id].names[lang];
@@ -545,7 +549,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const crop=CROP_IDS.find(id=>id===value||CROP_CATALOG[id].seedItem===value);if(!crop)return;
    const name=CROP_CATALOG[crop].names[lang];return value===crop?name:lang===1?name+' seed':name+(lang===2?'の たね':'の種');
  };
- const item=(value:string)=>isFestivalFurniture(value)?FESTIVAL_FURNITURE[value].name[lang]:value===HOME_DINING_TABLE?L('島の食卓','Island dining table','しまの しょくたく'):value===HOME_BED_ITEM?L('まるい島のベッド','Round island bed','まるい しまの ベッド'):value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):voyageItemLabel(value,lang)??LABEL_ITEMS[value]?.[lang]??value);
+ const item=(value:string)=>isFieldTool(value)?FIELD_TOOLS[value].names[lang]:isIndoorFurniture(value)?INDOOR_FURNITURE[value].names[lang]:isFestivalFurniture(value)?FESTIVAL_FURNITURE[value].name[lang]:value===HOME_DINING_TABLE?L('島の食卓','Island dining table','しまの しょくたく'):value===HOME_BED_ITEM?L('まるい島のベッド','Round island bed','まるい しまの ベッド'):value==='studyDesk'?L('学習机','Study desk','がくしゅうづくえ'):Object.hasOwn(SEASONAL_PICKUP_ITEMS,value)?SEASONAL_PICKUP_ITEMS[value as IslandSeasonalKind].names[lang]:farmItemName(value)??(Object.hasOwn(FOSSIL_CATALOG,value)?fossilName(value as FossilId):Object.hasOwn(SEA_CATALOG,value)?seaName(value as SeaId):Object.hasOwn(INSECTS,value)?bugName(value as InsectId):Object.hasOwn(FISH_CATALOG,value)?fishName(value as FishId):voyageItemLabel(value,lang)??LABEL_ITEMS[value]?.[lang]??value);
  const title=L('ひろがれ学ロアイランド','Gakuro Island','ひろがれ がくロアイランド');
  const [phase,setPhase]=useState<'title'|'setup'|'field'>('title');
  useRecentMiniGameGameplay(phase === 'field');
@@ -686,6 +690,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [saveFailure,setSaveFailure]=useState(false);
  // v2 defaults to standard graphics, ignoring old lightweight preferences once. New choices are kept.
  const [lowQuality,setLowQuality]=useState(()=>{try{return localStorage.getItem(ISLAND_QUALITY_KEY)==='low';}catch{return false;}});
+ const [fieldMarker,setFieldMarker]=useState<{world:string;point:IslandPoint}|null>(null);
  const [itemModel,setItemModel]=useState<Item>();
  useEffect(()=>{setItemModel(undefined);},[panel,lowQuality]);
  const itemModelView=itemModel&&<IslandItemModelPreview id={itemModel} name={item(itemModel)} lang={lang}
@@ -779,7 +784,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  }):[];
  const shownBridge=bridgeSelection&&(bridgeSelection.mode==='build'?bridgeCandidates:bridgeRemovable).find(b=>b.id===bridgeSelection.id);
  const conditions=useMemo(()=>state?getConditions(state):null,[state]);
- const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveOneResidentName(npc.id,npc.name,lang)})):[],[state,lang]);
+ const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveTwoResidentName(npc.id,islandWaveOneResidentName(npc.id,npc.name,lang),lang)})):[],[state,lang]);
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
@@ -3039,6 +3044,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='kitchen'&&state&&<IslandKitchenVisual lang={lang} lowQuality={lowQuality} notice={message} inventory={state.inventory} journal={state.recipeJournal} itemName={item}
        onCook={(id,n)=>useFarm(s=>cookIslandDish(s,id,n),n)===true}/>}
       {panel==='inventory'&&<>
+       {state&&phase==='field'&&!bambooTrip&&<IslandFieldToolPanel state={state} world={world} lang={lang} marker={fieldMarker?.world===state.seed+':'+state.createdAt?fieldMarker.point:null} setMarker={p=>setFieldMarker(p?{world:state.seed+':'+state.createdAt,point:p}:null)} itemName={item}/>}
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        {state&&phase==='field'&&<p role="status" data-island-meal-notice>{message}</p>}
        {state&&mealChoice&&state.inventory[mealChoice]>0&&<section className="island-meal-confirm">

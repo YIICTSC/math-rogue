@@ -139,14 +139,14 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   }
   if(kind==='insect'){
    for(const s of stations){
-    const plant=s.id==='flowers';
+    const plant=s.id.startsWith('flowers');
     for(const dx of [-.215,.215]){
      const y=furniture?.isObject3D ? .427 : .337;
      if(plant){
       box('#5a9168',.025,.12,.027,s.x+dx,y+.05,s.z-.11);
       for(let i=0;i<4;i++)box('#d89094',.051,.024,.046,s.x+dx+Math.cos(i*Math.PI/2)*.025,y+.115,s.z-.11+Math.sin(i*Math.PI/2)*.026);
       box('#f2c87b',.039,.025,.037,s.x+dx,y+.12,s.z-.11);
-     }else box(s.id==='trees'?'#795741':'#a7a295',.12,.067,.105,s.x+dx,y+.028,s.z-.09);
+     }else box(s.id.startsWith('trees')?'#795741':'#a7a295',.12,.067,.105,s.x+dx,y+.028,s.z-.09);
     }
    }
   }

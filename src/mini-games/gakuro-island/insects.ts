@@ -14,6 +14,9 @@ export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandCon
    case 'summer-night':return season==='summer'&&!day&&weather!=='rain';
    case 'autumn-night':return season==='autumn'&&!day;
    case 'autumn':return season==='autumn';
+   case 'late-day':return (season==='summer'||season==='autumn')&&day&&weather!=='rain';
+   case 'spring-day':return season==='spring'&&day&&weather!=='rain';
+   case 'mild-night':return season!=='winter'&&!day;
   }
  });
 }

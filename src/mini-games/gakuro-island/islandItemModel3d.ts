@@ -1,3 +1,5 @@
+import {buildIndoorFurniture,isIndoorFurniture} from './islandIndoorFurniture';
+import {isFieldTool,type FieldToolId} from './islandFieldToolCatalog';
 import * as T from 'three';
 import type {Item} from './engine';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,type CropId,type DishId} from './farmCatalog';
@@ -216,10 +218,48 @@ function supplies(k:ReturnType<typeof shapeKit>,id:Item){
 }
 
 /** Returns only real island meshes; unknown / unsupported IDs have no placeholder geometry. */
+function fieldInstrument(k:ReturnType<typeof shapeKit>,id:FieldToolId){
+ const brass='#d9ae5c', gold='#fff0b4', midnight='#253d52', mint='#b8e1cb';
+ switch(id){
+  case 'fieldCompass':
+   k.cyl(brass,[0,.48,0],.29,.29,.12,24).rotation.x=Math.PI/2;
+   k.ring(gold,[0,.48,.072],.253,.026);
+   k.cyl(midnight,[0,.48,.065],.241,.241,.028,24).rotation.x=Math.PI/2;
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;k.box(mint,.202*Math.sin(a),.48+.202*Math.cos(a),.086,.025,.044,.014).rotation.z=-a;}
+   k.pole([-.086,.371,.101],[.102,.604,.101],.025,'#fa6b52');k.orb(gold,0,.48,.11,.066,.066,.046);
+   k.ring(brass,[0,.807,0],.072,.026);break;
+  case 'fieldTape':
+   k.cyl('#d79139',[0,.43,0],.258,.258,.19,12).rotation.x=Math.PI/2;
+   k.cyl(midnight,[0,.43,.109],.169,.169,.033,12).rotation.x=Math.PI/2;
+   k.ring(brass,[0,.43,.135],.116,.018);
+   k.box(gold,.35,.245,.01,.34,.108,.046);for(let i=0;i<5;i++)k.box(midnight,.218+i*.055,.264,.038,.01,.037,.009);
+   k.box('#918881',.525,.253,.009,.036,.17,.081);break;
+  case 'fieldBarometer':
+   k.box('#975932',0,.47,0,.42,.64,.14);k.box(brass,0,.47,.075,.378,.58,.037);
+   k.cyl('#f3ead4',[0,.547,.106],.155,.155,.026,24).rotation.x=Math.PI/2;
+   k.ring(midnight,[0,.547,.13],.133,.013);k.pole([0,.547,.144],[.071,.603,.144],.018,'#bf523a');
+   k.box('#81adab',0,.316,.105,.171,.076,.043);k.ring(brass,[0,.83,0],.056,.018);break;
+  case 'fieldSounder':
+   k.pole([-.165,.22,0],[.135,.725,0],.032,brass);
+   k.pole([.013,.521,0],[.169,.782,0],.062,midnight);
+   k.box('#3f8782',-.192,.187,.003,.144,.154,.09).rotation.z=-.5;
+   for(let i=0;i<4;i++)k.box(mint,-.133+i*.036,.279+i*.06,.032,.074,.013,.014).rotation.z=-.5;
+   k.ring(gold,[.196,.825,0],.054,.02);break;
+  case 'fieldSoilMeter':
+   k.box('#487652',0,.625,0,.342,.304,.131);
+   k.box(mint,0,.636,.074,.271,.209,.033);
+   for(let i=0;i<3;i++)k.box(midnight,-.068+i*.068,.616+i*.019,.099,.041,.07+i*.039,.015);
+   for(const x of [-.07,.07])k.pole([x,.488,0],[x,.176,0],.025,brass);
+   k.box(midnight,0,.795,0,.175,.056,.089);break;
+ }
+}
+
 export function createIslandItemModel(id:Item):T.Object3D|undefined{
  if(Object.hasOwn(DISH_CATALOG,id))return makeIslandKitchenDish(id as DishId);
  const k=shapeKit();
+ if(isFieldTool(id)){fieldInstrument(k,id);return k.root;}
  if(isFestivalFurniture(id)){buildFestivalFurniture(id,k.box,k.orb);return k.root;}
+ if(isIndoorFurniture(id)){buildIndoorFurniture(id,k.box,k.orb);return k.root;}
  const c=CROP_IDS.find(c=>id===c||CROP_CATALOG[c].seedItem===id);
  if(c){
   if(c===id)crop(k,c);

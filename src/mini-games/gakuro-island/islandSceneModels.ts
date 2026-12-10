@@ -1,3 +1,4 @@
+import {addWaveTwoResident,isWaveTwoResidentKind} from './islandResidentWaveTwoModels';
 import {addWaveOneResident,waveOneBodyColor} from './islandResidentWaveOneModels';
 import type {IslandWaveOneResidentKind} from './islandResidentWaveOne';
 import {addFacilityArchitecture,facilityFacade} from './islandFacilityArchitecture';
@@ -216,6 +217,7 @@ export function createIslandModelFactory(low:boolean) {
   });
   const actor=(kind:string,variant:number)=>bake(add=>{
     if(waveOneBodyColor(kind)){addWaveOneResident(kind as IslandWaveOneResidentKind,add);return;}
+    if(isWaveTwoResidentKind(kind)){addWaveTwoResident(kind,add);return;}
     const colors=['#db815d','#67a6be','#e0b253','#a38bc5','#79aa79'], cloth=colors[variant%colors.length], human=kind==='player';
     const skin=human?'#f1b793':kind==='fox'?'#d78155':kind==='bear'?'#bc8f6d':kind==='bird'?'#ecd38c':'#e8d5ba';
     const cream='#f9e9cb', eyes='#332d46', blush='#da8f89';

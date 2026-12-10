@@ -21,7 +21,7 @@ function Harness(){
       {x:landmark.x,z:landmark.z-1},{x:landmark.x+1,z:landmark.z}].find(pos=>canWalk(world,pos));
     if(point)setState(s=>({...s,position:point}));
   };
-  return <main style={{height:'100dvh',position:'relative',background:'#e9f9ed'}}>
+  return <main data-expected-resident-count={residents.length} style={{height:'100dvh',position:'relative',background:'#e9f9ed'}}>
     {visible&&<IslandScene world={world} state={state} residents={residents} conditions={conditions}
       lowQuality={quality} onTileSelect={(x,z)=>{root.dataset.clicked=x+','+z;}}/>}
     <div style={{position:'absolute',left:8,bottom:8,display:'flex',gap:6}}>

@@ -18,7 +18,7 @@ for(let i=0;i<20;i++){
  let state=m.createIsland({seed:'friendship-'+i,name:'学ロア島',playerName:'みずき',mode:'play'});
  const fresh=state;
  const people=Object.keys(m.RESIDENT_LIKES);
- assert.equal(people.length,8);
+ assert(people.length>=8);
  reject(state,'unknown-resident',s=>m.talkToResident(s,'__proto__'));
  reject({...state,position:{x:-9,z:-9}},'too-far',s=>m.talkToResident(s,'komugi'));
  for(const id of people){

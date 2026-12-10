@@ -30,8 +30,8 @@ function retailPrice(id:Item):number|undefined{
 export function retailQuote(s:IslandState,action:RetailAction):RetailQuote|undefined{
  const base={action,coins:s.coins,revision:s.retailRevision??0};
  if(action.kind==='furniture'){
-  if(!isHomeItem(action.item))return;
-  const cost=RETAIL_FURNITURE[action.item].coin;
+  if(!isHomeItem(action.item)||!Object.hasOwn(RETAIL_FURNITURE,action.item))return;
+  const cost=RETAIL_FURNITURE[action.item as keyof typeof RETAIL_FURNITURE].coin;
   return {...base,cost,lines:[{item:action.item,required:1,inBag:s.inventory[action.item],quantity:1,price:cost}]};
  }
  if(action.kind!=='groceries'||!GROCERY_DISHES.includes(action.dish)||!RETAIL_QUANTITIES.includes(action.servings))return;

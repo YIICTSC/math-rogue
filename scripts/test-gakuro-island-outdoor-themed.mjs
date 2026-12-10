@@ -5,8 +5,8 @@ const {outputFiles:[module]}=await build({stdin:{contents:[
 ].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n'),resolveDir:process.cwd()},
  bundle:true,write:false,platform:'node',format:'esm'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(module.text).toString('base64'));
-assert.equal(m.OUTDOOR_THEME_IDS.length,8);
-assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,13);
+assert.equal(m.OUTDOOR_THEME_IDS.length,20);
+assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,25);
 const silhouettes=new Set();
 for(const id of m.OUTDOOR_THEME_IDS){
  const row=m.OUTDOOR_THEME_FIXTURES[id];assert(m.isIslandOutdoorFixtureId(id));
@@ -25,5 +25,5 @@ for(const id of m.OUTDOOR_THEME_IDS){
  m.drawOutdoorFixture2d({save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){paints++;}},fixture,0,0,20,false);
  assert.equal(paints,row.boxes.length,id+' fallback has its own authored layers');
 }
-assert.equal(silhouettes.size,8,'Not color swaps');
-console.log('PASS eight unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
+assert.equal(silhouettes.size,20,'Not color swaps');
+console.log('PASS twenty unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');

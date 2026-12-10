@@ -1,3 +1,6 @@
+import {INDOOR_FURNITURE_INVENTORY} from './islandIndoorFurniture';
+import {FIELD_TOOL_ITEMS,FIELD_TOOL_RECIPES} from './islandFieldToolCatalog';
+import {ISLAND_RESIDENT_WAVE_TWO,type IslandWaveTwoResidentKind} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE,type IslandWaveOneResidentKind} from './islandResidentWaveOne';
 import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshopRules';
 import {parseIslandMissionLedger,type IslandMissionLedger} from './islandLearningMissionRules';
@@ -158,7 +161,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
-  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind; schedule:string; dialogue:string;
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind; schedule:string; dialogue:string;
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
@@ -173,7 +176,9 @@ const CROP_ITEMS=Object.fromEntries(CROP_IDS.flatMap(id=>{
 })) as Record<CropId|CropSeed,{name:string;price:number}>;
 const DISH_ITEMS=Object.fromEntries(DISH_IDS.map(id=>[id,{name:DISH_CATALOG[id].names[0],price:DISH_CATALOG[id].price}])) as Record<DishId,{name:string;price:number}>;
 export const ISLAND_ITEMS={
+  ...FIELD_TOOL_ITEMS,
   ...FESTIVAL_INVENTORY,
+  ...INDOOR_FURNITURE_INVENTORY,
   ...SEASONAL_PICKUP_ITEMS,
   ...VOYAGE_ITEMS,
   ...Object.fromEntries(PANTRY_IDS.map(id=>[id,{name:PANTRY_STOCK[id].names[0],price:Math.floor(PANTRY_STOCK[id].price/2)}])) as Record<PantryItem,{name:string;price:number}>,
@@ -204,6 +209,7 @@ export const ISLAND_RECIPES={
   [HOME_BED_ITEM]:{name:'まるい島のベッド',cost:{wood:4,stone:1},output:HOME_BED_ITEM},
   [HOME_DINING_TABLE]:{name:'島の食卓',cost:{wood:4,stone:1},output:HOME_DINING_TABLE},
   charm:{name:'海のチャーム',cost:{shell:2,flower:1},output:'charm'},
+  ...FIELD_TOOL_RECIPES,
 } as const satisfies Record<string,{name:string;cost:Partial<Record<Item,number>>;output:Item}>;
 export type RecipeId=keyof typeof ISLAND_RECIPES;
 
@@ -981,6 +987,7 @@ const residents=[
   {id:'shion',name:'しおん',kind:'bird',morning:'潮風を観察',afternoon:'海辺を散歩',
     greet:'貝がらは浜辺で見つかるよ。どれも少しずつ色がちがうんだ。',chat:'海の風って、季節が変わるたび違うにおいがするね。'},
   ...ISLAND_RESIDENT_WAVE_ONE,
+  ...ISLAND_RESIDENT_WAVE_TWO,
 ] as const;
 type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
 const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
@@ -1003,14 +1010,15 @@ function residentRoutes(world:IslandWorld) {
     let candidates=nearbyRoleTiles.get(id);
     if(!candidates){
       const anchor=entity(id)??world.spawn;
-      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,4);
+      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,12);
       nearbyRoleTiles.set(id,candidates);
     }
     return candidates[offset]??world.spawn;
   };
   const routes=residents.map((npc,i)=>{
     if('start' in npc){
-      const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,(npc.shift+1)%4),afternoon=roleSite(npc.end,(npc.shift+2)%4);
+      const base=npc.shift<4?0:4, slots=base===0?4:8;
+      const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,base+(npc.shift-base+1)%slots),afternoon=roleSite(npc.end,base+(npc.shift-base+2)%slots);
       return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
     }
     const home=near(entity('house-'+(i+1)),world.spawn);

@@ -20,7 +20,7 @@ try{
   const s=m.createIsland({seed,name:'島',playerName:'検査',mode:'play'}),world=m.getIslandForState(s);
   for(const time of [360,439,500,620,749,951,1199,1290]){
    const people=m.getResidents({...s,clockMinutes:time});
-   assert.deepEqual(people.map(x=>x.id),expected);
+   assert.deepEqual(people.slice(0,expected.length).map(x=>x.id),expected);
    for(const r of people){
     assert.equal(m.canWalk(world,r),true,r.id+' standing on build/water tile');
     uniquePositions.get(r.id)?.add(r.x+','+r.z);
@@ -58,5 +58,5 @@ try{
   for(let i=0;i<shapes.length;i++)for(let j=0;j<i;j++)assert.notDeepEqual(shapes[i],shapes[j],'Distinct geometry, not just recolors');
   models.dispose();
  }
- console.log('PASS 8 active residents (4 existing + 4 new), 19 islands and several day/weather slots; talk/gift/errand persistence; 4 distinct normal/low meshes.');
+ console.log('PASS original 8 resident roster (4 founders + 4 Wave One), 19 islands and several day/weather slots; talk/gift/errand persistence; 4 distinct normal/low meshes.');
 }finally{await rm(dir,{recursive:true,force:true});}

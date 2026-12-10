@@ -28,7 +28,9 @@ try{
   const calls=Number(await p.locator('.gi-scene-host').getAttribute('data-island-draw-calls'));
   assert(calls>6&&calls<60,'Batch render stays well below 60 calls for the complete island');
   assert(await p.locator('.gi-scene-name[data-actor=player]').isVisible());
-  assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),8);
+  const expectedResidents=Number(await p.locator('main[data-expected-resident-count]').getAttribute('data-expected-resident-count'));
+  assert(expectedResidents>=8,'The fixture retains the original residents');
+  assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),expectedResidents,'Every resident supplied by the engine has a rendered label');
   for(const [id,kind] of [['shizuku','otter'],['natsume','squirrel'],['kokage','owl'],['azuki','hedgehog']])assert.equal(await p.locator('[data-island-resident-actor='+id+']').getAttribute('data-island-resident-kind'),kind);
   await p.screenshot({path:join(out,'plaza-desktop.png')});
   if(process.env.ISLAND_RESIDENT_WAVE_ONE_PROOF==='1')for(const id of ['shizuku','natsume','kokage','azuki']){

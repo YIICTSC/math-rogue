@@ -1,6 +1,6 @@
 import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
-import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
-import {SEA_CATALOG,SEA_IDS,type SeaId} from './seaCatalog';
+import {INSECTS,INSECT_IDS,isOriginalInsect,type InsectId} from './insectCatalog';
+import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
 import {MUSEUM_SLOTS} from './museumLayout';
 import type {MuseumHabitat} from './museum';
@@ -26,12 +26,18 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater,.91),
  ],
  insect:[
-  build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='rock'),.55),
-  build(4,2.25,'flowers',['花に集まる虫','Flower visitors','はなに あつまる むし'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='flower'),.55),
-  build(6.7,2.25,'trees',['木のそばの虫','Tree dwellers','きの そばの むし'],INSECT_IDS.filter(id=>INSECTS[id].habitat==='tree'),.55),
+  build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),
+  build(4,2.25,'flowers',['花に集まる虫','Flower visitors','はなに あつまる むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='flower'),.55),
+  build(6.7,2.25,'trees',['木のそばの虫','Tree dwellers','きの そばの むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='tree'),.55),
+  build(1.3,4.18,'rocks-shapes',['岩場の脚とはさみ','Rock dwellers: legs and pincers','いわばの あしと はさみ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),
+  build(4,4.18,'flowers-flight',['花辺の羽のかたち','Flower visitors: wing shapes','はなべの はねの かたち'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&INSECTS[id].habitat==='flower'),.55),
+  build(6.7,4.18,'trees-shapes',['木に集まる虫くらべ','Tree dwellers up close','きに あつまる むし くらべ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&INSECTS[id].habitat==='tree'),.55),
  ],
  sea:[
   build(2.05,2.2,'shore',['海辺の生きもの','Coastal life','うみべの いきもの'],SEA_IDS.slice(0,4),.91),
-  build(5.95,2.2,'sea-floor',['海底の生きもの','Seabed life','かいていの いきもの'],SEA_IDS.slice(4),.91),
+  build(5.95,2.2,'sea-floor',['海底の生きもの','Seabed life','かいていの いきもの'],SEA_IDS.slice(4,8),.91),
+  // Keep the x=3 and x=5 routes from the entrance to the back tanks open.
+  build(1.55,4.18,'tidal-margins',['潮だまりの殻と脚','Tidal shells and legs','しおだまりの からと あし'],ORIGINAL_SEA_SHORE,.91),
+  build(6.45,4.18,'rocky-reef',['岩礁のひれと触手','Reef fins and tentacles','いわばの ひれと しょくしゅ'],ORIGINAL_SEA_REEF,.91),
  ],
 };

@@ -1,5 +1,6 @@
+import {OUTDOOR_THEME_WAVE_TWO} from './islandOutdoorThemeWaveTwo';
 type Box=readonly [x:number,y:number,z:number,width:number,height:number,depth:number,color:string];
-type OutdoorThemeFixture={name:readonly [string,string,string];cost:{wood:number;stone:number};boxes:readonly Box[]};
+export type OutdoorThemeFixture={name:readonly [string,string,string];cost:{wood:number;stone:number};boxes:readonly Box[]};
 /** Original single-tile outdoor props, grouped into one mesh per prop on the field. */
 export const OUTDOOR_THEME_FIXTURES={
  'courtyard-gate':{name:['和風 · 小庭の鳥居','Japanese · Courtyard gate','わふう · こにわの とりい'],cost:{wood:4,stone:1},boxes:[
@@ -40,6 +41,7 @@ export const OUTDOOR_THEME_FIXTURES={
   [0,.20,.183,.13,.28,.13,'#607d90'],[0,.365,0,.33,.15,.34,'#7974ad'],[0,.466,0,.26,.055,.26,'#75c9c8'],
   [0,.60,0,.09,.27,.09,'#4d657a'],[0,.754,0,.22,.09,.22,'#72b6ba'],[0,.842,0,.11,.09,.11,'#eec575'],
  ]},
+ ...OUTDOOR_THEME_WAVE_TWO,
 } as const satisfies Record<string,OutdoorThemeFixture>;
 export type OutdoorThemeFixtureId=keyof typeof OUTDOOR_THEME_FIXTURES;
 export const OUTDOOR_THEME_IDS=Object.keys(OUTDOOR_THEME_FIXTURES) as OutdoorThemeFixtureId[];

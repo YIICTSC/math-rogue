@@ -1,7 +1,13 @@
 import * as T from 'three';
+import {isOriginalSea} from './seaCatalog';
+import {buildOriginalSeaSpecimen} from './islandOriginalSeaModels';
+import {buildOriginalInsect} from './islandOriginalInsectModels';
+import {isOriginalInsect} from './insectCatalog';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
+ if(room==='insect'&&isOriginalInsect(id))return buildOriginalInsect(id,color,own,paint);
+ if(room==='sea'&&isOriginalSea(id))return buildOriginalSeaSpecimen(id,color,own,paint);
  const root=new T.Group(), wings:T.Group[]=[],fronds:T.Group[]=[];
  let tail:T.Group|undefined;
  const sphere=own(new T.SphereGeometry(1,10,7)),cone=own(new T.ConeGeometry(1,1,6)),rod=own(new T.CylinderGeometry(1,1,1,5));
